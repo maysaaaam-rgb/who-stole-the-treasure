@@ -2960,20 +2960,10 @@
         g.add(big);
         g.position.set(spot[0], -1.55, spot[1]); g.rotation.y = Math.PI * 0.92;
         scene.add(g); g.updateMatrixWorld(true);
-        var bb = new T3.Box3().setFromObject(big), top = bb.max.y - g.position.y;
+        var bb = new T3.Box3().setFromObject(big), top = bb.max.y - g.position.y;   // real ship model only (no code-drawn characters, AGENTS.md §1.2)
         // golden pennants high on the mast so children spot the visitor
         var pen = flag(0xf4b942, 0, top - 1.2, 0, g); pen.scale.setScalar(1.5);
         var pen2 = flag(0x1f8a8a, 0, top - 4.2, 2.2, g); pen2.scale.setScalar(1.1);
-        // Inky, the cheeky ink blot, sitting at the bow
-        var inky = new T3.Group();
-        var blob = new T3.Mesh(new T3.SphereGeometry(.85, 18, 14), mat(0x22232f, { roughness: .35 })); blob.scale.set(1, .85, 1); inky.add(blob);
-        [-.32, .32].forEach(function (ex) {
-          var eye = new T3.Mesh(new T3.SphereGeometry(.24, 12, 10), new T3.MeshBasicMaterial({ color: 0xffffff })); eye.position.set(ex, .2, .7); inky.add(eye);
-          var pu = new T3.Mesh(new T3.SphereGeometry(.11, 10, 8), new T3.MeshBasicMaterial({ color: 0x111111 })); pu.position.set(ex, .2, .9); inky.add(pu);
-        });
-        var size = bb.getSize(V()), alongX = size.x > size.z;
-        inky.position.set(alongX ? size.x * .36 : 0, (bb.min.y - g.position.y) + size.y * .38, alongX ? 0 : size.z * .36);
-        g.add(inky);
         // soft golden ring on the water around the ship
         var ringGeo = new T3.RingGeometry(9.5, 10.6, 48); ringGeo.rotateX(-Math.PI / 2);
         var ring = new T3.Mesh(ringGeo, new T3.MeshBasicMaterial({ color: 0xffd77a, transparent: true, opacity: .5, depthWrite: false }));
@@ -2981,7 +2971,6 @@
         K.onFrame(function (dt, t) {
           g.position.y = -1.55 + Math.sin(t * 1.2) * .14;
           g.rotation.z = Math.sin(t * .9) * .03;
-          inky.position.y += Math.sin(t * 4) * .004; inky.rotation.y = Math.sin(t * 1.7) * .5;
           ring.material.opacity = .28 + .22 * (0.5 + 0.5 * Math.sin(t * 2.2));
           ring.scale.setScalar(1 + .04 * Math.sin(t * 2.2));
         });

@@ -803,3 +803,246 @@ html:not(#_b) body .ls-filter-chip.on {
   color: #FFFFFF !important;
   border-color: #0F5257 !important;
 }
+
+
+/* ===== Ship Week page (exam-week/index.html + exam-week/print.html), 30 Nov - 4 Dec 2026. Added by Claude, 29 Nov 2026.
+   Lantern palette only. Buttons: 56 px minimum, 5 px lip, 4 px spring travel (AGENTS.md §1, layout rule 6). ===== */
+body.shipweek { margin: 0; font-family: 'Nunito', 'Segoe UI Rounded', 'Segoe UI', system-ui, sans-serif; font-size: clamp(18px, 1.05vw, 22px); color: #3B2A1A; overflow-x: hidden; }
+body.shipweek * { box-sizing: border-box; }
+body.shipweek button { font: inherit; color: inherit; cursor: pointer; }
+body.shipweek .hidden { display: none !important; }
+body.shipweek #top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 18px; background: #FFF8E8; border-bottom: 3px solid #C99A3B; box-shadow: 0 8px 20px -10px rgba(59,42,26,.28); }
+body.shipweek .brand { display: flex; align-items: center; gap: 10px; margin-right: 6px; }
+body.shipweek .brand-t { font-weight: 900; font-size: 1.15em; }
+body.shipweek .brand-s { font-size: .8em; color: #5A4330; font-weight: 700; }
+body.shipweek .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+body.shipweek .chip, body.shipweek .tbtn, body.shipweek .btn, body.shipweek .wchip {
+  min-height: 56px; border-radius: 16px; font-weight: 900; border: 2px solid #DCC596; border-bottom: 5px solid #C99A3B;
+  background: #FFF8E8; color: #3B2A1A; padding: 8px 18px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+  transition: transform .18s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+body.shipweek .chip:active, body.shipweek .tbtn:active, body.shipweek .btn:active, body.shipweek .wchip:active { transform: translateY(4px); border-bottom-width: 1px; }
+body.shipweek .chip { border-radius: 999px; }
+body.shipweek .chip.on, body.shipweek .tbtn.on, body.shipweek .btn { background: #1F8A8A; color: #FFFFFF; border-color: #0F5257; border-bottom-color: #0F5257; }
+body.shipweek .chip.today::after { content: ' •'; color: #F08A5D; }
+body.shipweek .btn.gold, body.shipweek .tbtn.gold { background: #F4B860; color: #3B2A1A; border-color: #C99A3B; border-bottom-color: #8A5A1E; }
+body.shipweek .btn.coral { background: #F08A5D; color: #FFFFFF; border-color: #C9663F; border-bottom-color: #9E4A2A; }
+body.shipweek .btn.ghost { background: #FFF8E8; color: #3B2A1A; border-color: #DCC596; border-bottom-color: #C99A3B; }
+body.shipweek .btn.big { font-size: 1.2em; padding: 14px 26px; min-height: 68px; }
+body.shipweek .top-tools { margin-left: auto; display: flex; gap: 6px; }
+body.shipweek #app { display: grid; grid-template-columns: minmax(340px, 30%) 1fr; gap: 20px; padding: 20px; max-width: 2200px; margin: 0 auto; }
+@media (max-width: 1000px) { body.shipweek #app { grid-template-columns: 1fr; } }
+body.shipweek .card { background: #FFF8E8; border-radius: 24px; box-shadow: 0 18px 36px -14px rgba(59,42,26,.35); padding: 18px 20px; margin-bottom: 18px; border: 3px solid #DCC596; }
+body.shipweek .story .scene { height: 210px; border-radius: 18px; overflow: hidden; margin: -4px -4px 12px; }
+body.shipweek .story .scene img { width: 100%; height: 100%; object-fit: cover; display: block; animation: swIdleBob 4s ease-in-out infinite; }
+@keyframes swIdleBob { 50% { transform: translateY(-4px); } }
+body.shipweek .who { display: flex; gap: 12px; align-items: flex-start; margin: 10px 0; }
+body.shipweek .who .face { flex: 0 0 76px; width: 76px; height: 76px; border-radius: 50%; overflow: hidden; border: 3px solid #C99A3B; background: radial-gradient(circle at 50% 70%, #FBEFD6, #F3E2C0); }
+body.shipweek .who .face img { width: 100%; height: 100%; object-fit: cover; }
+body.shipweek .who .bubble { background: #FFFFFF; border: 2px solid #DCC596; border-radius: 16px; padding: 10px 14px; line-height: 1.4; font-weight: 700; }
+body.shipweek .who.inky .bubble { background: #3B2A1A; color: #FFF8E8; border-color: #3B2A1A; }
+body.shipweek .who .name { font-size: .78em; font-weight: 900; color: #0F5257; text-transform: uppercase; letter-spacing: .6px; margin-bottom: 2px; }
+body.shipweek .who.inky .name { color: #5A4330; }
+body.shipweek .row { display: flex; gap: 10px; flex-wrap: wrap; }
+body.shipweek .hero h3, body.shipweek .lesson-info h3 { margin: 0 0 10px; font-size: 1.05em; }
+body.shipweek .letters { display: flex; gap: 10px; justify-content: center; }
+body.shipweek .letter { width: 22%; aspect-ratio: 1; border-radius: 18px; display: grid; place-items: center; font-size: 2.6em; font-weight: 900; background: #F3E2C0; color: transparent; position: relative; border: 3px dashed #C99A3B; cursor: pointer; user-select: none; }
+body.shipweek .letter::before { content: '?'; color: #7A6248; position: absolute; }
+body.shipweek .letter.won { background: #F4B860; color: #3B2A1A; border: 3px solid #8A5A1E; animation: swPop .6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+body.shipweek .letter.won::before { content: ''; }
+@keyframes swPop { 40% { transform: scale(1.25) rotate(-6deg); } }
+body.shipweek .hero .note { font-size: .82em; color: #5A4330; text-align: center; margin-top: 8px; font-weight: 700; }
+body.shipweek .lesson-info .kase { font-size: 1.35em; font-weight: 900; color: #0F5257; }
+body.shipweek .lesson-info .meta { color: #5A4330; font-weight: 700; margin: 4px 0 10px; }
+body.shipweek .lesson-info .tag { display: inline-block; background: #FFFFFF; border: 2px solid #DCC596; border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: .85em; margin: 2px 4px 2px 0; }
+body.shipweek #steps .lesson-head { margin: 0 0 12px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+body.shipweek #steps .lesson-head h2 { margin: 0; font-size: 1.6em; color: #3B2A1A; }
+body.shipweek #steps .lesson-head .sum { font-weight: 800; color: #5A4330; }
+body.shipweek .step { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: start; background: #FFF8E8; border-radius: 24px; padding: 14px 18px; margin-bottom: 12px; box-shadow: 0 8px 20px -10px rgba(59,42,26,.28); border: 3px solid #DCC596; }
+body.shipweek .step.cur { border-color: #C99A3B; box-shadow: 0 0 0 4px #F4B860, 0 18px 36px -14px rgba(59,42,26,.35); }
+body.shipweek .step.done { opacity: .6; }
+body.shipweek .step .num { width: 64px; height: 64px; border-radius: 50%; background: #1F8A8A; color: #FFFFFF; display: grid; place-items: center; font-size: 1.6em; font-weight: 900; border-bottom: 5px solid #0F5257; cursor: pointer; }
+body.shipweek .step.cur .num { background: #F08A5D; border-bottom-color: #9E4A2A; }
+body.shipweek .step.done .num { background: #0F5257; }
+body.shipweek .step .t { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; cursor: pointer; }
+body.shipweek .step .t b { font-size: 1.2em; }
+body.shipweek .step .min { background: #F3E2C0; border-radius: 999px; padding: 3px 12px; font-weight: 900; font-size: .85em; }
+body.shipweek .step .do { margin: 6px 0 4px; line-height: 1.45; font-weight: 600; }
+body.shipweek .step .out { font-size: .88em; color: #5A4330; font-weight: 700; }
+body.shipweek .step .tip { font-size: .92em; background: #FBEFD6; border: 2px solid #DCC596; border-radius: 12px; padding: 6px 10px; margin: 6px 0; font-weight: 700; display: inline-block; }
+body.shipweek .step .row { margin-top: 10px; }
+body.shipweek .next-row { display: flex; justify-content: flex-end; gap: 10px; margin: 6px 0 30px; }
+body.shipweek #timerPill { position: fixed; top: 92px; right: 22px; z-index: 40; background: #1F8A8A; color: #FFFFFF; border-radius: 999px; padding: 10px 22px; font-weight: 900; font-size: 1.6em; border-bottom: 5px solid #0F5257; cursor: pointer; }
+body.shipweek #timerPill.low { background: #F08A5D; border-bottom-color: #9E4A2A; animation: swPulse 1s infinite; }
+@keyframes swPulse { 50% { transform: scale(1.06); } }
+body.shipweek #tool { position: fixed; inset: 0; z-index: 50; background: rgba(243,226,192,.92); display: flex; flex-direction: column; padding: 18px; }
+body.shipweek .tool-head { display: flex; align-items: center; gap: 12px; background: #FFF8E8; border-radius: 20px 20px 0 0; padding: 10px 16px; border: 3px solid #DCC596; border-bottom: 3px solid #C99A3B; }
+body.shipweek .tool-title { font-size: 1.5em; font-weight: 900; flex: 1; }
+body.shipweek .tool-head-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+body.shipweek .tool-body { flex: 1; overflow: auto; background: #FFF8E8; border: 3px solid #DCC596; border-top: 0; border-radius: 0 0 20px 20px; padding: 22px; }
+body.shipweek .wgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+body.shipweek .wcard { background: #FFFFFF; border-radius: 22px; overflow: hidden; border: 3px solid #DCC596; cursor: pointer; user-select: none; display: flex; flex-direction: column; min-height: 150px; }
+body.shipweek .wcard .pic { flex: 0 0 65%; min-height: 170px; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 85%, #F3E2C0 0 35%, #FFFFFF 36%); }
+body.shipweek .wcard .pic img { max-width: 82%; max-height: 160px; animation: swIdleBob 3.4s ease-in-out infinite; }
+body.shipweek .wcard .tray { flex: 1; background: #FFF8E8; border-top: 2px solid #DCC596; padding: 10px 8px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+body.shipweek .wcard .wd { font-size: 2.2em; font-weight: 900; letter-spacing: 3px; }
+body.shipweek .wcard .wd .gap { display: inline-block; min-width: .7em; border-bottom: 5px solid #F08A5D; color: transparent; margin: 0 2px; }
+body.shipweek .wcard .wd .gap.show { color: #F08A5D; }
+body.shipweek .wcard.hide .wd { visibility: hidden; }
+body.shipweek .wcard.revealed { border-color: #1F8A8A; }
+body.shipweek .wcard .n { font-size: .85em; font-weight: 900; color: #5A4330; }
+body.shipweek .list { display: flex; flex-direction: column; gap: 14px; max-width: 1400px; margin: 0 auto; }
+body.shipweek .li { background: #FFFFFF; border: 3px solid #DCC596; border-radius: 20px; padding: 16px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+body.shipweek .li .k { width: 56px; height: 56px; border-radius: 50%; background: #1F8A8A; color: #FFFFFF; display: grid; place-items: center; font-weight: 900; font-size: 1.4em; flex: 0 0 auto; }
+body.shipweek .li .s { font-size: 1.7em; font-weight: 800; flex: 1; min-width: 300px; }
+body.shipweek .li .s .blank { display: inline-block; min-width: 4em; border-bottom: 4px solid #F08A5D; text-align: center; color: #F08A5D; }
+body.shipweek .li .q { font-size: 1.7em; font-weight: 900; }
+body.shipweek .li .a { font-size: 1.6em; font-weight: 800; color: #0F5257; flex-basis: 100%; padding-left: 72px; }
+body.shipweek .chipbank, body.shipweek .answerline { display: flex; flex-wrap: wrap; gap: 10px; min-height: 72px; align-items: center; flex-basis: 100%; padding-left: 72px; }
+body.shipweek .answerline { border-bottom: 4px dashed #DCC596; padding-bottom: 8px; }
+body.shipweek .wchip { background: #F4B860; border-color: #C99A3B; border-bottom-color: #8A5A1E; font-size: 1.6em; }
+body.shipweek .answerline .wchip { background: #E3F1EE; border-color: #1F8A8A; border-bottom-color: #0F5257; }
+body.shipweek .li.ok { border-color: #1F8A8A; box-shadow: 0 0 0 4px #1F8A8A; }
+body.shipweek .li.bad { border-color: #F08A5D; box-shadow: 0 0 0 4px #F08A5D; }
+body.shipweek .readtext { font-size: 2em; line-height: 1.55; font-weight: 700; background: #FFFFFF; border: 3px solid #DCC596; border-radius: 20px; padding: 22px 28px; max-width: 1400px; margin: 0 auto 18px; }
+body.shipweek .tf { display: flex; gap: 10px; }
+body.shipweek .tf .btn { min-width: 110px; justify-content: center; font-size: 1.3em; }
+body.shipweek .tf .btn.right { background: #1F8A8A; color: #FFFFFF; border-bottom-color: #0F5257; }
+body.shipweek .tf .btn.wrong { background: #F08A5D; color: #FFFFFF; border-bottom-color: #9E4A2A; }
+body.shipweek .center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; min-height: 60vh; text-align: center; }
+body.shipweek .huge { font-size: clamp(90px, 16vw, 300px); font-weight: 900; line-height: 1; color: #0F5257; }
+body.shipweek .flagimg { height: 34vh; border-radius: 14px; border: 4px solid #DCC596; }
+body.shipweek .say { font-size: 2.4em; font-weight: 900; }
+body.shipweek .say.answer { color: #0F5257; }
+body.shipweek .hist { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 1200px; }
+body.shipweek .hist span { background: #FFFFFF; border: 2px solid #DCC596; border-radius: 12px; padding: 6px 12px; font-weight: 900; font-size: 1.3em; }
+body.shipweek .examgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 1500px; margin: 0 auto; }
+@media (max-width: 900px) { body.shipweek .examgrid { grid-template-columns: 1fr; } }
+body.shipweek .part { background: #FFFFFF; border-radius: 22px; padding: 18px; border: 3px solid #DCC596; border-top: 10px solid #1F8A8A; }
+body.shipweek .part .p { font-size: 2.6em; font-weight: 900; color: #0F5257; }
+body.shipweek .part .nm { font-size: 1.5em; font-weight: 900; }
+body.shipweek .part .tk { font-size: 1.1em; font-weight: 700; margin: 6px 0; }
+body.shipweek .part .pts { font-weight: 900; color: #F08A5D; font-size: 1.2em; }
+body.shipweek .rule { text-align: center; font-size: 1.9em; font-weight: 900; margin: 22px auto 0; background: #F4B860; border-radius: 20px; padding: 14px 20px; max-width: 1300px; border-bottom: 5px solid #C99A3B; }
+body.shipweek .slip { background: #FFFFFF; border: 3px solid #DCC596; border-radius: 22px; padding: 22px 28px; font-size: 1.9em; font-weight: 800; max-width: 1300px; margin: 0 auto; line-height: 1.6; }
+body.shipweek .chest { max-height: 40vh; cursor: pointer; }
+body.shipweek .chest.open { animation: swChest 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+@keyframes swChest { 30% { transform: scale(1.15) rotate(-6deg); } 60% { transform: scale(1.1) rotate(6deg); } 100% { transform: scale(1.2); } }
+body.shipweek #game { position: fixed; inset: 0; z-index: 60; background: #F3E2C0; display: flex; flex-direction: column; }
+body.shipweek .game-bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: #FFF8E8; border-bottom: 3px solid #C99A3B; }
+body.shipweek .game-title { flex: 1; font-weight: 900; font-size: 1.1em; }
+body.shipweek #gameFrame { flex: 1; width: 100%; border: 0; background: #FFFFFF; }
+body.shipweek #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 90; }
+body.shipweek .toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 95; background: #1F8A8A; color: #FFFFFF; padding: 14px 24px; border-radius: 18px; font-weight: 900; font-size: 1.2em; border-bottom: 5px solid #0F5257; }
+
+/* Ship Week printables (exam-week/print.html) */
+body.shipweek-print { margin: 0; background: #F3E2C0; color: #3B2A1A; font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif; }
+body.shipweek-print * { box-sizing: border-box; }
+body.shipweek-print .bar { position: sticky; top: 0; background: #FFF8E8; border-bottom: 3px solid #C99A3B; padding: 10px 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; z-index: 5; }
+body.shipweek-print .bar button { font: inherit; font-weight: 800; border: 2px solid #DCC596; border-bottom: 5px solid #C99A3B; background: #FFF8E8; border-radius: 14px; padding: 8px 14px; min-height: 56px; cursor: pointer; }
+body.shipweek-print .bar button.on { background: #1F8A8A; color: #FFFFFF; border-color: #0F5257; }
+body.shipweek-print .bar .print { background: #F4B860; border-bottom-color: #8A5A1E; margin-left: auto; }
+body.shipweek-print .sheet { width: 190mm; min-height: 277mm; margin: 12px auto; background: #FFFFFF; padding: 8mm; page-break-after: always; }
+@media print { body.shipweek-print { background: #FFFFFF; } body.shipweek-print .bar { display: none; } body.shipweek-print .sheet { margin: 0; width: auto; min-height: auto; padding: 0; } }
+body.shipweek-print h1 { margin: 0 0 4px; font-size: 26px; } body.shipweek-print h2 { margin: 0 0 6px; font-size: 20px; }
+body.shipweek-print .sub { color: #5A4330; font-weight: 700; margin-bottom: 8px; }
+body.shipweek-print .line { border-bottom: 2px solid #7A6248; height: 28px; }
+body.shipweek-print .name { display: flex; gap: 20px; font-weight: 800; margin: 8px 0 10px; } body.shipweek-print .name span { flex: 1; border-bottom: 2px solid #7A6248; }
+body.shipweek-print .pp { border: 4px double #1F8A8A; border-radius: 14px; padding: 10px; }
+body.shipweek-print .pp-head { display: flex; align-items: center; gap: 12px; } body.shipweek-print .pp-head img { width: 64px; height: 64px; object-fit: contain; }
+body.shipweek-print .units { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+body.shipweek-print .unit { border: 2px solid #DCC596; border-radius: 10px; padding: 6px 8px; }
+body.shipweek-print .unit h3 { margin: 0 0 4px; font-size: 13px; color: #0F5257; }
+body.shipweek-print .w { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; height: 26px; }
+body.shipweek-print .w img { width: 24px; height: 24px; object-fit: contain; } body.shipweek-print .w .t { flex: 1; } body.shipweek-print .w .g { color: #8A5A1E; font-size: 11px; }
+body.shipweek-print .stamp { width: 21px; height: 21px; border: 2px dashed #C99A3B; border-radius: 50%; }
+body.shipweek-print .nm { border: 3px solid #3B2A1A; border-radius: 14px; padding: 10px 12px; height: 132mm; margin-bottom: 6mm; display: flex; flex-direction: column; }
+body.shipweek-print .nm-row { display: grid; grid-template-columns: 30mm 1fr 1fr 1fr; gap: 6px; align-items: end; font-weight: 800; font-size: 17px; margin: 3px 0; }
+body.shipweek-print .nm-row .line { height: 22px; }
+body.shipweek-print .seal { margin-left: auto; width: 34mm; height: 22mm; border: 2px dashed #C99A3B; border-radius: 10px; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #8A5A1E; text-align: center; }
+body.shipweek-print .slips { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+body.shipweek-print .slip { border: 2px dashed #7A6248; border-radius: 10px; padding: 8px 10px; height: 62mm; font-weight: 800; }
+body.shipweek-print .slip .line { height: 24px; }
+body.shipweek-print .letter { font-size: 22px; line-height: 1.55; display: flex; gap: 14px; align-items: flex-start; }
+body.shipweek-print .letter img { width: 110px; height: 110px; object-fit: cover; border-radius: 50%; border: 3px solid #C99A3B; }
+body.shipweek-print .letter .from { font-weight: 900; color: #0F5257; margin-top: 8px; }
+body.shipweek-print .letter.inky { background: #3B2A1A; color: #FFF8E8; padding: 16px 20px; border-radius: 16px; margin-top: 18px; }
+body.shipweek-print .letter.inky .from { color: #F4B860; }
+body.shipweek-print .clue { display: grid; place-items: center; height: 265mm; font-size: 200mm; font-weight: 900; color: #F4B860; -webkit-text-stroke: 4px #C99A3B; }
+
+/* ═══════════════════════════════════════════════════════════════
+   Tour Polish + Smartboard Full-Width Upgrade (29 Nov 2026)
+   ═══════════════════════════════════════════════════════════════ */
+/* Games: unclip search box & warm filter pill borders */
+html:not(#_b) body .cm-search {
+  max-width: none !important;
+  width: min(100%, 480px) !important;
+}
+html:not(#_b) body .cm-search input,
+html:not(#_b) body #cm-q {
+  width: 100% !important;
+  max-width: none !important;
+  border-color: #DFC48D !important;
+  background: #FFFDF7 !important;
+  color: #3B2A1A !important;
+}
+html:not(#_b) body .cm-filters button:not(.on):not(.active),
+html:not(#_b) body .cm-pills button:not(.on):not(.active),
+html:not(#_b) body .cm-cat:not(.on):not(.active) {
+  border-color: #DFC48D !important;
+  color: #3B2A1A !important;
+  background: #FFFDF7 !important;
+}
+
+/* Library: crisp Lantern Teal active sub-filter pill ("All Items", etc.) */
+html:not(#_b) body .ls-kinds button.on,
+html:not(#_b) body .ls-kinds button.active,
+html:not(#_b) body .ls-kinds .ls-k.on {
+  background: #1F8A8A !important;
+  color: #FFFFFF !important;
+  border-color: #0F5257 !important;
+  font-weight: 800 !important;
+}
+
+/* Pupils directory: replace old purple/obsidian pills with warm Lantern badges */
+html:not(#_b) body .student-card .evolution-stage-badge,
+html:not(#_b) body .student-card .monster-stage-badge,
+html:not(#_b) body .student-card [class*="stage-badge"],
+html:not(#_b) body .student-card [class*="stage-pill"] {
+  background: #FFF2CC !important;
+  color: #5C3A06 !important;
+  border: 2px solid #D9AE57 !important;
+  box-shadow: 0 3px 8px rgba(59, 42, 26, .12) !important;
+}
+html:not(#_b) body .student-card .role-badge,
+html:not(#_b) body .student-card [class*="student-role"],
+html:not(#_b) body .student-card [class*="role-pill"] {
+  background: #E4F4F1 !important;
+  color: #0F5257 !important;
+  border: 1.5px solid #9AD0C8 !important;
+}
+
+/* Smartboard Full-Width Pages (>= 1600px): eliminate 350px empty side walls */
+@media (min-width: 1600px) {
+  html:not(#_b) body.eaa-sheet #app-view-container > *,
+  html:not(#_b) body.eaa-sheet .today-wrap,
+  html:not(#_b) body.eaa-sheet .cm-page,
+  html:not(#_b) body.eaa-sheet .cs-studio-wrap,
+  html:not(#_b) body.eaa-sheet .ls,
+  html:not(#_b) body.eaa-sheet .students-directory,
+  html:not(#_b) body.eaa-sheet .view-container,
+  html:not(#_b) body.eaa-sheet .page-container {
+    max-width: 1680px !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  html:not(#_b) body.eaa-sheet .students-grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
+    gap: 18px !important;
+  }
+  html:not(#_b) body.eaa-sheet .ls-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+  }
+}

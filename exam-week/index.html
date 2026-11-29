@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Captain Coral's Ship · Word Agents Week</title>
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="../css/lantern-platform.css?v=20261129sw">
+</head>
+<body class="shipweek">
+
+  <header id="top">
+    <div class="brand">
+      <div>
+        <div class="brand-t">Captain Coral's Ship</div>
+        <div class="brand-s">Word Agents Week · 30 Nov – 4 Dec</div>
+      </div>
+    </div>
+    <nav class="chips" id="classChips" aria-label="Class"></nav>
+    <nav class="chips days" id="dayChips" aria-label="Day"></nav>
+    <nav class="chips" id="lessonChips" aria-label="Lesson"></nav>
+    <div class="top-tools">
+      <button type="button" class="tbtn hidden" id="btnMusic" title="Sea music on / off">🎵 Music</button>
+      <button type="button" class="tbtn" id="btnPrint" title="Printables">🖨️</button>
+      <button type="button" class="tbtn" id="btnFull" title="Full screen">⛶</button>
+      <button type="button" class="tbtn gold" id="btnIsland" title="Back to the island">🏝️ Island</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <aside id="side">
+      <section class="card story" id="storyCard"></section>
+      <section class="card hero" id="heroCard"></section>
+      <section class="card lesson-info" id="lessonCard"></section>
+    </aside>
+    <section id="steps" aria-label="Lesson steps"></section>
+  </main>
+
+  <div id="timerPill" class="hidden" role="timer" aria-live="polite"></div>
+
+  <div id="tool" class="hidden" role="dialog" aria-modal="true">
+    <div class="tool-head">
+      <div class="tool-title" id="toolTitle"></div>
+      <div class="tool-head-btns" id="toolHeadBtns"></div>
+      <button type="button" class="tbtn" id="toolClose" title="Close">✕</button>
+    </div>
+    <div class="tool-body" id="toolBody"></div>
+  </div>
+
+  <div id="game" class="hidden">
+    <div class="game-bar">
+      <button type="button" class="tbtn gold" id="gameBack">⚓ Back to the ship</button>
+      <div class="game-title" id="gameTitle"></div>
+      <a class="tbtn" id="gameNewTab" target="_blank" rel="noopener">Open in new tab ↗</a>
+    </div>
+    <iframe id="gameFrame" title="Game" allow="autoplay; fullscreen; microphone"></iframe>
+  </div>
+
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="../js/audio.js"></script>
+  <script src="data.js?v=20261129b"></script>
+  <script src="ship-week.js?v=20261129b"></script>
+</body>
+</html>
