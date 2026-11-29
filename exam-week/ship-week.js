@@ -12,26 +12,39 @@
   function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
 
-  /* ---------- state ---------- */
-  function todayId() {
-    var t = new Date(), iso = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
-    var hit = D.DAYS.filter(function (d) { return d.date === iso; })[0];
-    if (hit) return hit.id;
-    return iso < D.DAYS[0].date ? 'mon' : 'fri';
+  /* ---------- state: class + lesson 1-7 (each class has its own 7 lessons this week, D.SCHEDULE) ---------- */
+  function dateOf(dayId) { var d = D.DAYS.filter(function (x) { return x.id === dayId; })[0]; return d ? d.date : ''; }
+  function slotMs(slot) { var p = dateOf(slot[0]).split('-'), t = slot[1].split(':'); return new Date(+p[0], +p[1] - 1, +p[2], +t[0], +t[1]).getTime(); }
+  function slotOf(clsId, n) { var s = D.SCHEDULE[clsId]; return s ? s[n - 1] : null; }
+  /* the lesson running now (from 10 min before to 40 min after the start), in any class */
+  function lessonNow() {
+    var now = Date.now(), hit = null;
+    Object.keys(D.SCHEDULE).forEach(function (c) { D.SCHEDULE[c].forEach(function (sl, i) { var t = slotMs(sl); if (now >= t - 600000 && now <= t + 2400000) hit = { cls: c, lesson: i + 1 }; }); });
+    return hit;
+  }
+  /* this class's next lesson (or the last one when the week is over) */
+  function nextLesson(clsId) {
+    var s = D.SCHEDULE[clsId] || [], now = Date.now();
+    for (var i = 0; i < s.length; i++) if (slotMs(s[i]) + 2400000 >= now) return i + 1;
+    return s.length || 1;
   }
   var qs = new URLSearchParams(location.search);
   var st = load(ST_KEY, {});
+  var live = lessonNow();
+  var startCls = qs.get('class') || (live && live.cls) || st.cls || 'class-3a';
   var state = {
-    cls: qs.get('class') || st.cls || 'class-3a',
-    day: qs.get('day') || (st.dayDate === new Date().toDateString() && st.day) || todayId(),
-    lesson: +(qs.get('lesson') || st.lesson || 1),
+    cls: startCls,
+    lesson: +(qs.get('lesson') || (live && live.cls === startCls && live.lesson) || nextLesson(startCls) || 1),
     step: 0
   };
-  if (st.day === state.day && st.cls === state.cls && st.lesson === state.lesson) state.step = st.step || 0;
-  function persist() { save(ST_KEY, { cls: state.cls, day: state.day, lesson: state.lesson, step: state.step, dayDate: new Date().toDateString() }); }
+  if (!(state.lesson >= 1 && state.lesson <= 7)) state.lesson = 1;
+  if (st.cls === state.cls && st.lesson === state.lesson) state.step = st.step || 0;
+  function persist() { save(ST_KEY, { cls: state.cls, lesson: state.lesson, step: state.step }); }
+  function storyDay() { return D.STORY_FOR[state.lesson - 1] || 'mon'; }
+  function slotLabel(n) { var sl = slotOf(state.cls, n); if (!sl) return ''; var d = D.DAYS.filter(function (x) { return x.id === sl[0]; })[0]; return (d ? d.short : sl[0]) + ' ' + sl[1]; }
   function cls() { return D.CLASSES.filter(function (c) { return c.id === state.cls; })[0] || D.CLASSES[0]; }
   function grade() { return cls().grade; }
-  function lessonObj() { return D.LESSONS[grade()][state.day][state.lesson - 1]; }
+  function lessonObj() { return D.LESSONS[grade()][state.lesson - 1]; }
   function wordObj(w) { return D.WORDS[grade()].filter(function (x) { return x.w === w; })[0] || { w: w }; }
 
   /* ---------- media (Gemini files are optional) ---------- */
@@ -126,7 +139,7 @@
   function slug(w) { return String(w).toLowerCase().replace(/[^a-z0-9]+/g, '-'); }
 
   function renderStory() {
-    var s = D.STORY[state.day];
+    var s = D.STORY[storyDay()];
     var el = $('#storyCard');
     el.innerHTML =
       '<div class="scene hidden" id="scene"></div>' +
@@ -140,7 +153,7 @@
     $('#stopMsg').onclick = function () { stopVoice(); var v = document.querySelector('#tool video'); if (v) v.pause(); duck(false); };
   }
   function playMessage() {
-    var s = D.STORY[state.day], day = state.day;
+    var day = storyDay(), s = D.STORY[day];
     function voices() {
       duck(true);
       // Gemini voice files; until they exist, the narrator voice reads both lines (no fake character voices)
@@ -176,19 +189,19 @@
   function renderLessonCard() {
     var l = lessonObj(), g = grade();
     var unitName = (l.unit && D.UNIT_NAMES[g][l.unit]) || (l.unit === 'all' ? 'Units 1–5 + MEB' : '');
-    var night = D.NIGHTS[g][['mon', 'tue', 'wed', 'thu'].indexOf(state.day)];
+    var night = D.NIGHTS[g][[1, 2, 3, 5].indexOf(state.lesson)];
     $('#lessonCard').innerHTML =
       '<div class="kase">' + esc(l.kase) + '</div>' +
       '<div class="meta">' + esc(unitName) + ' · ' + esc(l.pages) + '</div>' +
-      '<div><span class="tag">Grade ' + g + '</span><span class="tag">' + esc(cls().name) + '</span><span class="tag">Lesson ' + state.lesson + ' of 2</span></div>' +
-      (night && state.lesson === 2 ? '<div class="meta" style="margin-top:10px">🌙 Night Mission tonight: <b>' + esc(night.words.join(', ')) + '</b> + “' + esc(night.frame) + '”</div>' : '') +
+      '<div><span class="tag">Grade ' + g + '</span><span class="tag">' + esc(cls().name) + '</span><span class="tag">Lesson ' + state.lesson + ' of 7 · ' + esc(slotLabel(state.lesson)) + '</span></div>' +
+      (night ? '<div class="meta" style="margin-top:10px">🌙 Night Mission tonight: <b>' + esc(night.words.join(', ')) + '</b> + “' + esc(night.frame) + '”</div>' : '') +
       '<div class="row" style="margin-top:10px"><button class="btn ghost" id="openBank">🔤 All 40 words</button><button class="btn ghost" id="openMap">🗺️ Exam map</button></div>';
     $('#openBank').onclick = function () { toolWords('Word Bank · all 40 words', D.WORDS[g].map(function (x) { return x.w; }), { mode: 'show', filters: true }); };
     $('#openMap').onclick = toolMap;
   }
 
   var doneMap = load(DONE_KEY, {});
-  function doneKey(i) { return state.cls + '|' + state.day + '|' + state.lesson + '|' + i; }
+  function doneKey(i) { return state.cls + '|L' + state.lesson + '|' + i; }
 
   function primaryBtn(s, i) {
     var b = [];
@@ -217,7 +230,7 @@
   function renderSteps() {
     var l = lessonObj();
     var total = l.steps.reduce(function (a, s) { return a + s.min; }, 0);
-    var h = '<div class="lesson-head"><h2>' + esc(D.DAYS.filter(function (d) { return d.id === state.day; })[0].name) + ' · Lesson ' + state.lesson + ': ' + esc(l.title) + '</h2><span class="sum">' + l.steps.length + ' steps · ' + total + ' min</span></div>';
+    var h = '<div class="lesson-head"><h2>Lesson ' + state.lesson + ' · ' + esc(slotLabel(state.lesson)) + ': ' + esc(l.title) + '</h2><span class="sum">' + l.steps.length + ' steps · ' + total + ' min</span></div>';
     l.steps.forEach(function (s, i) {
       var cur = i === state.step, done = !!doneMap[doneKey(i)];
       h += '<article class="step' + (cur ? ' cur' : '') + (done ? ' done' : '') + '" data-i="' + i + '">' +
@@ -228,7 +241,7 @@
         '<div class="out">🎯 ' + esc(s.out) + '</div>' +
         '<div class="row">' + primaryBtn(s, i) + '</div></div></article>';
     });
-    h += '<div class="next-row">' + (state.lesson === 1 ? '<button class="btn gold big" id="toL2">Lesson 2 ▶</button>' : '') + '</div>';
+    h += '<div class="next-row">' + (state.lesson < 7 ? '<button class="btn gold big" id="toL2">Lesson ' + (state.lesson + 1) + ' ▶</button>' : '') + '</div>';
     var el = $('#steps'); el.innerHTML = h;
     el.querySelectorAll('.step').forEach(function (card) {
       var i = +card.getAttribute('data-i'), s = l.steps[i];
@@ -236,7 +249,7 @@
         b.onclick = function (ev) { ev.stopPropagation(); act(b.getAttribute('data-act'), s, i); };
       });
     });
-    var n = $('#toL2'); if (n) n.onclick = function () { state.lesson = 2; state.step = 0; persist(); renderAll(); scrollTo({ top: 0, behavior: 'smooth' }); };
+    var n = $('#toL2'); if (n) n.onclick = function () { state.lesson += 1; state.step = 0; persist(); renderAll(); scrollTo({ top: 0, behavior: 'smooth' }); };
   }
   function selectStep(i) { state.step = i; persist(); renderSteps(); }
 
@@ -273,11 +286,14 @@
 
   function renderChips() {
     $('#classChips').innerHTML = D.CLASSES.map(function (c) { return '<button class="chip' + (c.id === state.cls ? ' on' : '') + '" data-c="' + c.id + '">' + c.name + '</button>'; }).join('');
-    var tid = todayId();
-    $('#dayChips').innerHTML = D.DAYS.map(function (d) { return '<button class="chip' + (d.id === state.day ? ' on' : '') + (d.id === tid ? ' today' : '') + '" data-d="' + d.id + '">' + d.short + '</button>'; }).join('');
-    $('#lessonChips').innerHTML = [1, 2].map(function (n) { return '<button class="chip' + (n === state.lesson ? ' on' : '') + '" data-l="' + n + '">Lesson ' + n + '</button>'; }).join('');
-    document.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { state.cls = b.getAttribute('data-c'); state.step = 0; persist(); renderAll(); }; });
-    document.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { state.day = b.getAttribute('data-d'); state.step = 0; persist(); renderAll(); }; });
+    var nowL = lessonNow();
+    $('#dayChips').innerHTML = '';
+    $('#lessonChips').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(function (n) {
+      var lab = n <= 5 ? 'L' + n : n === 6 ? '📝 Exam' : '🎤 Speak';
+      var isNow = nowL && nowL.cls === state.cls && nowL.lesson === n;
+      return '<button class="chip' + (n === state.lesson ? ' on' : '') + (isNow ? ' today' : '') + '" data-l="' + n + '" title="' + esc(slotLabel(n)) + '">' + lab + '<small style="display:block;font-size:.7em;opacity:.8">' + esc(slotLabel(n)) + '</small></button>';
+    }).join('');
+    document.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { state.cls = b.getAttribute('data-c'); state.lesson = nextLesson(state.cls); state.step = 0; persist(); renderAll(); }; });
     document.querySelectorAll('[data-l]').forEach(function (b) { b.onclick = function () { state.lesson = +b.getAttribute('data-l'); state.step = 0; persist(); renderAll(); }; });
   }
   function renderAll() { renderChips(); renderStory(); renderHero(); renderLessonCard(); renderSteps(); }
