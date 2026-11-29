@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ship Week · Printables</title>
+  <link rel="stylesheet" href="../css/lantern-platform.css?v=20261129sw">
+</head>
+<body class="shipweek-print">
+  <div class="bar" id="bar"></div>
+  <div id="out"></div>
+  <script src="data.js?v=20261129b"></script>
+  <script>
+  (function () {
+    var D = window.SHIP_WEEK, qs = new URLSearchParams(location.search);
+    var g = +(qs.get('grade') || 3), doc = qs.get('doc') || 'passport';
+    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var DOCS = [['passport', '🛂 Word Passport'], ['missions', '🌙 Night Missions'], ['slips', '📨 Agent Report slips'], ['letters', '✉️ Story letters'], ['clues', '🗝️ Clue cards H-E-R-O']];
+    document.getElementById('bar').innerHTML = '<b>Printables</b>' +
+      [3, 4].map(function (n) { return '<button data-g="' + n + '" class="' + (n === g ? 'on' : '') + '">Grade ' + n + '</button>'; }).join('') +
+      DOCS.map(function (d) { return '<button data-d="' + d[0] + '" class="' + (d[0] === doc ? 'on' : '') + '">' + d[1] + '</button>'; }).join('') +
+      '<button class="print" onclick="print()">🖨️ Print</button>';
+    document.getElementById('bar').onclick = function (e) {
+      var b = e.target.closest('button'); if (!b || b.classList.contains('print')) return;
+      if (b.dataset.g) g = +b.dataset.g; if (b.dataset.d) doc = b.dataset.d;
+      history.replaceState(null, '', '?grade=' + g + '&doc=' + doc); location.reload();
+    };
+    var out = document.getElementById('out'), h = '';
+    var unitName = function (u) { return D.UNIT_NAMES[g][u]; };
+    var slug = function (w) { return String(w).toLowerCase().replace(/[^a-z0-9]+/g, '-'); };
+    var pic = function (path, alt) { return '<img src="' + path + '" alt="' + esc(alt || '') + '" onerror="this.remove()">'; };
+
+    if (doc === 'passport') {
+      var units = [1, 2, 3, 4, 5, 'M'];
+      h += '<div class="sheet"><div class="pp"><div class="pp-head">' + pic('media/captain.webp', 'Captain Coral') + '<div><h1>Word Agent Passport</h1><div class="sub">Captain Coral\'s Ship · Grade ' + g + ' · Get a stamp for every word you spell right!</div></div></div>' +
+        '<div class="name">Agent: <span></span> Class: <span style="flex:.4"></span></div><div class="units">' +
+        units.map(function (u) {
+          return '<div class="unit"><h3>' + esc(unitName(u)) + '</h3>' + D.WORDS[g].filter(function (x) { return x.u === u; }).map(function (x) {
+            return '<div class="w">' + pic('media/words/' + slug(x.w) + '.webp', x.w) + '<span class="t">' + esc(x.w) + (x.gold ? ' <span class="g">Gold</span>' : '') + '</span><span class="stamp"></span><span class="stamp"></span><span class="stamp"></span></div>';
+          }).join('') + '</div>';
+        }).join('') + '</div><div class="sub" style="margin-top:8px">All Friday spelling words come from this passport. 3 stamps = you know it! Gold words are bonus words.</div></div></div>';
+    }
+    if (doc === 'missions') {
+      var nights = D.NIGHTS[g];
+      for (var p = 0; p < nights.length; p += 2) {
+        h += '<div class="sheet">' + nights.slice(p, p + 2).map(function (n, k) {
+          return '<div class="nm"><h2>Night Mission ' + (p + k + 1) + ' · ' + n.day + '</h2><div class="sub">Agent: ____________ · Look · Say · Cover · Write · Check — write each word 3 times.</div>' +
+            n.words.map(function (w) { return '<div class="nm-row"><span>' + esc(w) + '</span><div class="line"></div><div class="line"></div><div class="line"></div></div>'; }).join('') +
+            '<div style="margin-top:8px;font-weight:800">Write a full sentence: ' + esc(n.frame) + '</div><div class="line" style="margin-top:6px"></div>' +
+            '<div style="display:flex;align-items:end;margin-top:auto"><div style="font-weight:700;font-size:13px">Parent: please check the spelling and sign the agent seal. Thank you!</div><div class="seal">Agent seal<br>(parent signature)</div></div></div>';
+        }).join('') + '</div>';
+      }
+    }
+    if (doc === 'slips') {
+      h += '<div class="sheet"><div class="slips">' + Array(8).join('.').split('.').map(function () {
+        return '<div class="slip">Agent Report · Name: ____________<div style="margin-top:6px">1.</div><div class="line"></div>2.<div class="line"></div>3.<div class="line"></div>Sentence:<div class="line"></div><div class="line"></div></div>';
+      }).join('') + '</div></div>';
+    }
+    if (doc === 'letters') {
+      D.DAYS.forEach(function (d) {
+        var s = D.STORY[d.id];
+        h += '<div class="sheet"><h1>' + d.name + ' · Message from the Golden Quill</h1><div class="letter">' + pic('media/captain.webp', 'Captain Coral') + '<div><p>' + esc(s.captain) + '</p><div class="from">— Captain Coral</div></div></div>' +
+          '<div class="letter inky">' + pic('media/inky.webp', 'Inky') + '<div><p>' + esc(s.inky) + '</p><div class="from">— Inky the Word Thief</div></div></div>' +
+          (s.goodbye ? '<div class="letter inky"><p><b>After the exam:</b> ' + esc(s.goodbye) + '</p><div class="from">— Inky</div></div>' : '') + '</div>';
+      });
+    }
+    if (doc === 'clues') { D.SECRET.split('').forEach(function (L) { h += '<div class="sheet"><div class="clue">' + L + '</div></div>'; }); }
+    out.innerHTML = h;
+  })();
+  </script>
+</body>
+</html>
