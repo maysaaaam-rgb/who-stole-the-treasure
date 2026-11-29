@@ -221,6 +221,14 @@
       case 'fix': b.push('<button class="btn" data-act="bank">🔤 Word board (all words)</button>', '<button class="btn ghost" data-act="map">🗺️ Exam map</button>'); break;
       case 'tips': b.push('<button class="btn" data-act="tips">✅ Show exam tips</button>'); break;
       case 'chest': b.push('<button class="btn gold big" data-act="chest">💎 Open the treasure chest</button>'); break;
+      case 'hands': {
+        b.push('<button class="btn coral" data-act="rules">📋 Rules on the board</button>');
+        var H = { mime: '🤫 Secret word', backwrite: '🤫 Secret word', tiles: '🔊 Say the word', lineup: '🧩 Check the sentences', runtouch: '👂 Play the sentences', potato: '🥔 Start Hot Potato', flags: '🌍 Flags on the board' };
+        if (H[s.gid]) b.push('<button class="btn" data-act="helper">' + H[s.gid] + '</button>');
+        if (s.game) b.push('<button class="btn ghost" data-act="game">🖨️ ' + esc(s.game.label) + '</button>');
+        if (['mime', 'tiles', 'runtouch', 'potato', 'hunt', 'backwrite'].indexOf(s.gid) >= 0) b.push('<button class="btn ghost" data-act="scores">🏆 Team scores</button>');
+        break;
+      }
     }
     if (s.clue) b.push('<button class="btn gold" data-act="clue">🗝️ Win the letter ' + s.clue + '</button>');
     b.push('<button class="btn ghost" data-act="timer">⏱ ' + s.min + ' min</button>');
@@ -235,7 +243,9 @@
       var cur = i === state.step, done = !!doneMap[doneKey(i)];
       h += '<article class="step' + (cur ? ' cur' : '') + (done ? ' done' : '') + '" data-i="' + i + '">' +
         '<div class="num" data-act="done" title="Mark done">' + (done ? '✓' : s.icon) + '</div>' +
-        '<div><div class="t" data-act="select"><b>' + (i + 1) + '. ' + esc(s.name) + '</b><span class="min">' + s.min + ' min</span></div>' +
+        '<div><div class="t" data-act="select"><b>' + (i + 1) + '. ' + esc(s.name) + '</b><span class="min">' + s.min + ' min</span>' + modeBadge(s) + '</div>' +
+        (s.need ? '<div class="tip">🧺 ' + esc(s.need) + '</div>' : '') +
+        (s.k === 'hands' && s.words && s.words.length ? '<div class="out">Words: ' + esc(s.words.join(', ')) + '</div>' : '') +
         '<div class="do">' + esc(s.do) + '</div>' +
         (s.tip ? '<div class="tip">💡 ' + esc(s.tip) + '</div>' : '') +
         '<div class="out">🎯 ' + esc(s.out) + '</div>' +
@@ -281,6 +291,16 @@
       case 'chest': toolChest(); break;
       case 'clue': winClue(s.clue); break;
       case 'timer': startTimer(s.min, false); break;
+      case 'rules': toolRules(s); break;
+      case 'scores': toolScores(); break;
+      case 'helper':
+        if (s.gid === 'mime' || s.gid === 'backwrite') toolSecret(s, false);
+        else if (s.gid === 'tiles') toolSecret(s, true);
+        else if (s.gid === 'lineup') toolScramble({ name: 'Sentence Line-up', items: s.items });
+        else if (s.gid === 'runtouch') toolListen(s);
+        else if (s.gid === 'potato') toolPotato(s);
+        else if (s.gid === 'flags') toolFlags();
+        break;
     }
   }
 
@@ -474,6 +494,72 @@
     if (s.tips) speak('Three checks for Friday. One: read every question two times. Two: take the words from the question. Three: capital letter at the start, and full stop at the end.');
   }
   function toolTips() { toolReport({ tips: true }); }
+
+  /* ---------- hands-on games (the teacher asked for half the lesson off the screen) ---------- */
+  function modeBadge(s) {
+    var m = s.mode || (s.k === 'hands' || s.k === 'report' ? 'hands' : s.k === 'exam' ? 'paper' : 'board');
+    var lab = { hands: '🙌 Hands-on', board: '🖥️ Smart Board', paper: '📄 Paper' }[m];
+    return '<span class="mode-badge ' + m + '">' + lab + '</span>';
+  }
+  function toolRules(s) {
+    openTool(s.icon + ' ' + s.name, '<div class="slip rules"><ol>' + s.rules.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol>' +
+      (s.need ? '<div class="need">🧺 ' + esc(s.need) + '</div>' : '') + '</div>' +
+      '<div class="row" style="justify-content:center;margin-top:18px"><button class="btn big" id="rlTimer">⏱ Start ' + s.min + ' min</button><button class="btn gold big" id="rlRead">🔊 Read the rules</button></div>');
+    $('#rlTimer').onclick = function () { closeTool(); startTimer(s.min, false); };
+    $('#rlRead').onclick = function () { speak(s.rules.join(' ')); };
+  }
+  /* one secret word at a time: it shows for 4 seconds so only the actor (or the teacher) sees it */
+  function toolSecret(s, sayIt) {
+    var list = (s.words || []).slice().sort(function () { return Math.random() - .5; }), i = -1;
+    openTool(s.icon + ' ' + s.name, '<div class="center"><div class="say" id="scHint">' + (sayIt ? 'Listen! Build the word.' : 'Only the actor looks!') + '</div><div class="huge" id="scWord" style="font-size:clamp(70px,10vw,180px)">?</div>' +
+      '<div class="row" style="justify-content:center"><button class="btn big" id="scNext">▶ Next word</button>' + (sayIt ? '<button class="btn ghost big" id="scSay">🔊 Again</button><button class="btn gold big" id="scShow">👀 Show</button>' : '<button class="btn gold big" id="scPeek">👁 Peek (4 s)</button>') + '</div>' +
+      '<div class="hist" id="scDone"></div></div>');
+    function cur() { return list[i] || ''; }
+    $('#scNext').onclick = function () {
+      if (i >= list.length - 1) { toast('All words done!'); return; }
+      i++; $('#scWord').textContent = '?';
+      $('#scDone').innerHTML = list.slice(0, i).map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('');
+      if (sayIt) speak(cur() + '. ' + cur() + '.');
+    };
+    var sa = $('#scSay'); if (sa) sa.onclick = function () { if (cur()) speak(cur() + '. ' + cur() + '.'); };
+    var sh = $('#scShow'); if (sh) sh.onclick = function () { if (cur()) { $('#scWord').textContent = cur(); SFX.ding(); } };
+    var pk = $('#scPeek'); if (pk) pk.onclick = function () { if (!cur()) { toast('Tap "Next word" first'); return; } $('#scWord').textContent = cur(); setTimeout(function () { var w = $('#scWord'); if (w) w.textContent = '?'; }, 4000); };
+  }
+  /* team scores, kept for each class this week */
+  var SC_KEY = 'shipweek_scores_v1';
+  function toolScores() {
+    var all = load(SC_KEY, {}), sc = all[state.cls] || [0, 0, 0, 0];
+    var TEAMS = [['Pink', 'pink'], ['Blue', 'blue'], ['Yellow', 'yellow'], ['Green', 'green']];
+    function body() {
+      return '<div class="scores">' + TEAMS.map(function (t2, k) {
+        return '<div class="team ' + t2[1] + '"><div class="tn">' + t2[0] + ' team</div><div class="tp">' + sc[k] + '</div><div class="row" style="justify-content:center"><button class="btn big" data-plus="' + k + '">+1</button><button class="btn ghost" data-minus="' + k + '">−1</button></div></div>';
+      }).join('') + '</div><div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost" id="scReset">Start again (0)</button></div>';
+    }
+    openTool('🏆 ' + cls().name + ' · Team scores', body());
+    function wire() {
+      document.querySelectorAll('#toolBody [data-plus]').forEach(function (b) { b.onclick = function () { sc[+b.dataset.plus]++; all[state.cls] = sc; save(SC_KEY, all); SFX.ding(); $('#toolBody').innerHTML = body(); wire(); }; });
+      document.querySelectorAll('#toolBody [data-minus]').forEach(function (b) { b.onclick = function () { var k = +b.dataset.minus; sc[k] = Math.max(0, sc[k] - 1); all[state.cls] = sc; save(SC_KEY, all); $('#toolBody').innerHTML = body(); wire(); }; });
+      $('#scReset').onclick = function () { if (!confirm('Set all teams to 0?')) return; sc = [0, 0, 0, 0]; all[state.cls] = sc; save(SC_KEY, all); $('#toolBody').innerHTML = body(); wire(); };
+    }
+    wire();
+  }
+  /* Hot Potato: PASS! for a random 6-14 seconds, then STOP! and a question */
+  function toolPotato(s) {
+    var qs2 = (s.questions || []).slice().sort(function () { return Math.random() - .5; }), qi = 0, tmr = null;
+    openTool('🥔 Hot Potato Questions', '<div class="center"><div class="huge" id="hpBig">Ready?</div><div class="say" id="hpQ"></div>' +
+      '<div class="row" style="justify-content:center"><button class="btn gold big" id="hpGo">▶ PASS the ball!</button><button class="btn ghost big" id="hpSay">🔊 Say the question</button></div>' +
+      '<div class="rule" style="font-size:1.3em">One word = 1 coin · Full sentence = 3 coins 🪙</div></div>');
+    function q() { return qs2[qi % qs2.length] || ''; }
+    $('#hpGo').onclick = function () {
+      clearTimeout(tmr); $('#hpQ').textContent = ''; var big = $('#hpBig'); big.textContent = 'PASS!'; big.classList.add('passing');
+      tmr = setTimeout(function () {
+        var b2 = $('#hpBig'); if (!b2) return;
+        b2.textContent = 'STOP!'; b2.classList.remove('passing'); SFX.bell();
+        qi++; $('#hpQ').textContent = q(); setTimeout(function () { speak(q()); }, 900);
+      }, 6000 + Math.random() * 8000);
+    };
+    $('#hpSay').onclick = function () { if ($('#hpQ').textContent) speak($('#hpQ').textContent); };
+  }
 
   function toolMap() {
     openTool("Friday's Exam Map", '<div class="examgrid">' + D.EXAM_MAP.map(function (p) {
