@@ -481,3 +481,28 @@ html:not(#_b) body .classroom-nav-tab-btn.is-active { color: #0F5257 !important;
 html:not(#_b) body input[type="checkbox"], html:not(#_b) body input[type="radio"], html:not(#_b) body input[type="range"] { accent-color: #1F8A8A; }
 /* the last row of a page is never hidden behind the Dock */
 html:not(#_b) body.eaa-sheet .app-main { padding-bottom: 40px !important; }
+
+/* ════════ Class Board in the Lantern look (29 Nov, from the teacher's screenshots) ════════ */
+/* Grid mode: golden-hour sky instead of purple (Scene mode keeps its painted scene) */
+html:not(#_b) body .cb:not(:has(.cb-mg.scene)) {
+  background: linear-gradient(180deg, #BFE3DD 0%, #E9D9B4 55%, #F7C59F 100%) !important; color: #3B2A1A !important;
+}
+html:not(#_b) body .cb-mg:not(.scene) .cb-st { background: rgba(255, 248, 232, .78) !important; border-color: #DCC596 !important; box-shadow: 0 3px 0 #C99A3B !important; }
+html:not(#_b) body .cb-tabs button { background: rgba(255, 248, 232, .85) !important; color: #3B2A1A !important; border-color: #DCC596 !important; }
+html:not(#_b) body .cb-tabs button.on, html:not(#_b) body .cb-tabs button[aria-pressed="true"] { background: #F4B860 !important; border-color: #A87A22 !important; }
+/* Points for: one teal for the chosen reason and amount (no green + sky blue) */
+html:not(#_b) body .cb-why button.on, html:not(#_b) body .cb-why button.amt.on {
+  background: #1F8A8A !important; background-image: none !important; color: #fff !important; border-color: #0F5257 !important;
+}
+/* Board tool bar: lighter, one line, and no buttons the Dock already has
+   (Game Maker, Sleepy Mio, Bathroom, Karaoke → Board & Book · Shop → Dock) */
+body.eaa-shell .cb-dock button[onclick*="openGameMaker"], body.eaa-shell .cb-dock button[onclick*="store-pupil"],
+body.eaa-shell .cb-dock button[onclick*="SleepyMonster"], body.eaa-shell .cb-dock button[onclick*="BathroomPass"],
+body.eaa-shell .cb-dock button[onclick*="karaoke"], body.eaa-shell .cb-dock button[onclick*="switchView('today')"] { display: none !important; }
+html:not(#_b) body.eaa-shell .cb-dock {
+  background: #FFF8E8 !important; border: 2px solid #C99A3B !important; box-shadow: 0 6px 18px rgba(59,42,26,.22) !important;
+  flex-wrap: nowrap !important; gap: 4px !important; padding: 5px 8px !important; border-radius: 16px !important;
+  left: 50% !important; transform: translateX(-50%) !important; width: max-content !important; max-width: calc(100vw - 24px) !important; overflow-x: auto !important; scrollbar-width: none;
+}
+html:not(#_b) body.eaa-shell .cb-dock button { padding: 6px 10px !important; font-size: .8rem !important; border-radius: 10px !important; }
+html:not(#_b) body.eaa-shell .cb-dock button.p { background: #1F8A8A !important; border-color: #0F5257 !important; color: #fff !important; }
