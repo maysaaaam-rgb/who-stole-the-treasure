@@ -11,7 +11,10 @@
   const AI = root.SmartAI, AU = root.SBAudio;
 
   const board = $('#board'), ink = $('#inkCanvas'), live = $('#liveCanvas'), layer = $('#objLayer'), fab = $('#neatFab');
-  const ictx = ink.getContext('2d'), lctx = live.getContext('2d');
+  const ictx = ink.getContext('2d');
+  const lctx = live.getContext('2d', { desynchronized: true }) || live.getContext('2d');
+  let boardRect = { left: 0, top: 0 };
+  function updateBoardRect() { try { boardRect = board.getBoundingClientRect(); } catch (e) { /* ignore */ } }
   const cmdInput = $('#cmdInput'), suggest = $('#cmdSuggest');
   const SAVE_KEY = 'smartboard.board.v1', OPT_KEY = 'smartboard.opts.v1';
   const LIGHT_BGS = ['white', 'lines', 'grid'];
@@ -58,6 +61,7 @@
     W = root.innerWidth; H = root.innerHeight;
     [ink, live].forEach((c) => { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); });
     ictx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    updateBoardRect();
     lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     redrawInk();
     updateFab();
@@ -222,7 +226,7 @@
   let erasing = null;
   const hooks = { write: null, multi: false };
   function pt(e) {
-    const r = board.getBoundingClientRect();
+    const r = boardRect;
     const pr = e.pointerType === 'pen' ? (e.pressure || 0.5) : 0.5;
     return [Math.round((e.clientX - r.left) * 10) / 10, Math.round((e.clientY - r.top) * 10) / 10, Math.round(pr * 100) / 100];
   }
@@ -258,6 +262,7 @@
   }
 
   ink.addEventListener('pointerdown', (e) => {
+    updateBoardRect();
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (isPalm(e)) return;
     if (erasing || dusting || sweeping) return;
@@ -571,11 +576,11 @@
   }
 
   function strokesPNG(strokes, b, forReading) {
-    const pad = 24;
+    const pad = 20;
     let k;
     if (forReading) {
-      k = clamp(180 / Math.max(b.h, 40), 0.25, 3);
-      if ((b.w + pad * 2) * k > 1600) k = 1600 / (b.w + pad * 2);
+      k = clamp(128 / Math.max(b.h, 36), 0.25, 2.2);
+      if ((b.w + pad * 2) * k > 760) k = 760 / (b.w + pad * 2);
     } else {
       k = clamp(768 / Math.max(b.w + pad * 2, b.h + pad * 2), 0.25, 4);
     }
@@ -589,7 +594,7 @@
       if (!forReading) { const rc = resolveColor(s.color).toLowerCase(); col = ['#f8fafc', '#fde047', '#ffffff'].includes(rc) ? '#111111' : rc; }
       drawStroke(x, s, { k, ox: b.x - pad, oy: b.y - pad, color: col, minW: 3 });
     });
-    return c.toDataURL('image/png').split(',')[1];
+    return (forReading ? c.toDataURL('image/jpeg', 0.84) : c.toDataURL('image/png')).split(',')[1];
   }
 
   function runNeat(manual) {
@@ -627,7 +632,8 @@
     try {
       let hintWords = [];
       try { if (root.SmartLessons && root.SmartLessons.current) { const lw = await root.SmartLessons.current(); hintWords = (lw && lw.words) || []; } } catch (e) { /* ignore */ }
-      const d = await AI.call('neat', { image: strokesPNG(g.strokes, b, true), hintWords }, 13000);
+      const traceStrokes = g.strokes.map((s) => (s.pts || []).map((p) => [Math.round(p[0] - b.x), Math.round(p[1] - b.y)]));
+      const d = await AI.call('neat', { image: strokesPNG(g.strokes, b, true), strokes: traceStrokes, box: { w: Math.round(b.w), h: Math.round(b.h) }, hintWords }, 13000);
       const ids = new Set(g.strokes.map((s) => s.id));
       const still = state.strokes.filter((s) => ids.has(s.id));
       if (!still.length) return; // erased while the AI was reading

@@ -1265,30 +1265,155 @@
     return tesseractWorkerPromise;
   }
 
+  /* Fast stroke-based handwriting recognition (< 180ms, zero API key, works on cursive & messy strokes) */
+  let nativeRecognizerPromise = null;
+  async function recognizeStrokesNative(strokes) {
+    if (!navigator.createHandwritingRecognizer || !Array.isArray(strokes) || !strokes.length) return [];
+    try {
+      if (!nativeRecognizerPromise) {
+        nativeRecognizerPromise = navigator.createHandwritingRecognizer({ languages: ['en'] }).catch(() => null);
+      }
+      const rec = await nativeRecognizerPromise;
+      if (!rec) return [];
+      const drawing = rec.startDrawing({ recognitionType: 'text', inputType: 'pen' });
+      let t = 0;
+      strokes.forEach((pts) => {
+        if (!Array.isArray(pts) || !pts.length) return;
+        const st = new root.HandwritingStroke();
+        pts.forEach((p) => { st.addPoint({ x: p[0], y: p[1], t: (t += 12) }); });
+        drawing.addStroke(st);
+      });
+      const preds = await drawing.getPrediction();
+      return (preds || []).map((p) => String(p.text || '').trim()).filter(Boolean);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function recognizeStrokesGoogle(strokes, box) {
+    if (!Array.isArray(strokes) || !strokes.length) return [];
+    const ink = strokes
+      .filter((pts) => Array.isArray(pts) && pts.length > 0)
+      .map((pts) => {
+        const xs = [], ys = [];
+        const step = pts.length > 90 ? Math.ceil(pts.length / 90) : 1;
+        for (let i = 0; i < pts.length; i += step) {
+          xs.push(Math.round(pts[i][0]));
+          ys.push(Math.round(pts[i][1]));
+        }
+        return [xs, ys, []];
+      });
+    if (!ink.length) return [];
+    const body = JSON.stringify({
+      options: 'enable_pre_space',
+      requests: [{
+        writing_guide: {
+          writing_area_width: Math.max(100, (box && box.w) || 600),
+          writing_area_height: Math.max(60, (box && box.h) || 200)
+        },
+        ink,
+        language: 'en'
+      }]
+    });
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2800);
+    try {
+      const resp = await fetch('https://www.google.com/inputtools/request?ime=handwriting&app=mobilesearch&cs=1&oe=UTF-8', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+        signal: ctrl.signal
+      });
+      if (!resp.ok) return [];
+      const data = await resp.json();
+      if (Array.isArray(data) && data[0] === 'SUCCESS' && data[1] && data[1][0] && Array.isArray(data[1][0][1])) {
+        return data[1][0][1].map((s) => String(s || '').trim()).filter(Boolean);
+      }
+      return [];
+    } catch (e) {
+      return [];
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function localNeat(payload) {
     const b64 = payload && payload.image;
+    const strokes = payload && payload.strokes;
+    const box = payload && payload.box;
     const hintWords = Array.isArray(payload && payload.hintWords) ? payload.hintWords : [];
     const targetWord = String((payload && payload.targetWord) || '').trim();
-    if (!b64) return { kind: 'unclear', read: '', corrected: '', lines: [], changed: false, tip: '', drawingGuess: '' };
+    if (!b64 && (!Array.isArray(strokes) || !strokes.length)) {
+      return { kind: 'unclear', read: '', corrected: '', lines: [], changed: false, tip: '', drawingGuess: '' };
+    }
 
-    // Measure aspect ratio of the handwriting PNG
-    let aspect = 2.0;
-    try {
-      const img = await loadImageElement('data:image/png;base64,' + b64, 2000);
-      aspect = img.width / Math.max(1, img.height);
-    } catch (e) { /* ignore */ }
+    const mime = b64 && /^\/9j\//.test(b64) ? 'image/jpeg' : 'image/png';
+    let aspect = (box && box.w && box.h) ? (box.w / Math.max(1, box.h)) : 2.0;
 
-    // Try Tesseract OCR with a fast timeout
+    // Tier 1: Fast stroke-based handwriting recognition (Google Input Tools -> Chrome Native)
+    let strokeCands = [];
+    if (Array.isArray(strokes) && strokes.length) {
+      strokeCands = await recognizeStrokesGoogle(strokes, box);
+      if (!strokeCands.length) strokeCands = await recognizeStrokesNative(strokes);
+    }
+
+    if (strokeCands.length) {
+      // If a Spelling Challenge / Race targetWord is active, check all top candidates
+      if (targetWord) {
+        for (const cand of strokeCands.slice(0, 5)) {
+          const d = levenshtein(cleanWord(cand), cleanWord(targetWord));
+          if (d <= 1 || (targetWord.length >= 6 && d <= 2)) {
+            return { kind: 'text', src: 'stroke', sure: true, read: targetWord, corrected: targetWord, lines: [targetWord], changed: d > 0, tip: '', drawingGuess: '' };
+          }
+        }
+      }
+      // Prefer a candidate that matches a curriculum hintWord closely
+      let best = strokeCands[0];
+      if (hintWords.length) {
+        const hintSet = new Set(hintWords.map((w) => cleanWord(w)));
+        const hit = strokeCands.slice(0, 5).find((c) => hintSet.has(cleanWord(c)));
+        if (hit) best = hit;
+      }
+      const cleaned = best.replace(/[^a-zA-Z0-9'\s?!.,-]/g, '').replace(/\s+/g, ' ').trim();
+      if (cleaned && /[a-zA-Z0-9]/.test(cleaned)) {
+        const lines = cleaned.split(/\n/).map((line) => line.split(/\s+/).map((w) => spellFixWord(w, hintWords)).join(' ')).filter(Boolean);
+        const corrected = lines.join('\n');
+        const changed = corrected.toLowerCase() !== cleaned.toLowerCase();
+        const alts = strokeCands.filter((c) => cleanWord(c) && cleanWord(c) !== cleanWord(corrected)).slice(0, 3);
+        return {
+          kind: 'text',
+          src: 'stroke',
+          sure: !changed,
+          alternatives: alts,
+          read: cleaned,
+          corrected,
+          lines,
+          changed,
+          tip: changed ? `${cleaned} → ${corrected}` : '',
+          drawingGuess: ''
+        };
+      }
+    }
+
+    // Measure aspect ratio of the handwriting image if not already known from box
+    if (!(box && box.w && box.h) && b64) {
+      try {
+        const img = await loadImageElement(`data:${mime};base64,${b64}`, 1500);
+        aspect = img.width / Math.max(1, img.height);
+      } catch (e) { /* ignore */ }
+    }
+
+    // Tier 2: Offline fallback — Tesseract OCR on cropped word
     let rawRead = '';
     let confidence = 0;
     try {
       const worker = await Promise.race([
         getOcrWorker(),
-        new Promise((_, rej) => setTimeout(() => rej(new Error('ocr-init-timeout')), 7500))
+        new Promise((_, rej) => setTimeout(() => rej(new Error('ocr-init-timeout')), 6500))
       ]);
       const res = await Promise.race([
-        worker.recognize('data:image/png;base64,' + b64),
-        new Promise((_, rej) => setTimeout(() => rej(new Error('ocr-rec-timeout')), 6500))
+        worker.recognize(`data:${mime};base64,${b64}`),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('ocr-rec-timeout')), 5500))
       ]);
       rawRead = String((res && res.data && res.data.text) || '').trim();
       confidence = Number((res && res.data && res.data.confidence) || 0);
@@ -1373,7 +1498,7 @@
     const words = ['sentences', 'quiz', 'story', 'ask'].indexOf(task) !== -1 ? await lessonWordsLine() : '';
     const parts = [{ text: (prompts[task] || prompts.ask) + words }];
     if (task === 'neat' && payload.image) {
-      parts.unshift({ inlineData: { mimeType: 'image/png', data: payload.image } });
+      parts.unshift({ inlineData: { mimeType: /^\/9j\//.test(payload.image) ? 'image/jpeg' : 'image/png', data: payload.image } });
     }
     const body = JSON.stringify({
       systemInstruction: { parts: [{ text: SAFE_RULES }] },
@@ -1571,8 +1696,24 @@
           return localCheck(payload.text);
         case 'ask':
           return localAsk(payload.text);
-        case 'draw':
-          return callFreeDraw(payload.subject, payload.sketch, timeoutMs);
+        case 'draw': {
+          const AR_DRAW = {
+            'عصفور': 'bird', 'طائر': 'bird', 'قطة': 'cat', 'قط': 'cat', 'كلب': 'dog',
+            'تفاحة': 'apple', 'شمس': 'sun', 'قمر': 'moon', 'نجمة': 'star', 'بيت': 'house',
+            'منزل': 'house', 'شجرة': 'tree', 'سمكة': 'fish', 'سيارة': 'car', 'كتاب': 'book',
+            'مدرسة': 'school', 'قلم': 'pencil', 'سفينة': 'ship', 'أسد': 'lion', 'اسد': 'lion',
+            'فيل': 'elephant', 'أرنب': 'rabbit', 'ارنب': 'rabbit', 'دب': 'bear', 'فراشة': 'butterfly',
+            'وردة': 'flower', 'زهرة': 'flower', 'كرة': 'ball', 'ماء': 'water', 'نار': 'fire',
+            'جبل': 'mountain', 'بحر': 'sea', 'قوس قزح': 'rainbow', 'سحابة': 'cloud', 'مطر': 'rain',
+            'طائرة': 'airplane', 'قطار': 'train', 'دراجة': 'bicycle', 'ساعة': 'clock', 'باب': 'door',
+            'نافذة': 'window', 'شباك': 'window', 'كرسي': 'chair', 'طاولة': 'table', 'موز': 'banana',
+            'برتقالة': 'orange', 'كيك': 'cake', 'كعكة': 'cake', 'قبعة': 'hat', 'تاج': 'crown',
+            'قلعة': 'castle', 'كنز': 'treasure', 'ديناصور': 'dinosaur', 'روبوت': 'robot'
+          };
+          const rawSubj = String(payload.subject || '').trim();
+          const mappedSubj = AR_DRAW[rawSubj] || rawSubj;
+          return callFreeDraw(mappedSubj, payload.sketch, timeoutMs);
+        }
         case 'neat':
           return localNeat(payload);
         default:
