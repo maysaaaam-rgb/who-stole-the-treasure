@@ -1176,19 +1176,32 @@ body.h3-high-contrast .h3-wb-stage {
 .h3-title,
 .h3-goal {
   background: linear-gradient(180deg, var(--ln-parchment-hi) 0%, var(--ln-parchment) 100%);
-  border: 3px solid var(--ln-gold);
-  border-bottom: 5px solid var(--ln-gold-deep);
+  border: 2.5px solid var(--ln-gold);
+  border-bottom: 4px solid var(--ln-gold-deep);
   color: var(--ln-ink);
   font-family: var(--ln-serif);
   font-weight: 700;
-  box-shadow: 0 8px 18px rgba(59, 42, 26, 0.18);
+  box-shadow: 0 6px 16px rgba(59, 42, 26, 0.16);
+}
+.h3-goal {
+  padding: 6px 13px;
+  gap: 8px;
+  font-size: 0.86rem;
+  white-space: nowrap;
 }
 .h3-goal .bar {
+  width: 84px;
+  height: 10px;
   background: #E2CCA2;
   border: 1.5px solid var(--ln-gold);
 }
 .h3-goal .bar i {
   background: linear-gradient(90deg, #F4B860, #F08A5D);
+}
+.h3-cls-bar {
+  left: 350px;
+  gap: 6px;
+  flex-wrap: nowrap;
 }
 .h3-team {
   background: linear-gradient(180deg, var(--ln-parchment-hi) 0%, var(--ln-parchment) 100%);
@@ -1208,10 +1221,13 @@ body.h3-high-contrast .h3-wb-stage {
   border: 2.5px solid var(--ln-gold);
   border-bottom: 4px solid var(--ln-gold-deep);
   box-shadow: 0 6px 16px rgba(59, 42, 26, 0.16);
+  padding: 3px 5px;
 }
 .h3-cls-pill {
   color: var(--ln-ink-soft);
   font-family: var(--ln-serif);
+  padding: 5px 9px;
+  font-size: 0.80rem;
 }
 .h3-cls-pill.active {
   background: var(--ln-gold-btn);
@@ -1223,6 +1239,25 @@ body.h3-high-contrast .h3-wb-stage {
   border-color: var(--tc, var(--ln-gold));
   color: var(--ln-ink);
   font-family: var(--ln-serif);
+  padding: 4px 8px;
+  font-size: 0.78rem;
+}
+/* Class & Names utility chips + Archipelago back pill in matching Lantern parchment & gold */
+.h3-util-chip,
+.h3-arch-pill {
+  background: linear-gradient(180deg, var(--ln-parchment-hi) 0%, var(--ln-parchment) 100%);
+  border: 2px solid var(--ln-gold);
+  border-bottom: 4px solid var(--ln-gold-deep);
+  color: var(--ln-ink);
+  font-family: var(--ln-serif);
+  font-weight: 700;
+  box-shadow: 0 5px 12px rgba(59, 42, 26, 0.14);
+}
+.h3-util-chip.on {
+  background: var(--ln-gold-btn);
+  border-color: var(--ln-ink);
+  border-bottom-color: var(--ln-ink);
+  color: var(--ln-ink);
 }
 .h3-hall-pill {
   background: linear-gradient(180deg, var(--ln-parchment-hi) 0%, var(--ln-parchment) 100%);
@@ -1356,7 +1391,9 @@ body.h3-high-contrast .h3-wb-stage {
   display: none !important;
 }
 
-/* Remove cartoon white corner cloud overlays so top chips stay 100% crisp */
+/* Remove ALL cartoon white corner cloud overlays (.h3-cloud-wrap, .h3-cloud-corner, .h3-clouds, .h3-cloudcv) so top-left & top-right chips are 100% uncovered */
+.h3-cloud-wrap,
+.h3-cloud-corner,
 .h3-clouds,
 .h3-cloudcv {
   display: none !important;
@@ -1369,22 +1406,43 @@ html.eaa-docked .topbtns > .ibtn:last-child {
   display: none !important;
 }
 
-/* Clean desktop spacing so .h3-access-bar sits neatly beside .topbtns with zero overlap */
+/* Clean desktop spacing so .h3-access-bar sits neatly beside .topbtns (even when Fullscreen ⛶ is present!) */
 .h3-access-bar {
-  right: max(230px, calc(222px + env(safe-area-inset-right)));
+  right: max(284px, calc(276px + env(safe-area-inset-right)));
 }
 html.eaa-docked .h3-access-bar {
-  right: max(206px, calc(198px + env(safe-area-inset-right)));
+  right: max(246px, calc(238px + env(safe-area-inset-right)));
+}
+
+/* Laptops & 125%-scaled 1080p screens (<= 1680px): drop .h3-cls-bar cleanly onto row 2 under Today's goal so 4-digit team scores never crowd Lesson Focus or the balloon */
+@media (max-width: 1680px) {
+  .h3-cls-bar {
+    top: max(58px, calc(54px + env(safe-area-inset-top)));
+    left: max(14px, env(safe-area-inset-left));
+    flex-wrap: wrap;
+  }
+  .h3-hall-pill {
+    top: 106px;
+  }
 }
 
 @media (max-width: 980px) {
-  .h3-access-bar {
-    right: max(188px, env(safe-area-inset-right));
-    top: max(10px, env(safe-area-inset-top));
+  .h3-access-bar,
+  html.eaa-docked .h3-access-bar {
+    right: max(232px, env(safe-area-inset-right));
+    top: max(12px, env(safe-area-inset-top));
   }
 }
-/* Phone (390x844): ONE compact top row, icons only, no orange band, zero overlap */
+/* Phone (390x844): compact row 1, class pills tucked cleanly on row 2 without team clutter */
 @media (max-width: 680px) {
+  .h3-cls-bar {
+    top: 52px !important;
+    left: 8px !important;
+    gap: 4px !important;
+  }
+  .h3-util-group {
+    display: none !important;
+  }
   .h3-goal {
     top: max(10px, env(safe-area-inset-top)) !important;
     left: 8px !important;
