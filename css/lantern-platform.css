@@ -539,3 +539,267 @@ html:not(#_b) body.eaa-shell.eaa-v-board .cb { padding-bottom: 84px !important; 
   html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock .sep, html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock > span:not([class]) { display: none !important; }
   html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock { max-width: calc(100vw - 2 * 180px) !important; }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   Give XP overlay (#eaa-gx): full-body sunlit collector cards
+   (no circular cropping — shows full character + companion pet)
+   ═══════════════════════════════════════════════════════════════ */
+html:not(#_b) body #eaa-gx {
+  padding: 1.4vh 1.6vw !important;
+  background: rgba(15, 62, 68, .44) !important;
+  backdrop-filter: blur(4px);
+}
+html:not(#_b) body #eaa-gx .gx-card {
+  max-width: 1760px !important;
+  border-radius: 28px !important;
+  border: 3px solid #C99A3B !important;
+  background: #FFF9EC !important;
+  box-shadow: 0 24px 64px rgba(34, 22, 12, .42) !important;
+}
+html:not(#_b) body #eaa-gx .gx-top {
+  padding: 10px 18px !important;
+  background: linear-gradient(180deg, #F8E9C8 0%, #F2DDB3 100%) !important;
+  border-bottom: 2px solid #D4AE62 !important;
+}
+html:not(#_b) body #eaa-gx .gx-title {
+  font-size: 24px !important;
+  color: #2B1D12 !important;
+}
+html:not(#_b) body #eaa-gx .gx-title small {
+  font-size: 13.5px !important;
+  color: #7A5E3E !important;
+}
+html:not(#_b) body #eaa-gx .gx-body {
+  padding: 10px 18px 14px !important;
+}
+html:not(#_b) body #eaa-gx .gx-lab {
+  font-size: 12px !important;
+  letter-spacing: .07em !important;
+  color: #846542 !important;
+  margin: 2px 0 5px !important;
+}
+html:not(#_b) body #eaa-gx .gx-row {
+  gap: 7px !important;
+  margin-bottom: 8px !important;
+}
+html:not(#_b) body #eaa-gx .gx-chip:not(.gx-team) {
+  font-size: 14.5px !important;
+  padding: 7px 13px !important;
+  border: 2px solid #D9BF8B !important;
+  border-bottom: 4px solid #C6A464 !important;
+  background: #FFFDF7 !important;
+  color: #2B1D12 !important;
+  transition: transform .1s ease, border-bottom-width .1s ease, background .15s ease;
+}
+html:not(#_b) body #eaa-gx .gx-chip:not(.gx-team):hover {
+  background: #FFF6DF !important;
+  border-color: #C99A3B !important;
+}
+html:not(#_b) body #eaa-gx .gx-chip:active {
+  transform: translateY(3px) !important;
+  border-bottom-width: 1px !important;
+}
+html:not(#_b) body #eaa-gx .gx-chip.on:not(.gx-team) {
+  background: #1F8A8A !important;
+  color: #FFFFFF !important;
+  border-color: #0F5257 !important;
+  border-bottom-color: #0B3E42 !important;
+}
+html:not(#_b) body #eaa-gx .gx-amt {
+  min-width: 68px !important;
+  font-size: 18px !important;
+  padding: 6px 13px !important;
+  border-radius: 14px !important;
+}
+html:not(#_b) body #eaa-gx .gx-team {
+  border-radius: 14px !important;
+  font-size: 14.5px !important;
+  padding: 8px 15px !important;
+  color: #FFFFFF !important;
+  border: 2px solid rgba(255, 255, 255, .28) !important;
+  border-bottom: 4px solid rgba(24, 16, 8, .32) !important;
+  text-shadow: 0 1px 2px rgba(24, 16, 8, .30);
+  transition: transform .1s ease, filter .15s ease;
+}
+html:not(#_b) body #eaa-gx .gx-team:hover {
+  filter: brightness(1.06);
+}
+
+/* Pupil collector-card grid */
+html:not(#_b) body #eaa-gx .gx-grid {
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)) !important;
+  gap: 10px !important;
+  margin-top: 4px !important;
+}
+html:not(#_b) body #eaa-gx .gx-p {
+  position: relative;
+  padding: 5px 5px 8px !important;
+  gap: 3px !important;
+  background: #FFFDF7 !important;
+  border-radius: 20px !important;
+  border: 2.5px solid #E2C997 !important;
+  border-bottom: 5px solid #CAA764 !important;
+  box-shadow: 0 4px 12px rgba(59, 42, 26, .09) !important;
+  transition: transform .15s cubic-bezier(.175, .885, .32, 1.275), border-color .15s ease, box-shadow .15s ease !important;
+}
+html:not(#_b) body #eaa-gx .gx-p:hover {
+  transform: translateY(-3px) !important;
+  border-color: #C99A3B !important;
+  box-shadow: 0 10px 22px rgba(59, 42, 26, .15) !important;
+}
+html:not(#_b) body #eaa-gx .gx-p:active {
+  transform: translateY(3px) scale(.98) !important;
+  border-bottom-width: 2px !important;
+}
+html:not(#_b) body #eaa-gx .gx-p.pre {
+  border-color: #F4B860 !important;
+  border-bottom-color: #C4831D !important;
+  box-shadow: 0 0 0 3px rgba(244, 184, 96, .35), 0 8px 18px rgba(59, 42, 26, .14) !important;
+}
+
+/* Full-body uncropped sunlit stage (65% artwork rule) */
+html:not(#_b) body #eaa-gx .gx-face {
+  width: 100% !important;
+  height: 132px !important;
+  border-radius: 15px 15px 11px 11px !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  padding: 6px 6px 3px !important;
+  box-sizing: border-box !important;
+  background:
+    radial-gradient(ellipse 62% 16% at 50% 93%, rgba(59, 42, 26, .18) 0%, rgba(59, 42, 26, 0) 76%),
+    linear-gradient(180deg, #D9EFEA 0%, #FFF6DF 64%, #F4DFB7 100%) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(201, 154, 59, .22) !important;
+  transition: transform .18s cubic-bezier(.175, .885, .32, 1.275);
+}
+html:not(#_b) body #eaa-gx .gx-p:hover .gx-face {
+  transform: translateY(-3px) scale(1.03);
+}
+html:not(#_b) body #eaa-gx .gx-ini {
+  width: 100% !important;
+  height: 132px !important;
+  border-radius: 15px 15px 11px 11px !important;
+  font-size: 46px !important;
+  text-shadow: 0 3px 8px rgba(34, 22, 12, .25);
+}
+
+/* Crisp team color badge on the stage corner */
+html:not(#_b) body #eaa-gx .gx-dot {
+  top: 11px !important;
+  left: 11px !important;
+  width: 18px !important;
+  height: 18px !important;
+  border: 2.5px solid #FFFDF7 !important;
+  box-shadow: 0 2px 6px rgba(59, 42, 26, .28) !important;
+  z-index: 2 !important;
+}
+
+/* Clean, scannable caption tray */
+html:not(#_b) body #eaa-gx .gx-name {
+  font-family: Fraunces, Georgia, serif !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  color: #2B1D12 !important;
+  margin-top: 1px !important;
+  line-height: 1.12 !important;
+}
+html:not(#_b) body #eaa-gx .gx-xp {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  background: #FFF1C9 !important;
+  border: 1.5px solid #E5BF68 !important;
+  color: #845207 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+}
+html:not(#_b) body #eaa-gx .gx-rank {
+  padding: 0 4px !important;
+  box-sizing: border-box !important;
+}
+html:not(#_b) body #eaa-gx .gx-foot {
+  padding: 8px 18px !important;
+  background: linear-gradient(180deg, #F6E5C0 0%, #EFD9AC 100%) !important;
+}
+
+@media (min-width: 1600px) {
+  html:not(#_b) body #eaa-gx .gx-grid {
+    grid-template-columns: repeat(auto-fill, minmax(186px, 1fr)) !important;
+    gap: 11px !important;
+  }
+  html:not(#_b) body #eaa-gx .gx-face,
+  html:not(#_b) body #eaa-gx .gx-ini {
+    height: 134px !important;
+  }
+}
+@media (max-width: 700px) {
+  html:not(#_b) body #eaa-gx { padding: 0 !important; }
+  html:not(#_b) body #eaa-gx .gx-card { border-radius: 0 !important; }
+  html:not(#_b) body #eaa-gx .gx-grid {
+    grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)) !important;
+    gap: 8px !important;
+  }
+  html:not(#_b) body #eaa-gx .gx-face,
+  html:not(#_b) body #eaa-gx .gx-ini {
+    height: 118px !important;
+  }
+  html:not(#_b) body #eaa-gx .gx-name { font-size: 16px !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Platform Tour Visual Fixes (29 Nov 2026)
+   1. Shop (.cs-pbtn / .cs-pmark): prevent badges overlapping pupil names
+   2. Games (.cm-spotlight / search): warm Lantern parchment + wider search
+   3. Library (.ls-goto-games / .ls-tab.on): Lantern teal instead of purple
+   ═══════════════════════════════════════════════════════════════ */
+html:not(#_b) body .cs-pstrip {
+  padding-top: 14px !important;
+  padding-bottom: 8px !important;
+}
+html:not(#_b) body .cs-pbtn {
+  position: relative !important;
+  padding: 12px 14px 8px !important;
+  overflow: visible !important;
+}
+html:not(#_b) body .cs-pbtn .cs-pmark {
+  top: -11px !important;
+  right: 6px !important;
+  gap: 3px !important;
+  pointer-events: none;
+}
+html:not(#_b) body .cs-pbtn .cs-pmark i {
+  width: 21px !important;
+  height: 21px !important;
+  font-size: 11px !important;
+  line-height: 19px !important;
+}
+html:not(#_b) body .cm-spotlight {
+  background: linear-gradient(180deg, #FFF8E8 0%, #F7E8CA 100%) !important;
+  border: 2px solid #DFC48D !important;
+  box-shadow: 0 8px 22px rgba(59, 42, 26, .08) !important;
+}
+html:not(#_b) body .cm-spot-hd span { color: #3B2A1A !important; }
+html:not(#_b) body .cm-spot-hd small { color: #7A6248 !important; opacity: 1 !important; }
+html:not(#_b) body .cm-search,
+html:not(#_b) body .cm-shelf-search input,
+html:not(#_b) body input[placeholder*="Search games"] {
+  min-width: min(360px, 100%) !important;
+}
+html:not(#_b) body .ls-goto-games {
+  background: #1F8A8A !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border: 2px solid #0F5257 !important;
+  border-bottom: 4px solid #0B3E42 !important;
+  box-shadow: 0 4px 12px rgba(15, 82, 87, .22) !important;
+}
+html:not(#_b) body .ls-tab.on,
+html:not(#_b) body .ls-subtab.on,
+html:not(#_b) body .ls-filter-chip.on {
+  background: #1F8A8A !important;
+  color: #FFFFFF !important;
+  border-color: #0F5257 !important;
+}

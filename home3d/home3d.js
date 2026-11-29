@@ -8,16 +8,16 @@
   var K = window.K3, T3 = window.THREE;
   K.ROOT = '../';
   var rnd = K.rnd, clamp = K.clamp, V = function (x, y, z) { return new T3.Vector3(x, y, z); };
-  K.init({ fov: 30, fog: 0x269dad, fogNear: 210, fogFar: 420, far: 700, autoPortraitFov: false });   // clear ocean view with only gentle far-horizon blend
+  K.init({ fov: 30, fog: 0xf7c59f, fogNear: 150, fogFar: 325, far: 700, autoPortraitFov: false });   // Lantern Island golden-hour warm sunset haze
   var scene = K.scene, ROOT = '../';
-  scene.fog = new T3.Fog(0x52c4d4, 210, 420);
+  scene.fog = new T3.Fog(0xf7c59f, 150, 325);
   var NOLINKS = K.Q.has('nolinks') || K.DEMO;
-  var mat = function (c, o) { return new T3.MeshStandardMaterial(Object.assign({ color: c, roughness: .88, metalness: 0, envMapIntensity: .28 }, o || {})); };
+  var mat = function (c, o) { return new T3.MeshStandardMaterial(Object.assign({ color: c, roughness: .88, metalness: 0, envMapIntensity: .22 }, o || {})); };
   var R3 = K.renderer;
   if (!K.CAPTURE && !K.DEMO) { try { document.body.appendChild(K.qualityButton('ibtn k3-qbtn k3-qbtn-float')); } catch (eQ) {} }   // Auto / Sharp / Fast picture, saved on this device
   if (K.resize) K.resize(); // Enforce kit3d 4K Smartboard pixel-budget cap (never 6K supersampling!)
   R3.toneMapping = T3.ACESFilmicToneMapping;
-  R3.toneMappingExposure = 1.04;   // airy, clean, balanced daylight without harsh dark blotches
+  R3.toneMappingExposure = 1.06;   // rich golden-hour warmth with sculpted violet-blue shadows
   R3.shadowMap.enabled = true;
   R3.shadowMap.type = K.MOBILE ? T3.PCFShadowMap : T3.PCFSoftShadowMap;
   if (!K.CAPTURE) {
@@ -34,9 +34,9 @@
   setInterval(function () {
     if (!K.CAPTURE && !K.DEMO && (performance.now() - _lastClassroomAct > 90000)) K.ecoHalfRate = true;
   }, 5000);
-  (function envLight() {   // airy soft daylight sky-and-meadow wrap light
+  (function envLight() {   // Lantern Island golden-hour wrap light: peach-gold west, pale teal zenith, violet-blue east shadow
     var es = new T3.Scene(), sm = new T3.ShaderMaterial({ side: T3.BackSide, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: 'varying vec3 p; void main(){ float h = normalize(p).y; vec3 c = h > 0. ? mix(vec3(.96,.98,.96), vec3(.45,.82,.96), pow(h,.6)) : mix(vec3(.92,.95,.88), vec3(.52,.78,.42), pow(-h,.5)); gl_FragColor = vec4(c,1.); }' });
+      fragmentShader: 'varying vec3 p; void main(){ vec3 d = normalize(p); float h = d.y; float west = clamp(d.x * 0.5 + 0.5, 0.0, 1.0); vec3 hor = mix(vec3(0.44, 0.46, 0.72), vec3(0.98, 0.76, 0.54), west); vec3 topC = vec3(0.70, 0.86, 0.84); vec3 c = h > 0.0 ? mix(hor, topC, pow(h, 0.62)) : mix(vec3(0.92, 0.78, 0.60), vec3(0.44, 0.56, 0.38), pow(-h, 0.55)); gl_FragColor = vec4(c, 1.0); }' });
     es.add(new T3.Mesh(new T3.SphereGeometry(10, 32, 16), sm));
     var pm = new T3.PMREMGenerator(R3); scene.environment = pm.fromScene(es, .02).texture; pm.dispose();
   })();
@@ -44,21 +44,74 @@
   var TL = new T3.TextureLoader();
   function texH(file, rx, ry) { var t = TL.load(ROOT + 'assets/3d/home/tex/' + file); t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry == null ? rx : ry); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 8; return t; }   // Gemini's painted textures
   function tex(file, rep) { var t = TL.load(ROOT + 'games/world/art/' + file); t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 4; return t; }
+  function bakedTex(file) { var t = TL.load('art/tex/' + file); t.flipY = false; t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 8; return t; }
+  var RECOLOR_TEX = {
+    'castle': bakedTex('castle-recolor.webp'),
+    'lighthouse': bakedTex('lighthouse-recolor.webp'),
+    'shop': bakedTex('shop-recolor.webp'),
+    'hot-air-balloon': bakedTex('balloon-recolor.webp'),
+    'nest-tower': bakedTex('nest-recolor.webp'),
+    'harbour-house': bakedTex('harbour-recolor.webp'),
+    'ticket-booth': bakedTex('ticket-recolor.webp'),
+    'bowling-alley': bakedTex('bowling-recolor.webp'),
+    'race-start-gate': bakedTex('racegate-recolor.webp'),
+    'pond-waterfall': bakedTex('pond-recolor.webp')
+  };
+  function applyRecolorMap(rootObj, key) {
+    var rTex = RECOLOR_TEX[key];
+    if (!rootObj || !rTex) return rootObj;
+    rootObj.traverse(function (o) {
+      if (!o.isMesh || !o.material) return;
+      o.material = Array.isArray(o.material)
+        ? o.material.map(function (m) { var c = m.clone(); c.map = rTex; c.needsUpdate = true; return c; })
+        : (function () { var c = o.material.clone(); c.map = rTex; c.needsUpdate = true; return c; })();
+    });
+    return rootObj;
+  }
 
-  /* ---------------- sky, soft light, rich #1CA3B0 sea ---------------- */
-  K.world.sky(0x3ba8cc, 0x7bd4e6, 0xcff2f7);
-  var hemiLight = new T3.HemisphereLight(0xd8f3ff, 0x7cb860, 0.78);   // generous soft fill so shadows are airy & soft, never black blotches
+  /* ---------------- Golden-hour sky (peach-gold horizon -> pale teal top), low west sun, violet-blue shadows ---------------- */
+  (function goldenHourSky() {
+    var skyMat = new T3.ShaderMaterial({
+      side: T3.BackSide, depthWrite: false, fog: false,
+      uniforms: {
+        uTop:  { value: new T3.Color(0xbfe3dd) },   // pale Lantern teal top (#BFE3DD)
+        uMid:  { value: new T3.Color(0xf7c59f) },   // soft peach-apricot mid (#F7C59F)
+        uBot:  { value: new T3.Color(0xfcd6a8) },   // warm sunset gold-peach horizon (#FCD6A8)
+        uSunC: { value: new T3.Color(0xffe29a) },
+        uSunD: { value: new T3.Vector3(0.86, 0.19, -0.47).normalize() }
+      },
+      vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: [
+        'uniform vec3 uTop; uniform vec3 uMid; uniform vec3 uBot; uniform vec3 uSunC; uniform vec3 uSunD; varying vec3 vP;',
+        'void main(){',
+        '  vec3 d = normalize(vP); float h = d.y;',
+        '  vec3 c = h > 0.08 ? mix(uMid, uTop, smoothstep(0.08, 0.48, h)) : mix(uBot, uMid, smoothstep(-0.08, 0.08, h));',
+        '  float sd = max(0.0, dot(d, uSunD));',
+        '  c = mix(c, uSunC, pow(sd, 4.5) * 0.58 + pow(sd, 24.0) * 0.42);',
+        '  gl_FragColor = vec4(c, 1.0);',
+        '  #include <colorspace_fragment>',
+        '}'
+      ].join('\n')
+    });
+    var sky = new T3.Mesh(new T3.SphereGeometry(340, 32, 18), skyMat);
+    K.onFrame(function () { sky.position.copy(K.camera.position); });
+    scene.add(sky);
+  })();
+  var hemiLight = new T3.HemisphereLight(0x646bc8, 0x72648a, 0.54);   // cool violet-blue sky shadow (#5B5F97) + soft dusk ground fill
   scene.add(hemiLight);
-  var sun = new T3.DirectionalLight(0xfff2d8, 1.65);   // gentle warm daylight sun with soft shadows
+  var sun = new T3.DirectionalLight(0xffaa4c, 2.95);   // low golden-hour sun from the west (right side) casting long soft shadows
   var smSz = K.MOBILE ? 1024 : 2048;
   sun.castShadow = true; sun.shadow.mapSize.set(smSz, smSz);
-  sun.shadow.radius = K.MOBILE ? 1.5 : 3.5;
+  sun.shadow.radius = K.MOBILE ? 1.8 : 4.2;
   sun.shadow.bias = -.00045; sun.shadow.normalBias = .032;
-  var sc = sun.shadow.camera; sc.left = -68; sc.right = 68; sc.top = 54; sc.bottom = -54; sc.near = 1; sc.far = 230;
-  sun.position.set(-38, 56, 42); sun.target.position.set(2, 0, 0); scene.add(sun); scene.add(sun.target);
-  // Warm back rim light so seated student avatars, 4 Team Monsters & active landmarks pop at 7-8m distance
-  var rimLight = new T3.DirectionalLight(0xffe7b8, 0.68);
-  rimLight.position.set(36, 26, -46); scene.add(rimLight);
+  var sc = sun.shadow.camera; sc.left = -88; sc.right = 88; sc.top = 64; sc.bottom = -64; sc.near = 1; sc.far = 275;
+  sun.position.set(72, 22.0, 16); sun.target.position.set(-4, 0, 4); scene.add(sun); scene.add(sun.target);
+  // Cool violet-blue (#5B5F97) counter-fill on the east/left shadow faces so shadow sides read distinctly violet-blue
+  var shadowFillLight = new T3.DirectionalLight(0x5e66cc, 1.12);
+  shadowFillLight.position.set(-68, 19, 14); scene.add(shadowFillLight);
+  // Warm amber sunset rim light so seated pupils, 4 Team Monsters & landmarks glow on their sunward silhouette
+  var rimLight = new T3.DirectionalLight(0xffc857, 0.80);
+  rimLight.position.set(58, 17, -44); scene.add(rimLight);
 
   // Sea: sunny cartoon adventure-park water matching docs/design/home-world.jpg.
   // Smartboard Turbo: Static island coast distances & sandy shallows are baked ONCE into a 512x512 RGBA DataTexture
@@ -177,6 +230,7 @@
       fragmentShader: [
         'uniform float uT; uniform float uStorm; uniform sampler2D uCoastMap; uniform sampler2D uWaveMap; varying vec2 vW;',
         'float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }',
+        'vec3 lin(float r, float g, float b){ return pow(vec3(r, g, b), vec3(2.2)); }',
         'void main(){',
         '  vec2 cUv = (vW + vec2(150.0)) / 300.0;',
         '  float inB = step(0.002, cUv.x) * step(cUv.x, 0.998) * step(0.002, cUv.y) * step(cUv.y, 0.998);',
@@ -186,43 +240,62 @@
         '  float dist  = mix(72.0, max(0.0, farD < 7.2 ? nearD : farD), inB);',
         '  float sandNear = cm.b * inB;',
         '  float st = clamp(uStorm, 0.0, 1.0);',
-        '  vec3 shal = mix(vec3(0.42, 0.78, 0.80), vec3(0.55, 0.84, 0.81), sandNear * 0.55);',
-        '  vec3 turq = mix(vec3(0.24, 0.62, 0.67), vec3(0.11, 0.27, 0.36), st);',
-        '  vec3 mid  = mix(vec3(0.20, 0.52, 0.60), vec3(0.08, 0.21, 0.30), st);',
-        '  vec3 deep = mix(vec3(0.16, 0.43, 0.54), vec3(0.06, 0.15, 0.24), st);',
-        '  shal = mix(shal, vec3(0.20, 0.38, 0.46), st * 0.75);',
-        '  vec3 c = mix(shal, turq, smoothstep(0.0, 5.2, dist));',
-        '  c = mix(c, mid,  smoothstep(4.5, 20.0, dist));',
-        '  c = mix(c, deep, smoothstep(18.0, 68.0, dist));',
+        '  // True linear-space Lantern Island teal sea (#1F8A8A -> #0F5257), gold sun-glitter path & soft cream surf (#F5E6C8)',
+        '  vec3 shal = mix(lin(0.18, 0.58, 0.56), lin(0.46, 0.67, 0.57), sandNear * 0.45);',
+        '  vec3 turq = mix(lin(0.122, 0.541, 0.541), lin(0.09, 0.25, 0.32), st);',
+        '  vec3 mid  = mix(lin(0.090, 0.450, 0.472), lin(0.07, 0.19, 0.27), st);',
+        '  vec3 deep = mix(lin(0.062, 0.345, 0.368), lin(0.05, 0.14, 0.21), st);',
+        '  shal = mix(shal, lin(0.16, 0.34, 0.40), st * 0.75);',
+        '  vec3 c = mix(shal, turq, smoothstep(0.0, 4.4, dist));',
+        '  c = mix(c, mid,  smoothstep(4.0, 22.0, dist));',
+        '  c = mix(c, deep, smoothstep(18.0, 74.0, dist));',
         '  float spd = 1.0 + st * 2.2;',
         '  vec2 sp = vec2(vW.x * (0.0052 + st * 0.003) + uT * 0.003 * spd, vW.y * (0.014 + st * 0.007) - uT * 0.0045 * spd);',
         '  float swell = texture2D(uWaveMap, sp).r;',
-        '  c += vec3(0.03 + st * 0.07, 0.05 + st * 0.07, 0.06 + st * 0.08) * (swell - 0.5);',
+        '  c *= (0.92 + 0.18 * swell);',
         '  float rib = texture2D(uWaveMap, vec2(vW.x * 0.008 - uT * 0.0038 * spd, vW.y * 0.032 + sin(vW.x * 0.04 + uT * st) * 0.028)).g;',
         '  float streak = smoothstep(0.68, 0.86, rib) * (1.0 - smoothstep(14.0, 95.0, dist));',
-        '  c = mix(c, vec3(0.48, 0.88, 0.90), streak * 0.14 * (1.0 - st * 0.6));',
-        '  if (dist < 98.0 && st < 0.85) {',
-        '    vec2 sg = floor(vW * 0.36); vec2 sf = fract(vW * 0.36) - 0.5;',
+        '  c = mix(c, lin(0.28, 0.66, 0.62), streak * 0.18 * (1.0 - st * 0.6));',
+        '  // Golden-hour sun glitter path toward the low western sun (right side)',
+        '  vec2 sunAxis = normalize(vec2(0.85, -0.52));',
+        '  float across = dot(vW - vec2(18.0, 6.0), vec2(sunAxis.y, -sunAxis.x));',
+        '  float along  = dot(vW - vec2(6.0, 24.0), sunAxis);',
+        '  float waveRip = (swell - 0.5) * 10.5 + (rib - 0.5) * 7.0;',
+        '  float pathBand = exp(-pow((across + waveRip) / (15.5 + clamp(along, 0.0, 145.0) * 0.17), 2.0)) * smoothstep(-16.0, 24.0, along) * (1.0 - smoothstep(135.0, 235.0, along));',
+        '  float sunShimmer = pathBand * (0.45 + 0.55 * smoothstep(0.32, 0.78, rib)) * smoothstep(2.0, 6.5, dist) * (1.0 - st * 0.85);',
+        '  c = mix(c, lin(0.957, 0.722, 0.376), sunShimmer * 0.66);',
+        '  c += lin(1.00, 0.86, 0.50) * pow(max(0.0, sunShimmer), 1.9) * 0.42;',
+        '  if (dist < 118.0 && st < 0.85) {',
+        '    vec2 sg = floor(vW * 0.38); vec2 sf = fract(vW * 0.38) - 0.5;',
         '    float sr = h(sg);',
-        '    if (sr > 0.955) {',
-        '      float tw = 0.5 + 0.5 * sin(uT * 1.9 + sr * 62.8);',
-        '      float star = smoothstep(0.10, 0.02, length(sf)) * smoothstep(0.60, 1.0, tw) * (1.0 - st) * smoothstep(3.0, 8.0, dist) * (1.0 - smoothstep(45.0, 98.0, dist));',
-        '      c += vec3(0.98, 1.0, 0.96) * star * 0.65;',
+        '    float glitThresh = mix(0.964, 0.875, clamp(pathBand * 1.3, 0.0, 1.0));',
+        '    if (sr > glitThresh) {',
+        '      float tw = 0.5 + 0.5 * sin(uT * 2.1 + sr * 62.8);',
+        '      float star = smoothstep(0.12, 0.02, length(sf)) * smoothstep(0.54, 1.0, tw) * (1.0 - st) * smoothstep(2.4, 6.8, dist) * (1.0 - smoothstep(55.0, 118.0, dist));',
+        '      c += lin(1.00, 0.84, 0.45) * star * (0.55 + pathBand * 0.90);',
         '    }',
         '  }',
         '  float wcap = smoothstep(0.66 - st * 0.12, 0.78 - st * 0.10, rib) * smoothstep(0.32, 0.95, st);',
-        '  c = mix(c, vec3(0.88, 0.94, 0.98), wcap * 0.58);',
-        '  if (dist < 4.5) {',
-        '    float wave = sin(uT * (1.35 + st * 1.8) + vW.x * 0.22 + vW.y * 0.18) * (0.28 + st * 0.34);',
+        '  c = mix(c, lin(0.84, 0.86, 0.88), wcap * 0.45);',
+        '  if (dist < 4.2) {',
+        '    float wave = sin(uT * (1.35 + st * 1.8) + vW.x * 0.22 + vW.y * 0.18) * (0.24 + st * 0.30);',
         '    float dW = dist + wave;',
-        '    float foam1 = 1.0 - smoothstep(0.20, 1.65 + st * 0.6, dW);',
-        '    float foam2 = smoothstep(1.85, 2.55, dW) * (1.0 - smoothstep(2.55, 3.35, dW));',
-        '    c = mix(c, vec3(0.97, 1.00, 0.99), foam1 * (0.90 + st * 0.08));',
-        '    c = mix(c, vec3(0.78, 0.97, 0.96), foam2 * 0.42);',
+        '    float foam1 = 1.0 - smoothstep(0.10, 1.08 + st * 0.45, dW);',
+        '    float foam2 = smoothstep(1.55, 2.15, dW) * (1.0 - smoothstep(2.15, 2.80, dW));',
+        '    // Delicate warm cream surf ring (#F5E6C8 / #EED5AA), never harsh bright white',
+        '    c = mix(c, lin(0.955, 0.855, 0.685), foam1 * (0.44 + st * 0.10));',
+        '    c = mix(c, lin(0.88, 0.78, 0.62), foam2 * 0.20);',
         '  }',
-        '  float farHaze = smoothstep(95.0, 230.0, length(vW));',
-        '  vec3 hazeCol = mix(vec3(0.32, 0.77, 0.83), vec3(0.28, 0.38, 0.48), st);',
-        '  c = mix(c, hazeCol, farHaze * 0.58);',
+        '  // Warm peach-gold sunset haze (#F7C59F -> #FCD6A8) around edges & horizon, fading to pale teal (#BFE3DD) at very top',
+        '  float radHaze = smoothstep(72.0, 178.0, length(vW));',
+        '  float northHaze = smoothstep(-52.0, -136.0, vW.y);',
+        '  float edgeHaze = clamp(max(radHaze * 0.88, northHaze * 0.96), 0.0, 1.0);',
+        '  float westGlow = smoothstep(-35.0, 88.0, vW.x) * smoothstep(28.0, -68.0, vW.y);',
+        '  vec3 peachHor = mix(lin(0.955, 0.755, 0.605), lin(0.992, 0.835, 0.595), westGlow);',
+        '  vec3 topTeal  = lin(0.749, 0.890, 0.867);',
+        '  vec3 warmHaze = mix(peachHor, topTeal, smoothstep(-118.0, -195.0, vW.y) * 0.58);',
+        '  vec3 hazeCol  = mix(warmHaze, lin(0.28, 0.38, 0.48), st);',
+        '  c = mix(c, hazeCol, edgeHaze * (0.90 - st * 0.25));',
         '  gl_FragColor = vec4(c, 1.0);',
         '  #include <colorspace_fragment>',
         '}'
@@ -348,13 +421,13 @@
       return new T3.Vector2(p.x + (dx / len) * pad, p.y + (dy / len) * pad);
     });
   }
-  var cliffTex = K.canvasTex(64, 256, function (c, W, H) {   // earth layers: grass lip, warm soil, darker stripes
-    var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#8a5a34'); g.addColorStop(.55, '#b9773f'); g.addColorStop(.86, '#c98b4e'); g.addColorStop(.9, '#5fbf4a'); g.addColorStop(1, '#7bd65a');
-    c.fillStyle = g; c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(90,50,20,.18)'; [40, 95, 150].forEach(function (y) { c.fillRect(0, y, W, 7); });
+  var cliffTex = K.canvasTex(64, 256, function (c, W, H) {   // earth layers: sage lip, warm terracotta-ochre soil
+    var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#7d5233'); g.addColorStop(.55, '#ad6e3d'); g.addColorStop(.86, '#c4864f'); g.addColorStop(.9, '#5e8450'); g.addColorStop(1, '#7fa36b');
+    c.fillStyle = g; c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(82,46,22,.18)'; [40, 95, 150].forEach(function (y) { c.fillRect(0, y, W, 7); });
   });
   cliffTex.wrapS = T3.RepeatWrapping; cliffTex.repeat.set(.1, 1);
   cliffTex = texH('cliff.jpg', .09, 1); cliffTex.wrapT = T3.ClampToEdgeWrapping;   // Gemini's painted earth layers (the code-drawn one above is the fallback while it loads)
-  var cliffSand = K.canvasTex(16, 64, function (c, W, H) { var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#c99a5c'); g.addColorStop(1, '#f2d39a'); c.fillStyle = g; c.fillRect(0, 0, W, H); });
+  var cliffSand = K.canvasTex(16, 64, function (c, W, H) { var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#c99a5c'); g.addColorStop(1, '#f5e6c8'); c.fillStyle = g; c.fillRect(0, 0, W, H); });
   function centroid(pts) { var c = new T3.Vector2(); pts.forEach(function (p) { c.add(p); }); return c.multiplyScalar(1 / pts.length); }
   // an island piece: top at height h, cliff down below the sea, light shallow water round it
   function landPiece(pts, h, kind) {
@@ -368,21 +441,22 @@
       for (var i = grp.start; i < grp.start + grp.count; i++) { var v = idx ? idx.getX(i) : i; uv.setY(v, (pos.getY(v) - y0) / (y1 - y0)); }
       uv.needsUpdate = true;
     })();
-    // Silky-smooth gradient grass (NO repetitive tiled grass.jpg moiré!) + warm golden sand
+    // Sun-warmed fresh sage grass (#7FA36B -> #6E915B, warmer on the west/right side) + cream sand (#F5E6C8)
     var posAttr = g.attributes.position, vc = new Float32Array(posAttr.count * 3);
     for (var vi = 0; vi < posAttr.count; vi++) {
       var vx = posAttr.getX(vi), vz = posAttr.getZ(vi);
       var grad = Math.sin(vx * 0.065 + vz * 0.055) * 0.5 + Math.cos(vx * 0.045 - vz * 0.07) * 0.5;
-      var sh = kind === 'sand' ? (0.97 + grad * 0.035) : (0.95 + grad * 0.08);
-      vc[vi * 3] = Math.min(1.08, sh * (kind === 'sand' ? 1.01 : 0.96));
-      vc[vi * 3 + 1] = Math.min(1.08, sh * (kind === 'sand' ? 1.00 : 1.04));
-      vc[vi * 3 + 2] = Math.min(1.05, sh * (kind === 'sand' ? 0.95 : 0.84));
+      var sunWarm = clamp((vx + 28.0) / 76.0, 0.0, 1.0) * 0.07;
+      var sh = kind === 'sand' ? (0.97 + grad * 0.035) : (0.94 + grad * 0.065);
+      vc[vi * 3] = Math.min(1.08, sh * (kind === 'sand' ? 1.01 : (0.98 + sunWarm)));
+      vc[vi * 3 + 1] = Math.min(1.06, sh * (kind === 'sand' ? 0.99 : (1.00 + sunWarm * 0.35)));
+      vc[vi * 3 + 2] = Math.min(1.04, sh * (kind === 'sand' ? 0.93 : (0.90 - sunWarm * 0.30)));
     }
     g.setAttribute('color', new T3.BufferAttribute(vc, 3));
     var top = kind === 'sand'
-      ? mat(0xf3e1bc, { roughness: .94, vertexColors: true })
-      : mat(0x8ec46a, { roughness: .95, vertexColors: true }); // Muted pastel meadow grass (-18% sat) so avatars & landmarks pop!
-    var m = new T3.Mesh(g, [top, kind === 'sand' ? mat(0xd8a868, { roughness: .94 }) : mat(0xcfa062, { map: cliffTex, roughness: .94 })]);
+      ? mat(0xf5e6c8, { roughness: .94, vertexColors: true })
+      : mat(0x8db274, { roughness: .94, vertexColors: true }); // Fresh sage warmed by the golden sun (#8DB274 -> #7FA36B)
+    var m = new T3.Mesh(g, [top, kind === 'sand' ? mat(0xd8ad72, { roughness: .94 }) : mat(0xc9965c, { map: cliffTex, roughness: .94 })]);
     m.position.y = h - depth - .7; m.receiveShadow = true; m.castShadow = true; scene.add(m);
     return m;
   }
@@ -455,12 +529,12 @@
     if (!list.length) return;
     var wfTex = K.canvasTex(128, 256, function (c, W, H) {
       var g = c.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#eefdff');
-      g.addColorStop(0.25, '#68dcf0');
-      g.addColorStop(0.65, '#34c4dc');
-      g.addColorStop(1, '#dffcff');
+      g.addColorStop(0, '#f7edd6');
+      g.addColorStop(0.25, '#3aa39f');
+      g.addColorStop(0.65, '#1f8a8a');
+      g.addColorStop(1, '#f5e6c8');
       c.fillStyle = g; c.fillRect(0, 0, W, H);
-      c.fillStyle = 'rgba(255,255,255,0.68)';
+      c.fillStyle = 'rgba(255,244,220,0.62)';
       for (var i = 0; i < 22; i++) {
         var sx = (i * 19) % (W - 12);
         var sy = (i * 37) % H;
@@ -470,10 +544,10 @@
     wfTex.wrapS = wfTex.wrapT = T3.RepeatWrapping;
     var wfMat = new T3.MeshStandardMaterial({
       map: wfTex, roughness: 0.25, metalness: 0.05,
-      emissive: 0x3ec8dc, emissiveIntensity: 0.24, side: T3.DoubleSide
+      emissive: 0x268280, emissiveIntensity: 0.20, side: T3.DoubleSide
     });
-    var rockM = mat(0x9b9588, { roughness: 0.92 });
-    var foamM = new T3.MeshBasicMaterial({ color: 0xf4ffff, transparent: true, opacity: 0.85, depthWrite: false });
+    var rockM = mat(0xa69888, { roughness: 0.92 });
+    var foamM = new T3.MeshBasicMaterial({ color: 0xf7ead0, transparent: true, opacity: 0.72, depthWrite: false });
     var mistPuffs = [];
     list.forEach(function (wf) {
       var a = V(wf.from[0], wf.from[1], wf.from[2]);
@@ -521,8 +595,8 @@
         rBot.castShadow = true; grp.add(rBot);
       });
 
-      // Glowing turquoise lagoon pool + animated white foam ring at base
-      var pool = new T3.Mesh(new T3.CircleGeometry(w * 0.98, 22), new T3.MeshStandardMaterial({ color: 0x3ad6e6, roughness: 0.2, emissive: 0x22a8be, emissiveIntensity: 0.22 }));
+      // Glowing teal lagoon pool + soft cream foam ring at base
+      var pool = new T3.Mesh(new T3.CircleGeometry(w * 0.98, 22), new T3.MeshStandardMaterial({ color: 0x2a9492, roughness: 0.22, emissive: 0x176969, emissiveIntensity: 0.20 }));
       pool.rotation.x = -Math.PI / 2;
       pool.position.set(b.x, b.y + 0.06, b.z);
       grp.add(pool);
@@ -533,7 +607,7 @@
       grp.add(ring);
 
       for (var mi = 0; mi < 4; mi++) {
-        var mp = new T3.Mesh(new T3.SphereGeometry(0.45 + mi * 0.08, 10, 8), new T3.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.65, depthWrite: false }));
+        var mp = new T3.Mesh(new T3.SphereGeometry(0.45 + mi * 0.08, 10, 8), new T3.MeshBasicMaterial({ color: 0xfff3dc, transparent: true, opacity: 0.58, depthWrite: false }));
         mp.position.set(b.x + (mi - 1.5) * (w * 0.28), b.y + 0.35, b.z + (mi % 2 ? 0.2 : -0.2));
         grp.add(mp);
         mistPuffs.push({ m: mp, y0: b.y + 0.30, ph: mi * 1.5, ring: mi === 0 ? ring : null });
@@ -629,20 +703,20 @@
       new T3.SphereGeometry(1.05, 12, 10).translate(0.85, 2.30, -0.25),
       new T3.SphereGeometry(1.02, 12, 10).translate(0.15, 3.25, 0.20)
     ];
-    var cols = [0x226e1b, 0x2f7f22, 0x1c5f18], hiCols = [0x459a28, 0x52a82e, 0x3b8c24];
+    var cols = [0x588552, 0x64915b, 0x4f7a4b], hiCols = [0x8cb372, 0x97bd7b, 0x82a86a];
     var m4 = new T3.Matrix4(), q = new T3.Quaternion(), c = new T3.Color();
     parts.forEach(function (geo, pi) {
       var im = new T3.InstancedMesh(geo, mat(0xffffff, { roughness: .88 }), spots.length); im.castShadow = true; im.receiveShadow = true;
       spots.forEach(function (s, k) {
         q.setFromAxisAngle(V(0, 1, 0), s.ry); m4.compose(V(s.x, s.y, s.z), q, V(s.s, s.s, s.s)); im.setMatrixAt(k, m4);
-        im.setColorAt(k, c.set(pi === 0 ? 0x6f4120 : (pi === 4 ? hiCols[s.c] : cols[s.c])));
+        im.setColorAt(k, c.set(pi === 0 ? 0x764c2c : (pi === 4 ? hiCols[s.c] : cols[s.c])));
       });
       scene.add(im);
     });
   }
   function buildBushes(spots) {
     if (!spots.length) return;
-    var geo = new T3.SphereGeometry(.7, 12, 9), im = new T3.InstancedMesh(geo, mat(0x5cc45e), spots.length * 3), m4 = new T3.Matrix4(), k = 0;
+    var geo = new T3.SphereGeometry(.7, 12, 9), im = new T3.InstancedMesh(geo, mat(0x7aa266), spots.length * 3), m4 = new T3.Matrix4(), k = 0;
     im.castShadow = true;
     spots.forEach(function (s) { for (var i = 0; i < 3; i++) { m4.makeScale(s.s * rnd(.8, 1.15), s.s * rnd(.8, 1.15), s.s * rnd(.8, 1.15)).setPosition(s.x + rnd(-.5, .5) * s.s, s.y + .45 * s.s, s.z + rnd(-.4, .4) * s.s); im.setMatrixAt(k++, m4); } });
     scene.add(im);
@@ -659,9 +733,10 @@
   function sign(text) {
     var w = Math.max(300, text.length * 30 + 90);
     var t = K.canvasTex(w, 120, function (c, W, H) {
-      c.shadowColor = 'rgba(0,0,0,.22)'; c.shadowOffsetY = 7; c.shadowBlur = 10;
-      c.fillStyle = '#fffdf7'; K.roundRect(c, 10, 8, W - 20, H - 26, 44); c.fill();
-      c.shadowColor = 'transparent'; c.fillStyle = '#2b1d40'; c.font = '800 52px "Trebuchet MS", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, W / 2, H / 2 - 5);
+      c.shadowColor = 'rgba(59,42,26,.24)'; c.shadowOffsetY = 7; c.shadowBlur = 10;
+      c.fillStyle = '#FFF8E8'; c.strokeStyle = '#C99A3B'; c.lineWidth = 5;
+      K.roundRect(c, 10, 8, W - 20, H - 26, 44); c.fill(); c.stroke();
+      c.shadowColor = 'transparent'; c.fillStyle = '#3B2A1A'; c.font = '800 50px Georgia, "Palatino Linotype", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, W / 2, H / 2 - 4);
     });
     var s = new T3.Sprite(new T3.SpriteMaterial({ map: t, depthTest: false, transparent: true, opacity: 0 })); s.renderOrder = 6;
     var k = 3.3; s.scale.set(w / 120 * k, k, 1); s.userData.sx = s.scale.x; s.userData.sy = s.scale.y; return s;
@@ -707,11 +782,11 @@
     for (var i = 0; i < 8; i++) add(new T3.Mesh(new T3.BoxGeometry(.75, .75, .75), wall2), -4.4 + i * 1.26, 5.85, 2.75, g);
     add(new T3.Mesh(new T3.BoxGeometry(2.4, 2.6, .3), mat(0x8a5a3c)), 0, 1.3, 2.8, g);
     var arch = add(new T3.Mesh(new T3.CylinderGeometry(1.2, 1.2, .3, 20, 1, false, -Math.PI / 2, Math.PI), mat(0x8a5a3c)), 0, 2.6, 2.8, g); arch.rotation.x = Math.PI / 2;
-    var roofs = [0x4f9dff, 0x9b7bff, 0x2fc58a, 0xff5fa2, 0x4fb8c8];
+    var roofs = [0xf08a5d, 0xd46741, 0xe87b52, 0xc95e3a, 0xf4b860];
     [[-5, -2.2, 1.4, 8], [5, -2.2, 1.4, 8], [-5, 2.4, 1.3, 6.5], [5, 2.4, 1.3, 6.5], [0, -1, 1.9, 11]].forEach(function (p, i) {
       add(new T3.Mesh(new T3.CylinderGeometry(p[2], p[2] * 1.06, p[3], 20), wall), p[0], p[3] / 2, p[1], g);
       add(new T3.Mesh(new T3.ConeGeometry(p[2] * 1.35, p[2] * 2.3, 20), mat(roofs[i])), p[0], p[3] + p[2] * 1.15, p[1], g);
-      for (var w = 0; w < 2; w++) add(new T3.Mesh(new T3.BoxGeometry(.5, .8, .1), mat(0x6fb6ff)), p[0], p[3] * (.45 + w * .25), p[1] + p[2] + .02, g);
+      for (var w = 0; w < 2; w++) add(new T3.Mesh(new T3.BoxGeometry(.5, .8, .1), mat(0xffc857, { emissive: 0xe69528, emissiveIntensity: 0.35 })), p[0], p[3] * (.45 + w * .25), p[1] + p[2] + .02, g);
       var fg = flag(roofs[(i + 2) % 5], p[0], p[3] + p[2] * 2.25, p[1], g); fg.scale.setScalar(.5); fg.userData.keep = false;
     });
     g.position.set(-5, 2.6, -24); g.scale.setScalar(.95); return g;
@@ -742,9 +817,9 @@
     add(new T3.Mesh(new T3.BoxGeometry(4.6, 1.3, 2), mat(0xd9a06a)), 0, .65, 0, g);
     add(new T3.Mesh(new T3.BoxGeometry(4.8, .2, 2.2), wood), 0, 1.35, 0, g);
     [[-2.2, -.9], [2.2, -.9], [-2.2, .9], [2.2, .9]].forEach(function (p) { add(new T3.Mesh(new T3.CylinderGeometry(.11, .11, 3.4, 8), wood), p[0], 1.7, p[1], g); });
-    var st = stripes(['#ff6fae', '#fff6f0'], 12), side = mat(0xfff6f0);
+    var st = stripes(['#f08a5d', '#fff5e0'], 12), side = mat(0xfff5e0);
     var aw = new T3.Mesh(new T3.BoxGeometry(5.4, .22, 3), [side, side, new T3.MeshLambertMaterial({ map: st }), side, side, side]); aw.rotation.x = -.22; add(aw, 0, 3.55, .25, g);
-    for (var i = 0; i < 9; i++) { var sc2 = new T3.Mesh(new T3.CylinderGeometry(.3, .3, .14, 14, 1, false, 0, Math.PI), mat(i % 2 ? 0xfff6f0 : 0xff6fae)); sc2.rotation.set(Math.PI / 2, 0, Math.PI); add(sc2, -2.4 + i * .6, 3.2, 1.75, g); }
+    for (var i = 0; i < 9; i++) { var sc2 = new T3.Mesh(new T3.CylinderGeometry(.3, .3, .14, 14, 1, false, 0, Math.PI), mat(i % 2 ? 0xfff5e0 : 0xf08a5d)); sc2.rotation.set(Math.PI / 2, 0, Math.PI); add(sc2, -2.4 + i * .6, 3.2, 1.75, g); }
     var fruit = [0xff5a4f, 0xffb320, 0x8bd34a, 0xff8a3c];
     for (var f = 0; f < 10; f++) add(new T3.Mesh(new T3.SphereGeometry(.2, 10, 8), mat(fruit[f % 4])), -1.8 + f * .4, 1.62, rnd(-.4, .5), g);
     g.position.set(4, 0, -4.5); g.rotation.y = -.15; return g;
@@ -787,9 +862,9 @@
     g.position.set(3, 0, 10.5); g.rotation.y = .03; g.scale.setScalar(.9); return g;
   }
 
-  // AI Smart Board & Whiteboard Studio Cottage — chunky storybook classroom cottage with pitched blue roof & glowing interactive screen!
+  // AI Smart Board & Whiteboard Studio Cottage — chunky storybook classroom cottage with pitched terracotta-coral roof & glowing screen!
   function smartboard() {
-    var g = new T3.Group(), wall = mat(0xf7ebd2), roofM = mat(0x4f9dff), wood = mat(0xb8763e), trim = mat(0x8a5228);
+    var g = new T3.Group(), wall = mat(0xf7ebd2), roofM = mat(0xd96b47), wood = mat(0xb8763e), trim = mat(0x8a5228);
     // Ground stone terrace
     add(new T3.Mesh(new T3.BoxGeometry(7.2, 0.32, 5.4), mat(0xe8decb)), 0, 0.16, 0.2, g);
     // Cozy cottage body
@@ -807,19 +882,19 @@
     add(new T3.Mesh(new T3.BoxGeometry(6.9, 0.24, 4.5), trim), 0, 3.78, -0.2, g);
     add(new T3.Mesh(new T3.CylinderGeometry(0.42, 0.48, 1.5, 10), mat(0xe89a72)), 2.1, 5.25, -0.9, g);
     // Interactive Smart Board mounted across the front archway
-    add(new T3.Mesh(new T3.BoxGeometry(4.9, 2.65, 0.28), mat(0x2b1d40)), 0, 2.22, 1.86, g);
+    add(new T3.Mesh(new T3.BoxGeometry(4.9, 2.65, 0.28), mat(0x3b2a1a)), 0, 2.22, 1.86, g);
     var scrTex = K.canvasTex(512, 280, function (c, W, H) {
       var bg = c.createLinearGradient(0, 0, 0, H);
-      bg.addColorStop(0, '#eef8ff'); bg.addColorStop(1, '#fff8ec');
+      bg.addColorStop(0, '#FFF8E8'); bg.addColorStop(1, '#F3E2C0');
       c.fillStyle = bg; c.fillRect(0, 0, W, H);
-      c.fillStyle = '#4f9dff'; K.roundRect(c, 20, 16, W - 40, 46, 14); c.fill();
-      c.fillStyle = '#fff'; c.font = '800 26px Nunito, sans-serif'; c.textAlign = 'center'; c.fillText('🎨 AI SMART BOARD', W / 2, 47);
-      var cols = ['#ff5fa2', '#2fc58a', '#ffb320'];
+      c.fillStyle = '#1F8A8A'; K.roundRect(c, 20, 16, W - 40, 46, 14); c.fill();
+      c.fillStyle = '#FFF8E8'; c.font = '800 26px Georgia, serif'; c.textAlign = 'center'; c.fillText('🎨 SMART BOARD', W / 2, 47);
+      var cols = ['#F08A5D', '#2fc58a', '#F4B860'];
       for (var k = 0; k < 3; k++) {
         c.fillStyle = cols[k]; K.roundRect(c, 26 + k * 156, 82, 142, 122, 16); c.fill();
-        c.fillStyle = '#fff'; K.roundRect(c, 34 + k * 156, 90, 126, 80, 10); c.fill();
+        c.fillStyle = '#FFF8E8'; K.roundRect(c, 34 + k * 156, 90, 126, 80, 10); c.fill();
       }
-      c.strokeStyle = '#ff5fa2'; c.lineWidth = 8; c.lineCap = 'round';
+      c.strokeStyle = '#F08A5D'; c.lineWidth = 8; c.lineCap = 'round';
       c.beginPath(); c.moveTo(58, 240); c.quadraticCurveTo(180, 212, 310, 244); c.quadraticCurveTo(395, 258, 454, 230); c.stroke();
     });
     add(new T3.Mesh(new T3.PlaneGeometry(4.45, 2.25), new T3.MeshBasicMaterial({ map: scrTex })), 0, 2.22, 2.02, g);
@@ -840,7 +915,7 @@
     add(new T3.Mesh(new T3.CylinderGeometry(2, 2.4, 6, 18), mat(0xc79464)), 0, 3, 0, g);
     for (var i = 0; i < 4; i++) add(new T3.Mesh(new T3.TorusGeometry(2.15 + i * .02, .1, 6, 24), wood), 0, 1 + i * 1.4, 0, g).rotation.x = Math.PI / 2;
     add(new T3.Mesh(new T3.BoxGeometry(1, 1.4, .2), mat(0x6e4325)), 0, 3, 2.3, g);
-    add(new T3.Mesh(new T3.ConeGeometry(2.8, 3, 18), mat(0xff5fa2)), 0, 7.5, 0, g);
+    add(new T3.Mesh(new T3.ConeGeometry(2.8, 3, 18), mat(0xe06d46)), 0, 7.5, 0, g);
     var nest = add(new T3.Mesh(new T3.TorusGeometry(1.6, .55, 10, 26), mat(0xc58c55)), 2.6, 4.8, 1.2, g); nest.rotation.x = Math.PI / 2;
     add(new T3.Mesh(new T3.CylinderGeometry(1.4, 1.2, .5, 20), mat(0xa77243)), 2.6, 4.6, 1.2, g);
     flag(0xff5fa2, 0, 9, 0, g);
@@ -849,10 +924,10 @@
   function garden() {
     var g = new T3.Group();
     var bed = add(new T3.Mesh(new T3.CylinderGeometry(3.6, 3.8, .7, 8), mat(0x8a5a3c)), 0, .35, 0, g); bed.rotation.y = Math.PI / 8;
-    var hedge = add(new T3.Mesh(new T3.TorusGeometry(3.7, .55, 8, 8), mat(0x3fae52)), 0, .7, 0, g); hedge.rotation.set(Math.PI / 2, 0, Math.PI / 8);
-    var fc = [0xff6fae, 0xffffff, 0xffd84a, 0xff8a3c];
+    var hedge = add(new T3.Mesh(new T3.TorusGeometry(3.7, .55, 8, 8), mat(0x5c8850)), 0, .7, 0, g); hedge.rotation.set(Math.PI / 2, 0, Math.PI / 8);
+    var fc = [0xf08a5d, 0xfff8e8, 0xf4b860, 0xff9f68];
     for (var i = 0; i < 26; i++) { var a = rnd(0, 6.28), r = rnd(.3, 2.9); add(new T3.Mesh(new T3.SphereGeometry(rnd(.18, .3), 8, 6), mat(fc[i % 4])), Math.cos(a) * r, .85, Math.sin(a) * r, g); }
-    for (var b = 0; b < 8; b++) { var a2 = rnd(0, 6.28), r2 = rnd(.5, 2.6); add(new T3.Mesh(new T3.SphereGeometry(.45, 10, 8), mat(0x56c45f)), Math.cos(a2) * r2, .8, Math.sin(a2) * r2, g); }
+    for (var b = 0; b < 8; b++) { var a2 = rnd(0, 6.28), r2 = rnd(.5, 2.6); add(new T3.Mesh(new T3.SphereGeometry(.45, 10, 8), mat(0x6e965d)), Math.cos(a2) * r2, .8, Math.sin(a2) * r2, g); }
     flag(0x2fc58a, -2.5, .2, -3.2, g);
     g.position.set(15, 0, -14); return g;
   }
@@ -870,12 +945,12 @@
   }
   function pond() {
     var g = new T3.Group();
-    var w = new T3.Mesh(new T3.CircleGeometry(4.6, 40), new T3.MeshLambertMaterial({ color: 0x46c8f5, emissive: 0x1a8fd0, emissiveIntensity: .25 })); w.rotation.x = -Math.PI / 2; w.scale.set(1.25, 1, 1); add(w, 0, .12, 0, g);
-    var rocks = mat(0xa9a7a2), rocks2 = mat(0x8f8d88);
+    var w = new T3.Mesh(new T3.CircleGeometry(4.6, 40), new T3.MeshLambertMaterial({ color: 0x268e8c, emissive: 0x165e5e, emissiveIntensity: .22 })); w.rotation.x = -Math.PI / 2; w.scale.set(1.25, 1, 1); add(w, 0, .12, 0, g);
+    var rocks = mat(0xb2a696), rocks2 = mat(0x988d7e);
     [[5, 1.1, -2.6, 2.1], [6.6, 2.4, -1.2, 1.8], [3.6, 2.8, -3.6, 1.6], [6.2, .8, .9, 1.3], [-5.2, .6, 1.8, 1], [7.2, 3.6, -2.8, 1.4]].forEach(function (r, i) {
       add(new T3.Mesh(new T3.DodecahedronGeometry(r[3], 0), i % 2 ? rocks : rocks2), r[0], r[1], r[2], g).rotation.set(rnd(0, 3), rnd(0, 3), 0);
     });
-    var fall = new T3.Mesh(new T3.PlaneGeometry(1.6, 3.6), new T3.MeshBasicMaterial({ color: 0xc8f1ff, transparent: true, opacity: .85 })); add(fall, 4.4, 1.8, -1.4, g); fall.rotation.y = -.8; fall.castShadow = false;
+    var fall = new T3.Mesh(new T3.PlaneGeometry(1.6, 3.6), new T3.MeshBasicMaterial({ color: 0xf7edd6, transparent: true, opacity: .82 })); add(fall, 4.4, 1.8, -1.4, g); fall.rotation.y = -.8; fall.castShadow = false;
     K.onFrame(function (dt, t) { fall.material.opacity = .7 + .15 * Math.sin(t * 9); });
     flag(0x4f9dff, 2.5, 3.4, -3.8, g);
     g.position.set(31, .2, 22); return g;
@@ -891,11 +966,12 @@
     if (spec.group) { group = spec.group; }
     else if (loaded) {
       var model = K.fitModel(loaded.scene, spec.w, { byLength: true, receive: true });
+      applyRecolorMap(model, spec.model);
       model.traverse(function (o) {
         if (o.isMesh) {
           o.castShadow = true;
           o.receiveShadow = true;
-          [].concat(o.material).forEach(function (mm) { mm.envMapIntensity = .28; mm.metalness = 0; });
+          [].concat(o.material).forEach(function (mm) { mm.envMapIntensity = .22; mm.metalness = 0; });
         }
       });
       group = new T3.Group(); group.add(model); group.position.set(spec.x, gy, spec.z); group.rotation.y = spec.ry || 0;
@@ -1716,7 +1792,7 @@
     flying = false;
     view.yaw = 0; view.pitch = .50; view.zoom = 1; view.panX = 0; view.panZ = 0;
     if (zoomBadge) zoomBadge.textContent = '100%';
-    var halfS = next === 'both' ? 78 : 52;
+    var halfS = next === 'both' ? 88 : 58;
     if (sun && sun.shadow && sun.shadow.camera) {
       var sc2 = sun.shadow.camera;
       sc2.left = -halfS; sc2.right = halfS; sc2.top = halfS * 0.78; sc2.bottom = -halfS * 0.78;
@@ -1805,13 +1881,13 @@
       var maxD = Math.max(240, baseD * 1.25);
       var d = clamp(baseD * view.zoom * (1 + islandGlideArc * 0.14), 11, maxD);
       if (scene.fog) {
-        scene.fog.near = Math.max(210, d * 1.25);
-        scene.fog.far = Math.max(420, d * 2.35);
+        scene.fog.near = Math.max(148, d * 1.02);
+        scene.fog.far = Math.max(315, d * 2.05);
       }
       var a = yaw + (view.zoom > .85 && !focusModeOn ? Math.sin(K.now * .06) * .014 : 0);
       curLook.set(liveIslandLook.x + view.panX, liveIslandLook.y + (view.zoom < .4 ? 1.4 : 0), liveIslandLook.z + view.panZ);
       sun.target.position.set(curLook.x, 0, curLook.z);
-      sun.position.set(curLook.x - 44, 52, curLook.z + 38);
+      sun.position.set(curLook.x + 70, 23.5, curLook.z + 16);
       K.cam.tPos.copy(camPos(d, a, pit, curLook));
       K.cam.tLook.copy(curLook);
     };
@@ -2420,6 +2496,9 @@
     ]);
   }).then(function (r) {
     var placeModels = r[0], homeModels = r[1], props = {}, flowers = r[3].filter(Boolean), sea = r[4], mons = r[5], kids = r[6], animClips = r[9] || [], arcM = r[10] || [], toolM = r[11] || [];
+    if (arcM[6]) applyRecolorMap(arcM[6], 'race-start-gate');
+    if (arcM[8]) applyRecolorMap(arcM[8], 'bowling-alley');
+    if (toolM[11]) applyRecolorMap(toolM[11], 'ticket-booth');
     r[7].forEach(function (k, i) { props[k] = r[2][i]; });
     function put(o, x, y, z, ry) { if (!o) return null; var c = o.clone(true); c.position.set(x, y, z); c.rotation.y = ry || 0; scene.add(c); return c; }
 
@@ -2574,12 +2653,12 @@
         var sunT = putT(toolM[1], 0, 1.85, 0.55, 0, 0.85) || add(new T3.Mesh(new T3.SphereGeometry(0.75, 16, 14), mat(0xffb320)), 0, 2.15, 0.65, g);
         K.onFrame(function (dt, t) { sunT.rotation.z = Math.sin(t * 1.1) * 0.18; });
       } else if (tp.tool === 'bell') {
-        // Town Square Bell Gazebo Pavilion (stepped cobblestone base + 4 timber columns + sky-blue roof + swinging bell & mic)
+        // Town Square Bell Gazebo Pavilion (stepped cobblestone base + 4 timber columns + coral roof + swinging bell & mic)
         add(new T3.Mesh(new T3.CylinderGeometry(1.75, 1.95, 0.32, 18), mat(0xe7dfd1)), 0, 0.16, 0, g);
         [[-0.95, -0.95], [0.95, -0.95], [-0.95, 0.95], [0.95, 0.95]].forEach(function (xz) {
           add(new T3.Mesh(new T3.CylinderGeometry(0.12, 0.14, 2.45, 8), mat(0x8a5a3c)), xz[0], 1.52, xz[1], g);
         });
-        var gRoof = add(new T3.Mesh(new T3.ConeGeometry(2.05, 1.15, 4), mat(0x4f9dff)), 0, 3.30, 0, g);
+        var gRoof = add(new T3.Mesh(new T3.ConeGeometry(2.05, 1.15, 4), mat(0xf08a5d)), 0, 3.30, 0, g);
         gRoof.rotation.y = Math.PI * 0.25;
         var bell = new T3.Mesh(new T3.ConeGeometry(0.56, 0.88, 16), mat(0xffb320, { roughness: 0.32 }));
         bell.position.set(-0.22, 2.25, 0); g.add(bell);
@@ -2718,6 +2797,8 @@
       var src = extraSrc[e.model]; if (!src) return;
       var g0 = groundAt(e.x, e.z), y = e.y != null ? e.y : (g0 === null ? 0 : g0);
       var c = K.fitModel(src.clone(true), e.h, { byLength: !!e.byLength }), g = new T3.Group();
+      applyRecolorMap(c, e.model);
+      c.traverse(function (o) { if (o.isMesh && o.material) [].concat(o.material).forEach(function (mm) { mm.envMapIntensity = .22; mm.metalness = 0; }); });
       g.add(c); g.position.set(e.x, y, e.z); g.rotation.y = e.ry || 0; scene.add(g);
       extrasByModel[e.model] = { group: g, spec: e, y0: y };
       if (e.model === 'lighthouse') {
@@ -2837,11 +2918,11 @@
         ship.rotation.z = Math.sin(t * 1.1) * .045;
         ship.rotation.x = Math.sin(t * 0.85 + 1.2) * .025;
 
-        // Soft fading white seafoam wake ripples trailing behind the ship
+        // Soft fading cream seafoam wake ripples trailing behind the ship
         wakeT -= dt;
         if (wakeT <= 0) {
           wakeT = 0.45;
-          var wm = new T3.Mesh(wakeGeo, new T3.MeshBasicMaterial({ color: 0xf4ffff, transparent: true, opacity: 0.55, depthWrite: false }));
+          var wm = new T3.Mesh(wakeGeo, new T3.MeshBasicMaterial({ color: 0xf5e6c8, transparent: true, opacity: 0.44, depthWrite: false }));
           var len = Math.hypot(dx, dz) || 1;
           wm.position.set(cur.x - (dx / len) * 3.2, -1.48, cur.z - (dz / len) * 3.2);
           scene.add(wm);
@@ -2856,6 +2937,57 @@
         }
       });
     }
+
+    // 6a. SHIP WEEK (exam revision week, 30 Nov - 5 Dec 2026): Captain Coral's Golden Quill anchors off the beach.
+    //     Tapping it opens exam-week/index.html (the week's lesson page). Hidden after 6 Dec; force with ?shipweek=1 / hide with ?shipweek=0.
+    (function shipWeekVisitor() {
+      try {
+        var q = location.search || '';
+        if (/shipweek=0/.test(q)) return;
+        if (!/shipweek=1/.test(q) && new Date() >= new Date(2026, 11, 6)) return;
+        if (!ship) return;
+        var cands = [[13, 30], [-9, 31], [19, 28], [5, 32], [-15, 31], [24, 30]], spot = null;
+        var pb = (LAYOUT.pier && LAYOUT.pier.boat) || [-19.6, 25.2];
+        for (var ci = 0; ci < cands.length && !spot; ci++) {
+          var cx0 = cands[ci][0], cz0 = cands[ci][1], ok = Math.hypot(cx0 - pb[0], cz0 - pb[1]) > 9;
+          for (var ox = -8; ox <= 8 && ok; ox += 2) for (var oz = -5; oz <= 5 && ok; oz += 2.5) if (groundAt(cx0 + ox, cz0 + oz) !== null) ok = false;
+          if (ok) spot = cands[ci];
+        }
+        if (!spot) spot = [13, 32];
+        var g = new T3.Group();
+        var big = ship.clone(true);
+        big.position.set(0, 0, 0); big.rotation.set(0, 0, 0); big.scale.multiplyScalar(1.3);
+        g.add(big);
+        g.position.set(spot[0], -1.55, spot[1]); g.rotation.y = Math.PI * 0.92;
+        scene.add(g); g.updateMatrixWorld(true);
+        var bb = new T3.Box3().setFromObject(big), top = bb.max.y - g.position.y;
+        // golden pennants high on the mast so children spot the visitor
+        var pen = flag(0xf4b942, 0, top - 1.2, 0, g); pen.scale.setScalar(1.5);
+        var pen2 = flag(0x1f8a8a, 0, top - 4.2, 2.2, g); pen2.scale.setScalar(1.1);
+        // Inky, the cheeky ink blot, sitting at the bow
+        var inky = new T3.Group();
+        var blob = new T3.Mesh(new T3.SphereGeometry(.85, 18, 14), mat(0x22232f, { roughness: .35 })); blob.scale.set(1, .85, 1); inky.add(blob);
+        [-.32, .32].forEach(function (ex) {
+          var eye = new T3.Mesh(new T3.SphereGeometry(.24, 12, 10), new T3.MeshBasicMaterial({ color: 0xffffff })); eye.position.set(ex, .2, .7); inky.add(eye);
+          var pu = new T3.Mesh(new T3.SphereGeometry(.11, 10, 8), new T3.MeshBasicMaterial({ color: 0x111111 })); pu.position.set(ex, .2, .9); inky.add(pu);
+        });
+        var size = bb.getSize(V()), alongX = size.x > size.z;
+        inky.position.set(alongX ? size.x * .36 : 0, (bb.min.y - g.position.y) + size.y * .38, alongX ? 0 : size.z * .36);
+        g.add(inky);
+        // soft golden ring on the water around the ship
+        var ringGeo = new T3.RingGeometry(9.5, 10.6, 48); ringGeo.rotateX(-Math.PI / 2);
+        var ring = new T3.Mesh(ringGeo, new T3.MeshBasicMaterial({ color: 0xffd77a, transparent: true, opacity: .5, depthWrite: false }));
+        ring.position.set(spot[0], -1.45, spot[1]); scene.add(ring);
+        K.onFrame(function (dt, t) {
+          g.position.y = -1.55 + Math.sin(t * 1.2) * .14;
+          g.rotation.z = Math.sin(t * .9) * .03;
+          inky.position.y += Math.sin(t * 4) * .004; inky.rotation.y = Math.sin(t * 1.7) * .5;
+          ring.material.opacity = .28 + .22 * (0.5 + 0.5 * Math.sin(t * 2.2));
+          ring.scale.setScalar(1 + .04 * Math.sin(t * 2.2));
+        });
+        addPlace({ id: 'shipweek', title: "⚓ Captain Coral's Ship · Word Agents Week", link: 'exam-week/index.html', x: spot[0], z: spot[1], group: g }, null);
+      } catch (e) { if (window.console) console.warn('ship week ship', e); }
+    })();
 
     // 6b. Scenic Distant Organic Horizon Island (different natural sculpted style — sloping twin hills, rocky coast, golden cove & 4 swaying trees far across the sea)
     (function buildDistantHorizonIsland() {
@@ -2892,12 +3024,12 @@
         var x = pos.getX(i), z = pos.getZ(i);
         var y = hillH(x, z);
         pos.setY(i, y);
-        // Natural painterly color bands by elevation & slope
+        // Natural painterly color bands by elevation & slope (cream sand -> warm cliff -> sage -> golden-sage peak)
         var rC, gC, bC;
-        if (y < 0.85) { rC = 0.94; gC = 0.85; bC = 0.64; }         // warm golden beach sand
-        else if (y < 2.2) { rC = 0.62; gC = 0.60; bC = 0.48; }     // natural coastal cliff rock
-        else if (y < 5.8) { rC = 0.34; gC = 0.64; bC = 0.33; }     // lush deep hillside green
-        else { rC = 0.48; gC = 0.74; bC = 0.36; }                  // sunlit misty hill peak
+        if (y < 0.85) { rC = 0.96; gC = 0.88; bC = 0.72; }
+        else if (y < 2.2) { rC = 0.68; gC = 0.60; bC = 0.48; }
+        else if (y < 5.8) { rC = 0.36; gC = 0.52; bC = 0.34; }
+        else { rC = 0.54; gC = 0.66; bC = 0.42; }
         cols[i * 3] = rC; cols[i * 3 + 1] = gC; cols[i * 3 + 2] = bC;
       }
       geo.setAttribute('color', new T3.BufferAttribute(cols, 3));
@@ -3374,9 +3506,9 @@
       // Soft radial Contact Shadow texture so every building is firmly anchored into the grass (never floating)
       var aoTex = K.canvasTex(128, 128, function (c, W, H) {
         var gr = c.createRadialGradient(W / 2, H / 2, W * 0.14, W / 2, H / 2, W * 0.5);
-        gr.addColorStop(0, 'rgba(20, 48, 44, 0.15)');
-        gr.addColorStop(0.58, 'rgba(22, 52, 46, 0.07)');
-        gr.addColorStop(1, 'rgba(22, 52, 46, 0.0)');
+        gr.addColorStop(0, 'rgba(68, 66, 118, 0.24)');
+        gr.addColorStop(0.58, 'rgba(78, 76, 130, 0.11)');
+        gr.addColorStop(1, 'rgba(78, 76, 130, 0.0)');
         c.fillStyle = gr; c.fillRect(0, 0, W, H);
       });
       var aoMat = new T3.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false });
@@ -3441,8 +3573,8 @@
       }
       if (baseBushes.length) buildBushes(baseBushes);
 
-      // Drifting fluffy 3D clouds in the background sky
-      var clMat = new T3.MeshStandardMaterial({ color: 0xffffff, roughness: .95, metalness: 0, emissive: 0xeaf6ff, emissiveIntensity: .28 });
+      // Drifting fluffy 3D clouds in the background sky (warm sunset peach-gold glow)
+      var clMat = new T3.MeshStandardMaterial({ color: 0xfff0dc, roughness: .95, metalness: 0, emissive: 0xf7c59f, emissiveIntensity: .32 });
       var clouds3d = [];
       for (var ci = 0; ci < 9; ci++) {
         var cg = new T3.Group();
@@ -3582,8 +3714,9 @@
         return out;
       }
     };
+    var _qProxySun = new T3.DirectionalLight(0xffb156, 2.75), _qProxyHemi = new T3.HemisphereLight(0x6b70ae, 0x9e7450, 0.50);
     window.__home3dQuietHost = {
-      K: K, T3: T3, scene: scene, seaU: seaU, seaMesh: seaMesh, hemiLight: hemiLight, sun: sun,
+      K: K, T3: T3, scene: scene, seaU: seaU, seaMesh: seaMesh, hemiLight: _qProxyHemi, sun: _qProxySun,
       cloudCv: window.__home3dCloudCv, places: places, homes: homes, mons: mons, kids: kids,
       kidStates: kidStates, extrasByModel: extrasByModel, curves: curves, DOCK: DOCK, TI: TI,
       groundAt: groundAt, quietHooks: quietHooks, layout: LAYOUT, ship: ship, home: home,
@@ -3594,6 +3727,47 @@
       highlightPupil: highlightPupil
     };
     window.dispatchEvent(new CustomEvent('home3d:ready'));
+    // Register AFTER home3d:ready so QuietIsland's calm-state midday sky-blue override never undoes Golden Hour
+    (function lockGoldenHourAtmosphere() {
+      var cFogCalm = new T3.Color(0xf7c59f), cFogStorm = new T3.Color(0x415875);
+      var cSunCalm = new T3.Color(0xffaa4c), cSunStorm = new T3.Color(0x9bb2cc);
+      var cOrbAmber = new T3.Color(0xffcf66), cConeAmber = new T3.Color(0xffae42);
+      var lhRef = extrasByModel['lighthouse'];
+      var bOrb = null, bCone = null, bLight = null;
+      if (lhRef && lhRef.group) {
+        lhRef.group.traverse(function (o) {
+          if (o.isPointLight) bLight = o;
+          if (!o.isMesh || !o.geometry || !o.material) return;
+          if (o.geometry.type === 'SphereGeometry') bOrb = o;
+          if (o.geometry.type === 'ConeGeometry' && o.material.transparent) bCone = o;
+        });
+      }
+      // Harmonize any neon-purple butterfly wings added by QuietIsland into warm coral (#F08A5D)
+      scene.traverse(function (o) {
+        if (o.isMesh && o.material && o.geometry && o.geometry.type === 'PlaneGeometry' && o.material.color) {
+          var ch = o.material.color.getHex();
+          if (ch === 0xc37bff || ch === 0xff5fa2) o.material.color.setHex(ch === 0xc37bff ? 0xf4b860 : 0xf08a5d);
+        }
+      });
+      K.onFrame(function (dt, tt) {
+        var st = clamp(seaU.uStorm.value || 0, 0, 1);
+        if (scene.fog) scene.fog.color.copy(cFogCalm).lerp(cFogStorm, st);
+        sun.color.copy(cSunCalm).lerp(cSunStorm, st);
+        sun.intensity = K.lerp(2.95, 0.55, st);
+        hemiLight.intensity = K.lerp(0.54, 0.62, st);
+        shadowFillLight.intensity = K.lerp(1.12, 0.28, st);
+        if (st < 0.05 && !(window.QuietIsland && window.QuietIsland.isOn && window.QuietIsland.isOn())) {
+          if (bOrb && bOrb.material) bOrb.material.color.copy(cOrbAmber);
+          if (bCone && bCone.material) {
+            if (bCone.material.blending !== T3.NormalBlending) { bCone.material.blending = T3.NormalBlending; bCone.material.needsUpdate = true; }
+            bCone.material.color.copy(cConeAmber);
+            bCone.material.opacity = 0.17 + Math.sin(tt * 2.2) * 0.025;
+            bCone.rotation.y = tt * 0.45;
+          }
+          if (bLight) { bLight.color.copy(cConeAmber); bLight.intensity = 1.6; }
+        }
+      });
+    })();
     K.start();
   }).catch(function (e) { loading.innerHTML = '<span>Could not load 😢<br><small>' + e.message + '</small></span>'; console.error(e); });
 })();

@@ -277,6 +277,9 @@
   pointer-events: none;
   animation: qiPopIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
+html.eaa-docked .qi-calm-toast {
+  bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+}
 
 /* ?quiettest=1 Test Bar (replaces microphone for testing without a mic) */
 .qi-testbar {
