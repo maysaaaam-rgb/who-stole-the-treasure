@@ -20,7 +20,11 @@
   var isOn = false;
   var activity = 'whisper';
   var sensitivity = 0.5; // 0 = more gentle (+6 dB), 1 = more strict (-6 dB)
-  var baselineDb = -52;  // calibrated room quiet floor
+  var baselineDb = -58;  // calibrated room quiet floor (auto-adapts to mic hardware)
+  var manualCalibrated = false;
+  var autoFloorWarmup = 0;
+  var domMeterFill = null;
+  var domMeterLbl = null;
   var curState = 'calm'; // 'calm' | 'uneasy' | 'loud' | 'returning'
   var smoothLevel = 0;   // 0..1 normalized noise level
   var testSliderVal = 0; // 0..100 in ?quiettest=1 mode
@@ -309,27 +313,41 @@
     micBuf = null;
   }
 
+  function attachMicStream(stream) {
+    micStream = stream;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!micCtx || micCtx.state === 'closed') micCtx = new AC();
+    if (micCtx.state === 'suspended') micCtx.resume().catch(function () {});
+    var src = micCtx.createMediaStreamSource(stream);
+    micAnalyser = micCtx.createAnalyser();
+    micAnalyser.fftSize = 1024;
+    micAnalyser.smoothingTimeConstant = 0.35;
+    src.connect(micAnalyser);
+    micBuf = new Float32Array(micAnalyser.fftSize);
+    clearMicError();
+    return true;
+  }
+
   function startMic() {
     if (TEST_MODE) return Promise.resolve(true);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       showMicError('No microphone found — Quiet Island needs a microphone');
       return Promise.resolve(false);
     }
+    // Pre-create & resume AudioContext synchronously inside user click gesture so Chrome never suspends it!
+    try {
+      var AC0 = window.AudioContext || window.webkitAudioContext;
+      if (AC0 && (!micCtx || micCtx.state === 'closed')) micCtx = new AC0();
+      if (micCtx && micCtx.state === 'suspended') micCtx.resume().catch(function () {});
+    } catch (e) {}
+
     return navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-    }).then(function (stream) {
-      micStream = stream;
-      var AC = window.AudioContext || window.webkitAudioContext;
-      micCtx = new AC();
-      var src = micCtx.createMediaStreamSource(stream);
-      micAnalyser = micCtx.createAnalyser();
-      micAnalyser.fftSize = 1024;
-      src.connect(micAnalyser);
-      micBuf = new Float32Array(micAnalyser.fftSize);
-      clearMicError();
-      return true;
+    }).then(attachMicStream).catch(function () {
+      // Fallback to standard audio constraints if raw constraints are rejected by OS/browser
+      return navigator.mediaDevices.getUserMedia({ audio: true }).then(attachMicStream);
     }).catch(function () {
-      showMicError('No microphone found — Quiet Island needs a microphone');
+      showMicError('Microphone blocked or not found — allow microphone access in the address bar');
       return false;
     });
   }
@@ -339,12 +357,13 @@
       // Map 0..100 slider to baselineDb .. baselineDb + 38 dB
       return baselineDb + (testSliderVal / 100) * 38;
     }
+    if (micCtx && micCtx.state === 'suspended') micCtx.resume().catch(function () {});
     if (!micAnalyser || !micBuf) return baselineDb;
     micAnalyser.getFloatTimeDomainData(micBuf);
     var sum = 0;
     for (var i = 0; i < micBuf.length; i++) sum += micBuf[i] * micBuf[i];
     var rms = Math.sqrt(sum / micBuf.length);
-    return rms > 1e-6 ? 20 * Math.log10(rms) : -90;
+    return rms > 1e-6 ? 20 * Math.log10(rms) : -85;
   }
 
   function getThresholds() {
@@ -399,10 +418,22 @@
   function updateNoiseAndState(dt) {
     if (!isOn) {
       smoothLevel = lerp(smoothLevel, 0, clamp(dt * 2, 0, 1));
+      if (domMeterFill) domMeterFill.style.width = '0%';
+      if (domMeterLbl) domMeterLbl.textContent = 'Mic off';
       return;
     }
 
     var rawDb = readRawDb();
+
+    // Auto-adapt baselineDb to this device's quiet mic floor if not manually calibrated
+    if (!TEST_MODE && !isCalibrating && !manualCalibrated && rawDb > -84) {
+      if (autoFloorWarmup < 0.9) {
+        autoFloorWarmup += dt;
+        baselineDb = clamp(lerp(baselineDb, rawDb, clamp(dt * 3.5, 0, 1)), -78, -22);
+      } else if (rawDb < baselineDb) {
+        baselineDb = clamp(lerp(baselineDb, rawDb, clamp(dt * 0.6, 0, 1)), -78, -22);
+      }
+    }
 
     // Calibration (5 seconds)
     if (isCalibrating) {
@@ -413,7 +444,8 @@
         isCalibrating = false;
         if (calSamples.length) {
           calSamples.sort(function (a, b) { return a - b; });
-          baselineDb = calSamples[Math.floor(calSamples.length * 0.5)];
+          baselineDb = clamp(calSamples[Math.floor(calSamples.length * 0.5)], -80, -30);
+          manualCalibrated = true;
         }
         if (domCalBar) domCalBar.classList.remove('on');
         if (domCalBtn) domCalBtn.textContent = '🎚️ Room quiet level saved!';
@@ -428,9 +460,26 @@
     var th = getThresholds();
     var targetNorm = th.storm ? clamp(relDb / Math.max(1, th.loud * 1.15), 0, 1) : clamp(relDb / 40, 0, 0.35);
 
-    // Asymmetric smoothing: rises over ~0.4s, falls over ~1.5s
-    var tau = targetNorm > smoothLevel ? 0.18 : 0.65;
+    // Asymmetric smoothing: rises over ~0.35s, falls over ~1.4s
+    var tau = targetNorm > smoothLevel ? 0.14 : 0.60;
     smoothLevel += (targetNorm - smoothLevel) * (1 - Math.exp(-dt / tau));
+
+    // Update live visual loudness meter inside the panel
+    var shownLv = testForced ? (curState === 'loud' ? 0.95 : curState === 'uneasy' ? 0.62 : 0.12) : smoothLevel;
+    if (domMeterFill) {
+      var mp = Math.round(clamp(shownLv * 100, 2, 100));
+      domMeterFill.style.width = mp + '%';
+      domMeterFill.style.background = shownLv > 0.78 ? '#ff5fa2' : shownLv > 0.45 ? '#ffb320' : '#2fc58a';
+    }
+    if (domMeterLbl) {
+      if (testForced) {
+        domMeterLbl.textContent = curState === 'loud' ? 'Loud!' : curState === 'uneasy' ? 'Uneasy' : 'Calm';
+      } else if (!micAnalyser && !TEST_MODE) {
+        domMeterLbl.textContent = 'No mic';
+      } else {
+        domMeterLbl.textContent = '+' + Math.round(relDb) + ' dB';
+      }
+    }
 
     // Free play never storms
     if (!th.storm && !testForced) {
@@ -1380,6 +1429,7 @@
         '<button type="button" class="qi-power-btn" id="qiPowerBtn">○ Off (Tap to turn ON)</button>' +
         '<span class="qi-state-pill" id="qiStatePill">Off</span>' +
       '</div>' +
+      '<div class="qi-meter-row"><div class="qi-meter-track"><div class="qi-meter-fill" id="qiMeterFill"></div></div><span class="qi-meter-lbl" id="qiMeterLbl">Mic off</span></div>' +
       '<div class="qi-sec-lbl">Class Activity (Lighthouse Light)</div>' +
       '<div class="qi-acts">' +
         '<button type="button" class="qi-act" data-act="silent" style="--ac:#ff5fa2"><span class="qi-act-dot"></span>Silent work</button>' +
@@ -1397,6 +1447,8 @@
 
     domPowerBtn = domPanel.querySelector('#qiPowerBtn');
     domStatePill = domPanel.querySelector('#qiStatePill');
+    domMeterFill = domPanel.querySelector('#qiMeterFill');
+    domMeterLbl = domPanel.querySelector('#qiMeterLbl');
     domCalBtn = domPanel.querySelector('#qiCalBtn');
     domCalBar = domPanel.querySelector('#qiCalBar');
     domCalFill = domPanel.querySelector('#qiCalFill');
@@ -1450,6 +1502,7 @@
         return false;
       }
       isOn = true;
+      autoFloorWarmup = 0;
       calmSeconds = 0;
       updateUIState();
       return true;
@@ -1510,6 +1563,7 @@
   window.QuietIsland = {
     on: turnOn,
     off: turnOff,
+    isOn: function () { return isOn; },
     state: function () { return curState; },
     level: function () { return smoothLevel; },
     setActivity: setActivity,

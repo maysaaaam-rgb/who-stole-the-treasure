@@ -137,6 +137,37 @@
 .qi-state-pill.s-loud { background: #ffe3e3; border-color: #ff5fa2; color: #9c1c4e; }
 .qi-state-pill.s-returning { background: #fff0d1; border-color: #ffd84a; color: #7a5200; }
 
+/* Live Room Loudness Meter Bar */
+.qi-meter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.qi-meter-track {
+  flex: 1;
+  height: 12px;
+  border-radius: 999px;
+  background: #ede3cf;
+  border: 2px solid #d4be92;
+  overflow: hidden;
+}
+.qi-meter-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: #2fc58a;
+  transition: width 0.08s linear, background 0.18s ease;
+}
+.qi-meter-lbl {
+  min-width: 52px;
+  text-align: right;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #5b437a;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Activity Buttons */
 .qi-sec-lbl {
   font-size: 0.82rem;
