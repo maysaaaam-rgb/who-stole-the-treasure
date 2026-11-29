@@ -1081,59 +1081,71 @@ body.h3-focus-mode .h3-focus-shell {
   color: #8f1448;
 }
 
-/* ── BRIGHT CLASSROOM HIGH-CONTRAST MODE (>= 7:1 Contrast for 7-8m Readability) ── */
+/* ── BRIGHT CLASSROOM HIGH-CONTRAST MODE (>= 7:1 Contrast in Warm Lantern Parchment & Ink) ── */
 body.h3-high-contrast #scene {
-  filter: contrast(1.12) saturate(1.06);
+  filter: contrast(1.10) saturate(1.06);
 }
 body.h3-high-contrast.h3-focus-mode #scene {
-  filter: saturate(0.78) contrast(1.10);
+  filter: saturate(0.78) contrast(1.08);
 }
 body.h3-high-contrast .h3-cloudcv {
   opacity: 0.2 !important;
 }
+/* Never draw a square box around the .h3-cls-bar flex wrapper; style the rounded pills inside it instead */
+body.h3-high-contrast .h3-cls-bar {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
 body.h3-high-contrast .h3-cam-dock,
 body.h3-high-contrast .h3-access-bar,
 body.h3-high-contrast .h3-goal,
-body.h3-high-contrast .h3-cls-bar {
-  background: #ffffff !important;
-  border: 4px solid #0d0718 !important;
-  box-shadow: 0 8px 0 #0d0718 !important;
+body.h3-high-contrast .h3-cls-group,
+body.h3-high-contrast .h3-tm-group,
+body.h3-high-contrast .h3-util-chip {
+  background: #FFFDF7 !important;
+  border: 3px solid #3B2A1A !important;
+  border-bottom: 5px solid #3B2A1A !important;
+  box-shadow: 0 6px 16px rgba(59, 42, 26, 0.24) !important;
+  color: #24180E !important;
 }
 body.h3-high-contrast .h3-cam-btn {
-  border: 4px solid #0d0718 !important;
-  border-bottom-width: 7px !important;
-  background: #ffffff !important;
-  color: #0d0718 !important;
+  border: 3px solid #3B2A1A !important;
+  border-bottom-width: 5px !important;
+  background: #FFFDF7 !important;
+  color: #24180E !important;
 }
 body.h3-high-contrast .h3-cam-btn .h3-cam-lbl,
 body.h3-high-contrast .h3-acc-btn,
 body.h3-high-contrast .h3-goal,
-body.h3-high-contrast .h3-fmeter {
-  color: #0d0718 !important;
+body.h3-high-contrast .h3-fmeter,
+body.h3-high-contrast .h3-cls-pill {
+  color: #24180E !important;
 }
 body.h3-high-contrast .h3-cam-btn.active,
 body.h3-high-contrast .h3-cam-btn.active.light-txt {
-  background: #0d0718 !important;
-  color: #ffe666 !important;
-  border-color: #ffe666 !important;
-  border-bottom-color: #ffe666 !important;
+  background: #F4B860 !important;
+  color: #24180E !important;
+  border-color: #3B2A1A !important;
+  border-bottom-color: #3B2A1A !important;
 }
 body.h3-high-contrast .h3-cam-btn.active .h3-cam-lbl,
 body.h3-high-contrast .h3-cam-btn.active.light-txt .h3-cam-lbl {
-  color: #ffe666 !important;
+  color: #24180E !important;
   text-shadow: none !important;
 }
 body.h3-high-contrast .h3-acc-btn {
-  border: 3px solid #0d0718 !important;
-  border-bottom-width: 5px !important;
-  background: #ffffff !important;
-  color: #0d0718 !important;
+  border: 2.5px solid #3B2A1A !important;
+  border-bottom-width: 4px !important;
+  background: #FFFDF7 !important;
+  color: #24180E !important;
   transition: transform 0.14s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
 }
 body.h3-high-contrast .h3-acc-btn.on {
-  background: #0d0718 !important;
-  color: #ffe666 !important;
-  border-color: #ffe666 !important;
+  background: #F4B860 !important;
+  color: #24180E !important;
+  border-color: #3B2A1A !important;
+  border-bottom-color: #3B2A1A !important;
 }
 body.h3-high-contrast .h3-cam-btn {
   transition: transform 0.14s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
@@ -1516,4 +1528,12 @@ html.eaa-docked .h3-arcade-bar,
 html.eaa-docked .h3-p3-award-fab,
 html.eaa-docked .h3-shape-bar {
   display: none !important;
+}
+
+/* When a platform sheet (Class Board, Today, Shop, etc.) is open in front of the island,
+   hide the island's top bars too so they never bleed through behind #eaa-top */
+html.eaa-under-sheet .h3-cls-bar,
+html.eaa-under-sheet .h3-access-bar,
+html.eaa-under-sheet .topbtns {
+  visibility: hidden !important;
 }
