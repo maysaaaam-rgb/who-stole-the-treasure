@@ -373,7 +373,7 @@
   function client() { return root.AdventureSupabase && root.AdventureSupabase.client ? root.AdventureSupabase.client : null; }
   function store() { return root.schoolStore || root.SchoolStore || null; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function firstName(st) { return st ? (st.firstName || String(st.name || '').split(' ')[0] || 'Pupil') : 'Pupil'; }
+  function firstName(st) { if (st && window.EAAPupilName) return window.EAAPupilName(st); return st ? (st.firstName || String(st.name || '').split(' ')[0] || 'Pupil') : 'Pupil'; }
 
   // Monsters are hidden on the platform (11 Nov 2026). Monster levels still run quietly for unlocks.
   function monstersHidden() { return root.EAA_HIDE_MONSTERS !== false; }

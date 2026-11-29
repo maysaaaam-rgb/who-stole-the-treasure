@@ -2012,7 +2012,7 @@
   };
 
   // ---------------------------------------------------------------- Dark Cyber-Glass Teacher Cards & Unified Studio
-  function firstName(s) { var n = String(s.firstName || s.name || 'Pupil'); return esc(/^Pupil \d+$/.test(n) ? n : n.split(' ')[0]); }
+  function firstName(s) { if (window.EAAPupilName) return esc(window.EAAPupilName(s, { firstWord: true })); var n = String(s.firstName || s.name || 'Pupil'); return esc(/^Pupil \d+$/.test(n) ? n : n.split(' ')[0]); }
 
   function onOffCard() {
     var cats = [['pet', '🐾 Pets'], ['creature', '🐉 Creatures'], ['hat', '🎩 Hats'], ['glasses', '👓 Glasses'], ['accessory', '💍 Accessories'], ['backpack', '🎒 Backpacks'], ['clothing', '👕 Outfits'], ['background', '🌄 Worlds'], ['aura', '✨ Auras'], ['trail', '💫 Trails'], ['body', '🎨 Colours']];

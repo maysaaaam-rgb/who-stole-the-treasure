@@ -59,7 +59,7 @@
     var aura = String(eq.aura || '').replace(/^aura-/, ''), bg = String(eq.background || '').replace(/^bg-/, '');
       var hideM = root.EAA_HIDE_MONSTERS !== false;
       return {
-        id: id, first: s.firstName || s.name || 'Pupil', level: level, stage: hideM ? ('Level ' + level + ' Explorer') : ((ms.stageName || '').replace(/^Level \d+ [•·-] /, '') || 'Monster'),
+        id: id, first: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Pupil')), level: level, stage: hideM ? ('Level ' + level + ' Explorer') : ((ms.stageName || '').replace(/^Level \d+ [•·-] /, '') || 'Monster'),
         atk: Math.min(9950, r50(400 + xp * 2.5)), def: Math.max(100, Math.min(9950, r50(300 + hwDone * 350 + team * 25 + streak * 100 + qpct * 8 - nw * 100))),
       best: best, move: MOVES[best] || 'Power Up', rarity: rarityOf(level), num: s.studentIdNumber || '',
       cls: (st.getClass && st.getClass(s.classId) ? st.getClass(s.classId).name : '') || s.grade || '',

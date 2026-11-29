@@ -214,7 +214,7 @@
       var a = analyse(s);
       var img = ''; try { img = root.getStudentMonsterAvatarUrl ? root.getStudentMonsterAvatarUrl(s, prof, m) : ''; } catch (e) { img = ''; }
       return {
-        id: s.id, first: s.firstName || s.name || 'Student', name: ((s.firstName || '') + ' ' + (s.lastName || '')).trim() || s.name || 'Student',
+        id: s.id, first: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), name: ((s.firstName || '') + ' ' + (s.lastName || '')).trim() || s.name || 'Student',
         xp: Number(m.totalXP != null ? m.totalXP : (s.xp || 0)) || 0, level: m.currentLevel || s.level || 1,
         pct: m.progressPct || 0, img: img, a: a, q: quizOf(s.id), sk: skillsOf(s.id), att: st.getStudentAttendanceRate ? st.getStudentAttendanceRate(s.id) : null,
         ws: worksheetsOf(s.id), mism: mism[s.id] || null, dup: dup[s.id] || null
@@ -242,7 +242,7 @@
   }
   function feedFor(cls) {
     var st = S(), names = {};
-    st.getStudentsByClass(cls.id).forEach(function (s) { names[s.id] = s.firstName || s.name || 'Student'; });
+    st.getStudentsByClass(cls.id).forEach(function (s) { names[s.id] = (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')); });
     return (st.state.xpTransactions || []).filter(function (t) { return names[t.studentId] && Number(t.amount) > 0 && t.category !== 'correction' && t.status !== 'voided'; })
       .sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); }).slice(0, 8)
       .map(function (t) {
@@ -730,7 +730,7 @@
         var log = ladderGet(id), today = log.filter(function (x) { return new Date(x.t).toDateString() === new Date().toDateString(); }), top = today.reduce(function (a, x) { return Math.max(a, x.s); }, 0);
         var week = log.filter(function (x) { return Date.now() - x.t < 7 * 864e5; }).length, nx = top < 6 ? stageOf(top + 1) : null, cur = top ? stageOf(top) : null;
         function badge(x) { return '<span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:' + x.c + ';color:' + x.ink + ';font-weight:900;margin-right:8px;flex:none;box-shadow:0 0 0 2px #fff3">' + x.s + '</span>'; }
-        ovl.innerHTML = '<div class="cc-pal" style="padding:16px;max-width:480px"><div style="font-weight:800;font-size:15px;margin-bottom:2px">🪜 Stages: ' + esc(pupil.firstName || pupil.name) + '</div>' +
+        ovl.innerHTML = '<div class="cc-pal" style="padding:16px;max-width:480px"><div style="font-weight:800;font-size:15px;margin-bottom:2px">🪜 Stages: ' + esc((window.EAAPupilName ? window.EAAPupilName(pupil) : (pupil.firstName || pupil.name))) + '</div>' +
           '<div style="margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:' + (cur ? cur.c : '#1e293b') + ';color:' + (cur ? cur.ink : '#e2e8f0') + ';font-weight:800;font-size:15px">' + (cur ? 'Today: stage ' + cur.s + ' of 6 · ' + esc(cur.short) : 'Today: no stage yet') + '</div>' +
           (nx ? '<button class="cc-nwr" data-s="' + nx.s + '" style="width:100%;text-align:left;display:flex;align-items:center;border:2px solid ' + nx.c + ';margin-bottom:10px;font-size:14px">' + badge(nx) + '<span>➜ Next: stage ' + nx.s + ' · ' + esc(nx.t) + '<div class="cc-dim" style="font-weight:500;margin-top:2px">' + esc(nx.tip) + '</div></span></button>' : '<div class="cc-dim" style="margin-bottom:10px"><b>All 6 stages used today.</b> Talk to the class teacher and the school.</div>') +
           '<div class="cc-dim" style="margin-bottom:6px">All stages in order (the stage goes up one at a time; you can jump for safety). Nothing is shown to the class unless Discipline is On on the Class Board. The log stays on this computer. <b>This week: ' + week + ' stages.</b>' + (week >= 3 ? ' <b style="color:#f87171">3 or more this week: message home.</b>' : '') + '</div>' +
@@ -756,7 +756,7 @@
       ['No homework', 'Not listening', 'Disturbing others', 'Unkind words'].forEach(function (n) { if (!reasons.some(function (x) { return x.name === n; })) reasons.push({ name: n, icon: '⚠️', skill: '' }); });
       var ovl = document.createElement('div'); ovl.id = 'cc-nw'; ovl.className = 'cc-ovl';
       var amt = 5;
-      ovl.innerHTML = '<div class="cc-pal" style="padding:16px;max-width:420px"><div style="font-weight:800;font-size:15px;margin-bottom:4px">⚠️ Needs work: ' + esc(pupil.firstName || pupil.name) + '</div>' +
+      ovl.innerHTML = '<div class="cc-pal" style="padding:16px;max-width:420px"><div style="font-weight:800;font-size:15px;margin-bottom:4px">⚠️ Needs work: ' + esc((window.EAAPupilName ? window.EAAPupilName(pupil) : (pupil.firstName || pupil.name))) + '</div>' +
         '<div class="cc-dim" style="margin-bottom:10px">Pick the reason. It takes XP away and shows in the discipline count (last 2 weeks).</div>' +
         '<div style="display:flex;gap:6px;margin-bottom:10px"><button class="cc-mini" data-a="1">−1 XP</button><button class="cc-mini on" data-a="5">−5 XP</button><button class="cc-mini" data-a="10">−10 XP</button></div>' +
         '<div class="cc-nwl">' + reasons.map(function (x, i) { return '<button class="cc-nwr" data-i="' + i + '">' + esc(x.icon) + ' ' + esc(x.name) + '</button>'; }).join('') + '</div>' +
@@ -769,7 +769,7 @@
         var cls = st.getActiveClass(); current = rowsFor(cls); refreshAll();
         var dr = document.getElementById('cc-drawer'); if (dr) drawer(id);
         var toast = document.createElement('div'); toast.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2f1519;color:#fecaca;border:1px solid #7f1d1d;border-radius:12px;padding:10px 16px;z-index:100001;font:13px Inter,system-ui,sans-serif;display:flex;gap:12px;align-items:center';
-        toast.innerHTML = '<span>⚠️ ' + esc(pupil.firstName || '') + ': −' + amt + ' XP, ' + esc(reason) + '</span><button style="background:#fecaca;color:#2f1519;border:0;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer">Undo</button>';
+        toast.innerHTML = '<span>⚠️ ' + esc((window.EAAPupilName ? window.EAAPupilName(pupil) : (pupil.firstName || ''))) + ': −' + amt + ' XP, ' + esc(reason) + '</span><button style="background:#fecaca;color:#2f1519;border:0;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer">Undo</button>';
         toast.querySelector('button').onclick = function () { if (txId && st.voidXPTransaction) st.voidXPTransaction(txId, 'Undone right away'); toast.remove(); var c2 = st.getActiveClass(); current = rowsFor(c2); refreshAll(); };
         document.body.appendChild(toast); setTimeout(function () { toast.remove(); }, 7000);
       }
@@ -813,7 +813,7 @@
     ensureCss();
     var old = document.getElementById('cc-recon'); if (old) old.remove();
     var ovl = document.createElement('div'); ovl.id = 'cc-recon'; ovl.className = 'cc-ovl'; ovl.style.alignItems = 'center';
-    var names = {}; st.getStudentsByClass(cls.id).forEach(function (s) { names[s.id] = s.firstName; });
+    var names = {}; st.getStudentsByClass(cls.id).forEach(function (s) { names[s.id] = (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName)); });
     ovl.innerHTML = '<div class="cc-pal" style="width:min(640px,94vw);padding:20px;max-height:86vh;overflow:auto">' +
       '<h2 style="font-size:18px;margin:0 0 6px">Restore lost XP · ' + esc(cls.name) + '</h2>' +
       '<p style="color:#8b93a7;margin:0 0 12px">These pupils have <b>less XP than their own award history shows</b>. This can happen when two devices save at the same moment. Pressing the button <b>raises</b> each one to the balance in their history. It never lowers anyone. A backup of today\'s numbers is saved first.</p>' +

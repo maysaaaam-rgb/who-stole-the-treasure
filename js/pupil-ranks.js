@@ -11,6 +11,20 @@
 (function (root) {
   'use strict';
 
+  /* Pupil display name on screen: given name + first letter of the surname, e.g. "Deniz K." (teacher request, 29 Nov 2026).
+     Display only: firstName / lastName in the data are never changed. opt.firstWord: only the first word of the given name. */
+  root.EAAPupilName = function (s, opt) {
+    if (!s) return 'Pupil';
+    var given = String(s.firstName || String(s.name || '').trim().split(/\s+/)[0] || '').trim();
+    if (!given) return 'Pupil';
+    if (/^Pupil \d+$/.test(given) || /^Pupil \d+$/.test(String(s.name || ''))) return given;
+    if (opt && opt.firstWord) given = given.split(/\s+/)[0];
+    var last = String(s.lastName || '').trim();
+    if (!last && s.name) { var parts = String(s.name).trim().split(/\s+/); if (parts.length > 1) last = parts[parts.length - 1]; }
+    if (!last) return given;
+    return given + ' ' + last.charAt(0).toLocaleUpperCase('tr-TR') + '.';
+  };
+
   var RANKS = [
     { level: 1, name: 'Deckhand', xp: 0 },
     { level: 2, name: 'Beachcomber', xp: 100 },
@@ -138,7 +152,7 @@
   function setSeen(map) { try { localStorage.setItem(SEEN_KEY, JSON.stringify(map)); } catch (e) { /* ignore */ } }
 
   function nameOf(id) {
-    try { var s = S().getStudent(id); return (s && (s.nickname || s.firstName || (s.name || '').split(' ')[0])) || 'Pupil'; } catch (e) { return 'Pupil'; }
+    try { var s = S().getStudent(id); return (s && (s.nickname || root.EAAPupilName(s))) || 'Pupil'; } catch (e) { return 'Pupil'; }
   }
   function faceOf(id) {
     try { if (root.PupilAvatars && root.PupilAvatars.pictureFor) return root.PupilAvatars.pictureFor(id) || ''; } catch (e) { /* none */ }

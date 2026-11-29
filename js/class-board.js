@@ -50,7 +50,7 @@
       var pa = '', monsterImg = img;
       try { pa = root.PupilAvatars ? root.PupilAvatars.imgFor(s.id) : ''; } catch (e) { pa = ''; }
       if (pa) img = pa;
-      return { id: s.id, name: s.firstName || s.name || 'Student', xp: Number(m.totalXP != null ? m.totalXP : s.xp) || 0, img: img, monsterImg: monsterImg, av: av, x: x, pa: !!pa };
+      return { id: s.id, name: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), xp: Number(m.totalXP != null ? m.totalXP : s.xp) || 0, img: img, monsterImg: monsterImg, av: av, x: x, pa: !!pa };
     }).sort(function (a, b) { return b.xp - a.xp; });
   }
   function goalProgress(cls, g) {
@@ -568,7 +568,7 @@ function ensureCss() {
         var pa = '', monsterImg = img;
         try { pa = root.PupilAvatars ? root.PupilAvatars.imgFor(raw.id) : ''; } catch (e) { pa = ''; }
         if (pa) img = pa;
-        return { id: raw.id, name: raw.firstName || raw.name || 'Student', xp: Number(m.totalXP != null ? m.totalXP : raw.xp) || 0, img: img, monsterImg: monsterImg, av: av, x: x, pa: !!pa };
+        return { id: raw.id, name: (window.EAAPupilName ? window.EAAPupilName(raw) : (raw.firstName || raw.name || 'Student')), xp: Number(m.totalXP != null ? m.totalXP : raw.xp) || 0, img: img, monsterImg: monsterImg, av: av, x: x, pa: !!pa };
       }).filter(Boolean);
       var groupTotalXP = members.reduce(function (acc, m) { return acc + (m.xp || 0); }, 0);
       var groupMonthlyXP = S().getGroupMonthlyXP ? S().getGroupMonthlyXP(grp.id) : 0;
@@ -736,7 +736,7 @@ function render(container) {
     menu: function (id, ev) {
       if (ev) ev.stopPropagation();
       var old = document.getElementById('cb-pop'), same = old && old.dataset.id === id; closeMenus(); if (same) return;
-      var st = S().getStudent ? S().getStudent(id) : null, name = st ? (st.firstName || st.name || '') : '';
+      var st = S().getStudent ? S().getStudent(id) : null, name = st ? (window.EAAPupilName ? window.EAAPupilName(st) : (st.firstName || st.name || '')) : '';
       var lookItems = (root.EAA_HIDE_MONSTERS !== false)
         ? [['avatar', '👕 Avatar & Shop']]
         : [['avatar', '👗 Dress avatar'], ['monster', '🐾 Customize monster']];
@@ -773,7 +773,7 @@ function render(container) {
         var a = list.slice(), g = [], i, j, t;
         for (i = a.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; }
         for (i = 0; i < cnt; i++) g.push([]);
-        a.forEach(function (s, k) { g[k % cnt].push(s.firstName || s.name); });
+        a.forEach(function (s, k) { g[k % cnt].push((window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name))); });
         return g;
       }
       function show(cnt) {
@@ -808,7 +808,7 @@ function render(container) {
       function paint() { var me = totals().filter(function (x) { return x.id === id; })[0], el = document.getElementById('cb-pt-' + id); if (me && el) el.textContent = me.xp.toLocaleString('en-US'); paintGoal(); }
       paint();
       var old = document.querySelector('.cb-toast'); if (old) old.remove();
-      var t = document.createElement('div'); t.className = 'cb-toast'; t.innerHTML = '<span>⚠️ ' + esc(pupil && (pupil.firstName || pupil.name) || '') + ': −' + n + ' XP</span><button>Undo</button>';
+      var t = document.createElement('div'); t.className = 'cb-toast'; t.innerHTML = '<span>⚠️ ' + esc(pupil && (window.EAAPupilName ? window.EAAPupilName(pupil) : (pupil.firstName || pupil.name)) || '') + ': −' + n + ' XP</span><button>Undo</button>';
       t.querySelector('button').onclick = function () { if (txId && st.voidXPTransaction) st.voidXPTransaction(txId, 'Undone right away'); t.remove(); paint(); };
       document.body.appendChild(t); setTimeout(function () { t.remove(); }, 7000);
     },
@@ -818,7 +818,7 @@ function render(container) {
       var m = document.createElement('div'); m.className = 'cb-flagm';
       var pupil = S().getStudent && S().getStudent(id);
       var top = flagOf(id), L = stages(), nx = L[top];
-      m.innerHTML = '<b>🪜 ' + esc(pupil && (pupil.firstName || pupil.name) || '') + ': ' + (top ? 'stage ' + top + ' of 6 today' : 'no stage today') + '</b>' +
+      m.innerHTML = '<b>🪜 ' + esc(pupil && (window.EAAPupilName ? window.EAAPupilName(pupil) : (pupil.firstName || pupil.name)) || '') + ': ' + (top ? 'stage ' + top + ' of 6 today' : 'no stage today') + '</b>' +
         (nx ? '<button data-s="' + nx.s + '" style="background:' + nx.c + ';color:' + nx.ink + ';font-size:1rem">➜ Next: ' + nx.s + ' · ' + nx.icon + ' ' + esc(nx.short) + '</button>' : '') +
         L.map(function (x) { return '<button data-s="' + x.s + '"' + (top >= x.s ? ' style="opacity:.5"' : '') + '><span style="display:inline-block;width:20px;height:20px;border-radius:50%;background:' + x.c + ';color:' + x.ink + ';text-align:center;line-height:20px;margin-right:6px;font-size:.8rem">' + x.s + '</span>' + x.icon + ' ' + esc(x.t) + (top >= x.s ? ' ✓' : '') + '</button>'; }).join('') +
         '<button data-u="1">↩ Undo the last stage today</button><button data-x="1">Close</button>';
