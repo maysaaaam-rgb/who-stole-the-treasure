@@ -1,4 +1,7 @@
-/* Platform layout (9 Nov 2026): six places instead of a long menu.
+/* Platform layout (29 Nov 2026, docs/PLATFORM_REPLAN.md): ONE menu = the Dock (js/island-shell.js).
+   PLACES below mirror the Dock so the old sidebar ("Old layout") and the Class Mode rail say the same thing.
+   Retired from every menu: Harbour Story Quest / Practice Island, Treasure Planet 3D (files kept).
+   (Earlier: 9 Nov 2026 six places instead of a long menu.)
    ▶️ Today · 📺 Class Board (the pupil shop is inside) · 📖 Library · 🪄 Board & Book · 📅 Plan · ⚙️ More
    Also: Search everywhere (🔍 button, Ctrl+K), the Today page, the Board & Book toolbox, the More page and Old lessons.
    Rules for future work are in .claude/skills/platform-structure/SKILL.md. */
@@ -10,25 +13,26 @@
 
   /* Unified Adventure Park Map (6 clean places matching docs/STYLE_GUIDE.md — zero overlapping hubs) */
   var PLACES = [
-    { id: 'home', icon: '🏝️', label: 'Island', tip: '3D Adventure Island — the single map for class pupils, lessons, games & shop', views: ['home'] },
-    { id: 'today', icon: '🏰', label: 'Today', tip: 'Your lessons today & Week Plan with one-tap launch', views: ['today', 'dashboard', 'calendar'] },
-    { id: 'games', icon: '🎮', label: 'Games', tip: '26 vetted smartboard & phone games — zero duplicates!', views: ['shelf'] },
-    { id: 'board', icon: '📺', label: 'Class Board', tip: 'Teams, XP points, timer and picker', views: ['board', 'classview', 'rewards', 'tools'] },
-    { id: 'shop', icon: '🛍️', label: 'Shop', tip: 'Pupil avatars, outfits, mystery boxes and prizes', views: ['store-pupil', 'closet', 'monster'] },
-    { id: 'library', icon: '📖', label: 'Library', tip: 'Lessons, Magic Book, Smart Board, Story Quests & plans', views: ['library', 'curriculum', 'more'] }
+    { id: 'home', icon: '🏝️', label: 'Island', tip: 'The Class Island: your classroom home', views: ['home'] },
+    { id: 'today', icon: '🏰', label: 'Today', tip: "Today's lessons and the Week Plan", views: ['today', 'dashboard', 'calendar'] },
+    { id: 'games', icon: '🎮', label: 'Games', tip: 'The Games shelf', views: ['shelf'] },
+    { id: 'tools', icon: '🪄', label: 'Board & Book', tip: 'Class Board, Smart Board, Magic Book, timer, picker, groups', views: ['tools', 'board', 'classview'] },
+    { id: 'shop', icon: '🛍️', label: 'Shop', tip: 'Pupil avatars, outfits, mystery boxes and prizes', views: ['store-pupil', 'closet', 'rewards', 'monster'] },
+    { id: 'more', icon: '☰', label: 'More', tip: 'Planning, Teacher Hub, Library, settings and backups', views: ['more', 'library', 'curriculum', 'command', 'store-teacher', 'settings', 'archived', 'lesson-archive'] }
   ];
+  /* More, in two groups: planning (laptop at home) and settings */
   var MORE = [
-    { v: 'calendar', icon: '📅', label: 'Week Plan', tip: 'Timetable and school calendar' },
-    { v: 'tools', icon: '🪄', label: 'Board & Book', tip: 'Smart Board, Magic Book & Speaking Pair Picker' },
-    { v: 'command', icon: '🧑‍🏫', label: 'Teacher Hub', tip: 'Pupils, XP, homework, logs' },
-    { v: 'store-teacher', icon: '🪙', label: 'Store settings', tip: 'Prices, sales, coins, who bought what' },
-    { v: 'island', icon: '⛵', label: 'Harbour Story Quest', tip: 'Practice Island 2D reading quest' },
-    { v: 'planet3d', icon: '🌍', label: 'Treasure Planet 3D', tip: 'Chapter 1 3D story globe quest' },
-    { v: 'pairpicker', icon: '🟢', label: 'Slime Pair Picker', tip: 'Pick 2 speakers together for dialogues' },
-    { v: 'lesson-archive', icon: '📦', label: 'Old lessons', tip: 'Units 1–4 archive' },
-    { v: 'settings', icon: '⚙️', label: 'School settings', tip: 'Classes, school, devices' },
-    { v: 'archived', icon: '🗄️', label: 'Archived & restore', tip: 'Restore classes, pupils and files' },
-    { v: 'backups', icon: '💾', label: 'Backups', tip: 'Daily XP and coins backup' }
+    { g: 'plan', v: 'calendar', icon: '📅', label: 'Week Plan', tip: 'Timetable and school calendar' },
+    { g: 'plan', v: 'library', icon: '📖', label: 'Library & Lessons', tip: 'All lessons, worksheets and games by unit' },
+    { g: 'plan', v: 'plans', icon: '📋', label: 'Lesson Plans', tip: 'Word and PDF lesson plans' },
+    { g: 'plan', v: 'command', icon: '🧑‍🏫', label: 'Teacher Hub', tip: 'Pupils, XP history, homework, logs' },
+    { g: 'plan', v: 'store-teacher', icon: '🪙', label: 'Store settings', tip: 'Prices, sales, coins, who bought what' },
+    { g: 'plan', v: 'lantern', icon: '🏮', label: 'Lantern Island', tip: "The pupils' homework world (opens in a new tab)" },
+    { g: 'plan', v: 'lesson-archive', icon: '📦', label: 'Old lessons', tip: 'Units 1–4 archive' },
+    { g: 'set', v: 'settings', icon: '⚙️', label: 'School settings', tip: 'Classes, school, devices' },
+    { g: 'set', v: 'archived', icon: '🗄️', label: 'Archived & restore', tip: 'Restore classes, pupils and files' },
+    { g: 'set', v: 'backups', icon: '💾', label: 'Backups', tip: 'Daily XP and coins backup' },
+    { g: 'set', v: 'layout', icon: '🧭', label: 'Old layout', tip: 'Switch this device between the island layout and the old sidebar' }
   ];
   function placeOf(view) {
     for (var i = 0; i < PLACES.length; i++) if (PLACES[i].views.indexOf(view) >= 0) return PLACES[i].id;
@@ -46,13 +50,23 @@
     switch (act) {
       case 'home': sw('home'); return;
       case 'shop': sw('store-pupil'); return;
-      case 'games':
+      case 'givexp': if (root.IslandShell && root.IslandShell.openGiveXP) root.IslandShell.openGiveXP(); else sw('board'); return;
+      case 'games': sw('shelf'); return;
+      case 'tools': sw('tools'); return;
+      case 'more': sw('more'); return;
       case 'gm':
         if (root.openGameMaker) root.openGameMaker(arg ? { setId: arg } : {});
         else openUrl('game-maker/index.html');
         return;
-      case 'island': openUrl('island/index.html?demo=1'); return;
-      case 'planet3d': openUrl('island/planet.html?demo=1'); return;
+      case 'island':      /* retired worlds (Harbour Story Quest, Treasure Planet 3D) now open Lantern Island */
+      case 'planet3d':
+      case 'lantern': openUrl('island/lantern.html', 'lantern'); return;
+      case 'layout':
+        if (root.IslandShell && root.IslandShell.setLayout) {
+          var oldL = root.IslandShell.layout() === 'classic';
+          if (root.confirm(oldL ? 'Go back to the island layout (Dock at the bottom) on this device?' : 'Use the old layout (left sidebar, no Dock) on this device?\nYou can switch back from More any time.')) root.IslandShell.setLayout(oldL ? 'island' : 'classic');
+        }
+        return;
       case 'pairpicker': openUrl('games/pickers/index.html?game=slime'); return;
       case 'plans': sw('library'); setTimeout(function () { if (root.LibraryShelf && root.LibraryShelf.openTab) root.LibraryShelf.openTab('plans'); }, 60); return;
       case 'smartboard': openUrl('smart-board/index.html'); return;
@@ -109,47 +123,47 @@
   /* Design: Bright Adventure Park look (docs/STYLE_GUIDE.md) — deep ink on crisp white/cream cards,
      team-colour accents, chunky 5px push-button lips, and clear readability on phones, tablets & smartboards. */
   var CSS = '<style>' +
-    '.pn{--void:#fff8ec;--glass:#ffffff;--line:#ead9bf;--ink:#2b1d40;--mute:#5b4a75;--now:#ffb320;--go:#2fc58a;--brand:#9b7bff;--link:#4f9dff;--spring:cubic-bezier(.175,.885,.32,1.275);' +
+    '.pn{--void:#F3E2C0;--glass:#ffffff;--line:#DCC596;--ink:#3B2A1A;--mute:#7A6248;--now:#F4B860;--go:#1F8A8A;--brand:#1F8A8A;--link:#4f9dff;--spring:cubic-bezier(.175,.885,.32,1.275);' +
       'max-width:1180px;margin:0 auto;padding:8px 8px 92px;color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif}' +
     '.pn h1{margin:0;font:800 clamp(1.6rem,2.4vw,2.1rem)/1.15 Fraunces,Georgia,serif;letter-spacing:-.01em;color:var(--ink)}.pn .sub{color:var(--mute);font-size:.95rem;font-weight:700;margin-top:4px;max-width:70ch}' +
     '.pn-top{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.pn-top>div{flex:1;min-width:220px}' +
-    '.pn-card{background:#ffffff;border:3px solid #cfe6ff;border-bottom:6px solid #a8d2ff;border-radius:24px;padding:16px 18px;margin-top:14px;box-shadow:0 10px 24px -12px rgba(43,29,64,.25);color:var(--ink)}' +
+    '.pn-card{background:#FFF8E8;border:3px solid #DCC596;border-bottom:6px solid #C99A3B;border-radius:24px;padding:16px 18px;margin-top:14px;box-shadow:0 10px 24px -12px rgba(59,42,26,.25);color:var(--ink)}' +
     /* day ribbon */
-    '.pn-rib{display:flex;align-items:flex-start;margin:16px 0 0;padding:12px 8px 10px;overflow-x:auto;background:rgba(255,255,255,.86);border:2.5px solid #cfe6ff;border-radius:20px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.pn-rib::-webkit-scrollbar{display:none}' +
+    '.pn-rib{display:flex;align-items:flex-start;margin:16px 0 0;padding:12px 8px 10px;overflow-x:auto;background:rgba(255,255,255,.86);border:2.5px solid #DCC596;border-radius:20px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.pn-rib::-webkit-scrollbar{display:none}' +
     '.pn-st{flex:1;min-width:74px;position:relative;text-align:center;background:none;border:0;color:var(--mute);cursor:pointer;padding:0 2px;font:inherit}' +
-    '.pn-st:before{content:"";position:absolute;top:9px;left:0;right:0;height:4px;background:#d8c8ee}.pn-st:first-child:before{left:50%}.pn-st:last-child:before{right:50%}' +
-    '.pn-st i{position:relative;display:block;width:22px;height:22px;margin:0 auto 6px;border-radius:50%;background:#fff8ec;border:3px solid #9b7bff}' +
+    '.pn-st:before{content:"";position:absolute;top:9px;left:0;right:0;height:4px;background:#CFE3DF}.pn-st:first-child:before{left:50%}.pn-st:last-child:before{right:50%}' +
+    '.pn-st i{position:relative;display:block;width:22px;height:22px;margin:0 auto 6px;border-radius:50%;background:#F3E2C0;border:3px solid #1F8A8A}' +
     '.pn-st b{display:block;font-size:.86rem;font-weight:900;color:var(--ink)}.pn-st small{display:block;font-size:.74rem;font-weight:800;color:var(--mute)}' +
-    '.pn-st.done{opacity:.52}.pn-st.done i{background:#d8c8ee}.pn-st.on i{background:var(--now);border-color:#c98200;box-shadow:0 0 0 5px rgba(255,179,32,.28)}.pn-st.on b,.pn-st.on small{color:#a85a00}' +
+    '.pn-st.done{opacity:.52}.pn-st.done i{background:#CFE3DF}.pn-st.on i{background:var(--now);border-color:#C99A3B;box-shadow:0 0 0 5px rgba(244,184,96,.28)}.pn-st.on b,.pn-st.on small{color:#8A5A1E}' +
     '.pn-st:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:10px}' +
     /* the lesson card */
-    '.pn-now{display:grid;grid-template-columns:auto 1fr auto;gap:8px 24px;align-items:center;padding:20px 22px;border:4px solid #ffb320;border-bottom:7px solid #d18a00;background:linear-gradient(155deg,#fffdf8 0%,#fff4d9 100%)}' +
-    '.pn-cls{font:800 clamp(3.4rem,9vw,6.8rem)/.9 Fraunces,Georgia,serif;letter-spacing:-.03em;color:#6f4fe0;text-shadow:0 4px 0 rgba(155,123,255,.22)}' +
-    '.pn-when{color:#b56500;font-weight:900;font-size:.98rem}.pn-title{font:800 clamp(1.2rem,2vw,1.55rem)/1.25 "Plus Jakarta Sans",system-ui,sans-serif;margin:4px 0 0;max-width:34ch;color:var(--ink)}' +
-    '.pn-art{width:144px;height:144px;position:relative;display:flex;align-items:flex-end;justify-content:center}.pn-art img{position:relative;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(43,29,64,.25))}' +
-    '.pn-art:after{content:"";position:absolute;bottom:-6px;left:12%;right:12%;height:16px;border-radius:50%;background:radial-gradient(ellipse,rgba(155,123,255,.32),transparent 70%)}' +
+    '.pn-now{display:grid;grid-template-columns:auto 1fr auto;gap:8px 24px;align-items:center;padding:20px 22px;border:4px solid #F4B860;border-bottom:7px solid #C99A3B;background:linear-gradient(155deg,#FFF8E8 0%,#FBEFD6 100%)}' +
+    '.pn-cls{font:800 clamp(3.4rem,9vw,6.8rem)/.9 Fraunces,Georgia,serif;letter-spacing:-.03em;color:#0F5257;text-shadow:0 4px 0 rgba(31,138,138,.22)}' +
+    '.pn-when{color:#8A5A1E;font-weight:900;font-size:.98rem}.pn-title{font:800 clamp(1.2rem,2vw,1.55rem)/1.25 "Plus Jakarta Sans",system-ui,sans-serif;margin:4px 0 0;max-width:34ch;color:var(--ink)}' +
+    '.pn-art{width:144px;height:144px;position:relative;display:flex;align-items:flex-end;justify-content:center}.pn-art img{position:relative;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(59,42,26,.25))}' +
+    '.pn-art:after{content:"";position:absolute;bottom:-6px;left:12%;right:12%;height:16px;border-radius:50%;background:radial-gradient(ellipse,rgba(31,138,138,.32),transparent 70%)}' +
     '.pn-now .pn-acts{grid-column:1/-1}' +
     '@media(max-width:760px){.pn-now{grid-template-columns:auto 1fr;padding:16px}.pn-art{display:none}.pn-cls{font-size:3rem}}' +
     /* buttons: 5px lip, 4px travel */
     '.pn-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}' +
-    '.pn-a{display:inline-flex;align-items:center;gap:7px;padding:11px 16px;border-radius:16px;font:800 .96rem "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;color:var(--ink);background:#fff8ec;border:2.5px solid #ead9bf;border-bottom:5px solid #d1b68e;transition:transform .18s var(--spring),border-bottom-width .18s var(--spring)}' +
+    '.pn-a{display:inline-flex;align-items:center;gap:7px;padding:11px 16px;border-radius:16px;font:800 .96rem "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;color:var(--ink);background:#F3E2C0;border:2.5px solid #DCC596;border-bottom:5px solid #C99A3B;transition:transform .18s var(--spring),border-bottom-width .18s var(--spring)}' +
     '.pn-a:active{transform:translateY(4px);border-bottom-width:1px}.pn-a:focus-visible{outline:3px solid var(--link);outline-offset:2px}' +
-    '.pn-a.p{background:var(--go);color:#fff;border-color:#23a370;border-bottom-color:#167d54}.pn-a.v{background:#9b7bff;color:#fff;border-color:#7857e6;border-bottom-color:#5738c4}' +
+    '.pn-a.p{background:var(--go);color:#fff;border-color:#17706F;border-bottom-color:#0F5257}.pn-a.v{background:#1F8A8A;color:#fff;border-color:#17706F;border-bottom-color:#0B3D41}' +
     '.pn-a.s{padding:7px 12px;font-size:.84rem;border-radius:12px;border-bottom-width:4px}.pn-a.s:active{transform:translateY(3px);border-bottom-width:1px}' +
-    '.pn-pill{display:inline-block;border-radius:10px;padding:3px 10px;font-weight:800;font-size:.84rem;background:#eef6ff;border:2px solid #b7d8ff;color:#1d5fb0}' +
+    '.pn-pill{display:inline-block;border-radius:10px;padding:3px 10px;font-weight:800;font-size:.84rem;background:#E3F1EE;border:2px solid #DCC596;color:#0F5257}' +
     /* the list */
     '.pn-h{font:800 1.08rem "Plus Jakarta Sans",system-ui,sans-serif;margin:0 0 4px;color:var(--ink)}' +
-    '.pn-row{display:grid;grid-template-columns:56px 52px 1fr;gap:6px 12px;align-items:center;padding:12px 0;border-top:2px solid #f2e8d8}.pn-h+.pn-row{border-top:0}' +
-    '.pn-row .tx{font-weight:800;color:var(--ink)}.pn-row .bt{grid-column:3;display:flex;gap:6px;flex-wrap:wrap}.pn-row.done{opacity:.52}.pn-row.on .pn-t{color:#b56500}' +
-    '.pn-t{font-weight:900;color:#6f4fe0;font-variant-numeric:tabular-nums}.pn-note{padding:8px 0;font-weight:800;color:var(--ink)}' +
+    '.pn-row{display:grid;grid-template-columns:56px 52px 1fr;gap:6px 12px;align-items:center;padding:12px 0;border-top:2px solid #FBEFD6}.pn-h+.pn-row{border-top:0}' +
+    '.pn-row .tx{font-weight:800;color:var(--ink)}.pn-row .bt{grid-column:3;display:flex;gap:6px;flex-wrap:wrap}.pn-row.done{opacity:.52}.pn-row.on .pn-t{color:#8A5A1E}' +
+    '.pn-t{font-weight:900;color:#0F5257;font-variant-numeric:tabular-nums}.pn-note{padding:8px 0;font-weight:800;color:var(--ink)}' +
     '@media(max-width:600px){.pn-row{grid-template-columns:48px 1fr}.pn-row .pn-pill{grid-column:2;justify-self:start}.pn-row .tx,.pn-row .bt{grid-column:1/-1}}' +
     /* tiles: art on top, caption tray below */
     '.pn-sec{font:800 1.08rem "Plus Jakarta Sans",system-ui,sans-serif;margin:24px 0 0;color:var(--ink)}' +
     '.pn-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;margin-top:12px}' +
-    '.pn-tile{display:grid;grid-template-rows:auto 1fr;padding:0;overflow:hidden;text-align:left;border-radius:22px;cursor:pointer;color:var(--ink);font:inherit;background:linear-gradient(180deg,#eef7ff 0%,#ffffff 100%);border:3px solid #cfe6ff;border-bottom:6px solid #96c5f7;box-shadow:0 8px 18px -10px rgba(43,29,64,.25);transition:transform .18s var(--spring),border-color .15s}' +
-    '.pn-tile:active{transform:translateY(4px);border-bottom-width:2px}.pn-tile:hover{border-color:#9b7bff}.pn-tile:focus-visible{outline:3px solid var(--link);outline-offset:3px}' +
-    '.pn-tile .art{position:relative;display:flex;align-items:center;justify-content:center;padding:12px 12px 6px}.pn-tiles.sm .pn-tile .art img{height:88px}.pn-tile .art img{height:114px;width:auto;max-width:82%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(43,29,64,.2))}' +
-    '.pn-tile .art .e{font-size:3rem}.pn-tile .cap{background:#ffffff;padding:10px 12px 12px;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;border-top:2px solid #edf4ff}' +
+    '.pn-tile{display:grid;grid-template-rows:auto 1fr;padding:0;overflow:hidden;text-align:left;border-radius:22px;cursor:pointer;color:var(--ink);font:inherit;background:linear-gradient(180deg,#E3F1EE 0%,#ffffff 100%);border:3px solid #DCC596;border-bottom:6px solid #C99A3B;box-shadow:0 8px 18px -10px rgba(59,42,26,.25);transition:transform .18s var(--spring),border-color .15s}' +
+    '.pn-tile:active{transform:translateY(4px);border-bottom-width:2px}.pn-tile:hover{border-color:#1F8A8A}.pn-tile:focus-visible{outline:3px solid var(--link);outline-offset:3px}' +
+    '.pn-tile .art{position:relative;display:flex;align-items:center;justify-content:center;padding:12px 12px 6px}.pn-tiles.sm .pn-tile .art img{height:88px}.pn-tile .art img{height:114px;width:auto;max-width:82%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(59,42,26,.2))}' +
+    '.pn-tile .art .e{font-size:3rem}.pn-tile .cap{background:#FFF8E8;padding:10px 12px 12px;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;border-top:2px solid #E3F1EE}' +
     '.pn-tile b{font-size:.98rem;line-height:1.2;color:var(--ink)}.pn-tile small{color:var(--mute);font-size:.78rem;line-height:1.3;font-weight:600}' +
     '.pn-tiles.sm{grid-template-columns:repeat(auto-fill,minmax(142px,1fr))}' +
     '@media(prefers-reduced-motion:reduce){.pn-a,.pn-tile{transition:none}}' +
@@ -270,11 +284,11 @@
     }
     html += '<h2 class="pn-sec">Open</h2><div class="pn-tiles sm">' +
       tile('m_home.webp', '3D Island', 'Castle, theatre, market, games', "PlatformNav.go('home')") +
-      tile('m_scoreboard.webp', 'Class Board', 'Points, timer, shop', "PlatformNav.go('board')") +
+      tile('platform-art/dock/tools/class-board.webp', 'Class Board', 'Points, timer, shop', "PlatformNav.go('board')") +
       tile('m_lesson.webp', 'Library', 'Lessons and games', "PlatformNav.go('library')") +
-      tile('h_pencil.webp', 'Smart Board', 'Write, cards, pictures', "PlatformNav.go('smartboard')") +
-      tile(activeGrade() === 4 ? 'magic-book/art/o_g4_bigdrum.webp' : 'magic-book/art/o_g3_timebook.webp', 'Magic Book', 'Grade ' + activeGrade() + ', Unit 5', "PlatformNav.go('book')") +
-      tile('m_games.webp', 'Game Maker', 'A game from any words', "PlatformNav.go('gm')") +
+      tile('platform-art/dock/tools/smart-board.webp', 'Smart Board', 'Write, cards, pictures', "PlatformNav.go('smartboard')") +
+      tile('platform-art/dock/tools/magic-book.webp', 'Magic Book', 'Grade ' + activeGrade() + ', Unit 5', "PlatformNav.go('book')") +
+      tile('platform-art/dock/tools/game-maker.webp', 'Game Maker', 'A game from any words', "PlatformNav.go('gm')") +
       '</div></div>';
     c.innerHTML = html;
   }
@@ -304,30 +318,45 @@
 
   /* ---------------------------------------------------------------- Board & Book */
   function renderTools(c) {
-    c.innerHTML = CSS + '<div class="pn"><h1>Board, Book &amp; Story Quests</h1><div class="sub">Classroom tools, Magic Book, Smart Board and story adventures.</div>' +
+    c.innerHTML = CSS + '<div class="pn"><h1>Board &amp; Book</h1><div class="sub">The Class Board, the Smart Board, the Magic Book and every classroom tool.</div>' +
       '<div class="pn-tiles">' +
-        tile('h_pencil.webp', 'Smart Board', 'Neat writing, word cards, pictures', "PlatformNav.go('smartboard')") +
-        tile('magic-book/art/o_g3_timebook.webp', 'Magic Book, Grade 3', "Unit 5: Let's Go Back", "PlatformNav.go('book',3)") +
-        tile('magic-book/art/o_g4_bigdrum.webp', 'Magic Book, Grade 4', 'Unit 5: Make Some Noise', "PlatformNav.go('book',4)") +
-        tile('m_games.webp', 'All 26 Games', 'Turn any unit into a team game', "PlatformNav.go('gm')") +
-      '</div><h2 class="pn-sec">Classroom tools &amp; Story Quests</h2><div class="pn-tiles sm">' +
-        tile('m_timer.webp', 'Timer', 'Count down a task', "PlatformNav.go('timer')") +
-        tile('m_pick.webp', 'Pick a pupil', 'Everyone once before repeats', "PlatformNav.go('pick')") +
-        tile('🟢', 'Slime Pair Picker', 'Pick 2 speakers for dialogues', "PlatformNav.go('pairpicker')") +
-        tile('h_backpack.webp', 'Groups', 'Make teams on the board', "PlatformNav.go('groups')") +
-        tile('h_headphones.webp', 'Sleepy Mio', 'The quiet game', "PlatformNav.go('sleepy')") +
-        tile('h_mic.webp', 'Karaoke', 'Pupils read one by one', "PlatformNav.go('karaoke')") +
-        tile('🌍', 'Treasure Planet 3D', 'Chapter 1 3D reading globe', "PlatformNav.go('planet3d')") +
-        tile('⛵', 'Harbour Story Quest', 'Practice Island story adventure', "PlatformNav.go('island')") +
-        tile('🚻', 'Bathroom pass', 'Sign out and back in', "PlatformNav.go('bathroom')") +
+        tile('platform-art/dock/tools/class-board.webp', 'Class Board', 'Teams, points, timer and picker', "switchView('board')") +
+        tile('platform-art/dock/tools/smart-board.webp', 'Smart Board', 'Neat writing, word cards, pictures', "PlatformNav.go('smartboard')") +
+        tile('platform-art/dock/tools/magic-book.webp', 'Magic Book, Grade 3', "Unit 5: Let's Go Back", "PlatformNav.go('book',3)") +
+        tile('platform-art/dock/tools/magic-book.webp', 'Magic Book, Grade 4', 'Unit 5: Make Some Noise', "PlatformNav.go('book',4)") +
+        tile('platform-art/dock/tools/game-maker.webp', 'Game Maker', 'Turn any unit into a team game', "PlatformNav.go('gm')") +
+      '</div><h2 class="pn-sec">Classroom tools</h2><div class="pn-tiles sm">' +
+        tile('platform-art/dock/tools/timer.webp', 'Timer', 'Count down a task', "PlatformNav.go('timer')") +
+        tile('platform-art/dock/tools/picker.webp', 'Pick a pupil', 'Everyone once before repeats', "PlatformNav.go('pick')") +
+        tile('platform-art/dock/more/pair-picker.webp', 'Slime Pair Picker', 'Pick 2 speakers for dialogues', "PlatformNav.go('pairpicker')") +
+        tile('platform-art/dock/tools/groups.webp', 'Groups', 'Make teams on the board', "PlatformNav.go('groups')") +
+        tile('platform-art/dock/tools/sleepy.webp', 'Sleepy Mio', 'The quiet game', "PlatformNav.go('sleepy')") +
+        tile('platform-art/dock/more/karaoke.webp', 'Karaoke', 'Pupils read one by one', "PlatformNav.go('karaoke')") +
+        tile('platform-art/dock/more/bathroom.webp', 'Bathroom pass', 'Sign out and back in', "PlatformNav.go('bathroom')") +
       '</div></div>';
   }
 
   /* ---------------------------------------------------------------- More */
-  var MORE_ART = { command: 'm_teacher_key.webp', 'store-teacher': 'r_chest.webp', island: 'h_week_path.webp', 'lesson-archive': 'r_stickers.webp', settings: '⚙️', archived: '🗄️' };
+  var MORE_ART = {
+    calendar: 'platform-art/dock/more/week-plan.webp',
+    library: 'platform-art/dock/more/library.webp',
+    plans: 'platform-art/dock/more/lesson-plans.webp',
+    command: 'platform-art/dock/more/teacher-hub.webp',
+    'store-teacher': 'platform-art/dock/more/store-settings.webp',
+    lantern: 'platform-art/dock/more/lantern-island.webp',
+    'lesson-archive': 'platform-art/dock/more/old-lessons.webp',
+    settings: 'platform-art/dock/more/school-settings.webp',
+    archived: 'platform-art/dock/more/archived.webp',
+    backups: 'platform-art/dock/more/backups.webp',
+    layout: 'platform-art/dock/more/old-layout.webp'
+  };
   function renderMore(c) {
-    c.innerHTML = CSS + '<div class="pn"><h1>More</h1><div class="sub">Things you need now and then.</div><div class="pn-tiles sm">' +
-      MORE.map(function (m) { return tile(MORE_ART[m.v] || m.icon, m.label, m.tip, "PlatformNav.go('" + m.v + "')"); }).join('') + '</div></div>';
+    var grp = function (g) { return MORE.filter(function (m) { return m.g === g; }).map(function (m) { return tile(MORE_ART[m.v] || m.icon, m.label, m.tip, "PlatformNav.go('" + m.v + "')"); }).join(''); };
+    var lay = (root.IslandShell && root.IslandShell.layout) ? root.IslandShell.layout() : 'island';
+    c.innerHTML = CSS + '<div class="pn"><h1>More</h1><div class="sub">Planning at home, and settings. Everything for the lesson is in the Dock at the bottom.</div>' +
+      '<h2 class="pn-sec">📝 Planning</h2><div class="pn-tiles sm">' + grp('plan') + '</div>' +
+      '<h2 class="pn-sec">⚙️ Settings</h2><div class="pn-tiles sm">' + grp('set') + '</div>' +
+      '<div class="sub" style="margin-top:10px">This device uses the ' + (lay === 'classic' ? '<b>old layout</b> (sidebar).' : '<b>island layout</b> (Dock at the bottom).') + '</div></div>';
   }
 
   /* ---------------------------------------------------------------- Old lessons */
@@ -351,7 +380,7 @@
     ['g4-u5-vocab', 'Unit 5 words · Make Some Noise (Grade 4)'], ['g4-u5-foley', 'Foley sound studio (Grade 4)'], ['g4-u5-beethoven', 'Beethoven & the concert hall (Grade 4)'], ['g4-u5-mega', 'Unit 5 mega mix (Grade 4)'],
     ['smart-g3', 'Smart mix (Grade 3)'], ['smart-g4', 'Smart mix (Grade 4)'], ['u14-g3', 'Units 1–4 (Grade 3)'], ['u14-g4', 'Units 1–4 (Grade 4)']];
   var TOOLS = [['🪄', 'Smart Board', 'smartboard'], ['📙', 'Magic Book Grade 3', 'book', 3], ['📘', 'Magic Book Grade 4', 'book', 4], ['🎮', 'Game Maker', 'gm'], ['⏱️', 'Timer', 'timer'], ['🎲', 'Pick a pupil', 'pick'], ['👥', 'Groups', 'groups'],
-    ['😴', 'Sleepy Mio', 'sleepy'], ['🎤', 'Karaoke', 'karaoke'], ['🚻', 'Bathroom pass', 'bathroom'], ['🛍️', 'Pupil shop', 'store-pupil'], ['🏆', 'Class Podium', 'rewards'], ['🏝️', 'Practice Island', 'island']];
+    ['😴', 'Sleepy Mio', 'sleepy'], ['🎤', 'Karaoke', 'karaoke'], ['🚻', 'Bathroom pass', 'bathroom'], ['🛍️', 'Pupil shop', 'store-pupil'], ['🏆', 'Class Podium', 'rewards'], ['📺', 'Class Board', 'board'], ['⭐', 'Give XP', 'givexp'], ['🏮', 'Lantern Island', 'lantern']];
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i'); }
   function index() {
     var out = [];

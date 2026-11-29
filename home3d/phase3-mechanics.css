@@ -27,21 +27,21 @@ body.h3-focus-mode .h3-p3-award-fab { opacity: 0 !important; pointer-events: non
   min-height: 54px;
   padding: 10px 20px;
   border-radius: 999px;
-  border: 3.5px solid #ffffff;
-  border-bottom: 6px solid var(--pd, #1b8f61);
-  background: var(--pc, #2fc58a);
-  color: #ffffff;
-  font-family: 'Nunito', 'Trebuchet MS', sans-serif;
+  border: 3px solid #C99A3B;
+  border-bottom: 6px solid #9B7122;
+  background: linear-gradient(180deg, #FFF8E8 0%, #F3E2C0 100%);
+  color: #3B2A1A;
+  font-family: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
   font-size: 1rem;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 10px 24px rgba(31, 20, 48, 0.24);
+  box-shadow: 0 10px 24px rgba(59, 42, 26, 0.24);
   transition: transform 0.14s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
-.h3-p3-pill.dark-txt { color: #1f1430; }
+.h3-p3-pill.dark-txt { color: #3B2A1A; }
 .h3-p3-pill:hover { transform: translateY(-3px); }
 .h3-p3-pill:active { transform: translateY(3px); border-bottom-width: 2px; }
 
@@ -56,20 +56,20 @@ body.h3-focus-mode .h3-p3-award-fab { opacity: 0 !important; pointer-events: non
   min-height: 80px;
   padding: 10px 18px;
   border-radius: 24px;
-  border: 4px solid #ffffff;
-  border-bottom: 7px solid #c98200;
-  background: linear-gradient(180deg, #ffcf4d 0%, #ffb320 100%);
-  color: #1f1430;
-  font-family: 'Nunito', 'Trebuchet MS', sans-serif;
+  border: 3.5px solid #C99A3B;
+  border-bottom: 7px solid #9B7122;
+  background: linear-gradient(180deg, #F9CE82 0%, #F4B860 100%);
+  color: #3B2A1A;
+  font-family: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
   font-size: 0.96rem;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 3px;
-  box-shadow: 0 12px 26px rgba(31, 20, 48, 0.26);
+  box-shadow: 0 12px 26px rgba(59, 42, 26, 0.26);
   transition: transform 0.14s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 .h3-p3-award-fab.hidden { display: none !important; }
@@ -96,11 +96,11 @@ body.h3-focus-mode .h3-p3-award-fab { opacity: 0 !important; pointer-events: non
   display: flex;
   flex-direction: column;
   border-radius: 30px;
-  background: #fffaf0;
-  border: 5px solid var(--sc, #4f9dff);
-  box-shadow: 0 24px 56px rgba(24, 14, 42, 0.36), 0 8px 0 var(--sd, #2b6ec2);
-  color: #1f1430;
-  font-family: 'Nunito', 'Trebuchet MS', sans-serif;
+  background: #FFF8E8;
+  border: 4px solid #C99A3B;
+  box-shadow: 0 24px 56px rgba(59, 42, 26, 0.34), 0 8px 0 #9B7122;
+  color: #3B2A1A;
+  font-family: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
   overflow: hidden;
   animation: p3SlideUp 0.26s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
@@ -115,23 +115,23 @@ body.h3-focus-mode .h3-p3-award-fab { opacity: 0 !important; pointer-events: non
   justify-content: space-between;
   gap: 12px;
   padding: 14px 20px;
-  background: linear-gradient(135deg, #e8f5ff 0%, #fff8ec 100%);
-  border-bottom: 3px solid #e6d8be;
+  background: linear-gradient(180deg, #FFF8E8 0%, #F3E2C0 100%);
+  border-bottom: 3px solid #C99A3B;
   flex-wrap: wrap;
 }
 .h3-p3-head h2 {
   margin: 0;
   font-size: clamp(1.2rem, 2.2vw, 1.55rem);
-  font-weight: 900;
-  color: #1f1430;
+  font-weight: 700;
+  color: #3B2A1A;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 .h3-p3-sub {
   font-size: 0.88rem;
-  font-weight: 800;
-  color: #513e6e;
+  font-weight: 700;
+  color: #6B5238;
   margin-top: 2px;
 }
 .h3-p3-close {
@@ -140,13 +140,13 @@ body.h3-focus-mode .h3-p3-award-fab { opacity: 0 !important; pointer-events: non
   min-height: 48px;
   padding: 8px 16px;
   border-radius: 999px;
-  border: 3px solid #1f1430;
-  border-bottom: 5px solid #1f1430;
-  background: #ffffff;
-  color: #1f1430;
+  border: 2.5px solid #C99A3B;
+  border-bottom: 5px solid #9B7122;
+  background: #FFF8E8;
+  color: #3B2A1A;
   font-family: inherit;
   font-size: 0.96rem;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
 }
 .h3-p3-close:active { transform: translateY(3px); border-bottom-width: 2px; }

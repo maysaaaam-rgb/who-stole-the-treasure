@@ -6,6 +6,18 @@
 > **LOOK & IDENTITY (18 Nov 2026)**: before making any screen, game, picture, logo, sound or 3D model, read `docs/STYLE_GUIDE.md` AND `docs/ART_STYLE.md` — bright sunny adventure park, chunky toy shapes, four team monsters, Pink/Blue/Yellow/Green. It replaces the old dark "cyber-glassmorphism" rules.  
 > **FIRST STEP IN EVERY SESSION**: Read `SITE_MAP.md` (and the relevant `docs/map/01..06.md` file) BEFORE grepping the codebase — it maps every screen, `switchView` route, modal, 17k-line JS monolith chapter, Game Maker mode, lesson, Supabase table, and Git/privacy folder rule. After adding/moving files, views, modes, or lessons, run `node tools/build-site-map.js` to keep the map & `site-map/index.html` synced.
 
+## ⭐ Work Like a Person: the review rules (set by the teacher 29 Nov 2026, apply to EVERY task)
+
+The teacher judges by **feeling**: "does it have soul?", "can I find things?", "would a child say wow?". A checklist that passes is **not** the same as good work. Before you report anything:
+
+1. **Criticise yourself first.** Look at your own screenshot as (a) a picky 8-year-old and (b) a strict art teacher. Write down the **3 things that still look bad, boring, stiff or confusing**. Fix them, take a new screenshot, and only then report. If you can't find 3, look again.
+2. **Before/after is required.** Every visual step needs a side-by-side picture, before vs after, from the same camera. **The difference must be obvious at first glance.** If someone has to look for it, the step is not done.
+3. **Compare with what "good" looks like.** When the teacher or Claude gives a reference picture (Sky: Children of the Light, or one the teacher loves), say what is still different between yours and it, and move yours closer. Pictures beat words like "beautiful".
+4. **No self-scores and no "DONE" stamps.** You report what changed and what still looks weak. Claude and the teacher judge. Never write "passed", "perfect" or a score for your own work.
+5. **One milestone at a time.** Finish one, report, **stop and wait** for the teacher's "next". Never do several milestones in one go, even overnight.
+6. **Think about the child's feeling.** In every report, answer: *What does a child feel in the first 5 seconds? What would make them say "wow"? What would make them bored or lost?*
+7. **Numbers are not quality.** fps, draw calls and test-bot results only show that it runs. They never show that it is good.
+
 You are the **Principal EdTech Game Architect, Lead UI/UX Designer, and Primary ESL/CLIL Curriculum Specialist**. Whenever generating, editing, or wiring any lesson, module, or game in this repository, strictly enforce these operational standards and core craft invariants with zero compromise.
 
 ---
@@ -251,3 +263,20 @@ This repository is PUBLIC. Anyone on the internet can read every file in it and 
 - **Other private pupil data** (survey answers, parent-report comments, birthdays) is kept as ciphertext in `js/private-data.js` and opened with `EAAPrivate.get('survey' | 'parentNotes' | 'birthdays')` after teacher sign-in. Never paste that data back into a readable file. The decryption key is the row in table `private_bundle_key`; never write the key into the repository.
 - **Filenames count:** do not name files after a pupil (`ates-1-smiling.webp`); use the pupil id.
 - Before every push, search the changed files for pupil names. If any slipped in, remove them in a new commit AND tell the teacher, because the old version stays readable in git history.
+
+## Game Quality Standard (all games, set by the teacher 28 Nov 2026)
+
+Every game must follow `.agent/skills/eaa-3d-game-builder/SKILL.md`, section 0 "EAA Game Quality Standard".
+In short: Lantern Island is the minimum bar; Sky: Children of the Light is the style reference (its feeling, not its assets or its heavy performance); real rigged animation (Tripo + Mixamo), Gemini-made character voice files, sound for every action, the pupil's own avatar, a celebration ending + badge, XP to the Class Board through the ledger + a teacher report, book-unit words only, no placeholder art, no stiff characters, no text-only screens, smooth on a cheap phone (≤ 8 MB, 30+ fps). Homework ~20 min, class games ~10 min. A game ships only after Claude's check and a 10-area scorecard with **every area 4 or higher**. If it doesn't pass, it is not sent, even if it's late.
+
+## Platform Layout Rules (set by the teacher 29 Nov 2026, see docs/PLATFORM_REPLAN.md)
+
+These rules apply to every agent: Claude, Gemini, and anyone else.
+
+1. **Two worlds only:** the **Class Island** (`home3d/`, the platform's home) and **Lantern Island** (`island/lantern.html`, the pupils' homework world). Harbour Story Quest / Practice Island and Treasure Planet 3D are **retired** from all menus. Do not link to them again.
+2. **One menu, the Dock** (`js/island-shell.js`): 🏝️ Island · ⭐ Give XP · 🏰 Today · 🎮 Games · 🪄 Board & Book · 🛍️ Shop · ☰ More. **Never add a new menu, sidebar, rail, header button or floating launcher.** The old sidebar, Class Mode rail, phone tab bar, "+ Create" menu and the Teacher Toolkit dock (§5) are hidden in the island layout; their tools live in Board & Book and Give XP. A new feature gets exactly one home: a Dock button (only with the teacher's OK), a tile in More, or a tool in Board & Book.
+3. **Every page opens as a sheet in front of the island.** Never do a full-page jump away from `index.html` for a platform page.
+4. **One look: the Lantern identity** (`island/lantern/IDENTITY.md` §4): parchment `#F3E2C0` / `#FFF8E8`, gold trim `#C99A3B`, gold main button `#F4B860`, ink `#3B2A1A`, sea teal `#1F8A8A` / `#0F5257`, coral `#F08A5D`. Team colours appear only on team badges and pupil cards. **No purple, no dark glass, no sky-blue chrome.**
+5. **All platform colour lives in `css/lantern-platform.css`** (loaded last). **Do not create another theme stylesheet.**
+6. **Smart board first:** test at 1920×1080, then laptop (1366×768), then phone (390×844). Buttons are at least 56 px tall, and body text is at least 18 px on the board.
+7. The island page must not show its own bottom menus while docked (`html.eaa-docked`). Anything new at the bottom of the island sits above the Dock (bottom ≥ 112 px).

@@ -2569,6 +2569,7 @@ function mergeDuplicateStudents(a, b) {
     if (input === null || input.trim() === '') return;
 
     const newXP = Math.max(0, parseInt(input.trim(), 10) || 0);
+    const oldXPBefore = Number(st.xp) || 0;
     st.xp = newXP;
     st.totalXP = newXP;
 
@@ -2576,7 +2577,7 @@ function mergeDuplicateStudents(a, b) {
     const storeInst = (typeof window !== 'undefined' && window.schoolStore) || (typeof root !== 'undefined' && root.schoolStore);
     if (storeInst) {
       if (typeof storeInst.setStudentXP === 'function') {
-        storeInst.setStudentXP(studentId, newXP, 'Teacher Direct XP Edit');
+        storeInst.setStudentXP(studentId, newXP, 'Teacher Direct XP Edit', { oldXP: oldXPBefore });
       } else if (storeInst.state && Array.isArray(storeInst.state.students)) {
         const idx = storeInst.state.students.findIndex(s => String(s.id) === String(studentId) || String(s.studentIdNumber) === String(studentId));
         if (idx !== -1) {
@@ -11833,32 +11834,33 @@ function mergeDuplicateStudents(a, b) {
       return this.giveXP(studentId, amount, reason, 'Teacher', options);
     }
 
-    setStudentXP(studentId, newXP, reason = 'Teacher manual edit') {
+    /* A typed XP change (Edit XP window or direct edit) becomes a normal ledger entry with the
+       difference and the teacher's reason, saved to the cloud like any award (fix 27 Nov 2026:
+       edits used to log 0 XP, or nothing, so pupils' history and totals drifted apart). */
+    recordManualXPEdit(studentId, oldXP, newXP, reason = 'Teacher manual edit') {
       const s = this.getStudent(studentId);
       if (!s) return null;
-      const parsedXP = Math.max(0, parseInt(newXP, 10) || 0);
-      const oldXP = Number(s.xp) || 0;
-      s.xp = parsedXP;
-      s.totalXP = parsedXP;
-      s.xpUpdatedAt = new Date().toISOString();
-
-      evaluateMonsterStage(s);
-
+      const before = Math.max(0, parseInt(oldXP, 10) || 0);
+      const after = Math.max(0, parseInt(newXP, 10) || 0);
+      const delta = after - before;
+      if (delta === 0) return null;
       const tx = {
         id: 'tx_edit_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
         studentId: s.id,
-        amount: parsedXP - oldXP,
-        points: parsedXP - oldXP,
-        xp: parsedXP,
+        amount: delta,
+        points: delta,
+        xp: delta,
         type: 'manual_edit',
-        reason: `${reason} (${oldXP} XP -> ${parsedXP} XP)`,
-        category: parsedXP >= oldXP ? 'positive' : 'needs_work',
-        icon: '✎',
+        reason: `${reason} (edit ${before} → ${after} XP)`,
+        category: delta > 0 ? 'positive' : 'needs_work',
+        icon: '✏️',
         date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
         timestamp: new Date().toISOString(),
         teacherId: 'Teacher',
         createdBy: 'Teacher',
-        balanceAfter: s.xp,
+        source: 'Teacher',
+        classId: s.classId || s.class || null,
+        balanceAfter: after,
         status: 'active'
       };
       if (!this.state.xpTransactions) this.state.xpTransactions = [];
@@ -11867,14 +11869,39 @@ function mergeDuplicateStudents(a, b) {
       if (!Array.isArray(s.xpHistory)) s.xpHistory = [];
       s.xpHistory.unshift({
         id: tx.id,
-        amount: parsedXP - oldXP,
+        amount: delta,
         type: 'manual_edit',
         reason: tx.reason,
         date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         timestamp: tx.timestamp,
-        balanceAfter: s.xp
+        balanceAfter: after
       });
+
+      if (typeof window !== 'undefined') {
+        if (window.AdventureSupabase && window.AdventureSupabase.isConfigured) {
+          window.AdventureSupabase.saveXPTransaction(tx).catch(() => {});
+        } else if (window.SchoolCloudSync) {
+          window.SchoolCloudSync.saveXPTransaction(tx).catch(() => {});
+        }
+      }
+      this.notify('xp', this.state.xpTransactions);
+      return tx;
+    }
+
+    setStudentXP(studentId, newXP, reason = 'Teacher manual edit', opts = {}) {
+      const s = this.getStudent(studentId);
+      if (!s) return null;
+      const parsedXP = Math.max(0, parseInt(newXP, 10) || 0);
+      // Callers often write the new number onto the pupil before calling; they pass the real old value.
+      const oldXP = (opts && opts.oldXP != null) ? (Number(opts.oldXP) || 0) : (Number(s.xp) || 0);
+      s.xp = parsedXP;
+      s.totalXP = parsedXP;
+      s.xpUpdatedAt = new Date().toISOString();
+
+      evaluateMonsterStage(s);
+
+      this.recordManualXPEdit(s.id, oldXP, parsedXP, reason);
 
       this.saveState();
 
