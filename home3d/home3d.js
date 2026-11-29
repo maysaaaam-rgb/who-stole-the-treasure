@@ -2974,7 +2974,7 @@
           ring.material.opacity = .28 + .22 * (0.5 + 0.5 * Math.sin(t * 2.2));
           ring.scale.setScalar(1 + .04 * Math.sin(t * 2.2));
         });
-        addPlace({ id: 'shipweek', title: "⚓ Captain Coral's Ship · Word Agents Week", link: '../exam-week/index.html?from=island', x: spot[0], z: spot[1], group: g }, null);
+        addPlace({ id: 'shipweek', title: "⚓ Captain Coral's Ship · Word Agents Week", link: 'exam-week/index.html?from=island', x: spot[0], z: spot[1], group: g }, null);
       } catch (e) { if (window.console) console.warn('ship week ship', e); }
     })();
 
