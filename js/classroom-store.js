@@ -1190,7 +1190,7 @@
       'game-maker/js/vendor/BufferGeometryUtils.js?v=160',
       'game-maker/js/vendor/GLTFLoader.js?v=160',
       'game-maker/js/vendor/OrbitControls.js?v=160',
-      'js/avatar-3d-engine.js?v=19'
+      'js/avatar-3d-engine.js?v=20'
     );
     av3DScriptsPromise = loadScriptSeq(chain).then(function () { return root.Avatar3DEngine; });
     av3DScriptsPromise.catch(function () { av3DScriptsPromise = null; });
@@ -1552,7 +1552,7 @@
       '<div class="cs-avstage">' +
         '<div class="cs-avstage-hd"><span class="cs-avstage-nm">' + firstName(s) + '</span><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
           '<button type="button" class="cs-pose-btn' + (av3DMode ? ' on' : '') + '" style="padding:4px 10px;font-size:.74rem;" onclick="ClassroomStore.ui.avToggle3D()" title="Switch between 2D Portrait and Live 360° Rigged 3D .GLB!">🧊 ' + (av3DMode ? '360° 3D ON' : '360° 3D') + '</button>' +
-          '<span class="cs-lvl-pill">⭐ Lv ' + pLvl + '</span>' + coinPill(bal) + '</div></div>' +
+          (root.PupilRanks ? root.PupilRanks.shopHtml(s.id) : '<span class="cs-lvl-pill">⭐ Lv ' + pLvl + '</span>') + coinPill(bal) + '</div></div>' +
         '<div class="cs-avstage-in">' + stageInner + '</div>' +
         tryBar + emoRow + stanceRow + idRow + colorTray + wearingHtml +
       '</div>' +

@@ -506,3 +506,13 @@ html:not(#_b) body.eaa-shell .cb-dock {
 }
 html:not(#_b) body.eaa-shell .cb-dock button { padding: 6px 10px !important; font-size: .8rem !important; border-radius: 10px !important; }
 html:not(#_b) body.eaa-shell .cb-dock button.p { background: #1F8A8A !important; border-color: #0F5257 !important; color: #fff !important; }
+
+/* Class Board windows (class goal, pickers, settings): parchment instead of purple */
+html:not(#_b) body .cb-gm { background: rgba(15, 82, 87, .5) !important; color: #3B2A1A !important; }
+html:not(#_b) body .cb-gm > div { background: #FFF8E8 !important; border: 4px solid #C99A3B !important; box-shadow: 0 24px 60px rgba(59,42,26,.45) !important; color: #3B2A1A !important; }
+html:not(#_b) body .cb-gm h2 { color: #3B2A1A !important; font-family: Fraunces, Georgia, serif !important; }
+html:not(#_b) body .cb-gm p { color: #5A4330 !important; opacity: 1 !important; }
+html:not(#_b) body .cb-win2 .prize { background: #F4B860 !important; color: #3B2A1A !important; border: 2px solid #A87A22 !important; }
+html:not(#_b) body .cb-win2 .todo { background: #FBEFD6 !important; border: 2px solid #DCC596 !important; color: #3B2A1A !important; }
+html:not(#_b) body .cb-gm button { background: #FFF8E8 !important; color: #3B2A1A !important; border: 2px solid #C99A3B !important; border-bottom-width: 4px !important; }
+html:not(#_b) body .cb-gm button:last-child { background: #1F8A8A !important; color: #fff !important; border-color: #0F5257 !important; }
