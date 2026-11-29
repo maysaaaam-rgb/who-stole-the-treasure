@@ -337,21 +337,9 @@
   }
 
   /* ---------------------------------------------------------------- More */
-  var MORE_ART = {
-    calendar: 'platform-art/dock/more/week-plan.webp',
-    library: 'platform-art/dock/more/library.webp',
-    plans: 'platform-art/dock/more/lesson-plans.webp',
-    command: 'platform-art/dock/more/teacher-hub.webp',
-    'store-teacher': 'platform-art/dock/more/store-settings.webp',
-    lantern: 'platform-art/dock/more/lantern-island.webp',
-    'lesson-archive': 'platform-art/dock/more/old-lessons.webp',
-    settings: 'platform-art/dock/more/school-settings.webp',
-    archived: 'platform-art/dock/more/archived.webp',
-    backups: 'platform-art/dock/more/backups.webp',
-    layout: 'platform-art/dock/more/old-layout.webp'
-  };
+  var MORE_ART = { calendar: 'week-plan', library: 'library', plans: 'lesson-plans', command: 'teacher-hub', 'store-teacher': 'store-settings', lantern: 'lantern-island', 'lesson-archive': 'old-lessons', settings: 'school-settings', archived: 'archived', backups: 'backups', layout: 'old-layout' };
   function renderMore(c) {
-    var grp = function (g) { return MORE.filter(function (m) { return m.g === g; }).map(function (m) { return tile(MORE_ART[m.v] || m.icon, m.label, m.tip, "PlatformNav.go('" + m.v + "')"); }).join(''); };
+    var grp = function (g) { return MORE.filter(function (m) { return m.g === g; }).map(function (m) { return tile(MORE_ART[m.v] ? 'platform-art/dock/more/' + MORE_ART[m.v] + '.webp' : m.icon, m.label, m.tip, "PlatformNav.go('" + m.v + "')"); }).join(''); };
     var lay = (root.IslandShell && root.IslandShell.layout) ? root.IslandShell.layout() : 'island';
     c.innerHTML = CSS + '<div class="pn"><h1>More</h1><div class="sub">Planning at home, and settings. Everything for the lesson is in the Dock at the bottom.</div>' +
       '<h2 class="pn-sec">📝 Planning</h2><div class="pn-tiles sm">' + grp('plan') + '</div>' +

@@ -17,7 +17,7 @@
 (function (root) {
   'use strict';
 
-  var FRAME_V = '20261129f';
+  var FRAME_V = '20261129b';
   var WHY = [
     { k: 'speaking', e: '🗣️', t: 'Speaking' }, { k: 'listening', e: '👂', t: 'Listening' },
     { k: 'reading', e: '📖', t: 'Reading' }, { k: 'writing', e: '✏️', t: 'Writing' },
@@ -127,7 +127,7 @@
     '#eaa-gx .gx-amt{min-width:84px;font-size:22px;padding:12px 18px;border-radius:16px}' +
     '#eaa-gx .gx-team{border-radius:16px;font-size:17px;color:#fff;border:0;border-bottom:5px solid rgba(0,0,0,.25)}' +
     '#eaa-gx .gx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}' +
-    '#eaa-gx .gx-p{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 10px;background:#fff;border-radius:20px;border:3px solid #fff;box-shadow:0 3px 0 #e2cfa6;cursor:pointer;transition:transform .12s}' +
+    '#eaa-gx .gx-p{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 10px;background:#FFFDF6;border-radius:20px;border:3px solid #F3E2C0;box-shadow:0 3px 0 #e2cfa6;cursor:pointer;transition:transform .12s}' +
     '#eaa-gx .gx-p:active{transform:scale(.96)}' +
     '#eaa-gx .gx-p.pre{border-color:var(--ln-sun)}' +
     '#eaa-gx .gx-face{width:96px;height:96px;border-radius:50%;object-fit:cover;background:#f6ecd6}' +
@@ -146,7 +146,8 @@
   var ISLAND_CSS =
     'html.eaa-docked .h3-quick,html.eaa-docked .h3-p3-award-fab,html.eaa-docked .h3-shape-bar,html.eaa-docked .h3-cam-dock{display:none!important}' +
     'html.eaa-docked .h3-zoom-bar{bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}' +
-    'html.eaa-docked .h3-wb-dock{bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}';
+    'html.eaa-docked .h3-wb-dock{bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}' +
+    'html.eaa-under-sheet #ui,html.eaa-under-sheet .topbtns,html.eaa-under-sheet .h3-goal,html.eaa-under-sheet .h3-teams{visibility:hidden!important}';
 
   function addCss() {
     if (document.getElementById('eaa-island-shell-css')) return;
@@ -178,6 +179,7 @@
       var d = frame && frame.contentDocument;
       if (!d || !d.documentElement) return;
       d.documentElement.classList.toggle('eaa-docked', layout() !== 'classic');
+      d.documentElement.classList.toggle('eaa-under-sheet', mode === 'sheet');
       if (!d.getElementById('eaa-docked-css')) {
         var st = d.createElement('style'); st.id = 'eaa-docked-css'; st.textContent = ISLAND_CSS;
         (d.head || d.documentElement).appendChild(st);
@@ -273,6 +275,7 @@
     b.classList.toggle('eaa-island', m === 'island');
     document.documentElement.classList.toggle('eaa-sheet-html', m === 'sheet');
     layer.classList.toggle('eaa-hidden', m === 'classic');
+    try { var fd = frame && frame.contentDocument; if (fd && fd.documentElement) fd.documentElement.classList.toggle('eaa-under-sheet', m === 'sheet'); } catch (e) { /* island optional */ }
     paintChrome();
   }
 
