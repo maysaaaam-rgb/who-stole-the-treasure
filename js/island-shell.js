@@ -377,7 +377,7 @@
     var groups = (cls && st.getGroups) ? st.getGroups(cls.id) : [];
     return { cls: cls, pupils: pupils, groups: groups };
   }
-  function nameOf(p) { return String(p.firstName || p.name || 'Pupil').split(/\s+/)[0]; }
+  function nameOf(p) { if (window.EAAPupilName) return window.EAAPupilName(p, { firstWord: true }); return String(p.firstName || p.name || 'Pupil').split(/\s+/)[0]; }
   function teamIndexOf(p, groups) {
     for (var i = 0; i < groups.length; i++) { if ((groups[i].studentIds || []).indexOf(p.id) >= 0) return i; }
     return -1;

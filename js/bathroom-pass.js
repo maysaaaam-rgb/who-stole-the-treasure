@@ -12,7 +12,7 @@
   function load() { try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && Array.isArray(d.log)) { d.out = d.out || {}; return d; } } catch (e) { /* new */ } return { out: {}, log: [] }; }
   function save(d) { d.log = d.log.slice(-1500); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* not remembered */ } }
   function maxOut() { try { return +(localStorage.getItem(MAX_KEY) || 1) || 1; } catch (e) { return 1; } }
-  function nameOf(st) { return st ? (st.firstName || String(st.name || '').split(/\s+/)[0] || 'Pupil') : 'Pupil'; }
+  function nameOf(st) { if (st && window.EAAPupilName) return window.EAAPupilName(st); return st ? (st.firstName || String(st.name || '').split(/\s+/)[0] || 'Pupil') : 'Pupil'; }
   function mmss(ms) { var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   function chime() { try { root.classSoundboard && root.classSoundboard.playQuietChime && root.classSoundboard.playQuietChime(); } catch (e) { /* optional */ } }
   function activeClass() { var st = S(); return st && st.getActiveClass ? st.getActiveClass() : null; }

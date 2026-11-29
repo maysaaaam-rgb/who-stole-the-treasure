@@ -62,7 +62,7 @@
   /* XP for the Units 1-4 quiz: 30 for taking it, plus 70% of the score (so 0% = 30 XP and 100% = 100 XP), like the Unit 3 quiz of Grade 4 */
   function xp14(pct) { return 30 + Math.round(pct * 0.7); }
   function card14(p) {
-    var st = p.st, name = esc(st.firstName || String(st.name || '').split(' ')[0] || 'Pupil'), n = q14(st.id);
+    var st = p.st, name = esc((window.EAAPupilName ? window.EAAPupilName(st) : (st.firstName || String(st.name || '').split(' ')[0] || 'Pupil'))), n = q14(st.id);
     if (!n) return '<div class="qr-card"><div class="qr-nm">' + name + '</div><div class="qr-note">No quiz sheet</div></div>';
     var has = SPK['14-' + p.num] != null, auto = !has && n.sp != null, pc = Math.round(n.got / n.max * 100);
     var sel = '<select class="qr-sp" onchange="QuizResults.speak(\'14-' + p.num + '\',this.value)"><option value="">Speaking: ' + (auto ? n.sp + '/8 from the check' : 'not yet') + '</option>' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (k) { return '<option value="' + k + '"' + (has && +SPK['14-' + p.num] === k ? ' selected' : '') + '>' + k + ' / 8</option>'; }).join('') + '</select>';
@@ -76,7 +76,7 @@
     var list = pupils(cls), b14 = G === '4' && cls === 'b';
     var cards = list.map(function (p) {
       if (b14) return card14(p);
-      var st = p.st, d = p.d, name = esc(st.firstName || String(st.name || '').split(' ')[0] || 'Pupil');
+      var st = p.st, d = p.d, name = esc((window.EAAPupilName ? window.EAAPupilName(st) : (st.firstName || String(st.name || '').split(' ')[0] || 'Pupil')));
       if (!d) return '<div class="qr-card"><div class="qr-nm">' + name + '</div><div class="qr-note">No quiz sheet</div></div>';
       if (G === '4') {
         var k4 = '4-' + p.num, has4 = SPK[k4] != null, sp4 = has4 ? +SPK[k4] : 0, tot4 = d[0] + sp4, max4 = (d[2] || 19) + (has4 ? 6 : 0), pc4 = Math.min(100, Math.round(tot4 / max4 * 100)), g4 = given(st);

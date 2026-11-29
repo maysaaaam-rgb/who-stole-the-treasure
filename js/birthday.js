@@ -60,7 +60,7 @@
   function celebrate(id) {
     if (open) return; ensureCss();
     var st = student(id); if (!st) return;
-    var name = st.firstName || st.name || 'friend', img = avatar(id), ov = document.createElement('div'); open = true;
+    var name = (window.EAAPupilName ? window.EAAPupilName(st) : (st.firstName || st.name || 'friend')), img = avatar(id), ov = document.createElement('div'); open = true;
     ov.className = 'bd-ov'; ov.id = 'bd-ov';
     var chips = ['Happy birthday, ' + name + '!', 'You are kind.', 'You are funny.', 'You are clever.', 'You are a great friend.', 'We love you, ' + name + '!'];
     ov.innerHTML = '<div class="bd-card"><div class="bd-top">🎂</div><h1 class="bd-h">Happy Birthday, ' + esc(name) + '!</h1>' +
