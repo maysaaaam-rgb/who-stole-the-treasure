@@ -5,13 +5,16 @@
 (function (root) {
   'use strict';
   var THEMES = {
+    /* 29 Nov 2026: Lantern Island at golden hour, the platform's look (island/lantern/IDENTITY.md). Default every day. */
+    lantern: { id: 'lantern', name: 'Lantern Island', e: '🏮', sign: 'linear-gradient(180deg,#C99A3B,#8A5A1E)', ink: '#FFF8E8', plinth: ['#F5E6C8', '#C99A3B'], rest: '⛺',
+      bg: 'radial-gradient(circle at 80% 20%,#FFE7A8 0 4%,rgba(255,231,168,.45) 6%,transparent 18%),linear-gradient(180deg,#BFE3DD 0%,#F7C59F 30%,#FCD6A8 40%,#1F8A8A 40.3%,#2E9C96 47%,#F5E6C8 47.3%,#E9D2A6 70%,#D8B982 100%)', deco: 'radial-gradient(ellipse at 22% 18%,rgba(255,248,232,.55) 0 7%,transparent 8%),radial-gradient(ellipse at 62% 12%,rgba(255,248,232,.45) 0 6%,transparent 7%)' },
     meadow: { id: 'meadow', name: 'Meadow', e: '🏝️', sign: 'linear-gradient(180deg,#a16207,#78350f)', ink: '#fff7ed', plinth: ['#d6d3d1', '#78716c'], rest: '⛺',
       bg: 'linear-gradient(180deg,#7dd3fc 0%,#bae6fd 24%,#a7f3d0 24.2%,#4ade80 52%,#16a34a 100%)', deco: 'radial-gradient(ellipse at 18% 26%,rgba(255,255,255,.55) 0 8%,transparent 9%),radial-gradient(ellipse at 70% 18%,rgba(255,255,255,.5) 0 7%,transparent 8%)' },
     halloween: { id: 'halloween', name: 'Halloween', e: '🎃', sign: 'linear-gradient(180deg,#6d28d9,#3b0764)', ink: '#ffedd5', plinth: ['#fdba74', '#c2410c'], rest: '⛺',
       bg: 'radial-gradient(circle at 82% 15%,#fde68a 0 4.5%,rgba(253,230,138,.35) 5.5%,transparent 17%),linear-gradient(180deg,#1b0b33 0%,#3b1470 52%,#7c2d12 100%)', deco: 'radial-gradient(circle at 10% 16%,rgba(255,255,255,.65) 0 .25%,transparent .4%),radial-gradient(circle at 40% 8%,rgba(255,255,255,.6) 0 .25%,transparent .4%)' }
   };
   /* the colour of the ground under the picture, so a long class continues the scene smoothly */
-  var GROUND = { meadow: '#58b84a', halloween: '#4b2a85' };
+  var GROUND = { lantern: '#D8B982', meadow: '#58b84a', halloween: '#4b2a85' };
   /* first matching rule wins; the teacher can always override with the scene picker */
   var RULES = [
     { theme: 'halloween', from: '2026-10-26', to: '2026-11-01' }
@@ -21,8 +24,10 @@
   function auto(cls, date) {
     var k = dayKey(date), g = gradeOf(cls), i, r;
     for (i = 0; i < RULES.length; i++) { r = RULES[i]; if ((!r.grade || r.grade === g) && k >= r.from && k <= r.to) return r.theme; }
-    return 'meadow';
+    return lanternReady ? 'lantern' : 'meadow';   // Lantern becomes the default as soon as its picture is in assets/scenes/
   }
+  var lanternReady = false;
+  try { var probe = new Image(); probe.onload = function () { lanternReady = true; }; probe.src = 'assets/scenes/bg_lantern.webp?v=1'; } catch (eP) { /* stays Meadow */ }
   function prefKey() { return 'eaa_board_scene'; }
   function getPref() { try { return localStorage.getItem(prefKey()) || 'auto'; } catch (e) { return 'auto'; } }
   function setPref(v) { try { localStorage.setItem(prefKey(), v); } catch (e) { /* ignore */ } }

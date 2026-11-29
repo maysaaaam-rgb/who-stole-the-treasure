@@ -516,3 +516,26 @@ html:not(#_b) body .cb-win2 .prize { background: #F4B860 !important; color: #3B2
 html:not(#_b) body .cb-win2 .todo { background: #FBEFD6 !important; border: 2px solid #DCC596 !important; color: #3B2A1A !important; }
 html:not(#_b) body .cb-gm button { background: #FFF8E8 !important; color: #3B2A1A !important; border: 2px solid #C99A3B !important; border-bottom-width: 4px !important; }
 html:not(#_b) body .cb-gm button:last-child { background: #1F8A8A !important; color: #fff !important; border-color: #0F5257 !important; }
+
+/* Class Board: fewer stacked bars (29 Nov). Today's lessons and the class goal share one row,
+   so the pupils start higher on the board. */
+html:not(#_b) body.eaa-shell .cb { display: flex !important; flex-wrap: wrap !important; column-gap: 10px !important; align-content: flex-start; }
+html:not(#_b) body.eaa-shell .cb > * { flex: 0 0 100%; min-width: 0; order: 10; }
+html:not(#_b) body.eaa-shell .cb > .cb-hd { order: 1; }
+html:not(#_b) body.eaa-shell .cb > .cb-tabs { order: 2; }
+html:not(#_b) body.eaa-shell .cb > .cb-why { order: 3; }
+html:not(#_b) body.eaa-shell .cb > .cb-today { order: 4; flex: 1 1 55%; overflow-x: auto; scrollbar-width: none; }
+html:not(#_b) body.eaa-shell .cb > .cb-goal { order: 5; flex: 1 1 35%; }
+html:not(#_b) body.eaa-shell .cb > .cb-mg { order: 6; }
+html:not(#_b) body.eaa-shell .cb > .cb-today, html:not(#_b) body.eaa-shell .cb > .cb-goal { margin-top: 0 !important; margin-bottom: 10px !important; align-self: stretch; }
+html:not(#_b) body.eaa-shell .cb > .cb-why { margin-bottom: 8px !important; }
+@media (max-width: 1500px) { html:not(#_b) body.eaa-shell .cb > .cb-today, html:not(#_b) body.eaa-shell .cb > .cb-goal { flex-basis: 100%; } }
+/* the small Menu tab sits at the bottom-left: keep the board tool bar clear of it */
+html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock { max-width: calc(100vw - 2 * 190px) !important; }
+/* the board has room for its tool bar now that the Dock folds away */
+html:not(#_b) body.eaa-shell.eaa-v-board .cb { padding-bottom: 84px !important; min-height: calc(100vh - 20px) !important; }
+@media (max-width: 1500px) {
+  html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock button { padding: 5px 7px !important; font-size: .74rem !important; }
+  html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock .sep, html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock > span:not([class]) { display: none !important; }
+  html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock { max-width: calc(100vw - 2 * 180px) !important; }
+}
