@@ -1398,7 +1398,10 @@
     const corrected = fixed.join('\n');
     const changed = corrected.toLowerCase() !== read.toLowerCase();
     const alts = lines.length === 1 ? results[0].map((c) => c.trim()).filter((c) => c && cleanWord(c) !== cleanWord(corrected)).slice(0, 3) : [];
-    return { kind: 'text', src: 'stroke', sure: !changed, alternatives: alts, read, corrected, lines: fixed.filter(Boolean), changed, tip: changed ? read + ' → ' + corrected : '', drawingGuess: '' };
+    // sure = every word is a real word we know (lesson words + word bank) and nothing was corrected
+    const known = new Set(hintWords.map((w) => cleanWord(w)).concat(buildWordBank().map((w) => cleanWord(w))));
+    const allKnown = fixed.join(' ').split(/\s+/).filter(Boolean).every((w) => cleanWord(w).length <= 2 || known.has(cleanWord(w)));
+    return { kind: 'text', src: 'stroke', sure: !changed && allKnown && results.every((c) => c.length > 0), alternatives: alts, read, corrected, lines: fixed.filter(Boolean), changed, tip: changed ? read + ' → ' + corrected : '', drawingGuess: '' };
   }
 
   async function localNeat(payload) {

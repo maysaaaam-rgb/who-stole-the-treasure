@@ -281,7 +281,8 @@
     fab.classList.add('hidden');
   });
   ink.addEventListener('pointermove', (e) => {
-    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    if (!evs || !evs.length) evs = [e];   // some boards/drivers give an empty list: never lose the pen line
     if (erasing && e.pointerId === erasing.pid) { evs.forEach((ev) => eraseAt(pt(ev))); return; }
     if (dusting && e.pointerId === dusting.pid) { evs.forEach((ev) => moveDust(pt(ev))); return; }
     if (tool === 'eraser' && !erasing) { drawEraserRing(pt(e)); return; }
@@ -656,7 +657,7 @@
           save();
         };
         // Only swap the handwriting by itself when the reading is sure; otherwise ask (the writing stays until you choose)
-        if (d.sure === true && d.src === 'gemini') place(lines);
+        if (d.sure === true && (d.src === 'gemini' || d.src === 'stroke')) place(lines);   // a sure, known word goes straight in; doubtful ones still ask
         else showReadChip(g, lines, (Array.isArray(d.alternatives) ? d.alternatives : []).map(String).filter(Boolean), place);
       } else if (d.kind === 'drawing') {
         showSketchChip(g, String(d.drawingGuess || '').slice(0, 40));
