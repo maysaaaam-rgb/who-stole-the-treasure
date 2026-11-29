@@ -200,6 +200,7 @@
 
     function freeze() {
       if (frozen || counting) return;
+      B.closeOtherTools('freeze');
       frozen = true;
       K.timeScale = 0;
       if (iceGroup) { iceGroup.visible = true; if (!iceRaf) tickIce(); }
@@ -240,9 +241,20 @@
       });
     }
 
+    function forceClose() {
+      if (!frozen && !counting) return;
+      K.timeScale = 1;
+      if (iceGroup) iceGroup.visible = false;
+      if (iceRaf) { cancelAnimationFrame(iceRaf); iceRaf = 0; }
+      if (overlay) overlay.classList.remove('on');
+      if (card) card.classList.add('hidden');
+      frozen = false;
+      counting = false;
+    }
+
     function toggle() { if (frozen) unfreeze(); else freeze(); }
 
-    return { build: build, toggle: toggle, freeze: freeze, unfreeze: unfreeze, isFrozen: function () { return frozen; } };
+    return { build: build, toggle: toggle, freeze: freeze, unfreeze: unfreeze, forceClose: forceClose, isFrozen: function () { return frozen; } };
   })();
 
   // =========================================================================
@@ -1354,6 +1366,7 @@
     B.addTrayButton('itToolBirthday', '🎂 Birthday Party',         '',  function () { BirthdayTool.open(); });
 
     B.registerCloser(function (exceptId) {
+      if (exceptId !== 'freeze') FreezeTool.forceClose();
       if (exceptId !== 'timer') SunTimerTool.close();
       if (exceptId !== 'groups') GroupMakerTool.close();
       if (exceptId !== 'lineup') LineUpTool.close();

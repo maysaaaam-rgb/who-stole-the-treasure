@@ -3738,6 +3738,7 @@
           if (ch === 0xc37bff || ch === 0xff5fa2) o.material.color.setHex(ch === 0xc37bff ? 0xf4b860 : 0xf08a5d);
         }
       });
+      var glCanvas = K.renderer && K.renderer.domElement;
       K.onFrame(function (dt, tt) {
         var st = clamp(seaU.uStorm.value || 0, 0, 1);
         if (scene.fog) scene.fog.color.copy(cFogCalm).lerp(cFogStorm, st);
@@ -3745,10 +3746,18 @@
         sun.intensity = K.lerp(2.95, 0.55, st);
         hemiLight.intensity = K.lerp(0.54, 0.62, st);
         shadowFillLight.intensity = K.lerp(1.12, 0.28, st);
+        if (glCanvas) {
+          glCanvas.style.filter = st > 0.04
+            ? ('brightness(' + (1 - st * 0.30).toFixed(2) + ') saturate(' + (1 - st * 0.32).toFixed(2) + ')')
+            : '';
+        }
+        if (bCone && bCone.material && bCone.material.blending !== T3.NormalBlending) {
+          bCone.material.blending = T3.NormalBlending;
+          bCone.material.needsUpdate = true;
+        }
         if (st < 0.05 && !(window.QuietIsland && window.QuietIsland.isOn && window.QuietIsland.isOn())) {
           if (bOrb && bOrb.material) bOrb.material.color.copy(cOrbAmber);
           if (bCone && bCone.material) {
-            if (bCone.material.blending !== T3.NormalBlending) { bCone.material.blending = T3.NormalBlending; bCone.material.needsUpdate = true; }
             bCone.material.color.copy(cConeAmber);
             bCone.material.opacity = 0.17 + Math.sin(tt * 2.2) * 0.025;
             bCone.rotation.y = tt * 0.45;
