@@ -295,6 +295,7 @@
         if (root.frameElement.offsetParent === null) return true;
         if (root.frameElement.id === 'pn-home3d-frame') {
           var pd = root.parent.document;
+          if (pd.body && pd.body.classList.contains('eaa-sheet')) return true;   /* a page covers the island: stop drawing */
           var gm = pd.getElementById('game-maker-modal');
           if (gm && !gm.classList.contains('hidden') && gm.style.display !== 'none') return true;
           var lv = pd.getElementById('lesson-viewer-modal');
@@ -1660,7 +1661,7 @@
     backHref: function () {
       var f = K.island.from;
       if (f === 'games3d' || f === 'home3d') {
-        return K.ROOT + 'home3d/index.html?island=games&returned=' + encodeURIComponent(K.island.gameId);
+        return K.ROOT + 'index.html?island=games&returned=' + encodeURIComponent(K.island.gameId) + '#home';   // back to the platform with the island open (29 Nov 2026)
       }
       if (f === 'island' || f === 'practice-island') {
         var ret = Q.get('return');
@@ -1669,7 +1670,7 @@
         return K.ROOT + 'island/index.html' + (st ? '?student=' + encodeURIComponent(st) : '?demo=1');
       }
       var is3dGame = /\/games\/[^/]+3d\//i.test(location.pathname);
-      return (is3dGame || f === 'gm') ? (K.ROOT + 'home3d/index.html?island=games') : '../index.html';
+      return (is3dGame || f === 'gm') ? (K.ROOT + 'index.html?island=games#home') : '../index.html';
     },
     backLabel: function () {
       var f = K.island.from;
@@ -1742,12 +1743,12 @@
         nav.appendChild(pBtn);
       } else {
         var gBtn = K.el('a', 'btn isl-return', '🕹️ Back to Games Island');
-        gBtn.href = K.ROOT + 'home3d/index.html?island=games&returned=' + encodeURIComponent(gid);
+        gBtn.href = K.ROOT + 'index.html?island=games&returned=' + encodeURIComponent(gid) + '#home';
         gBtn.onclick = autoSendPendingXp;
         nav.appendChild(gBtn);
 
         var hBtn = K.el('a', 'btn blue', '🌉 Home Island (Grow Bridge!)');
-        hBtn.href = K.ROOT + 'home3d/index.html?island=home&returned=' + encodeURIComponent(gid);
+        hBtn.href = K.ROOT + 'index.html?island=home&returned=' + encodeURIComponent(gid) + '#home';
         hBtn.onclick = autoSendPendingXp;
         nav.appendChild(hBtn);
       }

@@ -13151,6 +13151,14 @@ window.switchClassroomSubTab = function(subTab) {
       balanceAfter: newActiveXP
     });
 
+    // 3b. Real ledger entry + cloud history (fix 27 Nov 2026: this window used to save the new total only)
+    try {
+      const ledgerStore = (typeof window !== 'undefined' && window.schoolStore) || (typeof store !== 'undefined' ? store : null);
+      if (ledgerStore && typeof ledgerStore.recordManualXPEdit === 'function') {
+        ledgerStore.recordManualXPEdit(studentId, oldActiveXP, newActiveXP, reason);
+      }
+    } catch (e) { console.warn('[Edit XP] ledger entry not saved:', e); }
+
     // 4. Save Locally
     if (studentIndex !== -1) {
       students[studentIndex] = student;
@@ -13259,13 +13267,14 @@ window.switchClassroomSubTab = function(subTab) {
     }
 
     const newXP = parsed;
+    const oldXPBefore = currentVal;
     st.xp = newXP;
     st.totalXP = newXP;
     if (window.markXpIntent) window.markXpIntent(st, { absolute: true });
 
     if (storeInstance) {
       if (typeof storeInstance.setStudentXP === 'function') {
-        storeInstance.setStudentXP(st.id || studentId, newXP, 'Teacher Direct XP Edit');
+        storeInstance.setStudentXP(st.id || studentId, newXP, 'Teacher Direct XP Edit', { oldXP: oldXPBefore });
       } else if (storeInstance.state && Array.isArray(storeInstance.state.students)) {
         const idx = storeInstance.state.students.findIndex(s => String(s.id) === String(st.id) || String(s.studentIdNumber) === String(st.id));
         if (idx !== -1) {

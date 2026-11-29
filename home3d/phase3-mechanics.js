@@ -252,6 +252,8 @@
   }
 
   function openQuickAward(preselectedPupilId) {
+    // Island Shell (29 Nov 2026): inside the platform, use the real Give XP page (reason + 5/10/20/? + history).
+    if (root.ClassroomHub && root.ClassroomHub.openGiveXP && root.ClassroomHub.openGiveXP(preselectedPupilId)) return;
     openModal(
       'quick-award',
       '⭐ Quick Award <span class="h3-qa-split-note">🎈 60% Class Balloon · 🛍️ 40% Pupil Wallet</span>',
@@ -917,7 +919,8 @@
     ctxBarEl.innerHTML = '';
     var actions = [];
     if (preset === 'amphitheater') {
-      actions.push({ lbl: '🎲 Fair Student Picker & ⛺ Rest Tent', c: '#ff5fa2', d: '#c93776', fn: openFairPicker });
+      actions.push({ lbl: '⭐ Give XP', c: '#ffb320', d: '#c98200', dark: true, fn: function () { openQuickAward(); } });
+      actions.push({ lbl: '🎲 Pick a pupil', c: '#ff5fa2', d: '#c93776', fn: openFairPicker });
     } else if (preset === 'shop') {
       actions.push({ lbl: '🛍️ Shop · ⛵ Ship · 🏗️ Pads · 💖 Heart', c: '#ffb320', d: '#c98200', dark: true, fn: function () { openShopTab('vouchers'); } });
     } else if (preset === 'racetrack') {
@@ -953,8 +956,8 @@
     awardFabEl = document.createElement('button');
     awardFabEl.type = 'button';
     awardFabEl.className = 'h3-p3-award-fab' + (isTeacherUnlocked() ? '' : ' hidden');
-    awardFabEl.title = 'Quick Award (<= 2.5s · 60% Balloon / 40% Wallet)';
-    awardFabEl.innerHTML = '<span>⭐</span><b>Quick Award</b>';
+    awardFabEl.title = 'Give XP: reason, amount, pupils';
+    awardFabEl.innerHTML = '<span>⭐</span><b>Give XP</b>';
     awardFabEl.onclick = function () { openQuickAward(); };
     document.body.appendChild(awardFabEl);
 

@@ -27,6 +27,27 @@
   var TEAM_META = DEFAULT_TEAM_META.map(function (t) { return Object.assign({}, t); });
   var studentTeamMap = {};
 
+  function getShell() {
+    try {
+      if (root.parent && root.parent !== root && root.parent.IslandShell && root.parent.IslandShell.openGiveXP) return root.parent.IslandShell;
+    } catch (e) {}
+    return null;
+  }
+
+  /* Called by the platform's Give XP page after it saved XP: celebrate on the island only (saves nothing). */
+  function celebratePupil(pupilId, amount) {
+    var amt = Number(amount) || 1;
+    var pupil = rosterCache.filter(function (p) { return p && p.id === pupilId; })[0];
+    var pStore = getParentStore();
+    if (pupil && pStore && pStore.getStudent) {
+      try { var s = pStore.getStudent(pupilId); if (s) { pupil.xp = Number(s.totalXP || s.xp) || 0; pupil.coins = Number(s.coins) || 0; } } catch (e) {}
+    }
+    playXpChord(amt >= 10);
+    if (root.__home3d && root.__home3d.highlightPupil) { try { root.__home3d.highlightPupil(pupilId); } catch (e) {} }
+    renderTopBar();
+    if (HOST && HOST.updateGoalUI) HOST.updateGoalUI(true);
+  }
+
   function getParentStore() {
     try {
       if (root.parent && root.parent !== root && root.parent.schoolStore && root.parent.schoolStore.state) {
@@ -71,6 +92,10 @@
 
   function isTeacherUnlocked() {
     if (K && K.DEMO) return false;
+    try {
+      // Island Shell (29 Nov 2026): the platform holding this island knows best whether the teacher signed in.
+      if (root.parent && root.parent !== root && root.parent.__eaa_auth_unlocked === true) return true;
+    } catch (e) {}
     try {
       if (sessionStorage.getItem('eaa_auth_unlocked') === 'true') return true;
       if (localStorage.getItem('eaa_device_trust_v2') === 'trusted' && localStorage.getItem('eaa_explicit_locked_v2') !== '1') return true;
@@ -504,6 +529,9 @@
     }
     var pupil = (npc && npc.pupil) || rosterCache[(npc ? npc.idx : 0) % Math.max(1, rosterCache.length)];
     if (!pupil) return;
+    // Island Shell: open the big Give XP page in front of the island (same XP as the Class Board, with history).
+    var shell = getShell();
+    if (shell && pupil.real) { closePop(); shell.openGiveXP(pupil.id); return; }
     var tm = TEAM_META[pupil.team % 4];
     var lvl = Math.max(1, Math.floor((Number(pupil.xp) || 0) / 100) + 1);
     var el = ensurePop();
@@ -1006,7 +1034,9 @@
       });
     },
     isTeacherUnlocked: isTeacherUnlocked,
-    awardPupilXP: awardPupilXP
+    awardPupilXP: awardPupilXP,
+    celebratePupil: celebratePupil,
+    openGiveXP: function (pupilId) { var sh = getShell(); if (sh) { sh.openGiveXP(pupilId || null); return true; } return false; }
   };
 
   if (root.__home3dQuietHost) initHub();

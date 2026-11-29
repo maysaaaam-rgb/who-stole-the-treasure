@@ -350,16 +350,19 @@
     var k = ''; try { k = localStorage.getItem('cb_why') || ''; } catch (e) { /* ignore */ }
     return WHY.filter(function (w) { return w.k === k; })[0] || WHY[0];
   }
+  var AMT_MAX = 200;   /* "+?" lets the teacher pick any amount, e.g. many sentences written (27 Nov 2026) */
   function amtNow() {
     var n = 10; try { n = parseInt(localStorage.getItem('cb_amt') || '10', 10); } catch (e) { /* ignore */ }
-    return AMTS.indexOf(n) >= 0 ? n : 10;
+    return (n >= 1 && n <= AMT_MAX) ? n : 10;
   }
+  function customLabel(a) { return AMTS.indexOf(a) >= 0 ? '+?' : '+' + a; }
   function whyBar() {
     var w = whyNow(), a = amtNow();
     return '<div class="cb-why" id="cb-why"><span class="lab">Points for:</span>' +
       WHY.map(function (x) { return '<button type="button" class="' + (x.k === w.k ? 'on' : '') + '" data-why="' + x.k + '" onclick="ClassBoard.setWhy(\'' + x.k + '\')">' + x.e + ' ' + x.t + '</button>'; }).join('') +
       '<span class="sep"></span>' +
       AMTS.map(function (n) { return '<button type="button" class="amt' + (n === a ? ' on' : '') + '" data-amt="' + n + '" onclick="ClassBoard.setAmt(' + n + ')">+' + n + '</button>'; }).join('') +
+      '<button type="button" class="amt' + (AMTS.indexOf(a) < 0 ? ' on' : '') + '" data-amt="custom" title="Any amount" onclick="ClassBoard.customAmt()">' + customLabel(a) + '</button>' +
       '</div>';
   }
   function addLabel() { var w = whyNow(); return w.e + ' +' + amtNow(); }
@@ -875,8 +878,20 @@ function render(container) {
     },
     setAmt: function (n) {
       try { localStorage.setItem('cb_amt', String(n)); } catch (e) { /* ignore */ }
-      [].forEach.call(document.querySelectorAll('.cb-why [data-amt]'), function (b) { b.classList.toggle('on', Number(b.getAttribute('data-amt')) === n); });
+      [].forEach.call(document.querySelectorAll('.cb-why [data-amt]'), function (b) {
+        var c = b.getAttribute('data-amt') === 'custom';
+        b.classList.toggle('on', c ? AMTS.indexOf(n) < 0 : Number(b.getAttribute('data-amt')) === n);
+        if (c) b.textContent = customLabel(n);
+      });
       [].forEach.call(document.querySelectorAll('.cb-addb'), function (b) { b.textContent = addLabel(); });
+    },
+    customAmt: function () {
+      var cur = amtNow();
+      var v = prompt('How many points? (1–' + AMT_MAX + ')\nReason: ' + whyNow().t, AMTS.indexOf(cur) < 0 ? cur : 30);
+      if (v === null) return;
+      var n = parseInt(String(v).trim(), 10);
+      if (!(n >= 1 && n <= AMT_MAX)) { alert('Please type a number from 1 to ' + AMT_MAX + '.'); return; }
+      this.setAmt(n);
     },
     award: function (id, n) {
       var st = S(); if (!st.giveXP) return;
