@@ -201,7 +201,7 @@
   function eventsOn(d) {
     var C = root.CalendarView;
     if (!C || !C.eventsFor) return [];
-    return C.eventsFor(d).filter(function (e) { return e.type !== 'birthday'; });
+    return shipWeekify(C.eventsFor(d).filter(function (e) { return e.type !== 'birthday'; }), d);
   }
   function birthdaysOn(d) { var C = root.CalendarView; return C && C.eventsFor ? C.eventsFor(d).filter(function (e) { return e.type === 'birthday'; }) : []; }
   function gradeOf(e) {
@@ -209,11 +209,58 @@
     return m ? Number(m[1]) : 0;
   }
   function firstPage(e) { var m = /pp?\.\s*(\d{1,3})/.exec((e.title || '') + ' ' + (e.note || '')); return m ? Number(m[1]) : 0; }
+
+  /* ---------------------------------------------------------------- Ship Week (exam revision week, 30 Nov - 4 Dec 2026)
+     During that week every class lesson in Today becomes the Ship Week lesson and opens exam-week/ from the ship on the island. */
+  var SHIP_DAYS = { '2026-11-30': 'mon', '2026-12-01': 'tue', '2026-12-02': 'wed', '2026-12-03': 'thu', '2026-12-04': 'fri' };
+  /* each class's 7 lessons this week (same as exam-week/data.js SCHEDULE): 5 revision lessons, the written exam, the speaking test */
+  var SHIP_SLOTS = {
+    'class-4b': ['mon 09:45', 'tue 09:00', 'tue 09:45', 'wed 12:45', 'wed 13:30', 'fri 14:15', 'fri 15:20'],
+    'class-4a': ['mon 10:30', 'mon 11:15', 'tue 15:20', 'wed 14:15', 'wed 15:20', 'thu 16:05', 'thu 16:55'],
+    'class-3a': ['mon 13:30', 'mon 14:15', 'tue 10:30', 'tue 11:15', 'thu 09:45', 'fri 10:30', 'fri 11:15'],
+    'class-3b': ['mon 16:05', 'wed 10:30', 'wed 11:15', 'thu 10:30', 'thu 11:15', 'fri 09:00', 'fri 09:45']
+  };
+  var SHIP_T = {
+    3: ['Exam Map + Units 1 and 2', 'Units 3 and 4', 'Unit 5 + MEB book', 'The Vault Test (practice exam)', 'Fix it + full sentences + speaking', 'EXAM · written + listening', 'Speaking test + treasure chest'],
+    4: ['Exam Map + Units 1 and 2', 'Units 3 and 4', 'Unit 5 + MEB book', 'The Vault Test (practice exam)', 'Fix it + full sentences + speaking', 'EXAM · written + listening', 'Speaking test + treasure chest']
+  };
+  function shipWeekify(list, d) {
+    var day = SHIP_DAYS[ymd(d)];
+    if (!day) return list;
+    return list.map(function (e) {
+      var g = /class-([34])/.exec(e.classId || ''), slots = SHIP_SLOTS[e.classId];
+      if (!g || !slots || !e.time) return e;
+      var n = slots.indexOf(day + ' ' + String(e.time).slice(0, 5)) + 1;
+      if (!n) return e;
+      var copy = {};
+      for (var key in e) if (Object.prototype.hasOwnProperty.call(e, key)) copy[key] = e[key];
+      copy.title = '⚓ Ship Week · Lesson ' + n + ' of 7: ' + SHIP_T[g[1]][n - 1];
+      copy.type = 'ship'; copy.note = ''; copy._ship = { cls: e.classId, day: day, lesson: n };
+      return copy;
+    });
+  }
+  /* open the lesson as a sheet in front of the island, from the ship (layout rule 3) */
+  function openShipWeek(cls, day, lesson) {
+    var link = '../exam-week/index.html?from=island&class=' + encodeURIComponent(cls || '') + '&lesson=' + (lesson || 1);
+    sw('home');
+    var tries = 0;
+    (function attempt() {
+      var f = document.getElementById('pn-home3d-frame'), w = f && f.contentWindow;
+      if (w && w.ClassroomHub && w.ClassroomHub.openPlace) { w.ClassroomHub.openPlace({ id: 'shipweek', title: "⚓ Captain Coral's Ship · Word Agents Week", link: link }); return; }
+      if (++tries < 40) setTimeout(attempt, 250); else openUrl('exam-week/index.html?class=' + encodeURIComponent(cls || '') + '&day=' + (day || '') + '&lesson=' + (lesson || 1));
+    })();
+  }
   /* the one-tap buttons for one lesson */
   function actions(e, big) {
     var C = root.CalendarView, L = C && C.linksOf ? C.linksOf(e) : [], out = [], seen = {}, g = gradeOf(e), pg = firstPage(e);
     var RANK = { p: 0, v: 1 };
     function add(cls, label, onclick) { if (seen[label]) return; seen[label] = 1; out.push({ r: (RANK[cls] != null ? RANK[cls] : /Game/.test(label) ? 2 : /Smart/.test(label) ? 3 : /Plan/.test(label) ? 4 : 5) + out.length / 100, h: '<button type="button" class="pn-a ' + cls + (big ? '' : ' s') + '" onclick="' + onclick + '">' + label + '</button>' }); }
+    if (e._ship) {
+      add('p', '⚓ Open Ship Week lesson', "PlatformNav.shipWeek('" + jsq(e._ship.cls) + "','" + e._ship.day + "'," + e._ship.lesson + ')');
+      add('', '🪄 Smart Board', "PlatformNav.go('smartboard')");
+      if (e.classId && big) add('', '📺 Class Board ' + esc(shortCls(e.classId)), "PlatformNav.go('class','" + jsq(e.classId) + "')");
+      return out.sort(function (x, y) { return x.r - y.r; }).map(function (x) { return x.h; }).join('');
+    }
     var hasBook = /magic-book/.test((e.note || '') + ' ' + L.map(function (l) { return l[1]; }).join(' ')) || (e.type === 'unit5' && pg > 0);
     L.forEach(function (l) {
       var u = l[1];
@@ -227,10 +274,11 @@
     if (e.classId && big) add('', '📺 Class Board ' + esc(shortCls(e.classId)), "PlatformNav.go('class','" + jsq(e.classId) + "')");
     return out.sort(function (x, y) { return x.r - y.r; }).map(function (x) { return x.h; }).join('');
   }
-  var TYPE_ICON = { speaking: '🎤', unit5: '📙', book: '📗', lesson: '📖', quiz: '📝', meeting: '👥', task: '✅', other: '📌', unit4: '📘' };
+  var TYPE_ICON = { ship: '⚓', speaking: '🎤', unit5: '📙', book: '📗', lesson: '📖', quiz: '📝', meeting: '👥', task: '✅', other: '📌', unit4: '📘' };
   function shortCls(id) { var n = className(id); var m = /([34]\s*[AB])\s*$/i.exec(n) || /class-(\w+)/.exec(id || ''); return m ? m[1].replace(/\s/g, '').toUpperCase() : n; }
   function artFor(e) {
     var g = gradeOf(e);
+    if (e.type === 'ship') return 'exam-week/media/captain.webp';
     if (e.type === 'unit5') return g === 4 ? 'magic-book/art/o_g4_bigdrum.webp' : 'magic-book/art/o_g3_timebook.webp';
     if (e.type === 'book') return ART + 'h_homework_book.webp';
     if (e.type === 'speaking') return ART + 'h_mic.webp';
@@ -483,6 +531,7 @@
 
   var api = {
     PLACES: PLACES, MORE: MORE, placeOf: placeOf, go: go, sidebarHtml: sidebarHtml, railHtml: railHtml, search: openSearch, closeSearch: closeSearch, index: index,
+    shipWeek: openShipWeek,
     openBook: function (g, page) { openUrl('magic-book/index.html?grade=' + g + (page ? '&page=' + page : ''), 'magicbook'); },
     jump: function (k) { var el = document.getElementById('pn-l' + k); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.outline = '3px solid #f59e0b'; el.style.borderRadius = '10px'; setTimeout(function () { el.style.outline = ''; }, 1400); } },
     arFilter: function (v) { arQ = String(v || ''); var c = document.getElementById('app-view-container'); if (c) { renderLessonArchive(c); var i = c.querySelector('input[type=search]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } },
