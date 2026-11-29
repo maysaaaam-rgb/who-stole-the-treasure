@@ -25,7 +25,9 @@
   // Reads handwriting with the AI: what the child actually wrote (spelling kept)
   async function readWriting(strokes, targetWord) {
     const box = SB.unionBox(strokes);
-    const d = await AI.call('neat', { image: SB.strokesPNG(strokes, box, true), targetWord }, 30000);
+    // send the pen strokes too (not only a picture): the stroke reader is much better at children's writing
+    const traceStrokes = strokes.map((s) => (s.pts || []).map((p) => [Math.round(p[0] - box.x), Math.round(p[1] - box.y)]));
+    const d = await AI.call('neat', { image: SB.strokesPNG(strokes, box, true), strokes: traceStrokes, box: { w: Math.round(box.w), h: Math.round(box.h) }, targetWord }, 30000);
     return { read: String(d.read || ''), kind: d.kind, box };
   }
   // Puts a neat word on the board where the writing was (returns the new object's id)

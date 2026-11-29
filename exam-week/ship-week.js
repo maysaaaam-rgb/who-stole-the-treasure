@@ -523,5 +523,8 @@
     location.href = '../index.html#home';
   };
 
+  /* inside the island sheet the island's own "Back to Island" bar is enough */
+  try { if (window.parent && window.parent !== window) $('#btnIsland').classList.add('hidden'); } catch (e) { /* ignore */ }
+
   renderAll();
 })();

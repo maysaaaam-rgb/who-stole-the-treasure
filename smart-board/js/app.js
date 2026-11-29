@@ -22,8 +22,9 @@
   function lsGet(k, fallback) { try { const v = root.localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
   function lsSet(k, v) { try { root.localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
-  const opts = Object.assign({ autoNeat: true, shapes: true, speak: true, turkish: true, bg: 'white', muted: false, holdMs: 500, neatMs: 1300, palm: true, chalkSound: true, bigUI: false }, lsGet(OPT_KEY, {}));
+  const opts = Object.assign({ autoNeat: true, shapes: true, speak: true, turkish: true, bg: 'white', muted: false, holdMs: 850, neatMs: 1300, palm: true, chalkSound: true, bigUI: false }, lsGet(OPT_KEY, {}));
   if (opts.neatMs === 2200) opts.neatMs = 1300;   // the old default waited too long before reading
+  if (opts.holdMs === 500) opts.holdMs = 850;      // 29 Nov: a short pause inside a letter turned writing into shapes
   if (!opts._brightParkV1) { opts.bg = 'white'; opts._brightParkV1 = true; lsSet(OPT_KEY, opts); }
   let state = { strokes: [], objects: [] };
   let tool = 'pen', color = 'ink', size = 7;
@@ -545,7 +546,7 @@
   /* ------------------------------------------------------------------ ✨ neat handwriting */
   function scheduleNeat() {
     clearTimeout(neatTimer);
-    if (pending.size && ((opts.autoNeat && AI.ready) || hooks.write)) neatTimer = setTimeout(() => runNeat(false), hooks.write ? Math.max(1200, opts.neatMs) : opts.neatMs);
+    if (pending.size && ((opts.autoNeat && AI.ready) || hooks.write)) neatTimer = setTimeout(() => runNeat(false), hooks.write ? Math.max(2000, opts.neatMs) : opts.neatMs);   // children write slowly in a challenge: wait 2 s
   }
   function updateFab() {
     const list = [...pending].map(strokeById).filter(Boolean);
@@ -561,7 +562,7 @@
     const boxes = list.map(bb);
     const hs = boxes.map((b) => b.h).sort((a, b) => a - b);
     const med = hs[Math.floor(hs.length / 2)] || 40;
-    const pad = clamp(med * 0.7, 28, 90);
+    const pad = clamp(med * 0.9, 32, 130);   // wider: letters written far apart on a big board stay one word
     const parent = list.map((_, i) => i);
     const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
     for (let i = 0; i < list.length; i++) {
