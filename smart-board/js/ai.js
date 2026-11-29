@@ -1337,6 +1337,70 @@
     }
   }
 
+  /* Handwriting first by the pen strokes (Google handwriting, the same reader phones use), in EVERY mode.
+     Added by Claude, 29 Nov 2026: the board used to send only a picture in the Spelling Challenge, so the
+     printed-text reader (Tesseract) guessed. Each written line is read on its own. Returns null if nothing came back. */
+  function splitInkLines(strokes) {
+    const items = [];
+    strokes.forEach((pts, idx) => {
+      if (!Array.isArray(pts) || !pts.length) return;
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      pts.forEach((p) => { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; });
+      items.push({ pts, idx, x0, x1, y0, y1, cy: (y0 + y1) / 2, h: y1 - y0 });
+    });
+    if (!items.length) return [];
+    const hs = items.map((i) => i.h).sort((a, b) => a - b);
+    const med = Math.max(18, hs[Math.floor(hs.length / 2)]);
+    const lines = [];
+    items.slice().sort((a, b) => a.cy - b.cy).forEach((it) => {
+      const L = lines.find((l) => it.cy >= l.y0 - med * 0.35 && it.cy <= l.y1 + med * 0.35);
+      if (L) { L.items.push(it); L.y0 = Math.min(L.y0, it.y0); L.y1 = Math.max(L.y1, it.y1); }
+      else lines.push({ items: [it], y0: it.y0, y1: it.y1 });
+    });
+    // dots of i and j, commas: a "line" of only tiny marks belongs to the nearest real line
+    const big = lines.filter((l) => l.items.some((i) => i.h >= med * 0.4));
+    lines.filter((l) => big.indexOf(l) < 0).forEach((l) => {
+      if (!big.length) { big.push(l); return; }
+      let best = big[0], bd = Infinity;
+      big.forEach((b) => { const d = Math.abs((b.y0 + b.y1) / 2 - (l.y0 + l.y1) / 2); if (d < bd) { bd = d; best = b; } });
+      best.items = best.items.concat(l.items); best.y0 = Math.min(best.y0, l.y0); best.y1 = Math.max(best.y1, l.y1);
+    });
+    return big.sort((a, b) => a.y0 - b.y0).map((l) => {
+      const its = l.items.slice().sort((a, b) => a.idx - b.idx);   // keep the writing order
+      const x0 = Math.min.apply(null, its.map((i) => i.x0)), x1 = Math.max.apply(null, its.map((i) => i.x1));
+      return { strokes: its.map((i) => i.pts.map((p) => [p[0] - x0, p[1] - l.y0])), box: { w: Math.max(1, x1 - x0), h: Math.max(1, l.y1 - l.y0) } };
+    });
+  }
+  async function strokeRead(payload) {
+    const strokes = payload && payload.strokes;
+    if (!Array.isArray(strokes) || !strokes.length) return null;
+    const hintWords = Array.isArray(payload.hintWords) ? payload.hintWords : [];
+    const target = String(payload.targetWord || '').trim();
+    const lines = splitInkLines(strokes).slice(0, 6);
+    if (!lines.length) return null;
+    const results = await Promise.all(lines.map(async (ln) => {
+      let c = await recognizeStrokesGoogle(ln.strokes, ln.box);
+      if (!c.length) c = await recognizeStrokesNative(ln.strokes);
+      return c;
+    }));
+    if (results.some((c) => !c.length)) return null;
+    const hintSet = new Set(hintWords.map((w) => cleanWord(w)));
+    const picked = results.map((cands) => {
+      const top = cands.slice(0, 6);
+      // Spelling Challenge / Race: the target counts only when the reader itself saw it (no "close enough")
+      if (target && lines.length === 1) { const hit = top.find((c) => cleanWord(c) === cleanWord(target)); if (hit) return target; }
+      const h = hintSet.size ? top.find((c) => hintSet.has(cleanWord(c))) : null;
+      return (h || top[0]).replace(/[^a-zA-Z0-9'\s?!.,-]/g, '').replace(/\s+/g, ' ').trim();
+    });
+    if (!picked.some((x) => /[a-zA-Z0-9]/.test(x))) return null;
+    const read = picked.join('\n');
+    const fixed = target ? picked : picked.map((ln) => ln.split(/\s+/).map((w) => spellFixWord(w, hintWords)).join(' '));
+    const corrected = fixed.join('\n');
+    const changed = corrected.toLowerCase() !== read.toLowerCase();
+    const alts = lines.length === 1 ? results[0].map((c) => c.trim()).filter((c) => c && cleanWord(c) !== cleanWord(corrected)).slice(0, 3) : [];
+    return { kind: 'text', src: 'stroke', sure: !changed, alternatives: alts, read, corrected, lines: fixed.filter(Boolean), changed, tip: changed ? read + ' → ' + corrected : '', drawingGuess: '' };
+  }
+
   async function localNeat(payload) {
     const b64 = payload && payload.image;
     const strokes = payload && payload.strokes;
@@ -1628,6 +1692,11 @@
 
     async call(task, payload, timeoutMs) {
       payload = payload || {};
+
+      // Handwriting: read the pen strokes first (fast and much better at finger writing than any picture reader)
+      if (task === 'neat' && Array.isArray(payload.strokes) && payload.strokes.length && root.navigator.onLine !== false) {
+        try { const quick = await strokeRead(payload); if (quick) return quick; } catch (e) { /* use the next reader */ }
+      }
 
       // Tier 1A: Optional Direct Gemini API Key (AIza… or AQ.…)
       if (isGeminiKey(pin)) {

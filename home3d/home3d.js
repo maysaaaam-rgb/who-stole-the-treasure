@@ -2950,13 +2950,13 @@
         var pb = (LAYOUT.pier && LAYOUT.pier.boat) || [-19.6, 25.2];
         for (var ci = 0; ci < cands.length && !spot; ci++) {
           var cx0 = cands[ci][0], cz0 = cands[ci][1], ok = Math.hypot(cx0 - pb[0], cz0 - pb[1]) > 9;
-          for (var ox = -8; ox <= 8 && ok; ox += 2) for (var oz = -5; oz <= 5 && ok; oz += 2.5) if (groundAt(cx0 + ox, cz0 + oz) !== null) ok = false;
+          for (var ox = -10; ox <= 10 && ok; ox += 2) for (var oz = -6; oz <= 6 && ok; oz += 2.5) if (groundAt(cx0 + ox, cz0 + oz) !== null) ok = false;
           if (ok) spot = cands[ci];
         }
         if (!spot) spot = [13, 32];
         var g = new T3.Group();
         var big = ship.clone(true);
-        big.position.set(0, 0, 0); big.rotation.set(0, 0, 0); big.scale.multiplyScalar(1.3);
+        big.position.set(0, 0, 0); big.rotation.set(0, 0, 0); big.scale.multiplyScalar(1.7);   // bigger than the cruising ship so pupils see the visitor
         g.add(big);
         g.position.set(spot[0], -1.55, spot[1]); g.rotation.y = Math.PI * 0.92;
         scene.add(g); g.updateMatrixWorld(true);
@@ -2974,7 +2974,7 @@
           ring.material.opacity = .28 + .22 * (0.5 + 0.5 * Math.sin(t * 2.2));
           ring.scale.setScalar(1 + .04 * Math.sin(t * 2.2));
         });
-        addPlace({ id: 'shipweek', title: "⚓ Captain Coral's Ship · Word Agents Week", link: 'exam-week/index.html', x: spot[0], z: spot[1], group: g }, null);
+        addPlace({ id: 'shipweek', title: "⚓ Captain Coral's Ship · Word Agents Week", link: '../exam-week/index.html?from=island', x: spot[0], z: spot[1], group: g }, null);
       } catch (e) { if (window.console) console.warn('ship week ship', e); }
     })();
 

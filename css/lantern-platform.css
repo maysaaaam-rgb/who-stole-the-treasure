@@ -1046,3 +1046,9 @@ html:not(#_b) body .student-card [class*="role-pill"] {
     gap: 16px !important;
   }
 }
+/* Ship Week fixes after the live check (29 Nov 2026): room for the Dock at the bottom (layout rule 7), bigger word pictures on the board */
+body.shipweek #app { padding-bottom: 140px; }
+body.shipweek .tool-body { padding-bottom: 130px; }
+body.shipweek .wgrid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+body.shipweek .wcard .pic { min-height: 240px; }
+body.shipweek .wcard .pic img { max-width: 90%; max-height: 26vh; }
