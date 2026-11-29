@@ -1052,3 +1052,27 @@ body.shipweek .tool-body { padding-bottom: 130px; }
 body.shipweek .wgrid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 body.shipweek .wcard .pic { min-height: 240px; }
 body.shipweek .wcard .pic img { max-width: 90%; max-height: 26vh; }
+/* Ship Week: hands-on games (29 Nov 2026) - mode badges, rules, team scores (team colours on team badges only), hot potato, printable cards */
+body.shipweek .mode-badge { border-radius: 999px; padding: 3px 12px; font-weight: 900; font-size: .8em; border: 2px solid; }
+body.shipweek .mode-badge.hands { background: #FDE7DC; color: #9E4A2A; border-color: #F08A5D; }
+body.shipweek .mode-badge.board { background: #E3F1EE; color: #0F5257; border-color: #1F8A8A; }
+body.shipweek .mode-badge.paper { background: #FBEFD6; color: #8A5A1E; border-color: #C99A3B; }
+body.shipweek .slip.rules ol { margin: 0; padding-left: 1.3em; }
+body.shipweek .slip.rules li { margin: 8px 0; }
+body.shipweek .slip.rules .need { margin-top: 14px; font-size: .75em; color: #5A4330; }
+body.shipweek .scores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; max-width: 1500px; margin: 0 auto; }
+@media (max-width: 900px) { body.shipweek .scores { grid-template-columns: repeat(2, 1fr); } }
+body.shipweek .team { background: #FFFFFF; border-radius: 22px; padding: 18px; text-align: center; border: 4px solid #DCC596; border-top-width: 14px; }
+body.shipweek .team.pink { border-top-color: #ff5fa2; } body.shipweek .team.blue { border-top-color: #4f9dff; }
+body.shipweek .team.yellow { border-top-color: #F4B860; } body.shipweek .team.green { border-top-color: #2fc58a; }
+body.shipweek .team .tn { font-size: 1.5em; font-weight: 900; }
+body.shipweek .team .tp { font-size: clamp(70px, 8vw, 150px); font-weight: 900; color: #0F5257; line-height: 1.1; }
+body.shipweek .huge.passing { color: #F08A5D; animation: swPulse .5s infinite; }
+body.shipweek-print .pcards { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+body.shipweek-print .pcard { border: 3px solid #C99A3B; border-radius: 14px; height: 128mm; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6mm; }
+body.shipweek-print .pcard img { max-width: 80%; max-height: 90mm; object-fit: contain; }
+body.shipweek-print .pcard .pw { font-size: 34px; font-weight: 900; margin-top: 4mm; }
+body.shipweek-print .tiles { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0; }
+body.shipweek-print .tile { border: 1.5px dashed #7A6248; height: 22mm; display: grid; place-items: center; font-size: 44px; font-weight: 900; }
+body.shipweek-print .lcards { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+body.shipweek-print .lcard { border: 3px solid #1F8A8A; border-radius: 14px; height: 60mm; display: grid; place-items: center; font-size: 60px; font-weight: 900; }

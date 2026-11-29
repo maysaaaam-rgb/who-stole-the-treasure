@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <title>Ship Week · Printables</title>
-  <link rel="stylesheet" href="../css/lantern-platform.css?v=20261129sw">
+  <link rel="stylesheet" href="../css/lantern-platform.css?v=20261129sy">
 </head>
 <body class="shipweek-print">
   <div class="bar" id="bar"></div>
   <div id="out"></div>
-  <script src="data.js?v=20261129b"></script>
+  <script src="data.js?v=20261129e"></script>
   <script>
   (function () {
     var D = window.SHIP_WEEK, qs = new URLSearchParams(location.search);
     var g = +(qs.get('grade') || 3), doc = qs.get('doc') || 'passport';
     var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    var DOCS = [['passport', '🛂 Word Passport'], ['missions', '🌙 Night Missions'], ['slips', '📨 Agent Report slips'], ['letters', '✉️ Story letters'], ['clues', '🗝️ Clue cards H-E-R-O']];
+    var DOCS = [['passport', '🛂 Word Passport'], ['missions', '🌙 Night Missions'], ['slips', '📨 Agent Report slips'], ['pictures', '🖼️ Picture cards'], ['tiles', '🔤 Letter tiles'], ['lineup', '🧍 Line-up cards'], ['letters', '✉️ Story letters'], ['clues', '🗝️ Clue cards H-E-R-O']];
     document.getElementById('bar').innerHTML = '<b>Printables</b>' +
       [3, 4].map(function (n) { return '<button data-g="' + n + '" class="' + (n === g ? 'on' : '') + '">Grade ' + n + '</button>'; }).join('') +
       DOCS.map(function (d) { return '<button data-d="' + d[0] + '" class="' + (d[0] === doc ? 'on' : '') + '">' + d[1] + '</button>'; }).join('') +
@@ -61,6 +61,31 @@
         h += '<div class="sheet"><h1>' + d.name + ' · Message from the Golden Quill</h1><div class="letter">' + pic('media/captain.webp', 'Captain Coral') + '<div><p>' + esc(s.captain) + '</p><div class="from">— Captain Coral</div></div></div>' +
           '<div class="letter inky">' + pic('media/inky.webp', 'Inky') + '<div><p>' + esc(s.inky) + '</p><div class="from">— Inky the Word Thief</div></div></div>' +
           (s.goodbye ? '<div class="letter inky"><p><b>After the exam:</b> ' + esc(s.goodbye) + '</p><div class="from">— Inky</div></div>' : '') + '</div>';
+      });
+    }
+    /* picture cards: 4 big cards per page, for Run & Touch (walls) and the Word Hunt (hidden) */
+    if (doc === 'pictures') {
+      var ws = D.WORDS[g];
+      for (var pi = 0; pi < ws.length; pi += 4) {
+        h += '<div class="sheet"><div class="pcards">' + ws.slice(pi, pi + 4).map(function (x) {
+          return '<div class="pcard">' + pic('media/words/' + slug(x.w) + '.webp', x.w) + '<div class="pw">' + esc(x.w) + '</div></div>';
+        }).join('') + '</div></div>';
+      }
+    }
+    /* letter tiles: one sheet = one group's envelope (every letter, extra vowels and common letters) */
+    if (doc === 'tiles') {
+      var set = 'aabcdeeefghiiijklmmnnooopqrrssstttuuvwxyz'.split('');
+      for (var tg = 0; tg < 2; tg++) {
+        h += '<div class="sheet"><h2>Letter tiles · group envelope (cut on the lines)</h2><div class="tiles">' + set.concat(set.slice(0, 22)).map(function (c) { return '<div class="tile">' + c + '</div>'; }).join('') + '</div></div>';
+      }
+    }
+    /* line-up cards: one big card per word, for the Sentence Line-up game */
+    if (doc === 'lineup') {
+      var sents = [];
+      D.LESSONS[g].forEach(function (l) { l.steps.forEach(function (st) { if (st.gid === 'lineup') sents = sents.concat(st.items || []); }); });
+      sents.forEach(function (sn) {
+        var words = sn.replace(/([.,?!])$/, ' $1').split(/\s+/).filter(Boolean);
+        h += '<div class="sheet"><div class="sub">Sentence Line-up · ' + esc(sn) + ' (cut out the cards, mix them up)</div><div class="lcards">' + words.map(function (w) { return '<div class="lcard">' + esc(w) + '</div>'; }).join('') + '</div></div>';
       });
     }
     if (doc === 'clues') { D.SECRET.split('').forEach(function (L) { h += '<div class="sheet"><div class="clue">' + L + '</div></div>'; }); }
