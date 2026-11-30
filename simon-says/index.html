@@ -3,169 +3,284 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simon Says · Smartboard</title>
+<title>Simon Says · Captain Coral's Deck Game</title>
+<link rel="icon" href="data:,">
 <style>
-  :root { --ink:#26215c; --spring:cubic-bezier(.175,.885,.32,1.275); --green:#16a34a; --orange:#ea580c; }
+  /* Lantern identity (AGENTS.md, Platform Layout Rules 4): parchment, gold trim, ink, sea teal, coral. No purple, no sky-blue chrome. */
+  :root {
+    --ink:#3B2A1A; --ink2:#5A4330; --muted:#7A6248;
+    --parch:#F3E2C0; --card:#FFF8E8; --line:#DCC596; --gold:#C99A3B; --goldbtn:#F4B860; --golddark:#8A5A1E;
+    --teal:#1F8A8A; --tealdark:#0F5257; --coral:#F08A5D; --coraldark:#A9502A;
+    --spring:cubic-bezier(.175,.885,.32,1.275);
+  }
   * { box-sizing:border-box; margin:0; }
   html,body { height:100%; }
-  body { font-family:"Fredoka","Baloo 2","Comic Sans MS","Chalkboard SE","Trebuchet MS",system-ui,sans-serif; color:var(--ink); user-select:none; overflow:hidden; background:linear-gradient(180deg,#38bdf8 0%,#7dd3fc 38%,#c7d2fe 70%,#fbcfe8 100%); }
-  .sky { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
-  .sky i { position:absolute; background:#fff; border-radius:99px; opacity:.9; animation:drift linear infinite; }
-  .sky i:before,.sky i:after { content:""; position:absolute; background:#fff; border-radius:50%; }
-  .sky i:before { width:50%; height:160%; left:12%; top:-70%; } .sky i:after { width:38%; height:130%; right:14%; top:-45%; }
-  @keyframes drift { from { transform:translateX(-30vw); } to { transform:translateX(130vw); } }
-  .sun { position:absolute; right:4vw; top:3vh; width:10vh; height:10vh; border-radius:50%; background:radial-gradient(circle,#fde047,#fbbf24); box-shadow:0 0 6vh #fde047; animation:glow 3s ease-in-out infinite; } @keyframes glow { 50% { transform:scale(1.08); } }
+  body { font-family:"Fredoka","Baloo 2","Comic Sans MS","Chalkboard SE","Trebuchet MS",system-ui,sans-serif; color:var(--ink); user-select:none; overflow:hidden;
+         background:linear-gradient(180deg,#BFE3DD 0%,#F7C59F 62%,#FCD6A8 100%); }
+
+  /* ---------- golden-hour sea behind everything ---------- */
+  .world { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+  .sun { position:absolute; left:50%; top:52%; width:34vh; height:34vh; margin-left:-17vh; border-radius:50%;
+         background:radial-gradient(circle,#FFF3C4 0%,#FFD98A 38%,rgba(255,200,120,.35) 62%,rgba(255,190,110,0) 72%); animation:sunglow 6s ease-in-out infinite; }
+  @keyframes sunglow { 50% { transform:scale(1.06); opacity:.9; } }
+  .sea { position:absolute; left:-10%; right:-10%; bottom:0; height:22vh; }
+  .sea i { position:absolute; left:0; right:0; border-radius:50% 50% 0 0 / 22px 22px 0 0; }
+  .sea i:nth-child(1) { bottom:0; height:100%; background:linear-gradient(180deg,#3FA9A5,#1F8A8A 45%,#0F5257); animation:sway 9s ease-in-out infinite; }
+  .sea i:nth-child(2) { bottom:0; height:70%; background:linear-gradient(180deg,#2E9894,#16706F); opacity:.85; animation:sway 7s ease-in-out infinite reverse; }
+  .sea i:nth-child(3) { bottom:62%; height:3px; background:rgba(255,236,190,.75); border-radius:4px; left:30%; right:30%; animation:glint 4s ease-in-out infinite; }
+  @keyframes sway { 50% { transform:translateX(3%) translateY(4px); } }
+  @keyframes glint { 50% { opacity:.25; transform:scaleX(.7); } }
+  .mote { position:absolute; bottom:-2vh; width:1vh; height:1vh; border-radius:50%; background:radial-gradient(circle,#FFF6D8,rgba(255,214,140,0) 70%); animation:rise linear infinite; }
+  @keyframes rise { 0% { transform:translateY(0); opacity:0; } 15% { opacity:.9; } 100% { transform:translateY(-105vh) translateX(3vw); opacity:0; } }
+
   .screen { display:none; height:100%; padding:1.6vh 1.8vw; position:relative; z-index:1; overflow-y:auto; overflow-x:hidden; }
   .screen.on { display:flex; }
-  .btn { font:inherit; font-weight:700; font-size:clamp(16px,2.9vh,32px); color:#fff; border:4px solid rgba(38,33,92,.85); border-bottom-width:8px; border-radius:2.6vh; padding:.9vh 1.8vw; cursor:pointer; background:#22c55e; text-shadow:0 2px 0 rgba(0,0,0,.2); transition:transform .12s var(--spring),border-bottom-width .12s; }
-  .btn:active { transform:translateY(5px); border-bottom-width:3px; }
-  .btn.blue { background:#3b82f6; } .btn.orange { background:#fb923c; } .btn.pink { background:#ec4899; } .btn.purple { background:#8b5cf6; } .btn.gold { background:#f59e0b; } .btn.grey { background:#64748b; }
-  .btn[hidden] { display:none; } .btn:disabled { opacity:.4; cursor:not-allowed; }
-  .card { background:#fff; border:5px solid var(--ink); border-radius:3.4vh; box-shadow:0 .9vh 0 rgba(38,33,92,.3); }
-  .chip { font:inherit; font-weight:700; font-size:clamp(14px,2.5vh,28px); color:var(--ink); background:#f1f5f9; border:4px solid #cbd5e1; border-bottom-width:7px; border-radius:2.6vh; padding:.7vh 1.2vw; cursor:pointer; transition:transform .12s var(--spring); }
-  .chip:active { transform:translateY(4px); } .chip.sel { background:#fde047; border-color:var(--ink); } .chip.cat.sel { color:#fff; border-color:var(--ink); }
+
+  /* ---------- buttons: tactile 3D lip, smart board size (≥ 56 px, ≥ 18 px text) ---------- */
+  .btn { font:inherit; font-weight:800; font-size:clamp(18px,2.8vh,32px); min-height:56px; color:var(--ink); background:var(--card);
+         border:3px solid var(--gold); border-bottom:7px solid var(--golddark); border-radius:2.4vh; padding:.6vh 1.6vw; cursor:pointer;
+         display:inline-flex; align-items:center; justify-content:center; gap:.5vw; text-decoration:none; white-space:nowrap;
+         box-shadow:0 8px 18px -10px rgba(59,42,26,.45); transition:transform .12s var(--spring),border-bottom-width .12s; }
+  .btn:active { transform:translateY(4px); border-bottom-width:3px; }
+  .btn.main { background:var(--goldbtn); border-color:var(--golddark); }
+  .btn.teal { background:var(--teal); color:#fff; border-color:var(--tealdark); border-bottom-color:var(--tealdark); }
+  .btn.coral { background:#FFE7DC; color:var(--coraldark); border-color:var(--coral); border-bottom-color:var(--coraldark); }
+  .btn.on { background:#E3F1EE; border-color:var(--teal); border-bottom-color:var(--tealdark); }
+  .btn[hidden] { display:none; } .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .card { background:var(--card); border:4px solid var(--gold); border-radius:3vh; box-shadow:0 18px 36px -14px rgba(59,42,26,.45), inset 0 1px 0 rgba(255,255,255,.8); }
+  .chip { font:inherit; font-weight:700; font-size:clamp(18px,2.4vh,28px); min-height:52px; color:var(--ink); background:#FBEFD6; border:3px solid var(--line); border-bottom-width:6px;
+          border-radius:2.2vh; padding:.4vh 1.2vw; cursor:pointer; transition:transform .12s var(--spring); }
+  .chip:active { transform:translateY(3px); }
+  .chip.sel { background:var(--goldbtn); border-color:var(--golddark); }
+  .chip.cat.sel { background:var(--teal); color:#fff; border-color:var(--tealdark); }
   .row { display:flex; gap:.8vw; justify-content:center; flex-wrap:wrap; align-items:center; }
-  .lab { font-size:clamp(15px,2.6vh,28px); font-weight:700; width:5.4em; text-align:right; }
-  /* setup */
+  .lab { font-size:clamp(18px,2.5vh,28px); font-weight:800; width:5.4em; text-align:right; color:var(--ink2); }
+  .sub { font-size:clamp(18px,2.3vh,26px); color:var(--muted); font-weight:600; }
+
+  /* ---------- back link + tools ---------- */
+  #back { position:fixed; top:1vh; left:1vw; z-index:45; }
+  #tools { position:fixed; right:1vw; top:1vh; z-index:40; display:flex; gap:.5vw; }
+  #tools .btn, #back { padding:.3vh .9vw; font-size:clamp(18px,2.4vh,26px); }
+
+  /* ---------- Captain Coral (Gemini art, exam-week/media/captain.webp) ---------- */
+  .porthole { position:relative; border-radius:50%; background:#FFF8E8 url("../exam-week/media/captain.webp") center 18% / 118% no-repeat;
+              border:1.1vh solid var(--gold); box-shadow:0 0 0 .5vh #FFF3C4, 0 0 0 1vh var(--golddark), 0 2vh 3vh -1vh rgba(59,42,26,.5); }
+  .porthole:after { content:""; position:absolute; inset:-1.1vh; border-radius:50%; background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.55),rgba(255,255,255,0) 32%); }
+
+  /* ---------- setup ---------- */
   #setup { align-items:center; justify-content:center; text-align:center; flex-direction:column; }
-  .setupbox { padding:2.2vh 2.4vw; width:min(1180px,96vw); max-height:98vh; display:flex; flex-direction:column; gap:1.5vh; overflow-y:auto; }
-  .title { font-size:clamp(28px,7vh,84px); font-weight:800; line-height:1.05; }
-  .title span:nth-child(1){color:#ef4444} .title span:nth-child(2){color:#f97316} .title span:nth-child(3){color:#eab308} .title span:nth-child(4){color:#22c55e} .title span:nth-child(5){color:#3b82f6}
-  .sub { font-size:clamp(14px,2.4vh,26px); color:#6d5fd1; font-weight:600; }
+  .setupbox { padding:2vh 2.2vw; width:min(1220px,96vw); max-height:96vh; display:flex; flex-direction:column; gap:1.3vh; overflow-y:auto; }
+  .hero { display:flex; align-items:center; justify-content:center; gap:1.6vw; }
+  .hero .porthole { width:clamp(90px,15vh,170px); height:clamp(90px,15vh,170px); flex:0 0 auto; animation:bob 3s ease-in-out infinite; }
+  .kicker { font-size:clamp(18px,2.4vh,28px); font-weight:800; color:var(--teal); letter-spacing:.04em; text-transform:uppercase; }
+  .title { font-size:clamp(36px,7.4vh,88px); font-weight:800; line-height:1; color:var(--ink); text-shadow:0 .5vh 0 #F4D38A; }
+  .title b { color:var(--teal); }
   .gcards { display:flex; gap:1.4vw; justify-content:center; flex-wrap:wrap; }
-  .gcard { flex:1 1 220px; max-width:460px; font:inherit; color:var(--ink); background:#f8fafc; border:5px solid #cbd5e1; border-bottom-width:10px; border-radius:3vh; padding:1.2vh 1vw; cursor:pointer; transition:transform .15s var(--spring); }
-  .gcard:active { transform:translateY(5px); } .gcard.sel { background:#fef9c3; border-color:var(--ink); transform:scale(1.03); }
-  .gcard b { display:block; font-size:clamp(20px,3.8vh,44px); } .gcard span { font-size:clamp(13px,2.2vh,24px); color:#6b5fb5; font-weight:600; }
-  select.chip { padding-right:.6vw; }
-  #roster { display:flex; flex-wrap:wrap; gap:.6vh .5vw; justify-content:center; max-height:20vh; overflow-y:auto; padding:.4vh; flex:1; }
-  #roster .nm { font:inherit; font-weight:700; font-size:clamp(12px,2.1vh,24px); color:var(--ink); background:#dcfce7; border:3px solid #16a34a; border-radius:99px; padding:.2vh 1vw; cursor:pointer; }
-  #roster .nm.off { background:#e2e8f0; border-color:#94a3b8; color:#94a3b8; text-decoration:line-through; }
-  #typed { width:min(560px,90%); height:14vh; font:inherit; font-size:clamp(13px,2.2vh,24px); border:4px solid #cbd5e1; border-radius:2vh; padding:.8vh 1vw; display:none; align-self:center; }
-  /* stage */
-  #stage { gap:1.4vw; }
+  .gcard { flex:1 1 240px; max-width:480px; font:inherit; color:var(--ink); background:#FBEFD6; border:4px solid var(--line); border-bottom-width:9px; border-radius:2.6vh;
+           padding:1vh 1vw; cursor:pointer; transition:transform .15s var(--spring); }
+  .gcard:active { transform:translateY(4px); } .gcard.sel { background:#FFF3C4; border-color:var(--gold); border-bottom-color:var(--golddark); transform:scale(1.03); }
+  .gcard b { display:block; font-size:clamp(22px,3.8vh,44px); } .gcard span { font-size:clamp(18px,2.2vh,24px); color:var(--muted); font-weight:600; }
+  #roster { display:flex; flex-wrap:wrap; gap:.6vh .5vw; justify-content:center; max-height:19vh; overflow-y:auto; padding:.4vh; flex:1; }
+  #roster .nm { font:inherit; font-weight:700; font-size:clamp(18px,2.1vh,24px); min-height:44px; color:var(--ink); background:#E3F1EE; border:3px solid var(--teal); border-radius:99px; padding:.2vh 1vw; cursor:pointer; }
+  #roster .nm.off { background:#EFE6D2; border-color:var(--line); color:#B19C7C; text-decoration:line-through; }
+  #typed { width:min(560px,90%); height:14vh; font:inherit; font-size:clamp(18px,2.2vh,24px); border:3px solid var(--line); border-radius:2vh; padding:.8vh 1vw; display:none; align-self:center; background:#fff; color:var(--ink); }
+
+  /* ---------- stage ---------- */
+  #stage { gap:1.4vw; padding-top:9vh; }
   #main { flex:1; display:flex; flex-direction:column; gap:1vh; min-width:0; }
-  #top { display:flex; align-items:center; gap:.6vw; justify-content:space-between; flex-wrap:wrap; font-weight:700; font-size:clamp(13px,2.2vh,24px); }
-  .pill { background:#fff; border:4px solid var(--ink); border-radius:99px; padding:.1vh 1.1vw; white-space:nowrap; }
-  #lvl { background:#fde047; }
-  #status { align-self:center; font-weight:800; font-size:clamp(20px,4vh,48px); color:#fff; border:5px solid var(--ink); border-radius:99px; padding:.5vh 2.4vw; text-shadow:0 2px 0 rgba(0,0,0,.25); box-shadow:0 .7vh 0 rgba(38,33,92,.3); background:#94a3b8; min-width:30vw; text-align:center; }
-  #status.valid { background:var(--green); animation:pulse .6s var(--spring); } #status.trick { background:var(--orange); animation:shake .5s; }
-  @keyframes pulse { 40% { transform:scale(1.08); } } @keyframes shake { 20% { transform:translateX(-8px) rotate(-1deg); } 60% { transform:translateX(8px) rotate(1deg); } }
-  #scene { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; gap:2vw; }
-  #simon { position:relative; flex:0 0 auto; width:clamp(120px,24vh,300px); height:clamp(120px,24vh,300px); border-radius:50%; background:radial-gradient(circle,#fff 0 55%,#e0e7ff 100%); border:6px solid var(--ink); display:flex; align-items:center; justify-content:center; transition:box-shadow .3s; }
-  #simon.valid { box-shadow:0 0 0 1.2vh #86efac, 0 0 5vh #22c55e; } #simon.trick { box-shadow:0 0 0 1.2vh #fdba74, 0 0 5vh #f97316; }
-  #owl { font-size:clamp(70px,15vh,190px); animation:bob 1.6s ease-in-out infinite; } @keyframes bob { 50% { transform:translateY(-1.4vh) rotate(-3deg); } }
-  #crown { position:absolute; top:-10%; left:50%; transform:translateX(-50%); font-size:clamp(34px,7vh,90px); display:none; animation:bob 1s ease-in-out infinite; }
-  #shades { position:absolute; top:31%; left:50%; transform:translateX(-50%); font-size:clamp(36px,7.4vh,96px); display:none; }
-  #simon.valid #crown { display:block; } #simon.trick #shades { display:block; }
-  #bubble { position:relative; flex:1; min-width:0; max-width:62vw; padding:1.6vh 1.6vw; text-align:center; display:flex; flex-direction:column; gap:.6vh; justify-content:center; animation:slidein .45s var(--spring); }
-  #bubble:before { content:""; position:absolute; left:-2.4vh; top:50%; width:3vh; height:3vh; background:#fff; border-left:5px solid var(--ink); border-bottom:5px solid var(--ink); transform:translateY(-50%) rotate(45deg); }
+  #top { display:flex; align-items:center; gap:.8vw; justify-content:center; flex-wrap:wrap; font-weight:800; font-size:clamp(18px,2.4vh,26px); }
+  .pill { background:var(--card); border:3px solid var(--gold); border-radius:99px; padding:.2vh 1.2vw; white-space:nowrap; }
+  #lvl { background:#FFF3C4; }
+  #lanterns { display:flex; justify-content:center; gap:.5vw; min-height:3.2vh; }
+  #lanterns i { width:2.6vh; height:2.6vh; border-radius:50%; background:#E9D9B6; border:.35vh solid var(--line); transition:background .4s, box-shadow .4s; }
+  #lanterns i.lit { background:radial-gradient(circle,#FFF6D0,#F4B860 70%); border-color:var(--golddark); box-shadow:0 0 1.4vh #FFD98A; }
+  #lanterns i.now { animation:pulse 1.2s ease-in-out infinite; border-color:var(--teal); }
+  #status { align-self:center; font-weight:800; font-size:clamp(24px,4.2vh,50px); color:#fff; border:4px solid rgba(59,42,26,.6); border-radius:99px; padding:.5vh 2.6vw;
+            text-shadow:0 2px 0 rgba(0,0,0,.25); box-shadow:0 .7vh 0 rgba(59,42,26,.3); background:#B19C7C; min-width:30vw; text-align:center; }
+  #status.valid { background:var(--teal); animation:pop .6s var(--spring); } #status.trick { background:var(--coral); animation:shake .5s; }
+  @keyframes pulse { 50% { transform:scale(1.15); } } @keyframes pop { 40% { transform:scale(1.08); } }
+  @keyframes shake { 20% { transform:translateX(-8px) rotate(-1deg); } 60% { transform:translateX(8px) rotate(1deg); } }
+  #scene { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; gap:2.4vw; padding:1vh 0; }
+  #simon { width:clamp(140px,30vh,340px); height:clamp(140px,30vh,340px); flex:0 0 auto; animation:bob 3s ease-in-out infinite; transition:box-shadow .3s; }
+  #simon.valid { box-shadow:0 0 0 .5vh #FFF3C4, 0 0 0 1vh var(--golddark), 0 0 0 2.2vh rgba(31,138,138,.55), 0 0 7vh #7FD6CF; animation:hop .6s var(--spring), bob 3s ease-in-out .6s infinite; }
+  #simon.trick { box-shadow:0 0 0 .5vh #FFF3C4, 0 0 0 1vh var(--golddark), 0 0 0 2.2vh rgba(240,138,93,.6), 0 0 7vh #F8B795; animation:nope .7s ease-in-out, bob 3s ease-in-out .7s infinite; }
+  @keyframes bob { 50% { transform:translateY(-1.2vh) rotate(-1.5deg); } }
+  @keyframes hop { 40% { transform:translateY(-4vh) scale(1.05); } }
+  @keyframes nope { 20% { transform:rotate(-7deg); } 45% { transform:rotate(7deg); } 70% { transform:rotate(-4deg); } }
+  #mark { position:absolute; left:-2%; bottom:-2%; z-index:2; width:38%; height:38%; border-radius:50%; display:flex; align-items:center; justify-content:center;
+          font-size:clamp(30px,6vh,72px); background:var(--card); border:.7vh solid var(--gold); transform:scale(0); transition:transform .35s var(--spring); }
+  #simon.valid #mark, #simon.trick #mark { transform:scale(1); }
+  #bubble { position:relative; flex:1; min-width:0; max-width:64vw; padding:2vh 2vw; text-align:center; display:flex; flex-direction:column; gap:.6vh; justify-content:center;
+            background:linear-gradient(180deg,#FFFDF6,#FFF3DA); border-width:5px; animation:slidein .45s var(--spring); }
+  #bubble:before { content:""; position:absolute; left:-2.6vh; top:50%; width:3.4vh; height:3.4vh; background:#FFF8E8; border-left:5px solid var(--gold); border-bottom:5px solid var(--gold); transform:translateY(-50%) rotate(45deg); }
   @keyframes slidein { from { transform:translateX(6vw) scale(.92); opacity:0; } }
-  #lead { font-size:clamp(16px,3.2vh,38px); font-weight:700; color:#6b5fb5; min-height:3.6vh; }
-  #icon { font-size:clamp(50px,13vh,170px); line-height:1.05; }
-  #cmd { font-size:clamp(26px,6vh,76px); font-weight:800; line-height:1.1; }
-  #bar { height:2vh; background:#e2e8f0; border:3px solid var(--ink); border-radius:99px; overflow:hidden; margin:0 6vw; } #bar i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#22c55e,#fde047,#f97316); border-radius:99px; transform-origin:left; }
-  #ctl { display:flex; gap:.7vw; justify-content:center; flex-wrap:wrap; align-items:center; } #ctl .btn { padding:.7vh 1.2vw; }
-  #hint { text-align:center; font-weight:700; font-size:clamp(13px,2.3vh,26px); color:#6b5fb5; min-height:3vh; }
+  #lead { font-size:clamp(20px,3.4vh,40px); font-weight:800; color:var(--teal); min-height:3.8vh; }
+  #bubble.trick #lead { color:var(--coraldark); }
+  #icon { font-size:clamp(60px,14vh,180px); line-height:1.05; filter:drop-shadow(0 1vh .6vh rgba(59,42,26,.2)); }
+  #cmd { font-size:clamp(30px,6.4vh,80px); font-weight:800; line-height:1.08; }
+  #deck { padding:1vh 1vw 1.2vh; display:flex; flex-direction:column; gap:.8vh; border-radius:2.6vh; }
+  #bar { height:1.6vh; background:#EFE2C4; border:3px solid var(--line); border-radius:99px; overflow:hidden; margin:0 4vw; }
+  #bar i { display:block; height:100%; width:100%; background:linear-gradient(90deg,var(--teal),#F4B860); border-radius:99px; transform-origin:left; }
+  #ctl { display:flex; gap:.7vw; justify-content:center; flex-wrap:nowrap; align-items:center; }
+  #ctl .btn { padding:.5vh 1vw; font-size:clamp(18px,2.4vh,30px); }
+  #hint { text-align:center; font-weight:700; font-size:clamp(18px,2.3vh,26px); color:var(--ink2); min-height:3vh; }
+
   /* names panel */
-  #side { flex:0 0 clamp(230px,30vw,500px); display:flex; flex-direction:column; padding:1.2vh .9vw; gap:.8vh; overflow-y:auto; margin-top:7vh; }
-  #side h3 { text-align:center; font-size:clamp(14px,2.4vh,26px); }
-  .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(7.6em,1fr)); gap:.8vh .5vw; font-size:clamp(12px,2.1vh,24px); }
-  .tile { font:inherit; font-weight:800; color:var(--ink); background:#dcfce7; border:4px solid #16a34a; border-radius:2vh; padding:1vh .3vw; cursor:pointer; line-height:1.05; transition:transform .12s var(--spring); }
+  #side { flex:0 0 clamp(240px,27vw,480px); display:flex; flex-direction:column; padding:1.2vh .9vw; gap:.8vh; overflow-y:auto; }
+  #side h3 { text-align:center; font-size:clamp(18px,2.5vh,28px); display:flex; gap:.6vw; justify-content:center; }
+  #side h3 span { background:#E3F1EE; border:3px solid var(--teal); border-radius:99px; padding:0 .8vw; }
+  #side h3 span.o { background:#FFE7DC; border-color:var(--coral); }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(7.4em,1fr)); gap:.8vh .5vw; font-size:clamp(18px,2.1vh,24px); }
+  .tile { font:inherit; font-weight:800; min-height:52px; color:var(--ink); background:#E3F1EE; border:3px solid var(--teal); border-bottom-width:6px; border-radius:1.8vh; padding:.6vh .3vw;
+          cursor:pointer; line-height:1.05; transition:transform .12s var(--spring); }
   .tile:active { transform:scale(.92); }
-  .tile.out { background:#e2e8f0; border-color:#94a3b8; color:#64748b; text-decoration:line-through; opacity:.85; } .tile.out:after { content:" 🎤"; }
+  .tile.out { background:#FFE7DC; border-color:var(--coral); color:var(--coraldark); text-decoration:line-through; } .tile.out:after { content:" 🎤"; text-decoration:none; display:inline-block; }
+  .sidetip { font-size:clamp(16px,1.9vh,20px); color:var(--muted); text-align:center; font-weight:600; }
+
   /* overlays */
-  .conf { position:fixed; top:-6vh; z-index:50; pointer-events:none; animation:fall linear forwards; } @keyframes fall { to { transform:translateY(115vh) rotate(540deg); } }
-  #count { position:fixed; inset:0; z-index:70; display:none; align-items:center; justify-content:center; background:rgba(38,33,92,.55); font-size:clamp(120px,40vh,420px); font-weight:800; color:#fde047; -webkit-text-stroke:1.2vh var(--ink); paint-order:stroke fill; }
+  .conf { position:fixed; top:-6vh; z-index:0; pointer-events:none; animation:fall linear forwards; } @keyframes fall { to { transform:translateY(115vh) rotate(540deg); } }
+  #count { position:fixed; inset:0; z-index:70; display:none; align-items:center; justify-content:center; background:rgba(59,42,26,.45); font-size:clamp(120px,40vh,420px); font-weight:800;
+           color:#FFE29A; -webkit-text-stroke:1.2vh var(--ink); paint-order:stroke fill; }
   #count.on { display:flex; } #count span { animation:cnt .9s var(--spring); } @keyframes cnt { from { transform:scale(2.5); opacity:0; } }
-  .pop { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(38,33,92,.55); z-index:60; } .pop.on { display:flex; } .popbox { padding:3.4vh 4vw; text-align:center; max-width:92vw; }
-  #tools { position:fixed; right:1vw; top:1vh; z-index:40; display:flex; gap:.5vw; } #tools .btn { padding:.4vh .8vw; font-size:clamp(16px,2.6vh,28px); border-bottom-width:5px; }
-  /* end */
-  #end { align-items:center; justify-content:center; text-align:center; flex-direction:column; gap:1.4vh; }
-  .podium { display:flex; gap:1vw; align-items:flex-end; justify-content:center; flex-wrap:wrap; }
-  .podium .p { padding:1.2vh 1.6vw; border:5px solid var(--ink); border-radius:3.4vh; font-weight:800; min-width:10vw; box-shadow:0 .9vh 0 rgba(38,33,92,.3); color:#fff; background:#f59e0b; text-shadow:0 2px 0 rgba(0,0,0,.25); animation:popin .5s var(--spring) backwards; }
-  @keyframes popin { from { transform:scale(.6); opacity:0; } }
-  .podium .p .em { font-size:2.1em; display:block; animation:bob 1s ease-in-out infinite; }
-  .words { width:min(1000px,94vw); padding:1.4vh 1.4vw; display:flex; flex-wrap:wrap; gap:.6vh .6vw; justify-content:center; max-height:26vh; overflow-y:auto; font-size:clamp(13px,2.2vh,24px); font-weight:700; }
-  .words span { background:#f1f5f9; border:3px solid #cbd5e1; border-radius:99px; padding:.2vh .9vw; }
-  @media (max-aspect-ratio: 1/1) { #stage { flex-direction:column; } #side { flex:0 0 30vh; margin-top:0; } #scene { flex-direction:column; } #bubble:before { display:none; } }
+  .pop { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(59,42,26,.45); z-index:60; } .pop.on { display:flex; }
+  .popbox { padding:3.4vh 4vw; text-align:center; max-width:92vw; display:flex; flex-direction:column; align-items:center; gap:1.4vh; }
+
+  /* ---------- end: celebration + badge + teacher report ---------- */
+  #end { align-items:center; justify-content:flex-start; text-align:center; flex-direction:column; gap:1.2vh; padding-top:7vh; }
+  .endhead { display:flex; align-items:center; gap:2vw; justify-content:center; margin-bottom:2.4vh; }
+  .badge { position:relative; width:clamp(120px,22vh,250px); height:clamp(120px,22vh,250px); flex:0 0 auto; animation:popin .8s var(--spring) backwards, bob 3s ease-in-out 1s infinite; }
+  .badge .porthole { position:absolute; inset:9%; border-width:.8vh; }
+  .badge:before { content:""; position:absolute; inset:0; border-radius:50%; background:repeating-conic-gradient(#F4B860 0 10deg,#FFE29A 10deg 20deg); box-shadow:0 0 5vh #FFD98A; animation:spin 18s linear infinite; }
+  .badge .ribbon { position:absolute; left:50%; bottom:-6%; transform:translateX(-50%); background:var(--teal); color:#fff; font-weight:800; font-size:clamp(16px,2.2vh,26px);
+                   padding:.4vh 1.4vw; border-radius:1.2vh; border:3px solid var(--tealdark); white-space:nowrap; box-shadow:0 .6vh 0 rgba(15,82,87,.5); }
+  @keyframes spin { to { transform:rotate(360deg); } } @keyframes popin { from { transform:scale(.4); opacity:0; } }
+  #endT { font-size:clamp(30px,6vh,72px); font-weight:800; line-height:1.05; text-shadow:0 .5vh 0 #F4D38A; }
+  #endSub { font-size:clamp(18px,2.6vh,30px); color:var(--ink2); font-weight:700; }
+  .podium { display:flex; gap:.8vw; align-items:flex-end; justify-content:center; flex-wrap:wrap; max-width:94vw; }
+  .podium .p { padding:.8vh 1.4vw; border:4px solid var(--golddark); border-radius:2.4vh; font-weight:800; font-size:clamp(18px,2.6vh,30px); color:var(--ink);
+               background:linear-gradient(180deg,#FFE9A8,#F4B860); box-shadow:0 .7vh 0 rgba(138,90,30,.45); animation:popin .5s var(--spring) backwards; }
+  .report { display:grid; grid-template-columns:1fr 1fr; gap:1.2vw; width:min(1500px,94vw); }
+  .report .card { padding:1.2vh 1.2vw; text-align:left; }
+  .report h4 { font-size:clamp(18px,2.5vh,28px); margin-bottom:.8vh; }
+  .report .list { display:flex; flex-wrap:wrap; gap:.6vh .5vw; max-height:22vh; overflow-y:auto; font-size:clamp(18px,2.1vh,24px); font-weight:700; }
+  .report .list span { background:#FBEFD6; border:3px solid var(--line); border-radius:99px; padding:.2vh .9vw; }
+  .report .list span.miss { background:#FFE7DC; border-color:var(--coral); }
+  .report .list span small { color:var(--coraldark); font-size:.85em; }
+  .report .none { color:var(--muted); font-weight:600; font-size:clamp(18px,2.1vh,24px); }
+
+  @media (max-aspect-ratio: 1/1) {
+    #stage { flex-direction:column; padding-top:8vh; } #side { flex:0 0 28vh; } #scene { flex-direction:column; gap:1.4vh; } #bubble:before { display:none; } #bubble { max-width:none; width:100%; flex:0 0 auto; }
+    #ctl { flex-wrap:wrap; } .report { grid-template-columns:1fr; } .hero { flex-direction:column; } .lab { width:auto; text-align:center; }
+    #simon { width:clamp(120px,20vh,240px); height:clamp(120px,20vh,240px); }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *:before, *:after { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
-<a href="../index.html#home" onclick="try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'eaa:closeOverlay'},'*');return false;}}catch(e){}" title="Back to 3D Adventure Island" style="position:fixed;top:10px;left:12px;z-index:45;text-decoration:none;font-weight:800;font-size:clamp(13px,2vh,18px);color:#fff;background:#2fc58a;border:3px solid #fff;border-bottom:5px solid #15734e;border-radius:999px;padding:6px 14px;box-shadow:0 4px 10px rgba(38,33,92,.2)">🏝️ ← Island</a>
-<div class="sky"><div class="sun"></div><i style="top:9%;width:16vw;height:5vh;animation-duration:70s"></i><i style="top:30%;width:12vw;height:4vh;animation-duration:95s;animation-delay:-30s"></i><i style="top:66%;width:18vw;height:5vh;animation-duration:85s;animation-delay:-55s"></i></div>
+<a id="back" class="btn teal" href="../index.html#home" onclick="try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'eaa:closeOverlay'},'*');return false;}}catch(e){}" title="Back to the island">🏝️ Island</a>
+<div class="world" aria-hidden="true"><div class="sun"></div><div class="sea"><i></i><i></i><i></i></div><div id="motes"></div></div>
 
 <div id="setup" class="screen on">
   <div class="setupbox card">
-    <div class="title"><span>S</span><span>i</span><span>m</span><span>o</span><span>n</span> Says! 🦉</div>
-    <div class="sub">Listen carefully! Only do it if Simon says!</div>
-    <div class="gcards"><button class="gcard sel" data-g="3"><b>🔧 Grade 3</b><span>Inventors · Monsters · Harvest · Kitchen</span></button><button class="gcard" data-g="4"><b>🌲 Grade 4</b><span>Alice · Brain · Forests</span></button></div>
+    <div class="hero">
+      <div class="porthole" role="img" aria-label="Captain Coral waves hello"></div>
+      <div>
+        <div class="kicker">⚓ Captain Coral's deck game</div>
+        <div class="title"><b>Simon</b> Says!</div>
+        <div class="sub">Listen carefully, crew! Only do it if Simon says!</div>
+      </div>
+    </div>
+    <div class="gcards"><button class="gcard sel" data-g="3"><b>🔧 Grade 3</b><span id="g3sub"></span></button><button class="gcard" data-g="4"><b>🌲 Grade 4</b><span id="g4sub"></span></button></div>
     <div class="row"><span class="lab">Class</span><select id="clsSel" class="chip"></select><span id="pupilInfo" class="sub"></span><button class="chip" id="typeBtn">✏️ Type names</button></div>
     <textarea id="typed" placeholder="Type one name on each line"></textarea>
     <div class="row"><span class="lab">Playing</span><div id="roster"></div></div>
     <div class="row"><button class="chip" id="allBtn">✅ All here</button><button class="chip" id="noneBtn">Clear</button><span class="sub">Tap a name to take away an absent pupil</span></div>
     <div class="row"><span class="lab">Rounds</span><button class="chip" data-r="10">10</button><button class="chip sel" data-r="15">15</button><button class="chip" data-r="20">20</button><button class="chip" data-r="999">♾️ Until one is left</button></div>
     <div class="row" id="catRow"></div>
-    <div class="row"><button class="chip sel" id="voiceToggle">🗣️ Voice: ON</button><button class="btn" id="go">▶ Start!</button></div>
+    <div class="row"><button class="chip sel" id="voiceToggle">🗣️ Voice: ON</button><button class="btn main" id="go">▶ Set sail!</button></div>
   </div>
 </div>
 
 <div id="stage" class="screen">
   <div id="main">
     <div id="top"><span class="pill" id="rd">Round 1</span><span class="pill" id="lvl">🌱 Easy</span><span class="pill" id="who"></span></div>
+    <div id="lanterns" aria-hidden="true"></div>
     <div id="status">Get ready…</div>
     <div id="scene">
-      <div id="simon"><span id="crown">👑</span><span id="owl">🦉</span><span id="shades">🕶️</span></div>
-      <div id="bubble" class="card"><div id="lead"></div><div id="icon">🦉</div><div id="cmd"></div></div>
+      <div id="simon" class="porthole" role="img" aria-label="Captain Coral"><span id="mark">👍</span></div>
+      <div id="bubble" class="card"><div id="lead"></div><div id="icon">⚓</div><div id="cmd"></div></div>
     </div>
+    <div id="deck" class="card">
     <div id="bar"><i id="barI"></i></div>
-    <div id="hint">Tap the name of any pupil who made a mistake.</div>
+    <div id="hint">Who moved by mistake? Tap their name. ➜</div>
     <div id="ctl">
-      <button class="btn pink" id="next">Next ▶</button>
-      <button class="btn orange" id="again">🔁 Say it again</button>
-      <button class="btn gold" id="pause">⏸ Pause</button>
-      <button class="btn blue" id="auto">⏱ Auto: OFF</button>
-      <button class="btn purple" id="helper">🎤 Helper reads</button>
-      <button class="btn grey" id="quit">✕ Finish</button>
+      <button class="btn main" id="next">Next ▶</button>
+      <button class="btn" id="again">🔁 Say it again</button>
+      <button class="btn" id="pause">⏸ Pause</button>
+      <button class="btn" id="auto">⏱ Auto: OFF</button>
+      <button class="btn" id="helper">🎤 Helper reads</button>
+      <button class="btn coral" id="quit">🏁 Finish</button>
+    </div>
     </div>
   </div>
-  <div id="side" class="card"><h3 id="sideH"></h3><div id="sideBody"></div></div>
+  <div id="side" class="card"><h3 id="sideH"></h3><div id="sideBody"></div><div class="sidetip">Tap again to bring a pupil back.</div></div>
 </div>
 
 <div id="end" class="screen">
-  <div class="title" style="font-size:clamp(28px,6.6vh,78px)" id="endT">👑 The Heroes! 👑</div>
+  <div class="endhead">
+    <div class="badge"><div class="porthole"></div><div class="ribbon">⭐ Super Listeners</div></div>
+    <div><div id="endT">The Heroes!</div><div id="endSub"></div></div>
+  </div>
   <div class="podium" id="podium"></div>
-  <div class="sub">Words and actions we practised today 💪</div>
-  <div class="words card" id="wordsDone"></div>
-  <div class="row"><button class="btn gold" id="xpBtn" hidden>⭐ Give +25 XP</button><button class="btn" id="replay">↺ Play again</button><button class="btn blue" id="home">⌂ Start</button></div>
+  <div class="report">
+    <div class="card"><h4>🎯 Practise these again</h4><div class="list" id="missList"></div></div>
+    <div class="card"><h4>💪 Actions we practised today</h4><div class="list" id="wordsDone"></div></div>
+  </div>
+  <div class="row"><button class="btn main" id="xpBtn" hidden>⭐ Give +25 XP</button><button class="btn teal" id="replay">↺ Play again</button><button class="btn" id="home">⌂ Start</button></div>
 </div>
 
-<div id="tools"><a class="btn pink" href="../game-maker/index.html" style="text-decoration:none" title="Back to All Games">🎮 Games</a><button class="btn purple" id="mus" title="Music">🎵</button><button class="btn blue" id="snd" title="Sound">🔊</button><button class="btn blue" id="full" title="Full screen">⛶</button></div>
+<div id="tools"><a class="btn" href="../game-maker/index.html" title="Back to All Games">🎮 Games</a><button class="btn" id="mus" title="Music">🎵</button><button class="btn" id="snd" title="Sound">🔊</button><button class="btn" id="full" title="Full screen">⛶</button></div>
 <div id="count"><span id="cnum">3</span></div>
-<div class="pop" id="pop"><div class="popbox card"><div id="popbig" style="font-size:clamp(60px,16vh,180px)">🎤</div><div id="poptext" style="font-size:clamp(24px,5.2vh,64px);font-weight:800"></div><button class="btn" id="popok" style="margin-top:2vh">OK!</button></div></div>
+<div class="pop" id="pop"><div class="popbox card"><div id="popbig" style="font-size:clamp(60px,16vh,180px)">🎤</div><div id="poptext" style="font-size:clamp(24px,5vh,60px);font-weight:800"></div><button class="btn main" id="popok">OK!</button></div></div>
 
 <script src="data.js"></script>
 <script>
 var cfg = {g:'3', r:15, cats:{}, voice:true, auto:false, pace:6};
-var G = {round:0, cmd:null, level:1, roster:[], paused:false, used:{}, timer:null, log:[], mute1:false};
+var G = {round:0, cmd:null, level:1, roster:[], paused:false, used:{}, timer:null, log:[], outs:[], mute1:false};
 var R = [];      /* today's pupils: {id, name, on} */
 function $(id) { return document.getElementById(id); }
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function show(id) { ['setup','stage','end'].forEach(function (s) { $(s).classList.toggle('on', s === id); }); }
+$('g3sub').textContent = SIMON[3].sub; $('g4sub').textContent = SIMON[4].sub;
+(function motes() { var h = ''; for (var i = 0; i < 14; i++) h += '<i class="mote" style="left:' + (4 + i * 6.8) + '%;animation-duration:' + (11 + (i * 7) % 9) + 's;animation-delay:-' + (i * 1.7) + 's"></i>'; $('motes').innerHTML = h; })();
 
-/* ---------- class list: from the platform (when opened from it) or from this browser's saved data ---------- */
-var host = null; try { host = (window.opener && window.opener.schoolStore) || null; } catch (e) { host = null; }
+/* ---------- class list: from the platform (any window above us: island sheet, opener or top) or this browser's saved data ---------- */
+var hostWin = null, host = null;
+(function findHost() {
+  var cands = []; try { cands.push(window.opener); } catch (e) {} try { cands.push(window.parent); } catch (e) {} try { cands.push(window.parent && window.parent.parent); } catch (e) {} try { cands.push(window.top); } catch (e) {}
+  for (var i = 0; i < cands.length; i++) { try { var w = cands[i]; if (w && w !== window && w.schoolStore && typeof w.schoolStore.getClasses === 'function') { hostWin = w; host = w.schoolStore; return; } } catch (e) {} }
+})();
+/* Names on screen: given name + first letter of the surname (teacher rule 29 Nov 2026, EAAPupilName in js/pupil-ranks.js). */
+function shortName(s) {
+  try { if (hostWin && hostWin.EAAPupilName) return hostWin.EAAPupilName(s); } catch (e) {}
+  var given = String(s.firstName || String(s.name || '').trim().split(/\s+/)[0] || '').trim() || 'Pupil';
+  var last = String(s.lastName || '').trim(); if (!last && s.name) { var p = String(s.name).trim().split(/\s+/); if (p.length > 1) last = p[p.length - 1]; }
+  return last && !/^Pupil \d+$/.test(given) ? given + ' ' + last.charAt(0).toLocaleUpperCase('tr-TR') + '.' : given;
+}
 var data = {classes: [], students: [], active: null};
 (function loadData() {
   try {
-    if (host) { data.classes = host.getClasses(); data.students = host.getStudents ? host.getStudents() : []; data.active = host.getActiveClass && host.getActiveClass() && host.getActiveClass().id; if (!data.students.length) { data.classes.forEach(function (c) { data.students = data.students.concat(host.getStudentsByClass(c.id)); }); } }
+    if (host) { data.classes = host.getClasses(); data.students = host.getStudents ? host.getStudents() : []; data.active = host.getActiveClass && host.getActiveClass() && host.getActiveClass().id;
+      if (!data.students.length && host.getStudentsByClass) { data.classes.forEach(function (c) { data.students = data.students.concat(host.getStudentsByClass(c.id)); }); } }
     else { var raw = localStorage.getItem('eaa_master_school_v6'); if (raw) { var st = JSON.parse(raw); st = st.state || st; data.classes = st.classes || []; data.students = st.students || []; data.active = st.activeClassId || null; } }
   } catch (e) { data = {classes: [], students: [], active: null}; }
   data.classes = (data.classes || []).filter(function (c) { return c && !c.archived && c.grade !== 'System' && c.id; });
 })();
-function namesOf(cid) { return (data.students || []).filter(function (s) { return s && !s.archived && s.classId === cid; }).map(function (s) { return {id: s.id, name: s.firstName || s.name || 'Pupil', on: true}; }); }
+function namesOf(cid) { return (data.students || []).filter(function (s) { return s && !s.archived && s.classId === cid; }).map(function (s) { return {id: s.id, name: shortName(s), on: true}; }); }
 function fillClasses() {
-  var sel = $('clsSel'); sel.innerHTML = data.classes.map(function (c) { return '<option value="' + c.id + '">' + c.name + '</option>'; }).join('') || '<option value="">No classes found</option>';
+  var sel = $('clsSel'); sel.innerHTML = data.classes.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('') || '<option value="">No classes found</option>';
   var pref = data.classes.filter(function (c) { return new RegExp(cfg.g).test(c.name || ''); });
   var activeIsRight = pref.some(function (c) { return c.id === data.active; });
   sel.value = activeIsRight ? data.active : ((pref[0] && pref[0].id) || (data.classes[0] && data.classes[0].id) || ''); loadRoster();
@@ -176,7 +291,8 @@ function loadRoster() {
   else $('pupilInfo').textContent = R.length + ' pupils';
   drawRoster();
 }
-function drawRoster() { $('roster').innerHTML = R.map(function (s, i) { return '<button class="nm ' + (s.on ? '' : 'off') + '" data-i="' + i + '">' + s.name + '</button>'; }).join(''); document.querySelectorAll('#roster .nm').forEach(function (b) { b.onclick = function () { var s = R[Number(b.dataset.i)]; s.on = !s.on; sfx('click'); drawRoster(); }; }); }
+function drawRoster() { $('roster').innerHTML = R.map(function (s, i) { return '<button class="nm ' + (s.on ? '' : 'off') + '" data-i="' + i + '">' + esc(s.name) + '</button>'; }).join('');
+  document.querySelectorAll('#roster .nm').forEach(function (b) { b.onclick = function () { var s = R[Number(b.dataset.i)]; s.on = !s.on; sfx('click'); drawRoster(); }; }); }
 $('clsSel').onchange = function () { sfx('click'); loadRoster(); };
 $('allBtn').onclick = function () { R.forEach(function (s) { s.on = true; }); sfx('click'); drawRoster(); };
 $('noneBtn').onclick = function () { R.forEach(function (s) { s.on = false; }); sfx('click'); drawRoster(); };
@@ -186,7 +302,7 @@ $('typeBtn').onclick = function () {
   else { t.style.display = 'block'; t.value = R.map(function (s) { return s.name; }).join('\n'); $('typeBtn').textContent = '✔ Use these names'; }
 };
 
-/* ---------- sound: chords and soft tones, no raw beeps ---------- */
+/* ---------- sound: chords and soft tones, no raw beeps (AGENTS.md 1.3) ---------- */
 var AC = null, master = null, soundOn = true, musicOn = false, musicTimer = null, musicStep = 0;
 function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.connect(AC.destination); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
 function tone(f, t0, dur, vol, glideTo) {
@@ -194,43 +310,50 @@ function tone(f, t0, dur, vol, glideTo) {
   [0, 4].forEach(function (det, i) { var o = ac.createOscillator(), g = ac.createGain(); o.type = i ? 'triangle' : 'sine'; o.frequency.setValueAtTime(f, t0); if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t0 + dur); o.detune.value = det;
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.05); });
 }
-function sfx(k) {
+var PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1568, 1760];
+function sfx(k, n) {
   var ac = audio(); if (!ac || !soundOn) return; var t = ac.currentTime;
   if (k === 'click') tone(660, t, 0.12, 0.09, 990);
   else if (k === 'simon') { [659.25, 880, 1108.7].forEach(function (f, i) { tone(f, t + i * 0.08, 0.5, 0.12); }); }
   else if (k === 'trick') { tone(587.33, t, 0.35, 0.1, 392); tone(392, t + 0.28, 0.5, 0.1, 523.25); }
+  else if (k === 'light') { var f = PENTA[(n || 0) % PENTA.length]; tone(f, t, 0.9, 0.06); tone(f * 1.5, t + 0.05, 0.7, 0.03); }   /* each lantern one note higher */
   else if (k === 'star') { [783.99, 987.77, 1318.5, 1568].forEach(function (f, i) { tone(f, t + i * 0.06, 0.45, 0.1); }); }
-  else if (k === 'out') tone(330, t, 0.3, 0.1, 196);
+  else if (k === 'out') { tone(246.94, t, 0.35, 0.09); tone(220, t + 0.18, 0.45, 0.08); }
+  else if (k === 'back') { tone(523.25, t, 0.25, 0.08); tone(783.99, t + 0.08, 0.35, 0.08); }
   else if (k === 'tick') tone(523.25, t, 0.25, 0.1);
   else if (k === 'go') { [523.25, 659.25, 783.99, 1046.5].forEach(function (f) { tone(f, t, 1, 0.1); }); }
   else if (k === 'win') { [523.25, 523.25, 659.25, 783.99, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, t + i * 0.17, 0.6, 0.12); tone(f / 2, t + i * 0.17, 0.6, 0.06); }); }
 }
-function music(on) { musicOn = on; $('mus').style.opacity = on ? 1 : .5; if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } if (!on || !audio()) return;
+function music(on) { musicOn = on; $('mus').classList.toggle('on', on); if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } if (!on || !audio()) return;
   var sc = [261.63, 293.66, 329.63, 392, 440, 523.25, 440, 392], ch = [[261.63, 329.63, 392], [220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66]];
   musicTimer = setInterval(function () { if (!soundOn) return; var t = AC.currentTime; tone(sc[musicStep % 8], t, 0.45, 0.03); if (musicStep % 8 === 0) ch[Math.floor(musicStep / 8) % 4].forEach(function (f) { tone(f / 2, t, 3.2, 0.025); }); musicStep++; }, 420); }
-function confetti(n) { var bits = ['🎉','⭐','🎈','✨','🌟','🎊'], i; for (i = 0; i < (n || 24); i++) { var d = document.createElement('div'); d.className = 'conf'; d.textContent = bits[i % bits.length]; d.style.left = Math.random() * 98 + 'vw'; d.style.fontSize = (2.6 + Math.random() * 3) + 'vh'; d.style.animationDuration = (1.4 + Math.random() * 1.3) + 's'; d.style.animationDelay = (Math.random() * .3) + 's'; document.body.appendChild(d); setTimeout((function (x) { return function () { x.remove(); }; })(d), 3200); } }
+function confetti(n) { var bits = ['⭐','✨','🌟','🏮','⚓','🎉'], i; for (i = 0; i < (n || 24); i++) { var d = document.createElement('div'); d.className = 'conf'; d.textContent = bits[i % bits.length];
+  d.style.left = Math.random() * 98 + 'vw'; d.style.fontSize = (2.6 + Math.random() * 3) + 'vh'; d.style.animationDuration = (1.6 + Math.random() * 1.3) + 's'; d.style.animationDelay = (Math.random() * .3) + 's';
+  document.body.appendChild(d); setTimeout((function (x) { return function () { x.remove(); }; })(d), 3400); } }
+function say(text, delay) { if (!cfg.voice || !soundOn || !('speechSynthesis' in window)) return; setTimeout(function () { var u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.88; u.pitch = 1.05; speechSynthesis.speak(u); }, delay || 0); }
 
 /* ---------- setup controls ---------- */
 function drawCats() {
   var cats = SIMON[cfg.g].cats; if (!Object.keys(cfg.cats).length || cfg._g !== cfg.g) { cfg.cats = {}; Object.keys(cats).forEach(function (k) { cfg.cats[k] = true; }); cfg._g = cfg.g; }
-  $('catRow').innerHTML = '<span class="lab">Topics</span>' + Object.keys(cats).map(function (k) { return '<button class="chip cat ' + (cfg.cats[k] ? 'sel' : '') + '" data-k="' + k + '" style="' + (cfg.cats[k] ? 'background:' + cats[k].color : '') + '">' + cats[k].icon + ' ' + cats[k].label + '</button>'; }).join('');
+  $('catRow').innerHTML = '<span class="lab">Topics</span>' + Object.keys(cats).map(function (k) { return '<button class="chip cat ' + (cfg.cats[k] ? 'sel' : '') + '" data-k="' + k + '">' + cats[k].icon + ' ' + esc(cats[k].label) + '</button>'; }).join('');
   document.querySelectorAll('.chip.cat').forEach(function (b) { b.onclick = function () { var k = b.dataset.k, on = Object.keys(cfg.cats).filter(function (x) { return cfg.cats[x]; }); if (cfg.cats[k] && on.length === 1) return; cfg.cats[k] = !cfg.cats[k]; sfx('click'); drawCats(); }; });
 }
 document.querySelectorAll('.gcard').forEach(function (b) { b.onclick = function () { sfx('click'); document.querySelectorAll('.gcard').forEach(function (x) { x.classList.remove('sel'); }); b.classList.add('sel'); cfg.g = b.dataset.g; drawCats(); fillClasses(); }; });
 document.querySelectorAll('.chip[data-r]').forEach(function (b) { b.onclick = function () { sfx('click'); document.querySelectorAll('.chip[data-r]').forEach(function (x) { x.classList.remove('sel'); }); b.classList.add('sel'); cfg.r = Number(b.dataset.r); }; });
 $('voiceToggle').onclick = function () { cfg.voice = !cfg.voice; $('voiceToggle').textContent = '🗣️ Voice: ' + (cfg.voice ? 'ON' : 'OFF'); $('voiceToggle').classList.toggle('sel', cfg.voice); sfx('click'); };
 $('snd').onclick = function () { soundOn = !soundOn; $('snd').textContent = soundOn ? '🔊' : '🔇'; if (!soundOn && 'speechSynthesis' in window) speechSynthesis.cancel(); };
-$('mus').onclick = function () { audio(); music(!musicOn); }; $('mus').style.opacity = .5;
-$('full').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); };
+$('mus').onclick = function () { audio(); music(!musicOn); };
+$('full').onclick = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} };
 $('go').onclick = function () { if (!R.some(function (s) { return s.on; })) { $('popbig').textContent = '👀'; $('poptext').textContent = 'Tap some names to choose who is playing!'; $('pop').classList.add('on'); return; } audio(); sfx('click'); countdown(startGame); };
-$('replay').onclick = function () { countdown(startGame); }; $('home').onclick = function () { show('setup'); };
-function countdown(done) { var n = 3; $('count').classList.add('on'); (function step() { if (n === 0) { $('cnum').textContent = 'GO!'; sfx('go'); setTimeout(function () { $('count').classList.remove('on'); done(); }, 650); return; } var s = $('cnum'); s.textContent = n; s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; sfx('tick'); n--; setTimeout(step, 750); })(); }
+$('replay').onclick = function () { countdown(startGame); }; $('home').onclick = function () { sfx('click'); show('setup'); };
+function countdown(done) { var n = 3; $('count').classList.add('on'); (function step() { if (n === 0) { $('cnum').textContent = 'GO!'; sfx('go'); setTimeout(function () { $('count').classList.remove('on'); done(); }, 650); return; }
+  var s = $('cnum'); s.textContent = n; s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; sfx('tick'); n--; setTimeout(step, 750); })(); }
 
 /* ---------- the game ---------- */
 function startGame() {
-  G.round = 0; G.cmd = null; G.paused = false; G.used = {}; G.log = [];
+  G.round = 0; G.cmd = null; G.paused = false; G.used = {}; G.log = []; G.outs = [];
   G.roster = R.filter(function (s) { return s.on; }).map(function (s) { return {id: s.id, name: s.name, out: false}; });
-  show('stage'); nextRound();
+  show('stage'); drawLanterns(); nextRound();
 }
 function levelFor(r) { return r <= 3 ? 1 : r <= 8 ? 2 : 3; }
 var LVL = {1: '🌱 Easy', 2: '🌿 Medium', 3: '🌳 Hard'};
@@ -238,25 +361,33 @@ function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function inCount() { return G.roster.filter(function (s) { return !s.out; }).length; }
 function chooseCmd() {
   var lv = G.level, bank = SIMON[cfg.g].cmds.filter(function (c) { return cfg.cats[c.c] && c.l <= lv; });
+  if (!bank.length) bank = SIMON[cfg.g].cmds.filter(function (c) { return cfg.cats[c.c]; });
   if (lv === 3) { var hard = bank.filter(function (c) { return c.l === 3; }); if (hard.length && Math.random() < 0.45) bank = hard; }
   var fresh = bank.filter(function (c) { return !G.used[c.t]; }); if (!fresh.length) { G.used = {}; fresh = bank; }
   var c = pick(fresh); G.used[c.t] = 1; return c;
 }
+/* One lantern per round lights up (the voyage). Shown when there are 20 rounds or fewer. */
+function drawLanterns() {
+  var box = $('lanterns'); if (cfg.r >= 999) { box.innerHTML = ''; return; }
+  var h = ''; for (var i = 1; i <= cfg.r; i++) h += '<i class="' + (i < G.round ? 'lit' : (i === G.round ? 'now' : '')) + '"></i>'; box.innerHTML = h;
+}
 function nextRound() {
   if (G.round >= cfg.r) return end();
   if (G.round > 0 && G.roster.length > 1 && inCount() <= 1) return end();
+  if (G.round > 0) sfx('light', G.round - 1);
   G.round++; G.level = levelFor(G.round); G.paused = false; $('pause').textContent = '⏸ Pause';
   var c = chooseCmd(), trickP = [0.15, 0.3, 0.35][G.level - 1], valid = Math.random() >= trickP, fake = '';
   if (!valid && G.level >= 2 && Math.random() < 0.55) fake = pick(SIMON_FAKE);
   G.cmd = {c: c, valid: valid, fake: fake}; G.log.push(c);
   $('rd').textContent = cfg.r >= 999 ? 'Round ' + G.round : 'Round ' + G.round + ' / ' + cfg.r; $('lvl').textContent = LVL[G.level];
-  $('who').textContent = SIMON[cfg.g].name + ' · ' + SIMON[cfg.g].cats[c.c].icon + ' ' + SIMON[cfg.g].cats[c.c].label;
-  var st = $('status'); st.className = valid ? 'valid' : 'trick'; st.textContent = valid ? '✅ SIMON SAYS: DO IT!' : '🛑 NOT SIMON! FREEZE!';
-  $('simon').className = valid ? 'valid' : 'trick';
+  var cat = SIMON[cfg.g].cats[c.c] || {icon: '⭐', label: ''};
+  $('who').textContent = cat.icon + ' ' + cat.label;
+  var st = $('status'); st.className = valid ? 'valid' : 'trick'; st.textContent = valid ? '✅ Simon says: DO IT!' : '🧊 Not Simon! FREEZE!';
+  var sim = $('simon'); sim.className = 'porthole'; void sim.offsetWidth; sim.className = 'porthole ' + (valid ? 'valid' : 'trick'); $('mark').textContent = valid ? '👍' : '🤫';
   $('lead').textContent = valid ? 'Simon says…' : (fake ? fake + '…' : '…');
   $('icon').textContent = c.i; $('cmd').textContent = cap(c.t) + (/[.?!]$/.test(c.t) ? '' : '!');
-  var b = $('bubble'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
-  sfx(valid ? 'simon' : 'trick'); drawSide(); runBar(); speakCmd(); $('next').textContent = (cfg.r < 999 && G.round >= cfg.r) ? '🏆 Finish' : 'Next ▶';
+  var b = $('bubble'); b.classList.toggle('trick', !valid); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+  sfx(valid ? 'simon' : 'trick'); drawLanterns(); drawSide(); runBar(); speakCmd(); $('next').textContent = (cfg.r < 999 && G.round >= cfg.r) ? '🏆 Finish' : 'Next ▶';
 }
 function speakCmd() {
   var c = G.cmd; if (!c) return; if (G.mute1) { G.mute1 = false; return; } if (!cfg.voice || !soundOn || !('speechSynthesis' in window)) return;
@@ -269,40 +400,55 @@ function runBar() {
   G.timer = setTimeout(function () { if (cfg.auto && !G.paused) nextPress(); }, secs * 1000 + 600);
 }
 function drawSide() {
-  $('sideH').textContent = '👥 In: ' + inCount() + ' · Out: ' + (G.roster.length - inCount());
-  $('sideBody').innerHTML = '<div class="tiles">' + G.roster.map(function (s, i) { return '<button class="tile ' + (s.out ? 'out' : '') + '" data-i="' + i + '">' + s.name + '</button>'; }).join('') + '</div>';
+  $('sideH').innerHTML = '<span>🙋 In: ' + inCount() + '</span><span class="o">🎤 Out: ' + (G.roster.length - inCount()) + '</span>';
+  $('sideBody').innerHTML = '<div class="tiles">' + G.roster.map(function (s, i) { return '<button class="tile ' + (s.out ? 'out' : '') + '" data-i="' + i + '">' + esc(s.name) + '</button>'; }).join('') + '</div>';
   document.querySelectorAll('#sideBody .tile').forEach(function (b) { b.onclick = function () {
-    var s = G.roster[Number(b.dataset.i)]; s.out = !s.out; sfx(s.out ? 'out' : 'click'); drawSide();
-    if (G.roster.length > 1 && inCount() === 1) { setTimeout(function () { if (inCount() === 1) end(); }, 700); }
+    var s = G.roster[Number(b.dataset.i)]; s.out = !s.out;
+    /* teacher report: remember which command caught this pupil (undo removes it) */
+    if (s.out && G.cmd) G.outs.push({name: s.name, t: G.cmd.c.t, i: G.cmd.c.i, valid: G.cmd.valid, round: G.round});
+    else { for (var k = G.outs.length - 1; k >= 0; k--) if (G.outs[k].name === s.name) { G.outs.splice(k, 1); break; } }
+    sfx(s.out ? 'out' : 'back'); drawSide();
+    if (G.roster.length > 1 && inCount() === 1) { setTimeout(function () { if (inCount() === 1) end(); }, 900); }
   }; });
 }
 function nextPress() { clearTimeout(G.timer); nextRound(); }
 $('next').onclick = function () { sfx('click'); nextPress(); };
 $('again').onclick = function () { sfx('click'); speakCmd(); };
-$('pause').onclick = function () { G.paused = !G.paused; $('pause').textContent = G.paused ? '▶ Resume' : '⏸ Pause'; if (G.paused) { clearTimeout(G.timer); if ('speechSynthesis' in window) speechSynthesis.cancel(); var b = $('barI'), cs = getComputedStyle(b).transform; b.style.transition = 'none'; b.style.transform = cs; } else runBar(); };
-$('auto').onclick = function () { cfg.auto = !cfg.auto; $('auto').textContent = '⏱ Auto: ' + (cfg.auto ? 'ON' : 'OFF'); sfx('click'); if (cfg.auto && G.cmd && !G.paused) runBar(); };
+$('pause').onclick = function () { G.paused = !G.paused; sfx('click'); $('pause').textContent = G.paused ? '▶ Resume' : '⏸ Pause';
+  if (G.paused) { clearTimeout(G.timer); if ('speechSynthesis' in window) speechSynthesis.cancel(); var b = $('barI'), cs = getComputedStyle(b).transform; b.style.transition = 'none'; b.style.transform = cs; } else runBar(); };
+$('auto').onclick = function () { cfg.auto = !cfg.auto; $('auto').textContent = '⏱ Auto: ' + (cfg.auto ? 'ON' : 'OFF'); $('auto').classList.toggle('on', cfg.auto); sfx('click'); if (cfg.auto && G.cmd && !G.paused) runBar(); };
 $('quit').onclick = function () { if ('speechSynthesis' in window) speechSynthesis.cancel(); clearTimeout(G.timer); end(); };
 $('helper').onclick = function () {
   var outs = G.roster.filter(function (s) { return s.out; });
-  if (!outs.length) { $('popbig').textContent = '🙂'; $('poptext').textContent = 'No helpers yet. Pupils who are out can become helpers!'; $('pop').classList.add('on'); return; }
+  if (!outs.length) { sfx('click'); $('popbig').textContent = '🙂'; $('poptext').textContent = 'No helpers yet. Pupils who are out can become helpers!'; $('pop').classList.add('on'); return; }
   var h = pick(outs); G.mute1 = true; $('popbig').textContent = '🎤'; $('poptext').textContent = h.name + ', you are Simon! Read the next command to the class.'; sfx('star'); $('pop').classList.add('on');
 };
 $('popok').onclick = function () { sfx('click'); $('pop').classList.remove('on'); };
-document.addEventListener('keydown', function (e) { if (!$('stage').classList.contains('on') || $('pop').classList.contains('on')) return; if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); nextPress(); } else if (e.key === 'r' || e.key === 'R') speakCmd(); else if (e.key === 'p' || e.key === 'P') $('pause').click(); });
+document.addEventListener('keydown', function (e) { if (!$('stage').classList.contains('on') || $('pop').classList.contains('on')) return;
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); nextPress(); } else if (e.key === 'r' || e.key === 'R') speakCmd(); else if (e.key === 'p' || e.key === 'P') $('pause').click(); });
 
-/* ---------- the end ---------- */
+/* ---------- the end: celebration, badge, teacher report, XP through the ledger ---------- */
 function end() {
-  clearTimeout(G.timer); if ('speechSynthesis' in window) speechSynthesis.cancel(); show('end'); sfx('win'); confetti(70); setTimeout(function () { confetti(40); }, 900); $('xpBtn').hidden = true;
+  clearTimeout(G.timer); if ('speechSynthesis' in window) speechSynthesis.cancel(); show('end'); sfx('win'); confetti(50); setTimeout(function () { confetti(30); }, 900); $('xpBtn').hidden = true;
   var win = G.roster.filter(function (s) { return !s.out; });
-  $('endT').textContent = win.length === 1 ? '👑 ' + win[0].name + ' is the Last Hero! 👑' : (win.length ? '👑 The Heroes! 👑' : '🎉 Great listening, everyone! 🎉');
-  $('podium').innerHTML = win.slice(0, 16).map(function (s) { return '<div class="p"><span class="em">🦸</span>' + s.name + '</div>'; }).join('');
+  $('endT').textContent = win.length === 1 ? win[0].name + ' is the Last Hero!' : (win.length ? 'The Heroes!' : 'Great listening, everyone!');
+  $('endSub').textContent = G.round + (G.round === 1 ? ' round' : ' rounds') + ' · ' + G.roster.length + ' played · ' + win.length + ' still in';
+  $('podium').innerHTML = win.slice(0, 16).map(function (s, i) { return '<div class="p" style="animation-delay:' + (i * 0.06) + 's">🦸 ' + esc(s.name) + '</div>'; }).join('') + (win.length > 16 ? '<div class="p">+' + (win.length - 16) + '</div>' : '');
+  say(win.length === 1 ? 'Well done, ' + win[0].name + '! Great listening, crew!' : 'Great listening, crew!', 900);
+  /* XP: only through the platform ledger (schoolStore.giveXP writes the history entry) */
   var ids = win.filter(function (s) { return s.id; });
-  if (host && ids.length && ids.length <= 6) { $('xpBtn').hidden = false; $('xpBtn').disabled = false; $('xpBtn').textContent = '⭐ Give +25 XP to ' + (ids.length === 1 ? ids[0].name : 'the heroes');
+  if (host && typeof host.giveXP === 'function' && ids.length && ids.length <= 6) { $('xpBtn').hidden = false; $('xpBtn').disabled = false; $('xpBtn').textContent = '⭐ Give +25 XP to ' + (ids.length === 1 ? ids[0].name : 'the heroes');
     $('xpBtn').onclick = function () { try { ids.forEach(function (s) { host.giveXP(s.id, 25, 'Simon Says Champion', 'Teacher', {category: 'positive', icon: '⭐'}); }); $('xpBtn').textContent = '✨ XP given!'; $('xpBtn').disabled = true; sfx('star'); } catch (e) { $('xpBtn').textContent = 'Could not give XP'; } }; }
+  /* teacher report: the commands that caught pupils = what to practise again */
+  var miss = {}, order = []; G.outs.forEach(function (o) { if (!miss[o.t]) { miss[o.t] = {t: o.t, i: o.i, valid: o.valid, names: []}; order.push(o.t); } miss[o.t].names.push(o.name); });
+  order.sort(function (a, b) { return miss[b].names.length - miss[a].names.length; });
+  $('missList').innerHTML = order.length ? order.map(function (k) { var m = miss[k]; return '<span class="miss">' + m.i + ' ' + esc(m.t) + ' <small>' + (m.valid ? '(missed it)' : '(moved, not Simon)') + ' · ' + m.names.map(esc).join(', ') + '</small></span>'; }).join('')
+    : '<div class="none">Nobody was caught. Super listening! 🎉</div>';
   var seen = {}, done = []; (G.log || []).forEach(function (c) { if (!seen[c.t] && c.l < 3) { seen[c.t] = 1; done.push(c); } });
-  $('wordsDone').innerHTML = done.map(function (c) { return '<span>' + c.i + ' ' + c.t + '</span>'; }).join('');
+  $('wordsDone').innerHTML = done.map(function (c) { return '<span>' + c.i + ' ' + esc(c.t) + '</span>'; }).join('') || '<div class="none">Play a few rounds first.</div>';
 }
-(function () { var cq = (location.search.match(/cat=([a-z]+)/) || [])[1]; if (cq && SIMON[3].cats[cq] && /grade=3/.test(location.search)) { cfg.g = '3'; cfg.cats = {}; cfg.cats[cq] = true; cfg._g = '3'; var sb = document.querySelector('#setup .sub'); if (sb && cq === 'cook') sb.textContent = '👩‍🍳 Chuseok Kitchen edition · Listen carefully! Only do it if Simon says!'; }
+(function () { var cq = (location.search.match(/cat=([a-z]+)/) || [])[1]; if (cq && SIMON[3].cats[cq] && /grade=3/.test(location.search)) { cfg.g = '3'; cfg.cats = {}; cfg.cats[cq] = true; cfg._g = '3';
+    var sb = document.querySelector('#setup .hero .sub'); if (sb && cq === 'cook') sb.textContent = '👩‍🍳 Chuseok Kitchen edition · Listen carefully! Only do it if Simon says!'; }
   var q = (location.search.match(/grade=([34])/) || [])[1]; if (q) { document.querySelectorAll('.gcard').forEach(function (x) { x.classList.toggle('sel', x.dataset.g === q); }); cfg.g = q; } })();
 drawCats(); fillClasses();
 </script>
