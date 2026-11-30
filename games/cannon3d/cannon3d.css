@@ -362,9 +362,10 @@ button.cn-mini-pill:active { transform: translateY(3px); border-bottom-width: 2p
   border-radius: 999px;
   padding: 8px 18px;
   box-shadow: 0 10px 24px rgba(43, 29, 64, 0.18);
-  pointer-events: auto;
+  pointer-events: none;
   z-index: 16;
 }
+.cn-aim-hud button { pointer-events: auto; }
 .cn-aim-prompt {
   font-weight: 900;
   font-size: 1.02rem;

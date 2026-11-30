@@ -757,13 +757,13 @@
     overlayFrame = overlayEl.querySelector('#h3OvFrame');
     overlayEl.querySelector('#h3OvBack').onclick = closeOverlay;
 
-    // Intercept return-to-home3d navigations inside child games so clicking "Back to Games Island / Grow Bridge" closes smoothly!
+    // Intercept return-to-home3d or root index.html navigations inside child games so clicking "Back to Games Island / Grow Bridge" closes smoothly!
     overlayFrame.addEventListener('load', function () {
       try {
         var cw = overlayFrame.contentWindow;
         if (!cw || overlayEl.classList.contains('hidden')) return;
         var pth = cw.location && cw.location.pathname || '';
-        if (/\/home3d\/index\.html$/i.test(pth)) {
+        if (/\/home3d\/index\.html$/i.test(pth) || /^\/?(?:who-stole-the-treasure\/)?index\.html$/i.test(pth)) {
           var qs = new URLSearchParams(cw.location.search || '');
           var retGame = qs.get('returned') || '';
           var wantIsl = qs.get('island') || '';
@@ -794,6 +794,15 @@
     } catch (e) { return ''; }
   }
 
+  function notifyParentOverlay(isOpen) {
+    document.documentElement.classList.toggle('h3-ov-open', !!isOpen);
+    try {
+      if (root.parent && root.parent !== root) {
+        root.parent.postMessage({ type: 'eaa:islandOverlay', open: !!isOpen }, '*');
+      }
+    } catch (e) {}
+  }
+
   function openOverlay(url, title, opts) {
     opts = opts || {};
     // Hard guard: NEVER nest ../index.html inside the island iframe! Route platform views to window.parent.switchView().
@@ -806,6 +815,7 @@
     ensureOverlay();
     _lastOverlaySnap = _outfitSnapshot();
     overlayEl.classList.remove('hidden');
+    notifyParentOverlay(true);
     if (HOST && HOST.setCameraLock) HOST.setCameraLock(true);
     if (K) K.paused = true; // Pause 3D island WebGL loop so child app runs at 100% 60fps!
     if (root.QuietIsland && root.QuietIsland.setOverlayPaused) root.QuietIsland.setOverlayPaused(true); // Auto-pause Quiet Island noise mic during lessons/games!
@@ -913,6 +923,7 @@
   function closeOverlay() {
     if (!overlayEl || overlayEl.classList.contains('hidden')) return;
     overlayEl.classList.add('hidden');
+    notifyParentOverlay(false);
     if (overlayFrame) overlayFrame.src = 'about:blank';
     if (HOST && HOST.setCameraLock) HOST.setCameraLock(false);
     if (K) K.paused = false;

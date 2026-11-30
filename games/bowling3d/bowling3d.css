@@ -262,6 +262,7 @@
   color: #2b1d40;
   animation: cardUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   pointer-events: auto;
+  cursor: pointer;
   z-index: 30;
 }
 .bw-aim-left {

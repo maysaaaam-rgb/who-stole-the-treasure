@@ -497,6 +497,12 @@
 
     if (roll && roll.mesh) {
       var b = roll;
+      b.age = (b.age || 0) + dt;
+      // Safety watchdog: never let a slow or grazed ball roll forever without resolving!
+      if (b.age > 4.6 && (!b.done || b.settle > 0)) {
+        b.done = true;
+        b.settle = 0;
+      }
       b.mesh.position.set(b.x, b.gutter ? .12 + BALL_R * .2 : .37 + BALL_R, b.z);
       b.mesh.userData.spin.rotation.x -= b.vz * dt / BALL_R * -1.15;
       b.mesh.userData.spin.rotation.z += b.vx * dt * 1.4;
@@ -580,8 +586,21 @@
     });
 
     var autoRoll = K.DEMO || (K.isAI && K.isAI(lane.team));
-    function onTap(ev) {
-      if (ev && ev.type === 'pointerdown' && ev.target !== K.renderer.domElement) return;
+    var mountedAt = performance.now(), lastStepAt = 0;
+    function cleanupAim() {
+      K.offFrame(fn);
+      bar.remove();
+      removeEventListener('keydown', onKey);
+      K.renderer.domElement.removeEventListener('pointerdown', onCanvasTap);
+      aimArrow.visible = false;
+    }
+    function advanceStep(fromAuto) {
+      var nowMs = performance.now();
+      if (!fromAuto) {
+        if (nowMs - mountedAt < 170) return;
+        if (nowMs - lastStepAt < 160) return;
+      }
+      lastStepAt = nowMs;
       if (step === 'aim') {
         step = 'power';
         K.sfx('whoosh');
@@ -589,22 +608,38 @@
         track.style.display = 'block';
         btn.textContent = '🎳 ROLL!';
         btn.className = 'btn pink';
-        if (autoRoll) K.after(.42 + Math.random() * .25, function () { if (step === 'power') onTap(); });
+        if (autoRoll) K.after(.42 + Math.random() * .25, function () { if (step === 'power') advanceStep(true); });
       } else if (step === 'power') {
         step = 'done';
-        K.offFrame(fn);
-        bar.remove();
-        K.renderer.domElement.removeEventListener('pointerdown', onTap);
-        aimArrow.visible = false;
+        cleanupAim();
         var isSweet = pwr >= .64 && pwr <= .88;
         var speedMult = .78 + pwr * .38 + (isSweet ? .08 : 0);
         done(lockedX, speedMult, isSweet);
       }
     }
+    function onCanvasTap(ev) {
+      if (ev && ev.target !== K.renderer.domElement) return;
+      advanceStep(false);
+    }
+    function onKey(e) {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        advanceStep(false);
+      }
+    }
 
-    btn.onclick = function () { onTap(); };
-    K.renderer.domElement.addEventListener('pointerdown', onTap);
-    if (autoRoll) K.after(.55 + Math.random() * .35, function () { if (step === 'aim') onTap(); });
+    bar.addEventListener('pointerdown', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      advanceStep(false);
+    });
+    btn.onclick = function (ev) {
+      if (ev) ev.stopPropagation();
+      advanceStep(false);
+    };
+    addEventListener('keydown', onKey);
+    K.renderer.domElement.addEventListener('pointerdown', onCanvasTap);
+    if (autoRoll) K.after(.55 + Math.random() * .35, function () { if (step === 'aim') advanceStep(true); });
   }
 
   /* ---------------- characters & live hand-held bowling ball ---------------- */
@@ -641,9 +676,9 @@
       if (!h) return;
       if (i >= nTeams) { h.visible = false; return; }
       if (phase === 'end' || phase === 'title') { h.visible = true; return; }
-      var tooClose = camPos ? (camPos.distanceTo(h.position) < 3.1) : false;
-      var hideForRoll = (phase === 'roll' && i === turnI && camPos && camPos.z > FOUL_Z - 1.5);
-      h.visible = !(tooClose || hideForRoll);
+      var tooClose = camPos ? (camPos.distanceTo(h.position) < 4.1) : false;
+      var hideForAimOrRoll = ((phase === 'roll' || phase === 'aim') && i === turnI && camPos && camPos.z > FOUL_Z - 1.5);
+      h.visible = !(tooClose || hideForAimOrRoll);
     });
     if (phase === 'roll') {
       turnMarker.visible = false;
@@ -761,11 +796,12 @@
 
   /* ---------------- live turn banner & frame-by-frame score board ---------------- */
   var hud = null, turnBannerEl = null, liveBoardEl = null;
-  function updateLiveScoreUI(activeI) {
+  function updateLiveScoreUI(activeI, actionHint) {
     if (turnBannerEl && activeI >= 0 && TEAMS[activeI]) {
       var t = TEAMS[activeI];
       turnBannerEl.style.setProperty('--c', t.c);
-      turnBannerEl.innerHTML = '<span class="bw-turn-dot"></span><span>Round ' + (round + 1) + ' of ' + ROUNDS + ' · <b>Team ' + t.name + '’s Turn!</b></span>';
+      var suffix = actionHint || ('<b>Team ' + t.name + '’s Turn!</b>');
+      turnBannerEl.innerHTML = '<span class="bw-turn-dot"></span><span>Round ' + (round + 1) + ' of ' + ROUNDS + ' · ' + suffix + '</span>';
     }
     if (liveBoardEl) {
       var rowsHtml = TEAMS.map(function (t, ti) {
@@ -916,7 +952,10 @@
             K.fx.burst(monSpot(turnI).add(V(0, 1.2, 0)), 18, { color: [t.hex, 0xffd84a], speed: 4, size: .14, life: .55 });
             shot('aim', lane);
             showHeldBall(turnI);
-            K.after(.45, function () {
+            K.after(.18, function () {
+              phase = 'aim';
+              window.__k3phase = 'aim';
+              updateLiveScoreUI(turnI, '🎯 <b>Team ' + t.name + '</b>: Lock Aim &amp; Power!');
               if (m) m.setState('ready');
               aim(lane, function (x, speedMult, isSweet) {
                 hideHeldBall();
@@ -1134,9 +1173,17 @@
 
       var rows = K.el('div', 'rows');
       var again = K.el('button', 'btn green', '↻ Play again');
-      again.onclick = function () { location.reload(); };
+      again.onclick = function () { location.href = location.pathname + location.search; };
       var back = K.el('button', 'btn soft', '🏠 Back to games');
-      back.onclick = function () { location.href = '../index.html'; };
+      back.onclick = function () {
+        try {
+          if (window.parent && window.parent !== window && window.parent.ClassroomHub && typeof window.parent.ClassroomHub.closeOverlay === 'function') {
+            window.parent.ClassroomHub.closeOverlay();
+            return;
+          }
+        } catch (e) {}
+        location.href = K.island ? K.island.backHref() : '../index.html';
+      };
       rows.appendChild(again);
       rows.appendChild(back);
       box.appendChild(rows);

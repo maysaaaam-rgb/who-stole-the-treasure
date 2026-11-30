@@ -862,18 +862,20 @@
     bar.appendChild(left);
     bar.appendChild(btn);
 
-    var rolled = false, t0 = K.now, pos = 0.5;
+    var rolled = false, t0 = K.now, pos = 0.5, mountedAt = performance.now();
+    bar.style.cursor = 'pointer';
     var fn = K.onFrame(function () {
       pos = 0.5 + 0.46 * Math.sin((K.now - t0) * 4.2);
       needle.style.left = (pos * 100).toFixed(1) + '%';
     });
 
-    function trigger() {
+    function trigger(fromAuto) {
       if (rolled) return;
+      if (!fromAuto && performance.now() - mountedAt < 140) return;
       rolled = true;
       K.offFrame(fn);
       removeEventListener('keydown', onKey);
-      K.renderer.domElement.removeEventListener('pointerdown', trigger);
+      K.renderer.domElement.removeEventListener('pointerdown', onCanvasTap);
       bar.remove();
 
       var isLucky = pos >= 0.40 && pos <= 0.64;
@@ -892,14 +894,26 @@
         onRolled(v);
       });
     }
+    function onCanvasTap(ev) {
+      if (ev && ev.target !== K.renderer.domElement) return;
+      trigger(false);
+    }
     function onKey(e) {
-      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); trigger(); }
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); trigger(false); }
     }
 
-    btn.onclick = trigger;
+    bar.addEventListener('pointerdown', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      trigger(false);
+    });
+    btn.onclick = function (ev) {
+      if (ev) ev.stopPropagation();
+      trigger(false);
+    };
     addEventListener('keydown', onKey);
-    K.renderer.domElement.addEventListener('pointerdown', trigger);
-    if (K.DEMO || (K.isAI && K.isAI(t))) K.after(.52 + Math.random() * .25, trigger);
+    K.renderer.domElement.addEventListener('pointerdown', onCanvasTap);
+    if (K.DEMO || (K.isAI && K.isAI(t))) K.after(.52 + Math.random() * .25, function () { trigger(true); });
   }
 
   function nextTurn() {
@@ -1112,9 +1126,17 @@
 
       var rows = K.el('div', 'rows');
       var again = K.el('button', 'btn green', '↻ Play again');
-      again.onclick = function () { location.reload(); };
+      again.onclick = function () { location.href = location.pathname + location.search; };
       var back = K.el('button', 'btn soft', '🏠 Back to games');
-      back.onclick = function () { location.href = '../index.html'; };
+      back.onclick = function () {
+        try {
+          if (window.parent && window.parent !== window && window.parent.ClassroomHub && typeof window.parent.ClassroomHub.closeOverlay === 'function') {
+            window.parent.ClassroomHub.closeOverlay();
+            return;
+          }
+        } catch (e) {}
+        location.href = K.island ? K.island.backHref() : '../index.html';
+      };
       rows.appendChild(again);
       rows.appendChild(back);
       box.appendChild(rows);

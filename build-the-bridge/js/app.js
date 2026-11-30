@@ -1149,10 +1149,18 @@
   }
 
   function bindUi() {
+    var lastPlankAt = 0;
+    function safeAddPlank() {
+      var now = performance.now();
+      if (now - lastPlankAt < 75) return;
+      lastPlankAt = now;
+      addWordPlank();
+    }
     el.btnWord.addEventListener('pointerdown', function (ev) {
       ev.preventDefault();
-      addWordPlank();
+      safeAddPlank();
     });
+    el.btnWord.addEventListener('click', safeAddPlank);
 
     el.btnCross.addEventListener('click', startVictoryCross);
     el.btnWordTts.addEventListener('click', function () {

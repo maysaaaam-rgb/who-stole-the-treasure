@@ -1076,3 +1076,188 @@ body.shipweek-print .tiles { display: grid; grid-template-columns: repeat(8, 1fr
 body.shipweek-print .tile { border: 1.5px dashed #7A6248; height: 22mm; display: grid; place-items: center; font-size: 44px; font-weight: 900; }
 body.shipweek-print .lcards { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
 body.shipweek-print .lcard { border: 3px solid #1F8A8A; border-radius: 14px; height: 60mm; display: grid; place-items: center; font-size: 60px; font-weight: 900; }
+
+/* ═══════════════════════════════════════════════════════════════
+   Give XP → Full Class Board (30 Nov 2026)
+   - Full-width sheet even when html.class-mode is active
+   - Always-visible Class tabs (3A · 3B · 4A · 4B) + Quick Team / Whole Class / Undo bar
+   - Lantern parchment modals for Pick, Pick 2, Groups & Pupil menu
+   ═══════════════════════════════════════════════════════════════ */
+html:not(#_b) body.eaa-sheet .app-layout {
+  max-width: none !important;
+  width: auto !important;
+  grid-template-columns: 1fr !important;
+}
+html:not(#_b) body.eaa-sheet.eaa-v-board #app-view-container > .cb {
+  max-width: none !important;
+  width: 100% !important;
+}
+html:not(#_b) body.eaa-shell .cb-tabs {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px !important;
+  flex-wrap: wrap;
+  margin: 4px 0 6px !important;
+}
+html:not(#_b) body.eaa-shell .cb > .cb-teams-grid { order: 6; }
+
+/* Keep Today + Class Goal on one shared row down to 1180px (saves 46px on 1366x768 laptops so Row 1 +10 buttons sit clear above the toolbar) */
+@media (min-width: 1180px) and (max-width: 1500px) {
+  html:not(#_b) body.eaa-shell .cb > .cb-today { flex: 1 1 56% !important; }
+  html:not(#_b) body.eaa-shell .cb > .cb-goal { flex: 1 1 36% !important; }
+}
+/* Enough bottom room for both .cb-dock and #eaa-dock so the last row's +XP buttons never hide underneath */
+html:not(#_b) body.eaa-shell.eaa-v-board .cb {
+  padding-bottom: 164px !important;
+}
+/* Unclip .cb-dock width (override old calc(100vw - 360px) that crushed it to 30px on 390px phones!) */
+html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock {
+  max-width: calc(100vw - 24px) !important;
+}
+@media (max-width: 768px) {
+  html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock {
+    max-width: calc(100vw - 12px) !important;
+    width: calc(100vw - 12px) !important;
+    justify-content: flex-start !important;
+  }
+  html:not(#_b) body.eaa-shell .cb-tabs .cb-cls-pills,
+  html:not(#_b) body.eaa-shell .cb-tabs .cb-quick-xp {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  html:not(#_b) body.eaa-shell .cb-tabs .cb-cls-pills::-webkit-scrollbar,
+  html:not(#_b) body.eaa-shell .cb-tabs .cb-quick-xp::-webkit-scrollbar { display: none; }
+  html:not(#_b) body.eaa-shell .cb-tabs button { flex: 0 0 auto; white-space: nowrap; }
+}
+html:not(#_b) body .cb-tabs .cb-cls-pills,
+html:not(#_b) body .cb-tabs .cb-quick-xp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+html:not(#_b) body .cb-tabs .cb-cls-pills button {
+  padding: 5px 14px !important;
+  font-size: .88rem !important;
+  font-weight: 800 !important;
+  border-radius: 13px !important;
+  border: 2px solid #DCC596 !important;
+  border-bottom: 4px solid #C99A3B !important;
+}
+html:not(#_b) body .cb-tabs .cb-cls-pills button.on {
+  background: #F4B860 !important;
+  color: #3B2A1A !important;
+  border-color: #A87A22 !important;
+  border-bottom-color: #8A5A1E !important;
+}
+html:not(#_b) body .cb-tabs button.cb-qteam {
+  background: var(--tc, #1F8A8A) !important;
+  color: #FFFFFF !important;
+  border: 2px solid rgba(255, 255, 255, .36) !important;
+  border-bottom: 4px solid rgba(24, 16, 8, .34) !important;
+  border-radius: 13px !important;
+  padding: 5px 12px !important;
+  font-size: .82rem !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 2px rgba(24, 16, 8, .28) !important;
+  transition: transform .12s cubic-bezier(.175, .885, .32, 1.275), filter .15s ease;
+}
+html:not(#_b) body .cb-tabs button.cb-qteam:hover { filter: brightness(1.07); }
+html:not(#_b) body .cb-tabs button.cb-qall,
+html:not(#_b) body .cb-tabs button.cb-qundo {
+  background: rgba(255, 248, 232, .95) !important;
+  color: #3B2A1A !important;
+  border: 2px solid #DCC596 !important;
+  border-bottom: 4px solid #C99A3B !important;
+  border-radius: 13px !important;
+  padding: 5px 12px !important;
+  font-size: .82rem !important;
+  font-weight: 800 !important;
+}
+html:not(#_b) body .cb-tabs button.cb-qundo:not(.has) {
+  opacity: .68;
+}
+html:not(#_b) body .cb-tabs button.cb-qundo.has {
+  background: #F4B860 !important;
+  border-color: #A87A22 !important;
+  border-bottom-color: #8A5A1E !important;
+}
+html:not(#_b) body .cb-toast.cb-toast-ok {
+  bottom: 156px !important;
+  background: #0F5257 !important;
+  color: #FFF8E8 !important;
+  border: 2px solid #C99A3B !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 28px rgba(15, 82, 87, .38) !important;
+}
+html:not(#_b) body .cb-toast.cb-toast-ok button {
+  background: #F4B860 !important;
+  color: #3B2A1A !important;
+  border-bottom: 3px solid #8A5A1E !important;
+  border-radius: 10px !important;
+  padding: 5px 12px !important;
+}
+
+/* Class Board Pick / Pick 2 / Groups / Pupil Menu in Lantern parchment */
+html:not(#_b) body .cb-win,
+html:not(#_b) body .cb-grp {
+  background: rgba(15, 82, 87, .52) !important;
+  color: #3B2A1A !important;
+}
+html:not(#_b) body .cb-win > div,
+html:not(#_b) body .cb-grp > div {
+  background: #FFF8E8 !important;
+  border: 4px solid #C99A3B !important;
+  color: #3B2A1A !important;
+  box-shadow: 0 24px 60px rgba(59, 42, 26, .45) !important;
+}
+html:not(#_b) body .cb-win h2,
+html:not(#_b) body .cb-grp h2 {
+  color: #3B2A1A !important;
+  font-family: Fraunces, Georgia, serif !important;
+}
+html:not(#_b) body .cb-win .cb-vs-tag {
+  color: #C99A3B !important;
+  text-shadow: none !important;
+}
+html:not(#_b) body .cb-win button,
+html:not(#_b) body .cb-grp button {
+  background: #1F8A8A !important;
+  color: #FFFFFF !important;
+  border: 2px solid #0F5257 !important;
+  border-bottom: 5px solid #0B3E42 !important;
+}
+html:not(#_b) body .cb-win button.b10,
+html:not(#_b) body .cb-grp button.cb-gnum.on {
+  background: #F4B860 !important;
+  color: #3B2A1A !important;
+  border-color: #A87A22 !important;
+  border-bottom-color: #8A5A1E !important;
+}
+html:not(#_b) body .cb-win button.bnext,
+html:not(#_b) body .cb-grp button.g2,
+html:not(#_b) body .cb-grp button.cb-gnum:not(.on) {
+  background: #F3E2C0 !important;
+  color: #3B2A1A !important;
+  border-color: #DCC596 !important;
+  border-bottom-color: #C99A3B !important;
+}
+html:not(#_b) body .cb-gg div.g {
+  background: #FBEFD6 !important;
+  border: 2px solid #DCC596 !important;
+  border-top: 6px solid var(--c, #1F8A8A) !important;
+  color: #3B2A1A !important;
+}
+html:not(#_b) body .cb-gg div.g b { color: #0F5257 !important; }
+html:not(#_b) body #cb-pop {
+  background: #FFF8E8 !important;
+  border: 3px solid #C99A3B !important;
+  box-shadow: 0 18px 42px rgba(59, 42, 26, .38) !important;
+}
+html:not(#_b) body #cb-pop b { color: #0F5257 !important; }
+html:not(#_b) body #cb-pop button { color: #3B2A1A !important; font-weight: 700 !important; }
+html:not(#_b) body #cb-pop button:hover { background: #F3E2C0 !important; }
