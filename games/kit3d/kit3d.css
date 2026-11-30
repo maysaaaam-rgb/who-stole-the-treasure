@@ -235,6 +235,17 @@ body.preview .hud { top: 76px; }
 .topbtns { top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 60; }
 .toast, .hint, .say { max-width: calc(100vw - 24px); white-space: normal; text-align: center; }
 
+@media (max-width: 1480px) and (min-width: 761px) {
+  .topbtns { gap: 5px; }
+  .ibtn { width: 41px; height: 41px; font-size: 1.08rem; }
+}
+@media (max-width: 960px), (max-height: 520px) {
+  .k3-gm-topbtn { display: none !important; }
+  .topbtns { gap: 5px; }
+  .ibtn { width: 38px; height: 38px; font-size: 1.02rem; }
+  .k3-qbtn { padding: 3px 9px !important; font-size: 0.72rem !important; height: 38px !important; }
+}
+
 @media (max-width: 760px) {
   .ibtn { width: 42px; height: 42px; font-size: 1.15rem; }
   .topbtns { gap: 6px; }

@@ -169,12 +169,12 @@
   border-bottom: 4px solid rgba(0, 0, 0, 0.2);
   white-space: nowrap;
 }
-.tg- side.active {
+.tg-side.active {
   box-shadow: 0 0 0 4px #ffd84a;
 }
 .tg-bar {
   position: relative;
-  width: min(420px, 42vw);
+  width: clamp(145px, calc(100vw - 1090px), 380px);
   height: 20px;
   border-radius: 99px;
   background: linear-gradient(90deg, rgba(255,95,162,0.16) 0%, #f3e2b8 38%, #8a5a34 50%, #f3e2b8 62%, rgba(79,157,255,0.16) 100%);
@@ -402,13 +402,22 @@
 @media (max-width: 960px) {
   .tg-live-board { display: none; }
   .tg-steps { grid-template-columns: 1fr; gap: 10px; }
+  .tg-meter { top: calc(56px + env(safe-area-inset-top, 0px)) !important; padding: 7px 14px 19px !important; gap: 8px; max-width: calc(100vw - 16px); }
+  .tg-bar { width: clamp(130px, 38vw, 280px); }
+  .tg-turn-banner { top: calc(122px + env(safe-area-inset-top, 0px)) !important; font-size: 0.86rem !important; padding: 5px 14px !important; }
 }
 @media (max-width: 600px) {
-  .tg-meter { padding: 8px 12px 20px; gap: 8px; }
-  .tg-side { font-size: 0.92rem; padding: 4px 10px; }
-  .tg-bar { width: 36vw; }
-  .tg-turn-banner { top: 74px; font-size: 0.88rem; padding: 4px 12px; }
+  .tg-meter { padding: 6px 10px 18px !important; gap: 6px; }
+  .tg-side { font-size: 0.86rem; padding: 4px 9px; }
+  .tg-bar { width: clamp(110px, 36vw, 190px); }
+  .tg-turn-banner { top: calc(116px + env(safe-area-inset-top, 0px)) !important; font-size: 0.82rem !important; padding: 4px 11px !important; }
   .tg-table-row { grid-template-columns: 28px 72px 1fr auto; padding: 5px 10px; font-size: 0.88rem; }
+}
+@media (max-height: 520px) and (min-width: 601px) {
+  .tg-meter { top: 8px !important; padding: 5px 12px 17px !important; gap: 8px; max-width: calc(100vw - 380px); }
+  .tg-side { font-size: 0.86rem; padding: 3px 10px; }
+  .tg-bar { width: clamp(110px, 22vw, 220px); height: 16px; }
+  .tg-turn-banner { top: 70px !important; font-size: 0.8rem !important; padding: 3px 12px !important; }
 }
 
 /* Interactive "TAP TO HEAVE!" Power-Pull Burst Bar after Right Answer */
@@ -432,7 +441,17 @@
   color: #2b1d40;
   animation: cardUp 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   pointer-events: auto;
+  cursor: pointer;
   z-index: 32;
+}
+.tg-heave-timer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(43, 29, 64, 0.32);
+  transform-origin: left center;
 }
 .tg-heave-left {
   display: flex;

@@ -1121,7 +1121,15 @@
     var again = K.el('button', 'btn green', '🔁 Play Again');
     again.onclick = function () { TEAMS.forEach(function (t) { t.score = 0; t.hp = 100; }); startGame(); };
     var homeB = K.el('button', 'btn soft', '🎮 All Games');
-    homeB.onclick = function () { location.href = '../../game-maker/index.html'; };
+    homeB.onclick = function () {
+      try {
+        if (window.parent && window.parent !== window && window.parent.ClassroomHub && typeof window.parent.ClassroomHub.closeOverlay === 'function') {
+          window.parent.ClassroomHub.closeOverlay();
+          return;
+        }
+      } catch (e) {}
+      location.href = '../../game-maker/index.html';
+    };
     rows.appendChild(again);
     rows.appendChild(homeB);
     box.appendChild(rows);

@@ -36,7 +36,13 @@
   K.onFrame = function (fn) { frameFns.push(fn); return fn; };
   K.offFrame = function (fn) { var i = frameFns.indexOf(fn); if (i >= 0) frameFns.splice(i, 1); };
   function runJobs() {
-    for (var i = 0; i < jobs.length; i++) if (jobs[i].at <= K.now) { var j = jobs.splice(i, 1)[0]; i--; j.fn(); }
+    for (var i = 0; i < jobs.length; i++) {
+      if (jobs[i].at <= K.now) {
+        var j = jobs.splice(i, 1)[0];
+        i--;
+        try { j.fn(); } catch (err) { console.error('[K3 job]', err); }
+      }
+    }
   }
 
   /* ---------- renderer / scene (4K Smartboard & Integrated GPU Turbo Pipeline) ---------- */
@@ -306,10 +312,22 @@
     return false;
   }
 
+  var _lowTsSince = 0;
   function frame(dt) {
     var rawDt = dt;
-    dt = Math.min(dt, 1 / 20) * K.timeScale;
-    K.now += dt;
+    // Wall-clock failsafe so hitstop / slow-mo can never stick K.timeScale < 1 forever
+    if (K.timeScale < 0.99) {
+      var wNow = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      if (!_lowTsSince) _lowTsSince = wNow;
+      else if (wNow - _lowTsSince > 650) { K.timeScale = 1; _lowTsSince = 0; }
+    } else {
+      _lowTsSince = 0;
+    }
+    // Advance K.now up to 0.12s/frame so K.after() timers stay faithful to wall-clock even on 8-15 FPS boards,
+    // while clamping physics/animation dt to 1/20s so springs and projectiles never overshoot!
+    var clockDt = Math.min(rawDt, 0.12) * K.timeScale;
+    dt = Math.min(rawDt, 1 / 20) * K.timeScale;
+    K.now += clockDt;
     K.uTime.value = K.now;
     if (rawDt > 0 && rawDt < 0.5) {
       _fpsAcc += rawDt; _fpsFrames++;
@@ -345,7 +363,9 @@
       }
     }
     runJobs();
-    for (var i = 0; i < frameFns.length; i++) frameFns[i](dt, K.now);
+    for (var i = 0; i < frameFns.length; i++) {
+      try { frameFns[i](dt, K.now); } catch (err) { console.error('[K3 onFrame]', err); }
+    }
     K.cam.update(dt);
     if (root.GameQualityCore && root.GameQualityCore.Juice) {
       root.GameQualityCore.Juice.update(dt, K.now, K.camera);
@@ -389,13 +409,15 @@
     if (K.CAPTURE) { frame(1 / 30); return; }
     var last = 0, ecoTick = 0, bgCheckTick = 0, bgCovered = false;
     (function loop(ts) {
+      requestAnimationFrame(loop);
       if (((++bgCheckTick) & 15) === 1) bgCovered = _isBackgroundCovered();
-      if (bgCovered) { last = ts; requestAnimationFrame(loop); return; }
-      if (K.ecoHalfRate && ((++ecoTick) & 1)) { requestAnimationFrame(loop); return; }
+      if (bgCovered) { last = ts; return; }
+      if (K.ecoHalfRate && ((++ecoTick) & 1)) { return; }
       var dt = last ? Math.min(0.1, (ts - last) / 1000) : 1 / 60;
       last = ts;
-      if (!K.paused) frame(dt);
-      requestAnimationFrame(loop);
+      if (!K.paused) {
+        try { frame(dt); } catch (err) { console.error('[K3 frame]', err); }
+      }
     })(0);
   };
 
@@ -640,12 +662,23 @@
         addPart(m, { kind: 'conf', v: new T3.Vector3(Math.cos(a) * sp * .6, K.rnd(5, 11), Math.sin(a) * sp), r: new T3.Vector3(K.rnd(-9, 9), K.rnd(-9, 9), K.rnd(-9, 9)), life: 0 });
       }
     },
-    burst: function (p, color, n, speed, geo) {   // chunky pieces flying out (balloon skin, hay, sparks)
-      for (var i = 0; i < n; i++) {
-        var m = new T3.Mesh(geo === 'straw' ? strawG : sphG, new T3.MeshLambertMaterial({ color: Array.isArray(color) ? color[i % color.length] : color }));
-        m.position.copy(p); m.scale.setScalar(K.rnd(.5, 1.1));
+    burst: function (p, color, n, speed, geo) {   // chunky pieces flying out (supports BOTH (p, color, n, speed, geo) AND (p, count, { color, speed, size, life, geo }))
+      var sizeMul = 1, maxLife = null;
+      if (n && typeof n === 'object' && !Array.isArray(n)) {
+        var opts = n;
+        n = typeof color === 'number' ? color : 14;
+        color = opts.color != null ? opts.color : 0xffd84a;
+        speed = opts.speed != null ? opts.speed : 5;
+        geo = opts.geo || geo;
+        if (opts.size) sizeMul = K.clamp(opts.size / 0.12, 0.5, 2.2);
+        if (opts.life) maxLife = opts.life;
+      }
+      var count = Math.max(0, Math.min(80, +n || 0));
+      for (var i = 0; i < count; i++) {
+        var m = new T3.Mesh(geo === 'straw' ? strawG : sphG, new T3.MeshLambertMaterial({ color: Array.isArray(color) ? color[i % color.length] : (color != null ? color : 0xffd84a) }));
+        m.position.copy(p); m.scale.setScalar(K.rnd(.5, 1.1) * sizeMul);
         var d = new T3.Vector3(K.rnd(-1, 1), K.rnd(-.3, 1), K.rnd(-1, 1)).normalize().multiplyScalar(K.rnd(.5, 1) * (speed || 6));
-        addPart(m, { kind: 'chunk', v: d, r: new T3.Vector3(K.rnd(-8, 8), K.rnd(-8, 8), K.rnd(-8, 8)), life: 0, max: K.rnd(.8, 1.4) });
+        addPart(m, { kind: 'chunk', v: d, r: new T3.Vector3(K.rnd(-8, 8), K.rnd(-8, 8), K.rnd(-8, 8)), life: 0, max: maxLife || K.rnd(.8, 1.4) });
       }
     },
     ring: function (p, color, size) {   // expanding shock ring
@@ -1744,12 +1777,30 @@
       } else {
         var gBtn = K.el('a', 'btn isl-return', '🕹️ Back to Games Island');
         gBtn.href = K.ROOT + 'index.html?island=games&returned=' + encodeURIComponent(gid) + '#home';
-        gBtn.onclick = autoSendPendingXp;
+        gBtn.onclick = function (ev) {
+          autoSendPendingXp();
+          try {
+            if (window.parent && window.parent !== window && window.parent.ClassroomHub && typeof window.parent.ClassroomHub.closeOverlay === 'function') {
+              if (ev) ev.preventDefault();
+              window.parent.ClassroomHub.closeOverlay();
+              if (window.parent.__home3d && window.parent.__home3d.switchIsland) window.parent.__home3d.switchIsland('games', false);
+            }
+          } catch (e) {}
+        };
         nav.appendChild(gBtn);
 
         var hBtn = K.el('a', 'btn blue', '🌉 Home Island (Grow Bridge!)');
         hBtn.href = K.ROOT + 'index.html?island=home&returned=' + encodeURIComponent(gid) + '#home';
-        hBtn.onclick = autoSendPendingXp;
+        hBtn.onclick = function (ev) {
+          autoSendPendingXp();
+          try {
+            if (window.parent && window.parent !== window && window.parent.ClassroomHub && typeof window.parent.ClassroomHub.closeOverlay === 'function') {
+              if (ev) ev.preventDefault();
+              window.parent.ClassroomHub.closeOverlay();
+              if (window.parent.__home3d && window.parent.__home3d.switchIsland) window.parent.__home3d.switchIsland('both', false);
+            }
+          } catch (e) {}
+        };
         nav.appendChild(hBtn);
       }
       endBox.appendChild(nav);
@@ -1928,9 +1979,11 @@
       if (ev) ev.preventDefault();
       location.href = backHref;
     }
+    var inHubOverlay = false;
+    try { inHubOverlay = !!(window.parent && window.parent !== window && window.parent.ClassroomHub && typeof window.parent.ClassroomHub.closeOverlay === 'function'); } catch (e) {}
     var bk = K.el('button', 'ibtn', '✕'); bk.title = backTitle; bk.onclick = leaveGame;
     tb.appendChild(grpBtn); tb.appendChild(scBtn); tb.appendChild(flBtn); tb.appendChild(exBtn); if (!K.CAPTURE) tb.appendChild(K.qualityButton()); tb.appendChild(mu); tb.appendChild(fs); tb.appendChild(bk);
-    if ((is3dGame || Q.get('from') === 'gm' || fromIsl) && !Q.has('preview')) {
+    if ((is3dGame || Q.get('from') === 'gm' || fromIsl) && !Q.has('preview') && !inHubOverlay) {
       var gmPill = K.ui.add(K.el('a', 'gm-back-pill' + (fromIsl ? ' isl-pill' : ''), K.island ? K.island.backLabel() : '🎮 ← Games'));
       gmPill.href = backHref;
       gmPill.title = backTitle;
@@ -2555,7 +2608,7 @@
         if (sp) { sp.turns++; if (ok) sp.right++; team.speakerIdx = (team.speakerIdx || 0) + 1; }
         K.sfx(ok ? 'correct' : 'wrong');
         if (ok && item.speakChoice) K.say(item.a);
-        K.after(isAiTurn ? .55 : (ok ? .65 : 1.15), function () {
+        K.after(isAiTurn ? .42 : (ok ? .42 : .85), function () {
           wrap.remove();
           K.gm.tally(item, ok).then(function () {
             return K.gm.judge(team, ok);

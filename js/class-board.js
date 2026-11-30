@@ -13,7 +13,29 @@
   var timer = { total: 300, left: 300, running: false, h: null };
   var absent = {};            // studentId -> true (this session only, does not touch the attendance records)
   var pickedHat = {};         // classId -> { studentId: true } (this session only, fair-pick hat)
+  var awardHist = [];         // { txIds, ids, label, n } stack for 1-tap Undo on Class Board
   var pickBusy = false;
+  var QUICK_TEAM_COLS = ['#ff5fa2', '#4f9dff', '#ffb320', '#2fc58a'];
+
+  function lastTxFor(studentId) {
+    var list = (S() && S().state && S().state.xpTransactions) || [];
+    for (var i = list.length - 1; i >= 0; i--) {
+      if (list[i] && list[i].studentId === studentId && list[i].status !== 'voided') return list[i].id;
+    }
+    return null;
+  }
+  function paintUndoBtn() {
+    var u = document.getElementById('cb-qundo');
+    if (u) u.classList.toggle('has', awardHist.length > 0);
+  }
+  function showBoardToast(msg, undoLabel, onUndo) {
+    var old = document.querySelector('.cb-toast'); if (old) old.remove();
+    var t = document.createElement('div'); t.className = 'cb-toast cb-toast-ok';
+    t.innerHTML = '<span>' + esc(msg) + '</span>' + (onUndo ? '<button type="button">' + esc(undoLabel || '↶ Undo') + '</button>' : '');
+    if (onUndo) t.querySelector('button').onclick = function () { t.remove(); onUndo(); };
+    document.body.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.remove(); }, 5500);
+  }
 
   function goalKey(cls) { return 'eaa_board_goal_' + cls.id; }
   function loadGoal(cls) {
@@ -639,10 +661,19 @@ function render(container) {
     if (sceneOn) list = list.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'tr'); });
     try { document.body.setAttribute('data-cb-scene', sceneOn ? theme : ''); } catch (e) { /* ignore */ }
     var switcher = BS ? '<span class="cb-sw"><button class="' + (sceneOn ? 'on' : '') + '" onclick="ClassBoard.setView(\'scene\')">🏝️ Scene</button><button class="' + (teamsOn ? 'on' : '') + '" onclick="ClassBoard.setView(\'teams\')">👥 Teams</button><button class="' + (gridOn ? 'on' : '') + '" onclick="ClassBoard.setView(\'grid\')">📋 Grid</button>' + (sceneOn ? '<select title="Scene" onchange="ClassBoard.setScene(this.value)"><option value="auto"' + (BS.getPref() === 'auto' ? ' selected' : '') + '>🔄 Auto: ' + esc(BS.THEMES[BS.auto(cls)].name) + '</option>' + Object.keys(BS.THEMES).map(function (k) { return '<option value="' + k + '"' + (BS.getPref() === k ? ' selected' : '') + '>' + BS.THEMES[k].e + ' ' + esc(BS.THEMES[k].name) + '</option>'; }).join('') + '</select>' : '') + '</span>' : '';
+    var clsGroups = (S().getGroups && cls) ? (S().getGroups(cls.id) || []) : [];
+    var quickXp = '<span class="cb-quick-xp">' +
+      clsGroups.map(function (g, gi) {
+        var col = g.color || getTeamThemeMeta(g.name, QUICK_TEAM_COLS[gi % 4]).accent || QUICK_TEAM_COLS[gi % 4];
+        return '<button type="button" class="cb-qteam" style="--tc:' + esc(col) + '" onclick="ClassBoard.awardTeam(\'' + esc(g.id) + '\')" title="Give selected points to ' + esc(g.name || ('Team ' + (gi + 1))) + '">🏆 ' + esc(g.name || ('Team ' + (gi + 1))) + '</button>';
+      }).join('') +
+      '<button type="button" class="cb-qall" id="cb-qall" onclick="ClassBoard.awardClass()" title="Give selected points to every pupil here today">👥 Whole class (<span id="cb-qall-n">' + present + '</span>)</button>' +
+      '<button type="button" class="cb-qundo' + (awardHist.length ? ' has' : '') + '" id="cb-qundo" onclick="ClassBoard.undo()" title="Undo the last +XP award">↶ Undo</button>' +
+      '</span>';
     container.innerHTML = '<div class="cb' + (sceneOn ? ' scene-on scene-' + theme : '') + '" id="cb-root">' +
       '<div class="cb-hd"><div><h1>🌟 ' + esc(cls.name) + '</h1><small>' + new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + '</small></div>' +
         '' + switcher + (root.PupilAvatars ? root.PupilAvatars.toggleButton() : '') + '<button class="cb-dsc' + (discOn() ? ' on' : '') + '" onclick="ClassBoard.disc()" title="Minus points and flags. Flags are visible on the board while this is ON. Off at the start of every session.">🚩 Discipline: ' + (discOn() ? 'On' : 'Off') + '</button><div class="cb-tm"><div class="cb-clock" id="cb-clock"><b>' + fmt(timer.left) + '</b><small>Timer</small></div><div><b id="cb-here">' + present + '</b><small>Here today</small></div><div><b id="cb-total">' + total.toLocaleString('en-US') + '</b><small>Class XP</small></div></div></div>' +
-      '<div class="cb-tabs">' + (S().getClasses ? S().getClasses() : []).filter(function (c) { return !c.archived; }).map(function (c) { return '<button class="' + (c.id === cls.id ? 'on' : '') + '" onclick="ClassBoard.switchClass(\'' + esc(c.id) + '\')">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
+      '<div class="cb-tabs"><span class="cb-cls-pills">' + (S().getClasses ? S().getClasses() : []).filter(function (c) { return !c.archived; }).map(function (c) { return '<button class="' + (c.id === cls.id ? 'on' : '') + '" onclick="ClassBoard.switchClass(\'' + esc(c.id) + '\')">' + esc(c.name) + '</button>'; }).join('') + '</span>' + quickXp + '</div>' +
       '<div class="cb-today"><span class="lab">📅 Today:</span>' + todayChips(cls) + '</div>' +
       whyBar() +
       '<div class="cb-goal" id="cb-goal" onclick="ClassBoard.setGoal()" title="Click to change the class goal"><b class="l"></b><div class="bar"><i style="width:0"></i></div><b class="r"></b></div>' +
@@ -845,9 +876,16 @@ function render(container) {
     awardTeam: function (groupId, n) {
       var st = S(); if (!st || !st.giveXP) return;
       var grp = st.getGroup ? st.getGroup(groupId) : null;
-      if (!grp || !grp.studentIds) return;
-      grp.studentIds.forEach(function (id) {
-        st.giveXP(id, n, 'Team ' + grp.name + ': ' + whyNow().t, 'Teacher', { category: 'team', icon: '🏆' });
+      if (!grp || !grp.studentIds || !grp.studentIds.length) return;
+      n = Number(n) || amtNow();
+      var w = whyNow();
+      var targets = grp.studentIds.filter(function (id) { return !absent[id]; });
+      if (!targets.length) targets = grp.studentIds.slice();
+      var txIds = [];
+      targets.forEach(function (id) {
+        var res = st.giveXP(id, n, 'Team ' + grp.name + ': ' + w.t, 'Teacher', { category: 'team', icon: '🏆' });
+        var tx = (res && (res.transaction && res.transaction.id || res.id)) || lastTxFor(id);
+        if (tx) txIds.push(tx);
         var me = st.getStudent(id);
         var card = document.getElementById('cb-' + id);
         if (card) {
@@ -858,6 +896,8 @@ function render(container) {
           if (root.PupilAvatars && root.PupilAvatars.on && root.PupilAvatars.on()) { try { root.PupilAvatars.triggerEmotion(id, 'laugh', 2400); } catch (e) {} }
         }
       });
+      awardHist.push({ txIds: txIds, ids: targets.slice(), label: 'team ' + grp.name, n: n });
+      paintUndoBtn();
       try {
         if (root.classSoundboard && root.classSoundboard.playFanfare) root.classSoundboard.playFanfare();
         else if (root.classSoundboard && root.classSoundboard.playCoinReward) root.classSoundboard.playCoinReward();
@@ -865,11 +905,64 @@ function render(container) {
       totals();
       var teamHd = document.getElementById('cb-team-header-' + groupId);
       if (teamHd) {
-        var tb = document.createElement('div'); tb.className = 'cb-burst'; tb.style.fontSize = '1.8rem'; tb.textContent = '+' + (n * grp.studentIds.length) + ' TEAM ⭐';
+        var tb = document.createElement('div'); tb.className = 'cb-burst'; tb.style.fontSize = '1.8rem'; tb.textContent = '+' + (n * targets.length) + ' TEAM ⭐';
         teamHd.appendChild(tb); setTimeout(function () { tb.remove(); }, 1200);
+      } else {
+        showBoardToast('🏆 +' + n + ' XP to ' + grp.name + ' (' + w.t + ')', '↶ Undo', function () { api.undo(); });
       }
       paintGoal();
       paintClock();
+    },
+    awardClass: function () {
+      var st = S(); if (!st || !st.giveXP || !viewCls) return;
+      var presentList = st.getStudentsByClass(viewCls.id).filter(function (s) { return !absent[s.id]; });
+      if (!presentList.length) return;
+      var n = amtNow(), w = whyNow();
+      if (root.confirm && !root.confirm('Give +' + n + ' XP (' + w.t + ') to all ' + presentList.length + ' pupils here today?')) return;
+      var txIds = [], ids = [];
+      presentList.forEach(function (p) {
+        var res = st.giveXP(p.id, n, w.t + ' (whole class)', 'Teacher', { category: 'positive', icon: w.e });
+        var tx = (res && (res.transaction && res.transaction.id || res.id)) || lastTxFor(p.id);
+        if (tx) txIds.push(tx);
+        ids.push(p.id);
+        var card = document.getElementById('cb-' + p.id);
+        if (card) {
+          var b = document.createElement('div'); b.className = 'cb-burst'; b.textContent = '+' + n + ' ' + w.e; card.appendChild(b); setTimeout(function () { b.remove(); }, 1000);
+          var img = card.querySelector('.cb-mon'); if (img) { img.classList.remove('cb-bounce'); void img.offsetWidth; img.classList.add('cb-bounce'); }
+        }
+      });
+      awardHist.push({ txIds: txIds, ids: ids, label: 'whole class (' + ids.length + ')', n: n });
+      paintUndoBtn();
+      try {
+        if (root.classSoundboard && root.classSoundboard.playFanfare) root.classSoundboard.playFanfare();
+        else if (root.classSoundboard && root.classSoundboard.playCoinReward) root.classSoundboard.playCoinReward();
+      } catch (e) {}
+      var list = totals();
+      list.forEach(function (s) {
+        var el = document.getElementById('cb-pt-' + s.id);
+        if (el) el.textContent = s.xp.toLocaleString('en-US');
+      });
+      paintGoal();
+      showBoardToast('🌟 +' + n + ' XP to whole class · ' + w.t, '↶ Undo', function () { api.undo(); });
+    },
+    undo: function () {
+      var st = S();
+      var last = awardHist.pop();
+      paintUndoBtn();
+      if (!st || !last || !last.txIds.length) {
+        showBoardToast('Nothing to undo yet.');
+        return;
+      }
+      last.txIds.forEach(function (txId) {
+        try { if (st.voidXPTransaction) st.voidXPTransaction(txId, 'Undone on Class Board'); } catch (e) {}
+      });
+      var list = totals();
+      list.forEach(function (s) {
+        var el = document.getElementById('cb-pt-' + s.id);
+        if (el) el.textContent = s.xp.toLocaleString('en-US');
+      });
+      paintGoal();
+      showBoardToast('↩️ Undone: +' + last.n + ' XP (' + last.label + ')');
     },
     setWhy: function (k) {
       try { localStorage.setItem('cb_why', k); } catch (e) { /* ignore */ }
@@ -896,9 +989,11 @@ function render(container) {
     award: function (id, n) {
       var st = S(); if (!st.giveXP) return;
       var w = whyNow(); n = Number(n) || amtNow();
-      st.giveXP(id, n, w.t, 'Teacher', { category: 'positive', icon: w.e });
+      var res = st.giveXP(id, n, w.t, 'Teacher', { category: 'positive', icon: w.e });
+      var tx = (res && (res.transaction && res.transaction.id || res.id)) || lastTxFor(id);
       if (!pupilSound(id)) { try { root.classSoundboard && root.classSoundboard.playCoinReward && root.classSoundboard.playCoinReward(); } catch (e) { /* optional */ } }
       var list = totals(), me = list.filter(function (s) { return s.id === id; })[0];
+      if (tx) { awardHist.push({ txIds: [tx], ids: [id], label: me ? me.name : 'pupil', n: n }); paintUndoBtn(); }
       var card = document.getElementById('cb-' + id);
       if (me && card) {
         document.getElementById('cb-pt-' + id).textContent = me.xp.toLocaleString('en-US');
@@ -974,7 +1069,9 @@ function render(container) {
         var attBtn = c.querySelector('.cb-att'); if (attBtn) attBtn.textContent = absent[id] ? 'Away' : '✓';
         var nm = c.querySelector('b.n'); nm.textContent = nm.textContent.replace(' · away', '') + (absent[id] ? ' · away' : '');
       }
-      var here = document.getElementById('cb-here'); if (here) here.textContent = S().getStudentsByClass(viewCls.id).filter(function (s) { return !absent[s.id]; }).length;
+      var presentNow = S().getStudentsByClass(viewCls.id).filter(function (s) { return !absent[s.id]; }).length;
+      var here = document.getElementById('cb-here'); if (here) here.textContent = presentNow;
+      var qallN = document.getElementById('cb-qall-n'); if (qallN) qallN.textContent = presentNow;
       paintHat();
     },
     resetHat: function () {

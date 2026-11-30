@@ -1247,21 +1247,53 @@
       }
       applyDrag(e.clientX, e.clientY);
     }
+    function tryTapGoalTarget(clientX, clientY) {
+      if (!K.camera || !targets || !targets.length) return -1;
+      var bestI = -1, bestDist = 56, proj = new T3.Vector3();
+      targets.forEach(function (tg, idx) {
+        if (!tg || !tg.visible) return;
+        proj.copy(tg.position).project(K.camera);
+        if (proj.z > 1) return;
+        var sx = (proj.x * 0.5 + 0.5) * innerWidth;
+        var sy = (-proj.y * 0.5 + 0.5) * innerHeight;
+        var d = Math.hypot(clientX - sx, clientY - sy);
+        if (d < bestDist) { bestDist = d; bestI = idx; }
+      });
+      return bestI;
+    }
+    function shootAtTargetIdx(idx) {
+      var tz = TARGETS[idx];
+      if (!tz || done) return false;
+      angle = clamp(-(tz[0] / 4.55) * (Math.PI / 4), -Math.PI / 3, Math.PI / 3);
+      power = clamp((tz[1] - 0.22) / 1.82, 0.48, 0.76);
+      paintStick(Math.sin(angle) * power * MAX_PULL, Math.cos(angle) * power * MAX_PULL * 0.82, angle, power);
+      fire();
+      return true;
+    }
+
     function moveDrag(e) { if (start) applyDrag(e.clientX, e.clientY); }
     function endDrag(e) {
       if (!start) return;
-      applyDrag(e.clientX, e.clientY);
+      if (e && typeof e.clientX === 'number') applyDrag(e.clientX, e.clientY);
       // Apply any live hold wobble at release moment
       if (holdTime > 1.1) {
         var wobble = Math.sin(holdTime * 9.5) * 0.032 * Math.min(1, (holdTime - 1.1) / 1.4) * (0.5 + power * 0.8);
         angle = clamp(angle + wobble, -Math.PI / 3, Math.PI / 3);
       }
+      var wasQuickTap = e && typeof e.clientX === 'number' && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 16;
       start = null;
       dragMode = null;
       knobEl.classList.remove('pulling');
       pad.style.cursor = 'grab';
       if (power >= 0.16) {
         fire();
+      } else if (wasQuickTap) {
+        var hitIdx = tryTapGoalTarget(e.clientX, e.clientY);
+        if (hitIdx >= 0 && shootAtTargetIdx(hitIdx)) return;
+        power = 0; angle = 0;
+        paintStick(0, 0, 0, 0);
+        aimArrow.visible = false;
+        readoutEl.textContent = 'Pull back the stick or tap a goal target 1–6!';
       } else {
         power = 0; angle = 0;
         paintStick(0, 0, 0, 0);
@@ -1271,17 +1303,18 @@
     }
 
     stageEl.addEventListener('pointerdown', function (e) { beginDrag(e, 'stick'); });
-    stageEl.addEventListener('pointermove', moveDrag);
-    stageEl.addEventListener('pointerup', endDrag);
-    stageEl.addEventListener('pointercancel', endDrag);
-
     pad.addEventListener('pointerdown', function (e) { beginDrag(e, 'pad'); });
-    pad.addEventListener('pointermove', moveDrag);
-    pad.addEventListener('pointerup', endDrag);
-    pad.addEventListener('pointercancel', endDrag);
+    addEventListener('pointermove', moveDrag);
+    addEventListener('pointerup', endDrag);
+    addEventListener('pointercancel', endDrag);
 
     function keyDown(e) {
       if (done) return;
+      if (e.key >= '1' && e.key <= '6') {
+        e.preventDefault();
+        shootAtTargetIdx(+e.key - 1);
+        return;
+      }
       if (e.key === 'ArrowLeft') { e.preventDefault(); angle = clamp(angle + .06, -Math.PI / 3, Math.PI / 3); paintStick(Math.sin(angle) * Math.max(24, power * MAX_PULL), Math.cos(angle) * Math.max(24, power * MAX_PULL) * 0.82, angle, Math.max(power, 0.2)); }
       if (e.key === 'ArrowRight') { e.preventDefault(); angle = clamp(angle - .06, -Math.PI / 3, Math.PI / 3); paintStick(Math.sin(angle) * Math.max(24, power * MAX_PULL), Math.cos(angle) * Math.max(24, power * MAX_PULL) * 0.82, angle, Math.max(power, 0.2)); }
       if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
@@ -1308,6 +1341,9 @@
       if (done) return;
       done = true;
       K.offFrame(swayFn);
+      removeEventListener('pointermove', moveDrag);
+      removeEventListener('pointerup', endDrag);
+      removeEventListener('pointercancel', endDrag);
       removeEventListener('keydown', keyDown);
       removeEventListener('keyup', keyUp);
       knobEl.style.transform = 'translate(0px, -14px) scale(0.92)';
@@ -1707,9 +1743,17 @@
 
       var rows = K.el('div', 'rows');
       var again = K.el('button', 'btn green', '↻ Play again');
-      again.onclick = function () { location.reload(); };
+      again.onclick = function () { location.href = location.pathname + location.search; };
       var back = K.el('button', 'btn soft', '🏠 Back to games');
-      back.onclick = function () { location.href = '../index.html'; };
+      back.onclick = function () {
+        try {
+          if (window.parent && window.parent !== window && window.parent.ClassroomHub && typeof window.parent.ClassroomHub.closeOverlay === 'function') {
+            window.parent.ClassroomHub.closeOverlay();
+            return;
+          }
+        } catch (e) {}
+        location.href = K.island ? K.island.backHref() : '../index.html';
+      };
       rows.appendChild(again);
       rows.appendChild(back);
       box.appendChild(rows);

@@ -1633,10 +1633,10 @@
       E3D.Audio.ratchetTick(0.4);
     });
 
-    zone.addEventListener('pointermove', function (ev) {
+    function onMove(ev) {
       if (!dragging || ev.pointerId !== pId) return;
       applyDrag(ev.clientX, ev.clientY);
-    });
+    }
 
     function releaseShot(ev) {
       if (!dragging || (ev && ev.pointerId !== pId)) return;
@@ -1652,13 +1652,17 @@
       onFired();
     }
 
-    zone.addEventListener('pointerup', releaseShot);
-    zone.addEventListener('pointercancel', function () {
+    function cancelDrag(ev) {
+      if (!dragging || (ev && ev.pointerId !== pId)) return;
       dragging = false;
       GQC.Juice.setPullTension(rig.yawGroup, 0);
       slingRingEl.style.display = 'none';
       slingKnobEl.style.display = 'none';
-    });
+    }
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', releaseShot);
+    window.addEventListener('pointercancel', cancelDrag);
 
     function onKey(ev) {
       if (STATE.phase !== 'aim') return;
@@ -1671,6 +1675,9 @@
     window.addEventListener('keydown', onKey);
 
     function cleanup() {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', releaseShot);
+      window.removeEventListener('pointercancel', cancelDrag);
       window.removeEventListener('keydown', onKey);
       slingRingEl.style.display = 'none';
       slingKnobEl.style.display = 'none';
@@ -2062,6 +2069,17 @@
       launchCinemaShot(rig, team);
     });
 
+    var fireBtn = K.el('button', 'cn-ammo-chip on', '🚀 FIRE!');
+    fireBtn.type = 'button';
+    fireBtn.style.cssText = 'background:#2fc58a;border-color:#8ee4c2;border-bottom-color:#158055;color:#fff;';
+    fireBtn.onclick = function () {
+      if (STATE.phase !== 'aim') return;
+      cleanupAim();
+      aimHud.remove();
+      launchCinemaShot(rig, team);
+    };
+    aimHud.appendChild(fireBtn);
+
     if (K.DEMO || (STATE.context !== 'solo' && K.isAI && K.isAI(team))) {
       K.after(K.DEMO ? 1.3 : 1.05, function () {
         if (STATE.phase !== 'aim') return;
@@ -2117,6 +2135,10 @@
       K.cam.follow = null;
       window.removeEventListener('pointerdown', onMidAirWindowTap);
       if (flightTapBtn) { flightTapBtn.remove(); flightTapBtn = null; }
+      while (activeProjectiles.length) {
+        var remP = activeProjectiles.pop();
+        if (remP && remP.rec && physStage) physStage.hideRecord(remP.rec);
+      }
 
       STATE.turnIdx = (STATE.turnIdx + 1) % STATE.teams.length;
       var wrappedRound = STATE.turnIdx === 0;
@@ -2392,6 +2414,18 @@
         continue;
       }
       var ptr = pr.rec.body.translation();
+      pr.age = (pr.age || 0) + dt;
+      if (pr.ammoKey === 'bomb' && !pr.rec.data.detonated && pr.age > 0.85) {
+        var blv = pr.rec.body.linvel();
+        if (Math.hypot(blv.x, blv.y, blv.z) < 1.6) {
+          pr.rec.data.detonated = true;
+          if (flightTapBtn) { flightTapBtn.remove(); flightTapBtn = null; }
+          triggerTntExplosion(new T3.Vector3(ptr.x, ptr.y, ptr.z), pr.teamIdx);
+          physStage.hideRecord(pr.rec);
+          activeProjectiles.splice(pi, 1);
+          continue;
+        }
+      }
       pr.trailTimer += dt;
       if (pr.trailTimer >= 0.075) {
         pr.trailTimer = 0;

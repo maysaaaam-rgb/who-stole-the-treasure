@@ -900,10 +900,14 @@
     var wob = playing ? Math.sin(t * 7.5) * (.012 + pullSurge * .04) : 0;
     var off = worldOffOf(posShow) + wob;
 
-    // 1) Update straight braided rope FIRST so hands lock onto its exact centerline
-    var curve = ropeCurve(off, tension, t);
-    rope.geometry.dispose();
-    rope.geometry = new T3.TubeGeometry(curve, 64, ROPE_R, 10, false);
+    // 1) Update straight braided rope FIRST so hands lock onto its exact centerline (cached when settled to avoid 60fps TubeGeometry churn!)
+    if (rope.userData._lo === undefined || Math.abs(off - rope.userData._lo) > 0.002 || Math.abs(tension - rope.userData._lt) > 0.004 || pullSurge > 0.01) {
+      rope.userData._lo = off;
+      rope.userData._lt = tension;
+      var curve = ropeCurve(off, tension, t);
+      rope.geometry.dispose();
+      rope.geometry = new T3.TubeGeometry(curve, 56, ROPE_R, 10, false);
+    }
     var midPt = ropePointAtX(off, off, tension, t);
     ribbon.position.copy(midPt);
 
@@ -1204,17 +1208,22 @@
       roundName(matchNo) + ' · ' + qLeft + ' Qs left · (' + stepsLeftL + ' ↔ ' + stepsLeftR + ' steps)';
   }
 
-  function updateTurnUI(sd) {
+  function updateTurnUI(sd, customAction) {
     if (!turnBannerEl) return;
     if (!sd) {
       turnBannerEl.style.display = 'none';
       return;
     }
+    var msg = customAction || (
+      phase === 'heave' ? 'TAP FAST to charge 💥 MEGA HEAVE!' :
+      phase === 'pull'  ? 'HEAVE… HO! Pulling the rope!' :
+      'Answer right for a BIG PULL!'
+    );
     turnBannerEl.style.display = 'inline-flex';
     turnBannerEl.style.setProperty('--c', sd.team.c);
     turnBannerEl.innerHTML =
       '<span class="tg-turn-dot"></span>' +
-      '<span>🪢 Team ' + sd.team.name + '\'s Turn · Answer right for a BIG PULL!</span>';
+      '<span>🪢 Team ' + sd.team.name + ' · ' + msg + '</span>';
   }
 
   function updateLiveBracketUI() {
@@ -1555,11 +1564,12 @@
               sides.forEach(function (sObj) {
                 sObj.crew.kids.forEach(function (ch) { if (!ch.inMud) { ch.tugMode = 'strain'; ch.tugModeT = 0; } });
               });
-              promptHeaveBoost(sd, function (isMega) {
-                pull(sd, other, isMega ? STRONG * 1.5 : STRONG, true, isMega);
+              promptHeaveBoost(sd, function (boostMult, isMega) {
+                pull(sd, other, STRONG * boostMult, true, isMega);
                 refreshMeter(MAX_Q - asked);
                 turnSide = 1 - turnSide;
-                K.after(2.95, turn);
+                var willWin = Math.abs(clamp(pos, -WIN, WIN)) >= WIN - 1e-6;
+                K.after(willWin ? 2.05 : 2.35, turn);
               });
             } else {
               K.sfx('wrong');
@@ -1567,7 +1577,8 @@
               pull(other, sd, SMALL, false, false);
               refreshMeter(MAX_Q - asked);
               turnSide = 1 - turnSide;
-              K.after(2.45, turn);
+              var oppWin = Math.abs(clamp(pos, -WIN, WIN)) >= WIN - 1e-6;
+              K.after(oppWin ? 1.95 : 2.15, turn);
             }
           }
         });
@@ -1576,7 +1587,7 @@
     if (!opts.noAutoTurn) K.after(1.4, turn);
   }
 
-  // Interactive 2-second "TAP TO HEAVE!" power mash burst for Mega Heave (+1.5 steps)!
+  // Interactive 1.65-second "TAP TO HEAVE!" power mash burst (proportional +10% per tap up to 1.5x Mega Heave!)
   function promptHeaveBoost(sd, onDone) {
     phase = 'heave';
     window.__k3phase = 'heave';
@@ -1586,45 +1597,71 @@
     bar.style.setProperty('--c', sd.team.c);
     var left = K.el('div', 'tg-heave-left');
     left.innerHTML = '<div class="tg-heave-lbl">🪢 TAP FAST to charge 💥 MEGA HEAVE!</div>' +
-      '<div class="tg-heave-track"><div class="tg-heave-fill"></div></div>';
+      '<div class="tg-heave-track"><div class="tg-heave-fill"></div><div class="tg-heave-timer"></div></div>';
+    var lblEl = left.querySelector('.tg-heave-lbl');
     var fill = left.querySelector('.tg-heave-fill');
+    var timerEl = left.querySelector('.tg-heave-timer');
     var btn = K.el('button', 'btn green', '🪢 HEAVE!');
     bar.appendChild(left);
     bar.appendChild(btn);
 
-    var taps = 0, TARGET_TAPS = 5, done = false;
+    var taps = 0, TARGET_TAPS = 5, done = false, mountedAt = performance.now();
+    var WINDOW_SEC = 1.65, tStart = K.now, wallTimer = null;
+    var tickFn = K.onFrame(function () {
+      var rem = Math.max(0, 1 - (K.now - tStart) / WINDOW_SEC);
+      if (timerEl) timerEl.style.transform = 'scaleX(' + rem.toFixed(3) + ')';
+    });
     function finishHeave() {
       if (done) return;
       done = true;
+      if (wallTimer) clearTimeout(wallTimer);
+      K.offFrame(tickFn);
       removeEventListener('keydown', onKey);
-      K.renderer.domElement.removeEventListener('pointerdown', pump);
+      K.renderer.domElement.removeEventListener('pointerdown', onCanvasPump);
       bar.remove();
-      onDone(taps >= TARGET_TAPS);
+      var isMega = taps >= TARGET_TAPS;
+      var boostMult = isMega ? 1.5 : (1 + Math.min(4, taps) * 0.10);
+      onDone(boostMult, isMega);
     }
-    function pump() {
+    function pump(fromAuto) {
       if (done) return;
+      if (!fromAuto && performance.now() - mountedAt < 140) return;
       taps++;
       pullSurge = Math.min(1, pullSurge + .45);
       K.sfx('whoosh');
       K.fx.burst(V(worldOffOf(posShow), ROPE_Y, 0), 6, { color: [sd.team.hex, 0xffd84a], speed: 3, size: .09, life: .32 });
       fill.style.width = Math.min(100, (taps / TARGET_TAPS) * 100) + '%';
+      if (lblEl) lblEl.textContent = taps >= TARGET_TAPS ? '💥 MEGA HEAVE READY!' : ('🪢 Power ' + taps + '/' + TARGET_TAPS + ' — KEEP TAPPING!');
       if (taps >= TARGET_TAPS) finishHeave();
     }
+    function onCanvasPump(ev) {
+      if (ev && ev.target !== K.renderer.domElement) return;
+      pump(false);
+    }
     function onKey(e) {
-      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pump(); }
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pump(false); }
     }
 
-    btn.onclick = pump;
+    bar.addEventListener('pointerdown', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      pump(false);
+    });
+    btn.onclick = function (ev) {
+      if (ev) ev.stopPropagation();
+      pump(false);
+    };
     addEventListener('keydown', onKey);
-    K.renderer.domElement.addEventListener('pointerdown', pump);
+    K.renderer.domElement.addEventListener('pointerdown', onCanvasPump);
     if (K.DEMO || (K.isAI && K.isAI(sd.team))) {
-      K.after(.22, pump);
-      K.after(.44, pump);
-      K.after(.66, pump);
-      if (Math.random() < .55) { K.after(.82, pump); K.after(.98, pump); }
-      K.after(1.08, finishHeave);
+      K.after(.20, function () { pump(true); });
+      K.after(.40, function () { pump(true); });
+      K.after(.60, function () { pump(true); });
+      if (Math.random() < .55) { K.after(.76, function () { pump(true); }); K.after(.92, function () { pump(true); }); }
+      K.after(1.02, finishHeave);
     } else {
-      K.after(2.0, finishHeave);
+      K.after(WINDOW_SEC, finishHeave);
+      wallTimer = setTimeout(finishHeave, 2200);
     }
   }
 
@@ -1936,7 +1973,15 @@
       var again = K.el('button', 'btn green', '↻ Play again');
       again.onclick = function () { location.href = location.pathname + (nTeams !== 4 ? '?teams=' + nTeams : ''); };
       var back = K.el('button', 'btn soft', '🏠 Back to games');
-      back.onclick = function () { location.href = '../index.html'; };
+      back.onclick = function () {
+        try {
+          if (window.parent && window.parent !== window && window.parent.ClassroomHub && typeof window.parent.ClassroomHub.closeOverlay === 'function') {
+            window.parent.ClassroomHub.closeOverlay();
+            return;
+          }
+        } catch (e) {}
+        location.href = K.island ? K.island.backHref() : '../index.html';
+      };
       rows.appendChild(again);
       rows.appendChild(back);
       box.appendChild(rows);

@@ -1299,9 +1299,17 @@
 
       var rows = K.el('div', 'rows');
       var again = K.el('button', 'btn green', '↻ Play again');
-      again.onclick = function () { location.href = location.pathname + (MODE === 'keepgive' ? '?mode=keepgive' : ''); };
+      again.onclick = function () { location.href = location.pathname + (location.search || (MODE === 'keepgive' ? '?mode=keepgive' : '')); };
       var back = K.el('button', 'btn soft', '🏠 Back to games');
-      back.onclick = function () { location.href = '../index.html'; };
+      back.onclick = function () {
+        try {
+          if (window.parent && window.parent !== window && window.parent.ClassroomHub && typeof window.parent.ClassroomHub.closeOverlay === 'function') {
+            window.parent.ClassroomHub.closeOverlay();
+            return;
+          }
+        } catch (e) {}
+        location.href = K.island ? K.island.backHref() : '../index.html';
+      };
       rows.appendChild(again);
       rows.appendChild(back);
       box.appendChild(rows);
