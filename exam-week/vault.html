@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Vault Test · Smart Board</title>
+<link rel="icon" href="data:,">
+<style>
+  /* Ship Week Vault Test on the smart board (no printing). Lantern identity: parchment, gold, ink, sea teal, coral. */
+  :root { --ink:#3B2A1A; --ink2:#5A4330; --muted:#7A6248; --card:#FFF8E8; --cream:#FBEFD6; --line:#DCC596; --gold:#C99A3B; --goldbtn:#F4B860; --golddark:#8A5A1E;
+          --teal:#1F8A8A; --tealdark:#0F5257; --coral:#F08A5D; --coraldark:#A9502A; --spring:cubic-bezier(.175,.885,.32,1.275); }
+  * { box-sizing:border-box; margin:0; }
+  html,body { height:100%; }
+  body { font-family:"Fredoka","Baloo 2","Comic Sans MS","Chalkboard SE","Trebuchet MS",system-ui,sans-serif; color:var(--ink); overflow:hidden;
+         background:linear-gradient(180deg,#BFE3DD 0%,#F7C59F 62%,#FCD6A8 100%); display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:1vw; padding:1.2vh 1.6vw; }
+  .ttl { font-size:clamp(20px,3.2vh,36px); font-weight:800; flex:1; }
+  .ttl small { display:block; font-size:.55em; color:var(--ink2); font-weight:700; }
+  .pill { font-weight:800; font-size:clamp(18px,2.8vh,32px); background:var(--card); border:3px solid var(--gold); border-radius:99px; padding:.3vh 1.4vw; white-space:nowrap; }
+  #timer.low { background:#FFE7DC; border-color:var(--coral); color:var(--coraldark); }
+  .btn { font:inherit; font-weight:800; font-size:clamp(18px,2.8vh,32px); min-height:56px; color:var(--ink); background:var(--card); border:3px solid var(--gold);
+         border-bottom:7px solid var(--golddark); border-radius:2.2vh; padding:.5vh 1.6vw; cursor:pointer; white-space:nowrap; transition:transform .12s var(--spring),border-bottom-width .12s; }
+  .btn:active { transform:translateY(4px); border-bottom-width:3px; }
+  .btn.main { background:var(--goldbtn); border-color:var(--golddark); }
+  .btn.teal { background:var(--teal); color:#fff; border-color:var(--tealdark); }
+  .btn[hidden] { display:none; }
+  main { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:0 2vw; }
+  .card { background:var(--card); border:4px solid var(--gold); border-radius:3vh; box-shadow:0 18px 36px -14px rgba(59,42,26,.45); }
+  .q { width:min(1500px,96vw); max-height:100%; overflow:auto; padding:2.4vh 2.6vw; display:flex; flex-direction:column; gap:2vh; align-items:center; text-align:center; animation:pop .4s var(--spring); }
+  @keyframes pop { from { transform:scale(.94); opacity:0; } }
+  .part { font-size:clamp(18px,2.6vh,30px); font-weight:800; color:var(--teal); text-transform:uppercase; letter-spacing:.04em; }
+  .num { display:inline-flex; align-items:center; justify-content:center; min-width:1.8em; height:1.8em; border-radius:50%; background:var(--goldbtn); border:3px solid var(--golddark); margin-right:.4em; }
+  .ask { font-size:clamp(26px,5vh,60px); font-weight:800; line-height:1.15; }
+  .sub { font-size:clamp(18px,2.8vh,32px); color:var(--ink2); font-weight:600; }
+  .pics { display:flex; gap:2vw; justify-content:center; flex-wrap:wrap; }
+  .pic { width:clamp(150px,26vh,300px); display:flex; flex-direction:column; align-items:center; gap:1vh; }
+  .pic .img { width:100%; aspect-ratio:1; border-radius:2.4vh; background:#fff center/contain no-repeat; border:4px solid var(--line); }
+  .pic b { font-size:clamp(26px,4.4vh,52px); width:1.6em; height:1.6em; border-radius:50%; background:var(--teal); color:#fff; display:flex; align-items:center; justify-content:center; }
+  .big { width:clamp(200px,34vh,400px); aspect-ratio:1; border-radius:2.6vh; background:#fff center/contain no-repeat; border:4px solid var(--line); }
+  .gapword { font-size:clamp(44px,10vh,120px); font-weight:800; letter-spacing:.14em; }
+  .choice { display:inline-block; background:#E3F1EE; border:3px solid var(--teal); border-radius:1.4vh; padding:0 .4em; margin:0 .15em; }
+  .tiles { display:flex; gap:1vw; flex-wrap:wrap; justify-content:center; }
+  .tiles span { font-size:clamp(26px,4.6vh,54px); font-weight:800; background:#FFF3C4; border:3px solid var(--gold); border-bottom-width:7px; border-radius:1.8vh; padding:.4vh 1.2vw; }
+  .text { text-align:left; font-size:clamp(22px,3.6vh,42px); line-height:1.45; background:#fff; border:3px solid var(--line); border-radius:2vh; padding:1.6vh 2vw; max-width:1300px; }
+  .tf { font-size:clamp(24px,4vh,48px); font-weight:800; }
+  .rule { font-size:clamp(18px,2.6vh,30px); font-weight:700; color:var(--ink2); background:#FFF3C4; border:3px solid var(--gold); border-radius:2vh; padding:1vh 1.6vw; }
+  .ans { width:min(1500px,96vw); max-height:100%; overflow:auto; padding:2vh 2vw; }
+  .ans h2 { font-size:clamp(24px,4vh,46px); margin-bottom:1vh; }
+  .ans ol { columns:2; column-gap:3vw; font-size:clamp(18px,2.7vh,32px); font-weight:700; padding-left:1.4em; }
+  .ans li { break-inside:avoid; margin-bottom:.6vh; }
+  .ans li span { color:var(--muted); font-weight:600; font-size:.8em; }
+  footer { display:flex; gap:1vw; justify-content:center; align-items:center; padding:1.2vh 1.6vw 2vh; }
+  .dots { display:flex; gap:.5vw; flex-wrap:wrap; justify-content:center; max-width:40vw; }
+  .dots i { width:1.6vh; height:1.6vh; border-radius:50%; background:#E9D9B6; border:.3vh solid var(--line); }
+  .dots i.on { background:var(--goldbtn); border-color:var(--golddark); }
+  @media (max-aspect-ratio: 1/1) { .ans ol { columns:1; } footer { flex-wrap:wrap; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="ttl">🔒 The Vault Test <small id="sub">Grade 3 · practice exam on the board · answers in your notebook</small></div>
+  <span class="pill" id="timer">18:00</span>
+  <button class="btn" id="grBtn" title="Change grade">Grade 3</button>
+</header>
+<main id="stage"></main>
+<footer>
+  <button class="btn" id="back">◀ Back</button>
+  <button class="btn teal" id="again" hidden>🔊 Listen again</button>
+  <div class="dots" id="dots"></div>
+  <button class="btn main" id="next">Start ▶</button>
+</footer>
+
+<script>
+/* Question kinds: listenPic (hear a sentence, choose a, b or c), listenGap (hear it, write the missing word), picWord (write the word),
+   letters (missing letters), circle (choose the right word), order (put the words in order), answer (full sentence),
+   tf (True or False about the text), write (2 sentences about a picture). Every word comes from the Ship Week word list. */
+var VAULT = {
+  3: {
+    text: 'Hi! I am Leo. Yesterday I went to the museum with my classmates. I saw a big painting of a mountain. Then we went to the library. My favourite subject is Music. My birthday is in winter.',
+    qs: [
+      { p: 'A', k: 'listenPic', say: 'The ice was thin, so it cracked.', pics: ['ice', 'mirror', 'festival'], a: 'a) ice' },
+      { p: 'A', k: 'listenPic', say: 'Yesterday I went to the library.', pics: ['museum', 'desk', 'library'], a: 'c) library' },
+      { p: 'A', k: 'listenGap', say: 'We pick apples at the harvest festival.', show: 'We pick apples at the harvest ______ .', a: 'festival' },
+      { p: 'B', k: 'picWord', pic: 'machine', a: 'machine' },
+      { p: 'B', k: 'picWord', pic: 'nurse', a: 'nurse' },
+      { p: 'B', k: 'letters', word: 'problem', show: 'pr _ bl _ m', a: 'problem' },
+      { p: 'B', k: 'letters', word: 'thankful', show: 'th _ nkf _ l', a: 'thankful' },
+      { p: 'C', k: 'circle', pre: 'Yesterday I', opts: ['go', 'went'], post: 'to the museum.', a: 'went' },
+      { p: 'C', k: 'circle', pre: 'The ice was thin,', opts: ['so', 'but'], post: 'it cracked.', a: 'so' },
+      { p: 'D', k: 'order', words: ['painting', 'stole', 'A man', 'the'], a: 'A man stole the painting.' },
+      { p: 'D', k: 'order', words: ['for', 'my family', 'I am', 'thankful'], a: 'I am thankful for my family.' },
+      { p: 'D', k: 'answer', ask: "When's your birthday?", a: 'My birthday is in … . (full sentence = 3 points)', pts: 3 },
+      { p: 'E', k: 'tf', s: 'Leo went to the museum.', a: 'True' },
+      { p: 'E', k: 'tf', s: 'Leo saw a painting of the sea.', a: 'False (a mountain)' },
+      { p: 'E', k: 'tf', s: "Leo's favourite subject is Maths.", a: 'False (Music)' },
+      { p: 'F', k: 'write', pic: 'festival', a: 'Two full sentences, e.g. "There is a big festival. People are happy." (3 points)', pts: 3 }
+    ]
+  },
+  4: {
+    text: 'Hi! I am Mia. I am from Germany. I am German. On Monday I go to the market with my dad. We buy fruit with coins. On Friday I play basketball. Our coach is very kind. I can score a basket!',
+    qs: [
+      { p: 'A', k: 'listenPic', say: 'A drum is very loud.', pics: ['quiet', 'loud', 'window'], a: 'b) loud' },
+      { p: 'A', k: 'listenPic', say: 'We buy fruit at the market.', pics: ['market', 'court', 'shelves'], a: 'a) market' },
+      { p: 'A', k: 'listenGap', say: 'Bears sleep in winter so they can survive.', show: 'Bears sleep in winter so they can ______ .', a: 'survive' },
+      { p: 'B', k: 'picWord', pic: 'coins', a: 'coins' },
+      { p: 'B', k: 'picWord', pic: 'rabbit', a: 'rabbit' },
+      { p: 'B', k: 'letters', word: 'hibernate', show: 'h _ b _ rn _ t _', a: 'hibernate' },
+      { p: 'B', k: 'letters', word: 'noise', show: 'n _ _ se', a: 'noise' },
+      { p: 'C', k: 'circle', pre: 'Alice', opts: ['fall', 'fell'], post: 'down the rabbit hole.', a: 'fell' },
+      { p: 'C', k: 'circle', pre: 'Paper money is', opts: ['easy', 'easier'], post: 'to carry than coins.', a: 'easier' },
+      { p: 'D', k: 'order', words: ['happy', 'is', 'The coach'], a: 'The coach is happy.' },
+      { p: 'D', k: 'order', words: ['Japan', 'from', "I'm"], a: "I'm from Japan." },
+      { p: 'D', k: 'answer', ask: 'Why do bears sleep in winter?', a: 'Bears sleep in winter so they can survive. (full sentence = 3 points)', pts: 3 },
+      { p: 'E', k: 'tf', s: 'Mia is German.', a: 'True' },
+      { p: 'E', k: 'tf', s: 'Mia buys fruit with paper money.', a: 'False (coins)' },
+      { p: 'E', k: 'tf', s: 'Mia plays basketball on Friday.', a: 'True' },
+      { p: 'F', k: 'write', pic: 'team', a: 'Two full sentences, e.g. "The team is happy. They can score a basket." (3 points)', pts: 3 }
+    ]
+  }
+};
+var PART = { A: 'Part A · Listening', B: 'Part B · Words', C: 'Part C · Grammar', D: 'Part D · Sentences', E: 'Part E · Reading', F: 'Part F · Writing' };
+
+var g = (location.search.match(/grade=([34])/) || [])[1] || '3', i = -1, ended = false, timerId = null, left = 18 * 60, started = false;
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function img(w) { return 'media/words/' + w.replace(/\s+/g, '-').toLowerCase() + '.webp'; }
+function shuffle(a) { a = a.slice(); for (var k = a.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)), t = a[k]; a[k] = a[j]; a[j] = t; } return a; }
+function mixed(w) { for (var t = 0; t < 8; t++) { var m = shuffle(w); if (m.join('|') !== w.join('|') && !/^[A-Z]/.test(m[0])) return m; } return w.slice().reverse(); }
+function total() { return VAULT[g].qs.reduce(function (s, q) { return s + (q.pts || 1); }, 0); }
+
+/* voice: narration only, calibrated (AGENTS.md 1.3); starts after the teacher's first tap */
+function speak(t, twice) {
+  if (!('speechSynthesis' in window)) return; speechSynthesis.cancel();
+  var one = function () { var u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 0.85; u.pitch = 1.05; return u; };
+  speechSynthesis.speak(one());
+  if (twice) setTimeout(function () { speechSynthesis.speak(one()); }, 400);
+}
+function bell() { try { var e = window.soundEngine; if (e && e.playClue) { e.playClue(); return; } var ac = new (window.AudioContext || window.webkitAudioContext)(); [523.25, 659.25, 783.99].forEach(function (f, k) { var o = ac.createOscillator(), gn = ac.createGain(); o.frequency.value = f; o.type = 'sine'; var t = ac.currentTime + k * .15; gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(.15, t + .02); gn.gain.exponentialRampToValueAtTime(.0001, t + 1.2); o.connect(gn); gn.connect(ac.destination); o.start(t); o.stop(t + 1.3); }); } catch (e) {} }
+
+function fmt(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+function tick() { left = Math.max(0, left - 1); $('timer').textContent = fmt(left); $('timer').classList.toggle('low', left <= 120); if (!left) { clearInterval(timerId); bell(); } }
+
+function intro() {
+  return '<div class="q card"><div class="part">Practice exam · ' + VAULT[g].qs.length + ' questions · ' + total() + ' points</div>' +
+    '<div class="ask">Open your notebook.<br>Write the numbers 1 to ' + VAULT[g].qs.length + '.</div>' +
+    '<div class="rule">Read every question two times · Take the words from the question · Capital letter and full stop</div>' +
+    '<div class="sub">The board reads the listening questions two times. Write only the answer next to the number.</div></div>';
+}
+function render() {
+  var qs = VAULT[g].qs, h;
+  if (i < 0) h = intro();
+  else if (ended) h = answers();
+  else {
+    var q = qs[i], n = i + 1, head = '<div class="part">' + PART[q.p] + '</div>';
+    if (q.k === 'listenPic') h = head + '<div class="ask"><span class="num">' + n + '</span>Listen. Write a, b or c.</div><div class="pics">' + q.pics.map(function (w, k) { return '<div class="pic"><div class="img" style="background-image:url(' + img(w) + ')"></div><b>' + 'abc'.charAt(k) + '</b></div>'; }).join('') + '</div>';
+    else if (q.k === 'listenGap') h = head + '<div class="ask"><span class="num">' + n + '</span>Listen. Write the missing word.</div><div class="text" style="text-align:center">' + esc(q.show) + '</div>';
+    else if (q.k === 'picWord') h = head + '<div class="ask"><span class="num">' + n + '</span>Look and write the word.</div><div class="big" style="background-image:url(' + img(q.pic) + ')"></div>';
+    else if (q.k === 'letters') h = head + '<div class="ask"><span class="num">' + n + '</span>Write the whole word.</div><div class="gapword">' + esc(q.show) + '</div><div class="sub">Inky ate some letters!</div>';
+    else if (q.k === 'circle') h = head + '<div class="ask"><span class="num">' + n + '</span>Write the right word.</div><div class="text" style="text-align:center">' + esc(q.pre) + ' ( ' + q.opts.map(function (o) { return '<span class="choice">' + esc(o) + '</span>'; }).join(' / ') + ' ) ' + esc(q.post) + '</div>';
+    else if (q.k === 'order') h = head + '<div class="ask"><span class="num">' + n + '</span>Put the words in order. Write the sentence.</div><div class="tiles">' + mixed(q.words).map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</div><div class="sub">Capital letter at the start · full stop at the end</div>';
+    else if (q.k === 'answer') h = head + '<div class="ask"><span class="num">' + n + '</span>Answer in a FULL sentence.</div><div class="text" style="text-align:center">' + esc(q.ask) + '</div><div class="rule">One word = 1 point · full sentence = 3 points</div>';
+    else if (q.k === 'tf') h = head + '<div class="text">' + esc(VAULT[g].text) + '</div><div class="ask"><span class="num">' + n + '</span>True or False?</div><div class="tf">' + esc(q.s) + '</div>';
+    else if (q.k === 'write') h = head + '<div class="ask"><span class="num">' + n + '</span>Look at the picture. Write 2 sentences.</div><div class="big" style="background-image:url(' + img(q.pic) + ')"></div>';
+    h = '<div class="q card">' + h + '</div>';
+  }
+  $('stage').innerHTML = h;
+  var q2 = (!ended && i >= 0) ? qs[i] : null, listen = q2 && /^listen/.test(q2.k);
+  $('again').hidden = !listen;
+  $('back').style.visibility = i < 0 ? 'hidden' : 'visible';
+  $('next').textContent = i < 0 ? 'Start ▶' : ended ? '↺ Start again' : (i === qs.length - 1 ? '🔓 Answers' : 'Next ▶');
+  $('dots').innerHTML = ended ? '' : qs.map(function (x, k) { return '<i class="' + (k <= i ? 'on' : '') + '"></i>'; }).join('');
+  if (listen) setTimeout(function () { speak(q2.say, true); }, 500);
+  else if (q2 && q2.k === 'answer') setTimeout(function () { speak(q2.ask); }, 400);
+}
+function answers() {
+  var qs = VAULT[g].qs;
+  return '<div class="ans card"><h2>🔓 Answers · swap notebooks and mark with a red pen (' + total() + ' points)</h2><ol>' +
+    qs.map(function (q) { return '<li>' + esc(q.a) + ' <span>' + PART[q.p].replace('Part ', '') + '</span></li>'; }).join('') + '</ol>' +
+    '<div class="rule" style="margin-top:1.4vh">Circle your 3 most-missed words. They go on your snowball!</div></div>';
+}
+$('next').onclick = function () {
+  if (!started) { started = true; timerId = setInterval(tick, 1000); }
+  if (ended) { ended = false; i = -1; left = 18 * 60; $('timer').textContent = fmt(left); clearInterval(timerId); started = false; render(); return; }
+  if (i === VAULT[g].qs.length - 1) { ended = true; if ('speechSynthesis' in window) speechSynthesis.cancel(); render(); return; }
+  i++; render();
+};
+$('back').onclick = function () { if (ended) { ended = false; render(); return; } if (i >= 0) { i--; render(); } };
+$('again').onclick = function () { var q = VAULT[g].qs[i]; if (q && q.say) speak(q.say, true); };
+$('grBtn').onclick = function () { g = g === '3' ? '4' : '3'; i = -1; ended = false; setGrade(); render(); };
+function setGrade() { $('grBtn').textContent = 'Grade ' + g; $('sub').textContent = 'Grade ' + g + ' · practice exam on the board · answers in your notebook'; }
+document.addEventListener('keydown', function (e) { if (e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'Enter') { e.preventDefault(); $('next').click(); } else if (e.code === 'ArrowLeft') $('back').click(); else if (e.key === 'r' || e.key === 'R') $('again').click(); });
+setGrade(); render();
+</script>
+</body>
+</html>

@@ -115,20 +115,20 @@
       'Work in pairs. Pupil A turns around.',
       'The teacher shows a word to pupil B only. B writes it with a finger on A\'s back, slowly, one letter at a time.',
       'A writes the word on paper. Check together, then swap.'] },
-    runtouch: { name: 'Run & Touch', icon: '🏃', need: 'Picture cards on the 4 walls (🖨️ Printables → Picture cards)', rules: [
-      'Stick 4-6 picture cards on the walls.',
-      'The teacher (or the board 🔊) says a sentence.',
-      'Pupils point to the right picture. One pupil from each team runs and touches it.',
-      'Then everyone writes the missing word on their whiteboard.'] },
-    tiles: { name: 'Letter Tiles Race', icon: '🔤', need: 'One envelope of letter tiles per group (🖨️ Printables → Letter tiles)', rules: [
-      'Groups of 4 get an envelope of letter tiles.',
+    runtouch: { name: 'Tap Race', icon: '🎯', need: 'Nothing to print: the pictures are on the Smart Board (🎯 Tap race)', rules: [
+      'Make 4 teams. Open the Tap race: the pictures are on the board.',
+      'The board says a sentence two times.',
+      'One pupil from each team runs and taps the right picture. First right tap = 1 point.',
+      'Then everyone writes the missing word on their mini whiteboard.'] },
+    tiles: { name: 'Whiteboard Spelling Race', icon: '🔤', need: 'Mini whiteboards and markers (or notebooks)', rules: [
+      'Groups of 4 share one mini whiteboard.',
       'The teacher says a word two times.',
-      'The group builds the word on the table with the tiles and shouts "Ready!".',
+      'The group writes the word, shouts "Ready!" and holds it up on "Show me!".',
       'First correct group = 1 point. Then every pupil copies the word in their notebook.'] },
-    hunt: { name: 'Word Hunt', icon: '🔎', need: 'Picture cards hidden around the room before the lesson', rules: [
-      'Picture cards are hidden around the classroom.',
-      'Pairs find ONE card, go back to their seats and write the word + one full sentence about it.',
-      'Show the teacher, put the card back, find the next one.',
+    hunt: { name: 'Classroom Hunt', icon: '🔎', need: 'Nothing to print: things in the classroom + notebooks', rules: [
+      'Show the hunt list on the board (🔎 Hunt list).',
+      'Pairs find each thing in the classroom (or look out of the window).',
+      'Pairs write the word + one full sentence about it in their notebooks.',
       'Most correct sentences in 6 minutes wins.'] },
     potato: { name: 'Hot Potato Questions', icon: '🥔', need: 'A soft ball (or a rolled-up paper ball)', rules: [
       'Pupils pass the ball while the board says PASS!',
@@ -136,12 +136,12 @@
       'One word = 1 coin. A full sentence = 3 coins!',
       'The class says "Yes!" or helps to make it a full sentence.'] },
     snowball: { name: 'Snowball Fix', icon: '❄️', need: 'Paper', rules: [
-      'Each pupil writes 1 word they got wrong in the Vault Test, spelled right, and 1 full sentence with it.',
+      'Each pupil writes 1 word they got wrong in the Vault Test, spelled right, and 1 full sentence with it, on a piece of notebook paper.',
       'Crumple the paper into a snowball. On "Go!", throw it gently to the middle!',
       'Everyone picks up one snowball, reads it, and checks the spelling with a partner.',
       'Read the best sentences out loud.'] },
-    flags: { name: 'Flags Walk', icon: '🌍', need: 'Country cards and nationality cards (write them on paper: Turkey / Turkish …)', rules: [
-      'Half the class gets a country card, half gets a nationality card.',
+    flags: { name: 'Flags Walk', icon: '🌍', need: 'A small piece of notebook paper for each pupil (nothing to print)', rules: [
+      'Show the flags on the board. Half the class writes a country, half writes a nationality, on a small piece of notebook paper.',
       'Walk and ask: "Where are you from?" Answer: "I\'m from Japan."',
       'Find your partner: "I\'m Japanese!" Sit down together.',
       'Pairs write their two sentences.'] },
@@ -171,8 +171,8 @@
   function vault(g) {
     return { title: 'The Vault Test (practice exam)', kase: 'The Vault Test', unit: 'all', pages: 'Units 1–5 + MEB', steps: [
       { k: 'check', mode: 'board', icon: '📝', name: 'Word Check again', min: 5, words: 'CHECK', do: 'The same 10 words as in Lesson 1. Pupils compare with their first paper.', out: 'Each pupil sees their own progress.' },
-      { k: 'exam', mode: 'paper', icon: '🔒', name: 'Vault Test · short practice paper', min: 18, do: 'Hand out the short practice paper (parts A-F, same layout as the exam). Read the listening part aloud. Start the timer.', out: 'Pupils know every question type before the exam.' },
-      { k: 'tips', mode: 'hands', icon: '✅', name: 'Teacher for a minute (swap and mark)', min: 5, do: 'Pupils swap papers and mark with a red pen like a teacher. Each pupil circles their 3 most-missed words.', out: 'Each pupil knows their 3 weak items.' },
+      { k: 'game', mode: 'board', icon: '🔒', name: 'Vault Test on the board', min: 18, game: { label: 'Vault Test (Grade ' + g + ')', url: 'exam-week/vault.html?grade=' + g }, do: 'Pupils write 1-16 in their notebooks. The questions come one by one on the board (parts A-F, same layout as the exam); the board reads the listening two times.', out: 'Pupils know every question type before the exam.' },
+      { k: 'tips', mode: 'hands', icon: '✅', name: 'Teacher for a minute (swap and mark)', min: 5, do: 'Open the answers at the end of the Vault Test. Pupils swap notebooks and mark with a red pen like a teacher. Each pupil circles their 3 most-missed words.', out: 'Each pupil knows their 3 weak items.' },
       hands('snowball', 7, { do: 'Each pupil writes one wrong word spelled right + one sentence, then the snowball fight!', out: 'Pupils fix their own mistakes and read sentences with a partner.' })
     ] };
   }
@@ -182,7 +182,7 @@
       hands('potato', 8, { questions: QUESTIONS[g], do: 'Pass the ball while the board says PASS. STOP: answer the question in a full sentence.', out: 'Pupils answer exam questions in full sentences.' }),
       { k: 'game', mode: 'board', icon: '✍️', name: 'Spelling Challenge on the Smart Board', min: 7, game: { label: 'Smart Board · Spelling challenge', url: 'smart-board/index.html' }, do: 'Tap "Spelling challenge". Two teams: one pupil from each team writes the word on the board with the pen. Use the words from the Vault Test.', out: 'Pupils spell their weak words in front of the class.' },
       hands('interview', 8, { game: { label: 'Speaking pair cards (print)', url: 'speaking-quiz/worksheet.html?grade=' + g }, do: 'Pairs ask and answer the speaking cards in full sentences.', out: 'Every pupil answers 5 questions in full sentences.' }),
-      { k: 'report', mode: 'hands', icon: '📨', name: 'Exam tips + Night Mission 4', min: 4, clue: 'O', tips: true, do: "Read twice. Take the question's words. Capital letter and full stop. Lost a letter earlier? Win it back now, then win the letter O! Give out Night Mission 4.", out: 'Pupils remember 3 checks for the exam.' }
+      { k: 'report', mode: 'hands', icon: '📨', name: 'Exam tips + Night Mission 4', min: 4, clue: 'O', tips: true, do: "Read twice. Take the question's words. Capital letter and full stop. Lost a letter earlier? Win it back now, then win the letter O! Show Night Mission 4 on the board (🌙); pupils copy it into their notebooks.", out: 'Pupils remember 3 checks for the exam.' }
     ] };
   }
   function examDay(g) {
@@ -205,7 +205,7 @@
       hands('mime', 8, { words: ['invent', 'machine', 'problem', 'mirror', 'tidy', 'harvest', 'feast', 'grow', 'pick'], do: 'A pupil acts a Unit 1-2 word, teams write it. Use 🏆 Team scores.', out: 'Pupils spell Unit 1-2 words from a mime.' }),
       { k: 'game', mode: 'board', icon: '🎲', name: 'Bamboozle Unit 1', min: 7, game: { label: 'Bamboozle Unit 1', url: 'bamboozle/index.html?grade=3&unit=1' }, alt: { label: 'Unit 2 Arcade', url: 'unit2-arcade/index.html?grade=3' }, do: 'Teams pick cards. Everyone writes the answer before you reveal it.', out: 'Pupils answer Unit 1 questions in writing.' },
       hands('lineup', 7, { items: ['I am thankful for my family.', 'It cleans the window.', 'There is a big festival.'], do: 'Pupils with word cards line up to make the sentence, then everyone writes it.', out: 'Pupils build and write 3 full sentences.' }),
-      { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 1', min: 5, report: ['invent', 'harvest', 'festival'], frame: 'I am thankful for ______ .', clue: 'H', do: 'Slips: 3 words + 1 sentence. 4 out of 5 slips all correct = the letter H! Give out Night Mission 1.', out: "Pupils know tonight's 5 words." }
+      { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 1', min: 5, report: ['invent', 'harvest', 'festival'], frame: 'I am thankful for ______ .', clue: 'H', do: 'Pupils write 3 words + 1 sentence in their notebooks. Check 5 notebooks: 4 all correct = the letter H! Show Night Mission 1 on the board (🌙); pupils copy it into their notebooks.', out: "Pupils know tonight's 5 words." }
     ] },
     { title: 'Units 3 and 4', kase: 'Case 2 · The Melting Ice + the Museum Robbery', unit: 3, pages: 'GR2 pp. 40–71', steps: [
       hands('backwrite', 5, { words: ['mirror', 'tidy', 'festival', 'feast', 'grow'], do: 'Check the Night Mission seals, then pairs back-write Unit 1-2 words.', out: 'Pupils recall Units 1-2 words a day later.' }),
@@ -216,23 +216,23 @@
         { s: 'The Mona Lisa was in the museum.', gap: 'museum' },
         { s: 'A man stole the painting.', gap: 'painting' },
         { s: 'The mountain was very angry.', gap: 'mountain' }
-      ], do: 'Pictures on the walls. Play a sentence, pupils run and touch, then write the word.', out: 'Pupils hear Unit 3-4 words in sentences and spell them (exam part A).' }),
+      ], do: 'Open the Tap race. Play a sentence, one pupil per team taps the right picture on the board, then everyone writes the word.', out: 'Pupils hear Unit 3-4 words in sentences and spell them (exam part A).' }),
       { k: 'scramble', mode: 'board', icon: '🧩', name: 'Word Order at the board', min: 7, items: ['The ice was thin, so it cracked.', 'In the Arctic there is ice, but here there is grass.', 'A man stole the painting.', 'The mountain is bigger than the house.'], do: 'One pupil from each team taps the words in order on the board. The class says it, then writes it.', out: 'Pupils write full sentences with so, but, a comparative and the past.' },
-      hands('tiles', 5, { words: ['museum', 'stole', 'found', 'change', 'nature', 'protect'], do: 'Say a word, groups build it with letter tiles.', out: 'Pupils spell Unit 3-4 words.' }),
-      { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 2', min: 3, report: ['change', 'museum', 'stole'], frame: 'The ice was thin, so ______ .', clue: 'E', do: '4 out of 5 slips all correct = the letter E! Give out Night Mission 2.', out: "Pupils know tonight's words." }
+      hands('tiles', 5, { words: ['museum', 'stole', 'found', 'change', 'nature', 'protect'], do: 'Say a word two times, groups write it on their mini whiteboard and hold it up.', out: 'Pupils spell Unit 3-4 words.' }),
+      { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 2', min: 3, report: ['change', 'museum', 'stole'], frame: 'The ice was thin, so ______ .', clue: 'E', do: 'Notebooks: 3 words + 1 sentence. Check 5 notebooks: 4 all correct = the letter E! Show Night Mission 2 on the board (🌙); pupils copy it into their notebooks.', out: "Pupils know tonight's words." }
     ] },
     { title: 'Unit 5 + MEB book', kase: 'Case 3 · The Time Capsule + Inky at School', unit: 5, pages: 'GR2 pp. 72–87 + MEB Themes 1–2 (pp. __)', steps: [
       { k: 'game', mode: 'board', icon: '🚂', name: 'Time Train 3D', min: 8, game: { label: 'Time Train 3D', url: 'games/past/index.html' }, alt: { label: 'Time Capsule Mission', url: 'review-g3-time-capsule/index.html' }, do: 'Check the Night Mission seals first. went, saw, was, ran · didn\'t · Did ...? Answers in full sentences.', out: 'Pupils use past forms in questions and answers.' },
       hands('simon', 6, { do: 'Simon says with classroom instructions, then "Where is the nurse? She is in the office."', out: 'Pupils follow and give classroom instructions (MEB).' }),
       { k: 'words', mode: 'board', icon: '🔐', name: "Inky's Letters · Unit 5 + MEB", min: 6, words: ['past', 'went', 'saw', 'memory', 'time capsule', 'nurse', 'library', 'birthday', 'Maths', 'winter'], tip: 'Sound blend: -nt (went). Pupils come and say the missing letters.', do: 'Words with missing letters. Teams take turns to fill a word.', out: 'Pupils spell Unit 5 and MEB words.' },
-      hands('hunt', 8, { words: ['time capsule', 'memory', 'nurse', 'library', 'birthday', 'desk', 'board', 'Music'], do: 'Picture cards hidden in the room. Pairs find one, write the word + a sentence ("I saw a …", "The nurse is in …").', out: 'Pupils write words and full sentences.' }),
+      hands('hunt', 8, { words: ['desk', 'board', 'classmate', 'Maths', 'Music', 'winter'], do: 'Pairs find each thing in the room (a Maths book, something for Music, look out of the window for winter) and write the word + a sentence in their notebooks ("I saw a desk.", "My classmate is …").', out: 'Pupils write words and full sentences.' }),
       { k: 'listen', mode: 'board', icon: '👂', name: 'Listening Post', min: 4, items: [
         { s: 'Yesterday I went to the museum.', gap: 'went' },
         { s: 'The school nurse is in the office.', gap: 'nurse' },
         { s: 'My birthday is in winter.', gap: 'winter' },
         { s: 'We pick apples at the harvest festival.', gap: 'harvest' }
       ], do: 'Play each sentence twice. Pupils write the missing word.', out: 'Pupils practise exam part A2.' },
-      { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 3', min: 3, report: ['went', 'nurse', 'birthday'], frame: 'My birthday is in ______ .', clue: 'R', do: '4 out of 5 slips all correct = the letter R! Give out Night Mission 3.', out: "Pupils know tonight's words." }
+      { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 3', min: 3, report: ['went', 'nurse', 'birthday'], frame: 'My birthday is in ______ .', clue: 'R', do: 'Notebooks: 3 words + 1 sentence. Check 5 notebooks: 4 all correct = the letter R! Show Night Mission 3 on the board (🌙); pupils copy it into their notebooks.', out: "Pupils know tonight's words." }
     ] },
     vault(3),
     fixit(3)
@@ -245,7 +245,7 @@
       hands('mime', 8, { words: ['rabbit', 'fell', 'chased', 'sleepy', 'brain', 'swallow', 'paid', 'grew', 'hibernate'], do: 'A pupil acts a Unit 1-2 word, teams write it. Use 🏆 Team scores.', out: 'Pupils spell Unit 1-2 words from a mime.' }),
       { k: 'game', mode: 'board', icon: '🎲', name: 'Bamboozle Unit 1', min: 7, game: { label: 'Bamboozle Unit 1', url: 'bamboozle/index.html?grade=4&unit=1' }, alt: { label: 'Unit 2 Arcade', url: 'unit2-arcade/index.html?grade=4' }, do: 'Who / Where / Why questions. Everyone writes the answer before you reveal it.', out: 'Pupils answer Unit 1 questions in writing.' },
       hands('lineup', 7, { items: ['Alice was sleepy because the day was hot.', 'Bears sleep in winter so they can survive.', 'The swallow paid him with a seed.'], do: 'Pupils with word cards line up to make the sentence, then everyone writes it.', out: 'Pupils build and write 3 full sentences.' }),
-      { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 1', min: 5, report: ['brain', 'fell', 'survive'], frame: 'Alice fell because ______ .', clue: 'H', do: '4 out of 5 slips all correct = the letter H! Give out Night Mission 1.', out: "Pupils know tonight's 5 words." }
+      { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 1', min: 5, report: ['brain', 'fell', 'survive'], frame: 'Alice fell because ______ .', clue: 'H', do: 'Notebooks: 3 words + 1 sentence. Check 5 notebooks: 4 all correct = the letter H! Show Night Mission 1 on the board (🌙); pupils copy it into their notebooks.', out: "Pupils know tonight's 5 words." }
     ] },
     { title: 'Units 3 and 4', kase: 'Case 2 · The Old Market + the Big Match', unit: 3, pages: 'GR3 pp. 40–71', steps: [
       hands('backwrite', 5, { words: ['fell', 'chased', 'paid', 'grew', 'survive'], do: 'Check the Night Mission seals, then pairs back-write Unit 1-2 words.', out: 'Pupils recall Units 1-2 words a day later.' }),
@@ -256,23 +256,23 @@
         { s: 'People barter for food.', gap: 'barter' },
         { s: 'The coach is happy.', gap: 'coach' },
         { s: 'She can score a basket.', gap: 'score' }
-      ], do: 'Pictures on the walls. Play a sentence, pupils run and touch, then write the word.', out: 'Pupils hear Unit 3-4 words in sentences and spell them (exam part A).' }),
+      ], do: 'Open the Tap race. Play a sentence, one pupil per team taps the right picture on the board, then everyone writes the word.', out: 'Pupils hear Unit 3-4 words in sentences and spell them (exam part A).' }),
       { k: 'scramble', mode: 'board', icon: '🧩', name: 'Word Order at the board', min: 7, items: ['Paper money is easier to carry than coins.', 'People bartered for food.', 'The captain is shooting the ball.', 'We always practise on Monday.'], do: 'One pupil from each team taps the words in order on the board. The class says it, then writes it.', out: 'Pupils write sentences with easier than, the past and the present continuous.' },
-      hands('tiles', 5, { words: ['market', 'money', 'trade', 'team', 'court', 'basket'], do: 'Say a word, groups build it with letter tiles.', out: 'Pupils spell Unit 3-4 words.' }),
-      { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 2', min: 3, report: ['market', 'coins', 'coach'], frame: 'Paper money is easier to carry than ______ .', clue: 'E', do: '4 out of 5 slips all correct = the letter E! Give out Night Mission 2.', out: "Pupils know tonight's words." }
+      hands('tiles', 5, { words: ['market', 'money', 'trade', 'team', 'court', 'basket'], do: 'Say a word two times, groups write it on their mini whiteboard and hold it up.', out: 'Pupils spell Unit 3-4 words.' }),
+      { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 2', min: 3, report: ['market', 'coins', 'coach'], frame: 'Paper money is easier to carry than ______ .', clue: 'E', do: 'Notebooks: 3 words + 1 sentence. Check 5 notebooks: 4 all correct = the letter E! Show Night Mission 2 on the board (🌙); pupils copy it into their notebooks.', out: "Pupils know tonight's words." }
     ] },
     { title: 'Unit 5 + MEB book', kase: 'Case 3 · The Sound Studio + Inky Around the World', unit: 5, pages: 'GR3 pp. 72–87 + MEB Units 1–2 (pp. __)', steps: [
       { k: 'game', mode: 'board', icon: '🦊', name: 'Sound Detectives', min: 8, game: { label: 'Sound Detectives', url: 'review-g4-sound-detectives/index.html' }, alt: { label: 'Foley Studio', url: 'foley-studio/index.html' }, do: 'Check the Night Mission seals first. "It sounds like rain." Answers in full sentences.', out: 'Pupils say what made a sound in a full sentence.' },
       hands('flags', 6, { do: 'Country and nationality cards: find your partner with "Where are you from?"', out: 'Pupils match countries and nationalities in full sentences (MEB).' }),
       { k: 'words', mode: 'board', icon: '🔐', name: "Inky's Letters · Unit 5 + MEB", min: 6, words: ['sound', 'noise', 'loud', 'quiet', 'rhythm', 'window', 'Turkish', 'German', 'Japanese', 'forty'], tip: 'Tricky: ou in sound and loud, oi in noise, the hidden h in rhythm.', do: 'Words with missing letters. Teams take turns to fill a word.', out: 'Pupils spell Unit 5 and MEB words.' },
-      hands('hunt', 8, { words: ['sound', 'noise', 'loud', 'quiet', 'melody', 'window', 'door', 'Japan'], do: 'Picture cards hidden in the room. Pairs find one, write the word + a sentence ("A drum is loud.", "Open the window, please.").', out: 'Pupils write words and full sentences.' }),
+      hands('hunt', 8, { words: ['window', 'door', 'loud', 'quiet', 'sound', 'noise', 'rhythm', 'melody'], do: 'Pairs find the window and the door, something loud, something quiet, something that makes a sound or a noise; clap a rhythm and hum a melody. They write the word + a sentence in their notebooks ("Open the window, please.", "A bell is loud.").', out: 'Pupils write words and full sentences.' }),
       { k: 'listen', mode: 'board', icon: '👂', name: 'Listening Post', min: 4, items: [
         { s: 'A drum is very loud.', gap: 'loud' },
         { s: "I'm from Japan. I'm Japanese.", gap: 'Japanese' },
         { s: 'Open the window, please.', gap: 'window' },
         { s: 'The swallow paid him with a seed.', gap: 'paid' }
       ], do: 'Play each sentence twice. Pupils write the missing word.', out: 'Pupils practise exam part A2.' },
-      { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 3', min: 3, report: ['Turkey', 'window', 'quiet'], frame: "I'm from ______ . I'm ______ .", clue: 'R', do: '4 out of 5 slips all correct = the letter R! Give out Night Mission 3.', out: "Pupils know tonight's words." }
+      { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 3', min: 3, report: ['Turkey', 'window', 'quiet'], frame: "I'm from ______ . I'm ______ .", clue: 'R', do: 'Notebooks: 3 words + 1 sentence. Check 5 notebooks: 4 all correct = the letter R! Show Night Mission 3 on the board (🌙); pupils copy it into their notebooks.', out: "Pupils know tonight's words." }
     ] },
     vault(4),
     fixit(4)
