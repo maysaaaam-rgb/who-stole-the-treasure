@@ -6742,8 +6742,8 @@ const GAMES_REGISTRY = [
   },
   {
     "id": "simon-says-grade3",
-    "title": "🦉 Simon Says: Inventors, Monsters & Harvest (Grade 3)",
-    "description": "Whole-class smartboard Simon Says for Grade 3. Commands come from Unit 1 (inventions, sound moves), Monster Day and Unit 2 (harvest, Chuseok, Mars). Pupils who slip are out and tap back in as helpers. The game gets harder with sneaky tricks. Uses your class list.",
+    "title": "⚓ Simon Says: Units 1–5 & MEB Classroom (Grade 3)",
+    "description": "Whole-class smartboard Simon Says with Captain Coral for Grade 3. Commands come from Units 1–5 (Inventor's Lab, Harvest Festival, Melting Ice, Museum Robbery, Time Capsule) and MEB Themes 1–2. Pupils who slip are out and tap back in as helpers. The game gets harder with sneaky tricks and First… Then… combos. Uses your class list.",
     "type": "game",
     "category": "Phonics & Language Quests",
     "categoryLabel": "🗣️ Speaking Games",
@@ -6766,13 +6766,13 @@ const GAMES_REGISTRY = [
       "Focus",
       "Action Verbs"
     ],
-    "topic": "Unit 1 Inventions, Monster Parts & Unit 2 Harvest",
+    "topic": "Units 1–5 (Inventor's Lab, Harvest, Melting Ice, Museum, Time Capsule) & MEB Classroom",
     "topics": [
-      "Unit 1: plan, build, test, try again, tidy, mess, machine, invent",
-      "Monster Day: tail, claws, fangs, wings, horns",
-      "Unit 2: pick, dig, weave, bow, harvest, space suit, helmet"
+      "Units 1–2: invent, machine, problem, mirror, tidy, harvest, festival, feast, grow, thankful, pick",
+      "Units 3–5: change, clean, protect, nature, ice, museum, painting, stole, found, past, went, saw, memory, time capsule",
+      "MEB Themes 1–2: classmate, nurse, library, office, birthday, Maths, Music, desk, board, winter & classroom instructions"
     ],
-    "languageFocus": "Imperatives with Unit 1 and Unit 2 words; First, Second, Third, Last commands; Simon says rules",
+    "languageFocus": "Imperatives with Units 1–5 and MEB words; First… Then… combos; Simon says rules",
     "activityMode": "Classroom / Physical Whole Group",
     "interactionType": "Teacher-Led Smartboard Physical Activity",
     "difficulty": "All Levels (Adaptive Speed)",
@@ -6987,8 +6987,8 @@ const GAMES_REGISTRY = [
   },
   {
     "id": "simon-says-grade4",
-    "title": "🦉 Simon Says: Alice, Brain & Forests (Grade 4)",
-    "description": "Whole-class smartboard Simon Says for Grade 4. Commands come from Unit 1 (Alice in Wonderland, the brain, reading) and Unit 2 (forest animals, A New Friend, ai words). Pupils who slip are out and can become helpers. The game adds two-step and past-tense commands. Uses your class list.",
+    "title": "⚓ Simon Says: Units 1–5 & MEB Classroom (Grade 4)",
+    "description": "Whole-class smartboard Simon Says with Captain Coral for Grade 4. Commands come from Units 1–5 (Rabbit Hole, Secret Burrow, Old Market, Big Match, Sound Studio) and MEB Units 1–2. Pupils who slip are out and can become helpers. The game adds sneaky tricks and First… Then… combos. Uses your class list.",
     "type": "game",
     "category": "Phonics & Language Quests",
     "categoryLabel": "🗣️ Speaking Games",
@@ -7011,13 +7011,13 @@ const GAMES_REGISTRY = [
       "Focus",
       "Action Verbs"
     ],
-    "topic": "Unit 1 Alice & the Brain, Unit 2 Forests & A New Friend",
+    "topic": "Units 1–5 (Rabbit Hole, Secret Burrow, Old Market, Big Match, Sound Studio) & MEB Classroom",
     "topics": [
-      "Unit 1: fall, chase, shelves, sleepy, visualize, skim",
-      "Unit 2: hibernate, freeze, shiver, nest, roof, vet",
-      "Spelling pattern ai: sail, wait, paint, train, tail"
+      "Units 1–2: rabbit, fell, chased, sleepy, brain, shelves, swallow, paid, grew, survive, evergreen, hibernate",
+      "Units 3–5: market, money, coins, trade, barter, team, court, basket, coach, captain, score, practise, sound, noise, loud, quiet, rhythm, melody",
+      "MEB Units 1–2: Turkey/Turkish, Japan/Japanese, German, window, door, forty & classroom instructions"
     ],
-    "languageFocus": "Imperatives with Unit 1 and 2 words; two-step commands; past simple story verbs; so they can / instead of",
+    "languageFocus": "Imperatives with Units 1–5 and MEB words; First… Then… combos; Simon says rules",
     "activityMode": "Classroom / Physical Whole Group",
     "interactionType": "Teacher-Led Smartboard Physical Activity",
     "difficulty": "All Levels (Adaptive Speed)",
