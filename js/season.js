@@ -233,11 +233,12 @@
       ? '<div class="state on">🌟 Season 2 is ON since ' + esc(fmtDate(doc.startedAt)) + '. The boards show points since then.</div>'
       : (had ? '<div class="state">Season 2 is OFF (undone). The boards show lifetime XP. The start line from ' + esc(fmtDate(doc.startedAt)) + ' is kept.</div>'
         : '<div class="state">Season 1 is running. The boards show lifetime XP.</div>');
+    var fest = '<button type="button" class="teal" onclick="EAASeason.openCeremony()">🏮 Lantern Festival (launch show)</button>';
     var acts = on
-      ? '<button type="button" onclick="EAASeason.closeSheet()">Close</button><button type="button" onclick="EAASeason.ask(\'undo\')">↶ Undo Season 2</button>'
+      ? '<button type="button" onclick="EAASeason.closeSheet()">Close</button><button type="button" onclick="EAASeason.ask(\'undo\')">↶ Undo Season 2</button>' + fest
       : '<button type="button" onclick="EAASeason.closeSheet()">Close</button>' +
         (had ? '<button type="button" class="teal" onclick="EAASeason.ask(\'resume\')">↺ Turn back on (same start line)</button>' : '') +
-        '<button type="button" class="main" onclick="EAASeason.ask(\'start\')">🌟 Start Season 2 now</button>';
+        fest + '<button type="button" class="main" onclick="EAASeason.ask(\'start\')">🌟 Start Season 2 now</button>';
     sheet.querySelector('.box').innerHTML =
       '<h2>🌟 Seasons</h2>' +
       '<div class="sub">Start Season 2 on launch day, together with the class. Every pupil starts the new race at 0. <b>Nothing is deleted:</b> XP, ranks, shop items and coins stay exactly the same.</div>' +
@@ -266,11 +267,29 @@
     if (what === 'start') start(); else if (what === 'resume') resume(); else if (what === 'undo') undo();
   }
 
+  /* ------------------------------------------------------------ launch ceremony (season2/launch.html, full screen in front of everything) */
+  /** A pupil's Season 1 result: the XP saved on launch day, or null before Season 2. */
+  function season1XP(id) { var b = doc.base && doc.base[id]; return (doc.startedAt && b) ? (Number(b.xp) || 0) : null; }
+  var cer = null;
+  function openCeremony() {
+    closeSheet(); closeCeremony();
+    cer = document.createElement('div'); cer.id = 'eaa-ceremony';
+    cer.style.cssText = 'position:fixed;inset:0;z-index:100080;background:#081B29';
+    cer.innerHTML = '<iframe src="season2/launch.html?v=20261201c1" title="Lantern Festival" allow="fullscreen; autoplay" style="width:100%;height:100%;border:0;display:block"></iframe>';
+    document.body.appendChild(cer);
+  }
+  function closeCeremony() {
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { /* ignore */ }
+    if (cer && cer.parentNode) cer.parentNode.removeChild(cer); cer = null; repaint();
+  }
+  if (root.addEventListener) root.addEventListener('message', function (e) { if (e && e.data && e.data.type === 'eaa:closeCeremony' && cer) closeCeremony(); });
+
   root.EAASeason = {
     TIERS: TIERS,
     active: active, number: function () { return active() ? (doc.season || 2) : 1; }, startedAt: function () { return doc.startedAt; },
     boardXP: boardXP, frameOf: frameOf, tierFor: tierFor, cardClass: cardClass, chipHtml: chipHtml, badgeHtml: badgeHtml,
     start: start, resume: resume, undo: undo,
-    openSheet: openSheet, closeSheet: closeSheet, ask: ask, pull: pull
+    openSheet: openSheet, closeSheet: closeSheet, ask: ask, pull: pull,
+    season1XP: season1XP, openCeremony: openCeremony, closeCeremony: closeCeremony
   };
 })(window);
