@@ -100,8 +100,8 @@
 3. `point back to the past` *(L1)*
 4. `open your history book` *(L1)*
 5. `smile at a happy memory` *(L1)*
-6. `walk like you went to the past` *(L2)*
-7. `point like you saw the time capsule` *(L2)*
+6. `Walk back to the past.` *(L2)*
+7. `Point and say: I saw a time capsule!` *(L2)*
 8. `First open the time capsule. Then smile at a memory.` *(L3)*
 9. `First point back to the past. Then close the time capsule.` *(L3)*
 
@@ -111,7 +111,7 @@
 3. `look at the board` *(L1)*
 4. `raise your hand` *(L1)*
 5. `be quiet in the library` *(L1)*
-6. `listen to the Music` *(L1)*
+6. `listen to the music` *(L1)*
 7. `touch your desk and wave to a classmate` *(L1)*
 8. `count to ten for Maths` *(L1)*
 9. `wave to the nurse in the office` *(L2)*
@@ -144,7 +144,7 @@
 4. `look up at the shelves` *(L1)*
 5. `take a book from the shelves` *(L1)*
 6. `show how Alice fell down` *(L2)*
-7. `run in place like you chased the rabbit` *(L2)*
+7. `Run in place and chase the rabbit.` *(L2)*
 8. `First yawn like you are sleepy. Then point to your brain.` *(L3)*
 9. `First look at the shelves. Then hop like the rabbit.` *(L3)*
 
@@ -155,7 +155,7 @@
 4. `hug your arms to survive in winter` *(L1)*
 5. `close your eyes and hibernate` *(L1)*
 6. `show how the swallow paid with a seed` *(L2)*
-7. `stretch up like a big plant grew` *(L2)*
+7. `Show how the plant grew tall.` *(L2)*
 8. `First fly like a swallow. Then stand like an evergreen tree.` *(L3)*
 9. `First sleep and hibernate. Then wake up and survive.` *(L3)*
 
@@ -199,9 +199,9 @@
 4. `raise your hand` *(L1)*
 5. `point to the window` *(L1)*
 6. `point to the door` *(L1)*
-7. `show ten fingers four times for forty` *(L1)*
+7. `Count to forty in tens.` *(L1)*
 8. `wave the Turkish flag for Turkey` *(L1)*
-9. `smile and wave for Japan and Japanese` *(L2)*
+9. `Wave and say: Hello from Japan!` *(L2)*
 10. `wave hello to a German friend` *(L2)*
 11. `First stand up and listen. Then sit down and be quiet.` *(L3)*
 12. `First point to the window. Then point to the door.` *(L3)*
@@ -233,3 +233,23 @@
 1. **Captain Coral's porthole portrait is static:** Captain Coral's porthole bounces and glows teal or coral, and her corner badge swaps between `👍` and `🤫`, but her face inside `captain.webp` keeps the same smiling expression on trick rounds rather than switching to a cheeky/shushing expression.
 2. **Some inherited Ship Week word cutouts are circular/square vignettes rather than free-standing characters:** A few scene-based word pictures (such as `went-to-the-past.webp`, `chased-the-rabbit.webp`, and `show-how-alice-fell.webp`) come from circular/rounded story vignettes rather than isolated full-body characters, so their silhouettes feel more like story medallions than standalone figures.
 3. **Two-clip voice seam (`lead` + `command`):** Because `"Simon says"` / fake leads and the command clip are stored as separate `.mp3` files to stay well under `8 MB`, there is a tiny ~90 ms pause between `"Simon says"` and the command phrase compared with a single continuous studio recording, and the kept-verbatim `Chuseok kitchen` (`cook`) category still uses emoji and browser TTS fallback unless dedicated kitchen media is added later.
+
+---
+
+## 6. Fix Round
+
+- **Updated 7 commands in `simon-says/data.js`** (everything else kept unchanged):
+  - **Grade 4:**
+    - `"stretch up like a big plant grew"` → `"Show how the plant grew tall."`
+    - `"show ten fingers four times for forty"` → `"Count to forty in tens."`
+    - `"smile and wave for Japan and Japanese"` → `"Wave and say: Hello from Japan!"`
+    - `"run in place like you chased the rabbit"` → `"Run in place and chase the rabbit."`
+  - **Grade 3:**
+    - `"walk like you went to the past"` → `"Walk back to the past."`
+    - `"point like you saw the time capsule"` → `"Point and say: I saw a time capsule!"`
+    - `"listen to the Music"` → `"listen to the music"` *(text only; existing `media/voice/listen-to-music.mp3` kept)*
+- **Voices (`simon-says/media/voice/`):** Re-recorded the 6 changed spoken clips (`plant-grew-tall.mp3`, `show-forty.mp3`, `wave-japan-japanese.mp3`, `chased-the-rabbit.mp3`, `went-to-the-past.mp3`, `saw-the-time-capsule.mp3`) under the exact same filenames using Captain Coral's voice (`en-US-EmmaNeural` at `-8%`, 24 kHz mono MP3).
+- **Pictures (`simon-says/media/cmd/`):**
+  - Kept `plant-grew-tall.webp`, `show-forty.webp`, and `chased-the-rabbit.webp` (each already illustrates the updated action clearly).
+  - Redrew `wave-japan-japanese.webp` (child waving and greeting with an intact Japanese flag), `went-to-the-past.webp` (child stepping backward toward a glowing hourglass), and `saw-the-time-capsule.webp` (child pointing and speaking beside an open keepsake time capsule) as `512×512` transparent `.webp` cutouts (`≤ 60 KB`, zero text/numbers).
+- **Checks:** Verified `node --check simon-says/data.js` and playtested both Grade 3 and Grade 4 in the browser harness across the updated commands with `0` console errors.
