@@ -78,7 +78,7 @@ var VAULT = {
   3: {
     text: 'Hi! I am Leo. Yesterday I went to the museum with my classmates. I saw a big painting of a mountain. Then we went to the library. My favourite subject is Music. My birthday is in winter.',
     qs: [
-      { p: 'A', k: 'listenPic', say: 'The ice was thin, so it cracked.', pics: ['ice', 'mirror', 'festival'], a: 'a) ice' },
+      { p: 'A', k: 'listenPic', say: 'We buy fruit at the market.', pics: ['market', 'mirror', 'festival'], a: 'a) market' },
       { p: 'A', k: 'listenPic', say: 'Yesterday I went to the library.', pics: ['museum', 'desk', 'library'], a: 'c) library' },
       { p: 'A', k: 'listenGap', say: 'We pick apples at the harvest festival.', show: 'We pick apples at the harvest ______ .', a: 'festival' },
       { p: 'B', k: 'picWord', pic: 'machine', a: 'machine' },
@@ -86,7 +86,7 @@ var VAULT = {
       { p: 'B', k: 'letters', word: 'problem', show: 'pr _ bl _ m', a: 'problem' },
       { p: 'B', k: 'letters', word: 'thankful', show: 'th _ nkf _ l', a: 'thankful' },
       { p: 'C', k: 'circle', pre: 'Yesterday I', opts: ['go', 'went'], post: 'to the museum.', a: 'went' },
-      { p: 'C', k: 'circle', pre: 'The ice was thin,', opts: ['so', 'but'], post: 'it cracked.', a: 'so' },
+      { p: 'C', k: 'circle', pre: 'Paper money is', opts: ['easy', 'easier'], post: 'to carry than coins.', a: 'easier' },
       { p: 'D', k: 'order', words: ['painting', 'stole', 'A man', 'the'], a: 'A man stole the painting.' },
       { p: 'D', k: 'order', words: ['for', 'my family', 'I am', 'thankful'], a: 'I am thankful for my family.' },
       { p: 'D', k: 'answer', ask: "When's your birthday?", a: 'My birthday is in … . (full sentence = 3 points)', pts: 3 },
@@ -97,22 +97,22 @@ var VAULT = {
     ]
   },
   4: {
-    text: 'Hi! I am Mia. I am from Germany. I am German. On Monday I go to the market with my dad. We buy fruit with coins. On Friday I play basketball. Our coach is very kind. I can score a basket!',
+    text: 'Hi! I am Mia. I am from Germany. I am German. In winter there is ice on the lake. The ice is thin, so we don\'t walk on it. On Friday I play basketball. Our coach is very kind. I can score a basket!',
     qs: [
       { p: 'A', k: 'listenPic', say: 'A drum is very loud.', pics: ['quiet', 'loud', 'window'], a: 'b) loud' },
-      { p: 'A', k: 'listenPic', say: 'We buy fruit at the market.', pics: ['market', 'court', 'shelves'], a: 'a) market' },
+      { p: 'A', k: 'listenPic', say: 'The ice was thin, so it cracked.', pics: ['ice', 'court', 'shelves'], a: 'a) ice' },
       { p: 'A', k: 'listenGap', say: 'Bears sleep in winter so they can survive.', show: 'Bears sleep in winter so they can ______ .', a: 'survive' },
-      { p: 'B', k: 'picWord', pic: 'coins', a: 'coins' },
+      { p: 'B', k: 'picWord', pic: 'nature', a: 'nature' },
       { p: 'B', k: 'picWord', pic: 'rabbit', a: 'rabbit' },
       { p: 'B', k: 'letters', word: 'hibernate', show: 'h _ b _ rn _ t _', a: 'hibernate' },
       { p: 'B', k: 'letters', word: 'noise', show: 'n _ _ se', a: 'noise' },
       { p: 'C', k: 'circle', pre: 'Alice', opts: ['fall', 'fell'], post: 'down the rabbit hole.', a: 'fell' },
-      { p: 'C', k: 'circle', pre: 'Paper money is', opts: ['easy', 'easier'], post: 'to carry than coins.', a: 'easier' },
+      { p: 'C', k: 'circle', pre: 'The ice was thin,', opts: ['so', 'but'], post: 'it cracked.', a: 'so' },
       { p: 'D', k: 'order', words: ['happy', 'is', 'The coach'], a: 'The coach is happy.' },
       { p: 'D', k: 'order', words: ['Japan', 'from', "I'm"], a: "I'm from Japan." },
       { p: 'D', k: 'answer', ask: 'Why do bears sleep in winter?', a: 'Bears sleep in winter so they can survive. (full sentence = 3 points)', pts: 3 },
       { p: 'E', k: 'tf', s: 'Mia is German.', a: 'True' },
-      { p: 'E', k: 'tf', s: 'Mia buys fruit with paper money.', a: 'False (coins)' },
+      { p: 'E', k: 'tf', s: 'Mia walks on the ice.', a: 'False (the ice is thin)' },
       { p: 'E', k: 'tf', s: 'Mia plays basketball on Friday.', a: 'True' },
       { p: 'F', k: 'write', pic: 'team', a: 'Two full sentences, e.g. "The team is happy. They can score a basket." (3 points)', pts: 3 }
     ]
