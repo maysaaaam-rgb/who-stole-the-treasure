@@ -31,6 +31,7 @@
     { g: 'plan', v: 'lesson-archive', icon: '📦', label: 'Old lessons', tip: 'Units 1–4 archive' },
     { g: 'set', v: 'settings', icon: '⚙️', label: 'School settings', tip: 'Classes, school, devices' },
     { g: 'set', v: 'archived', icon: '🗄️', label: 'Archived & restore', tip: 'Restore classes, pupils and files' },
+    { g: 'set', v: 'season', icon: '🌟', label: 'Seasons', tip: 'Start Season 2: a new race from 0, nothing deleted' },
     { g: 'set', v: 'backups', icon: '💾', label: 'Backups', tip: 'Daily XP and coins backup' },
     { g: 'set', v: 'layout', icon: '🧭', label: 'Old layout', tip: 'Switch this device between the island layout and the old sidebar' }
   ];
@@ -54,6 +55,7 @@
       case 'games': sw('shelf'); return;
       case 'tools': sw('tools'); return;
       case 'more': sw('more'); return;
+      case 'season': if (root.EAASeason) root.EAASeason.openSheet(); return;
       case 'gm':
         if (root.openGameMaker) root.openGameMaker(arg ? { setId: arg } : {});
         else openUrl('game-maker/index.html');
