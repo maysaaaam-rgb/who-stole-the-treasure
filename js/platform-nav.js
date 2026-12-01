@@ -27,6 +27,7 @@
     { g: 'plan', v: 'plans', icon: '📋', label: 'Lesson Plans', tip: 'Word and PDF lesson plans' },
     { g: 'plan', v: 'command', icon: '🧑‍🏫', label: 'Teacher Hub', tip: 'Pupils, XP history, homework, logs' },
     { g: 'plan', v: 'store-teacher', icon: '🪙', label: 'Store settings', tip: 'Prices, sales, coins, who bought what' },
+    { g: 'plan', v: 'floor', icon: '🏆', label: 'Lantern Floor', tip: 'Season 2 picture-word duels: find the Class Champion' },
     { g: 'plan', v: 'lantern', icon: '🏮', label: 'Lantern Island', tip: "The pupils' homework world (opens in a new tab)" },
     { g: 'plan', v: 'lesson-archive', icon: '📦', label: 'Old lessons', tip: 'Units 1–4 archive' },
     { g: 'set', v: 'settings', icon: '⚙️', label: 'School settings', tip: 'Classes, school, devices' },
@@ -56,6 +57,7 @@
       case 'tools': sw('tools'); return;
       case 'more': sw('more'); return;
       case 'season': if (root.EAASeason) root.EAASeason.openSheet(); return;
+      case 'floor': if (root.EAASeason) root.EAASeason.openFloor(); return;
       case 'gm':
         if (root.openGameMaker) root.openGameMaker(arg ? { setId: arg } : {});
         else openUrl('game-maker/index.html');

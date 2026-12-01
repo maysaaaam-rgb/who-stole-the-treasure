@@ -271,12 +271,15 @@
   /** A pupil's Season 1 result: the XP saved on launch day, or null before Season 2. */
   function season1XP(id) { var b = doc.base && doc.base[id]; return (doc.startedAt && b) ? (Number(b.xp) || 0) : null; }
   var cer = null;
-  function openCeremony() {
+  function openCeremony() { openPage('season2/launch.html?v=20261201c1', 'Lantern Festival'); }
+  function openFloor() { openPage('season2/floor.html?v=20261201f1', 'Lantern Floor'); }
+  function openPage(src, title) {
     closeSheet(); closeCeremony();
     cer = document.createElement('div'); cer.id = 'eaa-ceremony';
     cer.style.cssText = 'position:fixed;inset:0;z-index:100080;background:#081B29';
-    cer.innerHTML = '<iframe src="season2/launch.html?v=20261201c1" title="Lantern Festival" allow="fullscreen; autoplay" style="width:100%;height:100%;border:0;display:block"></iframe>';
+    cer.innerHTML = '<iframe src="' + src + '" title="' + title + '" allow="fullscreen; autoplay" style="width:100%;height:100%;border:0;display:block"></iframe>';
     document.body.appendChild(cer);
+    var fr = cer.querySelector('iframe'); fr.addEventListener('load', function () { try { fr.focus(); fr.contentWindow.focus(); } catch (e) { /* ignore */ } });
   }
   function closeCeremony() {
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { /* ignore */ }
@@ -290,6 +293,6 @@
     boardXP: boardXP, frameOf: frameOf, tierFor: tierFor, cardClass: cardClass, chipHtml: chipHtml, badgeHtml: badgeHtml,
     start: start, resume: resume, undo: undo,
     openSheet: openSheet, closeSheet: closeSheet, ask: ask, pull: pull,
-    season1XP: season1XP, openCeremony: openCeremony, closeCeremony: closeCeremony
+    season1XP: season1XP, openCeremony: openCeremony, openFloor: openFloor, closeCeremony: closeCeremony
   };
 })(window);
