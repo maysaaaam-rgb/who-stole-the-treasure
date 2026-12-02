@@ -8,7 +8,7 @@
     3: [
       { w: 'invent', u: 1 }, { w: 'machine', u: 1 }, { w: 'problem', u: 1 }, { w: 'plan', u: 1 }, { w: 'mirror', u: 1 }, { w: 'tidy', u: 1 },
       { w: 'harvest', u: 2 }, { w: 'festival', u: 2 }, { w: 'feast', u: 2 }, { w: 'grow', u: 2 }, { w: 'pick', u: 2 }, { w: 'thankful', u: 2 },
-      { w: 'ice', u: 3 }, { w: 'change', u: 3 }, { w: 'clean', u: 3 }, { w: 'protect', u: 3 }, { w: 'nature', u: 3 }, { w: 'electric', u: 3, gold: true },
+      { w: 'market', u: 3 }, { w: 'money', u: 3 }, { w: 'coins', u: 3 }, { w: 'trade', u: 3 }, { w: 'barter', u: 3 }, { w: 'valuable', u: 3, gold: true },
       { w: 'museum', u: 4 }, { w: 'painting', u: 4 }, { w: 'stole', u: 4 }, { w: 'missing', u: 4 }, { w: 'found', u: 4 }, { w: 'mountain', u: 4, gold: true },
       { w: 'past', u: 5 }, { w: 'went', u: 5 }, { w: 'saw', u: 5 }, { w: 'memory', u: 5 }, { w: 'history', u: 5, gold: true }, { w: 'time capsule', u: 5, gold: true },
       { w: 'classmate', u: 'M' }, { w: 'nurse', u: 'M' }, { w: 'library', u: 'M' }, { w: 'birthday', u: 'M' }, { w: 'desk', u: 'M' },
@@ -17,7 +17,7 @@
     4: [
       { w: 'brain', u: 1 }, { w: 'rabbit', u: 1 }, { w: 'fell', u: 1 }, { w: 'chased', u: 1 }, { w: 'sleepy', u: 1 }, { w: 'shelves', u: 1 },
       { w: 'swallow', u: 2 }, { w: 'paid', u: 2 }, { w: 'grew', u: 2 }, { w: 'survive', u: 2 }, { w: 'evergreen', u: 2 }, { w: 'hibernate', u: 2, gold: true },
-      { w: 'market', u: 3 }, { w: 'money', u: 3 }, { w: 'coins', u: 3 }, { w: 'trade', u: 3 }, { w: 'barter', u: 3 }, { w: 'valuable', u: 3, gold: true },
+      { w: 'ice', u: 3 }, { w: 'change', u: 3 }, { w: 'clean', u: 3 }, { w: 'protect', u: 3 }, { w: 'nature', u: 3 }, { w: 'electric', u: 3, gold: true },
       { w: 'team', u: 4 }, { w: 'coach', u: 4 }, { w: 'captain', u: 4 }, { w: 'score', u: 4 }, { w: 'court', u: 4 }, { w: 'basket', u: 4 },
       { w: 'sound', u: 5 }, { w: 'noise', u: 5 }, { w: 'loud', u: 5 }, { w: 'quiet', u: 5 }, { w: 'melody', u: 5 }, { w: 'rhythm', u: 5, gold: true },
       { w: 'window', u: 'M' }, { w: 'door', u: 'M' }, { w: 'please', u: 'M' }, { w: 'Turkey', u: 'M' }, { w: 'Turkish', u: 'M' },
@@ -26,26 +26,26 @@
   };
 
   var UNIT_NAMES = {
-    3: { 1: 'Unit 1 · What Does It Do?', 2: 'Unit 2 · Thank You', 3: 'Unit 3 · It Keeps Changing', 4: 'Unit 4 · What Happened?', 5: "Unit 5 · Let's Go Back", M: 'MEB · School Life + Classroom Life' },
-    4: { 1: 'Unit 1 · I Love Reading', 2: 'Unit 2 · What Lives Here?', 3: 'Unit 3 · How Much Is It?', 4: 'Unit 4 · We Can Do It', 5: 'Unit 5 · Make Some Noise', M: 'MEB · Classroom Rules + Nationality' }
+    3: { 1: 'Unit 1 · What Does It Do?', 2: 'Unit 2 · Thank You', 3: 'Unit 3 · How Much Is It?', 4: 'Unit 4 · What Happened?', 5: "Unit 5 · Let's Go Back", M: 'MEB · School Life + Classroom Life' },
+    4: { 1: 'Unit 1 · I Love Reading', 2: 'Unit 2 · What Lives Here?', 3: 'Unit 3 · It Keeps Changing', 4: 'Unit 4 · We Can Do It', 5: 'Unit 5 · Make Some Noise', M: 'MEB · Classroom Rules + Nationality' }
   };
 
   var CHECK = {
-    3: ['invent', 'problem', 'harvest', 'festival', 'clean', 'nature', 'museum', 'stole', 'went', 'birthday'],
-    4: ['brain', 'fell', 'survive', 'paid', 'market', 'coins', 'coach', 'score', 'noise', 'Turkish']
+    3: ['invent', 'problem', 'harvest', 'festival', 'market', 'coins', 'museum', 'stole', 'went', 'birthday'],
+    4: ['brain', 'fell', 'survive', 'paid', 'ice', 'nature', 'coach', 'score', 'noise', 'Turkish']
   };
 
   var NIGHTS = {
     3: [
       { day: 'after Lesson 1', words: ['invent', 'machine', 'problem', 'mirror', 'tidy'], frame: 'It cleans the ______ .' },
       { day: 'after Lesson 2', words: ['harvest', 'festival', 'feast', 'grow', 'thankful'], frame: 'I am thankful for ______ .' },
-      { day: 'after Lesson 3', words: ['change', 'clean', 'protect', 'nature', 'ice'], frame: 'The ice was thin, so ______ .' },
+      { day: 'after Lesson 3', words: ['market', 'money', 'coins', 'trade', 'barter'], frame: 'Paper money is easier to carry than ______ .' },
       { day: 'after Lesson 5', words: ['classmate', 'nurse', 'library', 'birthday', 'Maths'], frame: 'My birthday is in ______ .' }
     ],
     4: [
       { day: 'after Lesson 1', words: ['brain', 'rabbit', 'fell', 'chased', 'shelves'], frame: 'Alice fell because ______ .' },
       { day: 'after Lesson 2', words: ['swallow', 'paid', 'grew', 'survive', 'evergreen'], frame: 'Bears sleep in winter so they can ______ .' },
-      { day: 'after Lesson 3', words: ['market', 'money', 'coins', 'trade', 'barter'], frame: 'Paper money is easier to carry than ______ .' },
+      { day: 'after Lesson 3', words: ['change', 'clean', 'protect', 'nature', 'ice'], frame: 'The ice was thin, so ______ .' },
       { day: 'after Lesson 5', words: ['Turkey', 'Turkish', 'Japan', 'Japanese', 'window'], frame: "I'm from ______ . I'm ______ ." }
     ]
   };
@@ -162,8 +162,8 @@
   }
 
   var QUESTIONS = {
-    3: ['What does it do?', 'What are you thankful for?', 'What happened to the ice?', 'Where was the Mona Lisa?', 'What did you see yesterday?', 'Where did you go yesterday?', "When's your birthday?", 'Where is the school nurse?', 'What is your favourite subject?', 'Is there a festival in your town?'],
-    4: ['Why was Alice sleepy?', 'Why do bears sleep in winter?', 'How much is the book?', 'What is easier to carry, coins or paper money?', 'What is the captain doing?', 'Is a drum loud or quiet?', 'Where are you from?', 'May I go out?', 'What did the swallow give him?', 'What does a coach do?']
+    3: ['What does it do?', 'What are you thankful for?', 'How much is the book?', 'Where was the Mona Lisa?', 'What did you see yesterday?', 'Where did you go yesterday?', "When's your birthday?", 'Where is the school nurse?', 'What is your favourite subject?', 'Is there a festival in your town?'],
+    4: ['Why was Alice sleepy?', 'Why do bears sleep in winter?', 'What happened to the ice?', 'Are electric cars clean?', 'What is the captain doing?', 'Is a drum loud or quiet?', 'Where are you from?', 'May I go out?', 'What did the swallow give him?', 'What does a coach do?']
   };
 
   var L = {};
@@ -189,7 +189,7 @@
     return [
       { title: 'Final Mission · written + listening exam', kase: 'Final Mission', unit: 'all', pages: '—', steps: [
         { k: 'story', mode: 'board', icon: '⚓', name: "Captain's last words", min: 2, do: 'Play the message. Calm voices. Pencils ready.', out: 'Pupils start calm and ready.' },
-        { k: 'exam', mode: 'paper', icon: '🏁', name: 'Exam', min: 33, do: 'Hand out the exam. Read part A (listening) aloud. Start the 30-minute timer.', out: 'Final result per part.' }
+        { k: 'exam', mode: 'paper', icon: '🏁', name: 'Exam', min: 33, do: 'Hand out the exam. Open 🎧 Exam listening: each sentence plays two times (the words are not shown on the board). Then start the 30-minute timer.', out: 'Final result per part.' }
       ] },
       { title: 'Agent Interview (speaking test) + Treasure Chest', kase: 'Agent Interview', unit: 'all', pages: '—', steps: [
         { k: 'speak', mode: 'board', icon: '🎤', name: 'Agent Interview', min: 28, game: { label: 'Speaking Quiz Studio (Grade ' + g + ')', url: 'speaking-quiz/index.html?grade=' + g }, do: 'One pupil at a time, about 1 minute. The class draws and labels their favourite unit with 3 sentences.', out: 'Speaking score 0-10 for every pupil.' },
@@ -207,19 +207,19 @@
       hands('lineup', 7, { items: ['I am thankful for my family.', 'It cleans the window.', 'There is a big festival.'], do: 'Pupils with word cards line up to make the sentence, then everyone writes it.', out: 'Pupils build and write 3 full sentences.' }),
       { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 1', min: 5, report: ['invent', 'harvest', 'festival'], frame: 'I am thankful for ______ .', clue: 'H', do: 'Pupils write 3 words + 1 sentence in their notebooks. Check 5 notebooks: 4 all correct = the letter H! Show Night Mission 1 on the board (🌙); pupils copy it into their notebooks.', out: "Pupils know tonight's 5 words." }
     ] },
-    { title: 'Units 3 and 4', kase: 'Case 2 · The Melting Ice + the Museum Robbery', unit: 3, pages: 'GR2 pp. 40–71', steps: [
+    { title: 'Units 3 and 4', kase: 'Case 2 · The Old Market + the Museum Robbery', unit: 3, pages: 'GR2 pp. 40–71', steps: [
       hands('backwrite', 5, { words: ['mirror', 'tidy', 'festival', 'feast', 'grow'], do: 'Check the Night Mission seals, then pairs back-write Unit 1-2 words.', out: 'Pupils recall Units 1-2 words a day later.' }),
-      { k: 'game', mode: 'board', icon: '🕹️', name: 'Unit 3 Arcade (Letters)', min: 8, game: { label: 'Unit 3 Arcade (Grade 3)', url: 'unit2-arcade/index.html?grade=4&unit=3' }, alt: { label: 'Units 1-4 Revision Game', url: 'games/cannon3d/index.html?set=u14-g3' }, do: 'Letters mode. Pupils come to the board in turns.', out: 'Pupils spell Unit 3 words.' },
+      { k: 'game', mode: 'board', icon: '🛒', name: 'Shop Counter', min: 8, game: { label: 'Shop Counter', url: 'unit3-shop/index.html' }, alt: { label: 'Unit 3 Arcade (Grade 3)', url: 'unit2-arcade/index.html?grade=3&unit=3' }, do: "How much is it? It's five dollars. Here you are.", out: 'Pupils buy and sell in a 3-line dialogue.' },
       hands('runtouch', 7, { items: [
-        { s: 'The ice was thin, so it cracked.', gap: 'ice' },
-        { s: 'Electric cars are clean.', gap: 'clean' },
+        { s: 'We buy fruit at the market.', gap: 'market' },
+        { s: 'Coins are heavy.', gap: 'coins' },
         { s: 'The Mona Lisa was in the museum.', gap: 'museum' },
         { s: 'A man stole the painting.', gap: 'painting' },
         { s: 'The mountain was very angry.', gap: 'mountain' }
       ], do: 'Open the Tap race. Play a sentence, one pupil per team taps the right picture on the board, then everyone writes the word.', out: 'Pupils hear Unit 3-4 words in sentences and spell them (exam part A).' }),
-      { k: 'scramble', mode: 'board', icon: '🧩', name: 'Word Order at the board', min: 7, items: ['The ice was thin, so it cracked.', 'In the Arctic there is ice, but here there is grass.', 'A man stole the painting.', 'The mountain is bigger than the house.'], do: 'One pupil from each team taps the words in order on the board. The class says it, then writes it.', out: 'Pupils write full sentences with so, but, a comparative and the past.' },
-      hands('tiles', 5, { words: ['museum', 'stole', 'found', 'change', 'nature', 'protect'], do: 'Say a word two times, groups write it on their mini whiteboard and hold it up.', out: 'Pupils spell Unit 3-4 words.' }),
-      { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 2', min: 3, report: ['change', 'museum', 'stole'], frame: 'The ice was thin, so ______ .', clue: 'E', do: 'Notebooks: 3 words + 1 sentence. Check 5 notebooks: 4 all correct = the letter E! Show Night Mission 2 on the board (🌙); pupils copy it into their notebooks.', out: "Pupils know tonight's words." }
+      { k: 'scramble', mode: 'board', icon: '🧩', name: 'Word Order at the board', min: 7, items: ['Paper money is easier to carry than coins.', 'People bartered for food.', 'A man stole the painting.', 'The mountain is bigger than the house.'], do: 'One pupil from each team taps the words in order on the board. The class says it, then writes it.', out: 'Pupils write full sentences with easier than, a comparative and the past.' },
+      hands('tiles', 5, { words: ['museum', 'stole', 'found', 'market', 'money', 'trade'], do: 'Say a word two times, groups write it on their mini whiteboard and hold it up.', out: 'Pupils spell Unit 3-4 words.' }),
+      { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 2', min: 3, report: ['coins', 'museum', 'stole'], frame: 'Paper money is easier to carry than ______ .', clue: 'E', do: 'Notebooks: 3 words + 1 sentence. Check 5 notebooks: 4 all correct = the letter E! Show Night Mission 2 on the board (🌙); pupils copy it into their notebooks.', out: "Pupils know tonight's words." }
     ] },
     { title: 'Unit 5 + MEB book', kase: 'Case 3 · The Time Capsule + Inky at School', unit: 5, pages: 'GR2 pp. 72–87 + MEB Themes 1–2 (pp. __)', steps: [
       { k: 'game', mode: 'board', icon: '🚂', name: 'Time Train 3D', min: 8, game: { label: 'Time Train 3D', url: 'games/past/index.html' }, alt: { label: 'Time Capsule Mission', url: 'review-g3-time-capsule/index.html' }, do: 'Check the Night Mission seals first. went, saw, was, ran · didn\'t · Did ...? Answers in full sentences.', out: 'Pupils use past forms in questions and answers.' },
@@ -247,19 +247,19 @@
       hands('lineup', 7, { items: ['Alice was sleepy because the day was hot.', 'Bears sleep in winter so they can survive.', 'The swallow paid him with a seed.'], do: 'Pupils with word cards line up to make the sentence, then everyone writes it.', out: 'Pupils build and write 3 full sentences.' }),
       { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 1', min: 5, report: ['brain', 'fell', 'survive'], frame: 'Alice fell because ______ .', clue: 'H', do: 'Notebooks: 3 words + 1 sentence. Check 5 notebooks: 4 all correct = the letter H! Show Night Mission 1 on the board (🌙); pupils copy it into their notebooks.', out: "Pupils know tonight's 5 words." }
     ] },
-    { title: 'Units 3 and 4', kase: 'Case 2 · The Old Market + the Big Match', unit: 3, pages: 'GR3 pp. 40–71', steps: [
+    { title: 'Units 3 and 4', kase: 'Case 2 · The Melting Ice + the Big Match', unit: 3, pages: 'GR3 pp. 40–71', steps: [
       hands('backwrite', 5, { words: ['fell', 'chased', 'paid', 'grew', 'survive'], do: 'Check the Night Mission seals, then pairs back-write Unit 1-2 words.', out: 'Pupils recall Units 1-2 words a day later.' }),
-      { k: 'game', mode: 'board', icon: '🛒', name: 'Shop Counter', min: 8, game: { label: 'Shop Counter', url: 'unit3-shop/index.html' }, alt: { label: 'Unit 3 Arcade (Grade 4)', url: 'unit2-arcade/index.html?grade=3&unit=3' }, do: "How much is it? It's five dollars. Here you are. (4A: play 3 minutes longer.)", out: 'Pupils buy and sell in a 3-line dialogue.' },
+      { k: 'game', mode: 'board', icon: '🕹️', name: 'Unit 3 Arcade (Letters)', min: 8, game: { label: 'Unit 3 Arcade (Grade 4)', url: 'unit2-arcade/index.html?grade=4&unit=3' }, alt: { label: 'Bamboozle Unit 3', url: 'bamboozle/index.html?grade=4&unit=3' }, do: 'Letters mode. Pupils come to the board in turns. (4A: play 3 minutes longer.)', out: 'Pupils spell Unit 3 words.' },
       hands('runtouch', 7, { items: [
-        { s: 'We buy fruit at the market.', gap: 'market' },
-        { s: 'Coins are heavy.', gap: 'coins' },
-        { s: 'People barter for food.', gap: 'barter' },
+        { s: 'The ice was thin, so it cracked.', gap: 'ice' },
+        { s: 'Electric cars are clean.', gap: 'clean' },
+        { s: 'We must protect nature.', gap: 'nature' },
         { s: 'The coach is happy.', gap: 'coach' },
         { s: 'She can score a basket.', gap: 'score' }
       ], do: 'Open the Tap race. Play a sentence, one pupil per team taps the right picture on the board, then everyone writes the word.', out: 'Pupils hear Unit 3-4 words in sentences and spell them (exam part A).' }),
-      { k: 'scramble', mode: 'board', icon: '🧩', name: 'Word Order at the board', min: 7, items: ['Paper money is easier to carry than coins.', 'People bartered for food.', 'The captain is shooting the ball.', 'We always practise on Monday.'], do: 'One pupil from each team taps the words in order on the board. The class says it, then writes it.', out: 'Pupils write sentences with easier than, the past and the present continuous.' },
-      hands('tiles', 5, { words: ['market', 'money', 'trade', 'team', 'court', 'basket'], do: 'Say a word two times, groups write it on their mini whiteboard and hold it up.', out: 'Pupils spell Unit 3-4 words.' }),
-      { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 2', min: 3, report: ['market', 'coins', 'coach'], frame: 'Paper money is easier to carry than ______ .', clue: 'E', do: 'Notebooks: 3 words + 1 sentence. Check 5 notebooks: 4 all correct = the letter E! Show Night Mission 2 on the board (🌙); pupils copy it into their notebooks.', out: "Pupils know tonight's words." }
+      { k: 'scramble', mode: 'board', icon: '🧩', name: 'Word Order at the board', min: 7, items: ['The ice was thin, so it cracked.', 'In the Arctic there is ice, but here there is grass.', 'The captain is shooting the ball.', 'We always practise on Monday.'], do: 'One pupil from each team taps the words in order on the board. The class says it, then writes it.', out: 'Pupils write sentences with so, but, the past and the present continuous.' },
+      hands('tiles', 5, { words: ['ice', 'change', 'protect', 'team', 'court', 'basket'], do: 'Say a word two times, groups write it on their mini whiteboard and hold it up.', out: 'Pupils spell Unit 3-4 words.' }),
+      { k: 'report', mode: 'hands', icon: '📨', name: 'Agent Report + Night Mission 2', min: 3, report: ['ice', 'nature', 'coach'], frame: 'The ice was thin, so ______ .', clue: 'E', do: 'Notebooks: 3 words + 1 sentence. Check 5 notebooks: 4 all correct = the letter E! Show Night Mission 2 on the board (🌙); pupils copy it into their notebooks.', out: "Pupils know tonight's words." }
     ] },
     { title: 'Unit 5 + MEB book', kase: 'Case 3 · The Sound Studio + Inky Around the World', unit: 5, pages: 'GR3 pp. 72–87 + MEB Units 1–2 (pp. __)', steps: [
       { k: 'game', mode: 'board', icon: '🦊', name: 'Sound Detectives', min: 8, game: { label: 'Sound Detectives', url: 'review-g4-sound-detectives/index.html' }, alt: { label: 'Foley Studio', url: 'foley-studio/index.html' }, do: 'Check the Night Mission seals first. "It sounds like rain." Answers in full sentences.', out: 'Pupils say what made a sound in a full sentence.' },
@@ -295,5 +295,8 @@
     { id: 'fri', name: 'Friday', short: 'Fri', date: '2026-12-04' }
   ];
 
-  root.SHIP_WEEK = { WORDS: WORDS, UNIT_NAMES: UNIT_NAMES, CHECK: CHECK, NIGHTS: NIGHTS, EXAM_MAP: EXAM_MAP, STORY: STORY, CLUES: CLUES, SECRET: SECRET, LESSONS: L, GAMES: GAMES, QUESTIONS: QUESTIONS, SCHEDULE: SCHEDULE, STORY_FOR: STORY_FOR, CLUE_FOR: CLUE_FOR, FLAGS: FLAGS, CLASSES: CLASSES, DAYS: DAYS };
+  /* the written exam's listening part (Part A), read two times each from the board; the sentences are never shown on screen */
+  var EXAM_LISTEN = {"3": ["This machine can clean the window.", "Mum buys bread at the market.", "Oh no! The painting is missing!", "The nurse helps the children.", "It is cold and snowy in winter.", "I have got five coins in my bag.", "There is a big festival in our town.", "Last summer we went to the sea.", "We are thankful for the food.", "Sam's favourite subject is Maths."], "4": ["Look! A white rabbit!", "There is ice on the lake.", "Please be quiet in the library.", "Close the door, please.", "Our team is the best!", "Some birds can survive in winter.", "The dog chased the rabbit.", "I'm from Germany. I'm German.", "Electric cars are clean.", "The tree grew very tall."]};
+
+  root.SHIP_WEEK = { EXAM_LISTEN: EXAM_LISTEN, WORDS: WORDS, UNIT_NAMES: UNIT_NAMES, CHECK: CHECK, NIGHTS: NIGHTS, EXAM_MAP: EXAM_MAP, STORY: STORY, CLUES: CLUES, SECRET: SECRET, LESSONS: L, GAMES: GAMES, QUESTIONS: QUESTIONS, SCHEDULE: SCHEDULE, STORY_FOR: STORY_FOR, CLUE_FOR: CLUE_FOR, FLAGS: FLAGS, CLASSES: CLASSES, DAYS: DAYS };
 })(window);
