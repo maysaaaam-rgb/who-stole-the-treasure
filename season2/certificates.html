@@ -38,31 +38,48 @@ html,body{margin:0;background:#F3E2C0;color:var(--ink);font-family:var(--sans)}
 .wrap .cert{transform:scale(var(--k));transform-origin:0 0}
 
 /* ---------- the certificate (A4 landscape) ---------- */
-.cert{width:297mm;height:210mm;position:relative;background:#fff;color:#2b2016;overflow:hidden;font-family:var(--sans)}
-.cert .f1{position:absolute;inset:7mm;border:2.2mm solid #8A6420;border-radius:6mm}
-.cert .f2{position:absolute;inset:11.5mm;border:0.6mm solid #8A6420;border-radius:4mm}
-.cert .corner{position:absolute;width:22mm;height:22mm;border:0.6mm solid #8A6420;border-radius:50%;background:#fff}
-.cert .c1{left:4mm;top:4mm}.cert .c2{right:4mm;top:4mm}.cert .c3{left:4mm;bottom:4mm}.cert .c4{right:4mm;bottom:4mm}
-.cert .corner::after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;font-size:9mm;color:#8A6420}
-.cert .in{position:absolute;inset:16mm 22mm 30mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.cert .kick{font:800 4.2mm var(--sans);letter-spacing:.32em;text-transform:uppercase;color:#6b5a44;margin-top:2mm}
-.cert .ttl{font:800 17mm/1 var(--serif);margin:3mm 0 1mm;color:#2b2016}
-.cert .ttl.crew{font-size:15mm}
-.cert .pres{font:600 5mm var(--sans);color:#5a4a36;margin:3mm 0 1mm}
-.cert .name{font:800 17mm/1.05 var(--serif);border-bottom:0.5mm solid #8A6420;padding:0 14mm 1.5mm;margin:1mm 0 3mm;min-width:140mm}
-.cert .why{font:600 5.6mm/1.4 var(--sans);max-width:190mm}
-.cert .why b{font-family:var(--serif);font-size:7mm}
-.cert .mid{display:flex;align-items:center;justify-content:center;gap:16mm;margin-top:7mm}
-.cert .av{width:54mm;height:54mm;border-radius:50%;border:1mm solid #8A6420;overflow:hidden;background:#f2ede4;display:grid;place-items:center}
+.cert{width:297mm;height:210mm;position:relative;overflow:hidden;font-family:var(--sans);color:#2b2016;background:#0F3442}
+.cert .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cert .shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(255,236,190,.0) 30%,rgba(5,20,28,.35) 100%)}
+.cert .frame{position:absolute;inset:6mm;border:1.6mm solid #E9C46A;border-radius:7mm;box-shadow:0 0 0 0.6mm rgba(90,60,10,.7) inset,0 0 6mm rgba(255,210,122,.6)}
+.cert .scroll{position:absolute;left:88mm;right:68mm;top:18mm;bottom:18mm;background:linear-gradient(180deg,#FFF8E8,#F6E7C5);border:1.2mm solid #C99A3B;border-radius:6mm;box-shadow:0 3mm 8mm rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6mm 9mm 18mm}
+.cert .scroll::before,.cert .scroll::after{content:"";position:absolute;top:-1.2mm;bottom:-1.2mm;width:7mm;background:linear-gradient(90deg,#B98A2E,#F2D48A,#B98A2E);border-radius:3.5mm;box-shadow:0 1mm 3mm rgba(0,0,0,.3)}
+.cert .scroll::before{left:-4.5mm}.cert .scroll::after{right:-4.5mm}
+.cert .kick{font:800 3.6mm var(--sans);letter-spacing:.28em;text-transform:uppercase;color:#8A6420}
+.cert .ttl{font:800 14.5mm/1 var(--serif);margin:2.5mm 0 1mm;color:#2b2016}
+.cert .rib{position:relative;display:inline-block;margin:2mm 0 1mm;padding:2mm 12mm;font:800 5.6mm var(--serif);color:#fff;background:#1F8A8A;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%)}
+.cert.champ .rib{background:#B5842A}
+.cert .pres{font:600 4.8mm var(--sans);color:#6b5a44;margin:5mm 0 0}
+.cert .name{font:800 17mm/1.08 var(--serif);margin:2mm 0 3mm;padding:0 6mm 1.2mm;border-bottom:0.5mm solid #C99A3B}
+.cert .why{font:600 5.4mm/1.5 var(--sans);color:#3B2A1A;max-width:130mm}
+.cert .why b{font-family:var(--serif);font-size:5.6mm}
+.cert .foot{position:absolute;left:10mm;right:10mm;bottom:5mm;display:flex;justify-content:space-between;align-items:flex-end;font:600 3.6mm var(--sans);color:#6b5a44}
+.cert .sig{width:52mm;text-align:center}.cert .sig i{display:block;border-bottom:0.35mm solid #2b2016;height:8mm;margin-bottom:1.2mm;font:700 5mm var(--serif);font-style:italic;color:#2b2016}
+.cert .hero{position:absolute;left:14mm;top:30mm;width:64mm;display:flex;flex-direction:column;align-items:center}
+.cert .crown{width:44mm;margin-bottom:-7mm;position:relative;z-index:2;filter:drop-shadow(0 1.5mm 2mm rgba(0,0,0,.4))}
+.cert .av{width:60mm;height:60mm;border-radius:50%;border:1.6mm solid #E9C46A;overflow:hidden;background:radial-gradient(circle at 50% 40%,#FFF1C9,#F4B860 70%,#C98A2E);box-shadow:0 0 10mm rgba(255,214,120,.9);display:grid;place-items:center}
 .cert .av img{width:100%;height:100%;object-fit:cover;object-position:center 14%}
-.cert .av span{font:800 20mm var(--serif);color:#6b5a44}
-.cert .lan{height:56mm}
-.cert .seal{width:54mm;height:54mm;border-radius:50%;border:1mm dashed #8A6420;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 4.4mm/1.2 var(--sans);color:#5a4a36;text-align:center}
-.cert .seal b{font:800 11mm/1 var(--serif);color:#2b2016}
-.cert .foot{position:absolute;left:34mm;right:34mm;bottom:17mm;display:flex;justify-content:space-between;align-items:flex-end;font:600 4.2mm var(--sans);color:#5a4a36}
-.cert .sig{width:62mm;text-align:center}.cert .sig i{display:block;border-bottom:0.4mm solid #2b2016;height:10mm;margin-bottom:1.5mm;font:700 6mm var(--serif);font-style:italic;color:#2b2016}
-.cert .rib{display:inline-block;background:#2b2016;color:#fff;font:800 5.4mm var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:1.6mm 9mm;margin:1mm 0 1mm;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
-.cert.champ .f1{border-width:3.2mm}.cert.champ .f2{border-width:1mm}
+.cert .av span{font:800 30mm var(--serif);color:#6b4a1a}
+.cert .place{margin-top:3mm;font:800 6mm var(--serif);color:#fff;background:rgba(15,52,66,.85);border:0.6mm solid #E9C46A;border-radius:99px;padding:1mm 7mm}
+.cert .side{position:absolute;right:10mm;top:34mm;width:54mm;display:flex;flex-direction:column;align-items:center;gap:2mm}
+.cert .medal{width:50mm;filter:drop-shadow(0 2mm 3mm rgba(0,0,0,.45))}
+.cert .tier{font:800 5mm var(--serif);color:#fff;text-align:center;text-shadow:0 0.5mm 2mm rgba(0,0,0,.8);line-height:1.25}
+.cert .tier small{display:block;font:700 3.8mm var(--sans);color:#FFE7A8}
+.cert .lantern{position:absolute;right:20mm;bottom:12mm;width:22mm;filter:drop-shadow(0 0 4mm rgba(255,210,122,.9))}
+/* black-and-white version: no backdrop, bold lines, everything still readable */
+.bw .cert{background:#fff}
+.bw .cert .bgimg,.bw .cert .shade{display:none}
+.bw .cert .frame{border:2.4mm double #2b2016;box-shadow:none}
+.bw .cert .frame::before{content:"";position:absolute;inset:3mm;border:0.5mm dashed #2b2016;border-radius:4mm}
+.bw .cert .scroll{background:#fff;border-color:#2b2016;box-shadow:none}
+.bw .cert .scroll::before,.bw .cert .scroll::after{background:#fff;border:0.6mm solid #2b2016;box-shadow:none}
+.bw .cert .rib,.bw .cert.champ .rib{background:#2b2016}
+.bw .cert .av{border-color:#2b2016;background:#f2f2f2;box-shadow:none}
+.bw .cert .place{background:#fff;color:#2b2016;border-color:#2b2016}
+.bw .cert .tier{color:#2b2016;text-shadow:none}.bw .cert .tier small{color:#444}
+.bw .cert img{filter:grayscale(1) contrast(1.1)}
+.bw .cert .lantern{filter:grayscale(1)}
+.wrap{width:420px}
 .print{display:none}
 @media print{
   @page{size:297mm 210mm;margin:0}
@@ -78,6 +95,7 @@ html,body{margin:0;background:#F3E2C0;color:var(--ink);font-family:var(--sans)}
 <div id="bar">
   <h1>🏅 Season 1 Certificates</h1>
   <div id="classChips" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+  <button class="chip on" id="mColour" type="button">🎨 Colour</button><button class="chip" id="mBW" type="button">⚫ Black &amp; white</button>
   <button class="btn main" id="printAll" type="button">🖨️ Print all</button>
   <button class="btn" id="printTop" type="button">🥇 Print top 3 only</button>
   <button class="btn" id="close" type="button">✕</button>
@@ -142,19 +160,27 @@ html,body{margin:0;background:#F3E2C0;color:var(--ink);font-family:var(--sans)}
   cls = cls || list[0];
   function today() { try { return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
 
+  var TIERART = { bronze: 'r_s1_bronze', silver: 'r_s1_silver', gold: 'r_s1_gold', diamond: 'r_s1_diamond' };
   function cert(k, i) {
     var champ = i < 3, title = champ ? '' : (pick[k.id] || TITLES[(i - 3) % TITLES.length]);
+    var cname = esc(cls ? cls.name.replace(/^Grade\s*/i, '') : '');
     var why = champ
-      ? 'for finishing Season 1 in <b>' + PLACE[i] + '</b> in class ' + esc(cls ? cls.name.replace(/^Grade\s*/i, '') : '') + ' with <b>' + k.xp.toLocaleString('en-GB') + ' XP</b>'
-      : 'our class\'s <b>' + esc(title) + '</b>,<br>' + esc(WHY[title] || 'for a great Season 1');
-    return '<div class="cert' + (champ ? ' champ' : '') + '"><div class="f1"></div><div class="f2"></div><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>' +
-      '<div class="in"><div class="kick">English Adventure Academy · Lantern Island</div>' +
-      '<div class="ttl' + (champ ? '' : ' crew') + '">' + (champ ? 'Season 1 Champion' : 'Season 1 Crew') + '</div>' + (champ ? '<div class="rib">★ ' + PLACE[i] + ' ★</div>' : '') +
-      '<div class="pres">This certificate is proudly presented to</div><div class="name">' + esc(k.name) + '</div><div class="why">' + why + '</div>' +
-      '<div class="mid"><div class="av">' + (k.img ? '<img alt="" src="' + esc(k.img) + '">' : '<span>' + esc(k.name.charAt(0)) + '</span>') + '</div>' +
-      '<img class="lan" alt="" src="../island/art/flat/o_lantern.webp">' +
-      '<div class="seal"><b>' + (champ ? (i + 1) : '★') + '</b>' + esc(k.tier.name) + ' frame' + (k.rank ? '<br>' + esc(k.rank) : '') + '</div></div></div>' +
-      '<div class="foot"><div class="sig"><i></i>Date: ' + esc(today()) + '</div><div class="sig"><i>' + esc(tname) + '</i>Teacher</div></div></div>';
+      ? 'for finishing Season 1 in <b>' + PLACE[i] + '</b> in class ' + cname + '<br>with <b>' + k.xp.toLocaleString('en-GB') + ' XP</b>. Well done, captain!'
+      : esc(WHY[title] || 'for a great Season 1') + '.<br>Thank you for lighting up class ' + cname + '!';
+    var tid = (k.tier && k.tier.id) || 'bronze';
+    return '<div class="cert' + (champ ? ' champ' : '') + '">' +
+      '<img class="bgimg" alt="" src="art/' + (champ ? 'bg_northern_lights' : 'bg_great_lantern') + '.webp"><div class="shade"></div><div class="frame"></div>' +
+      '<div class="hero">' + (champ ? '<img class="crown" alt="" src="art/r_class_champion.webp">' : '') +
+        '<div class="av">' + (k.img ? '<img alt="" src="' + esc(k.img) + '">' : '<span>' + esc(k.name.charAt(0)) + '</span>') + '</div>' +
+        '<div class="place">' + (champ ? ['🥇', '🥈', '🥉'][i] + ' ' + PLACE[i] : '★ Season 1 Crew') + '</div></div>' +
+      '<div class="scroll"><div class="kick">Lantern Island · Season 1</div>' +
+        '<div class="ttl">' + (champ ? 'Season 1 Champion' : 'Certificate of Light') + '</div>' +
+        '<div class="rib">' + (champ ? 'Class Champion' : esc(title)) + '</div>' +
+        '<div class="pres">This certificate is proudly presented to</div><div class="name">' + esc(k.name) + '</div>' +
+        '<div class="why">' + why + '</div>' +
+        '<div class="foot"><div class="sig"><i></i>Date: ' + esc(today()) + '</div><div class="sig"><i>' + esc(tname) + '</i>Teacher</div></div></div>' +
+      '<div class="side"><img class="medal" alt="" src="art/' + TIERART[tid] + '.webp"><div class="tier">' + esc(k.tier.name) + ' frame' + (k.rank ? '<small>' + esc(k.rank) + '</small>' : '') + '</div></div>' +
+      '</div>';
   }
   function draw() {
     kids = pupils(cls);
@@ -175,6 +201,11 @@ html,body{margin:0;background:#F3E2C0;color:var(--ink);font-family:var(--sans)}
     var imgs = [].slice.call($('print').querySelectorAll('img'));
     Promise.all(imgs.map(function (im) { return im.complete ? 1 : new Promise(function (r) { im.onload = im.onerror = r; }); })).then(function () { window.focus(); window.print(); });
   }
+  var bw = false;
+  try { bw = localStorage.getItem('eaa_cert_bw') === '1'; } catch (e) {}
+  function setMode(v) { bw = v; document.body.classList.toggle('bw', bw); $('mColour').classList.toggle('on', !bw); $('mBW').classList.toggle('on', bw); try { localStorage.setItem('eaa_cert_bw', bw ? '1' : '0'); } catch (e) {} }
+  $('mColour').onclick = function () { setMode(false); }; $('mBW').onclick = function () { setMode(true); };
+  setMode(bw);
   $('printAll').onclick = function () { doPrint(false); };
   $('printTop').onclick = function () { doPrint(true); };
   $('close').onclick = function () { try { if (window.parent && window.parent !== window) { window.parent.postMessage({ type: 'eaa:closeCeremony' }, '*'); return; } } catch (e) {} location.href = '../index.html'; };
