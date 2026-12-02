@@ -233,7 +233,8 @@
       ? '<div class="state on">🌟 Season 2 is ON since ' + esc(fmtDate(doc.startedAt)) + '. The boards show points since then.</div>'
       : (had ? '<div class="state">Season 2 is OFF (undone). The boards show lifetime XP. The start line from ' + esc(fmtDate(doc.startedAt)) + ' is kept.</div>'
         : '<div class="state">Season 1 is running. The boards show lifetime XP.</div>');
-    var fest = '<button type="button" class="teal" onclick="EAASeason.openCeremony()">🏮 Lantern Festival (launch show)</button>';
+    var fest = '<button type="button" class="teal" onclick="EAASeason.openCeremony()">🏮 Lantern Festival (launch show)</button>'
+      + '<button type="button" onclick="EAASeason.openCertificates()">🏅 Season 1 certificates</button>';
     var acts = on
       ? '<button type="button" onclick="EAASeason.closeSheet()">Close</button><button type="button" onclick="EAASeason.ask(\'undo\')">↶ Undo Season 2</button>' + fest
       : '<button type="button" onclick="EAASeason.closeSheet()">Close</button>' +
@@ -273,6 +274,7 @@
   var cer = null;
   function openCeremony() { openPage('season2/launch.html?v=20261201c1', 'Lantern Festival'); }
   function openFloor() { openPage('season2/floor.html?v=20261201f1', 'Lantern Floor'); }
+  function openCertificates() { openPage('season2/certificates.html?v=20261202c1', 'Season 1 Certificates'); }
   function openPage(src, title) {
     closeSheet(); closeCeremony();
     cer = document.createElement('div'); cer.id = 'eaa-ceremony';
@@ -293,6 +295,6 @@
     boardXP: boardXP, frameOf: frameOf, tierFor: tierFor, cardClass: cardClass, chipHtml: chipHtml, badgeHtml: badgeHtml,
     start: start, resume: resume, undo: undo,
     openSheet: openSheet, closeSheet: closeSheet, ask: ask, pull: pull,
-    season1XP: season1XP, openCeremony: openCeremony, openFloor: openFloor, closeCeremony: closeCeremony
+    season1XP: season1XP, openCeremony: openCeremony, openFloor: openFloor, openCertificates: openCertificates, closeCeremony: closeCeremony
   };
 })(window);
