@@ -217,7 +217,7 @@
       case 'flags': b.push('<button class="btn" data-act="flags">🌍 Open flags</button>'); break;
       case 'numbers': b.push('<button class="btn" data-act="numbers">🔢 Open bingo caller</button>'); break;
       case 'report': b.push('<button class="btn" data-act="report">📨 Open Agent Report</button>'); break;
-      case 'exam': b.push('<button class="btn coral" data-act="exam">⏱️ Big exam timer</button>', '<button class="btn ghost" data-act="map">🗺️ Exam map</button>'); break;
+      case 'exam': b.push('<button class="btn" data-act="xlisten">🎧 Exam listening</button>', '<button class="btn coral" data-act="exam">⏱️ Big exam timer</button>', '<button class="btn ghost" data-act="xpaper">🖨️ Exam paper</button>', '<button class="btn ghost" data-act="xkey">🔑 Answer key</button>'); break;
       case 'fix': b.push('<button class="btn" data-act="bank">🔤 Word board (all words)</button>', '<button class="btn ghost" data-act="map">🗺️ Exam map</button>'); break;
       case 'tips': b.push('<button class="btn" data-act="tips">✅ Show exam tips</button>'); break;
       case 'chest': b.push('<button class="btn gold big" data-act="chest">💎 Open the treasure chest</button>'); break;
@@ -288,6 +288,9 @@
       case 'report': toolReport(s); break;
       case 'tips': toolTips(); break;
       case 'exam': startTimer(s.k === 'exam' && s.min >= 30 ? 30 : s.min, true); break;
+      case 'xlisten': toolExamListen(g); break;
+      case 'xpaper': window.open('exams/English-Exam-Grade' + g + '.pdf', '_blank'); break;
+      case 'xkey': if (confirm('Open the answer key? It has all the answers: open it on your laptop, not on the board.')) window.open('exams/Teacher-Key-Grade' + g + '.pdf', '_blank'); break;
       case 'chest': toolChest(); break;
       case 'clue': winClue(s.clue); break;
       case 'timer': startTimer(s.min, false); break;
@@ -425,6 +428,22 @@
     function reveal(el) { el.textContent = el.getAttribute('data-a'); }
     document.querySelectorAll('#toolBody [data-r]').forEach(function (b) { b.onclick = function () { reveal(b.parentNode.querySelector('.blank')); SFX.ding(); }; });
     $('#lsAll').onclick = function () { document.querySelectorAll('#toolBody .blank').forEach(reveal); };
+  }
+
+  /* Exam listening (Part A): big numbered buttons, each sentence is read two times; the text is never shown, so the board gives nothing away */
+  function toolExamListen(g) {
+    var list = (D.EXAM_LISTEN && D.EXAM_LISTEN[g]) || [], at = -1;
+    var html = '<div class="rule" style="margin:0 auto 18px">Part A · Listen carefully. You will hear each sentence two times.</div><div class="list">' + list.map(function (t, k) {
+      return '<div class="li" id="xl' + k + '"><div class="k">' + (k + 1) + '</div><div class="s">' + (k < 5 ? 'Tick the picture' : 'Write the missing word') + '</div><button class="btn" data-x="' + k + '">🔊 Play ×2</button></div>';
+    }).join('') + '</div>';
+    openTool('Exam listening · Grade ' + g, html, '<button class="tbtn" id="xlNext">▶ Next sentence</button>');
+    function play(k) {
+      if (k < 0 || k >= list.length) return; at = k;
+      document.querySelectorAll('#toolBody .li').forEach(function (r, j) { r.style.outline = j === k ? '4px solid #F4B860' : ''; });
+      speak(list[k], { rate: .85 }).then(function () { setTimeout(function () { speak(list[k], { rate: .85, queue: true }).then(function () { var r = document.getElementById('xl' + k); if (r) r.style.opacity = '.55'; }); }, 1500); });
+    }
+    document.querySelectorAll('#toolBody [data-x]').forEach(function (b) { b.onclick = function () { play(+b.dataset.x); }; });
+    $('#xlNext').onclick = function () { play(at + 1); };
   }
 
   function toolSentences(s) {

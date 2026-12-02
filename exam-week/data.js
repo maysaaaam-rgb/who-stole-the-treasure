@@ -189,7 +189,7 @@
     return [
       { title: 'Final Mission · written + listening exam', kase: 'Final Mission', unit: 'all', pages: '—', steps: [
         { k: 'story', mode: 'board', icon: '⚓', name: "Captain's last words", min: 2, do: 'Play the message. Calm voices. Pencils ready.', out: 'Pupils start calm and ready.' },
-        { k: 'exam', mode: 'paper', icon: '🏁', name: 'Exam', min: 33, do: 'Hand out the exam. Read part A (listening) aloud. Start the 30-minute timer.', out: 'Final result per part.' }
+        { k: 'exam', mode: 'paper', icon: '🏁', name: 'Exam', min: 33, do: 'Hand out the exam. Open 🎧 Exam listening: each sentence plays two times (the words are not shown on the board). Then start the 30-minute timer.', out: 'Final result per part.' }
       ] },
       { title: 'Agent Interview (speaking test) + Treasure Chest', kase: 'Agent Interview', unit: 'all', pages: '—', steps: [
         { k: 'speak', mode: 'board', icon: '🎤', name: 'Agent Interview', min: 28, game: { label: 'Speaking Quiz Studio (Grade ' + g + ')', url: 'speaking-quiz/index.html?grade=' + g }, do: 'One pupil at a time, about 1 minute. The class draws and labels their favourite unit with 3 sentences.', out: 'Speaking score 0-10 for every pupil.' },
@@ -295,5 +295,8 @@
     { id: 'fri', name: 'Friday', short: 'Fri', date: '2026-12-04' }
   ];
 
-  root.SHIP_WEEK = { WORDS: WORDS, UNIT_NAMES: UNIT_NAMES, CHECK: CHECK, NIGHTS: NIGHTS, EXAM_MAP: EXAM_MAP, STORY: STORY, CLUES: CLUES, SECRET: SECRET, LESSONS: L, GAMES: GAMES, QUESTIONS: QUESTIONS, SCHEDULE: SCHEDULE, STORY_FOR: STORY_FOR, CLUE_FOR: CLUE_FOR, FLAGS: FLAGS, CLASSES: CLASSES, DAYS: DAYS };
+  /* the written exam's listening part (Part A), read two times each from the board; the sentences are never shown on screen */
+  var EXAM_LISTEN = {"3": ["This machine can clean the window.", "Mum buys bread at the market.", "Oh no! The painting is missing!", "The nurse helps the children.", "It is cold and snowy in winter.", "I have got five coins in my bag.", "There is a big festival in our town.", "Last summer we went to the sea.", "We are thankful for the food.", "Sam's favourite subject is Maths."], "4": ["Look! A white rabbit!", "There is ice on the lake.", "Please be quiet in the library.", "Close the door, please.", "Our team is the best!", "Some birds can survive in winter.", "The dog chased the rabbit.", "I'm from Germany. I'm German.", "Electric cars are clean.", "The tree grew very tall."]};
+
+  root.SHIP_WEEK = { EXAM_LISTEN: EXAM_LISTEN, WORDS: WORDS, UNIT_NAMES: UNIT_NAMES, CHECK: CHECK, NIGHTS: NIGHTS, EXAM_MAP: EXAM_MAP, STORY: STORY, CLUES: CLUES, SECRET: SECRET, LESSONS: L, GAMES: GAMES, QUESTIONS: QUESTIONS, SCHEDULE: SCHEDULE, STORY_FOR: STORY_FOR, CLUE_FOR: CLUE_FOR, FLAGS: FLAGS, CLASSES: CLASSES, DAYS: DAYS };
 })(window);
