@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Adventure Academy · Exam Report · December 2026</title>
+<style>
+:root{
+  --sky-top:#bfe7ff;
+  --sky-mid:#e4f5ff;
+  --cream:#fff8ec;
+  --paper:#ffffff;
+  --paper-warm:#fffdf7;
+  --ink:#2b1d40;
+  --soft:#5f5175;
+  --line:#e8dff2;
+  --pink:#ff5fa2; --pink-d:#d63c7e; --pink-bg:#fff0f7;
+  --blue:#4f9dff; --blue-d:#2d76d6; --blue-bg:#edf5ff;
+  --yellow:#ffb320; --yellow-d:#d68a00; --yellow-bg:#fff8e3;
+  --green:#2fc58a; --green-d:#1f9968; --green-bg:#e9fbf3;
+  --lilac:#9b7bff; --lilac-d:#7454d6; --lilac-bg:#f3efff;
+  --coral:#ff6b6b; --coral-bg:#fff0f0;
+  --spring:cubic-bezier(.175,.885,.32,1.275);
+  --shadow:0 10px 26px rgba(43,29,64,.08);
+}
+*{box-sizing:border-box;min-width:0}
+body{
+  margin:0;
+  background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 260px,var(--cream) 520px,var(--cream) 100%);
+  color:var(--ink);
+  font:600 16px/1.55 "Nunito","Quicksand","Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif;
+  min-height:100vh;
+}
+.wrap{max-width:1200px;margin:0 auto;padding:0 18px}
+
+/* ---- Hero Header ---- */
+header{padding:18px 0 0}
+.hero-card{
+  position:relative;
+  border-radius:28px;
+  overflow:hidden;
+  border:5px solid #ffffff;
+  box-shadow:0 14px 36px rgba(45,118,214,.16);
+  background:#ffffff;
+}
+.hero-art{
+  width:100%;
+  height:305px;
+  object-fit:cover;
+  object-position:center 46%;
+  display:block;
+}
+.hero-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:16px 26px 18px;
+  gap:16px;
+  flex-wrap:wrap;
+  background:linear-gradient(90deg,#ffffff 0%,#fffaf0 100%);
+  border-top:4px solid var(--yellow);
+}
+.hero-text{max-width:680px;color:var(--ink)}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--blue-bg);color:var(--blue-d);
+  border:2px solid #c2ddff;
+  padding:4px 12px;border-radius:99px;font-size:12.5px;font-weight:900;
+  margin-bottom:6px;
+}
+.hero-badge .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+h1{
+  font:900 clamp(26px,3.2vw,38px)/1.08 "Nunito","Trebuchet MS",system-ui,sans-serif;
+  margin:0 0 3px;
+  color:var(--ink);
+}
+.sub{margin:0;color:var(--soft);font-size:15.5px;font-weight:700}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* ---- Tactile 3D Push Buttons & Nav ---- */
+.btn3d{
+  font:800 15px/1 "Nunito","Trebuchet MS",system-ui,sans-serif;
+  border:0;border-radius:99px;padding:12px 20px;min-height:46px;
+  cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+  transition:transform .14s var(--spring),border-bottom-width .14s var(--spring),filter .15s;
+  text-decoration:none;
+}
+.btn3d:active{transform:translateY(4px)}
+.btn-yellow{background:var(--yellow);color:var(--ink);border-bottom:5px solid var(--yellow-d)}
+.btn-yellow:active{border-bottom-width:1px}
+.btn-white{background:#fff;color:var(--ink);border-bottom:5px solid #d5cbe3}
+.btn-white:active{border-bottom-width:1px}
+.btn-blue{background:var(--blue);color:#fff;border-bottom:5px solid var(--blue-d)}
+.btn-blue:active{border-bottom-width:1px}
+
+nav{
+  display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
+  margin:14px 0 6px;
+  padding:7px;
+  background:rgba(255,255,255,.92);
+  border:3px solid #fff;
+  border-radius:20px;
+  box-shadow:var(--shadow);
+}
+nav button{
+  font:800 13.8px/1 "Nunito","Trebuchet MS",system-ui,sans-serif;
+  border:2px solid transparent;
+  border-bottom:4px solid #dfd6ec;
+  border-radius:14px;
+  padding:10px 12px;min-height:42px;
+  background:#fff;color:var(--ink);cursor:pointer;
+  transition:transform .14s var(--spring),background .15s;
+}
+nav button:hover{background:var(--blue-bg);border-color:var(--blue)}
+nav button:active{transform:translateY(3px);border-bottom-width:1px}
+nav button.on{background:var(--blue);color:#fff;border-color:var(--blue);border-bottom:4px solid var(--blue-d)}
+nav button[data-t="3B"].on{background:var(--pink);border-color:var(--pink);border-bottom-color:var(--pink-d)}
+nav button[data-t="4A"].on{background:var(--green);border-color:var(--green);border-bottom-color:var(--green-d)}
+nav button[data-t="xp"].on{background:var(--lilac);border-color:var(--lilac);border-bottom-color:var(--lilac-d)}
+nav button[data-t="next"].on{background:var(--yellow);color:var(--ink);border-color:var(--yellow);border-bottom-color:var(--yellow-d)}
+
+/* ---- Layout & Cards ---- */
+main{padding:16px 0 60px}
+section{display:none}section.on{display:block}
+h2{font:900 28px/1.15 "Nunito","Trebuchet MS",sans-serif;margin:4px 0 14px;color:var(--ink);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h3{font:900 19px/1.2 "Nunito","Trebuchet MS",sans-serif;margin:0 0 10px;color:var(--ink)}
+
+.card{
+  background:var(--paper);
+  border:4px solid #efe7f7;
+  border-radius:24px;
+  padding:20px 22px;
+  margin:0 0 16px;
+  box-shadow:var(--shadow);
+}
+.card.b-pink{border-color:var(--pink)}
+.card.b-blue{border-color:var(--blue)}
+.card.b-yellow{border-color:var(--yellow)}
+.card.b-green{border-color:var(--green)}
+.card.b-lilac{border-color:var(--lilac)}
+.card.soft-pink{background:var(--pink-bg);border-color:#ffc4df}
+.card.soft-green{background:var(--green-bg);border-color:#a8ebd0}
+.card.soft-yellow{background:var(--yellow-bg);border-color:#ffe09c}
+.card.soft-blue{background:var(--blue-bg);border-color:#b8d7ff}
+
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid-2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}
+.grid-3{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+
+.big{font:900 42px/1 "Nunito","Trebuchet MS",sans-serif;color:var(--ink)}
+.muted{color:var(--soft);font-size:14.5px;font-weight:600}
+ul{margin:6px 0 0;padding-left:20px}li{margin:6px 0}
+
+/* ---- Illustration Feature Cards ---- */
+.art-banner{
+  display:grid;
+  grid-template-columns:minmax(260px,420px) 1fr;
+  gap:20px;
+  align-items:center;
+  padding:16px;
+  background:var(--paper);
+  border:4px solid var(--yellow);
+  border-radius:26px;
+  margin:0 0 16px;
+  box-shadow:var(--shadow);
+}
+.art-banner.b-blue{border-color:var(--blue)}
+.art-banner.b-green{border-color:var(--green)}
+.art-banner img{
+  width:100%;height:230px;object-fit:cover;
+  border-radius:18px;border:3px solid #fff;
+  box-shadow:0 8px 20px rgba(43,29,64,.12);
+  display:block;
+}
+@media (max-width:820px){.art-banner{grid-template-columns:1fr}.art-banner img{height:200px}}
+
+/* ---- Pills & Badges ---- */
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:3px 11px;font-size:12.5px;font-weight:900;margin:2px 4px 2px 0}
+.t-strong{background:#dff7ec;color:#14734b;border:1.5px solid #96e2c2}
+.t-climbing{background:#e5f1ff;color:#1b62bd;border:1.5px solid #a4ccff}
+.t-slipping{background:#fff2d6;color:#9c5d00;border:1.5px solid #ffd580}
+.t-support{background:#ffe6e9;color:#b8253d;border:1.5px solid #ffb3be}
+
+.stat-strip{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0}
+.stat-pill{background:var(--cream);border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-size:13.5px;font-weight:800}
+
+/* ---- Filter Chips ---- */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chips button{
+  font:800 14.5px "Nunito","Trebuchet MS",sans-serif;
+  border:2px solid var(--line);border-bottom:4px solid #d9cde8;
+  background:#fff;border-radius:99px;padding:8px 16px;min-height:44px;
+  cursor:pointer;color:var(--ink);transition:transform .14s var(--spring);
+}
+.chips button:active{transform:translateY(3px);border-bottom-width:1px}
+.chips button.on{background:var(--yellow);border-color:var(--yellow-d);border-bottom-color:var(--yellow-d)}
+
+/* ---- Tables ---- */
+.tbl{overflow-x:auto;border-radius:20px;border:3px solid var(--line);background:#fff;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:9px 5px;border-bottom:1.5px solid #f2ebf9;text-align:center;white-space:nowrap}
+th{background:#f6f1fc;cursor:pointer;position:sticky;top:0;font-size:11.5px;font-weight:900;color:var(--soft);text-transform:uppercase;letter-spacing:.02em}
+th:hover{background:#ebe3f8;color:var(--ink)}
+td:nth-child(1),th:nth-child(1){text-align:left;padding-left:12px}
+td:last-child,th:last-child{padding-right:10px}
+tbody tr{cursor:pointer;transition:background .12s}
+tbody tr:hover{background:#fff6e3}
+td.tot{font-weight:900;font-size:15px}
+.mini-meter{display:inline-flex;align-items:center;gap:5px}
+.mini-bar{width:34px;height:8px;background:#efe9f7;border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle}
+.mini-bar i{display:block;height:100%;border-radius:99px}
+.zpos{color:#168a58;font-weight:900}.zneg{color:#c93346;font-weight:900}
+
+/* ---- Visual Bars ---- */
+.bars .row{display:grid;grid-template-columns:190px 1fr 54px;gap:10px;align-items:center;margin:8px 0;font-size:14.5px;font-weight:700}
+.bar{height:16px;background:#f0e9f7;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),#74b4ff)}
+.bar.w i{background:linear-gradient(90deg,var(--pink),#ff85b8)}
+.bar.g i{background:linear-gradient(90deg,var(--green),#56dba4)}
+.bar.y i{background:linear-gradient(90deg,var(--yellow),#ffcb57)}
+
+/* ---- Podium Stars ---- */
+.podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:0 0 16px}
+.star-card{
+  background:#fff;border:3px solid var(--yellow);border-radius:20px;padding:14px 16px;
+  display:flex;align-items:center;gap:12px;box-shadow:0 6px 16px rgba(255,179,32,.14);cursor:pointer;
+  transition:transform .16s var(--spring);
+}
+.star-card:hover{transform:translateY(-3px)}
+.medal{
+  width:46px;height:46px;border-radius:16px;flex:0 0 46px;
+  display:grid;place-items:center;font-size:22px;font-weight:900;
+  background:var(--yellow-bg);border:2px solid var(--yellow);
+}
+
+/* ---- Heatmap Tiles for Questions ---- */
+.heat-group{margin:14px 0}
+.heat-title{font-weight:900;font-size:15px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between}
+.heat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px}
+.htile{
+  border-radius:14px;padding:10px 10px;border:2px solid transparent;text-align:center;
+}
+.htile .w{font-weight:900;font-size:15px;line-height:1.15;word-break:break-word}
+.htile .s{font-size:12.5px;font-weight:800;margin-top:3px;opacity:.9}
+.h-hi{background:#e6faf1;border-color:#8ee3be;color:#116b45}
+.h-mid{background:#fff6dc;border-color:#ffd77a;color:#8c5400}
+.h-lo{background:#ffe8ec;border-color:#ff9fb0;color:#a81e36}
+
+/* ---- Class Scorecard Header ---- */
+.scorecard-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.gauge-wrap{flex:0 0 124px;text-align:center}
+
+/* ---- Modal Dialog ---- */
+.dlg{position:fixed;inset:0;background:rgba(43,29,64,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.dlg.on{display:flex}
+.dlg .card{max-width:820px;width:100%;max-height:92vh;overflow:auto;margin:0;border:5px solid var(--blue);border-radius:28px}
+.x{float:right;font:900 18px inherit;border:0;border-bottom:4px solid var(--pink-d);background:var(--pink);color:#fff;border-radius:14px;min-width:46px;min-height:46px;cursor:pointer}
+.x:active{transform:translateY(3px);border-bottom-width:1px}
+.note{background:var(--yellow-bg);border-left:6px solid var(--yellow);border-radius:14px;padding:12px 14px;margin:12px 0;font-weight:700}
+.note.pink{background:var(--pink-bg);border-left-color:var(--pink)}
+.note.green{background:var(--green-bg);border-left-color:var(--green)}
+
+/* ---- Watch Cards ---- */
+.watch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:10px}
+.watch-item{background:var(--paper-warm);border:2.5px solid #ffd5df;border-radius:18px;padding:12px 14px}
+
+/* ---- Private File Loader ---- */
+.load{max-width:640px;margin:40px auto;text-align:center}
+
+/* ---- Responsive & Print ---- */
+@media (max-width:640px){
+  .hero-art{height:210px}
+  .hero-scrim{padding:16px}
+  .bars .row{grid-template-columns:125px 1fr 44px}
+  body{font-size:15.5px}
+}
+@media print{
+  body{background:#fff}
+  nav,.chips,.x,.hero-actions{display:none!important}
+  section{display:block!important;page-break-after:always}
+  .card,.art-banner,.hero-card{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="hero-card">
+      <img class="hero-art" id="hero-img" alt="English Adventure Academy team monsters celebrating with storybook and trophy" src="img/hero-banner.webp">
+      <div class="hero-bar">
+        <div class="hero-text">
+          <div class="hero-badge">
+            <span class="dot" style="background:var(--pink)"></span>
+            <span class="dot" style="background:var(--blue)"></span>
+            <span class="dot" style="background:var(--yellow)"></span>
+            <span class="dot" style="background:var(--green)"></span>
+            English Adventure Academy
+          </div>
+          <h1>English Exam Report</h1>
+          <p class="sub" id="sub">Season 1 · 3 December 2026 · Private Teacher Edition</p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn3d btn-white" href="../index.html">🏝️ Back to Platform</a>
+          <button class="btn3d btn-yellow" onclick="window.print()">🖨️ Print / Save PDF</button>
+        </div>
+      </div>
+    </div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+<main class="wrap" id="main"></main>
+<div class="dlg" id="dlg"><div class="card" id="dlgc"></div></div>
+
+<script>
+window.REPORT_ART = { skills: "img/skills-writing.webp", map: "img/season2-map.webp" };
+window.REPORT = null;
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function zf(x) { if (x != null && Math.abs(x) < 0.05) x = 0; return x == null ? '—' : '<span class="' + (x >= 0.5 ? 'zpos' : x <= -0.5 ? 'zneg' : '') + '">' + (x > 0 ? '+' : '') + x.toFixed(1) + '</span>'; }
+  var TAG = { strong: '⭐ Strong', climbing: '🚀 Climbing', slipping: '👀 Slipping', support: '💛 Needs support' };
+  function tags(p) { return p.tags.map(function (t) { return '<span class="pill t-' + t + '">' + TAG[t] + '</span>'; }).join(''); }
+  function bar(label, v, cls) { return '<div class="row"><span>' + esc(label) + '</span><div class="bar' + (cls ? ' ' + cls : '') + '"><i style="width:' + Math.max(2, v) + '%"></i></div><b>' + v + '%</b></div>'; }
+
+  /* ---- SVG Drawing Helpers ---- */
+  function donutSVG(val, maxVal, color, subText, size) {
+    size = size || 120;
+    var r = 46, cx = 60, cy = 60, circ = 2 * Math.PI * r;
+    var pct = Math.max(0, Math.min(1, val / (maxVal || 100)));
+    var off = circ * (1 - pct);
+    return '<svg viewBox="0 0 120 120" width="' + size + '" height="' + size + '" style="display:block;margin:0 auto">' +
+      '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="#efe8f7" stroke-width="13"/>' +
+      '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="13" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 60 60)"/>' +
+      '<text x="60" y="57" text-anchor="middle" font-size="24" font-weight="900" fill="#2b1d40">' + val + '</text>' +
+      '<text x="60" y="75" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5f5175">' + esc(subText) + '</text></svg>';
+  }
+
+  function distributionSVG(classes) {
+    var bins = [[0,29,'0–29'],[30,49,'30–49'],[50,69,'50–69'],[70,84,'70–84'],[85,100,'85–100']];
+    var colors = ['#ff5fa2','#2fc58a','#4f9dff','#ffb320'];
+    var counts = classes.map(function (c) {
+      return bins.map(function (b) { return c.pupils.filter(function (p) { return p.total >= b[0] && p.total <= b[1]; }).length; });
+    });
+    var maxC = Math.max(4, Math.max.apply(null, counts.reduce(function (a, b) { return a.concat(b); }, [])));
+    var W = 540, H = 225, L = 36, R = 16, T = 26, B = 42;
+    var gw = (W - L - R) / bins.length;
+    var bw = Math.min(30, (gw - 18) / Math.max(1, classes.length));
+    var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">';
+    for (var g = 0; g <= maxC; g += Math.max(1, Math.ceil(maxC / 4))) {
+      var y = H - B - (g / maxC) * (H - T - B);
+      out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#efe8f7" stroke-width="1.5"/>';
+      out += '<text x="' + (L - 8) + '" y="' + (y + 4) + '" font-size="11" font-weight="800" fill="#5f5175" text-anchor="end">' + g + '</text>';
+    }
+    bins.forEach(function (b, bi) {
+      var gx = L + bi * gw + gw / 2;
+      var totalW = classes.length * (bw + 5) - 5;
+      classes.forEach(function (c, ci) {
+        var v = counts[ci][bi];
+        var bh = (v / maxC) * (H - T - B);
+        var x = gx - totalW / 2 + ci * (bw + 5);
+        var y = H - B - bh;
+        out += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + Math.max(3, bh) + '" rx="7" fill="' + colors[ci % colors.length] + '"/>';
+        if (v > 0) out += '<text x="' + (x + bw / 2) + '" y="' + (y - 5) + '" font-size="11.5" font-weight="900" fill="#2b1d40" text-anchor="middle">' + v + '</text>';
+      });
+      out += '<text x="' + gx + '" y="' + (H - 18) + '" font-size="12" font-weight="800" fill="#2b1d40" text-anchor="middle">' + b[2] + '</text>';
+    });
+    out += '<text x="' + (W / 2) + '" y="' + (H - 2) + '" font-size="11" font-weight="700" fill="#5f5175" text-anchor="middle">Written Score Band (/100)</text></svg>';
+    var leg = '<div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:4px;font-size:13px;font-weight:800">' +
+      classes.map(function (c, i) { return '<span><i style="display:inline-block;width:12px;height:12px;border-radius:4px;background:' + colors[i % colors.length] + ';margin-right:5px;vertical-align:middle"></i>Class ' + c.id + '</span>'; }).join('') + '</div>';
+    return out + leg;
+  }
+
+  function comparePartsSVG(R) {
+    var keys = Object.keys(R.labels);
+    var colors = ['#ff5fa2', '#2fc58a', '#4f9dff'];
+    var W = 560, rowH = 30, T = 10, B = 24, L = 160, RR = 40;
+    var H = T + keys.length * rowH + B;
+    var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">';
+    [0, 25, 50, 75, 100].forEach(function (v) {
+      var x = L + (v / 100) * (W - L - RR);
+      out += '<line x1="' + x + '" x2="' + x + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#efe8f7" stroke-width="1.5"/>';
+      out += '<text x="' + x + '" y="' + (H - 6) + '" font-size="11" font-weight="800" fill="#5f5175" text-anchor="middle">' + v + '%</text>';
+    });
+    keys.forEach(function (k, i) {
+      var y = T + i * rowH + 15;
+      var isWrite = R.kind[k] === 'write';
+      out += '<text x="' + (L - 10) + '" y="' + (y + 4) + '" font-size="12" font-weight="800" fill="' + (isWrite ? '#b03060' : '#1b5fa8') + '" text-anchor="end">' + esc(R.labels[k]) + '</text>';
+      out += '<line x1="' + L + '" x2="' + (W - RR) + '" y1="' + y + '" y2="' + y + '" stroke="#f4eefb" stroke-width="4" stroke-linecap="round"/>';
+      R.classes.forEach(function (c, ci) {
+        var val = c.partpct[k] || 0;
+        var x = L + (val / 100) * (W - L - RR);
+        var dy = (ci - (R.classes.length - 1) / 2) * 7;
+        out += '<line x1="' + L + '" x2="' + x + '" y1="' + (y + dy) + '" y2="' + (y + dy) + '" stroke="' + colors[ci % colors.length] + '" stroke-width="4" stroke-linecap="round" opacity=".82"/>';
+        out += '<circle cx="' + x + '" cy="' + (y + dy) + '" r="5" fill="' + colors[ci % colors.length] + '" stroke="#fff" stroke-width="1.5"><title>Class ' + c.id + ' · ' + esc(R.labels[k]) + ': ' + val + '%</title></circle>';
+      });
+    });
+    out += '</svg>';
+    return out + '<div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:12.5px;font-weight:800;margin-top:4px">' +
+      R.classes.map(function (c, i) { return '<span><i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:' + colors[i % colors.length] + ';margin-right:5px"></i>Class ' + c.id + '</span>'; }).join('') +
+      '<span style="color:#1b5fa8">Blue label = Choose/Read</span><span style="color:#b03060">Pink label = Write/Spell</span></div>';
+  }
+
+  function radarSVG(axes, values, color, size) {
+    size = size || 260;
+    var cx = 140, cy = 132, R = 88, n = axes.length;
+    function pt(i, frac) {
+      var a = -Math.PI / 2 + i * (2 * Math.PI / n);
+      return [cx + Math.cos(a) * R * frac, cy + Math.sin(a) * R * frac];
+    }
+    var out = '<svg viewBox="0 0 280 264" style="width:100%;max-width:' + size + 'px;height:auto;display:block;margin:0 auto">';
+    [0.25, 0.5, 0.75, 1].forEach(function (f) {
+      var pts = axes.map(function (_, i) { return pt(i, f).map(function (v) { return v.toFixed(1); }).join(','); }).join(' ');
+      out += '<polygon points="' + pts + '" fill="' + (f === 1 ? '#fbf8ff' : 'none') + '" stroke="#e4daf2" stroke-width="1.5"/>';
+    });
+    axes.forEach(function (ax, i) {
+      var p = pt(i, 1), lp = pt(i, 1.22);
+      out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="#e4daf2" stroke-width="1.2"/>';
+      out += '<text x="' + lp[0].toFixed(1) + '" y="' + (lp[1] + 4).toFixed(1) + '" font-size="11.5" font-weight="900" fill="#2b1d40" text-anchor="middle">' + esc(ax) + '</text>';
+    });
+    var poly = values.map(function (v, i) { return pt(i, Math.max(0.05, Math.min(1, v / 100))).map(function (x) { return x.toFixed(1); }).join(','); }).join(' ');
+    out += '<polygon points="' + poly + '" fill="' + color + '" fill-opacity=".26" stroke="' + color + '" stroke-width="3" stroke-linejoin="round"/>';
+    values.forEach(function (v, i) {
+      var p = pt(i, Math.max(0.05, Math.min(1, v / 100)));
+      out += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.5" fill="' + color + '" stroke="#fff" stroke-width="1.5"><title>' + esc(axes[i]) + ': ' + Math.round(v) + '%</title></circle>';
+    });
+    out += '</svg>';
+    return out;
+  }
+
+  function trajectorySVG(p) {
+    var pts = [
+      { label: 'Oct Quiz', z: p.zo, col: '#9b7bff' },
+      { label: 'Nov School', z: p.zs, col: '#ffb320' },
+      { label: 'Dec Written', z: p.zt, col: '#2fc58a' }
+    ];
+    var W = 520, H = 136, L = 56, R = 36, T = 24, B = 32;
+    function zy(z) {
+      var clamped = Math.max(-2.2, Math.min(2.2, z));
+      return T + ((2.2 - clamped) / 4.4) * (H - T - B);
+    }
+    var xs = [L + 40, (L + W - R) / 2, W - R - 40];
+    var midY = zy(0);
+    var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;border-radius:16px;background:#fffdf8;border:2px solid #efe7f7">';
+    out += '<rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (midY - T) + '" fill="#e9fbf3" opacity=".55"/>';
+    out += '<rect x="' + L + '" y="' + midY + '" width="' + (W - L - R) + '" height="' + (H - B - midY) + '" fill="#fff0f3" opacity=".55"/>';
+    out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + midY + '" y2="' + midY + '" stroke="#ffb320" stroke-width="2" stroke-dasharray="6 4"/>';
+    out += '<text x="' + (L - 8) + '" y="' + (T + 10) + '" font-size="10.5" font-weight="800" fill="#168a58" text-anchor="end">Above</text>';
+    out += '<text x="' + (L - 8) + '" y="' + (midY + 4) + '" font-size="10.5" font-weight="800" fill="#b37200" text-anchor="end">Avg</text>';
+    out += '<text x="' + (L - 8) + '" y="' + (H - B - 2) + '" font-size="10.5" font-weight="800" fill="#c93346" text-anchor="end">Below</text>';
+    var valid = [];
+    pts.forEach(function (pt, i) { if (pt.z != null) valid.push([xs[i], zy(pt.z), pt]); });
+    if (valid.length >= 2) {
+      var d = valid.map(function (v, idx) { return (idx ? 'L' : 'M') + v[0].toFixed(1) + ',' + v[1].toFixed(1); }).join(' ');
+      out += '<path d="' + d + '" fill="none" stroke="#4f9dff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+    pts.forEach(function (pt, i) {
+      out += '<text x="' + xs[i] + '" y="' + (H - 10) + '" font-size="12" font-weight="900" fill="#2b1d40" text-anchor="middle">' + pt.label + '</text>';
+      if (pt.z == null) {
+        out += '<text x="' + xs[i] + '" y="' + (midY + 4) + '" font-size="12" font-weight="800" fill="#9a8fb0" text-anchor="middle">no data</text>';
+      } else {
+        var y = zy(pt.z);
+        out += '<circle cx="' + xs[i] + '" cy="' + y + '" r="8" fill="' + pt.col + '" stroke="#fff" stroke-width="2.5"/>';
+        out += '<text x="' + xs[i] + '" y="' + (y - 12) + '" font-size="11.5" font-weight="900" fill="#2b1d40" text-anchor="middle">' + (pt.z > 0 ? '+' : '') + pt.z.toFixed(1) + '</text>';
+      }
+    });
+    out += '</svg>';
+    return out;
+  }
+
+  function piePairSVG(pctA, colA, lblA, pctB, colB, lblB, title) {
+    var r = 44, c = 2 * Math.PI * r, aLen = c * (pctA / 100);
+    return '<div style="text-align:center;padding:8px">' +
+      '<div style="font-weight:900;font-size:15px;margin-bottom:6px">' + esc(title) + '</div>' +
+      '<svg viewBox="0 0 120 120" width="136" height="136" style="display:block;margin:0 auto">' +
+      '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + colB + '" stroke-width="20"/>' +
+      '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + colA + '" stroke-width="20" stroke-dasharray="' + aLen.toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 60 60)"/>' +
+      '<text x="60" y="57" text-anchor="middle" font-size="18" font-weight="900" fill="#2b1d40">' + pctB + '%</text>' +
+      '<text x="60" y="72" text-anchor="middle" font-size="10" font-weight="800" fill="#5f5175">Writing</text></svg>' +
+      '<div style="font-size:13px;font-weight:800;margin-top:6px">' +
+      '<span style="color:' + colA + '">● ' + esc(lblA) + ' (' + pctA + '%)</span><br>' +
+      '<span style="color:' + colB + '">● ' + esc(lblB) + ' (' + pctB + '%)</span></div></div>';
+  }
+
+  function start(R) {
+    var tabs = [
+      ['ov', '🏠 Overview'],
+      ].concat(R.classes.map(function (c) { return [c.id, (c.id === '3B' ? '🩷 ' : '💚 ') + 'Class ' + c.id]; })).concat([
+      ['xp', '⭐ XP vs Results'],
+      ['q', '🧩 Questions'],
+      ['les', '📚 Lessons vs Exam'],
+      ['next', '🗺️ Season 2 Plan'],
+      ['how', '📋 How It Was Marked']
+    ]);
+    $('nav').innerHTML = tabs.map(function (t, i) { return '<button data-t="' + t[0] + '"' + (i ? '' : ' class="on"') + '>' + t[1] + '</button>'; }).join('');
+
+    var html = '';
+    var clsColors = { '3B': '#ff5fa2', '4A': '#2fc58a', '3A': '#4f9dff', '4B': '#ffb320' };
+
+    /* ==== 1. OVERVIEW ==== */
+    var corr4a = (function () {
+      var c = R.classes.filter(function (x) { return x.id === '4A' && x.pupils.some(function (p) { return p.xp != null; }); })[0] || R.classes[0];
+      var ps = c.pupils.filter(function (p) { return p.xp != null; }), mx = 0, my = 0;
+      ps.forEach(function (p) { mx += p.xp; my += p.total; }); mx /= ps.length; my /= ps.length;
+      var a = 0, b = 0, e = 0;
+      ps.forEach(function (p) { a += (p.xp - mx) * (p.total - my); b += (p.xp - mx) * (p.xp - mx); e += (p.total - my) * (p.total - my); });
+      return (a / Math.sqrt(b * e)).toFixed(2);
+    })();
+
+    html += '<section id="s-ov" class="on">' +
+      '<h2>🌟 The Big Picture</h2>' +
+      '<div class="grid-2">' + R.classes.map(function (c) {
+        var ref = R.schoolref[c.grade];
+        var col = clsColors[c.id] || '#4f9dff';
+        var bCls = c.id === '3B' ? 'b-pink' : 'b-green';
+        var strongN = c.pupils.filter(function (p) { return p.tags.indexOf('strong') > -1; }).length;
+        var supN = c.pupils.filter(function (p) { return p.tags.indexOf('support') > -1; }).length;
+        return '<div class="card ' + bCls + '">' +
+          '<div class="scorecard-top">' +
+            '<div class="gauge-wrap">' + donutSVG(c.avg, 100, col, 'Written /100', 124) + '</div>' +
+            '<div style="flex:1">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+                '<h3 style="margin:0;font-size:23px">Class ' + c.id + '</h3>' +
+                '<span class="pill" style="background:' + col + ';color:#fff">' + c.n + ' papers</span>' +
+              '</div>' +
+              '<div class="muted" style="margin:4px 0 8px">Strict marking: ~<b>' + R.strictavg[c.id] + '</b> · School exam: <b>' + ref.cls[c.id] + '/5</b> (' + ref.label + ' ' + ref.v + ')</div>' +
+              '<div class="stat-strip">' +
+                '<div class="stat-pill">🎧 Listen <b>' + c.partpct.A1 + '%</b></div>' +
+                '<div class="stat-pill">📖 Read <b>' + c.partpct.E + '%</b></div>' +
+                '<div class="stat-pill">✏️ Write <b>' + c.partpct.F + '%</b></div>' +
+                '<div class="stat-pill">🔤 Spell <b>' + c.partpct.A2 + '%</b></div>' +
+              '</div>' +
+              '<div style="margin-top:8px"><span class="pill t-strong">⭐ ' + strongN + ' Strong</span><span class="pill t-support">💛 ' + supN + ' Support</span></div>' +
+            '</div>' +
+          '</div></div>';
+      }).join('') + '</div>' +
+
+      '<div class="grid-2">' +
+        '<div class="card b-blue"><h3>📊 Score Spread (How Many Pupils in Each Band)</h3>' + distributionSVG(R.classes) + '</div>' +
+        '<div class="card b-lilac"><h3>🎯 All 9 Skills: Class 3B vs Class 4A</h3>' + comparePartsSVG(R) + '</div>' +
+      '</div>' +
+
+      '<div class="art-banner">' +
+        '<img src="' + window.REPORT_ART.skills + '" alt="Adventure park study desk with notebook, pencil, headphones and monster helpers">' +
+        '<div>' +
+          '<h3 style="font-size:22px;margin-bottom:8px">💡 The Headline Story</h3>' +
+          '<p style="margin:0 0 10px">Children did <b>brilliantly</b> on what we practised most — <b>Listening (76–81%)</b> and <b>Reading (68–73%)</b> — and struggled where lessons spent very little time — <b>Writing (31–43%)</b> and <b>Spelling (37–60%)</b>.</p>' +
+          '<p style="margin:0" class="muted">Many children drew hearts, flags and smiley faces right on a long 35-minute exam paper: they feel safe, happy and proud in English lessons.</p>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="grid-3">' +
+        '<div class="card soft-green"><h3>✅ What Went Well</h3><ul>' +
+          '<li><b>Listening & reading are strong</b> in both classes (70–80% right) — the hardest skills to build at age 8–9.</li>' +
+          '<li><b>3B beat the Grade 3 school average</b> (3.5 vs 3.28); top 4A pupils scored <b>100/100</b>.</li>' +
+          '<li><b>Grade 4 word order (79%)</b> surged thanks to Words-and-Writing revision.</li>' +
+          '<li><b>XP matches learning</b> in 4A (r = <b>' + corr4a + '</b>): the Class Board rewards the right habits.</li>' +
+        '</ul></div>' +
+        '<div class="card soft-pink"><h3>✏️ What Needs Work</h3><ul>' +
+          '<li><b>Writing & spelling</b>: full-sentence answers, 2–3 sentence stories, and spelling heard words.</li>' +
+          '<li><b>Past tense</b> (<i>went, was, grew, chased</i>) and linking words (<i>so</i>).</li>' +
+          '<li><b>Question words</b> (<i>What / What happened / Where</i>): some children copied sentences from above.</li>' +
+          '<li><b>Priority group</b>: the same few children are below class average on every test and need 1-on-1 scaffolding.</li>' +
+        '</ul></div>' +
+        '<div class="card soft-yellow"><h3>🔍 Honest Notes on the Exam</h3><ul>' +
+          '<li>About <b>70 of 100 points</b> required writing, while Season 1 lessons were ~<b>4% writing</b>. The exam was heavier than the teaching.</li>' +
+          '<li>Three Grade 3 pictures were unclear in black-and-white print; sensible words were credited.</li>' +
+          '<li>The paper was long for 35 minutes: several blank Page 2s reflect time pressure, not lack of knowledge.</li>' +
+        '</ul></div>' +
+      '</div></section>';
+
+    /* ==== 2 & 3. CLASS SECTIONS ==== */
+    R.classes.forEach(function (c) {
+      var hasXP = c.pupils.some(function (p) { return p.xp != null; });
+      var col = clsColors[c.id] || '#4f9dff';
+      var top3 = c.pupils.slice().sort(function (a, b) { return b.total - a.total; }).slice(0, 3);
+      var medals = ['🥇', '🥈', '🥉'];
+      var radarAxes = ['Listen', 'Words', 'Grammar', 'Sentences', 'Reading', 'Writing'];
+      var partMax = { A: 20, B: 25, C: 10, D: 25, E: 10, F: 10 };
+      var radarVals = ['A', 'B', 'C', 'D', 'E', 'F'].map(function (k) {
+        var avgP = c.pupils.reduce(function (s, p) { return s + p.parts[k]; }, 0) / c.pupils.length;
+        return Math.round(100 * avgP / partMax[k]);
+      });
+
+      html += '<section id="s-' + c.id + '">' +
+        '<h2>' + (c.id === '3B' ? '🩷' : '💚') + ' Class ' + c.id + ' <span class="pill" style="background:' + col + ';color:#fff;font-size:15px">Avg ' + c.avg + ' / 100</span></h2>' +
+        '<p class="muted" style="margin-top:-6px">Click any pupil card or row to open their visual profile. “vs class” = distance from class average (0 = average, +1 clearly above, −1 clearly below). “Change” = Dec minus Oct.</p>' +
+
+        '<div class="podium">' + top3.map(function (p, idx) {
+          return '<div class="star-card" data-open-c="' + c.id + '" data-open-k="' + p.k + '">' +
+            '<div class="medal">' + medals[idx] + '</div>' +
+            '<div><div style="font-weight:900;font-size:16px">' + esc(p.name) + '</div>' +
+            '<div class="muted">Written <b>' + p.total + '/100</b> · Speak <b>' + esc(p.speak) + '</b></div></div></div>';
+        }).join('') + '</div>' +
+
+        '<div class="chips" data-c="' + c.id + '">' +
+          '<button class="on" data-f="all">All (' + c.pupils.length + ')</button>' +
+          '<button data-f="strong">⭐ Strong</button>' +
+          '<button data-f="climbing">🚀 Climbing</button>' +
+          '<button data-f="slipping">👀 Slipping</button>' +
+          '<button data-f="support">💛 Needs support</button>' +
+        '</div>' +
+
+        '<div class="tbl"><table data-c="' + c.id + '"><thead><tr>' +
+          '<th data-s="name">Pupil</th><th data-s="A" title="Listening /20">A</th><th data-s="B" title="Words /25">B</th><th data-s="C" title="Grammar /10">C</th><th data-s="D" title="Sentences /25">D</th><th data-s="E" title="Reading /10">E</th><th data-s="F" title="Writing /10">F</th>' +
+          '<th data-s="total">Written</th><th data-s="speak">Speak</th><th data-s="overall">Overall</th><th data-s="oct">Oct</th><th data-s="school">Sch /5</th><th data-s="zt">vs</th><th data-s="ch">Change</th>' +
+          (hasXP ? '<th data-s="xp">XP</th>' : '') + '<th>Tags</th></tr></thead><tbody></tbody></table></div>' +
+
+        (c.extra.length ? '<div class="card soft-yellow" style="margin-top:16px"><h3>📝 Not on Today’s Scanned Papers</h3><ul>' + c.extra.map(function (e) { return '<li><b>' + esc(e.name) + '</b>: ' + esc(e.note) + '</li>'; }).join('') + '</ul></div>' : '') +
+
+        '<div class="grid-2" style="margin-top:16px">' +
+          '<div class="card b-blue"><h3>🕸️ Class ' + c.id + ' Skill Shape (6 Parts)</h3>' + radarSVG(radarAxes, radarVals, col, 280) + '<p class="muted" style="text-align:center;margin:4px 0 0">Average % earned in each of the 6 exam sections.</p></div>' +
+          '<div class="card b-pink"><h3>📊 Each Part of the Exam (Class ' + c.id + ')</h3><div class="bars">' +
+            Object.keys(R.labels).map(function (k) { return bar(R.labels[k], c.partpct[k], R.kind[k] === 'write' ? 'w' : ''); }).join('') +
+          '</div><p class="muted" style="margin:8px 0 0">Blue = choosing & reading · Pink = writing & spelling.</p></div>' +
+        '</div></section>';
+    });
+
+    /* ==== 4. XP VS RESULTS ==== */
+    html += '<section id="s-xp"><h2>⭐ XP Compared With the Exam</h2>' +
+      (R.xpinsight ? '<div class="card soft-blue"><h3>🎯 Where Class XP Comes From</h3><ul>' + R.xpinsight.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+      R.classes.map(function (c) {
+        var ps = c.pupils.filter(function (p) { return p.xp != null; });
+        if (!ps.length) return '<div class="card"><h3>Class ' + c.id + '</h3><p>No XP list yet for this class.</p></div>';
+        var maxX = Math.max.apply(null, ps.map(function (p) { return p.xp; })), minX = Math.min.apply(null, ps.map(function (p) { return p.xp; }));
+        var padX = Math.max(80, (maxX - minX) * 0.08);
+        var x0 = Math.max(0, minX - padX), x1 = maxX + padX;
+        var W = 680, H = 360, L = 58, B = 44, T = 22, RR = 24;
+        function px(x) { return L + (x - x0) / ((x1 - x0) || 1) * (W - L - RR); }
+        function py(y) { return H - B - y / 100 * (H - B - T); }
+        var mx = ps.reduce(function (a, p) { return a + p.xp; }, 0) / ps.length, my = ps.reduce(function (a, p) { return a + p.total; }, 0) / ps.length;
+        var sxy = 0, sxx = 0, syy = 0;
+        ps.forEach(function (p) { sxy += (p.xp - mx) * (p.total - my); sxx += (p.xp - mx) * (p.xp - mx); syy += (p.total - my) * (p.total - my); });
+        var r = sxy / Math.sqrt(sxx * syy), slope = sxy / sxx;
+        var midX = px(mx), midY = py(my);
+
+        var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;background:#fffdf8;border-radius:18px;border:2px solid #efe7f7">' +
+          '<rect x="' + L + '" y="' + T + '" width="' + (midX - L) + '" height="' + (midY - T) + '" fill="#edf5ff" opacity=".55"/>' +
+          '<rect x="' + midX + '" y="' + T + '" width="' + (W - RR - midX) + '" height="' + (midY - T) + '" fill="#e9fbf3" opacity=".6"/>' +
+          '<rect x="' + midX + '" y="' + midY + '" width="' + (W - RR - midX) + '" height="' + (H - B - midY) + '" fill="#fff8e3" opacity=".6"/>' +
+          '<rect x="' + L + '" y="' + midY + '" width="' + (midX - L) + '" height="' + (H - B - midY) + '" fill="#fff0f5" opacity=".55"/>' +
+          '<text x="' + (L + 8) + '" y="' + (T + 15) + '" font-size="10.5" font-weight="800" fill="#2d76d6">💎 Quiet Stars (High Exam)</text>' +
+          '<text x="' + (W - RR - 8) + '" y="' + (T + 15) + '" font-size="10.5" font-weight="800" fill="#168a58" text-anchor="end">🌟 High XP + High Exam</text>' +
+          '<text x="' + (W - RR - 8) + '" y="' + (H - B - 8) + '" font-size="10.5" font-weight="800" fill="#b37200" text-anchor="end">✏️ Active — Needs Writing</text>' +
+          [0, 25, 50, 75, 100].map(function (y) { return '<line x1="' + L + '" x2="' + (W - RR) + '" y1="' + py(y) + '" y2="' + py(y) + '" stroke="#ebe2f5"/><text x="' + (L - 8) + '" y="' + (py(y) + 4) + '" font-size="11.5" font-weight="800" text-anchor="end" fill="#5f5175">' + y + '</text>'; }).join('') +
+          '<line x1="' + px(minX) + '" y1="' + py(Math.max(0, Math.min(100, my + slope * (minX - mx)))) + '" x2="' + px(maxX) + '" y2="' + py(Math.max(0, Math.min(100, my + slope * (maxX - mx)))) + '" stroke="#ffb320" stroke-width="2.5" stroke-dasharray="7 5"/>' +
+          ps.map(function (p) {
+            var off = p.total - (my + slope * (p.xp - mx)), col = off >= 15 ? '#2fc58a' : off <= -15 ? '#ff5fa2' : '#4f9dff';
+            var cx = px(p.xp), cy = py(p.total);
+            var anchor = cx > W - 130 ? 'end' : 'start';
+            var dx = cx > W - 130 ? -10 : 10;
+            return '<g style="cursor:pointer" data-open-c="' + c.id + '" data-open-k="' + p.k + '">' +
+              '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="7.5" fill="' + col + '" stroke="#fff" stroke-width="2"><title>' + esc(p.name) + ': ' + p.xp + ' XP, exam ' + p.total + '/100</title></circle>' +
+              '<text x="' + (cx + dx).toFixed(1) + '" y="' + (cy + 4).toFixed(1) + '" font-size="11" font-weight="800" fill="#2b1d40" text-anchor="' + anchor + '">' + esc(p.name) + '</text></g>';
+          }).join('') +
+          '<text x="' + ((W + L) / 2) + '" y="' + (H - 10) + '" font-size="12" font-weight="800" text-anchor="middle" fill="#5f5175">XP on the Class Board →</text>' +
+          '<text x="16" y="' + (H / 2) + '" font-size="12" font-weight="800" fill="#5f5175" transform="rotate(-90 16 ' + (H / 2) + ')" text-anchor="middle">Written Exam / 100</text></svg>';
+
+        var above = ps.filter(function (p) { return p.total - (my + slope * (p.xp - mx)) >= 15; });
+        var below = ps.filter(function (p) { return p.total - (my + slope * (p.xp - mx)) <= -15; });
+        var groups = [[1000, 1e9, '1,000+ XP'], [750, 1000, '750–999 XP'], [500, 750, '500–749 XP'], [0, 500, 'Under 500 XP']].map(function (g) {
+          var m = ps.filter(function (p) { return p.xp >= g[0] && p.xp < g[1]; }); if (!m.length) return '';
+          var a = Math.round(m.reduce(function (s, p) { return s + p.total; }, 0) / m.length);
+          return '<tr><td><b>' + g[2] + '</b></td><td>' + m.length + '</td><td><b>' + a + '</b></td><td style="text-align:left;white-space:normal">' + m.map(function (p) { return esc(p.name); }).join(', ') + '</td></tr>';
+        }).join('');
+
+        return '<div class="card ' + (c.id === '3B' ? 'b-pink' : 'b-green') + '">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">' +
+            '<h3 style="margin:0;font-size:21px">Class ' + c.id + ' · XP vs Written Exam</h3>' +
+            '<span class="pill" style="background:var(--lilac);color:#fff;font-size:14px">Correlation r = ' + r.toFixed(2) + '</span>' +
+          '</div>' +
+          '<p class="muted" style="margin:0 0 10px">' + (r >= 0.6 ? 'Strong match: children who earn more XP also do better on paper.' : r >= 0.3 ? 'Medium match.' : 'Weak match.') + ' Tap any dot to open that pupil’s card.</p>' +
+          svg +
+          '<div class="tbl" style="margin-top:12px"><table><thead><tr><th>XP Group</th><th>Pupils</th><th>Exam Avg</th><th>Who</th></tr></thead><tbody>' + groups + '</tbody></table></div>' +
+          '<div class="grid-2" style="margin-top:12px">' +
+            '<div class="note green"><b>💚 Better on paper than their XP:</b> ' + (above.map(function (p) { return esc(p.name); }).join(', ') || 'nobody') + '<br><span class="muted">They know more than the Class Board shows — give them easy XP chances.</span></div>' +
+            '<div class="note pink"><b>🩷 Worse on paper than their XP:</b> ' + (below.map(function (p) { return esc(p.name); }).join(', ') || 'nobody') + '<br><span class="muted">Active in class, but needs short writing practice to turn participation into written English.</span></div>' +
+          '</div></div>';
+      }).join('') + '</section>';
+
+    /* ==== 5. QUESTIONS HEATMAP ==== */
+    html += '<section id="s-q"><h2>🧩 Question-by-Question Difficulty Map</h2>' +
+      '<p class="muted" style="margin-top:-6px"><span class="pill t-strong">Green ≥ 75% (Mastered)</span> <span class="pill t-slipping">Yellow 50–74% (Developing)</span> <span class="pill t-support">Pink &lt; 50% (Reteach!)</span></p>' +
+      '<div class="grid-2">' + R.classes.map(function (c) {
+        var groups = {};
+        c.items.forEach(function (it) { (groups[it.part] = groups[it.part] || []).push(it); });
+        return '<div class="card ' + (c.id === '3B' ? 'b-pink' : 'b-green') + '"><h3 style="font-size:21px">Class ' + c.id + '</h3>' +
+          Object.keys(groups).map(function (g) {
+            var gAvg = Math.round(100 * groups[g].reduce(function (s, it) { return s + it.ok / it.n; }, 0) / groups[g].length);
+            return '<div class="heat-group"><div class="heat-title"><span>' + esc(R.labels[g]) + '</span><span class="muted">' + gAvg + '% avg</span></div>' +
+              '<div class="heat-grid">' + groups[g].map(function (it) {
+                var pct = Math.round(100 * it.ok / it.n);
+                var cls = pct >= 75 ? 'h-hi' : pct >= 50 ? 'h-mid' : 'h-lo';
+                return '<div class="htile ' + cls + '"><div class="w">' + esc(it.q) + '</div><div class="s">' + it.ok + '/' + it.n + ' · ' + pct + '%</div></div>';
+              }).join('') + '</div></div>';
+          }).join('') + '</div>';
+      }).join('') + '</div></section>';
+
+    /* ==== 6. LESSONS VS RESULTS ==== */
+    var writeLessonPct = Math.round(R.lessons.mix.filter(function (m) { return /writ|spell|past/i.test(m[0]); }).reduce(function (s, m) { return s + m[1]; }, 0));
+    html += '<section id="s-les"><h2>📚 Season 1 Lessons vs Exam Reality</h2>' +
+      '<div class="art-banner b-blue">' +
+        '<img src="' + window.REPORT_ART.skills + '" alt="Study desk with books, headphones and pencil">' +
+        '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">' +
+          piePairSVG(100 - writeLessonPct, '#4f9dff', 'Games, Speak, Listen, Read', writeLessonPct, '#ff5fa2', 'Write, Spell, Past', '69 Lesson Plans') +
+          piePairSVG(30, '#4f9dff', 'Choosing & Reading', 70, '#ff5fa2', 'Writing & Spelling', 'December Exam') +
+        '</div>' +
+      '</div>' +
+      '<div class="grid-2">' +
+        '<div class="card b-blue"><h3>What Our ' + R.lessons.count + ' Lesson Plans Practised</h3><div class="bars">' +
+          R.lessons.mix.map(function (m) { return bar(m[0], Math.round(m[1]), /writ|spell|past/i.test(m[0]) ? 'w' : ''); }).join('') +
+        '</div></div>' +
+        '<div class="card b-pink"><h3>The Takeaway</h3><div class="bars">' +
+          bar('Choosing & reading (30 pts)', 30, '') +
+          bar('Writing & spelling (70 pts)', 70, 'w') +
+        '</div><div class="note green" style="margin-top:14px"><b>The children learn what is taught!</b> What we practised a lot, they mastered (Listening 76–81%, Reading 68–73%). Shifting just 5 minutes per lesson to writing & spelling will close this gap quickly.</div></div>' +
+      '</div>' +
+      '<div class="card b-yellow"><h3>🔎 Missed Words vs Lesson Appearances</h3><div class="tbl"><table><thead><tr><th>Word</th><th>Lesson Plans</th><th>Exam Result</th></tr></thead><tbody>' +
+        R.lessons.words.map(function (w) {
+          return '<tr><td><b>' + esc(w[0]) + '</b></td><td><span class="pill ' + (w[1] <= 1 ? 't-support' : 't-slipping') + '">' + w[1] + ' plans</span></td><td style="text-align:left">' + esc(w[2]) + '</td></tr>';
+        }).join('') +
+      '</tbody></table></div><p class="muted" style="margin:10px 0 0">“protect” and “evergreen” appeared in platform games but in 0 lesson plans. Unit 3 was mixed up between grades on the platform until 2 December.</p></div></section>';
+
+    /* ==== 7. NEXT STEPS ==== */
+    var watch = [];
+    R.classes.forEach(function (c) {
+      c.pupils.forEach(function (p) {
+        if (p.tags.indexOf('support') > -1 || p.tags.indexOf('slipping') > -1) {
+          watch.push('<div class="watch-item" style="cursor:pointer" data-open-c="' + c.id + '" data-open-k="' + p.k + '"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>' + esc(p.name) + '</b><span class="pill" style="background:' + (clsColors[c.id] || '#4f9dff') + ';color:#fff">' + c.id + ' · ' + p.total + '</span></div><div style="margin:4px 0">' + tags(p) + '</div>' + (p.note ? '<div class="muted" style="font-size:13.5px">' + esc(p.note) + '</div>' : '') + '</div>');
+        }
+      });
+    });
+
+    html += '<section id="s-next"><h2>🗺️ Season 2 Roadmap</h2>' +
+      '<div class="art-banner b-green">' +
+        '<img src="' + window.REPORT_ART.map + '" alt="Treasure Island stepping stones map with team monsters">' +
+        '<div><h3 style="font-size:22px;margin-bottom:8px">Stepping Stones to Treasure Island</h3>' +
+        '<p style="margin:0 0 8px">Keep the joyful games, songs and speaking energy — and add <b>small, daily writing stepping stones</b> so every child’s pencil catches up with their ears and voice.</p>' +
+        '<div class="stat-strip"><div class="stat-pill">✏️ 5 min/lesson writing</div><div class="stat-pill">⏳ Weekly past-tense game</div><div class="stat-pill">🧩 5 key spelling tiles/unit</div></div></div>' +
+      '</div>' +
+      '<div class="grid-3">' +
+        '<div class="card b-green"><h3>🏫 In Every Lesson</h3><ul>' +
+          '<li><b>5 minutes of writing</b> with a board starter (“Yesterday I…”, “It is…”).</li>' +
+          '<li><b>Weekly past-tense mini-game</b>: <i>went / was / saw / grew</i>.</li>' +
+          '<li><b>5 key spelling words/unit</b> as a fun letter-tile game, not a test.</li>' +
+          '<li><b>Question words warm-up</b>: <i>What… / What happened… / Where…</i></li>' +
+          '<li>“I’m <b>from</b> Türkiye. I’m <b>Turkish</b>.”</li>' +
+        '</ul></div>' +
+        '<div class="card b-blue"><h3>💻 On the Platform</h3><ul>' +
+          '<li>Add a <b>✏️ Writing XP button</b> on the Class Board for one good sentence.</li>' +
+          '<li>One short <b>writing task</b> at the end of each game.</li>' +
+          '<li>Re-teach <b>Unit 3 words</b> for both grades.</li>' +
+          '<li>Easy <b>XP chances</b> for quiet / low-XP pupils.</li>' +
+        '</ul></div>' +
+        '<div class="card b-yellow"><h3>📝 Next Exam & Open Items</h3><ul>' +
+          '<li>Balance next exam: <b>50% choosing & reading, 50% writing</b>.</li>' +
+          '<li>Shorter Grade 3 paper; clear high-contrast pictures for B&W print.</li>' +
+          '<li><b>Open:</b> Missing 4A scanned paper (see class notes); 3A & 4B exams (4 Dec); remove public answer keys after last exam.</li>' +
+        '</ul></div>' +
+      '</div>' +
+      '<div class="card b-pink"><h3>💛 Children to Watch (' + watch.length + ' pupils — tap any card)</h3><div class="watch-grid">' + watch.join('') + '</div></div></section>';
+
+    /* ==== 8. HOW IT WAS MARKED ==== */
+    html += '<section id="s-how"><h2>📋 How It Was Marked</h2>' +
+      '<div class="grid-2">' +
+        '<div class="card b-blue"><h3>Marking & Scoring Rules</h3><ul>' +
+          '<li><b>Generous marking</b> (as asked): sensible words for pictures; close spellings of heard words; full credit for correct sentence order; short answers with the right idea = 2; any real written attempt = at least 3/10.</li>' +
+          '<li>Unclear answers were zoomed in and re-checked; teacher corrections applied.</li>' +
+          '<li><b>Speaking (/20):</b> S = 20, A = 18, B+ = 17, B = 16, C = 12, D = 8.</li>' +
+          '<li><b>Overall (/100):</b> Written × 0.8 + Speaking (2-minute speaking = 20%, 35-minute written = 80%).</li>' +
+        '</ul></div>' +
+        '<div class="card b-yellow"><h3>Comparisons & Privacy</h3><ul>' +
+          '<li><b>vs class:</b> Because each test differs in length and difficulty, each pupil is placed against their own class average in standard spreads (0 = class average).</li>' +
+          '<li><b>Change:</b> December class position minus October position.</li>' +
+          '<li><b>Baselines:</b> Oct quiz = G3 Unit 3 (/82) & G4 Unit 3 money (/19 as %). School exam = 5 multiple-choice questions.</li>' +
+          '<li><b>Privacy (KVKK · MEB):</b> This file contains real pupil names and marks. Keep it private on the teacher’s computer and never upload it to a public site.</li>' +
+        '</ul></div>' +
+      '</div></section>';
+
+    $('main').innerHTML = html;
+
+    /* ---- Interactive Tables ---- */
+    var sortState = {};
+    function renderTable(c, filter) {
+      var t = document.querySelector('table[data-c="' + c.id + '"]');
+      var hasXP = c.pupils.some(function (p) { return p.xp != null; });
+      var st = sortState[c.id] || { k: 'total', d: -1 };
+      var rows = c.pupils.filter(function (p) { return filter === 'all' || p.tags.indexOf(filter) > -1; }).slice().sort(function (a, b) {
+        var va = st.k in a.parts ? a.parts[st.k] : a[st.k], vb = st.k in b.parts ? b.parts[st.k] : b[st.k];
+        if (va == null) return 1; if (vb == null) return -1;
+        return (va > vb ? 1 : va < vb ? -1 : 0) * st.d;
+      });
+      t.querySelector('tbody').innerHTML = rows.map(function (p) {
+        var barCol = p.total >= 75 ? '#2fc58a' : p.total >= 50 ? '#ffb320' : '#ff5fa2';
+        return '<tr data-k="' + p.k + '"><td><b>' + esc(p.name) + '</b>' + (p.note ? ' 💬' : '') + '</td>' +
+          ['A', 'B', 'C', 'D', 'E', 'F'].map(function (k) { return '<td>' + p.parts[k] + '</td>'; }).join('') +
+          '<td class="tot"><span class="mini-meter"><span class="mini-bar"><i style="width:' + p.total + '%;background:' + barCol + '"></i></span>' + p.total + '</span></td>' +
+          '<td>' + esc(p.speak) + '</td>' +
+          '<td class="tot" style="color:#2d76d6">' + (p.overall == null ? '—' : p.overall) + '</td>' +
+          '<td>' + (p.oct == null ? '—' : p.oct + '%') + '</td>' +
+          '<td>' + (p.school == null ? '—' : p.school) + '</td>' +
+          '<td>' + zf(p.zt) + '</td><td>' + zf(p.ch) + '</td>' +
+          (hasXP ? '<td>' + (p.xp == null ? 'top' : p.xp) + '</td>' : '') +
+          '<td style="text-align:left">' + tags(p) + '</td></tr>';
+      }).join('') || '<tr><td colspan="16">Nobody in this group.</td></tr>';
+    }
+    R.classes.forEach(function (c) { renderTable(c, 'all'); });
+
+    function openCard(c, p) {
+      var mx = { A: 20, B: 25, C: 10, D: 25, E: 10, F: 10 };
+      var nm = { A: 'Listening', B: 'Words', C: 'Grammar', D: 'Sentences', E: 'Reading', F: 'Writing' };
+      var col = clsColors[c.id] || '#4f9dff';
+      var rVals = ['A', 'B', 'C', 'D', 'E', 'F'].map(function (k) { return Math.round(100 * p.parts[k] / mx[k]); });
+      $('dlgc').innerHTML =
+        '<button class="x" aria-label="Close">✕</button>' +
+        '<h2 style="margin:0 0 4px">' + esc(p.name) + '</h2>' +
+        '<div class="muted" style="margin-bottom:8px">Class ' + c.id + ' · ' + esc(c.date) + '</div>' +
+        '<div>' + tags(p) + '</div>' +
+        '<div class="grid" style="margin-top:14px;align-items:center">' +
+          '<div style="display:flex;align-items:center;gap:14px">' +
+            donutSVG(p.total, 100, p.total >= 75 ? '#2fc58a' : p.total >= 50 ? '#ffb320' : '#ff5fa2', 'Written /100', 112) +
+            '<div><div class="muted">Class avg <b>' + c.avg + '</b></div>' +
+              '<div><b>Speaking:</b> ' + esc(p.speak) + (typeof p.speak === 'number' ? ' / 20' : '') + '</div>' +
+              (p.overall != null ? '<div><b>Overall:</b> ' + p.overall + ' / 100</div>' : '') +
+              '<div><b>Oct quiz:</b> ' + (p.oct == null ? '—' : p.oct + '%') + ' · <b>School:</b> ' + (p.school == null ? '—' : p.school + '/5') + '</div>' +
+              (p.xp != null ? '<div><b>Class XP:</b> ⭐ ' + p.xp + '</div>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div>' + radarSVG(['Listen', 'Words', 'Grammar', 'Sentences', 'Reading', 'Writing'], rVals, col, 220) + '</div>' +
+        '</div>' +
+        '<h3>Each Exam Part</h3><div class="bars">' +
+          Object.keys(mx).map(function (k) { return bar(nm[k] + ' (' + p.parts[k] + '/' + mx[k] + ')', Math.round(100 * p.parts[k] / mx[k]), (k === 'D' || k === 'F') ? 'w' : ''); }).join('') +
+        '</div>' +
+        '<h3 style="margin-top:16px">Journey Across Tests (vs Class Average)</h3>' +
+        trajectorySVG(p) +
+        (p.note ? '<div class="note"><b>👀 Teacher observation:</b> ' + esc(p.note) + '</div>' : '');
+      $('dlg').classList.add('on');
+    }
+
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('nav button');
+      if (b) {
+        [].forEach.call(document.querySelectorAll('nav button'), function (x) { x.classList.toggle('on', x === b); });
+        [].forEach.call(document.querySelectorAll('section'), function (s) { s.classList.toggle('on', s.id === 's-' + b.dataset.t); });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      var ch = e.target.closest('.chips button');
+      if (ch) {
+        var box = ch.parentNode, c = R.classes.filter(function (x) { return x.id === box.dataset.c; })[0];
+        [].forEach.call(box.children, function (x) { x.classList.toggle('on', x === ch); });
+        box.dataset.f = ch.dataset.f;
+        renderTable(c, ch.dataset.f);
+        return;
+      }
+      var th = e.target.closest('th[data-s]');
+      if (th) {
+        var tb = th.closest('table'), cid = tb.dataset.c; if (!cid) return;
+        var cur = sortState[cid] || { k: 'total', d: -1 };
+        sortState[cid] = { k: th.dataset.s, d: cur.k === th.dataset.s ? -cur.d : (th.dataset.s === 'name' ? 1 : -1) };
+        var cc = R.classes.filter(function (x) { return x.id === cid; })[0];
+        renderTable(cc, (document.querySelector('.chips[data-c="' + cid + '"]').dataset.f) || 'all');
+        return;
+      }
+      var oc = e.target.closest('[data-open-c]');
+      if (oc) {
+        var c3 = R.classes.filter(function (x) { return x.id === oc.dataset.openC; })[0];
+        var p3 = c3 && c3.pupils.filter(function (x) { return x.k === oc.dataset.openK; })[0];
+        if (c3 && p3) openCard(c3, p3);
+        return;
+      }
+      var tr = e.target.closest('tbody tr[data-k]');
+      if (tr) {
+        var c2 = R.classes.filter(function (x) { return x.id === tr.closest('table').dataset.c; })[0];
+        var p2 = c2.pupils.filter(function (x) { return x.k === tr.dataset.k; })[0];
+        openCard(c2, p2);
+        return;
+      }
+      if (e.target.id === 'dlg' || e.target.closest('.x')) $('dlg').classList.remove('on');
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('dlg').classList.remove('on'); });
+    var hashTab = (location.hash || '').replace(/^#/, '');
+    if (hashTab) {
+      var hb = document.querySelector('nav button[data-t="' + hashTab + '"]');
+      if (hb) hb.click();
+    }
+  }
+
+  if (window.REPORT) { start(window.REPORT); return; }
+  $('sub').textContent = 'Private Teacher Viewer · Opens from your computer (nothing stored online)';
+  $('nav').style.display = 'none';
+  $('main').innerHTML = '<div class="card load b-blue" id="dropzone" style="padding:28px 26px">' +
+    '<img src="img/skills-writing.webp" alt="Adventure park study desk" style="width:100%;max-height:220px;object-fit:cover;border-radius:18px;border:3px solid #fff;box-shadow:0 8px 20px rgba(43,29,64,.12);margin-bottom:16px">' +
+    '<h2 style="justify-content:center;margin-top:0">📂 Open Your Private Exam Report</h2>' +
+    '<p style="margin:0 0 18px;color:var(--soft)">For pupil privacy (KVKK · MEB), <b>no names or marks are stored on this website</b>. Choose or drop <b>Exam-Report-December-2026.html</b> from your computer — it opens only on this screen and is never uploaded.</p>' +
+    '<label class="btn3d btn-yellow" style="font-size:16px;padding:14px 26px">📂 Choose Report File<input id="f" type="file" accept=".html,.htm" style="display:none"></label>' +
+    '<p class="muted" id="load-msg" style="margin:14px 0 0">Tip: do not open while pupils are watching the smart board.</p></div>';
+  function loadFile(file) {
+    if (!file) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var m = /window\.REPORT = \/\*DATA\*\/([\s\S]*?)\/\*END\*\//.exec(r.result);
+      try { var data = JSON.parse(m[1]); if (!data || !data.classes) throw 0; $('nav').style.display = ''; $('sub').textContent = 'Season 1 · 3 December 2026 · Private Teacher Edition'; start(data); }
+      catch (e) { $('load-msg').innerHTML = '<b style="color:#c93346">This is not a valid exam report file. Please choose Exam-Report-December-2026.html.</b>'; }
+    };
+    r.readAsText(file);
+  }
+  var dz = $('dropzone');
+  dz.ondragover = function (e) { e.preventDefault(); dz.style.background = '#edf5ff'; };
+  dz.ondragleave = function () { dz.style.background = ''; };
+  dz.ondrop = function (e) { e.preventDefault(); dz.style.background = ''; loadFile(e.dataTransfer.files && e.dataTransfer.files[0]); };
+  $('f').onchange = function () { loadFile(this.files && this.files[0]); };
+})();
+</script>
+</body>
+</html>
