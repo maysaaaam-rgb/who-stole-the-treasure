@@ -280,3 +280,17 @@ These rules apply to every agent: Claude, Gemini, and anyone else.
 5. **All platform colour lives in `css/lantern-platform.css`** (loaded last). **Do not create another theme stylesheet.**
 6. **Smart board first:** test at 1920×1080, then laptop (1366×768), then phone (390×844). Buttons are at least 56 px tall, and body text is at least 18 px on the board.
 7. The island page must not show its own bottom menus while docked (`html.eaa-docked`). Anything new at the bottom of the island sits above the Dock (bottom ≥ 112 px).
+
+## Season 2 Teaching, Writing & Exam Alignment Rules (set by the teacher 4 Dec 2026)
+
+Apply these rules whenever designing lessons, lesson plans, games, Class Board XP tools, or exams for Grade 3 and Grade 4:
+
+1. **Close the writing gap with a 5-minute daily routine:** Keep the joyful games, listening, reading, and speaking energy, and build a **5-minute "Exit Sentence"** into every lesson (one sentence starter on the board, e.g. `"Yesterday I…"`, `"It is…"`, `"He went to…"`, plus 3–5 unit target words). Reward writing explicitly on the Class Board (e.g. a `✏️ Writing` XP reason) and end games with one short sentence task.
+2. **Teach Question Words explicitly (2-minute warm-up):** Regularly drill decoding `What / Where / What happened / Who` by matching each question word to its answer type (`Where? → a place`, `What happened? → a past action`) so pupils answer the actual question instead of copying nearby text.
+3. **Repeat 3 core high-leverage routines (protect teacher energy):** Young learners (age 8–9) retain more from repeating stable routines than from constant brand-new formats — anchor every unit around (a) the 5-minute writing finisher, (b) a weekly past-tense mini-game (`went / was / saw / grew / chased`), and (c) 5 key spelling words per unit as a letter-tile game (not a dry test). Also reinforce `"I'm from Türkiye. I'm Turkish."`
+4. **Support 3 distinct learner profiles (separate oral ability from paper blocks):**
+   - *Oral-strong, paper-blocked pupils*: scaffold with shorter, chunked writing steps and time pacing rather than re-teaching from zero.
+   - *New / zero-baseline pupils*: pair with a buddy and picture word-banks for early wins.
+   - *Whole-child / cross-subject flags*: flag early to the school counsellor and homeroom teacher rather than carrying support alone.
+5. **Test what is taught & fit the 35-minute clock:** Balance future exams around **50% choosing/reading and 50% writing**; keep Grade 3 papers short enough that Page 2 is never left blank from time pressure; use high-contrast pictures that print clearly in black and white; and verify every tested vocabulary word appeared in at least 2–3 lessons beforehand.
+
