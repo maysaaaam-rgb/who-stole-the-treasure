@@ -290,7 +290,7 @@
       case 'exam': startTimer(s.k === 'exam' && s.min >= 30 ? 30 : s.min, true); break;
       case 'xlisten': toolExamListen(g); break;
       case 'xpaper': window.open('exams/English-Exam-Grade' + g + '.pdf', '_blank'); break;
-      case 'xkey': if (confirm('Open the answer key? It has all the answers: open it on your laptop, not on the board.')) window.open('exams/Teacher-Key-Grade' + g + '.pdf', '_blank'); break;
+      case 'xkey': openAnswerKey(g); break;
       case 'chest': toolChest(); break;
       case 'clue': winClue(s.clue); break;
       case 'timer': startTimer(s.min, false); break;
@@ -306,6 +306,32 @@
         else if (s.gid === 'flags') toolFlags();
         break;
     }
+  }
+
+  function openAnswerKey(g) {
+    var rel = 'exams/Teacher-Key-Grade' + g + '.pdf';
+    var localPath = 'DV/exam-week/' + rel;
+    var isLocal = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname || '');
+    function showMissing() {
+      openTool('🔑 Teacher Answer Key · Grade ' + g,
+        '<div style="min-height:52vh;display:grid;place-items:center;padding:12px">' +
+          '<div style="max-width:640px;width:100%;padding:26px 24px;background:#FFF8E8;border:4px solid #C99A3B;border-radius:24px;color:#3B2A1A;text-align:center;box-shadow:0 18px 40px rgba(59,42,26,.14)">' +
+            '<div style="font-size:48px;margin-bottom:10px">🔑</div>' +
+            '<p style="font-size:clamp(18px,2vw,22px);font-weight:800;margin:0 0 12px">The answer key is on your laptop:</p>' +
+            '<div style="font-family:ui-monospace,Consolas,monospace;font-size:clamp(13.5px,1.5vw,18px);font-weight:800;background:#F3E2C0;border:2px solid #C99A3B;border-radius:14px;padding:12px 14px;overflow-wrap:anywhere;user-select:all">open ' + esc(localPath) + '</div>' +
+            '<p style="font-size:15px;color:#634A31;margin:14px 0 0">Answer keys stay off the public site so pupils cannot open them.</p>' +
+          '</div>' +
+        '</div>');
+    }
+    if (!isLocal) { showMissing(); return; }
+    if (location.protocol === 'file:') {
+      if (confirm('Open the answer key? It has all the answers: open it on your laptop, not on the board.')) window.open(rel, '_blank');
+      return;
+    }
+    fetch(rel, { method: 'HEAD' }).then(function (r) {
+      if (!r.ok) { showMissing(); return; }
+      if (confirm('Open the answer key? It has all the answers: open it on your laptop, not on the board.')) window.open(rel, '_blank');
+    }).catch(function () { showMissing(); });
   }
 
   function renderChips() {

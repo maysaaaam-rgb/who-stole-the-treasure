@@ -223,7 +223,7 @@
 | 17 | [js/classroom-cosmetics.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-cosmetics.js) | `1` | [L2951](file:///C:/Users/maysa/Desktop/DV/index.html#L2951) |
 | 18 | [js/no-monsters.js](file:///C:/Users/maysa/Desktop/DV/js/no-monsters.js) | `2` | [L2952](file:///C:/Users/maysa/Desktop/DV/index.html#L2952) |
 | 19 | [js/pupil-ranks.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-ranks.js) | `20261205econ` | [L2953](file:///C:/Users/maysa/Desktop/DV/index.html#L2953) |
-| 20 | [js/season.js](file:///C:/Users/maysa/Desktop/DV/js/season.js) | `20261205p1` | [L2954](file:///C:/Users/maysa/Desktop/DV/index.html#L2954) |
+| 20 | [js/season.js](file:///C:/Users/maysa/Desktop/DV/js/season.js) | `20261205v1` | [L2954](file:///C:/Users/maysa/Desktop/DV/index.html#L2954) |
 | 21 | [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | `20261205econ` | [L2955](file:///C:/Users/maysa/Desktop/DV/index.html#L2955) |
 | 22 | [js/retired-themes.js](file:///C:/Users/maysa/Desktop/DV/js/retired-themes.js) | `3` | [L2956](file:///C:/Users/maysa/Desktop/DV/index.html#L2956) |
 | 23 | [js/timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) | `20261205p1` | [L2957](file:///C:/Users/maysa/Desktop/DV/index.html#L2957) |
