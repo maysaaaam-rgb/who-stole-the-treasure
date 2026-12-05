@@ -11784,6 +11784,7 @@ window.switchClassroomSubTab = function(subTab) {
             '<div>' +
               '<label style="display:block; font-size:0.8rem; font-weight:700; margin-bottom:4px;">Timezone</label>' +
               '<select id="page-set-timezone" class="filter-select" style="width:100%;">' +
+                '<option value="Europe/Istanbul" ' + (!s.timezone || s.timezone === 'Europe/Istanbul' ? 'selected' : '') + '>Europe/Istanbul (UTC+3)</option>' +
                 '<option value="Europe/London" ' + (s.timezone === 'Europe/London' ? 'selected' : '') + '>Europe/London (GMT)</option>' +
                 '<option value="America/New_York" ' + (s.timezone === 'America/New_York' ? 'selected' : '') + '>America/New_York (EST)</option>' +
                 '<option value="Europe/Paris" ' + (s.timezone === 'Europe/Paris' ? 'selected' : '') + '>Europe/Paris (CET)</option>' +

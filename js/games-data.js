@@ -4354,7 +4354,7 @@ const GAMES_REGISTRY = [
   },
   {
     "id": "gamemaker-g3",
-    "title": "🎮 Game Maker 3.0 · 39 Smartboard Games (Grade 3)",
+    "title": "🎮 Game Maker · 28 Smartboard Games (Grade 3)",
     "subtitle": "3D Adventure Park, EasyPeasy Shows & Unit 1–5 Packs",
     "type": "game",
     "track": "English",
@@ -4388,7 +4388,7 @@ const GAMES_REGISTRY = [
   },
   {
     "id": "gamemaker-g4",
-    "title": "🎮 Game Maker 3.0 · 39 Smartboard Games (Grade 4)",
+    "title": "🎮 Game Maker · 28 Smartboard Games (Grade 4)",
     "subtitle": "3D Adventure Park, EasyPeasy Shows & Unit 1–5 Packs",
     "type": "game",
     "track": "English",

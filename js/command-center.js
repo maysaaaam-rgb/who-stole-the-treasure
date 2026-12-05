@@ -5,7 +5,7 @@
   var store = root.schoolStore || root.store;
   var DAY = 86400000;
 
-  var sortKey = 'xp', sortDir = -1, filterKey = 'all', query = '', hubTab = 'pupils';
+  var sortKey = 'xp', sortDir = -1, filterKey = 'all', query = '', hubTab = 'pupils', classNoXpYet = false;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function S() { return root.schoolStore || root.store || store; }
@@ -117,6 +117,7 @@
   function diagnose(r) {
     var why = [], status = 'ok', missing = [], sheetHw = hwList().filter(function (h) { return h.kind === 'sheet'; });
     if (r.a.sSince >= 7 && classQuiet) { status = 'quiet'; why.push('The whole class has had no XP for ' + classQuiet + ' lesson days'); }
+    else if (r.a.sSince >= 7 && classNoXpYet) { status = 'quiet'; why.push('No XP recorded for this class yet'); }
     else if (r.a.sSince >= 7) { status = 'help'; why.push(r.a.sSince >= 999 ? 'No XP yet' : 'No XP for ' + r.a.sSince + ' lesson days'); }
     else if (r.xpSlow) { status = 'slow'; why.push('Much less XP than the class this week (' + r.a.sLast + ' against ' + classMedXp + ')'); }
     if (sheet.data) sheetHw.forEach(function (h) { if (hwState(r, h).k !== 'done') missing.push(h); });
@@ -222,6 +223,7 @@
     });
     var newest = rows.length ? Math.min.apply(null, rows.map(function (r) { return r.a.sSince; })) : 0;
     classQuiet = rows.length && newest >= 7 && newest < 999 ? newest : 0;
+    classNoXpYet = rows.length > 0 && newest >= 999;
     // XP is judged against the class (the 7 lesson days): a week nobody had XP, or a class with few lessons, hurts nobody. Weak = under half of the class median.
     var lasts = rows.map(function (r) { return r.a.sLast; }).sort(function (a, b) { return a - b; });
     classMedXp = lasts.length ? (lasts.length % 2 ? lasts[(lasts.length - 1) / 2] : Math.round((lasts[lasts.length / 2 - 1] + lasts[lasts.length / 2]) / 2)) : 0;
@@ -507,9 +509,9 @@
     var active = current.filter(function (r) { return r.a.last > 0; }).length;
     var wk = sum(current.map(function (r) { return r.a.last; })), pv = sum(current.map(function (r) { return r.a.prev; }));
     var helpN = current.filter(function (r) { return r.d.status === 'help'; }).length, slowN = current.filter(function (r) { return r.d.status === 'slow'; }).length, starN = current.filter(function (r) { return r.d.status === 'star'; }).length;
-    var sheetHw = hwList().filter(function (h) { return h.kind === 'sheet'; }), latest = sheetHw[sheetHw.length - 1], hwTxt = '–<em>reading the sheet…</em>';
+    var sheetHw = hwList().filter(function (h) { return h.kind === 'sheet'; }), latest = sheetHw[sheetHw.length - 1], hwTxt = latest ? '–<em>reading the sheet…</em>' : '–<em>no homework sheet</em>';
     if (latest && sheet.data) hwTxt = current.filter(function (r) { return hwState(r, latest).k === 'done'; }).length + '<em>of ' + current.length + ' · ' + esc(latest.label) + '</em>';
-    else if (latest && sheet.error) hwTxt = '–<em>sheet not available</em>';
+    else if (latest && sheet.error) hwTxt = '–<em>sheet offline</em>';
     return '<div><small>Attendance</small><b>' + (attRecs.length ? att + '%' : '–') + '<em>' + (attRecs.length ? 'all days' : 'no roll call yet') + '</em></b></div>' +
       '<div><small>Active this week</small><b>' + active + '<em>of ' + current.length + '</em></b></div>' +
       '<div><small>XP this week</small><b>+' + wk.toLocaleString('en-US') + '<em>' + (pv ? 'week before +' + pv.toLocaleString('en-US') : 'last 7 days') + '</em></b></div>' +
@@ -530,7 +532,15 @@
   }
   function loadSheet() {
     if (!root.SheetSync || !root.SheetSync.snapshot) { sheet.error = 'sheet link not loaded'; refreshAll(); return; }
-    root.SheetSync.snapshot().then(function (d) { sheet.data = d; sheet.error = ''; }, function (e) { sheet.data = null; sheet.error = (e && e.message) || 'no answer'; })
+    var settled = false;
+    var guard = setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      sheet.data = null;
+      sheet.error = 'timed out';
+      if (document.getElementById('cc-table')) refreshAll();
+    }, 4500);
+    root.SheetSync.snapshot().then(function (d) { if (settled) return; settled = true; clearTimeout(guard); sheet.data = d; sheet.error = ''; }, function (e) { if (settled) return; settled = true; clearTimeout(guard); sheet.data = null; sheet.error = (e && e.message) || 'no answer'; })
       .then(function () { if (!document.getElementById('cc-table')) return; current.forEach(rediagnose); refreshAll(); });
   }
 
