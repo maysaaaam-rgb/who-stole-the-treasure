@@ -377,8 +377,8 @@
       chip('🗣️ Speaking & TPR', shelf.kind === 'speaking', "ClassMode.shelf('kind','speaking')") +
       chip('🚀 Quests & RPG', shelf.kind === 'quest', "ClassMode.shelf('kind','quest')") + '<i></i>' +
       (embedded ? '' : chip('📖 All Lessons & Plans →', false, "if(window.switchView)window.switchView('library')")) +
-      chip('✂ Clean up', shelf.curate, "ClassMode.curate()") + '</div>' + curateBar() +
-      '<div class="cm-search"><input id="cm-q" type="search" placeholder="Search games (3D Race, Bomb or Bonus, Treasure Planet, Time Train, Simon Says…)" value="' + esc(shelf.q) + '" oninput="ClassMode.shelf(\'q\',this.value)"></div>' +
+      chip('⚙️ Manage shelf', shelf.curate, "ClassMode.curate()") + '</div>' + curateBar() +
+      '<div class="cm-search"><input id="cm-q" type="search" placeholder="Search games (Race, Bomb, Bowling, Simon Says…)" value="' + esc(shelf.q) + '" oninput="ClassMode.shelf(\'q\',this.value)"></div>' +
       spotlightHtml(gr) +
       '<div class="cm-cards">' + (list.length ? list.map(function (g, i) {
         var c = colorFor(g, i);

@@ -29,7 +29,7 @@
     { g: 'plan', v: 'store-teacher', icon: '🪙', label: 'Store settings', tip: 'Prices, sales, coins, who bought what' },
     { g: 'plan', v: 'floor', icon: '🏆', label: 'Lantern Floor', tip: 'Season 2 picture-word duels: find the Class Champion' },
     { g: 'plan', v: 'mystery', icon: '🔦', label: 'The Missing Light', tip: 'Season 2 4-class weekly mystery board & clues' },
-    { g: 'plan', v: 'show', icon: '🎤', label: 'The Lantern Show', tip: 'Weekly classroom TV show: weather, jokes, adverts & Star Chair' },
+    { g: 'plan', v: 'show', icon: '🎤', label: 'The Lantern Show', tip: 'Weekly TV show: weather, jokes & Star Chair' },
     { g: 'plan', v: 'lantern', icon: '🏮', label: 'Lantern Island', tip: "The pupils' homework world (opens in a new tab)" },
     { g: 'plan', v: 'lesson-archive', icon: '📦', label: 'Old lessons', tip: 'Units 1–4 archive' },
     { g: 'set', v: 'settings', icon: '⚙️', label: 'School settings', tip: 'Classes, school, devices' },
@@ -401,9 +401,9 @@
   }
 
   /* ---------------------------------------------------------------- More */
-  var MORE_ART = { calendar: 'week-plan', library: 'library', plans: 'lesson-plans', command: 'teacher-hub', 'store-teacher': 'store-settings', lantern: 'lantern-island', 'lesson-archive': 'old-lessons', settings: 'school-settings', archived: 'archived', backups: 'backups', layout: 'old-layout' };
+  var MORE_ART = { calendar: 'week-plan', library: 'library', plans: 'lesson-plans', command: 'teacher-hub', 'store-teacher': 'store-settings', floor: 'season2/art/r_floor_trophy.webp', mystery: 'season2/art/o_great_lantern.webp', show: 'season2/art/o_star_chair.webp', season: 'season2/art/r_season2_emblem.webp', lantern: 'lantern-island', 'lesson-archive': 'old-lessons', settings: 'school-settings', archived: 'archived', backups: 'backups', layout: 'old-layout' };
   function renderMore(c) {
-    var grp = function (g) { return MORE.filter(function (m) { return m.g === g; }).map(function (m) { return tile(MORE_ART[m.v] ? 'platform-art/dock/more/' + MORE_ART[m.v] + '.webp' : m.icon, m.label, m.tip, "PlatformNav.go('" + m.v + "')"); }).join(''); };
+    var grp = function (g) { return MORE.filter(function (m) { return m.g === g; }).map(function (m) { var a = MORE_ART[m.v]; var pic = !a ? m.icon : (a.indexOf('/') >= 0 ? a : 'platform-art/dock/more/' + a + '.webp'); return tile(pic, m.label, m.tip, "PlatformNav.go('" + m.v + "')"); }).join(''); };
     var lay = (root.IslandShell && root.IslandShell.layout) ? root.IslandShell.layout() : 'island';
     c.innerHTML = CSS + '<div class="pn"><h1>More</h1><div class="sub">Planning at home, and settings. Everything for the lesson is in the Dock at the bottom.</div>' +
       '<h2 class="pn-sec">📝 Planning</h2><div class="pn-tiles sm">' + grp('plan') + '</div>' +
