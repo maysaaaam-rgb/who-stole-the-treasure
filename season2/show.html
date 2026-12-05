@@ -18,7 +18,12 @@
 html,body{margin:0;height:100%;background:#1A120B;color:var(--ink);font:700 18px/1.45 var(--sans);overflow-x:hidden}
 #stage{
   min-height:100vh;position:relative;padding:86px 20px 44px;
-  background:linear-gradient(180deg,rgba(28,18,10,.68) 0%,rgba(43,28,16,.62) 55%,rgba(20,13,8,.82) 100%),url(art/bg_tv_studio.webp) center/cover fixed;
+  background:#1A120B url(art/bg_tv_studio.webp) center/cover fixed;
+}
+.bg-vid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0}
+.bg-scrim{
+  position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(180deg,rgba(28,18,10,.56) 0%,rgba(43,28,16,.48) 55%,rgba(20,13,8,.76) 100%);
 }
 .wrap{position:relative;z-index:5;max-width:1380px;margin:0 auto}
 
@@ -141,6 +146,9 @@ h3{font:800 22px/1.2 var(--serif);margin:0 0 8px;color:var(--teal-d)}
 </head>
 <body>
 <div id="stage">
+  <video id="tvBgVid" class="bg-vid" src="video/tv-intro.mp4" poster="video/tv-intro.webp" autoplay loop muted playsinline preload="metadata"
+         onerror="this.replaceWith(Object.assign(document.createElement('img'),{src:this.poster,className:this.className}))"></video>
+  <div class="bg-scrim" aria-hidden="true"></div>
   <div id="top">
     <button class="btn ghost" id="btnClose" type="button">✕ Close</button>
     <div id="brand"><span class="onair">● ON AIR</span><span>🎤 The Lantern Show</span></div>
@@ -578,9 +586,8 @@ h3{font:800 22px/1.2 var(--serif);margin:0 0 8px;color:var(--teal-d)}
   };
   addEventListener('keydown', function (e) { if (e.key === 'Escape') $('btnClose').click(); });
   var tvv = $('tvBgVid');
-  if (tvv) {
-    tvv.addEventListener('loadeddata', function () { tvv.style.opacity = '0.38'; tvv.play().catch(function () {}); });
-    tvv.addEventListener('error', function () { tvv.remove(); });
+  if (tvv && tvv.tagName === 'VIDEO') {
+    tvv.addEventListener('loadeddata', function () { tvv.play().catch(function () {}); });
   }
 
   render();
