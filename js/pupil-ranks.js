@@ -41,7 +41,7 @@
   var UNLOCKS = { 2: 'Everyday clothes', 3: 'Cool outfits', 4: 'Character effects', 5: 'Epic outfits', 7: 'Legendary outfits' };
   var ITEM_LEVEL_BY_RARITY = { common: 2, rare: 3, epic: 5, legendary: 7 };
   var EFFECT_LEVEL = 4;
-  var COINS_PER_LEVEL = 20;
+  var COINS_PER_LEVEL = 10;   // Season 2 balance (5 Dec 2026): 10 coins per new level, no back-pay
   var SEEN_KEY = 'eaa_rank_seen_v1';
 
   function S() { return root.schoolStore; }
@@ -225,23 +225,47 @@
     setTimeout(done, 6500);
   }
 
-  /* Compare ranks before and after an XP change. The first time we meet a pupil we only remember
-     their rank, so nobody gets coins for levels they reached before this feature existed. */
-  function checkLevelUp(id) {
+  /* Compare rank strictly before vs after a single giveXP() call. Never back-pays old levels loaded from cloud sync,
+     caps any single award to 1 level (10 coins), and checks the cloud-synced wallet ledger so a level can never pay twice across devices. */
+  function checkLevelUp(id, prevLevel) {
     if (!id) return;
-    var map = seen(), r = rankOf(id), last = map[id];
-    if (last == null) { map[id] = r.level; setSeen(map); return; }
-    if (r.level <= last) return;
-    var gained = r.level - last, coins = gained * COINS_PER_LEVEL;
+    var map = seen(), r = rankOf(id);
+    var baseline = (typeof prevLevel === 'number' && prevLevel >= 1) ? prevLevel : map[id];
+    if (baseline == null) { map[id] = r.level; setSeen(map); return; }
+    if (r.level <= baseline) {
+      if (map[id] !== r.level) { map[id] = r.level; setSeen(map); }
+      return;
+    }
     map[id] = r.level; setSeen(map);
-    try { if (root.ClassroomStore && root.ClassroomStore.grant) root.ClassroomStore.grant(id, coins, 'Level up: ' + r.name + ' (Level ' + r.level + ')'); else coins = 0; } catch (e) { coins = 0; }
+    // Cross-device ledger guard: if this exact level was already granted to this pupil, skip payment.
+    var alreadyPaid = false;
+    try {
+      if (root.ClassroomStore && root.ClassroomStore.hasGrant) {
+        alreadyPaid = root.ClassroomStore.hasGrant(id, '(Level ' + r.level + ')');
+      }
+    } catch (e) {}
+    var coins = alreadyPaid ? 0 : COINS_PER_LEVEL;
+    if (coins > 0) {
+      try {
+        if (root.ClassroomStore && root.ClassroomStore.grant) {
+          root.ClassroomStore.grant(id, coins, 'Level up: ' + r.name + ' (Level ' + r.level + ')');
+        } else {
+          coins = 0;
+        }
+      } catch (e) { coins = 0; }
+    }
     celebrate(id, r, coins);
   }
   function rememberAll() {
     try {
       var st = S(); if (!st || !st.getStudents) return;
       var map = seen(), list = st.getStudents() || [], changed = false;
-      list.forEach(function (s) { if (s && s.id && map[s.id] == null) { map[s.id] = rankOf(s.id).level; changed = true; } });
+      list.forEach(function (s) {
+        if (s && s.id) {
+          var lvl = rankOf(s.id).level;
+          if (map[s.id] == null || lvl > map[s.id]) { map[s.id] = lvl; changed = true; }
+        }
+      });
       if (changed) setSeen(map);
     } catch (e) { /* later */ }
   }
@@ -251,10 +275,9 @@
     if (!st || typeof st.giveXP !== 'function' || st.giveXP.__prWrapped) return !!(st && st.giveXP && st.giveXP.__prWrapped);
     var orig = st.giveXP;
     var wrapped = function (studentId) {
-      var map = seen();
-      if (studentId && map[studentId] == null) { map[studentId] = rankOf(studentId).level; setSeen(map); }
+      var prevLvl = studentId ? rankOf(studentId).level : null;
       var out = orig.apply(this, arguments);
-      try { setTimeout(function () { checkLevelUp(studentId); scheduleBoard(); }, 0); } catch (e) { /* ignore */ }
+      try { setTimeout(function () { checkLevelUp(studentId, prevLvl); scheduleBoard(); }, 0); } catch (e) { /* ignore */ }
       return out;
     };
     wrapped.__prWrapped = true;

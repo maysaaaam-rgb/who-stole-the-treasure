@@ -22,8 +22,8 @@
       { id: 'p-s2-tv-host',        icon: '🎤', image: 'season2/art/o_star_chair.webp',            badge: 'SEASON 2 · TV SHOW!',     name: 'VIP Host or Star Chair Guest on The Lantern Show!', price: 45,  weeklyLimit: 2, active: true },
       { id: 'p-s2-detective',      icon: '🔦', image: 'season2/art/c_fen.webp',                   badge: 'SEASON 2 · MYSTERY!',     name: 'Lead Detective: Open Today\'s Mystery Clue!',       price: 40,  weeklyLimit: 2, active: true },
       { id: 'p-s2-floor-pick',     icon: '🏆', image: 'season2/art/r_floor_trophy.webp',          badge: 'SEASON 2 · DUEL PASS!',   name: 'First Challenger Pass on Lantern Floor!',           price: 35,  weeklyLimit: 2, active: true },
-      { id: 'p-s2-lantern-badge',  icon: '🏮', image: 'season2/art/r_season2_emblem.webp',        badge: 'SEASON 2 · KEEP IT!',     name: 'Season 2 Northern Lights Sticker / Badge',          price: 50,  weeklyLimit: 2, coinsOnly: true, active: true },
-      { id: 'p-cat-sticker',       icon: '🐱', image: 'assets/store/prize_cat_stickers.webp',      badge: 'REAL PRIZE · KEEP IT!',   name: '1× Funny Cat Meme Sticker (Pick Your Favourite!)', price: 40,  weeklyLimit: 2, coinsOnly: true, active: true },
+      { id: 'p-s2-lantern-badge',  icon: '🏮', image: 'season2/art/r_season2_emblem.webp',        badge: 'SEASON 2 · KEEP IT!',     name: 'Season 2 Northern Lights Sticker / Badge',          price: 50,  weeklyLimit: 1, coinsOnly: true, active: true },
+      { id: 'p-cat-sticker',       icon: '🐱', image: 'assets/store/prize_cat_stickers.webp',      badge: 'REAL PRIZE · KEEP IT!',   name: '1× Funny Cat Meme Sticker (Pick Your Favourite!)', price: 40,  weeklyLimit: 1, coinsOnly: true, active: true },
       { id: 'p-cat-pack',          icon: '😻', image: 'assets/store/prize_cat_stickers.webp',      badge: 'REAL PRIZE · 3 PACK!',    name: '3× Funny Cat Meme Sticker Pack',                   price: 100, weeklyLimit: 1, coinsOnly: true, active: true },
       { id: 'p-topper-mystery',    icon: '🎁', image: 'assets/store/prize_pencil_topper.webp',     badge: 'REAL 3D TOY PRIZE!',      name: 'Mystery 3D Cute Pencil Topper (Blind Draw)',       price: 120, weeklyLimit: 1, coinsOnly: true, active: true },
       { id: 'p-topper-vip',        icon: '👑', image: 'assets/store/prize_pencil_topper.webp',     badge: 'VIP REAL 3D PRIZE!',      name: 'VIP Choice 3D Cute Pencil Topper (Pick Any One!)', price: 160, weeklyLimit: 1, coinsOnly: true, active: true },
@@ -133,6 +133,19 @@
     }
     if (freshCfg) c.updatedAt = 0;
     if (!c.boardGoals || typeof c.boardGoals !== 'object') c.boardGoals = {};
+    if (!c.goalEconomyV1) {   // 5 Dec 2026 (Season 2 balance): class goals reward parties/privileges (0 coins); real prizes capped at 1/week
+      Object.keys(c.boardGoals).forEach(function (cid) {
+        var g = c.boardGoals[cid];
+        if (!g || typeof g !== 'object') return;
+        g.bonus = 0;
+        if (/10 coins for everyone/i.test(String(g.label || ''))) g.label = 'Extra play time';
+      });
+      (c.privileges || []).forEach(function (pv) {
+        if (pv && (pv.id === 'p-s2-lantern-badge' || pv.id === 'p-cat-sticker')) pv.weeklyLimit = 1;
+      });
+      c.goalEconomyV1 = 1;
+      if (!freshCfg) c.updatedAt = Date.now();
+    }
     if (!c.partyFunds || typeof c.partyFunds !== 'object') c.partyFunds = {};
     if (!c.off || typeof c.off !== 'object') c.off = {};
     ['tabs', 'cats', 'boxes'].forEach(function (k) { if (!c.off[k] || typeof c.off[k] !== 'object') c.off[k] = {}; });
@@ -161,6 +174,16 @@
     if (w.ledger.length > 200) w.ledger.length = 200;
   }
 
+  function hasGrant(studentId, needle, sinceTs) {
+    var w = data().wallets[studentId];
+    if (!w || !Array.isArray(w.ledger)) return false;
+    var n = String(needle || ''), minTs = Number(sinceTs) || 0;
+    return w.ledger.some(function (l) {
+      if (!l || l.type !== 'grant' || (Number(l.delta) || 0) <= 0) return false;
+      if (minTs && new Date(l.ts).getTime() < minTs) return false;
+      return String(l.reason || '').indexOf(n) !== -1;
+    });
+  }
   function grant(studentId, amount, reason) {
     amount = Math.round(Number(amount) || 0);
     if (!amount) return { success: false, error: 'Enter a number of coins' };
@@ -280,6 +303,20 @@
 
   // ---------------------------------------------------------------- privileges
   function weekStart(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); var day = (x.getDay() + 6) % 7; x.setDate(x.getDate() - day); return x.getTime(); }
+  var REAL_PRIZES_PER_WEEK = 1;
+  function isRealPrizePriv(p) {
+    if (!p || p.boxOnly) return false;
+    return !!(p.coinsOnly || /REAL PRIZE|REAL 3D|KEEP IT/i.test(String(p.badge || '')) || /sticker|topper|pen\b|highlighter|toy/i.test(String(p.name || '')));
+  }
+  function realPrizesUsedThisWeek(studentId) {
+    var ws = weekStart(new Date());
+    return data().requests.filter(function (r) {
+      if (r.studentId !== studentId || r.status === 'declined' || new Date(r.createdAt).getTime() < ws) return false;
+      if ((Number(r.price) || 0) <= 0) return false;   // box-won prizes don't consume the weekly shop purchase slot
+      var pv = privilege(r.privilegeId);
+      return pv ? isRealPrizePriv(pv) : /sticker|topper|pen\b|highlighter|toy/i.test(String(r.name || ''));
+    }).length;
+  }
   function usedThisWeek(studentId, privId) {
     var ws = weekStart(new Date());
     return data().requests.filter(function (r) { return r.studentId === studentId && r.privilegeId === privId && r.status !== 'declined' && new Date(r.createdAt).getTime() >= ws; }).length;
@@ -289,6 +326,7 @@
     var p = privilege(privId);
     if (!p || !p.active || p.boxOnly) return { success: false, error: 'This special prize can only be won inside a Diamond (Legendary) Box!' };
     if (isOff('tabs', 'rewards')) return { success: false, error: 'Class rewards are closed for now' };
+    if (isRealPrizePriv(p) && realPrizesUsedThisWeek(studentId) >= REAL_PRIZES_PER_WEEK) return { success: false, error: 'One real prize per week (any type). Try a class pass or avatar item, or pick another real prize on Monday!' };
     if (p.weeklyLimit && usedThisWeek(studentId, privId) >= p.weeklyLimit) return { success: false, error: 'You already used this reward ' + p.weeklyLimit + ' time(s) this week' };
     if (balance(studentId) < p.price) return { success: false, error: 'Not enough coins (need ' + p.price + ')' };
     var rid = uid('req');
@@ -1632,7 +1670,8 @@
           '<div class="cs-sec-sub">Your teacher approves each request. If the answer is no, your coins come back.</div>' +
         '</div>' +
         '<div class="cs-prize-grid">' + activePrivs.map(function (p) {
-          var used = usedThisWeek(s.id, p.id), left = p.weeklyLimit ? Math.max(0, p.weeklyLimit - used) : 99, can = bal >= p.price && left > 0;
+          var used = usedThisWeek(s.id, p.id), realCapHit = isRealPrizePriv(p) && realPrizesUsedThisWeek(s.id) >= REAL_PRIZES_PER_WEEK;
+          var left = realCapHit ? 0 : (p.weeklyLimit ? Math.max(0, p.weeklyLimit - used) : 99), can = bal >= p.price && left > 0;
           var visual = p.image
             ? '<div style="position:relative;height:132px;margin:-4px -4px 8px;border-radius:12px;overflow:hidden;background:#f8fafc;"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" style="width:100%;height:100%;object-fit:cover;display:block;">' +
               (p.badge ? '<span style="position:absolute;top:6px;left:6px;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font-size:.64rem;font-weight:900;padding:2px 8px;border-radius:999px;">' + esc(p.badge) + '</span>' : '') + '</div>'
@@ -1640,8 +1679,8 @@
           return '<div class="cs-prize-card' + (p.image ? ' real' : '') + '"><div>' + visual +
             '<div style="font-weight:900;margin:4px 0 6px;color:#2b1d40;font-size:.9rem;line-height:1.25;">' + esc(p.name) + '</div></div>' +
             '<div>' + coinPill(p.price) +
-            '<div style="font-size:.72rem;color:#5b4b73;font-weight:700;margin:5px 0;">' + (p.weeklyLimit ? left + ' left this week' : 'Unlimited') + '</div>' +
-            btn(left <= 0 ? 'Used this week' : (bal < p.price ? 'Need ' + (p.price - bal) + ' more' : '🙋 Ask Teacher'), "ClassroomStore.ui.request('" + p.id + "')", can ? 'ok' : 'ghost', !can) + '</div></div>';
+            '<div style="font-size:.72rem;color:#5b4b73;font-weight:700;margin:5px 0;">' + (realCapHit ? '1 real prize/week limit reached (resets Monday)' : (p.weeklyLimit ? left + ' left this week' : 'Unlimited')) + '</div>' +
+            btn(realCapHit ? '1 real prize / week' : (left <= 0 ? 'Used this week' : (bal < p.price ? 'Need ' + (p.price - bal) + ' more' : '🙋 Ask Teacher')), "ClassroomStore.ui.request('" + p.id + "')", can ? 'ok' : 'ghost', !can) + '</div></div>';
         }).join('') + '</div></div>';
     }
 
@@ -2269,8 +2308,8 @@
     avatar: { owns: avOwns, state: avState, buy: buyAvatar, items: avItems, price: avPrice, gift: giftBoxes,
       wear: function (sid, id, slot) { var P = PA(); return P ? P.wearItem(sid, id, slot) : Promise.resolve(false); } },
     openBox: openBox2, BOX_ODDS: BOX_ODDS, TIERS: TIERS, BOX_INFO: BOX_INFO,
-    ui: ui, findUnearned: findUnearned, getTimetable: ui.getTimetable, setTimetable: ui.setTimetable, getCalendar: ui.getCalendar, setCalendar: ui.setCalendar, getCalendarFlag: ui.getCalendarFlag, setCalendarFlag: ui.setCalendarFlag, getBoardGoal: ui.getBoardGoal, setBoardGoal: ui.setBoardGoal, data: data, wallet: wallet, balance: balance, grant: grant, buyItem: buyItem, buyBox: buyBox,
-    requestPrivilege: requestPrivilege, decide: decide, cloud: { pull: cloudPull, push: cloudPush, bundleFor: bundleFor, adoptDoc: adoptDoc, stampOf: stampOf, id: CLOUD_ID, state: function () { return cloudState; } }, undoPurchase: undoPurchase, shopItems: shopItems, usedThisWeek: usedThisWeek, DEFAULTS: DEFAULTS
+    ui: ui, findUnearned: findUnearned, getTimetable: ui.getTimetable, setTimetable: ui.setTimetable, getCalendar: ui.getCalendar, setCalendar: ui.setCalendar, getCalendarFlag: ui.getCalendarFlag, setCalendarFlag: ui.setCalendarFlag, getBoardGoal: ui.getBoardGoal, setBoardGoal: ui.setBoardGoal, data: data, wallet: wallet, balance: balance, grant: grant, hasGrant: hasGrant, buyItem: buyItem, buyBox: buyBox,
+    requestPrivilege: requestPrivilege, decide: decide, cloud: { pull: cloudPull, push: cloudPush, bundleFor: bundleFor, adoptDoc: adoptDoc, stampOf: stampOf, id: CLOUD_ID, state: function () { return cloudState; } }, undoPurchase: undoPurchase, shopItems: shopItems, usedThisWeek: usedThisWeek, realPrizesUsedThisWeek: realPrizesUsedThisWeek, DEFAULTS: DEFAULTS
   };
   root.__csRefreshStatus = function () { var el = document.getElementById('cs-cloud-status'); if (el) el.textContent = cloudLabel(); };
   root.renderClassroomStoreView = function (container) {
