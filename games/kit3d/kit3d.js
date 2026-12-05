@@ -1982,7 +1982,7 @@
     var inHubOverlay = false;
     try { inHubOverlay = !!(window.parent && window.parent !== window && window.parent.ClassroomHub && typeof window.parent.ClassroomHub.closeOverlay === 'function'); } catch (e) {}
     var bk = K.el('button', 'ibtn', '✕'); bk.title = backTitle; bk.onclick = leaveGame;
-    tb.appendChild(grpBtn); tb.appendChild(scBtn); tb.appendChild(flBtn); tb.appendChild(exBtn); if (!K.CAPTURE) tb.appendChild(K.qualityButton()); tb.appendChild(mu); tb.appendChild(fs); tb.appendChild(bk);
+    tb.appendChild(grpBtn); tb.appendChild(scBtn); tb.appendChild(flBtn); tb.appendChild(exBtn); if (!K.CAPTURE && Q.has('fps')) tb.appendChild(K.qualityButton()); tb.appendChild(mu); tb.appendChild(fs); tb.appendChild(bk);
     if ((is3dGame || Q.get('from') === 'gm' || fromIsl) && !Q.has('preview') && !inHubOverlay) {
       var gmPill = K.ui.add(K.el('a', 'gm-back-pill' + (fromIsl ? ' isl-pill' : ''), K.island ? K.island.backLabel() : '🎮 ← Games'));
       gmPill.href = backHref;
@@ -2448,33 +2448,80 @@
       showBoard();
     },
 
-    /* 9. Compact Title-Screen Teacher Options Bar */
+    /* 9. Compact 1-Row Title-Screen Bar (Warm-Up toggle + Tablet Smooth Mode + Class Tools popover + 1-Tap Quick Play!) */
     optionsBar: function (box) {
       if (K.ui.preview || K.DEMO) return null;
-      var bar = K.el('div', 'k3-gm-optbar');
+      var wrap = K.el('div', 'k3-gm-optwrap');
+      var bar = K.el('div', 'k3-gm-optbar k3-gm-compact');
+      var drawer = K.el('div', 'k3-gm-drawer');
+      drawer.hidden = true;
+      var toolsOpen = false;
+
       function paint() {
         bar.innerHTML = '';
-        function pill(txt, on, fn, title) {
+        drawer.innerHTML = '';
+        function pill(target, txt, on, fn, title) {
           var b = K.el('button', 'k3-gm-pill' + (on ? ' on' : ''), txt);
           b.type = 'button'; if (title) b.title = title;
           b.onclick = function () { K.sfx('click'); fn(); saveGmCfg(); paint(); };
-          bar.appendChild(b);
+          target.appendChild(b);
+          return b;
         }
-        pill(gmCfg.rem ? '🔁 Warm-Up: ON' : '🔁 Warm-Up: OFF', !!gmCfg.rem, function () { gmCfg.rem = gmCfg.rem ? 0 : 1; }, 'Show Remember First flashcards before Question 1');
-        pill('📖 Flashcards', false, function () { K.gm.rememberFirst(K._qs && K._qs.allItems ? K._qs.allItems() : [], function () {}); }, 'Preview illustrated flashcards right now');
-        pill('✔ Pick Qs / 🎬 Video', false, function () { K.gm.chooseQuestions(); }, 'Tick specific questions or attach a warm-up video');
-        pill('🧠 Smart Mix', false, function () { K.gm.activateSmartMix(); }, 'Load the 20 questions the class missed most');
+        // Row 1 (always visible): Warm-Up toggle + Tablet Smooth Mode + Class Tools toggle
+        pill(bar, gmCfg.rem ? '🔁 Warm-Up: ON' : '⏭️ Warm-Up: OFF', !!gmCfg.rem, function () { gmCfg.rem = gmCfg.rem ? 0 : 1; }, 'Show or skip Remember First flashcards before Round 1');
+        var isLow = K.qualityPref === 'low';
+        var smoothBtn = K.el('button', 'k3-gm-pill' + (isLow ? ' on' : ''), isLow ? '📱 Smooth: Low' : '📱 Smooth: Auto');
+        smoothBtn.type = 'button';
+        smoothBtn.title = 'Switch to Low quality (fewer shadows, lower resolution) for older tablets';
+        smoothBtn.onclick = function () { K.sfx('click'); K.setQualityPref(isLow ? 'auto' : 'low'); };
+        bar.appendChild(smoothBtn);
+
+        var activeExtras = (gmCfg.timer ? 1 : 0) + (gmCfg.pics !== 'off' ? 1 : 0) + (gmCfg.judge !== 'off' ? 1 : 0) + (gmCfg.cards ? 1 : 0);
+        var tBtn = K.el('button', 'k3-gm-pill k3-gm-tools-tog' + (toolsOpen || activeExtras ? ' on' : ''), (toolsOpen ? '✕ Hide Tools' : '🎛️ Class Tools' + (activeExtras ? ' (' + activeExtras + ')' : '') + ' ▾'));
+        tBtn.type = 'button';
+        tBtn.title = 'Flashcards, Pick Questions, Smart Mix, Timer, Zoom/Blur, Judge & Cards';
+        tBtn.onclick = function () {
+          K.sfx('click');
+          toolsOpen = !toolsOpen;
+          drawer.hidden = !toolsOpen;
+          paint();
+        };
+        bar.appendChild(tBtn);
+
+        // Expandable popover: full teacher tools
+        pill(drawer, '📖 Flashcards', false, function () { K.gm.rememberFirst(K._qs && K._qs.allItems ? K._qs.allItems() : [], function () {}); }, 'Preview illustrated flashcards right now');
+        pill(drawer, '✔ Pick Qs / 🎬 Video', false, function () { K.gm.chooseQuestions(); }, 'Tick specific questions or attach a warm-up video');
+        pill(drawer, '🧠 Smart Mix', false, function () { K.gm.activateSmartMix(); }, 'Load the 20 questions the class missed most');
         var tCycle = [0, 10, 15, 20, 30];
-        pill(gmCfg.timer ? ('⏱ ' + gmCfg.timer + 's') : '⏱ Timer: Off', !!gmCfg.timer, function () { gmCfg.timer = tCycle[(tCycle.indexOf(gmCfg.timer) + 1) % tCycle.length]; }, 'Countdown timer per question');
+        pill(drawer, gmCfg.timer ? ('⏱ ' + gmCfg.timer + 's') : '⏱ Timer: Off', !!gmCfg.timer, function () { gmCfg.timer = tCycle[(tCycle.indexOf(gmCfg.timer) + 1) % tCycle.length]; }, 'Countdown timer per question');
         var pCycle = ['off', 'zoom', 'blur'], pLbl = { off: '🖼 Pics: Normal', zoom: '🔍 Super Zoom', blur: '🌫 Blur Reveal' };
-        pill(pLbl[gmCfg.pics] || '🖼 Pics: Normal', gmCfg.pics !== 'off', function () { gmCfg.pics = pCycle[(pCycle.indexOf(gmCfg.pics) + 1) % pCycle.length]; }, 'Tap picture to zoom fullscreen or slide to unblur');
+        pill(drawer, pLbl[gmCfg.pics] || '🖼 Pics: Normal', gmCfg.pics !== 'off', function () { gmCfg.pics = pCycle[(pCycle.indexOf(gmCfg.pics) + 1) % pCycle.length]; }, 'Tap picture to zoom fullscreen or slide to unblur');
         var jCycle = ['off', 'anyone', 'partial', 'both'], jLbl = { off: '🏅 Judge: Off', anyone: '🏅 Anyone', partial: '🏅 Partial', both: '🏅 Full Judge' };
-        pill(jLbl[gmCfg.judge] || '🏅 Judge: Off', gmCfg.judge !== 'off', function () { gmCfg.judge = jCycle[(jCycle.indexOf(gmCfg.judge) + 1) % jCycle.length]; }, 'Award points to any team or give partial credit');
-        pill(gmCfg.cards ? '🃏 Cards: ON' : '🃏 Cards: Off', !!gmCfg.cards, function () { gmCfg.cards = gmCfg.cards ? 0 : 1; }, 'Whole-class answer card tally after each question');
+        pill(drawer, jLbl[gmCfg.judge] || '🏅 Judge: Off', gmCfg.judge !== 'off', function () { gmCfg.judge = jCycle[(jCycle.indexOf(gmCfg.judge) + 1) % jCycle.length]; }, 'Award points to any team or give partial credit');
+        pill(drawer, gmCfg.cards ? '🃏 Cards: ON' : '🃏 Cards: Off', !!gmCfg.cards, function () { gmCfg.cards = gmCfg.cards ? 0 : 1; }, 'Whole-class answer card tally after each question');
       }
       paint();
-      box.insertBefore(bar, box.lastChild);
-      return bar;
+      wrap.appendChild(bar);
+      wrap.appendChild(drawer);
+      box.insertBefore(wrap, box.lastChild);
+
+      // Inject 1-tap "⚡ Quick Play" beside the Start button (skips warm-up for this match, straight into Round 1!)
+      setTimeout(function () {
+        var host = box.closest && box.closest('.endbox') ? box.closest('.endbox') : box;
+        var rows = host.querySelector('.rows');
+        var goBtn = rows && rows.querySelector('.btn.green');
+        if (rows && goBtn && !rows.querySelector('.k3-quickplay-btn')) {
+          var qp = K.el('button', 'btn k3-quickplay-btn', '⚡ Quick Play');
+          qp.type = 'button';
+          qp.title = 'Skip flashcards & jump straight into Round 1 with the active question pack';
+          qp.onclick = function () {
+            K.gm.remDone = true;
+            goBtn.click();
+          };
+          rows.appendChild(qp);
+        }
+      }, 0);
+      return wrap;
     }
   };
 
@@ -2744,12 +2791,52 @@
     return qlibP;
   };
 
-  // The shared question picker on the title screen (now supports ALL Quiz, Speaking Choice & Speaking/Acting sets!).
+  // The shared question picker on the title screen (compact 1-line bar + expandable popover so Start Game is never pushed off-screen!).
   K.ui.setPicker = function (box) {
-    var holder = K.el('div', 'setpick'); box.insertBefore(holder, box.lastChild);
+    var holder = K.el('div', 'setpick setpick-compact'); box.insertBefore(holder, box.lastChild);
+    var bar = K.el('div', 'setpick-bar');
+    var lab = K.el('span', 'setlab', '📚 Questions:');
+    var cur = K.el('span', 'setpick-cur', 'Loading question sets…');
+    var tog = K.el('button', 'setbtn sm setpick-toggle', 'Change ▾');
+    tog.type = 'button';
+    bar.appendChild(lab); bar.appendChild(cur); bar.appendChild(tog);
+    var drawer = K.el('div', 'setpick-drawer');
+    drawer.hidden = true;
+    holder.appendChild(bar);
+    holder.appendChild(drawer);
+
+    function syncLabel(pack) {
+      var picks = Array.prototype.slice.call(drawer.querySelectorAll('button.on')).map(function (b) { return (b.textContent || '').trim(); }).filter(Boolean);
+      if (picks.length) {
+        cur.textContent = picks.join(' · ');
+        return;
+      }
+      if (pack && pack.title) {
+        var cnt = Array.isArray(pack.items) ? pack.items.length : 0;
+        cur.textContent = pack.title + (cnt ? ' · ' + cnt + ' Qs' : '');
+      }
+    }
+
+    tog.onclick = function () {
+      drawer.hidden = !drawer.hidden;
+      tog.textContent = drawer.hidden ? 'Change ▾' : '✕ Done';
+      tog.classList.toggle('on', !drawer.hidden);
+    };
+
     K.qlib().then(function (QL) {
       if (!QL || !K._qs) { holder.remove(); return; }
-      QL.picker(holder, function (p) { K._qs.usePack(p); }, { quizOnly: false, silentFirst: true });
+      try {
+        var mo = new MutationObserver(function () { syncLabel(); });
+        mo.observe(drawer, { childList: true, subtree: true });
+      } catch (e) {}
+      QL.picker(drawer, function (p) {
+        K._qs.usePack(p);
+        syncLabel(p);
+      }, { quizOnly: false, silentFirst: true });
+      if (typeof QL.current === 'function') {
+        Promise.resolve(QL.current()).then(function (p) { if (p) syncLabel(p); }).catch(function () {});
+      }
+      setTimeout(function () { syncLabel(); }, 250);
     });
     if (K.gm && K.gm.optionsBar) K.gm.optionsBar(box);
     return holder;

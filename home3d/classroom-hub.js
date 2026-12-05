@@ -436,15 +436,9 @@
         '<span>' + tm.icon + '</span><b>' + totals[i] + '</b></button>';
     }).join('');
 
-    var namesOn = !!root.__home3dForceNames;
-    var utilHtml =
-      '<button type="button" class="h3-util-chip" id="h3FocusColBtn" title="Zoom to seated students in the Colosseum">🏛️ Class</button>' +
-      '<button type="button" class="h3-util-chip' + (namesOn ? ' on' : '') + '" id="h3NamesBtn" title="Show or hide all student name tags">🏷️ Names</button>';
-
     topBarEl.innerHTML =
       '<div class="h3-cls-group">' + clsHtml + '</div>' +
-      '<div class="h3-tm-group">' + teamsHtml + '</div>' +
-      '<div class="h3-util-group">' + utilHtml + '</div>';
+      '<div class="h3-tm-group">' + teamsHtml + '</div>';
 
     topBarEl.querySelectorAll('[data-cid]').forEach(function (btn) {
       btn.onclick = function () {
@@ -460,17 +454,6 @@
         onTapTeamHome(hm || { teamIdx: idx }, ev.clientX, ev.clientY + 18);
       };
     });
-    var fBtn = topBarEl.querySelector('#h3FocusColBtn');
-    if (fBtn) fBtn.onclick = function () {
-      if (K) K.sfx('tap');
-      if (root.__home3d && root.__home3d.focusColosseum) root.__home3d.focusColosseum();
-    };
-    var nBtn = topBarEl.querySelector('#h3NamesBtn');
-    if (nBtn) nBtn.onclick = function () {
-      if (K) K.sfx('tap');
-      root.__home3dForceNames = !root.__home3dForceNames;
-      renderTopBar();
-    };
   }
 
   /* ── Hall Pass Live Timer Badge ── */
@@ -985,7 +968,7 @@
   root.addEventListener('message', function (ev) {
     var d = ev && ev.data;
     if (!d || typeof d !== 'object') return;
-    if (d.type === 'eaa:closeOverlay') {
+    if (d.type === 'eaa:closeOverlay' || d.type === 'eaa:closeCeremony') {
       closeOverlay();
     } else if (d.type === 'eaa:goPlace' && d.view) {
       goPlatformView(String(d.view));

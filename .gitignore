@@ -56,3 +56,9 @@ scratch/
 
 # local classroom movie files (never deployed to GitHub)
 /watch-answer/videos/
+
+# publisher textbook PDFs & teacher answer keys (kept local only, never published to public GitHub Pages)
+/assets/books/global-readings-2/Global-Readings-2.pdf
+/assets/books/global-readings-3/Global-Readings-3.pdf
+/exam-week/exams/Teacher-Key-Grade3.pdf
+/exam-week/exams/Teacher-Key-Grade4.pdf

@@ -306,24 +306,36 @@
       });
     }
 
-    // Flying Guide Parrot (Yuka figure-8 over the cove!)
+    // Perched Lookout Parrot on a weathered wooden dock post beside the battery
     aiManager = E3D.AI.createManager();
-    if (MODELS.parrot && aiManager) {
+    if (MODELS.parrot) {
+      var perchGrp = new T3.Group();
+      perchGrp.position.set(-2.55, 2.13, 13.55);
+      var postMat = new T3.MeshStandardMaterial({ color: 0x7a4e2a, roughness: 0.88 });
+      var post = new T3.Mesh(new T3.CylinderGeometry(0.11, 0.14, 1.35, 10), postMat);
+      post.position.y = 0.675;
+      post.castShadow = true;
+      post.receiveShadow = true;
+      perchGrp.add(post);
+      var crossBar = new T3.Mesh(new T3.CylinderGeometry(0.055, 0.055, 0.62, 8), postMat);
+      crossBar.rotation.z = Math.PI / 2;
+      crossBar.position.y = 1.24;
+      crossBar.castShadow = true;
+      perchGrp.add(crossBar);
+      GQC.Atmosphere.addBlobShadow(perchGrp, 0.62, 0.62, 0.42, 0.02);
+
       var parrotWrap = new T3.Group();
       var pm2 = MODELS.parrot.scene.clone(true);
-      K.fitModel(pm2, 0.85);
+      K.fitModel(pm2, 0.82);
       parrotWrap.add(pm2);
-      worldGroup.add(parrotWrap);
-      var pv = E3D.AI.createPatrolVehicle([
-        [-10, 6.8, 3], [0, 7.6, -5], [10, 6.8, 3], [0, 6.2, 9]
-      ], 4.2, true);
-      aiManager.add(pv);
+      parrotWrap.position.set(0, 1.28, 0);
+      parrotWrap.rotation.y = 0.68;
+      perchGrp.add(parrotWrap);
+      worldGroup.add(perchGrp);
       K.onFrame(function (dt, t) {
-        parrotWrap.position.set(pv.position.x, pv.position.y + Math.sin(t * 7.5) * 0.18, pv.position.z);
-        if (pv.velocity.squaredLength() > 0.01) {
-          parrotWrap.rotation.y = Math.atan2(pv.velocity.x, pv.velocity.z);
-        }
-        pm2.rotation.z = Math.sin(t * 9.0) * 0.14;
+        parrotWrap.rotation.y = 0.68 + Math.sin(t * 1.15) * 0.28;
+        pm2.rotation.z = Math.sin(t * 2.4) * 0.06;
+        parrotWrap.position.y = 1.28 + Math.abs(Math.sin(t * 1.8)) * 0.04;
       });
     }
 
@@ -1686,145 +1698,151 @@
     return cleanup;
   }
 
+  function addHelpTopButton() {
+    var top = document.querySelector('.topbtns');
+    if (!top || top.querySelector('.cn-help-ibtn')) return;
+    var helpBtn = K.el('button', 'ibtn cn-help-ibtn', '❓');
+    helpBtn.title = 'How to Play';
+    helpBtn.onclick = function () { showHowToModal(); };
+    top.insertBefore(helpBtn, top.firstChild);
+  }
+
   /* =========================================================================
-   * 8. SETUP CARD (WITH TEAMS & ROUNDS!), DYNAMIC TURN SETTLE & SPLIT DUEL
+   * 8. OPEN-AIR ADVENTURE SETUP BAR, DYNAMIC TURN SETTLE & SPLIT DUEL
    * ========================================================================= */
   function showTitleScreen() {
     STATE.phase = 'title';
     clearStage();
     K.ui.clear();
     K.ui.topButtons();
+    addHelpTopButton();
 
     cannons[0].root.visible = true;
     cannons[0].root.position.set(0, 2.13, 13.4);
     cannons[1].root.visible = false;
     K.cam.follow = null;
-    K.cam.set(new T3.Vector3(5.6, 5.8, 21.8), new T3.Vector3(0, 2.3, -6), 2.2);
+    K.cam.set(new T3.Vector3(5.0, 5.1, 21.0), new T3.Vector3(0, 1.4, -1.5), 2.2);
+    K.cam.snap();
 
     buildSmashStage(1);
 
-    var wrap = K.ui.add(K.el('div', 'cn-title-wrap'));
-    var card = K.el('div', 'cn-title-card');
-    wrap.appendChild(card);
+    var box = K.ui.add(K.el('div', 'endbox cn-title-box'));
+    box.innerHTML =
+      '<img class="logo cn-logo" src="art/logo.png" alt="Pirate &amp; Monster Cannon 3D" onerror="this.remove()">' +
+      '<div class="say cn-say" style="--c:#4f9dff">🏴‍☠️ Answer right, read the breeze, and smash the pirate fort!</div>';
 
-    card.innerHTML =
-      '<div class="cn-badge-top">🏴‍☠️ SUNNY COVE PHYSICS EDITION · 60 FPS</div>' +
-      '<h1 class="cn-title-h1">Pirate &amp; Monster Cannon 3D</h1>' +
-      '<p class="cn-title-sub">Read the breeze, judge your cannon arc over stone forts, and sink moving pirate ships!</p>';
+    var setupBar = K.el('div', 'cn-setup-bar');
+    box.appendChild(setupBar);
 
-    var grid = K.el('div', 'cn-setup-grid');
-    card.appendChild(grid);
+    var moreOpen = false;
+    var moreDrawer = K.el('div', 'cn-more-drawer');
+    moreDrawer.hidden = true;
+    box.appendChild(moreDrawer);
 
-    function makePillGroup(label, options, curVal, colorCls, onSelect) {
-      var box = K.el('div', 'cn-setup-box');
-      box.appendChild(K.el('span', 'cn-setup-lbl', label));
-      var row = K.el('div', 'cn-pill-row');
-      options.forEach(function (opt) {
-        var b = K.el('button', 'cn-pill' + (opt.v === curVal ? ' on ' + (colorCls || '') : ''), opt.l);
-        b.type = 'button';
-        b.onclick = function () {
-          Array.prototype.forEach.call(row.children, function (c) { c.className = 'cn-pill'; });
-          b.className = 'cn-pill on ' + (colorCls || '');
-          onSelect(opt.v);
-        };
-        row.appendChild(b);
-      });
-      box.appendChild(row);
-      return box;
-    }
+    var clsHolder = K.el('div', 'cn-cls-holder');
+    box.appendChild(clsHolder);
 
-    grid.appendChild(makePillGroup('1. Play Mode', [
-      { v: 'classroom', l: '🏫 Classroom Teams' },
-      { v: 'solo',      l: '📱 Solo Campaign (⭐⭐⭐)' }
-    ], STATE.context, '', function (v) { STATE.context = v; renderTitleDynamic(); }));
-
-    var boardBoxHolder = K.el('div', '');
-    grid.appendChild(boardBoxHolder);
-
-    grid.appendChild(makePillGroup('3. English + Action Loop', [
-      { v: 'smash',  l: '💥 Answer → Super Ammo' },
-      { v: 'target', l: '⛵ Shoot 3D Answer Sails' }
-    ], STATE.playLoop, 'pink', function (v) { STATE.playLoop = v; }));
-
-    grid.appendChild(makePillGroup('4. Skill & Challenge Level', [
-      { v: 'skill',  l: '🎯 Arcade Skill' },
-      { v: 'pro',    l: '🔥 Pro Captain' },
-      { v: 'warmup', l: '🌱 Warmup Guide' }
-    ], STATE.arcGuide, 'green', function (v) { STATE.arcGuide = v; rollStageWind(STAGE_META[0]); }));
-
-    var teamsRoundsRow = K.el('div', 'cn-setup-grid');
-    card.appendChild(teamsRoundsRow);
-
-    var clsHolder = K.el('div', '');
-    card.appendChild(clsHolder);
-
-    var actions = K.el('div', 'cn-title-actions');
-    var howBtn = K.el('button', 'cn-btn cream', '❓ How to Play');
+    var actions = K.el('div', 'rows cn-title-actions');
+    var howBtn = K.el('button', 'btn soft', '❓ How to Play');
     howBtn.type = 'button';
     howBtn.onclick = showHowToModal;
-    var goBtn = K.el('button', 'cn-btn green', '🚀 SET SAIL & FIRE!');
+    var goBtn = K.el('button', 'btn green', '🚀 Set Sail & Fire!');
     goBtn.type = 'button';
     goBtn.onclick = startGame;
     actions.appendChild(howBtn);
     actions.appendChild(goBtn);
-    card.appendChild(actions);
+    box.appendChild(actions);
 
-    function renderTitleDynamic() {
-      boardBoxHolder.innerHTML = '';
-      teamsRoundsRow.innerHTML = '';
+    function makeMiniGroup(label, options, curVal, onSelect) {
+      var grp = K.el('div', 'cn-setup-grp');
+      grp.appendChild(K.el('span', 'cn-setup-lbl-inline', label));
+      options.forEach(function (opt) {
+        var b = K.el('button', 'cn-mini-pill' + (opt.v === curVal ? ' on' : ''), opt.l);
+        b.type = 'button';
+        b.onclick = function () {
+          onSelect(opt.v);
+          renderSetup();
+        };
+        grp.appendChild(b);
+      });
+      return grp;
+    }
+
+    function renderSetup() {
+      setupBar.innerHTML = '';
+      moreDrawer.innerHTML = '';
+
+      var curTeamChoice = STATE.context === 'solo' ? 'solo' : STATE.teamCount;
+      setupBar.appendChild(makeMiniGroup('👥 Teams:', [
+        { v: 'solo', l: 'Solo' },
+        { v: 2, l: '2' },
+        { v: 3, l: '3' },
+        { v: 4, l: '4' }
+      ], curTeamChoice, function (v) {
+        if (v === 'solo') {
+          STATE.context = 'solo';
+        } else {
+          STATE.context = 'classroom';
+          STATE.teamCount = v;
+          if (STATE.boardMode === 'duel' && v !== 2) STATE.boardMode = 'cinema';
+        }
+      }));
+
+      if (STATE.context === 'classroom' && STATE.boardMode === 'duel') {
+        setupBar.appendChild(makeMiniGroup('⏱ Duel:', [
+          { v: 40, l: '40s' },
+          { v: 60, l: '60s' }
+        ], STATE.duelTimeLeft, function (v) { STATE.duelTimeLeft = v; }));
+      } else {
+        setupBar.appendChild(makeMiniGroup('🏝️ Stages:', [
+          { v: 2, l: '2' },
+          { v: 3, l: '3' },
+          { v: 4, l: 'All 4' }
+        ], STATE.totalRounds, function (v) { STATE.totalRounds = v; }));
+      }
+
+      setupBar.appendChild(makeMiniGroup('🎯 Mode:', [
+        { v: 'smash',  l: '💥 Fort' },
+        { v: 'target', l: '⛵ Sails' }
+      ], STATE.playLoop, function (v) { STATE.playLoop = v; }));
+
+      var moreBtn = K.el('button', 'cn-mini-pill cn-more-btn' + (moreOpen ? ' on' : ''), moreOpen ? '✕ Hide' : '⚙️ Options');
+      moreBtn.type = 'button';
+      moreBtn.onclick = function () {
+        moreOpen = !moreOpen;
+        moreDrawer.hidden = !moreOpen;
+        moreBtn.classList.toggle('on', moreOpen);
+        moreBtn.textContent = moreOpen ? '✕ Hide' : '⚙️ Options';
+      };
+      setupBar.appendChild(moreBtn);
+
+      if (STATE.context === 'classroom') {
+        moreDrawer.appendChild(makeMiniGroup('📺 Board:', [
+          { v: 'cinema', l: '🎬 Cinema Turns' },
+          { v: 'duel',   l: '⚔️ 2-Kid Split Duel' }
+        ], STATE.boardMode, function (v) { STATE.boardMode = v; }));
+      }
+
+      moreDrawer.appendChild(makeMiniGroup('⭐ Skill:', [
+        { v: 'skill',  l: '🎯 Arcade' },
+        { v: 'pro',    l: '🔥 Pro Captain' },
+        { v: 'warmup', l: '🌱 Warmup' }
+      ], STATE.arcGuide, function (v) { STATE.arcGuide = v; rollStageWind(STAGE_META[0]); }));
+
+      moreDrawer.appendChild(makeMiniGroup('🖐️ Aim:', [
+        { v: 'direct',    l: '🎯 Direct Drag' },
+        { v: 'slingshot', l: '🏹 Slingshot' }
+      ], STATE.aimStyle, function (v) { STATE.aimStyle = v; }));
+
       clsHolder.innerHTML = '';
-      clsHolder.appendChild(K.el('span', ''));
-
       if (STATE.context === 'solo') {
-        boardBoxHolder.appendChild(makePillGroup('2. Touch Control Style', [
-          { v: 'direct',    l: '🎯 Direct Drag-to-Aim' },
-          { v: 'slingshot', l: '🏹 Slingshot Pull' }
-        ], STATE.aimStyle, '', function (v) { STATE.aimStyle = v; }));
         K.ui.setPicker(clsHolder);
       } else {
-        boardBoxHolder.appendChild(makePillGroup('2. Smartboard Style', [
-          { v: 'cinema', l: '🎬 Cinema Turns' },
-          { v: 'duel',   l: '⚔️ 2-Kid Split Duel!' }
-        ], STATE.boardMode, '', function (v) { STATE.boardMode = v; renderTeamsSubRow(); }));
-        renderTeamsSubRow();
+        K.cls.setupRow(clsHolder, STATE.boardMode === 'duel' ? 2 : STATE.teamCount);
       }
     }
 
-    function renderTeamsSubRow() {
-      teamsRoundsRow.innerHTML = '';
-      clsHolder.innerHTML = '';
-      clsHolder.appendChild(K.el('span', ''));
-      if (STATE.boardMode === 'cinema') {
-        teamsRoundsRow.appendChild(makePillGroup('5. Monster Teams', [
-          { v: 2, l: '2 Teams' },
-          { v: 3, l: '3 Teams' },
-          { v: 4, l: '4 Teams' }
-        ], STATE.teamCount, '', function (v) { STATE.teamCount = v; renderRosterOnly(); }));
-        teamsRoundsRow.appendChild(makePillGroup('6. Island Stages (Rounds)', [
-          { v: 2, l: '2 Stages' },
-          { v: 3, l: '3 Stages' },
-          { v: 4, l: 'All 4 + Boss!' }
-        ], STATE.totalRounds, 'green', function (v) { STATE.totalRounds = v; }));
-      } else {
-        teamsRoundsRow.appendChild(makePillGroup('5. Touch Control Style', [
-          { v: 'direct',    l: '🎯 Direct Drag-to-Aim' },
-          { v: 'slingshot', l: '🏹 Slingshot Pull' }
-        ], STATE.aimStyle, '', function (v) { STATE.aimStyle = v; }));
-        teamsRoundsRow.appendChild(makePillGroup('6. Duel Timer', [
-          { v: 40, l: '⏱ 40s English Sail Blitz' },
-          { v: 60, l: '⏱ 60s Extended Siege' }
-        ], STATE.duelTimeLeft, 'pink', function (v) { STATE.duelTimeLeft = v; }));
-      }
-      renderRosterOnly();
-    }
-
-    function renderRosterOnly() {
-      clsHolder.innerHTML = '';
-      clsHolder.appendChild(K.el('span', ''));
-      K.cls.setupRow(clsHolder, STATE.boardMode === 'duel' ? 2 : STATE.teamCount);
-    }
-
-    renderTitleDynamic();
+    renderSetup();
 
     if (K.DEMO) {
       K.after(1.1, function () { if (STATE.phase === 'title') startGame(); });
@@ -1854,6 +1872,7 @@
   function buildTopGameHud() {
     K.ui.clear();
     K.ui.topButtons();
+    addHelpTopButton();
 
     if (STATE.context === 'solo') {
       STATE.teams = [{ name: 'Explorer', c: '#4f9dff', hex: 0x4f9dff, kid: 'boy', mon: 'aquafind', score: 0, pupils: [] }];
@@ -2254,6 +2273,7 @@
     clearStage();
     K.ui.clear();
     K.ui.topButtons();
+    addHelpTopButton();
 
     cannons[0].root.visible = false;
     cannons[1].root.visible = false;

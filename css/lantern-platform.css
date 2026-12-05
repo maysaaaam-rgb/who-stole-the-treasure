@@ -28,7 +28,7 @@ html, html.class-mode, html:not(.class-mode), body {
 }
 
 /* ---- shell ---- */
-html:not(#_b) body body, html.class-mode:not(.platform-locked) body, html:not(.platform-locked) body {
+html:not(#_b) body, html.class-mode:not(.platform-locked) body, html:not(.platform-locked) body {
   background: linear-gradient(180deg, #BFE3DD 0%, #F7C59F 62%, #FCD6A8 100%) fixed !important;
   color: var(--bp-ink) !important;
 }
@@ -178,16 +178,14 @@ html:not(#_b) body .cal-cell { background: #FFF8E8 !important; }
 html:not(#_b) body .cal-side { background: #FFF8E8 !important; }
 html:not(#_b) body #cal-modal .cal { background: #FFF8E8 !important; }
 html:not(#_b) body .eaa-mobile-tabbar { background: #FFF8E8 !important; }
-html:not(#_b) body #app-view-container:is([data-view="curriculum"], html:not(#_b) body [data-view="worksheets"], html:not(#_b) body [data-view="assignments"], html:not(#_b) body [data-view="homework"], html:not(#_b) body [data-view="settings"], html:not(#_b) body [data-view="reports"], html:not(#_b) body [data-view="store"], html:not(#_b) body [data-view="monster"]) :is( [style*="--bg-card"], html:not(#_b) body [style*="--bg-surface"], html:not(#_b) body [style*="background:#FFF8E8;"], html:not(#_b) body [style*="background: #FFF8E8;"], html:not(#_b) body [style*="background:#FFF8E8"], html:not(#_b) body [style*="background: #FFF8E8"], html:not(#_b) body [style*="background:white"], html:not(#_b) body [style*="background: white"], html:not(#_b) body [style*="background:#FBEFD6"], html:not(#_b) body [style*="background: #FBEFD6"], html:not(#_b) body [style*="background:#FBEFD6"], html:not(#_b) body [style*="background: #FBEFD6"], html:not(#_b) body .curriculum-book-card, html:not(#_b) body .unit-accordion-card, html:not(#_b) body .week-lesson-group, html:not(#_b) body .curriculum-toolbar, html:not(#_b) body .hw-quest-card, html:not(#_b) body .worksheet-card, html:not(#_b) body .assignment-card) { background: #FFF8E8 !important; }
-html:not(#_b) body #app-view-container:is([data-view="curriculum"], html:not(#_b) body [data-view="worksheets"], html:not(#_b) body [data-view="assignments"], html:not(#_b) body [data-view="homework"], html:not(#_b) body [data-view="settings"], html:not(#_b) body [data-view="reports"], html:not(#_b) body [data-view="store"], html:not(#_b) body [data-view="monster"], html:not(#_b) body [data-view="library"]) :is(input, html:not(#_b) body select, html:not(#_b) body textarea, html:not(#_b) body .filter-select) { background: #FFF8E8 !important; }
-html:not(#_b) body #global-cloud-sync-btn { background: #FFF8E8 !important; color: var(--bp-ink) !important; border: 1px solid #DCC596 !important; border-bottom: 3px solid rgba(2, 6, 23, 0.7) !important; box-shadow: 0 10px 22px -14px rgba(59,42,26,.35) !important; }
-html:not(#_b) body #app-view-container:is([data-view="curriculum"], html:not(#_b) body [data-view="worksheets"], html:not(#_b) body [data-view="assignments"], html:not(#_b) body [data-view="homework"], html:not(#_b) body [data-view="settings"], html:not(#_b) body [data-view="reports"], html:not(#_b) body [data-view="store"], html:not(#_b) body [data-view="monster"]) :is( [style*="--bg-card"], html:not(#_b) body [style*="--bg-surface"], html:not(#_b) body [style*="background:#FFF8E8;"], html:not(#_b) body [style*="background: #FFF8E8;"], html:not(#_b) body [style*="background:#FFF8E8"], html:not(#_b) body [style*="background: #FFF8E8"], html:not(#_b) body [style*="background:white"], html:not(#_b) body [style*="background: white"], html:not(#_b) body [style*="background:#FBEFD6"], html:not(#_b) body [style*="background: #FBEFD6"], html:not(#_b) body [style*="background:#FBEFD6"], html:not(#_b) body [style*="background: #FBEFD6"], html:not(#_b) body .curriculum-book-card, html:not(#_b) body .unit-accordion-card, html:not(#_b) body .week-lesson-group, html:not(#_b) body .curriculum-toolbar, html:not(#_b) body .hw-quest-card, html:not(#_b) body .worksheet-card, html:not(#_b) body .assignment-card) { background: #FFF8E8 !important; color: var(--bp-ink) !important; box-shadow: 0 10px 22px -14px rgba(59,42,26,.35) !important; }
-html:not(#_b) body #app-view-container:is([data-view="curriculum"], html:not(#_b) body [data-view="worksheets"], html:not(#_b) body [data-view="assignments"], html:not(#_b) body [data-view="homework"], html:not(#_b) body [data-view="settings"], html:not(#_b) body [data-view="reports"], html:not(#_b) body [data-view="store"], html:not(#_b) body [data-view="monster"]) :is([style*="--bg-card"], html:not(#_b) body .unit-accordion-card, html:not(#_b) body .curriculum-book-card, html:not(#_b) body .hw-quest-card) :is([style*="--bg-card-secondary"], html:not(#_b) body [style*="background:#FBEFD6"], html:not(#_b) body [style*="background: #FBEFD6"], html:not(#_b) body [style*="background:#FBEFD6"], html:not(#_b) body [style*="background: #FBEFD6"], html:not(#_b) body [style*="background:#FFF8E8;"], html:not(#_b) body [style*="background:#FFF8E8"], html:not(#_b) body .week-lesson-group) { background: #FFF8E8 !important; }
-html:not(#_b) body #app-view-container:is([data-view="curriculum"], html:not(#_b) body [data-view="worksheets"], html:not(#_b) body [data-view="assignments"], html:not(#_b) body [data-view="homework"], html:not(#_b) body [data-view="settings"], html:not(#_b) body [data-view="reports"], html:not(#_b) body [data-view="store"], html:not(#_b) body [data-view="monster"]) :is( [style*="color:#3B2A1A"], html:not(#_b) body [style*="color: #3B2A1A"], html:not(#_b) body [style*="color:#3B2A1A"], html:not(#_b) body [style*="color: #3B2A1A"], html:not(#_b) body [style*="color:#5A4330"], html:not(#_b) body [style*="color: #5A4330"], html:not(#_b) body h1, html:not(#_b) body h2, html:not(#_b) body h3, html:not(#_b) body h4, html:not(#_b) body h5, html:not(#_b) body strong, html:not(#_b) body b) { color: var(--bp-ink) !important; }
-html:not(#_b) body #app-view-container:is([data-view="curriculum"], html:not(#_b) body [data-view="worksheets"], html:not(#_b) body [data-view="assignments"], html:not(#_b) body [data-view="homework"], html:not(#_b) body [data-view="settings"], html:not(#_b) body [data-view="reports"], html:not(#_b) body [data-view="store"], html:not(#_b) body [data-view="monster"], html:not(#_b) body [data-view="library"]) :is(input, html:not(#_b) body select, html:not(#_b) body textarea, html:not(#_b) body .filter-select) { background: #FFF8E8 !important; color: var(--bp-ink) !important; }
-html:not(#_b) body #app-view-container :is(input, html:not(#_b) body textarea)::placeholder { color: var(--bp-muted) !important; }
-html:not(#_b) body #app-view-container :is(.btn-sm-secondary, html:not(#_b) body .btn-3d-secondary), html:not(#_b) body #app-view-container:is([data-view="curriculum"], html:not(#_b) body [data-view="worksheets"], html:not(#_b) body [data-view="assignments"], html:not(#_b) body [data-view="homework"], html:not(#_b) body [data-view="settings"], html:not(#_b) body [data-view="reports"], html:not(#_b) body [data-view="store"], html:not(#_b) body [data-view="monster"], html:not(#_b) body [data-view="archived"]) :is(.btn-sm-secondary, html:not(#_b) body .btn-3d-secondary) { color: var(--bp-ink) !important; }
-html:not(#_b) body #app-view-container:is([data-view="curriculum"], html:not(#_b) body [data-view="worksheets"], html:not(#_b) body [data-view="assignments"], html:not(#_b) body [data-view="homework"], html:not(#_b) body [data-view="settings"], html:not(#_b) body [data-view="reports"], html:not(#_b) body [data-view="store"], html:not(#_b) body [data-view="monster"]) :is( [class*="card"], html:not(#_b) body [class*="tile"], html:not(#_b) body [class*="panel"], html:not(#_b) body [class*="kpi"], html:not(#_b) body [class*="toolbar"], html:not(#_b) body [class*="accordion"], html:not(#_b) body [class*="widget"], html:not(#_b) body [class*="list-item"], html:not(#_b) body [class*="row-item"], html:not(#_b) body [class*="table-wrap"], html:not(#_b) body [style*="--bg-"], html:not(#_b) body table) { color: var(--bp-ink) !important; }
+html:not(#_b) body #app-view-container:is([data-view="curriculum"], [data-view="worksheets"], [data-view="assignments"], [data-view="homework"], [data-view="settings"], [data-view="reports"], [data-view="store"], [data-view="monster"]) :is([style*="--bg-card"], [style*="--bg-surface"], [style*="background:#FFF8E8"], [style*="background: #FFF8E8"], [style*="background:white"], [style*="background: white"], [style*="background:#FBEFD6"], [style*="background: #FBEFD6"], .curriculum-book-card, .unit-accordion-card, .week-lesson-group, .curriculum-toolbar, .hw-quest-card, .worksheet-card, .assignment-card) { background: #FFF8E8 !important; color: var(--bp-ink) !important; box-shadow: 0 10px 22px -14px rgba(59,42,26,.35) !important; }
+html:not(#_b) body #app-view-container:is([data-view="curriculum"], [data-view="worksheets"], [data-view="assignments"], [data-view="homework"], [data-view="settings"], [data-view="reports"], [data-view="store"], [data-view="monster"], [data-view="library"]) :is(input, select, textarea, .filter-select) { background: #FFF8E8 !important; color: var(--bp-ink) !important; }
+html:not(#_b) body #global-cloud-sync-btn { background: #FFF8E8 !important; color: var(--bp-ink) !important; border: 2px solid #DCC596 !important; border-bottom: 4px solid #C99A3B !important; box-shadow: 0 10px 22px -14px rgba(59,42,26,.35) !important; }
+html:not(#_b) body #app-view-container:is([data-view="curriculum"], [data-view="worksheets"], [data-view="assignments"], [data-view="homework"], [data-view="settings"], [data-view="reports"], [data-view="store"], [data-view="monster"]) :is([style*="--bg-card"], .unit-accordion-card, .curriculum-book-card, .hw-quest-card) :is([style*="--bg-card-secondary"], [style*="background:#FBEFD6"], [style*="background: #FBEFD6"], [style*="background:#FFF8E8"], [style*="background: #FFF8E8"], .week-lesson-group) { background: #FFF8E8 !important; }
+html:not(#_b) body #app-view-container:is([data-view="curriculum"], [data-view="worksheets"], [data-view="assignments"], [data-view="homework"], [data-view="settings"], [data-view="reports"], [data-view="store"], [data-view="monster"]) :is([style*="color:#3B2A1A"], [style*="color: #3B2A1A"], [style*="color:#5A4330"], [style*="color: #5A4330"], h1, h2, h3, h4, h5, strong, b) { color: var(--bp-ink) !important; }
+html:not(#_b) body #app-view-container :is(input, textarea)::placeholder { color: var(--bp-muted) !important; }
+html:not(#_b) body #app-view-container :is(.btn-sm-secondary, .btn-3d-secondary), html:not(#_b) body #app-view-container:is([data-view="curriculum"], [data-view="worksheets"], [data-view="assignments"], [data-view="homework"], [data-view="settings"], [data-view="reports"], [data-view="store"], [data-view="monster"], [data-view="archived"]) :is(.btn-sm-secondary, .btn-3d-secondary) { color: var(--bp-ink) !important; }
+html:not(#_b) body #app-view-container:is([data-view="curriculum"], [data-view="worksheets"], [data-view="assignments"], [data-view="homework"], [data-view="settings"], [data-view="reports"], [data-view="store"], [data-view="monster"]) :is([class*="card"], [class*="tile"], [class*="panel"], [class*="kpi"], [class*="toolbar"], [class*="accordion"], [class*="widget"], [class*="list-item"], [class*="row-item"], [class*="table-wrap"], [style*="--bg-"], table) { color: var(--bp-ink) !important; }
 html:not(#_b) body .lp-section { background: #FFF8E8 !important; box-shadow: 0 10px 22px -14px rgba(59,42,26,.35) !important; }
 html:not(#_b) body .lp-head h2 { color: var(--bp-ink) !important; }
 html:not(#_b) body .lp-head span { color: var(--bp-muted) !important; }
@@ -1728,4 +1726,82 @@ html:not(#_b) body #app-view-container[data-view="settings"] button {
   color: #3B2A1A !important;
   border-radius: 14px !important;
   font-weight: 800 !important;
+}
+
+/* ════════ Milestone 1: Core Platform Unity (5 Dec 2026) ════════ */
+/* 1. Global .cs-3d-btn.ghost: warm Lantern parchment everywhere (fixes Shop header buttons) */
+html:not(#_b) body .cs-3d-btn.ghost {
+  background: #FBEFD6 !important;
+  background-image: none !important;
+  border: 2px solid #C99A3B !important;
+  border-bottom: 4px solid #A87A22 !important;
+  color: #3B2A1A !important;
+}
+html:not(#_b) body .cs-3d-btn.ghost * {
+  color: #3B2A1A !important;
+}
+
+/* 2. Teacher Hub sub-tab CTA buttons: Lantern sea-teal + crisp white text (replaces old electric purple) */
+html:not(#_b) body .tines-bento-cta {
+  background: #1F8A8A !important;
+  background-image: none !important;
+  border: 2px solid #0F5257 !important;
+  border-bottom: 5px solid #0F5257 !important;
+  color: #ffffff !important;
+  border-radius: 14px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 6px 16px -8px rgba(15, 82, 87, .4) !important;
+}
+html:not(#_b) body .tines-bento-cta:hover {
+  filter: brightness(1.06);
+}
+html:not(#_b) body .tines-bento-cta * {
+  color: #ffffff !important;
+}
+
+/* 3. Archived & restore: warm Lantern parchment table, badges & tactile buttons */
+html:not(#_b) body #app-view-container[data-view="archived"] > div:last-child {
+  background: #FFF8E8 !important;
+  border: 3px solid #DCC596 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 22px -14px rgba(59, 42, 26, .35) !important;
+}
+html:not(#_b) body #app-view-container[data-view="archived"] table thead tr {
+  background: #F3E2C0 !important;
+  border-bottom: 2px solid #DCC596 !important;
+}
+html:not(#_b) body #app-view-container[data-view="archived"] table th {
+  color: #5A4330 !important;
+  font-weight: 800 !important;
+}
+html:not(#_b) body #app-view-container[data-view="archived"] table tbody tr {
+  background: #FFFDF7 !important;
+  border-bottom: 1.5px solid #F1DFBE !important;
+}
+html:not(#_b) body #app-view-container[data-view="archived"] table tbody tr:hover {
+  background: #FBEFD6 !important;
+}
+html:not(#_b) body #app-view-container[data-view="archived"] table td span {
+  background: #E3F1EE !important;
+  color: #0F5257 !important;
+  border: 1.5px solid #9AD0C8 !important;
+}
+html:not(#_b) body #app-view-container[data-view="archived"] .btn-sm-secondary {
+  background: #FFF1EA !important;
+  border: 2px solid #F08A5D !important;
+  border-bottom: 4px solid #B84D24 !important;
+  color: #8C2D12 !important;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+  padding: 5px 11px !important;
+}
+html:not(#_b) body #app-view-container[data-view="archived"] .btn-primary-action {
+  background: #1F8A8A !important;
+  background-image: none !important;
+  border: 2px solid #0F5257 !important;
+  border-bottom: 4px solid #0F5257 !important;
+  color: #ffffff !important;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+  padding: 5px 12px !important;
 }

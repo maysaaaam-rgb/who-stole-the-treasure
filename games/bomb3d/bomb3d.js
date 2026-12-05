@@ -79,6 +79,7 @@
   var podiumGroup = new T3.Group();
   scene.add(podiumGroup);
   var trophyModel = null, coinPileProto = null, bombProto = null, giftProtos = {};
+  var stageSign = null;
 
   (function buildStage() {
     var stripes = K.canvasTex(512, 64, function (c, w, h) {
@@ -151,6 +152,7 @@
     var sm = new T3.Mesh(new T3.PlaneGeometry(10, 2.15), new T3.MeshBasicMaterial({ map: sign, transparent: true }));
     sm.position.set(0, 4.75, STAGE_Z - 4.35);
     scene.add(sm);
+    stageSign = sm;
 
     // Bunting from the sign to the front corners
     var flagCols = [0xff5fa2, 0x4f9dff, 0xffb320, 0x2fc58a];
@@ -638,10 +640,10 @@
   }
 
   function addHelpTopButton() {
-    var top = document.querySelector('.k3-top');
-    if (!top || top.querySelector('.k3-help-btn')) return;
-    var helpBtn = K.el('button', 'k3-icon k3-help-btn', '?');
-    helpBtn.title = 'How to play';
+    var top = document.querySelector('.topbtns');
+    if (!top || top.querySelector('.bm-help-ibtn')) return;
+    var helpBtn = K.el('button', 'ibtn bm-help-ibtn', '❓');
+    helpBtn.title = 'How to Play';
     helpBtn.onclick = function () { openHowTo(); };
     top.insertBefore(helpBtn, top.firstChild);
   }
@@ -724,6 +726,7 @@
     phase = 'title';
     window.__k3phase = 'title';
     podiumGroup.visible = false;
+    if (stageSign) stageSign.visible = false;
     syncCharactersForTeamCount();
     shot('title');
     K.cam.snap();
@@ -810,6 +813,7 @@
   }
 
   function start() {
+    if (stageSign) stageSign.visible = true;
     K.ui.clear();
     K.ui.topButtons();
     addHelpTopButton();

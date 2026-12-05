@@ -60,7 +60,7 @@
     monkey: ['mon·key', 'noun', 'The funny monkey climbs the tall tree.', 'maymun', '🐒', 'animals'],
     giraffe: ['gi·raffe', 'noun', 'A giraffe has a very long neck.', 'zürafa', '🦒', 'animals'],
     zebra: ['ze·bra', 'noun', 'A zebra has black and white stripes.', 'zebra', '🦓', 'animals'],
-    bear: ['bear', 'noun', 'Thebig brown bear loves sweet honey.', 'ayı', '🐻', 'animals'],
+    bear: ['bear', 'noun', 'The big brown bear loves sweet honey.', 'ayı', '🐻', 'animals'],
     rabbit: ['rab·bit', 'noun', 'The white rabbit hops in the garden.', 'tavşan', '🐰', 'animals'],
     horse: ['horse', 'noun', 'The horse runs fast across the green field.', 'at', '🐴', 'animals'],
     cow: ['cow', 'noun', 'The cow lives on the farm and gives us milk.', 'inek', '🐮', 'animals'],

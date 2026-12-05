@@ -182,11 +182,11 @@
       if (sz.x > sz.z) sg.rotation.y = Math.PI / 2;
       var span = Math.max(sz.x, sz.z) || 6;
       sg.scale.multiplyScalar((trackW + 1.5) / span);
-      sg.position.set(-2.6, 0, 0);
+      sg.position.set(-4.2, 0, 0);
       propGroup.add(sg);
     }
     if (flagpoleModel) {
-      [6, 18].forEach(function (fx) {
+      [10, 22].forEach(function (fx) {
         var fp = flagpoleModel.clone(true);
         fp.position.set(fx, 0, trackW / 2 + 1.6);
         propGroup.add(fp);
@@ -434,11 +434,11 @@
     setFov(/question|follow|stumble|photofinish|start/.test(mode) ? 34 : 38);
     if (mode === 'orbit') {
       K.cam.follow = function () {
-        var a = .5 + K.now * .16;
-        K.cam.tPos.set(Math.sin(a) * 9.5 + 1.5, 3.3, Math.cos(a) * 8.5);
-        K.cam.tLook.set(2.2, 0.95, 0);
+        var a = K.now * 0.25;
+        K.cam.tPos.set(4.6 + Math.sin(a) * 1.1, 2.55 + Math.cos(a * 0.7) * 0.16, 6.8 + Math.cos(a) * 0.65);
+        K.cam.tLook.set(2.2, 0.75, -0.65);
       };
-      K.cam.k = 1.6;
+      K.cam.k = 2.0;
     } else if (mode === 'intro') {
       K.cam.set(V(TRACK + 2.5, 4.4, 7.6), V(TRACK - 4, 1.05, 0), true);
       K.after(.1, function () { K.cam.set(V(3.8, 2.2, 6.2), V(0.8, 0.95, 0)); });
@@ -512,10 +512,10 @@
   }
 
   function addHelpTopButton() {
-    var top = document.querySelector('.k3-top');
-    if (!top || top.querySelector('.k3-help-btn')) return;
-    var helpBtn = K.el('button', 'k3-icon k3-help-btn', '?');
-    helpBtn.title = 'How to play';
+    var top = document.querySelector('.topbtns');
+    if (!top || top.querySelector('.rc-help-ibtn')) return;
+    var helpBtn = K.el('button', 'ibtn rc-help-ibtn', '❓');
+    helpBtn.title = 'How to Play';
     helpBtn.onclick = function () { openHowTo(); };
     top.insertBefore(helpBtn, top.firstChild);
   }
@@ -735,6 +735,7 @@
     setPhase('title');
     podiumGroup.visible = false;
     syncRunnersForTeamCount();
+    K.cam.set(V(4.6, 2.71, 7.45), V(2.2, 0.75, -0.65), true);
     camFor('orbit');
 
     K.ui.clear();

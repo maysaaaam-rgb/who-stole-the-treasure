@@ -734,10 +734,10 @@
   }
 
   function addHelpTopButton() {
-    var top = document.querySelector('.k3-top');
-    if (!top || top.querySelector('.k3-help-btn')) return;
-    var helpBtn = K.el('button', 'k3-icon k3-help-btn', '?');
-    helpBtn.title = 'How to play';
+    var top = document.querySelector('.topbtns');
+    if (!top || top.querySelector('.pn-help-ibtn')) return;
+    var helpBtn = K.el('button', 'ibtn pn-help-ibtn', '❓');
+    helpBtn.title = 'How to Play';
     helpBtn.onclick = function () { openHowTo(); };
     top.insertBefore(helpBtn, top.firstChild);
   }

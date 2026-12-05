@@ -98,122 +98,113 @@ html, body {
   color: var(--cn-ink);
 }
 
-/* ===== Title / Setup Screen ===== */
-.cn-title-wrap {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 58px 16px 12px;
-  box-sizing: border-box;
-  pointer-events: auto;
+/* ===== Open-Air Title / Setup Screen (Unified with kit3d Adventure Park) ===== */
+.cn-title-box {
+  bottom: 2.8vh !important;
+  gap: 10px !important;
+  max-width: min(940px, 95vw);
+  pointer-events: none;
 }
-.cn-title-card {
-  width: min(900px, 96vw);
-  max-height: calc(100dvh - 70px);
-  overflow-y: auto;
-  background: rgba(255, 255, 255, 0.95);
-  border: 5px solid var(--cn-blue);
-  border-bottom: 8px solid #2c7be5;
-  border-radius: 28px;
-  box-shadow: 0 22px 48px rgba(43, 29, 64, 0.24);
-  padding: 14px 20px 16px;
-  box-sizing: border-box;
+.cn-title-box > * { pointer-events: auto; }
+.cn-logo {
+  width: auto !important;
+  max-width: min(500px, 80vw);
+  max-height: 130px;
+  object-fit: contain;
+  pointer-events: none !important;
+}
+.cn-say {
+  font-size: clamp(1.05rem, 1.8vw, 1.32rem) !important;
+  padding: 10px 22px !important;
   text-align: center;
 }
-.cn-badge-top {
-  display: inline-block;
-  background: var(--cn-cream);
-  border: 2.5px solid var(--cn-yellow);
-  color: var(--cn-ink);
-  font-weight: 900;
-  font-size: 0.8rem;
-  padding: 3px 12px;
-  border-radius: 999px;
-  margin-bottom: 4px;
-}
-.cn-title-h1 {
-  margin: 0 0 2px;
-  font-size: clamp(1.45rem, 3.1vw, 2.2rem);
-  font-weight: 900;
-  color: var(--cn-ink);
-  letter-spacing: -0.01em;
-}
-.cn-title-sub {
-  margin: 0 0 10px;
-  font-size: 0.94rem;
-  font-weight: 700;
-  color: var(--cn-muted);
-}
-
-.cn-setup-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px 12px;
-  text-align: left;
-  margin-bottom: 8px;
-}
-.cn-setup-box {
-  background: var(--cn-cream);
-  border: 2.5px solid #ead8bc;
-  border-radius: 16px;
-  padding: 7px 11px;
-}
-.cn-setup-lbl {
-  display: block;
-  font-size: 0.74rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--cn-muted);
-  margin-bottom: 4px;
-}
-.cn-pill-row {
+.cn-setup-bar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(255, 248, 236, 0.96);
+  border: 3px solid #ffe0a3;
+  box-shadow: 0 8px 20px rgba(43, 29, 64, 0.16);
 }
-.cn-pill {
-  flex: 1 1 auto;
-  min-height: 38px;
+@media (max-width: 900px) {
+  .cn-setup-bar { flex-wrap: wrap; }
+}
+.cn-setup-grp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.cn-setup-lbl-inline {
+  font-size: 0.86rem;
+  font-weight: 900;
+  color: #6e5590;
+  white-space: nowrap;
+}
+.cn-mini-pill {
+  min-width: 36px;
+  min-height: 36px;
   padding: 4px 10px;
-  border-radius: 13px;
-  font-family: inherit;
-  font-size: 0.88rem;
-  font-weight: 800;
-  color: var(--cn-ink);
+  border-radius: 12px;
+  border: 2.5px solid #d8c8ee;
+  border-bottom: 4px solid #b79fd8;
   background: #ffffff;
-  border: 2px solid #d7e6fa;
-  border-bottom: 4px solid #b5cfee;
+  color: var(--cn-ink);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 900;
   cursor: pointer;
-  transition: transform 0.12s var(--spring-snap), background 0.12s;
+  white-space: nowrap;
+  transition: transform 0.14s var(--spring-snap), background 0.14s;
 }
-.cn-pill:active { transform: translateY(3px); border-bottom-width: 1px; }
-.cn-pill.on {
-  background: var(--cn-blue);
-  border-color: #9fd0ff;
-  border-bottom-color: #2166c4;
+.cn-mini-pill:hover { transform: translateY(-2px); }
+.cn-mini-pill:active { transform: translateY(3px); border-bottom-width: 1px; }
+.cn-mini-pill.on {
+  background: var(--cn-yellow);
+  border-color: #e09200;
+  border-bottom-color: #b57100;
+  color: var(--cn-ink);
+}
+.cn-more-btn {
+  background: #fffdf7;
+  border-color: #c99a3b;
+  border-bottom-color: #8a5a1e;
+  color: #3b2a1a;
+}
+.cn-more-btn.on {
+  background: #1f8a8a;
+  border-color: #46b5b5;
+  border-bottom-color: #0f5257;
   color: #ffffff;
 }
-.cn-pill.on.pink {
-  background: var(--cn-pink);
-  border-color: #ffb8d6;
-  border-bottom-color: #be2c6c;
+.cn-more-drawer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: rgba(255, 253, 247, 0.96);
+  border: 3px solid #c99a3b;
+  box-shadow: 0 10px 24px rgba(43, 29, 64, 0.18);
 }
-.cn-pill.on.green {
-  background: var(--cn-green);
-  border-color: #9bf0cb;
-  border-bottom-color: #168a5c;
+.cn-more-drawer[hidden] { display: none !important; }
+.cn-cls-holder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
-
 .cn-title-actions {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 12px;
+  margin-top: 2px;
 }
 
 /* ===== Top HUD: Scoreboard, Stage & Wind + Music Toggle ===== */

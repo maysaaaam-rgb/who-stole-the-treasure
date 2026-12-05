@@ -2214,7 +2214,7 @@
       '<div class="cs-mode-pills">' + modes.map(function (m) {
         return '<button type="button" class="cs-mode-btn' + (studioMode === m[0] ? ' on' : '') + '" onclick="ClassroomStore.ui.mode(\'' + m[0] + '\')">' + m[1] + '</button>';
       }).join('') + '</div>' +
-      (!isStudentRole ? btn('🏆 Podium', "switchView('rewards')", 'ghost') : '') +
+      (!isStudentRole ? '<button type="button" class="cs-mode-btn" onclick="switchView(\'rewards\')">🏆 Podium</button>' : '') +
     '</div>';
 
     var rosterStrip = '';

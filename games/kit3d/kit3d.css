@@ -77,8 +77,9 @@ body.preview .hud { top: 76px; }
 @keyframes bump { 40% { transform: scale(1.3); } }
 .toast { position: fixed; left: 50%; top: 126px; transform: translateX(-50%); padding: 10px 22px; border-radius: 999px; background: #fff; font-weight: 900; font-size: 1.3rem;
   border: 4px solid var(--c, #9b7bff); box-shadow: 0 6px 0 rgba(0,0,0,.12); animation: toastIn .4s cubic-bezier(.34,1.56,.64,1) both; white-space: nowrap; pointer-events: none; z-index: 45; }
-.gm-back-pill { position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); z-index: 60; display: inline-flex; align-items: center; gap: 6px; padding: 8px 15px; border-radius: 999px; border: 2.5px solid #fff; border-bottom: 5px solid #7255e0; background: linear-gradient(135deg, #ff6fae, #9b7bff); color: #fff; font-family: inherit; font-weight: 900; font-size: .92rem; cursor: pointer; text-decoration: none; box-shadow: 0 6px 14px rgba(43,29,64,.22); transition: transform .12s cubic-bezier(.175,.885,.32,1.275); }
-.gm-back-pill:active { transform: translateY(3px); }
+.gm-back-pill { position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); z-index: 60; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; border: 3px solid #c99a3b; border-bottom: 5px solid #8a5a1e; background: linear-gradient(180deg, #fffdf7, #ffe9b8); color: #3b2a1a; font-family: inherit; font-weight: 900; font-size: .94rem; cursor: pointer; text-decoration: none; box-shadow: 0 8px 18px rgba(43,29,64,.22); transition: transform .12s cubic-bezier(.175,.885,.32,1.275), filter .12s; }
+.gm-back-pill:hover { transform: translateY(-2px); filter: brightness(1.03); }
+.gm-back-pill:active { transform: translateY(3px); border-bottom-width: 2px; }
 @keyframes toastIn { from { transform: translate(-50%, -20px) scale(.5); opacity: 0; } }
 .hint { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); padding: 12px 24px; border-radius: 999px; background: rgba(255,255,255,.95); font-weight: 900; font-size: 1.35rem;
   border: 4px solid var(--c, #9b7bff); box-shadow: 0 6px 0 rgba(0,0,0,.12); pointer-events: none; animation: hintBob 1.2s ease-in-out infinite; }
@@ -146,9 +147,15 @@ body.preview .hud { top: 76px; }
 .pnum:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
 .pnum:disabled { visibility: hidden; }
 /* question-set picker on the title screen */
-.setpick { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: min(980px, 96vw); }
+.setpick { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: min(980px, 96vw); }
+.setpick-bar { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 6px 12px; border-radius: 18px; background: rgba(255, 248, 236, 0.96); border: 3px solid #ffe0a3; box-shadow: 0 6px 16px rgba(43, 29, 64, 0.14); }
+.setpick-cur { font-weight: 900; font-size: .95rem; color: #2b1d40; max-width: min(460px, 60vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.setpick-toggle { background: #fffdf7; border: 2px solid #c99a3b; box-shadow: 0 4px 0 #8a5a1e; color: #3b2a1a; }
+.setpick-toggle.on { background: #1f8a8a; border-color: #46b5b5; box-shadow: 0 4px 0 #0f5257; color: #fff; }
+.setpick-drawer { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); z-index: 80; width: min(820px, 92vw); max-height: 44vh; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 14px; border-radius: 22px; background: rgba(255, 253, 247, 0.98); border: 4px solid #c99a3b; box-shadow: 0 18px 36px rgba(43, 29, 64, 0.28); }
+.setpick-drawer[hidden] { display: none !important; }
 .setrow { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
-.setlab { font-weight: 900; color: #2b1d40; background: #fff8ec; padding: 6px 12px; border-radius: 999px; box-shadow: 0 4px 0 #e3d3b4; }
+.setlab { font-weight: 900; color: #2b1d40; background: #fff8ec; padding: 4px 10px; border-radius: 999px; box-shadow: 0 3px 0 #e3d3b4; font-size: .9rem; }
 .setbtn { border: 0; border-radius: 999px; padding: 7px 16px; font-family: inherit; font-weight: 900; font-size: 1rem; cursor: pointer; background: #fff; color: #2b1d40; box-shadow: 0 5px 0 #d9c9e6; }
 .setbtn.sm { font-size: .88rem; padding: 6px 12px; }
 .setbtn:active { transform: translateY(4px); box-shadow: 0 1px 0 #d9c9e6; }
@@ -161,13 +168,26 @@ body.preview .hud { top: 76px; }
 /* ---------- Home Island & Solo Crew Mode UI ---------- */
 .gm-back-pill.isl-pill {
   background: linear-gradient(180deg, #fffdf7, #ffe9b8);
-  color: #2b1d40;
-  border: 3px solid #ffb320;
-  border-bottom: 5px solid #d98200;
+  color: #3b2a1a;
+  border: 3px solid #c99a3b;
+  border-bottom: 5px solid #8a5a1e;
   box-shadow: 0 8px 20px rgba(43, 29, 64, 0.22);
 }
 .gm-back-pill.isl-pill:hover { transform: translateY(-2px); filter: brightness(1.03); }
 .gm-back-pill.isl-pill:active { transform: translateY(3px); border-bottom-width: 2px; }
+
+@media (max-height: 820px) {
+  .endbox { bottom: 2.2vh; gap: 9px; max-height: calc(100dvh - 64px); }
+  .endbox .logo { width: auto; max-width: min(500px, 76vw); max-height: 120px; object-fit: contain; }
+}
+.k3-gm-optwrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+.k3-gm-optbar.k3-gm-compact { padding: 5px 10px; gap: 6px; border-radius: 18px; background: rgba(255, 248, 236, 0.96); border: 2.5px solid #e6cfa0; }
+.k3-gm-drawer { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); z-index: 82; width: min(740px, 92vw); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 10px 12px; border-radius: 20px; background: rgba(255, 253, 247, 0.98); border: 3.5px solid #c99a3b; box-shadow: 0 18px 36px rgba(43, 29, 64, 0.28); }
+.k3-gm-drawer[hidden] { display: none !important; }
+.k3-gm-tools-tog { background: #fffdf7; border-color: #c99a3b; color: #3b2a1a; }
+.k3-gm-tools-tog.on { background: #1f8a8a; border-color: #0f5257; color: #fff; }
+.k3-quickplay-btn { background: linear-gradient(180deg, #ffca4b, #f59e0b) !important; color: #3b2a1a !important; box-shadow: 0 6px 0 #b86e00 !important; }
+.k3-quickplay-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b86e00 !important; }
 
 .k3-solorow {
   display: flex;
