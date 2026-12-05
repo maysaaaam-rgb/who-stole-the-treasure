@@ -30,7 +30,6 @@
     { g: 'plan', v: 'floor', icon: '🏆', label: 'Lantern Floor', tip: 'Season 2 picture-word duels: find the Class Champion' },
     { g: 'plan', v: 'mystery', icon: '🔦', label: 'The Missing Light', tip: 'Season 2 4-class weekly mystery board & clues' },
     { g: 'plan', v: 'show', icon: '🎤', label: 'The Lantern Show', tip: 'Weekly TV show: weather, jokes & Star Chair' },
-    { g: 'plan', v: 'lantern', icon: '🏮', label: 'Lantern Island', tip: "The pupils' homework world (opens in a new tab)" },
     { g: 'plan', v: 'lesson-archive', icon: '📦', label: 'Old lessons', tip: 'Units 1–4 archive' },
     { g: 'set', v: 'settings', icon: '⚙️', label: 'School settings', tip: 'Classes, school, devices' },
     { g: 'set', v: 'archived', icon: '🗄️', label: 'Archived & restore', tip: 'Restore classes, pupils and files' },
@@ -432,7 +431,7 @@
     ['g4-u5-vocab', 'Unit 5 words · Make Some Noise (Grade 4)'], ['g4-u5-foley', 'Foley sound studio (Grade 4)'], ['g4-u5-beethoven', 'Beethoven & the concert hall (Grade 4)'], ['g4-u5-mega', 'Unit 5 mega mix (Grade 4)'],
     ['smart-g3', 'Smart mix (Grade 3)'], ['smart-g4', 'Smart mix (Grade 4)'], ['u14-g3', 'Units 1–4 (Grade 3)'], ['u14-g4', 'Units 1–4 (Grade 4)']];
   var TOOLS = [['🪄', 'Smart Board', 'smartboard'], ['📙', 'Magic Book Grade 3', 'book', 3], ['📘', 'Magic Book Grade 4', 'book', 4], ['🎮', 'Game Maker', 'gm'], ['⏱️', 'Timer', 'timer'], ['🎲', 'Pick a pupil', 'pick'], ['👥', 'Groups', 'groups'],
-    ['😴', 'Sleepy Mio', 'sleepy'], ['🎤', 'Karaoke', 'karaoke'], ['🚻', 'Bathroom pass', 'bathroom'], ['🛍️', 'Pupil shop', 'store-pupil'], ['🏆', 'Class Podium', 'rewards'], ['📺', 'Class Board', 'board'], ['⭐', 'Give XP', 'givexp'], ['🏮', 'Lantern Island', 'lantern']];
+    ['😴', 'Sleepy Mio', 'sleepy'], ['🎤', 'Karaoke', 'karaoke'], ['🚻', 'Bathroom pass', 'bathroom'], ['🛍️', 'Pupil shop', 'store-pupil'], ['🏆', 'Class Podium', 'rewards'], ['📺', 'Class Board', 'board'], ['⭐', 'Give XP', 'givexp'], ['🏮', 'Lantern Island (teacher preview)', 'lantern']];
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i'); }
   function index() {
     var out = [];

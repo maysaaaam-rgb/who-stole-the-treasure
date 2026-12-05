@@ -64,7 +64,7 @@
 | `karaoke-stage` | 🎤 🎤 Karaoke Stage: Read It One by One (Grades 3 and 4) | `karaoke-stage/index.html` | — | ✅ Present | — |
 | `games-collection` | ✦ ✦ EasyPeasy & 3D Adventure Park Collection (30 Games) | `games/index.html` | — | ✅ Present | ✅ |
 | `time-train` | 🚂 🚂 Time Train: Past Simple Journey (Grade 3 Unit 5) | `games/past/index.html` | — | ✅ Present | ✅ |
-| `gamemaker-g3` | 📘 🎮 Game Maker 3.0 · 39 Smartboard Games (Grade 3) | `game-maker/index.html?class=class-3a&set=g3-u5-mega` | — | ✅ Present | ✅ |
+| `gamemaker-g3` | 📘 🎮 Game Maker · 28 Smartboard Games (Grade 3) | `game-maker/index.html?class=class-3a&set=g3-u5-mega` | — | ✅ Present | ✅ |
 | `rev-u14-g3` | 📘 🏆 Units 1–4 Revision Game (Grade 3) | `games/cannon3d/index.html?set=u14-g3` | — | ✅ Present | ✅ |
 | `board-u3-g3-bear` | 🎲 Arctic Board Game (Unit 3, The Bear and I) | `unit3-board-game/index.html?grade=3` | — | ✅ Present | — |
 | `bamboozle-g4-u3` | 🧊 🎲 Bamboozle: Unit 3 Mystery Cards (Grade 3) | `bamboozle/index.html?grade=4&unit=3` | — | ✅ Present | ✅ |
@@ -136,7 +136,7 @@
 | `week-song-g4` | 🎵 🎵 Week Song: Learn, Move, Sing (Grade 4) | `week-song-g4/index.html` | — | ✅ Present | — |
 | `brain-quit` | 🧠 🧠 The Day Your Brain Quit! — Can You Save Your Brain? | `brain/index.html` | 🖨️ Yes | ✅ Present | — |
 | `class-reset` | 📘 🤝 Class Reset & Promise Lesson (Grade 4) | `class-reset/index.html` | — | ✅ Present | — |
-| `gamemaker-g4` | 📘 🎮 Game Maker 3.0 · 39 Smartboard Games (Grade 4) | `game-maker/index.html?class=class-4a&set=g4-u5-mega` | — | ✅ Present | ✅ |
+| `gamemaker-g4` | 📘 🎮 Game Maker · 28 Smartboard Games (Grade 4) | `game-maker/index.html?class=class-4a&set=g4-u5-mega` | — | ✅ Present | ✅ |
 | `rev-u14-g4` | 📘 🏆 Units 1–4 Revision Game (Grade 4) | `games/cannon3d/index.html?set=u14-g4` | — | ✅ Present | ✅ |
 | `board-u3-g4-money` | 🎲 Money Board Game (Unit 3, How Much Is It?) | `unit3-board-game/index.html?grade=4` | — | ✅ Present | — |
 | `bamboozle-g3-u3` | 💰 🎲 Bamboozle: Unit 3 Mystery Cards (Grade 4) | `bamboozle/index.html?grade=3&unit=3` | — | ✅ Present | ✅ |
