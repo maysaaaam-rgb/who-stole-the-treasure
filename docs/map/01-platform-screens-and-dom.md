@@ -8,7 +8,7 @@
 
 | Entry Page | Size / Lines | Purpose |
 | :--- | :---: | :--- |
-| [index.html](file:///C:/Users/maysa/Desktop/DV/index.html) | 280.2 KB (4298L) | Main School Platform SPA Host (Teacher, Student, Parent, Class Mode) |
+| [index.html](file:///C:/Users/maysa/Desktop/DV/index.html) | 280.3 KB (4300L) | Main School Platform SPA Host (Teacher, Student, Parent, Class Mode) |
 | [directory.html](file:///C:/Users/maysa/Desktop/DV/directory.html) | 0.7 KB (15L) | Students Directory & Monster Companions Grid |
 | [site-map/index.html](file:///C:/Users/maysa/Desktop/DV/site-map/index.html) | 6.8 KB (149L) | Interactive Visual Site Map & Developer Explorer (Read-Only) |
 | [game-maker/index.html](file:///C:/Users/maysa/Desktop/DV/game-maker/index.html) | 3.8 KB (72L) | Game Maker 2.0 Arcade Host (22 Modes + 75 Question Sets) |
@@ -21,7 +21,7 @@
 | [magic-book/index.html](file:///C:/Users/maysa/Desktop/DV/magic-book/index.html) | 4.3 KB (95L) | The Magic Book Interactive Unit 5 Textbook Reader |
 | [monster-studio/index.html](file:///C:/Users/maysa/Desktop/DV/monster-studio/index.html) | 0.7 KB (15L) | Standalone Monster Studio Preview Host |
 | [pharaoh-living-book.html](file:///C:/Users/maysa/Desktop/DV/pharaoh-living-book.html) | 116.8 KB (2680L) | The Pharaoh's Kingdom 3D Living Pop-Up Book (Grade 3 Egypt) |
-| [404.html](file:///C:/Users/maysa/Desktop/DV/404.html) | 26.1 KB (432L) | GitHub Pages Deep-Link Router & Detective Navigation Hub |
+| [404.html](file:///C:/Users/maysa/Desktop/DV/404.html) | 27.1 KB (447L) | GitHub Pages Deep-Link Router & Detective Navigation Hub |
 
 ---
 
@@ -92,75 +92,75 @@
 
 | Modal DOM `#id` | Line | Heading / Purpose |
 | :--- | :---: | :--- |
-| `#modal-textbook-viewer` | [L352](file:///C:/Users/maysa/Desktop/DV/index.html#L352) | Global Readings 2 — Textbook Page Viewer |
-| `#modal-scope-sequence` | [L405](file:///C:/Users/maysa/Desktop/DV/index.html#L405) | Curriculum Scope &amp; Sequence |
-| `#modal-attach-game` | [L436](file:///C:/Users/maysa/Desktop/DV/index.html#L436) | 🎮 Connect Game to Lesson |
-| `#modal-attach-worksheet` | [L455](file:///C:/Users/maysa/Desktop/DV/index.html#L455) | 📄 Connect Worksheet to Lesson |
-| `#modal-curriculum-ai` | [L471](file:///C:/Users/maysa/Desktop/DV/index.html#L471) | AI Curriculum Teacher Assistant |
-| `#modal-resource-editor` | [L509](file:///C:/Users/maysa/Desktop/DV/index.html#L509) | Add New Resource |
-| `#modal-student-profile` | [L608](file:///C:/Users/maysa/Desktop/DV/index.html#L608) | Add New Student |
-| `#modal-student-editor` | [L613](file:///C:/Users/maysa/Desktop/DV/index.html#L613) | Add New Student |
-| `#modal-create-assignment` | [L689](file:///C:/Users/maysa/Desktop/DV/index.html#L689) | Create New Assignment |
-| `#modal-homework-editor` | [L725](file:///C:/Users/maysa/Desktop/DV/index.html#L725) | Create Homework Quest |
-| `#modal-add-class` | [L873](file:///C:/Users/maysa/Desktop/DV/index.html#L873) | Create New Class |
-| `#modal-give-xp` | [L922](file:///C:/Users/maysa/Desktop/DV/index.html#L922) | ⭐ Award XP to Student |
-| `#modal-quiz-builder` | [L960](file:///C:/Users/maysa/Desktop/DV/index.html#L960) | Create Quiz &amp; Test |
-| `#modal-assessment-rubric` | [L1004](file:///C:/Users/maysa/Desktop/DV/index.html#L1004) | 🎯 Teacher Rubric Assessment |
-| `#modal-story-post` | [L1070](file:///C:/Users/maysa/Desktop/DV/index.html#L1070) | 📸 Post to Class Story |
-| `#modal-avatar-customizer` | [L1107](file:///C:/Users/maysa/Desktop/DV/index.html#L1107) | 🎨 Customize Your Avatar |
-| `#modal-worksheet-editor` | [L1133](file:///C:/Users/maysa/Desktop/DV/index.html#L1133) | Add New Worksheet |
-| `#modal-quiz-questions-manager` | [L1222](file:///C:/Users/maysa/Desktop/DV/index.html#L1222) | Manage Quiz Questions |
-| `#modal-rubric-editor` | [L1281](file:///C:/Users/maysa/Desktop/DV/index.html#L1281) | 🎯 Customize Assessment Rubric |
-| `#modal-gamification-editor` | [L1324](file:///C:/Users/maysa/Desktop/DV/index.html#L1324) | 🏆 Add Reward Badge |
-| `#modal-report-generator` | [L1374](file:///C:/Users/maysa/Desktop/DV/index.html#L1374) | 📄 Generate Student Report Card |
-| `#modal-school-settings` | [L1426](file:///C:/Users/maysa/Desktop/DV/index.html#L1426) | ⚙️ School &amp; Classroom Settings |
-| `#modal-quick-points` | [L1495](file:///C:/Users/maysa/Desktop/DV/index.html#L1495) | Award Classroom Points |
-| `#modal-create-group` | [L1558](file:///C:/Users/maysa/Desktop/DV/index.html#L1558) | 👥 Create Classroom Group |
-| `#modal-random-selector` | [L1594](file:///C:/Users/maysa/Desktop/DV/index.html#L1594) | 🎲 Random Student Picker |
-| `#modal-fast-attendance` | [L1638](file:///C:/Users/maysa/Desktop/DV/index.html#L1638) | 📋 Daily Attendance Roll Call |
-| `#modal-quick-assessment` | [L1666](file:///C:/Users/maysa/Desktop/DV/index.html#L1666) | 📝 Quick Live Assessment |
-| `#modal-quick-evidence` | [L1718](file:///C:/Users/maysa/Desktop/DV/index.html#L1718) | 📄 Quick Worksheet &amp; Evidence Entry |
-| `#modal-confirm-action` | [L1840](file:///C:/Users/maysa/Desktop/DV/index.html#L1840) | Confirm Action |
-| `#modal-calendar-event-editor` | [L1856](file:///C:/Users/maysa/Desktop/DV/index.html#L1856) | 📅 Add Calendar Event |
-| `#modal-portfolio-editor` | [L1922](file:///C:/Users/maysa/Desktop/DV/index.html#L1922) | 🎨 Add Portfolio Artifact |
-| `#modal-archived-manager` | [L1975](file:///C:/Users/maysa/Desktop/DV/index.html#L1975) | 🗄️ Archived Items &amp; Restore Center |
-| `#modal-new-message-thread` | [L2004](file:///C:/Users/maysa/Desktop/DV/index.html#L2004) | 💬 Start Family Conversation |
-| `#modal-move-student` | [L2034](file:///C:/Users/maysa/Desktop/DV/index.html#L2034) | 👥 Move Student to Class |
-| `#modal-give-xp-skills` | [L2063](file:///C:/Users/maysa/Desktop/DV/index.html#L2063) | Give feedback to 19 students |
-| `#modal-xp-skill-editor` | [L2121](file:///C:/Users/maysa/Desktop/DV/index.html#L2121) | ✨ Create Custom XP Skill |
-| `#modal-manage-xp-skills` | [L2171](file:///C:/Users/maysa/Desktop/DV/index.html#L2171) | ⚙️ Classroom Feedback Skills |
-| `#modal-remove-xp-confirm` | [L2199](file:///C:/Users/maysa/Desktop/DV/index.html#L2199) | Void XP Transaction |
-| `#modal-edit-xp-transaction` | [L2236](file:///C:/Users/maysa/Desktop/DV/index.html#L2236) | ✏️ Edit XP Entry |
-| `#modal-edit-student-xp` | [L2268](file:///C:/Users/maysa/Desktop/DV/index.html#L2268) | Edit Student XP |
-| `#modal-student-xp-history` | [L2338](file:///C:/Users/maysa/Desktop/DV/index.html#L2338) | XP Ledger &amp; Audit Trail |
-| `#modal-progression-level-editor` | [L2360](file:///C:/Users/maysa/Desktop/DV/index.html#L2360) | 👾 Edit Progression Level |
-| `#modal-monster-item-editor` | [L2431](file:///C:/Users/maysa/Desktop/DV/index.html#L2431) | 🎨 Edit Monster Cosmetic Item |
-| `#modal-avatar-selector` | [L2516](file:///C:/Users/maysa/Desktop/DV/index.html#L2516) | Monster Studio &amp; Customizer |
-| `#modal-monster-fullscreen` | [L2645](file:///C:/Users/maysa/Desktop/DV/index.html#L2645) | Attach Game to Lesson |
-| `#modal-attach-game` | [L2655](file:///C:/Users/maysa/Desktop/DV/index.html#L2655) | Attach Game to Lesson |
-| `#modal-attach-worksheet` | [L2675](file:///C:/Users/maysa/Desktop/DV/index.html#L2675) | Attach Worksheet to Lesson |
-| `#modal-classroom-toolkit` | [L2695](file:///C:/Users/maysa/Desktop/DV/index.html#L2695) | Classroom Teacher Toolkit |
-| `#modal-rewards-manager` | [L2731](file:///C:/Users/maysa/Desktop/DV/index.html#L2731) | Classroom Rewards & Redemption |
-| `#modal-big-ideas-editor` | [L2783](file:///C:/Users/maysa/Desktop/DV/index.html#L2783) | Post a Big Idea |
-| `#modal-cloud-sync` | [L2830](file:///C:/Users/maysa/Desktop/DV/index.html#L2830) | Supabase Cloud Database |
-| `#modal-simon-says` | [L3016](file:///C:/Users/maysa/Desktop/DV/index.html#L3016) | Simon Says: Classroom Live |
-| `#modal-worksheet-preview` | [L3071](file:///C:/Users/maysa/Desktop/DV/index.html#L3071) | Worksheet Title |
-| `#modal-alice-poster` | [L3098](file:///C:/Users/maysa/Desktop/DV/index.html#L3098) | 📘 Alice in Wonderland: XP Challenges Master Reference |
-| `#modal-space-cadet-poster` | [L3116](file:///C:/Users/maysa/Desktop/DV/index.html#L3116) | 🚀 Space Cadet Mission: Master Blueprint &amp; Report Card (A2) |
-| `#modal-alice-quest-grader` | [L3135](file:///C:/Users/maysa/Desktop/DV/index.html#L3135) | modal-alice-quest-grader |
-| `#modal-homework-grading` | [L3212](file:///C:/Users/maysa/Desktop/DV/index.html#L3212) | Homework Submissions &amp; Grading |
-| `#modal-quiz-results` | [L3241](file:///C:/Users/maysa/Desktop/DV/index.html#L3241) | Diagnostic Quiz Results &amp; Overrides |
-| `#modal-monster-levelup` | [L3276](file:///C:/Users/maysa/Desktop/DV/index.html#L3276) | MONSTER EVOLUTION! |
-| `#modal-monster-hatch` | [L3337](file:///C:/Users/maysa/Desktop/DV/index.html#L3337) | YOUR EGG HAS HATCHED! |
-| `#modal-evolution-path` | [L3359](file:///C:/Users/maysa/Desktop/DV/index.html#L3359) | 🗺️ The 7 Evolution Stages of Adventure Academy |
-| `#modal-progress-check-runner` | [L3385](file:///C:/Users/maysa/Desktop/DV/index.html#L3385) | English Adventure Progress Check |
-| `#modal-pc-celebration` | [L3434](file:///C:/Users/maysa/Desktop/DV/index.html#L3434) | PROGRESS CHECK COMPLETE! |
-| `#modal-progress-check-builder` | [L3454](file:///C:/Users/maysa/Desktop/DV/index.html#L3454) | Create English Progress Check |
-| `#modal-printable-progress-check` | [L3548](file:///C:/Users/maysa/Desktop/DV/index.html#L3548) | Printable A4 Progress Check |
-| `#modal-progress-check-override` | [L3570](file:///C:/Users/maysa/Desktop/DV/index.html#L3570) | Teacher Score Adjustment &amp; Evidence |
-| `#modal-student-quest` | [L3642](file:///C:/Users/maysa/Desktop/DV/index.html#L3642) | 🐾 Quest: Animal Habitats Explorer |
-| `#modal-quest-completed` | [L3733](file:///C:/Users/maysa/Desktop/DV/index.html#L3733) | QUEST COMPLETED! |
-| `#edit-student-xp-modal` | [L4191](file:///C:/Users/maysa/Desktop/DV/index.html#L4191) | Student Name |
+| `#modal-textbook-viewer` | [L351](file:///C:/Users/maysa/Desktop/DV/index.html#L351) | Global Readings 2 — Textbook Page Viewer |
+| `#modal-scope-sequence` | [L404](file:///C:/Users/maysa/Desktop/DV/index.html#L404) | Curriculum Scope &amp; Sequence |
+| `#modal-attach-game` | [L435](file:///C:/Users/maysa/Desktop/DV/index.html#L435) | 🎮 Connect Game to Lesson |
+| `#modal-attach-worksheet` | [L454](file:///C:/Users/maysa/Desktop/DV/index.html#L454) | 📄 Connect Worksheet to Lesson |
+| `#modal-curriculum-ai` | [L470](file:///C:/Users/maysa/Desktop/DV/index.html#L470) | AI Curriculum Teacher Assistant |
+| `#modal-resource-editor` | [L508](file:///C:/Users/maysa/Desktop/DV/index.html#L508) | Add New Resource |
+| `#modal-student-profile` | [L607](file:///C:/Users/maysa/Desktop/DV/index.html#L607) | Add New Student |
+| `#modal-student-editor` | [L612](file:///C:/Users/maysa/Desktop/DV/index.html#L612) | Add New Student |
+| `#modal-create-assignment` | [L688](file:///C:/Users/maysa/Desktop/DV/index.html#L688) | Create New Assignment |
+| `#modal-homework-editor` | [L724](file:///C:/Users/maysa/Desktop/DV/index.html#L724) | Create Homework Quest |
+| `#modal-add-class` | [L872](file:///C:/Users/maysa/Desktop/DV/index.html#L872) | Create New Class |
+| `#modal-give-xp` | [L921](file:///C:/Users/maysa/Desktop/DV/index.html#L921) | ⭐ Award XP to Student |
+| `#modal-quiz-builder` | [L959](file:///C:/Users/maysa/Desktop/DV/index.html#L959) | Create Quiz &amp; Test |
+| `#modal-assessment-rubric` | [L1003](file:///C:/Users/maysa/Desktop/DV/index.html#L1003) | 🎯 Teacher Rubric Assessment |
+| `#modal-story-post` | [L1069](file:///C:/Users/maysa/Desktop/DV/index.html#L1069) | 📸 Post to Class Story |
+| `#modal-avatar-customizer` | [L1106](file:///C:/Users/maysa/Desktop/DV/index.html#L1106) | 🎨 Customize Your Avatar |
+| `#modal-worksheet-editor` | [L1132](file:///C:/Users/maysa/Desktop/DV/index.html#L1132) | Add New Worksheet |
+| `#modal-quiz-questions-manager` | [L1221](file:///C:/Users/maysa/Desktop/DV/index.html#L1221) | Manage Quiz Questions |
+| `#modal-rubric-editor` | [L1280](file:///C:/Users/maysa/Desktop/DV/index.html#L1280) | 🎯 Customize Assessment Rubric |
+| `#modal-gamification-editor` | [L1323](file:///C:/Users/maysa/Desktop/DV/index.html#L1323) | 🏆 Add Reward Badge |
+| `#modal-report-generator` | [L1373](file:///C:/Users/maysa/Desktop/DV/index.html#L1373) | 📄 Generate Student Report Card |
+| `#modal-school-settings` | [L1425](file:///C:/Users/maysa/Desktop/DV/index.html#L1425) | ⚙️ School &amp; Classroom Settings |
+| `#modal-quick-points` | [L1494](file:///C:/Users/maysa/Desktop/DV/index.html#L1494) | Award Classroom Points |
+| `#modal-create-group` | [L1557](file:///C:/Users/maysa/Desktop/DV/index.html#L1557) | 👥 Create Classroom Group |
+| `#modal-random-selector` | [L1593](file:///C:/Users/maysa/Desktop/DV/index.html#L1593) | 🎲 Random Student Picker |
+| `#modal-fast-attendance` | [L1637](file:///C:/Users/maysa/Desktop/DV/index.html#L1637) | 📋 Daily Attendance Roll Call |
+| `#modal-quick-assessment` | [L1665](file:///C:/Users/maysa/Desktop/DV/index.html#L1665) | 📝 Quick Live Assessment |
+| `#modal-quick-evidence` | [L1717](file:///C:/Users/maysa/Desktop/DV/index.html#L1717) | 📄 Quick Worksheet &amp; Evidence Entry |
+| `#modal-confirm-action` | [L1839](file:///C:/Users/maysa/Desktop/DV/index.html#L1839) | Confirm Action |
+| `#modal-calendar-event-editor` | [L1855](file:///C:/Users/maysa/Desktop/DV/index.html#L1855) | 📅 Add Calendar Event |
+| `#modal-portfolio-editor` | [L1921](file:///C:/Users/maysa/Desktop/DV/index.html#L1921) | 🎨 Add Portfolio Artifact |
+| `#modal-archived-manager` | [L1974](file:///C:/Users/maysa/Desktop/DV/index.html#L1974) | 🗄️ Archived Items &amp; Restore Center |
+| `#modal-new-message-thread` | [L2003](file:///C:/Users/maysa/Desktop/DV/index.html#L2003) | 💬 Start Family Conversation |
+| `#modal-move-student` | [L2033](file:///C:/Users/maysa/Desktop/DV/index.html#L2033) | 👥 Move Student to Class |
+| `#modal-give-xp-skills` | [L2062](file:///C:/Users/maysa/Desktop/DV/index.html#L2062) | Give feedback to 19 students |
+| `#modal-xp-skill-editor` | [L2120](file:///C:/Users/maysa/Desktop/DV/index.html#L2120) | ✨ Create Custom XP Skill |
+| `#modal-manage-xp-skills` | [L2170](file:///C:/Users/maysa/Desktop/DV/index.html#L2170) | ⚙️ Classroom Feedback Skills |
+| `#modal-remove-xp-confirm` | [L2198](file:///C:/Users/maysa/Desktop/DV/index.html#L2198) | Void XP Transaction |
+| `#modal-edit-xp-transaction` | [L2235](file:///C:/Users/maysa/Desktop/DV/index.html#L2235) | ✏️ Edit XP Entry |
+| `#modal-edit-student-xp` | [L2267](file:///C:/Users/maysa/Desktop/DV/index.html#L2267) | Edit Student XP |
+| `#modal-student-xp-history` | [L2337](file:///C:/Users/maysa/Desktop/DV/index.html#L2337) | XP Ledger &amp; Audit Trail |
+| `#modal-progression-level-editor` | [L2359](file:///C:/Users/maysa/Desktop/DV/index.html#L2359) | 👾 Edit Progression Level |
+| `#modal-monster-item-editor` | [L2430](file:///C:/Users/maysa/Desktop/DV/index.html#L2430) | 🎨 Edit Monster Cosmetic Item |
+| `#modal-avatar-selector` | [L2515](file:///C:/Users/maysa/Desktop/DV/index.html#L2515) | Monster Studio &amp; Customizer |
+| `#modal-monster-fullscreen` | [L2644](file:///C:/Users/maysa/Desktop/DV/index.html#L2644) | Attach Game to Lesson |
+| `#modal-attach-game` | [L2654](file:///C:/Users/maysa/Desktop/DV/index.html#L2654) | Attach Game to Lesson |
+| `#modal-attach-worksheet` | [L2674](file:///C:/Users/maysa/Desktop/DV/index.html#L2674) | Attach Worksheet to Lesson |
+| `#modal-classroom-toolkit` | [L2694](file:///C:/Users/maysa/Desktop/DV/index.html#L2694) | Classroom Teacher Toolkit |
+| `#modal-rewards-manager` | [L2730](file:///C:/Users/maysa/Desktop/DV/index.html#L2730) | Classroom Rewards & Redemption |
+| `#modal-big-ideas-editor` | [L2782](file:///C:/Users/maysa/Desktop/DV/index.html#L2782) | Post a Big Idea |
+| `#modal-cloud-sync` | [L2829](file:///C:/Users/maysa/Desktop/DV/index.html#L2829) | Supabase Cloud Database |
+| `#modal-simon-says` | [L3018](file:///C:/Users/maysa/Desktop/DV/index.html#L3018) | Simon Says: Classroom Live |
+| `#modal-worksheet-preview` | [L3073](file:///C:/Users/maysa/Desktop/DV/index.html#L3073) | Worksheet Title |
+| `#modal-alice-poster` | [L3100](file:///C:/Users/maysa/Desktop/DV/index.html#L3100) | 📘 Alice in Wonderland: XP Challenges Master Reference |
+| `#modal-space-cadet-poster` | [L3118](file:///C:/Users/maysa/Desktop/DV/index.html#L3118) | 🚀 Space Cadet Mission: Master Blueprint &amp; Report Card (A2) |
+| `#modal-alice-quest-grader` | [L3137](file:///C:/Users/maysa/Desktop/DV/index.html#L3137) | modal-alice-quest-grader |
+| `#modal-homework-grading` | [L3214](file:///C:/Users/maysa/Desktop/DV/index.html#L3214) | Homework Submissions &amp; Grading |
+| `#modal-quiz-results` | [L3243](file:///C:/Users/maysa/Desktop/DV/index.html#L3243) | Diagnostic Quiz Results &amp; Overrides |
+| `#modal-monster-levelup` | [L3278](file:///C:/Users/maysa/Desktop/DV/index.html#L3278) | MONSTER EVOLUTION! |
+| `#modal-monster-hatch` | [L3339](file:///C:/Users/maysa/Desktop/DV/index.html#L3339) | YOUR EGG HAS HATCHED! |
+| `#modal-evolution-path` | [L3361](file:///C:/Users/maysa/Desktop/DV/index.html#L3361) | 🗺️ The 7 Evolution Stages of Adventure Academy |
+| `#modal-progress-check-runner` | [L3387](file:///C:/Users/maysa/Desktop/DV/index.html#L3387) | English Adventure Progress Check |
+| `#modal-pc-celebration` | [L3436](file:///C:/Users/maysa/Desktop/DV/index.html#L3436) | PROGRESS CHECK COMPLETE! |
+| `#modal-progress-check-builder` | [L3456](file:///C:/Users/maysa/Desktop/DV/index.html#L3456) | Create English Progress Check |
+| `#modal-printable-progress-check` | [L3550](file:///C:/Users/maysa/Desktop/DV/index.html#L3550) | Printable A4 Progress Check |
+| `#modal-progress-check-override` | [L3572](file:///C:/Users/maysa/Desktop/DV/index.html#L3572) | Teacher Score Adjustment &amp; Evidence |
+| `#modal-student-quest` | [L3644](file:///C:/Users/maysa/Desktop/DV/index.html#L3644) | 🐾 Quest: Animal Habitats Explorer |
+| `#modal-quest-completed` | [L3735](file:///C:/Users/maysa/Desktop/DV/index.html#L3735) | QUEST COMPLETED! |
+| `#edit-student-xp-modal` | [L4193](file:///C:/Users/maysa/Desktop/DV/index.html#L4193) | Student Name |
 
 ---
 
@@ -168,19 +168,19 @@
 
 | Tab DOM `#id` | Line | Label | Trigger |
 | :--- | :---: | :--- | :--- |
-| `#tab-tool-timer` | [L2708](file:///C:/Users/maysa/Desktop/DV/index.html#L2708) | ⏱️ Timer | `switchToolkitTool(` |
-| `#tab-tool-random` | [L2709](file:///C:/Users/maysa/Desktop/DV/index.html#L2709) | 🎲 Random Picker | `switchToolkitTool(` |
-| `#tab-tool-groups` | [L2710](file:///C:/Users/maysa/Desktop/DV/index.html#L2710) | 👥 Group Maker | `switchToolkitTool(` |
-| `#tab-tool-noise` | [L2711](file:///C:/Users/maysa/Desktop/DV/index.html#L2711) | 🔊 Noise Meter | `switchToolkitTool(` |
-| `#tab-tool-dice` | [L2712](file:///C:/Users/maysa/Desktop/DV/index.html#L2712) | 🎲 Dice Roller | `switchToolkitTool(` |
-| `#tab-tool-spinner` | [L2713](file:///C:/Users/maysa/Desktop/DV/index.html#L2713) | 🎡 Spinner Wheel | `switchToolkitTool(` |
-| `#tab-tool-instructions` | [L2714](file:///C:/Users/maysa/Desktop/DV/index.html#L2714) | 📝 Smartboard Note | `switchToolkitTool(` |
-| `#tab-tool-simon` | [L2715](file:///C:/Users/maysa/Desktop/DV/index.html#L2715) | 🗣️ Simon Says | `switchToolkitTool(` |
-| `#tab-tool-bamboozle` | [L2716](file:///C:/Users/maysa/Desktop/DV/index.html#L2716) | 🎲 Bamboozle | `switchToolkitTool(` |
-| `#tab-tool-ideas` | [L2717](file:///C:/Users/maysa/Desktop/DV/index.html#L2717) | 💡 Good Ideas Lab | `switchToolkitTool(` |
-| `#tab-tool-brain` | [L2718](file:///C:/Users/maysa/Desktop/DV/index.html#L2718) | 🧠 Brain Hackers | `switchToolkitTool(` |
-| `#tab-tool-sounds` | [L2719](file:///C:/Users/maysa/Desktop/DV/index.html#L2719) | 🎵 Soundboard | `switchToolkitTool(` |
-| `#tab-tool-voice` | [L2720](file:///C:/Users/maysa/Desktop/DV/index.html#L2720) | 🎙️ Voice Changer | `switchToolkitTool(` |
+| `#tab-tool-timer` | [L2707](file:///C:/Users/maysa/Desktop/DV/index.html#L2707) | ⏱️ Timer | `switchToolkitTool(` |
+| `#tab-tool-random` | [L2708](file:///C:/Users/maysa/Desktop/DV/index.html#L2708) | 🎲 Random Picker | `switchToolkitTool(` |
+| `#tab-tool-groups` | [L2709](file:///C:/Users/maysa/Desktop/DV/index.html#L2709) | 👥 Group Maker | `switchToolkitTool(` |
+| `#tab-tool-noise` | [L2710](file:///C:/Users/maysa/Desktop/DV/index.html#L2710) | 🔊 Noise Meter | `switchToolkitTool(` |
+| `#tab-tool-dice` | [L2711](file:///C:/Users/maysa/Desktop/DV/index.html#L2711) | 🎲 Dice Roller | `switchToolkitTool(` |
+| `#tab-tool-spinner` | [L2712](file:///C:/Users/maysa/Desktop/DV/index.html#L2712) | 🎡 Spinner Wheel | `switchToolkitTool(` |
+| `#tab-tool-instructions` | [L2713](file:///C:/Users/maysa/Desktop/DV/index.html#L2713) | 📝 Smartboard Note | `switchToolkitTool(` |
+| `#tab-tool-simon` | [L2714](file:///C:/Users/maysa/Desktop/DV/index.html#L2714) | 🗣️ Simon Says | `switchToolkitTool(` |
+| `#tab-tool-bamboozle` | [L2715](file:///C:/Users/maysa/Desktop/DV/index.html#L2715) | 🎲 Bamboozle | `switchToolkitTool(` |
+| `#tab-tool-ideas` | [L2716](file:///C:/Users/maysa/Desktop/DV/index.html#L2716) | 💡 Good Ideas Lab | `switchToolkitTool(` |
+| `#tab-tool-brain` | [L2717](file:///C:/Users/maysa/Desktop/DV/index.html#L2717) | 🧠 Brain Hackers | `switchToolkitTool(` |
+| `#tab-tool-sounds` | [L2718](file:///C:/Users/maysa/Desktop/DV/index.html#L2718) | 🎵 Soundboard | `switchToolkitTool(` |
+| `#tab-tool-voice` | [L2719](file:///C:/Users/maysa/Desktop/DV/index.html#L2719) | 🎙️ Voice Changer | `switchToolkitTool(` |
 
 ---
 
@@ -196,81 +196,84 @@
 | 6 | [css/class-mode.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode.css) | `20261121c` | [L29](file:///C:/Users/maysa/Desktop/DV/index.html#L29) |
 | 7 | [css/class-mode-pages.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode-pages.css) | `7` | [L30](file:///C:/Users/maysa/Desktop/DV/index.html#L30) |
 | 8 | [css/tines-theme.css](file:///C:/Users/maysa/Desktop/DV/css/tines-theme.css) | `20261121b` | [L31](file:///C:/Users/maysa/Desktop/DV/index.html#L31) |
-| 9 | [css/bright-platform.css](file:///C:/Users/maysa/Desktop/DV/css/bright-platform.css) | `20261124c` | [L32](file:///C:/Users/maysa/Desktop/DV/index.html#L32) |
+| 9 | [css/lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | `20261201m1b` | [L32](file:///C:/Users/maysa/Desktop/DV/index.html#L32) |
 
 ---
 
-## 7. Exact Script Load Order in [index.html](file:///C:/Users/maysa/Desktop/DV/index.html#L4395-L4424) (70 scripts)
+## 7. Exact Script Load Order in [index.html](file:///C:/Users/maysa/Desktop/DV/index.html#L4395-L4424) (73 scripts)
 
 | # | Script | `?v=` | Index Line |
 | :---: | :--- | :---: | :---: |
-| 1 | [js/games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) | `20261126b` | [L2928](file:///C:/Users/maysa/Desktop/DV/index.html#L2928) |
-| 2 | [js/offline.js](file:///C:/Users/maysa/Desktop/DV/js/offline.js) | `2` | [L2931](file:///C:/Users/maysa/Desktop/DV/index.html#L2931) |
-| 3 | `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2` | `—` | [L2932](file:///C:/Users/maysa/Desktop/DV/index.html#L2932) |
-| 4 | [js/supabase-config.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-config.js) | `2.5` | [L2933](file:///C:/Users/maysa/Desktop/DV/index.html#L2933) |
-| 5 | [js/supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js) | `4.6` | [L2934](file:///C:/Users/maysa/Desktop/DV/index.html#L2934) |
-| 6 | [js/teacher-auth.js](file:///C:/Users/maysa/Desktop/DV/js/teacher-auth.js) | `2.2` | [L2935](file:///C:/Users/maysa/Desktop/DV/index.html#L2935) |
-| 7 | [js/school-cloud-sync.js](file:///C:/Users/maysa/Desktop/DV/js/school-cloud-sync.js) | `3.1` | [L2938](file:///C:/Users/maysa/Desktop/DV/index.html#L2938) |
-| 8 | [js/homework-data.js](file:///C:/Users/maysa/Desktop/DV/js/homework-data.js) | `3.1` | [L2941](file:///C:/Users/maysa/Desktop/DV/index.html#L2941) |
-| 9 | [js/evolution-levels.js](file:///C:/Users/maysa/Desktop/DV/js/evolution-levels.js) | `1` | [L2944](file:///C:/Users/maysa/Desktop/DV/index.html#L2944) |
-| 10 | [js/school-store.js](file:///C:/Users/maysa/Desktop/DV/js/school-store.js) | `20261125a` | [L2945](file:///C:/Users/maysa/Desktop/DV/index.html#L2945) |
-| 11 | [js/island-apply.js](file:///C:/Users/maysa/Desktop/DV/js/island-apply.js) | `2` | [L2946](file:///C:/Users/maysa/Desktop/DV/index.html#L2946) |
-| 12 | [js/monster-costumes.js](file:///C:/Users/maysa/Desktop/DV/js/monster-costumes.js) | `5` | [L2947](file:///C:/Users/maysa/Desktop/DV/index.html#L2947) |
-| 13 | [js/monster-costumes2.js](file:///C:/Users/maysa/Desktop/DV/js/monster-costumes2.js) | `3` | [L2948](file:///C:/Users/maysa/Desktop/DV/index.html#L2948) |
-| 14 | [js/monster-costumes3.js](file:///C:/Users/maysa/Desktop/DV/js/monster-costumes3.js) | `2` | [L2949](file:///C:/Users/maysa/Desktop/DV/index.html#L2949) |
-| 15 | [js/monster-costumes4.js](file:///C:/Users/maysa/Desktop/DV/js/monster-costumes4.js) | `1` | [L2950](file:///C:/Users/maysa/Desktop/DV/index.html#L2950) |
-| 16 | [js/monster-pets.js](file:///C:/Users/maysa/Desktop/DV/js/monster-pets.js) | `20261124a` | [L2951](file:///C:/Users/maysa/Desktop/DV/index.html#L2951) |
-| 17 | [js/classroom-cosmetics.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-cosmetics.js) | `1` | [L2952](file:///C:/Users/maysa/Desktop/DV/index.html#L2952) |
-| 18 | [js/no-monsters.js](file:///C:/Users/maysa/Desktop/DV/js/no-monsters.js) | `2` | [L2953](file:///C:/Users/maysa/Desktop/DV/index.html#L2953) |
-| 19 | [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | `20261124e` | [L2954](file:///C:/Users/maysa/Desktop/DV/index.html#L2954) |
-| 20 | [js/retired-themes.js](file:///C:/Users/maysa/Desktop/DV/js/retired-themes.js) | `3` | [L2955](file:///C:/Users/maysa/Desktop/DV/index.html#L2955) |
-| 21 | [js/timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) | `20261126b` | [L2956](file:///C:/Users/maysa/Desktop/DV/index.html#L2956) |
-| 22 | [js/unit2-content.js](file:///C:/Users/maysa/Desktop/DV/js/unit2-content.js) | `ti101` | [L2957](file:///C:/Users/maysa/Desktop/DV/index.html#L2957) |
-| 23 | [js/calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) | `20261126b` | [L2958](file:///C:/Users/maysa/Desktop/DV/index.html#L2958) |
-| 24 | [js/revision-board.js](file:///C:/Users/maysa/Desktop/DV/js/revision-board.js) | `1` | [L2959](file:///C:/Users/maysa/Desktop/DV/index.html#L2959) |
-| 25 | [js/class-journey.js](file:///C:/Users/maysa/Desktop/DV/js/class-journey.js) | `2` | [L2960](file:///C:/Users/maysa/Desktop/DV/index.html#L2960) |
-| 26 | [js/command-center.js](file:///C:/Users/maysa/Desktop/DV/js/command-center.js) | `20261125c` | [L2961](file:///C:/Users/maysa/Desktop/DV/index.html#L2961) |
-| 27 | [js/sleepy-monster.js](file:///C:/Users/maysa/Desktop/DV/js/sleepy-monster.js) | `4` | [L2962](file:///C:/Users/maysa/Desktop/DV/index.html#L2962) |
-| 28 | [js/voice-fx.js](file:///C:/Users/maysa/Desktop/DV/js/voice-fx.js) | `5` | [L2963](file:///C:/Users/maysa/Desktop/DV/index.html#L2963) |
-| 29 | [js/library-curate.js](file:///C:/Users/maysa/Desktop/DV/js/library-curate.js) | `20261125c` | [L2964](file:///C:/Users/maysa/Desktop/DV/index.html#L2964) |
-| 30 | [js/board-scenes.js](file:///C:/Users/maysa/Desktop/DV/js/board-scenes.js) | `9` | [L2965](file:///C:/Users/maysa/Desktop/DV/index.html#L2965) |
-| 31 | [js/pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) | `20261125b` | [L2966](file:///C:/Users/maysa/Desktop/DV/index.html#L2966) |
-| 32 | [js/class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) | `49` | [L2967](file:///C:/Users/maysa/Desktop/DV/index.html#L2967) |
-| 33 | [js/weekly-check.js](file:///C:/Users/maysa/Desktop/DV/js/weekly-check.js) | `1` | [L2968](file:///C:/Users/maysa/Desktop/DV/index.html#L2968) |
-| 34 | [js/bathroom-pass.js](file:///C:/Users/maysa/Desktop/DV/js/bathroom-pass.js) | `3` | [L2969](file:///C:/Users/maysa/Desktop/DV/index.html#L2969) |
-| 35 | [js/class-view.js](file:///C:/Users/maysa/Desktop/DV/js/class-view.js) | `14` | [L2970](file:///C:/Users/maysa/Desktop/DV/index.html#L2970) |
-| 36 | [js/class-rewards.js](file:///C:/Users/maysa/Desktop/DV/js/class-rewards.js) | `11` | [L2971](file:///C:/Users/maysa/Desktop/DV/index.html#L2971) |
-| 37 | [js/monster-closet.js](file:///C:/Users/maysa/Desktop/DV/js/monster-closet.js) | `6` | [L2972](file:///C:/Users/maysa/Desktop/DV/index.html#L2972) |
-| 38 | [js/class-mode.js](file:///C:/Users/maysa/Desktop/DV/js/class-mode.js) | `20261125c` | [L2973](file:///C:/Users/maysa/Desktop/DV/index.html#L2973) |
-| 39 | [js/private-data.js](file:///C:/Users/maysa/Desktop/DV/js/private-data.js) | `2` | [L2974](file:///C:/Users/maysa/Desktop/DV/index.html#L2974) |
-| 40 | [js/birthday.js](file:///C:/Users/maysa/Desktop/DV/js/birthday.js) | `4` | [L2975](file:///C:/Users/maysa/Desktop/DV/index.html#L2975) |
-| 41 | [js/academy-audio.js](file:///C:/Users/maysa/Desktop/DV/js/academy-audio.js) | `3.1` | [L2978](file:///C:/Users/maysa/Desktop/DV/index.html#L2978) |
-| 42 | [js/monster-outfits.js](file:///C:/Users/maysa/Desktop/DV/js/monster-outfits.js) | `3` | [L2980](file:///C:/Users/maysa/Desktop/DV/index.html#L2980) |
-| 43 | [js/monster-renderer.js](file:///C:/Users/maysa/Desktop/DV/js/monster-renderer.js) | `4.17` | [L2981](file:///C:/Users/maysa/Desktop/DV/index.html#L2981) |
-| 44 | [js/monster-anchors.js](file:///C:/Users/maysa/Desktop/DV/js/monster-anchors.js) | `2.1` | [L2982](file:///C:/Users/maysa/Desktop/DV/index.html#L2982) |
-| 45 | [js/monster-dressup.js](file:///C:/Users/maysa/Desktop/DV/js/monster-dressup.js) | `9` | [L2983](file:///C:/Users/maysa/Desktop/DV/index.html#L2983) |
-| 46 | [js/progress-check.js](file:///C:/Users/maysa/Desktop/DV/js/progress-check.js) | `3.0` | [L2984](file:///C:/Users/maysa/Desktop/DV/index.html#L2984) |
-| 47 | [js/gamification-milestones.js](file:///C:/Users/maysa/Desktop/DV/js/gamification-milestones.js) | `3.4` | [L2985](file:///C:/Users/maysa/Desktop/DV/index.html#L2985) |
-| 48 | [js/mystery-box-modal.js](file:///C:/Users/maysa/Desktop/DV/js/mystery-box-modal.js) | `1.4` | [L2986](file:///C:/Users/maysa/Desktop/DV/index.html#L2986) |
-| 49 | [js/mystery-box-v2.js](file:///C:/Users/maysa/Desktop/DV/js/mystery-box-v2.js) | `20261124b` | [L2987](file:///C:/Users/maysa/Desktop/DV/index.html#L2987) |
-| 50 | [js/library.js](file:///C:/Users/maysa/Desktop/DV/js/library.js) | `3.1.3` | [L2989](file:///C:/Users/maysa/Desktop/DV/index.html#L2989) |
-| 51 | [js/library-shelf.js](file:///C:/Users/maysa/Desktop/DV/js/library-shelf.js) | `20261125c` | [L2990](file:///C:/Users/maysa/Desktop/DV/index.html#L2990) |
-| 52 | [js/theme-badges.js](file:///C:/Users/maysa/Desktop/DV/js/theme-badges.js) | `2.0` | [L2992](file:///C:/Users/maysa/Desktop/DV/index.html#L2992) |
-| 53 | [js/all-about-me-data.js](file:///C:/Users/maysa/Desktop/DV/js/all-about-me-data.js) | `2.0` | [L2993](file:///C:/Users/maysa/Desktop/DV/index.html#L2993) |
-| 54 | [js/all-about-me-profile.js](file:///C:/Users/maysa/Desktop/DV/js/all-about-me-profile.js) | `1.0` | [L2994](file:///C:/Users/maysa/Desktop/DV/index.html#L2994) |
-| 55 | [js/sheet-sync.js](file:///C:/Users/maysa/Desktop/DV/js/sheet-sync.js) | `20261125c` | [L2995](file:///C:/Users/maysa/Desktop/DV/index.html#L2995) |
-| 56 | [js/worksheet-sync.js](file:///C:/Users/maysa/Desktop/DV/js/worksheet-sync.js) | `4` | [L2996](file:///C:/Users/maysa/Desktop/DV/index.html#L2996) |
-| 57 | [js/quiz-results.js](file:///C:/Users/maysa/Desktop/DV/js/quiz-results.js) | `20261125c` | [L2997](file:///C:/Users/maysa/Desktop/DV/index.html#L2997) |
-| 58 | [js/quiz-skills.js](file:///C:/Users/maysa/Desktop/DV/js/quiz-skills.js) | `5` | [L2998](file:///C:/Users/maysa/Desktop/DV/index.html#L2998) |
-| 59 | [js/parent-report.js](file:///C:/Users/maysa/Desktop/DV/js/parent-report.js) | `21` | [L2999](file:///C:/Users/maysa/Desktop/DV/index.html#L2999) |
-| 60 | [js/daily-report.js](file:///C:/Users/maysa/Desktop/DV/js/daily-report.js) | `1` | [L3000](file:///C:/Users/maysa/Desktop/DV/index.html#L3000) |
-| 61 | [js/pupil-profile.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-profile.js) | `10` | [L3001](file:///C:/Users/maysa/Desktop/DV/index.html#L3001) |
-| 62 | [js/pupil-card.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-card.js) | `7` | [L3002](file:///C:/Users/maysa/Desktop/DV/index.html#L3002) |
-| 63 | [js/platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) | `20261125c` | [L3003](file:///C:/Users/maysa/Desktop/DV/index.html#L3003) |
-| 64 | [js/daily-backup.js](file:///C:/Users/maysa/Desktop/DV/js/daily-backup.js) | `1` | [L3004](file:///C:/Users/maysa/Desktop/DV/index.html#L3004) |
-| 65 | [js/school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js) | `20261125c` | [L3005](file:///C:/Users/maysa/Desktop/DV/index.html#L3005) |
-| 66 | [js/games-points-bridge.js](file:///C:/Users/maysa/Desktop/DV/js/games-points-bridge.js) | `1` | [L3006](file:///C:/Users/maysa/Desktop/DV/index.html#L3006) |
-| 67 | [js/milestone-ceremony.js](file:///C:/Users/maysa/Desktop/DV/js/milestone-ceremony.js) | `13` | [L3007](file:///C:/Users/maysa/Desktop/DV/index.html#L3007) |
-| 68 | [js/simon-says-game.js](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js) | `4.1` | [L3008](file:///C:/Users/maysa/Desktop/DV/index.html#L3008) |
-| 69 | [js/classroom-sounds.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-sounds.js) | `2` | [L3009](file:///C:/Users/maysa/Desktop/DV/index.html#L3009) |
-| 70 | [js/quiz-engine.js](file:///C:/Users/maysa/Desktop/DV/js/quiz-engine.js) | `1.2` | [L3010](file:///C:/Users/maysa/Desktop/DV/index.html#L3010) |
+| 1 | [js/games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) | `20261126a` | [L2927](file:///C:/Users/maysa/Desktop/DV/index.html#L2927) |
+| 2 | [js/offline.js](file:///C:/Users/maysa/Desktop/DV/js/offline.js) | `2` | [L2930](file:///C:/Users/maysa/Desktop/DV/index.html#L2930) |
+| 3 | `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2` | `—` | [L2931](file:///C:/Users/maysa/Desktop/DV/index.html#L2931) |
+| 4 | [js/supabase-config.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-config.js) | `2.5` | [L2932](file:///C:/Users/maysa/Desktop/DV/index.html#L2932) |
+| 5 | [js/supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js) | `4.6` | [L2933](file:///C:/Users/maysa/Desktop/DV/index.html#L2933) |
+| 6 | [js/teacher-auth.js](file:///C:/Users/maysa/Desktop/DV/js/teacher-auth.js) | `2.2` | [L2934](file:///C:/Users/maysa/Desktop/DV/index.html#L2934) |
+| 7 | [js/school-cloud-sync.js](file:///C:/Users/maysa/Desktop/DV/js/school-cloud-sync.js) | `3.1` | [L2937](file:///C:/Users/maysa/Desktop/DV/index.html#L2937) |
+| 8 | [js/homework-data.js](file:///C:/Users/maysa/Desktop/DV/js/homework-data.js) | `3.1` | [L2940](file:///C:/Users/maysa/Desktop/DV/index.html#L2940) |
+| 9 | [js/evolution-levels.js](file:///C:/Users/maysa/Desktop/DV/js/evolution-levels.js) | `1` | [L2943](file:///C:/Users/maysa/Desktop/DV/index.html#L2943) |
+| 10 | [js/school-store.js](file:///C:/Users/maysa/Desktop/DV/js/school-store.js) | `20261125a` | [L2944](file:///C:/Users/maysa/Desktop/DV/index.html#L2944) |
+| 11 | [js/island-apply.js](file:///C:/Users/maysa/Desktop/DV/js/island-apply.js) | `2` | [L2945](file:///C:/Users/maysa/Desktop/DV/index.html#L2945) |
+| 12 | [js/monster-costumes.js](file:///C:/Users/maysa/Desktop/DV/js/monster-costumes.js) | `5` | [L2946](file:///C:/Users/maysa/Desktop/DV/index.html#L2946) |
+| 13 | [js/monster-costumes2.js](file:///C:/Users/maysa/Desktop/DV/js/monster-costumes2.js) | `3` | [L2947](file:///C:/Users/maysa/Desktop/DV/index.html#L2947) |
+| 14 | [js/monster-costumes3.js](file:///C:/Users/maysa/Desktop/DV/js/monster-costumes3.js) | `2` | [L2948](file:///C:/Users/maysa/Desktop/DV/index.html#L2948) |
+| 15 | [js/monster-costumes4.js](file:///C:/Users/maysa/Desktop/DV/js/monster-costumes4.js) | `1` | [L2949](file:///C:/Users/maysa/Desktop/DV/index.html#L2949) |
+| 16 | [js/monster-pets.js](file:///C:/Users/maysa/Desktop/DV/js/monster-pets.js) | `20261124a` | [L2950](file:///C:/Users/maysa/Desktop/DV/index.html#L2950) |
+| 17 | [js/classroom-cosmetics.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-cosmetics.js) | `1` | [L2951](file:///C:/Users/maysa/Desktop/DV/index.html#L2951) |
+| 18 | [js/no-monsters.js](file:///C:/Users/maysa/Desktop/DV/js/no-monsters.js) | `2` | [L2952](file:///C:/Users/maysa/Desktop/DV/index.html#L2952) |
+| 19 | [js/pupil-ranks.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-ranks.js) | `20261129nm` | [L2953](file:///C:/Users/maysa/Desktop/DV/index.html#L2953) |
+| 20 | [js/season.js](file:///C:/Users/maysa/Desktop/DV/js/season.js) | `20261204s2` | [L2954](file:///C:/Users/maysa/Desktop/DV/index.html#L2954) |
+| 21 | [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | `20261129nm` | [L2955](file:///C:/Users/maysa/Desktop/DV/index.html#L2955) |
+| 22 | [js/retired-themes.js](file:///C:/Users/maysa/Desktop/DV/js/retired-themes.js) | `3` | [L2956](file:///C:/Users/maysa/Desktop/DV/index.html#L2956) |
+| 23 | [js/timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) | `20261201m1b` | [L2957](file:///C:/Users/maysa/Desktop/DV/index.html#L2957) |
+| 24 | [js/unit2-content.js](file:///C:/Users/maysa/Desktop/DV/js/unit2-content.js) | `ti101` | [L2958](file:///C:/Users/maysa/Desktop/DV/index.html#L2958) |
+| 25 | [js/calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) | `20261123` | [L2959](file:///C:/Users/maysa/Desktop/DV/index.html#L2959) |
+| 26 | [js/revision-board.js](file:///C:/Users/maysa/Desktop/DV/js/revision-board.js) | `1` | [L2960](file:///C:/Users/maysa/Desktop/DV/index.html#L2960) |
+| 27 | [js/class-journey.js](file:///C:/Users/maysa/Desktop/DV/js/class-journey.js) | `2` | [L2961](file:///C:/Users/maysa/Desktop/DV/index.html#L2961) |
+| 28 | [js/command-center.js](file:///C:/Users/maysa/Desktop/DV/js/command-center.js) | `20261129nm` | [L2962](file:///C:/Users/maysa/Desktop/DV/index.html#L2962) |
+| 29 | [js/sleepy-monster.js](file:///C:/Users/maysa/Desktop/DV/js/sleepy-monster.js) | `4` | [L2963](file:///C:/Users/maysa/Desktop/DV/index.html#L2963) |
+| 30 | [js/voice-fx.js](file:///C:/Users/maysa/Desktop/DV/js/voice-fx.js) | `5` | [L2964](file:///C:/Users/maysa/Desktop/DV/index.html#L2964) |
+| 31 | [js/library-curate.js](file:///C:/Users/maysa/Desktop/DV/js/library-curate.js) | `20261125c` | [L2965](file:///C:/Users/maysa/Desktop/DV/index.html#L2965) |
+| 32 | [js/board-scenes.js](file:///C:/Users/maysa/Desktop/DV/js/board-scenes.js) | `20261129L` | [L2966](file:///C:/Users/maysa/Desktop/DV/index.html#L2966) |
+| 33 | [js/pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) | `20261129nm` | [L2967](file:///C:/Users/maysa/Desktop/DV/index.html#L2967) |
+| 34 | [js/class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) | `20261201m1b` | [L2968](file:///C:/Users/maysa/Desktop/DV/index.html#L2968) |
+| 35 | [js/weekly-check.js](file:///C:/Users/maysa/Desktop/DV/js/weekly-check.js) | `1` | [L2969](file:///C:/Users/maysa/Desktop/DV/index.html#L2969) |
+| 36 | [js/bathroom-pass.js](file:///C:/Users/maysa/Desktop/DV/js/bathroom-pass.js) | `20261129nm` | [L2970](file:///C:/Users/maysa/Desktop/DV/index.html#L2970) |
+| 37 | [js/class-view.js](file:///C:/Users/maysa/Desktop/DV/js/class-view.js) | `14` | [L2971](file:///C:/Users/maysa/Desktop/DV/index.html#L2971) |
+| 38 | [js/class-rewards.js](file:///C:/Users/maysa/Desktop/DV/js/class-rewards.js) | `20261129nm` | [L2972](file:///C:/Users/maysa/Desktop/DV/index.html#L2972) |
+| 39 | [js/monster-closet.js](file:///C:/Users/maysa/Desktop/DV/js/monster-closet.js) | `6` | [L2973](file:///C:/Users/maysa/Desktop/DV/index.html#L2973) |
+| 40 | [js/class-mode.js](file:///C:/Users/maysa/Desktop/DV/js/class-mode.js) | `20261125c` | [L2974](file:///C:/Users/maysa/Desktop/DV/index.html#L2974) |
+| 41 | [js/private-data.js](file:///C:/Users/maysa/Desktop/DV/js/private-data.js) | `2` | [L2975](file:///C:/Users/maysa/Desktop/DV/index.html#L2975) |
+| 42 | [js/birthday.js](file:///C:/Users/maysa/Desktop/DV/js/birthday.js) | `20261129nm` | [L2976](file:///C:/Users/maysa/Desktop/DV/index.html#L2976) |
+| 43 | [js/academy-audio.js](file:///C:/Users/maysa/Desktop/DV/js/academy-audio.js) | `3.1` | [L2979](file:///C:/Users/maysa/Desktop/DV/index.html#L2979) |
+| 44 | [js/monster-outfits.js](file:///C:/Users/maysa/Desktop/DV/js/monster-outfits.js) | `3` | [L2981](file:///C:/Users/maysa/Desktop/DV/index.html#L2981) |
+| 45 | [js/monster-renderer.js](file:///C:/Users/maysa/Desktop/DV/js/monster-renderer.js) | `4.17` | [L2982](file:///C:/Users/maysa/Desktop/DV/index.html#L2982) |
+| 46 | [js/monster-anchors.js](file:///C:/Users/maysa/Desktop/DV/js/monster-anchors.js) | `2.1` | [L2983](file:///C:/Users/maysa/Desktop/DV/index.html#L2983) |
+| 47 | [js/monster-dressup.js](file:///C:/Users/maysa/Desktop/DV/js/monster-dressup.js) | `9` | [L2984](file:///C:/Users/maysa/Desktop/DV/index.html#L2984) |
+| 48 | [js/progress-check.js](file:///C:/Users/maysa/Desktop/DV/js/progress-check.js) | `3.0` | [L2985](file:///C:/Users/maysa/Desktop/DV/index.html#L2985) |
+| 49 | [js/gamification-milestones.js](file:///C:/Users/maysa/Desktop/DV/js/gamification-milestones.js) | `3.4` | [L2986](file:///C:/Users/maysa/Desktop/DV/index.html#L2986) |
+| 50 | [js/mystery-box-modal.js](file:///C:/Users/maysa/Desktop/DV/js/mystery-box-modal.js) | `1.4` | [L2987](file:///C:/Users/maysa/Desktop/DV/index.html#L2987) |
+| 51 | [js/mystery-box-v2.js](file:///C:/Users/maysa/Desktop/DV/js/mystery-box-v2.js) | `20261124b` | [L2988](file:///C:/Users/maysa/Desktop/DV/index.html#L2988) |
+| 52 | [js/library.js](file:///C:/Users/maysa/Desktop/DV/js/library.js) | `3.1.3` | [L2990](file:///C:/Users/maysa/Desktop/DV/index.html#L2990) |
+| 53 | [js/library-shelf.js](file:///C:/Users/maysa/Desktop/DV/js/library-shelf.js) | `20261125c` | [L2991](file:///C:/Users/maysa/Desktop/DV/index.html#L2991) |
+| 54 | [js/theme-badges.js](file:///C:/Users/maysa/Desktop/DV/js/theme-badges.js) | `2.0` | [L2993](file:///C:/Users/maysa/Desktop/DV/index.html#L2993) |
+| 55 | [js/all-about-me-data.js](file:///C:/Users/maysa/Desktop/DV/js/all-about-me-data.js) | `2.0` | [L2994](file:///C:/Users/maysa/Desktop/DV/index.html#L2994) |
+| 56 | [js/all-about-me-profile.js](file:///C:/Users/maysa/Desktop/DV/js/all-about-me-profile.js) | `1.0` | [L2995](file:///C:/Users/maysa/Desktop/DV/index.html#L2995) |
+| 57 | [js/sheet-sync.js](file:///C:/Users/maysa/Desktop/DV/js/sheet-sync.js) | `20261125c` | [L2996](file:///C:/Users/maysa/Desktop/DV/index.html#L2996) |
+| 58 | [js/worksheet-sync.js](file:///C:/Users/maysa/Desktop/DV/js/worksheet-sync.js) | `4` | [L2997](file:///C:/Users/maysa/Desktop/DV/index.html#L2997) |
+| 59 | [js/quiz-results.js](file:///C:/Users/maysa/Desktop/DV/js/quiz-results.js) | `20261129nm` | [L2998](file:///C:/Users/maysa/Desktop/DV/index.html#L2998) |
+| 60 | [js/quiz-skills.js](file:///C:/Users/maysa/Desktop/DV/js/quiz-skills.js) | `5` | [L2999](file:///C:/Users/maysa/Desktop/DV/index.html#L2999) |
+| 61 | [js/parent-report.js](file:///C:/Users/maysa/Desktop/DV/js/parent-report.js) | `21` | [L3000](file:///C:/Users/maysa/Desktop/DV/index.html#L3000) |
+| 62 | [js/daily-report.js](file:///C:/Users/maysa/Desktop/DV/js/daily-report.js) | `1` | [L3001](file:///C:/Users/maysa/Desktop/DV/index.html#L3001) |
+| 63 | [js/pupil-profile.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-profile.js) | `10` | [L3002](file:///C:/Users/maysa/Desktop/DV/index.html#L3002) |
+| 64 | [js/pupil-card.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-card.js) | `20261129nm` | [L3003](file:///C:/Users/maysa/Desktop/DV/index.html#L3003) |
+| 65 | [js/platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) | `20261201m1b` | [L3004](file:///C:/Users/maysa/Desktop/DV/index.html#L3004) |
+| 66 | [js/island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) | `20261201m1b` | [L3005](file:///C:/Users/maysa/Desktop/DV/index.html#L3005) |
+| 67 | [js/daily-backup.js](file:///C:/Users/maysa/Desktop/DV/js/daily-backup.js) | `1` | [L3006](file:///C:/Users/maysa/Desktop/DV/index.html#L3006) |
+| 68 | [js/school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js) | `20261125c` | [L3007](file:///C:/Users/maysa/Desktop/DV/index.html#L3007) |
+| 69 | [js/games-points-bridge.js](file:///C:/Users/maysa/Desktop/DV/js/games-points-bridge.js) | `1` | [L3008](file:///C:/Users/maysa/Desktop/DV/index.html#L3008) |
+| 70 | [js/milestone-ceremony.js](file:///C:/Users/maysa/Desktop/DV/js/milestone-ceremony.js) | `13` | [L3009](file:///C:/Users/maysa/Desktop/DV/index.html#L3009) |
+| 71 | [js/simon-says-game.js](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js) | `4.1` | [L3010](file:///C:/Users/maysa/Desktop/DV/index.html#L3010) |
+| 72 | [js/classroom-sounds.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-sounds.js) | `2` | [L3011](file:///C:/Users/maysa/Desktop/DV/index.html#L3011) |
+| 73 | [js/quiz-engine.js](file:///C:/Users/maysa/Desktop/DV/js/quiz-engine.js) | `1.2` | [L3012](file:///C:/Users/maysa/Desktop/DV/index.html#L3012) |

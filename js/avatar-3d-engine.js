@@ -949,12 +949,16 @@
       // Master-Skull Detection:
       // v19 pupil .glbs have box.max.y >= 0.321m and max dim < 0.72m (1:1 Default Pixar Skull: eyeY=+0.122m, bridgeZ=+0.170m, hatW=0.342m).
       // Legacy v18 cached .glbs (box.max.y < 0.321m) auto-upgrade by uniform 1.25x scalar so even un-reuploaded cloud heads fit 1:1!
-      var isLegacyV18 = Math.max(sz.x, sz.y, sz.z) < 0.50 && box.max.y < 0.321;
-      var isMasterCalibrated = Math.max(sz.x, sz.y, sz.z) < 0.72;
-      var s = isLegacyV18 ? (1.25 * kS) : kS, chinY = 0, rawNoseY = 0, rawNoseZ = 0, bestEyeY = 0.122, bestBridgeZ = 0.170;
+      var maxRawDimHead = Math.max(sz.x, sz.y, sz.z, 0.001);
+      var isLegacyV18 = maxRawDimHead < 0.50 && box.max.y < 0.321;
+      var isMasterCalibrated = maxRawDimHead < 0.72;
+      var baseCalib = isLegacyV18 ? 1.25 : 1.0;
+      var silArea0 = (sz.x * baseCalib) * Math.min(sz.y * baseCalib, 0.48);
+      var headVolScale = isMasterCalibrated ? clamp(Math.pow(0.146 / Math.max(0.125, silArea0), 0.38), 0.84, 1.00) : 1.0;
+      var s = baseCalib * headVolScale * kS, chinY = 0, rawNoseY = 0, rawNoseZ = 0, bestEyeY = 0.122, bestBridgeZ = 0.170;
 
       if (!isMasterCalibrated) {
-        // Fallback auto-calibration for newly uploaded uncalibrated raw .glb heads
+        // Fallback auto-calibration for newly uploaded uncalibrated raw .glb heads (strictly bounded so no head ever renders oversized)
         chinY = Infinity; rawNoseY = -Infinity; rawNoseZ = -Infinity;
         var tv = new THREE.Vector3(), allPts = [];
         headModel.traverse(function (o) {
@@ -977,8 +981,10 @@
         bestEyeY = chinY + dn * 1.48;
         bestBridgeZ = rawNoseZ - 0.12 * dn;
         var rawEyeH = Math.max(0.05, bestEyeY - chinY);
-        s = (0.140 * kS) / rawEyeH;
+        s = clamp((0.140 * kS) / rawEyeH, (0.31 * kS) / maxRawDimHead, (0.40 * kS) / maxRawDimHead);
+        headVolScale = clamp((maxRawDimHead * s) / (0.40 * kS), 0.85, 1.00);
       }
+      this._pupilHeadScale = headVolScale;
       headModel.scale.setScalar(s);
       headModel.updateMatrixWorld(true);
 
@@ -1576,7 +1582,7 @@
       // Both Default Girl (hatW=0.343m) and our 70 calibrated Pupil Heads (hatW=0.342m) share the exact 0.95x skull ratio vs Default Boy (hatW=0.366m).
       var targetScale = (itemCfg.scale || 0.30) * kS;
       if ((itemCfg.slot === 'headwear' || itemCfg.slot === 'glasses') && itemCfg.headMode !== 'clip' && (this._pupilPivot || this._isGirl)) {
-        targetScale *= 0.95;
+        targetScale *= 0.95 * (this._pupilPivot && this._pupilHeadScale ? this._pupilHeadScale : 1);
       }
       orientG.scale.setScalar(targetScale / maxRawDim);
       orientG.updateMatrixWorld(true);
@@ -1669,7 +1675,9 @@
             }
           }
           if (isPupil) {
-            wrapper.position.set(bx * kS, by * kS, bz * kS);
+            var phs = this._pupilHeadScale || 1;
+            var pyScaled = (slot === 'headwear' && hm === 'crown') ? by : (by * phs);
+            wrapper.position.set(bx * phs * kS, pyScaled * kS, bz * phs * kS);
             wrapper.quaternion.identity();
             this._pupilPivot.add(wrapper);
             return;

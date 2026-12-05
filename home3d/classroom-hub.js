@@ -35,12 +35,18 @@
   }
 
   /* Called by the platform's Give XP page after it saved XP: celebrate on the island only (saves nothing). */
+  /* Season 2 (js/season.js on the platform page): points since the season's start line; lifetime XP when Season 2 is off. */
+  function seasonXP(s) {
+    var E = null;
+    try { E = root.EAASeason || (root.parent && root.parent !== root && root.parent.EAASeason) || null; } catch (e) { E = null; }
+    return E && E.boardXP ? E.boardXP(s) : (Number(s && (s.totalXP != null ? s.totalXP : s.xp)) || 0);
+  }
   function celebratePupil(pupilId, amount) {
     var amt = Number(amount) || 1;
     var pupil = rosterCache.filter(function (p) { return p && p.id === pupilId; })[0];
     var pStore = getParentStore();
     if (pupil && pStore && pStore.getStudent) {
-      try { var s = pStore.getStudent(pupilId); if (s) { pupil.xp = Number(s.totalXP || s.xp) || 0; pupil.coins = Number(s.coins) || 0; } } catch (e) {}
+      try { var s = pStore.getStudent(pupilId); if (s) { pupil.xp = seasonXP(s); pupil.xpAll = Number(s.totalXP || s.xp) || 0; pupil.coins = Number(s.coins) || 0; } } catch (e) {}
     }
     playXpChord(amt >= 10);
     if (root.__home3d && root.__home3d.highlightPupil) { try { root.__home3d.highlightPupil(pupilId); } catch (e) {} }
@@ -224,7 +230,8 @@
             id: s.id,
             name: disp,
             team: tIdx,
-            xp: Number(s.totalXP) || 0,
+            xp: seasonXP(s),
+            xpAll: Number(s.totalXP) || 0,
             coins: Number(s.coins) || 0,
             real: true
           };
@@ -305,13 +312,15 @@
           ? pStore.state.students.filter(function (s) { return s && s.id === pupil.id; })[0]
           : null;
         if (updated) {
-          pupil.xp = Number(updated.totalXP) || 0;
+          pupil.xp = seasonXP(updated);
+          pupil.xpAll = Number(updated.totalXP) || 0;
           pupil.coins = Number(updated.coins) || 0;
         }
       } catch (e) {}
     } else {
       // Standalone / demo mode: visual celebration only, save nothing to storage!
       pupil.xp = (Number(pupil.xp) || 0) + amt;
+      pupil.xpAll = (Number(pupil.xpAll != null ? pupil.xpAll : pupil.xp) || 0) + amt;
     }
 
     playXpChord(amt >= 5);
@@ -533,7 +542,7 @@
     var shell = getShell();
     if (shell && pupil.real) { closePop(); shell.openGiveXP(pupil.id); return; }
     var tm = TEAM_META[pupil.team % 4];
-    var lvl = Math.max(1, Math.floor((Number(pupil.xp) || 0) / 100) + 1);
+    var lvl = Math.max(1, Math.floor((Number(pupil.xpAll != null ? pupil.xpAll : pupil.xp) || 0) / 100) + 1);
     var el = ensurePop();
     el.style.setProperty('--pc', tm.color);
     el.innerHTML =

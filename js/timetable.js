@@ -150,6 +150,18 @@
   function gradeOf(cls) { return /4/.test((cls && cls.name) || '') ? 4 : (/3/.test((cls && cls.name) || '') ? 3 : 0); }
   function sortEntries(a) { return a.slice().sort(function (x, y) { return String(x.t || '').localeCompare(String(y.t || '')); }); }
 
+  var SHIP_DAYS = { '2026-11-30': 'mon', '2026-12-01': 'tue', '2026-12-02': 'wed', '2026-12-03': 'thu', '2026-12-04': 'fri' };
+  var SHIP_SLOTS = {
+    'class-4b': ['mon 09:45', 'tue 09:00', 'tue 09:45', 'wed 12:45', 'wed 13:30', 'fri 14:15', 'fri 15:20'],
+    'class-4a': ['mon 10:30', 'mon 11:15', 'tue 15:20', 'wed 14:15', 'wed 15:20', 'thu 16:05', 'thu 16:55'],
+    'class-3a': ['mon 13:30', 'mon 14:15', 'tue 10:30', 'tue 11:15', 'thu 09:45', 'fri 10:30', 'fri 11:15'],
+    'class-3b': ['mon 16:05', 'wed 10:30', 'wed 11:15', 'thu 10:30', 'thu 11:15', 'fri 09:00', 'fri 09:45']
+  };
+  var SHIP_TITLES = [
+    'Exam Map + Units 1 and 2', 'Units 3 and 4', 'Unit 5 + MEB book', 'The Vault Test (practice exam)',
+    'Fix it + full sentences + speaking', 'EXAM · written + listening', 'Speaking test + treasure chest'
+  ];
+
   /** Lessons for a class today (or the next school day when it is a weekend). */
   function today(clsId) {
     try { if (root.CalendarView && root.CalendarView.ensureSeeded) root.CalendarView.ensureSeeded(); } catch (e) { /* ignore */ }
@@ -157,6 +169,23 @@
     if (wd === 6) { wd = 1; label = 'Monday'; ref.setDate(ref.getDate() + 2); }
     else if (wd === 0) { wd = 1; label = 'Monday'; ref.setDate(ref.getDate() + 1); }
     var ymdKey = ref.getFullYear() + '-' + ('0' + (ref.getMonth() + 1)).slice(-2) + '-' + ('0' + ref.getDate()).slice(-2);
+    var shipDay = SHIP_DAYS[ymdKey];
+    if (shipDay && SHIP_SLOTS[clsId]) {
+      var shipList = [];
+      SHIP_SLOTS[clsId].forEach(function (slot, idx) {
+        if (slot.indexOf(shipDay + ' ') === 0) {
+          var tm = slot.slice(4), ln = idx + 1;
+          shipList.push({
+            time: tm,
+            icon: '⚓',
+            title: 'Ship Week · Lesson ' + ln + ' of 7: ' + SHIP_TITLES[idx],
+            route: 'exam-week/index.html?class=' + encodeURIComponent(clsId) + '&day=' + shipDay + '&lesson=' + ln,
+            view: null
+          });
+        }
+      });
+      return { label: label, day: DAYS[wd], list: shipList, set: true };
+    }
     var calEvs = [];
     try {
       var allCal = (root.ClassroomStore && root.ClassroomStore.getCalendar && root.ClassroomStore.getCalendar()) || [];

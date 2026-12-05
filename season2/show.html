@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Lantern Show · Weekly Classroom TV Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --parch:#F3E2C0;--cream:#FFF8E8;--gold:#C99A3B;--gold-d:#8A5A1E;--btn:#F4B860;
+  --ink:#3B2A1A;--soft:#634A31;--teal:#1F8A8A;--teal-d:#0F5257;--coral:#F08A5D;--glow:#FFD27A;
+  --pink:#ff5fa2;--blue:#4f9dff;--yellow:#ffb320;--green:#2fc58a;
+  --spring:cubic-bezier(.175,.885,.32,1.275);
+  --serif:'Fraunces',Georgia,serif;--sans:'Nunito','Trebuchet MS',system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#1A120B;color:var(--ink);font:700 18px/1.45 var(--sans);overflow-x:hidden}
+#stage{
+  min-height:100vh;position:relative;padding:86px 20px 44px;
+  background:linear-gradient(180deg,rgba(28,18,10,.68) 0%,rgba(43,28,16,.62) 55%,rgba(20,13,8,.82) 100%),url(art/bg_tv_studio.webp) center/cover fixed;
+}
+.wrap{position:relative;z-index:5;max-width:1380px;margin:0 auto}
+
+/* Top Studio Bar */
+#top{
+  position:fixed;left:14px;right:14px;top:12px;z-index:40;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:rgba(36,23,14,.9);backdrop-filter:blur(8px);
+  border:3px solid var(--gold);border-radius:22px;padding:8px 14px;
+}
+#brand{display:flex;align-items:center;gap:10px;color:var(--cream);font:800 clamp(20px,1.7vw,28px)/1.1 var(--serif);margin-right:auto}
+.onair{
+  display:inline-flex;align-items:center;gap:6px;background:#d92b3a;color:#fff;
+  font:900 14px var(--sans);padding:5px 12px;border-radius:99px;letter-spacing:.05em;
+  box-shadow:0 0 18px rgba(217,43,58,.75);animation:pulseAir 1.8s ease-in-out infinite;
+}
+@keyframes pulseAir{0%,100%{opacity:1}50%{opacity:.65}}
+
+/* Tactile 3D Buttons (56px+ smartboard rule) */
+.btn{
+  font:800 18px/1.1 var(--sans);min-height:56px;padding:10px 20px;border-radius:18px;
+  cursor:pointer;color:var(--ink);background:var(--cream);
+  border:3px solid var(--gold);border-bottom:6px solid var(--gold-d);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .14s var(--spring),border-bottom-width .14s;touch-action:manipulation;
+}
+.btn:active{transform:translateY(4px);border-bottom-width:2px}
+.btn.main{background:var(--btn);border-color:var(--gold-d)}
+.btn.teal{background:var(--teal);color:#fff;border-color:var(--teal-d);border-bottom-color:#083538}
+.btn.coral{background:var(--coral);color:#fff;border-color:#9A4426;border-bottom-color:#753018}
+.btn.ghost{background:rgba(255,248,232,.14);color:var(--cream);border-color:rgba(255,248,232,.4);border-bottom-color:rgba(0,0,0,.4);min-height:48px;padding:8px 14px;font-size:16px}
+.btn.sm{min-height:46px;padding:7px 12px;font-size:15px}
+.btn.on{background:var(--btn);color:var(--ink);border-color:var(--gold-d)}
+
+/* Episode + Segment Bar & Team Scoreboard */
+.bar-card{
+  background:var(--cream);border:4px solid var(--gold);border-radius:24px;
+  padding:10px 14px;margin-bottom:16px;box-shadow:0 18px 44px rgba(0,0,0,.4);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap;
+}
+.tabs{display:flex;gap:6px;flex-wrap:nowrap;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs .btn.sm{min-height:42px;padding:6px 10px;font-size:13.5px;border-radius:14px;white-space:nowrap;flex:0 0 auto}
+#pickStar{white-space:nowrap;flex:0 0 auto;min-height:44px;padding:7px 14px;font-size:14.5px}
+.teams-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+@media (max-width:1120px){.bar-card{flex-wrap:wrap}.tabs{flex-wrap:wrap}}
+@media (max-width:780px){.teams-bar{grid-template-columns:repeat(2,1fr)}}
+.tbox{
+  background:var(--cream);border:4px solid var(--tc);border-radius:20px;padding:10px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 10px 24px rgba(0,0,0,.28);
+}
+.tbox b{font:900 26px var(--serif)}
+.tbox button{
+  font:900 16px var(--sans);min-height:46px;padding:6px 12px;border-radius:14px;cursor:pointer;
+  background:var(--tc);color:#fff;border:0;border-bottom:4px solid rgba(0,0,0,.28);
+}
+.tbox:nth-child(3) button{color:var(--ink)}
+.tbox button:active{transform:translateY(3px);border-bottom-width:1px}
+
+/* Studio Card */
+.scard{
+  background:var(--cream);border:4px solid var(--gold);border-radius:28px;
+  padding:22px 26px;margin-bottom:18px;box-shadow:0 22px 54px rgba(0,0,0,.42);
+}
+h2{font:800 clamp(24px,2.2vw,36px)/1.12 var(--serif);margin:0 0 6px;color:var(--ink)}
+h3{font:800 22px/1.2 var(--serif);margin:0 0 8px;color:var(--teal-d)}
+.sub{color:var(--soft);font-size:18px;margin:0 0 14px}
+
+.stage-split{display:grid;grid-template-columns:minmax(260px,400px) 1fr;gap:24px;align-items:center}
+@media (max-width:900px){.stage-split{grid-template-columns:1fr}}
+.prop-ped{
+  background:radial-gradient(circle at 50% 58%,#FFF5DC,#F3E2C0 72%);
+  border:4px solid var(--gold);border-radius:26px;padding:18px;text-align:center;
+}
+.prop-ped img{width:100%;max-height:290px;object-fit:contain;animation:floatProp 3.6s ease-in-out infinite}
+@keyframes floatProp{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+/* Teleprompter (3-Sentence Speaking Ceiling) */
+.tele{background:#FBEFD6;border:3px solid var(--gold);border-radius:22px;padding:16px 20px;margin:10px 0}
+.tele-line{
+  font:800 clamp(21px,1.8vw,28px)/1.4 var(--sans);padding:10px 14px;margin:8px 0;
+  background:#fff;border-radius:16px;border-left:6px solid var(--teal);cursor:pointer;
+}
+.tele-line span.slot{color:#b84514;background:#fff0d9;padding:2px 10px;border-radius:10px;border:2px dashed var(--gold)}
+
+/* Presenter Badge */
+.host-pill{
+  display:inline-flex;align-items:center;gap:10px;background:#e3f5f1;border:3px solid var(--teal);
+  color:var(--teal-d);font:900 20px var(--sans);padding:8px 18px;border-radius:99px;margin-bottom:10px;
+}
+
+/* Spelling Letter Tiles Game */
+.tile-slots,.tile-pool{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0;min-height:66px}
+.ltile{
+  width:58px;height:62px;border-radius:16px;font:900 28px var(--sans);
+  display:grid;place-items:center;cursor:pointer;text-transform:uppercase;
+  background:var(--btn);color:var(--ink);border:3px solid var(--gold-d);border-bottom:6px solid var(--gold-d);
+  transition:transform .12s var(--spring);
+}
+.ltile:active{transform:translateY(3px);border-bottom-width:2px}
+.ltile.slot{background:#fff;border-style:dashed;color:var(--teal-d)}
+.ltile.used{opacity:.3;pointer-events:none}
+
+/* Question-Word Options */
+.qw-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.qw-opt{
+  font:800 20px var(--sans);min-height:66px;border-radius:20px;cursor:pointer;
+  background:#fff;color:var(--ink);border:3px solid var(--gold);border-bottom:6px solid var(--gold-d);padding:12px 16px;
+}
+.qw-opt.good{background:#dff7ec;border-color:#1f9968;color:#115e3e}
+.qw-opt.wobble{animation:wob .36s ease;background:#fff0d9}
+@keyframes wob{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* Writing Timer & XP */
+.timer-big{font:900 50px/1 var(--serif);color:var(--teal-d);background:#FBEFD6;border:3px solid var(--gold);border-radius:20px;padding:10px 20px;display:inline-block;font-variant-numeric:tabular-nums}
+.xp-kids{display:flex;gap:8px;flex-wrap:wrap;max-height:210px;overflow:auto;margin-top:8px}
+.xp-kid{font:800 16px var(--sans);min-height:48px;padding:6px 14px;border-radius:14px;cursor:pointer;background:#fff;border:2.5px solid var(--teal);border-bottom:5px solid var(--teal-d);color:var(--ink)}
+.xp-kid.sent{background:#dff7ec;border-color:#1f9968;color:#115e3e}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="tvBgVid" src="video/tv-intro.mp4" autoplay loop muted playsinline style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity 1s;z-index:0"></video>
+  <div id="top">
+    <button class="btn ghost" id="btnClose" type="button">✕ Close</button>
+    <div id="brand"><span class="onair">● ON AIR</span><span>🎤 The Lantern Show</span></div>
+    <select id="clsPick" class="btn sm" style="min-height:48px;padding:6px 12px" aria-label="Class"></select>
+    <select id="epPick" class="btn sm" style="min-height:48px;padding:6px 12px" aria-label="Episode">
+      <option value="0">📺 Episode 1 · Winter Welcome</option>
+      <option value="1">📺 Episode 2 · Treasure &amp; Market</option>
+      <option value="2">📺 Episode 3 · Nature &amp; Sounds</option>
+      <option value="3">📺 Episode 4 · Past Adventures</option>
+    </select>
+    <button class="btn ghost" id="sfxClap" type="button" title="Studio Applause">👏 Applause</button>
+    <button class="btn ghost" id="sfxLaugh" type="button" title="Studio Chime">🎺 Fanfare</button>
+    <button class="btn ghost" id="btnMute" type="button">🔊</button>
+    <button class="btn ghost" id="btnFull" type="button">⛶</button>
+  </div>
+
+  <div class="wrap">
+    <div class="teams-bar" id="teamsBar"></div>
+    <div class="bar-card">
+      <div class="tabs" id="segTabs"></div>
+      <button class="btn main sm" id="pickStar" type="button">🎲 Pick Next TV Star</button>
+    </div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* ---- Host platform bridge ---- */
+  var hostWin = null, host = null;
+  (function () {
+    var c = []; try { c.push(window.parent); } catch (e) {} try { c.push(window.opener); } catch (e) {} try { c.push(window.top); } catch (e) {}
+    for (var i = 0; i < c.length; i++) { try { var w = c[i]; if (w && w !== window && w.schoolStore && typeof w.schoolStore.getClasses === 'function') { hostWin = w; host = w.schoolStore; return; } } catch (e) {} }
+  })();
+
+  /* ---- Polyphonic Web Audio + TTS ---- */
+  var AC = null, master = null, muted = false;
+  function ac() {
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination); } catch (e) { AC = null; } }
+    if (AC && AC.state === 'suspended') AC.resume();
+    return AC;
+  }
+  function tone(f, t0, dur, vol, type) {
+    var a = ac(); if (!a || muted) return;
+    [0, 5].forEach(function (det, k) {
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = k ? 'triangle' : (type || 'sine'); o.frequency.value = f; o.detune.value = det;
+      g.gain.setValueAtTime(0.0001, a.currentTime + t0);
+      g.gain.exponentialRampToValueAtTime(vol * (k ? 0.35 : 1), a.currentTime + t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t0 + dur);
+      o.connect(g); g.connect(master); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + 0.04);
+    });
+  }
+  function sfxOk() { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, i * 0.06, 0.45, 0.11); }); }
+  function sfxSoft() { tone(246.94, 0, 0.35, 0.09); tone(220.0, 0.15, 0.45, 0.09); }
+  function sfxFanfare() { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, i * 0.11, 0.7, 0.13); }); }
+  function sfxApplause() {
+    var a = ac(); if (!a || muted) return;
+    for (var k = 0; k < 7; k++) {
+      (function (delay) {
+        setTimeout(function () {
+          var b = a.createBuffer(1, a.sampleRate * 0.12, a.sampleRate), d = b.getChannelData(0);
+          for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+          var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+          f.type = 'bandpass'; f.frequency.value = 1200 + Math.random() * 500; g.gain.value = 0.16;
+          s.buffer = b; s.connect(f); f.connect(g); g.connect(master); s.start();
+        }, delay);
+      })(k * 65);
+    }
+  }
+  function say(text) {
+    if (muted) return;
+    try { var u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.88; u.pitch = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  }
+
+  /* ---- Episodes (reinforcing missed exam words + past tense + Türkiye/Turkish) ---- */
+  var EPISODES = [
+    {
+      title: 'Episode 1 · Winter Welcome',
+      qwords: [
+        { q: '“___ are you from?” → “I’m from Türkiye. I’m Turkish!”', ans: 'Where', opts: ['What', 'Where', 'Who'], hint: 'Türkiye is a place — WHERE!' },
+        { q: '“___ happened yesterday?” → “It snowed on Lantern Island!”', ans: 'What', opts: ['What', 'Where', 'Who'], hint: 'WHAT happened yesterday!' }
+      ],
+      weather: ['sunny and warm', 'snowy and cold', 'windy and cool', 'rainy and wet'],
+      jokes: [
+        { q: 'What falls in winter but never gets hurt?', a: 'Snow! ❄️' },
+        { q: 'What kind of key opens no doors, only bananas?', a: 'A mon-key! 🐵' }
+      ],
+      stallItems: ['a shiny mirror (20 coins)', 'a warm winter scarf (15 coins)', 'a golden lantern (30 coins)', 'an evergreen tree (25 coins)'],
+      starQs: [
+        'Where are you from? → “I’m from Türkiye. I’m Turkish!”',
+        'What did you do yesterday? → “Yesterday I went to school / played a game.”',
+        'What makes you thankful? → “I am thankful for my family and friends.”'
+      ],
+      spellWords: ['thankful', 'mirror', 'went', 'protect', 'winter'],
+      starters: ['I’m from Türkiye. I’m ___.', 'Yesterday the weather was ___.', 'I am thankful for ___.']
+    },
+    {
+      title: 'Episode 2 · Treasure & Market',
+      qwords: [
+        { q: '“___ is inside the museum?” → “A valuable painting!”', ans: 'What', opts: ['Who', 'What', 'Where'], hint: 'A painting is a thing — WHAT!' },
+        { q: '“___ went to the market?” → “Our team went to the market.”', ans: 'Who', opts: ['Where', 'Who', 'When'], hint: 'Our team = people — WHO!' }
+      ],
+      weather: ['bright and sunny', 'foggy at the harbour', 'breezy by the sea', 'starry tonight'],
+      jokes: [
+        { q: 'Where do fish keep their coins and money?', a: 'In a river bank! 🐟🪙' },
+        { q: 'Why did the student eat his homework?', a: 'Because the teacher said it was a piece of cake! 🍰' }
+      ],
+      stallItems: ['a valuable gold coin (50 coins)', 'a museum ticket (10 coins)', 'a festival feast basket (25 coins)', 'an electric toy car (40 coins)'],
+      starQs: [
+        'Where did you go last weekend? → “I went to the park / my grandma’s house.”',
+        'What is valuable to you? → “My family / my book is valuable to me.”',
+        'Where are you from? → “I’m from Türkiye. I’m Turkish!”'
+      ],
+      spellWords: ['valuable', 'museum', 'feast', 'coins', 'was'],
+      starters: ['Yesterday I went to the ___.', 'At the market, I saw a valuable ___.', 'It was ___ coins.']
+    },
+    {
+      title: 'Episode 3 · Nature & Sounds',
+      qwords: [
+        { q: '“___ does an evergreen tree grow?” → “In the forest!”', ans: 'Where', opts: ['Where', 'Who', 'What'], hint: 'In the forest is a place — WHERE!' },
+        { q: '“___ happened to the little seed?” → “It grew into a tall tree!”', ans: 'What', opts: ['Who', 'Where', 'What'], hint: 'WHAT happened!' }
+      ],
+      weather: ['sunny in the forest', 'snowy on the mountain', 'rainy on the leaves', 'windy on the sea'],
+      jokes: [
+        { q: 'What kind of tree can you carry in your hand?', a: 'A palm tree! 🌴✋' },
+        { q: 'What music do rabbits love best?', a: 'Hip-hop rhythm! 🐰🎵' }
+      ],
+      stallItems: ['an evergreen plant (15 coins)', 'a wooden rhythm drum (30 coins)', 'a bird house to protect swallows (20 coins)', 'clean mountain water (5 coins)'],
+      starQs: [
+        'How can we protect nature? → “We can keep the park clean and plant trees.”',
+        'What sound or rhythm do you like? → “I like fast drum rhythm / quiet music.”',
+        'What grew in the garden? → “A green plant grew tall!”'
+      ],
+      spellWords: ['protect', 'evergreen', 'rhythm', 'grew', 'clean'],
+      starters: ['We must protect the ___.', 'The little seed grew into an ___ tree.', 'Yesterday I heard a loud ___.']
+    },
+    {
+      title: 'Episode 4 · Past Adventures',
+      qwords: [
+        { q: '“___ chased the white rabbit?” → “Alice chased the rabbit!”', ans: 'Who', opts: ['Who', 'Where', 'What'], hint: 'Alice is a person — WHO!' },
+        { q: '“___ did Captain Coral sail?” → “Across the sea!”', ans: 'Where', opts: ['What', 'Where', 'Who'], hint: 'Across the sea is a place — WHERE!' }
+      ],
+      weather: ['sunny for sailing', 'windy for kites', 'snowy on the hills', 'clear and bright'],
+      jokes: [
+        { q: 'Why was the maths book sad?', a: 'Because it had too many problems! 📘😄' },
+        { q: 'What goes up when the rain comes down?', a: 'An umbrella! ☂️' }
+      ],
+      stallItems: ['a time capsule box (35 coins)', 'a fast sailing boat (45 coins)', 'a detective magnifying glass (20 coins)', 'a festival lantern (25 coins)'],
+      starQs: [
+        'Where are you from? → “I’m from Türkiye. I’m Turkish!”',
+        'What did you see on the way to school? → “I saw trees, cars and my friends.”',
+        'What happened in your favourite story? → “They went on an adventure and found treasure!”'
+      ],
+      spellWords: ['chased', 'saw', 'went', 'festival', 'survive'],
+      starters: ['Yesterday I went to ___ and I saw ___.', 'The dog chased the ___.', 'I’m from Türkiye. I’m ___.']
+    }
+  ];
+
+  var SEGMENTS = [
+    { id: 'open', label: '🎬 1. Question Warm-Up' },
+    { id: 'weather', label: '🌦️ 2. Weather Desk' },
+    { id: 'joke', label: '😂 3. Joke Corner' },
+    { id: 'advert', label: '🛒 4. Market Advert' },
+    { id: 'star', label: '🌟 5. Star Chair' },
+    { id: 'write', label: '✏️ 6. Tiles & Exit Sentence' }
+  ];
+
+  var TEAMS = [
+    { name: 'Pink Emberwing', col: '#ff5fa2', pts: 0 },
+    { name: 'Blue Aquafind', col: '#4f9dff', pts: 0 },
+    { name: 'Yellow Sparktail', col: '#ffb320', pts: 0 },
+    { name: 'Green Florasprout', col: '#2fc58a', pts: 0 }
+  ];
+
+  var epIdx = 0, segId = 'open', qwIdx = 0, weatherIdx = 0, jokeIdx = 0, jokeOpen = false, itemIdx = 0;
+  var starName = 'Tap 🎲 Pick Next TV Star!', pickedPool = [];
+  var spellIdx = 0, spellBuilt = [], spellLetters = [];
+  var timerSec = 300, timerId = null, xpSent = {};
+
+  function getClasses() {
+    if (!host) return [{ id: '3A', name: '3A' }, { id: '3B', name: '3B' }, { id: '4A', name: '4A' }, { id: '4B', name: '4B' }];
+    try { return (host.getClasses() || []).filter(function (c) { return c && !c.archived && c.grade !== 'System' && c.grade !== 'Sync'; }); } catch (e) { return []; }
+  }
+  var classList = getClasses();
+  var activeCls = (function () {
+    try { var a = host && host.getActiveClass && host.getActiveClass(); if (a) return a.id; } catch (e) {}
+    return classList[0] ? classList[0].id : '3A';
+  })();
+
+  function classKids() {
+    if (!host || !host.getStudentsByClass) return [];
+    try { return (host.getStudentsByClass(activeCls) || []).filter(function (s) { return s && !s.archived; }); } catch (e) { return []; }
+  }
+
+  function pickRandomStar() {
+    var kids = classKids();
+    if (!kids.length) {
+      var demo = ['Presenter 1', 'Presenter 2', 'Presenter 3', 'Presenter 4'];
+      starName = demo[Math.floor(Math.random() * demo.length)];
+    } else {
+      if (!pickedPool.length) pickedPool = kids.slice();
+      var idx = Math.floor(Math.random() * pickedPool.length);
+      var s = pickedPool.splice(idx, 1)[0];
+      starName = (hostWin && hostWin.EAAPupilName) ? hostWin.EAAPupilName(s) : (s.firstName || s.name || 'Star');
+    }
+    sfxFanfare(); render();
+  }
+
+  function setupSpell() {
+    var w = EPISODES[epIdx].spellWords[spellIdx % EPISODES[epIdx].spellWords.length];
+    spellBuilt = [];
+    var arr = w.split('').map(function (ch, i) { return { ch: ch, i: i, used: false }; });
+    for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+    spellLetters = arr;
+  }
+
+  function renderTeams() {
+    $('teamsBar').innerHTML = TEAMS.map(function (t, i) {
+      return '<div class="tbox" style="--tc:' + t.col + '"><div><div style="font-size:14px;color:var(--soft)">' + esc(t.name) + '</div><b>' + t.pts + '</b></div><button type="button" data-team="' + i + '">+10 ⭐</button></div>';
+    }).join('');
+  }
+
+  function renderTabs() {
+    $('segTabs').innerHTML = SEGMENTS.map(function (s) {
+      return '<button type="button" class="btn sm' + (segId === s.id ? ' on' : '') + '" data-seg="' + s.id + '">' + esc(s.label) + '</button>';
+    }).join('');
+  }
+
+  function render() {
+    renderTeams(); renderTabs();
+    var EP = EPISODES[epIdx];
+    var box = $('content');
+
+    if (segId === 'open') {
+      var q = EP.qwords[qwIdx % EP.qwords.length];
+      box.innerHTML = '<div class="scard">' +
+        '<div class="host-pill">🎬 Studio Host: ' + esc(starName) + '</div>' +
+        '<h2>🎬 Welcome to The Lantern Show! (2-Min Question Warm-Up)</h2>' +
+        '<p class="sub">Pick the right Question Word to start today’s broadcast!</p>' +
+        '<div style="background:#FBEFD6;border:3px solid var(--gold);border-radius:22px;padding:20px;text-align:center">' +
+          '<div style="font:800 clamp(24px,2.2vw,34px) var(--serif);margin-bottom:12px">' + esc(q.q) + '</div>' +
+          '<div class="qw-opts">' + q.opts.map(function (o) { return '<button type="button" class="qw-opt" data-qopt="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div>' +
+          '<div id="qwMsg" style="min-height:32px;margin-top:12px;font-weight:900;font-size:20px;color:var(--teal-d)"></div>' +
+          '<button type="button" class="btn main sm" id="nextQw" style="margin-top:8px">Next Warm-Up ▶</button>' +
+        '</div></div>';
+      $('nextQw').onclick = function () { qwIdx++; render(); };
+      return;
+    }
+
+    if (segId === 'weather') {
+      var wNow = EP.weather[weatherIdx % EP.weather.length];
+      box.innerHTML = '<div class="scard"><div class="stage-split">' +
+        '<div class="prop-ped"><img src="art/o_weather_map.webp" alt="Island Weather Map"><div style="margin-top:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">' +
+          EP.weather.map(function (w, idx) { return '<button type="button" class="btn sm' + (idx === weatherIdx ? ' main' : '') + '" data-widx="' + idx + '">' + esc(w) + '</button>'; }).join('') +
+        '</div></div>' +
+        '<div><div class="host-pill">🌦️ Weather Reporter: ' + esc(starName) + '</div>' +
+          '<h2>Island Weather Desk (3-Sentence Teleprompter)</h2>' +
+          '<p class="sub">Tap any line to hear it, then let the Weather Reporter say all 3 sentences to the camera!</p>' +
+          '<div class="tele">' +
+            '<div class="tele-line" data-say="Hello everyone! Welcome to Lantern Island Weather.">1. “Hello everyone! Welcome to Lantern Island Weather.”</div>' +
+            '<div class="tele-line" data-say="Today on the island, it is ' + esc(wNow) + '.">2. “Today on the island, it is <span class="slot">' + esc(wNow) + '</span>.”</div>' +
+            '<div class="tele-line" data-say="Yesterday it was cold, so wear your warm coat! Back to you!">3. “Yesterday it was cold, so wear your warm coat! Back to you!”</div>' +
+          '</div>' +
+          '<button type="button" class="btn teal" onclick="document.getElementById(\'sfxClap\').click()">👏 Big Studio Applause!</button>' +
+        '</div></div></div>';
+      return;
+    }
+
+    if (segId === 'joke') {
+      var jk = EP.jokes[jokeIdx % EP.jokes.length];
+      box.innerHTML = '<div class="scard" style="text-align:center">' +
+        '<div class="host-pill">😂 Comedian: ' + esc(starName) + '</div>' +
+        '<h2>😂 Joke &amp; Riddle Corner</h2>' +
+        '<div style="background:#FBEFD6;border:4px solid var(--gold);border-radius:26px;padding:28px;max-width:860px;margin:14px auto">' +
+          '<div style="font:800 clamp(26px,2.5vw,40px) var(--serif);margin-bottom:18px">“' + esc(jk.q) + '”</div>' +
+          (jokeOpen
+            ? '<div style="font:900 clamp(28px,2.8vw,44px) var(--sans);color:var(--teal-d);margin-bottom:18px">' + esc(jk.a) + '</div>'
+            : '<button type="button" class="btn main" id="revJoke">🥁 Reveal Punchline!</button>') +
+          '<div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">' +
+            '<button type="button" class="btn teal sm" id="sayJoke">🔊 Hear Joke</button>' +
+            '<button type="button" class="btn sm" id="nextJoke">Next Joke ▶</button>' +
+          '</div></div></div>';
+      if ($('revJoke')) $('revJoke').onclick = function () { jokeOpen = true; sfxFanfare(); render(); };
+      $('sayJoke').onclick = function () { say(jk.q + (jokeOpen ? ' ' + jk.a.replace(/[^\w\s!?.,'-]/g, '') : '')); };
+      $('nextJoke').onclick = function () { jokeIdx++; jokeOpen = false; render(); };
+      return;
+    }
+
+    if (segId === 'advert') {
+      var it = EP.stallItems[itemIdx % EP.stallItems.length];
+      box.innerHTML = '<div class="scard"><div class="stage-split">' +
+        '<div class="prop-ped"><img src="art/o_market_stall.webp" alt="Lantern Market Stall"><div style="margin-top:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">' +
+          EP.stallItems.map(function (x, idx) { return '<button type="button" class="btn sm' + (idx === itemIdx ? ' main' : '') + '" data-iidx="' + idx + '">Item ' + (idx + 1) + '</button>'; }).join('') +
+        '</div></div>' +
+        '<div><div class="host-pill">🛒 Shopkeeper: ' + esc(starName) + '</div>' +
+          '<h2>🛒 Island Market Advert (3-Sentence Pitch!)</h2>' +
+          '<div class="tele">' +
+            '<div class="tele-line" data-say="Come to our Lantern Market stall today!">1. “Come to our Lantern Market stall today!”</div>' +
+            '<div class="tele-line" data-say="We have ' + esc(it) + '.">2. “We have <span class="slot">' + esc(it) + '</span>.”</div>' +
+            '<div class="tele-line" data-say="It is strong, clean and super helpful! Buy one now!">3. “It is strong, clean and super helpful! Buy one now!”</div>' +
+          '</div></div></div></div>';
+      return;
+    }
+
+    if (segId === 'star') {
+      box.innerHTML = '<div class="scard"><div class="stage-split">' +
+        '<div class="prop-ped"><img src="art/o_star_chair.webp" alt="The Golden Star Chair"></div>' +
+        '<div><div class="host-pill">🌟 In the Star Chair: ' + esc(starName) + '</div>' +
+          '<h2>🌟 The Star Chair Interview</h2>' +
+          '<p class="sub">The class asks 3 questions — our VIP guest answers in full sentences!</p>' +
+          '<div class="tele">' + EP.starQs.map(function (sq, idx) {
+            return '<div class="tele-line" data-say="' + esc(sq.split('→')[0]) + '">' + (idx + 1) + '. ' + esc(sq) + '</div>';
+          }).join('') + '</div>' +
+          '<button type="button" class="btn main" id="newVip">🎲 Pick Another Star Guest</button>' +
+        '</div></div></div>';
+      $('newVip').onclick = pickRandomStar;
+      return;
+    }
+
+    if (segId === 'write') {
+      if (!spellLetters.length) setupSpell();
+      var targetWord = EP.spellWords[spellIdx % EP.spellWords.length];
+      var kids = classKids();
+      var mm = String(Math.floor(timerSec / 60)), ss = String(timerSec % 60); if (ss.length < 2) ss = '0' + ss;
+      box.innerHTML = '<div class="scard">' +
+        '<h2>🧩 Key Spelling Tiles + ✏️ 5-Minute Exit Sentence</h2>' +
+        '<div class="stage-split" style="grid-template-columns:1fr 1fr;align-items:start">' +
+          '<div style="background:#FBEFD6;border:3px solid var(--gold);border-radius:22px;padding:18px;text-align:center">' +
+            '<h3>Part A · Letter-Tile Game (' + ((spellIdx % EP.spellWords.length) + 1) + '/' + EP.spellWords.length + ')</h3>' +
+            '<p class="sub" style="margin-bottom:8px">Tap 🔊 Hear Word, then tap the letter tiles in order!</p>' +
+            '<button type="button" class="btn teal sm" id="hearSpell">🔊 Hear Word</button> ' +
+            '<button type="button" class="btn sm" id="clearSpell">↺ Clear</button> ' +
+            '<button type="button" class="btn main sm" id="nextSpell">Next Word ▶</button>' +
+            '<div class="tile-slots">' + targetWord.split('').map(function (_, i) {
+              return '<div class="ltile slot">' + esc(spellBuilt[i] || '') + '</div>';
+            }).join('') + '</div>' +
+            '<div class="tile-pool">' + spellLetters.map(function (lt, idx) {
+              return '<button type="button" class="ltile' + (lt.used ? ' used' : '') + '" data-lt="' + idx + '">' + esc(lt.ch) + '</button>';
+            }).join('') + '</div>' +
+            '<div id="spellMsg" style="min-height:28px;font-weight:900;color:var(--teal-d)"></div>' +
+          '</div>' +
+          '<div><h3>Part B · 5-Minute TV Exit Sentence</h3>' +
+            EP.starters.map(function (st) { return '<div class="tele-line" style="font-size:21px;margin:6px 0">' + esc(st) + '</div>'; }).join('') +
+            '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0">' +
+              '<div class="timer-big" id="wTimer">' + mm + ':' + ss + '</div>' +
+              '<button type="button" class="btn main sm" id="tStart">' + (timerId ? '⏸ Pause' : '▶ Start 5m') + '</button>' +
+              '<button type="button" class="btn sm" id="tReset">↺ Reset</button>' +
+            '</div>' +
+            '<h3>Reward ✏️ Writing XP (+10 XP)</h3>' +
+            (kids.length ? '<button type="button" class="btn teal sm" id="xpAll">✏️ +10 Writing XP to Whole Class (' + kids.length + ')</button><div class="xp-kids">' +
+              kids.map(function (s) {
+                var nm = (hostWin && hostWin.EAAPupilName) ? hostWin.EAAPupilName(s) : (s.firstName || s.name || 'Pupil');
+                var done = !!xpSent[s.id];
+                return '<button type="button" class="xp-kid' + (done ? ' sent' : '') + '" data-xpid="' + esc(s.id) + '">' + (done ? '✅ ' : '✏️ ') + esc(nm) + '</button>';
+              }).join('') + '</div>'
+              : '<div class="sub">Open from the platform to award live Writing XP directly to your class!</div>') +
+          '</div></div></div>';
+      $('hearSpell').onclick = function () { say(targetWord); };
+      $('clearSpell').onclick = function () { setupSpell(); render(); };
+      $('nextSpell').onclick = function () { spellIdx++; setupSpell(); render(); };
+      $('tStart').onclick = function () {
+        ac();
+        if (timerId) { clearInterval(timerId); timerId = null; render(); return; }
+        timerId = setInterval(function () {
+          if (timerSec > 0) { timerSec--; var el = $('wTimer'); if (el) { var m = Math.floor(timerSec / 60), s = timerSec % 60; el.textContent = m + ':' + (s < 10 ? '0' + s : s); } }
+          else { clearInterval(timerId); timerId = null; sfxFanfare(); render(); }
+        }, 1000);
+        render();
+      };
+      $('tReset').onclick = function () { if (timerId) { clearInterval(timerId); timerId = null; } timerSec = 300; render(); };
+      if ($('xpAll')) $('xpAll').onclick = function () {
+        kids.forEach(function (s) { if (!xpSent[s.id]) { try { host.giveXP(s.id, 10, 'writing', 'Teacher', { category: 'positive', icon: '✏️' }); xpSent[s.id] = 1; } catch (e) {} } });
+        sfxOk(); render();
+      };
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var sb = e.target.closest('button[data-seg]');
+    if (sb) { segId = sb.dataset.seg; if (segId === 'write') setupSpell(); render(); return; }
+    var tb = e.target.closest('button[data-team]');
+    if (tb) { TEAMS[Number(tb.dataset.team)].pts += 10; sfxOk(); renderTeams(); return; }
+    var qo = e.target.closest('.qw-opt[data-qopt]');
+    if (qo) {
+      var q = EPISODES[epIdx].qwords[qwIdx % EPISODES[epIdx].qwords.length];
+      if (qo.dataset.qopt === q.ans) { qo.classList.add('good'); sfxOk(); if ($('qwMsg')) $('qwMsg').textContent = '🌟 Spot on! ' + q.ans + '!'; }
+      else { qo.classList.remove('wobble'); void qo.offsetWidth; qo.classList.add('wobble'); sfxSoft(); if ($('qwMsg')) $('qwMsg').textContent = '💡 Hint: ' + q.hint; }
+      return;
+    }
+    var wb = e.target.closest('button[data-widx]');
+    if (wb) { weatherIdx = Number(wb.dataset.widx); render(); return; }
+    var ib = e.target.closest('button[data-iidx]');
+    if (ib) { itemIdx = Number(ib.dataset.iidx); render(); return; }
+    var tl = e.target.closest('.tele-line[data-say]');
+    if (tl) { say(tl.dataset.say); return; }
+    var lb = e.target.closest('.ltile[data-lt]');
+    if (lb) {
+      var EP = EPISODES[epIdx], target = EP.spellWords[spellIdx % EP.spellWords.length];
+      var obj = spellLetters[Number(lb.dataset.lt)];
+      if (!obj || obj.used) return;
+      var want = target.charAt(spellBuilt.length);
+      if (obj.ch === want) {
+        obj.used = true; spellBuilt.push(obj.ch); sfxOk(); render();
+        if (spellBuilt.length === target.length) { say(target); if ($('spellMsg')) $('spellMsg').textContent = '🎉 ' + target.toUpperCase() + ' — Great spelling!'; }
+      } else {
+        lb.classList.remove('wobble'); void lb.offsetWidth; sfxSoft();
+        if ($('spellMsg')) $('spellMsg').textContent = 'Try the next letter for “' + target[0].toUpperCase() + '…” (tap 🔊 to hear it again!)';
+      }
+      return;
+    }
+    var xk = e.target.closest('.xp-kid[data-xpid]');
+    if (xk && host && host.giveXP) {
+      var sid = xk.dataset.xpid;
+      if (!xpSent[sid]) { try { host.giveXP(sid, 10, 'writing', 'Teacher', { category: 'positive', icon: '✏️' }); xpSent[sid] = 1; sfxOk(); render(); } catch (err) {} }
+    }
+  });
+
+  $('clsPick').innerHTML = classList.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === activeCls ? ' selected' : '') + '>🏫 ' + esc(c.name || c.id) + '</option>'; }).join('');
+  $('clsPick').onchange = function () { activeCls = this.value; pickedPool = []; render(); };
+  $('epPick').onchange = function () { epIdx = Number(this.value) || 0; qwIdx = 0; jokeIdx = 0; spellIdx = 0; setupSpell(); render(); };
+  $('pickStar').onclick = pickRandomStar;
+  $('sfxClap').onclick = sfxApplause;
+  $('sfxLaugh').onclick = sfxFanfare;
+  $('btnMute').onclick = function () { muted = !muted; this.textContent = muted ? '🔇' : '🔊'; if (muted) try { speechSynthesis.cancel(); } catch (e) {} };
+  $('btnFull').onclick = function () { var d = document, el = d.documentElement; if (d.fullscreenElement) d.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(function () {}); };
+  $('btnClose').onclick = function () {
+    try { speechSynthesis.cancel(); } catch (e) {}
+    try { if (window.parent && window.parent !== window) { window.parent.postMessage({ type: 'eaa:closeCeremony' }, '*'); return; } } catch (e) {}
+    location.href = '../index.html';
+  };
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') $('btnClose').click(); });
+  var tvv = $('tvBgVid');
+  if (tvv) {
+    tvv.addEventListener('loadeddata', function () { tvv.style.opacity = '0.38'; tvv.play().catch(function () {}); });
+    tvv.addEventListener('error', function () { tvv.remove(); });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

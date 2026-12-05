@@ -1261,3 +1261,321 @@ html:not(#_b) body #cb-pop {
 html:not(#_b) body #cb-pop b { color: #0F5257 !important; }
 html:not(#_b) body #cb-pop button { color: #3B2A1A !important; font-weight: 700 !important; }
 html:not(#_b) body #cb-pop button:hover { background: #F3E2C0 !important; }
+
+/* ═══════════════════════════════════════════════════════════════
+   Platform Replan Phase 2 · Milestone 1 (Give XP / Class Board & Today)
+   - Warm Lantern parchment decks instead of stark #FFFFFF / neon mint
+   - High-contrast Gold Wax-Seal +XP pupil buttons (no purple-on-green clash)
+   - Full 2-row pupil fit above .cb-dock on 1920x1080 smartboards
+   - Unclipped Tools menu on desktop + clean horizontal scroll on 390px mobile
+   ═══════════════════════════════════════════════════════════════ */
+html:not(#_b) body .cb-hd,
+html:not(#_b) body .cb-today,
+html:not(#_b) body .cb-goal,
+html:not(#_b) body #cb-root .cb-why {
+  background: rgba(255, 248, 232, .95) !important;
+  border: 2.5px solid #DCC596 !important;
+  border-bottom: 4px solid #C99A3B !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 18px -12px rgba(59, 42, 26, .35) !important;
+  color: #3B2A1A !important;
+}
+html:not(#_b) body #cb-root .cb-why button {
+  background: #FFFDF7 !important;
+  color: #3B2A1A !important;
+  border: 2px solid #DCC596 !important;
+  border-bottom: 3.5px solid #C99A3B !important;
+  font-weight: 800 !important;
+}
+html:not(#_b) body #cb-root .cb-why button.on {
+  background: #1F8A8A !important;
+  color: #FFFFFF !important;
+  border-color: #0F5257 !important;
+  border-bottom-color: #09363A !important;
+}
+html:not(#_b) body #cb-root .cb-why button.amt.on {
+  background: #F4B860 !important;
+  color: #3B2A1A !important;
+  border-color: #A87A22 !important;
+  border-bottom-color: #8A5A1E !important;
+}
+html:not(#_b) body .cb-today a {
+  background: #FBEBCE !important;
+  color: #3B2A1A !important;
+  border: 2px solid #DCC596 !important;
+  border-bottom: 4px solid #C99A3B !important;
+}
+html:not(#_b) body .cb-today a *,
+html:not(#_b) body .cb-today a b,
+html:not(#_b) body .cb-today a time,
+html:not(#_b) body .cb-today a span {
+  color: #3B2A1A !important;
+}
+html:not(#_b) body .cb-today a em {
+  color: #0F5257 !important;
+  font-weight: 900 !important;
+}
+html:not(#_b) body .cb-goal .bar {
+  background: #F3E2C0 !important;
+  border: 2px solid #DCC596 !important;
+}
+html:not(#_b) body .cb-goal .bar i {
+  background: linear-gradient(90deg, #F4B860 0%, #F08A5D 100%) !important;
+  box-shadow: none !important;
+}
+
+/* Pupil name tag, rank pill & high-contrast Gold Wax-Seal +XP button */
+html:not(#_b) body .cb-st b.n,
+html:not(#_b) body .cb-mg:not(.scene) .cb-st b.n {
+  background: #FFF8E8 !important;
+  color: #3B2A1A !important;
+  border: 2px solid #DCC596 !important;
+  border-bottom: 3.5px solid #C99A3B !important;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif !important;
+  font-weight: 800 !important;
+}
+html:not(#_b) body .cb-pt {
+  background: #FFF1C9 !important;
+  color: #5C3A06 !important;
+  border: 2px solid #D9AE57 !important;
+  font-weight: 800 !important;
+}
+html:not(#_b) body .cb-add button,
+html:not(#_b) body .cb-st.plated .cb-add button {
+  background: linear-gradient(180deg, #FFE094 0%, #F4B860 100%) !important;
+  color: #2B1D12 !important;
+  border: 2px solid #C99A3B !important;
+  border-bottom: 4px solid #8A5A1E !important;
+  border-radius: 999px !important;
+  font-weight: 900 !important;
+  box-shadow: 0 4px 10px rgba(59, 42, 26, .18) !important;
+}
+html:not(#_b) body .cb-add button:hover,
+html:not(#_b) body .cb-st.plated .cb-add button:hover {
+  background: linear-gradient(180deg, #FFE8AD 0%, #F7C372 100%) !important;
+}
+
+/* Edge-to-edge single-frame Class Board inside .app-layout (no double nested borders or cream outer gutter) */
+html:not(#_b) body.eaa-sheet.eaa-v-board #app-view-container > .cb {
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  min-height: 100% !important;
+  box-shadow: none !important;
+}
+
+/* Keep pupil action dots (✓ and ⋯) stacked down the far-left edge so ⋯ NEVER covers a pupil's face on narrow cards/phones */
+html:not(#_b) body #cb-root .cb-st .cb-att {
+  left: 5px !important;
+  top: 5px !important;
+  height: 24px !important;
+  padding: 0 7px !important;
+  font-size: .74rem !important;
+}
+html:not(#_b) body #cb-root .cb-st .cb-mn {
+  left: 5px !important;
+  top: 33px !important;
+  width: 24px !important;
+  height: 24px !important;
+  font-size: .85rem !important;
+  background: rgba(59, 42, 26, .48) !important;
+}
+html:not(#_b) body #cb-root .cb-st.off .cb-mn {
+  left: 5px !important;
+}
+
+/* 1366x768 Laptop Class Board fit: keep Class tabs + Quick Team pills on 1 sleek row so Row 1 +10 buttons sit clear above .cb-dock */
+@media (min-width: 1180px) and (max-width: 1599px) {
+  html:not(#_b) body.eaa-sheet.eaa-v-board .cb {
+    padding: 8px 14px 86px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-tabs {
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    margin: 3px 0 4px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-tabs .cb-cls-pills,
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-tabs .cb-quick-xp {
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-tabs button {
+    padding: 4px 9px !important;
+    font-size: .76rem !important;
+    white-space: nowrap !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-today,
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-goal {
+    margin-bottom: 5px !important;
+    padding: 4px 10px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board .cb-mg.scene .cb-pw {
+    height: 128px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board .cb-mg.scene .cb-mon.pa-av {
+    max-height: 124px !important;
+    width: auto !important;
+  }
+}
+
+/* Unclip Tools ▾ menu on desktop & center .cb-dock cleanly */
+@media (min-width: 960px) {
+  html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock {
+    overflow: visible !important;
+    max-width: calc(100vw - 64px) !important;
+  }
+}
+
+/* 1920x1080 Smartboard Class Board fit: keep all 17-20 pupils in 2 rows cleanly above .cb-dock */
+@media (min-width: 1600px) and (min-height: 920px) {
+  html:not(#_b) body.eaa-sheet.eaa-v-board .cb {
+    padding: 10px 18px 82px !important;
+    min-height: 100% !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-hd {
+    padding: 6px 14px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-tabs {
+    margin: 4px 0 4px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-why {
+    margin: 0 0 5px !important;
+    padding: 4px 10px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-today,
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-goal {
+    margin-bottom: 6px !important;
+    padding: 5px 12px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board .cb-mg.scene {
+    gap: 8px 10px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board .cb-mg.scene .cb-st {
+    padding: 4px 4px 6px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board .cb-mg.scene .cb-pw {
+    height: 146px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board .cb-mg.scene .cb-mon.pa-av {
+    max-height: 142px !important;
+    width: auto !important;
+  }
+}
+
+/* 390px mobile Class Board: zero horizontal overflow on header, tabs, Today strip & dock */
+@media (max-width: 760px) {
+  html:not(#_b) body.eaa-sheet.eaa-v-board .cb {
+    padding: 10px 10px 88px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-today {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-today a {
+    min-width: 0 !important;
+    max-width: 240px !important;
+  }
+}
+
+/* ════════ UI Audit Polish Fixes (5 Dec 2026) ════════ */
+/* 1. Store Teacher tab: unify primary .cs-3d-btn to Lantern sea-teal (#1F8A8A) and keep .ghost readable */
+html:not(#_b) body .cs-avcard-act.wear,
+html:not(#_b) body .cs-3d-btn:not(.ghost):not(.ok):not(.gold):not(.danger) {
+  background: #1F8A8A !important;
+  background-image: none !important;
+  border: 2px solid #0F5257 !important;
+  border-bottom: 5px solid #0F5257 !important;
+  color: #ffffff !important;
+}
+html:not(#_b) body .cs-glass-card label.cs-3d-btn,
+html:not(#_b) body .cs-glass-card label.cs-3d-btn * {
+  color: #ffffff !important;
+}
+html:not(#_b) body .cs-glass-card label.cs-3d-btn.ghost,
+html:not(#_b) body .cs-glass-card .cs-3d-btn.ghost {
+  background: #FBEFD6 !important;
+  background-image: none !important;
+  border: 2px solid #C99A3B !important;
+  border-bottom: 4px solid #A87A22 !important;
+  color: #3B2A1A !important;
+}
+html:not(#_b) body .cs-glass-card label.cs-3d-btn.ghost * {
+  color: #3B2A1A !important;
+}
+
+/* 2. Class Board: keep Today strip pills unclipped on desktop, scrollable full-width pills on phones */
+@media (min-width: 960px) {
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-today a {
+    min-width: 0 !important;
+    flex: 1 1 130px !important;
+  }
+}
+@media (max-width: 760px) {
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-today a {
+    flex: 0 0 auto !important;
+    min-width: auto !important;
+    max-width: 240px !important;
+  }
+}
+
+/* 3. Class Board desktop/laptop: dock the board tool strip cleanly in-flow above pupils
+   so it never overlaps Row 2 avatars or double-stacks on top of the main bottom Dock */
+@media (min-width: 960px) {
+  html:not(#_b) body.eaa-sheet.eaa-v-board .cb > .cb-dock {
+    order: 6 !important;
+    position: relative !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    flex: 0 0 auto !important;
+    margin: 0 auto 6px !important;
+    max-width: 100% !important;
+    z-index: 40 !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board .cb > .cb-mg {
+    order: 7 !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board .cb {
+    padding-bottom: 20px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board .cb-dock .cb-more-menu {
+    bottom: auto !important;
+    top: calc(100% + 8px) !important;
+    transform-origin: top right !important;
+  }
+}
+
+/* 4. Class Board 1366x768 laptop polish: tighten top bars slightly so Row 1 breathes
+   and Row 2 clearly shows avatars instead of only peeking XP dots at the bottom fold */
+@media (min-width: 1180px) and (max-width: 1599px) {
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-hd {
+    padding: 5px 12px !important;
+    margin-bottom: 3px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-why {
+    margin: 0 0 4px !important;
+    padding: 4px 8px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-today,
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-goal {
+    margin-bottom: 4px !important;
+    padding: 3px 10px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board #cb-root .cb-dock {
+    padding: 4px 8px !important;
+    margin-bottom: 6px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board .cb-mg.scene {
+    gap: 8px 10px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board .cb-mg.scene .cb-st {
+    padding: 4px 4px 5px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board .cb-mg.scene .cb-pw {
+    height: 108px !important;
+  }
+  html:not(#_b) body.eaa-sheet.eaa-v-board .cb-mg.scene .cb-mon.pa-av {
+    max-height: 104px !important;
+    width: auto !important;
+  }
+}

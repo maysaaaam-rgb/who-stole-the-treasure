@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Season 1 Certificates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Season 1 certificates: Champion (top 3 of each class) and Crew (everyone else, with a title the teacher picks).
+   Names come from the platform at run time only; nothing about pupils is stored in this file. Prints A4 landscape, works in black and white. */
+:root{--parch:#F3E2C0;--cream:#FFF8E8;--gold:#C99A3B;--btn:#F4B860;--ink:#3B2A1A;--teal:#1F8A8A;--teal-d:#0F5257;--coral:#F08A5D;
+  --spring:cubic-bezier(.175,.885,.32,1.275);--serif:'Fraunces',Georgia,serif;--sans:'Plus Jakarta Sans',system-ui,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#F3E2C0;color:var(--ink);font-family:var(--sans)}
+.btn{font:800 18px/1.1 var(--sans);min-height:56px;padding:10px 20px;border-radius:18px;cursor:pointer;color:var(--ink);background:var(--cream);border:3px solid var(--gold);border-bottom:7px solid #8A5A1E;display:inline-flex;align-items:center;gap:8px;transition:transform .14s var(--spring)}
+.btn:active{transform:translateY(4px);border-bottom-width:3px}
+.btn.main{background:var(--btn);border-color:#8A5A1E}.btn.teal{background:var(--teal);color:#fff;border-color:var(--teal-d)}
+#bar{position:sticky;top:0;z-index:10;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:#FFF8E8;border-bottom:4px solid var(--gold);box-shadow:0 6px 20px rgba(59,42,26,.12)}
+#bar h1{font:800 26px var(--serif);margin:0 12px 0 0;flex:1;min-width:220px}
+.chip{font:800 18px var(--sans);min-height:52px;padding:6px 16px;border-radius:16px;cursor:pointer;background:#FBEFD6;color:var(--ink);border:3px solid #DCC596;border-bottom:6px solid #B89558}
+.chip.on{background:var(--teal);color:#fff;border-color:var(--teal-d)}
+#setup{max-width:1300px;margin:18px auto;padding:0 16px}
+.panel{background:var(--cream);border:4px solid var(--gold);border-radius:24px;padding:16px 18px;margin-bottom:16px}
+.panel h2{font:800 24px var(--serif);margin:0 0 6px}
+.tip{font:600 17px/1.45 var(--sans);color:#5A4330;margin:0 0 10px}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:10px}
+.row{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #E6D2A8;border-radius:16px;padding:8px 10px}
+.row img,.row .ini{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:center 15%;background:#E3F1EE;flex:0 0 auto}
+.row .ini{display:grid;place-items:center;font:800 24px var(--serif);color:var(--teal-d)}
+.row .nm{flex:1;font:800 18px var(--sans);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm small{display:block;font:700 14px var(--sans);color:#7A5A2E}
+.row select{font:700 16px var(--sans);min-height:48px;border-radius:12px;border:2px solid var(--teal);padding:4px 8px;background:#F2F8F7;max-width:190px}
+.row.champ{border-color:var(--gold);background:#FFF3D6}
+.row .medal{font:800 15px var(--sans);background:var(--btn);border-radius:99px;padding:4px 10px;white-space:nowrap}
+#preview{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:0 16px 40px}
+.wrap{width:420px;aspect-ratio:297/210;overflow:hidden;border-radius:10px;box-shadow:0 10px 30px rgba(59,42,26,.25);background:#fff}
+.wrap .cert{transform:scale(var(--k));transform-origin:0 0}
+
+/* ---------- the certificate (A4 landscape) ---------- */
+.cert{width:297mm;height:210mm;position:relative;overflow:hidden;font-family:var(--sans);color:#2b2016;background:#0F3442}
+.cert .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cert .shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(255,236,190,.0) 30%,rgba(5,20,28,.35) 100%)}
+.cert .frame{position:absolute;inset:6mm;border:1.6mm solid #E9C46A;border-radius:7mm;box-shadow:0 0 0 0.6mm rgba(90,60,10,.7) inset,0 0 6mm rgba(255,210,122,.6)}
+.cert .scroll{position:absolute;left:88mm;right:68mm;top:18mm;bottom:18mm;background:linear-gradient(180deg,#FFF8E8,#F6E7C5);border:1.2mm solid #C99A3B;border-radius:6mm;box-shadow:0 3mm 8mm rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6mm 9mm 18mm}
+.cert .scroll::before,.cert .scroll::after{content:"";position:absolute;top:-1.2mm;bottom:-1.2mm;width:7mm;background:linear-gradient(90deg,#B98A2E,#F2D48A,#B98A2E);border-radius:3.5mm;box-shadow:0 1mm 3mm rgba(0,0,0,.3)}
+.cert .scroll::before{left:-4.5mm}.cert .scroll::after{right:-4.5mm}
+.cert .kick{font:800 3.6mm var(--sans);letter-spacing:.28em;text-transform:uppercase;color:#8A6420}
+.cert .ttl{font:800 14.5mm/1 var(--serif);margin:2.5mm 0 1mm;color:#2b2016}
+.cert .rib{position:relative;display:inline-block;margin:2mm 0 1mm;padding:2mm 12mm;font:800 5.6mm var(--serif);color:#fff;background:#1F8A8A;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%)}
+.cert.champ .rib{background:#B5842A}
+.cert .pres{font:600 4.8mm var(--sans);color:#6b5a44;margin:5mm 0 0}
+.cert .name{font:800 17mm/1.08 var(--serif);margin:2mm 0 3mm;padding:0 6mm 1.2mm;border-bottom:0.5mm solid #C99A3B}
+.cert .why{font:600 5.4mm/1.5 var(--sans);color:#3B2A1A;max-width:130mm}
+.cert .why b{font-family:var(--serif);font-size:5.6mm}
+.cert .foot{position:absolute;left:10mm;right:10mm;bottom:5mm;display:flex;justify-content:space-between;align-items:flex-end;font:600 3.6mm var(--sans);color:#6b5a44}
+.cert .sig{width:52mm;text-align:center}.cert .sig i{display:block;border-bottom:0.35mm solid #2b2016;height:8mm;margin-bottom:1.2mm;font:700 5mm var(--serif);font-style:italic;color:#2b2016}
+.cert .hero{position:absolute;left:14mm;top:30mm;width:64mm;display:flex;flex-direction:column;align-items:center}
+.cert .crown{width:44mm;margin-bottom:-7mm;position:relative;z-index:2;filter:drop-shadow(0 1.5mm 2mm rgba(0,0,0,.4))}
+.cert .av{width:60mm;height:60mm;border-radius:50%;border:1.6mm solid #E9C46A;overflow:hidden;background:radial-gradient(circle at 50% 40%,#FFF1C9,#F4B860 70%,#C98A2E);box-shadow:0 0 10mm rgba(255,214,120,.9);display:grid;place-items:center}
+.cert .av img{width:100%;height:100%;object-fit:cover;object-position:center 14%}
+.cert .av span{font:800 30mm var(--serif);color:#6b4a1a}
+.cert .place{margin-top:3mm;font:800 6mm var(--serif);color:#fff;background:rgba(15,52,66,.85);border:0.6mm solid #E9C46A;border-radius:99px;padding:1mm 7mm}
+.cert .side{position:absolute;right:10mm;top:34mm;width:54mm;display:flex;flex-direction:column;align-items:center;gap:2mm}
+.cert .medal{width:50mm;filter:drop-shadow(0 2mm 3mm rgba(0,0,0,.45))}
+.cert .tier{font:800 5mm var(--serif);color:#fff;text-align:center;text-shadow:0 0.5mm 2mm rgba(0,0,0,.8);line-height:1.25}
+.cert .tier small{display:block;font:700 3.8mm var(--sans);color:#FFE7A8}
+.cert .lantern{position:absolute;right:20mm;bottom:12mm;width:22mm;filter:drop-shadow(0 0 4mm rgba(255,210,122,.9))}
+/* black-and-white version: no backdrop, bold lines, everything still readable */
+.bw .cert{background:#fff}
+.bw .cert .bgimg,.bw .cert .shade{display:none}
+.bw .cert .frame{border:2.4mm double #2b2016;box-shadow:none}
+.bw .cert .frame::before{content:"";position:absolute;inset:3mm;border:0.5mm dashed #2b2016;border-radius:4mm}
+.bw .cert .scroll{background:#fff;border-color:#2b2016;box-shadow:none}
+.bw .cert .scroll::before,.bw .cert .scroll::after{background:#fff;border:0.6mm solid #2b2016;box-shadow:none}
+.bw .cert .rib,.bw .cert.champ .rib{background:#2b2016}
+.bw .cert .av{border-color:#2b2016;background:#f2f2f2;box-shadow:none}
+.bw .cert .place{background:#fff;color:#2b2016;border-color:#2b2016}
+.bw .cert .tier{color:#2b2016;text-shadow:none}.bw .cert .tier small{color:#444}
+.bw .cert img{filter:grayscale(1) contrast(1.1)}
+.bw .cert .lantern{filter:grayscale(1)}
+.wrap{width:420px}
+.print{display:none}
+@media print{
+  @page{size:297mm 210mm;margin:0}
+  html,body{background:#fff}
+  #bar,#setup,#preview{display:none!important}
+  .print{display:block}
+  .print .cert{page-break-after:always;break-after:page}
+}
+@media (max-width:700px){.rows{grid-template-columns:1fr}.wrap{width:100%}#bar h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div id="bar">
+  <h1>🏅 Season 1 Certificates</h1>
+  <div id="classChips" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+  <button class="chip on" id="mColour" type="button">🎨 Colour</button><button class="chip" id="mBW" type="button">⚫ Black &amp; white</button>
+  <button class="btn main" id="printAll" type="button">🖨️ Print all</button>
+  <button class="btn" id="printTop" type="button">🥇 Print top 3 only</button>
+  <button class="btn" id="close" type="button">✕</button>
+</div>
+<div id="setup">
+  <div class="panel">
+    <h2>Choose a title for each pupil</h2>
+    <p class="tip">The top 3 of the class by Season 1 XP get the <b>Season 1 Champion</b> certificate. Everyone else gets the <b>Season 1 Crew</b> certificate with the title you choose. Every child leaves with something. Your choices are remembered on this computer.</p>
+    <div class="row" style="max-width:520px;margin-bottom:12px"><span class="nm">Teacher's name on the certificates</span><input id="tname" style="font:700 16px var(--sans);min-height:48px;border-radius:12px;border:2px solid var(--teal);padding:4px 10px;width:220px" placeholder="(optional)"></div>
+    <div class="rows" id="rows"></div>
+  </div>
+</div>
+<div id="preview"></div>
+<div class="print" id="print"></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var TITLES = ['Bright Star', 'Best Listener', 'Super Speller', 'Brave Speaker', 'Kind Helper', 'Hard Worker', 'Great Reader', 'Creative Thinker', 'Team Player', 'Most Improved', 'Happy Learner', 'Careful Writer'];
+  var WHY = { 'Bright Star': 'for shining in our English lessons all season', 'Best Listener': 'for listening carefully in every lesson', 'Super Speller': 'for spelling English words so well', 'Brave Speaker': 'for speaking English bravely', 'Kind Helper': 'for always helping classmates', 'Hard Worker': 'for working hard every single week', 'Great Reader': 'for reading English stories so well', 'Creative Thinker': 'for great ideas and clever answers', 'Team Player': 'for being a wonderful team member', 'Most Improved': 'for growing so much this season', 'Happy Learner': 'for bringing a smile to every lesson', 'Careful Writer': 'for writing neat, careful sentences' };
+  var PLACE = ['1st place', '2nd place', '3rd place'];
+
+  /* ---------------- platform (read only) */
+  var hostWin = null, host = null;
+  (function () { var c = []; try { c.push(window.parent); } catch (e) {} try { c.push(window.opener); } catch (e) {} try { c.push(window.top); } catch (e) {}
+    for (var i = 0; i < c.length; i++) { try { var w = c[i]; if (w && w !== window && w.schoolStore && typeof w.schoolStore.getClasses === 'function') { hostWin = w; host = w.schoolStore; return; } } catch (e) {} } })();
+  var SEASON = hostWin && hostWin.EAASeason, RANKS = hostWin && hostWin.PupilRanks;
+  var TIERS = (SEASON && SEASON.TIERS) || [{ id: 'bronze', name: 'Bronze', icon: '🥉', min: 1 }, { id: 'silver', name: 'Silver', icon: '🥈', min: 3 }, { id: 'gold', name: 'Gold', icon: '🥇', min: 5 }, { id: 'diamond', name: 'Diamond', icon: '💎', min: 7 }];
+  function tierFor(l) { var t = TIERS[0]; TIERS.forEach(function (x) { if (l >= x.min) t = x; }); return t; }
+  function abs(u) { if (!u) return ''; try { return new URL(u, hostWin ? hostWin.location.href : location.href).href; } catch (e) { return u; } }
+  function classes() { if (!host) return [{ id: 'demo', name: 'Demo class' }]; try { return (host.getClasses() || []).filter(function (c) { return c && !c.archived && c.grade !== 'System' && c.grade !== 'Sync'; }); } catch (e) { return []; } }
+  function lifeXP(s) { try { var m = host.calculateMonsterState(s.id); return Number(m && m.totalXP != null ? m.totalXP : s.xp) || 0; } catch (e) { return Number(s.xp) || 0; } }
+  function s1XP(s) { try { if (SEASON && SEASON.season1XP) { var v = SEASON.season1XP(s.id); if (v != null) return v; } } catch (e) {} return lifeXP(s); }
+  function rankFor(xp, id) { try { if (RANKS && RANKS.rankFor) return RANKS.rankFor(xp); } catch (e) {} try { if (RANKS && RANKS.rankOf) return RANKS.rankOf(id); } catch (e) {} return { level: Math.max(1, Math.min(10, 1 + Math.floor(xp / 150))), name: '' }; }
+  function pictureOf(s) {
+    var u = ''; try { u = hostWin.PupilAvatars ? hostWin.PupilAvatars.imgFor(s.id) : ''; } catch (e) {}
+    if (!u) { try { var prof = host.getMonsterProfile ? host.getMonsterProfile(s.id) : null; u = hostWin.getStudentMonsterAvatarUrl ? hostWin.getStudentMonsterAvatarUrl(s, prof, host.calculateMonsterState(s.id)) : ''; } catch (e) {} }
+    return abs(u);
+  }
+  function pupils(cls) {
+    if (!host) return ['Pupil 1', 'Pupil 2', 'Pupil 3', 'Pupil 4', 'Pupil 5', 'Pupil 6'].map(function (n, i) { var xp = [900, 1300, 400, 2100, 650, 120][i], r = rankFor(xp); return { id: 'd' + i, name: n, xp: xp, rank: r.name, tier: tierFor(r.level), img: '' }; });
+    var l = []; try { l = host.getStudentsByClass(cls.id) || []; } catch (e) {}
+    return l.filter(function (s) { return s && !s.archived; }).map(function (s) {
+      var xp = s1XP(s), r = rankFor(xp, s.id), t = null;
+      try { if (SEASON && SEASON.active() && SEASON.frameOf) t = SEASON.frameOf(s.id); } catch (e) {}
+      return { id: s.id, name: hostWin.EAAPupilName ? hostWin.EAAPupilName(s) : (s.firstName || s.name || 'Pupil'), xp: xp, rank: r.name || '', tier: t || tierFor(r.level), img: pictureOf(s) };
+    }).sort(function (a, b) { return b.xp - a.xp; });
+  }
+
+  /* ---------------- choices (per computer: pupil id -> title; no names stored) */
+  var KEY = 'eaa_cert_titles_v1', pick = {};
+  try { pick = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { pick = {}; }
+  function savePick() { try { localStorage.setItem(KEY, JSON.stringify(pick)); } catch (e) {} }
+  var tname = ''; try { tname = localStorage.getItem('eaa_cert_teacher') || ''; } catch (e) {}
+  $('tname').value = tname;
+  $('tname').oninput = function () { tname = this.value; try { localStorage.setItem('eaa_cert_teacher', tname); } catch (e) {} draw(); };
+
+  var list = classes(), cls = null, kids = [];
+  try { var act = host && host.getActiveClass && host.getActiveClass(); cls = list.filter(function (c) { return act && c.id === act.id; })[0]; } catch (e) {}
+  cls = cls || list[0];
+  function today() { try { return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
+
+  var TIERART = { bronze: 'r_s1_bronze', silver: 'r_s1_silver', gold: 'r_s1_gold', diamond: 'r_s1_diamond' };
+  function cert(k, i) {
+    var champ = i < 3, title = champ ? '' : (pick[k.id] || TITLES[(i - 3) % TITLES.length]);
+    var cname = esc(cls ? cls.name.replace(/^Grade\s*/i, '') : '');
+    var why = champ
+      ? 'for finishing Season 1 in <b>' + PLACE[i] + '</b> in class ' + cname + '<br>with <b>' + k.xp.toLocaleString('en-GB') + ' XP</b>. Well done, captain!'
+      : esc(WHY[title] || 'for a great Season 1') + '.<br>Thank you for lighting up class ' + cname + '!';
+    var tid = (k.tier && k.tier.id) || 'bronze';
+    return '<div class="cert' + (champ ? ' champ' : '') + '">' +
+      '<img class="bgimg" alt="" src="art/' + (champ ? 'bg_northern_lights' : 'bg_great_lantern') + '.webp"><div class="shade"></div><div class="frame"></div>' +
+      '<div class="hero">' + (champ ? '<img class="crown" alt="" src="art/r_class_champion.webp">' : '') +
+        '<div class="av">' + (k.img ? '<img alt="" src="' + esc(k.img) + '">' : '<span>' + esc(k.name.charAt(0)) + '</span>') + '</div>' +
+        '<div class="place">' + (champ ? ['🥇', '🥈', '🥉'][i] + ' ' + PLACE[i] : '★ Season 1 Crew') + '</div></div>' +
+      '<div class="scroll"><div class="kick">Lantern Island · Season 1</div>' +
+        '<div class="ttl">' + (champ ? 'Season 1 Champion' : 'Certificate of Light') + '</div>' +
+        '<div class="rib">' + (champ ? 'Class Champion' : esc(title)) + '</div>' +
+        '<div class="pres">This certificate is proudly presented to</div><div class="name">' + esc(k.name) + '</div>' +
+        '<div class="why">' + why + '</div>' +
+        '<div class="foot"><div class="sig"><i></i>Date: ' + esc(today()) + '</div><div class="sig"><i>' + esc(tname) + '</i>Teacher</div></div></div>' +
+      '<div class="side"><img class="medal" alt="" src="art/' + TIERART[tid] + '.webp"><div class="tier">' + esc(k.tier.name) + ' frame' + (k.rank ? '<small>' + esc(k.rank) + '</small>' : '') + '</div></div>' +
+      '</div>';
+  }
+  function draw() {
+    kids = pupils(cls);
+    $('classChips').innerHTML = list.map(function (c) { return '<button class="chip' + (c === cls ? ' on' : '') + '" data-id="' + esc(c.id) + '" type="button">' + esc(c.name) + '</button>'; }).join('');
+    $('rows').innerHTML = kids.map(function (k, i) {
+      var face = k.img ? '<img alt="" src="' + esc(k.img) + '">' : '<span class="ini">' + esc(k.name.charAt(0)) + '</span>';
+      if (i < 3) return '<div class="row champ">' + face + '<span class="nm">' + esc(k.name) + '<small>' + k.xp.toLocaleString('en-GB') + ' XP · ' + esc(k.tier.name) + '</small></span><span class="medal">' + ['🥇', '🥈', '🥉'][i] + ' Champion</span></div>';
+      var cur = pick[k.id] || TITLES[(i - 3) % TITLES.length];
+      return '<div class="row">' + face + '<span class="nm">' + esc(k.name) + '<small>' + k.xp.toLocaleString('en-GB') + ' XP · ' + esc(k.tier.name) + '</small></span><select data-id="' + esc(k.id) + '">' + TITLES.map(function (t) { return '<option' + (t === cur ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></div>';
+    }).join('') || '<p class="tip">No pupils in this class.</p>';
+    var w = 420, k = w / (297 * 96 / 25.4);
+    $('preview').innerHTML = kids.map(function (x, i) { return '<div class="wrap" style="--k:' + k + '">' + cert(x, i) + '</div>'; }).join('');
+  }
+  $('classChips').onclick = function (e) { var b = e.target.closest('.chip'); if (!b) return; cls = list.filter(function (c) { return c.id === b.dataset.id; })[0]; draw(); };
+  $('rows').onchange = function (e) { var s = e.target.closest('select'); if (!s) return; pick[s.dataset.id] = s.value; savePick(); draw(); };
+  function doPrint(top) {
+    $('print').innerHTML = kids.slice(0, top ? 3 : kids.length).map(cert).join('');
+    var imgs = [].slice.call($('print').querySelectorAll('img'));
+    Promise.all(imgs.map(function (im) { return im.complete ? 1 : new Promise(function (r) { im.onload = im.onerror = r; }); })).then(function () { window.focus(); window.print(); });
+  }
+  var bw = false;
+  try { bw = localStorage.getItem('eaa_cert_bw') === '1'; } catch (e) {}
+  function setMode(v) { bw = v; document.body.classList.toggle('bw', bw); $('mColour').classList.toggle('on', !bw); $('mBW').classList.toggle('on', bw); try { localStorage.setItem('eaa_cert_bw', bw ? '1' : '0'); } catch (e) {} }
+  $('mColour').onclick = function () { setMode(false); }; $('mBW').onclick = function () { setMode(true); };
+  setMode(bw);
+  $('printAll').onclick = function () { doPrint(false); };
+  $('printTop').onclick = function () { doPrint(true); };
+  $('close').onclick = function () { try { if (window.parent && window.parent !== window) { window.parent.postMessage({ type: 'eaa:closeCeremony' }, '*'); return; } } catch (e) {} location.href = '../index.html'; };
+  draw();
+  window.__cert = { kids: function () { return kids; }, html: function (i) { return cert(kids[i], i); } };
+})();
+</script>
+</body>
+</html>

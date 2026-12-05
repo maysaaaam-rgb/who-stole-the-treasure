@@ -27,10 +27,14 @@
     { g: 'plan', v: 'plans', icon: '📋', label: 'Lesson Plans', tip: 'Word and PDF lesson plans' },
     { g: 'plan', v: 'command', icon: '🧑‍🏫', label: 'Teacher Hub', tip: 'Pupils, XP history, homework, logs' },
     { g: 'plan', v: 'store-teacher', icon: '🪙', label: 'Store settings', tip: 'Prices, sales, coins, who bought what' },
+    { g: 'plan', v: 'floor', icon: '🏆', label: 'Lantern Floor', tip: 'Season 2 picture-word duels: find the Class Champion' },
+    { g: 'plan', v: 'mystery', icon: '🔦', label: 'The Missing Light', tip: 'Season 2 4-class weekly mystery board & clues' },
+    { g: 'plan', v: 'show', icon: '🎤', label: 'The Lantern Show', tip: 'Weekly classroom TV show: weather, jokes, adverts & Star Chair' },
     { g: 'plan', v: 'lantern', icon: '🏮', label: 'Lantern Island', tip: "The pupils' homework world (opens in a new tab)" },
     { g: 'plan', v: 'lesson-archive', icon: '📦', label: 'Old lessons', tip: 'Units 1–4 archive' },
     { g: 'set', v: 'settings', icon: '⚙️', label: 'School settings', tip: 'Classes, school, devices' },
     { g: 'set', v: 'archived', icon: '🗄️', label: 'Archived & restore', tip: 'Restore classes, pupils and files' },
+    { g: 'set', v: 'season', icon: '🌟', label: 'Seasons', tip: 'Start Season 2, Launch Show & Season 1 Certificates' },
     { g: 'set', v: 'backups', icon: '💾', label: 'Backups', tip: 'Daily XP and coins backup' },
     { g: 'set', v: 'layout', icon: '🧭', label: 'Old layout', tip: 'Switch this device between the island layout and the old sidebar' }
   ];
@@ -54,6 +58,10 @@
       case 'games': sw('shelf'); return;
       case 'tools': sw('tools'); return;
       case 'more': sw('more'); return;
+      case 'season': if (root.EAASeason) root.EAASeason.openSheet(); return;
+      case 'floor': if (root.EAASeason) root.EAASeason.openFloor(); else openUrl('season2/floor.html'); return;
+      case 'mystery': if (root.EAASeason) root.EAASeason.openMystery(); else openUrl('season2/mystery.html'); return;
+      case 'show': if (root.EAASeason) root.EAASeason.openShow(); else openUrl('season2/show.html'); return;
       case 'gm':
         if (root.openGameMaker) root.openGameMaker(arg ? { setId: arg } : {});
         else openUrl('game-maker/index.html');
@@ -123,49 +131,53 @@
   /* Design: Bright Adventure Park look (docs/STYLE_GUIDE.md) — deep ink on crisp white/cream cards,
      team-colour accents, chunky 5px push-button lips, and clear readability on phones, tablets & smartboards. */
   var CSS = '<style>' +
-    '.pn{--void:#F3E2C0;--glass:#ffffff;--line:#DCC596;--ink:#3B2A1A;--mute:#7A6248;--now:#F4B860;--go:#1F8A8A;--brand:#1F8A8A;--link:#4f9dff;--spring:cubic-bezier(.175,.885,.32,1.275);' +
-      'max-width:1180px;margin:0 auto;padding:8px 8px 92px;color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif}' +
-    '.pn h1{margin:0;font:800 clamp(1.6rem,2.4vw,2.1rem)/1.15 Fraunces,Georgia,serif;letter-spacing:-.01em;color:var(--ink)}.pn .sub{color:var(--mute);font-size:.95rem;font-weight:700;margin-top:4px;max-width:70ch}' +
-    '.pn-top{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.pn-top>div{flex:1;min-width:220px}' +
-    '.pn-card{background:#FFF8E8;border:3px solid #DCC596;border-bottom:6px solid #C99A3B;border-radius:24px;padding:16px 18px;margin-top:14px;box-shadow:0 10px 24px -12px rgba(59,42,26,.25);color:var(--ink)}' +
+    '.pn{--void:#F3E2C0;--glass:#FFF8E8;--line:#DCC596;--ink:#3B2A1A;--mute:#7A6248;--now:#F4B860;--go:#1F8A8A;--brand:#1F8A8A;--link:#1F8A8A;--spring:cubic-bezier(.175,.885,.32,1.275);' +
+      'max-width:1360px;margin:0 auto;padding:4px 6px 24px;color:var(--ink);font-size:18px;font-family:"Plus Jakarta Sans",system-ui,sans-serif}' +
+    '.pn h1{margin:0;font:800 clamp(1.75rem,2.5vw,2.2rem)/1.12 Fraunces,Georgia,serif;letter-spacing:-.01em;color:var(--ink)}.pn .sub{color:var(--mute);font-size:1.02rem;font-weight:700;margin-top:4px;max-width:70ch}' +
+    '.pn-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.pn-top>div{flex:1;min-width:220px}' +
+    '.pn-wkbtn{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:10px 20px;border-radius:18px;font:800 1.02rem "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;color:var(--ink);background:#F3E2C0;border:2.5px solid #C99A3B;border-bottom:5px solid #9E6B18;box-shadow:0 8px 18px -10px rgba(59,42,26,.25);transition:transform .16s var(--spring),border-bottom-width .16s var(--spring)}' +
+    '.pn-wkbtn img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(59,42,26,.22))}' +
+    '.pn-wkbtn:hover{background:#FBE5B6}.pn-wkbtn:active{transform:translateY(4px);border-bottom-width:1px}' +
+    '.pn-card{background:#FFF8E8;border:3px solid #DCC596;border-bottom:6px solid #C99A3B;border-radius:24px;padding:18px 22px;margin-top:14px;box-shadow:0 10px 24px -12px rgba(59,42,26,.25);color:var(--ink)}' +
     /* day ribbon */
-    '.pn-rib{display:flex;align-items:flex-start;margin:16px 0 0;padding:12px 8px 10px;overflow-x:auto;background:rgba(255,255,255,.86);border:2.5px solid #DCC596;border-radius:20px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.pn-rib::-webkit-scrollbar{display:none}' +
-    '.pn-st{flex:1;min-width:74px;position:relative;text-align:center;background:none;border:0;color:var(--mute);cursor:pointer;padding:0 2px;font:inherit}' +
-    '.pn-st:before{content:"";position:absolute;top:9px;left:0;right:0;height:4px;background:#CFE3DF}.pn-st:first-child:before{left:50%}.pn-st:last-child:before{right:50%}' +
-    '.pn-st i{position:relative;display:block;width:22px;height:22px;margin:0 auto 6px;border-radius:50%;background:#F3E2C0;border:3px solid #1F8A8A}' +
-    '.pn-st b{display:block;font-size:.86rem;font-weight:900;color:var(--ink)}.pn-st small{display:block;font-size:.74rem;font-weight:800;color:var(--mute)}' +
-    '.pn-st.done{opacity:.52}.pn-st.done i{background:#CFE3DF}.pn-st.on i{background:var(--now);border-color:#C99A3B;box-shadow:0 0 0 5px rgba(244,184,96,.28)}.pn-st.on b,.pn-st.on small{color:#8A5A1E}' +
+    '.pn-rib{display:flex;align-items:flex-start;margin:14px 0 0;padding:12px 10px 10px;overflow-x:auto;background:#FBEFD6;border:2.5px solid #DCC596;border-bottom:4px solid #C99A3B;border-radius:20px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.pn-rib::-webkit-scrollbar{display:none}' +
+    '.pn-st{flex:1;min-width:78px;position:relative;text-align:center;background:none;border:0;color:var(--mute);cursor:pointer;padding:0 2px;font:inherit}' +
+    '.pn-st:before{content:"";position:absolute;top:10px;left:0;right:0;height:4px;background:#DCC596}.pn-st:first-child:before{left:50%}.pn-st:last-child:before{right:50%}' +
+    '.pn-st i{position:relative;display:block;width:24px;height:24px;margin:0 auto 6px;border-radius:50%;background:#FFF8E8;border:3px solid #1F8A8A}' +
+    '.pn-st b{display:block;font-size:.94rem;font-weight:900;color:var(--ink)}.pn-st small{display:block;font-size:.8rem;font-weight:800;color:var(--mute)}' +
+    '.pn-st.done{opacity:.58}.pn-st.done i{background:#E3EFEA;border-color:#7EA8A6}.pn-st.on i{background:var(--now);border-color:#9E6B18;box-shadow:0 0 0 5px rgba(244,184,96,.34)}.pn-st.on b,.pn-st.on small{color:#8A5A1E}' +
     '.pn-st:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:10px}' +
     /* the lesson card */
-    '.pn-now{display:grid;grid-template-columns:auto 1fr auto;gap:8px 24px;align-items:center;padding:20px 22px;border:4px solid #F4B860;border-bottom:7px solid #C99A3B;background:linear-gradient(155deg,#FFF8E8 0%,#FBEFD6 100%)}' +
-    '.pn-cls{font:800 clamp(3.4rem,9vw,6.8rem)/.9 Fraunces,Georgia,serif;letter-spacing:-.03em;color:#0F5257;text-shadow:0 4px 0 rgba(31,138,138,.22)}' +
-    '.pn-when{color:#8A5A1E;font-weight:900;font-size:.98rem}.pn-title{font:800 clamp(1.2rem,2vw,1.55rem)/1.25 "Plus Jakarta Sans",system-ui,sans-serif;margin:4px 0 0;max-width:34ch;color:var(--ink)}' +
-    '.pn-art{width:144px;height:144px;position:relative;display:flex;align-items:flex-end;justify-content:center}.pn-art img{position:relative;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(59,42,26,.25))}' +
-    '.pn-art:after{content:"";position:absolute;bottom:-6px;left:12%;right:12%;height:16px;border-radius:50%;background:radial-gradient(ellipse,rgba(31,138,138,.32),transparent 70%)}' +
+    '.pn-now{display:grid;grid-template-columns:auto 1fr auto;gap:10px 24px;align-items:center;padding:20px 24px;border:3.5px solid #C99A3B;border-bottom:7px solid #9E6B18;background:linear-gradient(155deg,#FFFDF7 0%,#FBEBCE 100%)}' +
+    '.pn-cls{font:800 clamp(3.4rem,8.5vw,6.2rem)/.9 Fraunces,Georgia,serif;letter-spacing:-.03em;color:#0F5257;text-shadow:0 4px 0 rgba(31,138,138,.18)}' +
+    '.pn-when{color:#8A5A1E;font-weight:900;font-size:1.02rem;letter-spacing:.01em}.pn-title{font:800 clamp(1.28rem,2vw,1.65rem)/1.22 Fraunces,Georgia,serif;margin:4px 0 0;max-width:38ch;color:var(--ink)}' +
+    '.pn-art{width:142px;height:142px;position:relative;display:flex;align-items:center;justify-content:center;border-radius:24px;border:3px solid #C99A3B;border-bottom:5px solid #9E6B18;background:linear-gradient(180deg,#FBEFD6 0%,#F3E2C0 100%);overflow:hidden;box-shadow:0 10px 22px rgba(59,42,26,.22)}.pn-art img{width:100%;height:100%;object-fit:cover;display:block}' +
     '.pn-now .pn-acts{grid-column:1/-1}' +
-    '@media(max-width:760px){.pn-now{grid-template-columns:auto 1fr;padding:16px}.pn-art{display:none}.pn-cls{font-size:3rem}}' +
-    /* buttons: 5px lip, 4px travel */
-    '.pn-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}' +
-    '.pn-a{display:inline-flex;align-items:center;gap:7px;padding:11px 16px;border-radius:16px;font:800 .96rem "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;color:var(--ink);background:#F3E2C0;border:2.5px solid #DCC596;border-bottom:5px solid #C99A3B;transition:transform .18s var(--spring),border-bottom-width .18s var(--spring)}' +
-    '.pn-a:active{transform:translateY(4px);border-bottom-width:1px}.pn-a:focus-visible{outline:3px solid var(--link);outline-offset:2px}' +
-    '.pn-a.p{background:var(--go);color:#fff;border-color:#17706F;border-bottom-color:#0F5257}.pn-a.v{background:#1F8A8A;color:#fff;border-color:#17706F;border-bottom-color:#0B3D41}' +
-    '.pn-a.s{padding:7px 12px;font-size:.84rem;border-radius:12px;border-bottom-width:4px}.pn-a.s:active{transform:translateY(3px);border-bottom-width:1px}' +
-    '.pn-pill{display:inline-block;border-radius:10px;padding:3px 10px;font-weight:800;font-size:.84rem;background:#E3F1EE;border:2px solid #DCC596;color:#0F5257}' +
+    '@media(max-width:760px){.pn{font-size:16px;padding:2px 2px 18px}.pn-now{grid-template-columns:auto 1fr;padding:16px}.pn-art{display:none}.pn-cls{font-size:3rem}.pn-wkbtn{min-height:48px;padding:8px 14px;font-size:.92rem}}' +
+    /* buttons: >=56px on smartboard hero, 5px lip, 4px travel */
+    '.pn-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}' +
+    '.pn-a{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:12px 20px;border-radius:16px;font:800 1.04rem "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;color:var(--ink);background:#FFF8E8;border:2.5px solid #DCC596;border-bottom:5px solid #C99A3B;transition:transform .18s var(--spring),border-bottom-width .18s var(--spring),background .15s}' +
+    '.pn-a:hover{background:#FBEFD6}.pn-a:active{transform:translateY(4px);border-bottom-width:1px}.pn-a:focus-visible{outline:3px solid var(--link);outline-offset:2px}' +
+    '.pn-a.p{background:linear-gradient(180deg,#FFD980 0%,#F4B860 100%);color:#2B1D12;border-color:#C99A3B;border-bottom-color:#8A5A1E}.pn-a.p:hover{background:linear-gradient(180deg,#FFE299 0%,#F6C26E 100%)}' +
+    '.pn-a.v{background:#1F8A8A;color:#fff;border-color:#17706F;border-bottom-color:#0B3D41}' +
+    '.pn-a.s{min-height:40px;padding:7px 14px;font-size:.9rem;border-radius:13px;border-bottom-width:4px}.pn-a.s.p{background:#F3E2C0;color:#3B2A1A;border-color:#C99A3B;border-bottom-color:#9E6B18}.pn-a.s.p:hover{background:#FBE5B6}.pn-a.s:active{transform:translateY(3px);border-bottom-width:1px}' +
+    '.pn-pill{display:inline-block;border-radius:10px;padding:4px 11px;font-weight:800;font-size:.9rem;background:#E3F1EE;border:2px solid #9AD0C8;color:#0F5257;text-align:center}' +
     /* the list */
-    '.pn-h{font:800 1.08rem "Plus Jakarta Sans",system-ui,sans-serif;margin:0 0 4px;color:var(--ink)}' +
-    '.pn-row{display:grid;grid-template-columns:56px 52px 1fr;gap:6px 12px;align-items:center;padding:12px 0;border-top:2px solid #FBEFD6}.pn-h+.pn-row{border-top:0}' +
-    '.pn-row .tx{font-weight:800;color:var(--ink)}.pn-row .bt{grid-column:3;display:flex;gap:6px;flex-wrap:wrap}.pn-row.done{opacity:.52}.pn-row.on .pn-t{color:#8A5A1E}' +
-    '.pn-t{font-weight:900;color:#0F5257;font-variant-numeric:tabular-nums}.pn-note{padding:8px 0;font-weight:800;color:var(--ink)}' +
-    '@media(max-width:600px){.pn-row{grid-template-columns:48px 1fr}.pn-row .pn-pill{grid-column:2;justify-self:start}.pn-row .tx,.pn-row .bt{grid-column:1/-1}}' +
-    /* tiles: art on top, caption tray below */
-    '.pn-sec{font:800 1.08rem "Plus Jakarta Sans",system-ui,sans-serif;margin:24px 0 0;color:var(--ink)}' +
-    '.pn-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;margin-top:12px}' +
-    '.pn-tile{display:grid;grid-template-rows:auto 1fr;padding:0;overflow:hidden;text-align:left;border-radius:22px;cursor:pointer;color:var(--ink);font:inherit;background:linear-gradient(180deg,#E3F1EE 0%,#ffffff 100%);border:3px solid #DCC596;border-bottom:6px solid #C99A3B;box-shadow:0 8px 18px -10px rgba(59,42,26,.25);transition:transform .18s var(--spring),border-color .15s}' +
-    '.pn-tile:active{transform:translateY(4px);border-bottom-width:2px}.pn-tile:hover{border-color:#1F8A8A}.pn-tile:focus-visible{outline:3px solid var(--link);outline-offset:3px}' +
-    '.pn-tile .art{position:relative;display:flex;align-items:center;justify-content:center;padding:12px 12px 6px}.pn-tiles.sm .pn-tile .art img{height:88px}.pn-tile .art img{height:114px;width:auto;max-width:82%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(59,42,26,.2))}' +
-    '.pn-tile .art .e{font-size:3rem}.pn-tile .cap{background:#FFF8E8;padding:10px 12px 12px;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;border-top:2px solid #E3F1EE}' +
-    '.pn-tile b{font-size:.98rem;line-height:1.2;color:var(--ink)}.pn-tile small{color:var(--mute);font-size:.78rem;line-height:1.3;font-weight:600}' +
-    '.pn-tiles.sm{grid-template-columns:repeat(auto-fill,minmax(142px,1fr))}' +
+    '.pn-h{font:800 1.2rem Fraunces,Georgia,serif;margin:0 0 6px;color:var(--ink)}' +
+    '.pn-row{display:grid;grid-template-columns:64px 58px 1fr auto;gap:8px 14px;align-items:center;padding:12px 10px;border-top:2px solid #F1DFBE;border-radius:14px}.pn-h+.pn-row{border-top:0}' +
+    '.pn-row .tx{font-weight:800;font-size:1.05rem;color:var(--ink)}.pn-row .bt{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.pn-row.done{opacity:.62}.pn-row.on{background:linear-gradient(90deg,rgba(244,184,96,.28),rgba(255,248,232,.4));border-left:5px solid #C99A3B;padding-left:12px}.pn-row.on .pn-t{color:#8A5A1E}' +
+    '.pn-now-tag{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;background:#F4B860;border:2px solid #C99A3B;color:#2B1D12;font-weight:900;font-size:.86rem}' +
+    '.pn-t{font-weight:900;font-size:1.04rem;color:#0F5257;font-variant-numeric:tabular-nums}.pn-note{padding:8px 0;font-weight:800;color:var(--ink)}' +
+    '@media(max-width:760px){.pn-row{grid-template-columns:54px 1fr}.pn-row .pn-pill{grid-column:2;justify-self:start}.pn-row .tx,.pn-row .bt{grid-column:1/-1}.pn-row .bt{justify-content:flex-start}}' +
+    /* tiles: warm sunlit parchment stage on top, cream caption tray below */
+    '.pn-sec{font:800 1.2rem Fraunces,Georgia,serif;margin:22px 0 0;color:var(--ink)}' +
+    '.pn-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(174px,1fr));gap:14px;margin-top:12px}' +
+    '.pn-tile{display:grid;grid-template-rows:auto 1fr;padding:0;overflow:hidden;text-align:left;border-radius:22px;cursor:pointer;color:var(--ink);font:inherit;background:linear-gradient(180deg,#FBEBCE 0%,#FFF8E8 100%);border:3px solid #DCC596;border-bottom:6px solid #C99A3B;box-shadow:0 8px 18px -10px rgba(59,42,26,.25);transition:transform .18s var(--spring),border-color .15s}' +
+    '.pn-tile:active{transform:translateY(4px);border-bottom-width:2px}.pn-tile:hover{border-color:#9E6B18;transform:translateY(-2px)}.pn-tile:focus-visible{outline:3px solid var(--link);outline-offset:3px}' +
+    '.pn-tile .art{position:relative;display:flex;align-items:center;justify-content:center;padding:14px 12px 8px}.pn-tiles.sm .pn-tile .art img{height:84px}.pn-tile .art img{height:110px;width:auto;max-width:82%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(59,42,26,.22))}' +
+    '.pn-tile .art .e{font-size:3rem}.pn-tile .cap{background:#FFFDF7;padding:10px 13px 13px;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;border-top:2px solid #EAD8B3}' +
+    '.pn-tile b{font-size:1rem;line-height:1.2;color:var(--ink)}.pn-tile small{color:var(--mute);font-size:.82rem;line-height:1.3;font-weight:600}' +
+    '.pn-tiles.sm{grid-template-columns:repeat(auto-fill,minmax(156px,1fr))}' +
     '@media(prefers-reduced-motion:reduce){.pn-a,.pn-tile{transition:none}}' +
     '</style>';
   var SIDE_CSS = '' +
@@ -300,10 +312,7 @@
     var hello = now.getHours() < 12 ? 'Good morning' : now.getHours() < 17 ? 'Good afternoon' : 'Good evening';
     var sub = finished ? 'Today’s lessons are done. Here is ' + dayName(day) + '.' : tries ? 'No lessons today. Here is ' + dayName(day) + '.' : dayName(now) + ', ' + timed.length + (timed.length === 1 ? ' lesson' : ' lessons');
     var html = CSS + '<div class="pn"><div class="pn-top"><div><h1>' + esc(hello) + '</h1><div class="sub">' + esc(sub) + '</div></div>' +
-      '<button type="button" class="pn-a s p" onclick="PlatformNav.go(\'games\')">🎮 All Games</button>' +
-      '<button type="button" class="pn-a s v" onclick="PlatformNav.go(\'home\')">🏝️ 3D Island</button>' +
-      '<button type="button" class="pn-a s" onclick="PlatformNav.search()">🔍 Search</button>' +
-      '<button type="button" class="pn-a s" onclick="PlatformNav.go(\'calendar\')">📅 Whole week</button></div>';
+      '<button type="button" class="pn-wkbtn" onclick="PlatformNav.go(\'calendar\')"><img src="platform-art/dock/more/week-plan.webp" alt="" decoding="async" draggable="false"><span>Week Plan</span></button></div>';
     if (timed.length > 1) {
       html += '<div class="pn-rib" aria-label="Lessons in order">' + timed.map(function (e, k) {
         var done = !tries && mins(e.time) + 40 <= nowM;
@@ -323,22 +332,29 @@
     if (timed.length) {
       html += '<div class="pn-card" id="pn-list"><h2 class="pn-h">' + esc(label) + '</h2>' + timed.map(function (e, k) {
         var done = !tries && mins(e.time) + 40 <= nowM;
+        var curBadge = e === cur ? '<span class="pn-now-tag">' + (curIsNow ? '● Live now' : '▶ Up next') + '</span>' : '';
         return '<div class="pn-row' + (done ? ' done' : '') + (e === cur ? ' on' : '') + '" id="pn-l' + k + '"><span class="pn-t">' + esc(e.time) + '</span>' +
           '<span class="pn-pill">' + esc(e.classId ? shortCls(e.classId) : '—') + '</span><span class="tx" title="' + esc(e.title || '') + '">' + (TYPE_ICON[e.type] || '📖') + ' ' + esc(splitTitle(e.title).main) + '</span>' +
-          (e === cur ? '' : '<span class="bt">' + actions(e, false) + '</span>') + '</div>';
+          '<span class="bt">' + (e === cur ? curBadge : actions(e, false)) + '</span></div>';
       }).join('') +
       notes.map(function (e) { return '<div class="pn-note">' + (TYPE_ICON[e.type] || '📌') + ' ' + esc(e.title) + '</div>'; }).join('') +
       birthdaysOn(day).map(function (e) { return '<div class="pn-note">🎂 ' + esc(e.title) + '</div>'; }).join('') + '</div>';
     }
-    html += '<h2 class="pn-sec">Open</h2><div class="pn-tiles sm">' +
-      tile('m_home.webp', '3D Island', 'Castle, theatre, market, games', "PlatformNav.go('home')") +
+    html += '<h2 class="pn-sec">Quick Open</h2><div class="pn-tiles sm">' +
+      tile('platform-art/dock/island.webp', 'Class Island', 'Castle, theatre, market, games', "PlatformNav.go('home')") +
       tile('platform-art/dock/tools/class-board.webp', 'Class Board', 'Points, timer, shop', "PlatformNav.go('board')") +
-      tile('m_lesson.webp', 'Library', 'Lessons and games', "PlatformNav.go('library')") +
+      tile('platform-art/dock/more/library.webp', 'Library', 'Lessons and games', "PlatformNav.go('library')") +
       tile('platform-art/dock/tools/smart-board.webp', 'Smart Board', 'Write, cards, pictures', "PlatformNav.go('smartboard')") +
       tile('platform-art/dock/tools/magic-book.webp', 'Magic Book', 'Grade ' + activeGrade() + ', Unit 5', "PlatformNav.go('book')") +
       tile('platform-art/dock/tools/game-maker.webp', 'Game Maker', 'A game from any words', "PlatformNav.go('gm')") +
       '</div></div>';
     c.innerHTML = html;
+    try {
+      var onSt = c.querySelector('.pn-st.on');
+      if (onSt && onSt.parentNode && onSt.parentNode.scrollWidth > onSt.parentNode.clientWidth) {
+        onSt.parentNode.scrollLeft = Math.max(0, onSt.offsetLeft - (onSt.parentNode.clientWidth / 2) + (onSt.offsetWidth / 2));
+      }
+    } catch (e) { /* ignore */ }
   }
 
   /* ---------------------------------------------------------------- 3D Island Home (Front Door) */
@@ -460,11 +476,11 @@
   function openSearch(q) {
     closeSearch(); srch.idx = index();
     var o = document.createElement('div'); o.id = 'pn-search';
-    o.style.cssText = 'position:fixed;inset:0;z-index:100050;background:rgba(43,29,64,.42);backdrop-filter:blur(5px);display:flex;justify-content:center;align-items:flex-start;padding:8vh 12px 12px';
-    o.innerHTML = '<div style="width:min(720px,100%);background:#ffffff;border:4px solid #4f9dff;border-radius:24px;box-shadow:0 28px 70px rgba(43,29,64,.35);overflow:hidden;color:#2b1d40;font-family:inherit">' +
-      '<div style="display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:2px solid #e6f0ff;background:#fffdf8"><span style="font-size:1.4rem">🔍</span>' +
-      '<input id="pn-q" type="search" autocomplete="off" placeholder="Find a lesson, game, plan, book page, pupil or tool…" style="flex:1;background:transparent;border:0;outline:0;color:#2b1d40;font:800 1.08rem inherit">' +
-      '<button type="button" data-x style="background:#fff8ec;border:2px solid #ead9bf;border-bottom:4px solid #d1b68e;color:#2b1d40;border-radius:10px;padding:4px 10px;cursor:pointer;font-weight:800">✕</button></div>' +
+    o.style.cssText = 'position:fixed;inset:0;z-index:100050;background:rgba(15,82,87,.44);backdrop-filter:blur(5px);display:flex;justify-content:center;align-items:flex-start;padding:8vh 12px 12px';
+    o.innerHTML = '<div style="width:min(720px,100%);background:#FFF8E8;border:4px solid #C99A3B;border-radius:24px;box-shadow:0 28px 70px rgba(59,42,26,.42);overflow:hidden;color:#3B2A1A;font-family:inherit">' +
+      '<div style="display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:2px solid #DCC596;background:#F3E2C0"><span style="font-size:1.4rem">🔍</span>' +
+      '<input id="pn-q" type="search" autocomplete="off" placeholder="Find a lesson, game, plan, book page, pupil or tool…" style="flex:1;background:transparent;border:0;outline:0;color:#3B2A1A;font:800 1.08rem inherit">' +
+      '<button type="button" data-x style="background:#FFF8E8;border:2px solid #C99A3B;border-bottom:4px solid #9E6B18;color:#3B2A1A;border-radius:10px;padding:5px 11px;cursor:pointer;font-weight:800">✕</button></div>' +
       '<div id="pn-res" style="max-height:62vh;overflow:auto;padding:6px 8px 10px"></div></div>';
     document.body.appendChild(o); srch.el = o;
     o.addEventListener('click', function (e) { if (e.target === o || e.target.hasAttribute('data-x')) closeSearch(); });
@@ -489,12 +505,12 @@
     var groups = {}, order = [];
     res.forEach(function (r, i) { r._i = i; if (!groups[r.k]) { groups[r.k] = []; order.push(r.k); } groups[r.k].push(r); });
     box.innerHTML = res.length ? order.map(function (k) {
-      return '<div style="font-size:.82rem;font-weight:800;color:#68537d;padding:12px 10px 4px">' + esc(k) + '</div>' + groups[k].map(function (r) {
-        return '<button type="button" class="pn-r" data-i="' + r._i + '" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:12px;border:0;background:transparent;color:#2b1d40;cursor:pointer;font:inherit">' +
-          '<span style="font-size:1.25rem;width:28px;text-align:center">' + r.icon + '</span><span style="flex:1;min-width:0"><b style="display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.t) + '</b>' +
-          (r.s ? '<small style="color:#68537d">' + esc(r.s) + '</small>' : '') + '</span></button>';
+      return '<div style="font-size:.82rem;font-weight:800;color:#7A6248;text-transform:uppercase;letter-spacing:.04em;padding:12px 10px 4px">' + esc(k) + '</div>' + groups[k].map(function (r) {
+        return '<button type="button" class="pn-r" data-i="' + r._i + '" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:12px;border:0;background:transparent;color:#3B2A1A;cursor:pointer;font:inherit">' +
+          '<span style="font-size:1.25rem;width:28px;text-align:center">' + r.icon + '</span><span style="flex:1;min-width:0"><b style="display:block;font-size:.96rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.t) + '</b>' +
+          (r.s ? '<small style="color:#7A6248">' + esc(r.s) + '</small>' : '') + '</span></button>';
       }).join('');
-    }).join('') : '<div style="padding:24px;text-align:center;color:#68537d">Nothing found. Try one word, for example <b>time</b>, <b>noise</b> or a pupil’s name.</div>';
+    }).join('') : '<div style="padding:24px;text-align:center;color:#7A6248">Nothing found. Try one word, for example <b>time</b>, <b>noise</b> or a pupil’s name.</div>';
     [].forEach.call(box.querySelectorAll('.pn-r'), function (b) {
       b.addEventListener('click', function () { pickResult(+b.getAttribute('data-i')); });
       b.addEventListener('mousemove', function () { if (srch.sel !== +b.getAttribute('data-i')) { srch.sel = +b.getAttribute('data-i'); paintSel(); } });
@@ -504,7 +520,7 @@
   function paintSel() {
     if (!srch.el) return;
     [].forEach.call(srch.el.querySelectorAll('.pn-r'), function (b) {
-      var on = +b.getAttribute('data-i') === srch.sel; b.style.background = on ? '#eef6ff' : 'transparent';
+      var on = +b.getAttribute('data-i') === srch.sel; b.style.background = on ? '#FBEBCE' : 'transparent';
       if (on && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' });
     });
   }
