@@ -42,14 +42,19 @@
     // The cloud copy (shared with the Classroom Store save) is the truth; this browser only keeps a fallback.
     try { var cg = root.ClassroomStore && root.ClassroomStore.getBoardGoal(cls.id); if (cg && cg.target) return cg; } catch (e) { /* use fallback */ }
     try { var g = JSON.parse(localStorage.getItem(goalKey(cls))); if (g && g.target) return g; } catch (e) { /* none saved */ }
-    return { label: '10 coins for everyone!', target: 300, since: new Date().setHours(0, 0, 0, 0), daily: true, bonus: 10 };
+    return { label: 'Extra play time', target: 500, since: new Date().setHours(0, 0, 0, 0), daily: true, bonus: 0 };
   }
-  // daily = the bar starts again every morning; bonus = coins every pupil here gets when the bar is full (default 10)
+  // daily = the bar starts again every morning; bonus = optional coins (Season 2 default: 0, privilege/party only)
   function isDaily(g) { return g.daily !== false; }
-  function bonusOf(g) { return g.bonus == null ? 10 : (Number(g.bonus) || 0); }
+  function bonusOf(g) { return g.bonus == null ? 0 : (Number(g.bonus) || 0); }
   function todayKey() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function goalLockKey(cls, g) { return 'eaa_goal_paid_' + (cls ? cls.id : 'x') + '_' + (isDaily(g) ? todayKey() : String(g.since || 0)); }
   function isWon(g) { return isDaily(g) ? g.wonDay === todayKey() : !!g.reachedAt; }
-  function isPaid(g) { return isDaily(g) ? g.paidDay === todayKey() : !!g.bonusPaid; }
+  function isPaid(g) {
+    if (isDaily(g) ? g.paidDay === todayKey() : !!g.bonusPaid) return true;
+    try { if (viewCls && localStorage.getItem(goalLockKey(viewCls, g)) === '1') return true; } catch (e) {}
+    return false;
+  }
   function saveGoal(cls, g) {
     try { localStorage.setItem(goalKey(cls), JSON.stringify(g)); } catch (e) { /* private mode */ }
     try { if (root.ClassroomStore) root.ClassroomStore.setBoardGoal(cls.id, g); } catch (e) { /* local copy still saved */ }
@@ -464,7 +469,7 @@ function ensureCss() {
   }
 
   var viewCls = null;
-  function paintGoal() {
+  function paintGoal(visualOnly) {
     var g = loadGoal(viewCls), got = goalProgress(viewCls, g), pct = Math.min(100, Math.round(got / g.target * 100));
     var el = document.getElementById('cb-goal'); if (!el) return;
     el.querySelector('i').style.width = pct + '%';
@@ -472,7 +477,7 @@ function ensureCss() {
     el.querySelector('.r').textContent = pct >= 100 ? '🎉 ' + what + ' unlocked! Tap to celebrate' : pct + '% · ' + what;
     el.querySelector('.l').textContent = '🎯 ' + (isDaily(g) ? 'Today\u2019s goal ' : 'Class goal ') + Math.min(got, g.target) + ' / ' + g.target + ' XP';
     el.classList.toggle('won', pct >= 100);
-    if (pct >= 100 && !isWon(g)) {
+    if (!visualOnly && pct >= 100 && !isWon(g)) {
       g.reachedAt = Date.now(); if (isDaily(g)) g.wonDay = todayKey();
       g.history = (g.history || []).concat([{ label: g.label, target: g.target, reachedAt: g.reachedAt }]).slice(-30);
       var n = bn && !isPaid(g) ? payBonus(g) : null;
@@ -480,19 +485,29 @@ function ensureCss() {
     }
   }
 
-  var PRIZES = [['🪙', '10 coins for everyone!'], ['🍕', 'Pizza party!'], ['🎬', '10-minute movie'], ['🎮', 'Game day'], ['🎧', 'Class DJ for 5 minutes'], ['⚽', 'Extra play time'], ['🎨', 'Drawing time'], ['🧁', 'Snack party'], ['🎟️', 'No-homework day']];
+  var PRIZES = [['⚽', 'Extra play time'], ['🍕', 'Pizza party!'], ['🎬', '10-minute movie'], ['🎮', 'Game day'], ['🎧', 'Class DJ for 5 minutes'], ['🎨', 'Drawing time'], ['🧁', 'Snack party'], ['🎟️', 'No-homework day']];
   function confettiBurst() {
     var w = document.createElement('div'), em = ['🎉', '⭐', '🍕', '🌟', '✨', '🎊', '🏆']; w.className = 'cb-conf';
     for (var k = 0; k < 60; k++) { var i = document.createElement('i'); i.textContent = em[k % em.length]; i.style.left = (Math.random() * 98) + '%'; i.style.fontSize = (2 + Math.random() * 2.6) + 'rem'; i.style.animationDelay = (Math.random() * 1.2) + 's'; w.appendChild(i); }
     document.body.appendChild(w); setTimeout(function () { w.remove(); }, 4200);
   }
-  /** Give the bonus coins to every pupil who is here (not marked away). Returns how many got them. */
+  /** Give the bonus coins to every pupil who is here (not marked away). Guarded against double-payment across cloud pulls/devices. */
   function payBonus(g) {
-    var bonus = bonusOf(g), n = 0; if (!bonus) return 0;
-    S().getStudentsByClass(viewCls.id).filter(function (s) { return !absent[s.id]; }).forEach(function (s) {
-      try { if (root.ClassroomStore && root.ClassroomStore.grant) { var r = root.ClassroomStore.grant(s.id, bonus, 'Class goal reached: ' + g.label); if (r && r.success) n++; } } catch (e) { /* skip */ }
-    });
+    var bonus = bonusOf(g), n = 0; if (!bonus || isPaid(g)) return 0;
+    // Set synchronous local lock BEFORE issuing any grants so concurrent cloud.pull() or rapid taps can never double-pay.
     if (isDaily(g)) g.paidDay = todayKey(); else g.bonusPaid = true;
+    try { if (viewCls) localStorage.setItem(goalLockKey(viewCls, g), '1'); } catch (e) {}
+    var dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+    var sinceTs = isDaily(g) ? dayStart.getTime() : (g.since || 0);
+    S().getStudentsByClass(viewCls.id).filter(function (s) { return !absent[s.id]; }).forEach(function (s) {
+      try {
+        if (root.ClassroomStore && root.ClassroomStore.hasGrant && root.ClassroomStore.hasGrant(s.id, 'Class goal reached:', sinceTs)) return;
+        if (root.ClassroomStore && root.ClassroomStore.grant) {
+          var r = root.ClassroomStore.grant(s.id, bonus, 'Class goal reached: ' + g.label);
+          if (r && r.success) n++;
+        }
+      } catch (e) { /* skip */ }
+    });
     g.lastPaid = n;
     try { root.classSoundboard && root.classSoundboard.playCoinReward && root.classSoundboard.playCoinReward(); } catch (e) { /* optional */ }
     return n;
@@ -742,8 +757,8 @@ function render(container) {
           '<button onclick="switchView(\'today\')" title="Exit the board" style="grid-column:1/-1">✕ Exit Class Board</button>' +
         '</div></div></div></div>';
     paintGoal(); paintClock(); paintHat();
-    // pull the newest goal from the cloud, then redraw the bar
-    try { if (root.ClassroomStore && root.ClassroomStore.cloud) root.ClassroomStore.cloud.pull().then(function () { paintGoal(); }); } catch (e) { /* offline */ }
+    // pull the newest goal from the cloud, then redraw the bar visually only (never re-trigger bonus payment on background pull)
+    try { if (root.ClassroomStore && root.ClassroomStore.cloud) root.ClassroomStore.cloud.pull().then(function () { paintGoal(true); }); } catch (e) { /* offline */ }
   }
 
   function paintTeamScores() {
