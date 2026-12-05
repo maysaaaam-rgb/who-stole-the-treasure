@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#ff9e64">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%232b1d40'/%3E%3Ccircle cx='32' cy='34' r='22' fill='%23ffb320' opacity='0.28'/%3E%3Cpath d='M24 18h16l3 6H21l3-6z' fill='%23d98d0b'/%3E%3Crect x='22' y='24' width='20' height='22' rx='6' fill='%23ffe07a' stroke='%23d98d0b' stroke-width='3'/%3E%3Crect x='20' y='46' width='24' height='6' rx='3' fill='%23d98d0b'/%3E%3Ccircle cx='32' cy='35' r='5' fill='%23fff8d6'/%3E%3C/svg%3E">
+  <title>Lantern Island · Golden-Hour Adventure</title>
+  <link rel="stylesheet" href="css/games.css">
+  <link rel="stylesheet" href="css/chapter1.css">
+  <link rel="stylesheet" href="css/bright.css">
+  <link rel="stylesheet" href="lantern/css/lantern.css?v=20261205m3">
+</head>
+<body>
+  <canvas id="lantern-canvas" aria-label="Lantern Island 3D Golden-Hour Island"></canvas>
+
+  <!-- Gentle Loading Veil with Lantern Island Logo & Progress Bar -->
+  <div id="ln-load" role="status" aria-live="polite">
+    <div class="ln-load-card">
+      <img class="ln-logo-img" src="lantern/art/logo-lantern-island.webp" alt="Lantern Island" decoding="async">
+      <div class="ln-load-track" aria-hidden="true"><div class="ln-load-fill" id="ln-load-fill" style="width:12%"></div></div>
+      <p class="ln-load-sub" id="ln-load-sub">Lighting the path to the Lantern Tree…</p>
+    </div>
+  </div>
+
+  <!-- Clean Minimal Top-Left HUD: Menu + ONLY Lanterns & Map Pieces -->
+  <div id="ln-top-left" role="toolbar" aria-label="Island Status">
+    <button type="button" id="ln-menu-btn" class="ln-pill-btn ln-menu-pill" aria-label="Open Main Menu, Story, Avatars and Shop" title="Main Menu">
+      <span aria-hidden="true">🏠</span>
+      <span>Menu</span>
+    </button>
+    <button type="button" id="ln-progress" class="ln-pill-btn ln-status-bar" aria-label="Walk to next mission objective" title="Walk to next lantern">
+      <span class="ln-stat-item" title="Lanterns"><span aria-hidden="true">🏮</span><span id="ln-progress-text">0 / 10</span></span>
+      <span class="ln-stat-sep" aria-hidden="true">·</span>
+      <span class="ln-stat-item" title="Map Pieces"><span aria-hidden="true">🗺️</span><span id="ln-maps-text">0 / 5</span></span>
+    </button>
+  </div>
+
+  <!-- Top-Center Story Mission Banner (Click to follow glowing trail!) -->
+  <button type="button" id="ln-mission-bar" class="ln-mission-bar" title="Click to walk to your next mission step">
+    <span class="ln-mission-dot" aria-hidden="true">✨</span>
+    <span id="ln-mission-text">Meet the Keeper on the beach! (🏮 0 / 10)</span>
+  </button>
+
+  <!-- Minimal Top-Right HUD (Sound + Fullscreen — flying & energy bar removed per IDENTITY.md) -->
+  <div id="ln-hud" role="toolbar" aria-label="Controls">
+    <button type="button" class="ln-icon-btn" id="ln-mute-btn" aria-label="Sound On or Off" aria-pressed="false" title="Sound On / Off">🔊</button>
+    <button type="button" class="ln-icon-btn" id="ln-fs-btn" aria-label="Full Screen" aria-pressed="false" title="Full Screen">⛶</button>
+  </div>
+
+  <!-- Friendly Toast Notification (for story hints / ring bonus / energy recharge) -->
+  <div id="ln-toast" class="ln-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Subtle Bottom-Left Stand-In Indicator (shown only when Keeper is a stand-in) -->
+  <div id="ln-standin" hidden>STAND-IN</div>
+
+  <!-- Bottom-Left Virtual Touch Joystick + Live Adventure Minimap Radar -->
+  <div id="ln-joy" class="ln-joy" aria-label="Move Joystick" role="application"><div id="ln-joy-knob" class="ln-joy-knob"></div></div>
+  <div id="ln-minimap-wrap" class="ln-minimap-wrap" aria-label="Island Radar Map" title="Island Radar">
+    <canvas id="ln-minimap" width="112" height="112"></canvas>
+    <span class="ln-minimap-n" aria-hidden="true">N</span>
+  </div>
+
+  <!-- Contextual Prompt Button (appears near Hidden Treasure Mounds or Story Campfire!) -->
+  <button type="button" id="ln-context-btn" class="ln-btn ln-btn-yellow ln-context-btn" hidden>⛏️ Dig Treasure!</button>
+
+  <!-- Floating Bouncy Coin Reward Popup Container -->
+  <div id="ln-popups" class="ln-popups" aria-hidden="true"></div>
+
+  <!-- Bottom-Right PUBG-Style Tactile Action Pad (Run / Jump / Crouch) -->
+  <div id="ln-action-pad" role="toolbar" aria-label="Movement Actions">
+    <button type="button" class="ln-act-btn ln-act-run" id="ln-run-btn" aria-label="Sprint Run" aria-pressed="false" title="Sprint (Shift)">🏃</button>
+    <button type="button" class="ln-act-btn ln-act-jump" id="ln-jump-btn" aria-label="Jump" title="Jump (J)">⬆️</button>
+    <button type="button" class="ln-act-btn ln-act-crouch" id="ln-crouch-btn" aria-label="Crouch" aria-pressed="false" title="Crouch (C)">⬇️</button>
+  </div>
+
+  <!-- Keeper & Lantern Clue Bubble (Bottom-Center, Visual Media Stage + Tactile Picture Cards) -->
+  <div id="ln-dialog" role="dialog" aria-modal="false" aria-labelledby="ln-dialog-speaker" aria-describedby="ln-dialog-text" aria-hidden="true">
+    <div class="ln-dialog-head">
+      <span class="ln-dialog-speaker" id="ln-dialog-speaker">🏮 The Keeper</span>
+      <span class="ln-dialog-unit" id="ln-dialog-unit" hidden></span>
+    </div>
+    <div class="ln-media-stage" id="ln-media-stage" hidden>
+      <img class="ln-media-bg" id="ln-media-bg" src="" alt="" decoding="async">
+      <div class="ln-media-vignette" aria-hidden="true"></div>
+      <div class="ln-media-sparkles" aria-hidden="true">
+        <span class="ln-spark s1">✨</span>
+        <span class="ln-spark s2">⭐</span>
+        <span class="ln-spark s3">✨</span>
+        <span class="ln-spark s4">🌟</span>
+      </div>
+      <div class="ln-media-actor-wrap" id="ln-media-actor-wrap">
+        <img class="ln-media-actor" id="ln-media-actor" src="" alt="" decoding="async">
+      </div>
+      <div class="ln-media-wave" id="ln-media-wave" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <span class="ln-media-badge" id="ln-media-badge">✨ Magic Clue</span>
+    </div>
+    <p class="ln-dialog-text" id="ln-dialog-text">Hello, little explorer! Welcome to Lantern Island. Can you help me light the lanterns?</p>
+    <div class="ln-choices" id="ln-choices" hidden></div>
+    <p class="ln-feedback" id="ln-feedback" hidden></p>
+    <div class="ln-speak-panel" id="ln-speak-panel" hidden>
+      <div class="ln-speak-prompt" id="ln-speak-prompt">🎤 Say it out loud to make the lantern glow brighter!</div>
+      <div class="ln-speak-btns">
+        <button type="button" class="ln-btn ln-btn-yellow" id="ln-mic-btn">🎤 Speak Now</button>
+        <button type="button" class="ln-btn ln-btn-green" id="ln-said-btn">🗣️ I said it!</button>
+        <button type="button" class="ln-btn ln-btn-blue" id="ln-speak-skip" hidden>Skip →</button>
+      </div>
+    </div>
+    <div class="ln-dialog-actions">
+      <button type="button" class="ln-btn ln-btn-blue" id="ln-listen-btn">🔊 Listen again</button>
+      <button type="button" class="ln-btn ln-btn-green" id="ln-ok-btn">OK!</button>
+    </div>
+  </div>
+
+  <!-- Friendly Bright WebGL Fallback Card -->
+  <div id="ln-fallback" role="alert" hidden>
+    <div class="ln-fallback-card">
+      <div class="ln-fallback-icon" aria-hidden="true">🏮</div>
+      <h1 class="ln-fallback-title">Lantern Island</h1>
+      <p class="ln-fallback-text">This device could not open the 3D dusk beach right now. Let's go back to the island map!</p>
+      <a class="ln-btn ln-btn-green ln-fallback-link" id="ln-fallback-link" href="../index.html#home">← Island</a>
+    </div>
+  </div>
+
+  <!-- Bright Adventure-Park Main Menu (Play · Avatars · Shop) over Live 3D Park -->
+  <div id="ln-menu" role="dialog" aria-modal="true" aria-label="Lantern Island Main Menu" aria-hidden="true">
+    <div class="ln-menu-panel">
+      <div class="ln-menu-header">
+        <div class="ln-menu-brand">
+          <span class="ln-menu-logo" aria-hidden="true">🏮</span>
+          <div>
+            <h2 class="ln-menu-title">Lantern Island</h2>
+            <p class="ln-menu-sub" id="ln-menu-progress">0 / 10 Lanterns Glowing</p>
+          </div>
+        </div>
+        <div class="ln-menu-header-right">
+          <div class="ln-coins-pill ln-coins-pill-lg">
+            <span aria-hidden="true">🪙</span>
+            <span id="ln-menu-coins">120</span>
+          </div>
+          <button type="button" class="ln-icon-btn ln-menu-close" id="ln-menu-close-btn" aria-label="Close Menu">✕</button>
+        </div>
+      </div>
+
+      <div class="ln-menu-tabs" role="tablist" aria-label="Main Menu Tabs">
+        <button type="button" class="ln-tab-btn active" role="tab" aria-selected="true" data-ln-tab="play">▶ Play</button>
+        <button type="button" class="ln-tab-btn" role="tab" aria-selected="false" data-ln-tab="story">📖 Story</button>
+        <button type="button" class="ln-tab-btn" role="tab" aria-selected="false" data-ln-tab="avatars">🧑‍🚀 Avatars</button>
+        <button type="button" class="ln-tab-btn" role="tab" aria-selected="false" data-ln-tab="shop">🛍️ Shop</button>
+      </div>
+
+      <!-- Tab 1: Play -->
+      <div class="ln-tab-panel" data-ln-panel="play">
+        <div class="ln-play-hero">
+          <img class="ln-logo-img ln-logo-menu" src="lantern/art/logo-lantern-island.webp" alt="Lantern Island" decoding="async">
+          <p class="ln-play-tagline">Follow the golden loop path, master 10 English lanterns to light the giant Lantern Tree, and collect all 5 Map Pieces to reveal Treasure Island!</p>
+          <div class="ln-menu-stats-row" aria-label="Island Collectibles">
+            <span class="ln-menu-stat-chip">🪙 Coins: <strong id="ln-coins-text">120</strong></span>
+            <span class="ln-menu-stat-chip">🧭 Path: <strong>East First</strong></span>
+          </div>
+          <div class="ln-grade-switch" id="ln-grade-switch" role="group" aria-label="Choose Grade">
+            <button type="button" class="ln-grade-btn" data-ln-grade="3">Grade 3 · Let's Go Back</button>
+            <button type="button" class="ln-grade-btn" data-ln-grade="4">Grade 4 · Make Some Noise</button>
+          </div>
+          <div class="ln-controls-strip">
+            <span class="ln-ctrl-chip">🧭 Tap / Joystick / WASD</span>
+            <span class="ln-ctrl-chip">🖱️ Drag Camera</span>
+            <span class="ln-ctrl-chip">🏃 Shift Run</span>
+            <span class="ln-ctrl-chip">⬆️ J Jump</span>
+          </div>
+          <div class="ln-settings-box" id="ln-settings-box" aria-label="Comfort and Accessibility Settings">
+            <label class="ln-set-row">
+              <span>🔊 Volume</span>
+              <input type="range" id="ln-set-vol" min="0" max="100" value="85" aria-label="Sound Volume">
+              <strong id="ln-set-vol-val">85%</strong>
+            </label>
+            <div class="ln-set-toggles">
+              <button type="button" class="ln-set-pill active" id="ln-set-music" aria-pressed="true">🎵 Music: On</button>
+              <button type="button" class="ln-set-pill" id="ln-set-motion" aria-pressed="false">✨ Reduce Motion</button>
+              <button type="button" class="ln-set-pill" id="ln-set-bigtext" aria-pressed="false">🔠 Bigger Text</button>
+            </div>
+          </div>
+          <div class="ln-play-actions">
+            <a class="ln-btn ln-btn-parchment" id="ln-menu-back-btn" href="../index.html#home">← Island</a>
+            <button type="button" class="ln-btn ln-btn-blue" id="ln-menu-plaza-btn">🏕️ Camp Plaza</button>
+            <button type="button" class="ln-btn ln-btn-blue" id="ln-menu-ch2-btn">⛵ Chapter 2</button>
+            <button type="button" class="ln-btn ln-btn-green ln-play-cta" id="ln-menu-play-btn">▶ Start Exploring!</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Interactive Illustrated Story & Explanation Book -->
+      <div class="ln-tab-panel" data-ln-panel="story" hidden>
+        <div class="ln-story-card" id="ln-story-card">
+          <div class="ln-story-head">
+            <span class="ln-dialog-unit" id="ln-story-unit">Unit 5</span>
+            <span class="ln-story-counter" id="ln-story-counter">Page 1 / 5</span>
+          </div>
+          <div class="ln-media-stage ln-story-stage">
+            <img class="ln-media-bg" id="ln-story-bg" src="" alt="" decoding="async">
+            <div class="ln-media-vignette" aria-hidden="true"></div>
+            <div class="ln-media-actor-wrap motion-float">
+              <img class="ln-media-actor" id="ln-story-actor" src="" alt="" decoding="async">
+            </div>
+            <span class="ln-media-badge" id="ln-story-word">a knight</span>
+          </div>
+          <p class="ln-story-text" id="ln-story-text"></p>
+          <p class="ln-story-tip" id="ln-story-tip"></p>
+          <div class="ln-story-nav">
+            <button type="button" class="ln-btn ln-btn-blue" id="ln-story-prev">← Back</button>
+            <button type="button" class="ln-btn ln-btn-yellow" id="ln-story-listen">🔊 Listen</button>
+            <button type="button" class="ln-btn ln-btn-green" id="ln-story-next">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Avatars -->
+      <div class="ln-tab-panel" data-ln-panel="avatars" hidden>
+        <h3 class="ln-section-label">Choose Your Explorer (Updates Live in 3D!)</h3>
+        <div class="ln-avatar-gender-grid" id="ln-avatar-gender-grid"></div>
+        <h3 class="ln-section-label">Choose Your Team Colour</h3>
+        <div class="ln-avatar-team-grid" id="ln-avatar-team-grid"></div>
+      </div>
+
+      <!-- Tab 3: Shop -->
+      <div class="ln-tab-panel" data-ln-panel="shop" hidden>
+        <h3 class="ln-section-label">3D Hats, Gear, Parrot Companion &amp; Magical Auras</h3>
+        <div class="ln-shop-grid" id="ln-shop-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chapter 1 Finale Overlay: 5 Map Pieces Fly Together -> Treasure Island Map -> Badge Card -->
+  <div id="ln-finale" class="ln-finale" role="dialog" aria-modal="true" aria-label="Chapter 1 Finale" aria-hidden="true">
+    <div class="ln-finale-card">
+      <div class="ln-finale-map-stage" id="ln-finale-map-stage">
+        <img class="ln-finale-map-img" src="art/bg_island.webp" alt="Assembled Treasure Island Map" decoding="async">
+        <div class="ln-map-piece mp1">🗺️ #1 Benbow</div>
+        <div class="ln-map-piece mp2">🗺️ #2 Silver</div>
+        <div class="ln-map-piece mp3">🗺️ #3 Billy</div>
+        <div class="ln-map-piece mp4">🗺️ #4 Flint</div>
+        <div class="ln-map-piece mp5">🗺️ #5 Keeper</div>
+        <div class="ln-finale-burst" aria-hidden="true">✨ TREASURE ISLAND MAP COMPLETE! ✨</div>
+      </div>
+      <div class="ln-finale-badge" id="ln-finale-badge">
+        <div class="ln-badge-medal" aria-hidden="true">🏅</div>
+        <h2 class="ln-finale-title">Chapter 1 Complete!</h2>
+        <p class="ln-finale-sub">All 5 Map Pieces assembled &amp; the Lighthouse shines bright! You earned the <strong>Lantern Island Explorer Badge</strong>!</p>
+        <div class="ln-finale-actions">
+          <button type="button" class="ln-btn ln-btn-blue" id="ln-finale-stay">Keep Exploring</button>
+          <button type="button" class="ln-btn ln-btn-green" id="ln-finale-replay">Play again 🔁</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rowing-Boat Chapter Crossing Overlay (4–6s, tap anywhere to skip) -->
+  <div id="ln-crossing" class="ln-crossing" role="dialog" aria-modal="true" hidden>
+    <div class="ln-cross-card">
+      <div class="ln-cross-boat" aria-hidden="true">🚣⛵</div>
+      <div class="ln-cross-waves" aria-hidden="true">🌊🌊🌊🌊🌊</div>
+      <h2 id="ln-cross-title">Sailing to Compass Cove…</h2>
+      <p id="ln-cross-sub">Rowing across the golden-hour sea to Chapter 2: The Stone Compass Tower!</p>
+      <span class="ln-sf-skip">✨ Tap anywhere to skip →</span>
+    </div>
+  </div>
+
+  <!-- Soft White-Gold Glow Transition Veil & Cinematic Reveal Skip Hint -->
+  <div id="ln-veil" class="ln-veil" aria-hidden="true"></div>
+  <button type="button" id="ln-cinematic-skip" class="ln-cinematic-skip" hidden>✨ Tap anywhere to skip</button>
+
+  <!-- Chapter 1 Mini-Game Modal Root -->
+  <div id="isl-modal-root"></div>
+
+  <!-- Local Vendor Three.js (ZERO CDNs, ZERO ES Modules) -->
+  <script src="../game-maker/js/vendor/three.min.js"></script>
+  <script src="../game-maker/js/vendor/GLTFLoader.js"></script>
+  <script src="../game-maker/js/vendor/BufferGeometryUtils.js"></script>
+
+  <!-- Chapter 1 Engine & Mini-Games with Unit 5 Content (untouched files) -->
+  <script src="../js/voice.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/core/audio.js"></script>
+  <script src="js/core/progress.js"></script>
+  <script src="js/core/feedback.js"></script>
+  <script src="js/minigames/listenTap.js"></script>
+  <script src="js/minigames/dragMatch.js"></script>
+  <script src="js/minigames/wordOrder.js"></script>
+  <script src="js/minigames/flintSays.js"></script>
+  <script src="js/minigames/countTap.js"></script>
+  <script src="js/minigames/dialLock.js"></script>
+  <script src="js/minigames/wheelOrder.js"></script>
+  <script src="js/minigames/telescopeSpot.js"></script>
+  <script src="js/chapter1/content-u5-g3.js"></script>
+  <script src="js/chapter1/content-u5-g4.js"></script>
+  <script src="js/chapter1/chapter1.js"></script>
+
+  <!-- Lantern Island Modules -->
+  <script src="lantern/js/chapters/ch1.js?v=id2"></script>
+  <script src="lantern/js/chapters/ch2.js?v=id2"></script>
+  <script src="lantern/js/beach_math.js?v=id2"></script>
+  <script src="lantern/js/world.js?v=id2"></script>
+  <script src="lantern/js/characters.js?v=id1"></script>
+  <script src="lantern/js/walk.js?v=id1"></script>
+  <script src="lantern/js/quest.js?v=id1"></script>
+  <script src="lantern/js/lanterns_ext.js?v=id1"></script>
+  <script src="lantern/js/gameplay.js?v=id1"></script>
+  <script src="lantern/js/expansion.js?v=id1"></script>
+  <script src="lantern/js/ch1_stops.js?v=id1"></script>
+  <script src="lantern/js/sky_fx.js?v=id1"></script>
+  <script src="lantern/js/story_figure.js?v=id1"></script>
+  <script src="lantern/js/spelling.js?v=id1"></script>
+  <script src="lantern/js/lantern_data.js?v=id1"></script>
+  <script src="lantern/js/plaza.js?v=id1"></script>
+  <script src="lantern/js/menu.js?v=id1"></script>
+  <script src="lantern/js/main.js?v=id2"></script>
+</body>
+</html>

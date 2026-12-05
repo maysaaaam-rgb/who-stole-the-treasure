@@ -2319,10 +2319,18 @@
     }
 
     accessBarEl = K.ui.add(K.el('div', 'h3-access-bar'));
+    var gearBtn = K.el('button', 'h3-gear-btn', '🎛️');
+    gearBtn.type = 'button';
+    gearBtn.title = 'Island View & Lesson Controls';
+    gearBtn.setAttribute('aria-expanded', 'false');
+
+    var gearPop = K.el('div', 'h3-gear-pop');
+    gearPop.hidden = true;
+
     focusBtnEl = K.el('button', 'h3-acc-btn focus-btn', '<span>🧠</span><span>Lesson Focus</span>');
     focusBtnEl.type = 'button';
     focusBtnEl.title = '1-Tap Lesson Focus & Interactive Whiteboard';
-    focusBtnEl.onclick = function () { setFocusMode(!focusModeOn); };
+    focusBtnEl.onclick = function () { gearPop.hidden = true; gearBtn.setAttribute('aria-expanded', 'false'); setFocusMode(!focusModeOn); };
 
     hcBtnEl = K.el('button', 'h3-acc-btn hc-btn', '<span>☀️</span><span>Bright Mode</span>');
     hcBtnEl.type = 'button';
@@ -2334,9 +2342,45 @@
     muteBtnEl.title = 'Instant Classroom Mute';
     muteBtnEl.onclick = function () { setMuted(!K.muted); };
 
-    accessBarEl.appendChild(focusBtnEl);
-    accessBarEl.appendChild(hcBtnEl);
-    accessBarEl.appendChild(muteBtnEl);
+    var colBtn = K.el('button', 'h3-acc-btn', '<span>🏛️</span><span>Zoom to Class</span>');
+    colBtn.type = 'button';
+    colBtn.title = 'Zoom to seated students in the Amphitheatre';
+    colBtn.onclick = function () {
+      gearPop.hidden = true; gearBtn.setAttribute('aria-expanded', 'false');
+      if (K) K.sfx('tap');
+      if (window.__home3d && window.__home3d.focusColosseum) window.__home3d.focusColosseum();
+    };
+
+    var namesBtn = K.el('button', 'h3-acc-btn' + (window.__home3dForceNames ? ' on' : ''), '<span>🏷️</span><span>Pupil Names</span>');
+    namesBtn.type = 'button';
+    namesBtn.title = 'Show or hide all student name tags';
+    namesBtn.onclick = function () {
+      if (K) K.sfx('tap');
+      window.__home3dForceNames = !window.__home3dForceNames;
+      namesBtn.classList.toggle('on', !!window.__home3dForceNames);
+    };
+
+    gearPop.appendChild(focusBtnEl);
+    gearPop.appendChild(hcBtnEl);
+    gearPop.appendChild(colBtn);
+    gearPop.appendChild(namesBtn);
+    gearPop.appendChild(muteBtnEl);
+
+    gearBtn.onclick = function (ev) {
+      ev.stopPropagation();
+      gearPop.hidden = !gearPop.hidden;
+      gearBtn.setAttribute('aria-expanded', gearPop.hidden ? 'false' : 'true');
+      namesBtn.classList.toggle('on', !!window.__home3dForceNames);
+    };
+    document.addEventListener('pointerdown', function (ev) {
+      if (!gearPop.hidden && !accessBarEl.contains(ev.target)) {
+        gearPop.hidden = true;
+        gearBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    accessBarEl.appendChild(gearBtn);
+    accessBarEl.appendChild(gearPop);
     syncAccessButtons();
 
     // Expose Phase 2 UI controllers for boot export
@@ -2944,7 +2988,7 @@
       try {
         var q = location.search || '';
         if (/shipweek=0/.test(q)) return;
-        if (!/shipweek=1/.test(q) && new Date() >= new Date(2026, 11, 6)) return;
+        if (!/shipweek=1/.test(q) && new Date() >= new Date(2026, 11, 5)) return;
         if (!ship) return;
         var cands = [[13, 30], [-9, 31], [19, 28], [5, 32], [-15, 31], [24, 30]], spot = null;
         var pb = (LAYOUT.pier && LAYOUT.pier.boat) || [-19.6, 25.2];

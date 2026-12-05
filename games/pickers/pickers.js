@@ -174,6 +174,21 @@
         el('img', { class: 'pk-dragon-img', src: Kit.src(M.img.replace(/^\.\.\//, '')), alt: M.title })
       ]);
       arena.appendChild(dragonWrapEl);
+    } else if (M.id === 'slime') {
+      var slimeStage = el('div', { class: 'pk-slime-stage' }, [
+        el('div', { class: 'pk-slime-pad left' }, [
+          el('span', { class: 'pk-slime-ico', text: '🟢' }),
+          el('strong', { text: 'Speaker 1' }),
+          el('small', { text: 'Ready to clash!' })
+        ]),
+        el('div', { class: 'pk-slime-vs', text: '⚡ VS ⚡' }),
+        el('div', { class: 'pk-slime-pad right' }, [
+          el('span', { class: 'pk-slime-ico', text: '💚' }),
+          el('strong', { text: 'Speaker 2' }),
+          el('small', { text: 'Ready to clash!' })
+        ])
+      ]);
+      arena.appendChild(slimeStage);
     }
     arena.appendChild(spotlightEl);
   }

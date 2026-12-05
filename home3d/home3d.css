@@ -1419,15 +1419,80 @@ html.eaa-docked .topbtns > .ibtn:last-child {
 }
 
 /* Clean desktop spacing so .h3-access-bar sits neatly beside .topbtns (even when Fullscreen ⛶ is present!) */
+/* Clean single-gear island menu (tucks Lesson Focus, Bright Mode, Names, Zoom to Class) */
 .h3-access-bar {
-  right: max(284px, calc(276px + env(safe-area-inset-right)));
+  right: max(172px, calc(168px + env(safe-area-inset-right))) !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
 }
 html.eaa-docked .h3-access-bar {
-  right: max(246px, calc(238px + env(safe-area-inset-right)));
+  right: max(172px, calc(168px + env(safe-area-inset-right))) !important;
+}
+.h3-gear-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid #C99A3B;
+  border-bottom: 4px solid #8A5A1E;
+  background: linear-gradient(180deg, #FFFDF7, #FFE9B8);
+  color: #3B2A1A;
+  font-size: 1.2rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(59, 42, 26, 0.22);
+  transition: transform 0.14s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.h3-gear-btn:active { transform: translateY(3px); border-bottom-width: 2px; }
+.h3-gear-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 196px;
+  padding: 8px;
+  border-radius: 20px;
+  background: rgba(255, 248, 232, 0.98);
+  border: 3px solid #C99A3B;
+  border-bottom: 5px solid #8A5A1E;
+  box-shadow: 0 18px 36px rgba(59, 42, 26, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 95;
+}
+.h3-gear-pop[hidden] { display: none !important; }
+.h3-gear-pop .h3-acc-btn {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 8px 12px;
+  border-radius: 13px;
+  border: 2px solid #E2CCA0;
+  border-bottom: 4px solid #C99A3B;
+  background: #FFFDF7;
+  color: #3B2A1A;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.h3-gear-pop .h3-acc-btn.on,
+.h3-gear-pop .h3-acc-btn.active {
+  background: #1F8A8A;
+  border-color: #46B5B5;
+  border-bottom-color: #0F5257;
+  color: #FFFFFF;
 }
 
-/* Laptops & 125%-scaled 1080p screens (<= 1680px): drop .h3-cls-bar cleanly onto row 2 under Today's goal so 4-digit team scores never crowd Lesson Focus or the balloon */
-@media (max-width: 1680px) {
+/* Keep Class + Team Scores cleanly on Row 1 on laptops >= 1180px, drop cleanly below 1180px */
+@media (max-width: 1680px) and (min-width: 1181px) {
+  .h3-cls-bar {
+    top: max(14px, env(safe-area-inset-top));
+    left: 316px;
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 1180px) {
   .h3-cls-bar {
     top: max(58px, calc(54px + env(safe-area-inset-top)));
     left: max(14px, env(safe-area-inset-left));
@@ -1441,7 +1506,7 @@ html.eaa-docked .h3-access-bar {
 @media (max-width: 980px) {
   .h3-access-bar,
   html.eaa-docked .h3-access-bar {
-    right: max(232px, env(safe-area-inset-right));
+    right: max(164px, env(safe-area-inset-right)) !important;
     top: max(12px, env(safe-area-inset-top));
   }
 }
@@ -1451,9 +1516,6 @@ html.eaa-docked .h3-access-bar {
     top: 52px !important;
     left: 8px !important;
     gap: 4px !important;
-  }
-  .h3-util-group {
-    display: none !important;
   }
   .h3-goal {
     top: max(10px, env(safe-area-inset-top)) !important;
@@ -1471,29 +1533,16 @@ html.eaa-docked .h3-access-bar {
     width: 32px !important;
     height: 6px !important;
   }
-  .h3-access-bar {
+  .h3-access-bar,
+  html.eaa-docked .h3-access-bar {
     top: max(10px, env(safe-area-inset-top)) !important;
     left: auto !important;
     right: 92px !important;
-    padding: 2px 4px !important;
-    gap: 4px !important;
-    border-width: 2px !important;
-    border-bottom-width: 3px !important;
+  }
+  .h3-gear-btn {
+    width: 36px;
     height: 36px;
-    box-sizing: border-box;
-  }
-  .h3-acc-btn {
-    min-height: 28px !important;
-    width: 28px !important;
-    height: 28px !important;
-    padding: 0 !important;
-    justify-content: center !important;
-    border-width: 1.5px !important;
-    border-bottom-width: 2.5px !important;
-    font-size: 0.84rem !important;
-  }
-  .h3-acc-btn span:nth-child(2) {
-    display: none !important;
+    font-size: 1rem;
   }
   .topbtns {
     top: max(10px, env(safe-area-inset-top)) !important;

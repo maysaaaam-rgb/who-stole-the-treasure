@@ -1,0 +1,326 @@
+{
+  "hello little explorer welcome to lantern island follow the glowing trail to the 5 beach lanterns and help me light them": {
+    "file": "lantern/audio/voices/v_9d67c68e79.mp3",
+    "speaker": "keeper"
+  },
+  "hello little explorer welcome to lantern island follow the glowing trail to the 10 beach lanterns and help me light them": {
+    "file": "lantern/audio/voices/v_e3975a0247.mp3",
+    "speaker": "keeper"
+  },
+  "hooray you lit all 5 lanterns look how bright and cosy lantern island glows tonight": {
+    "file": "lantern/audio/voices/v_527c703d20.mp3",
+    "speaker": "keeper"
+  },
+  "hooray you lit all 10 lanterns look how bright and cosy lantern island glows tonight": {
+    "file": "lantern/audio/voices/v_1380e6d4c7.mp3",
+    "speaker": "keeper"
+  },
+  "hooray all five map pieces flew together into the treasure island map chapter one complete": {
+    "file": "lantern/audio/voices/v_237be4a75e.mp3",
+    "speaker": "keeper"
+  },
+  "treasure found a knight": {
+    "file": "lantern/audio/voices/v_9bc0199548.mp3",
+    "speaker": "keeper"
+  },
+  "treasure found a studio": {
+    "file": "lantern/audio/voices/v_db13f673b9.mp3",
+    "speaker": "keeper"
+  },
+  "treasure found a composer": {
+    "file": "lantern/audio/voices/v_06ac123847.mp3",
+    "speaker": "keeper"
+  },
+  "treasure found a pharaoh": {
+    "file": "lantern/audio/voices/v_d1c80cb1d5.mp3",
+    "speaker": "keeper"
+  },
+  "treasure found a chariot": {
+    "file": "lantern/audio/voices/v_8b3bf34ec6.mp3",
+    "speaker": "keeper"
+  },
+  "treasure found a spacecraft": {
+    "file": "lantern/audio/voices/v_bb6fe6cb20.mp3",
+    "speaker": "keeper"
+  },
+  "he lived long ago he wears metal armour and fights with a sword who is he": {
+    "file": "lantern/audio/voices/v_4e73caa29a.mp3",
+    "speaker": "narrator"
+  },
+  "look at page 74 he runs through a castle": {
+    "file": "lantern/audio/voices/v_a8b7dba383.mp3",
+    "speaker": "narrator"
+  },
+  "a knight fights with a sword": {
+    "file": "lantern/audio/voices/v_79eb77dbad.mp3",
+    "speaker": "narrator"
+  },
+  "people make movies and music in this special room what is it": {
+    "file": "lantern/audio/voices/v_1677101b6a.mp3",
+    "speaker": "narrator"
+  },
+  "a foley artist works here with microphones": {
+    "file": "lantern/audio/voices/v_e80de5b995.mp3",
+    "speaker": "narrator"
+  },
+  "the foley artist works in a studio": {
+    "file": "lantern/audio/voices/v_ef44db0706.mp3",
+    "speaker": "narrator"
+  },
+  "beethoven was one this person writes music who is it": {
+    "file": "lantern/audio/voices/v_cf018cd03e.mp3",
+    "speaker": "narrator"
+  },
+  "beethoven wrote beautiful music": {
+    "file": "lantern/audio/voices/v_83f23330f7.mp3",
+    "speaker": "narrator"
+  },
+  "beethoven was a composer": {
+    "file": "lantern/audio/voices/v_02f593a55d.mp3",
+    "speaker": "narrator"
+  },
+  "a bee makes this sound when it flies what is it": {
+    "file": "lantern/audio/voices/v_60a488aa12.mp3",
+    "speaker": "narrator"
+  },
+  "say it slowly bzzzzz": {
+    "file": "lantern/audio/voices/v_d7eb65eca0.mp3",
+    "speaker": "narrator"
+  },
+  "a bee goes buzz": {
+    "file": "lantern/audio/voices/v_cb016e3d80.mp3",
+    "speaker": "narrator"
+  },
+  "at the end beethoven could not hear any sounds he was": {
+    "file": "lantern/audio/voices/v_fd1d359471.mp3",
+    "speaker": "narrator"
+  },
+  "he could not hear the people clapping": {
+    "file": "lantern/audio/voices/v_735419e8d4.mp3",
+    "speaker": "narrator"
+  },
+  "beethoven was deaf": {
+    "file": "lantern/audio/voices/v_c0d5941ec9.mp3",
+    "speaker": "narrator"
+  },
+  "this large strong bird flies very high what is it": {
+    "file": "lantern/audio/voices/v_73df6adf36.mp3",
+    "speaker": "narrator"
+  },
+  "beethoven lifts his arms like one": {
+    "file": "lantern/audio/voices/v_2cd053b7cf.mp3",
+    "speaker": "narrator"
+  },
+  "an eagle flies high": {
+    "file": "lantern/audio/voices/v_642b24de8d.mp3",
+    "speaker": "narrator"
+  },
+  "people make these sounds when they speak or sing what are they": {
+    "file": "lantern/audio/voices/v_3b8e65e285.mp3",
+    "speaker": "narrator"
+  },
+  "movie makers record the actors'": {
+    "file": "lantern/audio/voices/v_a4dfd09fbd.mp3",
+    "speaker": "narrator"
+  },
+  "i can hear their voices": {
+    "file": "lantern/audio/voices/v_bf7d4e15a1.mp3",
+    "speaker": "narrator"
+  },
+  "foley artists new sounds that are louder and clearer": {
+    "file": "lantern/audio/voices/v_a2a944700f.mp3",
+    "speaker": "narrator"
+  },
+  "they save sounds on a machine": {
+    "file": "lantern/audio/voices/v_92819026a0.mp3",
+    "speaker": "narrator"
+  },
+  "they record new sounds": {
+    "file": "lantern/audio/voices/v_5b1b26f2c5.mp3",
+    "speaker": "narrator"
+  },
+  "it looks and sounds just like real life it is": {
+    "file": "lantern/audio/voices/v_50b6354d1b.mp3",
+    "speaker": "narrator"
+  },
+  "foley sounds must sound real": {
+    "file": "lantern/audio/voices/v_05bc35ced4.mp3",
+    "speaker": "narrator"
+  },
+  "the sounds are realistic": {
+    "file": "lantern/audio/voices/v_96d0db97ff.mp3",
+    "speaker": "narrator"
+  },
+  "a creative person who makes art or sound who is it": {
+    "file": "lantern/audio/voices/v_c47b001523.mp3",
+    "speaker": "narrator"
+  },
+  "a foley makes movie sounds": {
+    "file": "lantern/audio/voices/v_b345fdd364.mp3",
+    "speaker": "narrator"
+  },
+  "a foley artist makes sounds": {
+    "file": "lantern/audio/voices/v_6b900bbdcc.mp3",
+    "speaker": "narrator"
+  },
+  "he was a king of ancient egypt who is he": {
+    "file": "lantern/audio/voices/v_f5d0c6f5b7.mp3",
+    "speaker": "narrator"
+  },
+  "jannah saw him on a golden throne": {
+    "file": "lantern/audio/voices/v_48bfb45aa2.mp3",
+    "speaker": "narrator"
+  },
+  "the pharaoh was a king of egypt": {
+    "file": "lantern/audio/voices/v_8751904dd7.mp3",
+    "speaker": "narrator"
+  },
+  "it has two wheels horses pull it what is it": {
+    "file": "lantern/audio/voices/v_30efa1cf9f.mp3",
+    "speaker": "narrator"
+  },
+  "look at the big parade in egypt": {
+    "file": "lantern/audio/voices/v_9d220ee5ba.mp3",
+    "speaker": "narrator"
+  },
+  "horses pull the chariot": {
+    "file": "lantern/audio/voices/v_341a6f5e8a.mp3",
+    "speaker": "narrator"
+  },
+  "it flies far away in space what is it": {
+    "file": "lantern/audio/voices/v_d8d243b729.mp3",
+    "speaker": "narrator"
+  },
+  "voyager is one it travels between the stars": {
+    "file": "lantern/audio/voices/v_e1a16ed3f5.mp3",
+    "speaker": "narrator"
+  },
+  "voyager is a spacecraft": {
+    "file": "lantern/audio/voices/v_beaf4061a5.mp3",
+    "speaker": "narrator"
+  },
+  "we read news and stories in these what are they": {
+    "file": "lantern/audio/voices/v_f63da3efed.mp3",
+    "speaker": "narrator"
+  },
+  "they are made of paper and they have news": {
+    "file": "lantern/audio/voices/v_9a156c2269.mp3",
+    "speaker": "narrator"
+  },
+  "i read newspapers": {
+    "file": "lantern/audio/voices/v_784acf12d0.mp3",
+    "speaker": "narrator"
+  },
+  "very very old from long ago egypt is": {
+    "file": "lantern/audio/voices/v_f368a7421d.mp3",
+    "speaker": "narrator"
+  },
+  "the pharaoh lived a long long time ago": {
+    "file": "lantern/audio/voices/v_d904af57f1.mp3",
+    "speaker": "narrator"
+  },
+  "egypt is ancient": {
+    "file": "lantern/audio/voices/v_c266497c6d.mp3",
+    "speaker": "narrator"
+  },
+  "the time that comes after now what is it": {
+    "file": "lantern/audio/voices/v_a4f8e1b3be.mp3",
+    "speaker": "narrator"
+  },
+  "time capsules are for people in the": {
+    "file": "lantern/audio/voices/v_82e9cacc44.mp3",
+    "speaker": "narrator"
+  },
+  "the time capsule is for the future": {
+    "file": "lantern/audio/voices/v_c0b8ab8d11.mp3",
+    "speaker": "narrator"
+  },
+  "things you can see and touch what are they": {
+    "file": "lantern/audio/voices/v_997ae6301a.mp3",
+    "speaker": "narrator"
+  },
+  "people put them in time capsules": {
+    "file": "lantern/audio/voices/v_02bfe717f0.mp3",
+    "speaker": "narrator"
+  },
+  "objects go in a time capsule": {
+    "file": "lantern/audio/voices/v_44e9de7a5b.mp3",
+    "speaker": "narrator"
+  },
+  "a girl on the book looks like me how": {
+    "file": "lantern/audio/voices/v_45ef4b3731.mp3",
+    "speaker": "narrator"
+  },
+  "unusual not normal": {
+    "file": "lantern/audio/voices/v_f5c00d99fd.mp3",
+    "speaker": "narrator"
+  },
+  "how strange": {
+    "file": "lantern/audio/voices/v_a8d5448150.mp3",
+    "speaker": "narrator"
+  },
+  "the planet where we live what is it": {
+    "file": "lantern/audio/voices/v_8093fb9194.mp3",
+    "speaker": "narrator"
+  },
+  "the gold disc has photos of it": {
+    "file": "lantern/audio/voices/v_508a35bbbd.mp3",
+    "speaker": "narrator"
+  },
+  "we live on earth": {
+    "file": "lantern/audio/voices/v_339cf493c3.mp3",
+    "speaker": "narrator"
+  },
+  "the guards are coming jannah feels": {
+    "file": "lantern/audio/voices/v_72681719e4.mp3",
+    "speaker": "narrator"
+  },
+  "she turns and runs": {
+    "file": "lantern/audio/voices/v_b282e48af6.mp3",
+    "speaker": "narrator"
+  },
+  "jannah was scared": {
+    "file": "lantern/audio/voices/v_472eb292b7.mp3",
+    "speaker": "narrator"
+  },
+  "long ago a knight wore shiny metal armour and ran through a big stone castle with a sword": {
+    "file": "lantern/audio/voices/v_044465ba0f.mp3",
+    "speaker": "narrator"
+  },
+  "in a movie studio a foley artist uses microphones and everyday props to create real movie sounds": {
+    "file": "lantern/audio/voices/v_fe8307acc5.mp3",
+    "speaker": "narrator"
+  },
+  "ludwig van beethoven was a famous composer a composer is a person who writes wonderful music": {
+    "file": "lantern/audio/voices/v_c6ae01c1c4.mp3",
+    "speaker": "narrator"
+  },
+  "sound words help stories come alive a busy bee flies through the garden and goes buzz": {
+    "file": "lantern/audio/voices/v_42ebe7fcfd.mp3",
+    "speaker": "narrator"
+  },
+  "later in his life beethoven became deaf he could not hear sounds yet he still felt the music and wrote masterpieces": {
+    "file": "lantern/audio/voices/v_fd217545ab.mp3",
+    "speaker": "narrator"
+  },
+  "long ago a pharaoh was the great king of ancient egypt sitting on a shining golden throne": {
+    "file": "lantern/audio/voices/v_4e757caff7.mp3",
+    "speaker": "narrator"
+  },
+  "a chariot has two fast wheels and strong horses pull it through the royal parade in egypt": {
+    "file": "lantern/audio/voices/v_067e28cb6d.mp3",
+    "speaker": "narrator"
+  },
+  "voyager is a brave spacecraft that flies far away between the stars carrying a golden record from earth": {
+    "file": "lantern/audio/voices/v_a941d9a617.mp3",
+    "speaker": "narrator"
+  },
+  "people read news and stories in newspapers and sometimes put them inside a time capsule for the future": {
+    "file": "lantern/audio/voices/v_91cdb71b09.mp3",
+    "speaker": "narrator"
+  },
+  "ancient means very very old from thousands of years ago like ancient egypt": {
+    "file": "lantern/audio/voices/v_a3a511c306.mp3",
+    "speaker": "narrator"
+  }
+}

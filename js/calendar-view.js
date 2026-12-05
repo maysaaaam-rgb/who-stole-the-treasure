@@ -178,7 +178,7 @@
       var list = customEvents().slice();
       list = list.filter(function (e) { return !(e.id === 'seed12-quiz' || e.id === 'seed12-speak' || (e.type === 'alice' && e.date === '2026-10-25')); });
       var cp = 'Our Class Plan: rules, class traffic light, Voice Box (open class-reset/index.html; print poster.html)';
-      var tea = 'Alice Tea Party in the garden (running order and props: alice-party-print/index.html). Bell and traffic light rules apply';
+      var tea = 'Alice Tea Party in the garden (archived October event). Bell and traffic light rules apply';
       var rows = [
         ['2026-10-26', '10:30', 'class-4a', 'unit4', 'Our Class Plan lesson', cp], ['2026-10-26', '11:15', 'class-4a', 'alice', 'Alice rehearsal in class (last run before the party)', ''],
         ['2026-10-26', '09:45', 'class-4b', 'unit4', 'Our Class Plan lesson', cp],
@@ -285,7 +285,7 @@
       var list = customEvents().slice();
       var r1 = 'Print revision-pack/Grade3-Revision-1-Words-and-Writing-Pack.pdf. Remember first (Game Maker, Smart mix Grade 3, Answer cards = On), write it, answer-card game, exit ticket. Plan: lesson-plans/Grade3-Revision-1-Words-and-Writing-Lesson-Plan.';
       var games = function (c) { return 'game-maker/index.html?set=smart-g3&game=balloon (Monsters = ' + c + ', Remember first = On, Answer cards = On), then Penalty Kick. Answer sheet: game-maker/Game-Answer-Sheet.pdf. Plan: lesson-plans/Grade3-Friday-Revision-Games-Lesson-Plan.'; };
-      var tea = function (k) { return 'Tea Party HQ: alice-party/index.html (the plan, the show, print). Plan: lesson-plans/Grade' + k + '-Alice-Tea-Party-Lesson-Plan. Order of the day: lesson-plans/Friday-30-October-Order.'; };
+      var tea = function (k) { return 'Alice Tea Party (archived October event). Plan: lesson-plans/Grade' + k + '-Alice-Tea-Party-Lesson-Plan. Order of the day: lesson-plans/Friday-30-October-Order.'; };
       var rows = [
         ['09:00', 'class-3b', 'unit4', 'Revision 1: words and writing (no new content)', r1],
         ['09:45', 'class-3b', 'unit4', 'Units 1-4 revision games: play, write, review', games('3B')],
@@ -798,7 +798,7 @@
     var re = /(?:^|[\s(:,])((?:lesson-plans\/[A-Za-z0-9_.-]+)|(?:[a-z0-9][a-z0-9-]*\/[A-Za-z0-9_.\/-]*\.(?:html|pdf)(?:\?[A-Za-z0-9_=&.-]*)?)|(?:(?:quiz|review|unit|alice|revision|speaking)-[a-z0-9-]+\/?(?=[\s).,;]|$)))/g, m;
     while ((m = re.exec(txt))) {
       var u = m[1].replace(/[.,;]+$/, '');
-      if (u === 'alice-party-print/index.html') u = 'alice-party/index.html';   /* the old party hub: open the Tea Party HQ */
+      if (/^alice-party/i.test(u)) continue;
       if (/^lesson-plans\//.test(u) && !/\.(pdf|docx)$/.test(u)) u += '.pdf';
       if (!/\.(html|pdf)/.test(u) && !/\/$/.test(u)) u += '/';
       if (!/\//.test(u) || seen[u]) continue; seen[u] = 1;
@@ -811,8 +811,6 @@
     var PACK = { 'Grade4-Revision-1-Words-and-Writing-Pack.pdf': 'g4-revision-1.html', 'Grade4A-Revision-1-Reading-and-Writing-Pack.pdf': 'g4a-revision-1.html', 'Grade3-Revision-1-Words-and-Writing-Pack.pdf': 'g3-revision-1.html', 'Grade3-Revision-2-Reading-and-Writing-Pack.pdf': 'g3-revision-2.html' };
     out.slice().forEach(function (l) { var f = l[1].replace('revision-pack/', ''); if (PACK[f]) add('▶ Open lesson', 'revision-pack/' + PACK[f]); });
     if (g && /Remember first|Smart mix/i.test(txt)) add('🎮 Game', 'game-maker/index.html?set=smart-g' + g[1] + '&game=cannon');
-    if (ck && /Alice rehearsal/i.test(txt)) add('▶ Open lesson', 'alice-party-rehearsal/index.html?class=' + ck + '&lesson=3');
-    if (/Tea Party/i.test(e.title || '')) add('▶ Open lesson', 'alice-party/index.html');
     out.sort(function (a, b) { var rank = function (x) { return x === '▶ Open lesson' ? 0 : x === '🎮 Game' ? 1 : x === '🖨️ Worksheet' ? 2 : x === '🖨️ Print' || x === '🖨️ Open' ? 3 : 4; }; return rank(a[0]) - rank(b[0]); });
     return out;
   }

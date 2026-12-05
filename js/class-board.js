@@ -377,15 +377,31 @@
     var n = 10; try { n = parseInt(localStorage.getItem('cb_amt') || '10', 10); } catch (e) { /* ignore */ }
     return (n >= 1 && n <= AMT_MAX) ? n : 10;
   }
+  var LESSON_MODE_KEY = 'cb_lesson_mode';
+  function lessonModeOn() {
+    try { return sessionStorage.getItem(LESSON_MODE_KEY) !== '0'; } catch (e) { return true; }
+  }
+  function setLessonMode(on) {
+    try { sessionStorage.setItem(LESSON_MODE_KEY, on ? '1' : '0'); } catch (e) {}
+  }
+  var TOP4_KEYS = ['speaking', 'listening', 'writing', 'helping'];
   function customLabel(a) { return AMTS.indexOf(a) >= 0 ? '+?' : '+' + a; }
   function whyBar() {
-    var w = whyNow(), a = amtNow();
-    return '<div class="cb-why" id="cb-why"><span class="lab">Points for:</span>' +
-      WHY.map(function (x) { return '<button type="button" class="' + (x.k === w.k ? 'on' : '') + '" data-why="' + x.k + '" onclick="ClassBoard.setWhy(\'' + x.k + '\')">' + x.e + ' ' + x.t + '</button>'; }).join('') +
+    var w = whyNow(), a = amtNow(), lm = lessonModeOn();
+    var shownWhy = lm
+      ? WHY.filter(function (x) { return TOP4_KEYS.indexOf(x.k) >= 0 || x.k === w.k; })
+      : WHY;
+    var shownAmts = lm ? [5, 10] : AMTS;
+    return '<div class="cb-why' + (lm ? ' is-lesson' : '') + '" id="cb-why"><span class="lab">' + (lm ? 'Lesson:' : 'Points for:') + '</span>' +
+      shownWhy.map(function (x) { return '<button type="button" class="' + (x.k === w.k ? 'on' : '') + '" data-why="' + x.k + '" onclick="ClassBoard.setWhy(\'' + x.k + '\')">' + x.e + ' ' + x.t + '</button>'; }).join('') +
       '<span class="sep"></span>' +
-      AMTS.map(function (n) { return '<button type="button" class="amt' + (n === a ? ' on' : '') + '" data-amt="' + n + '" onclick="ClassBoard.setAmt(' + n + ')">+' + n + '</button>'; }).join('') +
-      '<button type="button" class="amt' + (AMTS.indexOf(a) < 0 ? ' on' : '') + '" data-amt="custom" title="Any amount" onclick="ClassBoard.customAmt()">' + customLabel(a) + '</button>' +
-      '<span class="sep"></span><button type="button" title="Season 2 routine: select Writing +10 XP and set 5-minute Exit Sentence timer" style="background:#FFF0D9;border-color:#C99A3B" onclick="ClassBoard.setWhy(\'writing\');ClassBoard.setAmt(10);ClassBoard.preset(300)">✏️ 5m Exit Sentence</button>' +
+      shownAmts.map(function (n) { return '<button type="button" class="amt' + (n === a ? ' on' : '') + '" data-amt="' + n + '" onclick="ClassBoard.setAmt(' + n + ')">+' + n + '</button>'; }).join('') +
+      (!lm ? '<button type="button" class="amt' + (AMTS.indexOf(a) < 0 ? ' on' : '') + '" data-amt="custom" title="Any amount" onclick="ClassBoard.customAmt()">' + customLabel(a) + '</button>' : '') +
+      (lm
+        ? '<span class="sep"></span><button type="button" class="cb-lm-undo' + (awardHist.length ? ' has' : '') + '" onclick="ClassBoard.undo()" title="Undo last +XP">↶ Undo</button>' +
+          '<button type="button" class="cb-lm-toggle" onclick="ClassBoard.toggleLessonMode()" title="Show all reasons, Today strip, class goal, and full classroom tools">🧰 All Tools</button>'
+        : '<span class="sep"></span><button type="button" title="Season 2 routine: select Writing +10 XP and set 5-minute Exit Sentence timer" style="background:#FFF0D9;border-color:#C99A3B" onclick="ClassBoard.setWhy(\'writing\');ClassBoard.setAmt(10);ClassBoard.preset(300)">✏️ 5m Exit Sentence</button>' +
+          '<button type="button" class="cb-lm-toggle on" onclick="ClassBoard.toggleLessonMode()" title="Switch back to calm Lesson Mode (top 4 reasons + more pupils on screen)">🎓 Lesson Mode</button>') +
       '</div>';
   }
   function addLabel() { return '⭐ +' + amtNow(); }
@@ -396,6 +412,12 @@
     '.cb-why button.on{background:#2fc58a;border-color:#1d8f62;color:#fff}' +
     '.cb-why button.amt.on{background:#4f9dff;border-color:#2f6fc2}' +
     '.cb-why .sep{width:2px;height:22px;background:#f1dfb8;margin:0 3px}' +
+    '.cb-why .cb-lm-toggle{background:#FFFDF7;border-color:#C99A3B;border-bottom-color:#8A5A1E;color:#3B2A1A;margin-left:auto}' +
+    '.cb-why .cb-lm-toggle.on{background:#1F8A8A;border-color:#46B5B5;border-bottom-color:#0F5257;color:#fff}' +
+    '.cb-why .cb-lm-undo{background:#FFFDF7;border-color:#DCC596;color:#7A6248}.cb-why .cb-lm-undo.has{background:#FFF3CD;border-color:#C99A3B;color:#3B2A1A}' +
+    '.cb-turn-dot{position:absolute;top:6px;left:34px;z-index:4;width:22px;height:22px;border-radius:50%;background:#FFF3CD;border:2px solid #C99A3B;color:#9A6700;display:grid;place-items:center;font-size:.72rem;box-shadow:0 2px 6px rgba(59,42,26,.18);pointer-events:none}' +
+    '#cb-root.lesson-mode .cb-today,#cb-root.lesson-mode .cb-goal{display:none!important}' +
+    '#cb-root.lesson-mode .cb-dock .cb-full-only{display:none!important}' +
     /* compact top bars so the pupils get more room (25 Nov 2026) */
     'html body #cb-root .cb-why{gap:4px;margin:4px 0;padding:3px 8px;border-width:2px;border-radius:14px}' +
     'html body #cb-root .cb-why .lab{font-size:.82rem}' +
@@ -671,7 +693,7 @@ function render(container) {
       '<button type="button" class="cb-qall" id="cb-qall" onclick="ClassBoard.awardClass()" title="Give selected points to every pupil here today">👥 Whole class (<span id="cb-qall-n">' + present + '</span>)</button>' +
       '<button type="button" class="cb-qundo' + (awardHist.length ? ' has' : '') + '" id="cb-qundo" onclick="ClassBoard.undo()" title="Undo the last +XP award">↶ Undo</button>' +
       '</span>';
-    container.innerHTML = '<div class="cb' + (sceneOn ? ' scene-on scene-' + theme : '') + '" id="cb-root">' +
+    container.innerHTML = '<div class="cb' + (sceneOn ? ' scene-on scene-' + theme : '') + (lessonModeOn() ? ' lesson-mode' : '') + '" id="cb-root">' +
       '<div class="cb-hd"><div><h1>🌟 ' + esc(cls.name) + (root.EAASeason ? root.EAASeason.badgeHtml() : '') + '</h1><small>' + new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + '</small></div>' +
         '' + switcher + (root.PupilAvatars ? root.PupilAvatars.toggleButton() : '') + '<button class="cb-dsc' + (discOn() ? ' on' : '') + '" onclick="ClassBoard.disc()" title="Minus points and flags. Flags are visible on the board while this is ON. Off at the start of every session.">🚩 Discipline: ' + (discOn() ? 'On' : 'Off') + '</button><div class="cb-tm"><div class="cb-clock" id="cb-clock"><b>' + fmt(timer.left) + '</b><small>Timer</small></div><div><b id="cb-here">' + present + '</b><small>Here today</small></div><div><b id="cb-total">' + total.toLocaleString('en-US') + '</b><small>Class XP</small></div></div></div>' +
       '<div class="cb-tabs"><span class="cb-cls-pills">' + (S().getClasses ? S().getClasses() : []).filter(function (c) { return !c.archived; }).map(function (c) { return '<button class="' + (c.id === cls.id ? 'on' : '') + '" onclick="ClassBoard.switchClass(\'' + esc(c.id) + '\')">' + esc(c.name) + '</button>'; }).join('') + '</span>' + quickXp + '</div>' +
@@ -683,7 +705,8 @@ function render(container) {
         var stStyle = ' style="--i:' + Math.min(idx, 12) + (plateCss ? ';' + esc(plateCss) : '') + '"';
         var animal = !sceneOn && s.x && s.x.pack && s.x.pack.animal ? '<i class="cb-an" title="' + esc(s.x.pack.name) + '" style="background-image:url(bamboozle/memes/' + esc(s.x.pack.animal) + '_celebrate.webp)"></i>' : '';
         var avBadge = (s.pa && s.monsterImg) ? '<img class="cb-av cb-pet-badge" src="' + esc(s.monsterImg) + '" alt="" title="Pet monster · tap to customize" onclick="event.stopPropagation();ClassBoard.act(\'monster\',\'' + esc(s.id) + '\')">' : '';
-        return '<div class="cb-st ' + (absent[s.id] ? 'off' : '') + (plateCss ? ' plated' : '') + (root.EAASeason ? root.EAASeason.cardClass(s.id) : '') + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + stStyle + '>' + animal + avBadge + (discOn() ? stageBadge(s.id) : '') +
+        var turnDot = (total > 0 && !absent[s.id] && s.xp === 0) ? '<span class="cb-turn-dot" title="0 XP so far — give them a turn!">✨</span>' : '';
+        return '<div class="cb-st ' + (absent[s.id] ? 'off' : '') + (plateCss ? ' plated' : '') + (root.EAASeason ? root.EAASeason.cardClass(s.id) : '') + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + stStyle + '>' + animal + avBadge + turnDot + (discOn() ? stageBadge(s.id) : '') +
           '<button type="button" class="cb-att" title="Tap to mark here or away" onclick="ClassBoard.toggleAbsent(\'' + esc(s.id) + '\')">' + (absent[s.id] ? 'Away' : '✓') + '</button>' +
           '<button class="cb-mn" title="More for this pupil" onclick="ClassBoard.menu(\'' + esc(s.id) + '\', event)">⋯</button>' +
           '<span class="cb-pt" id="cb-pt-' + esc(s.id) + '">' + s.xp.toLocaleString('en-US') + '</span>' +
@@ -694,21 +717,22 @@ function render(container) {
           (discOn() ? '<div class="cb-dis"><button onclick="ClassBoard.minus(\'' + esc(s.id) + '\',10)" title="Take 10 XP away (Undo is offered)">−10</button><button class="fl" onclick="ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Move this pupil up one stage (1 to 6)">🪜 Stage' + (flagOf(s.id) ? ' ' + flagOf(s.id) : '') + '</button></div>' : '') + '</div>';
       }).join('') + '</div>')) +
       '<div class="cb-dock"><button class="p" id="cb-play" onclick="ClassBoard.play()" title="Start or pause the timer">▶ Start</button>' +
-        '<span class="cb-tm-pills"><button class="sm" onclick="ClassBoard.preset(60)" title="1 minute">1m</button><button class="sm" onclick="ClassBoard.preset(180)" title="3 minutes">3m</button><button class="sm" onclick="ClassBoard.preset(300)" title="5 minutes">5m</button><button class="sm" onclick="ClassBoard.preset(600)" title="10 minutes">10m</button><button class="sm" onclick="ClassBoard.reset()" title="Reset the timer">↺</button></span><span class="sep"></span>' +
+        '<span class="cb-tm-pills cb-full-only"><button class="sm" onclick="ClassBoard.preset(60)" title="1 minute">1m</button><button class="sm" onclick="ClassBoard.preset(180)" title="3 minutes">3m</button><button class="sm" onclick="ClassBoard.preset(300)" title="5 minutes">5m</button><button class="sm" onclick="ClassBoard.preset(600)" title="10 minutes">10m</button><button class="sm" onclick="ClassBoard.reset()" title="Reset the timer">↺</button></span><span class="sep cb-full-only"></span>' +
         '<button onclick="ClassBoard.pick()" title="Pick a student (no repeats until everyone is picked)">🎲 Pick</button>' +
-        '<button onclick="ClassBoard.pick2()" title="Pick 2 students head-to-head">⚔️ Pick 2</button>' +
+        '<button class="cb-full-only" onclick="ClassBoard.pick2()" title="Pick 2 students head-to-head">⚔️ Pick 2</button>' +
         '<span class="cb-hat" id="cb-hat-info">0 of ' + present + ' picked</span><span class="sep"></span>' +
-        '<button onclick="if(window.openGameMaker)openGameMaker();else location.href=\'game-maker/index.html\';" title="Open Game Maker with this class" style="background:linear-gradient(180deg,#ec4899,#db2777);border-bottom-color:#9d174d;font-weight:700">🎮 Game Maker</button>' +
-        '<button onclick="switchView(\'store-pupil\')" title="The pupil shop: pupils spend their coins" style="background:linear-gradient(180deg,#22c55e,#16a34a);border-bottom-color:#15803d;font-weight:700">🛍️ Shop</button>' +
-        '<button onclick="ClassBoard.wall()" title="Show what pupils shared on the Island Wall (only posts you approved)" style="background:linear-gradient(180deg,#f59e0b,#d97706);border-bottom-color:#92400e;font-weight:700">🌟 Wall</button>' +
-        '<button onclick="if(window.SleepyMonster&&SleepyMonster.open)SleepyMonster.open();else if(window.openSleepyMonster)openSleepyMonster();" title="Sleepy Mio classroom quiet game">😴 Sleepy Mio</button>' +
-        '<button onclick="BathroomPass && BathroomPass.open()" title="Bathroom: sign out and back in">🚻 Bathroom</button>' +
-        '<button onclick="ClassBoard.karaoke()" title="Karaoke Stage: pupils read one by one">🎤 Karaoke</button>' +
-        '<button onclick="window.WeeklyCheck && WeeklyCheck.open(\'' + esc(cls.id) + '\')" title="5-minute Weekly Check: tap each pupil\'s score out of 5" style="background:linear-gradient(180deg,#4f9dff,#2f6fc2);border-bottom-color:#1d4f9a;font-weight:700">📝 Weekly check</button>' +
+        '<button class="cb-full-only" onclick="if(window.openGameMaker)openGameMaker();else location.href=\'game-maker/index.html\';" title="Open Game Maker with this class" style="background:linear-gradient(180deg,#ec4899,#db2777);border-bottom-color:#9d174d;font-weight:700">🎮 Game Maker</button>' +
+        '<button class="cb-full-only" onclick="switchView(\'store-pupil\')" title="The pupil shop: pupils spend their coins" style="background:linear-gradient(180deg,#22c55e,#16a34a);border-bottom-color:#15803d;font-weight:700">🛍️ Shop</button>' +
+        '<button class="cb-full-only" onclick="ClassBoard.wall()" title="Show what pupils shared on the Island Wall (only posts you approved)" style="background:linear-gradient(180deg,#f59e0b,#d97706);border-bottom-color:#92400e;font-weight:700">🌟 Wall</button>' +
+        '<button class="cb-full-only" onclick="if(window.SleepyMonster&&SleepyMonster.open)SleepyMonster.open();else if(window.openSleepyMonster)openSleepyMonster();" title="Sleepy Mio classroom quiet game">😴 Sleepy Mio</button>' +
+        '<button class="cb-full-only" onclick="BathroomPass && BathroomPass.open()" title="Bathroom: sign out and back in">🚻 Bathroom</button>' +
+        '<button class="cb-full-only" onclick="ClassBoard.karaoke()" title="Karaoke Stage: pupils read one by one">🎤 Karaoke</button>' +
+        '<button class="cb-full-only" onclick="window.WeeklyCheck && WeeklyCheck.open(\'' + esc(cls.id) + '\')" title="5-minute Weekly Check: tap each pupil\'s score out of 5" style="background:linear-gradient(180deg,#4f9dff,#2f6fc2);border-bottom-color:#1d4f9a;font-weight:700">📝 Weekly check</button>' +
         '<button onclick="openFastAttendanceModal && openFastAttendanceModal()" title="Roll call">✓ Roll call</button>' +
         '<button class="ic" onclick="try{classSoundboard.playAttentionBell()}catch(e){}" title="Bell">🔔</button><button class="ic" onclick="try{classSoundboard.playApplause()}catch(e){}" title="Applause">👏</button><span class="sep"></span>' +
         '<div class="cb-more-wrap"><button type="button" class="cb-more-btn" onclick="var m=document.getElementById(\'cb-dock-more\');if(m)m.classList.toggle(\'open\')" title="More classroom tools">🧰 Tools ▾</button>' +
         '<div class="cb-more-menu" id="cb-dock-more">' +
+          '<button onclick="ClassBoard.toggleLessonMode()" title="Switch between calm Lesson Mode and Full Board">' + (lessonModeOn() ? '🔓 Show Full Board' : '🎓 Calm Lesson Mode') + '</button>' +
           '<button onclick="ClassBoard.groups()" title="Make groups">👥 Groups</button>' +
           '<button onclick="VoiceFX.toggle()" title="Voice Changer">🎙️ Voice FX</button>' +
           '<button onclick="ClassBoard.resetHat()" title="Reset the fair-pick hat">↺ Reset hat</button>' +
@@ -763,6 +787,7 @@ function render(container) {
       location.href = 'karaoke-stage/index.html?cls=' + encodeURIComponent(cls.id);
     },
     setView: function (v) { if (root.BoardScenes) root.BoardScenes.setViewMode(v); if (root.renderCurrentView) root.renderCurrentView(); },
+    toggleLessonMode: function () { setLessonMode(!lessonModeOn()); closeMenus(); if (root.renderCurrentView) root.renderCurrentView(); },
     setScene: function (v) { if (root.BoardScenes) root.BoardScenes.setPref(v); if (root.renderCurrentView) root.renderCurrentView(); },
     switchClass: function (id) { S().setActiveClass(id); stopTimer(); timer.left = timer.total; if (root.renderCurrentView) root.renderCurrentView(); },
     menu: function (id, ev) {

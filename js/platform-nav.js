@@ -104,10 +104,10 @@
     PLACES.forEach(function (p) {
       html += b(cur === p.id && view !== 'more' && view !== 'calendar' && view !== 'tools', "PlatformNav.go('" + p.id + "')", p.icon, p.label, p.tip);
       if (p.id === 'today') html += b(view === 'calendar', "PlatformNav.go('calendar')", '📅', 'Week Plan', 'Timetable and weekly schedule', true);
-      if (p.id === 'library') {
+      if (p.id === 'more') {
+        html += b(view === 'library', "PlatformNav.go('library')", '📖', 'Library & Lessons', 'All lessons, worksheets and games by unit', true);
         html += b(false, "PlatformNav.go('plans')", '📋', 'Lesson Plans', 'Word and PDF lesson plans', true);
         html += b(view === 'tools', "PlatformNav.go('tools')", '🪄', 'Board & Book', 'Smart Board, Magic Book & Pair Picker', true);
-        html += b(view === 'more', "PlatformNav.go('more')", '⚙️', 'More & Settings', 'Teacher Hub, Story Quests, Settings & Backups', true);
       }
     });
     html += '</ul>' +
@@ -417,7 +417,7 @@
     var LC = root.LibraryCurate, list = LC && LC.archivedList ? LC.archivedList() : [];
     var q = arQ.toLowerCase(), shown = list.filter(function (g) { return !q || (g.title + ' ' + g.id).toLowerCase().indexOf(q) >= 0; });
     c.innerHTML = CSS + '<div class="pn"><h1>Old lessons</h1><div class="sub">Units 1–4, Halloween, Alice and Wonderland. They are kept out of the Library so it stays short. Nothing is deleted, and Search still finds them.</div>' +
-      '<input type="search" placeholder="Find an old lesson" value="' + esc(arQ) + '" oninput="PlatformNav.arFilter(this.value)" style="margin-top:12px;width:min(420px,100%);padding:10px 14px;border-radius:14px;border:2.5px solid #b7d8ff;background:#ffffff;color:#2b1d40;font-weight:700">' +
+      '<input type="search" placeholder="Find an old lesson" value="' + esc(arQ) + '" oninput="PlatformNav.arFilter(this.value)" style="margin-top:12px;width:min(420px,100%);padding:10px 14px;border-radius:14px;border:2.5px solid #C99A3B;background:#FFF8E8;color:#3B2A1A;font-weight:700">' +
       card(shown.map(function (g) {
         var back = LC.isArchived && !LC.isArchived(g.id);
         return '<div class="pn-row" style="grid-template-columns:1fr auto"><span class="tx">' + esc(g.title) + '</span><span style="display:flex;gap:6px;flex-wrap:wrap">' +
