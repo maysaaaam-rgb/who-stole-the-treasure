@@ -985,6 +985,7 @@
 
     mark('prices');
     drawerHtml += card(h2('⚙️ Prices & classroom rewards', 'Any price edit takes effect immediately.') +
+      '<div style="margin:0 0 12px;padding:9px 14px;border-radius:12px;background:#FFF8E8;border:2px solid #C99A3B;color:#3B2A1A;font-size:.86rem;font-weight:800;">🪙 Coins slowed down for Season 2 (5 Dec) — goals default to 0 coins (max 5), level-ups pay 10 coins, max 1 real prize/week. Existing balances untouched.</div>' +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px;">' +
       ['common', 'rare', 'epic', 'legendary', 'mythic'].map(function (k) { return '<label class="cs-field-lbl">' + RARITY_NAME[k] + ' item<input class="cs-dark-inp" type="number" min="1" value="' + cfg.itemPrices[k] + '" onchange="ClassroomStore.ui.setPrice(\'item\',\'' + k + '\',this.value)"></label>'; }).join('') +
       TIERS.map(function (k) { return '<label class="cs-field-lbl">' + BOX_INFO[k].name + '<input class="cs-dark-inp" type="number" min="1" value="' + cfg.boxPrices[k] + '" onchange="ClassroomStore.ui.setPrice(\'box\',\'' + k + '\',this.value)"></label>'; }).join('') + '</div>' +
