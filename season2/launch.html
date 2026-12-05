@@ -71,32 +71,33 @@ h1.big{font:800 clamp(44px,5.6vw,110px)/1.02 var(--serif);margin:0;color:var(--c
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 
 /* --- act 1: memory voyage --- */
-#voyage .ship{position:absolute;inset:0;background:url(../exam-week/media/ship-hero.webp) center/cover;opacity:.0;transition:opacity 1.6s ease}
-#voyage.on .ship{opacity:.33}
-#voyage .vtitle{position:absolute;top:84px;left:0;right:0;text-align:center}
-#memBig{position:absolute;left:50%;top:50%;width:min(620px,80vw);transform:translate(-50%,-52%) scale(.6);opacity:0;transition:transform .7s var(--spring),opacity .5s;text-align:center;pointer-events:none}
+#voyage .ship{display:none}
+#voyage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,27,41,.54) 0%,rgba(8,27,41,.34) 48%,rgba(8,27,41,.68) 100%);pointer-events:none;z-index:2}
+#voyage .vtitle{position:absolute;top:84px;left:0;right:0;text-align:center;z-index:6}
+#memBig{position:absolute;left:50%;top:50%;width:min(620px,80vw);transform:translate(-50%,-52%) scale(.6);opacity:0;transition:transform .7s var(--spring),opacity .5s;text-align:center;pointer-events:none;z-index:6}
 #memBig.on{transform:translate(-50%,-52%) scale(1);opacity:1}
 #memBig .ph{width:min(340px,40vh);aspect-ratio:1;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 45%,rgba(255,226,150,.95),rgba(201,154,59,.35) 60%,rgba(201,154,59,0) 72%);display:grid;place-items:center}
 #memBig .ph img{width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
 #memBig .ph img.wide{width:96%;height:70%;object-fit:cover;border-radius:24px;border:5px solid var(--cream)}
 #memBig h2{font:800 clamp(34px,3.4vw,64px) var(--serif);margin:10px 0 4px;color:var(--cream);text-shadow:0 4px 16px rgba(0,0,0,.6)}
 #memBig p{font:700 clamp(20px,1.8vw,34px)/1.3 var(--sans);margin:0;color:var(--glow)}
-#memRow{position:absolute;left:0;right:0;bottom:clamp(110px,12vh,140px);display:flex;justify-content:center;gap:clamp(8px,1.2vw,22px);padding:0 120px;flex-wrap:wrap}
+#memRow{position:absolute;left:0;right:0;bottom:clamp(110px,12vh,140px);display:flex;justify-content:center;gap:clamp(8px,1.2vw,22px);padding:0 120px;flex-wrap:wrap;z-index:6}
 #memRow .pol{width:clamp(64px,6.4vw,124px);aspect-ratio:1;border-radius:50%;background:rgba(255,248,232,.12);border:3px solid rgba(255,210,122,.6);display:grid;place-items:center;box-shadow:0 0 26px rgba(255,200,90,.35);animation:pop .6s var(--spring)}
 #memRow .pol img{width:78%;height:78%;object-fit:contain}
 #memRow .pol img.wide{width:100%;height:100%;object-fit:cover;border-radius:50%}
 @keyframes pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
-#memTotal{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);text-align:center;display:none;width:min(1100px,92vw)}
+#memTotal{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);text-align:center;display:none;width:min(1100px,92vw);z-index:6}
 #memTotal.on{display:block;animation:pop .8s var(--spring)}
 .bignum{font:800 clamp(64px,8vw,160px)/1 var(--serif);color:var(--glow);text-shadow:0 0 50px rgba(255,200,90,.6)}
 
 /* --- act 2: FIFA Ultimate Team Walkout --- */
-#walk::before{content:"";position:absolute;inset:0;background:url(art/bg_walkout_tunnel.webp) center/cover;opacity:.42;filter:contrast(1.18) brightness(.76) saturate(1.12);pointer-events:none;transition:opacity .8s,transform 4s ease,filter .8s}
-#walk.lit::before{opacity:.5;filter:contrast(1.22) brightness(.84) saturate(1.18);transform:scale(1.04)}
-#walk::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(8,27,41,0) 28%,rgba(6,18,28,.82) 100%);pointer-events:none;z-index:2}
-#walkVid,#introVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity 1s}
-#walkVid.ready{opacity:.58;filter:contrast(1.14) brightness(.82)}
-#introVid.ready{opacity:.42}
+#walk::before{content:"";position:absolute;inset:0;background:url(art/bg_walkout_tunnel.webp) center/cover;opacity:.34;pointer-events:none;transition:opacity .8s}
+#walk.has-vid::before{display:none}
+#walk::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(8,27,41,.22) 24%,rgba(6,18,28,.84) 100%);pointer-events:none;z-index:2}
+.bg-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1;transition:opacity .8s ease}
+.bg-vid.intro-vid{opacity:.76}
+.bg-vid.walk-vid{opacity:.64}
+#walk.lit .bg-vid.walk-vid{opacity:.76}
 #walk .spot{position:absolute;top:-15%;width:24vw;height:130%;background:linear-gradient(180deg,rgba(255,222,140,.28),rgba(255,196,80,.06) 62%,transparent);filter:blur(16px);opacity:0;pointer-events:none;transform-origin:50% 0;transition:opacity .6s;z-index:4}
 #walk .spot.l{left:18%;transform:rotate(18deg)}
 #walk .spot.r{right:18%;transform:rotate(-18deg)}
@@ -277,6 +278,8 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
 
   <!-- act 1: memory voyage -->
   <section class="act" id="voyage">
+    <video id="introVid" class="bg-vid intro-vid" src="video/launch-intro.mp4" poster="video/launch-intro.webp" muted playsinline preload="metadata"
+           onerror="this.replaceWith(Object.assign(document.createElement('img'),{src:this.poster,className:this.className}))"></video>
     <div class="ship"></div>
     <div class="vtitle"><h1 class="big">Our Season 1 voyage</h1></div>
     <div id="memBig"><div class="ph"><img alt=""></div><h2></h2><p></p></div>
@@ -286,6 +289,8 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
 
   <!-- act 2: FIFA Ultimate Team Walkout -->
   <section class="act" id="walk">
+    <video id="walkVid" class="bg-vid walk-vid" src="video/walkout-tunnel.mp4" poster="video/walkout-tunnel.webp" autoplay loop muted playsinline preload="metadata"
+           onerror="this.replaceWith(Object.assign(document.createElement('img'),{src:this.poster,className:this.className}))"></video>
     <div class="spot l"></div><div class="spot r"></div>
     <div class="beam"></div><div class="tunnel"></div>
     <div id="walkFlash"></div>
@@ -937,13 +942,29 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   });
   addEventListener('resize', resize);
   // show() is called with the act number; act 3 lays out orbs once visible
-  var _show = show; show = function (i) { _show(i); if (i === 3) { $('next').textContent = 'Next ▶'; $('pourBar').style.display = ''; requestAnimationFrame(layoutOrbs); note(''); $('pourSub').style.display = ''; } else if (i !== 5) $('next').textContent = 'Next ▶'; };
+  var _show = show; show = function (i) {
+    _show(i);
+    ['introVid', 'walkVid'].forEach(function (vidId) {
+      var v = $(vidId);
+      if (!v || v.tagName !== 'VIDEO') return;
+      if ((i === 1 && vidId === 'introVid') || (i === 2 && vidId === 'walkVid')) {
+        // the intro plays once (dusk -> snow -> northern lights) and holds the last picture, so start it fresh each time step 1 opens
+        if (vidId === 'introVid') try { v.currentTime = 0; } catch (e) {}
+        v.play().catch(function () {});
+      }
+      else try { v.pause(); } catch (e) {}
+    });
+    if (i === 3) { $('next').textContent = 'Next ▶'; $('pourBar').style.display = ''; requestAnimationFrame(layoutOrbs); note(''); $('pourSub').style.display = ''; } else if (i !== 5) $('next').textContent = 'Next ▶';
+  };
 
   resize(); requestAnimationFrame(frame); setup();
   ['introVid', 'walkVid'].forEach(function (vidId) {
-    var v = $(vidId); if (!v) return;
-    v.addEventListener('loadeddata', function () { v.classList.add('ready'); v.play().catch(function () {}); });
-    v.addEventListener('error', function () { v.remove(); });
+    var v = $(vidId); if (!v || v.tagName !== 'VIDEO') return;
+    v.addEventListener('loadeddata', function () {
+      v.classList.add('ready');
+      if (vidId === 'walkVid' && $('walk')) $('walk').classList.add('has-vid');
+      if (cur === (vidId === 'introVid' ? 1 : 2)) v.play().catch(function () {});
+    });
   });
   window.__festival = { kids: function () { return kids; }, show: show, next: next, walkNext: walkNext, act: function () { return cur; }, poured: function () { return poured; } };
   if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname || '') && /^#preview=walk/.test(location.hash || '')) {
