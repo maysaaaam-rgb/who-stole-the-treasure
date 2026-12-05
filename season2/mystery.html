@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Missing Light · Season 2 Mystery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --parch:#F3E2C0;--cream:#FFF8E8;--gold:#C99A3B;--gold-d:#8A5A1E;--btn:#F4B860;
+  --ink:#3B2A1A;--soft:#634A31;--teal:#1F8A8A;--teal-d:#0F5257;--coral:#F08A5D;--glow:#FFD27A;
+  --pink:#ff5fa2;--blue:#4f9dff;--yellow:#ffb320;--green:#2fc58a;
+  --spring:cubic-bezier(.175,.885,.32,1.275);
+  --serif:'Fraunces',Georgia,serif;--sans:'Nunito','Trebuchet MS',system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0A1F2E;color:var(--ink);font:700 18px/1.45 var(--sans);overflow-x:hidden}
+#stage{
+  min-height:100vh;position:relative;padding:86px 20px 44px;
+  background:linear-gradient(180deg,rgba(8,27,41,.76) 0%,rgba(15,82,87,.72) 55%,rgba(10,31,46,.88) 100%),url(art/bg_lighthouse_dark.webp) center/cover fixed;
+}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:1}
+.wrap{position:relative;z-index:5;max-width:1380px;margin:0 auto}
+
+/* Top Chrome */
+#top{
+  position:fixed;left:14px;right:14px;top:12px;z-index:40;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:rgba(11,34,51,.88);backdrop-filter:blur(8px);
+  border:3px solid rgba(201,154,59,.65);border-radius:22px;padding:8px 12px;
+}
+#brand{display:flex;align-items:center;gap:10px;color:var(--cream);font:800 clamp(20px,1.7vw,28px)/1.1 var(--serif);margin-right:auto}
+#brand img{width:42px;height:42px;object-fit:contain}
+
+/* Tactile 3D Push Buttons (56px+ smartboard standard) */
+.btn{
+  font:800 18px/1.1 var(--sans);min-height:56px;padding:10px 20px;border-radius:18px;
+  cursor:pointer;color:var(--ink);background:var(--cream);
+  border:3px solid var(--gold);border-bottom:6px solid var(--gold-d);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .14s var(--spring),border-bottom-width .14s;touch-action:manipulation;
+}
+.btn:active{transform:translateY(4px);border-bottom-width:2px}
+.btn.main{background:var(--btn);border-color:var(--gold-d)}
+.btn.teal{background:var(--teal);color:#fff;border-color:var(--teal-d);border-bottom-color:#083538}
+.btn.coral{background:var(--coral);color:#fff;border-color:#9A4426;border-bottom-color:#753018}
+.btn.ghost{background:rgba(255,248,232,.14);color:var(--cream);border-color:rgba(255,248,232,.4);border-bottom-color:rgba(0,0,0,.4);min-height:48px;padding:8px 14px;font-size:16px}
+.btn.sm{min-height:48px;padding:8px 15px;font-size:16px}
+.btn.on{background:var(--btn);color:var(--ink);border-color:var(--gold-d)}
+
+/* Week & Mode Bars */
+.bar-card{
+  background:var(--cream);border:4px solid var(--gold);border-radius:26px;
+  padding:14px 18px;margin-bottom:16px;box-shadow:0 18px 44px rgba(0,0,0,.35);
+  display:flex;flex-direction:column;gap:10px;
+}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row-lbl{font:900 14px var(--sans);color:var(--soft);letter-spacing:.05em;min-width:58px}
+.wbtn{
+  font:800 17px var(--sans);min-height:54px;padding:8px 16px;border-radius:16px;cursor:pointer;
+  background:#FBEFD6;color:var(--ink);border:3px solid #DCC596;border-bottom:5px solid #B89558;
+  transition:transform .12s var(--spring);
+}
+.wbtn:active{transform:translateY(3px);border-bottom-width:2px}
+.wbtn.on{background:var(--teal);color:#fff;border-color:var(--teal-d);border-bottom-color:#083538}
+.wbtn.locked{opacity:.65;background:#efe4cc}
+
+/* Parchment Content Cards */
+.pcard{
+  background:var(--cream);border:4px solid var(--gold);border-radius:28px;
+  padding:22px 26px;margin-bottom:18px;box-shadow:0 22px 54px rgba(0,0,0,.38);
+}
+h2{font:800 clamp(24px,2.2vw,36px)/1.12 var(--serif);margin:0 0 8px;color:var(--ink)}
+h3{font:800 22px/1.2 var(--serif);margin:0 0 8px;color:var(--teal-d)}
+.sub{color:var(--soft);font-size:18px;margin:0 0 14px}
+
+/* Story Split */
+.story-grid{display:grid;grid-template-columns:minmax(300px,540px) 1fr;gap:22px;align-items:center}
+@media (max-width:920px){.story-grid{grid-template-columns:1fr}}
+.story-pic{
+  border-radius:22px;overflow:hidden;border:4px solid var(--gold);
+  box-shadow:0 12px 30px rgba(59,42,26,.22);background:#123A4A;
+}
+.story-pic img{width:100%;height:360px;object-fit:cover;object-position:center 24%;display:block}
+.story-lines p{font-size:clamp(20px,1.6vw,25px);line-height:1.5;margin:0 0 12px;background:#FBEFD6;padding:12px 16px;border-radius:16px;border-left:6px solid var(--teal)}
+.story-lines b.v{color:#0F5257;background:#dff3ee;padding:1px 8px;border-radius:8px}
+.scene-thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.scene-thumbs button{min-height:50px}
+
+/* Clue Cards Grid */
+.clue-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.clue-card{
+  background:#FBEFD6;border:4px solid var(--gold);border-radius:24px;overflow:hidden;
+  cursor:pointer;transition:transform .16s var(--spring);display:flex;flex-direction:column;
+}
+.clue-card:hover{transform:translateY(-4px)}
+.clue-card .art{height:210px;background:#123A4A;position:relative;overflow:hidden}
+.clue-card .art img{width:100%;height:100%;object-fit:cover;display:block}
+.clue-card.hidden-clue .art img{filter:blur(18px) brightness(.45);transform:scale(1.1)}
+.clue-card .cover-tag{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font:900 22px var(--sans);color:var(--cream);text-shadow:0 3px 12px rgba(0,0,0,.7);
+  background:rgba(11,34,51,.42);
+}
+.clue-card .body{padding:14px 16px;flex:1;display:flex;flex-direction:column;gap:6px}
+.clue-card h4{margin:0;font:800 20px var(--serif)}
+.clue-card p{margin:0;font-size:17px;color:var(--soft)}
+
+/* Suspects & 4-Class Vote */
+.sus-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:16px}
+.sus-card{
+  background:#fff;border:4px solid #DCC596;border-radius:24px;padding:14px;text-align:center;
+  transition:transform .15s var(--spring),border-color .15s;position:relative;
+}
+.sus-card.cleared{opacity:.62;background:#eef6f3;border-color:var(--teal)}
+.sus-card .ped{
+  width:150px;height:150px;margin:0 auto 8px;border-radius:50%;
+  background:radial-gradient(circle at 50% 60%,#FFF3D6,#F3E2C0 70%);
+  display:grid;place-items:center;border:3px solid var(--gold);
+}
+.sus-card img{width:86%;height:86%;object-fit:contain;animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.sus-card h4{margin:4px 0 2px;font:800 22px var(--serif)}
+.sus-card .role{font-size:15px;color:var(--soft);margin-bottom:8px}
+.vote-table{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+@media (max-width:760px){.vote-table{grid-template-columns:repeat(2,1fr)}}
+.vcls{background:#FBEFD6;border:3px solid #DCC596;border-radius:18px;padding:12px;text-align:center}
+
+/* Question Words Warm-up */
+.qw-box{background:#FBEFD6;border:3px solid var(--gold);border-radius:22px;padding:20px;text-align:center}
+.qw-prompt{font:800 clamp(24px,2.2vw,34px) var(--serif);margin:6px 0 16px;color:var(--ink)}
+.qw-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.qw-opt{
+  font:800 20px var(--sans);min-height:68px;border-radius:20px;cursor:pointer;
+  background:#fff;color:var(--ink);border:3px solid var(--gold);border-bottom:6px solid var(--gold-d);
+  padding:12px 16px;transition:transform .14s var(--spring);
+}
+.qw-opt.good{background:#dff7ec;border-color:#1f9968;color:#115e3e}
+.qw-opt.wobble{animation:wob .36s ease;background:#fff0d9}
+@keyframes wob{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* 5-Min Exit Sentence + Writing XP */
+.write-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+@media (max-width:900px){.write-grid{grid-template-columns:1fr}}
+.starter{
+  font:800 clamp(20px,1.7vw,26px) var(--sans);background:#fff;border:3px dashed var(--teal);
+  border-radius:18px;padding:12px 16px;margin:8px 0;color:var(--ink);
+}
+.word-bank{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.wtile{
+  font:900 20px var(--sans);background:var(--btn);color:var(--ink);
+  border:3px solid var(--gold-d);border-bottom:5px solid var(--gold-d);
+  border-radius:14px;padding:8px 16px;cursor:pointer;
+}
+.timer-big{font:900 54px/1 var(--serif);color:var(--teal-d);background:#FBEFD6;border:3px solid var(--gold);border-radius:20px;padding:12px 22px;display:inline-block;font-variant-numeric:tabular-nums}
+.xp-kids{display:flex;gap:8px;flex-wrap:wrap;max-height:230px;overflow:auto;padding:6px 2px}
+.xp-kid{
+  font:800 16px var(--sans);min-height:48px;padding:6px 14px;border-radius:14px;cursor:pointer;
+  background:#fff;border:2.5px solid var(--teal);border-bottom:5px solid var(--teal-d);color:var(--ink);
+}
+.xp-kid.sent{background:#dff7ec;border-color:#1f9968;color:#115e3e}
+
+/* Zoom Modal */
+#zoom{position:fixed;inset:0;background:rgba(8,22,32,.82);z-index:80;display:none;align-items:center;justify-content:center;padding:20px}
+#zoom.on{display:flex}
+#zoom .zcard{background:var(--cream);border:5px solid var(--gold);border-radius:28px;max-width:860px;width:100%;padding:20px;text-align:center}
+#zoom img{width:100%;max-height:58vh;object-fit:contain;border-radius:18px;background:#123A4A}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="fx"></canvas>
+  <div id="top">
+    <button class="btn ghost" id="btnClose" type="button">✕ Close</button>
+    <div id="brand"><img src="art/r_season2_emblem.webp" alt=""><span>🔦 The Missing Light · 4-Class Mystery</span></div>
+    <select id="clsPick" class="btn sm" style="min-height:48px;padding:6px 12px" aria-label="Active class"></select>
+    <button class="btn ghost" id="btnLock" type="button" title="Unlock future weeks for teacher preview">🔒 Teacher Unlock: OFF</button>
+    <button class="btn ghost" id="btnMute" type="button">🔊</button>
+    <button class="btn ghost" id="btnFull" type="button">⛶</button>
+  </div>
+
+  <div class="wrap">
+    <div class="bar-card">
+      <div class="tabs" id="weekTabs"></div>
+      <div class="tabs" id="modeTabs"></div>
+    </div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<div id="zoom"><div class="zcard" id="zoomIn"></div></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* ---- Host platform bridge ---- */
+  var hostWin = null, host = null;
+  (function () {
+    var c = []; try { c.push(window.parent); } catch (e) {} try { c.push(window.opener); } catch (e) {} try { c.push(window.top); } catch (e) {}
+    for (var i = 0; i < c.length; i++) { try { var w = c[i]; if (w && w !== window && w.schoolStore && typeof w.schoolStore.getClasses === 'function') { hostWin = w; host = w.schoolStore; return; } } catch (e) {} }
+  })();
+
+  /* ---- Polyphonic Web Audio + Calibrated TTS ---- */
+  var AC = null, master = null, muted = false;
+  function ac() {
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.75; master.connect(AC.destination); } catch (e) { AC = null; } }
+    if (AC && AC.state === 'suspended') AC.resume();
+    return AC;
+  }
+  function tone(f, t0, dur, vol) {
+    var a = ac(); if (!a || muted) return;
+    [0, 5].forEach(function (det, k) {
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = k ? 'triangle' : 'sine'; o.frequency.value = f; o.detune.value = det;
+      g.gain.setValueAtTime(0.0001, a.currentTime + t0);
+      g.gain.exponentialRampToValueAtTime(vol * (k ? 0.4 : 1), a.currentTime + t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t0 + dur);
+      o.connect(g); g.connect(master); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + 0.04);
+    });
+  }
+  function sfxOk() { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, i * 0.06, 0.45, 0.11); }); }
+  function sfxSoft() { tone(246.94, 0, 0.35, 0.09); tone(220.0, 0.15, 0.45, 0.09); }
+  function sfxFlip() {
+    var a = ac(); if (!a || muted) return;
+    var b = a.createBuffer(1, a.sampleRate * 0.14, a.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    f.type = 'lowpass'; f.frequency.value = 1100; g.gain.value = 0.18;
+    s.buffer = b; s.connect(f); f.connect(g); g.connect(master); s.start();
+  }
+  function say(text) {
+    if (muted) return;
+    try { var u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.88; u.pitch = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  }
+
+  /* ---- Mystery Data (Chapter 1: Weeks 1–4) ---- */
+  var SUSPECTS = [
+    { id: 'hoot', name: 'Hoot', role: 'Sleepy Owl · Blue Nightcap', img: 'art/c_hoot.webp', alibiW: 3, note: 'His blue nightcap is completely whole!' },
+    { id: 'gull', name: 'Gull', role: 'Cheeky Seagull · Bread Crumbs', img: 'art/c_gull.webp', alibiW: 2, note: 'Seagulls do not melt under the lantern hook!' },
+    { id: 'frosty', name: 'Frosty', role: 'Kind Snowman · Blue Scarf', img: 'art/c_frosty.webp', alibiW: 99, note: '3 blue wool threads + melted water puddle!' },
+    { id: 'fen', name: 'Fen', role: 'Clever Fox · Green Cape', img: 'art/c_fen.webp', alibiW: 2, note: 'His pawprints were ON TOP — he came later to help!' },
+    { id: 'bell', name: 'Bell', role: 'Lighthouse Dog · Warm Rug', img: 'art/c_bell.webp', alibiW: 1, note: 'Fast asleep on his rug the whole night!' }
+  ];
+
+  var WEEKS = [
+    {
+      w: 1, label: 'Week 1 · The Dark Lighthouse', unlockedByDefault: true,
+      scenes: [
+        { title: 'The Light Is Gone!', img: 'art/bg_lighthouse_dark.webp', lines: ['Last night on Lantern Island, the snow <b class="v">fell</b> softly.', 'Suddenly, the big golden light at the top of the lighthouse <b class="v">went</b> out!'] },
+        { title: 'Captain Coral in the Fog', img: 'art/s_ship_in_fog.webp', lines: ['Captain Coral <b class="v">sailed</b> in the dark fog.', 'She <b class="v">held</b> up a small lantern, but she could not see the shore.'] },
+        { title: 'A Message in a Bottle', img: 'art/s_captain_message.webp', lines: ['At dawn, Captain Coral <b class="v">wrote</b> a letter and <b class="v">sent</b> it in a bottle:', '“Detectives of 3A, 3B, 4A and 4B — please find out what <b class="v">happened</b> to our light!”'] },
+        { title: 'Four Surprised Friends', img: 'art/s_four_suspects.webp', lines: ['Hoot, Gull, Frosty and Fen <b class="v">stood</b> outside in the snow.', 'Everyone <b class="v">looked</b> up in surprise. Who <b class="v">took</b> the Great Lantern?'] }
+      ],
+      clues: [
+        { id: 'w1c1', title: 'Clue 1 · A Brown Feather', img: 'art/k_w1_feather_stairs.webp', text: 'Someone dropped a soft brown feather on the stairs.', plain: 'Someone dropped a soft brown feather on the stairs.' },
+        { id: 'w1c2', title: 'Clue 2 · Bread Crumbs', img: 'art/k_w1_crumbs_stairs.webp', text: 'Someone left crunchy bread crumbs on the steps.', plain: 'Someone left crunchy bread crumbs on the steps.' },
+        { id: 'w1c3', title: 'Clue 3 · Three Blue Threads', img: 'art/k_w1_wool_door.webp', text: 'Three blue wool threads caught on the wooden door.', plain: 'Three blue wool threads caught on the wooden door.' },
+        { id: 'w1c4', title: 'Clue 4 · Fox Pawprints', img: 'art/k_w1_fox_prints.webp', text: 'Fox pawprints went across the snow outside.', plain: 'Fox pawprints went across the snow outside.' }
+      ],
+      qwords: [
+        { q: '“___ sent a message in a bottle?”', ans: 'Who (a person / animal)', opts: ['Who (a person / animal)', 'Where (a place)', 'When (a time)'], hint: 'Captain Coral is a person — try WHO!' },
+        { q: '“___ did the light go out?” → “At the top of the lighthouse.”', ans: 'Where (a place)', opts: ['What (a thing)', 'Where (a place)', 'Who (a person)'], hint: 'The lighthouse is a place — try WHERE!' },
+        { q: '“___ last night?” → “The lighthouse light went out!”', ans: 'What happened (a past action)', opts: ['Where (a place)', 'Who (a person)', 'What happened (a past action)'], hint: 'An action in the past — try WHAT HAPPENED!' }
+      ],
+      starters: ['Last night, the lighthouse light ___.', 'On the stairs, I saw ___.', 'I think ___ went to the lighthouse.'],
+      words: ['went', 'saw', 'dropped', 'feather', 'stairs']
+    },
+    {
+      w: 2, label: 'Week 2 · Closer Clues', unlockedByDefault: false,
+      scenes: [
+        { title: 'Inside the Top Room', img: 'art/k_w2_puddle_hook.webp', lines: ['We <b class="v">climbed</b> to the top room of the lighthouse.', 'Right under the empty lantern hook, we <b class="v">found</b> a puddle of water!'] },
+        { title: 'Tracks in the Snow', img: 'art/k_w2_prints_on_top.webp', lines: ['Outside, Fen’s fox pawprints <b class="v">were</b> ON TOP of the snow trail.', 'That means Fen <b class="v">walked</b> there AFTER the lantern <b class="v">left</b>!'] }
+      ],
+      clues: [
+        { id: 'w2c1', title: 'Clue 5 · A Water Puddle', img: 'art/k_w2_puddle_hook.webp', text: 'Snow melted into a puddle right under the warm lantern hook.', plain: 'Snow melted into a puddle right under the warm lantern hook.' },
+        { id: 'w2c2', title: 'Clue 6 · Prints on Top', img: 'art/k_w2_prints_on_top.webp', text: 'Fen’s fox prints were on top — Fen came later!', plain: 'Fen fox prints were on top. Fen came later!' }
+      ],
+      qwords: [
+        { q: '“___ was under the lantern hook?” → “A puddle of water.”', ans: 'What (a thing)', opts: ['Who (a person)', 'What (a thing)', 'Where (a place)'], hint: 'A puddle is a thing — try WHAT!' },
+        { q: '“___ melted near the warm lantern?”', ans: 'Who (someone made of snow!)', opts: ['Where (a place)', 'Who (someone made of snow!)', 'When (a time)'], hint: 'We want to know WHICH character melted!' }
+      ],
+      starters: ['Under the hook, we found ___.', 'The warm lantern ___ the snow.', 'Fen came ___ because his prints were on top.'],
+      words: ['found', 'melted', 'water', 'under', 'later']
+    },
+    {
+      w: 3, label: 'Week 3 · The Blue Wool Test', unlockedByDefault: false,
+      scenes: [
+        { title: 'Checking Hoot’s Nightcap', img: 'art/k_w3_nightcap_whole.webp', lines: ['Both Hoot and Frosty wear blue wool! First we <b class="v">checked</b> Hoot’s nightcap.', 'Hoot’s blue nightcap <b class="v">was</b> completely whole — zero missing threads!'] },
+        { title: 'Checking Frosty’s Scarf', img: 'art/k_w3_scarf_torn.webp', lines: ['Next we <b class="v">looked</b> closely at Frosty’s blue scarf.', 'Three blue threads <b class="v">were</b> torn at the end — it <b class="v">matched</b> the door!'] }
+      ],
+      clues: [
+        { id: 'w3c1', title: 'Clue 7 · Hoot’s Nightcap', img: 'art/k_w3_nightcap_whole.webp', text: 'Hoot’s blue nightcap had no torn threads at all.', plain: 'Hoot blue nightcap had no torn threads at all.' },
+        { id: 'w3c2', title: 'Clue 8 · Frosty’s Torn Scarf', img: 'art/k_w3_scarf_torn.webp', text: 'Frosty’s blue scarf tore on the lighthouse door!', plain: 'Frosty blue scarf tore on the lighthouse door!' }
+      ],
+      qwords: [
+        { q: '“___ happened to Frosty’s scarf?” → “It tore on the door.”', ans: 'What happened (a past action)', opts: ['Where (a place)', 'What happened (a past action)', 'Who (a person)'], hint: 'It tore — that is a past action!' },
+        { q: '“___ did the blue threads catch?” → “On the wooden door.”', ans: 'Where (a place)', opts: ['Where (a place)', 'Who (a person)', 'What (a thing)'], hint: 'On the door is a place — WHERE!' }
+      ],
+      starters: ['Hoot’s nightcap was ___.', 'Frosty’s blue scarf ___ on the door.', 'Wait — why did kind Frosty take the lantern?'],
+      words: ['was', 'tore', 'scarf', 'door', 'threads']
+    },
+    {
+      w: 4, label: 'Week 4 · The Kind Truth!', unlockedByDefault: false,
+      scenes: [
+        { title: 'Round Marks to the Sea', img: 'art/k_w4_round_marks.webp', lines: ['Eight round snowball marks <b class="v">went</b> down the snowy hill toward the frozen sea!'] },
+        { title: 'Saving Baby Pip on the Ice!', img: 'art/s_light_on_ice.webp', lines: ['Gull’s tiny baby bird Pip <b class="v">was</b> lost in the dark fog on the ice!', 'Brave Frosty <b class="v">carried</b> the warm lantern onto the ice so Pip could see — even though Frosty <b class="v">started</b> to melt!'] },
+        { title: 'Fen Came to Help', img: 'art/s_fen_helps.webp', lines: ['Clever Fen <b class="v">followed</b> the round marks and <b class="v">helped</b> Frosty carry the hot lantern back safely!'] },
+        { title: 'Warm Together Again!', img: 'art/s_gathering.webp', lines: ['Gull <b class="v">hugged</b> baby Pip, Captain Coral <b class="v">gave</b> Frosty a new rainbow scarf, and the Great Lantern <b class="v">shone</b> again!'] }
+      ],
+      clues: [
+        { id: 'w4c1', title: 'Clue 9 · Round Snowball Marks', img: 'art/k_w4_round_marks.webp', text: 'Frosty hopped down to the frozen sea — 8 round marks!', plain: 'Frosty hopped down to the frozen sea.' },
+        { id: 'w4c2', title: 'Baby Pip Was Lost!', img: 'art/s_light_on_ice.webp', text: 'Frosty used the light to save tiny Pip in the fog.', plain: 'Frosty used the light to save tiny Pip in the fog.' },
+        { id: 'w4c3', title: 'Fen Helped Carry It', img: 'art/s_fen_helps.webp', text: 'Fen helped Frosty carry the warm lantern home.', plain: 'Fen helped Frosty carry the warm lantern home.' },
+        { id: 'w4c4', title: 'Happy Lighthouse Party', img: 'art/s_gathering.webp', text: 'Everyone celebrated together with a new rainbow scarf!', plain: 'Everyone celebrated together with a new rainbow scarf!' }
+      ],
+      qwords: [
+        { q: '“___ was lost on the ice?” → “Baby Pip!”', ans: 'Who (a character)', opts: ['Who (a character)', 'Where (a place)', 'When (a time)'], hint: 'Baby Pip is a character — WHO!' },
+        { q: '“___ did Fen do?” → “He helped Frosty carry the lantern.”', ans: 'What (past action)', opts: ['Where (a place)', 'What (past action)', 'Who (a character)'], hint: 'What did Fen do? He helped!' }
+      ],
+      starters: ['Frosty took the lantern because ___.', 'Fen helped Frosty ___ the warm lantern.', 'In the end, everyone was ___!'],
+      words: ['saved', 'helped', 'carried', 'happy', 'friend']
+    }
+  ];
+
+  var MODES = [
+    { id: 'story', label: '📖 1. Story' },
+    { id: 'qwords', label: '❓ 2. Question Words (2m)' },
+    { id: 'clues', label: '🔍 3. Clues' },
+    { id: 'suspects', label: '🐾 4. Suspects & Vote' },
+    { id: 'write', label: '✏️ 5. Exit Sentence (5m)' }
+  ];
+
+  var curWeek = 1, curMode = 'story', sceneIdx = 0, qwIdx = 0, teacherUnlock = false;
+  var revealedClues = {}, clearedSus = {}, votes = {}, xpSent = {};
+  try { votes = JSON.parse(localStorage.getItem('eaa_mystery_votes_v1') || '{}'); } catch (e) {}
+  var timerSec = 300, timerId = null;
+
+  function getClasses() {
+    if (!host) return [{ id: '3A', name: '3A' }, { id: '3B', name: '3B' }, { id: '4A', name: '4A' }, { id: '4B', name: '4B' }];
+    try { return (host.getClasses() || []).filter(function (c) { return c && !c.archived && c.grade !== 'System' && c.grade !== 'Sync'; }); } catch (e) { return []; }
+  }
+  var classList = getClasses();
+  var activeCls = (function () {
+    try { var a = host && host.getActiveClass && host.getActiveClass(); if (a) return a.id; } catch (e) {}
+    return classList[0] ? classList[0].id : '3A';
+  })();
+
+  function initClassPicker() {
+    var sel = $('clsPick');
+    sel.innerHTML = classList.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === activeCls ? ' selected' : '') + '>🏫 ' + esc(c.name || c.id) + '</option>'; }).join('');
+    sel.onchange = function () { activeCls = this.value; render(); };
+  }
+
+  function renderBars() {
+    $('weekTabs').innerHTML = '<span class="row-lbl">WEEK:</span>' + WEEKS.map(function (w) {
+      var locked = !w.unlockedByDefault && !teacherUnlock;
+      return '<button type="button" class="wbtn' + (curWeek === w.w ? ' on' : '') + (locked ? ' locked' : '') + '" data-w="' + w.w + '">' + (locked ? '🔒 ' : '🔦 ') + esc(w.label) + '</button>';
+    }).join('');
+    $('modeTabs').innerHTML = '<span class="row-lbl">STEP:</span>' + MODES.map(function (m) {
+      return '<button type="button" class="btn sm' + (curMode === m.id ? ' on' : '') + '" data-m="' + m.id + '">' + esc(m.label) + '</button>';
+    }).join('');
+  }
+
+  function curWeekObj() { return WEEKS.filter(function (x) { return x.w === curWeek; })[0] || WEEKS[0]; }
+
+  function render() {
+    renderBars();
+    var W = curWeekObj();
+    var box = $('content');
+
+    if (curMode === 'story') {
+      var sc = W.scenes[sceneIdx] || W.scenes[0];
+      box.innerHTML = '<div class="pcard">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">' +
+          '<h2>📖 ' + esc(sc.title) + '</h2>' +
+          '<button type="button" class="btn teal sm" id="speakScene">🔊 Read Aloud</button>' +
+        '</div>' +
+        '<div class="story-grid">' +
+          '<div class="story-pic">' +
+            (curWeek === 1 && sceneIdx === 0 ? '<video id="mysVid" src="video/mystery-intro.mp4" autoplay loop muted playsinline style="display:none;width:100%;height:360px;object-fit:cover"></video>' : '') +
+            '<img id="mysImg" src="' + esc(sc.img) + '" alt="' + esc(sc.title) + '">' +
+          '</div>' +
+          '<div><div class="story-lines">' + sc.lines.map(function (l) { return '<p>' + l + '</p>'; }).join('') + '</div>' +
+          '<div class="sub" style="margin-top:8px">💡 Past-tense detective words are highlighted in teal!</div>' +
+          '<div class="scene-thumbs">' + W.scenes.map(function (s, idx) {
+            return '<button type="button" class="btn sm' + (idx === sceneIdx ? ' main' : '') + '" data-sc="' + idx + '">' + (idx + 1) + '. ' + esc(s.title) + '</button>';
+          }).join('') + '</div></div>' +
+        '</div></div>';
+      $('speakScene').onclick = function () { say(sc.lines.join(' ').replace(/<[^>]+>/g, '')); };
+      var mv = $('mysVid');
+      if (mv) {
+        mv.addEventListener('loadeddata', function () { mv.style.display = 'block'; if ($('mysImg')) $('mysImg').style.display = 'none'; mv.play().catch(function () {}); });
+        mv.addEventListener('error', function () { mv.remove(); });
+      }
+      return;
+    }
+
+    if (curMode === 'qwords') {
+      var q = W.qwords[qwIdx % W.qwords.length];
+      box.innerHTML = '<div class="pcard">' +
+        '<h2>❓ 2-Minute Question Words Warm-Up</h2>' +
+        '<p class="sub">Match the question word to the answer! (Zero point penalties — try together!)</p>' +
+        '<div class="qw-box">' +
+          '<div style="font-weight:900;color:var(--teal-d)">Question ' + ((qwIdx % W.qwords.length) + 1) + ' of ' + W.qwords.length + '</div>' +
+          '<div class="qw-prompt">' + esc(q.q) + '</div>' +
+          '<div class="qw-opts">' + q.opts.map(function (o) {
+            return '<button type="button" class="qw-opt" data-opt="' + esc(o) + '">' + esc(o) + '</button>';
+          }).join('') + '</div>' +
+          '<div id="qwFeedback" style="min-height:34px;margin-top:14px;font-weight:900;font-size:20px;color:var(--teal-d)"></div>' +
+          '<div style="margin-top:10px"><button type="button" class="btn main sm" id="qwNext">Next Question ▶</button></div>' +
+        '</div></div>';
+      $('qwNext').onclick = function () { qwIdx++; sfxFlip(); render(); };
+      return;
+    }
+
+    if (curMode === 'clues') {
+      box.innerHTML = '<div class="pcard">' +
+        '<h2>🔍 ' + esc(W.label) + ' Clues</h2>' +
+        '<p class="sub">Tap a clue card to uncover it, zoom in on the smart board, and hear the past-tense clue sentence!</p>' +
+        '<div class="clue-grid">' + W.clues.map(function (cl) {
+          var open = !!revealedClues[cl.id];
+          return '<div class="clue-card' + (open ? '' : ' hidden-clue') + '" data-clue="' + cl.id + '">' +
+            '<div class="art"><img src="' + esc(cl.img) + '" alt="">' + (open ? '' : '<div class="cover-tag">🔎 Tap to Reveal Clue</div>') + '</div>' +
+            '<div class="body"><h4>' + esc(open ? cl.title : 'Mystery Clue') + '</h4><p>' + esc(open ? cl.text : 'What did the detectives find here?') + '</p></div></div>';
+        }).join('') + '</div></div>';
+      return;
+    }
+
+    if (curMode === 'suspects') {
+      var clsNames = ['3A', '3B', '4A', '4B'];
+      box.innerHTML = '<div class="pcard">' +
+        '<h2>🐾 Suspect Board &amp; 4-Class Detective Vote</h2>' +
+        '<p class="sub">Tap a friend to mark “Cleared ✅” as clues rule them out, or cast your class’s Week ' + W.w + ' guess below!</p>' +
+        '<div class="sus-grid">' + SUSPECTS.map(function (s) {
+          var clr = !!clearedSus[s.id];
+          return '<div class="sus-card' + (clr ? ' cleared' : '') + '">' +
+            '<div class="ped"><img src="' + esc(s.img) + '" alt="' + esc(s.name) + '"></div>' +
+            '<h4>' + esc(s.name) + (clr ? ' ✅' : '') + '</h4>' +
+            '<div class="role">' + esc(s.role) + '</div>' +
+            (curWeek >= s.alibiW ? '<div style="font-size:14px;background:#e3f7ee;color:#115e3e;padding:4px 8px;border-radius:10px;margin-bottom:8px">' + esc(s.note) + '</div>' : '') +
+            '<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">' +
+              '<button type="button" class="btn sm" data-clear="' + s.id + '">' + (clr ? '↺ Unclear' : '✅ Clear') + '</button>' +
+              '<button type="button" class="btn teal sm" data-vote="' + s.name + '">🗳️ Vote ' + esc(s.name) + '</button>' +
+            '</div></div>';
+        }).join('') + '</div>' +
+        '<h3>🏫 What All 4 Classes Think (Week ' + W.w + ')</h3>' +
+        '<div class="vote-table">' + clsNames.map(function (cn) {
+          var v = (votes['w' + W.w] && votes['w' + W.w][cn]) || 'Not voted yet';
+          return '<div class="vcls"><div style="font-weight:900;font-size:20px">Class ' + cn + '</div><div style="color:var(--teal-d);font-size:18px;margin-top:4px">🔎 ' + esc(v) + '</div></div>';
+        }).join('') + '</div></div>';
+      return;
+    }
+
+    if (curMode === 'write') {
+      var kids = [];
+      if (host && host.getStudentsByClass) {
+        try { kids = (host.getStudentsByClass(activeCls) || []).filter(function (s) { return s && !s.archived; }); } catch (e) {}
+      }
+      var mm = String(Math.floor(timerSec / 60)), ss = String(timerSec % 60); if (ss.length < 2) ss = '0' + ss;
+      box.innerHTML = '<div class="pcard">' +
+        '<h2>✏️ 5-Minute Detective Exit Sentence</h2>' +
+        '<p class="sub">Pick ONE sentence starter, use a past-tense word from the bank, and write 1–2 sentences in your notebook!</p>' +
+        '<div class="write-grid">' +
+          '<div><h3>1. Sentence Starters on the Board</h3>' +
+            W.starters.map(function (st) { return '<div class="starter">' + esc(st) + '</div>'; }).join('') +
+            '<h3 style="margin-top:14px">2. Detective Word Bank (tap to hear!)</h3>' +
+            '<div class="word-bank">' + W.words.map(function (w) { return '<button type="button" class="wtile" data-say="' + esc(w) + '">' + esc(w) + '</button>'; }).join('') + '</div>' +
+          '</div>' +
+          '<div><h3>3. 5-Minute Writing Timer</h3>' +
+            '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">' +
+              '<div class="timer-big" id="wTimer">' + mm + ':' + ss + '</div>' +
+              '<button type="button" class="btn main sm" id="tStart">' + (timerId ? '⏸ Pause' : '▶ Start 5m') + '</button>' +
+              '<button type="button" class="btn sm" id="tReset">↺ Reset</button>' +
+            '</div>' +
+            '<h3>4. Reward ✏️ Writing XP (+10 XP)</h3>' +
+            (kids.length ? '<div style="margin-bottom:8px"><button type="button" class="btn teal sm" id="xpAll">✏️ +10 Writing XP to Whole Class (' + kids.length + ')</button></div><div class="xp-kids">' +
+              kids.map(function (s) {
+                var nm = (hostWin && hostWin.EAAPupilName) ? hostWin.EAAPupilName(s) : (s.firstName || s.name || 'Pupil');
+                var done = !!xpSent[s.id];
+                return '<button type="button" class="xp-kid' + (done ? ' sent' : '') + '" data-xpid="' + esc(s.id) + '">' + (done ? '✅ ' : '✏️ ') + esc(nm) + '</button>';
+              }).join('') + '</div>'
+              : '<div class="sub">Open from the main platform to award live Writing XP directly to your class roster!</div>') +
+          '</div></div></div>';
+      $('tStart').onclick = function () {
+        ac();
+        if (timerId) { clearInterval(timerId); timerId = null; render(); return; }
+        timerId = setInterval(function () {
+          if (timerSec > 0) { timerSec--; var el = $('wTimer'); if (el) { var m = Math.floor(timerSec / 60), s = timerSec % 60; el.textContent = m + ':' + (s < 10 ? '0' + s : s); } }
+          else { clearInterval(timerId); timerId = null; sfxOk(); render(); }
+        }, 1000);
+        render();
+      };
+      $('tReset').onclick = function () { if (timerId) { clearInterval(timerId); timerId = null; } timerSec = 300; render(); };
+      if ($('xpAll')) $('xpAll').onclick = function () {
+        kids.forEach(function (s) {
+          if (!xpSent[s.id]) { try { host.giveXP(s.id, 10, 'writing', 'Teacher', { category: 'positive', icon: '✏️' }); xpSent[s.id] = 1; } catch (e) {} }
+        });
+        sfxOk(); render();
+      };
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var wb = e.target.closest('.wbtn[data-w]');
+    if (wb) {
+      var wn = Number(wb.dataset.w), targetW = WEEKS.filter(function (x) { return x.w === wn; })[0];
+      if (!targetW.unlockedByDefault && !teacherUnlock) {
+        sfxSoft();
+        alert('Week ' + wn + ' is locked so pupils do not see future spoilers! Click "🔒 Teacher Unlock" in the top bar to preview it.');
+        return;
+      }
+      curWeek = wn; sceneIdx = 0; qwIdx = 0; sfxFlip(); render(); return;
+    }
+    var mb = e.target.closest('button[data-m]');
+    if (mb) { curMode = mb.dataset.m; sfxFlip(); render(); return; }
+    var scb = e.target.closest('button[data-sc]');
+    if (scb) { sceneIdx = Number(scb.dataset.sc); sfxFlip(); render(); return; }
+    var qo = e.target.closest('.qw-opt[data-opt]');
+    if (qo) {
+      var W = curWeekObj(), q = W.qwords[qwIdx % W.qwords.length];
+      if (qo.dataset.opt === q.ans) {
+        qo.classList.add('good'); sfxOk();
+        if ($('qwFeedback')) $('qwFeedback').textContent = '🌟 Yes! ' + q.ans + '!';
+      } else {
+        qo.classList.remove('wobble'); void qo.offsetWidth; qo.classList.add('wobble'); sfxSoft();
+        if ($('qwFeedback')) $('qwFeedback').textContent = '💡 Hint: ' + q.hint;
+      }
+      return;
+    }
+    var cc = e.target.closest('.clue-card[data-clue]');
+    if (cc) {
+      var cid = cc.dataset.clue, cl = curWeekObj().clues.filter(function (x) { return x.id === cid; })[0];
+      if (!cl) return;
+      revealedClues[cid] = true; sfxFlip(); render();
+      $('zoomIn').innerHTML = '<img src="' + esc(cl.img) + '" alt=""><h2 style="margin:12px 0 6px">' + esc(cl.title) + '</h2><p style="font-size:22px;margin:0 0 14px">' + esc(cl.text) + '</p>' +
+        '<div style="display:flex;gap:10px;justify-content:center"><button type="button" class="btn teal" id="zSay">🔊 Hear Clue</button><button type="button" class="btn main" id="zClose">✓ Done</button></div>';
+      $('zoom').classList.add('on');
+      say(cl.plain);
+      $('zSay').onclick = function () { say(cl.plain); };
+      $('zClose').onclick = function () { $('zoom').classList.remove('on'); };
+      return;
+    }
+    if (e.target.id === 'zoom') { $('zoom').classList.remove('on'); return; }
+    var clb = e.target.closest('button[data-clear]');
+    if (clb) { clearedSus[clb.dataset.clear] = !clearedSus[clb.dataset.clear]; sfxFlip(); render(); return; }
+    var vb = e.target.closest('button[data-vote]');
+    if (vb) {
+      var clsKey = activeCls.toUpperCase().replace(/[^34AB]/g, '') || '3A';
+      votes['w' + curWeek] = votes['w' + curWeek] || {};
+      votes['w' + curWeek][clsKey] = vb.dataset.vote;
+      try { localStorage.setItem('eaa_mystery_votes_v1', JSON.stringify(votes)); } catch (err) {}
+      sfxOk(); render(); return;
+    }
+    var wt = e.target.closest('.wtile[data-say]');
+    if (wt) { say(wt.dataset.say); return; }
+    var xk = e.target.closest('.xp-kid[data-xpid]');
+    if (xk && host && host.giveXP) {
+      var sid = xk.dataset.xpid;
+      if (!xpSent[sid]) {
+        try { host.giveXP(sid, 10, 'writing', 'Teacher', { category: 'positive', icon: '✏️' }); xpSent[sid] = 1; sfxOk(); render(); } catch (err) {}
+      }
+      return;
+    }
+  });
+
+  $('btnLock').onclick = function () {
+    teacherUnlock = !teacherUnlock;
+    this.textContent = teacherUnlock ? '🔓 Teacher Unlock: ON' : '🔒 Teacher Unlock: OFF';
+    sfxFlip(); render();
+  };
+  $('btnMute').onclick = function () { muted = !muted; this.textContent = muted ? '🔇' : '🔊'; if (muted) try { speechSynthesis.cancel(); } catch (e) {} };
+  $('btnFull').onclick = function () {
+    var d = document, el = d.documentElement;
+    if (d.fullscreenElement) d.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(function () {});
+  };
+  $('btnClose').onclick = function () {
+    try { speechSynthesis.cancel(); } catch (e) {}
+    try { if (window.parent && window.parent !== window) { window.parent.postMessage({ type: 'eaa:closeCeremony' }, '*'); return; } } catch (e) {}
+    location.href = '../index.html';
+  };
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') { if ($('zoom').classList.contains('on')) $('zoom').classList.remove('on'); else $('btnClose').click(); } });
+
+  /* Floating warm lantern motes */
+  var cv = $('fx'), ctx = cv.getContext('2d'), W2 = 0, H2 = 0, motes = [];
+  function rsz() { W2 = cv.width = innerWidth; H2 = cv.height = innerHeight; }
+  addEventListener('resize', rsz); rsz();
+  for (var i = 0; i < 28; i++) motes.push({ x: Math.random() * W2, y: Math.random() * H2, r: 1.5 + Math.random() * 2.5, v: 0.25 + Math.random() * 0.4, p: Math.random() * 6.28 });
+  (function loop() {
+    ctx.clearRect(0, 0, W2, H2);
+    motes.forEach(function (m) {
+      m.y -= m.v; m.p += 0.02; m.x += Math.sin(m.p) * 0.25;
+      if (m.y < -10) { m.y = H2 + 10; m.x = Math.random() * W2; }
+      ctx.fillStyle = 'rgba(255,214,120,0.45)';
+      ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 6.283); ctx.fill();
+    });
+    requestAnimationFrame(loop);
+  })();
+
+  initClassPicker();
+  render();
+})();
+</script>
+</body>
+</html>

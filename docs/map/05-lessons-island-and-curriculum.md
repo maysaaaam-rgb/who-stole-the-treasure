@@ -25,9 +25,9 @@
 
 ---
 
-## 3. Registered `GAMES_DATA` Modules (130 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
+## 3. Registered `GAMES_DATA` Modules (133 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
 
-### Grade 3 Modules (82)
+### Grade 3 Modules (85)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
 | `pharaoh-living-book` | 👑 👑 The Pharaoh's Kingdom • 3D Living Pop-Up Book (Lessons 1–8) | `pharaoh-living-book.html` | — | ✅ Present | — |
@@ -77,7 +77,7 @@
 | `race-g3-u2` | 🏔️ 🏔️ Mountain Race: Unit 2 Revision (Grade 3) | `unit2-revision/index.html?grade=3` | — | ✅ Present | — |
 | `alley-fling` | 🕹️ 🐱🐶 Alley Fling: Cats vs Dogs (Unit 2, Grades 3 and 4) | `unit2-throw/index.html` | — | ✅ Present | — |
 | `telephone-pictionary` | 🕹️ 📞 Telephone Pictionary: Draw & Pass (Grades 3 and 4) | `telephone-pictionary/index.html` | 🖨️ Yes | ✅ Present | — |
-| `simon-says-grade3` | 👑 🦉 Simon Says: Inventors, Monsters & Harvest (Grade 3) | `simon-says/index.html?grade=3` | — | ✅ Present | — |
+| `simon-says-grade3` | 👑 ⚓ Simon Says: Units 1–5 & MEB Classroom (Grade 3) | `simon-says/index.html?grade=3` | — | ✅ Present | — |
 | `simon-says-grade3-cooking` | 👩‍🍳 👩‍🍳 Simon Says: Chuseok Kitchen (Grade 3) | `simon-says/index.html?grade=3&cat=cook` | — | ✅ Present | — |
 | `dino-arena` | 🦕 🦖 Dino Arena: Cretaceous Adaptations & Clash | `dino-arena/index.html` | 🖨️ Yes | ✅ Present | ✅ |
 | `dino-dig` | 🦕 🦕 Dino Dig: Prehistoric Past Tense Lab | `dino-dig/index.html` | 🖨️ Yes | ✅ Present | ✅ |
@@ -112,6 +112,9 @@
 | `speaking-quiz-u15` | 🎤 🎤 Units 1–5 Speaking Quiz Studio (Grades 3 & 4) | `speaking-quiz/index.html` | 🖨️ Yes | ✅ Present | ✅ |
 | `foley-studio` | 🎬 🎬 Foley Sound Engineer Studio (Interactive 35-Min Lesson) | `foley-studio/index.html` | 🖨️ Yes | ✅ Present | ✅ |
 | `build-the-bridge` | 🌉 🌉 Build the Bridge 3D (Full-Sentence Speaking Game) | `build-the-bridge/index.html` | 🖨️ Yes | ✅ Present | ✅ |
+| `season2-lantern-floor` | 🏆 🏆 Lantern Floor: Picture-Word Duels | `season2/floor.html` | — | ✅ Present | ✅ |
+| `season2-missing-light` | 🔦 🔦 The Missing Light: 4-Class Weekly Mystery | `season2/mystery.html` | — | ✅ Present | ✅ |
+| `season2-lantern-show` | 🎤 🎤 The Lantern Show: Weekly TV Studio | `season2/show.html` | — | ✅ Present | ✅ |
 
 ### Grade 4 Modules (48)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
@@ -146,7 +149,7 @@
 | `race-g4-u2` | 🏔️ 🏔️ Mountain Race: Unit 2 Revision (Grade 4) | `unit2-revision/index.html?grade=4` | — | ✅ Present | — |
 | `cat-vs-dog` | 🐱 🐱 Cat vs. Dog: Preposition Catapult | `cat-vs-dog/index.html` | 🖨️ Yes | ✅ Present | ✅ |
 | `shop-counter-g3-u3` | 🛒 🛒 Shop Counter: How Much Is It? (Unit 3, Grade 4) | `unit3-shop/index.html` | — | ✅ Present | — |
-| `simon-says-grade4` | 👑 🦉 Simon Says: Alice, Brain & Forests (Grade 4) | `simon-says/index.html?grade=4` | — | ✅ Present | — |
+| `simon-says-grade4` | 👑 ⚓ Simon Says: Units 1–5 & MEB Classroom (Grade 4) | `simon-says/index.html?grade=4` | — | ✅ Present | — |
 | `freeze-game` | ⚡ ⚡ The 20% Energy Freeze Game | `freeze-game/index.html` | 🖨️ Yes | ✅ Present | ✅ |
 | `twin-gates` | 🚪 🚪 Mystery of the Twin Gates: Escape the Sky Castle | `twin-gates/index.html` | 🖨️ Yes | ✅ Present | ✅ |
 | `firefighter` | 🚒 Fire Station Adventure | `firefighter/index.html` | 🖨️ Yes | ✅ Present | ✅ |

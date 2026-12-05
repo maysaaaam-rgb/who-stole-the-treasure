@@ -19,6 +19,10 @@
     itemPrices: { common: 15, rare: 30, epic: 60, legendary: 100, mythic: 150 },
     boxPrices: { BRONZE: 14, WOODEN: 25, GILDED: 50, CELESTIAL: 85 },
     privileges: [
+      { id: 'p-s2-tv-host',        icon: '🎤', image: 'season2/art/o_star_chair.webp',            badge: 'SEASON 2 · TV SHOW!',     name: 'VIP Host or Star Chair Guest on The Lantern Show!', price: 45,  weeklyLimit: 2, active: true },
+      { id: 'p-s2-detective',      icon: '🔦', image: 'season2/art/c_fen.webp',                   badge: 'SEASON 2 · MYSTERY!',     name: 'Lead Detective: Open Today\'s Mystery Clue!',       price: 40,  weeklyLimit: 2, active: true },
+      { id: 'p-s2-floor-pick',     icon: '🏆', image: 'season2/art/r_floor_trophy.webp',          badge: 'SEASON 2 · DUEL PASS!',   name: 'First Challenger Pass on Lantern Floor!',           price: 35,  weeklyLimit: 2, active: true },
+      { id: 'p-s2-lantern-badge',  icon: '🏮', image: 'season2/art/r_season2_emblem.webp',        badge: 'SEASON 2 · KEEP IT!',     name: 'Season 2 Northern Lights Sticker / Badge',          price: 50,  weeklyLimit: 2, coinsOnly: true, active: true },
       { id: 'p-cat-sticker',       icon: '🐱', image: 'assets/store/prize_cat_stickers.webp',      badge: 'REAL PRIZE · KEEP IT!',   name: '1× Funny Cat Meme Sticker (Pick Your Favourite!)', price: 40,  weeklyLimit: 2, coinsOnly: true, active: true },
       { id: 'p-cat-pack',          icon: '😻', image: 'assets/store/prize_cat_stickers.webp',      badge: 'REAL PRIZE · 3 PACK!',    name: '3× Funny Cat Meme Sticker Pack',                   price: 100, weeklyLimit: 1, coinsOnly: true, active: true },
       { id: 'p-topper-mystery',    icon: '🎁', image: 'assets/store/prize_pencil_topper.webp',     badge: 'REAL 3D TOY PRIZE!',      name: 'Mystery 3D Cute Pencil Topper (Blind Draw)',       price: 120, weeklyLimit: 1, coinsOnly: true, active: true },
@@ -96,6 +100,14 @@
         else if (nd) { c.privileges.push(clone(nd)); }
       });
       c.physicalPrizesV3 = 1; c.physicalPrizesV4 = 1;
+      if (!freshCfg) c.updatedAt = Date.now();
+    }
+    if (!c.season2PrizesV1) {   // 4 Dec 2026: Season 2 Lantern Show, Mystery Detective, Floor Challenger & Emblem rewards
+      ['p-s2-lantern-badge', 'p-s2-floor-pick', 'p-s2-detective', 'p-s2-tv-host'].forEach(function (nid) {
+        var nd = DEFAULTS.privileges.filter(function (dp) { return dp.id === nid; })[0];
+        if (nd && !c.privileges.some(function (p) { return p.id === nid; })) c.privileges.unshift(clone(nd));
+      });
+      c.season2PrizesV1 = 1;
       if (!freshCfg) c.updatedAt = Date.now();
     }
     if (!c.coinsPerXp) c.coinsPerXp = DEFAULTS.coinsPerXp;
