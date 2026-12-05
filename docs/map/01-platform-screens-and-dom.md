@@ -196,7 +196,7 @@
 | 6 | [css/class-mode.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode.css) | `20261121c` | [L29](file:///C:/Users/maysa/Desktop/DV/index.html#L29) |
 | 7 | [css/class-mode-pages.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode-pages.css) | `7` | [L30](file:///C:/Users/maysa/Desktop/DV/index.html#L30) |
 | 8 | [css/tines-theme.css](file:///C:/Users/maysa/Desktop/DV/css/tines-theme.css) | `20261121b` | [L31](file:///C:/Users/maysa/Desktop/DV/index.html#L31) |
-| 9 | [css/lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | `20261205m1` | [L32](file:///C:/Users/maysa/Desktop/DV/index.html#L32) |
+| 9 | [css/lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | `20261205a3` | [L32](file:///C:/Users/maysa/Desktop/DV/index.html#L32) |
 
 ---
 
@@ -223,7 +223,7 @@
 | 17 | [js/classroom-cosmetics.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-cosmetics.js) | `1` | [L2951](file:///C:/Users/maysa/Desktop/DV/index.html#L2951) |
 | 18 | [js/no-monsters.js](file:///C:/Users/maysa/Desktop/DV/js/no-monsters.js) | `2` | [L2952](file:///C:/Users/maysa/Desktop/DV/index.html#L2952) |
 | 19 | [js/pupil-ranks.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-ranks.js) | `20261205econ` | [L2953](file:///C:/Users/maysa/Desktop/DV/index.html#L2953) |
-| 20 | [js/season.js](file:///C:/Users/maysa/Desktop/DV/js/season.js) | `20261205v1` | [L2954](file:///C:/Users/maysa/Desktop/DV/index.html#L2954) |
+| 20 | [js/season.js](file:///C:/Users/maysa/Desktop/DV/js/season.js) | `20261205v2` | [L2954](file:///C:/Users/maysa/Desktop/DV/index.html#L2954) |
 | 21 | [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | `20261205a3` | [L2955](file:///C:/Users/maysa/Desktop/DV/index.html#L2955) |
 | 22 | [js/retired-themes.js](file:///C:/Users/maysa/Desktop/DV/js/retired-themes.js) | `3` | [L2956](file:///C:/Users/maysa/Desktop/DV/index.html#L2956) |
 | 23 | [js/timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) | `20261205p1` | [L2957](file:///C:/Users/maysa/Desktop/DV/index.html#L2957) |
