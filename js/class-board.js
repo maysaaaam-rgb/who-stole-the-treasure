@@ -44,14 +44,17 @@
     try { var g = JSON.parse(localStorage.getItem(goalKey(cls))); if (g && g.target) return g; } catch (e) { /* none saved */ }
     return { label: 'Extra play time', target: 500, since: new Date().setHours(0, 0, 0, 0), daily: true, bonus: 0 };
   }
-  // daily = the bar starts again every morning; bonus = optional coins (Season 2 default: 0, privilege/party only)
+  // daily = the bar starts again every morning; bonus = optional coins (Season 2 default: 0, max 5)
+  var GOAL_MAX_BONUS = 5;
+  var lastGoalTriggerAt = 0;
   function isDaily(g) { return g.daily !== false; }
-  function bonusOf(g) { return g.bonus == null ? 0 : (Number(g.bonus) || 0); }
+  function bonusOf(g) { return g.bonus == null ? 0 : Math.max(0, Math.min(GOAL_MAX_BONUS, Math.floor(Number(g.bonus) || 0))); }
   function todayKey() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function goalLockKey(cls, g) { return 'eaa_goal_paid_' + (cls ? cls.id : 'x') + '_' + (isDaily(g) ? todayKey() : String(g.since || 0)); }
   function isWon(g) { return isDaily(g) ? g.wonDay === todayKey() : !!g.reachedAt; }
   function isPaid(g) {
     if (isDaily(g) ? g.paidDay === todayKey() : !!g.bonusPaid) return true;
+    if (g.paidAt && (Date.now() - Number(g.paidAt)) < 60000) return true;
     try { if (viewCls && localStorage.getItem(goalLockKey(viewCls, g)) === '1') return true; } catch (e) {}
     return false;
   }
@@ -478,7 +481,10 @@ function ensureCss() {
     el.querySelector('.l').textContent = '🎯 ' + (isDaily(g) ? 'Today\u2019s goal ' : 'Class goal ') + Math.min(got, g.target) + ' / ' + g.target + ' XP';
     el.classList.toggle('won', pct >= 100);
     if (!visualOnly && pct >= 100 && !isWon(g)) {
-      g.reachedAt = Date.now(); if (isDaily(g)) g.wonDay = todayKey();
+      var nowTs = Date.now();
+      if ((g.reachedAt && (nowTs - Number(g.reachedAt)) < 60000) || (nowTs - lastGoalTriggerAt) < 60000) return;
+      lastGoalTriggerAt = nowTs;
+      g.reachedAt = nowTs; if (isDaily(g)) g.wonDay = todayKey();
       g.history = (g.history || []).concat([{ label: g.label, target: g.target, reachedAt: g.reachedAt }]).slice(-30);
       var n = bn && !isPaid(g) ? payBonus(g) : null;
       saveGoal(viewCls, g); celebrate(g, n);
@@ -495,6 +501,7 @@ function ensureCss() {
   function payBonus(g) {
     var bonus = bonusOf(g), n = 0; if (!bonus || isPaid(g)) return 0;
     // Set synchronous local lock BEFORE issuing any grants so concurrent cloud.pull() or rapid taps can never double-pay.
+    g.paidAt = Date.now();
     if (isDaily(g)) g.paidDay = todayKey(); else g.bonusPaid = true;
     try { if (viewCls) localStorage.setItem(goalLockKey(viewCls, g), '1'); } catch (e) {}
     var dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
@@ -550,21 +557,21 @@ function ensureCss() {
       '<label>1. The prize</label><div class="opts" id="cb-g-p">' + opt(PRIZES, label, 'p') + '</div><input id="cb-g-label" value="' + esc(label) + '" maxlength="40" style="margin-top:8px">' +
       '<label>2. Repeat</label><div class="opts" id="cb-g-d">' + opt([['🌅', 'Every day'], ['1️⃣', 'Only once']], daily ? 'Every day' : 'Only once', 'd') + '</div><div style="opacity:.75;font-size:.85rem;margin-top:4px">Every day: the bar starts again from 0 each morning.</div>' +
       '<label>3. How much XP the class needs</label><div class="opts" id="cb-g-t">' + opt([200, 300, 500, 800, 1000], target, 't') + '</div>' +
-      '<label>4. Coins for every pupil here when the bar is full (given automatically)</label><div class="opts" id="cb-g-b">' + opt([0, 5, 10, 20], bonus, 'b') + '</div>' +
+      '<label>4. Optional coins for every pupil here (default 0 · max 5)</label><div class="opts" id="cb-g-b">' + opt([0, 2, 5], bonus, 'b') + '</div>' +
       '<label>5. When and how (shown on the celebration screen)</label><input id="cb-g-plan" maxlength="120" placeholder="For example: Friday, the last 10 minutes of the lesson" value="' + esc(plan) + '">' +
       '<div class="row"><button class="g2" id="cb-g-reset" style="margin-right:auto">↺ Reset the bar to 0</button><button class="g2" id="cb-g-x">Cancel</button><button id="cb-g-save">Start this goal</button></div></div>';
     document.body.appendChild(m);
     function pick(boxId, attr, fn) { m.querySelector(boxId).addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; [].forEach.call(this.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); fn(b.getAttribute('data-' + attr)); }); }
     pick('#cb-g-p', 'p', function (v) { m.querySelector('#cb-g-label').value = v; });
     pick('#cb-g-t', 't', function (v) { target = parseInt(v, 10); });
-    pick('#cb-g-b', 'b', function (v) { bonus = parseInt(v, 10); });
+    pick('#cb-g-b', 'b', function (v) { bonus = Math.max(0, Math.min(GOAL_MAX_BONUS, parseInt(v, 10) || 0)); });
     pick('#cb-g-d', 'd', function (v) { daily = v === 'Every day'; });
     m.querySelector('#cb-g-x').onclick = function () { m.remove(); };
     // Reset: the bar counts only XP given from now on. Coins already paid today are not paid twice.
     m.querySelector('#cb-g-reset').onclick = function () { resetBar(); m.remove(); };
     m.querySelector('#cb-g-save').onclick = function () {
       var lb = m.querySelector('#cb-g-label').value.trim() || 'Class reward';
-      saveGoal(viewCls, { label: lb, target: target || 300, since: Date.now(), bonus: bonus || 0, daily: daily, plan: m.querySelector('#cb-g-plan').value.trim(), history: g.history || [], resetAt: g.resetAt, wonDay: daily && isWon(g) ? g.wonDay : undefined, paidDay: daily ? g.paidDay : undefined });
+      saveGoal(viewCls, { label: lb, target: target || 300, since: Date.now(), bonus: Math.max(0, Math.min(GOAL_MAX_BONUS, bonus || 0)), daily: daily, plan: m.querySelector('#cb-g-plan').value.trim(), history: g.history || [], resetAt: g.resetAt, wonDay: daily && isWon(g) ? g.wonDay : undefined, paidDay: daily ? g.paidDay : undefined, paidAt: g.paidAt });
       m.remove(); paintGoal();
     };
   }
