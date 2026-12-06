@@ -300,7 +300,7 @@ td.tot{font-weight:900;font-size:15px}
           <p class="sub" id="sub">Season 1 · 3 December 2026 · Private Teacher Edition</p>
         </div>
         <div class="hero-actions">
-          <a class="btn3d btn-white" href="../index.html">🏝️ Back to Platform</a>
+          <a class="btn3d btn-white" href="../index.html" onclick="try{var s=window.parent&&window.parent!==window&&window.parent.document.getElementById('eaa-exam-report');if(s){s.parentNode.removeChild(s);return false;}}catch(e){}">🏝️ Back to Platform</a>
           <button class="btn3d btn-yellow" onclick="window.print()">🖨️ Print / Save PDF</button>
         </div>
       </div>
@@ -887,7 +887,27 @@ window.REPORT = null;
   }
 
   if (window.REPORT) { start(window.REPORT); return; }
-  $('sub').textContent = 'Private Teacher Viewer · Opens from your computer (nothing stored online)';
+  // Opened from the signed-in platform: read the report from the teacher-only cloud row (no pupil data in this file).
+  function hostClient() {
+    try {
+      var h = (window.opener && !window.opener.closed) ? window.opener : (window.parent !== window ? window.parent : null);
+      return (h && h.AdventureSupabase && h.AdventureSupabase.client) || null;
+    } catch (e) { return null; }
+  }
+  var hc = hostClient();
+  if (hc) {
+    $('sub').textContent = 'Opening your private report…';
+    hc.from('classes').select('description').eq('id', 'class-exam-report-2026-12').maybeSingle().then(function (r) {
+      var d = null;
+      try { d = (r && r.data && r.data.description) ? JSON.parse(r.data.description) : null; } catch (e) { d = null; }
+      if (d && d.classes) { $('nav').style.display = ''; $('sub').textContent = 'Season 1 · 3 December 2026 · Private Teacher Edition'; start(d); }
+      else showDrop();
+    }, showDrop);
+    return;
+  }
+  showDrop();
+  function showDrop() {
+  $('sub').textContent = 'Private Teacher Viewer · Sign in on the platform and open it from Reports, or choose the file from your computer';
   $('nav').style.display = 'none';
   $('main').innerHTML = '<div class="card load b-blue" id="dropzone" style="padding:28px 26px">' +
     '<img src="img/skills-writing.webp" alt="Adventure park study desk" style="width:100%;max-height:220px;object-fit:cover;border-radius:18px;border:3px solid #fff;box-shadow:0 8px 20px rgba(43,29,64,.12);margin-bottom:16px">' +
@@ -910,6 +930,7 @@ window.REPORT = null;
   dz.ondragleave = function () { dz.style.background = ''; };
   dz.ondrop = function (e) { e.preventDefault(); dz.style.background = ''; loadFile(e.dataTransfer.files && e.dataTransfer.files[0]); };
   $('f').onchange = function () { loadFile(this.files && this.files[0]); };
+  }
 })();
 </script>
 </body>
