@@ -16,7 +16,7 @@
   var BUCKET = 'pupil-avatars';
   var LOOK_KEY = 'eaa_board_look';
   var BASE = (root.EAA_AVATAR_BASE || 'assets/avatars/');   // Practice Island loads this file from island/ and sets '../assets/avatars/'
-  var ASSET_V = '?v=30';
+  var ASSET_V = '?v=32';
   function withVer(u) { return !u ? '' : (u.indexOf('?') >= 0 || /^data:/i.test(u) ? u : (u + ASSET_V)); }
   var IS_LOCAL_DEV = (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || ''));
   var TONES = [
@@ -148,6 +148,11 @@
   };
   var TORSO_ONLY_TOPS = {
     'clothing-scarf': 1, 'clothing-vest': 1, 'cs-scarf': 1, 'clothing-royal-robe': 1
+  };
+  // Tops that intentionally leave the pupil's T-shirt visible underneath (vests, scarves, aprons, open jackets)
+  var OPEN_FRONT_TOPS = {
+    'clothing-scarf': 1, 'cs-scarf': 1, 'clothing-vest': 1, 'clothing-royal-robe': 1,
+    'clothing-school-jacket': 1, 'clothing-travel-coat': 1, 'clothing-scholar': 1, 'cs-apron': 1
   };
   var GLOVED_SUITS = {
     'clothing-space': 1, 'clothing-hero': 1,
@@ -1811,6 +1816,20 @@
           bg.save();
           bg.globalCompositeOperation = 'destination-in';
           bg.drawImage(gradedBody, 0, 0, BODY_W, BODY_H);
+          bg.restore();
+        }
+        // Erase base T-shirt pixels (dilated 2px below neck collar) whenever wearing a closed top or full suit
+        // so the pupil's coloured base T-shirt never peeks out behind shoulders, armpits, or waist.
+        var hasClosedTop = L.tops.some(function (tid, idx) {
+          return topsIms[idx] && SLOT_BY_ITEM[tid] === 'clothing' && !OPEN_FRONT_TOPS[tid];
+        });
+        if (hasClosedTop && teeMask) {
+          bg.save();
+          bg.globalCompositeOperation = 'destination-out';
+          var teeOffs = [[0, 0], [-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, 1], [-1, 1], [1, -1]];
+          for (var toi = 0; toi < teeOffs.length; toi++) {
+            bg.drawImage(teeMask, teeOffs[toi][0], teeOffs[toi][1], BODY_W, BODY_H);
+          }
           bg.restore();
         }
         if (hasFullSuit || legsIms.some(Boolean)) {

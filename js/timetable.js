@@ -10,7 +10,7 @@
     // =========================================================================
     // SEASON 2 — LANTERN FESTIVAL, FLOOR, MYSTERY & SHOW (Dec 2026)
     // =========================================================================
-    { id: 's2-launch', icon: '🏮', title: 'Season 2 Launch Show · The Lantern Festival: Voyage, FIFA Walkouts, Great Lantern & Score Switch', route: 'season2/launch.html', g: 0, unit: 0, kind: 'lesson', order: 0, added: '2026-12-06' },
+    { id: 's2-launch', icon: '🏮', title: 'Season 2 Launch Show · The Lantern Festival: Voyage, Star Walkouts, Great Lantern & Score Switch', route: 'season2/launch.html', g: 0, unit: 0, kind: 'lesson', order: 0, added: '2026-12-06' },
     { id: 's2-certs', icon: '🏅', title: 'Season 1 Certificates · Champions & Crew Printable A4 Awards', route: 'season2/certificates.html', g: 0, unit: 0, kind: 'printable', order: 0, added: '2026-12-06' },
     { id: 's2-floor', icon: '🏆', title: 'The Lantern Floor · Picture-Word Timed Duels & Class Champion Arena', route: 'season2/floor.html', g: 0, unit: 0, kind: 'game', order: 0, added: '2026-12-06' },
     { id: 's2-mystery', icon: '🔦', title: 'The Missing Light · 4-Class Weekly Mystery, Question Words & 5m Exit Sentence', route: 'season2/mystery.html', g: 0, unit: 0, kind: 'lesson', order: 0, added: '2026-12-06' },
