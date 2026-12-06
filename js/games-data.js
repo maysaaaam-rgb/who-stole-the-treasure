@@ -10592,6 +10592,44 @@ const GAMES_REGISTRY = [
     "featured": true,
     "status": "active",
     "tags": ["Season 2", "Speaking", "Spelling", "Writing", "Grade 3", "Grade 4"]
+  },
+  {
+    "id": "season2-lesson1-rescue",
+    "gameOrder": 4,
+    "title": "🏝️ Lantern Rescue: 3D World Lesson (Exam Recovery)",
+    "subtitle": "Season 2 Week 1 · Full 3D Island World · Grade 3 (3A/3B) & Grade 4 (4A/4B)",
+    "description": "35-minute full-3D Lantern Island lesson targeting missed December exam words (valuable, thankful, museum, feast, Turkish · protect, evergreen, grew, chased, hoop) with 4 Mixamo team kids, 4 3D team monsters, live Veo Beach Cinema, 3D stone letter tiles, Golden Treasure Chests, and a 5-minute Exit Sentence.",
+    "grades": [3, 4],
+    "grade": "Grade 3 & 4",
+    "unit": 5,
+    "route": "season2-lesson1-rescue/index.html",
+    "url": "season2-lesson1-rescue/index.html",
+    "thumbnailIcon": "🏝️",
+    "thumbnail": "season2-lesson1-rescue/art/g3_valuable.jpg",
+    "thumbnailUrl": "season2-lesson1-rescue/art/g3_valuable.jpg",
+    "categoryLabel": "Season 2 3D World Lesson",
+    "featured": true,
+    "status": "active",
+    "tags": ["Season 2", "3D World", "Exam Recovery", "Spelling", "Writing", "Grade 3", "Grade 4"]
+  },
+  {
+    "id": "season2-lesson2-adventure",
+    "gameOrder": 5,
+    "title": "📖 Season 2 Lesson 2: Unit 5 Adventure (Egypt & Wonderland)",
+    "subtitle": "35-Min Storybook + Penalty 3D, Race 3D & Board 3D · Grade 3 & Grade 4",
+    "description": "Season 2 Unit 5 launch lesson: Grade 3 Ancient Egypt (The Time Book, pp. 72–75) & Grade 4 Wonderland Sound Studio (Make Some Noise, pp. 72–75) with 3 real 3D physics games (Penalty 3D, Race 3D, Board 3D), Veo video, hands-on scramble, and 5-minute Exit Sentence.",
+    "grades": [3, 4],
+    "grade": "Grade 3 & 4",
+    "unit": 5,
+    "route": "season2-lesson2-adventure/index.html",
+    "url": "season2-lesson2-adventure/index.html",
+    "thumbnailIcon": "📖",
+    "thumbnail": "season2-lesson1-rescue/art/bg_egypt.jpg",
+    "thumbnailUrl": "season2-lesson1-rescue/art/bg_egypt.jpg",
+    "categoryLabel": "Season 2 3D World Lesson",
+    "featured": true,
+    "status": "active",
+    "tags": ["Season 2", "Unit 5", "3D Games", "Writing", "Grade 3", "Grade 4"]
   }
 ];
 

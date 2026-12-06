@@ -4689,6 +4689,8 @@
   // =========================================================================
   // Lesson plans for the headteacher: PDF and Word files in /lesson-plans, newest first.
   const LESSON_PLANS = [
+    { title: 'Season 2 Opening Day Lesson 1: Ancient Egypt (G3) & Wonderland (G4) Exam Recovery (Bowling 3D + Cannon 3D + Tug 3D)', grade: 'Grade 3 & 4', date: '2026-12-07', file: 'Season2-Week1-Monday-Exam-Rescue-Guide', word: true, launch: 'season2-lesson1-rescue/index.html' },
+    { title: 'Season 2 Opening Day Lesson 2: Unit 5 Adventure — The Time Book (G3) & Make Some Noise Studio (G4) (Penalty 3D + Race 3D + Board 3D)', grade: 'Grade 3 & 4', date: '2026-12-07', file: 'Season2-Week1-Lesson2-Unit5-Adventure-Guide', word: true, launch: 'season2-lesson2-adventure/index.html' },
     { title: 'Unit 5 Revision Lessons 1 and 2: Sound Detectives + Beethoven’s World (7 activities)', grade: 'Grade 4', date: '2026-11-11', file: 'Grade4-Unit5-Revision-Lessons-1-2-Lesson-Plan', word: true, launch: 'review-g4-sound-detectives/index.html' },
     { title: 'Unit 5 Lesson 1 (revision): The Time Book · Help Jannah! (maze, unscramble, order, main idea, riddles)', grade: 'Grade 3', date: '2026-11-11', file: 'Grade3-Unit5-Lesson1-The-Time-Book-Revision-Plan', word: true, launch: 'review-g3-time-book/index.html' },
     { title: 'Unit 5 Lesson 2 (revision): Time Capsule Mission (message, word search, scramble, sorting, opposites)', grade: 'Grade 3', date: '2026-11-11', file: 'Grade3-Unit5-Lesson2-Time-Capsule-Revision-Plan', word: true, launch: 'review-g3-time-capsule/index.html' },

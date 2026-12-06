@@ -720,16 +720,16 @@
   /* 6 Dec 2026: Seed Monday 7 Dec 2026 (Season 2 Launch Day ONLY) across all 6 Monday slots (4B, 4A x2, 3A x2, 3B). */
   function monDec7Once() {
     try {
-      if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seed35b')) return;
-      var list = customEvents().filter(function (e) { return !/^seed35-/.test(String(e && e.id || '')); });
+      if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seed35c')) return;
+      var list = customEvents().filter(function (e) { return !/^seed35/.test(String(e && e.id || '')); });
       var MON7 = [
-        ['2026-12-07', '09:45', 'class-4b', 'speaking', 'Season 2 Launch Show: Switch to Live mode, Star Walkouts, Season 1 Certificates & 1 Floor duel', 'Open season2/launch.html (choose Live mode in 4B so Season 2 starts at 0 for all 4 classes), hand out printed awards from season2/certificates.html, play a quick duel in season2/floor.html, and finish with a 5-min Exit Sentence on Class Board.'],
-        ['2026-12-07', '10:30', 'class-4a', 'speaking', 'Season 2 Launch Show: Season 1 voyage, Star Walkouts, Great Lantern countdown & Certificates', 'Open season2/launch.html (shows 4A’s saved Season 1 XP & Star Walkouts without resetting scores) and hand out Season 1 Certificates from season2/certificates.html.'],
-        ['2026-12-07', '11:15', 'class-4a', 'speaking', 'Lantern Floor & Missing Light: Find 4A’s first Floor Champion, inspect Week 1 clues & 5m Exit Sentence', 'Play timed picture-word duels in season2/floor.html, inspect Week 1 clues in season2/mystery.html (Question Words warm-up + 5m Exit Sentence), and award +10 Writing XP on Class Board.'],
-        ['2026-12-07', '13:30', 'class-3a', 'speaking', 'Season 2 Launch Show: Season 1 voyage, Star Walkouts, Great Lantern countdown & Certificates', 'Open season2/launch.html (shows 3A’s saved Season 1 XP & Star Walkouts) and hand out Season 1 Certificates from season2/certificates.html.'],
-        ['2026-12-07', '14:15', 'class-3a', 'speaking', 'Lantern Floor & Missing Light: Find 3A’s first Floor Champion, inspect Week 1 clues & 5m Exit Sentence', 'Play timed picture-word duels in season2/floor.html, inspect Week 1 clues in season2/mystery.html (Question Words warm-up + 5m Exit Sentence), and award +10 Writing XP on Class Board.'],
-        ['2026-12-07', '16:05', 'class-3b', 'speaking', 'Season 2 Launch Show: Season 1 voyage, Star Walkouts, Certificates & quick Floor duel', 'Open season2/launch.html (shows 3B’s saved Season 1 XP & Star Walkouts), hand out printed awards from season2/certificates.html, play a quick duel in season2/floor.html, and finish with a 5-min Exit Sentence.'],
-        ['2026-12-07', '', '', 'task', 'Launch Day Note: Switch 09:45 (4B) Lantern Festival to 🌟 Live · Hand out printed Season 1 Certificates · 5-min Exit Sentence in every class', '']
+        ['2026-12-07', '09:45', 'class-4b', 'speaking', 'Season 2 Launch Show + Lesson 1 & 2 (G4 Wonderland 3D)', 'Open season2/launch.html (choose Live mode in 4B), hand out season2/certificates.html, then run Lesson 1 season2-lesson1-rescue/index.html?grade=g4 (Bowling 3D, Cannon 3D, Tug 3D) or Lesson 2 season2-lesson2-adventure/index.html?grade=g4 (Penalty 3D, Race 3D, Board 3D). Plans: lesson-plans/Season2-Week1-Monday-Exam-Rescue-Guide.pdf and lesson-plans/Season2-Week1-Lesson2-Unit5-Adventure-Guide.pdf'],
+        ['2026-12-07', '10:30', 'class-4a', 'speaking', 'Season 2 Launch Show + Lesson 1 (G4 Wonderland Exam Recovery 3D)', 'Open season2/launch.html & season2/certificates.html, then launch Lesson 1 season2-lesson1-rescue/index.html?grade=g4 (Bowling 3D, Cannon 3D, Tug 3D + 5m Exit Sentence). Plan: lesson-plans/Season2-Week1-Monday-Exam-Rescue-Guide.pdf'],
+        ['2026-12-07', '11:15', 'class-4a', 'speaking', 'Lesson 2 (G4 Wonderland Make Some Noise 3D) + Lantern Floor', 'Run Lesson 2 season2-lesson2-adventure/index.html?grade=g4 (Penalty 3D, Race 3D, Board 3D + 5m Exit Sentence), or duels in season2/floor.html & season2/mystery.html. Plan: lesson-plans/Season2-Week1-Lesson2-Unit5-Adventure-Guide.pdf'],
+        ['2026-12-07', '13:30', 'class-3a', 'speaking', 'Season 2 Launch Show + Lesson 1 (G3 Ancient Egypt Exam Recovery 3D)', 'Open season2/launch.html & season2/certificates.html, then launch Lesson 1 season2-lesson1-rescue/index.html?grade=g3 (Bowling 3D, Cannon 3D, Tug 3D + 5m Exit Sentence). Plan: lesson-plans/Season2-Week1-Monday-Exam-Rescue-Guide.pdf'],
+        ['2026-12-07', '14:15', 'class-3a', 'speaking', 'Lesson 2 (G3 Ancient Egypt The Time Book 3D) + Lantern Floor', 'Run Lesson 2 season2-lesson2-adventure/index.html?grade=g3 (Penalty 3D, Race 3D, Board 3D + 5m Exit Sentence), or duels in season2/floor.html & season2/mystery.html. Plan: lesson-plans/Season2-Week1-Lesson2-Unit5-Adventure-Guide.pdf'],
+        ['2026-12-07', '16:05', 'class-3b', 'speaking', 'Season 2 Launch Show + Lesson 1 & 2 (G3 Ancient Egypt 3D)', 'Open season2/launch.html & season2/certificates.html, then run Lesson 1 season2-lesson1-rescue/index.html?grade=g3 (Bowling 3D, Cannon 3D, Tug 3D) or Lesson 2 season2-lesson2-adventure/index.html?grade=g3 (Penalty 3D, Race 3D, Board 3D). Plans: lesson-plans/Season2-Week1-Monday-Exam-Rescue-Guide.pdf and lesson-plans/Season2-Week1-Lesson2-Unit5-Adventure-Guide.pdf'],
+        ['2026-12-07', '', '', 'task', 'Launch Day Note: Switch 09:45 (4B) Lantern Festival to 🌟 Live · Hand out Season 1 Certificates · 2 Ready 3D Lessons per Grade + 5-min Exit Sentence!', '']
       ];
       list = list.filter(function (e) {
         return !MON7.some(function (r) { return e && e.date === r[0] && (e.time || '') === r[1] && (e.classId || '') === r[2]; });
@@ -738,7 +738,7 @@
         list.push({ id: 'seed35b-' + idx, date: r[0], time: r[1], classId: r[2], type: r[3], title: r[4], note: r[5] });
       });
       saveEvents(list);
-      store().setCalendarFlag('seed35b');
+      store().setCalendarFlag('seed35c');
     } catch (e) { /* the calendar still works */ }
   }
   /* 6 Dec 2026: Replace any saved "FIFA walkouts" brand text with "Star Walkouts" in seed35b-* events. */
