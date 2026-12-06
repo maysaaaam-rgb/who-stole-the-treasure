@@ -1163,9 +1163,25 @@ if (window.K3) window.K3.ROOT = '../';
             var fl = $('walkFlash'); fl.classList.remove('bang'); void fl.offsetWidth; fl.classList.add('bang');
             sfx.flip();
           }, WMS + 50));
-          // Cheer + Star Card Slam
+          // Star reveal: a flash turns the 3D walker into the pupil's own 2D picture
+          // (their full costume, face and items) as the Star Card slams in.
+          var myI = wI;
           walkTimers.push(setTimeout(function () {
-            Walk3D.pose('cheer');
+            ensurePoses(k2).then(function (poses) {
+              if (wI !== myI) return;
+              var pic = poses && (poses.cheer || poses.stand);
+              if (pic) {
+                wImg.src = pic; wImg.style.display = 'block'; wIni.style.display = 'none';
+                var fl = $('walkFlash'); fl.classList.remove('bang'); void fl.offsetWidth; fl.classList.add('bang');
+                Walk3D.hide();
+                wrap.classList.remove('mode3d', 'walking', 'popPose'); void wrap.offsetWidth;
+                wrap.classList.add('fallback', 'posed', 'popPose');
+                sfx.flip();
+              } else {
+                Walk3D.pose('cheer');
+                walkTimers.push(setTimeout(function () { Walk3D.pose('clap'); }, 2350));
+              }
+            });
             walkSec.classList.add('card-side');
             card.classList.add('slam');
             $('shout').classList.add('on');
@@ -1173,11 +1189,7 @@ if (window.K3) window.K3.ROOT = '../';
             sfx.fanfare();
             confetti(isChamp ? 130 : 55);
             busy = false;
-          }, WMS + 850));
-          // keep celebrating (clapping), never freeze into a stiff stand
-          walkTimers.push(setTimeout(function () {
-            Walk3D.pose('clap');
-          }, WMS + 3200));
+          }, WMS + 1050));
         } else {
           // Automatic safety net: 2D multi-pose walkout if WebGL or GLB fails
           ensurePoses(k2).then(function (poses) {
