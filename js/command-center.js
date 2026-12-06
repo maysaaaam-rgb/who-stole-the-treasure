@@ -10,6 +10,18 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function S() { return root.schoolStore || root.store || store; }
 
+  // Private exam report: opens as a sheet in front of the platform, so the viewer can read the
+  // teacher-only cloud row through this (signed-in) window. No pupil data lives in the public files.
+  root.EAAOpenExamReport = function () {
+    var old = document.getElementById('eaa-exam-report'); if (old) old.parentNode.removeChild(old);
+    var d = document.createElement('div'); d.id = 'eaa-exam-report';
+    d.style.cssText = 'position:fixed;inset:0;z-index:100070;background:#FFF8E8';
+    d.innerHTML = '<iframe src="exam-report/index.html?v=20261206cloud" title="Exam Report" style="width:100%;height:100%;border:0;display:block"></iframe>' +
+      '<button type="button" aria-label="Close" style="position:absolute;top:14px;right:16px;min-width:56px;min-height:56px;border-radius:18px;border:3px solid #C99A3B;border-bottom-width:6px;background:#F4B860;color:#3B2A1A;font:800 22px Nunito,system-ui,sans-serif;cursor:pointer">✕</button>';
+    d.querySelector('button').onclick = function () { if (d.parentNode) d.parentNode.removeChild(d); };
+    document.body.appendChild(d);
+  };
+
   // ------------------------------------------------------------- data
   function dayStart(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
   function txOf(studentId) {
@@ -549,7 +561,7 @@
       '<div class="tines-bento-card"><div class="tines-bento-card-head"><div class="tines-bento-icon">🧾</div><div><h4>Parent Progress Reports</h4><p>Bilingual (TR/EN) printable report cards for every pupil in ' + esc(cls.name) + ' with 4-skill bands, homework status, and personalized next steps.</p></div></div><button type="button" class="tines-bento-cta" onclick="ParentReport && ParentReport.openAll()">🧾 Open Parent Reports →</button></div>' +
       '<div class="tines-bento-card"><div class="tines-bento-card-head"><div class="tines-bento-icon">📄</div><div><h4>One-Page Class Report (A4)</h4><p>Landscape A4 overview of all ' + current.length + ' pupils in ' + esc(cls.name) + ': total XP, weekly gain, paper quiz %, L·R·W·S bands, and attention list.</p></div></div><button type="button" class="tines-bento-cta" onclick="CommandCenter.classReport()">🖨️ Print Class Report →</button></div>' +
       '<div class="tines-bento-card"><div class="tines-bento-card-head"><div class="tines-bento-icon">📰</div><div><h4>Daily 18:00 School Report</h4><p>End-of-day summary of lessons taught, k12 homework checks, and class progress across Grade 3 and Grade 4.</p></div></div><button type="button" class="tines-bento-cta" onclick="DailyReport && DailyReport.open()">📰 Open Daily Report →</button></div>' +
-      '<div class="tines-bento-card"><div class="tines-bento-card-head"><div class="tines-bento-icon">📊</div><div><h4>Season Exam Report Viewer</h4><p>Open your private Exam Report file (Exam-Report-December-2026.html) with illustrated charts, class radar, and pupil journeys. Nothing is stored online.</p></div></div><button type="button" class="tines-bento-cta" onclick="window.open(\'exam-report/index.html\',\'_blank\')">📊 Open Exam Report Viewer →</button></div>' +
+      '<div class="tines-bento-card"><div class="tines-bento-card-head"><div class="tines-bento-icon">📊</div><div><h4>Season Exam Report Viewer</h4><p>Your December exam report with illustrated charts, class radar and pupil journeys. Opens straight from your teacher-only cloud when you are signed in (or choose the private file).</p></div></div><button type="button" class="tines-bento-cta" onclick="EAAOpenExamReport()">📊 Open Exam Report Viewer →</button></div>' +
       '<div class="tines-bento-card"><div class="tines-bento-card-head"><div class="tines-bento-icon">🃏</div><div><h4>Pupil Login &amp; Monster Cards</h4><p>Printable individual login cards with each pupil\'s monster companion and home access code for ' + esc(cls.name) + '.</p></div></div><button type="button" class="tines-bento-cta" onclick="PupilCard && PupilCard.openClass(schoolStore.getActiveClass().id)">🃏 Print Class Cards →</button></div>' +
     '</div>';
   }
