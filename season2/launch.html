@@ -380,7 +380,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
 
 <script src="../game-maker/js/vendor/three.min.js"></script>
 <script src="../game-maker/js/vendor/GLTFLoader.js"></script>
-<script src="../games/kit3d/kit3d.js?v=20261205m4"></script>
+<script src="../games/kit3d/kit3d.js?v=20261206heads"></script>
 <script src="../games/engine3d/SceneAtmosphere.js?v=20261123hd"></script>
 <script>
 if (window.K3) window.K3.ROOT = '../';
@@ -937,6 +937,47 @@ if (window.K3) window.K3.ROOT = '../';
       }).catch(function () { return null; });
       return models[kind];
     }
+    // One model per real pupil, with their own Tripo head mounted while the clue banners play,
+    // so the head is on before the walk starts and never carries over to the next pupil.
+    var pupilModels = {}, pupilKeys = [];
+    function realPupil(k) {
+      var PA = hostWin && hostWin.PupilAvatars;
+      return !!(PA && typeof PA.getHead3d === 'function' && k && k.id && String(k.id).indexOf('d') !== 0) ? PA : null;
+    }
+    function dropModel(key) {
+      var p = pupilModels[key]; delete pupilModels[key];
+      if (p) p.then(function (m) {
+        if (!m || m === activeKid) return;
+        if (m.root.parent) m.root.parent.remove(m.root);
+        m.root.traverse(function (o) { if (o.geometry) o.geometry.dispose(); });
+      });
+    }
+    function modelFor(k) {
+      var kind = genderFor(k), team = teamObjFor(k.team), PA = realPupil(k);
+      if (!PA) return getModel(kind, team).then(function (kid) {
+        if (kid) { try { window.K3.teamShirt(kid, kind, team); } catch (e) {} }
+        return kid;
+      });
+      var key = String(k.id);
+      if (pupilModels[key]) return pupilModels[key];
+      var K = window.K3;
+      pupilModels[key] = Promise.all([
+        K.makeCharacter(team, { kidsOnly: true, kid: kind, kidHeight: 1.68, teamShirt: true, wear: false }),
+        PA.getHead3d(k.id).catch(function () { return null; })
+      ]).then(function (pair) {
+        var kid = pair[0], buf = pair[1];
+        if (!kid) return null;
+        addStrut(kid);
+        try { addContactShadow(kid); } catch (e) {}
+        kid.root.visible = false;
+        scene.add(kid.root);
+        try { K.teamShirt(kid, kind, team); } catch (e) {}
+        return (buf && kid.mountHead) ? kid.mountHead(buf).then(function () { return kid; }, function () { return kid; }) : kid;
+      }).catch(function () { return null; });
+      pupilKeys.push(key);
+      while (pupilKeys.length > 3) dropModel(pupilKeys.shift());
+      return pupilModels[key];
+    }
     function disposeOldHead(kid) {
       if (!kid || !kid._mountedHead) return;
       try {
@@ -990,30 +1031,22 @@ if (window.K3) window.K3.ROOT = '../';
       },
       resize: resize3d,
       stop: stopLoop,
+      preload: function (k) { if (initRenderer() && k) modelFor(k); },
       isReady: function () { return ready && !failed; },
       prepareAndWalk: function (k) {
         if (!initRenderer()) return Promise.resolve(false);
-        var kind = genderFor(k), team = teamObjFor(k.team);
+        var kind = genderFor(k);
         // 4-second safety timeout: never stall the show if a GLB fails to load
         var timedOut = false;
         var guard = new Promise(function (res) { setTimeout(function () { timedOut = true; res(null); }, 4000); });
-        return Promise.race([getModel(kind, team), guard]).then(function (kid) {
+        return Promise.race([modelFor(k), guard]).then(function (kid) {
           if (!kid || timedOut) return false;
-          Object.keys(models).forEach(function (mk) {
-            models[mk].then(function (m) { if (m && m !== kid) m.root.visible = false; });
+          [models, pupilModels].forEach(function (bag) {
+            Object.keys(bag).forEach(function (mk) {
+              bag[mk].then(function (m) { if (m && m !== kid) m.root.visible = false; });
+            });
           });
           activeKid = kid; activeKind = kind;
-          disposeOldHead(kid);
-          try { window.K3.teamShirt(kid, kind, team); } catch (e) {}
-          // Mount pupil's private 3D head only when teacher is signed in
-          try {
-            var PA = hostWin && hostWin.PupilAvatars;
-            if (PA && typeof PA.getHead3d === 'function' && k && k.id && k.id.indexOf('d') !== 0) {
-              PA.getHead3d(k.id).then(function (buf) {
-                if (buf && activeKid === kid && typeof kid.mountHead === 'function') kid.mountHead(buf);
-              }).catch(function () {});
-            }
-          } catch (e) {}
           kid.root.visible = true;
           kid.root.position.set(0, 0, anim.zStart);
           kid.root.rotation.set(0, 0, 0);
@@ -1074,6 +1107,7 @@ if (window.K3) window.K3.ROOT = '../';
       var k = order[wI], champ = wI >= order.length - 3;
       ensurePoses(k);
       Walk3D.hide();
+      Walk3D.preload(k);   // build this pupil's 3D model + own head while the clues play
       walkSec.classList.remove('lit', 'ped-on', 'card-side');
       card.classList.remove('slam');
       wrap.classList.remove('walking', 'posed', 'popPose', 'mode3d', 'fallback');

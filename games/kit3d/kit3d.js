@@ -1285,7 +1285,9 @@
     var waitShirt = self._shirtDone || Promise.resolve(self);
     var parseP = (typeof srcOrBuf === 'string')
       ? K.loadGLB(srcOrBuf)
-      : new Promise(function (res, rej) { new T3.GLTFLoader().parse(srcOrBuf.slice(0), '', res, rej); });
+      // Copy into THIS window's ArrayBuffer: a buffer fetched by the parent page (iframe shows) fails
+      // GLTFLoader's `instanceof ArrayBuffer` check and is misread as JSON ("Unsupported asset").
+      : new Promise(function (res, rej) { new T3.GLTFLoader().parse(new Uint8Array(srcOrBuf).slice(0).buffer, '', res, rej); });
     return Promise.all([waitShirt, parseP]).then(function (pair) {
       var g = pair[1]; if (!g || !g.scene) return self;
       if (self._pupilHead && self._pupilHead.parent) self._pupilHead.parent.remove(self._pupilHead);
@@ -1430,7 +1432,7 @@
       self._syncHead();
       self._refreshHairTuck();
       return self;
-    }).catch(function () { return self; });
+    }).catch(function (e) { try { console.warn('[kit3d] mountHead failed:', e && e.message ? e.message : e); } catch (x) {} return self; });
   };
 
   var _wear3dP = null;
