@@ -668,6 +668,75 @@ if (window.K3) window.K3.ROOT = '../';
     if (muted || !t) return;
     try { var u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .88; u.pitch = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
   }
+  function spokenName(fullName) {
+    var s = String(fullName || '').trim();
+    if (!s) return '';
+    if (/^Pupil\s+\d+$/i.test(s)) return s;
+    // Strip trailing surname initial like "Deniz K." or "Ali Emre Y." so only the Turkish first name(s) are spoken
+    return s.replace(/\s+\S\.?$/, '').trim() || s;
+  }
+  var cachedTrVoice = null;
+  function pickTurkishVoice() {
+    if (cachedTrVoice) return cachedTrVoice;
+    try {
+      var list = (window.speechSynthesis && speechSynthesis.getVoices) ? speechSynthesis.getVoices() : [];
+      var trs = list.filter(function (v) { return /^tr(-|_|$)/i.test(v.lang || ''); });
+      if (!trs.length) return null;
+      cachedTrVoice =
+        trs.filter(function (v) { return /emel|natural|online|google/i.test(v.name || ''); })[0] ||
+        trs.filter(function (v) { return /tolga|ahmet|yelda/i.test(v.name || ''); })[0] ||
+        trs[0];
+      return cachedTrVoice;
+    } catch (e) { return null; }
+  }
+  try { if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', function () { cachedTrVoice = null; pickTurkishVoice(); }); } catch (e) {}
+  function sayTurkishName(fullName, studentId) {
+    if (muted) return;
+    var nm = spokenName(fullName);
+    if (!nm) return;
+    // Optional local-only gitignored Turkish name clip (season2/local-vo/<id>.mp3) -> falls back to live Turkish voice (tr-TR)
+    var trySpeakTr = function () {
+      if (muted) return;
+      try {
+        speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(nm + '!');
+        var v = pickTurkishVoice();
+        if (v) u.voice = v;
+        u.lang = 'tr-TR';
+        u.rate = 0.96;
+        u.pitch = 1.06;
+        voCount++; setDuck(true);
+        var done = false;
+        function finish() {
+          if (done) return; done = true;
+          voCount = Math.max(0, voCount - 1);
+          if (voCount === 0) setDuck(false);
+        }
+        u.onend = finish; u.onerror = finish;
+        setTimeout(finish, 3200);
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    };
+    if (studentId && studentId.indexOf('d') !== 0 && ac()) {
+      loadBuf('local-vo/' + encodeURIComponent(studentId) + '.mp3').then(function (buf) {
+        if (!buf) return trySpeakTr();
+        if (muted) return;
+        var a = ac();
+        var src = a.createBufferSource(); src.buffer = buf;
+        src.connect(voBus);
+        voCount++; setDuck(true);
+        curVoSrc = src;
+        src.onended = function () {
+          if (curVoSrc === src) curVoSrc = null;
+          voCount = Math.max(0, voCount - 1);
+          if (voCount === 0) setDuck(false);
+        };
+        src.start(a.currentTime);
+      });
+    } else {
+      trySpeakTr();
+    }
+  }
   function vo(id, fallbackText, opts) {
     opts = opts || {};
     var a = ac(); if (!a) { if (fallbackText) say(fallbackText); return Promise.resolve(); }
@@ -1254,8 +1323,9 @@ if (window.K3) window.K3.ROOT = '../';
             });
             walkSec.classList.add('card-side');
             card.classList.add('slam');
+            $('shout').textContent = '🎉 ' + (spokenName(k2.name) || 'Star') + '!';
             $('shout').classList.add('on');
-            vo('lf_006', 'Say the name!');
+            sayTurkishName(k2.name, k2.id);
             sfx.fanfare();
             confetti(isChamp ? 130 : 55);
             busy = false;
@@ -1279,8 +1349,9 @@ if (window.K3) window.K3.ROOT = '../';
               if (poses.cheer) wImg.src = poses.cheer;
               walkSec.classList.add('card-side');
               card.classList.add('slam');
+              $('shout').textContent = '🎉 ' + (spokenName(k2.name) || 'Star') + '!';
               $('shout').classList.add('on');
-              vo('lf_006', 'Say the name!');
+              sayTurkishName(k2.name, k2.id);
               sfx.fanfare();
               confetti(isChamp ? 130 : 55);
               busy = false;
