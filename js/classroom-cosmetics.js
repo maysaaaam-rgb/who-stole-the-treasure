@@ -31,6 +31,11 @@
     c('sound', 'snd-trumpet', 'Royal Trumpet',   '🎺', 'epic',      'A royal trumpet call'),
     c('sound', 'snd-space',   'Space Zoom',      '🚀', 'epic',      'A whoosh through the stars'),
     c('sound', 'snd-legend',  'Legend Fanfare',  '🏆', 'legendary', 'The biggest victory fanfare'),
+    // ---- Season 2 new victory sounds ----
+    c('sound', 'snd-lantern', 'Lantern Chime',       '🏮', 'rare',      'Warm golden lantern bells',           { season2: true, challenge: 'ch-team-helper' }),
+    c('sound', 'snd-stadium', 'Stadium Roar',        '🏟️', 'epic',      'Drums and fanfare for a star!',       { season2: true }),
+    c('sound', 'snd-dragon',  'Sky Dragon Whoosh',   '🐉', 'legendary', 'A soaring dragon chord sweep',        { season2: true }),
+    c('sound', 'snd-aurora',  'Northern Lights Harp','🌌', 'mythic',    'Magical aurora harp shimmer',         { season2: true, challenge: 'ch-s2-legend' }),
     // ---- name titles ----
     c('title', 'ttl-explorer', 'Word Explorer',      '🧭', 'common',    'Finds new words every day'),
     c('title', 'ttl-listener', 'Super Listener',     '👂', 'common',    'Listens carefully'),
@@ -43,6 +48,11 @@
     c('title', 'ttl-speaking', 'Speaking Superstar', '🎤', 'epic',      'Always ready to talk'),
     c('title', 'ttl-legend',   'Class Legend',       '👑', 'epic',      'Everyone knows this name'),
     c('title', 'ttl-master',   'English Master',     '🏆', 'legendary', 'The top title in class'),
+    // ---- Season 2 new titles ----
+    c('title', 'ttl-tv-star',        'Lantern Show Star',    '📺', 'rare',      'Shines on our weekly TV show',        { season2: true, challenge: 'ch-speak-150' }),
+    c('title', 'ttl-detective',      'Mystery Detective',    '🔦', 'epic',      'Solves The Missing Light clues',      { season2: true, challenge: 'ch-detective' }),
+    c('title', 'ttl-floor-duelist',  'Floor Duel Champion',  '⚔️', 'epic',      'Brave winner on the Lantern Floor',   { season2: true, challenge: 'ch-duel-champ' }),
+    c('title', 'ttl-lantern-keeper', 'Lantern Keeper',       '🏮', 'legendary', 'Keeps the Great Lantern glowing!',    { season2: true, challenge: 'ch-lantern-300' }),
     // ---- reaction animals ----
     c('pack', 'pack-fox',     'Fox',     '🦊', 'rare', 'Your reactions come from Fox',     { animal: 'fox' }),
     c('pack', 'pack-frog',    'Frog',    '🐸', 'rare', 'Your reactions come from Frog',    { animal: 'frog' }),
@@ -58,7 +68,12 @@
     c('plate', 'plt-fire',    'Fire Blaze',    '🔥', 'epic',      'Hot orange flames',            { css: 'background:linear-gradient(135deg,#fed7aa,#f87171);border:4px solid #b91c1c;color:#7f1d1d;' }),
     c('plate', 'plt-space',   'Space Night',   '🌌', 'epic',      'Deep space and stars',         { css: 'background:linear-gradient(135deg,#312e81,#6d28d9);border:4px solid #a78bfa;color:#ede9fe;' }),
     c('plate', 'plt-rainbow', 'Rainbow',       '🌈', 'epic',      'Every colour at once',         { css: 'background:linear-gradient(135deg,#fecaca,#fde68a,#bbf7d0,#bae6fd,#ddd6fe);border:4px solid #7c3aed;color:#3b0764;' }),
-    c('plate', 'plt-galaxy',  'Galaxy Legend', '🪐', 'legendary', 'A glowing galaxy',             { css: 'background:radial-gradient(circle at 30% 20%,#7c3aed,#1e1b4b 70%);border:4px solid #fbbf24;color:#fef9c3;box-shadow:0 0 18px #a78bfa;' })
+    c('plate', 'plt-galaxy',  'Galaxy Legend', '🪐', 'legendary', 'A glowing galaxy',             { css: 'background:radial-gradient(circle at 30% 20%,#7c3aed,#1e1b4b 70%);border:4px solid #fbbf24;color:#fef9c3;box-shadow:0 0 18px #a78bfa;' }),
+    // ---- Season 2 new name plates ----
+    c('plate', 'plt-detective',   'Mystery Clue',       '🔦', 'rare',      'Warm lantern & magnifying glass',  { season2: true, challenge: 'ch-detective', css: 'background:linear-gradient(135deg,#fef3c7,#fde68a);border:4px solid #b45309;color:#451a03;' }),
+    c('plate', 'plt-spotlight',   'TV Star Spotlight',  '🎬', 'epic',      'Studio gold & teal stage glow',    { season2: true, challenge: 'ch-hw-hero',   css: 'background:linear-gradient(135deg,#0d7c7a,#14b8a6);border:4px solid #fbbf24;color:#fff8ec;' }),
+    c('plate', 'plt-lantern-gold','Great Lantern Gold', '🏮', 'legendary', 'Glowing Season 2 festival gold',   { season2: true, css: 'background:linear-gradient(135deg,#fef08a,#f59e0b,#ea580c);border:4px solid #78350f;color:#451a03;box-shadow:0 0 16px rgba(245,158,11,.55);' }),
+    c('plate', 'plt-northern',    'Northern Lights',    '🌌', 'mythic',    'Shimmering emerald & violet sky',  { season2: true, challenge: 'ch-lantern-300', css: 'background:linear-gradient(135deg,#064e3b,#0d9488,#4f46e5,#7c3aed);border:4px solid #fde047;color:#fef9c3;box-shadow:0 0 18px rgba(45,212,191,.6);' })
   ];
   var BY_ID = {};
   CATALOG.forEach(function (x) { BY_ID[x.id] = x; });
@@ -96,7 +111,11 @@
     'snd-cheer': function (t) { for (var i = 0; i < 10; i++) tone(t + i * 0.07, 380 + (i % 4) * 90, 470 + (i % 3) * 110, 0.28, 'triangle', 0.07, 0.04); [N.C5, N.E5, N.G5, N.C6].forEach(function (f, i) { bell(t + 0.1 + i * 0.08, f, 0.18, 0.5); }); },
     'snd-trumpet': function (t) { brass(t, N.C5, 0.16, 0.3); brass(t + 0.18, N.C5, 0.16, 0.3); brass(t + 0.36, N.E5, 0.16, 0.3); brass(t + 0.54, N.G5, 0.7, 0.34); },
     'snd-space': function (t) { tone(t, 180, 1400, 0.7, 'sine', 0.26, 0.05); tone(t + 0.02, 270, 2100, 0.7, 'sine', 0.08, 0.05); [N.G5, N.C6, N.E6].forEach(function (f, i) { bell(t + 0.62 + i * 0.07, f, 0.2, 0.7); }); },
-    'snd-legend': function (t) { [[N.C5, 0], [N.E5, 0.14], [N.G5, 0.28], [N.C6, 0.42]].forEach(function (p) { brass(t + p[1], p[0], 0.3, 0.26); bell(t + p[1], p[0] * 2, 0.14, 0.5); }); [N.C5, N.E5, N.G5, N.C6, N.E6].forEach(function (f) { brass(t + 0.64, f, 1.1, 0.14); bell(t + 0.64, f, 0.12, 1.2); }); }
+    'snd-legend': function (t) { [[N.C5, 0], [N.E5, 0.14], [N.G5, 0.28], [N.C6, 0.42]].forEach(function (p) { brass(t + p[1], p[0], 0.3, 0.26); bell(t + p[1], p[0] * 2, 0.14, 0.5); }); [N.C5, N.E5, N.G5, N.C6, N.E6].forEach(function (f) { brass(t + 0.64, f, 1.1, 0.14); bell(t + 0.64, f, 0.12, 1.2); }); },
+    'snd-lantern': function (t) { [N.C5, N.D5, N.E5, N.G5, N.C6].forEach(function (f, i) { bell(t + i * 0.09, f, 0.24, 0.95); }); },
+    'snd-stadium': function (t) { for (var i = 0; i < 4; i++) { tone(t + i * 0.11, 140, 62, 0.14, 'sine', 0.42, 0.004); wood(t + i * 0.11, 210, 0.24); } [[N.C5, 0.46], [N.G5, 0.62], [N.C6, 0.78]].forEach(function (p) { brass(t + p[1], p[0], 0.45, 0.26); bell(t + p[1], p[0], 0.18, 0.8); }); },
+    'snd-dragon': function (t) { tone(t, 120, 680, 0.45, 'triangle', 0.22, 0.03); [[N.G4, 0.35], [N.C5, 0.50], [N.E5, 0.64], [N.G5, 0.78], [N.C6, 0.92]].forEach(function (p) { brass(t + p[1], p[0], 0.42, 0.22); bell(t + p[1], p[0] * 2, 0.12, 0.7); }); },
+    'snd-aurora': function (t) { [N.C5, N.E5, N.G5, N.A5, N.C6, N.E6, N.G6, N.E6, N.C6].forEach(function (f, i) { bell(t + i * 0.075, f, 0.2, 1.1); }); }
   };
 
   root.ClassroomCosmetics = {

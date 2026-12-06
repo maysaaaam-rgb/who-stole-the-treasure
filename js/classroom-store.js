@@ -151,6 +151,7 @@
     ['tabs', 'cats', 'boxes'].forEach(function (k) { if (!c.off[k] || typeof c.off[k] !== 'object') c.off[k] = {}; });
     if (!d.cosmetics || typeof d.cosmetics !== 'object') d.cosmetics = {};
     if (!d.worksheets || typeof d.worksheets !== 'object') d.worksheets = {};
+    if (!d.challenges || typeof d.challenges !== 'object') d.challenges = {};
     return d;
   }
   // Giving coins to a whole class calls save() once per pupil. Each save writes all the platform's data, so the calls are joined into one.
@@ -469,6 +470,99 @@
     return out;
   }
 
+  // ---------------------------------------------------------------- Season 2 Challenges (Work-to-Unlock Vault)
+  var CHALLENGES = [
+    { id: 'ch-first-buy',   icon: '🛍️', name: 'First Shopper',          goal: 2,   unit: 'buys',    color: '#ffb320', desc: 'Buy 2 items from the Adventure Shop.',                 unlockItems: ['av-shoes-gold', 'neck-star'],                                         trophyExtra: null },
+    { id: 'ch-speak-150',   icon: '🎤', name: 'Speaking Spark',         goal: 150, unit: 'XP',      color: '#ff5fa2', desc: 'Earn 150 XP in class speaking & games.',               unlockItems: ['cs-hero-suit', 'cs-hero-cape'],                                       trophyExtra: 'ttl-tv-star' },
+    { id: 'ch-team-helper', icon: '🤝', name: 'Super Team Helper',      goal: 10,  unit: 'moments', color: '#2fc58a', desc: 'Earn 10 positive XP moments with your class.',         unlockItems: ['acc-floating-stars'],                                                 trophyExtra: 'snd-lantern' },
+    { id: 'ch-detective',   icon: '🔦', name: 'Mystery Detective',      goal: 1,   unit: 'clue',    color: '#4f9dff', desc: 'Help solve a Missing Light clue (or teacher award).',  unlockItems: ['cs-ninja-gi', 'cs-ninja-band'],                                       trophyExtra: 'ttl-detective', trophyExtra2: 'plt-detective' },
+    { id: 'ch-duel-champ',  icon: '⚔️', name: 'Lantern Floor Champion', goal: 1,   unit: 'win',     color: '#f59e0b', desc: 'Win a Lantern Floor duel (or teacher award).',         unlockItems: ['clothing-dragon-armor', 'cs-knight-shield'],                          trophyExtra: 'ttl-floor-duelist' },
+    { id: 'ch-hw-hero',     icon: '📚', name: 'Homework Hero',          goal: 3,   unit: 'tasks',   color: '#9b7bff', desc: 'Complete 3 worksheets or quests (or teacher award).',  unlockItems: ['hat-wizard', 'clothing-magic-robe'],                                  trophyExtra: 'plt-spotlight' },
+    { id: 'ch-lantern-300', icon: '🏮', name: 'Lantern Keeper',         goal: 300, unit: 'XP',      color: '#0d7c7a', desc: 'Reach 300 XP to light the Great Lantern!',             unlockItems: ['hat-crown', 'cs-big-crown'],                                          trophyExtra: 'ttl-lantern-keeper', trophyExtra2: 'plt-northern' },
+    { id: 'ch-s2-legend',   icon: '👑', name: 'Season 2 Legend',        goal: 600, unit: 'XP',      color: '#e11d48', desc: 'Reach 600 XP to open the Mythic Vault!',               unlockItems: ['cs-my-phoenix-wings', 'cs-my-galaxy-cape', 'cs-my-rainbow-crown', 'cs-my-comet'], trophyExtra: 'snd-aurora' }
+  ];
+  var CHALLENGE_BY_ID = {};
+  var CHALLENGE_ITEM_MAP = {};
+  CHALLENGES.forEach(function (ch) {
+    CHALLENGE_BY_ID[ch.id] = ch;
+    (ch.unlockItems || []).forEach(function (iid) { CHALLENGE_ITEM_MAP[iid] = ch.id; });
+  });
+  function challengeEntry(studentId) {
+    var d = data();
+    if (!d.challenges[studentId] || typeof d.challenges[studentId] !== 'object') d.challenges[studentId] = { awarded: {}, claimed: {} };
+    if (!d.challenges[studentId].awarded) d.challenges[studentId].awarded = {};
+    if (!d.challenges[studentId].claimed) d.challenges[studentId].claimed = {};
+    return d.challenges[studentId];
+  }
+  function xpLogFor(studentId) {
+    var out = [];
+    try {
+      var st = store.getStudent ? store.getStudent(studentId) : null;
+      if (st && Array.isArray(st.xpHistory)) out = out.concat(st.xpHistory);
+    } catch (e) {}
+    try {
+      (store.state.xpTransactions || []).forEach(function (x) { if (x && x.studentId === studentId) out.push(x); });
+    } catch (e2) {}
+    return out.filter(function (x) { return x && x.status !== 'voided' && (Number(x.amount) || 0) > 0; });
+  }
+  function challengeProgress(studentId, chId) {
+    var ch = typeof chId === 'string' ? CHALLENGE_BY_ID[chId] : chId;
+    if (!ch) return { cur: 0, goal: 1, done: false, claimed: false, awarded: false };
+    var ce = challengeEntry(studentId), awarded = !!ce.awarded[ch.id], claimed = !!ce.claimed[ch.id];
+    var cur = 0, xp = (store.getStudentTotalXP ? store.getStudentTotalXP(studentId) : 0) || 0;
+    if (awarded) { cur = ch.goal; }
+    else if (ch.id === 'ch-first-buy') {
+      cur = data().purchases.filter(function (p) { return p.studentId === studentId && p.status === 'done'; }).length;
+    } else if (ch.id === 'ch-speak-150' || ch.id === 'ch-lantern-300' || ch.id === 'ch-s2-legend') {
+      cur = xp;
+    } else if (ch.id === 'ch-team-helper') {
+      cur = xpLogFor(studentId).length;
+    } else if (ch.id === 'ch-duel-champ') {
+      cur = xpLogFor(studentId).filter(function (x) { return /floor|duel|champion|winner|bamboozle|game/i.test(String(x.reason || '')); }).length;
+    } else if (ch.id === 'ch-detective') {
+      cur = xpLogFor(studentId).filter(function (x) { return /mystery|clue|detective|missing\s*light/i.test(String(x.reason || '')); }).length;
+    } else if (ch.id === 'ch-hw-hero') {
+      var ws = data().worksheets || {}, wsDone = 0;
+      Object.keys(ws).forEach(function (k) { if (ws[k] && ws[k].scores && ws[k].scores[studentId] > 0) wsDone++; });
+      var qDone = xpLogFor(studentId).filter(function (x) { return /homework|quest|worksheet/i.test(String(x.reason || '')); }).length;
+      cur = Math.max(wsDone, qDone);
+    }
+    var done = awarded || cur >= ch.goal;
+    return { cur: Math.min(cur, ch.goal), goal: ch.goal, done: done, claimed: claimed, awarded: awarded };
+  }
+  function challengeForItem(id) {
+    var cid = CHALLENGE_ITEM_MAP[id];
+    return cid ? CHALLENGE_BY_ID[cid] : null;
+  }
+  function challengeForExtra(x) {
+    return (x && x.challenge && CHALLENGE_BY_ID[x.challenge]) ? CHALLENGE_BY_ID[x.challenge] : null;
+  }
+  function toggleChallengeAward(studentId, chId) {
+    var ch = CHALLENGE_BY_ID[chId]; if (!ch || !studentId) return false;
+    var ce = challengeEntry(studentId);
+    if (ce.awarded[chId]) delete ce.awarded[chId];
+    else ce.awarded[chId] = Date.now();
+    save();
+    return !!ce.awarded[chId];
+  }
+  function claimChallengeTrophy(studentId, chId) {
+    var ch = CHALLENGE_BY_ID[chId]; if (!ch || !studentId) return { success: false, error: 'Challenge not found' };
+    var pr = challengeProgress(studentId, ch);
+    if (!pr.done) return { success: false, error: 'Complete "' + ch.name + '" first!' };
+    var ce = challengeEntry(studentId);
+    if (ce.claimed[chId]) return { success: false, error: 'Already claimed!' };
+    ce.claimed[chId] = Date.now();
+    var won = [];
+    [ch.trophyExtra, ch.trophyExtra2].forEach(function (eid) {
+      if (!eid) return;
+      var ex = findExtra(eid);
+      if (ex) { giveExtra(studentId, eid); won.push(ex.icon + ' ' + ex.name); }
+    });
+    if (!won.length) { grant(studentId, 10, 'Challenge Trophy: ' + ch.name); won.push('🪙 +10 Bonus Coins'); }
+    save();
+    return { success: true, won: won };
+  }
+
   // ---------------------------------------------------------------- avatar items (11 Nov 2026: the shop sells avatar clothes, not monster items)
   // Bought and won avatar items are kept in the pupil's cosmetics entry (cosmetics[id].avatar), which the cloud bundle already saves.
   function PA() { return root.PupilAvatars || null; }
@@ -479,20 +573,26 @@
     var P = PA(); if (!P || !P.storeItemIds) return [];
     return P.storeItemIds(studentId).map(function (id) { return P.itemInfo(id); }).filter(function (x) { return x && !isOff('cats', 'av-' + x.slot); });
   }
-  /* 'have' = the pupil can wear it already (bought, won, free starter or already on their avatar); 'level' = free at their level */
+  /* 'have' = owned/starter/already worn; 'challenge' = locked behind an uncompleted challenge; 'shop' = locked behind coins */
   function avState(studentId, id) {
     var P = PA(), x = P && P.itemInfo ? P.itemInfo(id) : null;
     if (!x) return 'none';
     if (x.free || avOwns(studentId, id)) return 'have';
     try { if (P.owns && P.owns(studentId, id)) return 'have'; } catch (e) { /* ignore */ }
-    try { var lk = P.lockFor ? P.lockFor(studentId, id) : null; if (lk && !lk.locked) return 'level'; } catch (e2) { /* ignore */ }
+    var ch = challengeForItem(id);
+    if (ch && !challengeProgress(studentId, ch).done) return 'challenge';
     return 'shop';
   }
   function avPrice(x) { return data().config.itemPrices[x.rarity] || data().config.itemPrices.common; }
   function buyAvatar(studentId, id) {
     var P = PA(), x = P && P.itemInfo ? P.itemInfo(id) : null;
     if (!x) return { success: false, error: 'Item not found' };
-    if (avState(studentId, id) !== 'shop') return { success: false, error: 'You can already wear this' };
+    var st = avState(studentId, id);
+    if (st === 'challenge') {
+      var ch = challengeForItem(id);
+      return { success: false, error: 'Complete challenge "' + (ch ? ch.name : 'Challenge') + '" first!' };
+    }
+    if (st !== 'shop') return { success: false, error: 'You can already wear this' };
     if (isOff('tabs', 'avatar') || isOff('cats', 'av-' + x.slot)) return { success: false, error: 'Your teacher has closed this part of the shop for now' };
     var price = avPrice(x);
     if (balance(studentId) < price) return { success: false, error: 'Not enough coins (need ' + price + ')' };
@@ -681,7 +781,8 @@
       purchases: d.purchases.filter(function (p) { return p.studentId === id; }).slice(0, 40),
       boxes: boxes.filter(function (b) { return !b.isOpened; }).concat(boxes.filter(function (b) { return b.isOpened; }).slice(-10)),
       inventory: ((store.state.studentInventories || {})[id] || []).slice(0, 150),
-      cosmetics: (d.cosmetics && d.cosmetics[id]) ? JSON.parse(JSON.stringify(d.cosmetics[id])) : null
+      cosmetics: (d.cosmetics && d.cosmetics[id]) ? JSON.parse(JSON.stringify(d.cosmetics[id])) : null,
+      challenges: (d.challenges && d.challenges[id]) ? JSON.parse(JSON.stringify(d.challenges[id])) : null
     };
   }
   function adoptBundle(id, b) {
@@ -694,6 +795,7 @@
     if (!store.state.studentInventories) store.state.studentInventories = {};
     store.state.studentInventories[id] = (b.inventory || []).slice();
     if (b.cosmetics) d.cosmetics[id] = b.cosmetics;
+    if (b.challenges) d.challenges[id] = b.challenges;
   }
   /** Take the cloud copy of any student that is newer than ours. Returns true when something changed. */
   function adoptDoc(doc) {
@@ -797,7 +899,9 @@
 
   // ---------------------------------------------------------------- UI (shared)
   var studentTab = (root.EAA_HIDE_MONSTERS !== false) ? 'avatar' : 'items', itemFilter = 'all';
-  var studioMode = 'avatar'; // 'avatar' | 'prizes' | 'teacher'
+  var studioMode = 'shop'; // 'shop' | 'closet' | 'prizes' | 'teacher'
+  var shopSection = 'featured'; // 'featured' | 'challenges' | 'coins' | 'flair'
+  var shopSort = 'low'; // 'low' | 'high'
   var AV_PAGE = 15, avLimit = AV_PAGE;
   var avSlot = 'all', avOwnFilter = 'all', avEmotion = 'smile', avTryId = '', avPrevSid = '', avPrevTimer = 0;
   var avColorsOpen = false;
@@ -1191,7 +1295,27 @@
       '.cs-info{padding:10px 12px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;justify-content:flex-end}.cs-nm{font-weight:900;font-size:.9rem;line-height:1.15}' +
       '.cs-try-ovl{position:fixed;inset:0;z-index:9999;background:rgba(6,9,17,.82);display:flex;align-items:center;justify-content:center;padding:16px}' +
       '.cs-try-card{width:min(380px,100%);background:rgba(15,23,42,.96);border:2px solid var(--rc);border-radius:22px;padding:18px;text-align:center;color:#e5edff;box-shadow:0 20px 60px rgba(0,0,0,.5)}' +
-      '.cs-try-mon{height:260px;display:flex;align-items:center;justify-content:center;border-radius:16px}.cs-try-mon svg{width:240px;height:240px}';
+      '.cs-try-mon{height:260px;display:flex;align-items:center;justify-content:center;border-radius:16px}.cs-try-mon svg{width:240px;height:240px}' +
+      /* Separated Adventure Shop + Clothing Room + Challenge Vault (bright adventure-park style) */
+      '.cs-shop-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}' +
+      '.cs-shop-tab{padding:9px 15px;border-radius:14px;font-size:.86rem;font-weight:900;cursor:pointer;background:#fff8ec;color:#2b1d40;border:2.5px solid #d7c39a;border-bottom:5px solid #b59a68;transition:transform .14s var(--spring)}' +
+      '.cs-shop-tab.on{background:#0d7c7a;color:#fff;border-color:#14b8a6;border-bottom-color:#074c4b}' +
+      '.cs-shop-tab:active{transform:translateY(4px);border-bottom-width:1px}' +
+      '.cs-hero-banner{background:linear-gradient(135deg,#fff8ec 0%,#fef3c7 55%,#fde68a 100%);border:3px solid #c99a3b;border-bottom:6px solid #9a6d1c;border-radius:22px;padding:14px 18px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#2b1d40}' +
+      '.cs-hero-banner h3{margin:0 0 3px;font:900 1.12rem/1.15 Fraunces,Georgia,serif;color:#2b1d40}' +
+      '.cs-hero-banner p{margin:0;font-size:.82rem;font-weight:700;color:#5a4a73}' +
+      '.cs-new-tag{position:absolute;top:7px;right:7px;z-index:2;font-size:.62rem;font-weight:900;padding:2px 8px;border-radius:999px;background:#ff5fa2;color:#fff;border:1.5px solid #be185d;box-shadow:0 2px 6px rgba(190,24,93,.25)}' +
+      '.cs-ch-tag{position:absolute;top:7px;right:7px;z-index:2;font-size:.62rem;font-weight:900;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;border:1.5px solid #d97706}' +
+      '.cs-avcard-act.chlock{background:#fef3c7;border-color:#f59e0b;border-bottom-color:#b45309;color:#78350f}' +
+      '.cs-ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px;margin-bottom:16px}' +
+      '.cs-ch-card{background:#fffdf8;border:3px solid var(--cc,#c99a3b);border-bottom:6px solid color-mix(in srgb,var(--cc,#c99a3b) 72%,#1e1b4b);border-radius:20px;padding:14px;color:#2b1d40;display:flex;flex-direction:column;justify-content:space-between;gap:8px;box-shadow:0 6px 16px rgba(43,29,64,.08)}' +
+      '.cs-ch-card.done{background:linear-gradient(180deg,#fffdf8,#ecfdf5);border-color:#2fc58a}' +
+      '.cs-ch-top{display:flex;align-items:center;gap:10px}' +
+      '.cs-ch-ico{width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--cc,#c99a3b) 18%,#fff);border:2px solid var(--cc,#c99a3b);display:grid;place-items:center;font-size:1.45rem;flex-shrink:0}' +
+      '.cs-ch-bar{height:12px;border-radius:999px;background:#f1e8d6;border:1.5px solid #d7c39a;overflow:hidden}' +
+      '.cs-ch-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffb320,#2fc58a);transition:width .35s ease}' +
+      '.cs-ch-unlocks{font-size:.74rem;font-weight:800;color:#5a4a73;background:#fff8ec;border:1.5px solid #eadcc0;border-radius:10px;padding:6px 9px}' +
+      '.cs-closet-banner{background:linear-gradient(135deg,#ecfeff,#fff8ec);border:3px solid #0d7c7a;border-bottom:5px solid #074c4b;border-radius:20px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#2b1d40}';
     document.head.appendChild(st);
   }
 
@@ -1403,20 +1527,26 @@
   function plateStyle(x) { return (x && x.css) || ''; }
   function extraCard(s, x, bal) {
     var owned = extraOwned(s.id, x.id), eq = equippedExtras(s.id)[x.kind], wearing = eq && eq.id === x.id, price = extraPrice(x), can = bal >= price;
+    var ch = challengeForExtra(x), chProg = ch ? challengeProgress(s.id, ch) : null;
+    var chLocked = !!(ch && !owned && !chProg.done);
     var pic = x.kind === 'plate' ? '<div style="height:54px;border-radius:12px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.9rem;' + plateStyle(x) + '">' + esc(s.firstName || 'Name') + '</div>'
-      : x.kind === 'title' ? '<div style="font-size:1.9rem;">' + x.icon + '</div><div style="display:inline-block;background:rgba(245,158,11,.2);border:1.5px solid #f59e0b;color:#fde68a;border-radius:999px;padding:2px 10px;font-weight:900;font-size:.74rem;margin:2px 0;">' + esc(x.name) + '</div>'
+      : x.kind === 'title' ? '<div style="font-size:1.9rem;">' + x.icon + '</div><div style="display:inline-block;background:rgba(245,158,11,.2);border:1.5px solid #f59e0b;color:#b45309;border-radius:999px;padding:2px 10px;font-weight:900;font-size:.74rem;margin:2px 0;">' + esc(x.name) + '</div>'
       : x.kind === 'pack' ? '<img src="bamboozle/memes/' + x.animal + '_celebrate.webp" alt="" style="width:64px;height:64px;object-fit:contain;" onerror="this.outerHTML=\'<div style=&quot;font-size:2.3rem;&quot;>' + x.icon + '</div>\'">'
       : '<div style="font-size:2.2rem;">' + x.icon + '</div>';
     var actions = '';
     if (x.kind === 'sound') actions += btn('▶ Play', "ClassroomStore.ui.previewSound('" + x.id + "')", 'ghost') + ' ';
     if (owned) actions += wearing ? btn('✓ On (Remove)', "ClassroomStore.ui.equip('" + x.kind + "','')", 'ok') : btn('Equip', "ClassroomStore.ui.equip('" + x.kind + "','" + x.id + "')");
+    else if (chLocked) actions += '<button type="button" class="cs-avcard-act chlock" onclick="ClassroomStore.ui.shopSection(\'challenges\')">🏆 ' + esc(ch.name) + ' (' + chProg.cur + '/' + chProg.goal + ')</button>';
+    else if (ch && chProg.done && !chProg.claimed) actions += btn('🎁 Claim Trophy!', "ClassroomStore.ui.claimChallenge('" + ch.id + "')", 'ok');
     else if (String(x.id).indexOf('set-') === 0) actions += '<span style="font-size:.72rem;color:#94a3b8;">Complete costume set</span>';
     else actions += btn(can ? '🪙 Buy ' + price : 'Need ' + (price - bal) + ' more', "ClassroomStore.ui.buyExtra('" + x.id + "')", 'gold', !can);
-    return '<div class="cs-avcard" style="padding:14px 10px;--rc:' + (RARITY_COLOR[x.rarity] || '#64748b') + ';">' +
-      '<div>' + pic + '<div style="font-weight:900;font-size:.84rem;margin-top:4px;color:#f8fafc;">' + esc(x.name) + '</div>' +
+    var topTag = ch ? '<span class="cs-ch-tag">🏆 Challenge</span>' : (x.season2 ? '<span class="cs-new-tag">✨ NEW</span>' : '');
+    return '<div class="cs-avcard" style="padding:24px 10px 12px;--rc:' + (RARITY_COLOR[x.rarity] || '#64748b') + ';">' +
+      topTag +
+      '<div>' + pic + '<div style="font-weight:900;font-size:.84rem;margin-top:4px;">' + esc(x.name) + '</div>' +
       '<div style="font-size:.66rem;font-weight:800;color:' + (RARITY_COLOR[x.rarity] || '#94a3b8') + ';text-transform:uppercase;">' + esc(RARITY_NAME[x.rarity] || x.rarity) + '</div>' +
-      '<div style="font-size:.72rem;color:#94a3b8;margin:4px 0 8px;min-height:2em;">' + esc(x.desc || '') + '</div></div>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">' + actions + '</div></div>';
+      '<div style="font-size:.72rem;opacity:.82;margin:4px 0 8px;min-height:2em;">' + esc(x.desc || '') + '</div></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:100%;">' + actions + '</div></div>';
   }
 
   function renderExtrasPane(s, bal) {
@@ -1429,7 +1559,12 @@
     }).join('');
     var list = C.ofKind(extraKind).slice();
     if (extraKind === 'title') list = setTitleItems(s.id).concat(list);
-    list.sort(function (a, b) { var o = { common: 0, rare: 1, epic: 2, legendary: 3, mythic: 4 }; return (o[a.rarity] - o[b.rarity]) || a.name.localeCompare(b.name); });
+    list.sort(function (a, b) {
+      var sa = a.season2 ? 0 : 1, sb = b.season2 ? 0 : 1;
+      if (sa !== sb) return sa - sb;
+      var o = { common: 0, rare: 1, epic: 2, legendary: 3, mythic: 4 };
+      return (o[a.rarity] - o[b.rarity]) || a.name.localeCompare(b.name);
+    });
     var note = extraKind === 'sound' ? '🔊 Victory sounds play on the Class Board when your name is picked or awarded XP.'
       : extraKind === 'title' ? '🏷️ Titles appear under your name on the Class Board.'
       : extraKind === 'pack' ? '🦊 Animal stickers react on your Class Board card.'
@@ -1510,82 +1645,163 @@
 
     var tryBar = '';
     if (tryX) {
-      var p2 = avPrice(tryX), isWorn = wearing[tryX.slot] === tryX.id, actBtn = '';
-      if (tryState === 'shop') {
+      var p2 = avPrice(tryX), isWorn = wearing[tryX.slot] === tryX.id, actBtn = '', chT = challengeForItem(tryX.id), chP = chT ? challengeProgress(s.id, chT) : null;
+      if (tryState === 'challenge' && chT) {
+        actBtn = '<button type="button" class="cs-avcard-act chlock" style="width:auto;padding:8px 14px;" onclick="ClassroomStore.ui.shopSection(\'challenges\')">🔒 ' + esc(chT.name) + ' (' + chP.cur + '/' + chP.goal + ')</button>';
+      } else if (tryState === 'shop') {
         actBtn = btn(bal >= p2 ? '🪙 Buy & Wear (' + p2 + ')' : 'Need ' + (p2 - bal) + ' more coins', "ClassroomStore.ui.avBuy('" + tryX.id + "')", 'gold', bal < p2);
       } else {
         actBtn = isWorn ? btn('✕ Take Off', "ClassroomStore.ui.avWear('" + tryX.id + "',false,'" + tryX.slot + "')", 'ghost') : btn('👕 Wear Now', "ClassroomStore.ui.avWear('" + tryX.id + "',true,'" + tryX.slot + "')", 'ok');
       }
       tryBar = '<div class="cs-avbar"><div class="cs-avbar-name">👀 Trying on: ' + esc(tryX.name) + '</div>' +
-        '<div style="font-size:.76rem;color:#cbd5e1;margin:3px 0 8px;">' + esc(RARITY_NAME[tryX.rarity] || 'Everyday') +
-        (tryX.free ? ' · Free Starter' : tryState === 'level' ? ' · Unlocked by your Level!' : tryState === 'have' ? ' · In your Closet' : ' · ' + p2 + ' coins') + '</div>' +
+        '<div style="font-size:.76rem;opacity:.88;margin:3px 0 8px;">' + esc(RARITY_NAME[tryX.rarity] || 'Everyday') +
+        (tryX.free ? ' · Starter Item' : tryState === 'have' ? ' · In your Clothing Room' : tryState === 'challenge' && chT ? ' · 🏆 Challenge Lock: ' + esc(chT.desc) : (chT ? ' · 🏆 Challenge Unlocked! · ' : ' · ') + p2 + ' coins') + '</div>' +
         '<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">' + actBtn + btn('Done', "ClassroomStore.ui.avTry('')", 'ghost') + '</div></div>';
     }
 
-    // Right Pane: Ownership filter + Slot chips + Item Grid (or Extras Pane)
-    var slotChips = AV_SLOTS.filter(function (c) {
-      if (c[0] === 'all') return true;
-      if (c[0] === 'extras') return !isOff('tabs', 'extras');
-      return items.some(function (x) { return x.slot === c[0]; });
-    }).map(function (c) {
-      return '<button type="button" class="cs-avchip' + (avSlot === c[0] ? ' on' : '') + '" onclick="ClassroomStore.ui.avSlot(\'' + c[0] + '\')">' + c[1] + '</button>';
-    }).join('');
+    function renderAvCard(x) {
+      var stX = avState(s.id, x.id), price = avPrice(x), isOn = wearing[x.slot] === x.id;
+      var chX = challengeForItem(x.id), chPX = chX ? challengeProgress(s.id, chX) : null;
+      var badgeRight = x.free ? '<span class="cs-free-tag">Starter</span>'
+        : stX === 'challenge' && chX ? '<span class="cs-ch-tag">🏆 Challenge</span>'
+        : (chX && stX === 'shop') ? '<span class="cs-free-tag">✓ Unlocked</span>' : '';
+      var actHtml = '';
+      if (stX === 'have') {
+        actHtml = isOn
+          ? '<button type="button" class="cs-avcard-act on" onclick="ClassroomStore.ui.avWear(\'' + esc(x.id) + '\',false,\'' + x.slot + '\')">✓ Wearing</button>'
+          : '<button type="button" class="cs-avcard-act wear" onclick="ClassroomStore.ui.avWear(\'' + esc(x.id) + '\',true,\'' + x.slot + '\')">👕 Wear</button>';
+      } else if (stX === 'challenge' && chX) {
+        actHtml = '<button type="button" class="cs-avcard-act chlock" onclick="ClassroomStore.ui.avTry(\'' + esc(x.id) + '\')" title="' + esc(chX.desc) + '">🔒 ' + esc(chX.name) + ' (' + chPX.cur + '/' + chPX.goal + ')</button>';
+      } else {
+        var canAfford = bal >= price;
+        actHtml = '<button type="button" class="cs-avcard-act ' + (canAfford ? 'buy' : 'short') + '" onclick="ClassroomStore.ui.avBuy(\'' + esc(x.id) + '\')">' +
+          (canAfford ? '🪙 Buy ' + price : '🔒 🪙 ' + price + ' (need ' + (price - bal) + ')') + '</button>';
+      }
+      return '<div class="cs-avcard' + (avTryId === x.id ? ' sel' : '') + '" style="--rc:' + (RARITY_COLOR[x.rarity] || '#64748b') + ';">' +
+        '<span class="cs-rar">' + esc(RARITY_NAME[x.rarity] || 'Everyday') + '</span>' + badgeRight +
+        '<button type="button" class="cs-avcard-pic" onclick="ClassroomStore.ui.avTry(\'' + esc(x.id) + '\')" title="Try on ' + firstName(s) + '">' +
+          '<img src="' + esc(avTrimmed[x.pic] || x.pic) + '" alt="" loading="lazy" onload="ClassroomStore.ui.avTrim(this)" onerror="this.style.visibility=\'hidden\'">' +
+          '<b>' + esc(x.name) + '</b></button>' +
+        actHtml + '</div>';
+    }
 
+    var ownedItems = items.filter(function (x) { return avState(s.id, x.id) === 'have'; });
+    var unownedItems = items.filter(function (x) { return avState(s.id, x.id) !== 'have'; });
+    var chLockedCount = unownedItems.filter(function (x) { return avState(s.id, x.id) === 'challenge'; }).length;
+    var readyClaimCount = CHALLENGES.filter(function (ch) { var p = challengeProgress(s.id, ch); return p.done && !p.claimed; }).length;
+    var isCloset = (studioMode === 'closet');
     var rightBody = '';
-    if (avSlot === 'extras') {
-      rightBody = renderExtrasPane(s, bal);
-    } else {
-      var readyCount = items.filter(function (x) { return avState(s.id, x.id) !== 'shop'; }).length;
-      var shopCount = items.length - readyCount;
-      var ownPills = '<div class="cs-avFilterRow">' +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-          [['all', '✨ All (' + items.length + ')'], ['mine', '🎒 Ready to Wear (' + readyCount + ')'], ['shop', '🛒 Buy with Coins (' + shopCount + ')']].map(function (f) {
-            return '<button type="button" class="cs-pose-btn' + (avOwnFilter === f[0] ? ' on' : '') + '" onclick="ClassroomStore.ui.avOwnFilter(\'' + f[0] + '\')">' + f[1] + '</button>';
-          }).join('') +
-        '</div>' +
-        '<div style="font-size:.78rem;color:#94a3b8;font-weight:700;">Tap picture to preview · tap button to wear or buy</div></div>';
 
-      var shown = items.filter(function (x) {
-        if (avSlot !== 'all' && x.slot !== avSlot) return false;
-        var stX = avState(s.id, x.id);
-        if (avOwnFilter === 'mine') return stX !== 'shop';
-        if (avOwnFilter === 'shop') return stX === 'shop';
-        return true;
-      });
-      shown.sort(function (a, b) {
+    if (isCloset) {
+      // ---- SEPARATED CLOTHING ROOM (ONLY items the pupil already owns!) ----
+      var cSlotChips = AV_SLOTS.filter(function (c) {
+        if (c[0] === 'all') return true;
+        if (c[0] === 'extras') return false;
+        return ownedItems.some(function (x) { return x.slot === c[0]; });
+      }).map(function (c) {
+        return '<button type="button" class="cs-avchip' + (avSlot === c[0] ? ' on' : '') + '" onclick="ClassroomStore.ui.avSlot(\'' + c[0] + '\')">' + c[1] + '</button>';
+      }).join('');
+      var cShown = ownedItems.filter(function (x) { return avSlot === 'all' || x.slot === avSlot; });
+      cShown.sort(function (a, b) {
         var wa = wearing[a.slot] === a.id ? -1 : 0, wb = wearing[b.slot] === b.id ? -1 : 0;
         if (wa !== wb) return wa - wb;
-        var sa = AV_STATE_ORDER[avState(s.id, a.id)] || 0, sb = AV_STATE_ORDER[avState(s.id, b.id)] || 0;
-        return (sa - sb) || (avPrice(a) - avPrice(b)) || a.name.localeCompare(b.name);
+        return (rarityRank(b.rarity) - rarityRank(a.rarity)) || a.name.localeCompare(b.name);
       });
-
-      /* Pages of 15: an 8-year-old should not scroll through 179 cards. */
-      var total = shown.length, moreLeft = Math.max(0, total - avLimit);
-      var grid = shown.slice(0, avLimit).map(function (x) {
-        var stX = avState(s.id, x.id), price = avPrice(x), isOn = wearing[x.slot] === x.id;
-        var badgeRight = x.free ? '<span class="cs-free-tag">Starter</span>'
-          : stX === 'level' ? '<span class="cs-free-tag">Lv Unlock</span>'
-          : (stX === 'shop' && P.levelFor && P.levelFor(x.id) && x.slot !== 'pet' ? '<span class="cs-free-tag" style="background:rgba(56,189,248,.16);color:#bae6fd;border-color:rgba(56,189,248,.4);">Free Lv ' + P.levelFor(x.id) + '</span>' : '');
-        var actHtml = '';
-        if (stX !== 'shop') {
-          actHtml = isOn
-            ? '<button type="button" class="cs-avcard-act on" onclick="ClassroomStore.ui.avWear(\'' + esc(x.id) + '\',false,\'' + x.slot + '\')">✓ Wearing</button>'
-            : '<button type="button" class="cs-avcard-act wear" onclick="ClassroomStore.ui.avWear(\'' + esc(x.id) + '\',true,\'' + x.slot + '\')">👕 Wear</button>';
-        } else {
-          var canAfford = bal >= price;
-          actHtml = '<button type="button" class="cs-avcard-act ' + (canAfford ? 'buy' : 'short') + '" onclick="ClassroomStore.ui.avBuy(\'' + esc(x.id) + '\')">' +
-            (canAfford ? '🪙 Buy ' + price : '🪙 ' + price + ' (need ' + (price - bal) + ')') + '</button>';
+      var cBanner = '<div class="cs-closet-banner">' +
+        '<div><b style="font-size:1.05rem;">👕 ' + firstName(s) + '’s Clothing Room</b>' +
+        '<div style="font-size:.82rem;color:#5a4a73;font-weight:700;">' + ownedItems.length + ' items ready to wear · want cooler outfits, pets &amp; crowns?</div></div>' +
+        '<button type="button" class="cs-shop-tab on" onclick="ClassroomStore.ui.mode(\'shop\')">🛍️ Go to Shop (' + unownedItems.length + ')</button></div>';
+      var myFlairHtml = '';
+      var C2 = CCo();
+      if (C2 && C2.CATALOG) {
+        var myExtras = C2.CATALOG.filter(function (ex) { return extraOwned(s.id, ex.id); });
+        if (myExtras.length) {
+          myFlairHtml = '<div style="margin-top:18px;padding-top:14px;border-top:2px dashed #d7c39a;">' +
+            '<div style="font-weight:900;font-size:.98rem;margin-bottom:10px;color:#2b1d40;">🔊 My Board Flair (' + myExtras.length + ' owned)</div>' +
+            '<div class="cs-avgrid" style="grid-template-columns:repeat(auto-fill,minmax(168px,1fr));">' +
+            myExtras.map(function (ex) { return extraCard(s, ex, bal); }).join('') + '</div></div>';
         }
-        return '<div class="cs-avcard' + (avTryId === x.id ? ' sel' : '') + '" style="--rc:' + (RARITY_COLOR[x.rarity] || '#64748b') + ';">' +
-          '<span class="cs-rar">' + esc(RARITY_NAME[x.rarity] || 'Everyday') + '</span>' + badgeRight +
-          '<button type="button" class="cs-avcard-pic" onclick="ClassroomStore.ui.avTry(\'' + esc(x.id) + '\')" title="Preview on ' + firstName(s) + '">' +
-            '<img src="' + esc(avTrimmed[x.pic] || x.pic) + '" alt="" loading="lazy" onload="ClassroomStore.ui.avTrim(this)" onerror="this.style.visibility=\'hidden\'">' +
-            '<b>' + esc(x.name) + '</b></button>' +
-          actHtml + '</div>';
-      }).join('');
+      }
+      rightBody = cBanner + '<div class="cs-avchips">' + cSlotChips + '</div>' +
+        (cShown.length ? '<div class="cs-avgrid">' + cShown.slice(0, avLimit).map(renderAvCard).join('') + '</div>' +
+          (cShown.length > avLimit ? '<div style="text-align:center;margin:14px 0 4px;"><button type="button" class="cs-avcard-act wear" style="width:auto;padding:12px 26px;font-size:1.05rem;" onclick="ClassroomStore.ui.avMore()">⬇ Show ' + Math.min(AV_PAGE, cShown.length - avLimit) + ' more</button></div>' : '')
+          : '<div class="cs-glass-card" style="text-align:center;padding:28px;">No owned items in this slot yet — visit the <b>🛍️ Shop</b> to unlock some!</div>') + myFlairHtml;
+    } else {
+      // ---- SEPARATED ADVENTURE SHOP (ONLY unowned Coin-Locked & Challenge-Locked items!) ----
+      var shopTabs = [
+        ['featured', '🔥 Featured & New'],
+        ['challenges', '🏆 Challenge Vault' + (readyClaimCount ? ' (🎁 ' + readyClaimCount + ')' : ' (' + CHALLENGES.length + ')')],
+        ['coins', '🪙 Coin Shop (' + (unownedItems.length - chLockedCount) + ')'],
+        ['flair', '🔊 Board Flair (✨ New!)']
+      ];
+      var shopTabBar = '<div class="cs-shop-tabs">' + shopTabs.map(function (tb) {
+        return '<button type="button" class="cs-shop-tab' + (shopSection === tb[0] ? ' on' : '') + '" onclick="ClassroomStore.ui.shopSection(\'' + tb[0] + '\')">' + tb[1] + '</button>';
+      }).join('') + '</div>';
 
-      rightBody = ownPills + (total ? '<div class="cs-avgrid">' + grid + '</div>' +
-        (moreLeft ? '<div style="text-align:center;margin:14px 0 4px;"><button type="button" class="cs-avcard-act wear" style="width:auto;padding:12px 26px;font-size:1.05rem;" onclick="ClassroomStore.ui.avMore()">⬇ Show ' + Math.min(AV_PAGE, moreLeft) + ' more (' + moreLeft + ' left)</button></div>' : '') : '<div class="cs-glass-card" style="text-align:center;padding:28px;color:#94a3b8;">No items in this filter right now.</div>');
+      if (shopSection === 'flair') {
+        rightBody = shopTabBar + renderExtrasPane(s, bal);
+      } else if (shopSection === 'challenges') {
+        var chCards = CHALLENGES.map(function (ch) {
+          var pr = challengeProgress(s.id, ch);
+          var pct = Math.min(100, Math.round((pr.cur / Math.max(1, pr.goal)) * 100));
+          var unlockNames = (ch.unlockItems || []).map(function (iid) { var inf = P.itemInfo(iid); return inf ? inf.name : ''; }).filter(Boolean);
+          var trophyNames = [ch.trophyExtra, ch.trophyExtra2].map(function (eid) { var ex = eid ? findExtra(eid) : null; return ex ? (ex.icon + ' ' + ex.name) : ''; }).filter(Boolean);
+          var act = pr.claimed ? '<span style="font-size:.78rem;font-weight:900;color:#059669;">✅ Trophy Claimed!</span>'
+            : pr.done ? btn('🎁 Claim Free Trophy!', "ClassroomStore.ui.claimChallenge('" + ch.id + "')", 'ok')
+            : '<span style="font-size:.76rem;font-weight:800;color:#92400e;">🔒 Keep going: ' + pr.cur + ' / ' + pr.goal + ' ' + esc(ch.unit) + '</span>';
+          return '<div class="cs-ch-card' + (pr.done ? ' done' : '') + '" style="--cc:' + ch.color + ';">' +
+            '<div class="cs-ch-top"><div class="cs-ch-ico">' + ch.icon + '</div><div><b style="font-size:.95rem;">' + esc(ch.name) + '</b><div style="font-size:.76rem;color:#5a4a73;font-weight:700;">' + esc(ch.desc) + '</div></div></div>' +
+            '<div><div class="cs-ch-bar"><i style="width:' + pct + '%;"></i></div><div style="display:flex;justify-content:space-between;font-size:.72rem;font-weight:800;color:#5a4a73;margin-top:3px;"><span>Progress</span><span>' + pr.cur + ' / ' + pr.goal + ' ' + esc(ch.unit) + '</span></div></div>' +
+            '<div class="cs-ch-unlocks">' + (trophyNames.length ? '🎁 Free Trophy: <b>' + trophyNames.join(', ') + '</b><br>' : '') +
+              (unlockNames.length ? '🔓 Unlocks to buy: <b>' + esc(unlockNames.join(', ')) + '</b>' : '') + '</div>' +
+            '<div>' + act + '</div></div>';
+        }).join('');
+        var chGear = unownedItems.filter(function (x) { return !!challengeForItem(x.id); });
+        rightBody = shopTabBar +
+          '<div class="cs-hero-banner"><div><h3>🏆 Challenge Vault — Work to Unlock!</h3><p>Complete classroom challenges to win free trophies and unlock Legendary &amp; Mythic gear in the shop.</p></div>' + coinPill(bal) + '</div>' +
+          '<div class="cs-ch-grid">' + chCards + '</div>' +
+          (chGear.length ? '<div style="font-weight:900;font-size:.98rem;margin:6px 0 10px;">🔓 Challenge-Locked Gear (Tap any item to preview!)</div><div class="cs-avgrid">' + chGear.map(renderAvCard).join('') + '</div>' : '');
+      } else if (shopSection === 'featured') {
+        var feat = unownedItems.slice().sort(function (a, b) {
+          var ca = challengeForItem(a.id) ? 1 : 0, cb = challengeForItem(b.id) ? 1 : 0;
+          var ra = rarityRank(a.rarity), rb = rarityRank(b.rarity);
+          return (rb - ra) || (cb - ca) || (avPrice(b) - avPrice(a));
+        }).slice(0, 15);
+        rightBody = shopTabBar +
+          '<div class="cs-hero-banner"><div><h3>🔥 Season 2 Adventure Shop</h3><p>Save your coins or beat Challenges to unlock Mythic wings, Dragon Armor, Crowns, Pets &amp; new Board Flair!</p></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<button type="button" class="cs-shop-tab" onclick="ClassroomStore.ui.shopSection(\'challenges\')">🏆 See Challenges</button>' +
+              '<button type="button" class="cs-shop-tab on" onclick="ClassroomStore.ui.shopSection(\'coins\')">🪙 Browse All (' + unownedItems.length + ')</button>' +
+            '</div></div>' +
+          '<div class="cs-avgrid">' + feat.map(renderAvCard).join('') + '</div>';
+      } else {
+        // ---- COIN SHOP (sorted cleanly by price or dream tier, filterable by slot!) ----
+        var sSlotChips = AV_SLOTS.filter(function (c) {
+          if (c[0] === 'all') return true;
+          if (c[0] === 'extras') return false;
+          return unownedItems.some(function (x) { return x.slot === c[0]; });
+        }).map(function (c) {
+          return '<button type="button" class="cs-avchip' + (avSlot === c[0] ? ' on' : '') + '" onclick="ClassroomStore.ui.avSlot(\'' + c[0] + '\')">' + c[1] + '</button>';
+        }).join('');
+        var shown = unownedItems.filter(function (x) { return avSlot === 'all' || x.slot === avSlot; });
+        shown.sort(function (a, b) {
+          var sa = avState(s.id, a.id) === 'challenge' ? 1 : 0, sb = avState(s.id, b.id) === 'challenge' ? 1 : 0;
+          if (sa !== sb) return sa - sb;
+          var diff = shopSort === 'high' ? (avPrice(b) - avPrice(a)) : (avPrice(a) - avPrice(b));
+          return diff || a.name.localeCompare(b.name);
+        });
+        var sortBar = '<div class="cs-avFilterRow">' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button type="button" class="cs-pose-btn' + (shopSort === 'low' ? ' on' : '') + '" onclick="ClassroomStore.ui.shopSort(\'low\')">🪙 Cheapest First</button>' +
+            '<button type="button" class="cs-pose-btn' + (shopSort === 'high' ? ' on' : '') + '" onclick="ClassroomStore.ui.shopSort(\'high\')">👑 Dream Gear First</button>' +
+          '</div>' +
+          '<div style="font-size:.78rem;color:#5a4a73;font-weight:800;">Tap any picture to try it on · ' + shown.length + ' items to unlock</div></div>';
+        var moreLeft = Math.max(0, shown.length - avLimit);
+        rightBody = shopTabBar + '<div class="cs-avchips">' + sSlotChips + '</div>' + sortBar +
+          (shown.length ? '<div class="cs-avgrid">' + shown.slice(0, avLimit).map(renderAvCard).join('') + '</div>' +
+            (moreLeft ? '<div style="text-align:center;margin:14px 0 4px;"><button type="button" class="cs-avcard-act wear" style="width:auto;padding:12px 26px;font-size:1.05rem;" onclick="ClassroomStore.ui.avMore()">⬇ Show ' + Math.min(AV_PAGE, moreLeft) + ' more (' + moreLeft + ' left)</button></div>' : '')
+            : '<div class="cs-glass-card" style="text-align:center;padding:28px;">🎉 You already own everything in this category!</div>');
+      }
     }
 
     clearTimeout(avPrevTimer);
@@ -1605,9 +1821,9 @@
           '<button type="button" class="cs-pose-btn' + (av3DMode ? ' on' : '') + '" style="padding:4px 10px;font-size:.74rem;" onclick="ClassroomStore.ui.avToggle3D()" title="Switch between 2D Portrait and Live 360° Rigged 3D .GLB!">🧊 ' + (av3DMode ? '360° 3D ON' : '360° 3D') + '</button>' +
           (root.PupilRanks ? root.PupilRanks.shopHtml(s.id) : '<span class="cs-lvl-pill">⭐ Lv ' + pLvl + '</span>') + coinPill(bal) + '</div></div>' +
         '<div class="cs-avstage-in">' + stageInner + '</div>' +
-        tryBar + emoRow + stanceRow + idRow + colorTray + wearingHtml +
+        tryBar + (isCloset ? (emoRow + stanceRow + idRow + colorTray + wearingHtml) : (stanceRow + wearingHtml)) +
       '</div>' +
-      '<div class="cs-avlist"><div class="cs-avchips">' + slotChips + '</div>' + rightBody + '</div>' +
+      '<div class="cs-avlist">' + rightBody + '</div>' +
     '</div>';
   }
 
@@ -1794,7 +2010,8 @@
       avEmotion = 'smile';
       if (opts.slot) avSlot = opts.slot;
       var m = opts.mode || (opts.tab === 'review' ? 'teacher' : 'avatar');
-      if (m === 'teacher' && inClassMode()) m = 'avatar';
+      if (m === 'avatar') m = 'shop';
+      if (m === 'teacher' && inClassMode()) m = 'shop';
       studioMode = m;
       if (m === 'teacher' && opts.tab === 'review') teacherGroup = 'approvals';
       studioModeHold = true;
@@ -1803,13 +2020,29 @@
       else rerender();
     },
     mode: function (m) {
-      if (m === 'teacher' && inClassMode()) m = 'avatar';
-      studioMode = m || 'avatar';
+      if (m === 'avatar') m = 'shop';
+      if (m === 'teacher' && inClassMode()) m = 'shop';
+      studioMode = m || 'shop';
+      avSlot = 'all'; avLimit = AV_PAGE;
       studioModeHold = true;
       rerender();
     },
+    shopSection: function (sec) { shopSection = sec || 'featured'; studioMode = 'shop'; avSlot = 'all'; avLimit = AV_PAGE; studioModeHold = true; rerender(); },
+    shopSort: function (dir) { shopSort = dir === 'high' ? 'high' : 'low'; avLimit = AV_PAGE; studioModeHold = true; rerender(); },
+    claimChallenge: function (chId) {
+      var sid = activeStudentId(); if (!sid) return;
+      var r = claimChallengeTrophy(sid, chId);
+      notify(r.success ? '🏆 Challenge Trophy Claimed: ' + r.won.join(', ') + '!' : r.error, r.success ? 'success' : 'error');
+      if (r.success) try { if (root.classSoundboard && root.classSoundboard.playFanfare) root.classSoundboard.playFanfare(); } catch (e) {}
+      studioModeHold = true; rerender();
+    },
+    toggleChallenge: function (sid, chId) {
+      var on = toggleChallengeAward(sid, chId);
+      notify(on ? '🏆 Challenge awarded to ' + studentName(sid) + '!' : 'Challenge award removed.', on ? 'success' : 'info');
+      studioModeHold = true; rerender();
+    },
     tGroup: function (g) { teacherGroup = g || 'approvals'; studioMode = 'teacher'; studioModeHold = true; rerender(); },
-    toggleDrawer: function () { studioMode = (studioMode === 'teacher') ? 'avatar' : 'teacher'; studioModeHold = true; rerender(); },
+    toggleDrawer: function () { studioMode = (studioMode === 'teacher') ? 'shop' : 'teacher'; studioModeHold = true; rerender(); },
     openDrawer: function () { if (!inClassMode()) { studioMode = 'teacher'; studioModeHold = true; } rerender(); },
     pickStudent: function (sid) { avLimit = AV_PAGE;
       var pStu = sid && store.getStudent ? store.getStudent(sid) : null;
@@ -2200,6 +2433,7 @@
     var groups = [
       ['approvals', '📬 Approvals & Faces' + (reqCount ? ' (' + reqCount + ')' : '')],
       ['coins', '🪙 Coins, Boxes & Worksheets'],
+      ['challenges', '🏆 Challenge Awards'],
       ['prices', '🏷️ Prices, Sale Rules & Ledger']
     ];
     var nav = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">' +
@@ -2213,6 +2447,16 @@
       body = (S.requests || '') + avatarTeacherCard(students) + (S.clean || '');
     } else if (teacherGroup === 'coins') {
       body = giveCard(cls, students) + giftCard(cls, students) + (S.party || '') + (S.worksheet || '') + (S.coins || '');
+    } else if (teacherGroup === 'challenges') {
+      body = card(h2('🏆 Award Challenges Live' + (cls ? ' · ' + esc(cls.name || cls.id) : ''), 'Tap any challenge badge to unlock it for a pupil right away (for example, after a Lantern Floor win, Mystery clue, or TV Show turn).') +
+        '<div style="overflow-x:auto;">' + students.map(function (stu) {
+          return '<div class="cs-row-line"><div style="width:130px;font-weight:900;font-size:.86rem;">' + firstName(stu) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap;flex:1;">' +
+            CHALLENGES.map(function (ch) {
+              var pr = challengeProgress(stu.id, ch);
+              return '<button type="button" class="cs-3d-btn ' + (pr.done ? 'ok' : 'ghost') + '" style="padding:5px 10px;font-size:.74rem;" title="' + esc(ch.desc) + '" onclick="ClassroomStore.ui.toggleChallenge(\'' + esc(stu.id) + '\',\'' + ch.id + '\')">' +
+                ch.icon + ' ' + esc(ch.name) + (pr.done ? ' ✓' : '') + '</button>';
+            }).join('') + '</div></div>';
+        }).join('') + '</div>');
     } else {
       body = onOffCard() + (S.prices || '') + (S.odds || '') + historyCard(students);
     }
@@ -2224,12 +2468,13 @@
     try { var cp = root.document && document.getElementById('cb-pop'); if (cp) cp.remove(); } catch (e) {}
     var role = store.getRole ? store.getRole() : 'teacher';
     var isStudentRole = (role === 'student');
+    if (studioMode === 'avatar') studioMode = 'shop';
     if (!studioModeHold && defaultMode) {
       if (defaultMode === 'teacher' && !inClassMode() && !isStudentRole) studioMode = 'teacher';
-      else if (defaultMode === 'pupil' && studioMode === 'teacher') studioMode = 'avatar';
+      else if (defaultMode === 'pupil' && studioMode === 'teacher') studioMode = 'shop';
     }
     studioModeHold = false;
-    if (studioMode === 'teacher' && (inClassMode() || isStudentRole)) studioMode = 'avatar';
+    if (studioMode === 'teacher' && (inClassMode() || isStudentRole)) studioMode = 'shop';
 
     var P = renderTeacher(null, 'parts');
     var cls = P.cls, students = P.students, cur = P.curStu;
@@ -2241,7 +2486,8 @@
     var unopenedN = cur && store.getMysteryBoxes ? (store.getMysteryBoxes(cur.id, false) || []).length : 0;
 
     var modes = [
-      ['avatar', '👕 Avatar & Closet'],
+      ['shop', '🛍️ Shop'],
+      ['closet', '👕 Clothing Room'],
       ['prizes', '🎁 Boxes & Prizes' + (unopenedN ? ' (' + unopenedN + ')' : '')]
     ];
     if (!isStudentRole && !inClassMode()) {
@@ -2250,7 +2496,7 @@
 
     var topBar = '<div class="cs-studio-top">' +
       (!isStudentRole ? btn('← Class Board', "switchView('board')", 'ghost') : '') +
-      '<h1 class="cs-studio-title">🛍️ Avatar Studio &amp; Shop' + (cls && !isStudentRole ? ' · ' + esc(cls.name || cls.id) : '') + '</h1>' +
+      '<h1 class="cs-studio-title">' + (studioMode === 'closet' ? '👕 Clothing Room' : '🛍️ Adventure Shop') + (cls && !isStudentRole ? ' · ' + esc(cls.name || cls.id) : '') + '</h1>' +
       '<div class="cs-mode-pills">' + modes.map(function (m) {
         return '<button type="button" class="cs-mode-btn' + (studioMode === m[0] ? ' on' : '') + '" onclick="ClassroomStore.ui.mode(\'' + m[0] + '\')">' + m[1] + '</button>';
       }).join('') + '</div>' +
