@@ -77,6 +77,16 @@ h1.big{font:800 clamp(44px,5.6vw,110px)/1.02 var(--serif);margin:0;color:var(--c
 #voyage .vtitle h1.big{text-shadow:0 4px 18px rgba(0,0,0,.82),0 0 36px rgba(8,27,41,.75)}
 #memBig{position:absolute;left:50%;top:50%;width:min(620px,80vw);transform:translate(-50%,-52%) scale(.6);opacity:0;transition:transform .7s var(--spring),opacity .5s;text-align:center;pointer-events:none;z-index:6}
 #memBig.on{transform:translate(-50%,-52%) scale(1);opacity:1}
+#memBig.board-mode{width:min(1180px,92vw);top:52%}
+#memBig.board-mode .ph{display:none}
+#memBoard{display:none;background:rgba(255,248,236,.95);border:5px solid #C99A3B;border-bottom-width:9px;border-radius:28px;padding:16px 18px 18px;box-shadow:0 24px 60px rgba(0,0,0,.55);margin:0 auto 12px}
+#memBig.board-mode #memBoard{display:block}
+#memBoard .mb-hd{font:900 clamp(18px,1.5vw,26px) var(--serif);color:#2B1D40;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:10px}
+#memBoard .mb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;max-height:46vh;overflow:hidden}
+#memBoard .mb-tile{background:linear-gradient(180deg,#fff,#FFF6E5);border:3px solid #E5D1A8;border-bottom-width:5px;border-radius:18px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 10px rgba(43,29,64,.1)}
+#memBoard .mb-mon{width:76px;height:76px;display:grid;place-items:center}
+#memBoard .mb-mon svg{width:76px;height:76px}
+#memBoard .mb-nm{font:800 13px/1.15 var(--sans);color:#2B1D40;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #memBig .ph{width:min(340px,40vh);aspect-ratio:1;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 45%,rgba(255,226,150,.95),rgba(201,154,59,.35) 60%,rgba(201,154,59,0) 72%);display:grid;place-items:center}
 #memBig .ph img{width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
 #memBig .ph img.wide{width:96%;height:70%;object-fit:cover;border-radius:24px;border:5px solid var(--cream)}
@@ -291,7 +301,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
            onerror="this.replaceWith(Object.assign(document.createElement('img'),{src:this.poster,className:this.className}))"></video>
     <div class="ship"></div>
     <div class="vtitle"><h1 class="big">Our Season 1 voyage</h1></div>
-    <div id="memBig"><div class="ph"><img alt=""></div><h2></h2><p></p></div>
+    <div id="memBig"><div class="ph"><img alt=""></div><div id="memBoard"></div><h2></h2><p></p></div>
     <div id="memTotal"></div>
     <div id="memRow"></div>
   </section>
@@ -378,6 +388,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   <canvas id="confetti"></canvas>
 </div>
 
+<script src="../js/monster-renderer.js"></script>
 <script src="../game-maker/js/vendor/three.min.js"></script>
 <script src="../game-maker/js/vendor/GLTFLoader.js"></script>
 <script src="../games/kit3d/kit3d.js?v=20261206heads"></script>
@@ -387,15 +398,44 @@ if (window.K3) window.K3.ROOT = '../';
 (function () {
   'use strict';
   /* ================================================================ settings the teacher may edit */
-  // Season 1 memories, in the order the ship visits them. Pictures already on the site.
-  var MEMORIES = [
-    { t: 'Alice in Wonderland', s: 'We followed the White Rabbit to a tea party!', img: '../assets/shelf/wonderland-lesson1.webp' },
-    { t: 'Monster Day', s: 'We made our own monsters!', img: '../assets/shelf/monster-day.webp' },
-    { t: 'Chuseok Kitchen', s: 'We cooked and shared food under the full moon.', img: '../assets/shelf/chuseok-festival.webp' },
-    { t: 'Halloween', s: 'We helped the spooky pets feel better.', img: '../halloween-pet-shop/art/pumpkin.webp' },
-    { t: 'Treasure Island', s: 'We found the treasure!', img: '../assets/shelf/treasure.webp' },
-    { t: 'Ship Week', s: 'We sailed with Captain Coral and got ready for our exams.', img: '../exam-week/media/captain.webp' }
+  // Grade-accurate Season 1 memories: starts with our Old Monsters from the beginning of the year!
+  // Grade 3 (3A / 3B) gets Chuseok + Grade 3 lessons; Grade 4 (4A / 4B) gets Alice in Wonderland + Grade 4 lessons.
+  var MEMORIES_G3 = [
+    { vo: 'lf_m_mon',  boardMonsters: true, t: 'Our First Monsters!', s: 'Remember our very first Class Board? We hatched our monsters and watched them grow!', img: '../assets/shelf/monster-day.webp' },
+    { vo: 'lf_m3_inv', t: 'Young Inventors & Clara\'s Mystery', s: 'We started Unit 1 as young inventors, solving Clara\'s mystery and building big ideas!', img: '../assets/shelf/clara-inventor.webp' },
+    { vo: 'lf_m3',     t: 'Chuseok Kitchen & Moon Feast', s: 'We celebrated Chuseok, cooked delicious treats, and shared food under the full moon!', img: '../assets/shelf/chuseok-festival.webp', localImg: 'local-memories/chuseok_3.jpg' },
+    { vo: 'lf_m3_bear',t: 'The Bear and I · Arctic Adventure', s: 'We traveled to the icy Arctic, learned how things change, and read The Bear and I!', img: '../assets/shelf/bear-l2-g4.webp' },
+    { vo: 'lf_m4',     t: 'Halloween Spooky Pets', s: 'We opened the spooky pet shop and helped our funny Halloween pets feel better!', img: '../halloween-pet-shop/art/pumpkin.webp' },
+    { vo: 'lf_m3_u4',  t: 'Treasure Island & Angry Mountain', s: 'We solved the Mona Lisa mystery, climbed the volcano, and found the treasure!', img: '../assets/shelf/treasure.webp' },
+    { vo: 'lf_m6',     t: 'Ship Week with Captain Coral', s: 'We sailed with Captain Coral, played 3D team games, and got ready for our exams!', img: '../exam-week/media/captain.webp' }
   ];
+  var MEMORIES_G4 = [
+    { vo: 'lf_m_mon',  boardMonsters: true, t: 'Our First Monsters!', s: 'Remember our very first Class Board? We hatched our monsters and watched them grow!', img: '../assets/shelf/monster-day.webp' },
+    { vo: 'lf_m1',     t: 'Alice in Wonderland & Tea Party', s: 'We followed the White Rabbit, met the Mad Hatter, and celebrated at Alice\'s Tea Party!', img: '../assets/shelf/wonderland-lesson1.webp', img4a: '../assets/shelf/alice-party-home-4a.webp', img4b: '../assets/shelf/alice-party-home-4b.webp', local4a: 'local-memories/alice_4a.jpg', local4b: 'local-memories/alice_4b.jpg' },
+    { vo: 'lf_m4_for', t: 'Forest Rangers & The Swallow\'s Gift', s: 'We explored the forest in Unit 2, became Forest Rangers, and read The Swallow\'s Gift!', img: '../assets/shelf/forest-rangers-g4.webp' },
+    { vo: 'lf_m4_mon', t: 'How Much Is It? · Money Mission', s: 'We learned how money works, ran the Shop Counter, and designed our very own money!', img: '../assets/shelf/money-l1-g3.webp' },
+    { vo: 'lf_m4_hal', t: 'Halloween & Cat Meme Pronouns', s: 'We helped the spooky pets feel better and mastered pronouns with funny cat memes!', img: '../halloween-pet-shop/art/pumpkin.webp' },
+    { vo: 'lf_m4_u45', t: 'Team Players & Sound Detectives', s: 'We cheered as Team Players, tried the Sound Studio, and found Treasure Island!', img: '../assets/shelf/sound-detective.webp' },
+    { vo: 'lf_m6',     t: 'Ship Week with Captain Coral', s: 'We sailed with Captain Coral, played 3D team games, and got ready for our exams!', img: '../exam-week/media/captain.webp' }
+  ];
+  function memoriesFor(c) {
+    var tag = String((c && (c.name || c.id || c.grade)) || '').toLowerCase();
+    var list = /3\s*[ab]|grade\s*3|\b3\b/.test(tag)
+      ? MEMORIES_G3.map(function (m) { return Object.assign({}, m); })
+      : MEMORIES_G4.map(function (m) {
+          var copy = Object.assign({}, m);
+          if (copy.img4a && /4\s*a/i.test(tag)) { copy.img = copy.img4a; copy.localImg = copy.local4a || copy.localImg; }
+          else if (copy.img4b && /4\s*b/i.test(tag)) { copy.img = copy.img4b; copy.localImg = copy.local4b || copy.localImg; }
+          return copy;
+        });
+    // Optional local-only classroom photos (gitignored season2/local-memories/): use only if present on this PC
+    list.forEach(function (m) {
+      if (!m.localImg) return;
+      fetch(m.localImg, { method: 'HEAD' }).then(function (r) { if (r.ok) m.img = m.localImg; }).catch(function () {});
+    });
+    return list;
+  }
+  var MEMORIES = MEMORIES_G4.slice();
   var NEWS = [
     { ic: '🏮', img: 'art/r_floor_trophy.webp', t: 'Lantern Floor', s: 'Picture-word duels. Who will be our class champion?' },
     { ic: '🔦', img: 'art/c_fen.webp', t: 'The Missing Light', s: 'The lighthouse light is gone! Can the 4 classes solve it together?' },
@@ -788,6 +828,8 @@ if (window.K3) window.K3.ROOT = '../';
     order = rest.concat(sorted.slice(sorted.length - topN));
     order.forEach(function (k) { ensurePoses(k); });
     Walk3D.warm();
+    MEMORIES = memoriesFor(cls);
+    preloadAudio(MEMORIES.map(function (m) { return 'audio/vo/' + m.vo + '.mp3'; }));
     buildOrbs(); buildLanterns();
     show(1);
     setTimeout(function () { if (cur === 1 && memI < 0) vo('lf_002', 'Our Season 1 voyage.'); }, 1900);
@@ -796,6 +838,26 @@ if (window.K3) window.K3.ROOT = '../';
 
   /* ---------------- act 1: memory voyage */
   var memI = -1;
+  function renderOldMonsterBoard() {
+    var R = (hostWin && hostWin.MonsterRenderer) || window.MonsterRenderer;
+    var COLORS = ['blue', 'pink', 'green', 'yellow', 'purple', 'orange'];
+    var STAGES = ['baby', 'young', 'growing', 'teen'];
+    var HATS = ['', 'hat-cap', 'hat-wizard', 'hat-crown', 'hat-beanie', ''];
+    var tiles = kids.slice(0, 24).map(function (k, idx) {
+      var prof = null, ms = null;
+      try { if (host && host.getMonsterProfile) prof = host.getMonsterProfile(k.id); } catch (e) {}
+      try { if (host && host.calculateMonsterState) ms = host.calculateMonsterState(k.id); } catch (e2) {}
+      var color = (prof && prof.baseColor) || COLORS[idx % COLORS.length];
+      var stage = (ms && ms.stageKey && ms.stageKey !== 'egg' && ms.stageKey !== 'cracking_egg') ? ms.stageKey : STAGES[Math.min(STAGES.length - 1, Math.floor((k.lvl || 1) / 2))];
+      var eq = (prof && prof.equipped) ? Object.assign({}, prof.equipped) : (HATS[idx % HATS.length] ? { hat: HATS[idx % HATS.length] } : {});
+      var svg = '';
+      if (R && R.renderMonsterSVG) {
+        try { svg = R.renderMonsterSVG({ stage: stage, color: color, equipped: eq, size: 76, animated: false, mascot: true }); } catch (e3) { svg = ''; }
+      }
+      return '<div class="mb-tile"><div class="mb-mon">' + (svg || '👾') + '</div><div class="mb-nm">' + esc(k.name) + '</div></div>';
+    }).join('');
+    return '<div class="mb-hd">🏫 ' + esc(cls ? cls.name : 'Our Class') + ' · Our First Class Board Monsters</div><div class="mb-grid">' + tiles + '</div>';
+  }
   function voyageNext() {
     if (memI >= MEMORIES.length) { $('memTotal').classList.remove('on'); $('memRow').innerHTML = ''; return show(2), walkNext(); }
     var big = $('memBig');
@@ -807,10 +869,18 @@ if (window.K3) window.K3.ROOT = '../';
     if (memI < MEMORIES.length) {
       busy = true;
       setTimeout(function () {
-        var m = MEMORIES[memI]; big.querySelector('img').src = m.img; big.querySelector('img').className = m.wide ? 'wide' : '';
+        var m = MEMORIES[memI];
+        if (m.boardMonsters) {
+          $('memBoard').innerHTML = renderOldMonsterBoard();
+          big.classList.add('board-mode');
+        } else {
+          big.classList.remove('board-mode');
+          big.querySelector('.ph img').src = m.img;
+          big.querySelector('.ph img').className = m.wide ? 'wide' : '';
+        }
         big.querySelector('h2').textContent = m.t; big.querySelector('p').textContent = m.s;
         big.classList.add('on'); sfx.chime(memI); moteBoost = 30; busy = false;
-        vo('lf_m' + (memI + 1), m.t + '. ' + m.s);
+        vo(m.vo || ('lf_m' + (memI + 1)), m.t + '. ' + m.s);
       }, memI === 0 ? 300 : 420);
       return;
     }
@@ -1374,30 +1444,28 @@ if (window.K3) window.K3.ROOT = '../';
   /* ---------------- act 5: reveal + Season 2 Song karaoke step */
   var rStep = 0;
   var SONG_CUES = [
-    [0.0,  '🎵 Intro',   'Get ready to sing!'],
-    [4.8,  'Verse 1',    'Season one, we sailed so far,'],
-    [7.2,  'Verse 1',    'every light became a star.'],
-    [9.6,  'Verse 1',    'Hands up high and say it loud:'],
-    [12.0, 'Verse 1',    'Lantern Island, we are proud!'],
-    [14.4, '👏 Clap!',   'Clap your hands for Season Two!'],
-    [19.2, '🌟 Chorus',  'Light the lantern, light it bright,'],
-    [21.6, '🌟 Chorus',  'four classes shining in the night!'],
-    [24.0, '🌟 Chorus',  'Ten, nine, eight… a race brand new,'],
-    [26.4, '🌟 Chorus',  "Season Two, it's me and you!"],
-    [28.8, '🎵 Music',   'Here comes Verse 2!'],
-    [33.6, 'Verse 2',    'Read and write and speak and play,'],
-    [36.0, 'Verse 2',    'every lesson, every day.'],
-    [38.4, 'Verse 2',    'Help your team and try your best,'],
-    [40.8, 'Verse 2',    'step by step, we pass the test!'],
-    [43.2, '🌟 Chorus',  'Light the lantern, light it bright,'],
-    [45.6, '🌟 Chorus',  'four classes shining in the night!'],
-    [48.0, '🌟 Chorus',  'Ten, nine, eight… a race brand new,'],
-    [50.4, '🌟 Chorus',  "Season Two, it's me and you!"],
-    [52.8, '🌟 Big Finale!', 'Light the lantern, light it bright,'],
-    [55.2, '🌟 Big Finale!', 'four classes shining in the night!'],
-    [57.6, '🌟 Big Finale!', 'Ten, nine, eight… a race brand new,'],
-    [60.0, '🌟 Big Finale!', "Season Two, it's me and you!"],
-    [62.4, '🎉 Yay!',    'Happy Season 2, Lantern Island!']
+    [0.0,  '🎵 Intro',        'Get ready to sing!'],
+    [4.0,  'Verse 1',         'Season one, we sailed so far,'],
+    [7.5,  'Verse 1',         'every light became a star.'],
+    [11.0, 'Verse 1',         'Hands up high and say it loud:'],
+    [14.5, 'Verse 1',         'Lantern Island, we are proud!'],
+    [18.0, '🌟 Chorus',       'Light the lantern, light it bright,'],
+    [20.6, '🌟 Chorus',       'four classes shining in the night!'],
+    [23.2, '🌟 Chorus',       'Ten, nine, eight… a race brand new,'],
+    [25.6, '🌟 Chorus',       "Season Two, it's me and you!"],
+    [28.2, 'Verse 2',         'Read and write and speak and play,'],
+    [30.8, 'Verse 2',         'every lesson, every day.'],
+    [33.4, 'Verse 2',         'Help your team and try your best,'],
+    [35.8, 'Verse 2',         'step by step, we pass the test!'],
+    [38.2, '🌟 Chorus',       'Light the lantern, light it bright,'],
+    [41.1, '🌟 Chorus',       'four classes shining in the night!'],
+    [44.0, '🌟 Chorus',       'Ten, nine, eight… a race brand new,'],
+    [47.0, '🌟 Chorus',       "Season Two, it's me and you!"],
+    [50.0, '🌟 Big Finale!',  'Light the lantern, light it bright,'],
+    [53.0, '🌟 Big Finale!',  'four classes shining in the night!'],
+    [56.0, '🌟 Big Finale!',  'Ten, nine, eight… a race brand new,'],
+    [59.0, '🌟 Big Finale!',  "Season Two, it's me and you!"],
+    [62.5, '🎉 Yay!',         'Happy Season 2, Lantern Island!']
   ];
   var songKaraoke = false, songRaf = 0, songStartT = 0;
   function stopSong() {
@@ -1417,7 +1485,7 @@ if (window.K3) window.K3.ROOT = '../';
         $('songSec').textContent = SONG_CUES[idx][1];
         $('songLine').textContent = SONG_CUES[idx][2];
         $('songNext').textContent = SONG_CUES[idx + 1] ? SONG_CUES[idx + 1][2] : '';
-        if (elap < 68.5) songRaf = requestAnimationFrame(tickSong);
+        if (elap < 70.5) songRaf = requestAnimationFrame(tickSong);
         else { songRaf = 0; confetti(120); }
       })();
     });

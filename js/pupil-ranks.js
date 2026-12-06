@@ -117,10 +117,10 @@
   }
   /* Pill for the Shop / Studio header */
   function shopHtml(studentId) {
-    var r = rankOf(studentId), u = r.nextUnlock;
+    var r = rankOf(studentId);
     return '<span class="pr-shop" title="' + (r.next ? r.toNext + ' XP to ' + esc(r.next.name) : 'Top rank') + '"><span class="pr-seal">' + r.level + '</span><span><b>' + esc(r.name) + '</b>' +
       '<span class="pr-bar"><i style="width:' + r.pct + '%"></i></span>' +
-      '<small>' + (u ? 'Level ' + u.level + ' opens: ' + esc(u.what) : (r.next ? r.toNext + ' XP to ' + esc(r.next.name) : 'Everything is open!')) + '</small></span></span>';
+      '<small>' + (r.next ? r.toNext.toLocaleString('en-US') + ' XP to ' + esc(r.next.name) + ' (+10 🪙)' : 'Top Rank · Island Legend!') + '</small></span></span>';
   }
 
   /* ───────── Class Board cards ───────── */

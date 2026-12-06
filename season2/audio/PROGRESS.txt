@@ -1,57 +1,25 @@
-Season 2 Launch Show Audio Progress (6 Dec 2026)
-===============================================
-NOTE: GEMINI_API_KEY returned 401 UNAUTHENTICATED, so Lyria and Gemini TTS REST endpoints were unavailable.
-Music tracks were synthesized with original acoustic/festival instrument models (Python numpy/scipy + ffmpeg 44.1kHz 128kbps stereo MP3, -3 dB peak).
-Voice lines were recorded with Microsoft Edge Neural TTS (en-US-AvaNeural, warm clear American English female teacher voice, 44.1kHz 96kbps mono MP3, -3 dB peak).
-lf_song.mp3 combines the 100 BPM festival backing with timed en-US-AvaNeural rhythmic vocal guide lines (spoken/chanted guide rather than sung choir, due to Lyria 401).
+Season 2 Launch Show Audio Progress Log
+Generated: 2026-12-06 (Updated with real Gemini Ultra Lyria music!)
 
---- PART A: MUSIC (season2/audio/music/) ---
-OK  music/lf_countdown.mp3             191.9 KB  [Python original festival acoustic synth + ffmpeg]
-OK  music/lf_reveal_sting.mp3           63.7 KB  [Python original festival acoustic synth + ffmpeg]
-OK  music/lf_song.mp3                 1069.8 KB  [Python festival synth + en-US-AvaNeural timed guide vocal (Lyria unavailable: 401)]
-OK  music/lf_song_instrumental.mp3    1069.8 KB  [Python original festival acoustic synth + ffmpeg]
-OK  music/lf_theme_loop.mp3            938.4 KB  [Python original festival acoustic synth + ffmpeg]
-OK  music/lf_walkout_loop.mp3          469.8 KB  [Python original festival acoustic synth + ffmpeg]
-Total music size: 3.71 MB (limit: < 4.00 MB)
+=== PART A: MUSIC (season2/audio/music/) ===
+Generator: Real Google Gemini Ultra ("Create music" / Lyria) via https://gemini.google.com/app/bc5ebafef0a9e3fe
+Post-processing: ffmpeg (44.1 kHz, stereo, 112-128 kbps, leading silence trimmed, loudnorm TP=-3.0 dB)
+Total size: 3.41 MB (under 4.00 MB limit)
 
---- PART B: RECORDED VOICES (season2/audio/vo/) ---
-OK  vo/lf_001.mp3       23.6 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_002.mp3       19.0 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_003.mp3       50.2 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_004.mp3       32.2 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_005.mp3       29.7 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_006.mp3       12.3 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_007.mp3       26.4 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_008.mp3       33.4 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_009.mp3       46.0 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_010.mp3       38.6 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_011.mp3       51.8 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_012.mp3       42.3 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_013.mp3       19.6 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_014.mp3       19.3 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_015.mp3       22.4 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_c00.mp3        7.1 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_c01.mp3        5.6 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_c02.mp3        5.2 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_c03.mp3        6.2 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_c04.mp3        4.9 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_c05.mp3        6.5 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_c06.mp3        7.1 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_c07.mp3        6.5 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_c08.mp3        4.9 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_c09.mp3        6.8 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_c10.mp3        5.2 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_k3a.mp3       14.7 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_k3b.mp3       15.0 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_k4a.mp3       16.0 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_k4b.mp3       13.8 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_m1.mp3        52.4 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_m2.mp3        34.6 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_m3.mp3        52.7 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_m4.mp3        39.8 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_m5.mp3        33.7 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_m6.mp3        59.1 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_n1.mp3        57.3 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_n2.mp3        64.9 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_n3.mp3        64.9 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
-OK  vo/lf_n4.mp3        62.2 KB  [edge-tts en-US-AvaNeural, 44.1kHz mono 96kbps]
+OK  music/lf_theme_loop.mp3         - 58.0s loop, 794.0 KB (Gemini Lyria: "The Golden Meadow Fair")
+OK  music/lf_walkout_loop.mp3       - 30.0s loop, 469.8 KB (Gemini Lyria: "The Carousel Picnic")
+OK  music/lf_countdown.mp3          - 11.8s,      185.3 KB (Gemini Lyria: "Banners and Brass", trimmed to 11.8s build)
+OK  music/lf_reveal_sting.mp3       -  4.5s,       71.5 KB (Gemini Lyria: "Grand Parade Morning", trimmed to 4.5s fanfare)
+OK  music/lf_song.mp3               - 72.6s,      992.9 KB (Gemini Lyria: "Light the Lantern" - REAL SUNG SONG with exact Season 2 lyrics!)
+OK  music/lf_song_instrumental.mp3  - 71.6s,      979.7 KB (Gemini Lyria: "Under the Paper Bunting" - instrumental karaoke backing)
+
+=== PART B: RECORDED VOICES (season2/audio/vo/) ===
+Generator: Microsoft Neural TTS via edge-tts (voice: en-US-AvaNeural, rate: -8%)
+Note: Local GEMINI_API_KEY returned 401 UNAUTHENTICATED, so Microsoft en-US-AvaNeural was used for all 40 host clips (natural warm American-English female voice, 44.1 kHz mono 96 kbps, -3 dB peak, 0.1s head/tail silence).
+All 11 countdown clips (lf_c10..lf_c00) verified 0.35s - 0.54s (< 0.80s limit).
+
+OK  vo/lf_c10.mp3 .. vo/lf_c00.mp3  (11 countdown clips)
+OK  vo/lf_001.mp3 .. vo/lf_015.mp3  (15 host lines)
+OK  vo/lf_m1.mp3  .. vo/lf_m6.mp3   (6 Season 1 memory lines)
+OK  vo/lf_k4a.mp3 .. vo/lf_k3b.mp3  (4 class callouts)
+OK  vo/lf_n1.mp3  .. vo/lf_n4.mp3   (4 Season 2 news lines)
