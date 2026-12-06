@@ -717,8 +717,32 @@
       store().setCalendarFlag('seed34');
     } catch (e) { /* the calendar still works */ }
   }
+  /* 6 Dec 2026: Seed Monday 7 Dec 2026 (Season 2 Launch Day ONLY) across all 6 Monday slots (4B, 4A x2, 3A x2, 3B). */
+  function monDec7Once() {
+    try {
+      if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seed35b')) return;
+      var list = customEvents().filter(function (e) { return !/^seed35-/.test(String(e && e.id || '')); });
+      var MON7 = [
+        ['2026-12-07', '09:45', 'class-4b', 'speaking', 'Season 2 Launch Show: Switch to Live mode, FIFA walkouts, Season 1 Certificates & 1 Floor duel', 'Open season2/launch.html (choose Live mode in 4B so Season 2 starts at 0 for all 4 classes), hand out printed awards from season2/certificates.html, play a quick duel in season2/floor.html, and finish with a 5-min Exit Sentence on Class Board.'],
+        ['2026-12-07', '10:30', 'class-4a', 'speaking', 'Season 2 Launch Show: Season 1 voyage, FIFA walkouts, Great Lantern countdown & Certificates', 'Open season2/launch.html (shows 4A’s saved Season 1 XP & FIFA walkouts without resetting scores) and hand out Season 1 Certificates from season2/certificates.html.'],
+        ['2026-12-07', '11:15', 'class-4a', 'speaking', 'Lantern Floor & Missing Light: Find 4A’s first Floor Champion, inspect Week 1 clues & 5m Exit Sentence', 'Play timed picture-word duels in season2/floor.html, inspect Week 1 clues in season2/mystery.html (Question Words warm-up + 5m Exit Sentence), and award +10 Writing XP on Class Board.'],
+        ['2026-12-07', '13:30', 'class-3a', 'speaking', 'Season 2 Launch Show: Season 1 voyage, FIFA walkouts, Great Lantern countdown & Certificates', 'Open season2/launch.html (shows 3A’s saved Season 1 XP & FIFA walkouts) and hand out Season 1 Certificates from season2/certificates.html.'],
+        ['2026-12-07', '14:15', 'class-3a', 'speaking', 'Lantern Floor & Missing Light: Find 3A’s first Floor Champion, inspect Week 1 clues & 5m Exit Sentence', 'Play timed picture-word duels in season2/floor.html, inspect Week 1 clues in season2/mystery.html (Question Words warm-up + 5m Exit Sentence), and award +10 Writing XP on Class Board.'],
+        ['2026-12-07', '16:05', 'class-3b', 'speaking', 'Season 2 Launch Show: Season 1 voyage, FIFA walkouts, Certificates & quick Floor duel', 'Open season2/launch.html (shows 3B’s saved Season 1 XP & FIFA walkouts), hand out printed awards from season2/certificates.html, play a quick duel in season2/floor.html, and finish with a 5-min Exit Sentence.'],
+        ['2026-12-07', '', '', 'task', 'Launch Day Note: Switch 09:45 (4B) Lantern Festival to 🌟 Live · Hand out printed Season 1 Certificates · 5-min Exit Sentence in every class', '']
+      ];
+      list = list.filter(function (e) {
+        return !MON7.some(function (r) { return e && e.date === r[0] && (e.time || '') === r[1] && (e.classId || '') === r[2]; });
+      });
+      MON7.forEach(function (r, idx) {
+        list.push({ id: 'seed35b-' + idx, date: r[0], time: r[1], classId: r[2], type: r[3], title: r[4], note: r[5] });
+      });
+      saveEvents(list);
+      store().setCalendarFlag('seed35b');
+    } catch (e) { /* the calendar still works */ }
+  }
   function ensureSeeded() {
-    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once();
+    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once();
   }
   function lessonsOn(date, classId) {
     var wd = date.getDay(); if (wd < 1 || wd > 5) return [];
@@ -822,7 +846,14 @@
   function linkBtns(e) {
     var L = linksOf(e);
     var copyBtn = '<button type="button" class="cal-b g" style="padding:5px 10px;font-size:.82rem" data-k12="' + esc(k12TextOf(e)) + '" onclick="CalendarView.copyK12(this)">📋 Copy K12</button>';
-    return '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + L.map(function (l, i) { return '<a class="cal-b' + (i === 0 ? ' ok' : '') + '" style="text-decoration:none;padding:5px 10px;font-size:.85rem" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>'; }).join('') + copyBtn + '</div>';
+    return '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + L.map(function (l, i) {
+      var u = l[1], lab = l[0];
+      if (/^season2\//i.test(u)) {
+        var sLab = /launch\.html/i.test(u) ? '🏮 Lantern Festival' : /certificates\.html/i.test(u) ? '🏅 Certificates' : /floor\.html/i.test(u) ? '🏆 Lantern Floor' : /mystery\.html/i.test(u) ? '🔦 Missing Light' : /show\.html/i.test(u) ? '🎤 Lantern Show' : lab;
+        return '<button type="button" class="cal-b' + (i === 0 ? ' ok' : '') + '" style="padding:5px 10px;font-size:.85rem" onclick="if(window.PlatformNav){PlatformNav.go(\'url\',\'' + esc(u) + '\',\'' + esc(e.classId || '') + '\');}else{window.open(\'' + esc(u) + '\',\'_blank\');}">' + esc(sLab) + '</button>';
+      }
+      return '<a class="cal-b' + (i === 0 ? ' ok' : '') + '" style="text-decoration:none;padding:5px 10px;font-size:.85rem" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(lab) + '</a>';
+    }).join('') + copyBtn + '</div>';
   }
   function sideHtml() {
     if (!st.sel) return '<div class="cal-side" style="color:#cbd5e1">Tap a day to see everything on it, add an event, or open a lesson.</div>';

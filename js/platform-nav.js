@@ -44,11 +44,24 @@
 
   /* ---------------------------------------------------------------- actions */
   function sw(v) { if (root.switchView) root.switchView(v); }
-  function openUrl(u, tab) { if (tab) root.open(u, tab); else location.href = u; }
+  function openSeasonUrl(u, clsId) {
+    if (!root.EAASeason) return false;
+    if (clsId) { try { S().setActiveClass(clsId); } catch (e) { /* optional */ } }
+    if (/^season2\/launch\.html/i.test(u) && root.EAASeason.openCeremony) { root.EAASeason.openCeremony(); return true; }
+    if (/^season2\/floor\.html/i.test(u) && root.EAASeason.openFloor) { root.EAASeason.openFloor(); return true; }
+    if (/^season2\/certificates\.html/i.test(u) && root.EAASeason.openCertificates) { root.EAASeason.openCertificates(); return true; }
+    if (/^season2\/mystery\.html/i.test(u) && root.EAASeason.openMystery) { root.EAASeason.openMystery(); return true; }
+    if (/^season2\/show\.html/i.test(u) && root.EAASeason.openShow) { root.EAASeason.openShow(); return true; }
+    return false;
+  }
+  function openUrl(u, tab, clsId) {
+    if (!tab && openSeasonUrl(u, clsId)) return;
+    if (tab) root.open(u, tab); else location.href = u;
+  }
   function activeGrade() {
     try { var c = S().getActiveClass && S().getActiveClass(); var m = c && /([34])/.exec((c.name || '') + ' ' + c.id); return m ? Number(m[1]) : 3; } catch (e) { return 3; }
   }
-  function go(act, arg) {
+  function go(act, arg, clsId) {
     if (root.closeMobileSidebar) root.closeMobileSidebar();
     switch (act) {
       case 'home': sw('home'); return;
@@ -58,9 +71,11 @@
       case 'tools': sw('tools'); return;
       case 'more': sw('more'); return;
       case 'season': if (root.EAASeason) root.EAASeason.openSheet(); return;
-      case 'floor': if (root.EAASeason) root.EAASeason.openFloor(); else openUrl('season2/floor.html'); return;
-      case 'mystery': if (root.EAASeason) root.EAASeason.openMystery(); else openUrl('season2/mystery.html'); return;
-      case 'show': if (root.EAASeason) root.EAASeason.openShow(); else openUrl('season2/show.html'); return;
+      case 'ceremony': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openCeremony(); else openUrl('season2/launch.html'); return;
+      case 'certificates': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openCertificates(); else openUrl('season2/certificates.html'); return;
+      case 'floor': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openFloor(); else openUrl('season2/floor.html'); return;
+      case 'mystery': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openMystery(); else openUrl('season2/mystery.html'); return;
+      case 'show': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openShow(); else openUrl('season2/show.html'); return;
       case 'gm':
         if (root.openGameMaker) root.openGameMaker(arg ? { setId: arg } : {});
         else openUrl('game-maker/index.html');
@@ -86,7 +101,7 @@
       case 'karaoke': if (root.ClassBoard && root.ClassBoard.karaoke) root.ClassBoard.karaoke(); else openUrl('karaoke-stage/index.html', 'karaoke'); return;
       case 'game': if (root.launchGame) root.launchGame(arg); return;
       case 'class': try { S().setActiveClass(arg); } catch (e) { /* optional */ } sw('board'); return;
-      case 'url': openUrl(arg); return;
+      case 'url': openUrl(arg, null, clsId); return;
       case 'backups': if (root.DailyBackup) root.DailyBackup.open(); return;
       default: sw(act);
     }
@@ -178,6 +193,113 @@
     '.pn-tile b{font-size:1rem;line-height:1.2;color:var(--ink)}.pn-tile small{color:var(--mute);font-size:.82rem;line-height:1.3;font-weight:600}' +
     '.pn-tiles.sm{grid-template-columns:repeat(auto-fill,minmax(156px,1fr))}' +
     '@media(prefers-reduced-motion:reduce){.pn-a,.pn-tile{transition:none}}' +
+    /* Today Tracklist layout (5 Dec 2026 — scoped to .pn-today only, matching ux-demo.html?v=2 style) */
+    'html:not(#_t) body .app-layout:has(.pn-today){background-color:#FFF8EC!important;background-image:radial-gradient(circle at 12% 8%,rgba(120,196,255,.30) 0%,transparent 40%),radial-gradient(circle at 88% 12%,rgba(255,179,32,.22) 0%,transparent 38%),radial-gradient(circle at 80% 88%,rgba(47,197,138,.16) 0%,transparent 42%),linear-gradient(rgba(43,29,64,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(43,29,64,.045) 1px,transparent 1px)!important;background-size:100% 100%,100% 100%,100% 100%,56px 56px,56px 56px!important}' +
+    '.pn-today{--ink:#2b1d40;--mute:#5c4d73;--paper:#fffdf8;--cream:#fff8ec;--pink:#ff5fa2;--pink-d:#c93272;--blue:#4f9dff;--blue-d:#256bd1;--gold:#ffb320;--gold-d:#cc8000;--green:#2fc58a;--green-d:#198d60;--teal:#147a7f;--line:#E4D5B8;--lip:#CDB487;--sans:"Nunito","Plus Jakarta Sans",system-ui,sans-serif;--spring:cubic-bezier(.175,.885,.32,1.275);font-family:var(--sans);color:var(--ink);font-size:18px;max-width:1280px;margin:0 auto;padding:6px 12px 30px;box-sizing:border-box}' +
+    '.pn-today *,.pn-today *:before,.pn-today *:after{box-sizing:border-box}' +
+    'html:not(#_t) body .app-main .pn-today :is(h1,h2,.td-h2,.td-list-title,.pn-sec){font-family:var(--sans)!important;color:var(--ink)!important}' +
+    /* top header bar: tilted greeting chip + tactile Week Plan pill */
+    '.td-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2px 0 14px}' +
+    '.td-brand-chip{display:inline-flex;align-items:center;gap:11px;background:var(--paper);border:3px solid var(--line);border-radius:999px;padding:7px 18px 7px 10px;box-shadow:0 8px 20px -10px rgba(59,42,26,.28);transform:rotate(-.6deg);transition:transform .22s var(--spring);max-width:100%}' +
+    '.td-brand-chip:hover{transform:rotate(0deg) translateY(-1px)}' +
+    '.td-brand-chip img{width:36px;height:36px;object-fit:contain;border-radius:50%;background:#fff1cc;padding:2px;border:2.5px solid var(--line);flex-shrink:0}' +
+    '.td-brand-copy{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;min-width:0}' +
+    'html:not(#_t) body .app-main .pn-today h1.td-greet{margin:0;font:900 clamp(1.22rem,1.8vw,1.5rem)/1.12 var(--sans)!important;letter-spacing:-.01em!important}' +
+    '.td-date-txt{font:800 .98rem/1.2 var(--sans);color:var(--mute)}' +
+    '.td-date-txt b{color:var(--ink);font-weight:900}' +
+    '.td-date-txt.away{color:#9a5400}' +
+    '.pn-today .pn-wkbtn{min-height:56px;padding:10px 22px;border-radius:999px;font:900 1.02rem var(--sans);background:var(--paper);color:var(--ink);border:3px solid var(--line);border-bottom:5px solid var(--lip);box-shadow:0 8px 20px -10px rgba(59,42,26,.28);transform:rotate(.5deg);transition:transform .16s var(--spring),border-bottom-width .16s var(--spring),background .15s}' +
+    '.pn-today .pn-wkbtn:hover{background:#FFF2CC;transform:rotate(0deg) translateY(-1px)}.pn-today .pn-wkbtn:active{transform:translateY(4px);border-bottom-width:1px}' +
+    /* Gatefold Frame matching ux-demo.html?v=2 (named .td-gatefold to avoid global [class*="-card"] override) */
+    '.td-gatefold{width:100%;max-width:100%;background:var(--paper);border:3px solid var(--line);border-radius:28px;box-shadow:0 8px 20px -10px rgba(59,42,26,.28);overflow:hidden}' +
+    '.td-np{background:#FFF4D6;border-bottom:2px solid var(--line);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}' +
+    '.td-np-l{display:flex;align-items:center;gap:13px;min-width:0;flex:1}' +
+    '.td-disc{width:44px;height:44px;border-radius:50%;border:3px solid var(--line);background:radial-gradient(circle,#fff8d6 25%,#ffb320 65%,#ff5fa2 100%);display:grid;place-items:center;animation:tdSpin 10s linear infinite;box-shadow:0 8px 20px -10px rgba(59,42,26,.28);flex-shrink:0}' +
+    '.td-disc img{width:28px;height:28px;object-fit:contain}' +
+    '@keyframes tdSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}' +
+    '.td-np-eye{font:900 .78rem var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--pink-d)}' +
+    '.td-np-title{font:900 1.15rem/1.18 var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.td-np-r{display:flex;align-items:center;gap:10px;flex-shrink:0}' +
+    '.td-count{font:900 .9rem var(--sans);padding:6px 14px;border-radius:999px;background:var(--paper);color:var(--ink);border:2.5px solid var(--line);box-shadow:0 8px 20px -10px rgba(59,42,26,.28);white-space:nowrap}' +
+    '.td-sheet{display:grid;grid-template-columns:minmax(310px,0.9fr) minmax(0,1.35fr);width:100%;max-width:100%}' +
+    /* Left Tracklist Column */
+    '.td-left{min-width:0;background:#FFF9EE;border-right:2px solid var(--line);padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px}' +
+    '.td-sleeve{position:relative;border-radius:20px;border:3px solid var(--line);overflow:hidden;height:106px;box-shadow:0 8px 20px -10px rgba(59,42,26,.28);transform:rotate(-1deg);transition:transform .28s var(--spring);background:#8fd2ff;flex-shrink:0}' +
+    '.td-sleeve:hover{transform:rotate(0deg)}' +
+    '.td-sleeve img{width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block}' +
+    '.td-sleeve-tag{position:absolute;bottom:8px;left:10px;background:rgba(255,253,248,.96);border:2.5px solid var(--line);border-radius:999px;padding:3px 12px;font:900 .78rem var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}' +
+    '.td-grp-lbl{font:900 .76rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:2px 0 -6px 4px}' +
+    '.td-tracks{display:flex;flex-direction:column;gap:8px;min-width:0}' +
+    '.td-track{appearance:none;width:100%;min-width:0;text-align:left;font-family:inherit;background:#ffffff;border:3px solid var(--line);border-bottom:5px solid var(--lip);border-radius:18px;padding:10px 13px;min-height:58px;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 10px;color:var(--ink);transition:transform .16s var(--spring),background .16s,box-shadow .16s,border-bottom-width .16s}' +
+    '.td-track:hover{background:#FFF6E0;transform:translateX(3px)}' +
+    '.td-track:active{transform:translateY(4px);border-bottom-width:1px}' +
+    '.td-track:focus-visible{outline:3px solid var(--blue);outline-offset:2px}' +
+    '.td-track.done{opacity:.58}' +
+    '.td-track.sel{background:#FFF2CC;border-color:var(--gold);border-bottom-color:var(--gold-d);box-shadow:0 8px 20px -10px rgba(59,42,26,.28);transform:translateX(3px)}' +
+    '.td-cls-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:#FFFDF8;border:2px solid var(--line);font:900 .88rem var(--sans);color:var(--ink);white-space:nowrap}' +
+    '.td-dot{width:13px;height:13px;border-radius:50%;border:2.5px solid var(--line);flex-shrink:0}' +
+    '.td-track.sel .td-dot{animation:tdPulse 1.4s ease-in-out infinite}' +
+    '@keyframes tdPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}' +
+    '.td-tr-mid{min-width:0;display:flex;flex-direction:column;gap:2px}' +
+    '.td-tr-name{font:900 .98rem/1.2 var(--sans);color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+    '.td-tr-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}' +
+    '.td-live-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:var(--pink);color:#fff;font:900 .72rem var(--sans);letter-spacing:.04em;text-transform:uppercase;border:2px solid var(--line)}' +
+    '.td-live-tag.next{background:var(--gold);color:var(--ink)}' +
+    '.td-tr-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}' +
+    '.td-time-pill{font:900 .9rem var(--sans);font-variant-numeric:tabular-nums;color:var(--teal);background:#E3F6F5;border:2px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}' +
+    '.td-mins{font:800 .74rem var(--sans);color:var(--mute)}' +
+    '.td-notes{display:flex;flex-direction:column;gap:6px}' +
+    '.td-note-row{font:800 .95rem/1.35 var(--sans);color:#6b4a00;background:#FFF1C9;border:2px solid #F2D27A;border-radius:16px;padding:10px 14px}' +
+    /* Right Spotlight Column */
+    '.td-right{min-width:0;padding:18px 20px 20px;display:flex;flex-direction:column;gap:14px;background:var(--paper)}' +
+    '.td-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}' +
+    '.td-stat{background:#FFFAF0;border:3px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:0 8px 20px -10px rgba(59,42,26,.28);display:flex;flex-direction:column;justify-content:center;min-width:0}' +
+    '.td-stat-v{font:900 clamp(1.06rem,1.45vw,1.32rem)/1.12 var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.td-stat-v.teal{color:var(--teal)}' +
+    '.td-stat-l{font:800 .76rem var(--sans);color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}' +
+    '.td-hero{border:3px solid var(--line);border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 8px 20px -10px rgba(59,42,26,.28);display:flex;flex-direction:column}' +
+    '.td-media{position:relative;width:100%;height:clamp(190px,27vh,275px);overflow:hidden;border-bottom:0;background:linear-gradient(155deg,#CBEBFF 0%,#FFF5DB 55%,#FFE4F1 100%);display:flex;align-items:center;justify-content:center}' +
+    '.td-media img.cover{width:100%;height:100%;object-fit:cover;object-position:center 34%;display:block;filter:brightness(1.12) saturate(1.08)}' +
+    '.td-media img.icon{max-height:78%;max-width:70%;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(43,29,64,.22))}' +
+    '.td-badge{position:absolute;top:12px;left:12px;background:var(--paper);border:3px solid var(--line);border-radius:999px;padding:5px 14px;font:900 .88rem var(--sans);color:var(--ink);box-shadow:0 8px 20px -10px rgba(59,42,26,.28)}' +
+    '.td-badge.now{background:#FFE2F0;color:#8f1f52}' +
+    '.td-tray{padding:16px 20px 18px;background:var(--cream);display:flex;flex-direction:column;gap:12px}' +
+    '.td-tray-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}' +
+    '.td-tray-copy{flex:1 1 250px;min-width:0}' +
+    '.td-h2{margin:0 0 4px;font:900 clamp(1.32rem,1.9vw,1.62rem)/1.16 var(--sans);letter-spacing:-.015em}' +
+    '.td-desc{margin:0;font:700 .98rem/1.38 var(--sans);color:var(--mute)}' +
+    /* tactile 3D push-buttons: >=56px, 5px darker bottom lip, 4px press travel */
+    '.td-start{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:58px;padding:12px 24px;border-radius:999px;font:900 1.08rem var(--sans);white-space:nowrap;flex-shrink:0;cursor:pointer;background:var(--green);color:#fff;border:3px solid var(--green-d);border-bottom:6px solid var(--green-d);transition:transform .16s var(--spring),border-bottom-width .16s var(--spring),filter .15s}' +
+    '.td-start:hover{filter:brightness(1.04);transform:translateY(-2px)}.td-start:active{transform:translateY(4px);border-bottom-width:2px}.td-start:focus-visible{outline:3px solid var(--blue);outline-offset:3px}' +
+    '.td-sub-acts{display:flex;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:2.5px dashed rgba(43,29,64,.18)}' +
+    '.td-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:10px 18px;border-radius:999px;font:900 .98rem var(--sans);white-space:nowrap;cursor:pointer;background:#ffffff;color:var(--ink);border:3px solid var(--line);border-bottom:5px solid var(--lip);transition:transform .16s var(--spring),border-bottom-width .16s var(--spring),background .15s}' +
+    '.td-btn:hover{background:#EEF7FF;transform:translateY(-1px)}.td-btn:active{transform:translateY(4px);border-bottom-width:1px}.td-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}' +
+    /* Interactive 4 Cheering Team Monsters bar (1-tap Class Boards) */
+    '.td-monsters{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#F2F9FF;border:3px solid var(--line);border-radius:20px;padding:10px 16px;box-shadow:0 8px 20px -10px rgba(59,42,26,.28);flex-wrap:wrap}' +
+    '.td-m-lbl{font:900 .92rem var(--sans);color:var(--ink)}' +
+    '.td-m-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}' +
+    '.td-m-btn{appearance:none;display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 5px;min-height:56px;border-radius:999px;background:#fffdf8;border:3px solid var(--line);border-bottom:5px solid var(--lip);cursor:pointer;font:900 .96rem var(--sans);color:var(--ink);transition:transform .16s var(--spring),border-bottom-width .16s var(--spring),background .15s}' +
+    '.td-m-btn:hover{background:#FFF2CC;transform:translateY(-2px)}.td-m-btn:active{transform:translateY(4px);border-bottom-width:1px}' +
+    '.td-m-btn img{width:42px;height:42px;border-radius:50%;border:2.5px solid var(--line);background:#fff;padding:2px;object-fit:contain;animation:tdBob 3s ease-in-out infinite}' +
+    '.td-m-btn:nth-child(2) img{animation-delay:.35s}.td-m-btn:nth-child(3) img{animation-delay:.7s}.td-m-btn:nth-child(4) img{animation-delay:1.05s}' +
+    '@keyframes tdBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}' +
+    '.td-empty{background:var(--paper);border:3px solid var(--line);border-radius:26px;padding:28px 26px;box-shadow:0 8px 20px -10px rgba(59,42,26,.28);display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}' +
+    /* Quick Open in exact ux-demo pastel toy card style */
+    'html:not(#_t) body .app-main .pn-today h2.pn-sec{font:900 1.28rem var(--sans)!important;margin:22px 0 0!important}' +
+    '.pn-today .pn-tiles.sm{grid-template-columns:repeat(auto-fill,minmax(166px,1fr));gap:14px;margin-top:10px}' +
+    '.pn-today .pn-tile{background:var(--paper);border:3px solid var(--line);border-bottom:6px solid var(--lip);border-radius:22px;box-shadow:0 8px 20px -10px rgba(59,42,26,.28);transition:transform .18s var(--spring),border-bottom-width .16s var(--spring)}' +
+    '.pn-today .pn-tile:hover{transform:translateY(-3px)}.pn-today .pn-tile:active{transform:translateY(4px);border-bottom-width:2px}' +
+    '.pn-today .pn-tile .art{background:linear-gradient(180deg,#EEF7FF 0%,#FFF8EC 100%);padding:12px 10px 8px}' +
+    '.pn-today .pn-tile:nth-child(4n+1) .art{background:linear-gradient(180deg,#FFE8F3 0%,#FFF8EC 100%)}' +
+    '.pn-today .pn-tile:nth-child(4n+2) .art{background:linear-gradient(180deg,#E5F3FF 0%,#FFF8EC 100%)}' +
+    '.pn-today .pn-tile:nth-child(4n+3) .art{background:linear-gradient(180deg,#FFF3D1 0%,#FFF8EC 100%)}' +
+    '.pn-today .pn-tile:nth-child(4n+4) .art{background:linear-gradient(180deg,#E2FAF0 0%,#FFF8EC 100%)}' +
+    '.pn-today .pn-tile .cap{background:var(--paper);border-top:2px solid var(--line)}' +
+    '.pn-today .pn-tile b{font:900 1.02rem var(--sans);color:var(--ink)}' +
+    '.pn-today .pn-tile small{font-size:.84rem;color:var(--mute);font-weight:700}' +
+    '@media(max-width:940px){.td-sheet{grid-template-columns:minmax(0,1fr)}.td-left{border-right:0;border-bottom:2px solid var(--line)}}' +
+    '@media(max-width:600px){.pn-today{padding:4px 2px 22px;font-size:16px}.td-head{margin-bottom:10px;gap:8px}.td-brand-chip{transform:none;border-radius:20px;padding:8px 12px;width:100%}.pn-today .pn-wkbtn{transform:none;min-height:48px;padding:8px 16px;font-size:.94rem;box-shadow:0 8px 20px -10px rgba(59,42,26,.28)}.td-gatefold{border-width:3px;border-radius:22px;box-shadow:0 8px 20px -10px rgba(59,42,26,.28)}.td-np{padding:10px 12px;border-bottom-width:3px;gap:8px}.td-disc{width:36px;height:36px}.td-disc img{width:22px;height:22px}.td-np-eye{font-size:.7rem}.td-np-title{font-size:.94rem;white-space:normal}.td-count{padding:4px 10px;font-size:.8rem}.td-left,.td-right{padding:12px}.td-sleeve{height:82px;transform:none}.td-track{padding:9px 10px;gap:6px 8px;border-radius:15px}.td-track.sel,.td-track:hover{transform:none}.td-cls-chip{padding:3px 7px;font-size:.82rem;gap:4px}.td-dot{width:10px;height:10px}.td-tr-name{font-size:.92rem}.td-time-pill{padding:3px 8px;font-size:.82rem}.td-mins{font-size:.72rem}.td-stats{gap:6px}.td-stat{padding:8px 9px;border-radius:14px}.td-stat-v{font-size:.88rem;white-space:normal;line-height:1.15}.td-stat-l{font-size:.66rem}.td-hero{border-width:3px;box-shadow:0 8px 20px -10px rgba(59,42,26,.28)}.td-media{height:180px;border-bottom-width:3px}.td-tray{padding:13px}.td-start{width:100%;min-height:56px;font-size:1rem}.td-btn{flex:1 1 auto;min-height:50px;padding:8px 12px;font-size:.9rem}.td-monsters{padding:10px 12px}.td-m-btn{min-height:48px;padding:3px 10px 3px 4px;font-size:.88rem}.td-m-btn img{width:34px;height:34px}.pn-today .pn-tiles.sm{grid-template-columns:1fr 1fr;gap:10px}.pn-today .pn-tile .art img{height:68px}}' +
+    '@media(prefers-reduced-motion:reduce){.pn-today .td-disc,.pn-today .td-m-btn img,.pn-today .td-track.sel .td-dot{animation:none}.pn-today .td-track,.pn-today .td-start,.pn-today .td-btn,.pn-today .pn-wkbtn,.pn-today .pn-tile,.pn-today .td-sleeve,.pn-today .td-brand-chip{transition:none}}' +
     '</style>';
   var SIDE_CSS = '' +
     '.pn-search-btn{display:flex;align-items:center;gap:8px;width:100%;margin:2px 0 10px;padding:9px 12px;border-radius:12px;cursor:pointer;background:var(--bg-muted,#fff8ec);border:2px solid var(--border-light,#ead9bf);border-bottom:4px solid #d1b68e;color:var(--text-main,#2b1d40);font-weight:800;font-size:.9rem;transition:transform .12s cubic-bezier(.175,.885,.32,1.275),border-color .14s}' +
@@ -261,32 +383,64 @@
       if (++tries < 40) setTimeout(attempt, 250); else openUrl('exam-week/index.html?class=' + encodeURIComponent(cls || '') + '&day=' + (day || '') + '&lesson=' + (lesson || 1));
     })();
   }
-  /* the one-tap buttons for one lesson */
-  function actions(e, big) {
+  /* the one-tap buttons for one lesson (ordered by priority) */
+  function actionItems(e, includeClassBoard) {
     var C = root.CalendarView, L = C && C.linksOf ? C.linksOf(e) : [], out = [], seen = {}, g = gradeOf(e), pg = firstPage(e);
-    var RANK = { p: 0, v: 1 };
-    function add(cls, label, onclick) { if (seen[label]) return; seen[label] = 1; out.push({ r: (RANK[cls] != null ? RANK[cls] : /Game/.test(label) ? 2 : /Smart/.test(label) ? 3 : /Plan/.test(label) ? 4 : 5) + out.length / 100, h: '<button type="button" class="pn-a ' + cls + (big ? '' : ' s') + '" onclick="' + onclick + '">' + label + '</button>' }); }
+    var RANK = { p: 0, v: 1, s2: 1.5 };
+    function add(cls, label, onclick) {
+      if (seen[label]) return;
+      seen[label] = 1;
+      out.push({
+        cls: cls,
+        label: label,
+        onclick: onclick,
+        r: (RANK[cls] != null ? RANK[cls] : /Game/.test(label) ? 2 : /Smart/.test(label) ? 3 : /Plan/.test(label) ? 4 : 5) + out.length / 100
+      });
+    }
     if (e._ship) {
       add('p', '⚓ Open Ship Week lesson', "PlatformNav.shipWeek('" + jsq(e._ship.cls) + "','" + e._ship.day + "'," + e._ship.lesson + ')');
       add('', '🪄 Smart Board', "PlatformNav.go('smartboard')");
-      if (e.classId && big) add('', '📺 Class Board ' + esc(shortCls(e.classId)), "PlatformNav.go('class','" + jsq(e.classId) + "')");
-      return out.sort(function (x, y) { return x.r - y.r; }).map(function (x) { return x.h; }).join('');
+      if (e.classId && includeClassBoard) add('', '📺 Class Board ' + esc(shortCls(e.classId)), "PlatformNav.go('class','" + jsq(e.classId) + "')");
+      return out.sort(function (x, y) { return x.r - y.r; });
     }
-    var hasBook = /magic-book/.test((e.note || '') + ' ' + L.map(function (l) { return l[1]; }).join(' ')) || (e.type === 'unit5' && pg > 0);
-    L.forEach(function (l) {
+    var txtAll = (e.title || '') + ' ' + (e.note || '') + ' ' + L.map(function (l) { return l[1]; }).join(' ');
+    var hasBook = /magic[- ]book/i.test(txtAll) || (e.type === 'unit5' && pg > 0);
+    L.forEach(function (l, idx) {
       var u = l[1];
       if (/^magic-book\//.test(u)) return;            /* the Magic Book button below opens the right page */
       if (/^lesson-plans\//.test(u)) { add('', '📋 Plan', "PlatformNav.go('url','" + jsq(u) + "')"); return; }
-      add(l[0] === '▶ Open lesson' ? 'p' : '', esc(l[0]), "PlatformNav.go('url','" + jsq(u) + "')");
+      var clsArg = e.classId ? ",'" + jsq(e.classId) + "'" : '';
+      var s2Lbl = /^season2\/launch\.html/i.test(u) ? '🏮 Lantern Festival'
+        : /^season2\/certificates\.html/i.test(u) ? '🏅 Certificates'
+        : /^season2\/floor\.html/i.test(u) ? '🏆 Lantern Floor'
+        : /^season2\/mystery\.html/i.test(u) ? '🔦 Missing Light'
+        : /^season2\/show\.html/i.test(u) ? '🎤 Lantern Show' : '';
+      if (s2Lbl) { add(idx === 0 ? 'p' : 's2', s2Lbl, "PlatformNav.go('url','" + jsq(u) + "'" + clsArg + ')'); return; }
+      add(l[0] === '▶ Open lesson' ? 'p' : '', esc(l[0]), "PlatformNav.go('url','" + jsq(u) + "'" + clsArg + ')');
     });
     if (hasBook && g) add('v', '📖 Magic Book' + (pg ? ' p. ' + pg : ''), "PlatformNav.openBook(" + g + ',' + (pg || 0) + ')');
     add('', '🪄 Smart Board', "PlatformNav.go('smartboard')");
-    if (e.type === 'unit5' && g && !seen['🎮 Game']) add('', '🎮 Game', "PlatformNav.go('gm','g" + g + "-u5-" + (/Lesson 5|Revision|Mega/i.test(e.title || '') ? 'mega' : 'vocab') + "')");
-    if (e.classId && big) add('', '📺 Class Board ' + esc(shortCls(e.classId)), "PlatformNav.go('class','" + jsq(e.classId) + "')");
-    return out.sort(function (x, y) { return x.r - y.r; }).map(function (x) { return x.h; }).join('');
+    if ((e.type === 'unit5' || /Unit 5/i.test(e.title || '')) && g && !seen['🎮 Game']) {
+      add('', '🎮 Game', "PlatformNav.go('gm','g" + g + "-u5-" + (/Lesson 5|Revision|Mega/i.test(e.title || '') ? 'mega' : 'vocab') + "')");
+    }
+    if (e.classId && includeClassBoard) add('', '📺 Class Board ' + esc(shortCls(e.classId)), "PlatformNav.go('class','" + jsq(e.classId) + "')");
+    return out.sort(function (x, y) { return x.r - y.r; });
+  }
+  function actions(e, big) {
+    return actionItems(e, big).map(function (x) {
+      return '<button type="button" class="pn-a ' + x.cls + (big ? '' : ' s') + '" onclick="' + x.onclick + '">' + x.label + '</button>';
+    }).join('');
   }
   var TYPE_ICON = { ship: '⚓', speaking: '🎤', unit5: '📙', book: '📗', lesson: '📖', quiz: '📝', meeting: '👥', task: '✅', other: '📌', unit4: '📘' };
   function shortCls(id) { var n = className(id); var m = /([34]\s*[AB])\s*$/i.exec(n) || /class-(\w+)/.exec(id || ''); return m ? m[1].replace(/\s/g, '').toUpperCase() : n; }
+  function classColor(id) {
+    var sc = shortCls(id);
+    if (sc === '4B') return '#ff5fa2';
+    if (sc === '4A') return '#4f9dff';
+    if (sc === '3A') return '#ffb320';
+    if (sc === '3B') return '#2fc58a';
+    return '#147a7f';
+  }
   function artFor(e) {
     var g = gradeOf(e);
     if (e.type === 'ship') return 'exam-week/media/captain.webp';
@@ -296,49 +450,218 @@
     if (e.type === 'quiz') return ART + 'h_tick_stamp.webp';
     return ART + 'm_lesson.webp';
   }
+  function sceneFor(e) {
+    var ttl = String(e.title || ''), txt = ttl + ' ' + (e.note || ''), g = gradeOf(e);
+    if (/Launch Show|Lantern Festival/i.test(ttl)) return { src: 'season2/art/bg_great_lantern.webp', cover: true };
+    if (/Lantern Floor|Floor Duel/i.test(ttl)) return { src: 'season2/art/bg_floor_arena.webp', cover: true };
+    if (/Missing Light|Mystery/i.test(ttl)) return { src: 'season2/art/bg_lighthouse_dark.webp', cover: true };
+    if (/Lantern Show|TV Show/i.test(ttl)) return { src: 'season2/art/bg_tv_studio.webp', cover: true };
+    if (/Missing Light|Mystery/i.test(txt)) return { src: 'season2/art/bg_lighthouse_dark.webp', cover: true };
+    if (/Lantern Floor|Floor Duel/i.test(txt)) return { src: 'season2/art/bg_floor_arena.webp', cover: true };
+    if (/Lantern Show|Talk Show|TV Show/i.test(txt)) return { src: 'season2/art/bg_tv_studio.webp', cover: true };
+    if (/Season 2|Launch Show/i.test(txt)) return { src: 'season2/art/bg_great_lantern.webp', cover: true };
+    if (e.type === 'unit5' || /Make Some Noise|Let's Go Back|Magic Book/i.test(txt)) {
+      if (g === 4 || /Make Some Noise/i.test(txt)) {
+        return { src: /studio|foley/i.test(txt) ? 'magic-book/art/bg_g4_studio.webp' : 'magic-book/art/bg_g4_stage.webp', cover: true };
+      }
+      return { src: /dig|garden|capsule/i.test(txt) ? 'magic-book/art/bg_g3_garden_dig.webp' : 'magic-book/art/bg_g3_egypt_street.webp', cover: true };
+    }
+    return { src: artFor(e), cover: false };
+  }
+  function unitPagesOf(e, idx, total) {
+    var txt = (e.title || '') + ' ' + (e.note || '');
+    if (e._ship) return { val: 'Lesson ' + e._ship.lesson + ' of 7', lbl: 'Ship Week' };
+    if (/Season 2|Launch Show/i.test(txt)) return { val: 'Season 2 · Launch Day', lbl: 'Event' };
+    if (/Lantern Floor|Missing Light|Lantern Show/i.test(txt)) return { val: 'Season 2 · Week 1', lbl: 'Chapter' };
+    var um = /Unit\s*\d+/i.exec(txt);
+    var pm = /pp?\.\s*\d+(?:\s*[–-]\s*\d+)?/i.exec(txt);
+    if (um && pm) return { val: um[0] + ' · ' + pm[0], lbl: 'Unit & Pages' };
+    if (pm) return { val: pm[0], lbl: 'Pages' };
+    if (um) return { val: um[0], lbl: 'Unit' };
+    return { val: 'Lesson ' + (idx + 1) + ' of ' + total, lbl: 'Schedule' };
+  }
+  function summaryFor(e) {
+    var st = splitTitle(e.title);
+    if (st.rest) return st.rest;
+    var note = String(e.note || '')
+      .replace(/\([^)]*\.(?:html|pdf)[^)]*\)/gi, '')
+      .replace(/Plan:\s*[^\s.]+\.?/gi, '')
+      .replace(/https?:\/\/\S+/gi, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    if (note) return note.length > 125 ? note.slice(0, 122).trim() + '…' : note;
+    return 'Open the lesson and work through today’s activities with ' + (e.classId ? 'Class ' + shortCls(e.classId) : 'the class') + '.';
+  }
   function dayName(d) { return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }
+
+  var tdState = null;
+  var TD_MONSTERS = [
+    { cls: 'class-4b', tag: '4B', img: 'assets/monsters/art/emberwing_growing_cheer.webp', col: '#ff5fa2', name: 'Emberwing' },
+    { cls: 'class-4a', tag: '4A', img: 'assets/monsters/art/aquafind_growing_cheer.webp', col: '#4f9dff', name: 'Aquafind' },
+    { cls: 'class-3a', tag: '3A', img: 'assets/monsters/art/sparktail_growing_cheer.webp', col: '#ffb320', name: 'Sparktail' },
+    { cls: 'class-3b', tag: '3B', img: 'assets/monsters/art/florasprout_growing_cheer.webp', col: '#2fc58a', name: 'Florasprout' }
+  ];
+  function todayNowPlayingTitle(st) {
+    var e = st.timed[st.selIdx];
+    if (!e) return '';
+    return pad(st.selIdx + 1) + ' · ' + splitTitle(e.title).main;
+  }
+  function todayStageHtml(st) {
+    var e = st.timed[st.selIdx];
+    if (!e) return '';
+    var isCur = st.selIdx === st.curIdx;
+    var whenTag = st.tries
+      ? 'First on ' + st.day.toLocaleDateString('en-GB', { weekday: 'long' }) + ' · ' + esc(e.time)
+      : (isCur ? (st.curIsNow ? '● Live now · ' + esc(e.time) : '▶ Up next · ' + esc(e.time)) : 'Lesson ' + (st.selIdx + 1) + ' of ' + st.timed.length + ' · ' + esc(e.time));
+    if (st.tries && st.selIdx > 0) whenTag = st.day.toLocaleDateString('en-GB', { weekday: 'long' }) + ' · ' + esc(e.time);
+    var sc = sceneFor(e);
+    var up = unitPagesOf(e, st.selIdx, st.timed.length);
+    var clsTxt = e.classId ? 'Class ' + shortCls(e.classId) : 'All Classes';
+    var clsCol = classColor(e.classId);
+    var items = actionItems(e, true);
+    var mainAct = items[0] || { label: '🪄 Smart Board', onclick: "PlatformNav.go('smartboard')" };
+    var mainLabel = /^▶|^⚓/.test(mainAct.label) ? mainAct.label : '▶ Start · ' + mainAct.label;
+    var restActs = items.slice(1);
+    var monsterBar = '<div class="td-monsters">' +
+      '<span class="td-m-lbl">Class Boards</span>' +
+      '<div class="td-m-row">' + TD_MONSTERS.map(function (m) {
+        return '<button type="button" class="td-m-btn" onclick="PlatformNav.go(\'class\',\'' + m.cls + '\')" title="Open Class Board ' + m.tag + '">' +
+          '<img src="' + m.img + '" alt="' + m.name + '" style="border-color:' + m.col + '" decoding="async" draggable="false">' +
+          '<span>' + m.tag + '</span></button>';
+      }).join('') + '</div></div>';
+    return '<div class="td-stats">' +
+        '<div class="td-stat"><div class="td-stat-v teal">' + esc(e.time || '—') + ' · 40 min</div><div class="td-stat-l">Lesson Time</div></div>' +
+        '<div class="td-stat"><div class="td-stat-v"><span class="td-dot" style="display:inline-block;vertical-align:middle;margin-right:7px;background:' + clsCol + '"></span>' + esc(clsTxt) + '</div><div class="td-stat-l">Class</div></div>' +
+        '<div class="td-stat"><div class="td-stat-v">' + esc(up.val) + '</div><div class="td-stat-l">' + esc(up.lbl) + '</div></div>' +
+      '</div>' +
+      '<div class="td-hero">' +
+        '<div class="td-media">' +
+          '<img class="' + (sc.cover ? 'cover' : 'icon') + '" src="' + sc.src + '" alt="" decoding="async" draggable="false">' +
+          '<span class="td-badge' + (isCur && st.curIsNow ? ' now' : '') + '">' + whenTag + '</span>' +
+        '</div>' +
+        '<div class="td-tray">' +
+          '<div class="td-tray-top">' +
+            '<div class="td-tray-copy">' +
+              '<h2 class="td-h2">' + esc(splitTitle(e.title).main) + '</h2>' +
+              '<p class="td-desc">' + esc(summaryFor(e)) + '</p>' +
+            '</div>' +
+            '<button type="button" class="td-start" onclick="' + mainAct.onclick + '">' + mainLabel + '</button>' +
+          '</div>' +
+          (restActs.length ? '<div class="td-sub-acts">' + restActs.map(function (a) {
+            return '<button type="button" class="td-btn" onclick="' + a.onclick + '">' + a.label + '</button>';
+          }).join('') + '</div>' : '') +
+        '</div>' +
+      '</div>' +
+      monsterBar;
+  }
+  function pickToday(k) {
+    if (!tdState || !tdState.timed || !tdState.timed[k]) return;
+    tdState.selIdx = k;
+    var box = tdState.container;
+    if (!box) return;
+    [].forEach.call(box.querySelectorAll('.td-track'), function (b, i) {
+      var on = i === k;
+      b.classList.toggle('sel', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var stage = box.querySelector('#td-stage');
+    if (stage) {
+      stage.innerHTML = todayStageHtml(tdState);
+      if (root.innerWidth <= 940 && stage.scrollIntoView) {
+        stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }
   function renderToday(c) {
     var now = new Date(), day = new Date(now), list = eventsOn(day), tries = 0, finished = false;
     while (!list.some(function (e) { return e.time; }) && tries < 21) { day.setDate(day.getDate() + 1); list = eventsOn(day); tries++; }
     var timed = list.filter(function (e) { return e.time; }), notes = list.filter(function (e) { return !e.time; });
-    var nowM = tries ? -1 : now.getHours() * 60 + now.getMinutes(), cur = null, curIsNow = false;
-    for (var i = 0; i < timed.length; i++) { var t = mins(timed[i].time); if (t + 40 > nowM) { cur = timed[i]; curIsNow = t <= nowM; break; } }
+    var nowM = tries ? -1 : now.getHours() * 60 + now.getMinutes(), cur = null, curIdx = 0, curIsNow = false;
+    for (var i = 0; i < timed.length; i++) { var t = mins(timed[i].time); if (t + 40 > nowM) { cur = timed[i]; curIdx = i; curIsNow = t <= nowM; break; } }
     if (!cur && timed.length && !tries) {   /* today is finished: get ready for the next school day */
       do { day.setDate(day.getDate() + 1); list = eventsOn(day); tries++; } while (!list.some(function (e) { return e.time; }) && tries < 21);
-      timed = list.filter(function (e) { return e.time; }); notes = list.filter(function (e) { return !e.time; }); cur = timed[0] || null; nowM = -1; finished = true;
+      timed = list.filter(function (e) { return e.time; }); notes = list.filter(function (e) { return !e.time; }); cur = timed[0] || null; curIdx = 0; nowM = -1; finished = true;
     }
     var label = tries ? dayName(day) : 'Today';
     var hello = now.getHours() < 12 ? 'Good morning' : now.getHours() < 17 ? 'Good afternoon' : 'Good evening';
-    var sub = finished ? 'Today’s lessons are done. Here is ' + dayName(day) + '.' : tries ? 'No lessons today. Here is ' + dayName(day) + '.' : dayName(now) + ', ' + timed.length + (timed.length === 1 ? ' lesson' : ' lessons');
-    var html = CSS + '<div class="pn"><div class="pn-top"><div><h1>' + esc(hello) + '</h1><div class="sub">' + esc(sub) + '</div></div>' +
-      '<button type="button" class="pn-wkbtn" onclick="PlatformNav.go(\'calendar\')"><img src="platform-art/dock/more/week-plan.webp" alt="" decoding="async" draggable="false"><span>Week Plan</span></button></div>';
-    if (timed.length > 1) {
-      html += '<div class="pn-rib" aria-label="Lessons in order">' + timed.map(function (e, k) {
-        var done = !tries && mins(e.time) + 40 <= nowM;
-        return '<button type="button" class="pn-st' + (e === cur ? ' on' : done ? ' done' : '') + '" onclick="PlatformNav.jump(' + k + ')" title="' + esc(e.title || '') + '"><i></i><b>' + esc(e.time) + '</b><small>' + esc(e.classId ? shortCls(e.classId) : '') + '</small></button>';
-      }).join('') + '</div>';
-    }
-    if (cur) {
-      var when = tries ? 'First lesson on ' + dayName(day) + ', ' + cur.time : (curIsNow ? 'Now, since ' : 'Next, at ') + cur.time;
-      html += '<div class="pn-card pn-now">' +
-        (cur.classId ? '<div class="pn-cls" aria-label="Class">' + esc(shortCls(cur.classId)) + '</div>' : '<div></div>') +
-        '<div><div class="pn-when">' + esc(when) + '</div><div class="pn-title">' + esc(splitTitle(cur.title).main) + '</div>' + (splitTitle(cur.title).rest ? '<div style="opacity:.75;font-size:1rem;margin-top:4px">' + esc(splitTitle(cur.title).rest) + '</div>' : '') + '</div>' +
-        '<div class="pn-art"><img src="' + artFor(cur) + '" alt="" decoding="async" draggable="false"></div>' +
-        '<div class="pn-acts">' + actions(cur, true) + '</div></div>';
-    } else {
-      html += '<div class="pn-card"><div class="pn-title">The calendar has no lessons for the next three weeks.</div><div class="pn-acts"><button type="button" class="pn-a v" onclick="PlatformNav.go(\'calendar\')">📅 Add lessons in Plan</button></div></div>';
-    }
+    /* the gatefold header below names the day, so this line does not repeat it */
+    var dateLine = finished
+      ? 'Today’s lessons are done'
+      : tries
+        ? 'No lessons today'
+        : 'Have a lovely teaching day';
+    tdState = { container: c, timed: timed, day: day, tries: tries, finished: finished, nowM: nowM, curIdx: curIdx, curIsNow: curIsNow, selIdx: curIdx };
+
+    var html = CSS + '<div class="pn pn-today">' +
+      '<div class="td-head">' +
+        '<div class="td-brand-chip">' +
+          '<img src="season2/art/o_great_lantern.webp" alt="" decoding="async" draggable="false">' +
+          '<div class="td-brand-copy">' +
+            '<h1 class="td-greet">' + esc(hello) + '</h1>' +
+            '<span class="td-date-txt' + (tries || finished ? ' away' : '') + '">' + dateLine + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="pn-wkbtn" onclick="PlatformNav.go(\'calendar\')"><img src="platform-art/dock/more/week-plan.webp" alt="" decoding="async" draggable="false"><span>Week Plan</span></button>' +
+      '</div>';
+
     if (timed.length) {
-      html += '<div class="pn-card" id="pn-list"><h2 class="pn-h">' + esc(label) + '</h2>' + timed.map(function (e, k) {
+      var bdays = birthdaysOn(day);
+      var makeRow = function (e, k) {
         var done = !tries && mins(e.time) + 40 <= nowM;
-        var curBadge = e === cur ? '<span class="pn-now-tag">' + (curIsNow ? '● Live now' : '▶ Up next') + '</span>' : '';
-        return '<div class="pn-row' + (done ? ' done' : '') + (e === cur ? ' on' : '') + '" id="pn-l' + k + '"><span class="pn-t">' + esc(e.time) + '</span>' +
-          '<span class="pn-pill">' + esc(e.classId ? shortCls(e.classId) : '—') + '</span><span class="tx" title="' + esc(e.title || '') + '">' + (TYPE_ICON[e.type] || '📖') + ' ' + esc(splitTitle(e.title).main) + '</span>' +
-          '<span class="bt">' + (e === cur ? curBadge : actions(e, false)) + '</span></div>';
-      }).join('') +
-      notes.map(function (e) { return '<div class="pn-note">' + (TYPE_ICON[e.type] || '📌') + ' ' + esc(e.title) + '</div>'; }).join('') +
-      birthdaysOn(day).map(function (e) { return '<div class="pn-note">🎂 ' + esc(e.title) + '</div>'; }).join('') + '</div>';
+        var isCur = k === curIdx;
+        var cls = e.classId ? shortCls(e.classId) : '—';
+        var col = classColor(e.classId);
+        var tag = isCur ? '<span class="td-live-tag' + (curIsNow ? '' : ' next') + '">' + (curIsNow ? '● Now' : '▶ Up next') + '</span>' : '';
+        return '<button type="button" class="td-track' + (done ? ' done' : '') + (isCur ? ' sel' : '') + '" id="pn-l' + k + '" aria-pressed="' + (isCur ? 'true' : 'false') + '" onclick="PlatformNav.pickToday(' + k + ')">' +
+          '<span class="td-cls-chip"><span class="td-dot" style="background:' + col + '"></span>' + esc(cls) + '</span>' +
+          '<span class="td-tr-mid">' +
+            '<span class="td-tr-name">' + esc(splitTitle(e.title).main) + '</span>' +
+            (tag ? '<span class="td-tr-meta">' + tag + '</span>' : '') +
+          '</span>' +
+          '<span class="td-tr-right"><span class="td-time-pill">' + esc(e.time) + '</span><span class="td-mins">40 min</span></span>' +
+        '</button>';
+      };
+      var amIdx = [], pmIdx = [];
+      timed.forEach(function (e, k) { if (mins(e.time) < 12 * 60 + 30) amIdx.push(k); else pmIdx.push(k); });
+      var trackHtml = (amIdx.length && pmIdx.length)
+        ? '<div class="td-grp-lbl">Morning · Part 1</div><div class="td-tracks" role="list">' + amIdx.map(function (k) { return makeRow(timed[k], k); }).join('') + '</div>' +
+          '<div class="td-grp-lbl">Afternoon · Part 2</div><div class="td-tracks" role="list">' + pmIdx.map(function (k) { return makeRow(timed[k], k); }).join('') + '</div>'
+        : '<div class="td-tracks" role="list">' + timed.map(makeRow).join('') + '</div>';
+
+      var extraNotes = (notes.length || bdays.length) ? '<div class="td-notes">' +
+        notes.map(function (e) { return '<div class="td-note-row">' + (TYPE_ICON[e.type] || '📌') + ' ' + esc(e.title) + '</div>'; }).join('') +
+        bdays.map(function (e) { return '<div class="td-note-row">🎂 ' + esc(e.title) + '</div>'; }).join('') +
+      '</div>' : '';
+
+      var npEye = tries ? 'Next school day' : (curIsNow ? '● Live now' : 'Today');
+      html += '<div class="td-gatefold">' +
+        '<div class="td-np">' +
+          '<div class="td-np-l">' +
+            '<div class="td-disc"><img src="season2/art/o_great_lantern.webp" alt="" decoding="async" draggable="false"></div>' +
+            '<div style="min-width:0">' +
+              '<div class="td-np-eye">' + esc(npEye) + '</div>' +
+              '<div class="td-np-title">' + esc(dayName(day)) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="td-np-r">' +
+            '<span class="td-count">' + timed.length + (timed.length === 1 ? ' lesson' : ' lessons') + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="td-sheet">' +
+          '<div class="td-left" id="pn-list">' +
+            extraNotes +
+            trackHtml +
+          '</div>' +
+          '<div class="td-right" id="td-stage" aria-live="polite">' + todayStageHtml(tdState) + '</div>' +
+        '</div>' +
+      '</div>';
+    } else {
+      html += '<div class="td-empty">' +
+        '<div><h2 class="td-h2">No lessons on the calendar yet</h2><p class="td-desc">The timetable has no lessons for the next three weeks. Open Week Plan to add classes.</p></div>' +
+        '<button type="button" class="td-start" onclick="PlatformNav.go(\'calendar\')">📅 Open Week Plan</button>' +
+      '</div>';
     }
+
     html += '<h2 class="pn-sec">Quick Open</h2><div class="pn-tiles sm">' +
       tile('platform-art/dock/island.webp', 'Class Island', 'Castle, theatre, market, games', "PlatformNav.go('home')") +
       tile('platform-art/dock/tools/class-board.webp', 'Class Board', 'Points, timer, shop', "PlatformNav.go('board')") +
@@ -348,12 +671,6 @@
       tile('platform-art/dock/tools/game-maker.webp', 'Game Maker', 'A game from any words', "PlatformNav.go('gm')") +
       '</div></div>';
     c.innerHTML = html;
-    try {
-      var onSt = c.querySelector('.pn-st.on');
-      if (onSt && onSt.parentNode && onSt.parentNode.scrollWidth > onSt.parentNode.clientWidth) {
-        onSt.parentNode.scrollLeft = Math.max(0, onSt.offsetLeft - (onSt.parentNode.clientWidth / 2) + (onSt.offsetWidth / 2));
-      }
-    } catch (e) { /* ignore */ }
   }
 
   /* ---------------------------------------------------------------- 3D Island Home (Front Door) */
@@ -548,7 +865,8 @@
     PLACES: PLACES, MORE: MORE, placeOf: placeOf, go: go, sidebarHtml: sidebarHtml, railHtml: railHtml, search: openSearch, closeSearch: closeSearch, index: index,
     shipWeek: openShipWeek,
     openBook: function (g, page) { openUrl('magic-book/index.html?grade=' + g + (page ? '&page=' + page : ''), 'magicbook'); },
-    jump: function (k) { var el = document.getElementById('pn-l' + k); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.outline = '3px solid #f59e0b'; el.style.borderRadius = '10px'; setTimeout(function () { el.style.outline = ''; }, 1400); } },
+    pickToday: pickToday,
+    jump: function (k) { pickToday(k); var el = document.getElementById('pn-l' + k); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); },
     arFilter: function (v) { arQ = String(v || ''); var c = document.getElementById('app-view-container'); if (c) { renderLessonArchive(c); var i = c.querySelector('input[type=search]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } },
     arMove: function (id, back) { var LC = root.LibraryCurate; if (!LC) return; if (back) LC.bringBack(id); else LC.sendToArchive(id); if (root.showNotification) root.showNotification(back ? 'It is back in the Library.' : 'Moved to Old lessons.'); var c = document.getElementById('app-view-container'); if (c) renderLessonArchive(c); }
   };

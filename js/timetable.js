@@ -7,6 +7,14 @@
   /* Ordered by Unit (Unit 4 -> Unit 3 -> Unit 2 -> Unit 1 -> Classroom/Extras -> Games),
      and within each unit & grade in strict teaching sequence (Lesson 1 -> Lesson 2 -> ... -> Review -> Quiz/Printable/Homework). */
   var CATALOG = [
+    // =========================================================================
+    // SEASON 2 — LANTERN FESTIVAL, FLOOR, MYSTERY & SHOW (Dec 2026)
+    // =========================================================================
+    { id: 's2-launch', icon: '🏮', title: 'Season 2 Launch Show · The Lantern Festival: Voyage, FIFA Walkouts, Great Lantern & Score Switch', route: 'season2/launch.html', g: 0, unit: 0, kind: 'lesson', order: 0, added: '2026-12-06' },
+    { id: 's2-certs', icon: '🏅', title: 'Season 1 Certificates · Champions & Crew Printable A4 Awards', route: 'season2/certificates.html', g: 0, unit: 0, kind: 'printable', order: 0, added: '2026-12-06' },
+    { id: 's2-floor', icon: '🏆', title: 'The Lantern Floor · Picture-Word Timed Duels & Class Champion Arena', route: 'season2/floor.html', g: 0, unit: 0, kind: 'game', order: 0, added: '2026-12-06' },
+    { id: 's2-mystery', icon: '🔦', title: 'The Missing Light · 4-Class Weekly Mystery, Question Words & 5m Exit Sentence', route: 'season2/mystery.html', g: 0, unit: 0, kind: 'lesson', order: 0, added: '2026-12-06' },
+    { id: 's2-show', icon: '🎤', title: 'The Lantern Show · Weekly Live TV Studio: Weather, Jokes, Market & Star Chair', route: 'season2/show.html', g: 0, unit: 0, kind: 'lesson', order: 0, added: '2026-12-06' },
     { id: 'g3-subjects-challenge', icon: '🔬', title: 'Mystery Subject Lab: Group Challenge (Maths · Art · Science · Music)', route: 'school-subjects-challenge/index.html', g: 3, added: '2026-11-06' },
     { id: 'g3-instructions-challenge', icon: '📢', title: 'Classroom Instructions Challenge (Normal ➔ Turbo ➔ Combos ➔ Leader)', route: 'classroom-instructions-challenge/index.html', g: 3, added: '2026-11-06' },
     { id: 'g4-subjects-challenge', icon: '🔬', title: 'Mystery Subject Lab: Group Challenge (Maths · Art · Science · Music)', route: 'school-subjects-challenge/index.html', g: 4, added: '2026-11-06' },
@@ -231,8 +239,11 @@
     var hasAny = Object.keys(tt).some(function (k) { return (tt[k] || []).length; }) || list.length > 0;
     return { label: label, day: DAYS[wd], list: list, set: hasAny };
   }
-  function launchHtml(e) {
+  function launchHtml(e, clsId) {
     var inner = '<span>' + e.icon + '</span><b>' + (e.time ? '<em>' + esc(e.time) + '</em> ' : '') + esc(e.title) + '</b><i>' + (e.route || e.view ? '▶' : '') + '</i>';
+    if (e.route && /^season2\//i.test(e.route)) {
+      return '<a class="lesson-launch" href="#" onclick="if(window.PlatformNav){PlatformNav.go(\'url\',\'' + esc(e.route) + '\',\'' + esc(clsId || '') + '\');}else{location.href=\'' + esc(e.route) + '\';} return false;">' + inner + '</a>';
+    }
     if (e.route) return '<a class="lesson-launch" href="' + esc(e.route) + '">' + inner + '</a>';
     if (e.view) return '<a class="lesson-launch" href="#" onclick="switchView(\'' + esc(e.view) + '\'); return false;">' + inner + '</a>';
     return '<div class="lesson-launch plain">' + inner + '</div>';
@@ -242,7 +253,7 @@
     var t = today(cls.id);
     if (!t.set) return '<div class="tt-empty">No timetable yet.<br><button type="button" class="tt-btn" onclick="Timetable.edit()">📅 Set my weekly timetable</button></div>';
     if (!t.list.length) return '<div class="tt-empty">No lessons for ' + esc(cls.name) + ' ' + (t.label === 'Today' ? 'today' : 'on Monday') + '.<br><button type="button" class="tt-btn" onclick="Timetable.edit()">📅 Edit timetable</button></div>';
-    return '<div class="lesson-launch-list">' + t.list.map(launchHtml).join('') + '</div><button type="button" class="tt-btn small" onclick="Timetable.edit()">📅 Edit timetable</button>';
+    return '<div class="lesson-launch-list">' + t.list.map(function (x) { return launchHtml(x, cls.id); }).join('') + '</div><button type="button" class="tt-btn small" onclick="Timetable.edit()">📅 Edit timetable</button>';
   }
 
   /** Ordered lessons & reviews for this class's grade (Unit 4 -> Unit 1, Lesson 1 -> Review).
