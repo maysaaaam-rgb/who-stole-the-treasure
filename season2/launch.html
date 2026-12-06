@@ -826,10 +826,44 @@ if (window.K3) window.K3.ROOT = '../';
   }
 
   /* ================================================================ Part E: Real 65-bone 3D Rigged Walking Kid (reuse 1 boy + 1 girl GLB) */
+  var WALK_SEC = 3.0;   // how long the 3D kid walks out of the tunnel
   var Walk3D = (function () {
     var ready = false, failed = false, renderer = null, scene = null, cam = null, keyLight = null;
     var models = {}, activeKid = null, activeKind = '', rafId = 0, lastT = 0;
-    var anim = { mode: 'idle', t: 0, dur: 1.55, zStart: -6.8, zEnd: 1.15, stepIdx: 0 };
+    /* A proud walkout: about 6 real steps in 3 s (legs match the distance, so no sliding). */
+    var anim = { mode: 'idle', t: 0, dur: WALK_SEC, zStart: -4.6, zEnd: 1.15, stepIdx: 0 };
+    var STRIDE_HZ = 0.95;   // one cycle = 2 steps -> about 1.9 steps per second
+    /* Our own walk for the kid (kit3d has run/sprint only). The state name contains "run" so kit3d
+       uses its fast pose smoothing; the phase comes from time, so feet keep the beat. */
+    function addStrut(kid) {
+      if (kid._strutAdded) return;
+      kid._strutAdded = true; kid._strutK = 1;
+      var base = kid.pose;
+      kid.pose = function (st, t) {
+        if (st !== 'strutrun') return base.call(this, st, t);
+        var P = base.call(this, 'idle', t), k = this._strutK == null ? 1 : this._strutK;
+        var p = t * Math.PI * 2 * STRIDE_HZ, s = Math.sin(p), c = Math.cos(p);
+        P.thighL = -.46 * s * k; P.thighR = .46 * s * k;
+        P.kneeL = .1 + .72 * k * Math.max(0, -Math.sin(p - .9)); P.kneeR = .1 + .72 * k * Math.max(0, Math.sin(p - .9));
+        P.footL = -.22 * k * Math.max(0, c); P.footR = -.22 * k * Math.max(0, -c);
+        P.armL = .52 * s * k; P.armR = -.52 * s * k; P.elbowL = -.5; P.elbowR = -.5; P.liftL = P.liftR = .16;
+        P.lean = -.05; P.twist = .11 * s * k; P.bodyR = .035 * s * k; P.headP = -.06; P.headY = -.05 * s * k; P.headR = 0;
+        P.bob = .032 * k * Math.abs(c) - .012;
+        return P;
+      };
+    }
+    /* Soft contact shadow that travels with the kid (so the feet touch the floor). */
+    function addContactShadow(kid) {
+      if (kid._shadow) return;
+      var cv = document.createElement('canvas'); cv.width = cv.height = 128;
+      var g = cv.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+      gr.addColorStop(0, 'rgba(40,22,6,.62)'); gr.addColorStop(.55, 'rgba(40,22,6,.28)'); gr.addColorStop(1, 'rgba(40,22,6,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+      var tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(1.15, .78), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2; m.position.y = .012; m.renderOrder = -1;
+      kid.root.add(m); kid._shadow = m;
+    }
     var TEAM_MAP = { pink: 0, blue: 1, yellow: 2, green: 3 };
 
     function teamObjFor(name) {
@@ -859,16 +893,24 @@ if (window.K3) window.K3.ROOT = '../';
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.08;
         scene = new THREE.Scene();
-        cam = new THREE.PerspectiveCamera(35, 4 / 5, 0.1, 40);
-        cam.position.set(0, 1.02, 4.65);
-        cam.lookAt(0, 0.88, 0);
-        scene.add(new THREE.HemisphereLight(0xB8E8FF, 0x8F6B43, 0.92));
-        keyLight = new THREE.DirectionalLight(0xFFF3D6, 2.2);
-        keyLight.position.set(2.4, 4.4, 5.2);
+        /* low "hero" camera, warm tunnel light: soft sky fill, warm key from the front-left,
+           strong golden rim from the tunnel behind so the kid pops off the video */
+        cam = new THREE.PerspectiveCamera(33, 4 / 5, 0.1, 40);
+        cam.position.set(0, 0.8, 5.0);
+        cam.lookAt(0, 0.98, 0);
+        scene.add(new THREE.HemisphereLight(0xFFE9C4, 0x6B4A2A, 0.62));
+        keyLight = new THREE.DirectionalLight(0xFFF1D8, 2.3);
+        keyLight.position.set(-2.2, 3.6, 5.0);
         scene.add(keyLight);
-        var rim = new THREE.DirectionalLight(0xFFD27A, 0.95);
-        rim.position.set(-1.5, 2.8, -3.5);
+        var fill = new THREE.DirectionalLight(0xCFE6FF, 0.55);
+        fill.position.set(3.2, 1.6, 3.0);
+        scene.add(fill);
+        var rim = new THREE.DirectionalLight(0xFFC864, 2.1);
+        rim.position.set(0.6, 3.0, -4.5);
         scene.add(rim);
+        var rim2 = new THREE.DirectionalLight(0xFFB347, 1.1);
+        rim2.position.set(-2.6, 1.8, -3.2);
+        scene.add(rim2);
         resize3d();
         ready = true;
         return true;
@@ -887,11 +929,8 @@ if (window.K3) window.K3.ROOT = '../';
       var K = window.K3;
       models[kind] = K.makeCharacter(team, { kidsOnly: true, kid: kind, kidHeight: 1.68, teamShirt: true, wear: false }).then(function (kid) {
         if (!kid) return null;
-        try {
-          if (window.GameQualityCore && window.GameQualityCore.Atmosphere && window.GameQualityCore.Atmosphere.addBlobShadow) {
-            window.GameQualityCore.Atmosphere.addBlobShadow(kid.root, 0.56, { y: 0.02, opacity: 0.44 });
-          }
-        } catch (e) {}
+        addStrut(kid);
+        try { addContactShadow(kid); } catch (e) {}
         kid.root.visible = false;
         scene.add(kid.root);
         return kid;
@@ -923,13 +962,15 @@ if (window.K3) window.K3.ROOT = '../';
         if (anim.mode === 'walk') {
           anim.t += dt;
           var p = Math.min(1, anim.t / anim.dur);
-          var ease = 1 - Math.pow(1 - p, 1.35);
-          activeKid.root.position.z = anim.zStart + (anim.zEnd - anim.zStart) * ease;
+          /* steady walking speed, gentle slow-down over the last 18% (the stride shrinks with it) */
+          var ease = p < .82 ? p / .91 : .9011 + (1 - Math.pow(1 - (p - .82) / .18, 2)) * .0989;
+          activeKid._strutK = p < .82 ? 1 : Math.max(.15, 1 - (p - .82) / .18 * .85);
+          activeKid.root.position.z = anim.zStart + (anim.zEnd - anim.zStart) * Math.min(1, ease);
           activeKid.root.position.y = 0;
-          if (keyLight) keyLight.intensity = 0.55 + 1.85 * ease;
-          // Sync footstep thuds to real stride cycle (~5 steps across 1.55s)
-          var wantStep = Math.floor(anim.t / 0.29);
-          if (wantStep > anim.stepIdx && p < 0.96) { anim.stepIdx = wantStep; stepThud(wantStep); }
+          if (keyLight) keyLight.intensity = 0.7 + 1.6 * Math.min(1, ease);
+          // footstep thuds on the real foot contacts (2 per stride cycle)
+          var wantStep = Math.floor(anim.t * STRIDE_HZ * 2 + .25);
+          if (wantStep > anim.stepIdx && p < 0.95) { anim.stepIdx = wantStep; stepThud(wantStep); }
         }
         activeKid.update(dt);
       }
@@ -976,11 +1017,11 @@ if (window.K3) window.K3.ROOT = '../';
           kid.root.visible = true;
           kid.root.position.set(0, 0, anim.zStart);
           kid.root.rotation.set(0, 0, 0);
-          anim.mode = 'walk'; anim.t = 0; anim.stepIdx = -1;
-          if (keyLight) keyLight.intensity = 0.55;
-          // Play slowed SprintRun clip if available (real 65-bone leg + arm stride), else procedural run
-          if (kid.actions && kid.actions.SprintRun) kid.playClip('SprintRun', { speed: 0.58, fade: 0.08 });
-          else kid.setState('run');
+          anim.mode = 'walk'; anim.t = 0; anim.stepIdx = -1; kid._strutK = 1;
+          if (keyLight) keyLight.intensity = 0.7;
+          // a real walk (legs, arms, hips, head), not a slowed-down sprint
+          if (kid.stopClip) kid.stopClip();
+          kid.setState('strutrun'); kid.stateT = 0;
           resize3d();
           startLoop();
           return true;
@@ -996,6 +1037,8 @@ if (window.K3) window.K3.ROOT = '../';
           activeKid.setState('wave');
         } else if (st === 'cheer') {
           activeKid.setState('cheer');
+        } else if (st === 'clap') {
+          activeKid.setState('clap');   // happy side-cheer clip: never a stiff standing pose
         } else {
           if (activeKid.stopClip) activeKid.stopClip();
           activeKid.setState('idle');
@@ -1077,15 +1120,16 @@ if (window.K3) window.K3.ROOT = '../';
         if (ok3d) {
           wrap.classList.remove('fallback', 'posed', 'popPose');
           wrap.classList.add('mode3d', 'walking');
-          // Stop at front (1.55s): camera flash + real 3D Wave!
+          // Stop at the front: camera flash + real 3D Wave!
+          var WMS = Math.round(WALK_SEC * 1000);
           walkTimers.push(setTimeout(function () {
             wrap.classList.remove('walking'); wrap.classList.add('posed');
             walkSec.classList.add('ped-on');
             Walk3D.pose('wave');
             var fl = $('walkFlash'); fl.classList.remove('bang'); void fl.offsetWidth; fl.classList.add('bang');
             sfx.flip();
-          }, 1550));
-          // Cheer + Star Card Slam (2.35s)
+          }, WMS + 50));
+          // Cheer + Star Card Slam
           walkTimers.push(setTimeout(function () {
             Walk3D.pose('cheer');
             walkSec.classList.add('card-side');
@@ -1095,11 +1139,11 @@ if (window.K3) window.K3.ROOT = '../';
             sfx.fanfare();
             confetti(isChamp ? 130 : 55);
             busy = false;
-          }, 2350));
-          // Settle into gentle idle breathing after big cheer
+          }, WMS + 850));
+          // keep celebrating (clapping), never freeze into a stiff stand
           walkTimers.push(setTimeout(function () {
-            Walk3D.pose('idle');
-          }, 4700));
+            Walk3D.pose('clap');
+          }, WMS + 3200));
         } else {
           // Automatic safety net: 2D multi-pose walkout if WebGL or GLB fails
           ensurePoses(k2).then(function (poses) {
@@ -1128,7 +1172,7 @@ if (window.K3) window.K3.ROOT = '../';
           });
         }
       });
-      if (autoOn) autoT = setTimeout(walkNext, 6000);
+      if (autoOn) autoT = setTimeout(walkNext, Math.round(WALK_SEC * 1000) + 4500);
     }
   }
   function stopAuto() { autoOn = false; clearTimeout(autoT); $('auto').textContent = '▶ Auto'; }
