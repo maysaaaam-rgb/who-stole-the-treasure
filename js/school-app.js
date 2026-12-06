@@ -8361,7 +8361,7 @@
           '<h1 style="font-size:1.65rem; font-weight:800; color:var(--text-main);">Student Term Reports</h1>' +
           '<p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">Dynamic report cards compiled from live attendance, XP ledger, and CEFR mastery data.</p>' +
         '</div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-primary-action" style="background:linear-gradient(135deg,#10b981,#059669)" onclick="ParentReport && ParentReport.openAll()">🧾 Parent reports: all 4 classes (' + allReports.filter(r => r && r.extra).length + ')</button><button class="btn-primary-action" onclick="openReportGeneratorModal()">📄 + Generate New Report</button></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-primary-action" style="background:linear-gradient(135deg,#F4B860,#C99A3B);color:#3B2A1A" onclick="window.Season1Report && Season1Report.open()">🏮 Season 1 end report</button><button class="btn-primary-action" style="background:linear-gradient(135deg,#10b981,#059669)" onclick="ParentReport && ParentReport.openAll()">🧾 Parent reports: all 4 classes (' + allReports.filter(r => r && r.extra).length + ')</button><button class="btn-primary-action" onclick="openReportGeneratorModal()">📄 + Generate New Report</button></div>' +
       '</div>' +
 
       '<div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:18px;">' +
