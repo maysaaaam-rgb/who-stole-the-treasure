@@ -723,12 +723,12 @@
       if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seed35b')) return;
       var list = customEvents().filter(function (e) { return !/^seed35-/.test(String(e && e.id || '')); });
       var MON7 = [
-        ['2026-12-07', '09:45', 'class-4b', 'speaking', 'Season 2 Launch Show: Switch to Live mode, FIFA walkouts, Season 1 Certificates & 1 Floor duel', 'Open season2/launch.html (choose Live mode in 4B so Season 2 starts at 0 for all 4 classes), hand out printed awards from season2/certificates.html, play a quick duel in season2/floor.html, and finish with a 5-min Exit Sentence on Class Board.'],
-        ['2026-12-07', '10:30', 'class-4a', 'speaking', 'Season 2 Launch Show: Season 1 voyage, FIFA walkouts, Great Lantern countdown & Certificates', 'Open season2/launch.html (shows 4A’s saved Season 1 XP & FIFA walkouts without resetting scores) and hand out Season 1 Certificates from season2/certificates.html.'],
+        ['2026-12-07', '09:45', 'class-4b', 'speaking', 'Season 2 Launch Show: Switch to Live mode, Star Walkouts, Season 1 Certificates & 1 Floor duel', 'Open season2/launch.html (choose Live mode in 4B so Season 2 starts at 0 for all 4 classes), hand out printed awards from season2/certificates.html, play a quick duel in season2/floor.html, and finish with a 5-min Exit Sentence on Class Board.'],
+        ['2026-12-07', '10:30', 'class-4a', 'speaking', 'Season 2 Launch Show: Season 1 voyage, Star Walkouts, Great Lantern countdown & Certificates', 'Open season2/launch.html (shows 4A’s saved Season 1 XP & Star Walkouts without resetting scores) and hand out Season 1 Certificates from season2/certificates.html.'],
         ['2026-12-07', '11:15', 'class-4a', 'speaking', 'Lantern Floor & Missing Light: Find 4A’s first Floor Champion, inspect Week 1 clues & 5m Exit Sentence', 'Play timed picture-word duels in season2/floor.html, inspect Week 1 clues in season2/mystery.html (Question Words warm-up + 5m Exit Sentence), and award +10 Writing XP on Class Board.'],
-        ['2026-12-07', '13:30', 'class-3a', 'speaking', 'Season 2 Launch Show: Season 1 voyage, FIFA walkouts, Great Lantern countdown & Certificates', 'Open season2/launch.html (shows 3A’s saved Season 1 XP & FIFA walkouts) and hand out Season 1 Certificates from season2/certificates.html.'],
+        ['2026-12-07', '13:30', 'class-3a', 'speaking', 'Season 2 Launch Show: Season 1 voyage, Star Walkouts, Great Lantern countdown & Certificates', 'Open season2/launch.html (shows 3A’s saved Season 1 XP & Star Walkouts) and hand out Season 1 Certificates from season2/certificates.html.'],
         ['2026-12-07', '14:15', 'class-3a', 'speaking', 'Lantern Floor & Missing Light: Find 3A’s first Floor Champion, inspect Week 1 clues & 5m Exit Sentence', 'Play timed picture-word duels in season2/floor.html, inspect Week 1 clues in season2/mystery.html (Question Words warm-up + 5m Exit Sentence), and award +10 Writing XP on Class Board.'],
-        ['2026-12-07', '16:05', 'class-3b', 'speaking', 'Season 2 Launch Show: Season 1 voyage, FIFA walkouts, Certificates & quick Floor duel', 'Open season2/launch.html (shows 3B’s saved Season 1 XP & FIFA walkouts), hand out printed awards from season2/certificates.html, play a quick duel in season2/floor.html, and finish with a 5-min Exit Sentence.'],
+        ['2026-12-07', '16:05', 'class-3b', 'speaking', 'Season 2 Launch Show: Season 1 voyage, Star Walkouts, Certificates & quick Floor duel', 'Open season2/launch.html (shows 3B’s saved Season 1 XP & Star Walkouts), hand out printed awards from season2/certificates.html, play a quick duel in season2/floor.html, and finish with a 5-min Exit Sentence.'],
         ['2026-12-07', '', '', 'task', 'Launch Day Note: Switch 09:45 (4B) Lantern Festival to 🌟 Live · Hand out printed Season 1 Certificates · 5-min Exit Sentence in every class', '']
       ];
       list = list.filter(function (e) {
@@ -741,8 +741,22 @@
       store().setCalendarFlag('seed35b');
     } catch (e) { /* the calendar still works */ }
   }
+  /* 6 Dec 2026: Replace any saved "FIFA walkouts" brand text with "Star Walkouts" in seed35b-* events. */
+  function monDec7StarNameOnce() {
+    try {
+      if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seed35c')) return;
+      var list = customEvents().slice(), changed = 0;
+      list.forEach(function (e) {
+        if (!e || !/^seed35b-/.test(String(e.id || ''))) return;
+        if (/FIFA\s+walkouts/i.test(e.title || '')) { e.title = String(e.title).replace(/FIFA\s+walkouts/gi, 'Star Walkouts'); changed++; }
+        if (/FIFA\s+walkouts/i.test(e.note || '')) { e.note = String(e.note).replace(/FIFA\s+walkouts/gi, 'Star Walkouts'); changed++; }
+      });
+      if (changed) saveEvents(list);
+      store().setCalendarFlag('seed35c');
+    } catch (e) { /* ignore */ }
+  }
   function ensureSeeded() {
-    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once();
+    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce();
   }
   function lessonsOn(date, classId) {
     var wd = date.getDay(); if (wd < 1 || wd > 5) return [];

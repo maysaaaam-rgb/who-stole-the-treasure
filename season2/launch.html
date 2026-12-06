@@ -122,38 +122,40 @@ h1.big{font:800 clamp(44px,5.6vw,110px)/1.02 var(--serif);margin:0;color:var(--c
 #fifaFlags .clue.on{opacity:1;transform:none}
 
 /* Phase 2: Moving Character Walkout + Poses */
-#runwayPed{position:absolute;left:50%;bottom:12.5%;width:clamp(210px,22vw,360px);height:52px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(255,222,140,.92) 0%,var(--tglow,rgba(255,200,90,.65)) 42%,transparent 74%);border:2px solid rgba(255,232,175,.45);box-shadow:0 0 34px rgba(255,200,90,.45);opacity:0;transition:left .65s var(--spring),opacity .5s;pointer-events:none;z-index:18}
-#walk.lit #runwayPed{opacity:1}
+#runwayPed{position:absolute;left:50%;bottom:13%;width:clamp(210px,22vw,360px);height:52px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(255,222,140,.92) 0%,var(--tglow,rgba(255,200,90,.65)) 42%,transparent 74%);border:2px solid rgba(255,232,175,.45);box-shadow:0 0 34px rgba(255,200,90,.45);opacity:0;transition:left .65s var(--spring),opacity .55s;pointer-events:none;z-index:18}
+#walk.lit #runwayPed{opacity:.22}
+#walk.ped-on #runwayPed,#walk.card-side #runwayPed{opacity:1}
 #walk.card-side #runwayPed{left:30%}
-#walkerWrap{position:absolute;left:50%;bottom:14.5%;height:clamp(290px,55vh,545px);aspect-ratio:2/3;transform:translateX(-50%) scale(.28);transform-origin:50% 100%;opacity:0;z-index:25;pointer-events:none;transition:left .65s var(--spring)}
+#walkerWrap{position:absolute;left:50%;bottom:10.5%;height:clamp(350px,66vh,660px);aspect-ratio:4/5;transform:translateX(-50%);transform-origin:50% 100%;opacity:0;z-index:25;pointer-events:none;transition:left .65s var(--spring),opacity .35s}
 #walk.card-side #walkerWrap{left:30%}
-#walkerWrap.walking{opacity:1;animation:fifaStride 1.45s cubic-bezier(.22,.78,.28,1) forwards}
-#walkerWrap.posed{opacity:1;transform:translateX(-50%) scale(1.04);animation:heroBreathe 2.8s ease-in-out infinite}
-#walkerWrap.popPose #walkerImg{animation:posePop .48s var(--spring)}
-@keyframes fifaStride{
+#walkerWrap.mode3d.walking,#walkerWrap.mode3d.posed{opacity:1;transform:translateX(-50%);animation:none}
+#walkerWrap.fallback.walking{opacity:1;animation:starStride 1.45s cubic-bezier(.22,.78,.28,1) forwards}
+#walkerWrap.fallback.posed{opacity:1;transform:translateX(-50%) scale(1.02);animation:heroBreathe 2.8s ease-in-out infinite}
+#walkerWrap.fallback.popPose #walkerImg{animation:posePop .48s var(--spring)}
+@keyframes starStride{
   0%  {opacity:0;transform:translateX(-50%) translateY(-48px) scale(.28) rotate(0deg);filter:brightness(.35) drop-shadow(0 0 28px rgba(255,220,140,.95))}
   16% {opacity:1;transform:translateX(-51%) translateY(-40px) scale(.42) rotate(-3.5deg);filter:brightness(.7) drop-shadow(0 0 24px rgba(255,220,140,.9))}
   33% {transform:translateX(-49%) translateY(-28px) scale(.58) rotate(3.5deg);filter:brightness(.92)}
   50% {transform:translateX(-51%) translateY(-18px) scale(.74) rotate(-3deg);filter:brightness(1)}
   68% {transform:translateX(-49%) translateY(-8px) scale(.89) rotate(3deg)}
-  85% {transform:translateX(-50.5%) translateY(-2px) scale(1.08) rotate(-1.5deg)}
-  100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.04) rotate(0deg);filter:brightness(1)}
+  85% {transform:translateX(-50.5%) translateY(-2px) scale(1.06) rotate(-1.5deg)}
+  100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.02) rotate(0deg);filter:brightness(1)}
 }
 @keyframes posePop{0%{transform:scale(.86,1.14)}45%{transform:scale(1.12,.92)}100%{transform:scale(1)}}
-@keyframes heroBreathe{0%,100%{transform:translateX(-50%) translateY(0) scale(1.04)}50%{transform:translateX(-50%) translateY(-7px) scale(1.055)}}
+@keyframes heroBreathe{0%,100%{transform:translateX(-50%) translateY(0) scale(1.02)}50%{transform:translateX(-50%) translateY(-6px) scale(1.03)}}
+#walker3d{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
+#walkerWrap.mode3d #walker3d{display:block}
+#walkerWrap.mode3d #walkerImg,#walkerWrap.mode3d #walkerIni{display:none!important}
 #walkerImg{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 20px 28px rgba(0,0,0,.78)) drop-shadow(0 0 22px rgba(255,210,120,.55))}
 #walkerIni{width:clamp(150px,18vw,240px);aspect-ratio:1;margin:auto;border-radius:50%;display:none;place-items:center;font:900 clamp(64px,6vw,110px) var(--serif);background:var(--cream);color:var(--teal-d);border:6px solid var(--tier,#C99A3B);box-shadow:0 0 40px var(--tglow)}
 
-/* Phase 3: FIFA Ultimate Team Shield Card Slam */
+/* Phase 3: Star Card Slam */
 #wcard{position:absolute;left:67%;top:49%;width:clamp(310px,29vw,465px);transform:translate(-50%,-50%) scale(1.55) rotate(4deg);opacity:0;z-index:26;pointer-events:none}
 #wcard.slam{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0deg);transition:transform .52s var(--spring),opacity .22s}
 #wcard .fifa-shield{background:linear-gradient(160deg,#FFFDF7 0%,#F7E4B4 55%,#E2B75B 100%);color:#2B1D10;border-radius:30px 30px 46px 46px;border:5px solid var(--tier,#F4B860);outline:3px solid rgba(13,44,54,.75);box-shadow:0 0 55px var(--tglow,rgba(255,200,90,.75)),0 28px 60px -12px rgba(0,0,0,.88);padding:16px 18px 20px;position:relative;overflow:hidden}
-#wcard .fifa-top{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#0D3540 0%,#195664 100%);color:var(--cream);border:2.5px solid #C99A3B;border-radius:20px;padding:10px 16px;margin-bottom:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
-#wcard .ovr{text-align:center;line-height:1}
-#wcard .ovr b{display:block;font:900 clamp(44px,3.9vw,66px)/.95 var(--serif);color:#FFE28A;text-shadow:0 3px 10px rgba(0,0,0,.5)}
-#wcard .ovr span{font:800 13px var(--sans);letter-spacing:.1em;color:#CBEBF0;text-transform:uppercase}
-#wcard .medalPic{width:clamp(68px,5.8vw,92px);height:clamp(68px,5.8vw,92px);object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
-#wcard .tierTag{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font:800 clamp(13px,1.05vw,15px) var(--sans);background:#FFF8E8;color:#2B1D10;border:2.5px solid var(--tier,#F4B860);border-radius:99px;padding:5px 12px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+#wcard .fifa-top{display:flex;align-items:center;justify-content:center;gap:14px;background:linear-gradient(135deg,#0D3540 0%,#195664 100%);color:var(--cream);border:2.5px solid #C99A3B;border-radius:20px;padding:10px 18px;margin-bottom:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+#wcard .medalPic{width:clamp(74px,6.2vw,98px);height:clamp(74px,6.2vw,98px);object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
+#wcard .tierTag{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font:800 clamp(16px,1.25vw,21px) var(--sans);background:#FFF8E8;color:#2B1D10;border:2.5px solid var(--tier,#F4B860);border-radius:99px;padding:7px 16px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
 #wcard .nm{font:800 clamp(30px,2.5vw,46px)/1.08 var(--serif);color:#2B1D10;margin:6px 0 12px;text-align:center;text-shadow:0 1px 0 rgba(255,255,255,.7)}
 #wcard .stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #wcard .stat{font:800 clamp(14px,1.08vw,18px)/1.2 var(--sans);background:#FFFDF8;color:#2B1D10;border:2.5px solid #B6862C;border-bottom-width:5px;border-radius:14px;padding:8px 10px;text-align:center;box-shadow:0 4px 10px rgba(59,42,26,.14);opacity:0;transform:translateY(10px) scale(.82);transition:opacity .32s ease,transform .38s var(--spring)}
@@ -233,6 +235,12 @@ h1.big{font:800 clamp(44px,5.6vw,110px)/1.02 var(--serif);margin:0;color:var(--c
 #box.on{display:block}
 #box img{width:clamp(240px,22vw,440px);cursor:pointer;filter:brightness(.55) saturate(.5) drop-shadow(0 0 30px rgba(255,200,90,.45));animation:shake 1.6s ease-in-out infinite;transition:filter .6s}
 #box.open img{animation:none;transform:scale(1.15);filter:brightness(1.05) drop-shadow(0 0 60px rgba(255,210,122,.95));transition:transform .6s var(--spring),filter .6s}
+#songBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1120px,92vw);text-align:center;display:none;z-index:28}
+#songBox.on{display:block;animation:pop .6s var(--spring)}
+#songBox .s-sec{display:inline-block;font:800 clamp(16px,1.3vw,22px) var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--btn);border:3px solid #8A5A1E;border-radius:99px;padding:5px 18px;margin-bottom:14px}
+#songBox .s-line{font:800 clamp(34px,4.2vw,74px)/1.14 var(--serif);color:var(--cream);text-shadow:0 0 36px rgba(255,210,122,.65),0 6px 18px rgba(0,0,0,.75);min-height:2.4em;display:grid;place-items:center;padding:12px 18px;transition:transform .3s var(--spring)}
+#songBox .s-next{font:700 clamp(19px,1.7vw,32px)/1.3 var(--sans);color:rgba(255,248,232,.68);min-height:1.5em;margin-top:6px}
+#songBox .s-ctrl{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:22px}
 @keyframes shake{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}85%{transform:rotate(-4deg)}90%{transform:rotate(4deg)}}
 #teacherMsg{position:absolute;left:22px;top:84px;z-index:55;font:800 16px var(--sans);background:rgba(255,248,232,.92);color:var(--ink);border:3px solid var(--teal);border-radius:16px;padding:8px 14px;display:none;max-width:420px}
 #teacherMsg.on{display:block}
@@ -288,7 +296,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     <div id="memRow"></div>
   </section>
 
-  <!-- act 2: FIFA Ultimate Team Walkout -->
+  <!-- act 2: Star Walkout -->
   <section class="act" id="walk">
     <video id="walkVid" class="bg-vid walk-vid" src="video/walkout-tunnel.mp4" poster="video/walkout-tunnel.webp" autoplay loop muted playsinline preload="metadata"
            onerror="this.replaceWith(Object.assign(document.createElement('img'),{src:this.poster,className:this.className}))"></video>
@@ -297,22 +305,22 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     <div id="walkFlash"></div>
     <div id="walkCount"></div>
     <div id="fifaFlags">
-      <div class="whoBadge">⚽ Season 1 Walkout · Who Is It?</div>
+      <div class="whoBadge">⭐ Star Walkout · Who Is It?</div>
       <div class="clue" id="c1"></div>
       <div class="clue" id="c2"></div>
       <div class="clue" id="c3"></div>
     </div>
     <div id="runwayPed"></div>
     <div id="walkerWrap">
+      <canvas id="walker3d"></canvas>
       <img id="walkerImg" alt="">
       <div id="walkerIni"></div>
     </div>
     <div id="wcard">
       <div class="fifa-shield">
         <div class="fifa-top">
-          <div class="ovr"><b id="wOvr">88</b><span>S1 PRO</span></div>
-          <span class="tierTag" id="wTierTag"></span>
           <img class="medalPic" id="wMedal" alt="" src="art/r_s1_gold.webp">
+          <span class="tierTag" id="wTierTag"></span>
         </div>
         <div class="nm" id="wName"></div>
         <div class="stats" id="wStats"></div>
@@ -344,6 +352,15 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     <div id="news"></div>
     <div id="zero"><div class="bignum">0</div><h1 class="big" style="font-size:clamp(34px,3.6vw,70px)">Everyone starts at 0. The race begins now!</h1></div>
     <div id="box"><img src="art/o_mystery_box.webp" alt="Mystery box"><div class="sub" id="boxTxt" style="margin-top:12px">Tap the mystery box!</div></div>
+    <div id="songBox">
+      <div class="s-sec" id="songSec">🎵 Season 2 Song</div>
+      <div class="s-line" id="songLine">Get ready to sing!</div>
+      <div class="s-next" id="songNext">Season one, we sailed so far,</div>
+      <div class="s-ctrl">
+        <button class="btn teal" id="songModeBtn" type="button">🎤 Karaoke (No Voice)</button>
+        <button class="btn ghost" id="songReplayBtn" type="button">🔁 Replay Song</button>
+      </div>
+    </div>
     <div id="tiles"></div>
   </section>
 
@@ -361,7 +378,12 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   <canvas id="confetti"></canvas>
 </div>
 
+<script src="../game-maker/js/vendor/three.min.js"></script>
+<script src="../game-maker/js/vendor/GLTFLoader.js"></script>
+<script src="../games/kit3d/kit3d.js?v=20261205m4"></script>
+<script src="../games/engine3d/SceneAtmosphere.js?v=20261123hd"></script>
 <script>
+if (window.K3) window.K3.ROOT = '../';
 (function () {
   'use strict';
   /* ================================================================ settings the teacher may edit */
@@ -510,12 +532,131 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     return Promise.resolve(k.poses);
   }
 
-  /* ================================================================ sound (starts on the first tap) */
-  var AC = null, master = null, muted = false, pad = null;
+  /* ================================================================ sound (Web Audio music, crossfade, VO ducking, instant preload) */
+  var AC = null, master = null, musicBus = null, musicDuck = null, voBus = null, sfxBus = null, muted = false;
+  var audioBufs = {}, curMusic = null, curMusicName = '', curVoSrc = null, voCount = 0;
   function ac() {
-    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .8; master.connect(AC.destination); } catch (e) { AC = null; } }
+    if (!AC) {
+      try {
+        AC = new (window.AudioContext || window.webkitAudioContext)();
+        master = AC.createGain(); master.gain.value = muted ? 0 : 0.85; master.connect(AC.destination);
+        musicDuck = AC.createGain(); musicDuck.gain.value = 1.0; musicDuck.connect(master);
+        musicBus = AC.createGain(); musicBus.gain.value = 1.0; musicBus.connect(musicDuck);
+        voBus = AC.createGain(); voBus.gain.value = 1.0; voBus.connect(master);
+        sfxBus = AC.createGain(); sfxBus.gain.value = 0.85; sfxBus.connect(master);
+      } catch (e) { AC = null; }
+    }
     if (AC && AC.state === 'suspended') AC.resume();
     return AC;
+  }
+  function loadBuf(url) {
+    if (audioBufs[url]) return audioBufs[url];
+    var a = ac(); if (!a) return Promise.resolve(null);
+    return (audioBufs[url] = fetch(url).then(function (r) {
+      if (!r.ok) return null;
+      return r.arrayBuffer().then(function (ab) { return a.decodeAudioData(ab); });
+    }).catch(function () { return null; }));
+  }
+  function preloadAudio(urls) {
+    if (!ac()) return;
+    urls.forEach(function (u) { loadBuf(u); });
+  }
+  function setDuck(on) {
+    if (!AC || !musicDuck) return;
+    var t = AC.currentTime;
+    musicDuck.gain.cancelScheduledValues(t);
+    musicDuck.gain.setValueAtTime(musicDuck.gain.value, t);
+    musicDuck.gain.linearRampToValueAtTime(on ? 0.35 : 1.0, t + (on ? 0.14 : 0.45));
+  }
+  function stopMusic(fadeSec) {
+    if (!curMusic || !AC) return;
+    var old = curMusic; curMusic = null; curMusicName = '';
+    var t = AC.currentTime, f = fadeSec == null ? 0.8 : fadeSec;
+    try {
+      old.gain.gain.cancelScheduledValues(t);
+      old.gain.gain.setValueAtTime(old.gain.gain.value, t);
+      old.gain.gain.linearRampToValueAtTime(0.0001, t + Math.max(0.02, f));
+      old.src.stop(t + Math.max(0.05, f + 0.04));
+    } catch (e) {}
+  }
+  function music(name, loop, opts) {
+    opts = opts || {};
+    var a = ac(); if (!a) return Promise.resolve(null);
+    var wantLoop = loop !== false;
+    if (curMusicName === name && curMusic && !opts.restart) return Promise.resolve(curMusic);
+    var url = 'audio/music/' + name + '.mp3';
+    var fade = opts.fade != null ? opts.fade : 1.5;
+    var vol = opts.vol != null ? opts.vol : (wantLoop ? 0.56 : 0.82);
+    var offset = opts.offset || 0;
+    curMusicName = name;
+    return loadBuf(url).then(function (buf) {
+      if (!buf || curMusicName !== name) return null;
+      if (curMusic) {
+        var prev = curMusic;
+        var t0 = a.currentTime;
+        try {
+          prev.gain.gain.cancelScheduledValues(t0);
+          prev.gain.gain.setValueAtTime(prev.gain.gain.value, t0);
+          prev.gain.gain.linearRampToValueAtTime(0.0001, t0 + Math.max(0.02, fade));
+          prev.src.stop(t0 + Math.max(0.05, fade + 0.05));
+        } catch (e) {}
+      }
+      var src = a.createBufferSource(); src.buffer = buf; src.loop = wantLoop;
+      var g = a.createGain();
+      var t = a.currentTime;
+      if (fade > 0.05) {
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + fade);
+      } else {
+        g.gain.setValueAtTime(vol, t);
+      }
+      src.connect(g); g.connect(musicBus);
+      var startAt = Math.max(0, Math.min(offset, Math.max(0, buf.duration - 0.1)));
+      src.start(t, startAt);
+      var handle = { src: src, gain: g, name: name, startedAt: t - startAt, duration: buf.duration };
+      curMusic = handle;
+      src.onended = function () { if (curMusic === handle && !wantLoop) { curMusic = null; curMusicName = ''; } };
+      return handle;
+    });
+  }
+  function stopVo() {
+    if (curVoSrc) { try { curVoSrc.onended = null; curVoSrc.stop(); } catch (e) {} curVoSrc = null; }
+    voCount = 0; setDuck(false);
+    try { speechSynthesis.cancel(); } catch (e) {}
+  }
+  function say(t) {
+    if (muted || !t) return;
+    try { var u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .88; u.pitch = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  }
+  function vo(id, fallbackText, opts) {
+    opts = opts || {};
+    var a = ac(); if (!a) { if (fallbackText) say(fallbackText); return Promise.resolve(); }
+    var url = 'audio/vo/' + id + '.mp3';
+    return loadBuf(url).then(function (buf) {
+      if (!buf) { if (fallbackText && !opts.noFallback) say(fallbackText); return; }
+      if (!opts.overlap && curVoSrc) {
+        try { curVoSrc.onended = null; curVoSrc.stop(); } catch (e) {}
+        curVoSrc = null;
+      }
+      var src = a.createBufferSource(); src.buffer = buf;
+      src.connect(voBus);
+      voCount++; setDuck(true);
+      curVoSrc = src;
+      src.onended = function () {
+        if (curVoSrc === src) curVoSrc = null;
+        voCount = Math.max(0, voCount - 1);
+        if (voCount === 0) setDuck(false);
+      };
+      src.start(a.currentTime);
+    });
+  }
+  function classVoId() {
+    var cid = String((cls && (cls.id || cls.name)) || '').toLowerCase();
+    if (/4a/.test(cid)) return 'lf_k4a';
+    if (/4b/.test(cid)) return 'lf_k4b';
+    if (/3a/.test(cid)) return 'lf_k3a';
+    if (/3b/.test(cid)) return 'lf_k3b';
+    return '';
   }
   function tone(f, t0, dur, vol, type) {
     var a = ac(); if (!a || muted) return;
@@ -525,7 +666,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       g.gain.setValueAtTime(0.0001, a.currentTime + t0);
       g.gain.exponentialRampToValueAtTime(vol * (k ? .35 : 1), a.currentTime + t0 + .02);
       g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t0 + dur);
-      o.connect(g); g.connect(master); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + .05);
+      o.connect(g); g.connect(sfxBus || master); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + .05);
     });
   }
   function chord(fs, dur, vol, gap) { fs.forEach(function (f, i) { tone(f, i * (gap || 0), dur, vol || .12); }); }
@@ -545,22 +686,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     var b = a.createBuffer(1, a.sampleRate * dur, a.sampleRate), d = b.getChannelData(0);
     for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
     var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
-    f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = vol; s.buffer = b; s.connect(f); f.connect(g); g.connect(master); s.start();
-  }
-  function startPad() {
-    var a = ac(); if (!a || pad) return;
-    pad = a.createGain(); pad.gain.value = 0; pad.connect(master);
-    [130.81, 196, 261.63, 329.63].forEach(function (f, i) {
-      var o = a.createOscillator(), lfo = a.createOscillator(), lg = a.createGain();
-      o.type = 'sine'; o.frequency.value = f; lfo.frequency.value = .07 + i * .03; lg.gain.value = 1.5;
-      lfo.connect(lg); lg.connect(o.detune); o.connect(pad); o.start(); lfo.start();
-    });
-    pad.gain.linearRampToValueAtTime(muted ? 0 : .035, a.currentTime + 4);
-  }
-  function padTo(v, s) { if (!pad || !AC) return; pad.gain.cancelScheduledValues(AC.currentTime); pad.gain.linearRampToValueAtTime(muted ? 0 : v, AC.currentTime + (s || 2)); }
-  function say(t) {
-    if (muted) return;
-    try { var u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .88; u.pitch = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+    f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = vol; s.buffer = b; s.connect(f); f.connect(g); g.connect(sfxBus || master); s.start();
   }
 
   /* ================================================================ sky: stars and floating light motes */
@@ -605,7 +731,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     $('next').style.display = i === 0 ? 'none' : '';
     $('auto').style.display = i === 2 ? '' : 'none';
     hint('');
-    note({ 1: 'Press Next for each memory.', 2: 'Next: clues → FIFA walkout & hero pose! ▶ Auto plays all.', 3: 'Each child drags their light into the lantern (or taps it).', 4: 'The class counts with you.', 5: 'Press Next to show what is new.' }[i] || '');
+    note({ 1: 'Press Next for each memory.', 2: 'Next: clues → Star Walkout & hero pose! ▶ Auto plays all.', 3: 'Each child drags their light into the lantern (or taps it).', 4: 'The class counts with you.', 5: 'Press Next to show what is new.' }[i] || '');
   }
   function hint(t) { var h = $('hint'); h.textContent = t; h.classList.toggle('on', !!t); }
   function note(t) { $('note').textContent = t; }
@@ -642,12 +768,30 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   }
   function begin() {
     if (!cls) return;
-    ac(); startPad();
+    ac();
+    music('lf_theme_loop', true, { fade: 1.5 });
+    vo('lf_001', 'Welcome to the Lantern Festival!');
+    preloadAudio([
+      'audio/vo/lf_002.mp3', 'audio/vo/lf_m1.mp3', 'audio/vo/lf_m2.mp3', 'audio/vo/lf_m3.mp3',
+      'audio/vo/lf_m4.mp3', 'audio/vo/lf_m5.mp3', 'audio/vo/lf_m6.mp3', 'audio/vo/lf_003.mp3',
+      'audio/music/lf_walkout_loop.mp3', 'audio/vo/lf_004.mp3', 'audio/vo/lf_005.mp3', 'audio/vo/lf_006.mp3'
+    ]);
     kids = pupils(cls);
-    order = kids.slice().sort(function (a, b) { return a.xp - b.xp; }); // champions walk out last
+    // Shuffle everyone randomly so lowest scores are never paraded first; keep only top 3 Champions at the end.
+    var sorted = kids.slice().sort(function (a, b) { return a.xp - b.xp; });
+    var topN = Math.min(3, sorted.length);
+    var rest = sorted.slice(0, sorted.length - topN);
+    for (var si = rest.length - 1; si > 0; si--) {
+      var sj = Math.floor(Math.random() * (si + 1));
+      var tmp = rest[si]; rest[si] = rest[sj]; rest[sj] = tmp;
+    }
+    order = rest.concat(sorted.slice(sorted.length - topN));
     order.forEach(function (k) { ensurePoses(k); });
+    Walk3D.warm();
     buildOrbs(); buildLanterns();
-    show(1); voyageNext();
+    show(1);
+    setTimeout(function () { if (cur === 1 && memI < 0) vo('lf_002', 'Our Season 1 voyage.'); }, 1900);
+    voyageNext();
   }
 
   /* ---------------- act 1: memory voyage */
@@ -666,6 +810,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
         var m = MEMORIES[memI]; big.querySelector('img').src = m.img; big.querySelector('img').className = m.wide ? 'wide' : '';
         big.querySelector('h2').textContent = m.t; big.querySelector('p').textContent = m.s;
         big.classList.add('on'); sfx.chime(memI); moteBoost = 30; busy = false;
+        vo('lf_m' + (memI + 1), m.t + '. ' + m.s);
       }, memI === 0 ? 300 : 420);
       return;
     }
@@ -673,33 +818,227 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     var tot = 0, n = 0; kids.forEach(function (k) { tot += k.xp; n += (k.st && k.st.moments) || 0; });
     $('memTotal').innerHTML = '<div class="sub">Together, ' + esc(cls ? cls.name : 'our class') + ' earned</div><div class="bignum" id="totNum">0</div><div class="sub">XP in Season 1' + (n ? ', in <b style="color:#FFD27A">' + n + '</b> golden moments.' : '.') + '</div>';
     $('memTotal').classList.add('on'); sfx.fanfare(); confetti(80); countUp($('totNum'), 0, tot, 2200);
+    vo('lf_003', 'Together, our class earned so much XP in Season 1!');
   }
   function countUp(el, a, b, ms, done) {
     var t0 = performance.now();
     (function go(t) { var k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(a + (b - a) * e).toLocaleString('en-GB'); if (k < 1) requestAnimationFrame(go); else if (done) done(); })(t0);
   }
 
-  /* ---------------- act 2: FIFA Ultimate Team Moving Walkout */
+  /* ================================================================ Part E: Real 65-bone 3D Rigged Walking Kid (reuse 1 boy + 1 girl GLB) */
+  var Walk3D = (function () {
+    var ready = false, failed = false, renderer = null, scene = null, cam = null, keyLight = null;
+    var models = {}, activeKid = null, activeKind = '', rafId = 0, lastT = 0;
+    var anim = { mode: 'idle', t: 0, dur: 1.55, zStart: -6.8, zEnd: 1.15, stepIdx: 0 };
+    var TEAM_MAP = { pink: 0, blue: 1, yellow: 2, green: 3 };
+
+    function teamObjFor(name) {
+      var K = window.K3;
+      var list = (K && K.TEAMS) || [{ name: 'Pink', hex: 0xff5fa2, kid: 'girl' }, { name: 'Blue', hex: 0x4f9dff, kid: 'boy' }, { name: 'Yellow', hex: 0xffb320, kid: 'girl' }, { name: 'Green', hex: 0x2fc58a, kid: 'boy' }];
+      var idx = TEAM_MAP[String(name || '').toLowerCase()];
+      return list[idx != null ? idx : 1] || list[0];
+    }
+    function genderFor(k) {
+      try {
+        var PA = hostWin && hostWin.PupilAvatars;
+        if (PA && typeof PA.genderOf === 'function' && k && k.id && k.id.indexOf('d') !== 0) {
+          var g = PA.genderOf(k.id);
+          if (g === 'girl' || g === 'boy') return g;
+        }
+      } catch (e) {}
+      return (k && k.demoIdx != null && k.demoIdx % 2 === 1) ? 'girl' : 'boy';
+    }
+    function initRenderer() {
+      if (renderer || failed) return !!renderer;
+      if (!window.THREE || !window.K3) { failed = true; return false; }
+      try {
+        var cv = $('walker3d');
+        renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        scene = new THREE.Scene();
+        cam = new THREE.PerspectiveCamera(35, 4 / 5, 0.1, 40);
+        cam.position.set(0, 1.02, 4.65);
+        cam.lookAt(0, 0.88, 0);
+        scene.add(new THREE.HemisphereLight(0xB8E8FF, 0x8F6B43, 0.92));
+        keyLight = new THREE.DirectionalLight(0xFFF3D6, 2.2);
+        keyLight.position.set(2.4, 4.4, 5.2);
+        scene.add(keyLight);
+        var rim = new THREE.DirectionalLight(0xFFD27A, 0.95);
+        rim.position.set(-1.5, 2.8, -3.5);
+        scene.add(rim);
+        resize3d();
+        ready = true;
+        return true;
+      } catch (e) { failed = true; return false; }
+    }
+    function resize3d() {
+      if (!renderer || !cam) return;
+      var wrap = $('walkerWrap');
+      var w = Math.max(240, wrap.clientWidth || 420), h = Math.max(300, wrap.clientHeight || 525);
+      renderer.setSize(w, h, false);
+      cam.aspect = w / h;
+      cam.updateProjectionMatrix();
+    }
+    function getModel(kind, team) {
+      if (models[kind]) return models[kind];
+      var K = window.K3;
+      models[kind] = K.makeCharacter(team, { kidsOnly: true, kid: kind, kidHeight: 1.68, teamShirt: true, wear: false }).then(function (kid) {
+        if (!kid) return null;
+        try {
+          if (window.GameQualityCore && window.GameQualityCore.Atmosphere && window.GameQualityCore.Atmosphere.addBlobShadow) {
+            window.GameQualityCore.Atmosphere.addBlobShadow(kid.root, 0.56, { y: 0.02, opacity: 0.44 });
+          }
+        } catch (e) {}
+        kid.root.visible = false;
+        scene.add(kid.root);
+        return kid;
+      }).catch(function () { return null; });
+      return models[kind];
+    }
+    function disposeOldHead(kid) {
+      if (!kid || !kid._mountedHead) return;
+      try {
+        var old = kid._mountedHead;
+        if (old.parent) old.parent.remove(old);
+        old.traverse(function (o) {
+          if (o.geometry) o.geometry.dispose();
+          if (o.material) {
+            var mats = Array.isArray(o.material) ? o.material : [o.material];
+            mats.forEach(function (m) { if (m.map) m.map.dispose(); m.dispose(); });
+          }
+        });
+        kid._mountedHead = null;
+        if (kid._origHeadMeshes) kid._origHeadMeshes.forEach(function (m) { m.visible = true; });
+      } catch (e) {}
+    }
+    function loop3d(now) {
+      if (cur !== 2 || !renderer || !scene || !cam) { rafId = 0; return; }
+      rafId = requestAnimationFrame(loop3d);
+      var dt = Math.min(0.05, Math.max(0.001, (now - (lastT || now)) / 1000));
+      lastT = now;
+      if (activeKid && activeKid.root.visible) {
+        if (anim.mode === 'walk') {
+          anim.t += dt;
+          var p = Math.min(1, anim.t / anim.dur);
+          var ease = 1 - Math.pow(1 - p, 1.35);
+          activeKid.root.position.z = anim.zStart + (anim.zEnd - anim.zStart) * ease;
+          activeKid.root.position.y = 0;
+          if (keyLight) keyLight.intensity = 0.55 + 1.85 * ease;
+          // Sync footstep thuds to real stride cycle (~5 steps across 1.55s)
+          var wantStep = Math.floor(anim.t / 0.29);
+          if (wantStep > anim.stepIdx && p < 0.96) { anim.stepIdx = wantStep; stepThud(wantStep); }
+        }
+        activeKid.update(dt);
+      }
+      renderer.render(scene, cam);
+    }
+    function startLoop() {
+      if (!rafId && ready) { lastT = performance.now(); rafId = requestAnimationFrame(loop3d); }
+    }
+    function stopLoop() {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    }
+    return {
+      warm: function () {
+        if (!initRenderer()) return;
+        getModel('boy', teamObjFor('Blue'));
+        getModel('girl', teamObjFor('Pink'));
+      },
+      resize: resize3d,
+      stop: stopLoop,
+      isReady: function () { return ready && !failed; },
+      prepareAndWalk: function (k) {
+        if (!initRenderer()) return Promise.resolve(false);
+        var kind = genderFor(k), team = teamObjFor(k.team);
+        // 4-second safety timeout: never stall the show if a GLB fails to load
+        var timedOut = false;
+        var guard = new Promise(function (res) { setTimeout(function () { timedOut = true; res(null); }, 4000); });
+        return Promise.race([getModel(kind, team), guard]).then(function (kid) {
+          if (!kid || timedOut) return false;
+          Object.keys(models).forEach(function (mk) {
+            models[mk].then(function (m) { if (m && m !== kid) m.root.visible = false; });
+          });
+          activeKid = kid; activeKind = kind;
+          disposeOldHead(kid);
+          try { window.K3.teamShirt(kid, kind, team); } catch (e) {}
+          // Mount pupil's private 3D head only when teacher is signed in
+          try {
+            var PA = hostWin && hostWin.PupilAvatars;
+            if (PA && typeof PA.getHead3d === 'function' && k && k.id && k.id.indexOf('d') !== 0) {
+              PA.getHead3d(k.id).then(function (buf) {
+                if (buf && activeKid === kid && typeof kid.mountHead === 'function') kid.mountHead(buf);
+              }).catch(function () {});
+            }
+          } catch (e) {}
+          kid.root.visible = true;
+          kid.root.position.set(0, 0, anim.zStart);
+          kid.root.rotation.set(0, 0, 0);
+          anim.mode = 'walk'; anim.t = 0; anim.stepIdx = -1;
+          if (keyLight) keyLight.intensity = 0.55;
+          // Play slowed SprintRun clip if available (real 65-bone leg + arm stride), else procedural run
+          if (kid.actions && kid.actions.SprintRun) kid.playClip('SprintRun', { speed: 0.58, fade: 0.08 });
+          else kid.setState('run');
+          resize3d();
+          startLoop();
+          return true;
+        });
+      },
+      pose: function (st) {
+        if (!activeKid) return;
+        anim.mode = st;
+        activeKid.root.position.z = anim.zEnd;
+        if (keyLight) keyLight.intensity = 2.35;
+        if (st === 'wave') {
+          if (activeKid.stopClip) activeKid.stopClip();
+          activeKid.setState('wave');
+        } else if (st === 'cheer') {
+          activeKid.setState('cheer');
+        } else {
+          if (activeKid.stopClip) activeKid.stopClip();
+          activeKid.setState('idle');
+        }
+      },
+      hide: function () {
+        if (activeKid) activeKid.root.visible = false;
+      },
+      debug: function () {
+        return {
+          ready: ready,
+          failed: failed,
+          mode: anim.mode,
+          kind: activeKind,
+          z: activeKid ? +activeKid.root.position.z.toFixed(2) : null,
+          clips: activeKid && activeKid.actions ? Object.keys(activeKid.actions) : []
+        };
+      }
+    };
+  })();
+
+  /* ---------------- act 2: Star Walkout (real 3D walking kid + 2D safety net) */
   var wI = -1, wPhase = 0, walkTimers = [];
   function clearWalkTimers() { while (walkTimers.length) clearTimeout(walkTimers.pop()); }
   function stepThud(i) { tone(82 + (i % 2) * 14, 0, .14, .16); noise(.06, 320, .08); }
   function walkNext() {
     if (!order.length) { hint('No pupils in this class.'); return show(3); }
     var walkSec = $('walk'), card = $('wcard'), wrap = $('walkerWrap'), wImg = $('walkerImg'), wIni = $('walkerIni'), flags = $('fifaFlags');
-    if (wPhase === 0) {                 // Phase 1: suspense — 3 FIFA clue banners drop in
+    if (wPhase === 0) {                 // Phase 1: suspense — 3 clue banners drop in
       clearWalkTimers();
       wI++;
-      if (wI >= order.length) { stopAuto(); return show(3); }
+      if (wI >= order.length) { stopAuto(); Walk3D.hide(); Walk3D.stop(); return show(3); }
       var k = order[wI], champ = wI >= order.length - 3;
       ensurePoses(k);
-      walkSec.classList.remove('lit', 'card-side');
+      Walk3D.hide();
+      walkSec.classList.remove('lit', 'ped-on', 'card-side');
       card.classList.remove('slam');
-      wrap.classList.remove('walking', 'posed', 'popPose');
+      wrap.classList.remove('walking', 'posed', 'popPose', 'mode3d', 'fallback');
       flags.classList.remove('hide');
       $('shout').classList.remove('on');
       walkSec.style.setProperty('--tier', k.tier.ring); walkSec.style.setProperty('--tglow', k.tier.glow);
       card.style.setProperty('--tier', k.tier.ring); card.style.setProperty('--tglow', k.tier.glow);
-      $('walkCount').textContent = (champ ? '⭐ Champion Walkout · ' : '⚽ Walkout · ') + (wI + 1) + ' of ' + order.length;
+      $('walkCount').textContent = (champ ? '⭐ Champion Walkout · ' : '⭐ Star Walkout · ') + (wI + 1) + ' of ' + order.length;
       var clues = [
         '🏫 Class ' + (cls ? cls.name : ''),
         k.team ? '🎽 Team ' + k.team : '🏮 ' + k.tier.name + ' Light',
@@ -707,11 +1046,13 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       ];
       ['c1', 'c2', 'c3'].forEach(function (id, i) {
         var c = $(id); c.classList.remove('on'); c.textContent = clues[i];
-        walkTimers.push(setTimeout(function () { c.classList.add('on'); sfx.chime(i); }, 380 + i * 780));
+        walkTimers.push(setTimeout(function () {
+          c.classList.add('on'); sfx.chime(i);
+          if (i === 0) { var kv = classVoId(); if (kv) vo(kv, 'Class ' + (cls ? cls.name : ''), { noFallback: true }); }
+        }, 380 + i * 780));
       });
-      var ovr = Math.min(99, 78 + (Number(k.lvl) || 1) * 2 + (champ ? 3 : 0));
-      $('wOvr').textContent = ovr;
-      $('wTierTag').textContent = k.tier.icon + ' ' + k.tier.name + ' S1';
+      vo(champ ? 'lf_005' : 'lf_004', champ ? 'A Season 1 champion is in the tunnel!' : 'Who is in the tunnel? Guess from the clues!');
+      $('wTierTag').textContent = k.tier.icon + ' ' + k.tier.name + ' Light · Season 1';
       $('wMedal').src = 'art/r_s1_' + (k.tier.id || 'gold') + '.webp';
       $('wName').textContent = k.name;
       var st = k.st || {};
@@ -719,12 +1060,12 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
         '<span class="stat">⭐ ' + k.xp.toLocaleString('en-GB') + ' XP</span>',
         '<span class="stat">' + k.tier.icon + ' ' + esc(k.tier.name) + ' Frame</span>',
         st.top ? '<span class="stat">🏆 ' + esc(st.top) + '</span>' : '<span class="stat">🏮 Level ' + k.lvl + '</span>',
-        st.best ? '<span class="stat">📅 Best: ' + esc(st.best) + '</span>' : '<span class="stat">✨ Season 1 Hero</span>'
+        st.best ? '<span class="stat">📅 Best: ' + esc(st.best) + '</span>' : '<span class="stat">✨ Season 1 Star</span>'
       ].join('');
-      wPhase = 1; busy = true; walkTimers.push(setTimeout(function () { busy = false; }, 1200));
-      hint(champ ? '🔥 A Season 1 Champion is in the tunnel…' : 'Who is in the tunnel? Guess from the clues!');
+      wPhase = 1; busy = true; walkTimers.push(setTimeout(function () { busy = false; }, 1100));
+      hint(champ ? '🔥 A Season 1 champion is in the tunnel!' : 'Who is in the tunnel? Guess from the clues!');
       if (autoOn) autoT = setTimeout(walkNext, 3800);
-    } else {                           // Phase 2: tunnel flares -> character walks out -> Wave -> Cheer Hero Pose + FIFA Card Slam!
+    } else {                           // Phase 2: tunnel flares -> real 3D walking kid -> Wave -> Cheer + Star Card Slam!
       clearWalkTimers();
       var k2 = order[wI], isChamp = wI >= order.length - 3;
       wPhase = 0; busy = true;
@@ -732,33 +1073,62 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       walkSec.classList.add('lit');
       sfx.whoosh(); moteBoost = 65;
       hint('');
-      ensurePoses(k2).then(function (poses) {
-        if (poses.stand) { wImg.style.display = 'block'; wIni.style.display = 'none'; wImg.src = poses.stand; }
-        else { wImg.style.display = 'none'; wIni.style.display = 'grid'; wIni.textContent = (k2.name || '?').charAt(0); }
-        wrap.classList.remove('posed', 'popPose'); void wrap.offsetWidth;
-        wrap.classList.add('walking');
-        // 6 rhythmic footsteps as they walk out of the tunnel
-        for (var s = 0; s < 6; s++) { (function (si) { walkTimers.push(setTimeout(function () { stepThud(si); }, 140 + si * 210)); })(s); }
-        // Stop at the front & strike Pose 1: WAVE + camera flash!
-        walkTimers.push(setTimeout(function () {
-          wrap.classList.remove('walking'); wrap.classList.add('posed', 'popPose');
-          if (poses.wave) wImg.src = poses.wave;
-          var fl = $('walkFlash'); fl.classList.remove('bang'); void fl.offsetWidth; fl.classList.add('bang');
-          sfx.flip();
-        }, 1480));
-        // Strike Pose 2: FIFA HERO CHEER + Card Slams in beside them!
-        walkTimers.push(setTimeout(function () {
-          wrap.classList.remove('popPose'); void wrap.offsetWidth; wrap.classList.add('popPose');
-          if (poses.cheer) wImg.src = poses.cheer;
-          walkSec.classList.add('card-side');
-          card.classList.add('slam');
-          $('shout').classList.add('on');
-          sfx.fanfare();
-          confetti(isChamp ? 130 : 55);
-          busy = false;
-        }, 2150));
+      Walk3D.prepareAndWalk(k2).then(function (ok3d) {
+        if (ok3d) {
+          wrap.classList.remove('fallback', 'posed', 'popPose');
+          wrap.classList.add('mode3d', 'walking');
+          // Stop at front (1.55s): camera flash + real 3D Wave!
+          walkTimers.push(setTimeout(function () {
+            wrap.classList.remove('walking'); wrap.classList.add('posed');
+            walkSec.classList.add('ped-on');
+            Walk3D.pose('wave');
+            var fl = $('walkFlash'); fl.classList.remove('bang'); void fl.offsetWidth; fl.classList.add('bang');
+            sfx.flip();
+          }, 1550));
+          // Cheer + Star Card Slam (2.35s)
+          walkTimers.push(setTimeout(function () {
+            Walk3D.pose('cheer');
+            walkSec.classList.add('card-side');
+            card.classList.add('slam');
+            $('shout').classList.add('on');
+            vo('lf_006', 'Say the name!');
+            sfx.fanfare();
+            confetti(isChamp ? 130 : 55);
+            busy = false;
+          }, 2350));
+          // Settle into gentle idle breathing after big cheer
+          walkTimers.push(setTimeout(function () {
+            Walk3D.pose('idle');
+          }, 4700));
+        } else {
+          // Automatic safety net: 2D multi-pose walkout if WebGL or GLB fails
+          ensurePoses(k2).then(function (poses) {
+            if (poses.stand) { wImg.style.display = 'block'; wIni.style.display = 'none'; wImg.src = poses.stand; }
+            else { wImg.style.display = 'none'; wIni.style.display = 'grid'; wIni.textContent = (k2.name || '?').charAt(0); }
+            wrap.classList.remove('mode3d', 'posed', 'popPose'); void wrap.offsetWidth;
+            wrap.classList.add('fallback', 'walking');
+            for (var s = 0; s < 6; s++) { (function (si) { walkTimers.push(setTimeout(function () { stepThud(si); }, 140 + si * 210)); })(s); }
+            walkTimers.push(setTimeout(function () {
+              wrap.classList.remove('walking'); wrap.classList.add('posed', 'popPose');
+              if (poses.wave) wImg.src = poses.wave;
+              var fl = $('walkFlash'); fl.classList.remove('bang'); void fl.offsetWidth; fl.classList.add('bang');
+              sfx.flip();
+            }, 1480));
+            walkTimers.push(setTimeout(function () {
+              wrap.classList.remove('popPose'); void wrap.offsetWidth; wrap.classList.add('popPose');
+              if (poses.cheer) wImg.src = poses.cheer;
+              walkSec.classList.add('card-side');
+              card.classList.add('slam');
+              $('shout').classList.add('on');
+              vo('lf_006', 'Say the name!');
+              sfx.fanfare();
+              confetti(isChamp ? 130 : 55);
+              busy = false;
+            }, 2150));
+          });
+        }
       });
-      if (autoOn) autoT = setTimeout(walkNext, 5800);
+      if (autoOn) autoT = setTimeout(walkNext, 6000);
     }
   }
   function stopAuto() { autoOn = false; clearTimeout(autoT); $('auto').textContent = '▶ Auto'; }
@@ -872,36 +1242,110 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   $('pourAll').onclick = function () { ac(); pourAll(); };
   function finishPour() {
     for (var i = poured; i < LIGHT.length; i++) { var p = PTS[LIGHT[i]], s = document.createElement('i'); s.className = 'star dim new'; s.style.left = p[0] + '%'; s.style.top = p[1] + '%'; $('sky2').appendChild(s); }
-    $('sky2').classList.add('drawn'); $('pourDone').classList.add('on'); sfx.fanfare(); confetti(90); padTo(.05, 3);
+    $('sky2').classList.add('drawn'); $('pourDone').classList.add('on'); sfx.fanfare(); confetti(90);
+    vo('lf_009', 'Our Season 1 ship. It stays in our sky all year.');
     hint(''); $('pourBar').style.display = 'none'; $('pourSub').style.display = 'none';
     $('next').textContent = 'Countdown ▶';
   }
 
-  /* ---------------- act 4: countdown */
+  /* ---------------- act 4: countdown (exact 1000 ms beats synced with lf_countdown.mp3 + lf_c10..lf_c00) */
   function buildLanterns() { $('lanterns').innerHTML = new Array(10).join('.').split('.').map(function () { return '<img alt="" src="../island/art/flat/o_lantern.webp">'; }).join(''); }
+  var cdTimer = null;
   function countdown() {
     if (step) return; step = 1; busy = true; $('next').style.display = 'none'; $('countIntro').style.display = 'none';
-    var n = 10, el = $('num'), ls = $('lanterns').children; el.style.display = '';
-    padTo(.02, 2);
-    (function go() {
-      el.textContent = n; el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); sfx.tick(n); say(String(n));
-      if (ls[10 - n]) ls[10 - n].classList.add('out');
-      if (n === 0) return setTimeout(zero, 700);
-      n--; setTimeout(go, 1100);
-    })();
+    var el = $('num'), ls = $('lanterns').children; el.style.display = '';
+    stopVo();
+    stopMusic(0.25);
+    music('lf_countdown', false, { fade: 0.02, vol: 0.88, restart: true });
+    var t0 = performance.now(), idx = 0;
+    function beat() {
+      var n = 10 - idx;
+      el.textContent = n; el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
+      if (ls[idx]) ls[idx].classList.add('out');
+      var vid = 'lf_c' + (n < 10 ? '0' + n : '' + n);
+      vo(vid, '', { noFallback: true, overlap: true });
+      if (n === 0) {
+        cdTimer = setTimeout(zero, 1500);
+        return;
+      }
+      idx++;
+      var nextTarget = t0 + idx * 1000;
+      cdTimer = setTimeout(beat, Math.max(50, nextTarget - performance.now()));
+    }
+    beat();
   }
   var liveResult = null;
   function zero() {
-    stage.classList.add('dark'); $('num').style.display = 'none'; sfx.boom(); padTo(0, .5);
+    stage.classList.add('dark'); $('num').style.display = 'none'; sfx.boom();
     if (mode === 'live' && SEASON && !seasonOn()) { try { liveResult = SEASON.start(); } catch (e) { liveResult = { success: false }; } }
-    setTimeout(function () { busy = false; show(5); revealStart(); }, 2200);
+    setTimeout(function () { busy = false; show(5); revealStart(); }, 1800);
   }
 
-  /* ---------------- act 5: reveal */
+  /* ---------------- act 5: reveal + Season 2 Song karaoke step */
   var rStep = 0;
+  var SONG_CUES = [
+    [0.0,  '🎵 Intro',   'Get ready to sing!'],
+    [4.8,  'Verse 1',    'Season one, we sailed so far,'],
+    [7.2,  'Verse 1',    'every light became a star.'],
+    [9.6,  'Verse 1',    'Hands up high and say it loud:'],
+    [12.0, 'Verse 1',    'Lantern Island, we are proud!'],
+    [14.4, '👏 Clap!',   'Clap your hands for Season Two!'],
+    [19.2, '🌟 Chorus',  'Light the lantern, light it bright,'],
+    [21.6, '🌟 Chorus',  'four classes shining in the night!'],
+    [24.0, '🌟 Chorus',  'Ten, nine, eight… a race brand new,'],
+    [26.4, '🌟 Chorus',  "Season Two, it's me and you!"],
+    [28.8, '🎵 Music',   'Here comes Verse 2!'],
+    [33.6, 'Verse 2',    'Read and write and speak and play,'],
+    [36.0, 'Verse 2',    'every lesson, every day.'],
+    [38.4, 'Verse 2',    'Help your team and try your best,'],
+    [40.8, 'Verse 2',    'step by step, we pass the test!'],
+    [43.2, '🌟 Chorus',  'Light the lantern, light it bright,'],
+    [45.6, '🌟 Chorus',  'four classes shining in the night!'],
+    [48.0, '🌟 Chorus',  'Ten, nine, eight… a race brand new,'],
+    [50.4, '🌟 Chorus',  "Season Two, it's me and you!"],
+    [52.8, '🌟 Big Finale!', 'Light the lantern, light it bright,'],
+    [55.2, '🌟 Big Finale!', 'four classes shining in the night!'],
+    [57.6, '🌟 Big Finale!', 'Ten, nine, eight… a race brand new,'],
+    [60.0, '🌟 Big Finale!', "Season Two, it's me and you!"],
+    [62.4, '🎉 Yay!',    'Happy Season 2, Lantern Island!']
+  ];
+  var songKaraoke = false, songRaf = 0, songStartT = 0;
+  function stopSong() {
+    if (songRaf) { cancelAnimationFrame(songRaf); songRaf = 0; }
+  }
+  function startSong(offsetSec) {
+    stopSong();
+    var track = songKaraoke ? 'lf_song_instrumental' : 'lf_song';
+    var off = offsetSec || 0;
+    music(track, false, { fade: 0.2, vol: 0.85, offset: off, restart: true }).then(function () {
+      songStartT = performance.now() - off * 1000;
+      (function tickSong() {
+        if (!$('songBox').classList.contains('on')) { songRaf = 0; return; }
+        var elap = (performance.now() - songStartT) / 1000;
+        var idx = 0;
+        for (var i = 0; i < SONG_CUES.length; i++) if (elap >= SONG_CUES[i][0]) idx = i;
+        $('songSec').textContent = SONG_CUES[idx][1];
+        $('songLine').textContent = SONG_CUES[idx][2];
+        $('songNext').textContent = SONG_CUES[idx + 1] ? SONG_CUES[idx + 1][2] : '';
+        if (elap < 68.5) songRaf = requestAnimationFrame(tickSong);
+        else { songRaf = 0; confetti(120); }
+      })();
+    });
+  }
+  $('songModeBtn').onclick = function () {
+    songKaraoke = !songKaraoke;
+    this.textContent = songKaraoke ? '🎵 With Guide Voice' : '🎤 Karaoke (No Voice)';
+    var elap = songStartT ? Math.min(66, Math.max(0, (performance.now() - songStartT) / 1000)) : 0;
+    startSong(elap);
+  };
+  $('songReplayBtn').onclick = function () { startSong(0); };
+
   function revealStart() {
-    stage.classList.remove('dark'); $('aurora').classList.add('on'); padTo(.05, 4); sfx.fanfare(); moteBoost = 80;
-    setTimeout(function () { $('s2title').classList.add('on'); say('Season 2!'); }, 900);
+    stage.classList.remove('dark'); $('aurora').classList.add('on'); moteBoost = 80;
+    music('lf_reveal_sting', false, { fade: 0.05, vol: 0.88, restart: true });
+    setTimeout(function () { $('s2title').classList.add('on'); vo('lf_011', 'Season 2! A new race. Everyone starts at zero.'); }, 900);
+    setTimeout(function () { if (cur === 5 && !$('songBox').classList.contains('on')) music('lf_theme_loop', true, { fade: 1.5 }); }, 4200);
+    preloadAudio(['audio/vo/lf_n1.mp3', 'audio/vo/lf_n2.mp3', 'audio/vo/lf_n3.mp3', 'audio/vo/lf_n4.mp3', 'audio/vo/lf_012.mp3', 'audio/vo/lf_013.mp3', 'audio/vo/lf_014.mp3', 'audio/vo/lf_015.mp3', 'audio/music/lf_song.mp3', 'audio/music/lf_song_instrumental.mp3']);
     var tiles = $('tiles'); tiles.innerHTML = new Array(30).join('.').split('.').map(function () { return '<i></i>'; }).join('');
     [].forEach.call(tiles.children, function (t, i) { setTimeout(function () { t.classList.add('on'); if (i % 3 === 0) sfx.chime(i); }, 1800 + i * 70); });
     $('news').innerHTML = NEWS.map(function (n) { return '<div class="ncard">' + (n.img ? '<img class="ic" alt="" src="' + esc(n.img) + '">' : '<div class="ic">' + n.ic + '</div>') + '<h3>' + esc(n.t) + '</h3><p>' + esc(n.s) + '</p></div>'; }).join('');
@@ -912,26 +1356,57 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   function revealNext() {
     var cards = $('news').children;
     if (rStep === 0) { $('s2title').style.top = '6%'; $('s2title').style.transform = 'scale(.6)'; }
-    if (rStep < cards.length) { cards[rStep].classList.add('on'); sfx.chime(rStep + 3); say(NEWS[rStep].t); rStep++; if (rStep === cards.length) $('next').textContent = 'Next ▶'; return; }
-    if (rStep === cards.length) { $('news').style.display = 'none'; $('s2title').style.display = 'none'; $('zero').classList.add('on'); sfx.fanfare(); confetti(120); rStep++; $('next').textContent = 'Mystery box ▶'; return; }
-    if (rStep === cards.length + 1) { $('zero').classList.remove('on'); $('box').classList.add('on'); rStep++; $('next').textContent = 'Finish ✓'; return; }
+    if (rStep < cards.length) {
+      cards[rStep].classList.add('on'); sfx.chime(rStep + 3);
+      vo('lf_n' + (rStep + 1), NEWS[rStep].t + '. ' + NEWS[rStep].s);
+      rStep++; if (rStep === cards.length) $('next').textContent = 'Next ▶';
+      return;
+    }
+    if (rStep === cards.length) {
+      $('news').style.display = 'none'; $('s2title').style.display = 'none'; $('zero').classList.add('on');
+      sfx.fanfare(); confetti(120); vo('lf_012', 'Everyone starts at zero. The race begins now!');
+      rStep++; $('next').textContent = 'Mystery box ▶'; return;
+    }
+    if (rStep === cards.length + 1) {
+      $('zero').classList.remove('on'); $('box').classList.add('on');
+      vo('lf_013', 'Tap the mystery box!');
+      rStep++; $('next').textContent = '🎵 Sing the song ▶'; return;
+    }
+    if (rStep === cards.length + 2) {
+      $('box').classList.remove('on'); $('songBox').classList.add('on');
+      note('Sing along! Tap Karaoke (No Voice) so the class sings alone.');
+      vo('lf_015', "Let's sing our Season 2 song!");
+      setTimeout(function () { if ($('songBox').classList.contains('on')) startSong(0); }, 1900);
+      rStep++; $('next').textContent = 'Finish ✓'; return;
+    }
+    stopSong();
     closeMe();
   }
   $('box').querySelector('img').onclick = function () {
     if ($('box').classList.contains('open')) return;
     $('box').classList.add('open'); sfx.fanfare(); confetti(200); moteBoost = 120;
     $('boxTxt').textContent = 'A surprise for everyone!';
+    vo('lf_014', 'A surprise for everyone!');
   };
 
   /* ---------------- chrome */
   function closeMe() {
-    try { speechSynthesis.cancel(); } catch (e) {}
+    clearTimeout(cdTimer); stopSong(); stopVo(); stopMusic(0.1); Walk3D.stop();
     try { if (window.parent && window.parent !== window) { window.parent.postMessage({ type: 'eaa:closeCeremony' }, '*'); return; } } catch (e) {}
     location.href = '../index.html';
   }
   $('close').onclick = function () { if (cur > 0 && cur < 5 && !confirm('Close the festival?')) return; closeMe(); };
   $('next').onclick = next;
-  $('mute').onclick = function () { muted = !muted; this.textContent = muted ? '🔇' : '🔊'; if (pad && AC) pad.gain.value = muted ? 0 : .035; if (muted) try { speechSynthesis.cancel(); } catch (e) {} };
+  $('mute').onclick = function () {
+    muted = !muted;
+    this.textContent = muted ? '🔇' : '🔊';
+    if (master && AC) {
+      var t = AC.currentTime;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setValueAtTime(muted ? 0 : 0.85, t);
+    }
+    if (muted) try { speechSynthesis.cancel(); } catch (e) {}
+  };
   $('full').onclick = function () {
     var d = document, el = d.documentElement;
     try { var pe = window.parent !== window && window.parent.document.getElementById('eaa-ceremony'); if (pe) el = pe, d = window.parent.document; } catch (e) {}
@@ -941,15 +1416,32 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     if (e.key === 'Escape') { $('close').click(); return; }
     if (cur > 0 && (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight')) { e.preventDefault(); next(); }
   });
-  addEventListener('resize', resize);
+  addEventListener('resize', function () { resize(); Walk3D.resize(); });
   // show() is called with the act number; act 3 lays out orbs once visible
   var _show = show; show = function (i) {
     _show(i);
+    if (i !== 2) Walk3D.stop();
+    if (i === 2) {
+      music('lf_walkout_loop', true, { fade: 1.5 });
+      preloadAudio(['audio/vo/lf_007.mp3', 'audio/vo/lf_008.mp3', 'audio/vo/lf_009.mp3']);
+    } else if (i === 3) {
+      music('lf_theme_loop', true, { fade: 1.5 });
+      vo('lf_007', 'Pour your light into the Great Lantern.');
+      setTimeout(function () { if (cur === 3) vo('lf_008', 'Drag your light into the lantern, or tap it.'); }, 2300);
+      preloadAudio([
+        'audio/music/lf_countdown.mp3', 'audio/vo/lf_010.mp3',
+        'audio/vo/lf_c10.mp3', 'audio/vo/lf_c09.mp3', 'audio/vo/lf_c08.mp3', 'audio/vo/lf_c07.mp3',
+        'audio/vo/lf_c06.mp3', 'audio/vo/lf_c05.mp3', 'audio/vo/lf_c04.mp3', 'audio/vo/lf_c03.mp3',
+        'audio/vo/lf_c02.mp3', 'audio/vo/lf_c01.mp3', 'audio/vo/lf_c00.mp3',
+        'audio/music/lf_reveal_sting.mp3', 'audio/vo/lf_011.mp3'
+      ]);
+    } else if (i === 4) {
+      vo('lf_010', 'Ready for Season 2? Count down with me from ten!');
+    }
     ['introVid', 'walkVid'].forEach(function (vidId) {
       var v = $(vidId);
       if (!v || v.tagName !== 'VIDEO') return;
       if ((i === 1 && vidId === 'introVid') || (i === 2 && vidId === 'walkVid')) {
-        // the intro plays once (dusk -> snow -> northern lights) and holds the last picture, so start it fresh each time step 1 opens
         if (vidId === 'introVid') try { v.currentTime = 0; } catch (e) {}
         v.play().catch(function () {});
       }
@@ -967,10 +1459,19 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       if (cur === (vidId === 'introVid' ? 1 : 2)) v.play().catch(function () {});
     });
   });
-  window.__festival = { kids: function () { return kids; }, show: show, next: next, walkNext: walkNext, act: function () { return cur; }, poured: function () { return poured; } };
+  window.__festival = {
+    kids: function () { return kids; },
+    show: show, next: next, walkNext: walkNext,
+    act: function () { return cur; },
+    poured: function () { return poured; },
+    walk3d: function () { return Walk3D.debug(); },
+    muted: function () { return muted; },
+    musicName: function () { return curMusicName; }
+  };
   if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname || '') && /^#preview=walk/.test(location.hash || '')) {
+    Walk3D.warm();
     kids = pupils(cls); order = kids.slice(); wI = order.length - 2; show(2); walkNext();
-    if (location.hash === '#preview=walk2') setTimeout(function () { walkNext(); }, 120);
+    if (location.hash === '#preview=walk2') setTimeout(function () { walkNext(); }, 180);
   }
 })();
 </script>
