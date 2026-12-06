@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Printable Exit Slips · Season 2 Lesson 2 (Unit 5)</title>
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', 'Nunito', 'Segoe UI', sans-serif; margin: 0; background: #FFF8E8; color: #2B1E12; }
+    .toolbar { padding: 12px 18px; background: #F3E2C0; border-bottom: 2px solid #C99A3B; display: flex; gap: 10px; align-items: center; }
+    .btn { padding: 8px 16px; border-radius: 10px; border: 1px solid #B57A1F; background: #F4B860; font-weight: 800; cursor: pointer; font-size: 14px; }
+    .sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; max-width: 900px; margin: 0 auto; }
+    .slip { background: #fff; border: 2px dashed #C99A3B; border-radius: 14px; padding: 14px 16px; page-break-inside: avoid; }
+    .slip-head { display: flex; justify-content: space-between; font-weight: 800; font-size: 14px; color: #177E7E; margin-bottom: 8px; }
+    .name-line { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+    .starter { background: #EDF9F9; border: 1.5px solid #177E7E; border-radius: 10px; padding: 8px 10px; font-weight: 800; font-size: 14px; margin-bottom: 10px; }
+    .wb { font-size: 12px; background: #FFF9EE; border: 1px solid #C99A3B; border-radius: 8px; padding: 6px 8px; margin-bottom: 12px; }
+    .line { border-bottom: 1.5px solid #2B1E12; height: 28px; margin-bottom: 10px; }
+    .checks { font-size: 12px; font-weight: 700; color: #126946; display: flex; gap: 10px; flex-wrap: wrap; }
+    .hw { margin-top: 8px; font-size: 11px; color: #6C5844; border-top: 1px solid #E7CE9F; padding-top: 6px; }
+    @media print { .toolbar { display: none; } body { background: #fff; } .sheet { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <b>4-Per-Page Printable Exit Slips · Lesson 2 (Unit 5)</b>
+    <button class="btn" onclick="render('g3')">G3 Ancient Egypt</button>
+    <button class="btn" onclick="render('g4')">G4 Wonderland Studio</button>
+    <button class="btn" onclick="window.print()">Print / Save PDF</button>
+  </div>
+  <div class="sheet" id="sheet"></div>
+  <script>
+    const CFG = {
+      g3: { title: 'G3 Ancient Egypt · Exit Sentence', starter: 'In Ancient Egypt, I saw a _______. It was _______!', bank: 'Word Bank: pharaoh · chariot · ancient · glasses · surprised · time capsule · objects · Cairo', hw: 'Lantern Floor (2 min): Practice pharaoh, chariot, ancient, time capsule!' },
+      g4: { title: 'G4 Wonderland Studio · Exit Sentence', starter: 'In the sound studio, we have to _______. The music sounds like _______!', bank: 'Word Bank: be quiet · listen · loud · sound · proud · thunder · rain · symphony', hw: 'Lantern Floor (2 min): Practice loud, sound, proud, shout & "have to"!' }
+    };
+    function render(grade) {
+      const c = CFG[grade] || CFG.g3;
+      document.getElementById('sheet').innerHTML = [1,2,3,4].map(() => `
+        <div class="slip">
+          <div class="slip-head"><span>${c.title}</span><span>+Writing XP</span></div>
+          <div class="name-line">Name: ________________________ &nbsp; Class: _____</div>
+          <div class="starter">${c.starter}</div>
+          <div class="wb"><b>${c.bank}</b></div>
+          <div class="line"></div><div class="line"></div>
+          <div class="checks"><span>☐ Capital letter</span><span>☐ Spaces</span><span>☐ Full stop ( . )</span></div>
+          <div class="hw">${c.hw}</div>
+        </div>
+      `).join('');
+    }
+    const q = new URLSearchParams(location.search).get('grade');
+    render(q === 'g4' ? 'g4' : 'g3');
+  </script>
+</body>
+</html>

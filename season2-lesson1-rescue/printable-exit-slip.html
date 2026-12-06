@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Printable Exit Slips · Season 2 Lesson 1</title>
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Nunito', 'Segoe UI', sans-serif; margin: 0; background: #FFF8E8; color: #3B2A1A; }
+    .toolbar { padding: 12px 18px; background: #F3E2C0; border-bottom: 3px solid #C99A3B; display: flex; gap: 10px; align-items: center; }
+    .btn { padding: 8px 16px; border-radius: 12px; border: 2px solid #B57A1F; background: #F4B860; font-weight: 900; cursor: pointer; font-size: 15px; }
+    .sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; max-width: 900px; margin: 0 auto; }
+    .slip { background: #fff; border: 3px dashed #C99A3B; border-radius: 18px; padding: 14px 16px; page-break-inside: avoid; }
+    .slip-head { display: flex; justify-content: space-between; font-weight: 900; font-size: 14px; color: #0F5257; margin-bottom: 8px; }
+    .name-line { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+    .starter { background: #EEFBFB; border: 2px solid #1F8A8A; border-radius: 10px; padding: 8px 10px; font-weight: 900; font-size: 15px; margin-bottom: 10px; }
+    .wb { font-size: 13px; background: #FFF8E8; border: 1.5px solid #C99A3B; border-radius: 8px; padding: 6px 8px; margin-bottom: 12px; }
+    .line { border-bottom: 2px solid #3B2A1A; height: 28px; margin-bottom: 10px; }
+    .checks { font-size: 12px; font-weight: 800; color: #135C41; display: flex; gap: 10px; flex-wrap: wrap; }
+    .hw { margin-top: 8px; font-size: 11px; color: #6A523B; border-top: 1px solid #E7CE9F; padding-top: 6px; }
+    @media print { .toolbar { display: none; } body { background: #fff; } .sheet { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <b>🖨️ 4-Per-Page Printable Exit Slips</b>
+    <button class="btn" onclick="render('g3')">💙 Grade 3 Slips</button>
+    <button class="btn" onclick="render('g4')">💛 Grade 4 Slips</button>
+    <button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+  </div>
+  <div class="sheet" id="sheet"></div>
+  <script>
+    const CFG = {
+      g3: {
+        title: '🏮 Grade 3 · Exit Sentence',
+        starter: 'Yesterday I went to the _________. I saw a _________!',
+        bank: 'Word Bank: museum · valuable · crown · painting · feast · thankful · Turkish',
+        hw: 'Lantern Floor Home Practice (2 min): Say & spell valuable, museum, thankful!'
+      },
+      g4: {
+        title: '🏮 Grade 4 · Exit Sentence',
+        starter: 'Yesterday I saw _________. It _________!',
+        bank: 'Word Bank: evergreen tree · protect · grew · chased · basketball hoop · puppy · nature',
+        hw: 'Lantern Floor Home Practice (2 min): Say & spell protect, evergreen, grew, chased!'
+      }
+    };
+    function render(grade) {
+      const c = CFG[grade] || CFG.g3;
+      document.getElementById('sheet').innerHTML = [1,2,3,4].map(() => `
+        <div class="slip">
+          <div class="slip-head"><span>${c.title}</span><span>✏️ +Writing XP</span></div>
+          <div class="name-line">Name: ________________________ &nbsp; Class: _____</div>
+          <div class="starter">${c.starter}</div>
+          <div class="wb"><b>${c.bank}</b></div>
+          <div class="line"></div>
+          <div class="line"></div>
+          <div class="checks"><span>☐ Capital letter</span><span>☐ Spaces</span><span>☐ Full stop ( . )</span></div>
+          <div class="hw">🏮 ${c.hw}</div>
+        </div>
+      `).join('');
+    }
+    const q = new URLSearchParams(location.search).get('grade');
+    render(q === 'g4' ? 'g4' : 'g3');
+  </script>
+</body>
+</html>

@@ -177,6 +177,46 @@
       grade: 4, unit: 5, icon: '🥁', tag: 'Unit 5 • Complete',
       desc: 'All 40 Grade 4 Unit 5 questions from Global Readings 3 (pp. 72–87).',
       questions: g4Vocab.concat(g4Foley, g4Beethoven)
+    },
+    {
+      id: 's2-g3-rescue',
+      title: 'G3 Season 2 • Ancient Egypt Exam Recovery',
+      grade: 3, unit: 5, icon: '🏺', tag: 'Season 2 • Exam Recovery',
+      desc: 'Missed December exam words & Question Words for 3A & 3B (valuable, thankful, museum, feast, Turkish, past tense).',
+      questions: [
+        q('Yesterday I ____ to the sunny museum.', 'went', 'go', 'going', '🏛️'),
+        q('The golden pharaoh crown was very ____.', 'valuable', 'sleepy', 'quiet', '👑'),
+        q('We shared a big ____ with our family and friends.', 'feast', 'pencil', 'rain', '🍲'),
+        q('I am ____ for my best friends and family.', 'thankful', 'angry', 'cold', '💛'),
+        q('I am from Türkiye. I am ____.', 'Turkish', 'museum', 'feast', '🎈'),
+        q('A ____ is a place where we see old art and treasures.', 'museum', 'forest', 'kitchen', '🖼️'),
+        q('"WHO went to the museum?" — WHO asks about a ____.', 'person', 'place', 'time', '🧑'),
+        q('"WHERE is the valuable crown?" — WHERE asks about a ____.', 'place', 'person', 'number', '🗺️'),
+        q('"WHEN did we have the feast?" — WHEN asks about a ____.', 'time', 'thing', 'place', '⏰'),
+        q('"WHAT HAPPENED yesterday?" asks about a ____.', 'past action', 'place', 'color', '⚡'),
+        q('Yesterday I ____ a valuable painting in the museum.', 'saw', 'see', 'seeing', '👀'),
+        q('Spell it right: A very special, worth-a-lot-of-gold crown is ____.', 'valuable', 'valuble', 'valubal', '✨')
+      ]
+    },
+    {
+      id: 's2-g4-rescue',
+      title: 'G4 Season 2 • Wonderland Exam Recovery',
+      grade: 4, unit: 5, icon: '🌲', tag: 'Season 2 • Exam Recovery',
+      desc: 'Missed December exam words & Question Words for 4A & 4B (protect, evergreen, grew, chased, hoop, past tense).',
+      questions: [
+        q('We must ____ our forest, rivers, and animals.', 'protect', 'chased', 'hoop', '🌍'),
+        q('An ____ tree stays green even in winter.', 'evergreen', 'sleepy', 'broken', '🌲'),
+        q('Past tense of GROW: Yesterday the tiny seed ____ tall!', 'grew', 'growed', 'growing', '🌻'),
+        q('Past tense of CHASE: The playful puppy ____ a blue butterfly.', 'chased', 'chase', 'chasing', '🐶'),
+        q('She threw the orange ball right through the basketball ____!', 'hoop', 'seed', 'book', '🏀'),
+        q('"WHO chased the butterfly?" — WHO asks about a ____.', 'person or animal', 'place', 'time', '🐾'),
+        q('"WHERE did the evergreen tree grow?" — WHERE asks about a ____.', 'place', 'person', 'time', '🗺️'),
+        q('"WHAT HAPPENED to the seed?" asks about a ____.', 'past action', 'place', 'number', '⚡'),
+        q('"WHEN did we visit the park?" — WHEN asks about a ____.', 'time', 'thing', 'place', '⏰'),
+        q('Yesterday I ____ to the sunny park and saw a tall tree.', 'went', 'go', 'going', '🌳'),
+        q('Spell it right: To keep nature and animals safe is to ____.', 'protect', 'proteck', 'protec', '🛡️'),
+        q('Spell it right: A tree that stays green all year is ____.', 'evergreen', 'evrgreen', 'evergren', '🍃')
+      ]
     }
   ];
 

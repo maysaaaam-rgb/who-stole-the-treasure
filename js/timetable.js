@@ -11,6 +11,10 @@
     // SEASON 2 — LANTERN FESTIVAL, FLOOR, MYSTERY & SHOW (Dec 2026)
     // =========================================================================
     { id: 's2-launch', icon: '🏮', title: 'Season 2 Launch Show · The Lantern Festival: Voyage, Star Walkouts, Great Lantern & Score Switch', route: 'season2/launch.html', g: 0, unit: 0, kind: 'lesson', order: 0, added: '2026-12-06' },
+    { id: 's2-g3-l1', icon: '🏺', title: 'Season 2 Lesson 1 (G3 Ancient Egypt) · Exam Recovery: Bowling 3D, Cannon 3D, Tug-of-War 3D & Exit Sentence', route: 'season2-lesson1-rescue/index.html?grade=g3', g: 3, unit: 5, kind: 'lesson', order: 0, added: '2026-12-06' },
+    { id: 's2-g3-l2', icon: '📖', title: 'Season 2 Lesson 2 (G3 Ancient Egypt) · The Time Book Adventure: Penalty 3D, Race 3D, Board 3D & Exit Sentence', route: 'season2-lesson2-adventure/index.html?grade=g3', g: 3, unit: 5, kind: 'lesson', order: 0, added: '2026-12-06' },
+    { id: 's2-g4-l1', icon: '🌲', title: 'Season 2 Lesson 1 (G4 Wonderland) · Exam Recovery: Bowling 3D, Cannon 3D, Tug-of-War 3D & Exit Sentence', route: 'season2-lesson1-rescue/index.html?grade=g4', g: 4, unit: 5, kind: 'lesson', order: 0, added: '2026-12-06' },
+    { id: 's2-g4-l2', icon: '🎬', title: 'Season 2 Lesson 2 (G4 Wonderland) · Make Some Noise Studio: Penalty 3D, Race 3D, Board 3D & Exit Sentence', route: 'season2-lesson2-adventure/index.html?grade=g4', g: 4, unit: 5, kind: 'lesson', order: 0, added: '2026-12-06' },
     { id: 's2-certs', icon: '🏅', title: 'Season 1 Certificates · Champions & Crew Printable A4 Awards', route: 'season2/certificates.html', g: 0, unit: 0, kind: 'printable', order: 0, added: '2026-12-06' },
     { id: 's2-floor', icon: '🏆', title: 'The Lantern Floor · Picture-Word Timed Duels & Class Champion Arena', route: 'season2/floor.html', g: 0, unit: 0, kind: 'game', order: 0, added: '2026-12-06' },
     { id: 's2-mystery', icon: '🔦', title: 'The Missing Light · 4-Class Weekly Mystery, Question Words & 5m Exit Sentence', route: 'season2/mystery.html', g: 0, unit: 0, kind: 'lesson', order: 0, added: '2026-12-06' },
@@ -193,6 +197,20 @@
         }
       });
       return { label: label, day: DAYS[wd], list: shipList, set: true };
+    }
+    // Season 2 Opening Day (Monday 7 Dec 2026): Launch Show + 2 ready 3D lessons per grade!
+    if (ymdKey === '2026-12-07') {
+      var isG4 = /4/.test(String(clsId || ''));
+      var s2List = isG4 ? [
+        { time: 'Open', icon: '🏮', title: 'Season 2 Launch Show · The Lantern Festival (Live Walkout!)', route: 'season2/launch.html', view: null },
+        { time: 'L1',   icon: '🌲', title: 'Lesson 1 (G4 Wonderland) · Exam Recovery (Bowling 3D + Cannon 3D + Tug-of-War 3D)', route: 'season2-lesson1-rescue/index.html?grade=g4', view: null },
+        { time: 'L2',   icon: '🎬', title: 'Lesson 2 (G4 Wonderland) · Make Some Noise Studio (Penalty 3D + Race 3D + Board 3D)', route: 'season2-lesson2-adventure/index.html?grade=g4', view: null }
+      ] : [
+        { time: 'Open', icon: '🏮', title: 'Season 2 Launch Show · The Lantern Festival (Live Walkout!)', route: 'season2/launch.html', view: null },
+        { time: 'L1',   icon: '🏺', title: 'Lesson 1 (G3 Ancient Egypt) · Exam Recovery (Bowling 3D + Cannon 3D + Tug-of-War 3D)', route: 'season2-lesson1-rescue/index.html?grade=g3', view: null },
+        { time: 'L2',   icon: '📖', title: 'Lesson 2 (G3 Ancient Egypt) · The Time Book Adventure (Penalty 3D + Race 3D + Board 3D)', route: 'season2-lesson2-adventure/index.html?grade=g3', view: null }
+      ];
+      return { label: label, day: DAYS[wd], list: s2List, set: true };
     }
     var calEvs = [];
     try {
