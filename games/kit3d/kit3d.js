@@ -12,6 +12,19 @@
   K.CAPTURE = Q.has('capture');
   K.DEMO = Q.has('demo') || K.CAPTURE;
   K.ROOT = '../../';
+  K.EMBEDDED = (function () { try { return root.self !== root.top; } catch (e) { return true; } })();
+
+  /* Smartboard & Lesson-Embed Auto-Ready: never block the 3D arena with a first-run How-to-Play modal
+     when embedded in a lesson or running with ?board=1 (the ? button still opens How-to-Play anytime). */
+  if ((K.EMBEDDED || Q.get('board') === '1') && Q.get('howto') !== '1') {
+    try {
+      ['bowling3d', 'penalty3d', 'tug3d', 'race3d', 'board3d', 'cannon3d', 'fling3d'].forEach(function (g) {
+        if (!localStorage.getItem('eaa_howto_' + g + '_v1')) {
+          localStorage.setItem('eaa_howto_' + g + '_v1', '1');
+        }
+      });
+    } catch (e) {}
+  }
 
   /* ---------- small helpers ---------- */
   K.clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
@@ -139,9 +152,9 @@
       if (K.CAPTURE) return +K.Q.get('pr') || 1;
       if (K.quality === 'ultra') return Math.min(2, root.devicePixelRatio || 1);
       var dpr = root.devicePixelRatio || 1;
-      var maxPr = K.MOBILE ? Math.min(1.35, dpr) : (K.LOW_GPU ? Math.min(1.5, dpr) : Math.min(2.0, dpr));
-      // Crisp QHD 2560x1440 (3.69M px) budget on 4K Smartboards (sharp text/edges, never 18.6M 6K overload!)
-      var maxPixels = K.quality === 'low' ? 1600000 : (K.MOBILE ? 1850000 : (K.LOW_GPU ? 3686400 : 4600000));
+      var maxPr = K.MOBILE ? Math.min(1.25, dpr) : (K.SMARTBOARD || K.quality === 'low' ? Math.min(1.25, dpr) : (K.LOW_GPU ? Math.min(1.4, dpr) : Math.min(2.0, dpr)));
+      // Crisp 60fps Smartboard budget (sharp text/edges, zero GPU overload on touch smartboards)
+      var maxPixels = K.quality === 'low' ? 1600000 : (K.MOBILE ? 1850000 : (K.SMARTBOARD ? 2304000 : (K.LOW_GPU ? 3686400 : 4600000)));
       var budgetPr = Math.sqrt(maxPixels / Math.max(1, w * h));
       return K.clamp(Math.min(maxPr, budgetPr) * K._dynScale, 0.65, 2.0);
     }
@@ -1984,8 +1997,8 @@
     var inHubOverlay = false;
     try { inHubOverlay = !!(window.parent && window.parent !== window && window.parent.ClassroomHub && typeof window.parent.ClassroomHub.closeOverlay === 'function'); } catch (e) {}
     var bk = K.el('button', 'ibtn', '✕'); bk.title = backTitle; bk.onclick = leaveGame;
-    tb.appendChild(grpBtn); tb.appendChild(scBtn); tb.appendChild(flBtn); tb.appendChild(exBtn); if (!K.CAPTURE && Q.has('fps')) tb.appendChild(K.qualityButton()); tb.appendChild(mu); tb.appendChild(fs); tb.appendChild(bk);
-    if ((is3dGame || Q.get('from') === 'gm' || fromIsl) && !Q.has('preview') && !inHubOverlay) {
+    tb.appendChild(grpBtn); tb.appendChild(scBtn); tb.appendChild(flBtn); tb.appendChild(exBtn); if (!K.CAPTURE && Q.has('fps')) tb.appendChild(K.qualityButton()); tb.appendChild(mu); tb.appendChild(fs); if (!K.EMBEDDED || inHubOverlay) tb.appendChild(bk);
+    if ((is3dGame || Q.get('from') === 'gm' || fromIsl) && !Q.has('preview') && !inHubOverlay && !K.EMBEDDED) {
       var gmPill = K.ui.add(K.el('a', 'gm-back-pill' + (fromIsl ? ' isl-pill' : ''), K.island ? K.island.backLabel() : '🎮 ← Games'));
       gmPill.href = backHref;
       gmPill.title = backTitle;
@@ -2813,9 +2826,25 @@
         cur.textContent = picks.join(' · ');
         return;
       }
-      if (pack && pack.title) {
-        var cnt = Array.isArray(pack.items) ? pack.items.length : 0;
-        cur.textContent = pack.title + (cnt ? ' · ' + cnt + ' Qs' : '');
+      var p = pack || (K._qs && K._qs.pack) || null;
+      if (p && (p.title || p.name)) {
+        var cnt = Array.isArray(p.items) ? p.items.length : (Array.isArray(p.questions) ? p.questions.length : 0);
+        cur.textContent = (p.title || p.name) + (cnt ? ' · ' + cnt + ' Qs' : '');
+        return;
+      }
+      var reqId = Q.get('set') || '';
+      if (reqId && root.GM && Array.isArray(root.GM.sets)) {
+        for (var si = 0; si < root.GM.sets.length; si++) {
+          var s = root.GM.sets[si];
+          if (s && s.id === reqId) {
+            var sc = Array.isArray(s.items) ? s.items.length : (Array.isArray(s.questions) ? s.questions.length : 0);
+            cur.textContent = (s.title || s.name || s.id) + (sc ? ' · ' + sc + ' Qs' : '');
+            return;
+          }
+        }
+      }
+      if (K._qs && Array.isArray(K._qs.rawItems) && K._qs.rawItems.length) {
+        cur.textContent = 'Classroom Set · ' + K._qs.rawItems.length + ' Qs';
       }
     }
 
@@ -2825,8 +2854,13 @@
       tog.classList.toggle('on', !drawer.hidden);
     };
 
+    syncLabel();
     K.qlib().then(function (QL) {
-      if (!QL || !K._qs) { holder.remove(); return; }
+      if (!QL || !K._qs) {
+        syncLabel();
+        if (cur.textContent === 'Loading question sets…') holder.remove();
+        return;
+      }
       try {
         var mo = new MutationObserver(function () { syncLabel(); });
         mo.observe(drawer, { childList: true, subtree: true });
@@ -2839,6 +2873,7 @@
         Promise.resolve(QL.current()).then(function (p) { if (p) syncLabel(p); }).catch(function () {});
       }
       setTimeout(function () { syncLabel(); }, 250);
+      setTimeout(function () { syncLabel(); }, 800);
     });
     if (K.gm && K.gm.optionsBar) K.gm.optionsBar(box);
     return holder;
