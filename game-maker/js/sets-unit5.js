@@ -217,6 +217,126 @@
         q('Spell it right: To keep nature and animals safe is to ____.', 'protect', 'proteck', 'protec', '🛡️'),
         q('Spell it right: A tree that stays green all year is ____.', 'evergreen', 'evrgreen', 'evergren', '🍃')
       ]
+    },
+    {
+      id: 's2-g3-makeup1',
+      title: 'G3 Make-Up 1 • Picture & Missing-Letter Rescue',
+      grade: 3, unit: 5, icon: '🪞', tag: 'Season 2 • Exam Make-Up 1',
+      desc: 'Grade 3 exam B1 pictures & B2 missing-vowel words (mirror, problem, harvest, classmate, memory, market, coins, time capsule).',
+      questions: [
+        q('You look in a ____ to see your own face.', 'mirror', 'museum', 'mountain', '🪞'),
+        q('Missing letters (pr _ bl _ m): Inventors solve a ____.', 'problem', 'present', 'picture', '💡'),
+        q('Missing letters (h _ rv _ st): Farmers pick apples at the autumn ____.', 'harvest', 'holiday', 'history', '🌾'),
+        q('Missing letters (cl _ ssm _ te): A friend in your classroom is your ____.', 'classmate', 'classroom', 'calendar', '🧑‍🤝‍🧑'),
+        q('Missing letters (m _ m _ ry): A happy photo saves a special ____.', 'memory', 'machine', 'morning', '📸'),
+        q('Mum buys fresh apples at the ____.', 'market', 'mirror', 'music', '🍎'),
+        q('Lucy paid for the apples with shiny ____.', 'coins', 'clouds', 'chairs', '🪙'),
+        q('People bury a ____ in the ground for the future.', 'time capsule', 'toy car', 'tea cup', '📦'),
+        q('Spell it right: pr _ bl _ m → ____.', 'problem', 'problim', 'prablem', '🔤'),
+        q('Spell it right: h _ rv _ st → ____.', 'harvest', 'harvist', 'hervest', '🔤'),
+        q('Spell it right: cl _ ssm _ te → ____.', 'classmate', 'clasmate', 'classmete', '🔤'),
+        q('Spell it right: m _ m _ ry → ____.', 'memory', 'memery', 'mamory', '🔤')
+      ]
+    },
+    {
+      id: 's2-g4-makeup1',
+      title: 'G4 Make-Up 1 • Picture & Missing-Letter Rescue',
+      grade: 4, unit: 5, icon: '⚡', tag: 'Season 2 • Exam Make-Up 1',
+      desc: 'Grade 4 exam A2/B1/B2 words & spelling (shelves, swallow, electric, survive, clean, sleepy, noise, rhythm, Germany, German).',
+      questions: [
+        q('In the library, the books sit neatly on the ____.', 'shelves', 'swallows', 'seasons', '📚'),
+        q('A ____ is a fast bird that flies south before winter.', 'swallow', 'squirrel', 'snowman', '🕊️'),
+        q('An ____ car uses a battery and makes no smoke.', 'electric', 'evergreen', 'excited', '🚗'),
+        q('Electric cars do not make dirty smoke — they are ____.', 'clean', 'cold', 'cloudy', '🌿'),
+        q('Some birds fly to warm places so they can ____ in winter.', 'survive', 'shout', 'score', '❄️'),
+        q('Missing letters (sl _ _ py): Yesterday Alice felt very ____.', 'sleepy', 'slippery', 'sunny', '😴'),
+        q('Missing letters (n _ _ se): A big drum makes a loud ____!', 'noise', 'nurse', 'nose', '🥁'),
+        q('Missing letters (rh _ thm): Clap your hands to the music ____!', 'rhythm', 'river', 'rabbit', '🎵'),
+        q('Missing letters (G _ rm _ ny): Berlin is in ____.', 'Germany', 'Garden', 'Grandma', '🇩🇪'),
+        q('I’m from Germany. I’m ____.', 'German', 'Germany', 'Japanese', '🌍'),
+        q('Spell it right: rh _ thm → ____.', 'rhythm', 'rythm', 'rhythim', '🔤'),
+        q('Spell it right: sl _ _ py & n _ _ se → ____.', 'sleepy and noise', 'sleapy and noyse', 'slippy and nose', '🔤')
+      ]
+    },
+    {
+      id: 's2-g3-makeup2',
+      title: 'G3 Make-Up 2 • Past Tense & 4-Chunk Sentence Order',
+      grade: 3, unit: 5, icon: '🧩', tag: 'Season 2 • Exam Make-Up 2',
+      desc: 'Grade 3 exam Part C grammar & Part D1 sentence order (went, stole, was missing, faster than, Thank you for).',
+      questions: [
+        q('Last week we ____ to the market.', 'went', 'go', 'goes', '🛒'),
+        q('Yesterday the thief ____ the money!', 'stole', 'steal', 'steals', '🕵️'),
+        q('My new machine is ____ than your machine.', 'faster', 'fast', 'fastest', '⚙️'),
+        q('Yesterday the valuable painting ____ missing.', 'was', 'is', 'are', '🖼️'),
+        q('Thank you ____ the lovely present!', 'for', 'at', 'in', '🎁'),
+        q('Put in order: money / stole / The thief / the', 'The thief stole the money.', 'The money stole the thief.', 'Stole the thief the money.', '🧩'),
+        q('Put in order: at the market / apples / Mum / buys', 'Mum buys apples at the market.', 'Apples buys Mum at the market.', 'At the market buys Mum apples.', '🍎'),
+        q('Put in order: for / We are / the food / thankful', 'We are thankful for the food.', 'We are the food thankful for.', 'Thankful we are the food for.', '💛'),
+        q('Put in order: went / Last summer / to the sea / we', 'Last summer we went to the sea.', 'We last summer to the sea went.', 'Went we to the sea last summer.', '🏖️'),
+        q('Last Saturday Lucy ____ for apples with coins.', 'paid', 'pay', 'paying', '🪙'),
+        q('"Where are you from?" → "I am ____ Türkiye. I am Turkish."', 'from', 'for', 'at', '🇹🇷'),
+        q('Every full sentence starts with a ____ and ends with a full stop.', 'capital letter', 'small letter', 'comma', '✏️')
+      ]
+    },
+    {
+      id: 's2-g4-makeup2',
+      title: 'G4 Make-Up 2 • Past Tense, "so" vs "but" & Sentence Order',
+      grade: 4, unit: 5, icon: '🔗', tag: 'Season 2 • Exam Make-Up 2',
+      desc: 'Grade 4 exam Part C grammar & Part D1 sentence order (was sleepy, cold so water changed, louder/bigger than, fell down).',
+      questions: [
+        q('Yesterday Alice ____ very sleepy under the tree.', 'was', 'is', 'are', '😴'),
+        q('It was very cold, ____ the water changed to ice.', 'so', 'but', 'or', '🧊'),
+        q('Look up! The swallow is ____ in the sky right now.', 'flying', 'fly', 'flew', '🕊️'),
+        q('A big drum is ____ than a small bell.', 'louder', 'loud', 'loudest', '🥁'),
+        q('A polar bear is ____ than an Arctic fox.', 'bigger', 'big', 'biggest', '🐻‍❄️'),
+        q('Put in order: kind / is / Our coach', 'Our coach is kind.', 'Kind is our coach.', 'Our is kind coach.', '🏀'),
+        q('Put in order: Germany / from / I’m', 'I’m from Germany.', 'Germany from I’m.', 'From I’m Germany.', '🇩🇪'),
+        q('Put in order: quiet / The library / is', 'The library is quiet.', 'Quiet the library is.', 'The is quiet library.', '📚'),
+        q('Put in order: fell / down the hole / Alice', 'Alice fell down the hole.', 'Fell Alice down the hole.', 'Down the hole Alice fell.', '🕳️'),
+        q('Kenji is from Japan. He is ____.', 'Japanese', 'Japan', 'German', '🇯🇵'),
+        q('Bears sleep in winter ____ they can survive the cold.', 'so', 'but', 'than', '❄️'),
+        q('Yesterday the puppy ____ the rabbit across the grass.', 'chased', 'chase', 'chasing', '🐇')
+      ]
+    },
+    {
+      id: 's2-g3-makeup3',
+      title: 'G3 Make-Up 3 • 3-Point Answers & Missing Painting Story',
+      grade: 3, unit: 5, icon: '✍️', tag: 'Season 2 • Exam Make-Up 3',
+      desc: 'Grade 3 exam Part D2 full-sentence Q&A & Part F 3-sentence picture story.',
+      questions: [
+        q('3-Point Answer: "What did you see yesterday?"', 'Yesterday I saw a valuable painting.', 'Painting.', 'Yes, I did.', '🖼️'),
+        q('3-Point Answer: "What is your favourite subject?"', 'My favourite subject is Music.', 'Music.', 'At school.', '🎵'),
+        q('3-Point Answer: "What does your machine do?"', 'My machine cleans my room.', 'Clean.', 'In my bag.', '🤖'),
+        q('When a question asks "What DID you SEE?", change SEE to ____!', 'saw', 'sees', 'seeing', '⏳'),
+        q('Picture Story Line 1 — "What is it?"', 'It is a valuable painting.', 'In the museum.', 'Eight years old.', '1️⃣'),
+        q('Picture Story Line 2 — "Where was it?"', 'It was in the museum.', 'It is a apple.', 'My favourite subject.', '2️⃣'),
+        q('Picture Story Line 3 — "What happened to it?"', 'Yesterday it was missing!', 'Blue and gold.', 'On my desk.', '3️⃣'),
+        q('How many points does a FULL sentence earn on Part D2?', '3 points!', '1 point', '0 points', '⭐'),
+        q('3-Point Answer: "Where did Lucy go on Saturday?"', 'She went to the market and the museum.', 'Market.', 'Coins.', '🏛️'),
+        q('3-Point Answer: "When is your birthday?"', 'My birthday is in summer.', 'Summer.', 'Cake.', '🎂'),
+        q('3-Point Answer: "Where are you from?"', 'I am from Türkiye. I am Turkish.', 'Türkiye.', 'Yes.', '🇹🇷'),
+        q('Before you finish writing, check: Capital letter, spaces, and ____!', 'full stop ( . )', 'question mark', 'no spaces', '✅')
+      ]
+    },
+    {
+      id: 's2-g4-makeup3',
+      title: 'G4 Make-Up 3 • 3-Point Answers & Basketball Court Story',
+      grade: 4, unit: 5, icon: '🏀', tag: 'Season 2 • Exam Make-Up 3',
+      desc: 'Grade 4 exam Part D2 full-sentence Q&A & Part F 3-sentence picture story.',
+      questions: [
+        q('3-Point Answer: "What does a coach do?"', 'A coach helps and teaches the team.', 'Basketball.', 'At the court.', '🏀'),
+        q('3-Point Answer: "What happened to the ice?"', 'The ice melted and changed to water.', 'Winter.', 'Very cold.', '🧊'),
+        q('3-Point Answer: "Where are you from?"', 'I’m from Türkiye. I’m Turkish.', 'Turkish.', 'Nine years old.', '🇹🇷'),
+        q('"WHAT HAPPENED" always asks for a ____ — never copy a random line!', 'past action (melted / fell / grew)', 'country name', 'person’s age', '⚡'),
+        q('Picture Story Line 1 — "What is it?"', 'It is a sunny basketball court.', 'Running fast.', 'In winter.', '1️⃣'),
+        q('Picture Story Line 2 — "Who is playing?"', 'Two teams are playing basketball.', 'A loud drum.', 'Germany.', '2️⃣'),
+        q('Picture Story Line 3 — "What can they do?"', 'They can run fast and score in the hoop!', 'Shelves in the library.', 'Very sleepy.', '3️⃣'),
+        q('How many points does a FULL sentence earn on Part D2?', '3 points!', '1 point', '0 points', '⭐'),
+        q('3-Point Answer: "What instrument does Kenji play?"', 'Kenji plays a loud drum in a band.', 'Drum.', 'Japan.', '🥁'),
+        q('3-Point Answer: "Why do bears hibernate in winter?"', 'They hibernate so they can survive the winter.', 'Winter.', 'Forest.', '🐻'),
+        q('3-Point Answer: "Where do Foley artists work?"', 'Foley artists work in a quiet sound studio.', 'Studio.', 'Loud.', '🎙️'),
+        q('Before you finish writing, check: Capital letter, spaces, and ____!', 'full stop ( . )', 'no capital', 'Turkish word', '✅')
+      ]
     }
   ];
 

@@ -134,14 +134,14 @@
     'games-collection': 'games/posters/doors.webp',
     'time-train': 'games/posters/time-train.webp',
     'treasure-planet-3d': 'games/posters/planet3d.webp',
-    'sprint-race-3d': 'games/posters/race3d.jpg',
-    'monster-cannon-3d': 'games/posters/cannon3d.jpg',
-    'penalty-shootout-3d': 'games/posters/penalty3d.jpg',
+    'sprint-race-3d': 'games/posters/race3d.jpg?v=20261207p',
+    'monster-cannon-3d': 'games/posters/cannon3d.jpg?v=20261207p',
+    'penalty-shootout-3d': 'games/posters/penalty3d.jpg?v=20261207p',
     'bomb-or-bonus-3d': 'games/posters/bomb3d.jpg',
     'keep-or-give-3d': 'games/posters/keepgive.webp',
-    'tug-of-war-3d': 'games/posters/tug3d.jpg',
-    'bowling-3d': 'games/posters/bowling3d.jpg',
-    'board-game-3d': 'games/posters/board3d.jpg',
+    'tug-of-war-3d': 'games/posters/tug3d.jpg?v=20261207p',
+    'bowling-3d': 'games/posters/bowling3d.jpg?v=20261207p',
+    'board-game-3d': 'games/posters/board3d.jpg?v=20261207p',
     'practice-island': 'island/art/bg_island.webp',
     'practice-island-world': 'island/art/bg_plaza.webp',
     'magic-book': 'magic-book/g3_cover.png',
@@ -309,11 +309,18 @@
     quest: 'QUEST'
   };
 
+  /* Retired worlds per docs/PLATFORM_REPLAN.md §3 (files kept on disk, hidden from menus & shelf) */
+  var RETIRED_SHELF_IDS = {
+    'treasure-planet-3d': 1,
+    'practice-island': 1,
+    'practice-island-world': 1
+  };
+
   function shelfList() {
     var LC = root.LibraryCurate;
     // ONLY true games (g.type === 'game') appear in the Games section!
     var all = (root.GAMES_DATA || []).filter(function (g) {
-      return isPureGame(g) && g.route && g.status !== 'hidden' && g.status !== 'archived' && (!LC || (shelf.showHidden ? LC.isHidden(g.id) : !LC.isHidden(g.id)));
+      return isPureGame(g) && g.route && !RETIRED_SHELF_IDS[g.id] && g.status !== 'hidden' && g.status !== 'archived' && (!LC || (shelf.showHidden ? LC.isHidden(g.id) : !LC.isHidden(g.id)));
     });
     var gr = shelf.grade == null ? (activeGrade() || 0) : shelf.grade;
     return all.filter(function (g) {
@@ -336,10 +343,10 @@
   function spotlightHtml(gr) {
     if (shelf.q || shelf.curate) return '';
     var ids = gr === 4
-      ? ['gamemaker-g4', 'treasure-planet-3d', 'bomb-or-bonus-3d']
+      ? ['gamemaker-g4', 'penalty-shootout-3d', 'bomb-or-bonus-3d']
       : gr === 3
-      ? ['gamemaker-g3', 'treasure-planet-3d', 'sprint-race-3d']
-      : ['gamemaker-g3', 'games-collection', 'treasure-planet-3d'];
+      ? ['gamemaker-g3', 'monster-cannon-3d', 'sprint-race-3d']
+      : ['gamemaker-g3', 'monster-cannon-3d', 'tug-of-war-3d'];
     var all = root.GAMES_DATA || [], picks = [];
     ids.forEach(function (id) {
       var found = all.filter(function (g) { return g && g.id === id; })[0];

@@ -178,17 +178,28 @@
     if (startGateModel) {
       var sg = startGateModel.clone(true);
       sg.rotation.set(0, 0, 0);
+      sg.updateMatrixWorld(true);
       var box3 = new T3.Box3().setFromObject(sg), sz = box3.getSize(V(0, 0, 0));
-      if (sz.x > sz.z) sg.rotation.y = Math.PI / 2;
-      var span = Math.max(sz.x, sz.z) || 6;
-      sg.scale.multiplyScalar((trackW + 1.5) / span);
-      sg.position.set(-4.2, 0, 0);
+      if (sz.x > sz.z) {
+        sg.rotation.y = Math.PI / 2;
+        sg.updateMatrixWorld(true);
+        box3.setFromObject(sg);
+        sz = box3.getSize(V(0, 0, 0));
+      }
+      var spanZ = Math.max(sz.z, 2);
+      var kW = (trackW + 1.2) / spanZ;
+      var kH = Math.min(kW, 4.35 / Math.max(sz.y, 1));
+      sg.scale.multiply(V(kH, kH, kW));
+      sg.updateMatrixWorld(true);
+      box3.setFromObject(sg);
+      var ctr = box3.getCenter(V(0, 0, 0));
+      sg.position.set(-2.6 - ctr.x, -box3.min.y, -ctr.z);
       propGroup.add(sg);
     }
     if (flagpoleModel) {
-      [10, 22].forEach(function (fx) {
+      [9, 21].forEach(function (fx) {
         var fp = flagpoleModel.clone(true);
-        fp.position.set(fx, 0, trackW / 2 + 1.6);
+        fp.position.set(fx, 0, -trackW / 2 - 1.7);
         propGroup.add(fp);
       });
     }
@@ -310,6 +321,11 @@
     var standG = new T3.Group();
     scene.add(standG);
     var cols = [0xff5fa2, 0x4f9dff, 0xffb320, 0x2fc58a, 0x9b7bff, 0xfff4e6];
+    var skins = [0xffdfc4, 0xf1c39b, 0xc98d63, 0x8d5a3b];
+    var bodyGeo = new T3.CapsuleGeometry(.18, .28, 4, 8);
+    var headGeo = new T3.SphereGeometry(.16, 10, 8);
+    var capGeo = new T3.SphereGeometry(.168, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.54);
+    var armGeo = new T3.CapsuleGeometry(.052, .18, 4, 6);
     for (var bx = 2; bx <= 26; bx += 8) {
       for (var r = 0; r < 3; r++) {
         var step = new T3.Mesh(new T3.BoxGeometry(7.2, .5 * (r + 1), .9), K.mat(r % 2 ? 0xd8ecff : 0xeaf4ff));
@@ -319,14 +335,21 @@
         standG.add(step);
         for (var k = -3; k <= 3; k++) {
           var sp = new T3.Group();
-          sp.position.set(bx + 2 + k * .95, .5 * (r + 1) + .25, -trackW / 2 - 4.2 - r * .95);
-          var c = cols[Math.abs(k + r + bx) % cols.length];
-          var body = new T3.Mesh(new T3.CylinderGeometry(.18, .22, .55, 8), K.mat(c));
-          var head = new T3.Mesh(new T3.SphereGeometry(.18, 8, 8), K.mat(0xffdfc4));
-          head.position.y = .42;
-          sp.add(body);
-          sp.add(head);
-          sp.userData = { y0: sp.position.y, ph: rnd(0, 6.28), x: sp.position.x };
+          sp.position.set(bx + 2 + k * .95, .5 * (r + 1) + .26, -trackW / 2 - 4.2 - r * .95);
+          var cIdx = Math.abs(k + r + bx);
+          var c = cols[cIdx % cols.length];
+          var bodyMat = new T3.MeshStandardMaterial({ color: c, roughness: .58 });
+          var body = new T3.Mesh(bodyGeo, bodyMat);
+          var head = new T3.Mesh(headGeo, new T3.MeshStandardMaterial({ color: skins[cIdx % skins.length], roughness: .62 }));
+          head.position.y = .40;
+          var cap = new T3.Mesh(capGeo, new T3.MeshStandardMaterial({ color: cols[(cIdx + 2) % cols.length], roughness: .48 }));
+          cap.position.y = .42;
+          var armL = new T3.Mesh(armGeo, bodyMat);
+          armL.position.set(-.22, .16, 0); armL.rotation.z = .55;
+          var armR = new T3.Mesh(armGeo, bodyMat);
+          armR.position.set(.22, .16, 0); armR.rotation.z = -.55;
+          sp.add(body, head, cap, armL, armR);
+          sp.userData = { y0: sp.position.y, ph: rnd(0, 6.28), x: sp.position.x, armL: armL, armR: armR };
           standG.add(sp);
           crowdSpecs.push(sp);
         }
@@ -415,6 +438,11 @@
       var wave = Math.max(0, Math.sin(t * 3.8 - sp.userData.x * .35)) * (.08 + crowdHype * .18);
       var amp = .03 + crowdHype * .16;
       sp.position.y = sp.userData.y0 + wave + Math.abs(Math.sin(t * (3 + crowdHype * 5) + sp.userData.ph)) * amp;
+      if (sp.userData.armL) {
+        var ca = 0.45 + (wave + crowdHype) * 1.4 + Math.sin(t * 6.5 + sp.userData.ph) * 0.22;
+        sp.userData.armL.rotation.z = ca;
+        sp.userData.armR.rotation.z = -ca;
+      }
     });
     tapeHalves.forEach(function (h) {
       if (!h.visible) return;
@@ -431,23 +459,28 @@
   }
   function camFor(mode, who) {
     K.cam.follow = null;
-    setFov(/question|follow|stumble|photofinish|start/.test(mode) ? 34 : 38);
+    var isPortrait = (K.camera.aspect || 1.5) < 0.9;
+    setFov(/question|follow|stumble|photofinish|start/.test(mode) ? (isPortrait ? 43 : 34) : (isPortrait ? 45 : 38));
     if (mode === 'orbit') {
       K.cam.follow = function () {
-        var a = K.now * 0.25;
-        K.cam.tPos.set(4.6 + Math.sin(a) * 1.1, 2.55 + Math.cos(a * 0.7) * 0.16, 6.8 + Math.cos(a) * 0.65);
-        K.cam.tLook.set(2.2, 0.75, -0.65);
+        var a = K.now * 0.22;
+        K.cam.tPos.set(5.4 + Math.sin(a) * 1.0, 2.95 + Math.cos(a * 0.7) * 0.14, 7.2 + Math.cos(a) * 0.55);
+        K.cam.tLook.set(1.6, 0.26, -0.35);
       };
       K.cam.k = 2.0;
     } else if (mode === 'intro') {
       K.cam.set(V(TRACK + 2.5, 4.4, 7.6), V(TRACK - 4, 1.05, 0), true);
-      K.after(.1, function () { K.cam.set(V(3.8, 2.2, 6.2), V(0.8, 0.95, 0)); });
+      K.after(.08, function () { K.cam.set(V(3.8, 2.2, 6.2), V(0.8, 0.95, 0), 3.4); });
     } else if (mode === 'start') {
-      K.cam.set(V(4.2, 1.85, 5.6), V(0.6, 0.92, 0), 2.8);
+      K.cam.set(V(4.2, 1.85, 5.6), V(0.6, 0.92, 0), 3.2);
     } else if (mode === 'question') {
       // Child-eye front-3/4 broadcast angle: active runner & rivals fill upper 68% cleanly above bottom-30% .qcard
       var rx = who ? who.x : 0, rz = who ? who.z : 0;
-      K.cam.set(V(rx + 4.8, 1.62, rz + 4.85), V(rx + 0.6, 0.68, rz * 0.45), 2.8);
+      if (isPortrait) {
+        K.cam.set(V(rx + 5.8, 2.05, rz * 0.35 + 5.4), V(rx + 0.4, 0.45, rz * 0.25), 2.8);
+      } else {
+        K.cam.set(V(rx + 4.8, 1.68, rz + 4.85), V(rx + 0.6, 0.62, rz * 0.45), 2.8);
+      }
     } else if (mode === 'follow' && who) {
       // Low dynamic broadcast chase camera tracking the sprinting runner!
       setFov(who.isBoost ? 36 : 34);
@@ -583,7 +616,7 @@
     holder.add(kid.root);
     if (GQC && GQC.Atmosphere) GQC.Atmosphere.addBlobShadow(holder, 0.78, { y: 0.012, opacity: 0.28 });
 
-    var ring = new T3.Mesh(new T3.RingGeometry(.45, .62, 32), new T3.MeshBasicMaterial({ color: team.hex }));
+    var ring = new T3.Mesh(new T3.RingGeometry(.44, .56, 32), new T3.MeshBasicMaterial({ color: team.hex, transparent: true, opacity: .48 }));
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = .02;
     holder.add(ring);
@@ -617,7 +650,7 @@
           else if (s === 'run') kid.playClip('SprintRun', { speed: 1.35 * r.pace, fade: 0.12 });
           else if (s === 'cheer') kid.playClip('TugWin', { speed: 1.0 * r.pace, fade: 0.14 });
           else if (s === 'stumble' || s === 'sad') kid.playClip('HandsHead', { speed: 1.0 * r.pace, fade: 0.12 });
-          else if (s === 'ready' || s === 'idle') kid.playClip('SoccerReady', { speed: 0.95 * r.pace, fade: 0.16 });
+          else if (s === 'ready') kid.playClip('SprintSet', { speed: 1.0 * r.pace, fade: 0.16 });
           else kid.setState(s);
         } else {
           kid.setState(s);
@@ -634,7 +667,10 @@
     };
     K.onFrame(function (dt, t) {
       kid.update(dt * r.pace);
-      if (r.lab) r.lab.visible = /title|ready|start/.test(game.phase);
+      if (r.lab) r.lab.visible = /ready|start/.test(game.phase);
+      if (r.ring && game.phase !== 'end') {
+        r.ring.visible = !(/turn|question|boost|run/.test(game.phase) && r === runners[activeIdx]);
+      }
       if (r.runDist > 0) {
         var step = Math.min(r.runDist, r.speed * dt);
         r.x += step;
@@ -668,7 +704,7 @@
           holder.position.y = .12;
           holder.rotation.z = 0;
           kid.speed = 1;
-          kid.setState(r.finished ? 'cheer' : 'idle');
+          r.setState(r.finished ? 'cheer' : 'idle');
           var done = r.onDone;
           r.onDone = null;
           if (done) done();
@@ -823,20 +859,20 @@
     setPhase('intro');
     camFor('intro');
     K.sfx('whoosh');
-    K.after(1.6, function () {
+    K.after(.85, function () {
       camFor('start');
       setPhase('ready');
       runners.forEach(function (r) { r.setState('ready'); });
       var n = 3;
       (function count() {
         if (n > 0) {
-          K.ui.big(String(n), .65);
+          K.ui.big(String(n), .44);
           K.sfx('countdown');
           n--;
-          K.after(.7, count);
+          K.after(.48, count);
           return;
         }
-        K.ui.big('🏁 GO!', .8);
+        K.ui.big('🏁 GO!', .65);
         K.sfx('go');
         crowdHype = 1;
         K.cam.shake(.28);
@@ -844,7 +880,7 @@
         runners.forEach(function (r) { r.finished = false; r.sprint(1.2 + Math.random() * .2, null, true); });
         startOffset = Math.floor(Math.random() * runners.length);
         roundStep = 0;
-        K.after(1.5, function () {
+        K.after(.95, function () {
           crowdHype = .15;
           activeIdx = startOffset;
           nextTurn();
@@ -1167,7 +1203,7 @@
 
   /* ---------------- boot ---------------- */
   var loading = K.ui.add(K.el('div', 'loading', '<span>Getting the track ready…</span>'));
-  var worldP = IN_WORLD ? K.World.load({ zone: 'race' }).catch(function (e) { console.warn('world', e); K.world.ground(0x72cf7a); return null; }) : Promise.resolve(null);
+  var worldP = IN_WORLD ? K.World.load({ zone: 'race', clear: true, skip: ['goal', 'scoreboard', 'school', 'cottage', 'castle'] }).catch(function (e) { console.warn('world', e); K.world.ground(0x72cf7a); return null; }) : Promise.resolve(null);
   var sgP = K.tryGLB('models/race-start-gate.glb').then(function (g) { return g ? K.fitModel(g.scene, 6.2) : null; });
   var fpP = K.tryGLB('models/team-flagpole.glb').then(function (g) { return g ? K.fitModel(g.scene, 4.0) : null; });
   var trP = K.tryGLB('models/trophy.glb').then(function (g) { return g ? K.fitModel(g.scene, 1.35) : null; });
@@ -1193,10 +1229,10 @@
       K.loadAnimClips(K.ROOT + 'assets/3d/characters/kid-tug-anims.glb').catch(function () { return []; })
     ]).then(function (clipSets) {
       var allClips = (clipSets[0] || []).concat(clipSets[1] || []);
-      allRunners.forEach(function (r, idx) {
+      allRunners.forEach(function (r) {
         if (r && r.kid && r.kid.attachClips) {
           r.kid.attachClips(allClips);
-          r.kid.playClip('SoccerReady', { startPhase: (idx * 0.27) % 1 });
+          r.setState('idle');
         }
       });
     });

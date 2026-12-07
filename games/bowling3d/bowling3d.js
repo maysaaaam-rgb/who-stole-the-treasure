@@ -229,41 +229,27 @@
       lanes.push({ i: i, x: x, group: g, team: t, pins: [], hoodMat: hoodMat });
     }
 
-    // Grand arch over the bowling green
+    // Flanking golden trophies on sunny pedestals + unobstructed Tripo Bowling Alley Clubhouse!
     var w = nTeams * (LANE_W + GAP) + 1.8;
     [-1, 1].forEach(function (s) {
-      var post = new T3.Mesh(new T3.CylinderGeometry(.2, .22, 4.6, 14), K.mat(0xffffff));
-      post.position.set(s * w / 2, 2.3, PIT_Z - 1.4);
-      post.castShadow = true;
-      arenaGroup.add(post);
-
-      // Golden trophy on pedestal flanking the green
       var ped = new T3.Mesh(new T3.CylinderGeometry(.55, .65, .9, 18), K.mat(0xfff8ec));
-      ped.position.set(s * (w / 2 + 1.35), .45, PIT_Z - .8);
+      ped.position.set(s * (w / 2 + 1.15), .45, PIT_Z - .8);
       ped.castShadow = true;
       arenaGroup.add(ped);
       if (trophyModel) {
         var tr = trophyModel.clone(true);
-        tr.position.set(s * (w / 2 + 1.35), .92, PIT_Z - .8);
+        tr.position.set(s * (w / 2 + 1.15), .92, PIT_Z - .8);
         tr.rotation.y = -s * .35;
         arenaGroup.add(tr);
       }
     });
-    var beam = new T3.Mesh(new T3.BoxGeometry(w + .8, .95, .45), K.mat(0xff5fa2));
-    beam.position.set(0, 4.6, PIT_Z - 1.4);
-    beam.castShadow = true;
-    arenaGroup.add(beam);
-    var sign = K.label('🎳 BOWLING GREEN', '#ff5fa2', 560);
-    sign.scale.multiplyScalar(1.12);
-    sign.position.set(0, 5.75, PIT_Z - 1.4);
-    arenaGroup.add(sign);
 
-    // Real Tripo Bowling Alley Clubhouse behind the arch
+    // Real Tripo Bowling Alley Clubhouse crowning the pin decks (no blocking box beam!)
     if (alleyModel) {
       var bh = alleyModel.clone(true);
-      bh.position.set(0, 0, PIT_Z - 6.8);
+      bh.position.set(0, 0, PIT_Z - 4.35);
       arenaGroup.add(bh);
-      if (GQC && GQC.Atmosphere) GQC.Atmosphere.addBlobShadow(bh, 4.6, { y: 0.02, opacity: 0.25 });
+      if (GQC && GQC.Atmosphere) GQC.Atmosphere.addBlobShadow(bh, 4.8, { y: 0.02, opacity: 0.25 });
     }
 
     // Perimeter festive boardwalk lantern posts & fluttering pennants framing the deck
@@ -707,24 +693,30 @@
   }
   function shot(name, lane) {
     K.cam.follow = null;
-    setFov(/ask|aim|roll|pins/.test(name) ? 34 : 38);
+    var isPortrait = (K.camera.aspect || 1.5) < 0.9;
+    setFov(/ask|aim|roll|pins/.test(name) ? (isPortrait ? 46 : 34) : (isPortrait ? 48 : 38));
     if (name === 'title') {
       K.cam.follow = function () {
-        var sway = nTeams >= 4 ? 1.0 : 1.8;
+        var sway = nTeams >= 4 ? 0.9 : 1.5;
         var a = Math.sin(K.now * .18) * sway;
-        var zBack = nTeams >= 4 ? FOUL_Z + 12.8 : (nTeams === 3 ? FOUL_Z + 10.8 : FOUL_Z + 8.8);
-        var yCam = nTeams >= 4 ? 6.2 : (nTeams === 3 ? 5.4 : 4.8);
+        var zBack = (nTeams >= 4 ? FOUL_Z + 12.2 : (nTeams === 3 ? FOUL_Z + 10.6 : FOUL_Z + 8.8)) + (isPortrait ? 3.5 : 0);
+        var yCam = (nTeams >= 4 ? 5.9 : (nTeams === 3 ? 5.2 : 4.7)) + (isPortrait ? 1.1 : 0);
         K.cam.tPos.set(a, yCam, zBack);
-        K.cam.tLook.set(0, .85, -1.6);
+        K.cam.tLook.set(0, isPortrait ? -0.45 : .12, -2.4);
       };
       K.cam.k = 1.5;
     }
     if (name === 'ask') {
       // Closer broadcast alley view: active bowler, maple lanes & sparkling pins clearly above bottom-30% .qcard!
-      var zAsk = nTeams >= 4 ? FOUL_Z + 8.4 : FOUL_Z + 6.4;
-      var yAsk = nTeams >= 4 ? 4.4 : 3.9;
-      var xFocus = nTeams >= 4 ? lane.x * 0.42 : lane.x * 0.65;
-      K.cam.set(V(xFocus, yAsk, zAsk), V(xFocus, -0.35, -3.5), 2.5);
+      if (isPortrait) {
+        var xP = lane ? lane.x * 0.28 : 0;
+        K.cam.set(V(xP, 5.1, FOUL_Z + 9.4), V(xP, -1.15, -3.6), 2.5);
+      } else {
+        var zAsk = nTeams >= 4 ? FOUL_Z + 8.2 : FOUL_Z + 6.4;
+        var yAsk = nTeams >= 4 ? 4.35 : 3.9;
+        var xFocus = nTeams >= 4 ? lane.x * 0.42 : lane.x * 0.65;
+        K.cam.set(V(xFocus, yAsk, zAsk), V(xFocus, -0.35, -3.5), 2.5);
+      }
     }
     if (name === 'aim') K.cam.set(V(lane.x, 2.35, FOUL_Z + 4.85), V(lane.x, .38, -3.0), 2.8);
     if (name === 'roll') {
@@ -844,8 +836,7 @@
     var box = K.ui.add(K.el('div', 'endbox'));
     box.innerHTML =
       '<img class="logo" src="art/logo.png" alt="Bowling 3D" onerror="this.remove()">' +
-      '<div class="say" style="--c:#ff5fa2;font-size:1.45rem">🎳 Answer right, lock your aim &amp; power, and knock down the pins!</div>' +
-      '<div class="say" id="bw-sub-rules" style="--c:#4f9dff">' + ROUNDS + ' rounds · every pin = 1 point · STRIKE = +5 bonus!</div>';
+      '<div class="say" id="bw-sub-rules" style="--c:#ff5fa2">🎳 Lock your aim &amp; power! Every pin = 1 pt · ⚡ STRIKE = +5 bonus (' + ROUNDS + ' rounds)</div>';
 
     // Interactive Teams (2..4) and Rounds (2..5) selector row
     var setup = K.el('div', 'bw-setup');
@@ -1193,8 +1184,8 @@
 
   /* ---------------- boot ---------------- */
   var loading = K.ui.add(K.el('div', 'loading', '<span>Polishing the lanes…</span>'));
-  var worldP = IN_WORLD ? K.World.load({ zone: 'bowl', clear: true }).catch(function (e) { console.warn('world', e); K.world.ground(0x8fdc7a); return null; }) : Promise.resolve(null);
-  var alleyP = K.tryGLB('models/bowling-alley.glb').then(function (g) { return g ? K.fitModel(g.scene, 8.5) : null; });
+  var worldP = IN_WORLD ? K.World.load({ zone: 'bowl', clear: true, clearPad: 8.5, skip: ['goal', 'bleachers', 'scoreboard', 'school', 'cottage', 'castle'] }).catch(function (e) { console.warn('world', e); K.world.ground(0x8fdc7a); return null; }) : Promise.resolve(null);
+  var alleyP = K.tryGLB('models/bowling-alley.glb').then(function (g) { return g ? K.fitModel(g.scene, 9.6) : null; });
   var trophyP = K.tryGLB('models/trophy.glb').then(function (g) { return g ? K.fitModel(g.scene, 1.35) : null; });
 
   Promise.all([worldP, alleyP, trophyP].concat(K.TEAMS.map(function (t, i) { return K.makeCharacter(t, { kidsOnly: true, kid: i % 2 === 0 ? 'boy' : 'girl', kidHeight: 1.38 }); }))).then(function (res) {

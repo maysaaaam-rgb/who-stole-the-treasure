@@ -176,14 +176,34 @@
     addShadow(yarnBasketGroup, 1.5, 1.5, 0.3);
     arena.add(yarnBasketGroup);
 
-    // 3D Wooden Doghouse Prop (Dog's Yard, right behind Dog — scaled 1.35x!)
-    doghouseGroup.position.set(9.6, YARD_Y, -0.4);
-    var dhBody = new T3.Mesh(new T3.BoxGeometry(1.85, 1.45, 1.75), mStd(0xf3cf8a, 0.72));
-    dhBody.position.y = 0.72; dhBody.castShadow = dhBody.receiveShadow = true; doghouseGroup.add(dhBody);
-    var dhRoof = new T3.Mesh(new T3.ConeGeometry(1.58, 0.95, 4), mStd(0xe63946, 0.55));
-    dhRoof.rotation.y = Math.PI / 4; dhRoof.position.y = 1.92; dhRoof.castShadow = true; doghouseGroup.add(dhRoof);
-    var dhDoor = new T3.Mesh(new T3.BoxGeometry(0.68, 0.92, 0.14), mStd(0x2b1d40, 0.9));
-    dhDoor.position.set(0, 0.46, 0.84); doghouseGroup.add(dhDoor);
+    // 3D Cozy Sculpted Doghouse Prop (Dog's Yard, right behind Dog — gable eaves + cream trim + gold bone plaque!)
+    doghouseGroup.position.set(9.6, YARD_Y, -0.35);
+    doghouseGroup.rotation.y = -0.18;
+    var dhBase = new T3.Mesh(new T3.BoxGeometry(2.05, 0.16, 1.95), mStd(0x8c5222, 0.8));
+    dhBase.position.y = 0.08; dhBase.receiveShadow = true; doghouseGroup.add(dhBase);
+    var dhBody = new T3.Mesh(new T3.BoxGeometry(1.82, 1.36, 1.72), mStd(0xfff1d6, 0.68));
+    dhBody.position.y = 0.82; dhBody.castShadow = dhBody.receiveShadow = true; doghouseGroup.add(dhBody);
+    var dhGable = new T3.Mesh(new T3.ConeGeometry(1.32, 0.72, 4), mStd(0xfff1d6, 0.68));
+    dhGable.rotation.y = Math.PI / 4; dhGable.scale.set(0.98, 1, 0.92); dhGable.position.y = 1.84; doghouseGroup.add(dhGable);
+    [-1, 1].forEach(function (rs) {
+      var slope = new T3.Mesh(new T3.BoxGeometry(1.36, 0.14, 2.02), mStd(0xe63946, 0.48));
+      slope.position.set(rs * 0.54, 1.78, 0);
+      slope.rotation.z = -rs * 0.56;
+      slope.castShadow = true;
+      doghouseGroup.add(slope);
+      var trim = new T3.Mesh(new T3.BoxGeometry(1.38, 0.07, 0.08), mStd(0xffffff, 0.4));
+      trim.position.set(rs * 0.54, 1.77, 1.01);
+      trim.rotation.z = -rs * 0.56;
+      doghouseGroup.add(trim);
+    });
+    var dhRidge = new T3.Mesh(new T3.CylinderGeometry(0.09, 0.09, 2.04, 10), mStd(0xc92a37, 0.48));
+    dhRidge.rotation.x = Math.PI / 2; dhRidge.position.y = 2.15; doghouseGroup.add(dhRidge);
+    var dhDoor = new T3.Mesh(new T3.BoxGeometry(0.68, 0.82, 0.14), mStd(0x3a2418, 0.9));
+    dhDoor.position.set(0, 0.49, 0.84); doghouseGroup.add(dhDoor);
+    var dhArch = new T3.Mesh(new T3.CylinderGeometry(0.34, 0.34, 0.14, 14), mStd(0x3a2418, 0.9));
+    dhArch.rotation.x = Math.PI / 2; dhArch.position.set(0, 0.90, 0.84); doghouseGroup.add(dhArch);
+    var dhPlaque = new T3.Mesh(new T3.BoxGeometry(0.66, 0.20, 0.08), mStd(0xffd43b, 0.35));
+    dhPlaque.position.set(0, 1.38, 0.88); doghouseGroup.add(dhPlaque);
     addShadow(doghouseGroup, 2.2, 2.2, 0.32);
     arena.add(doghouseGroup);
 
@@ -194,11 +214,17 @@
       var band = new T3.Mesh(new T3.CylinderGeometry(0.33, 0.33, 0.11, 14), mStd(0x2b1d40, 0.5));
       band.rotation.z = Math.PI / 2; band.position.x = sx; waspGroup.add(band);
     });
+    var stinger = new T3.Mesh(new T3.ConeGeometry(0.08, 0.24, 8), mStd(0x2b1d40, 0.4));
+    stinger.rotation.z = -Math.PI / 2; stinger.position.x = 0.54; waspGroup.add(stinger);
     [-0.16, 0.16].forEach(function (ez) {
-      var eye = new T3.Mesh(new T3.SphereGeometry(0.09, 10, 10), mStd(0xffffff, 0.2));
-      eye.position.set(-0.36, 0.10, ez); waspGroup.add(eye);
-      var pup = new T3.Mesh(new T3.SphereGeometry(0.045, 8, 8), mStd(0x2b1d40, 0.2));
-      pup.position.set(-0.43, 0.10, ez); waspGroup.add(pup);
+      var eye = new T3.Mesh(new T3.SphereGeometry(0.10, 10, 10), mStd(0xffffff, 0.15));
+      eye.position.set(-0.36, 0.11, ez); waspGroup.add(eye);
+      var pup = new T3.Mesh(new T3.SphereGeometry(0.052, 8, 8), mStd(0x2b1d40, 0.12));
+      pup.position.set(-0.44, 0.11, ez); waspGroup.add(pup);
+      var spec = new T3.Mesh(new T3.SphereGeometry(0.02, 6, 6), new T3.MeshBasicMaterial({ color: 0xffffff }));
+      spec.position.set(-0.48, 0.135, ez + 0.015); waspGroup.add(spec);
+      var ant = new T3.Mesh(new T3.CylinderGeometry(0.016, 0.02, 0.24, 6), mStd(0x2b1d40, 0.5));
+      ant.position.set(-0.34, 0.34, ez * 0.75); ant.rotation.z = 0.35; waspGroup.add(ant);
     });
     [-1, 1].forEach(function (side) {
       var wing = new T3.Mesh(
@@ -213,12 +239,21 @@
     waspGroup.position.set(0, 4.75, 0);
     arena.add(waspGroup);
 
-    // 3D High-Altitude Spinning Golden Star Coin (+15 Bonus!)
+    // 3D High-Altitude Spinning 5-Point Golden Star (+15 Bonus!)
+    var starSh = new T3.Shape();
+    for (var sti = 0; sti < 10; sti++) {
+      var sr = sti % 2 === 0 ? 0.56 : 0.25;
+      var sa = (sti / 10) * Math.PI * 2 - Math.PI / 2;
+      if (sti === 0) starSh.moveTo(Math.cos(sa) * sr, -Math.sin(sa) * sr);
+      else starSh.lineTo(Math.cos(sa) * sr, -Math.sin(sa) * sr);
+    }
+    starSh.closePath();
+    var starExtrude = new T3.ExtrudeGeometry(starSh, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.045, bevelSize: 0.04, bevelSegments: 2 });
+    starExtrude.center();
     bonusStarMesh = new T3.Mesh(
-      new T3.CylinderGeometry(0.56, 0.56, 0.16, 20),
-      new T3.MeshStandardMaterial({ color: 0xffd43b, emissive: 0xff9f1c, emissiveIntensity: 0.28, roughness: 0.22, metalness: 0.55 })
+      starExtrude,
+      new T3.MeshStandardMaterial({ color: 0xffd43b, emissive: 0xff9f1c, emissiveIntensity: 0.34, roughness: 0.22, metalness: 0.38 })
     );
-    bonusStarMesh.rotation.x = Math.PI / 2;
     bonusStarMesh.position.set(0, 6.25, 0);
     bonusStarMesh.castShadow = true;
     arena.add(bonusStarMesh);
@@ -238,23 +273,12 @@
         arena.add(m);
       }, undefined, function () {});
     }
-    placeGLB('assets/3d/home/harbour-house.glb', -11.4, YARD_Y, -5.2, 4.8, 0.42);
-    placeGLB('assets/3d/home/harbour-house.glb',  11.4, YARD_Y, -5.2, 4.8, -0.42);
+    placeGLB('assets/3d/home/harbour-house.glb', -13.6, YARD_Y, -6.1, 4.8, 0.46);
+    placeGLB('assets/3d/home/harbour-house.glb',  13.6, YARD_Y, -6.1, 4.8, -0.46);
     placeGLB('assets/3d/home/flower-garden.glb',  -5.6, YARD_Y, -4.6, 1.35, 0.1);
     placeGLB('assets/3d/home/flower-garden.glb',   5.6, YARD_Y, -4.6, 1.35, -0.1);
     placeGLB('assets/3d/home/team-flagpole.glb',  -10.2, YARD_Y, 3.6, 4.4, 0.3);
     placeGLB('assets/3d/home/team-flagpole.glb',   10.2, YARD_Y, 3.6, 4.4, -0.3);
-
-    // Swaying stylized park trees along the back ridge
-    [[-14.5, -3.5], [-8.0, -7.8], [0, -8.5], [8.0, -7.8], [14.5, -3.5]].forEach(function (tp, idx) {
-      var tree = new T3.Group();
-      var trunk = new T3.Mesh(new T3.CylinderGeometry(0.24, 0.36, 2.2, 10), mStd(0x8c5828, 0.85));
-      trunk.position.y = 1.1; trunk.castShadow = true; tree.add(trunk);
-      var crown = new T3.Mesh(new T3.DodecahedronGeometry(1.45, 1), mStd(idx % 2 ? 0x5ab040 : 0x6eb84c, 0.72));
-      crown.position.y = 2.85; crown.scale.set(1.1, 0.95, 1.1); crown.castShadow = true; tree.add(crown);
-      tree.position.set(tp[0], YARD_Y, tp[1]);
-      arena.add(tree);
-    });
   })();
 
   /* ---------------- Stylized 3D Cat (Left) & 3D Dog (Right) + 3D Team Monsters ---------------- */
@@ -276,15 +300,40 @@
     belly.position.set(isCat ? 0.28 : -0.28, 0.78, 0);
     root.add(belly);
 
-    // Collar in team color
+    // Collar in team color + gold medal tag
+    var fDir = isCat ? 1 : -1;
     var collar = new T3.Mesh(new T3.TorusGeometry(0.48, 0.08, 10, 20), mStd(teamColorHex, 0.35));
     collar.rotation.x = Math.PI / 2;
     collar.position.y = 1.38;
     root.add(collar);
+    var medal = new T3.Mesh(new T3.CylinderGeometry(0.11, 0.11, 0.04, 14), mStd(0xffd43b, 0.25, 0.35));
+    medal.rotation.z = Math.PI / 2;
+    medal.position.set(fDir * 0.52, 1.28, 0);
+    root.add(medal);
+
+    // Articulated throwing & balancing arms with cream paws!
+    var armPivots = [];
+    [-0.58, 0.58].forEach(function (az) {
+      var piv = new T3.Group();
+      piv.position.set(fDir * 0.12, 1.24, az);
+      var upper = new T3.Mesh(new T3.CapsuleGeometry(0.13, 0.32, 6, 10), mStd(mainCol, 0.52));
+      upper.position.set(fDir * 0.16, -0.18, 0);
+      upper.rotation.z = fDir * 0.48;
+      upper.castShadow = true;
+      piv.add(upper);
+      var paw = new T3.Mesh(new T3.SphereGeometry(0.16, 12, 10), mStd(bellyCol, 0.55));
+      paw.position.set(fDir * 0.30, -0.34, 0);
+      paw.castShadow = true;
+      piv.add(paw);
+      root.add(piv);
+      armPivots.push(piv);
+    });
 
     // Expressive Head Group (tracks target / wobbles when dizzy!)
     var head = new T3.Group();
     head.position.set(0, 1.88, 0);
+    // Slight 14-degree turn toward camera (+Z) so kids see both expressive eyes & whiskers clearly!
+    head.rotation.y = isCat ? -0.22 : 0.22;
     root.add(head);
 
     var skull = new T3.Mesh(new T3.SphereGeometry(0.62, 22, 18), mStd(mainCol, 0.48));
@@ -292,41 +341,73 @@
     skull.castShadow = true;
     head.add(skull);
 
-    // Snout / cheeks
+    // Snout / plump cheeks
     var snout = new T3.Mesh(new T3.SphereGeometry(0.28, 14, 12), mStd(bellyCol, 0.55));
-    snout.scale.set(1.1, 0.78, 1.15);
-    snout.position.set(isCat ? 0.46 : -0.46, -0.10, 0);
+    snout.scale.set(1.12, 0.80, 1.22);
+    snout.position.set(fDir * 0.46, -0.10, 0);
     head.add(snout);
 
-    var nose = new T3.Mesh(new T3.SphereGeometry(0.11, 10, 10), mStd(isCat ? 0xff5fa2 : 0x2b1d40, 0.25));
-    nose.position.set(isCat ? 0.68 : -0.68, -0.02, 0);
+    var nose = new T3.Mesh(new T3.SphereGeometry(0.11, 10, 10), mStd(isCat ? 0xff5fa2 : 0x2b1d40, 0.22));
+    nose.position.set(fDir * 0.68, -0.02, 0);
     head.add(nose);
 
-    // Big glossy cartoon eyes
+    if (isCat) {
+      // Cute 3D Cat Whiskers
+      [-1, 1].forEach(function (ws) {
+        [-0.06, 0.05].forEach(function (wy, wi) {
+          var wh = new T3.Mesh(new T3.CylinderGeometry(0.012, 0.012, 0.42, 6), mStd(0xfffdf8, 0.3));
+          wh.rotation.x = Math.PI / 2;
+          wh.rotation.z = ws * (0.14 + wi * 0.12);
+          wh.position.set(0.52, -0.08 + wy, ws * 0.34);
+          head.add(wh);
+        });
+      });
+    } else {
+      // Happy puppy tongue peek
+      var tongue = new T3.Mesh(new T3.SphereGeometry(0.095, 10, 8), mStd(0xff6f91, 0.35));
+      tongue.scale.set(1.1, 0.45, 0.85);
+      tongue.position.set(-0.58, -0.24, 0.04);
+      head.add(tongue);
+    }
+
+    // Big glossy cartoon eyes with iris + specular catchlights + blink group!
+    var eyesGrp = new T3.Group();
+    eyesGrp.position.set(fDir * 0.48, 0.15, 0);
+    head.add(eyesGrp);
     [-0.22, 0.22].forEach(function (ez) {
-      var ew = new T3.Mesh(new T3.SphereGeometry(0.14, 12, 12), mStd(0xffffff, 0.15));
-      ew.position.set(isCat ? 0.48 : -0.48, 0.14, ez);
-      head.add(ew);
-      var ep = new T3.Mesh(new T3.SphereGeometry(0.08, 10, 10), mStd(0x2b1d40, 0.1));
-      ep.position.set(isCat ? 0.58 : -0.58, 0.14, ez);
-      head.add(ep);
+      var ew = new T3.Mesh(new T3.SphereGeometry(0.145, 14, 12), mStd(0xffffff, 0.12));
+      ew.position.set(0, 0, ez);
+      eyesGrp.add(ew);
+      var ep = new T3.Mesh(new T3.SphereGeometry(0.086, 10, 10), mStd(0x2b1d40, 0.08));
+      ep.position.set(fDir * 0.095, 0, ez);
+      eyesGrp.add(ep);
+      var catch1 = new T3.Mesh(new T3.SphereGeometry(0.032, 8, 8), new T3.MeshBasicMaterial({ color: 0xffffff }));
+      catch1.position.set(fDir * 0.155, 0.038, ez + 0.032);
+      eyesGrp.add(catch1);
     });
 
-    // Ears (pointed triangles for Cat, floppy rounded ears for Dog)
+    // Ears (pointed triangles with pink inner ears for Cat, floppy animated ears for Dog)
+    var ears = [];
     [-0.36, 0.36].forEach(function (ez) {
       if (isCat) {
-        var ear = new T3.Mesh(new T3.ConeGeometry(0.22, 0.48, 12), mStd(earCol, 0.5));
-        ear.position.set(-0.04, 0.56, ez);
+        var ear = new T3.Mesh(new T3.ConeGeometry(0.23, 0.50, 12), mStd(earCol, 0.5));
+        ear.position.set(-0.04, 0.57, ez);
         ear.rotation.x = ez > 0 ? 0.24 : -0.24;
         ear.castShadow = true;
         head.add(ear);
+        var inEar = new T3.Mesh(new T3.ConeGeometry(0.13, 0.32, 10), mStd(0xff9ebb, 0.5));
+        inEar.position.set(0.05, 0.54, ez);
+        inEar.rotation.x = ez > 0 ? 0.24 : -0.24;
+        head.add(inEar);
+        ears.push(ear);
       } else {
         var dear = new T3.Mesh(new T3.SphereGeometry(0.24, 12, 12), mStd(earCol, 0.55));
         dear.scale.set(0.65, 1.55, 0.75);
-        dear.position.set(0.10, 0.12, ez * 1.45);
-        dear.rotation.x = ez > 0 ? 0.22 : -0.22;
+        dear.position.set(0.08, 0.12, ez * 1.45);
+        dear.rotation.x = ez > 0 ? 0.24 : -0.24;
         dear.castShadow = true;
         head.add(dear);
+        ears.push(dear);
       }
     });
 
@@ -368,7 +449,11 @@
 
     addShadow(root, 1.8, 1.8, 0.32);
     arena.add(root);
-    return { root: root, head: head, tail: tail, dizzyRing: dizzyRing, ring: ring, x: isCat ? BASE_CAT_X : BASE_DOG_X, dizzyUntil: 0, state: 'idle' };
+    return {
+      root: root, head: head, eyesGrp: eyesGrp, armPivots: armPivots, ears: ears,
+      tail: tail, dizzyRing: dizzyRing, ring: ring,
+      x: isCat ? BASE_CAT_X : BASE_DOG_X, dizzyUntil: 0, throwKick: 0, state: 'idle'
+    };
   }
 
   var fighters = [
@@ -378,17 +463,17 @@
   fighters[0].root.position.set(BASE_CAT_X, YARD_Y, 0);
   fighters[1].root.position.set(BASE_DOG_X, YARD_Y, 0);
 
-  // Real 3D Team Monsters & 3D Class Kids cheering alongside Cat & Dog!
+  // Real 3D Team Monsters & 3D Class Kids cheering clearly beside Cat & Dog!
   var coaches = [null, null];
   function loadCoaches() {
     if (!K.makeCharacter) return Promise.resolve();
     var ps = [0, 1].map(function (idx) {
-      return K.makeCharacter(TEAMS[idx], { monHeight: 1.35, kidHeight: 1.48 }).then(function (ch) {
+      return K.makeCharacter(TEAMS[idx], { monHeight: 1.32, kidHeight: 1.46 }).then(function (ch) {
         if (!ch || !ch.root) return;
         var h = new T3.Group();
         h.add(ch.root);
-        h.position.set(idx === 0 ? -8.4 : 8.4, YARD_Y, -2.2);
-        h.rotation.y = idx === 0 ? 0.55 : -0.55;
+        h.position.set(idx === 0 ? -4.45 : 4.45, YARD_Y, -2.35);
+        h.rotation.y = idx === 0 ? 0.28 : -0.28;
         addShadow(h, 1.1, 1.1, 0.28);
         arena.add(h);
         ch.holder = h;
@@ -480,12 +565,19 @@
 
   function shot(name, side) {
     K.cam.follow = null;
-    if (name === 'title')    K.cam.set(V(0, 5.2, 18.5), V(0, 2.2, 0), 3.5);
-    if (name === 'wide')     K.cam.set(V(0, 5.4, 17.6), V(0, 2.35, 0), 4.0);
-    if (name === 'question') K.cam.set(V(0, 6.2, 18.8), V(0, 1.35, 0), 4.5); // Frames live 3D arena cleanly above .qcard!
-    if (name === 'aim')      K.cam.set(V(side === 0 ? -0.55 : 0.55, 5.35, 18.6), V(0, 2.35, 0), 4.8);
-    if (name === 'impact')   K.cam.set(V(side === 0 ? -4.2 : 4.2, 3.8, 10.6), V(fighters[side].x, 1.8, 0), 6.5);
-    if (name === 'end')      K.cam.set(V(0, 4.2, 12.8), V(0, 2.0, 0), 3.6);
+    var isPortrait = (K.camera.aspect || 1.5) < 0.9;
+    var wantFov = isPortrait ? 50 : 36;
+    if (K.camera.fov !== wantFov) {
+      K.camera.fov = wantFov;
+      K.camera.updateProjectionMatrix();
+    }
+    var zScale = isPortrait ? 1.38 : 1.0;
+    if (name === 'title')    K.cam.set(V(0, isPortrait ? 6.2 : 5.3, 18.8 * zScale), V(0, isPortrait ? 0.5 : 1.15, 0), 3.5);
+    if (name === 'wide')     K.cam.set(V(0, 5.4, 17.6 * zScale), V(0, 2.35, 0), 4.0);
+    if (name === 'question') K.cam.set(V(0, isPortrait ? 6.8 : 6.0, 18.8 * zScale), V(0, isPortrait ? 0.45 : 1.05, 0), 4.5); // Frames live 3D arena cleanly above .qcard!
+    if (name === 'aim')      K.cam.set(V(side === 0 ? -0.55 : 0.55, 5.35, 18.6 * zScale), V(0, 2.25, 0), 4.8);
+    if (name === 'impact')   K.cam.set(V(side === 0 ? -4.2 : 4.2, 3.8, 10.6 * zScale), V(fighters[side].x, 1.8, 0), 6.5);
+    if (name === 'end')      K.cam.set(V(0, 4.2, 12.8 * zScale), V(0, 2.0, 0), 3.6);
   }
 
   function resetTurnEnv() {
@@ -619,6 +711,7 @@
       GQC.Juice.spawnBurst(scene, orig, 'dust', 10);
       if (overcharged) GQC.Juice.popupScore('⚠️ OVERCHARGE SLIP!', orig.clone().add(V(0, 1.0, 0)), K.camera, '#ff5fa2', 1.05);
     }
+    fighters[turn].throwKick = 1.0;
     K.sfx('whoosh');
 
     projs.forEach(function (p) { arena.remove(p.mesh); });
@@ -874,15 +967,42 @@
     if (waspCooldown > 0) waspCooldown = Math.max(0, waspCooldown - dt);
 
     if (bonusStarMesh && bonusStarMesh.visible) {
-      bonusStarMesh.rotation.z = t * 2.2;
+      bonusStarMesh.rotation.y = t * 2.4;
       bonusStarMesh.position.y = 6.25 + Math.sin(t * 2.8) * 0.18;
     }
 
-    // 3. Animate Cat & Dog idle bob, tail wag & dizzy star ring
+    // 3. Animate 3D Team Monster Coaches + Cat & Dog idle bob, blink, arm wind-up & dizzy star ring
+    if (coaches[0]) coaches[0].update(dt);
+    if (coaches[1]) coaches[1].update(dt);
     fighters.forEach(function (f, i) {
-      f.tail.rotation.x = Math.sin(t * (i === 1 ? 8 : 3.2)) * 0.35;
+      var sgn = i === 0 ? 1 : -1;
+      f.tail.rotation.x = Math.sin(t * (i === 1 ? 8.2 : 3.2)) * 0.36;
       f.root.position.y = YARD_Y + Math.abs(Math.sin(t * 2.4 + i)) * 0.06;
       f.ring.visible = (i === turn && (phase === 'aim' || phase === 'question'));
+      if (f.eyesGrp) {
+        var bCycle = (t + i * 1.7) % 3.4;
+        f.eyesGrp.scale.y = bCycle < 0.12 ? Math.max(0.12, Math.abs(bCycle - 0.06) / 0.06) : 1;
+      }
+      if (f.throwKick > 0) f.throwKick = Math.max(0, f.throwKick - dt * 3.8);
+      if (f.armPivots && f.armPivots.length === 2) {
+        var armSwing = Math.sin(t * 2.8 + i) * 0.14;
+        if (phase === 'aim' && i === turn) {
+          var windUp = 0.55 + aim.power * 1.25;
+          f.armPivots[1].rotation.z = -sgn * windUp;
+          f.armPivots[0].rotation.z = sgn * 0.35;
+        } else if (f.throwKick > 0) {
+          f.armPivots[1].rotation.z = sgn * f.throwKick * 1.35;
+          f.armPivots[0].rotation.z = -sgn * f.throwKick * 0.35;
+        } else {
+          f.armPivots[0].rotation.z = armSwing;
+          f.armPivots[1].rotation.z = -armSwing;
+        }
+      }
+      if (i === 1 && f.ears && f.ears.length === 2) {
+        var flap = Math.sin(t * 4.2) * 0.08;
+        f.ears[0].rotation.x = -0.24 - flap;
+        f.ears[1].rotation.x = 0.24 + flap;
+      }
       var dizzy = t < f.dizzyUntil;
       f.dizzyRing.visible = dizzy;
       if (dizzy) {
@@ -1091,6 +1211,15 @@
     }
   });
 
+  function addHelpTopButton() {
+    var top = document.querySelector('.topbtns');
+    if (!top || top.querySelector('.fl-help-ibtn')) return;
+    var hb = K.el('button', 'ibtn fl-help-ibtn', '❓');
+    hb.title = 'How to Play';
+    hb.onclick = function () { openHowTo(); };
+    top.insertBefore(hb, top.firstChild);
+  }
+
   /* ---------------- Title Screen & End Podium (Full kit3d Core Rules!) ---------------- */
   function finishMatch() {
     phase = 'end';
@@ -1109,6 +1238,7 @@
 
     K.ui.clear();
     K.ui.topButtons();
+    addHelpTopButton();
     var box = K.ui.add(K.el('div', 'endbox'));
     box.innerHTML =
       '<div class="say" style="--c:' + win.c + ';font-size:1.55rem">🏆 ' + win.name + ' Wins Backyard Fling 3D!</div>' +
@@ -1138,13 +1268,7 @@
   function startGame() {
     K.ui.clear();
     K.ui.topButtons();
-    var top = document.querySelector('.k3-top');
-    if (top && !top.querySelector('.k3-help-btn')) {
-      var hb = K.el('button', 'k3-icon k3-help-btn', '?');
-      hb.title = 'How to play';
-      hb.onclick = function () { openHowTo(); };
-      top.insertBefore(hb, top.firstChild);
-    }
+    addHelpTopButton();
     turn = 0;
     turnCount = 0;
     teamIdxForSide = [0, 1];
@@ -1166,9 +1290,8 @@
     K.ui.clear();
     var box = K.ui.add(K.el('div', 'endbox'));
     box.innerHTML =
-      '<div style="font-size:2.6rem;line-height:1">🐱 🆚 🐶</div>' +
-      '<h1 style="margin:4px 0;font-size:clamp(1.7rem,3.4vw,2.5rem);color:#2b1d40">Cat vs Dog: Alley Fling 3D</h1>' +
-      '<div class="say" style="--c:#ff5fa2;font-size:1.15rem">🎯 Answer right, read the 3D windsock, pull the slingshot &amp; fling over the fence!</div>';
+      '<div class="fl-logo-badge"><span class="fl-logo-icos">🐱 🆚 🐶</span><span class="fl-logo-txt">Cat vs Dog: Alley Fling 3D</span></div>' +
+      '<div class="say" style="--c:#ff5fa2">🎯 Read the 3D windsock, pull the slingshot &amp; fling over the fence!</div>';
 
     var sRow = K.el('div', 'fl-setup-row');
     // Teams 2..4
@@ -1226,13 +1349,14 @@
     box.appendChild(rows);
     K.cls.setupRow(box, nTeams);
     K.ui.topButtons();
+    addHelpTopButton();
 
     if (K.DEMO) K.after(1.4, function () { if (phase === 'title') go.onclick(); });
   }
 
   // Boot: mount inside Adventure Park 3D World + load 3D Team Monsters + start 60fps loop!
   var worldP = (IN_WORLD && K.World && typeof K.World.load === 'function')
-    ? K.World.load({ zone: 'tug', clear: true }).catch(function () { K.world.ground(0x6eb84c); })
+    ? K.World.load({ zone: 'tug', clear: true, skip: ['goal', 'bleachers', 'scoreboard', 'castle', 'school', 'cottage'] }).catch(function () { K.world.ground(0x6eb84c); })
     : Promise.resolve();
   Promise.all([worldP, loadCoaches()]).then(function () {
     title();

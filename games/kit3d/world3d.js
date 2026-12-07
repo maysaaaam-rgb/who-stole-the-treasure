@@ -60,8 +60,9 @@
     return obj;
   }
 
-  /* turn a group into instanced meshes: one draw call per mesh, however many copies */
-  function instance(proto, placements, parent) {
+  /* turn a group into instanced meshes: one draw call per mesh, with proper bounding spheres & shadow tiering */
+  function instance(proto, placements, parent, castShad) {
+    if (!placements || !placements.length) return;
     proto.updateMatrixWorld(true);
     var meshes = []; proto.traverse(function (o) { if (o.isMesh) meshes.push(o); });
     var pm = new T3.Matrix4(), q = new T3.Quaternion(), up = new T3.Vector3(0, 1, 0), one = new T3.Vector3(1, 1, 1);
@@ -72,9 +73,23 @@
         pm.compose(new T3.Vector3(p.x, p.y || 0, p.z), q, one.clone().multiplyScalar(p.s || 1));
         im.setMatrixAt(i, pm.clone().multiply(mesh.matrixWorld));
       });
-      im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
+      im.instanceMatrix.needsUpdate = true;
+      if (im.computeBoundingSphere) im.computeBoundingSphere();
+      im.castShadow = castShad !== false;
+      im.receiveShadow = castShad !== false;
+      im.frustumCulled = true;
       parent.add(im);
     });
+  }
+
+  function distToZone(x, z, zone) {
+    if (zone && zone.rect) {
+      var r = zone.rect;
+      var dx = Math.max(r[0] - x, 0, x - r[2]);
+      var dz = Math.max(r[1] - z, 0, z - r[3]);
+      return Math.hypot(dx, dz);
+    }
+    return Math.hypot(x - ((zone && zone.x) || 0), z - ((zone && zone.z) || 0));
   }
 
   W.load = function (opts) {
@@ -110,6 +125,7 @@
       }
       map.grounds.forEach(function (a, i) {
         if (opts.skipGrounds && opts.skipGrounds.indexOf(a.g) >= 0) return;
+        if (distToZone(a.x, a.z, zone) > (opts.maxGroundDist || 95)) return;
         var mt = groundMat(a.g), tile = (grounds[a.g] || {}).tile || 6;
         var geo = a.round ? new T3.CircleGeometry(.5, 48) : new T3.PlaneGeometry(1, 1);
         var mesh = new T3.Mesh(geo, mt); mesh.scale.set(a.w, a.d, 1);
@@ -126,10 +142,18 @@
         hill.scale.y = .32 + (h % 3) * .08; hill.position.set(Math.cos(a) * r, -1, Math.sin(a) * r); root.add(hill);
       }
 
-      /* pieces, grouped by type */
-      var byType = {}, clear = opts.clear && zone.rect;   // opts.clear: keep the game's own zone free of trees and rocks
+      /* pieces, grouped by type and culled by distance to the active zone */
+      var byType = {}, pad = opts.clearPad || 0;
+      var clear = opts.clear && zone.rect ? [zone.rect[0] - pad, zone.rect[1] - pad, zone.rect[2] + pad, zone.rect[3] + pad] : null;
+      var maxDist = opts.maxDist || 68;
+      var shadowDist = opts.shadowDist || 32;
+      var LANDMARK_RE = /^(windmill|windmill-blades|hot-air-balloon)$/;
       map.pieces.forEach(function (p) {
         if (clear && p.x >= clear[0] && p.x <= clear[2] && p.z >= clear[1] && p.z <= clear[3]) return;
+        var dz = distToZone(p.x, p.z, zone);
+        var lim = LANDMARK_RE.test(p.p) ? Math.max(maxDist, 118) : maxDist;
+        if (dz > lim) return;
+        p._dz = dz;
         (byType[p.p] = byType[p.p] || []).push(p);
       });
       var MISSING_GLBS = /^(signpost|gate-arch|carousel|picnic-table|hot-air-balloon|windmill|windmill-blades|cottage|school|bridge|castle)\.glb$/i;
@@ -170,14 +194,23 @@
           if (def.spin || def.turn || def.float) {   // animated pieces: real copies, not instances
             byType[id].forEach(function (p) {
               var c = wrap.clone(true); c.position.set(p.x, p.y || 0, p.z); c.rotation.y = (p.r || 0) * Math.PI / 180;
-              c.traverse(function (o) { if (o.isMesh) { o.castShadow = true; } });
+              var nearAnim = (p._dz || 0) <= shadowDist;
+              c.traverse(function (o) { if (o.isMesh) { o.castShadow = nearAnim; } });
               var inner = c.children[0], ph = Math.random() * 6;
               if (def.spin) { inner.position.y -= def.h / 2; var piv = new T3.Group(); piv.position.y = 0; c.remove(inner); piv.add(inner); c.add(piv); K.onFrame(function (dt) { piv.rotation.z += dt * .8; }); }
               if (def.turn) K.onFrame(function (dt) { inner.rotation.y += dt * .5; });
               if (def.float) { var y0 = c.position.y; K.onFrame(function (dt, t) { c.position.y = y0 + Math.sin(t * .4 + ph) * .8; c.rotation.y += dt * .05; }); }
               root.add(c);
             });
-          } else instance(wrap, byType[id], root);
+          } else {
+            var nearList = [], farList = [];
+            byType[id].forEach(function (p) {
+              if ((p._dz || 0) <= shadowDist) nearList.push(p);
+              else farList.push(p);
+            });
+            instance(wrap, nearList, root, true);
+            instance(wrap, farList, root, false);
+          }
         });
       });
       return Promise.all(jobs).then(function () { return W; });

@@ -8,7 +8,7 @@
   var K = window.K3, T3 = window.THREE;
   K.ROOT = '../';
   var rnd = K.rnd, clamp = K.clamp, V = function (x, y, z) { return new T3.Vector3(x, y, z); };
-  K.init({ fov: 30, fog: 0xf7c59f, fogNear: 150, fogFar: 325, far: 700, autoPortraitFov: false });   // Lantern Island golden-hour warm sunset haze
+  K.init({ fov: 30, fog: 0xf7c59f, fogNear: 150, fogFar: 325, far: 1600, autoPortraitFov: false });   // Lantern Island golden-hour warm sunset haze
   var scene = K.scene, ROOT = '../';
   scene.fog = new T3.Fog(0xf7c59f, 150, 325);
   var NOLINKS = K.Q.has('nolinks') || K.DEMO;
@@ -93,7 +93,7 @@
         '}'
       ].join('\n')
     });
-    var sky = new T3.Mesh(new T3.SphereGeometry(340, 32, 18), skyMat);
+    var sky = new T3.Mesh(new T3.SphereGeometry(900, 32, 18), skyMat);
     K.onFrame(function () { sky.position.copy(K.camera.position); });
     scene.add(sky);
   })();
@@ -224,7 +224,7 @@
 
   var seaMesh = null;
   (function sea() {
-    var m = new T3.Mesh(new T3.PlaneGeometry(1800, 1800, 1, 1), new T3.ShaderMaterial({
+    var m = new T3.Mesh(new T3.PlaneGeometry(2600, 2600, 1, 1), new T3.ShaderMaterial({
       uniforms: seaU,
       vertexShader: 'varying vec2 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
       fragmentShader: [
@@ -293,7 +293,7 @@
         '  float westGlow = smoothstep(-35.0, 88.0, vW.x) * smoothstep(28.0, -68.0, vW.y);',
         '  vec3 peachHor = mix(lin(0.955, 0.755, 0.605), lin(0.992, 0.835, 0.595), westGlow);',
         '  vec3 topTeal  = lin(0.749, 0.890, 0.867);',
-        '  vec3 warmHaze = mix(peachHor, topTeal, smoothstep(-118.0, -195.0, vW.y) * 0.58);',
+        '  vec3 warmHaze = mix(peachHor, topTeal, clamp(smoothstep(-118.0, -195.0, vW.y) * 0.58 + smoothstep(-195.0, -340.0, vW.y) * 0.38, 0.0, 0.96));',
         '  vec3 hazeCol  = mix(warmHaze, lin(0.28, 0.38, 0.48), st);',
         '  c = mix(c, hazeCol, edgeHaze * (0.90 - st * 0.25));',
         '  gl_FragColor = vec4(c, 1.0);',

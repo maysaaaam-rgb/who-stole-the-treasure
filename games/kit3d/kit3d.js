@@ -803,6 +803,17 @@
       if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) { o.material.metalness = 0; o.material.roughness = .75; } }
       if (o.isBone) { var k = o.name.replace(/^mixamorig:?/, ''); self.allBones[k] = o; if (BONES.indexOf(k) >= 0) { self.bones[k] = o; self.rest[k] = o.quaternion.clone(); } }
     });
+    // Relax splayed Tripo finger rest pose into a natural soft hand curl
+    var _fq = new T3.Quaternion(), _fx = new T3.Vector3(1, 0, 0), _fz = new T3.Vector3(0, 0, 1);
+    Object.keys(this.allBones).forEach(function (bk) {
+      var mF = bk.match(/^(Left|Right)Hand(Index|Middle|Ring|Pinky)([123])$/);
+      if (!mF) return;
+      var fb = self.allBones[bk], sgn = mF[1] === 'Left' ? -1 : 1, jn = mF[3];
+      var curl = jn === '1' ? 0.17 : (jn === '2' ? 0.24 : 0.15);
+      fb.quaternion.multiply(_fq.setFromAxisAngle(_fx, sgn * curl));
+      if (jn === '1' && mF[2] === 'Index') fb.quaternion.multiply(_fq.setFromAxisAngle(_fz, 0.06));
+      if (jn === '1' && mF[2] === 'Pinky') fb.quaternion.multiply(_fq.setFromAxisAngle(_fz, -0.11));
+    });
     this.root.updateMatrixWorld(true);
     var box = new T3.Box3().setFromObject(model), h = box.max.y - box.min.y, s = this.height / h;
     model.scale.multiplyScalar(s); model.position.y -= box.min.y * s;
@@ -866,15 +877,18 @@
         P.elbowL = -.4 - .6 * Math.sin(t * 18) * w; P.elbowR = -.4 + .6 * Math.sin(t * 18) * w;
         P.thighL = -.5 * w; P.kneeL = .3 + .6 * w; P.thighR = .35 * w; P.kneeR = .2 + .5 * w; P.bob = -.12 * w; break;
       case 'wave': case 'hello':
-        P.headY = .45; P.lean = -.05; P.bodyR = -.06; P.liftR = 2.7; P.elbowR = -.35 + .55 * Math.sin(t * 11); P.liftL = .2; P.bob = .015 * Math.sin(t * 8); break;
+        P.headY = .28 * Math.sin(t * 1.4 + sd); P.headP = -.06 + .05 * Math.sin(t * 2.1 + sd);
+        P.lean = -.04; P.bodyR = -.05 * Math.sin(t * 1.8 + sd);
+        P.liftR = 2.55 + .08 * Math.sin(t * 3.2 + sd); P.elbowR = -.42 + .52 * Math.sin(t * 9.6 + sd * 1.9);
+        P.liftL = .16; P.armL = .08 * Math.sin(t * 2 + sd); P.bob = .016 * Math.sin(t * 6.4 + sd); break;
       case 'cheer':
-        var j = Math.abs(Math.sin(t * 5.2));
-        P.jump = .55 * j; P.liftL = 2.8 + .2 * Math.sin(t * 10.4); P.liftR = 2.8 + .2 * Math.sin(t * 10.4 + 1);
+        var j = Math.abs(Math.sin(t * 5.2 + sd));
+        P.jump = .55 * j; P.liftL = 2.8 + .2 * Math.sin(t * 10.4 + sd); P.liftR = 2.8 + .2 * Math.sin(t * 10.4 + 1 + sd);
         P.elbowL = P.elbowR = -.25; P.headP = -.25; P.lean = -.12; P.thighL = P.thighR = -.35 * (1 - j); P.kneeL = P.kneeR = .2 + .9 * (1 - j); break;
       case 'clap':
-        var cl = Math.sin(t * 13);
+        var cl = Math.sin(t * 12.5 + sd * 1.7);
         P.armL = -1.0; P.armR = -1.0; P.liftL = .35 + .25 * cl; P.liftR = .35 + .25 * cl; P.elbowL = -1.0; P.elbowR = -1.0;
-        P.headP = -.12; P.headY = .2 * Math.sin(t * 2 + sd); P.bob = .04 * Math.abs(Math.sin(t * 6.5)); break;
+        P.headP = -.12; P.headY = .2 * Math.sin(t * 2 + sd); P.bob = .04 * Math.abs(Math.sin(t * 6.25 + sd)); break;
       case 'sad':
         P.lean = .3; P.headP = .45; P.liftL = .02; P.liftR = .02; P.armL = .15; P.armR = .15; P.kneeL = .15; P.kneeR = .15; P.bob = -.04; break;
       case 'shrug':
@@ -944,7 +958,33 @@
   Kid.prototype.attachClips = function (clips) {
     var self = this;
     (clips || []).forEach(function (cl) {
-      self.actions[cl.name] = self.mixer.clipAction(cl);
+      var mapped = cl;
+      if (self.allBones && cl && cl.tracks) {
+        var needsRemap = false;
+        for (var ti = 0; ti < cl.tracks.length; ti++) {
+          var tn = cl.tracks[ti].name || '';
+          var dot = tn.indexOf('.');
+          if (dot > 0) {
+            var rawNode = tn.slice(0, dot).replace(/^.*[/|]/, '');
+            var shortKey = rawNode.replace(/^mixamorig:?/, '');
+            var boneObj = self.allBones[shortKey];
+            if (boneObj && boneObj.name && boneObj.name !== tn.slice(0, dot)) { needsRemap = true; break; }
+          }
+        }
+        if (needsRemap) {
+          mapped = cl.clone();
+          mapped.tracks.forEach(function (tr) {
+            var d = tr.name.indexOf('.');
+            if (d <= 0) return;
+            var rn = tr.name.slice(0, d).replace(/^.*[/|]/, '');
+            var sk = rn.replace(/^mixamorig:?/, '');
+            if (self.allBones[sk] && self.allBones[sk].name) {
+              tr.name = self.allBones[sk].name + tr.name.slice(d);
+            }
+          });
+        }
+      }
+      self.actions[cl.name] = self.mixer.clipAction(mapped);
     });
     return this;
   };
@@ -2843,8 +2883,13 @@
           }
         }
       }
-      if (K._qs && Array.isArray(K._qs.rawItems) && K._qs.rawItems.length) {
-        cur.textContent = 'Classroom Set · ' + K._qs.rawItems.length + ' Qs';
+      var rawList = K._qs && (typeof K._qs.rawItems === 'function' ? K._qs.rawItems() : (Array.isArray(K._qs.rawItems) ? K._qs.rawItems : null));
+      if (rawList && rawList.length) {
+        var firstSet = (root.GM && Array.isArray(root.GM.sets) && root.GM.sets[0]) || null;
+        var labelTitle = (firstSet && (firstSet.title || firstSet.name) && rawList.length === ((firstSet.items || firstSet.questions || []).length))
+          ? (firstSet.title || firstSet.name)
+          : 'Classroom Mix';
+        cur.textContent = labelTitle + ' · ' + rawList.length + ' Qs';
       }
     }
 

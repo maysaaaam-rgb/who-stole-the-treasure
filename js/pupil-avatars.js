@@ -669,15 +669,16 @@
   function writeJson() {
     return writeSyncRow().catch(function (e) { saveLocal(); throw e; });
   }
+  var LOCAL_DEV_NO_TMP_HEAD = { 'student-3b-212': 1 };
   function fetchHead(id) {
     if (headB64[id]) {
       return loadImg(headB64[id]).catch(function () { return null; });
     }
     function fromLocalDev() {
-      if (!IS_LOCAL_DEV || !/^student-[a-z0-9-]+$/.test(String(id || ''))) return Promise.resolve(null);
+      if (!IS_LOCAL_DEV || LOCAL_DEV_NO_TMP_HEAD[id] || !/^student-[a-z0-9-]+$/.test(String(id || ''))) return Promise.resolve(null);
       var mPre = BASE.match(/^(\.\.\/)+/);
       var prefix = mPre ? mPre[0] : '';
-      return loadImg(prefix + '_tmp/k12-avatars/webp/' + id + '.webp' + ASSET_V).catch(function () { return null; });
+      return loadImg(prefix + '_tmp/k12-avatars/webp/' + id + '.webp' + ASSET_V).catch(function () { LOCAL_DEV_NO_TMP_HEAD[id] = 1; return null; });
     }
     function fromCloud() {
       return readHeadRows([id]).then(function () {
@@ -753,6 +754,7 @@
   }
 
   var loadPromise = null;
+  var activeClassReady = false;
   var lastEquipSig = {};
   function equipSignature(id) {
     try { return JSON.stringify(avatarEquipFromMonster(equippedOf(id))); } catch (e) { return ''; }
@@ -762,6 +764,7 @@
     installStoreSyncHook();
     if (state === 'loading' && loadPromise) return loadPromise;
     state = 'loading';
+    activeClassReady = false;
     loadPromise = Promise.all([readJson().catch(function () { return {}; }), fetchWear()]).then(function (res) {
       var d = res[0] || {};
       // Earned Mode is the default when nothing was chosen; a saved choice (Free or Earned) is respected.
@@ -769,54 +772,93 @@
       seedBuiltinDefaults();
       var ids = Object.keys(data.approved).concat(Object.keys(data.pending));
       BUILTIN_HEADS.forEach(function (sid) { if (ids.indexOf(sid) < 0) ids.push(sid); });
-      var missing = ids.filter(function (id) { return !headB64[id]; });
-      return readHeadRows(missing).then(function () { return ids; });
-    }).then(function (ids) {
-      return Promise.all(ids.map(function (id) {
-        return heads[id] ? null : fetchHead(id).then(function (im) { if (im) heads[id] = im; });
-      }));
-    }).then(function () {
-      if (IS_LOCAL_DEV) {
-        Object.keys(data.approved).forEach(function (sid) {
-          if (data.approved[sid] && data.approved[sid].localDevDefault && !heads[sid]) {
-            delete data.approved[sid];
+      var activeId = '';
+      try { var stA0 = store(); var ac0 = stA0 && stA0.getActiveClass && stA0.getActiveClass(); activeId = ac0 && ac0.id || ''; } catch (eA0) {}
+      var classOf = {};
+      try {
+        ((store() && store().state && store().state.students) || []).forEach(function (st) {
+          if (!st || !st.id) return;
+          classOf[st.id] = st.classId;
+          if (activeId && st.classId === activeId && ids.indexOf(st.id) < 0) ids.push(st.id);
+        });
+      } catch (eC0) {}
+      var firstHeadIds = [], restHeadIds = [];
+      ids.forEach(function (id) { (activeId && classOf[id] === activeId ? firstHeadIds : restHeadIds).push(id); });
+
+      function loadHeadGroup(groupIds) {
+        var miss = groupIds.filter(function (id) { return !headB64[id]; });
+        return readHeadRows(miss).then(function () {
+          return Promise.all(groupIds.map(function (id) {
+            return heads[id] ? null : fetchHead(id).then(function (im) { if (im) heads[id] = im; });
+          }));
+        }).then(function () {
+          if (IS_LOCAL_DEV) {
+            groupIds.forEach(function (sid) {
+              if (data.approved[sid] && data.approved[sid].localDevDefault && !heads[sid]) {
+                delete data.approved[sid];
+              }
+            });
           }
         });
       }
-      // Speed: draw the open class first, one pupil at a time with a pause in between (no long freeze),
-      // and reuse yesterday's finished picture when nothing about the pupil changed (picture cache).
-      var all = Object.keys(data.approved), first = [], rest = [];
-      var activeId = '';
-      try { var stA = store(); var ac = stA && stA.getActiveClass && stA.getActiveClass(); activeId = ac && ac.id || ''; } catch (eA) {}
-      var classOf = {};
-      try { ((store() && store().state && store().state.students) || []).forEach(function (st) { if (st) classOf[st.id] = st.classId; }); } catch (eC) {}
-      all.forEach(function (id) { (activeId && classOf[id] === activeId ? first : rest).push(id); });
+
+      function composeGroup(groupIds, includeDefaults) {
+        var valid = includeDefaults ? groupIds.slice() : groupIds.filter(function (id) { return !!data.approved[id]; });
+        return valid.reduce(function (pr, id) {
+          return pr.then(function () {
+            if (data.approved[id]) {
+              var eq = equippedOf(id), look = ownedLook(id, data.approved[id]);
+              lastEquipSig[id] = JSON.stringify(avatarEquipFromMonster(eq));
+              var sig = picSig(id, look, eq);
+              return picCacheGet(id, sig).then(function (hit) {
+                if (hit) { composed[id] = hit; return; }
+                return compose(look, heads[id], eq, 'smile', id).then(function (u) { composed[id] = u; picCachePut(id, sig, u); }).catch(function () { /* keep monster */ });
+              });
+            }
+            if (includeDefaults && !composedDefault[id]) {
+              var dEq = equippedOf(id), dLook = defaultChoice(id), dKey = 'def:' + id;
+              var dSig = picSig(dKey, dLook, dEq);
+              return picCacheGet(dKey, dSig).then(function (hit) {
+                if (hit) { composedDefault[id] = hit; return; }
+                return Promise.resolve(heads[id] || defaultHeadFor(id)).then(function (h) {
+                  return compose(dLook, h, dEq, 'smile', id).then(function (u) {
+                    composedDefault[id] = u;
+                    picCachePut(dKey, dSig, u);
+                  });
+                }).catch(function () { /* keep placeholder */ });
+              });
+            }
+          }).then(function () { return new Promise(function (r) { setTimeout(r, 0); }); });
+        }, Promise.resolve());
+      }
+
       return picCacheOpen().then(function () {
-        function one(id) {
-          var eq = equippedOf(id), look = ownedLook(id, data.approved[id]);
-          lastEquipSig[id] = JSON.stringify(avatarEquipFromMonster(eq));
-          var sig = picSig(id, look, eq);
-          return picCacheGet(id, sig).then(function (hit) {
-            if (hit) { composed[id] = hit; return; }
-            return compose(look, heads[id], eq, 'smile', id).then(function (u) { composed[id] = u; picCachePut(id, sig, u); }).catch(function () { /* keep monster */ });
-          });
-        }
-        function runList(list) {
-          return list.reduce(function (pr, id) {
-            return pr.then(function () { return one(id); }).then(function () { return new Promise(function (r) { setTimeout(r, 0); }); });
-          }, Promise.resolve());
-        }
-        return runList(first).then(function () {
-          if (first.length && on()) { try { rerender(); } catch (eR) {} }
-          return runList(rest);
+        // 1. Fetch & compose the active class FIRST (both custom & default full-body avatars) so Class Board / Shop render immediately (<1s)
+        return loadHeadGroup(firstHeadIds).then(function () {
+          return composeGroup(firstHeadIds, true);
         });
+      }).then(function () {
+        activeClassReady = true;
+        if (firstHeadIds.length && on()) { try { rerender(); } catch (eR) {} }
+        // 2. Fetch & compose remaining classes quietly in the background
+        return loadHeadGroup(restHeadIds).then(function () {
+          return composeGroup(restHeadIds, false);
+        });
+      }).then(function () {
+        var curActiveId = '';
+        try { var stA1 = store(); var ac1 = stA1 && stA1.getActiveClass && stA1.getActiveClass(); curActiveId = ac1 && ac1.id || ''; } catch (eA1) {}
+        state = 'ready';
+        loadPromise = null;
+        if (on()) {
+          if (curActiveId !== activeId || !firstHeadIds.length) {
+            rerender();
+          } else {
+            try { if (root.dispatchEvent && typeof CustomEvent === 'function') root.dispatchEvent(new CustomEvent('eaa:avatars-ready')); } catch (eEv) {}
+          }
+        }
+        setTimeout(syncAllChanged, 2500);
+        setTimeout(syncAllChanged, 6500);
       });
-    }).then(function () {
-      state = 'ready';
-      loadPromise = null;
-      if (on()) rerender();
-      setTimeout(syncAllChanged, 2500);
-      setTimeout(syncAllChanged, 6500);
     }).catch(function (e) {
       lastError = String(e && e.message || e);
       state = 'ready';
@@ -2203,12 +2245,16 @@
     if (composed[id]) return composed[id];
     if (composedDefault[id]) return composedDefault[id];
     if (state === 'idle') load();
-    if (state === 'ready' && !data.approved[id] && !pendingDefault[id]) {
+    if ((state === 'ready' || activeClassReady) && !data.approved[id] && !pendingDefault[id]) {
       pendingDefault[id] = 1;
-      var headP = heads[id] ? Promise.resolve(heads[id]) : fetchHead(id).then(function (im) { if (im) heads[id] = im; return im || defaultHeadFor(id); });
-      headP.then(function (h) { return compose(defaultChoice(id), h, equippedOf(id), 'smile', id); })
-        .then(function (u) { composedDefault[id] = u; scheduleRerender(); })
-        .catch(function () { /* keep the placeholder */ });
+      var dEq = equippedOf(id), dLook = defaultChoice(id), dKey = 'def:' + id;
+      var dSig = picSig(dKey, dLook, dEq);
+      picCacheGet(dKey, dSig).then(function (hit) {
+        if (hit) { composedDefault[id] = hit; scheduleRerender(); return; }
+        var headP = heads[id] ? Promise.resolve(heads[id]) : fetchHead(id).then(function (im) { if (im) heads[id] = im; return im || defaultHeadFor(id); });
+        return headP.then(function (h) { return compose(dLook, h, dEq, 'smile', id); })
+          .then(function (u) { composedDefault[id] = u; picCachePut(dKey, dSig, u); scheduleRerender(); });
+      }).catch(function () { /* keep the placeholder */ });
     }
     return DEFAULT_PIC;
   }

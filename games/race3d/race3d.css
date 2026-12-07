@@ -276,7 +276,14 @@
 .rc-table-row b { color: #2b1d40; font-size: 1.05rem; text-align: left; }
 .rc-table-row span { color: #7a5c2e; font-size: 0.92rem; text-align: left; }
 .rc-table-row i { font-style: normal; font-size: 1.18rem; font-weight: 900; color: #2b1d40; }
-.endbox { margin: auto auto 14px !important; padding: 14px 20px !important; }
+.endbox { bottom: 2.2vh !important; gap: 8px !important; margin: 0 !important; padding: 6px 14px !important; max-height: calc(100dvh - 64px); }
+.endbox .logo { width: auto; max-width: min(440px, 74vw); max-height: 108px; object-fit: contain; }
+.endbox .say { padding: 8px 18px; font-size: 1.15rem !important; }
+.rc-setup { margin: 2px auto !important; padding: 6px 14px !important; }
+#ui .toast { top: 136px; }
+@media (max-width: 760px) {
+  #ui .toast { top: calc(168px + env(safe-area-inset-top, 0px)) !important; }
+}
 
 @media (max-width: 960px) {
   .rc-live-board { display: none; }
@@ -428,4 +435,10 @@
 .rc-boost-bar {
   bottom: 14px !important;
   background: linear-gradient(180deg, rgba(255, 250, 240, 0.80) 0%, rgba(255, 253, 248, 0.95) 100%) !important;
+}
+@media (max-width: 760px) {
+  .qcard { max-height: 46dvh !important; padding: 10px 12px 12px !important; }
+  .qtext { font-size: 1.02rem !important; margin: 2px 0 6px !important; }
+  .opts { gap: 7px !important; }
+  .opt { min-height: 42px !important; padding: 7px 10px !important; font-size: 0.96rem !important; }
 }

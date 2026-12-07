@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Exam Make-Up Mission 3 Worksheet · 3-Point Answers &amp; 3-Sentence Picture Story</title>
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Nunito', 'Segoe UI', sans-serif; margin: 0; background: #FFF8E8; color: #2B1E12; }
+    .toolbar { padding: 12px 18px; background: #F3E2C0; border-bottom: 3px solid #C99A3B; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn { padding: 8px 16px; border-radius: 12px; border: 2px solid #B57A1F; border-bottom: 4px solid #8A5A1E; background: #F4B860; color: #2B1E12; font-weight: 900; cursor: pointer; font-size: 15px; }
+    .btn.teal { background: #1F8A8A; border-color: #0F5257; border-bottom-color: #0F5257; color: #fff; }
+    .page { max-width: 820px; margin: 14px auto; background: #fff; border: 3px solid #C99A3B; border-radius: 20px; padding: 18px 24px; }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #C99A3B; padding-bottom: 9px; margin-bottom: 10px; gap: 12px; }
+    .head h1 { margin: 0; font-size: 19pt; color: #0F5257; }
+    .sub { font-size: 10pt; color: #6C5844; font-weight: 700; margin-top: 2px; }
+    .name-box { font-size: 10.5pt; font-weight: 800; text-align: right; white-space: nowrap; }
+    h2 { font-size: 12.5pt; color: #0F5257; margin: 10px 0 7px; }
+    .qa-row { display: flex; gap: 10px; align-items: center; border: 1.8px solid #DCC596; border-radius: 13px; padding: 8px 12px; margin-bottom: 8px; background: #FFFFFF; }
+    .qa-row img { width: 52px; height: 52px; object-fit: contain; flex-shrink: 0; mix-blend-mode: multiply; filter: brightness(1.06) contrast(1.07); }
+    .qa-body { flex: 1; }
+    .qa-q { font-size: 11pt; font-weight: 900; color: #2B1E12; margin-bottom: 2px; }
+    .qa-hint { font-size: 9.5pt; font-weight: 800; color: #0F5257; margin-bottom: 4px; }
+    .wline { border-bottom: 2px solid #2B1E12; height: 22px; margin: 3px 0 2px; }
+    .story-box { display: grid; grid-template-columns: 185px 1fr; gap: 14px; align-items: center; background: #EEFBFB; border: 2px solid #1F8A8A; border-radius: 15px; padding: 12px 14px; margin-top: 10px; }
+    .story-box img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 11px; border: 2px solid #C99A3B; }
+    .bank { font-size: 9.8pt; font-weight: 800; background: #FFF8E8; border: 1.5px solid #C99A3B; border-radius: 8px; padding: 5px 9px; margin-bottom: 6px; }
+    @media print { .toolbar { display: none; } body { background: #fff; } .page { margin: 0; border: 0; padding: 0; max-width: none; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <b>Printable A4 Exam Make-Up Mission 3 Worksheet (3-Point Full Sentences &amp; 3-Finger Picture Story)</b>
+    <button class="btn" onclick="render('g3')">Grade 3 (3A / 3B)</button>
+    <button class="btn" onclick="render('g4')">Grade 4 (4A / 4B)</button>
+    <button class="btn teal" onclick="window.print()">Print / Save PDF</button>
+  </div>
+  <div class="page" id="page"></div>
+  <script>
+    const W = {
+      g3: {
+        title: 'Grade 3 · 3-Point Answers & Picture Story',
+        sub: 'Season 2 Make-Up Mission 3 · Steal Words From the Question to Win All 3 Points!',
+        qas: [
+          ['../exam-week/media/words/saw.webp', '1. What did you see yesterday?  (did + see → saw)', 'Starter: Yesterday I saw _____________________________________________.'],
+          ['../exam-week/media/words/music.webp', '2. What is your favourite subject?', 'Starter: My favourite subject is ______________________________________.'],
+          ['../exam-week/media/words/machine.webp', '3. What does your machine do?', 'Starter: My machine ________________________________________________.'],
+          ['../exam-week/media/words/turkey.webp', '4. Where are you from?', 'Starter: I am from ____________________. I am ________________________.']
+        ],
+        storyTitle: 'Part B · 3-Finger Picture Story — The Museum Painting (10 Points)',
+        storyImg: '../season2-lesson1-rescue/art/g3_museum.jpg',
+        bank: 'Word Bank: valuable painting · museum · on the wall · was missing · a thief stole it',
+        f1: 'Finger 1 (What is it?): It is a ________________________________________.',
+        f2: 'Finger 2 (Where was it?): It was ______________________________________.',
+        f3: 'Finger 3 (What happened?): Yesterday __________________________________!'
+      },
+      g4: {
+        title: 'Grade 4 · 3-Point Answers & Picture Story',
+        sub: 'Season 2 Make-Up Mission 3 · Steal Words From the Question to Win All 3 Points!',
+        qas: [
+          ['../exam-week/media/words/coach.webp', '1. What does a coach do?  (does + help → helps)', 'Starter: A coach ____________________________________________________.'],
+          ['../exam-week/media/words/ice.webp', '2. What happened to the ice?  (past action!)', 'Starter: The ice ____________________________________________________.'],
+          ['../exam-week/media/words/turkey.webp', '3. Where are you from?', 'Starter: I’m from _____________________. I’m _________________________.'],
+          ['../exam-week/media/words/hibernate.webp', '4. Why do bears sleep in winter?  (use "so they can...")', 'Starter: They sleep in winter so they can _____________________________.']
+        ],
+        storyTitle: 'Part B · 3-Finger Picture Story — The Basketball Court (10 Points)',
+        storyImg: '../season2-lesson1-rescue/art/g4_hoop.jpg',
+        bank: 'Word Bank: sunny basketball court · two teams · playing · pass the ball · score in the hoop',
+        f1: 'Finger 1 (Place): It is a ______________________________________________.',
+        f2: 'Finger 2 (Who): Two teams are _________________________________________.',
+        f3: 'Finger 3 (Action): They _______________________________________________!'
+      }
+    };
+    function render(grade) {
+      const d = W[grade] || W.g3;
+      document.getElementById('page').innerHTML = `
+        <div class="head">
+          <div><h1>${d.title}</h1><div class="sub">${d.sub}</div></div>
+          <div class="name-box">Name: ____________________<br><br>Class: _______ &nbsp; Date: _______</div>
+        </div>
+        <h2>Part A · "Steal From the Question!" — Write Full 3-Point Sentences</h2>
+        ${d.qas.map((q) => `
+          <div class="qa-row">
+            <img src="${q[0]}" alt="Clue">
+            <div class="qa-body">
+              <div class="qa-q">${q[1]}</div>
+              <div class="qa-hint">${q[2]}</div>
+            </div>
+          </div>
+        `).join('')}
+        <h2>${d.storyTitle}</h2>
+        <div class="story-box">
+          <img src="${d.storyImg}" alt="Picture story">
+          <div>
+            <div class="bank">${d.bank}</div>
+            <div style="font-size:10.5pt;font-weight:800;line-height:2.05">
+              <div>${d.f1}</div>
+              <div>${d.f2}</div>
+              <div>${d.f3}</div>
+            </div>
+            <div style="font-size:9.2pt;font-weight:800;color:#0F5257;margin-top:4px">[ ] 3 Capital letters &nbsp; [ ] Finger spaces &nbsp; [ ] 3 Full stops ( . ) &nbsp; — +10 Writing XP!</div>
+          </div>
+        </div>
+      `;
+    }
+    const q = new URLSearchParams(location.search).get('grade');
+    render(q === 'g4' || q === '4' ? 'g4' : 'g3');
+  </script>
+</body>
+</html>

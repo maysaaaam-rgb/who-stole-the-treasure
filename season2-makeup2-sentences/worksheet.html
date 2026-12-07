@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Exam Make-Up Mission 2 Worksheet · Sentence Builders &amp; Grammar Traps</title>
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Nunito', 'Segoe UI', sans-serif; margin: 0; background: #FFF8E8; color: #2B1E12; }
+    .toolbar { padding: 12px 18px; background: #F3E2C0; border-bottom: 3px solid #C99A3B; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn { padding: 8px 16px; border-radius: 12px; border: 2px solid #B57A1F; border-bottom: 4px solid #8A5A1E; background: #F4B860; color: #2B1E12; font-weight: 900; cursor: pointer; font-size: 15px; }
+    .btn.teal { background: #1F8A8A; border-color: #0F5257; border-bottom-color: #0F5257; color: #fff; }
+    .page { max-width: 820px; margin: 14px auto; background: #fff; border: 3px solid #C99A3B; border-radius: 20px; padding: 18px 24px; }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #C99A3B; padding-bottom: 9px; margin-bottom: 10px; gap: 12px; }
+    .head h1 { margin: 0; font-size: 19pt; color: #0F5257; }
+    .sub { font-size: 10pt; color: #6C5844; font-weight: 700; margin-top: 2px; }
+    .name-box { font-size: 10.5pt; font-weight: 800; text-align: right; white-space: nowrap; }
+    h2 { font-size: 12.5pt; color: #0F5257; margin: 10px 0 7px; }
+    .trap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .trap-card { display: flex; align-items: center; gap: 10px; border: 2px solid #DCC596; border-radius: 13px; padding: 7px 10px; background: #FFFDF8; }
+    .trap-card img { width: 54px; height: 54px; object-fit: contain; flex-shrink: 0; mix-blend-mode: multiply; }
+    .trap-txt { font-size: 10.5pt; font-weight: 800; line-height: 1.35; }
+    .opts { color: #0F5257; font-weight: 900; }
+    .scram-row { border: 1.5px solid #DCC596; border-radius: 12px; padding: 7px 12px; margin-bottom: 7px; background: #FFFDF8; }
+    .chips { font-weight: 800; font-size: 11pt; color: #0F5257; margin-bottom: 5px; }
+    .wline { border-bottom: 2px solid #2B1E12; height: 22px; margin: 3px 4px 2px; }
+    .exit-box { background: #EEFBFB; border: 2px solid #1F8A8A; border-radius: 14px; padding: 9px 14px; margin-top: 9px; }
+    @media print { .toolbar { display: none; } body { background: #fff; } .page { margin: 0; border: 0; padding: 0; max-width: none; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <b>Printable A4 Exam Make-Up Mission 2 Worksheet (Grammar Traps &amp; 4-Chunk Sentence Order)</b>
+    <button class="btn" onclick="render('g3')">Grade 3 (3A / 3B)</button>
+    <button class="btn" onclick="render('g4')">Grade 4 (4A / 4B)</button>
+    <button class="btn teal" onclick="window.print()">Print / Save PDF</button>
+  </div>
+  <div class="page" id="page"></div>
+  <script>
+    const W = {
+      g3: {
+        title: 'Grade 3 · Sentence Builders & Past-Tense Rescue',
+        sub: 'Season 2 Make-Up Mission 2 · Ancient Egypt · Fixes Exam Part C Grammar & Part D1 Word Order',
+        traps: [
+          ['../exam-week/media/words/market.webp', '1. Last week we _____ to the market.', '( went  /  go  /  goes )'],
+          ['../exam-week/media/words/money.webp', '2. Yesterday the thief _____ the money!', '( stole  /  steal  /  steals )'],
+          ['../exam-week/media/words/missing.webp', '3. Yesterday the painting _____ missing.', '( was  /  is  /  are )'],
+          ['../exam-week/media/words/machine.webp', '4. My machine is _____ than yours.', '( faster  /  fast  /  fastest )'],
+          ['../exam-week/media/words/thankful.webp', '5. Thank you _____ the lovely gift!', '( for  /  at  /  in )'],
+          ['../exam-week/media/words/turkey.webp', '6. I am _____ Türkiye. I am Turkish.', '( from  /  for  /  to )']
+        ],
+        scrambles: [
+          '1. money.  /  stole  /  The thief  /  the',
+          '2. at the market.  /  apples  /  Mum  /  buys',
+          '3. the sea.  /  we went  /  Last summer  /  to',
+          '4. the food.  /  thankful  /  We are  /  for'
+        ],
+        qPrompt: 'Exit Sentence — Write 2 Past-Tense Sentences (Capital Letter + Full Stop!)',
+        starter: 'Starter: Last week we went to ____________________. Yesterday ____________________!'
+      },
+      g4: {
+        title: 'Grade 4 · Past Tense, "so" vs "but" & Sentence Order',
+        sub: 'Season 2 Make-Up Mission 2 · Wonderland Studio · Fixes Exam Part C Grammar & Part D1 Word Order',
+        traps: [
+          ['../exam-week/media/words/ice.webp', '1. It was very cold, _____ water changed to ice.', '( so  /  but  /  or )'],
+          ['../exam-week/media/words/sleepy.webp', '2. Yesterday Alice _____ very sleepy.', '( was  /  is  /  are )'],
+          ['../exam-week/media/words/chased.webp', '3. Yesterday the puppy _____ the rabbit.', '( chased  /  chase  /  chasing )'],
+          ['../exam-week/media/words/swallow.webp', '4. Look! The swallow is _____ right now.', '( flying  /  fly  /  flew )'],
+          ['../exam-week/media/words/loud.webp', '5. A big drum is _____ than a small bell.', '( louder  /  loud  /  loudest )'],
+          ['../exam-week/media/words/germany.webp', '6. I’m from Germany. I’m _____.', '( German  /  Germany  /  Japanese )']
+        ],
+        scrambles: [
+          '1. kind.  /  is  /  coach  /  Our',
+          '2. Germany.  /  from  /  I am  /  I’m German.',
+          '3. quiet.  /  library  /  The  /  is',
+          '4. down the hole.  /  fell  /  Yesterday  /  Alice'
+        ],
+        qPrompt: 'Exit Sentence — Write 1 "so" Result Sentence + 1 "Yesterday" Sentence',
+        starter: 'Starter: It was very cold, so ____________________. Yesterday Alice ____________________!'
+      }
+    };
+    function render(grade) {
+      const d = W[grade] || W.g3;
+      document.getElementById('page').innerHTML = `
+        <div class="head">
+          <div><h1>${d.title}</h1><div class="sub">${d.sub}</div></div>
+          <div class="name-box">Name: ____________________<br><br>Class: _______ &nbsp; Date: _______</div>
+        </div>
+        <h2>Part A · Grammar Detective — Circle &amp; Write the Right Word</h2>
+        <div class="trap-grid">
+          ${d.traps.map((t) => `
+            <div class="trap-card">
+              <img src="${t[0]}" alt="Clue picture">
+              <div class="trap-txt">${t[1]}<br><span class="opts">${t[2]}</span></div>
+            </div>
+          `).join('')}
+        </div>
+        <h2>Part B · 4-Chunk Sentence Builder — Put in Order (Capital First, Full Stop Last!)</h2>
+        ${d.scrambles.map((s) => `<div class="scram-row"><div class="chips">${s}</div><div class="wline"></div></div>`).join('')}
+        <div class="exit-box">
+          <h2 style="margin-top:0">Part C · ${d.qPrompt}</h2>
+          <div style="font-size:10.5pt;font-weight:800;margin-bottom:5px">${d.starter}</div>
+          <div class="wline"></div>
+          <div class="wline"></div>
+          <div style="font-size:9.5pt;font-weight:800;color:#0F5257;margin-top:5px">[ ] Capital letter &nbsp;&nbsp; [ ] Finger spaces &nbsp;&nbsp; [ ] Full stop ( . ) &nbsp;&nbsp; — Earn +10 Writing XP!</div>
+        </div>
+      `;
+    }
+    const q = new URLSearchParams(location.search).get('grade');
+    render(q === 'g4' || q === '4' ? 'g4' : 'g3');
+  </script>
+</body>
+</html>

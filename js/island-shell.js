@@ -17,7 +17,7 @@
 (function (root) {
   'use strict';
 
-  var FRAME_V = '20261205p1';
+  var FRAME_V = '20261207r';
   var WHY = [
     { k: 'speaking', e: '🗣️', t: 'Speaking' }, { k: 'listening', e: '👂', t: 'Listening' },
     { k: 'reading', e: '📖', t: 'Reading' }, { k: 'writing', e: '✏️', t: 'Writing' },
@@ -82,11 +82,12 @@
     '#eaa-island-layer::after{content:"";position:absolute;inset:0;background:rgba(15,82,87,.34);opacity:0;transition:opacity .2s;pointer-events:none}' +
     'body.eaa-sheet #eaa-island-layer{z-index:-1}' +
     'body.eaa-sheet #eaa-island-layer::after{opacity:1}' +
-    'body.eaa-sheet,html.eaa-sheet-html{background:transparent!important;overflow:hidden!important;height:100dvh}' +
+    'body.eaa-sheet,body.eaa-island,html.eaa-sheet-html,html.eaa-island-html{background:transparent!important;overflow:hidden!important;height:100dvh;margin:0!important}' +
+    'body.eaa-island .app-layout{display:none!important}' +
     /* one menu: the old ones are hidden while the shell is on */
     'body.eaa-shell{--cb-side-w:0px!important}' +
     'body.eaa-shell .app-header,body.eaa-shell .app-sidebar,body.eaa-shell .mobile-tabbar,body.eaa-shell #eaa-mobile-tabbar,body.eaa-shell .eaa-mobile-tabbar,body.eaa-shell .cm-rail,body.eaa-shell #eaa-mobile-drawer-scrim,body.eaa-shell .classroom-unified-dock{display:none!important}' +
-    'html body.eaa-sheet .app-layout,html:not(#_b) body.eaa-sheet .app-layout{position:fixed!important;top:62px!important;left:2vw!important;right:2vw!important;bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;z-index:10;display:block!important;margin:0!important;min-height:0!important;height:auto!important;border-radius:24px;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#C99A3B transparent;background:var(--ln-paper2)!important;border:3px solid var(--ln-gold);box-shadow:0 18px 50px rgba(15,82,87,.35)}' +
+    'html body.eaa-sheet .app-layout,html:not(#_b) body.eaa-sheet .app-layout{position:fixed!important;top:62px!important;left:2vw!important;right:2vw!important;bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;z-index:10;display:block!important;margin:0!important;min-height:0!important;height:auto!important;border-radius:24px;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#C99A3B transparent;background:var(--ln-paper2)!important;border:3px solid var(--ln-gold);box-shadow:0 10px 26px -12px rgba(15,82,87,.34)}' +
     'body.eaa-sheet .app-layout::-webkit-scrollbar{width:8px;height:8px}body.eaa-sheet .app-layout::-webkit-scrollbar-track{background:transparent;margin:14px 0}body.eaa-sheet .app-layout::-webkit-scrollbar-thumb{background:rgba(201,154,59,.55);border-radius:99px}body.eaa-sheet .app-layout::-webkit-scrollbar-thumb:hover{background:#C99A3B}' +
     'html:not(#_b) body.eaa-sheet .app-main,html:not(#_b) body.eaa-sheet #app-view-container{background:transparent!important}'+
     'html:not(#_b) body.eaa-sheet .app-main{min-height:100%;margin:0!important;padding:18px 24px 32px!important;max-width:none!important}' +
@@ -312,6 +313,8 @@
     if (m !== 'island') b.classList.remove('eaa-island-ov');
     else syncIslandOverlayAttr();
     document.documentElement.classList.toggle('eaa-sheet-html', m === 'sheet');
+    document.documentElement.classList.toggle('eaa-island-html', m === 'island');
+    if (m === 'island') { try { root.scrollTo(0, 0); } catch (eS) {} }
     layer.classList.toggle('eaa-hidden', m === 'classic');
     try { var fd = frame && frame.contentDocument; if (fd && fd.documentElement) fd.documentElement.classList.toggle('eaa-under-sheet', m === 'sheet'); } catch (e) { /* island optional */ }
     paintChrome();

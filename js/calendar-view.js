@@ -310,31 +310,31 @@
       if (n) saveEvents(list); store().setCalendarFlag('seed21');
     } catch (e) { /* ignore */ }
   }
-  /* Default weekly program mapping K12 times to current Unit 5 lessons & revision games */
+  /* Default weekly program mapping K12 times to Season 2 Make-Up & Unit 5 lessons */
   var WEEK_TT = {
     'class-3a': {
-      1: [{ t: '13:30', l: 'magic-book-g3' }, { t: '14:15', l: 'magic-book-g3' }],
-      2: [{ t: '10:30', l: 'talk-show-g3' }, { t: '11:15', l: 'talk-show-g3' }],
-      4: [{ t: '09:45', l: 'rev-g3-time-book' }],
-      5: [{ t: '10:30', l: 'gm-u5-g3' }, { t: '11:15', l: 'rev-g3-time-capsule' }]
+      1: [{ t: '13:30', l: 's2-g3-l1' }, { t: '14:15', l: 's2-g3-l2' }],
+      2: [{ t: '10:30', l: 's2-g3-m1' }, { t: '11:15', l: 'magic-book-g3' }],
+      4: [{ t: '09:45', l: 's2-g3-m2' }],
+      5: [{ t: '10:30', l: 's2-g3-m3' }, { t: '11:15', l: 's2-floor' }]
     },
     'class-3b': {
-      1: [{ t: '16:05', l: 'magic-book-g3' }],
-      3: [{ t: '10:30', l: 'magic-book-g3' }, { t: '11:15', l: 'talk-show-g3' }],
-      4: [{ t: '10:30', l: 'rev-g3-time-book' }, { t: '11:15', l: 'magic-book-g3' }],
-      5: [{ t: '09:00', l: 'gm-u5-g3' }, { t: '09:45', l: 'rev-g3-time-capsule' }]
+      1: [{ t: '16:05', l: 's2-g3-l1' }],
+      3: [{ t: '10:30', l: 's2-g3-m1' }, { t: '11:15', l: 's2-g3-m2' }],
+      4: [{ t: '10:30', l: 'magic-book-g3' }, { t: '11:15', l: 'magic-book-g3' }],
+      5: [{ t: '09:00', l: 's2-g3-m3' }, { t: '09:45', l: 's2-floor' }]
     },
     'class-4a': {
-      1: [{ t: '10:30', l: 'magic-book-g4' }, { t: '11:15', l: 'magic-book-g4' }],
-      2: [{ t: '15:20', l: 'talk-show-g4' }],
-      3: [{ t: '14:15', l: 'gm-u5-g4' }, { t: '15:20', l: 'magic-book-g4' }],
-      4: [{ t: '16:05', l: 'gm-u5-g4' }, { t: '16:55', l: 'rev-g4-sound-detectives' }]
+      1: [{ t: '10:30', l: 's2-g4-l1' }, { t: '11:15', l: 's2-g4-l2' }],
+      2: [{ t: '15:20', l: 's2-g4-m1' }],
+      3: [{ t: '14:15', l: 's2-g4-m2' }, { t: '15:20', l: 'magic-book-g4' }],
+      4: [{ t: '16:05', l: 's2-g4-m3' }, { t: '16:55', l: 's2-floor' }]
     },
     'class-4b': {
-      1: [{ t: '09:45', l: 'magic-book-g4' }],
-      2: [{ t: '09:00', l: 'talk-show-g4' }, { t: '09:45', l: 'talk-show-g4' }],
-      3: [{ t: '12:45', l: 'gm-u5-g4' }, { t: '13:30', l: 'magic-book-g4' }],
-      5: [{ t: '14:15', l: 'gm-u5-g4' }, { t: '15:20', l: 'rev-g4-sound-detectives' }]
+      1: [{ t: '09:45', l: 's2-g4-l1' }],
+      2: [{ t: '09:00', l: 's2-g4-m1' }, { t: '09:45', l: 'magic-book-g4' }],
+      3: [{ t: '12:45', l: 's2-g4-m2' }, { t: '13:30', l: 'magic-book-g4' }],
+      5: [{ t: '14:15', l: 's2-g4-m3' }, { t: '15:20', l: 's2-show' }]
     }
   };
   /* Retired themes: the Alice and Chuseok events of October leave the calendar (once per device). */
@@ -755,8 +755,60 @@
       store().setCalendarFlag('seed35c');
     } catch (e) { /* ignore */ }
   }
+  /* 7 Dec 2026: Seed Tuesday 8 Dec – Friday 11 Dec 2026 (22 lessons across 3A, 3B, 4A, 4B) — Post-Exam Make-Up Missions 1–3 + MEB Government Book slots with 2m Question Words & 5m Exit Sentence bookends. */
+  function tueFriDec8to11MakeupOnce() {
+    try {
+      if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seed36c')) return;
+      var list = customEvents().filter(function (e) { return !/^seed36/.test(String(e && e.id || '')); });
+      var MAKEUP = [
+        /* Tuesday 8 Dec 2026 (5 periods: 4B x2, 3A x2, 4A x1) */
+        ['2026-12-08', '09:00', 'class-4b', 'speaking', 'Make-Up Mission 1 (G4 Wonderland + Monday Catch-Up): Picture & Missing-Letter Rescue 3D', '4B Monday 1-period catch-up + Make-Up Mission 1: rescue English picture labels & missing-vowel words (shelves, swallow, electric, survive, sleepy, rhythm, Germany/German) in season2-makeup1-words/index.html?grade=g4 (Monster Bowling 3D + 5m Exit Sentence). Optional print: season2-makeup1-words/printable-exit-slip.html?grade=g4 and season2-makeup1-words/worksheet.html?grade=g4. Catch-up link: season2-lesson1-rescue/index.html?grade=g4. Plan: lesson-plans/Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide.pdf'],
+        ['2026-12-08', '09:45', 'class-4b', 'book', 'MEB Government Book #1: Countries & Nationalities + 2m Q-Words & 5m Exit Sentence', '2m Question-Words warm-up in games/penalty3d/index.html?teams=4&rounds=1&set=s2-g4-makeup1, 25m MEB Student Book pages, then 5m Exit Sentence ("I am from Türkiye. I am Turkish." / Germany -> German) + Writing XP. Plan: lesson-plans/Grade3-Grade4-Book-Lesson-Routine-Plan.pdf'],
+        ['2026-12-08', '10:30', 'class-3a', 'speaking', 'Make-Up Mission 1 (G3 Ancient Egypt): Picture-to-Word & Missing-Letter Rescue 3D', 'Directly rescues 3A Part B1 (30%) & Part B2 spelling (mirror, problem, harvest, classmate, memory, coins) in season2-makeup1-words/index.html?grade=g3 (Veo story, Missing-Vowel & Full-Word tiles, Monster Bowling 3D, Pair Back-Writing & 5m Exit Sentence). Printables: season2-makeup1-words/printable-exit-slip.html?grade=g3 and season2-makeup1-words/worksheet.html?grade=g3. Plan: lesson-plans/Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide.pdf'],
+        ['2026-12-08', '11:15', 'class-3a', 'book', 'MEB Government Book #1: School Life & Subjects + 2m Q-Words & 5m Exit Sentence', '2m Question-Words warm-up in games/penalty3d/index.html?teams=4&rounds=1&set=s2-g3-makeup1, 25m MEB Student Book pages, then 5m Exit Sentence ("My favourite subject is ___.") + Writing XP. Plan: lesson-plans/Grade3-Grade4-Book-Lesson-Routine-Plan.pdf'],
+        ['2026-12-08', '15:20', 'class-4a', 'speaking', 'Make-Up Mission 1 (G4 Wonderland): Picture-to-Word & Missing-Letter Rescue 3D', 'Directly rescues 4A Part A2/B1/B2 words (shelves, swallow, electric, survive, sleepy, rhythm, clean, noise, Germany/German) in season2-makeup1-words/index.html?grade=g4 (Monster Bowling 3D, Pair Back-Writing & 5m Exit Sentence). Printables: season2-makeup1-words/printable-exit-slip.html?grade=g4 and season2-makeup1-words/worksheet.html?grade=g4. Plan: lesson-plans/Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide.pdf'],
+
+        /* Wednesday 9 Dec 2026 (6 periods: 3B x2, 4B x2, 4A x2) */
+        ['2026-12-09', '10:30', 'class-3b', 'speaking', 'Make-Up Mission 1 (G3 Ancient Egypt + Monday Catch-Up): Picture & Missing-Letter Rescue 3D', '3B Monday 1-period catch-up + Make-Up Mission 1: rescue picture words & missing vowels (mirror, problem, harvest, classmate, memory, coins) in season2-makeup1-words/index.html?grade=g3 (Monster Bowling 3D + 5m Exit Sentence). Printables: season2-makeup1-words/printable-exit-slip.html?grade=g3 and season2-makeup1-words/worksheet.html?grade=g3. Catch-up link: season2-lesson2-adventure/index.html?grade=g3. Plan: lesson-plans/Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide.pdf'],
+        ['2026-12-09', '11:15', 'class-3b', 'speaking', 'Make-Up Mission 2 (G3 · 3B Sentence Order Rescue): 4-Chunk Line-Up & Tug-of-War 3D', 'High-priority 3B Part D1 Word Order rescue (33% -> full 4-chunk sentences) & Part C Past Tense in season2-makeup2-sentences/index.html?grade=g3 (4-Chunk Sentence Lab, Tug of War 3D, 4-Child Living Sentence Line-Up & 5m Exit Sentence). Printables: season2-makeup2-sentences/printable-exit-slip.html?grade=g3 and season2-makeup2-sentences/worksheet.html?grade=g3. Plan: lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.pdf'],
+        ['2026-12-09', '12:45', 'class-4b', 'speaking', 'Make-Up Mission 2 (G4 Wonderland): Past Tense, "so" vs "but" & Tug-of-War 3D', 'Rescue irregular past verbs (was sleepy, fell, chased), Part C "so" vs "but", comparatives (louder than), and nationalities (German/Japanese) in season2-makeup2-sentences/index.html?grade=g4 (Tug of War 3D, Living Line-Up & 5m Exit Sentence). Printables: season2-makeup2-sentences/printable-exit-slip.html?grade=g4 and season2-makeup2-sentences/worksheet.html?grade=g4. Plan: lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.pdf'],
+        ['2026-12-09', '13:30', 'class-4b', 'book', 'MEB Government Book #2 + 2m Question Words & 5m "so / but" Exit Sentence', '2m Question-Words sprint, 25m MEB Student Book & Workbook exercises, and 5m Exit Sentence using "so" or "but" + Writing XP. Plan: lesson-plans/Grade3-Grade4-Book-Lesson-Routine-Plan.pdf'],
+        ['2026-12-09', '14:15', 'class-4a', 'speaking', 'Make-Up Mission 2 (G4 Wonderland): Past Tense, "so" vs "but" & Tug-of-War 3D', 'Directly rescues 4A irregular past verbs (was sleepy, fell, chased), Part C "so" vs "but", comparatives, and nationalities in season2-makeup2-sentences/index.html?grade=g4 (Tug of War 3D, Living Line-Up & 5m Exit Sentence). Printables: season2-makeup2-sentences/printable-exit-slip.html?grade=g4 and season2-makeup2-sentences/worksheet.html?grade=g4. Plan: lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.pdf'],
+        ['2026-12-09', '15:20', 'class-4a', 'book', 'MEB Government Book #2 + 2m Question Words & 5m Past-Tense Exit Sentence', '2m Question-Words sprint, 25m MEB Student Book & Workbook exercises, and 5m Past-Tense Exit Sentence + Writing XP. Plan: lesson-plans/Grade3-Grade4-Book-Lesson-Routine-Plan.pdf'],
+
+        /* Thursday 10 Dec 2026 (5 periods: 3A x1, 3B x2, 4A x2) */
+        ['2026-12-10', '09:45', 'class-3a', 'speaking', 'Make-Up Mission 2 (G3 Ancient Egypt): Past Tense, Comparatives & Tug-of-War 3D', 'Rescue irregular past (went, stole, was missing), comparatives (faster than), "Thank you for", and 4-chunk sentence order in season2-makeup2-sentences/index.html?grade=g3 (Tug of War 3D, Living Line-Up & 5m Exit Sentence). Printables: season2-makeup2-sentences/printable-exit-slip.html?grade=g3 and season2-makeup2-sentences/worksheet.html?grade=g3. Plan: lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.pdf'],
+        ['2026-12-10', '10:30', 'class-3b', 'book', 'MEB Government Book #1 + 2m Q-Words & 5m 4-Chunk Exit Sentence', '2m Question-Words warm-up, 25m MEB Student Book pages, and 5m 4-Chunk Exit Sentence ([Who] [did what] [where]) + Writing XP. Plan: lesson-plans/Grade3-Grade4-Book-Lesson-Routine-Plan.pdf'],
+        ['2026-12-10', '11:15', 'class-3b', 'book', 'MEB Government Book #2 + 2m Q-Words & 5m Past-Tense Exit Sentence', '2m Question-Words warm-up, 25m MEB Workbook & pair speaking, and 5m Past-Tense Exit Sentence + Writing XP. Plan: lesson-plans/Grade3-Grade4-Book-Lesson-Routine-Plan.pdf'],
+        ['2026-12-10', '16:05', 'class-4a', 'speaking', 'Make-Up Mission 3 (G4 Wonderland): "Steal From the Question!" 3-Pt Q&A, Basketball Story & Sprint Race 3D', 'Rescue Part D2 3-point full sentences ("The ice cracked.", "They worked together.") & Part F 3-sentence Basketball Court story in season2-makeup3-stories/index.html?grade=g4 (Sprint Race 3D, 3-Finger Story Routine, Star Chair & 5m Exit Story Strip). Printables: season2-makeup3-stories/printable-exit-slip.html?grade=g4 and season2-makeup3-stories/worksheet.html?grade=g4. Bonus speaking: build-the-bridge/index.html?grade=4. Plan: lesson-plans/Season2-Week1-Makeup3-Full-Sentences-Story-Guide.pdf'],
+        ['2026-12-10', '16:55', 'class-4a', 'book', 'MEB Government Book #3 + Lantern Floor Rescued-Words Duel', '20m MEB Book pages + 10m Rescued-Words picture-word duel on season2/floor.html + 5m Exit Sentence celebration.'],
+
+        /* Friday 11 Dec 2026 (6 periods: 3B x2, 3A x2, 4B x2) */
+        ['2026-12-11', '09:00', 'class-3b', 'speaking', 'Make-Up Mission 3 (G3 Ancient Egypt): "Steal From the Question!" 3-Pt Q&A, Museum Story & Sprint Race 3D', 'Rescue Part D2 3-point full sentences ("He stole the painting.", "She saw old houses and a market.") & Part F 3-sentence Museum Painting story in season2-makeup3-stories/index.html?grade=g3 (Sprint Race 3D, 3-Finger Story Routine, Star Chair & 5m Exit Story Strip). Printables: season2-makeup3-stories/printable-exit-slip.html?grade=g3 and season2-makeup3-stories/worksheet.html?grade=g3. Bonus speaking: build-the-bridge/index.html?grade=3. Plan: lesson-plans/Season2-Week1-Makeup3-Full-Sentences-Story-Guide.pdf'],
+        ['2026-12-11', '09:45', 'class-3b', 'book', 'MEB Government Book #3 + Lantern Floor Rescued-Words Duel', '20m MEB Book pages + 10m Rescued-Words picture-word duel on season2/floor.html + 5m Exit Sentence celebration.'],
+        ['2026-12-11', '10:30', 'class-3a', 'speaking', 'Make-Up Mission 3 (G3 Ancient Egypt): "Steal From the Question!" 3-Pt Q&A, Museum Story & Sprint Race 3D', 'Rescue Part D2 3-point full sentences & Part F 3-sentence Museum Painting story ("A thief stole the painting. The guards looked everywhere. Everyone clapped when it came back.") in season2-makeup3-stories/index.html?grade=g3 (Sprint Race 3D, 3-Finger Story Routine, Star Chair & 5m Exit Story Strip). Printables: season2-makeup3-stories/printable-exit-slip.html?grade=g3 and season2-makeup3-stories/worksheet.html?grade=g3. Bonus speaking: build-the-bridge/index.html?grade=3. Plan: lesson-plans/Season2-Week1-Makeup3-Full-Sentences-Story-Guide.pdf'],
+        ['2026-12-11', '11:15', 'class-3a', 'book', 'MEB Government Book #2/#3 + Lantern Floor Rescued-Words Duel', '20m MEB Book pages + 10m Rescued-Words picture-word duel on season2/floor.html + 5m Exit Sentence celebration.'],
+        ['2026-12-11', '14:15', 'class-4b', 'speaking', 'Make-Up Mission 3 (G4 Wonderland): "Steal From the Question!" 3-Pt Q&A, Basketball Story & Sprint Race 3D', 'Rescue Part D2 3-point full sentences & Part F 3-sentence Basketball Court story ("Four children are on the basketball court. One boy throws the ball into the basket. They pass the ball and win together.") in season2-makeup3-stories/index.html?grade=g4 (Sprint Race 3D, 3-Finger Story Routine, Star Chair & 5m Exit Story Strip). Printables: season2-makeup3-stories/printable-exit-slip.html?grade=g4 and season2-makeup3-stories/worksheet.html?grade=g4. Bonus speaking: build-the-bridge/index.html?grade=4. Plan: lesson-plans/Season2-Week1-Makeup3-Full-Sentences-Story-Guide.pdf'],
+        ['2026-12-11', '15:20', 'class-4b', 'book', 'MEB Government Book #3 + The Lantern Show Star Chair & Lantern Floor Finale', '20m MEB Book pages + 10m Friday Finale on season2/show.html and season2/floor.html + 5m Exit Sentence celebration.'],
+        ['2026-12-08', '', '', 'task', 'Week 1 Exam Make-Up Rule: Every period starts with 2-min Question Words (Who/Where/What/When/What happened) and ends with a quiet 5-min Exit Sentence (+10 Writing XP).', '']
+      ];
+      list = list.filter(function (e) {
+        return !MAKEUP.some(function (r) { return e && e.date === r[0] && (e.time || '') === r[1] && (e.classId || '') === r[2]; });
+      });
+      MAKEUP.forEach(function (r, idx) {
+        list.push({ id: 'seed36c-' + idx, date: r[0], time: r[1], classId: r[2], type: r[3], title: r[4], note: r[5] });
+      });
+      saveEvents(list);
+      if (store().getTimetable && store().setTimetable) {
+        var nextTT = {};
+        Object.keys(WEEK_TT).forEach(function (cid) { nextTT[cid] = JSON.parse(JSON.stringify(WEEK_TT[cid])); });
+        store().setTimetable(nextTT);
+      }
+      store().setCalendarFlag('seed36c');
+    } catch (e) { /* the calendar still works */ }
+  }
   function ensureSeeded() {
-    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce();
+    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce();
   }
   function lessonsOn(date, classId) {
     var wd = date.getDay(); if (wd < 1 || wd > 5) return [];
@@ -782,18 +834,18 @@
 
   // ---------------------------------------------------------------- drawing
   var CSS = '' +
-    '.cal{color:#e5edff;max-width:1200px;margin:0 auto;padding:6px 8px 90px}.cal h1{margin:0;font-size:1.65rem;color:#e5edff}.cal .sub{color:#cbd5e1;font-size:.92rem;margin-top:2px}' +
-    '.cal-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 12px}.cal-b{border:1.5px solid #4C389E;border-bottom:4px solid #37267A;background:#6E56CF;color:#fff;font:800 .88rem inherit;border-radius:12px;padding:8px 14px;cursor:pointer}.cal-b:active{transform:translateY(3px);border-bottom-width:1px}' +
-    '.cal-b.g{background:rgba(15, 23, 42, 0.86);border-color:#26324a;border-bottom-color:#26324a;color:#e5edff}.cal-b.on{background:#6E56CF;border-color:#4C389E;border-bottom-color:#37267A;color:#FFFFFF}.cal-b.ok{background:#10b981;border-color:#059669;border-bottom-color:#047857;color:#FFFFFF}' +
-    '.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.cal-dow{color:#cbd5e1;font-weight:800;font-size:.8rem;text-align:center;padding:4px}' +
-    '.cal-cell{min-height:106px;background:rgba(15, 23, 42, 0.86);border:1.5px solid #26324a;border-bottom:3px solid #26324a;border-radius:14px;padding:8px;cursor:pointer;overflow:hidden;color:#e5edff;box-shadow:0 2px 6px rgba(37,36,43,.03)}.cal-cell:hover{border-color:#6E56CF}' +
-    '.cal-cell.off{opacity:.48;background:rgba(232, 177, 48, 0.18)}.cal-cell.today{border-color:#f59e0b;border-bottom-color:#b45309;background:rgba(232, 195, 48, 0.18);box-shadow:0 0 0 2px rgba(245,158,11,.22)}.cal-cell.sel{border-color:#6E56CF;border-bottom-color:#4C389E;background:rgba(101, 48, 232, 0.18)}.cal-cell b{font-size:.88rem;color:#e5edff}' +
-    '.cal-ev{display:block;font-size:.73rem;line-height:1.25;border-radius:6px;padding:2px 6px;margin-top:4px;color:#0b0d13;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal-more{font-size:.72rem;color:#94a3b8;font-weight:700;margin-top:4px}' +
-    '.cal-side{background:rgba(15, 23, 42, 0.86);border:1.5px solid #26324a;border-bottom:4px solid #26324a;border-radius:18px;padding:16px;margin-top:16px;color:#e5edff;box-shadow:0 4px 14px rgba(37,36,43,.04)}.cal-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #26324a;font-size:.92rem;color:#e5edff}' +
-    '.cal-tag{flex:none;border-radius:8px;padding:2px 8px;font-size:.75rem;font-weight:800;color:#0b0d13}.cal-t{flex:none;width:50px;color:#a894f9;font-weight:800}.cal-x{margin-left:auto;background:none;border:0;color:#94a3b8;cursor:pointer;font-size:1rem}' +
+    '.cal{color:#3B2A1A;max-width:1200px;margin:0 auto;padding:6px 8px 90px}.cal h1{margin:0;font-size:1.65rem;color:#3B2A1A}.cal .sub{color:#5A4330;font-size:.92rem;margin-top:2px}' +
+    '.cal-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 12px}.cal-b{border:2px solid #C99A3B;border-bottom:4px solid #A87A22;background:#FFF8E8;color:#3B2A1A;font:800 .88rem inherit;border-radius:12px;padding:8px 14px;cursor:pointer}.cal-b:active{transform:translateY(3px);border-bottom-width:1px}' +
+    '.cal-b.g{background:#FFF8E8;border-color:#C99A3B;border-bottom-color:#A87A22;color:#3B2A1A}.cal-b.on{background:#F4B860;border-color:#A87A22;border-bottom-color:#8A5A1E;color:#3B2A1A}.cal-b.ok{background:#1F8A8A;border-color:#0F5257;border-bottom-color:#0F5257;color:#FFFFFF}' +
+    '.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.cal-dow{color:#5A4330;font-weight:800;font-size:.8rem;text-align:center;padding:4px}' +
+    '.cal-cell{min-height:106px;background:#FFFDF7;border:2px solid #DCC596;border-bottom:3px solid #C99A3B;border-radius:14px;padding:8px;cursor:pointer;overflow:hidden;color:#3B2A1A;box-shadow:0 2px 6px rgba(37,36,43,.03)}.cal-cell:hover{border-color:#C99A3B}' +
+    '.cal-cell.off{opacity:.52;background:#F6EAD1}.cal-cell.today{border-color:#d97706;border-bottom-color:#b45309;background:#FFF3D1;box-shadow:0 0 0 2px rgba(217,119,6,.22)}.cal-cell.sel{border-color:#1F8A8A;border-bottom-color:#0F5257;background:#E6F4F2}.cal-cell b{font-size:.88rem;color:#3B2A1A}' +
+    '.cal-ev{display:block;font-size:.73rem;line-height:1.25;border-radius:6px;padding:2px 6px;margin-top:4px;color:#0b0d13;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal-more{font-size:.72rem;color:#7A6248;font-weight:700;margin-top:4px}' +
+    '.cal-side{background:#FFF8E8;border:2px solid #DCC596;border-bottom:4px solid #C99A3B;border-radius:18px;padding:16px;margin-top:16px;color:#3B2A1A;box-shadow:0 4px 14px rgba(37,36,43,.04)}.cal-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #E5D1A8;font-size:.92rem;color:#3B2A1A}' +
+    '.cal-tag{flex:none;border-radius:8px;padding:2px 8px;font-size:.75rem;font-weight:800;color:#0b0d13}.cal-t{flex:none;width:50px;color:#5A4330;font-weight:800}.cal-x{margin-left:auto;background:none;border:0;color:#7A6248;cursor:pointer;font-size:1rem}' +
     '.cal-wk{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.cal-wk .cal-cell{min-height:260px}.cal-wk .cal-ev{white-space:normal;font-size:.76rem}' +
-    '.cal-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:#cbd5e1;font-weight:700;margin:6px 0 12px;background:rgba(15, 23, 42, 0.86);border:1px solid #26324a;border-radius:12px;padding:8px 14px}.cal-legend span i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}' +
-    '.cal-form{display:grid;gap:8px;grid-template-columns:1fr 1fr}.cal-form label{font-size:.8rem;color:#cbd5e1;font-weight:700;display:block}.cal-form input,.cal-form select,.cal-form textarea{width:100%;background:rgba(232, 153, 48, 0.18);color:#e5edff;border:1.5px solid #26324a;border-radius:10px;padding:8px;font:inherit}' +
+    '.cal-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:#3B2A1A;font-weight:700;margin:6px 0 12px;background:#FFF8E8;border:2px solid #DCC596;border-radius:12px;padding:8px 14px}.cal-legend span i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}' +
+    '.cal-form{display:grid;gap:8px;grid-template-columns:1fr 1fr}.cal-form label{font-size:.8rem;color:#5A4330;font-weight:700;display:block}.cal-form input,.cal-form select,.cal-form textarea{width:100%;background:#FFFDF7;color:#3B2A1A;border:2px solid #C99A3B;border-radius:10px;padding:8px;font:inherit}' +
     '@media(max-width:800px){.cal-grid{gap:3px}.cal-cell{min-height:70px;padding:3px}.cal-ev{font-size:.62rem}.cal-wk{grid-template-columns:1fr}}';
   function css() { if (!document.getElementById('cal-css')) { var s = document.createElement('style'); s.id = 'cal-css'; s.textContent = CSS; document.head.appendChild(s); } }
   function evHtml(e) {
@@ -804,10 +856,10 @@
     var cl = classes();
     var label = st.mode === 'month' ? MON[st.m] + ' ' + st.y : (function () { var a = parse(st.wk), b = new Date(a); b.setDate(b.getDate() + 4); return a.getDate() + ' ' + MON[a.getMonth()].slice(0, 3) + ' – ' + b.getDate() + ' ' + MON[b.getMonth()].slice(0, 3) + ' ' + b.getFullYear(); })();
     return '<h1>📅 Timetable &amp; School Calendar</h1><div class="sub">Your weekly lessons, quizzes, revision packs, birthdays and meetings in one place — tap any day to launch its lesson or print its pack.</div>' +
-      '<div class="cal-top"><button class="cal-b g" onclick="CalendarView.step(-1)">◀</button><b style="font-size:1.15rem;min-width:170px;text-align:center;color:#e5edff;font-family:\'Fraunces\',Georgia,serif">' + label + '</b><button class="cal-b g" onclick="CalendarView.step(1)">▶</button>' +
+      '<div class="cal-top"><button class="cal-b g" onclick="CalendarView.step(-1)">◀</button><b style="font-size:1.15rem;min-width:170px;text-align:center;color:#3B2A1A;font-family:\'Fraunces\',Georgia,serif">' + label + '</b><button class="cal-b g" onclick="CalendarView.step(1)">▶</button>' +
       '<button class="cal-b g" onclick="CalendarView.today()">Today</button>' +
       '<button class="cal-b ' + (st.mode === 'month' ? 'on' : 'g') + '" onclick="CalendarView.mode(\'month\')">Month</button><button class="cal-b ' + (st.mode === 'week' ? 'on' : 'g') + '" onclick="CalendarView.mode(\'week\')">Week</button>' +
-      '<span style="flex:1"></span><a class="cal-b g" style="text-decoration:none" href="lesson-plans/Week-9-13-November-Order.html" target="_blank" rel="noopener">📋 Week 9 K12 Sheet</a><button class="cal-b ok" onclick="CalendarView.edit(\'\')">+ Add event</button></div>' +
+      '<span style="flex:1"></span><a class="cal-b g" style="text-decoration:none" href="lesson-plans/Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide.pdf" target="_blank" rel="noopener">📋 Make-Up 1 Guide</a><a class="cal-b g" style="text-decoration:none" href="lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.pdf" target="_blank" rel="noopener">📋 Make-Up 2 Guide</a><a class="cal-b g" style="text-decoration:none" href="lesson-plans/Season2-Week1-Makeup3-Full-Sentences-Story-Guide.pdf" target="_blank" rel="noopener">📋 Make-Up 3 Guide</a><button class="cal-b ok" onclick="CalendarView.edit(\'\')">+ Add event</button></div>' +
       '<div class="cal-top" style="margin-top:0"><button class="cal-b ' + (st.cls === 'all' ? 'on' : 'g') + '" onclick="CalendarView.cls(\'all\')">All classes</button>' +
       cl.map(function (c) { return '<button class="cal-b ' + (st.cls === c.id ? 'on' : 'g') + '" onclick="CalendarView.cls(\'' + esc(c.id) + '\')">' + esc(shortName(c.id)) + '</button>'; }).join('') + '</div>' +
       '<div class="cal-legend">' + Object.keys(TYPES).filter(function (k) { return k !== 'alice' && k !== 'chuseok'; }).map(function (k) { return '<span><i style="background:' + TYPES[k][2] + '"></i>' + TYPES[k][1] + '</span>'; }).join('') + '</div>';
@@ -840,7 +892,7 @@
       if (/^lesson-plans\//.test(u) && !/\.(pdf|docx)$/.test(u)) u += '.pdf';
       if (!/\.(html|pdf)/.test(u) && !/\/$/.test(u)) u += '/';
       if (!/\//.test(u) || seen[u]) continue; seen[u] = 1;
-      var lab = /^lesson-plans\//.test(u) ? '📋 Plan' : /\.pdf$/.test(u) ? '🖨️ Print' : /^game-maker\//.test(u) ? '🎮 Game' : /worksheet/i.test(u) ? '🖨️ Worksheet' : /print|poster|paper|note|cards|sheet/.test(u) ? '🖨️ Open' : '▶ Open lesson';
+      var lab = /^lesson-plans\//.test(u) ? '📋 Plan' : /exit-slip/i.test(u) ? '🖨️ Exit Slip' : /\.pdf$/.test(u) ? '🖨️ Print' : /^build-the-bridge\//i.test(u) ? '🌉 Bridge 3D' : /^games\/[a-z0-9]+3d\//i.test(u) ? '🎮 3D Game' : /^game-maker\//.test(u) ? '🎮 Game' : /worksheet/i.test(u) ? '🖨️ Worksheet' : /print|poster|paper|note|cards|sheet/.test(u) ? '🖨️ Open' : '▶ Open lesson';
       out.push([lab, u]);
     }
     /* lessons named in words, not paths */
@@ -870,19 +922,19 @@
     }).join('') + copyBtn + '</div>';
   }
   function sideHtml() {
-    if (!st.sel) return '<div class="cal-side" style="color:#cbd5e1">Tap a day to see everything on it, add an event, or open a lesson.</div>';
+    if (!st.sel) return '<div class="cal-side" style="color:#5A4330">Tap a day to see everything on it, add an event, or open a lesson.</div>';
     var d = parse(st.sel), evs = eventsOn(d);
-    return '<div class="cal-side"><div style="display:flex;align-items:center;gap:10px"><b style="font-size:1.08rem;color:#e5edff;font-family:\'Fraunces\',Georgia,serif">' + d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + '</b><span style="flex:1"></span><button class="cal-b ok" onclick="CalendarView.edit(\'\',\'' + st.sel + '\')">+ Add event</button></div>' +
+    return '<div class="cal-side"><div style="display:flex;align-items:center;gap:10px"><b style="font-size:1.12rem;color:#3B2A1A;font-family:\'Fraunces\',Georgia,serif">' + d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + '</b><span style="flex:1"></span><button class="cal-b ok" onclick="CalendarView.edit(\'\',\'' + st.sel + '\')">+ Add event</button></div>' +
       (evs.length ? evs.map(function (e) {
         var T = TYPES[e.type] || TYPES.other, mine = !!e.id;
-        return '<div class="cal-row"><span class="cal-t">' + esc(e.time || '') + '</span><span class="cal-tag" style="background:' + T[2] + '">' + T[0] + ' ' + T[1] + '</span><span><b style="color:#e5edff">' + (e.classId ? esc(shortName(e.classId)) + ' · ' : '') + esc(e.title) + '</b>' + (e.note ? '<div style="color:#cbd5e1;font-size:.82rem;margin-top:2px">' + esc(e.note) + '</div>' : '') + linkBtns(e) + '</span>' +
+        return '<div class="cal-row"><span class="cal-t" style="color:#5A4330;font-weight:800">' + esc(e.time || '') + '</span><span class="cal-tag" style="background:' + T[2] + ';color:#fff">' + T[0] + ' ' + T[1] + '</span><span><b style="color:#3B2A1A">' + (e.classId ? esc(shortName(e.classId)) + ' · ' : '') + esc(e.title) + '</b>' + (e.note ? '<div style="color:#5A4330;font-size:.84rem;margin-top:2px">' + esc(e.note) + '</div>' : '') + linkBtns(e) + '</span>' +
           (mine ? '<button class="cal-x" title="Edit" onclick="CalendarView.edit(\'' + esc(e.id) + '\')">✏️</button><button class="cal-x" style="margin-left:0" title="Delete" onclick="CalendarView.del(\'' + esc(e.id) + '\')">🗑️</button>' : '') + '</div>';
-      }).join('') : '<div style="color:#94a3b8;padding:10px 0">Nothing on this day.</div>') + '</div>';
+      }).join('') : '<div style="color:#7A6248;padding:10px 0">Nothing on this day.</div>') + '</div>';
   }
   function draw() {
     var box = document.getElementById('cal-root'); if (!box) return;
     var noTT = !(store() && store().getTimetable && Object.keys(store().getTimetable() || {}).some(function (k) { return Object.keys(store().getTimetable()[k] || {}).some(function (d) { return (store().getTimetable()[k][d] || []).length; }); }));
-    box.innerHTML = head() + (noTT ? '<div class="cal-side" style="margin:0 0 10px;color:#fde68a">Your lessons come from the k12 timetable. <button class="cal-b" onclick="CalendarView.saveTimetable()">Save it as my weekly timetable</button> <span style="color:#8b93a7;font-size:.85rem">(the Class Board and the dashboard then show today’s lessons)</span></div>' : '') +
+    box.innerHTML = head() + (noTT ? '<div class="cal-side" style="margin:0 0 10px;color:#3B2A1A;background:#FFF3D1;border-color:#C99A3B">Your lessons come from the k12 timetable. <button class="cal-b" onclick="CalendarView.saveTimetable()">Save it as my weekly timetable</button> <span style="color:#5A4330;font-size:.85rem">(the Class Board and the dashboard then show today’s lessons)</span></div>' : '') +
       (st.mode === 'month' ? monthHtml() : weekHtml()) + sideHtml();
   }
 
@@ -890,8 +942,8 @@
   function edit(id, date) {
     var list = customEvents(), e = id ? list.filter(function (x) { return x.id === id; })[0] : null; e = e || { date: date || st.sel || ymd(new Date()), time: '', classId: st.cls === 'all' ? '' : st.cls, type: 'task', title: '', note: '' };
     var old = document.getElementById('cal-modal'); if (old) old.remove();
-    var m = document.createElement('div'); m.id = 'cal-modal'; m.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(2,6,23,.7);display:flex;align-items:center;justify-content:center;padding:14px';
-    m.innerHTML = '<div class="cal" style="background:#0f172a;border:1px solid #334155;border-radius:18px;padding:18px;width:min(560px,96vw);max-height:92vh;overflow:auto"><h2 style="margin:0 0 10px;font-size:1.2rem">' + (id ? 'Edit event' : 'New event') + '</h2><div class="cal-form">' +
+    var m = document.createElement('div'); m.id = 'cal-modal'; m.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(15,82,87,.45);display:flex;align-items:center;justify-content:center;padding:14px';
+    m.innerHTML = '<div class="cal" style="background:#FFF8E8;color:#3B2A1A;border:4px solid #C99A3B;border-radius:22px;padding:20px;width:min(560px,96vw);max-height:92vh;overflow:auto;box-shadow:0 24px 60px rgba(59,42,26,.45)"><h2 style="margin:0 0 10px;font-size:1.25rem;color:#3B2A1A;font-family:\'Fraunces\',Georgia,serif">' + (id ? 'Edit event' : 'New event') + '</h2><div class="cal-form">' +
       '<div style="grid-column:1/3"><label>What</label><input id="cal-f-title" value="' + esc(e.title) + '" placeholder="Quiz for 4/A, parent meeting, bring props…"></div>' +
       '<div><label>Day</label><input id="cal-f-date" type="date" value="' + esc(e.date) + '"></div><div><label>Time (optional)</label><input id="cal-f-time" type="time" value="' + esc(e.time) + '"></div>' +
       '<div><label>Class</label><select id="cal-f-cls"><option value="">All / none</option>' + classes().map(function (c) { return '<option value="' + esc(c.id) + '"' + (e.classId === c.id ? ' selected' : '') + '>' + esc(shortName(c.id)) + '</option>'; }).join('') + '</select></div>' +
