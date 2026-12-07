@@ -301,6 +301,7 @@ td.tot{font-weight:900;font-size:15px}
         </div>
         <div class="hero-actions">
           <a class="btn3d btn-white" href="../index.html" onclick="try{var s=window.parent&&window.parent!==window&&window.parent.document.getElementById('eaa-exam-report');if(s){s.parentNode.removeChild(s);return false;}}catch(e){}">🏝️ Back to Platform</a>
+          <label class="btn3d btn-blue" id="er-sync-btn" style="display:none;cursor:pointer">☁️ Update Cloud (4 Classes)<input id="er-sync-file" type="file" accept=".html,.htm" style="display:none"></label>
           <button class="btn3d btn-yellow" onclick="window.print()">🖨️ Print / Save PDF</button>
         </div>
       </div>
@@ -376,7 +377,7 @@ window.REPORT = null;
 
   function comparePartsSVG(R) {
     var keys = Object.keys(R.labels);
-    var colors = ['#ff5fa2', '#2fc58a', '#4f9dff'];
+    var colors = ['#ff5fa2', '#2fc58a', '#4f9dff', '#ffb320'];
     var W = 560, rowH = 30, T = 10, B = 24, L = 160, RR = 40;
     var H = T + keys.length * rowH + B;
     var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">';
@@ -758,7 +759,7 @@ window.REPORT = null;
         '<div class="card b-yellow"><h3>📝 Next Exam & Open Items</h3><ul>' +
           '<li>Balance next exam: <b>50% choosing & reading, 50% writing</b>.</li>' +
           '<li>Shorter Grade 3 paper; clear high-contrast pictures for B&W print.</li>' +
-          '<li><b>Open:</b> Missing 4A scanned paper (see class notes); 3A & 4B exams (4 Dec); remove public answer keys after last exam.</li>' +
+          '<li><b>Status:</b> All 4 classes (3A, 3B, 4A, 4B — 66 papers) graded and merged into Season 1 report.</li>' +
         '</ul></div>' +
       '</div>' +
       '<div class="card b-pink"><h3>💛 Children to Watch (' + watch.length + ' pupils — tap any card)</h3><div class="watch-grid">' + watch.join('') + '</div></div></section>';
@@ -903,12 +904,48 @@ window.REPORT = null;
     return null;
   }
 
+  function wireCloudSync(sb) {
+    var btn = $('er-sync-btn'), inp = $('er-sync-file');
+    if (!btn || !inp || !sb) return;
+    btn.style.display = 'inline-flex';
+    inp.onchange = function () {
+      var file = inp.files && inp.files[0];
+      if (!file) return;
+      var r = new FileReader();
+      r.onload = function () {
+        var m = /window\.REPORT = \/\*DATA\*\/([\s\S]*?)\/\*END\*\//.exec(r.result);
+        try {
+          var data = JSON.parse(m[1]);
+          if (!data || !data.classes) throw 0;
+          $('sub').textContent = 'Saving ' + data.classes.length + ' classes to your private cloud…';
+          sb.from('classes').upsert({
+            id: 'class-exam-report-2026-12',
+            name: 'Exam Report Dec 2026',
+            description: JSON.stringify(data)
+          }).then(function (res) {
+            if (res && res.error) {
+              alert('Could not save to cloud: ' + (res.error.message || res.error));
+            } else {
+              $('nav').style.display = '';
+              $('sub').textContent = 'Season 1 · December 2026 · Saved to Cloud (' + data.classes.length + ' Classes)';
+              start(data);
+            }
+          });
+        } catch (e) {
+          alert('Please choose Exam-Report-December-2026.html');
+        }
+      };
+      r.readAsText(file);
+    };
+  }
+
   function tryCloudLoad(sb, silentFail) {
     if (!sb) { if (!silentFail) showLoginAndDrop(null); return; }
     $('sub').textContent = 'Opening your private report…';
     sb.auth.getSession().then(function (sessRes) {
       var hasSession = !!(sessRes && sessRes.data && sessRes.data.session);
       if (!hasSession) { showLoginAndDrop(sb); return; }
+      wireCloudSync(sb);
       sb.from('classes').select('description').eq('id', 'class-exam-report-2026-12').maybeSingle().then(function (r) {
         var d = null;
         try { d = (r && r.data && r.data.description) ? JSON.parse(r.data.description) : null; } catch (e) { d = null; }
