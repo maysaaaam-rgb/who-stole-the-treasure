@@ -577,6 +577,10 @@ window.REPORT = /*PUBLIC_ANON_DATA*/{"classes":[{"id":"3A","grade":"3","date":"4
 
     /* ==== 2 & 3. CLASS SECTIONS ==== */
     R.classes.forEach(function (c) {
+      var hasSpeak = c.pupils.some(function (p) { return p.speak != null; });
+      var hasOct = c.pupils.some(function (p) { return p.oct != null; });
+      var hasSchool = c.pupils.some(function (p) { return p.school != null; });
+      var hasCh = c.pupils.some(function (p) { return p.ch != null; });
       var hasXP = c.pupils.some(function (p) { return p.xp != null; });
       var col = clsColors[c.id] || '#4f9dff';
       var top3 = c.pupils.slice().sort(function (a, b) { return b.total - a.total; }).slice(0, 3);
@@ -590,7 +594,7 @@ window.REPORT = /*PUBLIC_ANON_DATA*/{"classes":[{"id":"3A","grade":"3","date":"4
 
       html += '<section id="s-' + c.id + '">' +
         '<h2>' + ({ '3A': '💙', '3B': '🩷', '4A': '💚', '4B': '💛' }[c.id] || '💚') + ' Class ' + c.id + ' <span class="pill" style="background:' + col + ';color:#fff;font-size:15px">Avg ' + c.avg + ' / 100</span></h2>' +
-        '<p class="muted" style="margin-top:-6px">Click any pupil card or row to open their visual profile. “vs class” = distance from class average (0 = average, +1 clearly above, −1 clearly below). “Change” = Dec minus Oct.</p>' +
+        '<p class="muted" style="margin-top:-6px">Click any pupil card or row to open their visual profile. “vs” = distance from class average (0 = average, +1 clearly above, −1 clearly below).' + (hasCh ? ' “Change” = Dec minus Oct.' : '') + '</p>' +
 
         '<div class="podium">' + top3.map(function (p, idx) {
           return '<div class="star-card" data-open-c="' + c.id + '" data-open-k="' + p.k + '">' +
@@ -602,14 +606,18 @@ window.REPORT = /*PUBLIC_ANON_DATA*/{"classes":[{"id":"3A","grade":"3","date":"4
         '<div class="chips" data-c="' + c.id + '">' +
           '<button class="on" data-f="all">All (' + c.pupils.length + ')</button>' +
           '<button data-f="strong">⭐ Strong</button>' +
-          '<button data-f="climbing">🚀 Climbing</button>' +
-          '<button data-f="slipping">👀 Slipping</button>' +
+          (hasCh ? '<button data-f="climbing">🚀 Climbing</button><button data-f="slipping">👀 Slipping</button>' : '') +
           '<button data-f="support">💛 Needs support</button>' +
         '</div>' +
 
         '<div class="tbl"><table data-c="' + c.id + '"><thead><tr>' +
           '<th data-s="name">Pupil</th><th data-s="A" title="Listening /20">A</th><th data-s="B" title="Words /25">B</th><th data-s="C" title="Grammar /10">C</th><th data-s="D" title="Sentences /25">D</th><th data-s="E" title="Reading /10">E</th><th data-s="F" title="Writing /10">F</th>' +
-          '<th data-s="total">Written</th><th data-s="speak">Speak</th><th data-s="overall">Overall</th><th data-s="oct">Oct</th><th data-s="school">Sch /5</th><th data-s="zt">vs</th><th data-s="ch">Change</th>' +
+          '<th data-s="total">Written</th>' +
+          (hasSpeak ? '<th data-s="speak">Speak</th><th data-s="overall">Overall</th>' : '') +
+          (hasOct ? '<th data-s="oct">Oct</th>' : '') +
+          (hasSchool ? '<th data-s="school">Sch /5</th>' : '') +
+          '<th data-s="zt">vs</th>' +
+          (hasCh ? '<th data-s="ch">Change</th>' : '') +
           (hasXP ? '<th data-s="xp">XP</th>' : '') + '<th>Tags</th></tr></thead><tbody></tbody></table></div>' +
 
         ((c.extra && c.extra.length) ? '<div class="card soft-yellow" style="margin-top:16px"><h3>📝 Not on Today’s Scanned Papers</h3><ul>' + c.extra.map(function (e) { return '<li><b>' + esc(e.name) + '</b>: ' + esc(e.note) + '</li>'; }).join('') + '</ul></div>' : '') +
@@ -627,7 +635,31 @@ window.REPORT = /*PUBLIC_ANON_DATA*/{"classes":[{"id":"3A","grade":"3","date":"4
       (R.xpinsight ? '<div class="card soft-blue"><h3>🎯 Where Class XP Comes From</h3><ul>' + R.xpinsight.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
       R.classes.map(function (c) {
         var ps = c.pupils.filter(function (p) { return p.xp != null; });
-        if (!ps.length) return '<div class="card"><h3>Class ' + c.id + '</h3><p>No XP list yet for this class.</p></div>';
+        if (!ps.length) {
+          var bCls = ({ '3A': 'b-blue', '3B': 'b-pink', '4A': 'b-green', '4B': 'b-yellow' }[c.id] || 'b-blue');
+          var col = clsColors[c.id] || '#4f9dff';
+          var tiers = [
+            [75, 101, '⭐ Strong (75–100)', '#168a58'],
+            [55, 75, '✅ Solid (55–74)', '#2d76d6'],
+            [40, 55, '🟡 Developing (40–54)', '#b37200'],
+            [0, 40, '💛 Needs Support (0–39)', '#c93346']
+          ].map(function (g) {
+            var m = c.pupils.filter(function (p) { return p.total >= g[0] && p.total < g[1]; });
+            if (!m.length) return '';
+            var a = Math.round(m.reduce(function (s, p) { return s + p.total; }, 0) / m.length);
+            var chips = m.map(function (p) {
+              return '<span class="pill" style="cursor:pointer;background:#f8f5fc;border:1.5px solid #e4daf2;margin:2px" data-open-c="' + c.id + '" data-open-k="' + p.k + '">' + esc(p.name) + ' <b>' + p.total + '</b></span>';
+            }).join(' ');
+            return '<tr><td style="color:' + g[3] + '"><b>' + g[2] + '</b></td><td>' + m.length + '</td><td><b>' + a + '</b></td><td style="text-align:left;white-space:normal">' + chips + '</td></tr>';
+          }).join('');
+          return '<div class="card ' + bCls + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">' +
+              '<h3 style="margin:0;font-size:21px">Class ' + c.id + ' · Written Mastery Tiers</h3>' +
+              '<span class="pill" style="background:' + col + ';color:#fff;font-size:14px">' + c.n + ' papers · Avg ' + c.avg + '/100</span>' +
+            '</div>' +
+            '<p class="muted" style="margin:0 0 10px">Written exam performance groups (tap any pupil chip to open their full skill profile). Class Board XP scatter plot will appear automatically once Class ' + c.id + ' XP is synced.</p>' +
+            '<div class="tbl"><table><thead><tr><th>Tier</th><th>Pupils</th><th>Avg</th><th>Who (tap to open)</th></tr></thead><tbody>' + tiers + '</tbody></table></div></div>';
+        }
         var maxX = Math.max.apply(null, ps.map(function (p) { return p.xp; })), minX = Math.min.apply(null, ps.map(function (p) { return p.xp; }));
         var padX = Math.max(80, (maxX - minX) * 0.08);
         var x0 = Math.max(0, minX - padX), x1 = maxX + padX;
@@ -789,6 +821,10 @@ window.REPORT = /*PUBLIC_ANON_DATA*/{"classes":[{"id":"3A","grade":"3","date":"4
     var sortState = {};
     function renderTable(c, filter) {
       var t = document.querySelector('table[data-c="' + c.id + '"]');
+      var hasSpeak = c.pupils.some(function (p) { return p.speak != null; });
+      var hasOct = c.pupils.some(function (p) { return p.oct != null; });
+      var hasSchool = c.pupils.some(function (p) { return p.school != null; });
+      var hasCh = c.pupils.some(function (p) { return p.ch != null; });
       var hasXP = c.pupils.some(function (p) { return p.xp != null; });
       var st = sortState[c.id] || { k: 'total', d: -1 };
       var rows = c.pupils.filter(function (p) { return filter === 'all' || p.tags.indexOf(filter) > -1; }).slice().sort(function (a, b) {
@@ -801,11 +837,11 @@ window.REPORT = /*PUBLIC_ANON_DATA*/{"classes":[{"id":"3A","grade":"3","date":"4
         return '<tr data-k="' + p.k + '"><td><b>' + esc(p.name) + '</b>' + (p.note ? ' 💬' : '') + '</td>' +
           ['A', 'B', 'C', 'D', 'E', 'F'].map(function (k) { return '<td>' + p.parts[k] + '</td>'; }).join('') +
           '<td class="tot"><span class="mini-meter"><span class="mini-bar"><i style="width:' + p.total + '%;background:' + barCol + '"></i></span>' + p.total + '</span></td>' +
-          '<td>' + (p.speak == null ? '—' : esc(p.speak)) + '</td>' +
-          '<td class="tot" style="color:#2d76d6">' + (p.overall == null ? '—' : p.overall) + '</td>' +
-          '<td>' + (p.oct == null ? '—' : p.oct + '%') + '</td>' +
-          '<td>' + (p.school == null ? '—' : p.school) + '</td>' +
-          '<td>' + zf(p.zt) + '</td><td>' + zf(p.ch) + '</td>' +
+          (hasSpeak ? '<td>' + (p.speak == null ? '—' : esc(p.speak)) + '</td><td class="tot" style="color:#2d76d6">' + (p.overall == null ? '—' : p.overall) + '</td>' : '') +
+          (hasOct ? '<td>' + (p.oct == null ? '—' : p.oct + '%') + '</td>' : '') +
+          (hasSchool ? '<td>' + (p.school == null ? '—' : p.school) + '</td>' : '') +
+          '<td>' + zf(p.zt) + '</td>' +
+          (hasCh ? '<td>' + zf(p.ch) + '</td>' : '') +
           (hasXP ? '<td>' + (p.xp == null ? 'top' : p.xp) + '</td>' : '') +
           '<td style="text-align:left">' + tags(p) + '</td></tr>';
       }).join('') || '<tr><td colspan="16">Nobody in this group.</td></tr>';
