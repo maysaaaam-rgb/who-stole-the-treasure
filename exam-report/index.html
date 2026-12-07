@@ -311,6 +311,9 @@ td.tot{font-weight:900;font-size:15px}
 <main class="wrap" id="main"></main>
 <div class="dlg" id="dlg"><div class="card" id="dlgc"></div></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase-config.js?v=2.5"></script>
+<script src="../js/supabase-client.js?v=4.6"></script>
 <script>
 window.REPORT_ART = { skills: "img/skills-writing.webp", map: "img/season2-map.webp" };
 window.REPORT = null;
@@ -887,49 +890,111 @@ window.REPORT = null;
   }
 
   if (window.REPORT) { start(window.REPORT); return; }
-  // Opened from the signed-in platform: read the report from the teacher-only cloud row (no pupil data in this file).
-  function hostClient() {
+
+  // Get Supabase client either from parent/opener platform OR directly via same-origin Supabase session in localStorage!
+  function getClient() {
     try {
       var h = (window.opener && !window.opener.closed) ? window.opener : (window.parent !== window ? window.parent : null);
-      return (h && h.AdventureSupabase && h.AdventureSupabase.client) || null;
-    } catch (e) { return null; }
+      if (h && h.AdventureSupabase && h.AdventureSupabase.client) return h.AdventureSupabase.client;
+    } catch (e) {}
+    try {
+      if (window.AdventureSupabase && window.AdventureSupabase.client) return window.AdventureSupabase.client;
+    } catch (e) {}
+    return null;
   }
-  var hc = hostClient();
-  if (hc) {
+
+  function tryCloudLoad(sb, silentFail) {
+    if (!sb) { if (!silentFail) showLoginAndDrop(null); return; }
     $('sub').textContent = 'Opening your private report…';
-    hc.from('classes').select('description').eq('id', 'class-exam-report-2026-12').maybeSingle().then(function (r) {
-      var d = null;
-      try { d = (r && r.data && r.data.description) ? JSON.parse(r.data.description) : null; } catch (e) { d = null; }
-      if (d && d.classes) { $('nav').style.display = ''; $('sub').textContent = 'Season 1 · 3 December 2026 · Private Teacher Edition'; start(d); }
-      else showDrop();
-    }, showDrop);
-    return;
+    sb.auth.getSession().then(function (sessRes) {
+      var hasSession = !!(sessRes && sessRes.data && sessRes.data.session);
+      if (!hasSession) { showLoginAndDrop(sb); return; }
+      sb.from('classes').select('description').eq('id', 'class-exam-report-2026-12').maybeSingle().then(function (r) {
+        var d = null;
+        try { d = (r && r.data && r.data.description) ? JSON.parse(r.data.description) : null; } catch (e) { d = null; }
+        if (d && d.classes) {
+          $('nav').style.display = '';
+          $('sub').textContent = 'Season 1 · December 2026 · Private Teacher Edition (' + d.classes.length + ' Classes)';
+          start(d);
+        } else {
+          showLoginAndDrop(sb, 'Signed in, but no cloud report row was found yet. Choose your local file once to save it to the cloud.');
+        }
+      }, function () { showLoginAndDrop(sb); });
+    }, function () { showLoginAndDrop(sb); });
   }
-  showDrop();
-  function showDrop() {
-  $('sub').textContent = 'Private Teacher Viewer · Sign in on the platform and open it from Reports, or choose the file from your computer';
-  $('nav').style.display = 'none';
-  $('main').innerHTML = '<div class="card load b-blue" id="dropzone" style="padding:28px 26px">' +
-    '<img src="img/skills-writing.webp" alt="Adventure park study desk" style="width:100%;max-height:220px;object-fit:cover;border-radius:18px;border:3px solid #fff;box-shadow:0 8px 20px rgba(43,29,64,.12);margin-bottom:16px">' +
-    '<h2 style="justify-content:center;margin-top:0">📂 Open Your Private Exam Report</h2>' +
-    '<p style="margin:0 0 18px;color:var(--soft)">For pupil privacy (KVKK · MEB), <b>no names or marks are stored on this website</b>. Choose or drop <b>Exam-Report-December-2026.html</b> from your computer — it opens only on this screen and is never uploaded.</p>' +
-    '<label class="btn3d btn-yellow" style="font-size:16px;padding:14px 26px">📂 Choose Report File<input id="f" type="file" accept=".html,.htm" style="display:none"></label>' +
-    '<p class="muted" id="load-msg" style="margin:14px 0 0">Tip: do not open while pupils are watching the smart board.</p></div>';
-  function loadFile(file) {
-    if (!file) return;
-    var r = new FileReader();
-    r.onload = function () {
-      var m = /window\.REPORT = \/\*DATA\*\/([\s\S]*?)\/\*END\*\//.exec(r.result);
-      try { var data = JSON.parse(m[1]); if (!data || !data.classes) throw 0; $('nav').style.display = ''; $('sub').textContent = 'Season 1 · 3 December 2026 · Private Teacher Edition'; start(data); }
-      catch (e) { $('load-msg').innerHTML = '<b style="color:#c93346">This is not a valid exam report file. Please choose Exam-Report-December-2026.html.</b>'; }
-    };
-    r.readAsText(file);
+
+  var client = getClient();
+  if (client) {
+    tryCloudLoad(client, false);
+  } else {
+    setTimeout(function () { tryCloudLoad(getClient(), false); }, 250);
   }
-  var dz = $('dropzone');
-  dz.ondragover = function (e) { e.preventDefault(); dz.style.background = '#edf5ff'; };
-  dz.ondragleave = function () { dz.style.background = ''; };
-  dz.ondrop = function (e) { e.preventDefault(); dz.style.background = ''; loadFile(e.dataTransfer.files && e.dataTransfer.files[0]); };
-  $('f').onchange = function () { loadFile(this.files && this.files[0]); };
+
+  function showLoginAndDrop(sb, infoMsg) {
+    $('sub').textContent = 'Private Teacher Viewer · Sign in once to open directly without uploading any file';
+    $('nav').style.display = 'none';
+    $('main').innerHTML =
+      '<div class="card load b-blue" id="dropzone" style="padding:28px 26px;max-width:620px;margin:18px auto">' +
+      '<img src="img/skills-writing.webp" alt="Adventure park study desk" style="width:100%;max-height:200px;object-fit:cover;border-radius:18px;border:3px solid #fff;box-shadow:0 8px 20px rgba(43,29,64,.12);margin-bottom:16px">' +
+      '<h2 style="justify-content:center;margin-top:0">🔐 Open Season 1 Exam Report</h2>' +
+      (infoMsg ? '<p style="margin:0 0 14px;color:#2d76d6;font-weight:800">' + esc(infoMsg) + '</p>' : '') +
+      (sb ? (
+        '<form id="er-login" style="display:grid;gap:10px;max-width:380px;margin:0 auto 18px;text-align:left">' +
+        '<input id="er-email" type="email" required placeholder="Teacher email" autocomplete="username" style="padding:12px 14px;border-radius:14px;border:2px solid #d5cbe3;font:700 15px Nunito,sans-serif">' +
+        '<input id="er-pass" type="password" required placeholder="Password" autocomplete="current-password" style="padding:12px 14px;border-radius:14px;border:2px solid #d5cbe3;font:700 15px Nunito,sans-serif">' +
+        '<button type="submit" class="btn3d btn-blue" style="justify-content:center;font-size:16px">🔓 Sign In & Open Report</button>' +
+        '<div id="er-auth-msg" class="muted" style="text-align:center;min-height:18px"></div>' +
+        '</form>'
+      ) : '') +
+      '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;color:var(--soft)">Or open a local HTML report file</summary>' +
+      '<div style="margin-top:12px"><label class="btn3d btn-yellow" style="font-size:15px;padding:11px 22px">📂 Choose Report File<input id="f" type="file" accept=".html,.htm" style="display:none"></label>' +
+      '<p class="muted" id="load-msg" style="margin:10px 0 0">Opens only on this screen (KVKK · MEB safe).</p></div></details>' +
+      '</div>';
+
+    var form = $('er-login');
+    if (form && sb) {
+      form.onsubmit = function (ev) {
+        ev.preventDefault();
+        var msg = $('er-auth-msg');
+        msg.textContent = 'Signing in…';
+        sb.auth.signInWithPassword({
+          email: ($('er-email').value || '').trim(),
+          password: $('er-pass').value || ''
+        }).then(function (res) {
+          if (res && res.error) {
+            msg.innerHTML = '<b style="color:#c93346">' + esc(res.error.message || 'Sign-in failed') + '</b>';
+            return;
+          }
+          tryCloudLoad(sb, false);
+        }, function (err) {
+          msg.innerHTML = '<b style="color:#c93346">' + esc(String(err)) + '</b>';
+        });
+      };
+    }
+
+    function loadFile(file) {
+      if (!file) return;
+      var r = new FileReader();
+      r.onload = function () {
+        var m = /window\.REPORT = \/\*DATA\*\/([\s\S]*?)\/\*END\*\//.exec(r.result);
+        try {
+          var data = JSON.parse(m[1]);
+          if (!data || !data.classes) throw 0;
+          $('nav').style.display = '';
+          $('sub').textContent = 'Season 1 · December 2026 · Private Teacher Edition (' + data.classes.length + ' Classes)';
+          start(data);
+        } catch (e) {
+          $('load-msg').innerHTML = '<b style="color:#c93346">This is not a valid exam report file. Please choose Exam-Report-December-2026.html.</b>';
+        }
+      };
+      r.readAsText(file);
+    }
+    var dz = $('dropzone');
+    dz.ondragover = function (e) { e.preventDefault(); dz.style.background = '#edf5ff'; };
+    dz.ondragleave = function () { dz.style.background = ''; };
+    dz.ondrop = function (e) { e.preventDefault(); dz.style.background = ''; loadFile(e.dataTransfer.files && e.dataTransfer.files[0]); };
+    var fi = $('f');
+    if (fi) fi.onchange = function () { loadFile(this.files && this.files[0]); };
   }
 })();
 </script>
