@@ -593,9 +593,72 @@
     '}' +
     '@media(prefers-reduced-motion:reduce){#cb-root.is-camps *,#cb-root.is-camps *::before,#cb-root.is-camps *::after{animation:none!important;transition:none!important}}';
 
+  /* ═══ Camps v2 (8 Dec): bright glossy glass windows on a twilight lantern sky, kids on real glass podiums ═══ */
+  var CGP = 'html:not(#_g) body #cb-root.cb.is-camps ';
+  var CAMPS_GLOSS_CSS = '' +
+    'html:not(#_g) body #cb-root.cb.is-camps{background:linear-gradient(180deg,#141a46 0%,#2c2468 38%,#6a3a7e 66%,#c8686a 86%,#f3a55a 100%)!important;border:0!important}' +
+    CGP + '.cb-camps-courtyard{inset:0;filter:none;transform:none;background:' +
+      'radial-gradient(circle at 6% 18%,rgba(255,196,92,.95) 0 7px,rgba(255,170,60,.35) 8px,transparent 34px),' +
+      'radial-gradient(circle at 15% 70%,rgba(255,196,92,.8) 0 5px,rgba(255,170,60,.3) 6px,transparent 26px),' +
+      'radial-gradient(circle at 48% 9%,rgba(255,210,120,.9) 0 6px,rgba(255,170,60,.3) 7px,transparent 30px),' +
+      
+      
+      'radial-gradient(circle at 52% 96%,rgba(255,200,110,.7) 0 4px,transparent 22px),' +
+      'radial-gradient(ellipse at 50% 112%,rgba(255,176,84,.55) 0%,transparent 55%)!important}' +
+    CGP + '.cb-camps-courtyard::after{display:none}' +
+    /* glossy glass windows */
+    CGP + '.cb-camp-bento{border-radius:26px;padding:10px 14px 10px;backdrop-filter:none;-webkit-backdrop-filter:none;border:3px solid rgba(255,255,255,.75);' +
+      'box-shadow:0 0 0 2px rgba(var(--camp-rgb),.9),0 0 28px rgba(var(--camp-rgb),.65),0 16px 30px -10px rgba(0,0,0,.6),inset 0 3px 0 rgba(255,255,255,.75),inset 0 -6px 18px rgba(0,0,0,.18)}' +
+    CGP + '.cb-camp-bento.camp-0{--camp-rgb:255,196,64;--camp-pill:#f59e0b;--camp-lip:#a85a06;background:linear-gradient(160deg,#ffe08a 0%,#f7b23c 40%,#d9851a 100%)}' +
+    CGP + '.cb-camp-bento.camp-1{--camp-rgb:64,220,160;--camp-pill:#10b981;--camp-lip:#05664a;background:linear-gradient(160deg,#8ff0c6 0%,#2fc58a 42%,#138a63 100%)}' +
+    CGP + '.cb-camp-bento.camp-2{--camp-rgb:80,190,255;--camp-pill:#0ea5e9;--camp-lip:#075a8f;background:linear-gradient(160deg,#9fe0ff 0%,#4fb0f2 42%,#2273c4 100%)}' +
+    CGP + '.cb-camp-bento.camp-3{--camp-rgb:255,110,190;--camp-pill:#ec4899;--camp-lip:#86195a;background:linear-gradient(160deg,#ffb0d8 0%,#f0609f 42%,#a8358f 100%)}' +
+    CGP + '.cb-camp-bg{opacity:.38;mix-blend-mode:soft-light;filter:blur(1px) saturate(1.2)}' +
+    CGP + '.cb-camp-sheen{background:' +
+      'linear-gradient(115deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.18) 22%,transparent 23%,transparent 58%,rgba(255,255,255,.14) 59%,rgba(255,255,255,.04) 70%,transparent 71%),' +
+      'radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.22) 0%,transparent 60%)}' +
+    /* header */
+    CGP + '.cb-camp-top{padding:0 2px 6px}' +
+    CGP + '.cb-camp-name{font-size:clamp(1rem,1.45vw,1.55rem);letter-spacing:.04em;color:#fff;-webkit-text-stroke:2px var(--camp-lip);paint-order:stroke fill;text-shadow:0 3px 0 var(--camp-lip),0 5px 10px rgba(0,0,0,.25)}' +
+    CGP + '.cb-camp-crest{width:34px;height:34px;background:rgba(255,255,255,.55);border:2px solid #fff}' +
+    CGP + '.cb-camp-xppill{background:rgba(255,255,255,.88);border:0;color:#2b1d40;font-size:.82rem;padding:3px 10px;box-shadow:0 2px 6px rgba(0,0,0,.18)}' +
+    CGP + '.cb-camp-squad-btn{min-height:36px;padding:6px 16px;font-size:.9rem;background:linear-gradient(180deg,#ffffff 0%,#f4f1ff 100%);color:var(--camp-lip);border:2px solid #fff;border-bottom:5px solid var(--camp-lip);box-shadow:0 4px 12px rgba(0,0,0,.25)}' +
+    /* hero tiles: smaller kids on chunky glass podiums */
+    CGP + '.cb-camp-heroes{gap:10px;padding:0 4px}' +
+    CGP + '.cb-hero-stage{padding-bottom:0}' +
+    CGP + '.cb-hero-stage img.cb-mon{top:auto!important;bottom:30px!important;height:calc(97% - 30px)!important;width:100%!important;left:0!important;right:0!important;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}' +
+    CGP + '.cb-hero-podium{left:6%;right:6%;bottom:0;height:46px;border-radius:50%/16px;border:0;' +
+      'background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(225,245,255,.85) 38%,rgba(var(--camp-rgb),.75) 100%);' +
+      'box-shadow:0 8px 14px rgba(0,0,0,.28),0 0 16px rgba(255,255,255,.55),inset 0 -6px 10px rgba(0,0,0,.12)}' +
+    CGP + '.cb-hero-podium::before{content:"";position:absolute;left:0;right:0;top:0;height:30px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#ffffff 0%,rgba(255,255,255,.9) 45%,rgba(200,235,255,.85) 100%);box-shadow:inset 0 -2px 4px rgba(0,0,0,.12)}' +
+    CGP + '.cb-hero-pet{width:clamp(34px,3vw,52px);height:clamp(34px,3vw,52px);right:0;bottom:24px}' +
+    CGP + '.cb-hero-badges{margin-top:4px;width:92%}' +
+    CGP + '.cb-hero-lv{background:linear-gradient(180deg,#ffffff 0%,#e9e3ff 100%);color:#2b1d40;border:2px solid var(--camp-pill);font-size:.74rem;padding:2px 8px}' +
+    CGP + '.cb-pt.cb-hero-xp{font-size:.76rem!important;padding:2px 9px!important}' +
+    CGP + '.cb-hero-plate{width:100%;margin-top:4px;padding:6px 6px 5px;border-radius:14px;background:rgba(255,255,255,.95);border:0;border-bottom:4px solid var(--camp-lip);box-shadow:0 4px 10px rgba(0,0,0,.22)}' +
+    CGP + '.cb-hero-plate b.n{font-size:clamp(.82rem,1.05vw,1.08rem)!important;font-weight:900!important}' +
+    CGP + '.cb-hero-bar{width:84%;height:8px;margin-top:5px;background:rgba(0,0,0,.25);border:1.5px solid rgba(255,255,255,.7)}' +
+    /* quick-cast: same glass family */
+    CGP + '.cb-quickcast{background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(30,26,70,.72) 100%);border:2px solid rgba(255,255,255,.6);box-shadow:0 14px 32px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.55)}' +
+    CGP + '.cb-hud-capsule{background:linear-gradient(180deg,rgba(255,255,255,.3) 0%,rgba(30,26,70,.6) 100%)}' +
+    '@media(min-width:960px) and (max-height:820px){' +
+      CGP + '.cb-camp-name{-webkit-text-stroke:1.5px var(--camp-lip)}' +
+      CGP + '.cb-camp-bento{padding:6px 9px 7px;border-radius:20px}' +
+      CGP + '.cb-camp-name{font-size:.95rem}' + CGP + '.cb-camp-crest{width:24px;height:24px}' +
+      CGP + '.cb-camp-squad-btn{min-height:26px;padding:3px 11px;font-size:.74rem;border-bottom-width:4px}' +
+      CGP + '.cb-camp-top{padding:0 2px 3px}' + CGP + '.cb-camp-heroes{gap:6px}' +
+      CGP + '.cb-hero-podium{height:30px;border-radius:50%/11px}' + CGP + '.cb-hero-podium::before{height:19px}' +
+      CGP + '.cb-hero-stage img.cb-mon{bottom:19px!important;height:calc(98% - 19px)!important}' +
+      CGP + '.cb-hero-pet{width:28px;height:28px;bottom:14px}' +
+      CGP + '.cb-hero-badges{margin-top:2px}' + CGP + '.cb-hero-lv,' + CGP + '.cb-pt.cb-hero-xp{font-size:.62rem!important;padding:1px 5px!important}' +
+      CGP + '.cb-hero-plate{margin-top:2px;padding:2px 4px 2px;border-bottom-width:3px}' + CGP + '.cb-hero-plate b.n{font-size:.72rem!important}' +
+      CGP + '.cb-hero-bar{height:5px;margin-top:3px}' +
+    '}' +
+    '@media(max-width:959px){' + CGP + '.cb-hero-stage img.cb-mon{bottom:16px!important;height:calc(92% - 16px)!important}}';
+
 function ensureCss() {
     if (document.getElementById('cb-css')) return;
-    var el = document.createElement('style'); el.id = 'cb-css'; el.textContent = CSS + EXTRA_CSS + WHY_CSS + CAMPS_CSS + (root.BoardScenes ? root.BoardScenes.css() : ''); document.head.appendChild(el);
+    var el = document.createElement('style'); el.id = 'cb-css'; el.textContent = CSS + EXTRA_CSS + WHY_CSS + CAMPS_CSS + CAMPS_GLOSS_CSS + (root.BoardScenes ? root.BoardScenes.css() : ''); document.head.appendChild(el);
   }
 
   function fmt(sec) { sec = Math.max(0, Math.round(sec)); return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }
