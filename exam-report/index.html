@@ -954,8 +954,12 @@ function enrichLiveXP(R, cb) {
     }, function () { cb(R); });
   } catch (e) { cb(R); }
 }
-  var _km = /[#&?]k=([A-Za-z0-9_-]{32,})/.exec(location.hash || "");
-  if (_km && window.ENC_REPORT && window.crypto && window.crypto.subtle) {
+  var _km = /[#&?]k=([A-Za-z0-9_-]{32,})/.exec((location.hash || "") + "&" + (location.search || ""));
+  var _kVal = _km ? _km[1] : "";
+  if (_kVal) { try { localStorage.setItem("eaa_er_k_v1", _kVal); } catch (e) {} }
+  else { try { _kVal = localStorage.getItem("eaa_er_k_v1") || ""; } catch (e) {} }
+  window.addEventListener("hashchange", function () { if (/[#&?]k=/.test(location.hash || "")) location.reload(); });
+  if (_kVal && window.ENC_REPORT && window.crypto && window.crypto.subtle) {
     (function (kStr) {
       try {
         var b64 = kStr.replace(/-/g, "+").replace(/_/g, "/");
@@ -977,7 +981,7 @@ function enrichLiveXP(R, cb) {
           if (window.REPORT) start(window.REPORT);
         }).catch(function () { if (window.REPORT) start(window.REPORT); });
       } catch (e) { if (window.REPORT) start(window.REPORT); }
-    })(_km[1]);
+    })(_kVal);
     return;
   }
   if (window.REPORT) { start(window.REPORT); return; }
