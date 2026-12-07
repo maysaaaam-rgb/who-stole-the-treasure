@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Printable Exit &amp; Missing-Letter Slips · Make-Up Mission 1</title>
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Nunito', 'Segoe UI', sans-serif; margin: 0; background: #FFF8E8; color: #3B2A1A; }
+    .toolbar { padding: 12px 18px; background: #F3E2C0; border-bottom: 3px solid #C99A3B; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn { padding: 8px 16px; border-radius: 12px; border: 2px solid #B57A1F; border-bottom: 4px solid #8A5A1E; background: #F4B860; color: #3B2A1A; font-weight: 900; cursor: pointer; font-size: 15px; }
+    .btn.teal { background: #1F8A8A; border-color: #0F5257; border-bottom-color: #0F5257; color: #fff; }
+    .sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; max-width: 900px; margin: 0 auto; }
+    .slip { background: #fff; border: 3px dashed #C99A3B; border-radius: 18px; padding: 13px 15px; page-break-inside: avoid; }
+    .slip-head { display: flex; justify-content: space-between; font-weight: 900; font-size: 14px; color: #0F5257; margin-bottom: 6px; }
+    .name-line { font-size: 13.5px; font-weight: 800; margin-bottom: 8px; }
+    .mini-spell { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; background: #FFFDF6; border: 1.5px solid #DCC596; border-radius: 10px; padding: 7px 10px; margin-bottom: 8px; font-size: 13px; font-weight: 800; letter-spacing: 0.03em; }
+    .starter { background: #EEFBFB; border: 2px solid #1F8A8A; border-radius: 10px; padding: 7px 10px; font-weight: 900; font-size: 14px; margin-bottom: 8px; }
+    .wb { font-size: 12.5px; background: #FFF8E8; border: 1.5px solid #C99A3B; border-radius: 8px; padding: 5px 8px; margin-bottom: 10px; }
+    .line { border-bottom: 2px solid #3B2A1A; height: 24px; margin-bottom: 8px; }
+    .checks { font-size: 12px; font-weight: 800; color: #135C41; display: flex; gap: 10px; flex-wrap: wrap; }
+    .hw { margin-top: 7px; font-size: 11px; color: #6A523B; border-top: 1px solid #E7CE9F; padding-top: 5px; }
+    @media print { .toolbar { display: none; } body { background: #fff; } .sheet { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <b>4-Per-Page Printable Make-Up Exit Slips</b>
+    <button class="btn" onclick="render('g3')">Grade 3 (Ancient Egypt)</button>
+    <button class="btn" onclick="render('g4')">Grade 4 (Wonderland)</button>
+    <button class="btn teal" onclick="window.print()">Print / Save PDF</button>
+  </div>
+  <div class="sheet" id="sheet"></div>
+  <script>
+    const CFG = {
+      g3: {
+        title: 'Grade 3 · Make-Up 1 Exit Slip',
+        vowels: ['1. m _ r r _ r', '2. pr _ bl _ m', '3. h _ rv _ st', '4. cl _ ssm _ te'],
+        starter: 'At the market, I saw a _________. My classmate and I _________!',
+        bank: 'Word Bank: mirror · coins · harvest · problem · memory · time capsule · helped',
+        hw: 'Lantern Floor Home Practice (2 min): Say & spell mirror, problem, harvest, classmate!'
+      },
+      g4: {
+        title: 'Grade 4 · Make-Up 1 Exit Slip',
+        vowels: ['1. sh _ lv _ s', '2. sw _ ll _ w', '3. sl _ _ py', '4. rh _ thm'],
+        starter: 'In winter, swallows _________ to survive. Electric cars are _________!',
+        bank: 'Word Bank: fly south · survive · clean · quiet · shelves · sleepy · rhythm · German',
+        hw: 'Lantern Floor Home Practice (2 min): Say & spell shelves, swallow, electric, rhythm!'
+      }
+    };
+    function render(grade) {
+      const c = CFG[grade] || CFG.g3;
+      document.getElementById('sheet').innerHTML = [1, 2, 3, 4].map(() => `
+        <div class="slip">
+          <div class="slip-head"><span>${c.title}</span><span>+10 Writing XP</span></div>
+          <div class="name-line">Name: ________________________ &nbsp; Class: _____</div>
+          <div class="mini-spell">${c.vowels.map((v) => `<div>${v}</div>`).join('')}</div>
+          <div class="starter">${c.starter}</div>
+          <div class="wb"><b>${c.bank}</b></div>
+          <div class="line"></div>
+          <div class="line"></div>
+          <div class="checks"><span>[ ] Capital letter</span><span>[ ] Finger spaces</span><span>[ ] Full stop ( . )</span></div>
+          <div class="hw">${c.hw}</div>
+        </div>
+      `).join('');
+    }
+    const q = new URLSearchParams(location.search).get('grade');
+    render(q === 'g4' || q === '4' ? 'g4' : 'g3');
+  </script>
+</body>
+</html>

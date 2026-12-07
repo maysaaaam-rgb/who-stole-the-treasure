@@ -1808,3 +1808,91 @@ html:not(#_b) body #app-view-container[data-view="archived"] .btn-primary-action
   font-weight: 800 !important;
   padding: 5px 12px !important;
 }
+
+/* ════════ Platform Audit Polish (7 Dec 2026) ════════ */
+/* 1. Transparent body in sheet & island shell modes so #eaa-island-layer renders cleanly without double background bleed */
+html:not(#_b) body.eaa-sheet,
+html:not(#_b) body.eaa-island,
+html.class-mode:not(.platform-locked) body.eaa-sheet,
+html.class-mode:not(.platform-locked) body.eaa-island,
+html:not(.platform-locked) body.eaa-sheet,
+html:not(.platform-locked) body.eaa-island {
+  background: transparent !important;
+}
+
+/* 2. Classic ("Old layout") no-purple alignment: Lantern sea-teal brand box & warm gold active sidebar item */
+html:not(#_b) body .brand-icon-box {
+  background: linear-gradient(135deg, #1F8A8A 0%, #0F5257 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px rgba(15, 82, 87, .28) !important;
+}
+html:not(.class-mode):not(#_b) body .app-sidebar .active,
+html:not(.class-mode):not(#_b) body .app-sidebar [aria-current],
+html:not(.class-mode):not(#_b) body .app-sidebar .is-active {
+  background: linear-gradient(180deg, #FFF1C9 0%, #F8D58C 100%) !important;
+  border: 2px solid #C99A3B !important;
+  border-bottom: 4px solid #8A5A1E !important;
+  box-shadow: none !important;
+  color: #3B2A1A !important;
+}
+
+/* 3. Teacher Hub discipline steps button (.cc-plus.cc-nwb) & Shop pupil strip mark contrast */
+html:not(#_b) body .cc-plus.cc-nwb {
+  background: #FFF1C9 !important;
+  color: #7A4500 !important;
+  border: 1.5px solid #D9AE57 !important;
+  font-weight: 800 !important;
+}
+html:not(#_b) body .cs-pbtn.on .cs-pmark,
+html:not(#_b) body .cs-pbtn.on .cs-pmark i {
+  color: #3B2A1A !important;
+}
+
+/* 4. Week Plan modal (#cal-modal), selected-day list & non-purple .cal-b action buttons */
+html:not(#_b) body .cal-side,
+html:not(#_b) body #cal-modal .cal,
+html:not(#_b) body #cal-modal label,
+html:not(#_b) body #cal-modal h2 {
+  color: #3B2A1A !important;
+}
+html:not(#_b) body .cal-b:not(.ok):not(.on) {
+  background: #FFF8E8 !important;
+  color: #3B2A1A !important;
+  border: 2px solid #C99A3B !important;
+  border-bottom: 4px solid #A87A22 !important;
+}
+html:not(#_b) body .cal-b.on {
+  background: #F4B860 !important;
+  color: #3B2A1A !important;
+  border: 2px solid #A87A22 !important;
+  border-bottom: 4px solid #8A5A1E !important;
+}
+html:not(#_b) body .cal-cell.sel {
+  background: #FFF1C9 !important;
+  border-color: #C99A3B !important;
+  border-bottom-color: #8A5A1E !important;
+}
+html:not(#_b) body #cal-modal input,
+html:not(#_b) body #cal-modal select,
+html:not(#_b) body #cal-modal textarea {
+  background: #FFFDF7 !important;
+  color: #3B2A1A !important;
+  border: 2px solid #C99A3B !important;
+  border-radius: 12px !important;
+}
+
+/* 5. Narrow phone (<= 430px) Class Board dock fit: keep Tools ▾ visible without clipping off-screen */
+@media (max-width: 430px) {
+  html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock {
+    justify-content: center !important;
+    gap: 4px !important;
+    padding: 5px 6px !important;
+  }
+  html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock button {
+    padding: 5px 8px !important;
+    font-size: 0.72rem !important;
+  }
+  html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock .cb-hat {
+    display: none !important;
+  }
+}

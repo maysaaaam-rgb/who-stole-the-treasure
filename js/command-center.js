@@ -513,7 +513,7 @@
   function quietBanner(cls) {
     if (!classQuiet) return '';
     var last = new Date(dayStart(Date.now()) - classQuiet * DAY).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
-    return '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(232, 195, 48, 0.18);border:1.5px solid rgba(223, 178, 32, 0.55);color:#f9b994;border-radius:14px;padding:12px 16px;margin-bottom:14px"><span>⏸ <b>' + esc(cls.name) + ' has had no XP for ' + classQuiet + ' days</b> (the last award was on ' + last + '). Pupils are shown as "No XP lately" instead of "Needs help". If you gave points since then and cannot see them here, they were not saved to the cloud.</span></div>';
+    return '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#FFF3D1;border:2px solid #D9AE57;color:#5C3A06;border-radius:14px;padding:12px 16px;margin-bottom:14px"><span>⏸ <b>' + esc(cls.name) + ' has had no XP for ' + classQuiet + ' days</b> (the last award was on ' + last + '). Pupils are shown as "No XP lately" instead of "Needs help". If you gave points since then and cannot see them here, they were not saved to the cloud.</span></div>';
   }
   function kpiHtml() {
     var cls = S().getActiveClass(), attRecs = S().getAttendanceRecords ? (S().getAttendanceRecords(cls.id) || []) : [];
@@ -1103,6 +1103,10 @@
   // ------------------------------------------------------------- Ctrl+K palette
   var VIEWS = [['dashboard', '🏠 Dashboard'], ['command', '🧭 Command Center'], ['reports', '🧾 Student Reports'], ['board', '📺 Class Board'], ['students', '🧒 Students'], ['attendance', '📋 Attendance'], ['curriculum', '📚 Curriculum'], ['library', '📖 Library'], ['homework', '📝 Homework'], ['assignments', '🗂️ Assignments'], ['progress', '📈 Progress'], ['leaderboard', '🏆 Leaderboard'], ['store', '🛍️ Classroom Store'], ['monster', '🐾 Monsters'], ['settings', '⚙️ Settings']];
   function openPalette() {
+    if (root.PlatformNav && typeof root.PlatformNav.search === 'function') {
+      root.PlatformNav.search();
+      return;
+    }
     if (document.getElementById('cc-palette')) return;
     ensureCss();
     var st = S(), items = VIEWS.map(function (v) { return { label: v[1], hint: 'Go to page', run: function () { root.switchView(v[0]); } }; });
@@ -1135,6 +1139,7 @@
   }
   document.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') {
+      if (root.PlatformNav && typeof root.PlatformNav.search === 'function') return;
       var role = S().getRole ? S().getRole() : 'teacher';
       if (role !== 'teacher') return;
       e.preventDefault(); openPalette();

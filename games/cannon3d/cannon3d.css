@@ -210,11 +210,12 @@ html, body {
 /* ===== Top HUD: Scoreboard, Stage & Wind + Music Toggle ===== */
 .cn-top-cluster {
   position: fixed;
-  top: 10px;
-  right: 158px;
+  top: 64px;
+  left: max(14px, env(safe-area-inset-left));
+  right: auto;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   z-index: 16;
   pointer-events: auto;
 }
@@ -565,11 +566,11 @@ button.cn-mini-pill:active { transform: translateY(3px); border-bottom-width: 2p
 /* ===== Responsive Tablet, Phone Portrait & Phone Landscape Adaptations ===== */
 @media (max-width: 1120px) {
   .cn-top-cluster {
-    top: 58px;
-    left: 50%;
+    top: 60px;
+    left: max(12px, env(safe-area-inset-left));
     right: auto;
-    transform: translateX(-50%);
-    gap: 6px;
+    transform: none;
+    gap: 5px;
   }
   .cn-mini-pill {
     min-height: 36px;
@@ -577,12 +578,12 @@ button.cn-mini-pill:active { transform: translateY(3px); border-bottom-width: 2p
     font-size: 0.8rem;
   }
   .cn-stage-banner {
-    top: 100px;
+    top: 108px;
     font-size: 0.82rem;
     padding: 4px 14px;
   }
   .cn-target-clue {
-    top: 136px;
+    top: 144px;
     padding: 8px 14px;
     gap: 10px;
   }
@@ -641,20 +642,12 @@ button.cn-mini-pill:active { transform: translateY(3px); border-bottom-width: 2p
   #ui .toast {
     top: 102px !important;
   }
-  .hud {
-    left: 31% !important;
-    transform: translateX(-50%) scale(0.80) !important;
-    transform-origin: top center !important;
-  }
   .cn-top-cluster {
-    top: 8px;
-    right: 162px;
-    left: auto;
+    top: 54px;
+    left: max(12px, env(safe-area-inset-left));
+    right: auto;
     transform: none;
     gap: 5px;
-  }
-  .cn-top-cluster button:last-child {
-    display: none;
   }
   .cn-mini-pill {
     min-height: 32px;
@@ -728,4 +721,10 @@ button.cn-mini-pill:active { transform: translateY(3px); border-bottom-width: 2p
   min-height: 38px !important;
   padding: 4px 14px !important;
   font-size: 0.84rem !important;
+}
+@media (max-width: 760px) {
+  .qcard { max-height: 48dvh !important; padding: 10px 12px 12px !important; }
+  .qtext { font-size: 1.02rem !important; margin: 2px 0 6px !important; }
+  .opts { gap: 7px !important; }
+  .opt { min-height: 42px !important; padding: 7px 10px !important; font-size: 0.96rem !important; }
 }

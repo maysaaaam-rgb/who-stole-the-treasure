@@ -19,7 +19,7 @@
 
 | File | Size | Lines | Cache `?v=` |
 | :--- | :---: | :---: | :---: |
-| [app.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/app.js) | 67.5 KB | 973 | `20261125a` |
+| [app.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/app.js) | 67.6 KB | 973 | `20261207p` |
 | [audio.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/audio.js) | 15.8 KB | 185 | `20261121b` |
 | [bank.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/bank.js) | 8.8 KB | 253 | `2` |
 | [core.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/core.js) | 37.2 KB | 615 | `18` |
@@ -32,13 +32,13 @@
 | [revision.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/revision.js) | 19.7 KB | 249 | `6` |
 | [sets-speaking.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-speaking.js) | 27.4 KB | 349 | `4` |
 | [sets-unit4.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit4.js) | 9.2 KB | 162 | `2` |
-| [sets-unit5.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit5.js) | 12.4 KB | 195 | `3` |
+| [sets-unit5.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit5.js) | 25.8 KB | 355 | `20261207m1` |
 | [sets-units14.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-units14.js) | 7 KB | 121 | `2` |
 | [teacher-tools.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/teacher-tools.js) | 10.5 KB | 153 | `2` |
 
 ---
 
-## 3. All 89 Built-In Question & Speaking Sets (`GM.sets`)
+## 3. All 97 Built-In Question & Speaking Sets (`GM.sets`)
 
 | Set ID | Grade | Questions | Title |
 | :--- | :---: | :---: | :--- |
@@ -67,6 +67,14 @@
 | `g4-u5-foley` | `4` | **11** | G4 Unit 5 • Reading 1: The Art of Sound (Foley) |
 | `g4-u5-beethoven` | `4` | **14** | G4 Unit 5 • Beethoven's 9th & Spelling (ou) |
 | `g4-u5-mega` | `4` | **40** | G4 Unit 5 • Make Some Noise (All 40 Qs) |
+| `s2-g3-rescue` | `3` | **12** | G3 Season 2 • Ancient Egypt Exam Recovery |
+| `s2-g4-rescue` | `4` | **12** | G4 Season 2 • Wonderland Exam Recovery |
+| `s2-g3-makeup1` | `3` | **12** | G3 Make-Up 1 • Picture & Missing-Letter Rescue |
+| `s2-g4-makeup1` | `4` | **12** | G4 Make-Up 1 • Picture & Missing-Letter Rescue |
+| `s2-g3-makeup2` | `3` | **12** | G3 Make-Up 2 • Past Tense & 4-Chunk Sentence Order |
+| `s2-g4-makeup2` | `4` | **12** | G4 Make-Up 2 • Past Tense, "so" vs "but" & Sentence Order |
+| `s2-g3-makeup3` | `3` | **12** | G3 Make-Up 3 • 3-Point Answers & Missing Painting Story |
+| `s2-g4-makeup3` | `4` | **12** | G4 Make-Up 3 • 3-Point Answers & Basketball Court Story |
 | `u14-g3` | `3` | **40** | Units 1–4 Mix · Grade 3 (All 4 Units) |
 | `u14-g4` | `4` | **40** | Units 1–4 Mix · Grade 4 (All 4 Units) |
 | `speak-g3` | `3` | **30** | Grade 3 · Units 1–5 Easy Speaking & Acting |

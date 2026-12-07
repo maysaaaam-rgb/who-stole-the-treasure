@@ -142,7 +142,7 @@
       '<div class="lp-head" style="margin-bottom:14px"><h2 style="margin:0 0 4px;font-size:1.25rem">📋 Official Lesson Plans (PDF &amp; Word)</h2><span style="font-size:.88rem">Ready to print or send to the headteacher, linked directly to each interactive smartboard lesson.</span></div>' +
       '<div class="lp-grid">' + list.map(function (p) {
         var isNew = now - new Date(p.date).getTime() < 7 * 86400000;
-        return '<div class="lp-card"><div class="lp-top" style="display:flex;gap:6px;align-items:center"><span class="ls-g">' + esc(p.grade) + '</span>' + (p.kind ? '<span class="ls-u">' + esc(p.kind) + '</span>' : '') + (isNew ? '<span class="ls-k" style="background:rgba(48, 232, 112, 0.18);color:#94f9bb;margin-left:auto">NEW</span>' : '') + '</div>' +
+        return '<div class="lp-card"><div class="lp-top" style="display:flex;gap:6px;align-items:center"><span class="ls-g">' + esc(p.grade) + '</span>' + (p.kind ? '<span class="ls-u">' + esc(p.kind) + '</span>' : '') + (isNew ? '<span class="ls-k" style="background:#d9f7ea;color:#065f46;border:1.5px solid #8ee4c2;margin-left:auto">NEW</span>' : '') + '</div>' +
           '<b>' + esc(p.title) + '</b><small>' + new Date(p.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '</small>' +
           '<div class="lp-btns" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px"><a class="tines-tab-btn" style="text-decoration:none;padding:6px 12px;font-size:.8rem" href="lesson-plans/' + esc(p.file) + '.pdf" target="_blank" rel="noopener">📄 PDF</a>' +
           (p.word ? '<a class="tines-tab-btn" style="text-decoration:none;padding:6px 12px;font-size:.8rem" href="lesson-plans/' + esc(p.file) + '.docx" download>📝 Word</a>' : '') +

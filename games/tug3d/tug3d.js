@@ -176,10 +176,10 @@
     while (propGroup.children.length) propGroup.remove(propGroup.children[0]);
     if (archModel) {
       var arch = archModel.clone(true);
-      arch.position.set(0, 0, 7.6);
+      arch.position.set(0, 0, 8.8);
       arch.rotation.y = Math.PI;
       propGroup.add(arch);
-      if (GQC && GQC.Atmosphere) GQC.Atmosphere.addBlobShadow(arch, 3.6, 3.6, 0.25, 0.02);
+      if (GQC && GQC.Atmosphere) GQC.Atmosphere.addBlobShadow(arch, 3.4, 3.4, 0.25, 0.02);
     }
     // Perimeter low wooden festival rails framing the back of Tug Meadow
     [-9.5, -4.5, 4.5, 9.5].forEach(function (fx) {
@@ -972,11 +972,11 @@
   var benchOrder = [];
   function benchSpot(ti, k) {
     var order = benchOrder.indexOf(ti);
-    return V(-((order - (benchOrder.length - 1) / 2) * 4.6 + (k - 1) * 0.95), 0.06, 4.95 + (k === 0 ? 0.35 : 0));
+    return V(-((order - (benchOrder.length - 1) / 2) * 5.2 + (k - 1.5) * 0.92), 0.06, 5.45 + (k % 2 ? 0.28 : 0));
   }
   function setBenchCheer(ch, k) {
     if (ch.useMixer && ch.stopClip) ch.stopClip();
-    var states = ['clap', 'cheer', 'wave'];
+    var states = ['clap', 'idle', 'cheer'];
     ch.setState(states[(k + Math.floor(Math.random() * 3)) % states.length]);
   }
   function toBench(ti) {
@@ -994,13 +994,14 @@
         var p = benchSpot(bi, k);
         ch.holder.position.copy(p);
         // Face -Z (directly toward the rope and action!)
-        ch.holder.rotation.set(0, Math.PI, 0);
+        ch.holder.rotation.set(0, Math.PI + (k - 1.5) * 0.08, 0);
         ch.holder.visible = bi < nTeams;
         // Hide floating team-name pills while on the bench so background stays clean
         ch.holder.children.forEach(function (c) { if (c.isSprite) c.visible = false; });
         if (ch.kind === 'kid') {
           if (ch.useMixer && ch.stopClip) ch.stopClip();
-          ch.setState(k % 2 === 0 ? 'clap' : 'wave');
+          var bStates = ['clap', 'idle', 'cheer', 'wave'];
+          ch.setState(bStates[(bi * 3 + k) % bStates.length]);
         } else {
           ch.setState('cheer');
         }
@@ -1024,6 +1025,49 @@
       else if (crews[i]) crews[i].all.forEach(function (ch) { ch.holder.visible = false; });
     }
   }
+  function stagePreviewDuel(li, ri) {
+    if (!crews.length) return;
+    li = (li != null && li < nTeams) ? li : 0;
+    ri = (ri != null && ri < nTeams && ri !== li) ? ri : Math.min(1, nTeams - 1);
+    benchOrder = [];
+    for (var i = 0; i < ALL_TEAMS.length; i++) {
+      if (i >= nTeams) {
+        if (crews[i]) crews[i].all.forEach(function (ch) { ch.holder.visible = false; });
+      } else if (i !== li && i !== ri) {
+        toBench(i);
+      }
+    }
+    pos = 0; posShow = 0; tension = 0.86; pullSurge = 0; strainLevel = 0.3;
+    activeTurnHolder = null;
+    playing = true;
+    sides = [
+      { crew: crews[li], s: 1,  team: TEAMS[li] || ALL_TEAMS[li], ti: li },
+      { crew: crews[ri], s: -1, team: TEAMS[ri] || ALL_TEAMS[ri], ti: ri }
+    ];
+    sides.forEach(function (sd) {
+      sd.crew.kids.forEach(function (ch) {
+        ensureTugRigData(ch);
+        ch.inMud = false;
+        ch.step = 0;
+        ch.hopY = 0;
+        ch.tugMode = 'ready';
+        ch.tugModeT = 0;
+        ch.heaveStepT = 1;
+        ch.holder.visible = true;
+        ch.holder.children.forEach(function (c) { if (c.isSprite) c.visible = false; });
+        if (ch.useMixer && ch.stopClip) ch.stopClip();
+      });
+      if (sd.crew.mon) {
+        sd.crew.mon.inMud = false;
+        sd.crew.mon.holder.visible = true;
+        sd.crew.mon.setState('cheer');
+      }
+      sideLine[sd.s].material.color.set(sd.team.hex);
+      sideFlag[sd.s].material.color.set(sd.team.hex);
+    });
+    placeSide(sides[0], 0, K.now);
+    placeSide(sides[1], 0, K.now);
+  }
   function cheerBench() {
     benchOrder.forEach(function (bi) {
       if (!crews[bi]) return;
@@ -1046,11 +1090,17 @@
   }
   function shot(name, extra) {
     K.cam.follow = null;
+    var isPortrait = (K.camera.aspect || 1.5) < 0.9;
+    var wantFov = isPortrait ? 46 : 32;
+    if (K.camera.fov !== wantFov) {
+      K.camera.fov = wantFov;
+      K.camera.updateProjectionMatrix();
+    }
     if (name === 'title') {
       K.cam.follow = function () {
         var a = K.now * .12;
-        K.cam.tPos.set(Math.sin(a) * 2.8, 2.25, -8.4 - Math.cos(a) * 0.6);
-        K.cam.tLook.set(0, 0.95, 0.4);
+        K.cam.tPos.set(Math.sin(a) * 2.0, isPortrait ? 2.85 : 2.35, (isPortrait ? -10.4 : -8.9) - Math.cos(a) * 0.45);
+        K.cam.tLook.set(0, isPortrait ? 0.15 : 0.28, 0.35);
       };
       K.cam.k = 1.8;
     }
@@ -1058,8 +1108,8 @@
       K.cam.follow = function () {
         var wOff = worldOffOf(posShow);
         var zoomIn = pullSurge * 0.35;
-        K.cam.tPos.set(wOff * .48, 1.22, -6.90 + zoomIn);
-        K.cam.tLook.set(wOff * .48, 0.88, 0.08);
+        K.cam.tPos.set(wOff * .48, isPortrait ? 1.48 : 1.22, (isPortrait ? -8.85 : -6.90) + zoomIn);
+        K.cam.tLook.set(wOff * .48, isPortrait ? 0.78 : 0.88, 0.08);
       };
       K.cam.k = 3.2;
     }
@@ -1067,8 +1117,8 @@
       // Shift lookY slightly lower so rope + kids sit cleanly in upper 66% above bottom-30% translucent .qcard
       K.cam.follow = function () {
         var wOff = worldOffOf(posShow);
-        K.cam.tPos.set(wOff * .42, 1.24, -6.75);
-        K.cam.tLook.set(wOff * .42, 0.58, 0.08);
+        K.cam.tPos.set(wOff * .42, isPortrait ? 1.55 : 1.24, isPortrait ? -8.75 : -6.75);
+        K.cam.tLook.set(wOff * .42, isPortrait ? 0.36 : 0.58, 0.08);
       };
       K.cam.k = 3.0;
     }
@@ -1362,10 +1412,10 @@
     podiumGroup.visible = false;
     rope.visible = ribbon.visible = true;
     rebuildBracket();
-    syncBenchForTeamCount();
+    stagePreviewDuel(0, 1);
     updateWinLines();
     shot('title');
-    K.cam.snap();
+    snapCamNow();
 
     K.ui.clear();
     var box = K.ui.add(K.el('div', 'endbox'));
@@ -1382,7 +1432,7 @@
       b.onclick = function () {
         nTeams = cnt;
         rebuildBracket();
-        syncBenchForTeamCount();
+        stagePreviewDuel(0, 1);
         teamGrp.querySelectorAll('.tg-pill').forEach(function (el) { el.classList.remove('on'); });
         b.classList.add('on');
         var brEl = document.getElementById('tg-title-bracket');
@@ -1450,7 +1500,8 @@
     turnBannerEl.style.display = 'none';
     liveBoardEl = K.ui.add(K.el('div', 'tg-live-board'));
     matchNo = 0;
-    showBracket();
+    var m0 = BRACKET[0];
+    match(resolve(m0[0]), resolve(m0[1]));
   }
 
   function showBracket() {
@@ -1458,9 +1509,11 @@
     window.__k3phase = 'bracket';
     updateTurnUI(null);
     updateLiveBracketUI();
+    var m = BRACKET[matchNo], li = resolve(m[0]), ri = resolve(m[1]);
+    var L = TEAMS[li], R = TEAMS[ri];
+    stagePreviewDuel(li, ri);
     shot('title');
     var box = K.ui.add(K.el('div', 'endbox tg-bbox'));
-    var m = BRACKET[matchNo], L = TEAMS[resolve(m[0])], R = TEAMS[resolve(m[1])];
     box.innerHTML =
       '<div class="say" style="--c:#ff5fa2;font-size:1.38rem">🏆 ' + roundName(matchNo) + ': <b style="color:' + L.c + '">' + L.name + '</b> vs <b style="color:' + R.c + '">' + R.name + '</b></div>' +
       '<div class="tg-bracket">' + bracketHTML(matchNo) + '</div>';
@@ -1505,7 +1558,7 @@
         ch.tugModeT = 0;
         ch.heaveStepT = 1;
         ch.holder.visible = true;
-        ch.holder.children.forEach(function (c) { if (c.isSprite) c.visible = true; });
+        ch.holder.children.forEach(function (c) { if (c.isSprite) c.visible = false; });
         if (ch.useMixer && ch.stopClip) ch.stopClip();
       });
       if (sd.crew.mon) {
@@ -1549,10 +1602,9 @@
 
       if (sd.crew.mon) sd.crew.mon.setState('hello');
       K.sfx('hello');
-      K.after(.75, function () { if (phase === 'question' && sd.crew.mon) sd.crew.mon.setState('idle'); });
-      K.ui.toast('Team ' + sd.team.name + ' · answer to PULL!', 1.4, sd.team.c);
+      K.after(.55, function () { if (phase === 'question' && sd.crew.mon) sd.crew.mon.setState('idle'); });
 
-      K.after(.75, function () {
+      K.after(.35, function () {
         K.ui.ask(QS.next(), sd.team, {
           prompt: 'answer right to pull the rope!',
           demoRight: DEMO_WRONG.indexOf(demoTurn) < 0,
@@ -1991,8 +2043,8 @@
 
   /* ---------------- boot ---------------- */
   var loading = K.ui.add(K.el('div', 'loading', '<span>Getting the rope ready…</span>'));
-  var worldP = IN_WORLD ? K.World.load({ zone: 'tug', clear: true }).catch(function (e) { console.warn('world', e); K.world.ground(0x8fdc7a); return null; }) : Promise.resolve(null);
-  var archP = K.tryGLB('models/games-arch.glb').then(function (g) { return g ? K.fitModel(g.scene, 6.2) : null; });
+  var worldP = IN_WORLD ? K.World.load({ zone: 'tug', clear: true, skip: ['goal', 'bleachers', 'scoreboard', 'school', 'cottage', 'castle'] }).catch(function (e) { console.warn('world', e); K.world.ground(0x8fdc7a); return null; }) : Promise.resolve(null);
+  var archP = K.tryGLB('models/games-arch.glb').then(function (g) { return g ? K.fitModel(g.scene, 5.2) : null; });
   var flagP = K.tryGLB('models/team-flagpole.glb').then(function (g) { return g ? K.fitModel(g.scene, 4.2) : null; });
   var trophyP = K.tryGLB('models/trophy.glb').then(function (g) { return g ? K.fitModel(g.scene, 1.35) : null; });
 

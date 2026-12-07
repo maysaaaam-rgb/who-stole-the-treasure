@@ -399,20 +399,48 @@
 
   function buildWindFlagpole() {
     var grp = new T3.Group();
-    grp.position.set(6.9, 2.02, 14.4);
-    GQC.Atmosphere.addBlobShadow(grp, 0.55, 0.55, 0.55, 0.03);
-    if (MODELS.woodBeam) {
-      var pole = MODELS.woodBeam.scene.clone(true);
-      pole.rotation.z = Math.PI * 0.5;
-      pole.scale.set(1.05, 0.24, 0.24);
-      pole.position.y = 1.25;
-      grp.add(pole);
+    grp.position.set(5.45, 2.13, 12.15);
+    GQC.Atmosphere.addBlobShadow(grp, 0.52, 0.52, 0.52, 0.03);
+    var mastMat = new T3.MeshStandardMaterial({ color: 0x8c5828, roughness: 0.78 });
+    var pole = new T3.Mesh(new T3.CylinderGeometry(0.055, 0.08, 2.45, 10), mastMat);
+    pole.position.y = 1.22;
+    pole.castShadow = true;
+    grp.add(pole);
+    var finial = new T3.Mesh(
+      new T3.SphereGeometry(0.10, 12, 10),
+      new T3.MeshStandardMaterial({ color: 0xffd447, roughness: 0.32, metalness: 0.18 })
+    );
+    finial.position.y = 2.48;
+    grp.add(finial);
+
+    // Tapered pirate wind pennant with stitched cream trim so it reads as a crisp 3D flag, never a flat slab
+    var penTex = K.canvasTex(256, 96, function (c, w, h) {
+      c.fillStyle = '#ffffff';
+      c.fillRect(0, 0, w, h);
+      c.fillStyle = 'rgba(255, 248, 236, 0.34)';
+      c.fillRect(0, 0, w, 12);
+      c.fillRect(0, h - 12, w, 12);
+      c.fillStyle = 'rgba(255, 255, 255, 0.42)';
+      c.beginPath();
+      c.arc(54, h * 0.5, 16, 0, Math.PI * 2);
+      c.fill();
+    });
+    var flagGeo = new T3.PlaneGeometry(1.05, 0.38, 12, 4);
+    flagGeo.translate(0.525, 0, 0);
+    var posAttr = flagGeo.attributes.position;
+    for (var vi = 0; vi < posAttr.count; vi++) {
+      var u = Math.max(0, Math.min(1, posAttr.getX(vi) / 1.05));
+      posAttr.setY(vi, posAttr.getY(vi) * (1 - u * 0.62));
     }
-    var flagGeo = new T3.PlaneGeometry(1.35, 0.52, 12, 4);
-    flagGeo.translate(0.68, 0, 0);
-    var flagMat = new T3.MeshStandardMaterial({ color: 0xff5fa2, roughness: 0.55, side: T3.DoubleSide });
+    flagGeo.computeVertexNormals();
+    var flagMat = new T3.MeshStandardMaterial({
+      color: 0xff5fa2,
+      map: penTex,
+      roughness: 0.52,
+      side: T3.DoubleSide
+    });
     windFlagMesh = new T3.Mesh(flagGeo, flagMat);
-    windFlagMesh.position.set(0, 2.32, 0);
+    windFlagMesh.position.set(0.04, 2.24, 0);
     windFlagMesh.castShadow = true;
     grp.add(windFlagMesh);
     worldGroup.add(grp);
@@ -422,17 +450,18 @@
       if (!windFlagMesh) return;
       var wx = E3D.wind.x, wz = E3D.wind.z;
       var mag = Math.hypot(wx, wz);
-      var targetAng = mag > 0.08 ? Math.atan2(-wz, wx) : 0;
+      var targetAng = mag > 0.08 ? Math.atan2(-wz, wx) : 0.22;
       windFlagMesh.rotation.y = K.lerp(windFlagMesh.rotation.y, targetAng, 1 - Math.exp(-dt * 5));
       var arr = flagGeo.attributes.position.array;
-      var speed = 3.8 + mag * 3.2;
-      var amp = 0.035 + mag * 0.055;
+      var speed = 4.2 + mag * 3.2;
+      var amp = 0.045 + mag * 0.055;
       for (var i = 0; i < arr.length; i += 3) {
         var ox = origPos[i], oy = origPos[i + 1];
-        var mask = Math.min(1, ox / 1.35);
-        arr[i + 2] = Math.sin(ox * 4.2 - t * speed + oy * 1.5) * amp * mask;
+        var mask = Math.min(1, ox / 1.05);
+        arr[i + 2] = Math.sin(ox * 4.8 - t * speed + oy * 1.4) * amp * mask;
       }
       flagGeo.attributes.position.needsUpdate = true;
+      flagGeo.computeVertexNormals();
     });
   }
 
@@ -542,8 +571,8 @@
       if (rig.kidChar) rig.kidChar.setState('wave');
       if (rig.monChar) rig.monChar.setState('hop');
       K.after(1.0, function () {
-        if (rig.kidChar && STATE.phase === 'aim') rig.kidChar.setState('ready');
-        if (rig.monChar && STATE.phase === 'aim') rig.monChar.setState('idle');
+        if (rig.kidChar && (STATE.phase === 'aim' || STATE.phase === 'question' || STATE.phase === 'title')) rig.kidChar.setState('idle');
+        if (rig.monChar && (STATE.phase === 'aim' || STATE.phase === 'question' || STATE.phase === 'title')) rig.monChar.setState('idle');
       });
       return;
     }
@@ -560,8 +589,8 @@
       rig.root.add(kid.root);
       rig.kidChar = kid;
       kid.setState('wave');
-      K.after(1.1, function () { if (kid.state === 'wave') kid.setState('ready'); });
-      GQC.Juice.attachIdleLife(kid.root, Math.PI, function () { return getCrewLookTarget(rig); });
+      K.after(1.1, function () { if (kid.state === 'wave') kid.setState('idle'); });
+      GQC.Juice.attachIdleLife(kid.root, Math.PI * 0.88, function () { return getCrewLookTarget(rig); });
     });
 
     K.makeCharacter(team, { monHeight: 1.14 }).then(function (mon) {
@@ -1635,7 +1664,7 @@
       baseYaw = rig.yaw;
       basePower = rig.power;
       try { zone.setPointerCapture(pId); } catch (e) {}
-      if (rig.kidChar) rig.kidChar.setState('ready');
+      if (rig.kidChar) rig.kidChar.setState('idle');
       slingRingEl.style.left = startX + 'px';
       slingRingEl.style.top = startY + 'px';
       slingRingEl.style.display = 'block';
@@ -1720,8 +1749,9 @@
     cannons[0].root.visible = true;
     cannons[0].root.position.set(0, 2.13, 13.4);
     cannons[1].root.visible = false;
+    syncRigCast(cannons[0], K.TEAMS[0], 0);
     K.cam.follow = null;
-    K.cam.set(new T3.Vector3(5.0, 5.1, 21.0), new T3.Vector3(0, 1.4, -1.5), 2.2);
+    K.cam.set(new T3.Vector3(4.8, 5.25, 21.4), new T3.Vector3(0, 0.65, -4.5), 2.2);
     K.cam.snap();
 
     buildSmashStage(1);
@@ -1895,13 +1925,8 @@
       E3D.Audio.setMusicMuted(!E3D.musicMuted);
       musBtn.textContent = E3D.musicMuted ? '🎵 Music Off' : '🎵 Music On';
     };
-    var helpBtn = K.el('button', 'cn-mini-pill', '❓');
-    helpBtn.title = 'How to Play';
-    helpBtn.onclick = showHowToModal;
-
     cluster.appendChild(windPillEl);
     cluster.appendChild(musBtn);
-    cluster.appendChild(helpBtn);
 
     stageBannerEl = K.ui.add(K.el('div', 'cn-stage-banner', ''));
     E3D.Audio.startIslandMarimbaLoop();

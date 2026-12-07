@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Printable Exit &amp; 4-Chunk Sentence Slips · Make-Up Mission 2</title>
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Nunito', 'Segoe UI', sans-serif; margin: 0; background: #FFF8E8; color: #3B2A1A; }
+    .toolbar { padding: 12px 18px; background: #F3E2C0; border-bottom: 3px solid #C99A3B; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn { padding: 8px 16px; border-radius: 12px; border: 2px solid #B57A1F; border-bottom: 4px solid #8A5A1E; background: #F4B860; color: #3B2A1A; font-weight: 900; cursor: pointer; font-size: 15px; }
+    .btn.teal { background: #1F8A8A; border-color: #0F5257; border-bottom-color: #0F5257; color: #fff; }
+    .sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; max-width: 900px; margin: 0 auto; }
+    .slip { background: #fff; border: 3px dashed #C99A3B; border-radius: 18px; padding: 13px 15px; page-break-inside: avoid; }
+    .slip-head { display: flex; justify-content: space-between; font-weight: 900; font-size: 14px; color: #0F5257; margin-bottom: 6px; }
+    .name-line { font-size: 13.5px; font-weight: 800; margin-bottom: 7px; }
+    .mini-gram { background: #FFFDF6; border: 1.5px solid #DCC596; border-radius: 10px; padding: 6px 10px; margin-bottom: 8px; font-size: 12.5px; font-weight: 800; line-height: 1.45; }
+    .starter { background: #EEFBFB; border: 2px solid #1F8A8A; border-radius: 10px; padding: 7px 10px; font-weight: 900; font-size: 13.5px; margin-bottom: 8px; }
+    .wb { font-size: 12px; background: #FFF8E8; border: 1.5px solid #C99A3B; border-radius: 8px; padding: 5px 8px; margin-bottom: 9px; }
+    .line { border-bottom: 2px solid #3B2A1A; height: 23px; margin-bottom: 7px; }
+    .checks { font-size: 12px; font-weight: 800; color: #135C41; display: flex; gap: 10px; flex-wrap: wrap; }
+    .hw { margin-top: 6px; font-size: 11px; color: #6A523B; border-top: 1px solid #E7CE9F; padding-top: 5px; }
+    @media print { .toolbar { display: none; } body { background: #fff; } .sheet { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <b>4-Per-Page Printable Make-Up Mission 2 Exit Slips</b>
+    <button class="btn" onclick="render('g3')">Grade 3 (Ancient Egypt)</button>
+    <button class="btn" onclick="render('g4')">Grade 4 (Wonderland)</button>
+    <button class="btn teal" onclick="window.print()">Print / Save PDF</button>
+  </div>
+  <div class="sheet" id="sheet"></div>
+  <script>
+    const CFG = {
+      g3: {
+        title: 'Grade 3 · Make-Up 2 Exit Slip',
+        grammar: [
+          '1. Circle: Last week we ( went / go ) to the market.',
+          '2. Order: money. / stole / The thief / the'
+        ],
+        starter: 'Last week we went to the _________. Yesterday a thief _________!',
+        bank: 'Word Bank: market · museum · sea · stole the money · was missing · faster than · thankful for',
+        hw: 'Lantern Floor Home Practice (2 min): Practise went, stole, was missing & faster than!'
+      },
+      g4: {
+        title: 'Grade 4 · Make-Up 2 Exit Slip',
+        grammar: [
+          '1. Circle: It was cold, ( so / but ) the water changed to ice.',
+          '2. Circle: Yesterday Alice ( was / is ) sleepy. I’m from Germany — I’m ( German / Germany ).'
+        ],
+        starter: 'It was very cold, so _________. Yesterday Alice _________!',
+        bank: 'Word Bank: the water changed to ice · birds flew south · was sleepy · fell down the hole · louder than',
+        hw: 'Lantern Floor Home Practice (2 min): Practise was sleepy, so, louder than & German/Japanese!'
+      }
+    };
+    function render(grade) {
+      const c = CFG[grade] || CFG.g3;
+      document.getElementById('sheet').innerHTML = [1, 2, 3, 4].map(() => `
+        <div class="slip">
+          <div class="slip-head"><span>${c.title}</span><span>+10 Writing XP</span></div>
+          <div class="name-line">Name: ________________________ &nbsp; Class: _____</div>
+          <div class="mini-gram">${c.grammar.map((v) => `<div>${v}</div>`).join('')}</div>
+          <div class="starter">${c.starter}</div>
+          <div class="wb"><b>${c.bank}</b></div>
+          <div class="line"></div>
+          <div class="line"></div>
+          <div class="checks"><span>[ ] Capital letter</span><span>[ ] Finger spaces</span><span>[ ] Full stop ( . )</span></div>
+          <div class="hw">${c.hw}</div>
+        </div>
+      `).join('');
+    }
+    const q = new URLSearchParams(location.search).get('grade');
+    render(q === 'g4' || q === '4' ? 'g4' : 'g3');
+  </script>
+</body>
+</html>

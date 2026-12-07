@@ -155,20 +155,22 @@
   function placeDecorModels() {
     while (propGroup.children.length) propGroup.remove(propGroup.children[0]);
     if (goalBoardModel) {
+      var gbRot = Math.PI * .38;
       var gb = goalBoardModel.clone(true);
       gb.position.set(GX - 4.5, 0, -7.2);
-      gb.rotation.y = Math.PI * .38;
+      gb.rotation.y = gbRot;
       propGroup.add(gb);
-      // Paint live scoreboard directly onto the wooden goal-board frame so it's never blank!
+      // Paint live scoreboard directly onto world-scale plane flush on goal-board frame (never inside scaled gb!)
       if (!board) {
         var cv = document.createElement('canvas');
         cv.width = 512; cv.height = 232;
         board = { ctx: cv.getContext('2d'), tex: new T3.CanvasTexture(cv) };
         board.tex.colorSpace = T3.SRGBColorSpace;
       }
-      var scr = new T3.Mesh(new T3.PlaneGeometry(2.85, 1.85), new T3.MeshBasicMaterial({ map: board.tex }));
-      scr.position.set(0, 2.38, 0.42);
-      gb.add(scr);
+      var scr = new T3.Mesh(new T3.PlaneGeometry(2.42, 1.36), new T3.MeshBasicMaterial({ map: board.tex }));
+      scr.position.set(GX - 4.5 + Math.sin(gbRot) * 0.24, 2.20, -7.2 + Math.cos(gbRot) * 0.24);
+      scr.rotation.y = gbRot;
+      propGroup.add(scr);
       boardDraw();
     }
     if (flagpoleModel) {
@@ -358,14 +360,16 @@
     if (!stands || !stands.length) {
       stands = [{ x: GX + 5, z: -13, r: 0 }, { x: GX + 5, z: 13, r: 180 }];
     }
-    var bodyG = new T3.CapsuleGeometry(.2, .3, 4, 8), headG = new T3.SphereGeometry(.17, 12, 8);
+    var bodyG = new T3.CapsuleGeometry(.19, .28, 4, 8), headG = new T3.SphereGeometry(.16, 12, 8);
+    var capG = new T3.SphereGeometry(.168, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55);
+    var armG = new T3.CapsuleGeometry(.055, .20, 4, 6);
     var cols = [0xff5fa2, 0x4f9dff, 0xffb320, 0x2fc58a, 0x9b7bff, 0xff9f68, 0xffffff];
     var skin = [0xffd9b8, 0xf1c39b, 0xc98d63, 0x8d5a3b];
     var spots = [];
     stands.forEach(function (s) {
       for (var r = 0; r < 4; r++) {
         for (var i = 0; i < 10; i++) {
-          if (Math.random() < .12) continue;
+          if (Math.random() < .14) continue;
           spots.push({
             x: s.x - 3.6 + i * .8 + rnd(-.1, .1),
             y: .55 * (r + 1) + .32,
@@ -377,31 +381,53 @@
         }
       }
     });
-    var body = new T3.InstancedMesh(bodyG, new T3.MeshLambertMaterial(), spots.length);
-    var head = new T3.InstancedMesh(headG, new T3.MeshLambertMaterial(), spots.length);
+    var fanMat = new T3.MeshStandardMaterial({ roughness: 0.58, metalness: 0.02 });
+    var body = new T3.InstancedMesh(bodyG, fanMat, spots.length);
+    var head = new T3.InstancedMesh(headG, fanMat, spots.length);
+    var caps = new T3.InstancedMesh(capG, fanMat, spots.length);
+    var armL = new T3.InstancedMesh(armG, fanMat, spots.length);
+    var armR = new T3.InstancedMesh(armG, fanMat, spots.length);
     var c = new T3.Color();
     spots.forEach(function (s, i) {
-      body.setColorAt(i, c.setHex(cols[i % cols.length]));
-      head.setColorAt(i, c.setHex(skin[(Math.random() * skin.length) | 0]));
+      var shirtCol = cols[i % cols.length];
+      var capCol = cols[(i + 2) % cols.length];
+      body.setColorAt(i, c.setHex(shirtCol));
+      head.setColorAt(i, c.setHex(skin[(i * 3) % skin.length]));
+      caps.setColorAt(i, c.setHex(capCol));
+      armL.setColorAt(i, c.setHex(shirtCol));
+      armR.setColorAt(i, c.setHex(shirtCol));
+    });
+    [body, head, caps, armL, armR].forEach(function (im) {
+      if (im.computeBoundingSphere) im.computeBoundingSphere();
+      scene.add(im);
     });
     body.castShadow = true;
-    scene.add(body);
-    scene.add(head);
-    var m4 = new T3.Matrix4();
+    var m4 = new T3.Matrix4(), qA = new T3.Quaternion(), vP = new T3.Vector3(), vS = new T3.Vector3(1, 1, 1), zAx = new T3.Vector3(0, 0, 1);
     K.onFrame(function (dt, t) {
       crowdHype = Math.max(.12, crowdHype - dt * .24);
       spots.forEach(function (s, i) {
-        // Rolling stadium Mexican Wave + cheer bounce
         var wave = Math.max(0, Math.sin(t * 3.8 - s.x * .48 - s.z * .2)) * (.16 + crowdHype * .28);
         var hop = Math.max(0, Math.sin(t * s.sp * (.5 + crowdHype * .7) + s.ph)) * (.04 + crowdHype * .28);
         var j = wave + hop;
         m4.makeTranslation(s.x, s.y + j, s.z);
         body.setMatrixAt(i, m4);
-        m4.makeTranslation(s.x, s.y + j + .42, s.z);
+        m4.makeTranslation(s.x, s.y + j + .41, s.z);
         head.setMatrixAt(i, m4);
+        m4.makeTranslation(s.x, s.y + j + .43, s.z);
+        caps.setMatrixAt(i, m4);
+        var cheerAng = 0.45 + (wave + crowdHype) * 1.45 + Math.sin(t * 7 + s.ph) * 0.25;
+        qA.setFromAxisAngle(zAx, cheerAng);
+        m4.compose(vP.set(s.x - 0.23, s.y + j + 0.16, s.z), qA, vS);
+        armL.setMatrixAt(i, m4);
+        qA.setFromAxisAngle(zAx, -cheerAng);
+        m4.compose(vP.set(s.x + 0.23, s.y + j + 0.16, s.z), qA, vS);
+        armR.setMatrixAt(i, m4);
       });
       body.instanceMatrix.needsUpdate = true;
       head.instanceMatrix.needsUpdate = true;
+      caps.instanceMatrix.needsUpdate = true;
+      armL.instanceMatrix.needsUpdate = true;
+      armR.instanceMatrix.needsUpdate = true;
     });
   }
 
@@ -587,17 +613,17 @@
       ch.holder.visible = vis;
       if (teamRings[i]) teamRings[i].visible = vis;
       if (vis) {
-        var sp = lineupSpot(i);
+        var sp = (phase === 'title' && i === 0) ? kickerReadySpot() : lineupSpot(i);
         ch.holder.position.copy(sp);
         ch.holder.rotation.set(0, 0, 0);
-        ch.root.rotation.set(0, Math.atan2(SPOT - sp.x, -sp.z), 0);
+        ch.root.rotation.set(0, (phase === 'title' && i === 0) ? (-Math.PI / 2 - 0.22) : Math.atan2(SPOT - sp.x, -sp.z), 0);
         if (teamRings[i]) teamRings[i].position.copy(sp).setY(.035);
       }
     });
     boardDraw();
   }
   K.onFrame(function (dt, t) {
-    var showLabels = /title|turn/.test(phase);
+    var showLabels = phase === 'turn';
     chars.forEach(function (c, i) {
       var pace = c._pace || 1;
       c.update(dt * pace);
@@ -609,7 +635,7 @@
     });
     if (keeper) {
       keeper.update(dt * (keeper._pace || 1));
-      if (keeper.label) keeper.label.visible = /title|turn|question|aim/.test(phase);
+      if (keeper.label) keeper.label.visible = /turn|question|aim/.test(phase);
       // Keeper stays alert on the goal line shifting lightly side-to-side during question & aim
       if (phase === 'question' || phase === 'aim') {
         var sway = Math.sin(t * 2.15 + 0.4) * (phase === 'aim' ? 0.52 : 0.34);
@@ -631,25 +657,32 @@
   }
   function shot(name, extra) {
     K.cam.follow = null;
-    fov(/question|aim|ball|run|goalcam|replaycam|celebrate/.test(name) ? 34 : 38);
+    var isPortrait = (K.camera.aspect || 1.5) < 0.9;
+    fov(/question|aim|ball|run|goalcam|replaycam|celebrate/.test(name) ? (isPortrait ? 43 : 34) : (isPortrait ? 45 : 38));
     if (name === 'title') {
       K.cam.follow = function () {
         var a = K.now * .12;
-        K.cam.tPos.set(SPOT + 8.2 + Math.sin(a) * 2.2, 2.75, 6.2 + Math.cos(a) * 1.6);
-        K.cam.tLook.set(GX + 5.2, 1.05, 0.2);
+        K.cam.tPos.set(SPOT + 7.2 + Math.sin(a) * 1.4, 3.15, 3.2 + Math.cos(a) * 0.95);
+        K.cam.tLook.set(GX + 3.2, 0.22, 0.05);
       };
       K.cam.k = 1.8;
     }
     if (name === 'lineup') K.cam.set(V(SPOT + 6.4, 2.1, 4.8), V(SPOT - 1.4, 0.95, 0.6), 2.8);
     if (name === 'question') {
       // Broadcast over-the-shoulder duel: active kicker full-body in right foreground, ball on spot, keeper & goal clearly above bottom-30% .qcard
-      fov(34);
-      K.cam.set(V(SPOT + 6.75, 1.98, 3.65), V(GX + 4.8, 0.58, 0.10), 2.8);
+      if (isPortrait) {
+        K.cam.set(V(SPOT + 7.35, 2.18, 1.45), V(GX + 1.4, 0.35, 0.12), 2.8);
+      } else {
+        K.cam.set(V(SPOT + 6.75, 1.98, 3.65), V(GX + 4.8, 0.58, 0.10), 2.8);
+      }
     }
     if (name === 'aim') {
       // Classic behind-the-kicker penalty broadcast angle showing full kicker, ball, keeper & all 6 goal targets
-      fov(34);
-      K.cam.set(V(SPOT + 6.55, 2.02, 0.42), V(GX + 1.5, 0.72, 0), 2.8);
+      if (isPortrait) {
+        K.cam.set(V(SPOT + 7.15, 2.14, 0.28), V(GX + 1.0, 0.52, 0), 2.8);
+      } else {
+        K.cam.set(V(SPOT + 6.55, 2.02, 0.42), V(GX + 1.5, 0.72, 0), 2.8);
+      }
     }
     if (name === 'run') {
       fov(33);
@@ -975,7 +1008,6 @@
     else ch.setState('run');
     shot('question');
     K.sfx('hello');
-    K.ui.toast('Round ' + round + ' of ' + KICKS + ' · Team ' + team.name, 1.5, team.c);
 
     var stepFn = K.onFrame(function (dt) {
       stepT += dt;
@@ -1763,7 +1795,7 @@
 
   /* ---------------- boot ---------------- */
   var loading = K.ui.add(K.el('div', 'loading', '<span>Getting the pitch ready…</span>'));
-  var worldP = IN_WORLD ? K.World.load({ zone: 'penalty', skip: ['goal'] }).catch(function (e) { console.warn('world', e); K.world.ground(0x6fd07a); return null; }) : Promise.resolve(null);
+  var worldP = IN_WORLD ? K.World.load({ zone: 'penalty', clear: true, skip: ['goal', 'scoreboard', 'school', 'cottage', 'castle'] }).catch(function (e) { console.warn('world', e); K.world.ground(0x6fd07a); return null; }) : Promise.resolve(null);
   var keeperP = K.loadGLB(K.ROOT + 'assets/3d/characters/kid-boy.glb').then(function (g) { return new K.Kid(g, 1.62); });
   var gbP = K.tryGLB('models/goal-board.glb').then(function (g) { return g ? K.fitModel(g.scene, 4.4) : null; });
   var fpP = K.tryGLB('models/team-flagpole.glb').then(function (g) { return g ? K.fitModel(g.scene, 3.8) : null; });
@@ -1846,13 +1878,10 @@
       var z = W.zone;
       var stands = W.map.pieces.filter(function (p) { return p.p === 'bleachers'; }).map(function (p) { return { x: p.x - z.x, z: p.z - z.z, r: p.r }; });
       fillStands(stands);
-      var sb = W.map.pieces.filter(function (p) { return p.p === 'scoreboard'; })[0];
-      if (sb) makeBoard(V(sb.x - z.x, 3.6, sb.z - z.z + .2));
-      else makeBoard(V(0, 3.6, -14));
     } else {
       fillStands([]);
-      makeBoard(V(0, 3.6, -14));
     }
+    if (!board) makeBoard(V(GX - 4.5, 2.38, -7.2));
     syncCharactersForTeamCount();
     resetBall();
     if (GQC && GQC.Atmosphere) {

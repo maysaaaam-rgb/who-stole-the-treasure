@@ -126,6 +126,20 @@
     turnMarker.userData.arrow.material.emissive.setHex(t.hex);
   }
 
+  var starGeo5 = (function () {
+    var sh = new T3.Shape();
+    for (var i = 0; i < 10; i++) {
+      var r = i % 2 === 0 ? 0.36 : 0.16;
+      var a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+      if (i === 0) sh.moveTo(Math.cos(a) * r, -Math.sin(a) * r);
+      else sh.lineTo(Math.cos(a) * r, -Math.sin(a) * r);
+    }
+    sh.closePath();
+    var g = new T3.ExtrudeGeometry(sh, { depth: 0.11, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.03, bevelSegments: 2 });
+    g.center();
+    return g;
+  })();
+
   function buildBoard() {
     while (boardGroup.children.length) boardGroup.remove(boardGroup.children[0]);
     tiles = [];
@@ -176,36 +190,37 @@
           c.textAlign = 'center';
           c.textBaseline = 'middle';
           c.fillStyle = '#2b1d40';
+          var maxW = W - 56;
           if (n === 0) {
-            c.font = '900 54px "Trebuchet MS", sans-serif';
-            c.fillText('START', W / 2, H / 2 - 14);
-            c.font = '900 44px "Trebuchet MS", sans-serif';
-            c.fillText('🎲 GO!', W / 2, H / 2 + 44);
+            c.font = '900 50px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText('START', W / 2, H / 2 - 18, maxW);
+            c.font = '900 40px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText('🎲 GO!', W / 2, H / 2 + 40, maxW);
           } else if (n === N) {
-            c.font = '900 72px "Trebuchet MS", sans-serif';
-            c.fillText('🏆', W / 2, H / 2 - 16);
-            c.font = '900 38px "Trebuchet MS", sans-serif';
-            c.fillText('FINISH 30', W / 2, H - 44);
+            c.font = '900 68px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText('🏆', W / 2, H / 2 - 22, maxW);
+            c.font = '900 32px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText('FINISH 30', W / 2, H - 46, maxW);
           } else if (special === 'star') {
-            c.font = '900 84px "Trebuchet MS", sans-serif';
-            c.fillText('⭐', W / 2, H / 2 - 14);
-            c.font = '900 38px "Trebuchet MS", sans-serif';
-            c.fillText(n + ' · +2!', W / 2, H - 42);
+            c.font = '900 76px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText('⭐', W / 2, H / 2 - 18, maxW);
+            c.font = '900 34px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText(n + ' · +2!', W / 2, H - 44, maxW);
           } else if (special === 'ladder') {
-            c.font = '900 68px "Trebuchet MS", sans-serif';
-            c.fillText(String(n), W / 2, H / 2 - 22);
+            c.font = '900 66px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText(String(n), W / 2, H / 2 - 22, maxW);
             c.fillStyle = '#148554';
-            c.font = '900 36px "Trebuchet MS", sans-serif';
-            c.fillText('🪜 UP → ' + dest, W / 2, H - 44);
+            c.font = '900 32px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText('UP → ' + dest, W / 2, H - 46, maxW);
           } else if (special === 'slide') {
-            c.font = '900 68px "Trebuchet MS", sans-serif';
-            c.fillText(String(n), W / 2, H / 2 - 22);
+            c.font = '900 66px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText(String(n), W / 2, H / 2 - 22, maxW);
             c.fillStyle = '#c82b6e';
-            c.font = '900 36px "Trebuchet MS", sans-serif';
-            c.fillText('🛝 → ' + dest, W / 2, H - 44);
+            c.font = '900 32px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText('SLIDE → ' + dest, W / 2, H - 46, maxW);
           } else {
-            c.font = '900 92px "Trebuchet MS", sans-serif';
-            c.fillText(String(n), W / 2, H / 2 + 4);
+            c.font = '900 88px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText(String(n), W / 2, H / 2 + 4, maxW);
           }
         };
       })(n, special, rimHex, dest));
@@ -220,76 +235,94 @@
       boardGroup.add(tile);
       tiles[n] = tile;
 
-      // Floating 3D spinning golden star crystal above every star square
+      // Floating 3D spinning 5-point golden star above every star square
       if (special === 'star') {
         var stGroup = new T3.Group();
-        stGroup.position.set(p.x, 1.25, p.z);
+        stGroup.position.set(p.x, 1.30, p.z - 0.35);
         var stMesh = new T3.Mesh(
-          new T3.OctahedronGeometry(.32, 0),
-          new T3.MeshStandardMaterial({ color: 0xffd84a, emissive: 0xffb320, emissiveIntensity: .45, roughness: .2, metalness: .2 })
+          starGeo5,
+          new T3.MeshStandardMaterial({ color: 0xffd84a, emissive: 0xffa800, emissiveIntensity: .38, roughness: .22, metalness: .22 })
         );
-        stMesh.scale.set(1, 1.25, .55);
+        stMesh.castShadow = true;
         stGroup.add(stMesh);
         boardGroup.add(stGroup);
-        starCrystals.push({ group: stGroup, sq: n, basePos: V(p.x, 1.25, p.z) });
+        starCrystals.push({ group: stGroup, sq: n, basePos: V(p.x, 1.30, p.z - 0.35) });
       }
     }
 
-    // Ladders: colourful chunky wooden rails and golden rungs
+    // Ladders: colourful chunky wooden rails and golden rungs (offset to tile edge so square numbers stay clear!)
     Object.keys(LADDERS).forEach(function (a) {
-      var A = tilePos(+a).add(V(0, .58, 0)), B = tilePos(LADDERS[a]).add(V(0, .58, 0)), d = B.clone().sub(A), len = d.length(), g = new T3.Group();
+      var rawA = tilePos(+a), rawB = tilePos(LADDERS[a]);
+      var dirAB = rawB.clone().sub(rawA).setY(0).normalize();
+      var A = rawA.clone().addScaledVector(dirAB, 0.56).add(V(0, .56, 0));
+      var B = rawB.clone().addScaledVector(dirAB, -0.56).add(V(0, .56, 0));
+      var d = B.clone().sub(A), len = d.length(), g = new T3.Group();
       g.position.copy(A.clone().lerp(B, .5));
-      g.position.y = .92;
-      g.lookAt(B.x, .92, B.z);
+      g.position.y = .88;
+      g.lookAt(B.x, .88, B.z);
       boardGroup.add(g);
-      [-.34, .34].forEach(function (x) {
-        var r = new T3.Mesh(new T3.BoxGeometry(.12, .12, len * .92), K.mat(0x2fc58a));
+      [-.32, .32].forEach(function (x) {
+        var r = new T3.Mesh(new T3.BoxGeometry(.11, .11, len * .96), K.mat(0x2fc58a));
         r.position.x = x;
         r.castShadow = true;
         g.add(r);
       });
-      var nRungs = Math.round(len / .42);
+      var nRungs = Math.max(3, Math.round(len / .42));
       for (var k = 0; k < nRungs; k++) {
-        var rung = new T3.Mesh(new T3.CylinderGeometry(.045, .045, .68, 8), K.mat(0xffd84a));
+        var rung = new T3.Mesh(new T3.CylinderGeometry(.042, .042, .64, 8), K.mat(0xffd84a));
         rung.rotation.z = Math.PI / 2;
-        rung.position.z = -len * .44 + k * .42 + .18;
+        rung.position.z = -len * .44 + k * (len * .88 / Math.max(1, nRungs - 1));
         g.add(rung);
       }
     });
 
-    // Slides: smooth curved pastel chutes with side rails and entrance arch
+    // Slides: smooth curved pastel chutes anchored at tile corners so square numbers stay 100% readable!
     Object.keys(SLIDES).forEach(function (a, si) {
-      var A = tilePos(+a), B = tilePos(SLIDES[a]), mid = A.clone().lerp(B, .5);
-      var side = V(-(B.z - A.z), 0, B.x - A.x).normalize().multiplyScalar(.82);
-      var curve = new T3.CatmullRomCurve3([V(A.x, 1.55, A.z), V(mid.x + side.x, 1.08, mid.z + side.z), V(B.x, .62, B.z)]);
+      var rawA = tilePos(+a), rawB = tilePos(SLIDES[a]);
+      var dirAB = rawB.clone().sub(rawA).setY(0).normalize();
+      var side = V(-dirAB.z, 0, dirAB.x).normalize();
+      var A = rawA.clone().addScaledVector(dirAB, 0.52).addScaledVector(side, 0.36);
+      var B = rawB.clone().addScaledVector(dirAB, -0.56).addScaledVector(side, 0.32);
+      var mid = A.clone().lerp(B, .5);
+      var curve = new T3.CatmullRomCurve3([V(A.x, 1.48, A.z), V(mid.x + side.x * .68, 1.04, mid.z + side.z * .68), V(B.x, .60, B.z)]);
       slideCurves[+a] = curve;
       var sCol = [0xff5fa2, 0x4f9dff, 0xffb320][si % 3];
-      var tube = new T3.Mesh(new T3.TubeGeometry(curve, 44, .22, 12, false), new T3.MeshStandardMaterial({ color: sCol, roughness: .25 }));
+      var tube = new T3.Mesh(new T3.TubeGeometry(curve, 44, .19, 12, false), new T3.MeshStandardMaterial({ color: sCol, roughness: .25 }));
       tube.castShadow = true;
       boardGroup.add(tube);
-      var post = new T3.Mesh(new T3.CylinderGeometry(.08, .09, 1.15, 10), K.mat(0xffffff));
-      post.position.set(A.x, .95, A.z);
+      var post = new T3.Mesh(new T3.CylinderGeometry(.07, .085, 1.08, 10), K.mat(0xffffff));
+      post.position.set(A.x, .92, A.z);
       boardGroup.add(post);
     });
 
-    // Giant Dice monument beside START square + 4 corner team pennants framing the board
+    // Giant Dice monument beside START square + 4 outer corner team pennants framing the board
     var p0 = tilePos(0);
     if (giantDiceMesh) {
       var monDie = giantDiceMesh.clone(true);
       monDie.scale.multiplyScalar(1.05);
-      monDie.position.set(p0.x - 1.65, .32, p0.z - .4);
+      monDie.position.set(p0.x - 1.75, .32, p0.z - .45);
       monDie.rotation.y = .45;
       boardGroup.add(monDie);
       if (GQC && GQC.Atmosphere) GQC.Atmosphere.addBlobShadow(monDie, 0.95, { y: 0.02, opacity: 0.28 });
     }
-    var bwHalf = (COLS * STEP + 3.4) * 0.5, bdHalf = (ROWS * STEP + 2.1) * 0.5;
-    [[-bwHalf, -bdHalf, 0], [bwHalf, -bdHalf, 1], [-bwHalf, bdHalf, 2], [bwHalf, bdHalf, 3]].forEach(function (cp) {
-      var pole = new T3.Mesh(new T3.CylinderGeometry(.09, .11, 2.8, 10), new T3.MeshStandardMaterial({ color: 0xffffff, roughness: .35 }));
-      pole.position.set(cp[0], 1.5, cp[1]);
+    var bwHalf = (COLS * STEP + 3.9) * 0.5, bdHalf = (ROWS * STEP + 2.5) * 0.5;
+    [[-bwHalf - 1.2, -bdHalf, 0], [bwHalf, -bdHalf, 1], [-bwHalf - 1.2, bdHalf, 2], [bwHalf, bdHalf, 3]].forEach(function (cp) {
+      var pole = new T3.Mesh(new T3.CylinderGeometry(.075, .095, 2.7, 10), new T3.MeshStandardMaterial({ color: 0xffffff, roughness: .35 }));
+      pole.position.set(cp[0], 1.45, cp[1]);
       pole.castShadow = true;
       boardGroup.add(pole);
-      var fl = new T3.Mesh(new T3.PlaneGeometry(1.15, .72), new T3.MeshStandardMaterial({ color: K.TEAMS[cp[2]].hex, side: T3.DoubleSide }));
-      fl.geometry.translate(.57, 0, 0);
+      var fin = new T3.Mesh(new T3.SphereGeometry(.12, 10, 8), new T3.MeshStandardMaterial({ color: 0xffd84a, roughness: .3 }));
+      fin.position.set(cp[0], 2.84, cp[1]);
+      boardGroup.add(fin);
+      var pGeo = new T3.PlaneGeometry(1.05, .52, 8, 2);
+      pGeo.translate(.525, 0, 0);
+      var pa = pGeo.attributes.position;
+      for (var pi = 0; pi < pa.count; pi++) {
+        var pu = Math.max(0, Math.min(1, pa.getX(pi) / 1.05));
+        pa.setY(pi, pa.getY(pi) * (1 - pu * 0.65));
+      }
+      pGeo.computeVertexNormals();
+      var fl = new T3.Mesh(pGeo, new T3.MeshStandardMaterial({ color: K.TEAMS[cp[2]].hex, roughness: .48, side: T3.DoubleSide }));
       fl.position.set(cp[0], 2.52, cp[1]);
       if (K.windify) K.windify(fl.material, 0.06, 0.7);
       boardGroup.add(fl);
@@ -493,6 +526,10 @@
   K.onFrame(function (dt) {
     mons.forEach(function (m, i) {
       if (m) m.update(dt * (m._pace || 1));
+      if (holders[i] && holders[i].userData.lab) {
+        var onStartPile = TEAMS[i] && TEAMS[i].pos === 0 && (phase === 'title' || TEAMS.filter(function (t) { return t.pos === 0; }).length > 1);
+        holders[i].userData.lab.visible = phase !== 'title' && phase !== 'end' && (!onStartPile || i === turnI);
+      }
     });
   });
   function spotOn(n, ti) {
@@ -637,12 +674,13 @@
   }
   function shot(name, at) {
     K.cam.follow = null;
-    setFov(/ask|follow|chest/.test(name) ? 34 : 38);
+    var isPortrait = (K.camera.aspect || 1.5) < 0.9;
+    setFov(/ask|follow|chest/.test(name) ? (isPortrait ? 46 : 34) : (isPortrait ? 48 : 38));
     if (name === 'title') {
       K.cam.follow = function () {
-        var a = Math.sin(K.now * .16) * .28;
-        K.cam.tPos.set(Math.sin(a) * 16.5, 12.8, Math.cos(a) * 16.5);
-        K.cam.tLook.set(0, 0.2, -.4);
+        var a = Math.sin(K.now * .16) * .20;
+        K.cam.tPos.set(Math.sin(a) * 14.5 - 0.8, isPortrait ? 17.5 : 13.8, Math.cos(a) * (isPortrait ? 20.5 : 16.2));
+        K.cam.tLook.set(-0.6, isPortrait ? -2.8 : -1.8, .8);
       };
       K.cam.k = 1.4;
     }
@@ -650,7 +688,11 @@
     if (name === 'ask') {
       // Closer broadcast focus blending active kid & board path so characters stay large & clear above bottom-30% .qcard!
       var hi = typeof at === 'number' && holders[at] ? holders[at].position : (holders[turnI] ? holders[turnI].position : V(0, .55, 2));
-      K.cam.set(V(hi.x * .48, 7.8, hi.z + 10.6), V(hi.x * .62, -0.35, hi.z - 0.6), 2.6);
+      if (isPortrait) {
+        K.cam.set(V(hi.x * .36, 9.6, hi.z + 13.2), V(hi.x * .5, -1.1, hi.z - 0.6), 2.6);
+      } else {
+        K.cam.set(V(hi.x * .48, 7.8, hi.z + 10.6), V(hi.x * .62, -0.35, hi.z - 0.6), 2.6);
+      }
     }
     if (name === 'follow') {
       K.cam.follow = function () {
@@ -773,8 +815,7 @@
     var box = K.ui.add(K.el('div', 'endbox'));
     box.innerHTML =
       '<img class="logo" src="art/logo.png" alt="Board Game 3D" onerror="this.remove()">' +
-      '<div class="say" style="--c:#ff5fa2;font-size:1.45rem">🎲 Answer right to roll the Giant Die! Race to the Treasure Chest!</div>' +
-      '<div class="say" style="--c:#2fc58a">🪜 Ladders go up · 🛝 slides go down · ⭐ = 2 bonus steps · ' + MAX_ROUNDS + ' rounds</div>';
+      '<div class="say" style="--c:#ff5fa2">🎲 Roll the Giant Die! 🪜 Ladders up · 🛝 slides down · ⭐ +2 steps · 🏆 Treasure Chest!</div>';
 
     var setup = K.el('div', 'bd-setup');
     var tGrp = K.el('div', 'bd-setup-grp', '<span>👥 Teams:</span>');
@@ -1146,7 +1187,7 @@
 
   /* ---------------- boot ---------------- */
   var loading = K.ui.add(K.el('div', 'loading', '<span>Setting up the board…</span>'));
-  var worldP = IN_WORLD ? K.World.load({ zone: 'board', clear: true }).catch(function (e) { console.warn('world', e); K.world.ground(0x8fdc7a); return null; }) : Promise.resolve(null);
+  var worldP = IN_WORLD ? K.World.load({ zone: 'board', clear: true, skip: ['goal', 'bleachers', 'scoreboard', 'school', 'cottage', 'castle'] }).catch(function (e) { console.warn('world', e); K.world.ground(0x8fdc7a); return null; }) : Promise.resolve(null);
   var closedP = K.tryGLB('models/chest-closed.glb').then(function (g) { return g ? K.fitModel(g.scene, 1.75) : null; });
   var openP = K.tryGLB('models/chest-open.glb').then(function (g) { return g ? K.fitModel(g.scene, 1.88) : null; });
   var diceP = K.tryGLB('models/giant-dice.glb').then(function (g) { return g ? K.fitModel(g.scene, 1.75) : null; });
@@ -1171,6 +1212,7 @@
       lab.scale.multiplyScalar(.58);
       lab.position.y = ch.height + .35;
       h.add(lab);
+      h.userData.lab = lab;
     });
 
     buildBoard();

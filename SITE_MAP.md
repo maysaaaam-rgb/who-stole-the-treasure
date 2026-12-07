@@ -13,11 +13,11 @@
 | **Top-Level Navigation Places** | **7** | [platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L11-L28) |
 | **Dynamic `switchView()` Views** | **42** | [school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L10109-L10168) |
 | **Reusable Modals in `index.html`** | **69** | [index.html](file:///C:/Users/maysa/Desktop/DV/index.html#L480-L4390) |
-| **Platform JS Modules (`js/*.js`)** | **94** (73 in `index.html`) | [02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md) |
+| **Platform JS Modules (`js/*.js`)** | **95** (74 in `index.html`) | [02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md) |
 | **Platform Stylesheets (`css/*.css`)** | **14** (9 in `index.html`) | [01-platform-screens-and-dom.md](file:///C:/Users/maysa/Desktop/DV/docs/map/01-platform-screens-and-dom.md) |
-| **Game Maker 2.0 Arcade Modes** | **3 modes** + **89 question sets** | [04-game-maker.md](file:///C:/Users/maysa/Desktop/DV/docs/map/04-game-maker.md) |
-| **Registered `GAMES_DATA` Modules** | **133** | [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) |
-| **Printable Lesson Plans (Word/PDF)** | **56 lessons** | [05-lessons-island-and-curriculum.md](file:///C:/Users/maysa/Desktop/DV/docs/map/05-lessons-island-and-curriculum.md) |
+| **Game Maker 2.0 Arcade Modes** | **3 modes** + **97 question sets** | [04-game-maker.md](file:///C:/Users/maysa/Desktop/DV/docs/map/04-game-maker.md) |
+| **Registered `GAMES_DATA` Modules** | **138** | [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) |
+| **Printable Lesson Plans (Word/PDF)** | **61 lessons** | [05-lessons-island-and-curriculum.md](file:///C:/Users/maysa/Desktop/DV/docs/map/05-lessons-island-and-curriculum.md) |
 | **Supabase Cloud Tables / Storage Keys** | **16 tables** / **29 keys** | [06-cloud-storage-and-privacy.md](file:///C:/Users/maysa/Desktop/DV/docs/map/06-cloud-storage-and-privacy.md) |
 
 ---
@@ -25,9 +25,9 @@
 ## 📂 2. Modular Deep-Dive Map Index (`docs/map/`)
 
 1. **[01-platform-screens-and-dom.md](file:///C:/Users/maysa/Desktop/DV/docs/map/01-platform-screens-and-dom.md)** — Entry HTML pages, 7-place sidebar/rail, all 42 `switchView` routes, all 69 modals, toolkit tabs, and exact CSS/JS load order.
-2. **[02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md)** — All 94 `js/*.js` & 14 `css/*.css` files, plus full line-range chapters inside `school-app.js` (17237 lines) and `school-store.js` (17628 lines).
+2. **[02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md)** — All 95 `js/*.js` & 14 `css/*.css` files, plus full line-range chapters inside `school-app.js` (17242 lines) and `school-store.js` (17628 lines).
 3. **[03-avatars-monsters-and-store.md](file:///C:/Users/maysa/Desktop/DV/docs/map/03-avatars-monsters-and-store.md)** — `PupilAvatars` (2D + 3D extruded rig), Unified `ClassroomStore`, `MonsterRenderer` 8-layer stage, Mystery Boxes, and `assets/avatars/` layout.
-4. **[04-game-maker.md](file:///C:/Users/maysa/Desktop/DV/docs/map/04-game-maker.md)** — All 3 Game Maker arcade modes (including 3D Penalty Shootout), 89 question sets, engine & audio architecture.
+4. **[04-game-maker.md](file:///C:/Users/maysa/Desktop/DV/docs/map/04-game-maker.md)** — All 3 Game Maker arcade modes (including 3D Penalty Shootout), 97 question sets, engine & audio architecture.
 5. **[05-lessons-island-and-curriculum.md](file:///C:/Users/maysa/Desktop/DV/docs/map/05-lessons-island-and-curriculum.md)** — All Grade 3 & Grade 4 lessons, `GAMES_DATA`, `Timetable` catalog, `lesson-plans/`, `island/`, `passport/`, `home-view/`, and `404.html` routes.
 6. **[06-cloud-storage-and-privacy.md](file:///C:/Users/maysa/Desktop/DV/docs/map/06-cloud-storage-and-privacy.md)** — Supabase tables & SQL schemas, `localStorage` keys, `EAAPrivate` encrypted pupil data, `eaa:*` events, and full **120+ Root Folder Git & Privacy Audit**.
 
@@ -89,7 +89,7 @@ flowchart TB
 
 ## 🏛️ 5. Giant Monolith Quick-Jump (`school-app.js` & `school-store.js`)
 
-### A. [school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js) (17237 lines · 1048.9 KB)
+### A. [school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js) (17242 lines · 1050.6 KB)
 | Line Range | Chapter / Section |
 | :---: | :--- |
 | [L117–L391](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L117-L391) | 1. INITIALIZATION & GLOBAL EVENT LISTENERS |
@@ -102,48 +102,48 @@ flowchart TB
 | [L2710–L3396](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L2710-L3396) | 4. STUDENT PROFILE MANAGEMENT CENTER (8 SUB-TABS) |
 | [L3397–L3788](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L3397-L3788) | 5. VIEW CONTROLLERS (STUDENTS, CLASSES, CURRICULUM, LIBRARY, ETC.) |
 | [L3789–L4686](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L3789-L4686) | CLASSROOM HUB (Heart of the Class: Visual Avatars, Groups, Points, Toolkit) |
-| [L4687–L5174](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L4687-L5174) | CURRICULUM MANAGEMENT (Reordering, Units, Lessons, Objectives) |
-| [L5175–L6389](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L5175-L6389) | let libraryActiveCatalogTab = 'games'; // 'games' | 'worksheets' |
-| [L6390–L6579](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L6390-L6579) | DETAILED PEDAGOGICAL RESOURCE PREVIEW MODAL |
-| [L6580–L6748](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L6580-L6748) | PRINTABLE WORKSHEETS HUB & REAL LIBRARY |
-| [L6749–L6931](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L6749-L6931) | /* ---- Weekly Assignments & Homework: one place, grouped by week, with every pupil's status ---- */ |
-| [L6932–L7163](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L6932-L7163) | HOMEWORK & QUESTS VIEW (Full CRUD, Student Quest & Centralized XP System) |
-| [L7164–L7414](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7164-L7414) | 2-COLUMN CREATE / EDIT HOMEWORK MODAL & LIVE PREVIEW |
-| [L7415–L7638](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7415-L7638) | 3. STUDENT QUEST VIEW & SUBMISSION CONTROLLER |
-| [L7639–L7790](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7639-L7790) | 4. QUEST COMPLETED CELEBRATION MODAL |
-| [L7791–L8011](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7791-L8011) | ALICE IN WONDERLAND XP QUEST SINGLE-STUDENT GRADER CONTROLLER |
-| [L8012–L8228](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L8012-L8228) | QUIZZES & QUESTION BUILDER VIEW (Complete CRUD) |
-| [L8229–L8335](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L8229-L8335) | ASSESSMENTS & RUBRICS VIEW (Complete CRUD) |
-| [L8336–L8405](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L8336-L8405) | DYNAMIC REPORTS GENERATOR VIEW (Complete CRUD) |
-| [L8406–L9953](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L8406-L9953) | GAMIFICATION SETTINGS VIEW (Badges, Levels, Items & XP Skills CRUD) |
-| [L9954–L10114](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L9954-L10114) | SIDEBAR NAVIGATION (With Admin & Settings) |
-| [L10115–L10926](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L10115-L10926) | function renderCurrentView() { |
-| [L10927–L10982](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L10927-L10982) | CURRICULUM REORDERING & CRUD HANDLERS |
-| [L10983–L11114](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L10983-L11114) | WORKSHEET CRUD HANDLERS |
-| [L11115–L11272](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11115-L11272) | QUIZ QUESTIONS MANAGER HANDLERS |
-| [L11273–L11366](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11273-L11366) | RUBRICS & CRITERIA HANDLERS |
-| [L11367–L11496](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11367-L11496) | GAMIFICATION & BADGES HANDLERS |
-| [L11497–L11634](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11497-L11634) | DYNAMIC REPORT GENERATOR HANDLERS |
-| [L11635–L11638](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11635-L11638) | SCHOOL SETTINGS MODAL HANDLERS |
-| [L11639–L11751](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11639-L11751) | DEDICATED ARCHIVED & RESTORE FULL PAGE VIEW |
-| [L11752–L11955](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11752-L11955) | DEDICATED SCHOOL SETTINGS FULL PAGE VIEW |
-| [L11956–L11979](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11956-L11979) | GLOBAL ACTION ALIASES FOR COMPLETE ACCESSIBILITY |
-| [L11980–L12195](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11980-L12195) | MISSING & UPGRADED CRUD HANDLERS (Assignments, Homework, Quizzes, Badges) |
-| [L12196–L12277](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12196-L12277) | CALENDAR EVENT HANDLERS |
-| [L12278–L12356](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12278-L12356) | PORTFOLIO ARTIFACT HANDLERS |
-| [L12357–L12414](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12357-L12414) | UNIVERSAL ARCHIVED & RESTORE HANDLERS |
-| [L12415–L12444](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12415-L12444) | MOVE STUDENT HANDLERS |
-| [L12445–L12457](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12445-L12457) | REAL AVATAR CUSTOMIZER HANDLER |
-| [L12458–L12481](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12458-L12481) | MESSAGE THREAD HANDLERS |
-| [L12482–L12544](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12482-L12544) | MOBILE NAVIGATION DRAWER TOGGLE |
-| [L12545–L12931](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12545-L12931) | CLASSROOM STUDENT MANAGEMENT & ADVANCED TEACHER TOOLKIT ENGINE |
-| [L12932–L15687](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12932-L15687) | DEDICATED "EDIT STUDENT XP" MODAL CONTROLLER (INTERACTIVE 3D ARTIFACT) |
-| [L15688–L15872](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15688-L15872) | ORIGINAL TEXTBOOK VIEWER CONTROLLER (GLOBAL READINGS 2) |
-| [L15873–L16521](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15873-L16521) | MONSTER EVOLUTION & COMPANION SYSTEM CONTROLLERS |
-| [L16522–L16573](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L16522-L16573) | FULLSCREEN MONSTER SHOWCASE CONTROLLER |
-| [L16574–L16668](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L16574-L16668) | SCOPE & SEQUENCE MODAL CONTROLLER |
-| [L16669–L16829](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L16669-L16829) | LESSON ATTACHMENT MODALS (Games, Worksheets, Assignments) |
-| [L16830–L17237](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L16830-L17237) | CURRICULUM AI TEACHER ASSISTANT |
+| [L4687–L5179](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L4687-L5179) | CURRICULUM MANAGEMENT (Reordering, Units, Lessons, Objectives) |
+| [L5180–L6394](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L5180-L6394) | let libraryActiveCatalogTab = 'games'; // 'games' | 'worksheets' |
+| [L6395–L6584](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L6395-L6584) | DETAILED PEDAGOGICAL RESOURCE PREVIEW MODAL |
+| [L6585–L6753](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L6585-L6753) | PRINTABLE WORKSHEETS HUB & REAL LIBRARY |
+| [L6754–L6936](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L6754-L6936) | /* ---- Weekly Assignments & Homework: one place, grouped by week, with every pupil's status ---- */ |
+| [L6937–L7168](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L6937-L7168) | HOMEWORK & QUESTS VIEW (Full CRUD, Student Quest & Centralized XP System) |
+| [L7169–L7419](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7169-L7419) | 2-COLUMN CREATE / EDIT HOMEWORK MODAL & LIVE PREVIEW |
+| [L7420–L7643](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7420-L7643) | 3. STUDENT QUEST VIEW & SUBMISSION CONTROLLER |
+| [L7644–L7795](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7644-L7795) | 4. QUEST COMPLETED CELEBRATION MODAL |
+| [L7796–L8016](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7796-L8016) | ALICE IN WONDERLAND XP QUEST SINGLE-STUDENT GRADER CONTROLLER |
+| [L8017–L8233](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L8017-L8233) | QUIZZES & QUESTION BUILDER VIEW (Complete CRUD) |
+| [L8234–L8340](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L8234-L8340) | ASSESSMENTS & RUBRICS VIEW (Complete CRUD) |
+| [L8341–L8410](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L8341-L8410) | DYNAMIC REPORTS GENERATOR VIEW (Complete CRUD) |
+| [L8411–L9958](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L8411-L9958) | GAMIFICATION SETTINGS VIEW (Badges, Levels, Items & XP Skills CRUD) |
+| [L9959–L10119](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L9959-L10119) | SIDEBAR NAVIGATION (With Admin & Settings) |
+| [L10120–L10931](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L10120-L10931) | function renderCurrentView() { |
+| [L10932–L10987](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L10932-L10987) | CURRICULUM REORDERING & CRUD HANDLERS |
+| [L10988–L11119](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L10988-L11119) | WORKSHEET CRUD HANDLERS |
+| [L11120–L11277](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11120-L11277) | QUIZ QUESTIONS MANAGER HANDLERS |
+| [L11278–L11371](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11278-L11371) | RUBRICS & CRITERIA HANDLERS |
+| [L11372–L11501](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11372-L11501) | GAMIFICATION & BADGES HANDLERS |
+| [L11502–L11639](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11502-L11639) | DYNAMIC REPORT GENERATOR HANDLERS |
+| [L11640–L11643](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11640-L11643) | SCHOOL SETTINGS MODAL HANDLERS |
+| [L11644–L11756](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11644-L11756) | DEDICATED ARCHIVED & RESTORE FULL PAGE VIEW |
+| [L11757–L11960](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11757-L11960) | DEDICATED SCHOOL SETTINGS FULL PAGE VIEW |
+| [L11961–L11984](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11961-L11984) | GLOBAL ACTION ALIASES FOR COMPLETE ACCESSIBILITY |
+| [L11985–L12200](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11985-L12200) | MISSING & UPGRADED CRUD HANDLERS (Assignments, Homework, Quizzes, Badges) |
+| [L12201–L12282](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12201-L12282) | CALENDAR EVENT HANDLERS |
+| [L12283–L12361](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12283-L12361) | PORTFOLIO ARTIFACT HANDLERS |
+| [L12362–L12419](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12362-L12419) | UNIVERSAL ARCHIVED & RESTORE HANDLERS |
+| [L12420–L12449](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12420-L12449) | MOVE STUDENT HANDLERS |
+| [L12450–L12462](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12450-L12462) | REAL AVATAR CUSTOMIZER HANDLER |
+| [L12463–L12486](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12463-L12486) | MESSAGE THREAD HANDLERS |
+| [L12487–L12549](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12487-L12549) | MOBILE NAVIGATION DRAWER TOGGLE |
+| [L12550–L12936](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12550-L12936) | CLASSROOM STUDENT MANAGEMENT & ADVANCED TEACHER TOOLKIT ENGINE |
+| [L12937–L15692](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12937-L15692) | DEDICATED "EDIT STUDENT XP" MODAL CONTROLLER (INTERACTIVE 3D ARTIFACT) |
+| [L15693–L15877](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15693-L15877) | ORIGINAL TEXTBOOK VIEWER CONTROLLER (GLOBAL READINGS 2) |
+| [L15878–L16526](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15878-L16526) | MONSTER EVOLUTION & COMPANION SYSTEM CONTROLLERS |
+| [L16527–L16578](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L16527-L16578) | FULLSCREEN MONSTER SHOWCASE CONTROLLER |
+| [L16579–L16673](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L16579-L16673) | SCOPE & SEQUENCE MODAL CONTROLLER |
+| [L16674–L16834](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L16674-L16834) | LESSON ATTACHMENT MODALS (Games, Worksheets, Assignments) |
+| [L16835–L17242](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L16835-L17242) | CURRICULUM AI TEACHER ASSISTANT |
 
 ### B. [school-store.js](file:///C:/Users/maysa/Desktop/DV/js/school-store.js) (17628 lines · 763.9 KB)
 | Line Range | Chapter / Section |

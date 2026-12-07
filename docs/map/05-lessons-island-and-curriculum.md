@@ -25,9 +25,9 @@
 
 ---
 
-## 3. Registered `GAMES_DATA` Modules (133 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
+## 3. Registered `GAMES_DATA` Modules (138 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
 
-### Grade 3 Modules (85)
+### Grade 3 Modules (90)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
 | `pharaoh-living-book` | 👑 👑 The Pharaoh's Kingdom • 3D Living Pop-Up Book (Lessons 1–8) | `pharaoh-living-book.html` | — | ✅ Present | — |
@@ -115,6 +115,11 @@
 | `season2-lantern-floor` | 🏆 🏆 Lantern Floor: Picture-Word Duels | `season2/floor.html` | — | ✅ Present | ✅ |
 | `season2-missing-light` | 🔦 🔦 The Missing Light: 4-Class Weekly Mystery | `season2/mystery.html` | — | ✅ Present | ✅ |
 | `season2-lantern-show` | 🎤 🎤 The Lantern Show: Weekly TV Studio | `season2/show.html` | — | ✅ Present | ✅ |
+| `season2-lesson1-rescue` | 🏝️ 🏝️ Lantern Rescue: 3D World Lesson (Exam Recovery) | `season2-lesson1-rescue/index.html` | — | ✅ Present | ✅ |
+| `season2-lesson2-adventure` | 📖 📖 Season 2 Lesson 2: Unit 5 Adventure (Egypt & Wonderland) | `season2-lesson2-adventure/index.html` | — | ✅ Present | ✅ |
+| `season2-makeup1-words` | 🔤 🔤 Make-Up Mission 1: Picture & Missing-Letter Rescue 3D | `season2-makeup1-words/index.html` | 🖨️ Yes | ✅ Present | ✅ |
+| `season2-makeup2-sentences` | 🧩 🧩 Make-Up Mission 2: 4-Chunk Sentence Builders & Grammar Rescue 3D | `season2-makeup2-sentences/index.html` | 🖨️ Yes | ✅ Present | ✅ |
+| `season2-makeup3-stories` | ✍️ ✍️ Make-Up Mission 3: "Steal From the Question!" 3-Point Q&A & 3-Finger Stories 3D | `season2-makeup3-stories/index.html` | 🖨️ Yes | ✅ Present | ✅ |
 
 ### Grade 4 Modules (48)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
@@ -175,7 +180,7 @@
 
 ---
 
-## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 56 plans)
+## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 61 plans)
 
 | Lesson Plan Stem | Grade | Word (`.docx`) | PDF (`.pdf`) |
 | :--- | :---: | :---: | :---: |
@@ -231,6 +236,11 @@
 | `Grade4A-Revision-1-Reading-and-Writing-Lesson-Plan` | Grade 4 | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4A-Revision-1-Reading-and-Writing-Lesson-Plan.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4A-Revision-1-Reading-and-Writing-Lesson-Plan.pdf) |
 | `Grade4B-Unit4-Book-Revision-Lesson-Plan` | Grade 4 | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4B-Unit4-Book-Revision-Lesson-Plan.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4B-Unit4-Book-Revision-Lesson-Plan.pdf) |
 | `Monday-26-October-Order` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Monday-26-October-Order.pdf) |
+| `Season2-Week1-Lesson2-Unit5-Adventure-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Lesson2-Unit5-Adventure-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Lesson2-Unit5-Adventure-Guide.pdf) |
+| `Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide.pdf) |
+| `Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.pdf) |
+| `Season2-Week1-Makeup3-Full-Sentences-Story-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup3-Full-Sentences-Story-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup3-Full-Sentences-Story-Guide.pdf) |
+| `Season2-Week1-Monday-Exam-Rescue-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Monday-Exam-Rescue-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Monday-Exam-Rescue-Guide.pdf) |
 | `Unit3-Games-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit3-Games-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit3-Games-Guide.pdf) |
 | `Wednesday-28-October-Order` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Wednesday-28-October-Order.pdf) |
 | `Week-2-6-November-Order` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Week-2-6-November-Order.pdf) |

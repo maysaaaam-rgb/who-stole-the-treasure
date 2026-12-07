@@ -316,8 +316,24 @@
      board. Show the name; the list after the colon becomes a small second line (or the tooltip). */
   function splitTitle(t) {
     t = String(t || 'English').replace(/^[^A-Za-z0-9]+/, '').trim() || 'English';
-    var i = t.indexOf(': ', 12);
-    return i > 0 ? { main: t.slice(0, i), rest: t.slice(i + 2) } : { main: t, rest: '' };
+    var depth = 0, colonAt = -1, parenAt = -1;
+    for (var k = 0; k < t.length; k++) {
+      var ch = t.charAt(k);
+      if (ch === '(') {
+        if (depth === 0 && k >= 12 && parenAt < 0 && t.charAt(k - 1) === ' ') parenAt = k - 1;
+        depth++;
+      } else if (ch === ')') {
+        if (depth > 0) depth--;
+      } else if (depth === 0 && k >= 12 && ch === ':' && t.charAt(k + 1) === ' ') {
+        colonAt = k;
+        break;
+      }
+    }
+    if (colonAt > 0) return { main: t.slice(0, colonAt), rest: t.slice(colonAt + 2) };
+    if (parenAt > 0 && t.charAt(t.length - 1) === ')') {
+      return { main: t.slice(0, parenAt), rest: t.slice(parenAt + 2, -1) };
+    }
+    return { main: t, rest: '' };
   }
   root.EAAShortTitle = function (t) { return splitTitle(t).main; };
   function tile(art, label, small, onclick) {
@@ -338,8 +354,8 @@
   }
   function birthdaysOn(d) { var C = root.CalendarView; return C && C.eventsFor ? C.eventsFor(d).filter(function (e) { return e.type === 'birthday'; }) : []; }
   function gradeOf(e) {
-    var m = /grade=([34])/.exec(e.note || '') || /class-([34])/.exec(e.classId || '') || /Grade ?([34])/i.exec((e.title || '') + ' ' + (e.note || ''));
-    return m ? Number(m[1]) : 0;
+    var m = /grade=g?([34])/i.exec(e.note || '') || /class-([34])/.exec(e.classId || '') || /Grade ?([34])|\bG([34])\b/i.exec((e.title || '') + ' ' + (e.note || ''));
+    return m ? Number(m[1] || m[2]) : 0;
   }
   function firstPage(e) { var m = /pp?\.\s*(\d{1,3})/.exec((e.title || '') + ' ' + (e.note || '')); return m ? Number(m[1]) : 0; }
 
@@ -453,6 +469,9 @@
   function sceneFor(e) {
     var ttl = String(e.title || ''), txt = ttl + ' ' + (e.note || ''), g = gradeOf(e);
     if (/Launch Show|Lantern Festival/i.test(ttl)) return { src: 'season2/art/bg_great_lantern.webp', cover: true };
+    if (/Make-Up Mission 1|season2-makeup1-words/i.test(txt)) return { src: g === 4 ? 'magic-book/art/bg_g4_stage.webp' : 'magic-book/art/bg_g3_egypt_street.webp', cover: true };
+    if (/Make-Up Mission 2|season2-makeup2-sentences/i.test(txt)) return { src: g === 4 ? 'magic-book/art/bg_g4_studio.webp' : 'magic-book/art/bg_g3_garden_dig.webp', cover: true };
+    if (/Make-Up Mission 3|season2-makeup3-stories/i.test(txt)) return { src: g === 4 ? 'magic-book/art/bg_g4_stage.webp' : 'magic-book/art/bg_g3_garden_dig.webp', cover: true };
     if (/Lantern Floor|Floor Duel/i.test(ttl)) return { src: 'season2/art/bg_floor_arena.webp', cover: true };
     if (/Missing Light|Mystery/i.test(ttl)) return { src: 'season2/art/bg_lighthouse_dark.webp', cover: true };
     if (/Lantern Show|TV Show/i.test(ttl)) return { src: 'season2/art/bg_tv_studio.webp', cover: true };
@@ -471,6 +490,8 @@
   function unitPagesOf(e, idx, total) {
     var txt = (e.title || '') + ' ' + (e.note || '');
     if (e._ship) return { val: 'Lesson ' + e._ship.lesson + ' of 7', lbl: 'Ship Week' };
+    if (/Make-Up Mission (\d)/i.test(txt)) return { val: 'Mission ' + RegExp.$1 + ' of 3', lbl: 'Exam Make-Up' };
+    if (/MEB Government Book/i.test(txt)) return { val: 'MEB + 5m Write', lbl: 'Book & Writing' };
     if (/Season 2|Launch Show/i.test(txt)) return { val: 'Season 2 · Launch Day', lbl: 'Event' };
     if (/Lantern Floor|Missing Light|Lantern Show/i.test(txt)) return { val: 'Season 2 · Week 1', lbl: 'Chapter' };
     var um = /Unit\s*\d+/i.exec(txt);

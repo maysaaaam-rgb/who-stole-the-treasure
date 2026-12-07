@@ -244,23 +244,31 @@
         (had ? '<button type="button" class="teal" onclick="EAASeason.ask(\'resume\')">↺ Turn back on (same start line)</button>' : '') +
         fest + '<button type="button" class="main" onclick="EAASeason.ask(\'start\')">🌟 Start Season 2 now</button>';
     sheet.querySelector('.box').innerHTML =
-      '<h2>🌟 Seasons</h2>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h2>🌟 Seasons</h2><button type="button" aria-label="Close Seasons" title="Close (Esc)" onclick="EAASeason.closeSheet()" style="min-height:44px;min-width:44px;padding:4px 12px;font-size:18px;border-bottom-width:4px;flex:0 0 auto">✕</button></div>' +
       '<div class="sub">Start Season 2 on launch day, together with the class. Every pupil starts the new race at 0. <b>Nothing is deleted:</b> XP, ranks, shop items and coins stay exactly the same.</div>' +
       state +
       '<div class="sub"><b>Season 1 frames</b> (from each pupil\'s rank' + (on ? ' on launch day' : ' today') + '): bronze ranks 1–2, silver 3–4, gold 5–6, diamond 7 and up.</div>' +
       tierTable() + '<div class="acts">' + acts + '</div>' +
       '<div class="note">Shared with your other devices through the cloud when you are signed in. Undo only turns the Season view off.</div>';
   }
+  function onSeasonEsc(e) {
+    if (e && e.key === 'Escape' && sheet) { e.stopPropagation(); closeSheet(); }
+  }
   function openSheet() {
     closeSheet();
     sheet = document.createElement('div'); sheet.id = 'eaa-season-sheet';
-    sheet.innerHTML = '<div class="box" role="dialog" aria-label="Seasons"></div>';
+    sheet.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-label="Seasons"></div>';
     sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
+    document.addEventListener('keydown', onSeasonEsc);
     document.body.appendChild(sheet);
     drawSheet();
     pull();
   }
-  function closeSheet() { if (sheet && sheet.parentNode) sheet.parentNode.removeChild(sheet); sheet = null; }
+  function closeSheet() {
+    document.removeEventListener('keydown', onSeasonEsc);
+    if (sheet && sheet.parentNode) sheet.parentNode.removeChild(sheet);
+    sheet = null;
+  }
   function ask(what) {
     var msg = {
       start: 'Start Season 2 now?\n\nEvery pupil\'s board points start again from 0.\nXP, ranks, shop items and coins do NOT change.\nYou can undo this.',
@@ -299,7 +307,7 @@
     active: active, number: function () { return active() ? (doc.season || 2) : 1; }, startedAt: function () { return doc.startedAt; },
     boardXP: boardXP, frameOf: frameOf, tierFor: tierFor, cardClass: cardClass, chipHtml: chipHtml, badgeHtml: badgeHtml,
     start: start, resume: resume, undo: undo,
-    openSheet: openSheet, closeSheet: closeSheet, ask: ask, pull: pull,
+    openSheet: openSheet, closeSheet: closeSheet, close: closeSheet, ask: ask, pull: pull,
     season1XP: season1XP, openCeremony: openCeremony, openFloor: openFloor, openCertificates: openCertificates, openMystery: openMystery, openShow: openShow, closeCeremony: closeCeremony
   };
 })(window);
