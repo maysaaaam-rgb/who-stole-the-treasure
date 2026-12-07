@@ -80,7 +80,14 @@
       var pa = '', monsterImg = img;
       try { pa = root.PupilAvatars ? root.PupilAvatars.imgFor(s.id) : ''; } catch (e) { pa = ''; }
       if (pa) img = pa;
-      return { id: s.id, name: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), xp: (root.EAASeason ? root.EAASeason.boardXP(s, m) : (Number(m.totalXP != null ? m.totalXP : s.xp) || 0)), img: img, monsterImg: monsterImg, av: av, x: x, pa: !!pa };
+      var xpVal = (root.EAASeason ? root.EAASeason.boardXP(s, m) : (Number(m.totalXP != null ? m.totalXP : s.xp) || 0));
+      var pr = null;
+      try { pr = (root.PupilRanks && root.PupilRanks.rankOf) ? root.PupilRanks.rankOf(s.id) : null; } catch (e) { pr = null; }
+      var lv = (pr && pr.level) ? pr.level : Math.max(1, Number(m && m.level) || 1);
+      var rankName = (pr && pr.name) ? pr.name : '';
+      var lvPct = (pr && typeof pr.pct === 'number') ? Math.max(14, Math.min(100, pr.pct || (xpVal > 0 ? 22 : 14))) : Number(m && m.progressPercent);
+      if (!(lvPct >= 0 && lvPct <= 100)) lvPct = xpVal > 0 ? Math.min(100, Math.max(20, (xpVal % 100) || 100)) : 14;
+      return { id: s.id, name: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), xp: xpVal, level: lv, rankName: rankName, levelPct: lvPct, img: img, monsterImg: monsterImg, av: av, x: x, pa: !!pa };
     }).sort(function (a, b) { return b.xp - a.xp; });
   }
   function goalProgress(cls, g) {
@@ -449,9 +456,146 @@
     'html body #cb-root .cb-dock button{padding:5px 8px !important;font-size:.72rem !important;border-bottom-width:3px !important}' +
     'html body #cb-root .cb-dock .cb-hat{font-size:.7rem}';
 
+  var CAMPS_CSS = '' +
+    /* ═══ Liquid-Glass 4-Camp Spatial Smartboard Mode (Season 2: Lantern Island) ═══ */
+    '#cb-root.cb.is-camps{font-family:"Plus Jakarta Sans",Fredoka,Nunito,system-ui,sans-serif;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:9px 12px 10px!important;border-radius:21px!important;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;overflow:hidden;background:#1a1c30;color:#fff}' +
+    '#cb-root.cb.is-camps:fullscreen{height:100vh!important;border-radius:0;padding:12px 18px 16px!important}' +
+    '#cb-root.is-camps .pr-cb,#cb-root.is-camps .s2-chip{display:none!important}' +
+    '.cb-camps-courtyard{position:absolute;inset:-20px;z-index:0;pointer-events:none;background:url("season2/art/bg_walkout_tunnel.webp") center 44%/cover no-repeat;filter:blur(12px) saturate(1.3) brightness(.95);transform:scale(1.06)}' +
+    '.cb-camps-courtyard::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 14%,rgba(255,190,70,.38) 0%,transparent 38%),radial-gradient(circle at 88% 18%,rgba(56,189,248,.28) 0%,transparent 40%),radial-gradient(circle at 80% 84%,rgba(244,114,182,.26) 0%,transparent 42%),linear-gradient(180deg,rgba(18,24,46,.32) 0%,rgba(14,19,38,.48) 100%)}' +
+    /* Top Crystal-Clear Liquid-Glass HUD Capsule */
+    '.cb-camps-toprow{position:relative;z-index:20;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap}' +
+    '.cb-hud-capsule{display:inline-flex;align-items:center;gap:12px;padding:6px 18px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.32) 0%,rgba(24,36,64,.68) 100%);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:2px solid rgba(255,255,255,.68);box-shadow:0 10px 28px rgba(6,10,22,.46),inset 0 2px 2px rgba(255,255,255,.82),inset 0 -2px 6px rgba(15,23,42,.38);max-width:100%;position:relative}' +
+    '.cb-cap-cls{appearance:none;-webkit-appearance:none;font:800 .98rem/1.1 "Plus Jakarta Sans",system-ui,sans-serif;color:#fff!important;background:rgba(15,23,42,.36) url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'8\' viewBox=\'0 0 12 8\'%3E%3Cpath fill=\'%23ffffff\' d=\'M1.4 1.2 6 5.8l4.6-4.6 1.1 1.1L6 8 .3 2.3z\'/%3E%3C/svg%3E") right 10px center/10px no-repeat;border:1.5px solid rgba(255,255,255,.46);border-radius:999px;padding:6px 28px 6px 13px;cursor:pointer;text-shadow:0 1px 3px rgba(0,0,0,.5)}' +
+    '.cb-cap-cls option{background:#1e293b;color:#fff}' +
+    '.cb-cap-div{width:1.5px;height:22px;background:rgba(255,255,255,.34);flex:0 0 auto}' +
+    '#cb-root.is-camps #cb-goal.cb-cap-goal{margin:0!important;padding:3px 8px!important;background:transparent!important;border:0!important;border-radius:999px;display:inline-flex!important;align-items:center;gap:9px;cursor:pointer;min-width:0;color:#fff!important}' +
+    '.cb-cap-lantern{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 0 6px rgba(251,191,36,.9));flex:0 0 auto}' +
+    '.cb-cap-gcol{display:flex;flex-direction:column;gap:3px;min-width:222px}' +
+    '.cb-cap-grow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.83rem;font-weight:800;color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.65);white-space:nowrap}' +
+    '#cb-root.is-camps #cb-goal.cb-cap-goal .cb-cap-grow b.l{color:#ffffff!important;font-size:.83rem!important;font-weight:800!important;text-shadow:0 1px 4px rgba(0,0,0,.68)!important}' +
+    '#cb-root.is-camps #cb-goal.cb-cap-goal .cb-cap-grow em.cb-cap-gscore{font-style:normal;color:#fde047!important;font-weight:900!important;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.68)!important}' +
+    '#cb-root.is-camps #cb-goal.cb-cap-goal .bar{width:100%;height:11px!important;border-radius:999px;background:rgba(15,23,42,.62)!important;border:1px solid rgba(255,255,255,.4)!important;box-shadow:inset 0 2px 4px rgba(0,0,0,.5);overflow:hidden}' +
+    '#cb-root.is-camps #cb-goal.cb-cap-goal .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#fef08a 0%,#fbbf24 55%,#f59e0b 100%)!important;box-shadow:0 0 12px rgba(251,191,36,.95),inset 0 2px 1px rgba(255,255,255,.8);transition:width .45s ease}' +
+    '.cb-cap-chest{width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));flex:0 0 auto;transition:transform .16s ease}' +
+    '#cb-root.is-camps #cb-goal.cb-cap-goal:hover .cb-cap-chest{transform:scale(1.1) rotate(-4deg)}' +
+    '#cb-root.is-camps #cb-clock.cb-cap-clock{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,.44);border:1.5px solid rgba(255,255,255,.42);cursor:pointer;font-variant-numeric:tabular-nums;color:#fff!important;transition:transform .12s,background .15s}' +
+    '#cb-root.is-camps #cb-clock.cb-cap-clock span{color:#fde047!important;font-size:.95rem}' +
+    '#cb-root.is-camps #cb-clock.cb-cap-clock:hover{background:rgba(255,255,255,.22)}' +
+    '#cb-root.is-camps #cb-clock.cb-cap-clock.run{background:rgba(16,185,129,.42);border-color:#6ee7b7;box-shadow:0 0 14px rgba(52,211,153,.45)}' +
+    '#cb-root.is-camps #cb-clock.cb-cap-clock b{font-size:1.08rem!important;font-weight:900;color:#fff!important;line-height:1}' +
+    '.cb-cap-views{display:inline-flex;align-items:center;gap:4px;background:rgba(15,23,42,.42);padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.28)}' +
+    '.cb-cap-views button{border:0;background:transparent;color:rgba(255,255,255,.9);font:800 .78rem/1 "Plus Jakarta Sans",system-ui,sans-serif;padding:5px 10px;border-radius:999px;cursor:pointer;transition:background .15s,color .15s}' +
+    '.cb-cap-views button:hover{color:#fff;background:rgba(255,255,255,.16)}' +
+    '.cb-cap-views button.on{background:linear-gradient(180deg,#FFE49E 0%,#F59E0B 100%);color:#2B1700;box-shadow:0 2px 8px rgba(245,158,11,.45)}' +
+    /* Main 2-Column Spatial Stage: 2x2 Bento Grid + Right Quick-Cast Palette (zero overlap!) */
+    '.cb-camps-body{position:relative;z-index:10;display:grid;grid-template-columns:minmax(0,1fr) 124px;grid-template-rows:minmax(0,1fr)!important;gap:10px;min-height:0!important;max-height:100%!important;height:100%;overflow:hidden;align-items:stretch}' +
+    '.cb-camps-bento-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:10px;min-height:0!important;max-height:100%!important;height:100%;overflow:hidden}' +
+    /* Wet-Crystal Liquid-Glass Bento Window */
+    '.cb-camp-bento{position:relative;border-radius:24px;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:8px 11px 9px;background:var(--camp-tint);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:2.5px solid rgba(var(--camp-rgb),.88);box-shadow:0 12px 28px -8px rgba(4,8,18,.62),0 0 22px -4px rgba(var(--camp-rgb),.48),inset 0 2px 3px rgba(255,255,255,.78),inset 0 -3px 8px rgba(0,0,0,.32)}' +
+    '.cb-camp-bento.camp-0{--camp-rgb:251,191,36;--camp-accent:#fbbf24;--camp-pill:#d97706;--camp-lip:#92400e;--camp-tint:linear-gradient(155deg,rgba(217,138,24,.58) 0%,rgba(105,54,10,.78) 100%)}' +
+    '.cb-camp-bento.camp-1{--camp-rgb:52,211,153;--camp-accent:#34d399;--camp-pill:#059669;--camp-lip:#065f46;--camp-tint:linear-gradient(155deg,rgba(16,148,106,.58) 0%,rgba(8,64,48,.80) 100%)}' +
+    '.cb-camp-bento.camp-2{--camp-rgb:56,189,248;--camp-accent:#38bdf8;--camp-pill:#0284c7;--camp-lip:#075985;--camp-tint:linear-gradient(155deg,rgba(18,132,199,.60) 0%,rgba(10,54,90,.80) 100%)}' +
+    '.cb-camp-bento.camp-3{--camp-rgb:244,114,182;--camp-accent:#f472b6;--camp-pill:#db2777;--camp-lip:#831843;--camp-tint:linear-gradient(155deg,rgba(214,62,138,.58) 0%,rgba(80,20,86,.80) 100%)}' +
+    '.cb-camp-bg{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center 36%;opacity:.25;mix-blend-mode:screen;pointer-events:none}' +
+    '.cb-camp-sheen{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.36) 0%,rgba(255,255,255,.12) 17%,transparent 35%,transparent 68%,rgba(255,255,255,.09) 84%,transparent 100%);border-radius:inherit}' +
+    /* Camp Header */
+    '.cb-camp-top{position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:1px 4px 4px;flex:0 0 auto}' +
+    '.cb-camp-title-wrap{display:flex;align-items:center;gap:8px;min-width:0}' +
+    '.cb-camp-crest{width:28px;height:28px;border-radius:50%;object-fit:contain;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.65);padding:2px;box-shadow:0 2px 8px rgba(0,0,0,.3);flex:0 0 auto}' +
+    '.cb-camp-name{margin:0;font:900 clamp(.86rem,1.08vw,1.1rem)/1.05 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.cb-camp-xppill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(15,23,42,.42);border:1px solid rgba(255,255,255,.3);font:800 .74rem/1.1 "Plus Jakarta Sans",system-ui,sans-serif;color:#fde68a;font-variant-numeric:tabular-nums;white-space:nowrap}' +
+    '.cb-camp-squad-btn{appearance:none;border:1.5px solid rgba(255,255,255,.68);border-bottom:4px solid var(--camp-lip);border-radius:999px;padding:4px 12px;min-height:30px;background:linear-gradient(180deg,rgba(255,255,255,.32) 0%,var(--camp-pill) 35%,var(--camp-lip) 100%);color:#fff;font:900 .78rem/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.75);transition:transform .12s cubic-bezier(.175,.885,.32,1.275),filter .14s;white-space:nowrap;flex:0 0 auto}' +
+    '.cb-camp-squad-btn:hover{filter:brightness(1.12);transform:translateY(-1px)}' +
+    '.cb-camp-squad-btn:active{transform:translateY(3px);border-bottom-width:1px}' +
+    /* Hero Diorama Tiles Row (4 to 5 compact single-row heroes per camp, zero scrolling!) */
+    '.cb-camp-heroes{position:relative;z-index:3;display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:6px;flex:1 1 0!important;min-height:0!important;align-items:stretch;padding:2px 0 2px}' +
+    '#cb-root.is-camps .cb-st.cb-hero-tile{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:2px 2px 2px!important;border-radius:18px!important;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-height:0!important;min-width:0;position:relative;cursor:pointer;transition:transform .16s cubic-bezier(.175,.885,.32,1.275)}' +
+    '#cb-root.is-camps .cb-st.cb-hero-tile:hover{transform:translateY(-3px)}' +
+    '#cb-root.is-camps .cb-st.cb-hero-tile .cb-att,#cb-root.is-camps .cb-st.cb-hero-tile .cb-mn{opacity:0;pointer-events:none;transition:opacity .14s ease;z-index:9}' +
+    '#cb-root.is-camps .cb-st.cb-hero-tile:hover .cb-att,#cb-root.is-camps .cb-st.cb-hero-tile:hover .cb-mn,#cb-root.is-camps .cb-st.cb-hero-tile.off .cb-att{opacity:.95;pointer-events:auto}' +
+    /* Golden Glass Spotlight Ring (Active Award Highlight) */
+    '#cb-root.is-camps .cb-st.cb-hero-tile.is-spotlight::before{content:"";position:absolute;inset:2px -1px 0;border-radius:20px;background:radial-gradient(circle at 50% 44%,rgba(255,234,138,.58) 0%,rgba(251,191,36,.22) 52%,transparent 76%);border:2px solid rgba(255,243,176,.92);box-shadow:0 0 24px rgba(251,191,36,.75),inset 0 0 18px rgba(255,238,150,.45);z-index:0;pointer-events:none;animation:cbSpotPulse 1.3s ease-in-out infinite alternate}' +
+    '@keyframes cbSpotPulse{from{opacity:.88}to{opacity:1;transform:scale(1.015)}}' +
+    '.cb-hero-burst{position:absolute;top:2px;right:2px;z-index:12;padding:4px 9px;border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.96) 0%,rgba(232,240,255,.9) 100%);border:2px solid rgba(255,224,130,.95);box-shadow:0 6px 18px rgba(251,191,36,.65),inset 0 1px 0 #fff;color:#1e1630;text-align:center;pointer-events:none;line-height:1.08;animation:cbHeroBurst 1.6s ease-out forwards}' +
+    '.cb-hero-burst.is-preview{animation:none}' +
+    '.cb-hero-burst b{display:block;font-size:.82rem;font-weight:900;color:#b45309}' +
+    '.cb-hero-burst span{display:block;font-size:.66rem;font-weight:800;color:#1e1630}' +
+    '@keyframes cbHeroBurst{0%{opacity:0;transform:translateY(8px) scale(.85)}16%{opacity:1;transform:translateY(-2px) scale(1.04)}82%{opacity:1;transform:translateY(-6px) scale(1)}100%{opacity:0;transform:translateY(-18px) scale(.94)}}' +
+    /* Hero 3D Stage + Glowing Glass Podium Disc */
+    '.cb-hero-stage{position:relative;z-index:2;width:100%;flex:1 1 0!important;min-height:0!important;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}' +
+    '.cb-hero-podium{position:absolute;left:6%;right:6%;bottom:0;height:24px;border-radius:50%;background:radial-gradient(ellipse at 50% 38%,rgba(255,255,255,.72) 0%,rgba(var(--camp-rgb),.58) 54%,rgba(10,18,34,.68) 100%);border:1.5px solid rgba(255,255,255,.78);box-shadow:0 5px 12px rgba(0,0,0,.45),0 0 12px rgba(var(--camp-rgb),.45),inset 0 2px 3px rgba(255,255,255,.85);z-index:1;pointer-events:none}' +
+    '#cb-root.is-camps .cb-st.cb-hero-tile.is-spotlight .cb-hero-podium{background:radial-gradient(ellipse at 50% 38%,#fffbeb 0%,#fbbf24 56%,#b45309 100%);border-color:#fef08a;box-shadow:0 5px 16px rgba(251,191,36,.85),0 0 20px rgba(253,224,71,.75)}' +
+    '#cb-root.is-camps .cb-hero-stage img.cb-mon{position:absolute!important;left:4%!important;right:4%!important;top:0!important;bottom:5px!important;margin:0 auto!important;z-index:2;width:92%!important;height:calc(100% - 5px)!important;max-height:none!important;max-width:none!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center bottom!important;filter:drop-shadow(0 8px 10px rgba(0,0,0,.48));transform-origin:50% 96%}' +
+    '.cb-hero-pet{position:absolute;right:5%;bottom:5px;z-index:3;width:clamp(26px,2.5vw,38px);height:clamp(26px,2.5vw,38px);object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));transition:transform .15s ease}' +
+    '.cb-hero-pet:hover{transform:scale(1.18)}' +
+    /* Jewel-Like Lv.X Shield & Candy-Gloss +XP Pill */
+    '.cb-hero-badges{position:relative;z-index:5;width:94%;display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:-11px;margin-bottom:2px;pointer-events:none}' +
+    '.cb-hero-lv{display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:8px;background:linear-gradient(180deg,rgba(255,255,255,.35) 0%,rgba(15,23,42,.78) 100%);border:1.5px solid rgba(255,255,255,.72);box-shadow:0 2px 6px rgba(0,0,0,.4);font:900 .68rem/1.1 "Plus Jakarta Sans",system-ui,sans-serif;color:#fef3c7;letter-spacing:.01em;white-space:nowrap}' +
+    '#cb-root.is-camps .cb-pt.cb-hero-xp{position:static!important;pointer-events:auto;display:inline-flex;align-items:center;gap:2px;padding:2px 8px!important;border-radius:999px!important;background:linear-gradient(180deg,#ff7eb6 0%,#db2777 100%)!important;border:1.5px solid rgba(255,255,255,.85)!important;box-shadow:0 2px 7px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.65)!important;color:#fff!important;font:900 .7rem/1.1 "Plus Jakarta Sans",system-ui,sans-serif!important;font-variant-numeric:tabular-nums;white-space:nowrap}' +
+    /* Frosted-Pearl Glass Nameplate + Liquid-Gold XP Progress Bar */
+    '.cb-hero-plate{position:relative;z-index:4;width:96%;padding:4px 6px 3px;border-radius:11px;background:linear-gradient(180deg,rgba(255,255,255,.96) 0%,rgba(241,236,252,.91) 100%);border:1.5px solid rgba(255,255,255,.95);box-shadow:0 4px 10px rgba(0,0,0,.32),inset 0 1px 0 #fff;text-align:center;flex:0 0 auto}' +
+    '#cb-root.is-camps .cb-hero-plate b.n{display:block;margin:0!important;width:100%!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;color:#1e1630!important;text-shadow:none!important;font:800 clamp(.72rem,.9vw,.92rem)/1.18 "Plus Jakarta Sans",system-ui,sans-serif!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.cb-hero-bar{width:90%;height:6px;margin-top:3px;border-radius:999px;background:rgba(15,23,42,.48);border:1px solid rgba(255,255,255,.35);overflow:hidden;flex:0 0 auto;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}' +
+    '.cb-hero-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#fde047 0%,#fbbf24 60%,#f59e0b 100%);box-shadow:0 0 8px rgba(251,191,36,.85)}' +
+    /* Right-Side Smoked-Crystal Quick-Cast Palette */
+    '.cb-quickcast{position:relative;z-index:25;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:10px 8px;border-radius:22px;background:linear-gradient(180deg,rgba(30,38,62,.78) 0%,rgba(14,19,34,.88) 100%);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:2px solid rgba(255,255,255,.36);box-shadow:0 14px 32px rgba(0,0,0,.55),inset 0 1.5px 1px rgba(255,255,255,.45);align-self:center;width:100%}' +
+    '.cb-qc-title{font:900 .76rem/1 "Plus Jakarta Sans",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.88);text-align:center;padding-bottom:3px;border-bottom:1px solid rgba(255,255,255,.16)}' +
+    '.cb-qc-btn{appearance:none;width:100%;display:flex;align-items:center;gap:6px;padding:7px 9px;min-height:36px;border-radius:13px;border:1.5px solid rgba(255,255,255,.22);border-bottom:3px solid rgba(0,0,0,.42);background:rgba(255,255,255,.10);color:#f8fafc;font:800 .79rem/1.1 "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;text-align:left;transition:transform .12s cubic-bezier(.175,.885,.32,1.275),background .14s,border-color .14s;white-space:nowrap}' +
+    '.cb-qc-btn i{font-style:normal;font-size:.95rem;flex:0 0 auto}' +
+    '.cb-qc-btn:hover{background:rgba(255,255,255,.20);border-color:rgba(255,255,255,.45)}' +
+    '.cb-qc-btn:active{transform:translateY(2px);border-bottom-width:1px}' +
+    '.cb-qc-btn.on{background:linear-gradient(180deg,#FFE49E 0%,#F59E0B 100%);color:#231200;border-color:#FEF08A;border-bottom-color:#B45309;box-shadow:0 0 16px rgba(251,191,36,.55),inset 0 1px 0 rgba(255,255,255,.8)}' +
+    '.cb-qc-amts{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:rgba(0,0,0,.28);padding:3px;border-radius:11px;border:1px solid rgba(255,255,255,.16)}' +
+    '.cb-qc-amts button{border:0;border-radius:8px;padding:5px 0;background:transparent;color:rgba(255,255,255,.82);font:900 .74rem/1 "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}' +
+    '.cb-qc-amts button.on{background:#38bdf8;color:#061326;box-shadow:0 2px 6px rgba(56,189,248,.45)}' +
+    '.cb-qc-div{height:1px;background:rgba(255,255,255,.16);margin:2px 0}' +
+    '.cb-qc-btn.undo{opacity:.65}.cb-qc-btn.undo.has{opacity:1;border-color:rgba(253,224,71,.65);color:#fef08a}' +
+    '#cb-root.is-camps .cb-more-wrap{width:100%}' +
+    '#cb-root.is-camps .cb-more-menu{right:calc(100% + 10px)!important;bottom:0!important;top:auto!important;min-width:300px;background:rgba(18,25,46,.96);backdrop-filter:blur(16px);border:1.5px solid rgba(255,255,255,.32);border-radius:18px;padding:8px;box-shadow:0 20px 50px rgba(0,0,0,.65)}' +
+    '#cb-root.is-camps .cb-more-menu button{justify-content:flex-start;width:100%;background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.16)!important;border-bottom:3px solid rgba(0,0,0,.4)!important;font:700 .8rem/1.15 "Plus Jakarta Sans",system-ui,sans-serif!important;padding:8px 10px!important;border-radius:11px!important;cursor:pointer}' +
+    '#cb-root.is-camps .cb-more-menu button:hover{background:rgba(255,255,255,.22)!important}' +
+    /* Laptop 1366x768 compact calibration so all 4 camps + 17-20 full-body heroes fit with ZERO vertical scroll */
+    '@media(min-width:960px) and (max-height:820px){' +
+      '#cb-root.cb.is-camps{padding:5px 10px 6px!important;gap:5px}' +
+      '.cb-hud-capsule{padding:4px 12px;gap:9px}' +
+      '.cb-cap-cls{font-size:.86rem;padding:4px 24px 4px 10px}' +
+      '.cb-cap-gcol{min-width:180px;gap:2px}.cb-cap-grow{font-size:.75rem}' +
+      '#cb-root.is-camps #cb-goal.cb-cap-goal .bar{height:9px!important}' +
+      '.cb-cap-chest{width:26px;height:26px}' +
+      '#cb-root.is-camps #cb-clock.cb-cap-clock{padding:4px 9px}#cb-root.is-camps #cb-clock.cb-cap-clock b{font-size:.94rem!important}' +
+      '.cb-camps-body{grid-template-columns:minmax(0,1fr) 114px;gap:8px}' +
+      '.cb-camps-bento-grid{gap:7px}' +
+      '.cb-camp-bento{padding:5px 8px 6px;border-radius:18px}' +
+      '.cb-camp-top{padding:0 2px 2px}.cb-camp-crest{width:22px;height:22px}.cb-camp-name{font-size:.82rem}' +
+      '.cb-camp-squad-btn{min-height:24px;padding:3px 9px;font-size:.71rem;border-bottom-width:3px}' +
+      '.cb-hero-podium{height:17px}.cb-hero-stage{padding-bottom:4px}' +
+      '.cb-hero-pet{width:22px;height:22px;bottom:3px}' +
+      '.cb-hero-badges{margin-top:-9px;margin-bottom:1px}.cb-hero-lv,#cb-root.is-camps .cb-pt.cb-hero-xp{font-size:.62rem!important;padding:1px 5px!important}' +
+      '.cb-hero-plate{padding:2px 4px}#cb-root.is-camps .cb-hero-plate b.n{font-size:.69rem!important}' +
+      '.cb-hero-bar{height:4.5px;margin-top:2px}' +
+      '.cb-quickcast{padding:7px 6px;gap:3px;border-radius:18px}.cb-qc-btn{min-height:30px;padding:5px 7px;font-size:.72rem;border-radius:10px}.cb-qc-amts button{padding:4px 0;font-size:.69rem}' +
+    '}' +
+    /* Tablet & Phone <= 959px graceful scrollable layout */
+    '@media(max-width:959px){' +
+      '#cb-root.cb.is-camps{position:relative!important;inset:auto!important;height:auto!important;min-height:100%!important;overflow:visible!important;padding:8px 8px 24px!important;border-radius:16px!important}' +
+      '.cb-hud-capsule{flex-wrap:wrap;justify-content:center;border-radius:20px;padding:8px 10px;gap:7px}' +
+      '.cb-cap-div{display:none}.cb-cap-gcol{min-width:155px}' +
+      '.cb-camps-body{grid-template-columns:1fr;grid-template-rows:auto!important;max-height:none!important;overflow:visible!important;height:auto}' +
+      '.cb-camps-bento-grid{grid-template-columns:1fr;grid-template-rows:auto!important;max-height:none!important;overflow:visible!important;height:auto}' +
+      '.cb-camp-heroes{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto!important;flex:0 0 auto!important;min-height:0}' +
+      '#cb-root.is-camps .cb-st.cb-hero-tile{height:190px}' +
+      '.cb-camp-name{font-size:.82rem;white-space:normal;line-height:1.1}' +
+      '.cb-hero-stage{min-height:108px}' +
+      '.cb-quickcast{flex-direction:row;flex-wrap:wrap;justify-content:center;order:-1;padding:7px}' +
+      '.cb-qc-title,.cb-qc-div{display:none}.cb-qc-btn{width:auto;flex:1 1 auto;justify-content:center}' +
+      '#cb-root.is-camps .cb-more-menu{right:0!important;bottom:auto!important;top:calc(100% + 6px)!important}' +
+    '}' +
+    '@media(prefers-reduced-motion:reduce){#cb-root.is-camps *,#cb-root.is-camps *::before,#cb-root.is-camps *::after{animation:none!important;transition:none!important}}';
+
 function ensureCss() {
     if (document.getElementById('cb-css')) return;
-    var el = document.createElement('style'); el.id = 'cb-css'; el.textContent = CSS + EXTRA_CSS + WHY_CSS + (root.BoardScenes ? root.BoardScenes.css() : ''); document.head.appendChild(el);
+    var el = document.createElement('style'); el.id = 'cb-css'; el.textContent = CSS + EXTRA_CSS + WHY_CSS + CAMPS_CSS + (root.BoardScenes ? root.BoardScenes.css() : ''); document.head.appendChild(el);
   }
 
   function fmt(sec) { sec = Math.max(0, Math.round(sec)); return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }
@@ -475,10 +619,18 @@ function ensureCss() {
   function paintGoal(visualOnly) {
     var g = loadGoal(viewCls), got = goalProgress(viewCls, g), pct = Math.min(100, Math.round(got / g.target * 100));
     var el = document.getElementById('cb-goal'); if (!el) return;
-    el.querySelector('i').style.width = pct + '%';
+    var barI = el.querySelector('i'); if (barI) barI.style.width = pct + '%';
     var bn = bonusOf(g), what = g.label + (bn && g.label.indexOf('coins') < 0 ? ' + ' + bn + ' coins each' : '');
-    el.querySelector('.r').textContent = pct >= 100 ? '🎉 ' + what + ' unlocked! Tap to celebrate' : pct + '% · ' + what;
-    el.querySelector('.l').textContent = '🎯 ' + (isDaily(g) ? 'Today\u2019s goal ' : 'Class goal ') + Math.min(got, g.target) + ' / ' + g.target + ' XP';
+    if (el.classList.contains('cb-cap-goal')) {
+      var capLbl = el.querySelector('.l');
+      var capSc = el.querySelector('.cb-cap-gscore');
+      if (capLbl) capLbl.textContent = pct >= 100 ? ('🎉 ' + what + ' Ready!') : 'Lantern Festival Chest:';
+      if (capSc) capSc.textContent = Math.min(got, g.target) + '/' + g.target + ' XP';
+    } else {
+      var rEl = el.querySelector('.r'), lEl = el.querySelector('.l');
+      if (rEl) rEl.textContent = pct >= 100 ? '🎉 ' + what + ' unlocked! Tap to celebrate' : pct + '% · ' + what;
+      if (lEl) lEl.textContent = '🎯 ' + (isDaily(g) ? 'Today\u2019s goal ' : 'Class goal ') + Math.min(got, g.target) + ' / ' + g.target + ' XP';
+    }
     el.classList.toggle('won', pct >= 100);
     if (!visualOnly && pct >= 100 && !isWon(g)) {
       var nowTs = Date.now();
@@ -612,89 +764,225 @@ function ensureCss() {
   }
 
   
-  function renderTeamsView(cls, studentList) {
-    var groups = S().getGroups ? S().getGroups(cls.id) : [];
-    if (!groups || groups.length === 0) {
-      return '<div style="text-align:center; padding:50px 20px; color:#fff; font-size:1.2rem;">No teams configured for this class. <button class="cb-team-award-btn btn-5" onclick="ClassBoard.groups()" style="margin-left:14px">Create Teams</button></div>';
+  var CAMP_FALLBACK_NAMES = ['Golden Eagles', 'Emerald Forest', 'Ocean Explorers', 'Cosmic Phoenix'];
+  var CAMP_BGS = [
+    'assets/packs/backgrounds/fairytale_oak.jpg',
+    'assets/packs/backgrounds/bg_forest_canopy.jpg',
+    'assets/packs/backgrounds/storybook_pond.jpg',
+    'season2/art/bg_northern_lights.webp'
+  ];
+  var CAMP_CRESTS = [
+    'assets/monsters/art/emberwing_ultimate.webp',
+    'assets/monsters/art/florasprout_ultimate.webp',
+    'assets/monsters/art/aquafind_ultimate.webp',
+    'assets/monsters/art/astralight_ultimate.webp'
+  ];
+  var HERO_PET_FALLBACKS = [
+    'season2/art/c_fen.webp',
+    'season2/art/c_hoot.webp',
+    'season2/art/c_frosty.webp',
+    'season2/art/c_bell.webp',
+    'season2/art/c_pip.webp',
+    'assets/monsters/art/emberwing_growing_cheer.webp',
+    'assets/monsters/art/florasprout_growing_cheer.webp',
+    'assets/monsters/art/aquafind_growing_cheer.webp'
+  ];
+  function hashStr(str) {
+    var h = 0, s = String(str || '');
+    for (var i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+    return Math.abs(h);
+  }
+  function petImgForHero(s) {
+    if (s && s.monsterImg && s.monsterImg !== s.img) return s.monsterImg;
+    return HERO_PET_FALLBACKS[hashStr(s && s.id) % HERO_PET_FALLBACKS.length];
+  }
+  function resolvedSquads(cls, studentList) {
+    var cid = (cls && cls.id) || 'class-3a';
+    var rawGroups = (S().getGroups ? S().getGroups(cid) : []) || [];
+    if (!rawGroups.length && root.ALL_ABOUT_ME_TEAMS) {
+      rawGroups = root.ALL_ABOUT_ME_TEAMS.filter(function (g) { return g && g.classId === cid; });
     }
-    return '<div class="cb-teams-grid">' + groups.map(function (grp) {
-      var theme = getTeamThemeMeta(grp.name, grp.color);
-      var memberIds = grp.studentIds || [];
-      var members = memberIds.map(function (id) {
-        var found = studentList.find(function (s) { return s.id === id; });
-        if (found) return found;
-        var st = S();
-        var raw = st && st.getStudent ? st.getStudent(id) : null;
-        if (!raw || (cls && cls.id && raw.classId && raw.classId !== cls.id)) return null;
-        var m = st.calculateMonsterState ? st.calculateMonsterState(raw.id) : {};
-        var prof = st.getMonsterProfile ? st.getMonsterProfile(raw.id) : null, img = '', av = '';
-        try { img = root.getStudentMonsterAvatarUrl ? root.getStudentMonsterAvatarUrl(raw, prof, m) : ''; } catch (e) { img = ''; }
-        try { av = (root.MilestoneCeremony && root.MilestoneCeremony.pictureOf) ? root.MilestoneCeremony.pictureOf(raw) : (raw.avatarUrl || raw.av || raw.avatar || ''); } catch (e) { av = raw.avatarUrl || raw.av || raw.avatar || ''; }
-        var x = {};
-        try { x = (root.ClassroomStore && root.ClassroomStore.cosmetics) ? root.ClassroomStore.cosmetics.equipped(raw.id) : {}; } catch (e) { x = {}; }
-        var pa = '', monsterImg = img;
-        try { pa = root.PupilAvatars ? root.PupilAvatars.imgFor(raw.id) : ''; } catch (e) { pa = ''; }
-        if (pa) img = pa;
-        return { id: raw.id, name: (window.EAAPupilName ? window.EAAPupilName(raw) : (raw.firstName || raw.name || 'Student')), xp: (root.EAASeason ? root.EAASeason.boardXP(raw, m) : (Number(m.totalXP != null ? m.totalXP : raw.xp) || 0)), img: img, monsterImg: monsterImg, av: av, x: x, pa: !!pa };
-      }).filter(Boolean);
-      var groupTotalXP = members.reduce(function (acc, m) { return acc + (m.xp || 0); }, 0);
-      var groupMonthlyXP = S().getGroupMonthlyXP ? S().getGroupMonthlyXP(grp.id) : 0;
+    var groups = rawGroups.slice(0, 4).map(function (g, idx) {
+      return {
+        id: g.id || ('auto-' + cid + '-' + (idx + 1)),
+        name: g.name || CAMP_FALLBACK_NAMES[idx % 4],
+        color: g.color || '',
+        studentIds: (g.studentIds || []).slice()
+      };
+    });
+    while (groups.length < 4) {
+      var k = groups.length;
+      groups.push({ id: 'auto-' + cid + '-' + (k + 1), name: CAMP_FALLBACK_NAMES[k], color: '', studentIds: [] });
+    }
+    var byId = {};
+    studentList.forEach(function (s) { byId[s.id] = s; });
+    var assigned = {};
+    var camps = groups.map(function (grp, idx) {
+      var members = [];
+      grp.studentIds.forEach(function (sid) {
+        if (byId[sid] && !assigned[sid]) {
+          assigned[sid] = 1;
+          members.push(byId[sid]);
+        }
+      });
+      return { id: grp.id, name: grp.name, color: grp.color, idx: idx, members: members };
+    });
+    // Ensure 100% of students in the class appear on the single 2x2 screen (even newly added or ungrouped pupils)
+    var sortedLeftovers = studentList.filter(function (s) { return !assigned[s.id]; }).slice().sort(function (a, b) {
+      return String(a.name).localeCompare(String(b.name), 'tr');
+    });
+    sortedLeftovers.forEach(function (s) {
+      var target = camps.slice().sort(function (a, b) { return a.members.length - b.members.length || a.idx - b.idx; })[0];
+      target.members.push(s);
+    });
+    // Match camps to the 4 Elemental Crystal Quadrants (0 Amber-Gold, 1 Emerald-Green, 2 Sapphire-Blue, 3 Coral-Magenta)
+    var slots = [null, null, null, null], used = {};
+    function quadWant(c) {
+      var nm = String(c.name || '').toLowerCase(), col = String(c.color || '').toLowerCase();
+      if (/golden|solar voyager|thunder/.test(nm) || /eab308|f59e0b|fbbf24/.test(col)) return 0;
+      if (/emerald|wizard|forest/.test(nm) || /10b981|22c55e|34d399/.test(col)) return 1;
+      if (/ocean|diamond|crystal|galactic/.test(nm) || /38bdf8|06b6d4/.test(col)) return 2;
+      if (/phoenix|mystic|cyber|apex|star navigator/.test(nm) || /ec4899|ef4444|8b5cf6|3b82f6/.test(col)) return 3;
+      return -1;
+    }
+    camps.forEach(function (c) {
+      var q = quadWant(c);
+      if (q >= 0 && !slots[q]) { slots[q] = c; used[c.id] = 1; }
+    });
+    camps.forEach(function (c) {
+      if (used[c.id]) return;
+      for (var q = 0; q < 4; q++) { if (!slots[q]) { slots[q] = c; used[c.id] = 1; break; } }
+    });
+    return slots.map(function (c, q) {
+      var theme = getTeamThemeMeta(c.name, c.color);
+      return {
+        id: c.id,
+        name: c.name,
+        quad: q,
+        crest: theme.mascot || CAMP_CRESTS[q],
+        bgImg: CAMP_BGS[q] || theme.bgImg,
+        members: c.members
+      };
+    });
+  }
 
-      return '<div class="cb-team-pod" id="cb-team-' + esc(grp.id) + '" style="--tp-accent:' + theme.accent + '; --tp-card-bg:' + theme.cardBg + '; --tp-border:' + theme.border + '; --tp-glow:' + theme.glow + ';">' +
-        '<div class="cb-team-banner">' +
-          '<img class="cb-team-banner-img" src="' + esc(theme.bgImg) + '" alt="" loading="lazy">' +
-          '<div class="cb-team-banner-overlay"></div>' +
-          '<div class="cb-team-trophies">' +
-            '<div class="cb-team-month-pill" onclick="ClassBoard.resetMonthRace()" title="Monthly team race points (starts at 0). Click to reset all teams to 0 for a new month.">' +
-              '<span class="cb-trophy-icon">🔥</span>' +
-              '<b class="cb-team-month-val" id="cb-team-month-pt-' + esc(grp.id) + '">' + groupMonthlyXP.toLocaleString('en-US') + '</b>' +
-              '<span class="cb-month-lbl">THIS MONTH</span>' +
+  function renderCampsBoard(cls, list, present, playEnter) {
+    var camps = resolvedSquads(cls, list);
+    var amt = amtNow(), curWhy = whyNow();
+    var classesList = (S().getClasses ? S().getClasses() : []).filter(function (c) { return !c.archived; });
+    var quickWhy = WHY.filter(function (x) { return TOP4_KEYS.indexOf(x.k) >= 0; });
+
+    var capsuleHtml =
+      '<div class="cb-camps-toprow">' +
+        '<div class="cb-hud-capsule">' +
+          '<select class="cb-cap-cls" aria-label="Select Class" onchange="ClassBoard.switchClass(this.value)">' +
+            classesList.map(function (c) {
+              return '<option value="' + esc(c.id) + '"' + (c.id === cls.id ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+            }).join('') +
+          '</select>' +
+          '<span class="cb-cap-div"></span>' +
+          '<div class="cb-goal cb-cap-goal" id="cb-goal" onclick="ClassBoard.setGoal()" title="Tap to edit class goal &amp; Lantern Festival reward">' +
+            '<img class="cb-cap-lantern" src="season2/art/o_great_lantern.webp" alt="">' +
+            '<div class="cb-cap-gcol">' +
+              '<div class="cb-cap-grow"><b class="l">Lantern Festival Chest:</b><em class="cb-cap-gscore">0/500 XP</em></div>' +
+              '<div class="bar"><i style="width:0%"></i></div>' +
             '</div>' +
-            '<div class="cb-team-trophy" title="All-time combined Team XP">' +
-              '<span class="cb-trophy-icon">🏆</span>' +
-              '<b class="cb-team-xp-val" id="cb-team-pt-' + esc(grp.id) + '">' + groupTotalXP.toLocaleString('en-US') + '</b>' +
-              '<span class="cb-trophy-lbl">TOTAL XP</span>' +
-            '</div>' +
+            '<img class="cb-cap-chest" src="season2/art/o_mystery_box.webp" alt="">' +
+            '<b class="r" style="display:none"></b>' +
           '</div>' +
-        '</div>' +
-        '<div class="cb-team-hd" id="cb-team-header-' + esc(grp.id) + '">' +
-          '<div class="cb-team-identity">' +
-            '<div class="cb-team-shield" title="' + esc(grp.name) + ' Mascot">' +
-              '<img class="cb-team-shield-img" src="' + esc(theme.mascot) + '" alt="' + esc(grp.name) + '">' +
-            '</div>' +
-            '<div class="cb-team-meta">' +
-              '<h3>' + esc(grp.name) + '</h3>' +
-              '<div class="cb-team-meta-sub">' +
-                '<span class="cb-team-motto">' + esc(theme.motto) + '</span>' +
-                '<span class="cb-team-count-pill">👥 ' + members.length + ' Explorers</span>' +
-              '</div>' +
-            '</div>' +
+          '<span class="cb-cap-div"></span>' +
+          '<div class="cb-clock cb-cap-clock" id="cb-clock" onclick="ClassBoard.play()" title="Tap to start or pause timer"><span>⏱</span><b>' + fmt(timer.left) + '</b></div>' +
+          '<span class="cb-cap-div"></span>' +
+          '<div class="cb-cap-views" role="group" aria-label="Board View Mode">' +
+            '<button type="button" class="on" onclick="ClassBoard.setView(\'teams\')" title="4-Camp Spatial Glass Board">🏕️ Camps</button>' +
+            '<button type="button" onclick="ClassBoard.setView(\'scene\')" title="Island Scene View">🏝️ Scene</button>' +
+            '<button type="button" onclick="ClassBoard.setView(\'grid\')" title="Classic Grid View">📋 Grid</button>' +
           '</div>' +
-          '<div class="cb-team-actions">' +
-            '<button type="button" class="cb-team-award-btn btn-5" onclick="ClassBoard.awardTeam(\'' + esc(grp.id) + '\', 5)" title="Award +5 XP to all team members">⭐ +5 Team</button>' +
-            '<button type="button" class="cb-team-award-btn btn-10" onclick="ClassBoard.awardTeam(\'' + esc(grp.id) + '\', 10)" title="Award +10 XP to all team members">🔥 +10 Team</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="cb-team-monsters-row">' +
-          members.map(function (s, idx) {
-            var avBubble = (s.pa && s.monsterImg) ? '<img class="cb-st-av-bubble cb-pet-badge" src="' + esc(s.monsterImg) + '" alt="" title="Pet monster · tap to customize" onclick="event.stopPropagation();ClassBoard.act(\'monster\',\'' + esc(s.id) + '\')">' : (s.av ? '<img class="cb-st-av-bubble" src="' + esc(s.av) + '" alt="" title="' + esc(s.name) + '">' : '');
-            return '<div class="cb-st cb-team-st ' + (absent[s.id] ? 'off' : '') + (root.EAASeason ? root.EAASeason.cardClass(s.id) : '') + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '" style="--i:' + idx + '">' +
-              '<button type="button" class="cb-att" title="Tap to mark here or away" onclick="ClassBoard.toggleAbsent(\'' + esc(s.id) + '\')">' + (absent[s.id] ? 'Away' : '✓') + '</button>' +
-              '<button class="cb-mn" title="More for this pupil" onclick="ClassBoard.menu(\'' + esc(s.id) + '\', event)">⋯</button>' +
-              avBubble +
-              '<span class="cb-pt" id="cb-pt-' + esc(s.id) + '">' + s.xp.toLocaleString('en-US') + '</span>' +
-              '<div class="cb-pw"><i class="cb-ped"></i>' +
-                '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + '" src="' + esc(s.img) + '" alt="' + esc(s.name) + '" title="Tap monster" onclick="ClassBoard.tapMonster(\'' + esc(s.id) + '\', this)">' +
-              '</div>' +
-              '<b class="n">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' + (root.EAASeason ? root.EAASeason.chipHtml(s.id) : '') +
-              (s.x && s.x.title ? '<span class="cb-ti">' + esc(s.x.title.icon + ' ' + s.x.title.name) + '</span>' : '') +
-              '<div class="cb-add"><button type="button" onclick="ClassBoard.award(\'' + esc(s.id) + '\')" class="cb-addb">' + addLabel() + '</button></div>' +
-              (discOn() ? '<div class="cb-dis"><button type="button" onclick="ClassBoard.minus(\'' + esc(s.id) + '\',10)" title="Take 10 XP away">−10</button></div>' : '') +
-            '</div>';
-          }).join('') +
         '</div>' +
       '</div>';
-    }).join('') + '</div>';
+
+    var bentoHtml =
+      '<div class="cb-camps-bento-grid">' +
+        camps.map(function (camp) {
+          var cols = Math.max(4, camp.members.length);
+          var campXP = camp.members.reduce(function (sum, m) { return sum + (Number(m.xp) || 0); }, 0);
+          return '<section class="cb-camp-bento camp-' + camp.quad + '" id="cb-team-' + esc(camp.id) + '" data-squad-id="' + esc(camp.id) + '" data-squad-name="' + esc(camp.name) + '">' +
+            '<div class="cb-camp-bg" style="background-image:url(\'' + esc(camp.bgImg) + '\')"></div>' +
+            '<div class="cb-camp-sheen"></div>' +
+            '<header class="cb-camp-top" id="cb-team-header-' + esc(camp.id) + '">' +
+              '<div class="cb-camp-title-wrap">' +
+                '<img class="cb-camp-crest" src="' + esc(camp.crest) + '" alt="">' +
+                '<h3 class="cb-camp-name">' + esc(camp.name) + '</h3>' +
+                '<span class="cb-camp-xppill" title="Combined Squad XP">⭐ <b id="cb-team-pt-' + esc(camp.id) + '">' + campXP.toLocaleString('en-US') + '</b></span>' +
+              '</div>' +
+              '<button type="button" class="cb-camp-squad-btn" onclick="ClassBoard.awardTeam(\'' + esc(camp.id) + '\')" title="Award +' + amt + ' ' + esc(curWhy.t) + ' XP to all present explorers in ' + esc(camp.name) + '"><span class="cb-camp-squad-amt">+' + amt + ' Squad</span></button>' +
+            '</header>' +
+            '<div class="cb-camp-heroes" style="--cols:' + cols + '">' +
+              camp.members.map(function (s, idx) {
+                var petSrc = petImgForHero(s);
+                return '<div class="cb-st cb-hero-tile ' + (absent[s.id] ? 'off ' : '') + (root.EAASeason ? root.EAASeason.cardClass(s.id) : '') + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '" style="--i:' + idx + '" onclick="if(!event.target.closest(\'.cb-att,.cb-mn,.cb-hero-pet,.cb-dis\'))ClassBoard.award(\'' + esc(s.id) + '\')" title="Tap to award ' + esc(s.name) + '">' +
+                  (discOn() ? stageBadge(s.id) : '') +
+                  '<button type="button" class="cb-att" title="Tap to mark here or away" onclick="event.stopPropagation();ClassBoard.toggleAbsent(\'' + esc(s.id) + '\')">' + (absent[s.id] ? 'Away' : '✓') + '</button>' +
+                  '<button type="button" class="cb-mn" title="More options for ' + esc(s.name) + '" onclick="ClassBoard.menu(\'' + esc(s.id) + '\', event)">⋯</button>' +
+                  '<div class="cb-hero-stage">' +
+                    '<i class="cb-hero-podium"></i>' +
+                    '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + '" src="' + esc(s.img) + '" alt="' + esc(s.name) + '">' +
+                    (petSrc ? '<img class="cb-hero-pet" src="' + esc(petSrc) + '" alt="" title="Customize companion / avatar" onclick="event.stopPropagation();ClassBoard.act(\'avatar\',\'' + esc(s.id) + '\')">' : '') +
+                  '</div>' +
+                  '<div class="cb-hero-badges">' +
+                    '<span class="cb-hero-lv" title="Lv.' + (s.level || 1) + (s.rankName ? ' · ' + esc(s.rankName) : '') + '">Lv.' + (s.level || 1) + '</span>' +
+                    '<span class="cb-pt cb-hero-xp" id="cb-pt-' + esc(s.id) + '">+' + s.xp.toLocaleString('en-US') + ' ⭐</span>' +
+                  '</div>' +
+                  '<div class="cb-hero-plate"><b class="n">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b></div>' +
+                  '<div class="cb-hero-bar" title="Level progress"><i style="width:' + (s.levelPct || 16) + '%"></i></div>' +
+                  (discOn() ? '<div class="cb-dis" style="width:94%;z-index:6"><button type="button" onclick="event.stopPropagation();ClassBoard.minus(\'' + esc(s.id) + '\',10)">−10</button><button type="button" class="fl" onclick="event.stopPropagation();ClassBoard.flag(\'' + esc(s.id) + '\', event)">🪜</button></div>' : '') +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</section>';
+        }).join('') +
+      '</div>';
+
+    var quickCastHtml =
+      '<aside class="cb-quickcast" aria-label="Quick-Cast Skill &amp; Classroom Palette">' +
+        '<div class="cb-qc-title">Quick-Cast</div>' +
+        quickWhy.map(function (w) {
+          return '<button type="button" class="cb-qc-btn' + (w.k === curWhy.k ? ' on' : '') + '" data-why="' + w.k + '" onclick="ClassBoard.setWhy(\'' + w.k + '\')"><i>' + w.e + '</i><span>' + esc(w.t) + '</span></button>';
+        }).join('') +
+        '<div class="cb-qc-amts" role="group" aria-label="XP Amount">' +
+          [5, 10, 20].map(function (n) {
+            return '<button type="button" class="' + (n === amt ? 'on' : '') + '" data-amt="' + n + '" onclick="ClassBoard.setAmt(' + n + ')">+' + n + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="cb-qc-div"></div>' +
+        '<button type="button" class="cb-qc-btn" onclick="ClassBoard.pick()" title="Fair random student picker"><i style="font-style:normal">🎲</i><span>Pick</span></button>' +
+        '<button type="button" class="cb-qc-btn undo' + (awardHist.length ? ' has' : '') + '" id="cb-qundo" onclick="ClassBoard.undo()" title="Undo last XP award"><i style="font-style:normal">↶</i><span>Undo</span></button>' +
+        '<div class="cb-more-wrap">' +
+          '<button type="button" class="cb-qc-btn cb-more-btn" onclick="var m=document.getElementById(\'cb-dock-more\');if(m)m.classList.toggle(\'open\')" title="All classroom tools, timer presets, soundboard &amp; roll call"><i style="font-style:normal">🧰</i><span>Tools ▾</span></button>' +
+          '<div class="cb-more-menu" id="cb-dock-more">' +
+            '<button onclick="ClassBoard.preset(60)">⏱ 1m Timer</button>' +
+            '<button onclick="ClassBoard.preset(300)">⏱ 5m Timer</button>' +
+            '<button onclick="ClassBoard.pick2()">⚔️ Pick 2 VS</button>' +
+            '<button onclick="openFastAttendanceModal && openFastAttendanceModal()">✓ Roll call (' + present + ')</button>' +
+            '<button onclick="ClassBoard.awardClass()">🌟 Whole class (<span id="cb-qall-n">' + present + '</span>)</button>' +
+            '<button onclick="ClassBoard.groups()">👥 Shuffle groups</button>' +
+            '<button onclick="try{classSoundboard.playAttentionBell()}catch(e){}">🔔 Attention Bell</button>' +
+            '<button onclick="try{classSoundboard.playApplause()}catch(e){}">👏 Class Applause</button>' +
+            '<button onclick="ClassBoard.karaoke()">🎤 Karaoke Stage</button>' +
+            '<button onclick="if(window.SleepyMonster&&SleepyMonster.open)SleepyMonster.open();">😴 Sleepy Mio</button>' +
+            '<button onclick="BathroomPass && BathroomPass.open()">🚻 Bathroom Pass</button>' +
+            '<button onclick="window.WeeklyCheck && WeeklyCheck.open(\'' + esc(cls.id) + '\')">📝 Weekly Check</button>' +
+            '<button onclick="ClassBoard.disc()">🚩 Discipline: ' + (discOn() ? 'On' : 'Off') + '</button>' +
+            '<button onclick="ClassBoard.full()">⛶ Full screen</button>' +
+          '</div>' +
+        '</div>' +
+      '</aside>';
+
+    return '<div class="cb is-camps' + (playEnter ? ' cb-enter' : '') + '" id="cb-root">' +
+      '<div class="cb-camps-courtyard" aria-hidden="true"></div>' +
+      capsuleHtml +
+      '<div class="cb-camps-body">' + bentoHtml + quickCastHtml + '</div>' +
+    '</div>';
   }
   var lastBoardAnimKey = '';
 function render(container) {
@@ -709,7 +997,13 @@ function render(container) {
     // Scene view: no ranking. Every pupil keeps a fixed place (A to Z), so nobody moves up or down when points are given.
     if (sceneOn) list = list.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'tr'); });
     try { document.body.setAttribute('data-cb-scene', sceneOn ? theme : ''); } catch (e) { /* ignore */ }
-    var switcher = BS ? '<span class="cb-sw"><button class="' + (sceneOn ? 'on' : '') + '" onclick="ClassBoard.setView(\'scene\')">🏝️ Scene</button><button class="' + (teamsOn ? 'on' : '') + '" onclick="ClassBoard.setView(\'teams\')">👥 Teams</button><button class="' + (gridOn ? 'on' : '') + '" onclick="ClassBoard.setView(\'grid\')">📋 Grid</button>' + (sceneOn ? '<select title="Scene" onchange="ClassBoard.setScene(this.value)"><option value="auto"' + (BS.getPref() === 'auto' ? ' selected' : '') + '>🔄 Auto: ' + esc(BS.THEMES[BS.auto(cls)].name) + '</option>' + Object.keys(BS.THEMES).map(function (k) { return '<option value="' + k + '"' + (BS.getPref() === k ? ' selected' : '') + '>' + BS.THEMES[k].e + ' ' + esc(BS.THEMES[k].name) + '</option>'; }).join('') + '</select>' : '') + '</span>' : '';
+    if (teamsOn) {
+      container.innerHTML = renderCampsBoard(cls, list, present, playEnter);
+      paintGoal(); paintClock(); paintHat();
+      try { if (root.ClassroomStore && root.ClassroomStore.cloud) root.ClassroomStore.cloud.pull().then(function () { paintGoal(true); }); } catch (e) { /* offline */ }
+      return;
+    }
+    var switcher = BS ? '<span class="cb-sw"><button class="' + (teamsOn ? 'on' : '') + '" onclick="ClassBoard.setView(\'teams\')">🏕️ Camps</button><button class="' + (sceneOn ? 'on' : '') + '" onclick="ClassBoard.setView(\'scene\')">🏝️ Scene</button><button class="' + (gridOn ? 'on' : '') + '" onclick="ClassBoard.setView(\'grid\')">📋 Grid</button>' + (sceneOn ? '<select title="Scene" onchange="ClassBoard.setScene(this.value)"><option value="auto"' + (BS.getPref() === 'auto' ? ' selected' : '') + '>🔄 Auto: ' + esc(BS.THEMES[BS.auto(cls)].name) + '</option>' + Object.keys(BS.THEMES).map(function (k) { return '<option value="' + k + '"' + (BS.getPref() === k ? ' selected' : '') + '>' + BS.THEMES[k].e + ' ' + esc(BS.THEMES[k].name) + '</option>'; }).join('') + '</select>' : '') + '</span>' : '';
     var clsGroups = (S().getGroups && cls) ? (S().getGroups(cls.id) || []) : [];
     var quickXp = '<span class="cb-quick-xp">' +
       clsGroups.map(function (g, gi) {
@@ -772,9 +1066,28 @@ function render(container) {
     try { if (root.ClassroomStore && root.ClassroomStore.cloud) root.ClassroomStore.cloud.pull().then(function () { paintGoal(true); }); } catch (e) { /* offline */ }
   }
 
-  function paintTeamScores() {
+  function paintTeamScores(currentList) {
     var st = S();
-    if (!st || !viewCls || !st.getGroups) return;
+    if (!st || !viewCls) return;
+    var list = currentList || students(viewCls);
+    var byId = {};
+    list.forEach(function (s) { byId[s.id] = s; });
+    var campEls = document.querySelectorAll('.cb-camp-bento[data-squad-id]');
+    if (campEls && campEls.length) {
+      [].forEach.call(campEls, function (sec) {
+        var sid = sec.getAttribute('data-squad-id');
+        var totEl = document.getElementById('cb-team-pt-' + sid);
+        if (!totEl) return;
+        var sum = 0;
+        [].forEach.call(sec.querySelectorAll('.cb-st[data-id]'), function (c) {
+          var p = byId[c.getAttribute('data-id')];
+          if (p) sum += (Number(p.xp) || 0);
+        });
+        totEl.textContent = sum.toLocaleString('en-US');
+      });
+      return;
+    }
+    if (!st.getGroups) return;
     var groups = st.getGroups(viewCls.id) || [];
     groups.forEach(function (g) {
       var totEl = document.getElementById('cb-team-pt-' + g.id);
@@ -791,7 +1104,7 @@ function render(container) {
   function totals() {
     var list = students(viewCls), t = list.reduce(function (n, s) { return n + s.xp; }, 0);
     var el = document.getElementById('cb-total'); if (el) el.textContent = t.toLocaleString('en-US');
-    paintTeamScores();
+    paintTeamScores(list);
     return list;
   }
   /** Play the victory sound this pupil bought (if any). Returns true when one played. */
@@ -928,40 +1241,54 @@ function render(container) {
     awardTeam: function (groupId, n) {
       var st = S(); if (!st || !st.giveXP) return;
       var grp = st.getGroup ? st.getGroup(groupId) : null;
-      if (!grp || !grp.studentIds || !grp.studentIds.length) return;
+      var domCamp = document.querySelector('.cb-camp-bento[data-squad-id="' + groupId + '"]');
+      var memberIds = [];
+      if (domCamp) {
+        [].forEach.call(domCamp.querySelectorAll('.cb-st[data-id]'), function (c) { memberIds.push(c.getAttribute('data-id')); });
+      } else if (grp && grp.studentIds) {
+        memberIds = grp.studentIds.slice();
+      }
+      if (!memberIds.length) return;
+      var squadName = (domCamp && domCamp.getAttribute('data-squad-name')) || (grp && grp.name) || 'Squad';
       n = Number(n) || amtNow();
       var w = whyNow();
-      var targets = grp.studentIds.filter(function (id) { return !absent[id]; });
-      if (!targets.length) targets = grp.studentIds.slice();
+      var targets = memberIds.filter(function (id) { return !absent[id]; });
+      if (!targets.length) targets = memberIds.slice();
       var txIds = [];
       targets.forEach(function (id) {
-        var res = st.giveXP(id, n, 'Team ' + grp.name + ': ' + w.t, 'Teacher', { category: 'team', icon: '🏆' });
+        var res = st.giveXP(id, n, 'Team ' + squadName + ': ' + w.t, 'Teacher', { category: 'team', icon: '🏆' });
         var tx = (res && (res.transaction && res.transaction.id || res.id)) || lastTxFor(id);
         if (tx) txIds.push(tx);
-        var me = st.getStudent(id);
+      });
+      var list = totals(), byId = {};
+      list.forEach(function (s) { byId[s.id] = s; });
+      var isCamps = !!(document.getElementById('cb-root') && document.getElementById('cb-root').classList.contains('is-camps'));
+      targets.forEach(function (id) {
+        var me = byId[id];
         var card = document.getElementById('cb-' + id);
         if (card) {
           var ptEl = document.getElementById('cb-pt-' + id);
-          if (ptEl && me) ptEl.textContent = (Number(me.xp) || 0).toLocaleString('en-US');
-          var b = document.createElement('div'); b.className = 'cb-burst'; b.textContent = '+' + n + ' ⭐'; card.appendChild(b); setTimeout(function () { b.remove(); }, 1000);
+          if (ptEl && me) ptEl.textContent = isCamps ? ('+' + me.xp.toLocaleString('en-US') + ' ⭐') : me.xp.toLocaleString('en-US');
+          var b = document.createElement('div');
+          if (isCamps) {
+            b.className = 'cb-hero-burst';
+            b.innerHTML = '<b>+' + n + ' ⭐</b><span>' + esc(w.t) + '!</span>';
+          } else {
+            b.className = 'cb-burst';
+            b.textContent = '+' + n + ' ⭐';
+          }
+          card.appendChild(b); setTimeout(function () { b.remove(); }, 1500);
           var img = card.querySelector('.cb-mon'); if (img) { img.classList.remove('cb-bounce'); void img.offsetWidth; img.classList.add('cb-bounce'); }
           if (root.PupilAvatars && root.PupilAvatars.on && root.PupilAvatars.on()) { try { root.PupilAvatars.triggerEmotion(id, 'laugh', 2400); } catch (e) {} }
         }
       });
-      awardHist.push({ txIds: txIds, ids: targets.slice(), label: 'team ' + grp.name, n: n });
+      awardHist.push({ txIds: txIds, ids: targets.slice(), label: 'team ' + squadName, n: n });
       paintUndoBtn();
       try {
         if (root.classSoundboard && root.classSoundboard.playFanfare) root.classSoundboard.playFanfare();
         else if (root.classSoundboard && root.classSoundboard.playCoinReward) root.classSoundboard.playCoinReward();
       } catch (e) {}
-      totals();
-      var teamHd = document.getElementById('cb-team-header-' + groupId);
-      if (teamHd) {
-        var tb = document.createElement('div'); tb.className = 'cb-burst'; tb.style.fontSize = '1.8rem'; tb.textContent = '+' + (n * targets.length) + ' TEAM ⭐';
-        teamHd.appendChild(tb); setTimeout(function () { tb.remove(); }, 1200);
-      } else {
-        showBoardToast('🏆 +' + n + ' XP to ' + grp.name + ' (' + w.t + ')', '↶ Undo', function () { api.undo(); });
-      }
+      showBoardToast('🏆 +' + n + ' XP to ' + squadName + ' (' + w.t + ')', '↶ Undo', function () { api.undo(); });
       paintGoal();
       paintClock();
     },
@@ -990,9 +1317,10 @@ function render(container) {
         else if (root.classSoundboard && root.classSoundboard.playCoinReward) root.classSoundboard.playCoinReward();
       } catch (e) {}
       var list = totals();
+      var isCampsAll = !!(document.getElementById('cb-root') && document.getElementById('cb-root').classList.contains('is-camps'));
       list.forEach(function (s) {
         var el = document.getElementById('cb-pt-' + s.id);
-        if (el) el.textContent = s.xp.toLocaleString('en-US');
+        if (el) el.textContent = isCampsAll ? ('+' + s.xp.toLocaleString('en-US') + ' ⭐') : s.xp.toLocaleString('en-US');
       });
       paintGoal();
       showBoardToast('🌟 +' + n + ' XP to whole class · ' + w.t, '↶ Undo', function () { api.undo(); });
@@ -1009,26 +1337,28 @@ function render(container) {
         try { if (st.voidXPTransaction) st.voidXPTransaction(txId, 'Undone on Class Board'); } catch (e) {}
       });
       var list = totals();
+      var isCampsUndo = !!(document.getElementById('cb-root') && document.getElementById('cb-root').classList.contains('is-camps'));
       list.forEach(function (s) {
         var el = document.getElementById('cb-pt-' + s.id);
-        if (el) el.textContent = s.xp.toLocaleString('en-US');
+        if (el) el.textContent = isCampsUndo ? ('+' + s.xp.toLocaleString('en-US') + ' ⭐') : s.xp.toLocaleString('en-US');
       });
       paintGoal();
       showBoardToast('↩️ Undone: +' + last.n + ' XP (' + last.label + ')');
     },
     setWhy: function (k) {
       try { localStorage.setItem('cb_why', k); } catch (e) { /* ignore */ }
-      [].forEach.call(document.querySelectorAll('.cb-why [data-why]'), function (b) { b.classList.toggle('on', b.getAttribute('data-why') === k); });
+      [].forEach.call(document.querySelectorAll('[data-why]'), function (b) { b.classList.toggle('on', b.getAttribute('data-why') === k); });
       [].forEach.call(document.querySelectorAll('.cb-addb'), function (b) { b.textContent = addLabel(); });
     },
     setAmt: function (n) {
       try { localStorage.setItem('cb_amt', String(n)); } catch (e) { /* ignore */ }
-      [].forEach.call(document.querySelectorAll('.cb-why [data-amt]'), function (b) {
+      [].forEach.call(document.querySelectorAll('[data-amt]'), function (b) {
         var c = b.getAttribute('data-amt') === 'custom';
         b.classList.toggle('on', c ? AMTS.indexOf(n) < 0 : Number(b.getAttribute('data-amt')) === n);
         if (c) b.textContent = customLabel(n);
       });
       [].forEach.call(document.querySelectorAll('.cb-addb'), function (b) { b.textContent = addLabel(); });
+      [].forEach.call(document.querySelectorAll('.cb-camp-squad-amt'), function (b) { b.textContent = '+' + amtNow() + ' Squad'; });
     },
     customAmt: function () {
       var cur = amtNow();
@@ -1047,9 +1377,27 @@ function render(container) {
       var list = totals(), me = list.filter(function (s) { return s.id === id; })[0];
       if (tx) { awardHist.push({ txIds: [tx], ids: [id], label: me ? me.name : 'pupil', n: n }); paintUndoBtn(); }
       var card = document.getElementById('cb-' + id);
+      var isCamps = !!(document.getElementById('cb-root') && document.getElementById('cb-root').classList.contains('is-camps'));
       if (me && card) {
-        document.getElementById('cb-pt-' + id).textContent = me.xp.toLocaleString('en-US');
-        var b = document.createElement('div'); b.className = 'cb-burst'; b.textContent = '+' + n + ' ' + w.e; card.appendChild(b); setTimeout(function () { b.remove(); }, 1000);
+        var ptEl = document.getElementById('cb-pt-' + id);
+        if (ptEl) ptEl.textContent = isCamps ? ('+' + me.xp.toLocaleString('en-US') + ' ⭐') : me.xp.toLocaleString('en-US');
+        if (isCamps) {
+          [].forEach.call(document.querySelectorAll('.cb-hero-tile.is-spotlight'), function (el) { el.classList.remove('is-spotlight'); });
+          card.classList.add('is-spotlight');
+          clearTimeout(card._spotT);
+          card._spotT = setTimeout(function () { card.classList.remove('is-spotlight'); }, 2200);
+          var hb = document.createElement('div');
+          hb.className = 'cb-hero-burst';
+          hb.innerHTML = '<b>+' + n + ' ⭐</b><span>' + esc(w.t) + '!</span>';
+          card.appendChild(hb);
+          setTimeout(function () { hb.remove(); }, 1650);
+          var barFill = card.querySelector('.cb-hero-bar i');
+          if (barFill) barFill.style.width = (me.levelPct || 24) + '%';
+          var lvEl = card.querySelector('.cb-hero-lv');
+          if (lvEl) lvEl.textContent = 'Lv.' + (me.level || 1);
+        } else {
+          var b = document.createElement('div'); b.className = 'cb-burst'; b.textContent = '+' + n + ' ' + w.e; card.appendChild(b); setTimeout(function () { b.remove(); }, 1000);
+        }
         var img = card.querySelector('img.cb-mon') || card.querySelector('img'); if (img && me.img && img.getAttribute('src') !== me.img) img.src = me.img;   // monster may have evolved
         if (root.PupilAvatars && root.PupilAvatars.on && root.PupilAvatars.on() && me.pa) {
           try { root.PupilAvatars.triggerEmotion(id, 'laugh', 2400); } catch (e) {}

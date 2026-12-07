@@ -1896,3 +1896,56 @@ html:not(#_b) body #cal-modal textarea {
     display: none !important;
   }
 }
+
+/* ════════ Liquid-Glass 4-Camp Spatial Class Board Sheet Fit (8 Dec 2026) ════════ */
+@media (min-width: 960px) {
+  html:not(#_b):not(#_c) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) .app-layout {
+    overflow: hidden !important;
+    padding: 0 !important;
+    background: #1a1c30 !important;
+    border: 2.5px solid rgba(255, 226, 154, 0.62) !important;
+    box-shadow: 0 18px 44px -10px rgba(6, 10, 22, 0.65) !important;
+  }
+  html:not(#_b):not(#_c) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) .app-layout .app-main,
+  html:not(#_b):not(#_c) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) .app-layout .main-content,
+  html:not(#_b):not(#_c) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) .app-layout .view-container,
+  html:not(#_b):not(#_c) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) #app-view-container {
+    position: static !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+  }
+  html:not(#_b):not(#_c) body.eaa-sheet.eaa-v-board #cb-root.cb.is-camps {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    padding: 8px 12px 10px !important;
+    border-radius: 21px !important;
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    flex-direction: initial !important;
+  }
+}
+@media (min-width: 960px) and (max-height: 820px) {
+  html:not(#_b):not(#_c) body.eaa-sheet.eaa-v-board #cb-root.cb.is-camps {
+    padding: 5px 10px 7px !important;
+  }
+}
+@media (max-width: 959px) {
+  html:not(#_b):not(#_c) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) .app-layout {
+    background: #1a1c30 !important;
+  }
+  html:not(#_b):not(#_c) body.eaa-sheet.eaa-v-board #cb-root.cb.is-camps {
+    min-height: 0 !important;
+    padding: 8px 8px 24px !important;
+  }
+}

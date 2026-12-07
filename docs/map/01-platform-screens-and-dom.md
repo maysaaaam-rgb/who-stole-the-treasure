@@ -196,7 +196,7 @@
 | 6 | [css/class-mode.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode.css) | `20261121c` | [L29](file:///C:/Users/maysa/Desktop/DV/index.html#L29) |
 | 7 | [css/class-mode-pages.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode-pages.css) | `7` | [L30](file:///C:/Users/maysa/Desktop/DV/index.html#L30) |
 | 8 | [css/tines-theme.css](file:///C:/Users/maysa/Desktop/DV/css/tines-theme.css) | `20261121b` | [L31](file:///C:/Users/maysa/Desktop/DV/index.html#L31) |
-| 9 | [css/lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | `20261207q` | [L32](file:///C:/Users/maysa/Desktop/DV/index.html#L32) |
+| 9 | [css/lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | `20261208cb5` | [L32](file:///C:/Users/maysa/Desktop/DV/index.html#L32) |
 
 ---
 
@@ -235,9 +235,9 @@
 | 29 | [js/sleepy-monster.js](file:///C:/Users/maysa/Desktop/DV/js/sleepy-monster.js) | `20261205m1` | [L2963](file:///C:/Users/maysa/Desktop/DV/index.html#L2963) |
 | 30 | [js/voice-fx.js](file:///C:/Users/maysa/Desktop/DV/js/voice-fx.js) | `5` | [L2964](file:///C:/Users/maysa/Desktop/DV/index.html#L2964) |
 | 31 | [js/library-curate.js](file:///C:/Users/maysa/Desktop/DV/js/library-curate.js) | `20261125c` | [L2965](file:///C:/Users/maysa/Desktop/DV/index.html#L2965) |
-| 32 | [js/board-scenes.js](file:///C:/Users/maysa/Desktop/DV/js/board-scenes.js) | `20261129L` | [L2966](file:///C:/Users/maysa/Desktop/DV/index.html#L2966) |
-| 33 | [js/pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) | `20261207q` | [L2967](file:///C:/Users/maysa/Desktop/DV/index.html#L2967) |
-| 34 | [js/class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) | `20261207p` | [L2968](file:///C:/Users/maysa/Desktop/DV/index.html#L2968) |
+| 32 | [js/board-scenes.js](file:///C:/Users/maysa/Desktop/DV/js/board-scenes.js) | `20261208cb2` | [L2966](file:///C:/Users/maysa/Desktop/DV/index.html#L2966) |
+| 33 | [js/pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) | `20261208cb2` | [L2967](file:///C:/Users/maysa/Desktop/DV/index.html#L2967) |
+| 34 | [js/class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) | `20261208cb4` | [L2968](file:///C:/Users/maysa/Desktop/DV/index.html#L2968) |
 | 35 | [js/weekly-check.js](file:///C:/Users/maysa/Desktop/DV/js/weekly-check.js) | `1` | [L2969](file:///C:/Users/maysa/Desktop/DV/index.html#L2969) |
 | 36 | [js/bathroom-pass.js](file:///C:/Users/maysa/Desktop/DV/js/bathroom-pass.js) | `20261205m1` | [L2970](file:///C:/Users/maysa/Desktop/DV/index.html#L2970) |
 | 37 | [js/class-view.js](file:///C:/Users/maysa/Desktop/DV/js/class-view.js) | `14` | [L2971](file:///C:/Users/maysa/Desktop/DV/index.html#L2971) |

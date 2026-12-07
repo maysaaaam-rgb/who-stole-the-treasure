@@ -31,7 +31,7 @@
   function prefKey() { return 'eaa_board_scene'; }
   function getPref() { try { return localStorage.getItem(prefKey()) || 'auto'; } catch (e) { return 'auto'; } }
   function setPref(v) { try { localStorage.setItem(prefKey(), v); } catch (e) { /* ignore */ } }
-  function viewMode() { try { return localStorage.getItem('eaa_board_view') || 'scene'; } catch (e) { return 'scene'; } }
+  function viewMode() { try { return localStorage.getItem('eaa_board_view') || 'teams'; } catch (e) { return 'teams'; } }
   function setViewMode(v) { try { localStorage.setItem('eaa_board_view', v); } catch (e) { /* ignore */ } }
   function resolve(cls) { var p = getPref(); return THEMES[p] ? p : auto(cls); }
 
