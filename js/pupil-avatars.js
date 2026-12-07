@@ -2236,8 +2236,8 @@
   var composedDefault = {}, pendingDefault = {}, defaultTimer = 0;
   function defaultChoice(id) { return { skin: 'auto', tee: TEES[hashId(String(id || '')) % TEES.length], stance: 'stand', wear: {} }; }
   function scheduleRerender() {
-    if (defaultTimer) return;
-    defaultTimer = setTimeout(function () { defaultTimer = 0; rerender(); }, 400);
+    if (defaultTimer) clearTimeout(defaultTimer);
+    defaultTimer = setTimeout(function () { defaultTimer = 0; rerender(); }, 160);
   }
   /** The picture to show for a pupil anywhere on the platform (never a monster). */
   function pictureFor(id) {
@@ -2245,7 +2245,8 @@
     if (composed[id]) return composed[id];
     if (composedDefault[id]) return composedDefault[id];
     if (state === 'idle') load();
-    if ((state === 'ready' || activeClassReady) && !data.approved[id] && !pendingDefault[id]) {
+    var hasRealApproved = !!(data.approved[id] && !(IS_LOCAL_DEV && data.approved[id].localDevDefault && !heads[id]));
+    if ((state === 'ready' || activeClassReady) && !hasRealApproved && !pendingDefault[id]) {
       pendingDefault[id] = 1;
       var dEq = equippedOf(id), dLook = defaultChoice(id), dKey = 'def:' + id;
       var dSig = picSig(dKey, dLook, dEq);
