@@ -292,7 +292,7 @@
     closeSheet(); closeCeremony();
     cer = document.createElement('div'); cer.id = 'eaa-ceremony';
     cer.style.cssText = 'position:fixed;inset:0;z-index:100080;background:#081B29';
-    cer.innerHTML = '<iframe src="' + src + '" title="' + title + '" allow="fullscreen; autoplay" style="width:100%;height:100%;border:0;display:block"></iframe>';
+    cer.innerHTML = '<iframe src="' + src + '" title="' + title + '" allowfullscreen allow="fullscreen; autoplay" style="width:100%;height:100%;border:0;display:block"></iframe>';
     document.body.appendChild(cer);
     var fr = cer.querySelector('iframe'); fr.addEventListener('load', function () { try { fr.focus(); fr.contentWindow.focus(); } catch (e) { /* ignore */ } });
   }

@@ -107,13 +107,33 @@
   K.init({ fov: 44, far: 420, fog: 0xdaf2ff, fogNear: 88, fogFar: 225, bloom: false, autoPortraitFov: false });
   K.camera.near = 0.5; // 5x better 24-bit depth buffer precision -> zero ground/pad z-fighting!
   K.cam.noPortraitPull = true;
+  function getViewportRect() {
+    var cv = K.renderer && K.renderer.domElement;
+    if (cv && cv.getBoundingClientRect) {
+      var r = cv.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) return r;
+    }
+    return { left: 0, top: 0, width: window.innerWidth || 1280, height: window.innerHeight || 720 };
+  }
+  function getViewportAspect() {
+    var r = getViewportRect();
+    return r.width / Math.max(1, r.height);
+  }
   function updateAdaptiveFov() {
-    var asp = (window.innerWidth || 1280) / Math.max(1, window.innerHeight || 720);
+    var asp = getViewportAspect();
+    K.camera.aspect = asp;
     K.camera.fov = asp < 0.65 ? 65 : asp < 1.05 ? 52 : 44;
     K.camera.updateProjectionMatrix();
   }
+  function onFullscreenResize() {
+    updateAdaptiveFov();
+    setTimeout(updateAdaptiveFov, 120);
+    setTimeout(updateAdaptiveFov, 350);
+  }
   updateAdaptiveFov();
   window.addEventListener('resize', updateAdaptiveFov);
+  document.addEventListener('fullscreenchange', onFullscreenResize);
+  document.addEventListener('webkitfullscreenchange', onFullscreenResize);
   qsBank = K.questions('g3-u5-vocab');
 
   rawRender = K.renderer.render.bind(K.renderer);
@@ -496,14 +516,14 @@
     fuseSpark.position.set(0, 0.24, 0.62);
     barrelWrap.add(fuseSpark);
 
-    // SINGLE CLEAN SHORT MUZZLE POINTER ARC (Zero duplicate water-shadow arrow, zero ghost-trail arrow!)
-    var dotGeo = new T3.SphereGeometry(0.125, 10, 8);
+    // SINGLE CLEAN BRIGHT MUZZLE POINTER ARC (Immediately visible above the barrel!)
+    var dotGeo = new T3.SphereGeometry(0.16, 10, 8);
     var dotMat = new T3.MeshStandardMaterial({
       color: 0xffffff,
       emissive: new T3.Color(0xffd447),
-      emissiveIntensity: 0.95,
+      emissiveIntensity: 1.35,
       transparent: true,
-      opacity: 0.92
+      opacity: 0.96
     });
     var arcDots = new T3.InstancedMesh(dotGeo, dotMat, 16);
     arcDots.count = 0; arcDots.frustumCulled = false;
@@ -654,25 +674,26 @@
     var disc = Math.max(0, vy * vy - 2 * ay * dy0);
     var tImpact = Math.min(2.6, (-vy - Math.sqrt(disc)) / ay);
 
-    // True Angry-Birds short muzzle-only pointer: Skill (18%, 6 dots over near water) & Pro (11%, 4 dots) — zero free range-finder!
+    // Bright glowing muzzle trajectory arc: always clearly visible above the barrel from Aim frame 1!
     var isWarmup = STATE.arcGuide === 'warmup' || STATE.arcGuide === 'calm';
     var isPro = STATE.arcGuide === 'pro';
-    var frac = isWarmup ? 0.42 : isPro ? 0.11 : 0.18;
-    var nDots = isWarmup ? 10 : isPro ? 4 : 6;
+    var frac = isWarmup ? 0.50 : isPro ? 0.22 : 0.36;
+    var nDots = isWarmup ? 12 : isPro ? 6 : 9;
     var m4 = new T3.Matrix4(), p = new T3.Vector3(), q = new T3.Quaternion(), sc = new T3.Vector3();
 
     var teamHex = K.TEAMS[rig.activeTeamIdx % 4].hex;
-    rig.arcDots.material.color.setHex(teamHex);
+    rig.arcDots.material.color.setHex(0xffffff);
+    rig.arcDots.material.emissive.setHex(teamHex);
     rig.outerRing.material.color.setHex(teamHex);
 
     for (var i = 0; i < nDots; i++) {
-      var t = ((i + 1) / nDots) * (tImpact * frac);
+      var t = (0.04 + ((i + 1) / nDots) * (tImpact * frac));
       var px = lp.origin.x + lp.vel.x * t + 0.5 * ax * t * t;
       var py = lp.origin.y + lp.vel.y * t + 0.5 * ay * t * t;
       var pz = lp.origin.z + lp.vel.z * t + 0.5 * az * t * t;
 
-      // Smooth taper from 1.0 at muzzle down to tiny 0.25 tip so players read direction & power without free landing spot!
-      var fade = 1.05 - (i / Math.max(1, nDots - 1)) * 0.78;
+      // Smooth taper from 1.15 near muzzle down to 0.45 tip so kids clearly read aim direction & arc!
+      var fade = 1.15 - (i / Math.max(1, nDots - 1)) * 0.68;
       p.set(px, py, pz);
       sc.setScalar(fade);
       m4.compose(p, q, sc);
@@ -1099,7 +1120,7 @@
 
     STATE.targetSunk = false;
     var choices = K.shuffle([item.a].concat((item.w || ['wrong 1', 'wrong 2']).slice(0, 2)));
-    var asp = (window.innerWidth || 1280) / Math.max(1, window.innerHeight || 720);
+    var asp = getViewportAspect();
     var spreadX = STATE.phase === 'duel' ? 6.4 : (asp < 0.75 ? 5.9 : asp < 1.05 ? 7.4 : 8.8);
     var laneX = [-spreadX, 0.0, spreadX];
     var laneZ = [-13.4, -15.6, -13.4];
@@ -1230,6 +1251,27 @@
       spawnCratePyramid(physStage, 8.4, yR, -17.0, 2, true, false);
 
       spawnPatrolBuoy(physStage, -9.2, 4.4, 1.28, 0.8, 14);
+
+      // Moving Golden Bonus Sloop cruising behind the fort — sharp aimers can snipe it for +55 BONUS!
+      var s1Grp = new T3.Group();
+      s1Grp.position.set(-6.0, 0.05, -19.8);
+      if (MODELS.sloop) {
+        var s1Hull = MODELS.sloop.scene.clone(true);
+        s1Hull.scale.setScalar(1.08);
+        s1Grp.add(s1Hull);
+      }
+      var s1Chest = MODELS.goldChest ? MODELS.goldChest.scene.clone(true) : null;
+      if (s1Chest) { s1Chest.position.set(0.2, 1.02, 0); s1Chest.scale.setScalar(1.25); s1Grp.add(s1Chest); }
+      stageGroup.add(s1Grp);
+      var s1ShipObj = {
+        group: s1Grp, kinRec: null, deckTnt: null, deckChest: s1Chest,
+        baseX: 0, baseZ: -19.8, swayAmp: 6.4, swaySpeed: 0.92, swayPhase: 0.6,
+        foamIdx: 11, sinking: false, sinkT: 0, wobble: 0, attachments: []
+      };
+      s1ShipObj.kinRec = physStage.addKinematicBody(1.65, 1.35, 1.05, { x: -6.0, y: 1.1, z: -19.8 }, 'bonus_ship', {
+        shipObj: s1ShipObj, points: 55
+      });
+      movingShips.push(s1ShipObj);
     } else if (sNum === 2) {
       // STAGE 2: Fast Moving Pirate Fleet + Dressed Central Citadel!
       var yM = addSandbarPlatform(physStage, 0, -16.8, 1.12, 6, { main: true, seed: 1 });
@@ -1565,6 +1607,7 @@
     var mainP = activeProjectiles[0];
     if (!mainP || !mainP.rec || !mainP.rec.body) return;
     STATE.midFlightUsed = true;
+    window.removeEventListener('pointerdown', onMidAirWindowTap);
     if (flightTapBtn) { flightTapBtn.remove(); flightTapBtn = null; }
 
     var tr = mainP.rec.body.translation();
@@ -1622,13 +1665,38 @@
     };
   }
 
-  function attachAimZone(rig, onFired) {
+  function spawnTapPing(cx, cy) {
+    var ping = K.ui.add(K.el('div', 'cn-tap-ping'));
+    ping.style.left = cx + 'px';
+    ping.style.top = cy + 'px';
+    setTimeout(function () { if (ping.parentNode) ping.remove(); }, 580);
+  }
+
+  function aimRigFromScreenPoint(rig, cx, cy) {
+    var rect = getViewportRect();
+    var nx = ((cx - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+    var ny = (cy - rect.top) / Math.max(1, rect.height);
+    var targetYaw = K.clamp(-nx * 0.56, -0.56, 0.56);
+    var targetPower = K.clamp(1.06 - ny * 1.06, 0.30, 0.96);
+    setRigAimFromNormalized(rig, targetYaw, targetPower);
+  }
+
+  function attachAimZone(rig, onFired, onTapAimed) {
     ensureSlingIndicators();
     var zone = K.ui.add(K.el('div', 'cn-aim-zone'));
     var dragging = false, pId = -1, startX = 0, startY = 0;
     var baseYaw = rig.yaw, basePower = rig.power, lastTickStep = 0;
+    var lastTapX = -999, lastTapY = -999, lastTapAt = 0;
 
     updateTrajectoryArc(rig, true);
+
+    function refreshAimCamera() {
+      var asp = getViewportAspect();
+      GQC.Juice.setPullTension(rig.yawGroup, rig.power);
+      GQC.Juice.computeSafeZoneAimCamera(rig.yaw, rig.pitch, rig.power, asp, _camPosTmp, _camLookTmp);
+      K.cam.set(_camPosTmp.clone(), _camLookTmp.clone(), 5.8);
+      updateTrajectoryArc(rig, true);
+    }
 
     function applyDrag(cx, cy) {
       var dx = cx - startX;
@@ -1648,15 +1716,12 @@
       slingKnobEl.style.top = (startY + Math.sin(ang) * clampR) + 'px';
       slingKnobEl.textContent = Math.round(rig.power * 100) + '%';
 
-      var asp = (window.innerWidth || 1280) / Math.max(1, window.innerHeight || 720);
-      GQC.Juice.setPullTension(rig.yawGroup, rig.power);
-      GQC.Juice.computeSafeZoneAimCamera(rig.yaw, rig.pitch, rig.power, asp, _camPosTmp, _camLookTmp);
-      K.cam.set(_camPosTmp.clone(), _camLookTmp.clone(), 5.8);
-      updateTrajectoryArc(rig, true);
+      refreshAimCamera();
     }
 
     zone.addEventListener('pointerdown', function (ev) {
       if (STATE.phase !== 'aim') return;
+      if (ev.target && ev.target.closest && ev.target.closest('button, .hud, .top, .topbtns, .bar, .cn-aim-hud, .cn-top-cluster')) return;
       dragging = true;
       pId = ev.pointerId;
       startX = ev.clientX;
@@ -1670,6 +1735,7 @@
       slingRingEl.style.display = 'block';
       slingKnobEl.style.left = startX + 'px';
       slingKnobEl.style.top = startY + 'px';
+      slingKnobEl.textContent = Math.round(rig.power * 100) + '%';
       slingKnobEl.style.display = 'flex';
       E3D.Audio.ratchetTick(0.4);
     });
@@ -1684,9 +1750,27 @@
       dragging = false;
       slingRingEl.style.display = 'none';
       slingKnobEl.style.display = 'none';
-      var moved = ev ? Math.hypot(ev.clientX - startX, ev.clientY - startY) : 25;
+      var cx = ev ? ev.clientX : startX;
+      var cy = ev ? ev.clientY : startY;
+      var moved = Math.hypot(cx - startX, cy - startY);
       if (moved < 10) {
-        updateTrajectoryArc(rig, true);
+        // Simple tap-to-aim & fire: point cannon right at the tapped spot with instant feedback!
+        // A second tap near the same spot (within 1.6s) or pressing FIRE! launches immediately.
+        var nowMs = performance.now();
+        var sameSpot = (nowMs - lastTapAt < 1600) && Math.hypot(cx - lastTapX, cy - lastTapY) < 95;
+        aimRigFromScreenPoint(rig, cx, cy);
+        spawnTapPing(cx, cy);
+        E3D.Audio.ratchetTick(rig.power);
+        refreshAimCamera();
+        if (sameSpot) {
+          cleanup();
+          onFired();
+          return;
+        }
+        lastTapX = cx;
+        lastTapY = cy;
+        lastTapAt = nowMs;
+        if (typeof onTapAimed === 'function') onTapAimed();
         return;
       }
       cleanup();
@@ -2066,15 +2150,15 @@
     STATE.shotScore = 0;
     STATE.midFlightUsed = false;
 
-    // Start deliberately off-center & short each turn so players MUST actively aim & judge range!
+    // Start pitched up with clear power (0.52..0.64) so the glowing trajectory arc is immediately visible above the barrel!
     var rig = cannons[0];
     var startSign = Math.random() < 0.5 ? -1 : 1;
-    setRigAimFromNormalized(rig, startSign * K.rnd(0.14, 0.26), K.rnd(0.24, 0.34));
+    setRigAimFromNormalized(rig, startSign * K.rnd(0.10, 0.22), K.rnd(0.52, 0.64));
 
-    var asp = (window.innerWidth || 1280) / Math.max(1, window.innerHeight || 720);
+    var asp = getViewportAspect();
     K.cam.follow = null;
     GQC.Juice.setPullTension(rig.yawGroup, 0);
-    GQC.Juice.computeSafeZoneAimCamera(rig.yaw, rig.pitch, 0, asp, _camPosTmp, _camLookTmp);
+    GQC.Juice.computeSafeZoneAimCamera(rig.yaw, rig.pitch, rig.power, asp, _camPosTmp, _camLookTmp);
     K.cam.set(_camPosTmp.clone(), _camLookTmp.clone(), 4.0);
 
     if (isTargetMode && STATE.currentItem) {
@@ -2087,8 +2171,49 @@
     aimHud.style.setProperty('--c', team.c);
     var sp = K.cls && K.cls.speaker && K.cls.speaker(team);
     var who = sp ? sp.name : (STATE.context === 'solo' ? 'Explorer' : ('Team ' + team.name));
-    var verb = STATE.aimStyle === 'slingshot' ? 'Pull back & release!' : 'Drag to aim & release!';
-    aimHud.appendChild(K.el('span', 'cn-aim-prompt', '🎯 ' + K.esc(who) + ': ' + verb));
+    var verb = STATE.aimStyle === 'slingshot' ? 'Pull back & release or Tap FIRE!' : 'Drag anywhere or Tap target + FIRE!';
+    var promptEl = K.el('span', 'cn-aim-prompt', '🎯 ' + K.esc(who) + ': ' + verb);
+    aimHud.appendChild(promptEl);
+
+    // Live Wind Gust Challenge badge right in the aim bar + gentle live gust oscillation!
+    var baseWindX = E3D.wind.x;
+    var gustPill = K.el('span', 'cn-ammo-chip', '');
+    gustPill.style.cssText = 'cursor:default;pointer-events:none;background:rgba(79,157,255,.16);border-color:#4f9dff;color:#1b4f9c;font-weight:900;';
+    function syncGustBadge() {
+      var wx = E3D.wind.x;
+      if (Math.abs(wx) < 0.14) {
+        gustPill.textContent = '☀️ Calm Sea';
+        gustPill.style.background = 'rgba(47,197,138,.16)';
+        gustPill.style.borderColor = '#2fc58a';
+        gustPill.style.color = '#126e49';
+      } else {
+        var dir = wx > 0 ? '➡️' : '⬅️';
+        var tip = wx > 0 ? 'Aim ⬅️' : 'Aim ➡️';
+        var kt = Math.max(1, Math.round(Math.abs(wx) * 2.6));
+        var strong = kt >= 4;
+        gustPill.textContent = (strong ? '💨 GUST ' : '🍃 Wind ') + dir + ' ' + kt + 'kt · ' + tip;
+        gustPill.style.background = strong ? 'rgba(255,179,32,.22)' : 'rgba(79,157,255,.16)';
+        gustPill.style.borderColor = strong ? '#ffb320' : '#4f9dff';
+        gustPill.style.color = strong ? '#8a4f00' : '#1b4f9c';
+      }
+      refreshWindPill();
+    }
+    syncGustBadge();
+    aimHud.appendChild(gustPill);
+
+    var gustFrameFn = K.onFrame(function (dt, t) {
+      if (STATE.phase !== 'aim') return;
+      if (STATE.arcGuide !== 'warmup' && STATE.arcGuide !== 'calm') {
+        var gustAmp = STATE.arcGuide === 'pro' ? 0.45 : 0.28;
+        E3D.wind.x = baseWindX + Math.sin(t * 1.45) * gustAmp;
+        E3D.uWind.value.x = E3D.wind.x * 0.45;
+        updateTrajectoryArc(rig, true);
+        syncGustBadge();
+      }
+    });
+    function stopGustLoop() {
+      if (gustFrameFn) { K.offFrame(gustFrameFn); gustFrameFn = null; }
+    }
 
     var availAmmo = isTargetMode ? ['iron'] : (
       STATE.unlockedTier >= 2 ? ['boulder', 'bomb', 'triple', 'iron'] :
@@ -2108,16 +2233,24 @@
       aimHud.appendChild(chip);
     });
 
-    var cleanupAim = attachAimZone(rig, function () {
-      aimHud.remove();
-      launchCinemaShot(rig, team);
-    });
-
     var fireBtn = K.el('button', 'cn-ammo-chip on', '🚀 FIRE!');
     fireBtn.type = 'button';
     fireBtn.style.cssText = 'background:#2fc58a;border-color:#8ee4c2;border-bottom-color:#158055;color:#fff;';
+
+    var cleanupAim = attachAimZone(rig, function () {
+      stopGustLoop();
+      aimHud.remove();
+      launchCinemaShot(rig, team);
+    }, function () {
+      promptEl.textContent = '🎯 Aimed! Tap again or press 🚀 FIRE!';
+      fireBtn.classList.remove('cn-fire-pulse');
+      void fireBtn.offsetWidth;
+      fireBtn.classList.add('cn-fire-pulse');
+    });
+
     fireBtn.onclick = function () {
       if (STATE.phase !== 'aim') return;
+      stopGustLoop();
       cleanupAim();
       aimHud.remove();
       launchCinemaShot(rig, team);
@@ -2128,6 +2261,7 @@
       K.after(K.DEMO ? 1.3 : 1.05, function () {
         if (STATE.phase !== 'aim') return;
         setRigAimFromNormalized(rig, K.rnd(-0.14, 0.14), K.rnd(0.55, 0.72));
+        stopGustLoop();
         cleanupAim();
         aimHud.remove();
         launchCinemaShot(rig, team);
@@ -2143,7 +2277,7 @@
       var lbl = STATE.selectedAmmo === 'bomb' ? '💥 TAP TO DETONATE!' : '⚡ TAP TO SPLIT ×3!';
       flightTapBtn = K.ui.add(K.el('button', 'cn-btn yellow cn-flight-tap', lbl));
       flightTapBtn.onclick = triggerMidAirSpecial;
-      window.addEventListener('pointerdown', onMidAirWindowTap, { once: true });
+      window.addEventListener('pointerdown', onMidAirWindowTap);
     }
 
     K.cam.follow = function () {
@@ -2193,7 +2327,7 @@
   }
 
   function onMidAirWindowTap(ev) {
-    if (ev.target && ev.target.closest && ev.target.closest('.topbtns, .cn-top-cluster')) return;
+    if (ev.target && ev.target.closest && ev.target.closest('button, .hud, .top, .topbtns, .bar, .cn-top-cluster, .cn-aim-hud')) return;
     if (STATE.phase === 'flight') triggerMidAirSpecial();
   }
 
@@ -2265,7 +2399,13 @@
       zEl.addEventListener('pointerup', function (ev) {
         if (ev.pointerId !== pId) return;
         pId = -1;
-        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return;
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) {
+          var rect = zEl.getBoundingClientRect();
+          var nx = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+          var ny = (ev.clientY - rect.top) / Math.max(1, rect.height);
+          setRigAimFromNormalized(rig, K.clamp(-nx * 0.50, -0.56, 0.56), K.clamp(1.0 - ny * 0.9, 0.35, 0.92));
+          spawnTapPing(ev.clientX, ev.clientY);
+        }
         cooldown = true;
         fireCannon(rig, 'iron', side);
         K.after(1.05, function () {
@@ -2527,12 +2667,15 @@
       }
     }
   };
+  var bootLoading = document.getElementById('cn-boot-loading') || K.ui.add(K.el('div', 'loading', '<span>🏴‍☠️ Loading Pirate Cove…</span>'));
   loadAllAssets().then(function () {
     buildCoveWorld();
+    if (bootLoading && bootLoading.parentNode) bootLoading.remove();
     showTitleScreen();
     window.__k3phase = 'title';
     K.start();
   }).catch(function (err) {
+    if (bootLoading) bootLoading.innerHTML = '<span>Could not load Pirate Cove 😢<br><small>' + K.esc(err && err.message || 'Please reload') + '</small></span>';
     console.error('[Cannon3D] Boot failed:', err);
   });
 })();

@@ -398,6 +398,121 @@
   pointer-events: none;
 }
 
+/* Shot Power & Accuracy Timing Bar (Tap to STRIKE after choosing a target!) */
+.pn-strike-bar {
+  position: fixed;
+  bottom: 18px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: min(640px, 94vw);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px 12px 20px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, rgba(255, 250, 240, 0.94) 0%, rgba(255, 253, 248, 0.99) 100%);
+  border: 5px solid var(--c, #2fc58a);
+  box-shadow: 0 12px 28px rgba(43, 29, 64, 0.28), 0 7px 0 rgba(0, 0, 0, 0.16);
+  font: 900 1.05rem 'Nunito', 'Trebuchet MS', sans-serif;
+  color: #2b1d40;
+  animation: cardUp 0.24s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 36;
+}
+.pn-strike-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.pn-strike-lbl {
+  font-size: 1rem;
+  font-weight: 900;
+  color: #2b1d40;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pn-strike-track {
+  position: relative;
+  width: 100%;
+  height: 26px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #ff5f6d 0%, #ff5f6d 25%,
+    #ffb320 25%, #ffb320 42%,
+    #2fc58a 42%, #2fc58a 58%,
+    #ffb320 58%, #ffb320 75%,
+    #ff5f6d 75%, #ff5f6d 100%
+  );
+  border: 3px solid #2b1d40;
+  overflow: hidden;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+.pn-strike-sweet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 42%;
+  width: 16%;
+  background: rgba(255, 255, 255, 0.28);
+  border-left: 2.5px dashed #fff;
+  border-right: 2.5px dashed #fff;
+  pointer-events: none;
+}
+.pn-strike-needle {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 50%;
+  width: 12px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 3px solid #2b1d40;
+  transform: translateX(-50%);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.pn-strike-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+.pn-strike-legend .z-bad { color: #d63043; }
+.pn-strike-legend .z-ok  { color: #b87300; }
+.pn-strike-legend .z-max { color: #169463; }
+.pn-strike-bar .btn {
+  min-height: 56px;
+  padding: 10px 22px;
+  font-size: 1.12rem;
+  flex-shrink: 0;
+}
+.pn-gold-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffd84a 0%, #ff9f1c 100%);
+  color: #2b1d40;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgba(255, 179, 32, 0.45);
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+@media (max-width: 600px) {
+  .pn-strike-bar { padding: 9px 12px 9px 14px; font-size: 0.94rem; gap: 10px; }
+  .pn-strike-bar .btn { min-height: 46px; padding: 8px 14px; font-size: 0.96rem; }
+  .pn-strike-legend { font-size: 0.68rem; }
+}
+
 /* Final Score Table on End Screen */
 .pn-table {
   display: grid;
@@ -432,7 +547,7 @@
 .pn-table-row b { color: #2b1d40; font-size: 1.05rem; text-align: left; }
 .pn-table-row i { font-style: normal; font-size: 1.18rem; font-weight: 900; color: #2b1d40; }
 .endbox { bottom: 2.2vh !important; gap: 8px !important; margin: 0 !important; padding: 6px 14px !important; max-height: calc(100dvh - 64px); }
-.endbox .logo { width: auto; max-width: min(440px, 74vw); max-height: 108px; object-fit: contain; }
+.endbox .logo { display: block; flex: 0 0 auto; width: min(460px, 76vw); height: auto; max-height: 120px; object-fit: contain; }
 .endbox .say { padding: 8px 18px; font-size: 1.15rem !important; }
 .pn-setup { margin: 2px auto !important; padding: 6px 14px !important; }
 #ui .toast { top: 136px; }
@@ -494,7 +609,8 @@
 }
 .qcard {
   width: min(860px, 92vw) !important;
-  max-height: 29.5vh !important;
+  max-height: min(44vh, 380px) !important;
+  overflow-y: auto !important;
   padding: 12px 20px 14px !important;
   border-radius: 26px !important;
   border-width: 5px !important;

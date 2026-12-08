@@ -14,6 +14,22 @@
   var IN_WORLD = !!K.World && !K.Q.has('noworld');
   K.init({ fov: 36, fogNear: 80, fogFar: 240 });
   var scene = K.scene;
+  function syncBoardViewport() {
+    var cv = K.renderer && K.renderer.domElement;
+    if (!cv || !K.camera) return;
+    var r = cv.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      K.camera.aspect = r.width / r.height;
+      K.camera.updateProjectionMatrix();
+    }
+  }
+  function onBoardFsChange() {
+    syncBoardViewport();
+    setTimeout(syncBoardViewport, 120);
+    setTimeout(syncBoardViewport, 350);
+  }
+  document.addEventListener('fullscreenchange', onBoardFsChange);
+  document.addEventListener('webkitfullscreenchange', onBoardFsChange);
 
   /* ---------------- rich procedural board-game audio layer ---------------- */
   function playBoardSfx(kind) {
@@ -73,7 +89,7 @@
 
   /* ---------------- the board: 30 colourful themed squares winding in rows ---------------- */
   var N = 30, COLS = 6, STEP = 2.55, ROWS = 5;
-  var LADDERS = { 3: 10, 14: 23, 17: 20 }, SLIDES = { 28: 21, 22: 15, 11: 2 }, STARS = { 6: 1, 18: 1, 26: 1 };
+  var LADDERS = { 3: 10, 14: 23, 17: 20 }, SLIDES = { 28: 21, 22: 15, 11: 2 }, STARS = { 6: 1, 18: 1, 26: 1 }, MYSTERY = { 8: 1, 16: 1, 24: 1 };
   function tilePos(n) {
     if (n <= 0) return V(-(COLS - 1) / 2 * STEP - STEP, 0, (ROWS - 1) / 2 * STEP);
     var i = n - 1, row = Math.floor(i / COLS), col = i % COLS;
@@ -172,9 +188,9 @@
 
     for (var n = 0; n <= N; n++) {
       var p = tilePos(n);
-      var special = LADDERS[n] ? 'ladder' : SLIDES[n] ? 'slide' : STARS[n] ? 'star' : '';
-      var col = n === 0 ? 0xffffff : n === N ? 0xffd84a : special === 'ladder' ? 0x92f0b8 : special === 'slide' ? 0xffb3c8 : special === 'star' ? 0xffe86e : pastel[n % 4];
-      var rimHex = n === 0 ? 0x2fc58a : n === N ? 0xffb320 : special === 'ladder' ? 0x2fc58a : special === 'slide' ? 0xff5fa2 : special === 'star' ? 0xffb320 : rimCols[n % 4];
+      var special = LADDERS[n] ? 'ladder' : SLIDES[n] ? 'slide' : STARS[n] ? 'star' : MYSTERY[n] ? 'mystery' : '';
+      var col = n === 0 ? 0xffffff : n === N ? 0xffd84a : special === 'ladder' ? 0x92f0b8 : special === 'slide' ? 0xffb3c8 : special === 'star' ? 0xffe86e : special === 'mystery' ? 0xd9c7ff : pastel[n % 4];
+      var rimHex = n === 0 ? 0x2fc58a : n === N ? 0xffb320 : special === 'ladder' ? 0x2fc58a : special === 'slide' ? 0xff5fa2 : special === 'star' ? 0xffb320 : special === 'mystery' ? 0x9b7bff : rimCols[n % 4];
       var dest = LADDERS[n] || SLIDES[n] || 0;
 
       var face = K.canvasTex(256, 256, (function (n, special, rimHex, dest) {
@@ -206,6 +222,12 @@
             c.fillText('⭐', W / 2, H / 2 - 18, maxW);
             c.font = '900 34px "Nunito", "Trebuchet MS", sans-serif';
             c.fillText(n + ' · +2!', W / 2, H - 44, maxW);
+          } else if (special === 'mystery') {
+            c.font = '900 74px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText('❓', W / 2, H / 2 - 20, maxW);
+            c.fillStyle = '#6f42c1';
+            c.font = '900 30px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText(n + ' · TWIST!', W / 2, H - 44, maxW);
           } else if (special === 'ladder') {
             c.font = '900 66px "Nunito", "Trebuchet MS", sans-serif';
             c.fillText(String(n), W / 2, H / 2 - 22, maxW);
@@ -943,14 +965,22 @@
       if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); trigger(false); }
     }
 
+    var lastActAt = 0;
+    function safeTrigger() {
+      var now = performance.now();
+      if (now - lastActAt < 140) return;
+      lastActAt = now;
+      trigger(false);
+    }
     bar.addEventListener('pointerdown', function (ev) {
       ev.preventDefault();
       ev.stopPropagation();
-      trigger(false);
+      safeTrigger();
     });
     btn.onclick = function (ev) {
-      if (ev) ev.stopPropagation();
-      trigger(false);
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      if (ev && ev.detail !== 0) return;
+      safeTrigger();
     };
     addEventListener('keydown', onKey);
     K.renderer.domElement.addEventListener('pointerdown', onCanvasTap);
@@ -1043,6 +1073,56 @@
         refresh(ti);
         after();
       });
+    }
+    if (MYSTERY[n]) {
+      var others = [];
+      for (var oi = 0; oi < nTeams; oi++) {
+        if (oi !== ti && TEAMS[oi].pos > 0 && TEAMS[oi].pos !== t.pos) others.push(oi);
+      }
+      var rTwist = Math.random();
+      if (others.length && rTwist < 0.38) {
+        // SWAP SPACES with the team furthest ahead (or random other team)
+        others.sort(function (a, b) { return TEAMS[b].pos - TEAMS[a].pos; });
+        var targetIdx = others[0];
+        var oldA = t.pos, oldB = TEAMS[targetIdx].pos;
+        t.pos = oldB;
+        TEAMS[targetIdx].pos = oldA;
+        K.sfx('whoosh');
+        K.ui.big('🔄 SWAP SPACES! Team ' + t.name + ' ⇄ ' + TEAMS[targetIdx].name + '!', 1.55, true);
+        K.fx.confetti(at, 55);
+        K.say('Mystery twist! Swap spaces!');
+        placeAll();
+        refresh(ti);
+        return after();
+      } else if (rTwist < 0.74) {
+        // LUCKY SHORTCUT (+3 Steps!)
+        K.sfx('star');
+        K.ui.big('⚡ LUCKY SHORTCUT! +3 Steps!', 1.4, true);
+        K.fx.text('⚡ +3 Steps!', at, '#2fc58a', 1.35);
+        K.fx.burst(at, 30, { color: [0x2fc58a, 0xffd84a, 0xffffff], speed: 4.8, size: .16, life: .65 });
+        K.say('Lucky shortcut! Three bonus steps!');
+        return K.after(.75, function () {
+          var sPath = [];
+          for (var sk = n + 1; sk <= Math.min(N, n + 3); sk++) sPath.push(sk);
+          walk(ti, sPath, function () {
+            refresh(ti);
+            land(ti);
+          });
+        });
+      } else {
+        // MYSTERY TRAP (-2 Steps!)
+        var backTo = Math.max(1, n - 2);
+        K.sfx('slide');
+        K.ui.big('🌀 MYSTERY TRAP! Back 2 Steps!', 1.4, true);
+        K.fx.text('🌀 −2 Steps!', at, '#9b7bff', 1.35);
+        K.say('Whoa! Mystery trap! Two steps back!');
+        return K.after(.75, function () {
+          t.pos = backTo;
+          placeAll();
+          refresh(ti);
+          after();
+        });
+      }
     }
     if (STARS[n]) {
       t.stars++;

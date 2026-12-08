@@ -1265,7 +1265,7 @@
       return;
     }
     var msg = customAction || (
-      phase === 'heave' ? 'TAP FAST to charge 💥 MEGA HEAVE!' :
+      phase === 'heave' ? 'Tap the GREEN zone for ⚡ MEGA PULL 1.7×!' :
       phase === 'pull'  ? 'HEAVE… HO! Pulling the rope!' :
       'Answer right for a BIG PULL!'
     );
@@ -1312,12 +1312,12 @@
     },
     // Deterministic QA state inspector for acceptance screenshots & 10s pull recording
     setDemoState: function (st) {
-      if (sides.length !== 2) {
+      if (sides.length !== 2 || phase === 'title') {
         this.startQuickMatch({ noAutoTurn: true });
       }
       clearMudDroplets();
       // Clear floating question / toast overlays for crisp inspection unless st === 'question'
-      document.querySelectorAll('.qwrap, .tg-heave-bar, .big, .toast').forEach(function (el) { el.remove(); });
+      document.querySelectorAll('.endbox, .qwrap, .tg-heave-bar, .tg-luck-badge, .big, .toast').forEach(function (el) { el.remove(); });
       document.querySelectorAll('.tg-turn-banner, .tg-live-board').forEach(function (el) { el.style.display = ''; });
       var L = sides[0], R = sides[1];
       playing = true;
@@ -1348,6 +1348,13 @@
         R.crew.kids.forEach(function (ch) { ch.tugMode = 'slip'; ch.tugModeT = 0.50; ch.step = -0.10; });
         K.cam.set(V(-0.32, 1.22, -6.15), V(-0.32, 0.86, 0.08), 8);
         snapCamNow();
+      } else if (st === 'timing') {
+        pos = 0.25; posShow = 0.25; tension = 0.95; pullSurge = 0.3; strainLevel = 0.9; phase = 'heave';
+        L.crew.kids.forEach(function (ch) { ch.tugMode = 'strain'; ch.tugModeT = 0.6; });
+        R.crew.kids.forEach(function (ch) { ch.tugMode = 'strain'; ch.tugModeT = 0.6; });
+        shot('match'); snapCamNow();
+        showRopeLuckBadge({ label: '⚡ Lightning Surge (+40% pull!)', color: '#4f9dff' }, 99);
+        promptHeaveBoost(L, function () {}, { noAuto: true });
       } else if (st === 'question') {
         pos = 0.35; posShow = 0.35; tension = 0.85; pullSurge = 0; phase = 'question';
         L.crew.kids.forEach(function (ch) { ch.tugMode = 'ready'; });
@@ -1616,8 +1623,20 @@
               sides.forEach(function (sObj) {
                 sObj.crew.kids.forEach(function (ch) { if (!ch.inMud) { ch.tugMode = 'strain'; ch.tugModeT = 0; } });
               });
-              promptHeaveBoost(sd, function (boostMult, isMega) {
-                pull(sd, other, STRONG * boostMult, true, isMega);
+              promptHeaveBoost(sd, function (boostMult, isMega, tier) {
+                var luck = rollRopeLuckTwist(sd);
+                var finalMult = boostMult * (luck ? luck.mult : 1);
+                if (luck) {
+                  showRopeLuckBadge(luck, 2.3);
+                  if (luck.id === 'slip') {
+                    K.sfx('splash');
+                    K.fx.puff(V(worldOffOf(posShow) + sd.s * 2.0, .24, 0), 10, { color: 0x8a542e, size: .45 });
+                  } else {
+                    K.sfx('whoosh');
+                    K.fx.burst(V(worldOffOf(posShow), ROPE_Y + .3, 0), 16, { color: [0xffd84a, sd.team.hex], speed: 4.5, size: .12, life: .5 });
+                  }
+                }
+                pull(sd, other, STRONG * finalMult, tier !== 'stumble', isMega || (luck && luck.mult > 1.2), { tier: tier, luck: luck });
                 refreshMeter(MAX_Q - asked);
                 turnSide = 1 - turnSide;
                 var willWin = Math.abs(clamp(pos, -WIN, WIN)) >= WIN - 1e-6;
@@ -1639,8 +1658,32 @@
     if (!opts.noAutoTurn) K.after(1.4, turn);
   }
 
-  // Interactive 1.65-second "TAP TO HEAVE!" power mash burst (proportional +10% per tap up to 1.5x Mega Heave!)
-  function promptHeaveBoost(sd, onDone) {
+  // Random Rope Luck Twist (~30% of turns): Lightning Surge (+40%), Mud Slip (-35%), or Comeback Boost (+50% when trailing)
+  function rollRopeLuckTwist(sd) {
+    if (Math.random() >= 0.30) return null;
+    var isTrailing = (sd.s * pos) < -0.05;
+    if (isTrailing && Math.random() < 0.55) {
+      return { id: 'comeback', mult: 1.50, label: '🔥 Comeback Boost! (+50% pull!)', color: '#ff5fa2' };
+    }
+    if (Math.random() < 0.52) {
+      return { id: 'lightning', mult: 1.40, label: '⚡ Lightning Surge (+40% pull!)', color: '#4f9dff' };
+    }
+    return { id: 'slip', mult: 0.65, label: '🍌 Mud Slip! (-35% pull!)', color: '#d98218' };
+  }
+
+  function showRopeLuckBadge(luck, dur) {
+    if (!luck) return;
+    document.querySelectorAll('.tg-luck-badge').forEach(function (el) { el.remove(); });
+    var badge = K.ui.add(K.el('div', 'tg-luck-badge', luck.label));
+    badge.style.setProperty('--lc', luck.color || '#ffb320');
+    if (dur < 50) {
+      K.after(dur || 2.3, function () { if (badge && badge.parentNode) badge.remove(); });
+    }
+  }
+
+  // Interactive Power Sweet-Spot Timing Bar (Stumble 0.4x | Good 1.0x | MEGA PULL 1.7x!)
+  function promptHeaveBoost(sd, onDone, opts) {
+    opts = opts || {};
     phase = 'heave';
     window.__k3phase = 'heave';
     updateTurnUI(sd);
@@ -1648,77 +1691,81 @@
     var bar = K.ui.add(K.el('div', 'tg-heave-bar'));
     bar.style.setProperty('--c', sd.team.c);
     var left = K.el('div', 'tg-heave-left');
-    left.innerHTML = '<div class="tg-heave-lbl">🪢 TAP FAST to charge 💥 MEGA HEAVE!</div>' +
-      '<div class="tg-heave-track"><div class="tg-heave-fill"></div><div class="tg-heave-timer"></div></div>';
-    var lblEl = left.querySelector('.tg-heave-lbl');
-    var fill = left.querySelector('.tg-heave-fill');
-    var timerEl = left.querySelector('.tg-heave-timer');
-    var btn = K.el('button', 'btn green', '🪢 HEAVE!');
+    left.innerHTML =
+      '<div class="tg-heave-lbl">🪢 Tap GREEN for ⚡ MEGA PULL 1.7×!</div>' +
+      '<div class="tg-heave-track"><div class="tg-heave-sweet"></div><div class="tg-heave-needle"></div></div>' +
+      '<div class="tg-heave-legend"><span class="z-bad">Stumble 0.4×</span><span class="z-ok">Good 1.0×</span><span class="z-max">⚡ MEGA 1.7×!</span><span class="z-ok">Good 1.0×</span><span class="z-bad">Stumble 0.4×</span></div>';
+    var needle = left.querySelector('.tg-heave-needle');
+    var btn = K.el('button', 'btn green', '⚡ LOCK PULL!');
     bar.appendChild(left);
     bar.appendChild(btn);
 
-    var taps = 0, TARGET_TAPS = 5, done = false, mountedAt = performance.now();
-    var WINDOW_SEC = 1.65, tStart = K.now, wallTimer = null;
+    var done = false, t0 = K.now, needlePos = 0.5, mountedAt = performance.now();
+    var wallTimer = null, lastActAt = 0;
     var tickFn = K.onFrame(function () {
-      var rem = Math.max(0, 1 - (K.now - tStart) / WINDOW_SEC);
-      if (timerEl) timerEl.style.transform = 'scaleX(' + rem.toFixed(3) + ')';
+      needlePos = 0.5 + 0.46 * Math.sin((K.now - t0) * 4.6);
+      needle.style.left = (needlePos * 100).toFixed(1) + '%';
     });
-    function finishHeave() {
+
+    function lockPull(fromAuto) {
       if (done) return;
+      var now = performance.now();
+      if (!fromAuto && (now - mountedAt < 140 || now - lastActAt < 140)) return;
+      if (!fromAuto) lastActAt = now;
       done = true;
       if (wallTimer) clearTimeout(wallTimer);
       K.offFrame(tickFn);
       removeEventListener('keydown', onKey);
-      K.renderer.domElement.removeEventListener('pointerdown', onCanvasPump);
+      K.renderer.domElement.removeEventListener('pointerdown', onCanvasTap);
       bar.remove();
-      var isMega = taps >= TARGET_TAPS;
-      var boostMult = isMega ? 1.5 : (1 + Math.min(4, taps) * 0.10);
-      onDone(boostMult, isMega);
-    }
-    function pump(fromAuto) {
-      if (done) return;
-      if (!fromAuto && performance.now() - mountedAt < 140) return;
-      taps++;
-      pullSurge = Math.min(1, pullSurge + .45);
-      K.sfx('whoosh');
-      K.fx.burst(V(worldOffOf(posShow), ROPE_Y, 0), 6, { color: [sd.team.hex, 0xffd84a], speed: 3, size: .09, life: .32 });
-      fill.style.width = Math.min(100, (taps / TARGET_TAPS) * 100) + '%';
-      if (lblEl) lblEl.textContent = taps >= TARGET_TAPS ? '💥 MEGA HEAVE READY!' : ('🪢 Power ' + taps + '/' + TARGET_TAPS + ' — KEEP TAPPING!');
-      if (taps >= TARGET_TAPS) finishHeave();
-    }
-    function onCanvasPump(ev) {
-      if (ev && ev.target !== K.renderer.domElement) return;
-      pump(false);
-    }
-    function onKey(e) {
-      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pump(false); }
+
+      var tier = 'good', boostMult = 1.0, isMega = false;
+      if (needlePos >= 0.41 && needlePos <= 0.59) {
+        tier = 'mega'; boostMult = 1.7; isMega = true;
+      } else if (needlePos < 0.24 || needlePos > 0.76) {
+        tier = 'stumble'; boostMult = 0.4; isMega = false;
+      }
+      pullSurge = isMega ? 1.0 : (tier === 'good' ? 0.65 : 0.25);
+      K.sfx(isMega ? 'pull' : 'whoosh');
+      K.fx.burst(V(worldOffOf(posShow), ROPE_Y, 0), isMega ? 16 : 8, { color: [sd.team.hex, isMega ? 0x2fc58a : 0xffd84a], speed: isMega ? 4.4 : 2.8, size: .10, life: .4 });
+      onDone(boostMult, isMega, tier);
     }
 
+    function onCanvasTap(ev) {
+      if (ev && ev.target !== K.renderer.domElement) return;
+      lockPull(false);
+    }
+    function onKey(e) {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); lockPull(false); }
+    }
+
+    // Single debounced pointerdown (zero smartboard double-fire)
     bar.addEventListener('pointerdown', function (ev) {
       ev.preventDefault();
       ev.stopPropagation();
-      pump(false);
+      lockPull(false);
     });
     btn.onclick = function (ev) {
-      if (ev) ev.stopPropagation();
-      pump(false);
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      if (ev && ev.detail !== 0) return;
+      lockPull(false);
     };
     addEventListener('keydown', onKey);
-    K.renderer.domElement.addEventListener('pointerdown', onCanvasPump);
-    if (K.DEMO || (K.isAI && K.isAI(sd.team))) {
-      K.after(.20, function () { pump(true); });
-      K.after(.40, function () { pump(true); });
-      K.after(.60, function () { pump(true); });
-      if (Math.random() < .55) { K.after(.76, function () { pump(true); }); K.after(.92, function () { pump(true); }); }
-      K.after(1.02, finishHeave);
-    } else {
-      K.after(WINDOW_SEC, finishHeave);
-      wallTimer = setTimeout(finishHeave, 2200);
+    K.renderer.domElement.addEventListener('pointerdown', onCanvasTap);
+
+    if (!opts.noAuto) {
+      if (K.DEMO || (K.isAI && K.isAI(sd.team))) {
+        K.after(.52 + Math.random() * .42, function () { lockPull(true); });
+      } else {
+        wallTimer = setTimeout(function () { lockPull(true); }, 8000);
+      }
     }
   }
 
   // Rhythmic 3-step "Heave... Ho!" pull with 2.4s close-up camera, rope creaks, shouts & stumbling losers
-  function pull(winSide, loseSide, amount, big, isMega) {
+  function pull(winSide, loseSide, amount, big, isMega, meta) {
+    meta = meta || {};
+    var isStumble = meta.tier === 'stumble';
     phase = 'pull';
     window.__k3phase = 'pull';
     var startPos = pos;
@@ -1726,12 +1773,14 @@
     var totalDelta = targetPos - startPos;
     var steps = big ? 3 : 2;
     var stepInterval = 0.78; // 3 steps = 2.34 s dramatic rhythm ("heave... ho!... HEAVE!")
+    var amtLabel = '+' + (Math.round(amount * 10) / 10).toString();
 
     // Cut smoothly to a 2.4s close-up of the pulling team on right answers, then back to wide view!
     if (big) shot('pull', winSide.s);
     else shot('match');
 
-    if (isMega) K.say('Heave! Ho! Mega pull!');
+    if (isStumble) K.say('Whoa! Stumble pull!');
+    else if (isMega) K.say('Heave! Ho! Mega pull!');
     else if (big) K.say('Heave! Ho! Pull!');
 
     if (winSide.crew.mon) winSide.crew.mon.setState('cheer');
@@ -1796,15 +1845,18 @@
           K.fx.burst(V(wPos, ROPE_Y, 0), isFinal ? 14 : 7, { color: [winSide.team.hex, 0xffd84a], speed: 3.4, size: .10, life: .44 });
           if (isFinal) {
             if (GQC && GQC.Juice) {
-              GQC.Juice.popupScore(isMega ? '💥 MEGA HEAVE!' : (big ? '🪢 HEAVE HO!' : '+½ PULL'), p.clone().add(V(0, .35, 0)), K.camera, winSide.team.c, isMega ? 1.25 : 1.05);
+              GQC.Juice.popupScore(isStumble ? '😅 STUMBLE! ' + amtLabel : (isMega ? '⚡ MEGA PULL! ' + amtLabel : (big ? '🪢 GOOD PULL! ' + amtLabel : '+½ PULL')), p.clone().add(V(0, .35, 0)), K.camera, winSide.team.c, isMega ? 1.25 : 1.05);
             }
-            if (isMega) {
+            if (isStumble) {
+              K.fx.text(amtLabel + '!', p.clone().add(V(0, 1.05, 0)), '#ff5f6d', .78);
+              K.ui.big('😅 Stumble Pull! ' + amtLabel, 1.0, true);
+            } else if (isMega) {
               K.fx.confetti(p.clone().add(V(0, 1.3, 0)), 65);
-              K.fx.text('+1.5!', p.clone().add(V(0, 1.2, 0)), '#ffd84a', .85);
-              K.ui.big('💥 MEGA HEAVE! +1.5', 1.0, true);
+              K.fx.text(amtLabel + '!', p.clone().add(V(0, 1.2, 0)), '#ffd84a', .85);
+              K.ui.big('⚡ MEGA PULL! ' + amtLabel, 1.05, true);
               K.cam.shake(.22);
             } else if (big) {
-              K.fx.text('+1!', p.clone().add(V(0, 1.15, 0)), winSide.team.c, .8);
+              K.fx.text(amtLabel + '!', p.clone().add(V(0, 1.15, 0)), winSide.team.c, .8);
               K.cam.shake(.14);
             } else {
               K.fx.text('+½!', p.clone().add(V(0, 1.05, 0)), winSide.team.c, .75);

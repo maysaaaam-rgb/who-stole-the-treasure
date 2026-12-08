@@ -1846,3 +1846,117 @@ button, input, select, textarea, a {
   body { background: white; color: black; }
   .yi-hero-screen { page-break-after: always; }
 }
+
+
+/* ============================================================================
+   SUNNY ADVENTURE PARK THEME UPGRADE (EAA Style Guide · Bright Smartboard 2D)
+   ============================================================================ */
+:root {
+  --yi-bg-deep: #c8eaff;
+  --yi-bg-lab: #fff8ec;
+  --yi-bg-surface: rgba(255, 255, 255, 0.96);
+  --yi-bg-card: #ffffff;
+  --yi-bg-card-hover: #f4f9ff;
+  --yi-bg-card-active: #e8f3ff;
+  --yi-amber: #ffb320;
+  --yi-amber-light: #ffd166;
+  --yi-cyan: #4f9dff;
+  --yi-green: #2fc58a;
+  --yi-red: #ff5fa2;
+  --yi-purple: #9b7bff;
+  --yi-blue: #4f9dff;
+  --yi-border-subtle: #d8e8f8;
+  --yi-border-bright: #4f9dff;
+  --yi-border-cyan: #4f9dff;
+  --yi-text-primary: #2b1d40;
+  --yi-text-secondary: #5b4772;
+  --yi-text-muted: #7a6892;
+}
+
+body {
+  font-family: "Nunito", "Trebuchet MS", system-ui, sans-serif !important;
+  background: linear-gradient(180deg, #78c4ff 0%, #c8eaff 42%, #fff8ec 100%) !important;
+  color: #2b1d40 !important;
+}
+#yiBlueprintCanvas {
+  opacity: 0.14 !important;
+}
+
+.yi-hud-header,
+.yi-teams-strip,
+.yi-mission-timeline {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-color: #4f9dff !important;
+  color: #2b1d40 !important;
+  box-shadow: 0 6px 20px rgba(43, 29, 64, 0.1) !important;
+}
+.yi-brand-title {
+  color: #2b1d40 !important;
+}
+.yi-brand-sub {
+  color: #2974d4 !important;
+  font-weight: 800 !important;
+}
+.yi-btn-library,
+.yi-btn-hud,
+.yi-stat-pill,
+.yi-timeline-node {
+  background: #ffffff !important;
+  color: #2b1d40 !important;
+  border: 3px solid #4f9dff !important;
+  border-bottom: 5px solid #2974d4 !important;
+  border-radius: 999px !important;
+  font-weight: 900 !important;
+  transition: transform 140ms cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 140ms ease-out !important;
+  touch-action: manipulation;
+}
+.yi-btn-library:active,
+.yi-btn-hud:active,
+.yi-timeline-node:active {
+  transform: translateY(4px) scale(0.97) !important;
+}
+.yi-timeline-node.active {
+  background: #ff5fa2 !important;
+  color: #ffffff !important;
+  border-color: #d43879 !important;
+}
+
+.yi-hero-screen,
+.yi-station-card,
+.yi-card,
+.yi-modal-box,
+.yi-choice-card,
+.yi-vocab-card {
+  background: #ffffff !important;
+  color: #2b1d40 !important;
+  border: 4px solid #4f9dff !important;
+  border-radius: 26px !important;
+  box-shadow: 0 12px 28px rgba(43, 29, 64, 0.12), 0 5px 0 #d8e8f8 !important;
+}
+.yi-hero-title,
+.yi-station-title,
+h1, h2, h3 {
+  color: #2b1d40 !important;
+}
+.yi-hero-subtitle,
+.yi-station-desc,
+p {
+  color: #4f3d67;
+}
+.yi-btn-primary,
+.yi-btn-launch,
+.yi-choice-btn {
+  background: #ff5fa2 !important;
+  color: #ffffff !important;
+  border: 3px solid #d43879 !important;
+  border-bottom: 6px solid #d43879 !important;
+  border-radius: 999px !important;
+  font-weight: 900 !important;
+  min-height: 58px !important;
+  transition: transform 140ms cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 140ms ease-out !important;
+}
+.yi-btn-primary:active,
+.yi-btn-launch:active,
+.yi-choice-btn:active {
+  transform: translateY(4px) scale(0.97) !important;
+}

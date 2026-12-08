@@ -294,24 +294,24 @@
   .rc-table-row { grid-template-columns: 28px 72px 1fr auto; padding: 6px 10px; font-size: 0.88rem; }
 }
 
-/* Interactive 1-Tap Turbo Boost Timing Bar after Right Answer */
+/* Interactive 1-Tap Turbo Timing Bar after Right Answer (Stumble | Fast Dash | MEGA TURBO!) */
 .rc-boost-bar {
   position: fixed;
-  bottom: 22px;
+  bottom: 18px;
   left: 0;
   right: 0;
   margin: 0 auto;
-  width: min(580px, 94vw);
+  width: min(640px, 94vw);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 12px 16px 12px 22px;
-  border-radius: 999px;
-  background: #fff8ec;
+  padding: 12px 16px 12px 20px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, rgba(255, 250, 240, 0.92) 0%, rgba(255, 253, 248, 0.98) 100%);
   border: 5px solid var(--c, #4f9dff);
-  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.16);
-  font: 900 1.15rem 'Nunito', 'Trebuchet MS', sans-serif;
+  box-shadow: 0 12px 28px rgba(43, 29, 64, 0.25), 0 7px 0 rgba(0, 0, 0, 0.16);
+  font: 900 1.06rem 'Nunito', 'Trebuchet MS', sans-serif;
   color: #2b1d40;
   animation: cardUp 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   pointer-events: auto;
@@ -324,45 +324,105 @@
   flex: 1;
   min-width: 0;
 }
+.rc-boost-lbl {
+  font-size: 1.02rem;
+  font-weight: 900;
+  color: #2b1d40;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .rc-boost-track {
   position: relative;
   width: 100%;
-  height: 20px;
+  height: 26px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #4f9dff 0%, #2fc58a 36%, #ffd84a 52%, #2fc58a 68%, #ff5fa2 100%);
-  border: 2.5px solid #2b1d40;
+  background: linear-gradient(
+    90deg,
+    #ff5f6d 0%, #ff5f6d 24%,
+    #ffb320 24%, #ffb320 41%,
+    #2fc58a 41%, #2fc58a 59%,
+    #ffb320 59%, #ffb320 76%,
+    #ff5f6d 76%, #ff5f6d 100%
+  );
+  border: 3px solid #2b1d40;
   overflow: hidden;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.18);
 }
 .rc-boost-sweet {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 41%;
-  width: 22%;
-  background: rgba(255, 255, 255, 0.36);
+  width: 18%;
+  background: rgba(255, 255, 255, 0.28);
   border-left: 2.5px dashed #fff;
   border-right: 2.5px dashed #fff;
+  pointer-events: none;
 }
 .rc-boost-needle {
   position: absolute;
-  top: -2px;
-  bottom: -2px;
-  width: 11px;
+  top: -3px;
+  bottom: -3px;
+  left: 50%;
+  width: 12px;
   border-radius: 6px;
   background: #ffffff;
-  border: 2.5px solid #2b1d40;
+  border: 3px solid #2b1d40;
   transform: translateX(-50%);
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
 }
+.rc-boost-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+}
+.rc-boost-legend .z-bad { color: #d63043; }
+.rc-boost-legend .z-ok  { color: #b87300; }
+.rc-boost-legend .z-max { color: #169463; }
 .rc-boost-bar .btn {
-  min-height: 54px;
+  min-height: 56px;
   padding: 10px 22px;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   flex-shrink: 0;
 }
+
+/* Mystery Track Event Animated Badge */
+.rc-event-badge {
+  position: fixed;
+  top: 132px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 42;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: var(--ec, #4f9dff);
+  color: #ffffff;
+  border: 5px solid #ffffff;
+  box-shadow: 0 10px 26px rgba(43, 29, 64, 0.34), 0 6px 0 rgba(0, 0, 0, 0.22);
+  font: 900 clamp(1.05rem, 2.2vw, 1.4rem) 'Nunito', 'Trebuchet MS', sans-serif;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+  animation: rcEventPop 0.36s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  pointer-events: none;
+  white-space: nowrap;
+}
+@keyframes rcEventPop {
+  0% { transform: translateX(-50%) scale(0.45) rotate(-6deg); opacity: 0; }
+  65% { transform: translateX(-50%) scale(1.1) rotate(2deg); opacity: 1; }
+  100% { transform: translateX(-50%) scale(1) rotate(0deg); opacity: 1; }
+}
 @media (max-width: 600px) {
-  .rc-boost-bar { padding: 9px 12px 9px 14px; font-size: 0.96rem; gap: 10px; }
-  .rc-boost-bar .btn { min-height: 46px; padding: 8px 14px; font-size: 0.98rem; }
+  .rc-boost-bar { padding: 9px 12px 9px 14px; font-size: 0.94rem; gap: 10px; }
+  .rc-boost-bar .btn { min-height: 46px; padding: 8px 14px; font-size: 0.96rem; }
+  .rc-boost-legend { font-size: 0.68rem; }
+  .rc-event-badge { top: 158px; font-size: 0.94rem; padding: 7px 16px; }
 }
 
 /* Phone & Tablet Compact How-To & HUD Safeguards */
@@ -407,7 +467,8 @@
 }
 .qcard {
   width: min(860px, 92vw) !important;
-  max-height: 29.5vh !important;
+  max-height: min(44vh, 380px) !important;
+  overflow-y: auto !important;
   padding: 12px 20px 14px !important;
   border-radius: 26px !important;
   border-width: 5px !important;

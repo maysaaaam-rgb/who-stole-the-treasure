@@ -396,9 +396,47 @@
 
   // Rising C-major pentatonic rates so all 10 lanterns form a gentle ascending melody
   var RISING_RATES = [1.0, 1.06, 1.12, 1.19, 1.26, 1.33, 1.41, 1.50, 1.59, 1.68];
+  var C_MAJOR_CHORD = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
 
-  function playLanternChime(litIndex) {
-    if (audioState.muted || !audioState.unlocked || !audioState.correctSfx) return;
+  function playPolyphonicLanternChord(litIndex, streakMult) {
+    if (audioState.muted || !audioState.unlocked) return;
+    try {
+      var AC = root.AudioContext || root.webkitAudioContext;
+      if (!AC) return;
+      if (!audioState.chimeCtx) audioState.chimeCtx = new AC();
+      var ctx = audioState.chimeCtx;
+      if (ctx.state === 'suspended') ctx.resume().catch(function () {});
+      var now = ctx.currentTime;
+      var lift = 1 + Math.min(8, Math.max(0, (litIndex || 1) - 1)) * 0.025 + Math.min(3, Math.max(0, (streakMult || 1) - 1)) * 0.04;
+      var vol = 0.085 * comfortSettings.volume;
+      for (var i = 0; i < C_MAJOR_CHORD.length; i++) {
+        var t0 = now + i * 0.055;
+        var freq = C_MAJOR_CHORD[i] * lift;
+        var osc1 = ctx.createOscillator();
+        var osc2 = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, t0);
+        osc2.frequency.setValueAtTime(freq * 2.0, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.022);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.52);
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(ctx.destination);
+        osc1.start(t0);
+        osc2.start(t0);
+        osc1.stop(t0 + 0.55);
+        osc2.stop(t0 + 0.55);
+      }
+    } catch (e) {}
+  }
+
+  function playLanternChime(litIndex, streakMult) {
+    if (audioState.muted || !audioState.unlocked) return;
+    playPolyphonicLanternChord(litIndex, streakMult);
+    if (!audioState.correctSfx) return;
     try {
       var idx = typeof litIndex === 'number' ? Math.max(0, Math.min(RISING_RATES.length - 1, litIndex - 1)) : 0;
       audioState.correctSfx.playbackRate = RISING_RATES[idx];
@@ -762,6 +800,7 @@
         try { root.Ch1Progress.resetGrade(GRADE); } catch (e) {}
       }
       updateProgressUI(false);
+  updateMissionUI();
       updateMapsUI();
       syncFlyLockUI();
       updateMissionUI();
@@ -834,8 +873,9 @@
   var plaza = (root.LanternPlaza && typeof root.LanternPlaza.createPlaza === 'function')
     ? root.LanternPlaza.createPlaza({
         grade: GRADE,
+        team: TEAM,
         onTap: playTapSound,
-        onCorrect: function () { playLanternChime(6); },
+        onCorrect: function () { playLanternChime(6, 2); },
         onUnlockCelebrate: function () {
           playWinFanfare();
           showToast('🎉 Chapter 1 Complete! Camp Plaza Shop & Sports Field are now OPEN!');
@@ -845,6 +885,71 @@
         }
       })
     : null;
+
+  // ---------- Season 2 Competition HUD Pill + Streak Combo Badge ----------
+  var lanternStreak = 0;
+  var lanternHadMiss = false;
+  var seasonPillBtn = null;
+  var streakBadgeEl = null;
+
+  function updateSeasonPill(pulse) {
+    if (!seasonPillBtn) return;
+    var s2 = (root.LanternData && typeof root.LanternData.getSeason2Status === 'function')
+      ? root.LanternData.getSeason2Status(TEAM)
+      : null;
+    var rankTxt = s2 ? ('#' + s2.myRank) : '#1';
+    var ptsTxt = s2 && s2.mySquad ? (s2.mySquad.points + 'p') : '';
+    seasonPillBtn.innerHTML = '<span aria-hidden="true">🏆</span><span class="ln-s2-pill-lbl">S2 ' + rankTxt + '</span>' + (ptsTxt ? '<span class="ln-s2-pill-pts">' + ptsTxt + '</span>' : '');
+    if (pulse) {
+      seasonPillBtn.classList.remove('pop');
+      void seasonPillBtn.offsetWidth;
+      seasonPillBtn.classList.add('pop');
+    }
+  }
+
+  function updateStreakUI(pulse) {
+    if (!streakBadgeEl) return;
+    if (lanternStreak >= 2) {
+      var mult = Math.min(4, lanternStreak);
+      streakBadgeEl.hidden = false;
+      streakBadgeEl.textContent = '🔥 x' + mult + (mult >= 3 ? ' SUPER!' : ' COMBO!');
+      if (pulse) {
+        streakBadgeEl.classList.remove('pop');
+        void streakBadgeEl.offsetWidth;
+        streakBadgeEl.classList.add('pop');
+      }
+    } else {
+      streakBadgeEl.hidden = true;
+    }
+  }
+
+  (function mountSeason2HUD() {
+    var hudEl = document.getElementById('ln-hud');
+    if (hudEl && !document.getElementById('ln-season-pill')) {
+      seasonPillBtn = document.createElement('button');
+      seasonPillBtn.type = 'button';
+      seasonPillBtn.id = 'ln-season-pill';
+      seasonPillBtn.className = 'ln-pill-btn ln-season-pill team-' + TEAM;
+      seasonPillBtn.setAttribute('aria-label', 'Open Season 2 Squad Competition Standings');
+      seasonPillBtn.title = 'Season 2 Competition Standings';
+      seasonPillBtn.addEventListener('click', function () {
+        unlockAudio();
+        playTapSound();
+        if (plaza) plaza.open('scoreboard');
+      });
+      hudEl.insertBefore(seasonPillBtn, hudEl.firstChild);
+      updateSeasonPill(false);
+    }
+    if (!document.getElementById('ln-streak-badge')) {
+      streakBadgeEl = document.createElement('div');
+      streakBadgeEl.id = 'ln-streak-badge';
+      streakBadgeEl.className = 'ln-streak-badge';
+      streakBadgeEl.setAttribute('role', 'status');
+      streakBadgeEl.setAttribute('aria-live', 'polite');
+      streakBadgeEl.hidden = true;
+      document.body.appendChild(streakBadgeEl);
+    }
+  })();
 
   var menuCh2Btn = document.getElementById('ln-menu-ch2-btn');
   var crossingEl = document.getElementById('ln-crossing');
@@ -1085,7 +1190,7 @@
         kind: 'keeper',
         x: BeachMath.KEEPER_POS.x,
         z: BeachMath.KEEPER_POS.z,
-        label: 'Meet the Keeper on the beach! (🏮 ' + qs.litCount + ' / ' + qs.total + ')'
+        label: 'Tap the Keeper on the hill to begin! (🏮 ' + qs.litCount + ' / ' + qs.total + ')'
       };
     }
     var nextL = getNextStoryLantern();
@@ -1095,24 +1200,14 @@
         lantern: nextL,
         x: nextL.x,
         z: nextL.z,
-        label: 'Light ' + nextL.name + ' (🏮 ' + qs.litCount + ' / ' + qs.total + ')'
-      };
-    }
-    var nextRing = gameplay && gameplay.getNextRing ? gameplay.getNextRing() : null;
-    if (nextRing) {
-      return {
-        kind: 'ring',
-        ring: nextRing,
-        x: nextRing.x,
-        z: nextRing.z,
-        label: 'Bonus: Fly 🚀 through the Golden Sea Rings!'
+        label: 'Walk to ' + nextL.name + ' & tap it! (🏮 ' + qs.litCount + ' / ' + qs.total + ')'
       };
     }
     return {
       kind: 'done',
       x: BeachMath.KEEPER_POS.x,
       z: BeachMath.KEEPER_POS.z,
-      label: '🏆 Island Master! All ' + qs.total + ' Lanterns Glowing!'
+      label: '🏆 All ' + qs.total + ' Lit! Tap the Keeper for your Season 2 Trophy!'
     };
   }
 
@@ -1157,6 +1252,7 @@
     }
   }
   updateProgressUI(false);
+  updateMissionUI();
 
   function showDialogFrame(speaker, unit, text, okLabel) {
     dialogOpen = true;
@@ -1351,20 +1447,29 @@
       }
 
       var res = quest.lightLantern(lantern.index);
-      var lanternCoins = res.allLit ? 130 : 30;
+      lanternStreak = lanternHadMiss ? 1 : (lanternStreak + 1);
+      var streakMult = Math.min(4, Math.max(1, lanternStreak));
+      var baseCoins = res.allLit ? 130 : 30;
+      var lanternCoins = baseCoins + (streakMult > 1 ? (streakMult - 1) * 15 : 0);
+      var squadPts = (res.allLit ? 25 : 10) * streakMult;
+      if (root.LanternData && typeof root.LanternData.addSeasonPoints === 'function') {
+        root.LanternData.addSeasonPoints(squadPts, TEAM, lanternStreak);
+      }
+      updateSeasonPill(true);
+      updateStreakUI(true);
       if (menu && typeof menu.addCoins === 'function') {
         menu.addCoins(lanternCoins);
       }
-      spawnCoinPopup('+' + lanternCoins + ' 🪙');
+      spawnCoinPopup((streakMult > 1 ? ('🔥 x' + streakMult + ' · ') : '') + '+' + lanternCoins + ' 🪙 · +' + squadPts + ' 🏆');
       if (gameplay && typeof gameplay.addFlyEnergy === 'function') {
         gameplay.addFlyEnergy(60);
       }
       if (res.litCount === 5) {
         syncFlyLockUI();
-        showToast('🌸 5 Lanterns Lit! Flowers bloom & Fly Mode Unlocked!');
+        showToast('🌸 5 Lanterns Lit! Island flowers bloom & Season 2 Squad Bonus!');
       } else if (res.allLit) {
         syncFlyLockUI();
-        showToast('🦋 All 10 Lanterns Glowing! Moths circle the lanterns!');
+        showToast('🦋 All 10 Lanterns Glowing! Moths circle the Lantern Tree!');
       }
       updateMissionUI();
       syncSkyProgress();
@@ -1379,7 +1484,7 @@
       if (res.allLit) {
         playWinFanfare();
       } else {
-        playLanternChime(res.litCount);
+        playLanternChime(res.litCount, streakMult);
       }
       if (chars && typeof chars.triggerPlayerFly === 'function') {
         chars.triggerPlayerFly(2.8);
@@ -1403,6 +1508,9 @@
       }
     } else {
       // Zero-shame soft-fail wobble + warm two-tone chime + encouraging hint
+      lanternHadMiss = true;
+      lanternStreak = 0;
+      updateStreakUI(false);
       btnEl.classList.remove('soft-fail');
       void btnEl.offsetWidth;
       btnEl.classList.add('soft-fail');
@@ -1444,6 +1552,7 @@
     dialogMode = 'lantern';
     activeLantern = lantern;
     activeLanternSolved = false;
+    lanternHadMiss = false;
     pendingLanternIdx = -1;
 
     if (feedbackEl) {
@@ -1812,8 +1921,18 @@
     document.addEventListener('fullscreenchange', function () {
       var isFs = !!document.fullscreenElement;
       fsBtn.setAttribute('aria-pressed', isFs ? 'true' : 'false');
+      onResize();
+      setTimeout(onResize, 120);
+    });
+    document.addEventListener('webkitfullscreenchange', function () {
+      onResize();
+      setTimeout(onResize, 120);
     });
   }
+  root.addEventListener('orientationchange', function () {
+    onResize();
+    setTimeout(onResize, 160);
+  });
 
   if (listenBtn) {
     listenBtn.addEventListener('click', function () {
@@ -2173,6 +2292,7 @@
       }
       syncFlyLockUI();
       updateProgressUI(false);
+  updateMissionUI();
       return res;
     },
     triggerCelebrationForTest: function () {
@@ -2508,6 +2628,8 @@
       lanternApi.openPlaza = function (tab) {
         if (plaza) plaza.open(tab || 'homework');
       };
+      lanternApi.openDialog = openDialog;
+      lanternApi.openLanternDialog = openLanternDialog;
       lanternApi.startCinematic = startCinematic;
       syncSkyProgress();
     }

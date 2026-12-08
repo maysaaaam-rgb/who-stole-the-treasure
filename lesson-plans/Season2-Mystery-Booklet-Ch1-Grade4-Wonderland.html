@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Mystery of the Missing Light — Chapter 1 Story Booklet (Grade 4)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800;9..144,900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FFFDF7;
+    --parch: #FFF6E3;
+    --parch-deep: #F3E2C0;
+    --gold: #C99A3B;
+    --gold-d: #8A5A1E;
+    --teal: #1F8A8A;
+    --teal-d: #0F5257;
+    --coral: #E46F44;
+    --ink: #3B2A1A;
+    --soft: #634A31;
+    --green: #22A871;
+    --serif: 'Fraunces', Georgia, serif;
+    --sans: 'Nunito', 'Segoe UI', 'Trebuchet MS', sans-serif;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 9mm 10mm;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #FFFFFF;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 9.6pt;
+    line-height: 1.34;
+  }
+  .page {
+    width: 190mm;
+    height: 278mm;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3.3mm;
+    position: relative;
+    overflow: hidden;
+  }
+  .page + .page {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  /* Masthead */
+  .masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: linear-gradient(135deg, #FFF7E2 0%, #F7E6C2 100%);
+    border: 2.5px solid var(--gold);
+    border-bottom: 5px solid var(--gold-d);
+    border-radius: 16px;
+    padding: 8px 13px;
+  }
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .emblem {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .title-block h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 14.2pt;
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--teal-d);
+    white-space: nowrap;
+  }
+  .pills {
+    display: flex;
+    gap: 5px;
+    margin-top: 4px;
+    flex-wrap: nowrap;
+  }
+  .pill {
+    display: inline-block;
+    font-size: 7.4pt;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 99px;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+  .pill.teal { background: #DFF4F2; color: var(--teal-d); border: 1.5px solid var(--teal); }
+  .pill.gold { background: #FFF0C4; color: var(--gold-d); border: 1.5px solid var(--gold); }
+  .pill.coral { background: #FFE6DC; color: #9A3B1B; border: 1.5px solid var(--coral); }
+
+  .detective-id {
+    background: #FFFFFF;
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 5px 10px;
+    min-width: 60mm;
+    font-size: 8.3pt;
+    font-weight: 800;
+    color: var(--soft);
+  }
+  .id-row {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    margin: 2px 0;
+  }
+  .id-blank {
+    flex: 1;
+    border-bottom: 1.6px dashed var(--gold);
+    height: 12px;
+  }
+  .cls-chip {
+    border: 1.5px solid var(--teal);
+    border-radius: 6px;
+    padding: 0 6px;
+    font-size: 7.8pt;
+    font-weight: 900;
+    color: var(--teal-d);
+    background: #F1FBFB;
+  }
+
+  .page-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--parch);
+    border: 2px solid var(--gold);
+    border-bottom: 4px solid var(--gold-d);
+    border-radius: 12px;
+    padding: 5px 12px;
+  }
+  .page-bar-title {
+    font-family: var(--serif);
+    font-size: 11.4pt;
+    font-weight: 800;
+    color: var(--teal-d);
+  }
+  .page-bar-tag {
+    font-size: 8pt;
+    font-weight: 900;
+    color: var(--gold-d);
+    background: #FFFDF7;
+    border: 1.5px solid var(--gold);
+    border-radius: 99px;
+    padding: 2px 9px;
+  }
+
+  /* Story Panels */
+  .story-panel {
+    background: var(--cream);
+    border: 2.3px solid var(--gold);
+    border-bottom: 5px solid var(--gold-d);
+    border-radius: 16px;
+    padding: 9px 11px;
+    display: grid;
+    gap: 11px;
+    align-items: center;
+  }
+  .story-panel.split-left { grid-template-columns: 75mm 1fr; }
+  .story-panel.split-right { grid-template-columns: 1fr 75mm; }
+  .story-panel.hero-wide {
+    grid-template-columns: 80mm 1fr;
+    border-color: var(--teal);
+    border-bottom-color: var(--teal-d);
+  }
+  .scene-frame {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2.2px solid var(--gold);
+    background: #103242;
+    height: 52mm;
+  }
+  .scene-frame.tall { height: 59mm; }
+  .scene-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+    display: block;
+  }
+  .scene-badge {
+    position: absolute;
+    left: 7px;
+    top: 7px;
+    background: rgba(15, 82, 87, 0.92);
+    color: #FFF8E8;
+    font-size: 7.4pt;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 99px;
+    border: 1.5px solid #F4B860;
+    letter-spacing: 0.03em;
+  }
+  .story-copy h2 {
+    margin: 0 0 4px;
+    font-family: var(--serif);
+    font-size: 12.2pt;
+    font-weight: 800;
+    color: var(--teal-d);
+  }
+  .story-copy p {
+    margin: 0 0 5px;
+    font-size: 9.7pt;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .story-copy p:last-child { margin-bottom: 0; }
+  b.v {
+    color: var(--teal-d);
+    background: #DCF4F0;
+    padding: 0.5px 5px;
+    border-radius: 6px;
+    font-weight: 900;
+  }
+  .clue-whisper {
+    margin-top: 5px;
+    background: #FFF3D4;
+    border: 1.5px dashed var(--gold-d);
+    border-radius: 10px;
+    padding: 4.5px 9px;
+    font-size: 8.2pt;
+    font-weight: 800;
+    color: var(--gold-d);
+  }
+
+  .bottle-box {
+    background: linear-gradient(135deg, #FFF9EB 0%, #F7E8C8 100%);
+    border: 2.3px solid var(--coral);
+    border-bottom: 5px solid #A84723;
+    border-radius: 16px;
+    padding: 9px 12px;
+    display: grid;
+    grid-template-columns: 60mm 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+  .bottle-pic {
+    height: 50mm;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid var(--gold);
+  }
+  .bottle-pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    display: block;
+  }
+  .letter-paper {
+    background: #FFFFFF;
+    border: 2px dashed var(--gold);
+    border-radius: 12px;
+    padding: 8px 11px;
+  }
+  .letter-paper .letter-head {
+    font-family: var(--serif);
+    font-size: 10.4pt;
+    font-weight: 800;
+    color: #9A3B1B;
+    margin-bottom: 4px;
+  }
+  .letter-paper p {
+    margin: 0 0 4px;
+    font-size: 9.3pt;
+    font-weight: 700;
+    line-height: 1.36;
+  }
+  .letter-sign {
+    text-align: right;
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 9.2pt;
+    color: var(--teal-d);
+    margin-top: 2px;
+  }
+
+  /* Section Box */
+  .section-box {
+    background: #FFFFFF;
+    border: 2.3px solid var(--gold);
+    border-bottom: 5px solid var(--gold-d);
+    border-radius: 16px;
+    padding: 11px 13px;
+  }
+  .section-box.teal { border-color: var(--teal); border-bottom-color: var(--teal-d); }
+  .section-box.coral { border-color: var(--coral); border-bottom-color: #A84723; }
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .sec-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--serif);
+    font-size: 11.1pt;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .num-dot {
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #FFFFFF;
+    font-family: var(--sans);
+    font-size: 9pt;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .num-dot.gold { background: var(--gold-d); }
+  .num-dot.coral { background: var(--coral); }
+  .sec-hint {
+    font-size: 7.6pt;
+    font-weight: 900;
+    color: var(--soft);
+    background: var(--parch);
+    border: 1.3px solid var(--gold);
+    border-radius: 99px;
+    padding: 2px 9px;
+    white-space: nowrap;
+  }
+
+  /* 2x2 Evidence Grid */
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .ev-card {
+    background: var(--parch);
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .ev-photo {
+    position: relative;
+    height: 44mm;
+    background: #103242;
+    overflow: hidden;
+  }
+  .ev-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .ev-tag {
+    position: absolute;
+    left: 7px;
+    top: 7px;
+    background: #FFFDF7;
+    color: var(--ink);
+    border: 2px solid var(--gold-d);
+    border-radius: 8px;
+    padding: 1.5px 7px;
+    font-size: 7.6pt;
+    font-weight: 900;
+  }
+  .ev-body {
+    padding: 6px 9px;
+    background: var(--cream);
+    flex: 1;
+  }
+  .ev-body h3 {
+    margin: 0 0 2px;
+    font-family: var(--serif);
+    font-size: 10.2pt;
+    color: var(--teal-d);
+  }
+  .ev-body p {
+    margin: 0;
+    font-size: 8.7pt;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .eyespy-bar {
+    background: #E8F7F5;
+    border: 2px solid var(--teal);
+    border-radius: 12px;
+    padding: 6.5px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 8.6pt;
+    font-weight: 800;
+    color: var(--teal-d);
+  }
+  .mini-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 20px;
+    background: #FFFFFF;
+    border: 2px solid var(--teal-d);
+    border-radius: 6px;
+    margin: 0 3px;
+  }
+
+  /* 5 Suspect Cards */
+  .sus-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+  }
+  .sus-card {
+    background: var(--cream);
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    padding: 5px 5px 6px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.5px;
+  }
+  .sus-card.cleared {
+    background: #EDF9F3;
+    border-color: var(--green);
+  }
+  .pedestal {
+    width: 27mm;
+    height: 27mm;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 60%, #FFF8E6 0%, #F1DFBA 78%);
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 3px;
+  }
+  .sus-card.cleared .pedestal {
+    border-color: var(--green);
+    background: radial-gradient(circle at 50% 60%, #FFFFFF 0%, #D5F3E4 80%);
+  }
+  .pedestal img {
+    width: 92%;
+    height: 92%;
+    object-fit: contain;
+    display: block;
+  }
+  .sus-name {
+    font-family: var(--serif);
+    font-size: 10.2pt;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .sus-trait {
+    font-size: 7.2pt;
+    font-weight: 800;
+    color: var(--soft);
+    line-height: 1.2;
+    min-height: 20px;
+  }
+  .sus-quote {
+    font-size: 7pt;
+    font-style: italic;
+    font-weight: 700;
+    color: var(--teal-d);
+    line-height: 1.18;
+    min-height: 18px;
+  }
+  .sus-check {
+    width: 100%;
+    font-size: 7pt;
+    font-weight: 900;
+    border-radius: 7px;
+    padding: 2px 3px;
+    border: 1.4px solid var(--gold);
+    background: #FFFFFF;
+    color: var(--ink);
+  }
+  .sus-card.cleared .sus-check {
+    background: #22A871;
+    border-color: #167950;
+    color: #FFFFFF;
+  }
+
+  /* Deduction Matrix Table */
+  table.deduce {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1.8px solid var(--gold);
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 8.4pt;
+  }
+  table.deduce th {
+    background: var(--parch-deep);
+    color: var(--ink);
+    font-weight: 900;
+    padding: 4.5px 7px;
+    text-align: left;
+    border-bottom: 1.8px solid var(--gold);
+  }
+  table.deduce td {
+    background: #FFFFFF;
+    padding: 7.5px 8px;
+    border-bottom: 1.2px solid #EFE0C0;
+    font-weight: 700;
+  }
+  table.deduce tr:last-child td { border-bottom: none; }
+  .line-in {
+    display: inline-block;
+    min-width: 28mm;
+    border-bottom: 1.6px dashed var(--teal);
+    height: 12px;
+  }
+
+  /* Irregular Past Tense Hunt */
+  .verb-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .vcard {
+    background: #F4FBFB;
+    border: 1.6px solid var(--teal);
+    border-radius: 10px;
+    padding: 5px 6px;
+    text-align: center;
+    font-size: 8.3pt;
+    font-weight: 800;
+  }
+  .vblank {
+    margin-top: 4px;
+    height: 20px;
+    background: #FFFFFF;
+    border: 1.5px dashed var(--gold-d);
+    border-radius: 6px;
+  }
+
+  /* Secret Code + Theory + Cross-Class Note */
+  .code-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 7px;
+  }
+  .code-tile {
+    background: var(--parch);
+    border: 1.8px solid var(--gold);
+    border-radius: 10px;
+    padding: 5px 5px;
+    text-align: center;
+  }
+  .code-clue {
+    font-size: 7.4pt;
+    font-weight: 800;
+    color: var(--soft);
+    min-height: 20px;
+  }
+  .code-word {
+    font-size: 8.6pt;
+    font-weight: 900;
+    color: var(--teal-d);
+  }
+  .secret-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #FFF2C9;
+    border: 2px solid var(--gold-d);
+    border-radius: 11px;
+    padding: 6px 10px;
+  }
+  .sbox {
+    width: 26px;
+    height: 26px;
+    background: #FFFFFF;
+    border: 2px solid var(--teal-d);
+    border-radius: 7px;
+  }
+
+  .word-bank {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .wchip {
+    background: #FFF3D1;
+    border: 1.5px solid var(--gold-d);
+    border-radius: 8px;
+    padding: 1.5px 8px;
+    font-size: 8.4pt;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .write-line {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 5.5px 0;
+    font-size: 9.2pt;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .wrule {
+    flex: 1;
+    border-bottom: 1.8px dashed var(--teal);
+    height: 18px;
+  }
+  .full-rule {
+    width: 100%;
+    border-bottom: 1.8px dashed var(--teal);
+    height: 20px;
+    margin: 3px 0;
+  }
+
+  /* Cross-Class Clue Post Box */
+  .post-box {
+    background: #FFF8EC;
+    border: 2px solid var(--coral);
+    border-radius: 13px;
+    padding: 7px 10px;
+  }
+  .post-head {
+    font-family: var(--serif);
+    font-size: 10pt;
+    font-weight: 800;
+    color: #9A3B1B;
+    margin-bottom: 3px;
+  }
+
+  /* Bring-To-Class Speaking Pass */
+  .speaking-pass {
+    background: linear-gradient(135deg, #E8F8F6 0%, #FFF7E2 100%);
+    border: 2.8px dashed var(--teal-d);
+    border-radius: 16px;
+    padding: 8px 12px;
+    display: grid;
+    grid-template-columns: 30mm 1fr 32mm;
+    gap: 10px;
+    align-items: center;
+  }
+  .pass-art img {
+    width: 26mm;
+    height: 26mm;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+  .pass-body h3 {
+    margin: 0 0 2px;
+    font-family: var(--serif);
+    font-size: 11pt;
+    color: var(--teal-d);
+  }
+  .pass-body p {
+    margin: 0 0 4px;
+    font-size: 8.3pt;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .speak-bubble {
+    background: #FFFFFF;
+    border: 2px solid var(--teal);
+    border-radius: 10px;
+    padding: 4.5px 8px;
+    font-size: 8.6pt;
+    font-weight: 900;
+    color: var(--teal-d);
+  }
+  .stamp-circle {
+    width: 30mm;
+    height: 30mm;
+    border-radius: 50%;
+    border: 2.5px dashed var(--gold-d);
+    background: #FFFDF7;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4px;
+    font-size: 7.2pt;
+    font-weight: 900;
+    color: var(--gold-d);
+    line-height: 1.22;
+  }
+  .stamp-circle strong {
+    font-family: var(--serif);
+    font-size: 8.9pt;
+    color: var(--teal-d);
+  }
+
+  .pfoot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 7.6pt;
+    font-weight: 800;
+    color: var(--soft);
+    border-top: 1.5px solid #E5D1A8;
+    padding-top: 3px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== PAGE 1: COVER + STORY SCENES 1-3 ===================== -->
+<section class="page">
+  <header class="masthead">
+    <div class="brand-left">
+      <img class="emblem" src="../season2/art/r_season2_emblem.webp" alt="Season 2 Lantern Emblem">
+      <div class="title-block">
+        <h1>The Mystery of the Missing Light</h1>
+        <div class="pills">
+          <span class="pill teal">CHAPTER 1 · THE DARK LIGHTHOUSE</span>
+          <span class="pill gold">GRADE 4 · 4-CLASS MYSTERY</span>
+        </div>
+      </div>
+    </div>
+    <div class="detective-id">
+      <div class="id-row"><span>Detective:</span><span class="id-blank"></span></div>
+      <div class="id-row">
+        <span>Class:</span>
+        <span class="cls-chip">4A</span>
+        <span class="cls-chip">4B</span>
+        <span style="margin-left:auto">Badge #</span><span class="id-blank" style="max-width:14mm"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Scene 1 -->
+  <div class="story-panel split-left">
+    <div class="scene-frame tall">
+      <img src="../season2/art/bg_lighthouse_dark.webp" alt="The Dark Lighthouse on Lantern Island">
+      <span class="scene-badge">SCENE 1 · LAST NIGHT</span>
+    </div>
+    <div class="story-copy">
+      <h2>1. The Night the Great Light Went Out</h2>
+      <p>Last night on Lantern Island, winter snow <b class="v">fell</b> softly over the cliff and the quiet teal sea.</p>
+      <p>High inside the red-and-white lighthouse, the Great Golden Lantern always <b class="v">shone</b> to guide ships safely home. Suddenly — <em>WHOOSH!</em> — the golden light <b class="v">went</b> out!</p>
+      <p>The top room <b class="v">turned</b> dark. Someone <b class="v">took</b> the Great Lantern in the middle of the night!</p>
+      <div class="clue-whisper">Detective Reading Rule: Notice the teal Past Simple verbs — you will need them on Page 3!</div>
+    </div>
+  </div>
+
+  <!-- Scene 2 -->
+  <div class="story-panel split-right">
+    <div class="story-copy">
+      <h2>2. Captain Coral Lost in the Fog</h2>
+      <p>Out on the winter sea, Captain Coral <b class="v">sailed</b> her ship through thick, swirling fog.</p>
+      <p>She <b class="v">held</b> up a small hand lantern and <b class="v">looked</b> toward the snowy cliff, but she could not see the shore at all.</p>
+      <p>“The lighthouse is dark!” she <b class="v">called</b> out. “Without our Great Lantern, no ship can find Lantern Island!”</p>
+      <div class="clue-whisper">Think like a detective: WHO noticed the dark lighthouse first? WHERE was she?</div>
+    </div>
+    <div class="scene-frame tall">
+      <img src="../season2/art/s_ship_in_fog.webp" alt="Captain Coral sailing in the fog">
+      <span class="scene-badge">SCENE 2 · IN THE FOG</span>
+    </div>
+  </div>
+
+  <!-- Scene 3: Message in a Bottle -->
+  <div class="bottle-box">
+    <div class="bottle-pic">
+      <img src="../season2/art/s_captain_message.webp" alt="Captain Coral sending a message in a bottle">
+    </div>
+    <div class="letter-paper">
+      <div class="letter-head">3. Captain Coral’s Message in a Bottle</div>
+      <p>At dawn, Captain Coral <b class="v">wrote</b> an urgent letter, rolled it tightly, and <b class="v">sent</b> it across the waves in a glass bottle:</p>
+      <p><em>“Dear Detectives of <strong>3A, 3B, 4A and 4B</strong> — our Great Lantern is missing! Please inspect the lighthouse, study every clue, and share your discoveries with the other classes. Find out what <b class="v">happened</b> last night!”</em></p>
+      <div class="letter-sign">— Captain Coral, Lantern Harbour</div>
+    </div>
+  </div>
+
+  <footer class="pfoot">
+    <span>English Adventure Academy · Season 2 Serialized Mystery</span>
+    <span>Page 1 of 4 · Turn the page to meet the suspects &amp; examine 4 crime-scene clues!</span>
+  </footer>
+</section>
+
+<!-- ===================== PAGE 2: SCENE 4 + 4 CRIME-SCENE CLUES ===================== -->
+<section class="page">
+  <div class="page-bar">
+    <span class="page-bar-title">Chapter 1 Continues · The Four Crime-Scene Clues</span>
+    <span class="page-bar-tag">STUDY EVERY DETAIL!</span>
+  </div>
+
+  <!-- Scene 4 -->
+  <div class="story-panel hero-wide">
+    <div class="scene-frame">
+      <img src="../season2/art/s_four_suspects.webp" alt="Hoot, Gull, Frosty and Fen outside the dark lighthouse">
+      <span class="scene-badge">SCENE 4 · THIS MORNING</span>
+    </div>
+    <div class="story-copy">
+      <h2>4. Four Surprised Friends on the Snowy Shore</h2>
+      <p>At sunrise, four island friends <b class="v">stood</b> outside in the snow: <strong>Hoot</strong> the sleepy owl, <strong>Gull</strong> the cheeky seagull, <strong>Frosty</strong> the kind snowman, and <strong>Fen</strong> the clever fox.</p>
+      <p>Everyone <b class="v">looked</b> up at the dark tower in surprise. All four friends are kind — nobody is a villain! So WHO <b class="v">took</b> the Great Lantern, and WHY?</p>
+      <p><em>Note from the Lighthouse Keeper: <strong>Bell</strong> the lighthouse dog <b class="v">slept</b> soundly on his warm rug all night — he has a solid alibi!</em></p>
+    </div>
+  </div>
+
+  <!-- 4 Evidence Photos -->
+  <div class="section-box">
+    <div class="sec-head">
+      <div class="sec-title"><span class="num-dot">1</span> Official Crime-Scene Evidence (Chapter 1)</div>
+      <span class="sec-hint">4 real clues found at the lighthouse this morning</span>
+    </div>
+    <div class="evidence-grid">
+      <div class="ev-card">
+        <div class="ev-photo">
+          <img src="../season2/art/k_w1_feather_stairs.webp" alt="Brown feather on the stairs">
+          <span class="ev-tag">EVIDENCE #1</span>
+        </div>
+        <div class="ev-body">
+          <h3>A Soft Brown Feather</h3>
+          <p>Someone <b class="v">dropped</b> a soft brown feather on the wooden stairs.</p>
+        </div>
+      </div>
+
+      <div class="ev-card">
+        <div class="ev-photo">
+          <img src="../season2/art/k_w1_crumbs_stairs.webp" alt="Bread crumbs on the steps">
+          <span class="ev-tag">EVIDENCE #2</span>
+        </div>
+        <div class="ev-body">
+          <h3>Crunchy Bread Crumbs</h3>
+          <p>Someone <b class="v">left</b> crunchy bread crumbs on the lighthouse steps.</p>
+        </div>
+      </div>
+
+      <div class="ev-card">
+        <div class="ev-photo">
+          <img src="../season2/art/k_w1_wool_door.webp" alt="Three blue wool threads on the door">
+          <span class="ev-tag">EVIDENCE #3</span>
+        </div>
+        <div class="ev-body">
+          <h3>Three Blue Wool Threads</h3>
+          <p>Three blue wool threads <b class="v">caught</b> on the heavy wooden door.</p>
+        </div>
+      </div>
+
+      <div class="ev-card">
+        <div class="ev-photo">
+          <img src="../season2/art/k_w1_fox_prints.webp" alt="Fox pawprints in the snow">
+          <span class="ev-tag">EVIDENCE #4</span>
+        </div>
+        <div class="ev-body">
+          <h3>Fox Pawprints in the Snow</h3>
+          <p>Fresh fox pawprints <b class="v">went</b> across the snow outside the tower.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="eyespy-bar">
+    <span><strong>CLOSE-UP CHECK:</strong> Count the blue wool threads in Evidence #3: <span class="mini-box"></span></span>
+    <span><strong>THINK!</strong> Could MORE than one friend have visited the lighthouse? Circle: <strong>YES / NO</strong></span>
+  </div>
+
+  <footer class="pfoot">
+    <span>The Mystery of the Missing Light · Chapter 1 (Grade 4)</span>
+    <span>Page 2 of 4 · Turn to your Detective's Evidence Notebook!</span>
+  </footer>
+</section>
+
+<!-- ===================== PAGE 3: SUSPECT BOARD, DEDUCTION MATRIX & VERB LAB ===================== -->
+<section class="page">
+  <div class="page-bar">
+    <span class="page-bar-title">Detective's Evidence Notebook · Suspects &amp; Deduction Lab</span>
+    <span class="page-bar-tag">ANALYZE &amp; ELIMINATE</span>
+  </div>
+
+  <!-- 5 Suspects with Statements -->
+  <div class="section-box teal">
+    <div class="sec-head">
+      <div class="sec-title"><span class="num-dot">2</span> Witness Profiles &amp; Alibis</div>
+      <span class="sec-hint">Read every trait &amp; tick [ ✓ ] your prime suspect</span>
+    </div>
+    <div class="sus-grid">
+      <div class="sus-card">
+        <div class="pedestal"><img src="../season2/art/c_hoot.webp" alt="Hoot"></div>
+        <div class="sus-name">Hoot</div>
+        <div class="sus-trait">Brown feathers · Blue nightcap</div>
+        <div class="sus-quote">“I was very sleepy last night!”</div>
+        <div class="sus-check">[ &nbsp; ] Prime Suspect</div>
+      </div>
+
+      <div class="sus-card">
+        <div class="pedestal"><img src="../season2/art/c_gull.webp" alt="Gull"></div>
+        <div class="sus-name">Gull</div>
+        <div class="sus-trait">White wings · Bread crumbs</div>
+        <div class="sus-quote">“I only looked for a snack!”</div>
+        <div class="sus-check">[ &nbsp; ] Prime Suspect</div>
+      </div>
+
+      <div class="sus-card">
+        <div class="pedestal"><img src="../season2/art/c_frosty.webp" alt="Frosty"></div>
+        <div class="sus-name">Frosty</div>
+        <div class="sus-trait">Two snowballs · Blue wool scarf</div>
+        <div class="sus-quote">“I stayed out in the cold snow.”</div>
+        <div class="sus-check">[ &nbsp; ] Prime Suspect</div>
+      </div>
+
+      <div class="sus-card">
+        <div class="pedestal"><img src="../season2/art/c_fen.webp" alt="Fen"></div>
+        <div class="sus-name">Fen</div>
+        <div class="sus-trait">Green cape · Clever fox paws</div>
+        <div class="sus-quote">“I walked past the tower later.”</div>
+        <div class="sus-check">[ &nbsp; ] Prime Suspect</div>
+      </div>
+
+      <div class="sus-card cleared">
+        <div class="pedestal"><img src="../season2/art/c_bell.webp" alt="Bell"></div>
+        <div class="sus-name">Bell</div>
+        <div class="sus-trait">Lighthouse dog · Warm rug</div>
+        <div class="sus-quote">“Zzz... fast asleep all night!”</div>
+        <div class="sus-check">✓ CLEARED (ALIBI)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deduction Matrix -->
+  <div class="section-box">
+    <div class="sec-head">
+      <div class="sec-title"><span class="num-dot gold">3</span> Clue-to-Suspect Deduction Table</div>
+      <span class="sec-hint">Write the suspect name(s) &amp; spot the Blue Wool Twist!</span>
+    </div>
+    <table class="deduce">
+      <thead>
+        <tr>
+          <th style="width:27%">Evidence Found</th>
+          <th style="width:36%">Where Was It Found?</th>
+          <th style="width:37%">Which Suspect(s) Does It Match?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>#1</strong> Brown feather</td>
+          <td>On the wooden stairs</td>
+          <td><span class="line-in"></span></td>
+        </tr>
+        <tr>
+          <td><strong>#2</strong> Bread crumbs</td>
+          <td>On the lighthouse steps</td>
+          <td><span class="line-in"></span></td>
+        </tr>
+        <tr>
+          <td><strong>#3</strong> 3 blue wool threads</td>
+          <td>Caught on the wooden door</td>
+          <td><span class="line-in" style="min-width:18mm"></span> <strong>OR</strong> <span class="line-in" style="min-width:18mm"></span> <em>(Twist!)</em></td>
+        </tr>
+        <tr>
+          <td><strong>#4</strong> Fox pawprints</td>
+          <td>Across the snow outside</td>
+          <td><span class="line-in"></span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Irregular Past Simple Detective Hunt -->
+  <div class="section-box coral">
+    <div class="sec-head">
+      <div class="sec-title"><span class="num-dot coral">4</span> Past-Tense Spy Hunt (Find the Past Form on Pages 1–2!)</div>
+      <span class="sec-hint">Copy the teal past verb from the story</span>
+    </div>
+    <div class="verb-grid">
+      <div class="vcard">fall &rarr; past?<div class="vblank"></div></div>
+      <div class="vcard">go &rarr; past?<div class="vblank"></div></div>
+      <div class="vcard">write &rarr; past?<div class="vblank"></div></div>
+      <div class="vcard">take &rarr; past?<div class="vblank"></div></div>
+      <div class="vcard">leave &rarr; past?<div class="vblank"></div></div>
+    </div>
+    <div style="margin-top:6px;font-size:8.4pt;font-weight:800;color:var(--ink);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <span><strong>Quick Question Words:</strong> 1) <em>______ sent the bottle?</em> (Who / Where)</span>
+      <span>2) <em>______ did the light go out?</em> (Where / Who)</span>
+      <span>3) <em>______ last night?</em> (What happened / When)</span>
+    </div>
+  </div>
+
+  <footer class="pfoot">
+    <span>The Mystery of the Missing Light · Chapter 1 (Grade 4)</span>
+    <span>Page 3 of 4 · Turn to crack the Secret Code &amp; write your Cross-Class Clue Post!</span>
+  </footer>
+</section>
+
+<!-- ===================== PAGE 4: SECRET CODE + THEORY + CROSS-CLASS POST + PASS ===================== -->
+<section class="page">
+  <div class="page-bar">
+    <span class="page-bar-title">Secret Code, Detective Report &amp; Cross-Class Clue Post</span>
+    <span class="page-bar-tag">UNLOCK CHAPTER 2!</span>
+  </div>
+
+  <!-- 1. Secret Code -->
+  <div class="section-box">
+    <div class="sec-head">
+      <div class="sec-title"><span class="num-dot gold">5</span> Crack the Chapter 1 Secret Word!</div>
+      <span class="sec-hint">Fill in each missing FIRST letter to unlock the code!</span>
+    </div>
+    <div class="code-row">
+      <div class="code-tile"><div class="code-clue">1. Red-and-white tower</div><div class="code-word"><strong>[ ___ ]</strong>ighthouse</div></div>
+      <div class="code-tile"><div class="code-clue">2. Lantern ______</div><div class="code-word"><strong>[ ___ ]</strong>sland</div></div>
+      <div class="code-tile"><div class="code-clue">3. Cheeky seagull</div><div class="code-word"><strong>[ ___ ]</strong>ull</div></div>
+      <div class="code-tile"><div class="code-clue">4. Sleepy owl</div><div class="code-word"><strong>[ ___ ]</strong>oot</div></div>
+      <div class="code-tile"><div class="code-clue">5. 3 blue wool ______</div><div class="code-word"><strong>[ ___ ]</strong>hreads</div></div>
+    </div>
+    <div class="secret-bar">
+      <span style="font-size:9.2pt;font-weight:900;color:var(--gold-d)">WRITE THE 5-LETTER SECRET CODE:</span>
+      <span class="sbox"></span><span class="sbox"></span><span class="sbox"></span><span class="sbox"></span><span class="sbox"></span>
+    </div>
+  </div>
+
+  <!-- 2. My Detective Theory -->
+  <div class="section-box teal">
+    <div class="sec-head">
+      <div class="sec-title"><span class="num-dot">6</span> My Detective Theory (Write 2–3 Past-Tense Sentences)</div>
+      <span class="sec-hint">Use at least 2 words from the bank</span>
+    </div>
+    <div class="word-bank">
+      <span class="wchip">went</span><span class="wchip">saw</span><span class="wchip">dropped</span><span class="wchip">left</span><span class="wchip">caught</span><span class="wchip">feather</span><span class="wchip">crumbs</span><span class="wchip">threads</span><span class="wchip">pawprints</span>
+    </div>
+    <div class="write-line"><span>1. Last night, the lighthouse light</span><span class="wrule"></span><span>.</span></div>
+    <div class="write-line"><span>2. At the lighthouse, we saw</span><span class="wrule"></span><span>.</span></div>
+    <div class="write-line"><span>3. I think</span><span class="wrule" style="max-width:34mm"></span><span>took the Great Lantern because</span><span class="wrule"></span></div>
+    <div class="full-rule"></div>
+    <div class="full-rule"></div>
+  </div>
+
+  <!-- 3. Cross-Class Clue Post (Matches B1 from Season 2 Handoff!) -->
+  <div class="post-box">
+    <div class="post-head">7. Cross-Class Clue Post (Send a Detective Question to 3A, 3B, 4A or 4B!)</div>
+    <div class="write-line" style="margin:5px 0">
+      <span>Hello Class</span><span class="wrule" style="max-width:18mm"></span>
+      <span>! We think</span><span class="wrule" style="max-width:34mm"></span>
+      <span>took the light.</span>
+    </div>
+    <div class="write-line" style="margin:5px 0">
+      <span>Can you tell us</span><span class="wrule"></span><span>?</span>
+    </div>
+  </div>
+
+  <!-- 4. Bring-To-Class Speaking Pass -->
+  <div class="speaking-pass">
+    <div class="pass-art">
+      <img src="../season2/art/o_great_lantern.webp" alt="The Great Golden Lantern">
+    </div>
+    <div class="pass-body">
+      <h3>Bring-To-Class Speaking Pass</h3>
+      <p>Bring this completed booklet to class! Read your Detective Theory aloud to earn <strong>+10 XP</strong>, cast your class vote on the Smart Board, and unlock <strong>Chapter 2: Inside the Top Room</strong>!</p>
+      <div class="speak-bubble">
+        Say in class: “I think ________ took the lantern because we found ________!”
+      </div>
+    </div>
+    <div class="stamp-circle">
+      <span>TEACHER STAMP</span>
+      <strong>CHAPTER 1</strong>
+      <span>CLUE SHARED</span>
+      <span style="color:var(--teal-d);margin-top:2px">+10 XP</span>
+    </div>
+  </div>
+
+  <footer class="pfoot">
+    <span>The Mystery of the Missing Light · Chapter 1 (Grade 4)</span>
+    <span>Page 4 of 4 · Keep your booklet safe for Chapter 2!</span>
+  </footer>
+</section>
+
+</body>
+</html>

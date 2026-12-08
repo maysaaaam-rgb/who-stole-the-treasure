@@ -3,14 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Make-Up Mission 2 · Past Tense, "so" &amp; 4-Chunk Sentence Builders · Season 2</title>
+  <title>Make-Up Mission 2 · 🚂 Express Sentence Train &amp; Sky Bridge · Season 2</title>
   <link rel="icon" href="../favicon.ico">
-  <link rel="stylesheet" href="css/lesson.css?v=20261207m2b">
+  <link rel="stylesheet" href="css/lesson.css?v=20261209train">
 </head>
-<body class="storybook-mode">
-  <!-- Themed Pixar Storybook Backdrop (Ancient Egypt Street for G3 · Wonderland Sound Studio for G4) -->
+<body class="storybook-mode theme-railway">
+  <!-- Crisp Sky-Blue & Emerald Railway Backdrop -->
   <div class="storybook-bg" id="storybook-bg" aria-hidden="true"></div>
   <div class="storybook-vignette" aria-hidden="true"></div>
+  <div class="railway-clouds" aria-hidden="true">
+    <span class="r-cloud c1"></span>
+    <span class="r-cloud c2"></span>
+    <span class="r-cloud c3"></span>
+  </div>
 
   <!-- Floating Paul-Fey Top Classroom HUD (Unified 2px Stroke SVG Icons, Zero Emoji Chrome) -->
   <header class="hud-top">
@@ -73,7 +78,7 @@
       <svg class="ic" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
       <span>Back</span>
     </button>
-    <div class="stop-pill" id="stop-caption">Block 1 of 7 · Question Words Sprint</div>
+    <div class="stop-pill" id="stop-caption">Block 1 of 7 · Time-Detective Speaking Hook</div>
     <button class="ui-btn ui-btn-gold ui-btn-sm" id="btn-next">
       <span>Next Block</span>
       <svg class="ic" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
@@ -91,8 +96,21 @@
     </aside>
   </div>
 
-  <script src="js/audio.js?v=20261207m2b"></script>
-  <script src="js/data.js?v=20261207m2b"></script>
-  <script src="js/app.js?v=20261207m2b"></script>
+  <!-- Optional Story Clip Video Modal (Opens ONLY on teacher click — zero autoplay!) -->
+  <div class="video-modal-backdrop" id="video-modal-backdrop" aria-hidden="true">
+    <div class="video-modal-card" role="dialog" aria-modal="true" aria-labelledby="video-modal-title">
+      <div class="video-modal-head">
+        <h3 id="video-modal-title">🎬 Season 2 · Lantern Island Story Clip</h3>
+        <button type="button" class="ui-btn ui-btn-coral ui-btn-sm" id="close-video-modal">✕ Close Clip</button>
+      </div>
+      <div class="video-modal-body">
+        <video id="story-clip-video" controls playsinline preload="none"></video>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js?v=20261209train"></script>
+  <script src="js/data.js?v=20261209train"></script>
+  <script src="js/app.js?v=20261209train"></script>
 </body>
 </html>

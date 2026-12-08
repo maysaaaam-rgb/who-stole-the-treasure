@@ -17,7 +17,7 @@
 (function (root) {
   'use strict';
 
-  var FRAME_V = '20261207r';
+  var FRAME_V = '20261208p1';
   var WHY = [
     { k: 'speaking', e: '🗣️', t: 'Speaking' }, { k: 'listening', e: '👂', t: 'Listening' },
     { k: 'reading', e: '📖', t: 'Reading' }, { k: 'writing', e: '✏️', t: 'Writing' },
@@ -227,7 +227,9 @@
     frame.id = 'pn-home3d-frame';
     frame.className = 'pn-home3d-frame';
     frame.title = 'Class Island · English Adventure Academy';
-    frame.setAttribute('allow', 'autoplay; fullscreen; microphone');
+    frame.setAttribute('allow', 'fullscreen; autoplay; microphone');
+    frame.setAttribute('allowfullscreen', '');
+    frame.allowFullscreen = true;
     frame.addEventListener('load', dockIsland);
     frame.src = frameSrc();
     layer.appendChild(frame);
@@ -603,11 +605,33 @@
   }
 
   /* ───────────────────────── boot ───────────────────────── */
+  function notifyIslandFsState() {
+    try {
+      var cw = frameWin();
+      if (cw) cw.postMessage({ type: 'eaa:fullscreen-state', active: !!(document.fullscreenElement || document.webkitFullscreenElement) }, '*');
+    } catch (e) { /* ignore */ }
+  }
+  document.addEventListener('fullscreenchange', notifyIslandFsState);
+  document.addEventListener('webkitfullscreenchange', notifyIslandFsState);
+
   root.addEventListener('message', function (ev) {
     var d = ev && ev.data;
     if (!d || typeof d !== 'object') return;
     if (d.type === 'eaa:islandOverlay' && document.body) {
       document.body.classList.toggle('eaa-island-ov', !!d.open && mode === 'island');
+    } else if (d.type === 'eaa:request-fullscreen') {
+      try {
+        var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        var wantExit = d.action === 'exit';
+        if (isFs || wantExit) {
+          var ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (isFs && ex) { var p2 = ex.call(document); if (p2 && p2.catch) p2.catch(function () {}); }
+        } else {
+          var target = layer || document.documentElement;
+          var req = target && (target.requestFullscreen || target.webkitRequestFullscreen);
+          if (req) { var p = req.call(target); if (p && p.catch) p.catch(function () {}); }
+        }
+      } catch (e) { /* ignore */ }
     }
   });
 

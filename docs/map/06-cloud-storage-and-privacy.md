@@ -57,7 +57,7 @@
 
 ---
 
-## 3. Browser `localStorage` & `sessionStorage` Keys (29 keys)
+## 3. Browser `localStorage` & `sessionStorage` Keys (30 keys)
 
 | Storage Key | Used In |
 | :--- | :--- |
@@ -70,6 +70,7 @@
 | `eaa_bk_restored` | [daily-backup.js](file:///C:/Users/maysa/Desktop/DV/js/daily-backup.js) |
 | `eaa_board_absent_` | [class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js), [sleepy-monster.js](file:///C:/Users/maysa/Desktop/DV/js/sleepy-monster.js) |
 | `eaa_board_view` | [board-scenes.js](file:///C:/Users/maysa/Desktop/DV/js/board-scenes.js) |
+| `eaa_cb_rail` | [class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) |
 | `eaa_device_trust_v2` | [supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js) |
 | `eaa_gm_v2` | [class-mode.js](file:///C:/Users/maysa/Desktop/DV/js/class-mode.js) |
 | `eaa_island_weak_v1` | [island-apply.js](file:///C:/Users/maysa/Desktop/DV/js/island-apply.js), [parent-report.js](file:///C:/Users/maysa/Desktop/DV/js/parent-report.js) |
@@ -118,7 +119,7 @@
 | `.gitignore` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
 | `.nojekyll` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
 | `404.html` | HTML Entry Page | ✅ | — | — | **LIVE** | Tracked & safe |
-| `adventure-engine/` | Lesson / Game Module | ✅ | — | ✅ | **LIVE** | Tracked & safe |
+| `adventure-engine/` | Lesson / Game Module | ✅ | — | ✅ | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `advice/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `AGENTS.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
 | `all-about-me/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -146,7 +147,7 @@
 | `css/` | Platform Infrastructure | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `detectives/` | Lesson / Game Module | ✅ | — | ✅ | **LIVE** | Tracked & safe |
 | `dino-arena/` | Lesson / Game Module | ✅ | ✅ | ✅ | **LIVE** | Tracked & safe |
-| `dino-dig/` | Lesson / Game Module | ✅ | ✅ | ✅ | **LIVE** | Tracked & safe |
+| `dino-dig/` | Lesson / Game Module | ✅ | ✅ | ✅ | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `dino-expedition/` | Lesson / Game Module | ✅ | ✅ | ✅ | **LIVE** | Tracked & safe |
 | `directory.html` | HTML Entry Page | ✅ | — | — | **LIVE** | Tracked & safe |
 | `docs/` | Platform Infrastructure | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
@@ -191,7 +192,7 @@
 | `monster day/` | Lesson / Game Module | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Required local mirror clone (`monster day/.../NH`) — gitignored, never push |
 | `monster-day/` | Lesson / Game Module | ✅ | ✅ | ✅ | **LIVE** | Tracked & safe |
 | `monster-evolution/` | Lesson / Game Module | ✅ | ✅ | ✅ | **LIVE** | Tracked & safe |
-| `monster-lab/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
+| `monster-lab/` | Lesson / Game Module | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `monster-lab-3d/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `monster-studio/` | Core App / World | ✅ | — | — | **LIVE** | Tracked & safe |
 | `monster-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
@@ -234,13 +235,13 @@
 | `season2/` | Lesson / Game Module | ✅ | ✅ | ✅ | **LIVE** | Tracked & safe |
 | `season2-lesson1-rescue/` | Lesson / Game Module | ✅ | ✅ | ✅ | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `season2-lesson2-adventure/` | Lesson / Game Module | ✅ | ✅ | ✅ | **LIVE** | Tracked & safe |
-| `season2-makeup1-words/` | Lesson / Game Module | ✅ | ✅ | ✅ | **LIVE** | Tracked & safe |
-| `season2-makeup2-sentences/` | Lesson / Game Module | ✅ | ✅ | ✅ | **LIVE** | Tracked & safe |
-| `season2-makeup3-stories/` | Lesson / Game Module | ✅ | ✅ | ✅ | **LIVE** | Tracked & safe |
+| `season2-makeup1-words/` | Lesson / Game Module | ✅ | ✅ | ✅ | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `season2-makeup2-sentences/` | Lesson / Game Module | ✅ | ✅ | ✅ | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `season2-makeup3-stories/` | Lesson / Game Module | ✅ | ✅ | ✅ | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `season2-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `simon-says/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `SITE_MAP.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
-| `site-map/` | Platform Infrastructure | ✅ | — | ✅ | **LIVE** | Tracked & safe |
+| `SITE_MAP.md` | Documentation / Rule | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `site-map/` | Platform Infrastructure | ✅ | — | ✅ | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `small-inventor/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `smart-board/` | Core App / World | ✅ | ✅ | ✅ | **LIVE** | Tracked & safe |
 | `smart-farm/` | Lesson / Game Module | ✅ | — | ✅ | **LIVE** | Tracked & safe |
@@ -311,4 +312,4 @@
 | `wonderland-story/` | Lesson / Game Module | ✅ | — | ✅ | **LIVE** | Tracked & safe |
 | `wonderland-time-machine/` | Lesson / Game Module | ✅ | — | ✅ | **LIVE** | Tracked & safe |
 | `yesterday-detectives/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
-| `young-inventor/` | Lesson / Game Module | ✅ | — | ✅ | **LIVE** | Tracked & safe |
+| `young-inventor/` | Lesson / Game Module | ✅ | — | ✅ | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |

@@ -1944,7 +1944,7 @@
   function readGoal() {
     drainGamesInboxToStore();
     var demoBonus = readTodayBridgeBonus();
-    goal = { got: Math.min(300, 165 + demoBonus), target: 300, demo: true };
+    goal = { got: Math.min(600, 165 + demoBonus), target: 600, daily: false, prize: 'Terrace Lesson!', demo: true };
     try {
       var unlocked = sessionStorage.getItem('eaa_auth_unlocked') === 'true';
       var st = JSON.parse(localStorage.getItem('eaa_master_school_v6') || 'null');
@@ -1953,22 +1953,24 @@
       var list = st.classes.filter(function (c) { return c && !c.archived && !/sync/i.test(c.id) && c.grade !== 'System'; });
       var cls = list.filter(function (c) { return c.id === prefs.classId; })[0] || list[0]; if (!cls) return goal;
       var g = null; try { g = JSON.parse(localStorage.getItem('eaa_board_goal_' + cls.id) || 'null'); } catch (e) {}
-      g = g && g.target ? g : { target: 300, daily: true };
+      g = g && g.target ? g : { target: 600, daily: false, prize: 'Terrace Lesson!' };
       var ids = {}; (st.students || []).forEach(function (s) { if (s && s.classId === cls.id) ids[s.id] = 1; });
-      var from = Math.max(g.daily !== false ? new Date().setHours(0, 0, 0, 0) : (g.since || 0), Number(g.resetAt) || 0), sum = 0;
+      var weekStart = (function () { var d = new Date(); d.setHours(0, 0, 0, 0); var day = d.getDay(); d.setDate(d.getDate() - (day === 0 ? 6 : day - 1)); return d.getTime(); })();
+      var from = Math.max(g.daily === true ? new Date().setHours(0, 0, 0, 0) : (Number(g.since) || weekStart), Number(g.resetAt) || 0), sum = 0;
       (st.xpTransactions || []).forEach(function (t) { if (ids[t.studentId] && t.status !== 'voided' && t.status !== 'reverted') { var ts = new Date(t.timestamp).getTime(), a = Number(t.amount) || 0; if (ts >= from && a > 0) sum += a; } });
-      goal = { got: sum, target: g.target, cls: cls.name || cls.id, demo: false };
+      goal = { got: sum, target: g.target, daily: g.daily === true, prize: g.prize || (g.daily === true ? 'Today’s goal' : 'Weekly Target'), cls: cls.name || cls.id, demo: false };
     } catch (e) { /* demo */ }
     return goal;
   }
   var goalEl = null, goalPctLive = 0.55, balloonBonusLive = 0;
   function updateGoalUI(animate) {
     readGoal();
-    var effGot = Math.min(goal.target || 300, (goal.got || 0) + balloonBonusLive);
+    var effGot = Math.min(goal.target || 600, (goal.got || 0) + balloonBonusLive);
     var pct = clamp(goal.target ? effGot / goal.target : 0, 0, 1);
     goalPctLive = pct;
     if (goalEl) {
-      goalEl.innerHTML = '<span>🎈 ' + (goal.demo ? 'Class goal' : 'Today’s goal') + '</span><div class="bar"><i style="width:' + Math.round(pct * 100) + '%"></i></div><b>' + effGot + ' / ' + goal.target + '</b>';
+      var lbl = goal.demo ? 'Weekly Target' : (goal.daily ? 'Today’s goal' : (goal.prize || 'Weekly Target'));
+      goalEl.innerHTML = '<span>☀️ ' + lbl + '</span><div class="bar"><i style="width:' + Math.round(pct * 100) + '%"></i></div><b>' + effGot + ' / ' + goal.target + ' XP</b>';
     }
     buildBridge(pct, !!animate);
   }

@@ -48,7 +48,7 @@
         '  <div class="ln-plaza-tabs" role="tablist">',
         '    <button type="button" class="ln-tab-btn" data-pz="homework">📋 Homework</button>',
         '    <button type="button" class="ln-tab-btn" data-pz="wall">🧱 Class Wall</button>',
-        '    <button type="button" class="ln-tab-btn" data-pz="scoreboard">🏆 Scoreboard</button>',
+        '    <button type="button" class="ln-tab-btn" data-pz="scoreboard">🏆 Season 2 Cup</button>',
         '    <button type="button" class="ln-tab-btn" data-pz="shop">🛍️ Shop &amp; Booth</button>',
         '    <button type="button" class="ln-tab-btn" data-pz="sports">⚽ Sports Gate</button>',
         '  </div>',
@@ -208,21 +208,25 @@
     function renderScoreboard(body) {
       var sb = data ? data.getScoreboard() : null;
       if (!sb) return;
+      var s2 = (data && typeof data.getSeason2Status === 'function') ? data.getSeason2Status(opts.team) : null;
       var subTab = 'teams';
       function paint() {
-        var medals = ['🥇', '🥈', '🥉'];
+        var medals = ['🥇', '🥈', '🥉', '⭐'];
         var rowsHtml = '';
         if (subTab === 'teams') {
-          var maxT = Math.max.apply(null, sb.teams.map(function (t) { return t.points; })) || 100;
-          rowsHtml = sb.teams.map(function (t, i) {
+          var sortedTeams = sb.teams.slice().sort(function (a, b) { return b.points - a.points; });
+          var maxT = Math.max.apply(null, sortedTeams.map(function (t) { return t.points; })) || 100;
+          rowsHtml = sortedTeams.map(function (t, i) {
             var pct = Math.round((t.points / maxT) * 100);
-            return '<div class="ln-sb-row"><span class="ln-sb-rank">' + (medals[i] || '⭐') + '</span>' +
-              '<div class="ln-sb-bar-wrap"><div class="ln-sb-label"><strong>' + t.name + '</strong><span>' + t.points + ' pts</span></div>' +
+            var isMine = s2 && t.team === s2.myTeam;
+            return '<div class="ln-sb-row' + (isMine ? ' my-squad' : '') + '"><span class="ln-sb-rank">' + (medals[i] || '⭐') + '</span>' +
+              '<div class="ln-sb-bar-wrap"><div class="ln-sb-label"><strong>' + (t.icon ? (t.icon + ' ') : '') + t.name + (isMine ? ' <span class="ln-sb-you-tag">YOU</span>' : '') + '</strong><span>' + t.points + ' pts</span></div>' +
               '<div class="ln-sb-track"><div class="ln-sb-fill team-' + t.team + '" style="width:' + pct + '%"></div></div></div></div>';
           }).join('');
         } else if (subTab === 'classes') {
-          var maxC = Math.max.apply(null, sb.classes.map(function (c) { return c.points; })) || 200;
-          rowsHtml = sb.classes.map(function (c, i) {
+          var sortedClasses = sb.classes.slice().sort(function (a, b) { return b.points - a.points; });
+          var maxC = Math.max.apply(null, sortedClasses.map(function (c) { return c.points; })) || 200;
+          rowsHtml = sortedClasses.map(function (c, i) {
             var pct = Math.round((c.points / maxC) * 100);
             return '<div class="ln-sb-row"><span class="ln-sb-rank">' + (medals[i] || '⭐') + '</span>' +
               '<div class="ln-sb-bar-wrap"><div class="ln-sb-label"><strong>' + c.name + '</strong><span>' + c.points + ' pts</span></div>' +
@@ -241,9 +245,28 @@
           }).join('');
         }
 
+        var bannerHtml = s2 ? [
+          '<div class="ln-s2-banner">',
+          '  <div class="ln-s2-banner-top">',
+          '    <span class="ln-s2-title">🏆 ' + s2.name + '</span>',
+          '    <span class="ln-s2-week">Week ' + s2.weekNum + ' / ' + s2.totalWeeks + '</span>',
+          '  </div>',
+          '  <div class="ln-s2-goal-row">',
+          '    <span>Weekly Lantern Goal: <strong>' + s2.weeklyEarned + ' / ' + s2.weeklyGoal + ' pts</strong></span>',
+          '    <span>' + s2.weeklyPct + '%</span>',
+          '  </div>',
+          '  <div class="ln-s2-track"><div class="ln-s2-fill" style="width:' + s2.weeklyPct + '%"></div></div>',
+          '  <div class="ln-s2-meta">',
+          '    <span>🔥 Light lanterns in a row for <strong>x2 / x3</strong> Squad Bonus!</span>',
+          (s2.sessionPoints > 0 ? '    <span class="ln-s2-session">+' + s2.sessionPoints + ' pts today!</span>' : ''),
+          '  </div>',
+          '</div>'
+        ].join('') : '';
+
         body.innerHTML = [
+          bannerHtml,
           '<div class="ln-sb-subtabs">',
-          '  <button type="button" class="ln-chip-btn' + (subTab === 'teams' ? ' active' : '') + '" data-sb="teams">Teams</button>',
+          '  <button type="button" class="ln-chip-btn' + (subTab === 'teams' ? ' active' : '') + '" data-sb="teams">4 Squads</button>',
           '  <button type="button" class="ln-chip-btn' + (subTab === 'classes' ? ' active' : '') + '" data-sb="classes">Classes</button>',
           '  <button type="button" class="ln-chip-btn' + (subTab === 'pupils' ? ' active' : '') + '" data-sb="pupils">Top 5</button>',
           '  <button type="button" class="ln-chip-btn' + (subTab === 'improved' ? ' active' : '') + '" data-sb="improved">Most Improved</button>',
