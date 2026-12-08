@@ -1272,8 +1272,8 @@
       '.cs-avcard-act.buy{background:#f59e0b;border-color:#fbbf24;border-bottom-color:#b45309;color:#111827}' +
       '.cs-avcard-act.short{background:#1e293b;border-color:#334155;border-bottom-color:#0f172a;color:#94a3b8}' +
       '.cs-avcard-act:active:not([disabled]){transform:translateY(4px);border-bottom-width:1px}' +
-      '.cs-rar{position:absolute;top:7px;left:7px;z-index:2;font-size:.64rem;font-weight:900;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--rc) 32%,#0b1222);color:#fff;border:1px solid var(--rc)}' +
-      '.cs-free-tag{position:absolute;top:7px;right:7px;z-index:2;font-size:.62rem;font-weight:900;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,.22);color:#6ee7b7;border:1px solid rgba(52,211,153,.55)}' +
+      '.cs-rar{position:absolute;top:7px;left:5px;z-index:2;font-size:.55rem;font-weight:900;padding:2px 5px;border-radius:999px;max-width:41%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:color-mix(in srgb,var(--rc) 32%,#0b1222);color:#fff;border:1px solid var(--rc)}' +
+      '.cs-free-tag{position:absolute;top:7px;right:5px;z-index:2;font-size:.55rem;font-weight:900;padding:2px 5px;border-radius:999px;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(16,185,129,.22);color:#6ee7b7;border:1px solid rgba(52,211,153,.55)}' +
       /* Boxes, Prizes & Folded History */
       '.cs-prize-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}' +
       '.cs-prize-card{background:rgba(15,23,42,.85);backdrop-filter:blur(14px);border:1.5px solid #26324a;border-bottom:5px solid #0f172a;border-radius:18px;padding:14px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;color:#e5edff;box-shadow:0 4px 18px rgba(0,0,0,.35)}' +
@@ -1304,8 +1304,8 @@
       '.cs-hero-banner{background:linear-gradient(135deg,#fff8ec 0%,#fef3c7 55%,#fde68a 100%);border:3px solid #c99a3b;border-bottom:6px solid #9a6d1c;border-radius:22px;padding:14px 18px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#2b1d40}' +
       '.cs-hero-banner h3{margin:0 0 3px;font:900 1.12rem/1.15 Fraunces,Georgia,serif;color:#2b1d40}' +
       '.cs-hero-banner p{margin:0;font-size:.82rem;font-weight:700;color:#5a4a73}' +
-      '.cs-new-tag{position:absolute;top:7px;right:7px;z-index:2;font-size:.62rem;font-weight:900;padding:2px 8px;border-radius:999px;background:#ff5fa2;color:#fff;border:1.5px solid #be185d;box-shadow:0 2px 6px rgba(190,24,93,.25)}' +
-      '.cs-ch-tag{position:absolute;top:7px;right:7px;z-index:2;font-size:.62rem;font-weight:900;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;border:1.5px solid #d97706}' +
+      '.cs-new-tag{position:absolute;top:7px;right:5px;z-index:2;font-size:.55rem;font-weight:900;padding:2px 5px;border-radius:999px;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#ff5fa2;color:#fff;border:1.5px solid #be185d;box-shadow:0 2px 6px rgba(190,24,93,.25)}' +
+      '.cs-ch-tag{position:absolute;top:7px;right:5px;z-index:2;font-size:.55rem;font-weight:900;padding:2px 5px;border-radius:999px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#fef3c7;color:#92400e;border:1.5px solid #d97706}' +
       '.cs-avcard-act.chlock{background:#fef3c7;border-color:#f59e0b;border-bottom-color:#b45309;color:#78350f}' +
       '.cs-ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px;margin-bottom:16px}' +
       '.cs-ch-card{background:#fffdf8;border:3px solid var(--cc,#c99a3b);border-bottom:6px solid color-mix(in srgb,var(--cc,#c99a3b) 72%,#1e1b4b);border-radius:20px;padding:14px;color:#2b1d40;display:flex;flex-direction:column;justify-content:space-between;gap:8px;box-shadow:0 6px 16px rgba(43,29,64,.08)}' +
@@ -1869,9 +1869,9 @@
         var pct = Math.min(100, Math.round(f.raised / f.goal * 100)), full = f.raised >= f.goal;
         var donors = Object.keys(f.donors || {}).map(function (id) { return { id: id, n: f.donors[id] }; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 5);
         out += card('<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">' +
-          '<div style="flex:1;min-width:220px;"><div style="font-weight:900;font-size:1.08rem;color:#fde047;">' + (full ? '🎊 ' : '🎉 ') + 'Class Party Goal: ' + esc(f.name) + '</div>' +
-          '<div style="margin:8px 0;background:#0b1222;border-radius:999px;height:18px;overflow:hidden;border:1.5px solid #334155;"><div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#10b981,#f59e0b,#f43f5e);transition:width .4s;"></div></div>' +
-          '<div style="font-size:.82rem;font-weight:800;color:#e5edff;">' + f.raised + ' / ' + f.goal + ' coins (' + pct + '%)' + (donors.length ? ' · Top helpers: ' + donors.map(function (dn) { return esc(studentName(dn.id).split(' ')[0]) + ' (' + dn.n + ')'; }).join(', ') : '') + '</div></div>' +
+          '<div style="flex:1;min-width:220px;"><div style="font-weight:900;font-size:1.08rem;color:#3b2a1a;">' + (full ? '🎊 ' : '🎉 ') + 'Class Party Goal: ' + esc(f.name) + '</div>' +
+          '<div style="margin:8px 0;background:#f3e2c0;border-radius:999px;height:18px;overflow:hidden;border:1.5px solid #c99a3b;"><div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#10b981,#f59e0b,#f43f5e);transition:width .4s;"></div></div>' +
+          '<div style="font-size:.82rem;font-weight:800;color:#7a6248;">' + f.raised + ' / ' + f.goal + ' coins (' + pct + '%)' + (donors.length ? ' · Top helpers: ' + donors.map(function (dn) { return esc(studentName(dn.id).split(' ')[0]) + ' (' + dn.n + ')'; }).join(', ') : '') + '</div></div>' +
           (full ? '<span class="cs-coin-pill" style="font-size:.9rem;padding:6px 14px;">🎊 GOAL REACHED!</span>'
             : '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + [5, 10, 25].map(function (n) { return btn('Donate ' + n + ' 🪙', 'ClassroomStore.ui.donate(' + n + ')', 'ok', bal < n); }).join('') + '</div>') +
         '</div>');
@@ -2417,9 +2417,9 @@
       '<div style="padding:0 16px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px;">' +
       students.map(function (s) {
         var ok = P.hasHead ? P.hasHead(s.id) : true;
-        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;border-radius:12px;background:#0b1222;border:1px solid ' + (ok ? '#1e293b' : '#f59e0b') + ';">' +
-          '<div style="min-width:0;"><div style="font-weight:800;font-size:.8rem;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + firstName(s) + '</div>' +
-          '<div style="font-size:.68rem;color:' + (ok ? '#4ade80' : '#fbbf24') + ';">' + (ok ? '✓ Custom face' : '⚠ Demo face') + '</div></div>' +
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:12px;background:#fffdf6;border:2px solid ' + (ok ? '#dcc596' : '#f59e0b') + ';">' +
+          '<div style="min-width:0;"><div style="font-weight:800;font-size:.82rem;color:#3b2a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + firstName(s) + '</div>' +
+          '<div style="font-size:.7rem;font-weight:700;color:' + (ok ? '#15803d' : '#b45309') + ';">' + (ok ? '✓ Custom face' : '⚠ Demo face') + '</div></div>' +
           '<label class="cs-3d-btn ghost" style="padding:5px 9px;font-size:.72rem;cursor:pointer;">📷<input type="file" accept="image/*" style="display:none;" onchange="if(window.PupilAvatars&&PupilAvatars._head)PupilAvatars._head(\'' + esc(s.id) + '\',this)"></label></div>';
       }).join('') + '</div></details>';
 

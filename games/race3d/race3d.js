@@ -583,7 +583,8 @@
       } else if (mode === 'boost') {
         setPhase('boost');
         camFor('question', r0); K.cam.snap();
-        promptTurboBoost(r0, function () {});
+        showTrackEventBadge({ label: '🚀 Rocket Pad! (+extra burst!)', color: '#4f9dff' }, 99);
+        promptTurboBoost(r0, function () {}, { noAuto: true });
       } else if (mode === 'sprint') {
         setPhase('run');
         updateTurnUI(0, '🔥 SUPER TURBO BOOST!');
@@ -639,6 +640,8 @@
       runDist: 0,
       speed: 0,
       boostTimer: 0,
+      spinTimer: 0,
+      wobbleTimer: 0,
       onDone: null,
       onCross: null,
       pace: 0.91 + (i % 4) * 0.055,
@@ -678,7 +681,18 @@
         holder.position.x = r.x;
         // Real Blender skeletal animation drives the stride — grounded cleanly on track top y = 0.12!
         holder.position.y = .12;
-        holder.rotation.z = 0;
+        if (r.spinTimer > 0) {
+          r.spinTimer = Math.max(0, r.spinTimer - dt);
+          holder.rotation.y += dt * 14;
+          holder.rotation.z = Math.sin(t * 18) * 0.22;
+        } else if (r.wobbleTimer > 0) {
+          r.wobbleTimer = Math.max(0, r.wobbleTimer - dt);
+          holder.rotation.y = 0;
+          holder.rotation.z = Math.sin(t * 20) * 0.24;
+        } else {
+          holder.rotation.y = 0;
+          holder.rotation.z = 0;
+        }
         r.strideStep += dt * (r.isBoost ? 5.6 : 4.2);
         if (r.strideStep >= 1) {
           r.strideStep -= 1;
@@ -702,7 +716,10 @@
         }
         if (r.runDist <= 0) {
           holder.position.y = .12;
+          holder.rotation.y = 0;
           holder.rotation.z = 0;
+          r.spinTimer = 0;
+          r.wobbleTimer = 0;
           kid.speed = 1;
           r.setState(r.finished ? 'cheer' : 'idle');
           var done = r.onDone;
@@ -915,7 +932,7 @@
       onAnswer: function (ok) {
         if (ok) {
           K.sfx('correct');
-          promptTurboBoost(r, function (isSuper) { correct(r, isSuper); });
+          promptTurboBoost(r, function (tier) { correct(r, tier); });
         } else {
           wrong(r);
         }
@@ -923,37 +940,65 @@
     });
   }
 
-  // Interactive 1-Tap Turbo Boost Timing Bar!
-  function promptTurboBoost(r, onDone) {
+  // Mystery Track Events (~30% of turns): Rocket Pad, Banana Peel, or Tailwind!
+  function rollTrackEvent() {
+    if (Math.random() >= 0.30) return null;
+    var r = Math.random();
+    if (r < 0.35) return { id: 'rocket', mult: 1.45, label: '🚀 Rocket Pad! (+extra burst!)', color: '#4f9dff' };
+    if (r < 0.70) return { id: 'banana', mult: 0.55, label: '🍌 Banana Peel! (spin & shorter dash!)', color: '#d98218' };
+    return { id: 'tailwind', mult: 1.25, label: '💨 Tailwind! (+speed surge!)', color: '#2fc58a' };
+  }
+
+  function showTrackEventBadge(ev, dur) {
+    if (!ev) return;
+    document.querySelectorAll('.rc-event-badge').forEach(function (el) { el.remove(); });
+    var badge = K.ui.add(K.el('div', 'rc-event-badge', ev.label));
+    badge.style.setProperty('--ec', ev.color || '#4f9dff');
+    if (dur < 50) {
+      K.after(dur || 2.2, function () { if (badge && badge.parentNode) badge.remove(); });
+    }
+  }
+
+  // Interactive 1-Tap Turbo Timing Bar (Stumble | Fast Dash | MEGA TURBO!)
+  function promptTurboBoost(r, onDone, opts) {
+    opts = opts || {};
     setPhase('boost');
-    updateTurnUI(activeIdx, '⚡ Hit the GOLD zone for SUPER TURBO!');
+    updateTurnUI(activeIdx, '🚀 Hit the GREEN zone for MEGA TURBO!');
     var bar = K.ui.add(K.el('div', 'rc-boost-bar'));
     bar.style.setProperty('--c', r.team.c);
     var left = K.el('div', 'rc-boost-left');
-    left.innerHTML = '<div>⚡ Tap in the GOLD zone for 🔥 SUPER TURBO!</div>' +
-      '<div class="rc-boost-track"><div class="rc-boost-sweet"></div><div class="rc-boost-needle"></div></div>';
+    left.innerHTML =
+      '<div class="rc-boost-lbl">⚡ Tap in the GREEN zone for 🚀 MEGA TURBO!</div>' +
+      '<div class="rc-boost-track"><div class="rc-boost-sweet"></div><div class="rc-boost-needle"></div></div>' +
+      '<div class="rc-boost-legend"><span class="z-bad">Stumble</span><span class="z-ok">Fast Dash</span><span class="z-max">🚀 MEGA TURBO!</span><span class="z-ok">Fast Dash</span><span class="z-bad">Stumble</span></div>';
     var needle = left.querySelector('.rc-boost-needle');
-    var btn = K.el('button', 'btn green', '⚡ BOOST!');
+    var btn = K.el('button', 'btn green', '🚀 BOOST!');
     bar.appendChild(left);
     bar.appendChild(btn);
 
     var done = false, t0 = K.now, pos = 0.5, mountedAt = performance.now();
+    var wallTimer = null, lastActAt = 0;
     bar.style.cursor = 'pointer';
     var fn = K.onFrame(function () {
-      pos = 0.5 + 0.46 * Math.sin((K.now - t0) * 4.4);
+      pos = 0.5 + 0.46 * Math.sin((K.now - t0) * 4.7);
       needle.style.left = (pos * 100).toFixed(1) + '%';
     });
 
     function trigger(fromAuto) {
       if (done) return;
-      if (!fromAuto && performance.now() - mountedAt < 140) return;
+      var now = performance.now();
+      if (!fromAuto && (now - mountedAt < 140 || now - lastActAt < 140)) return;
+      if (!fromAuto) lastActAt = now;
       done = true;
+      if (wallTimer) clearTimeout(wallTimer);
       K.offFrame(fn);
       removeEventListener('keydown', onKey);
       K.renderer.domElement.removeEventListener('pointerdown', onTap);
       bar.remove();
-      var isSuper = pos >= 0.40 && pos <= 0.64;
-      onDone(isSuper);
+      var tier = 'dash';
+      if (pos >= 0.41 && pos <= 0.59) tier = 'mega';
+      else if (pos < 0.24 || pos > 0.76) tier = 'stumble';
+      onDone(tier);
     }
     function onKey(e) {
       if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); trigger(false); }
@@ -963,18 +1008,26 @@
       trigger(false);
     }
 
+    // Single debounced pointerdown (zero smartboard double-fire)
     bar.addEventListener('pointerdown', function (ev) {
       ev.preventDefault();
       ev.stopPropagation();
       trigger(false);
     });
     btn.onclick = function (ev) {
-      if (ev) ev.stopPropagation();
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      if (ev && ev.detail !== 0) return;
       trigger(false);
     };
     addEventListener('keydown', onKey);
     K.renderer.domElement.addEventListener('pointerdown', onTap);
-    if (K.DEMO || (K.isAI && K.isAI(r.team))) K.after(.52 + Math.random() * .25, function () { trigger(true); });
+    if (!opts.noAuto) {
+      if (K.DEMO || (K.isAI && K.isAI(r.team))) {
+        K.after(.52 + Math.random() * .38, function () { trigger(true); });
+      } else {
+        wallTimer = setTimeout(function () { trigger(true); }, 8000);
+      }
+    }
   }
 
   function advanceRound() {
@@ -990,30 +1043,63 @@
     nextTurn();
   }
 
-  function correct(r, isSuper) {
+  function correct(r, tier) {
     setPhase('run');
+    var isMega = tier === 'mega' || tier === true;
+    var isStumble = tier === 'stumble';
+    var trackEv = rollTrackEvent();
+    var baseMult = isMega ? 1.55 : (isStumble ? 0.45 : 1.0);
+    var evMult = trackEv ? trackEv.mult : 1.0;
+    var boostMult = baseMult * evMult;
+
     r.score++;
     r.team.score = r.score;
     hud.refresh(activeIdx);
     hud.bump(activeIdx);
-    updateTurnUI(activeIdx, isSuper ? '🔥 SUPER TURBO BOOST! (+1.35×!)' : '⚡ TURBO SPRINT BOOST! (' + r.score + '/' + STEPS + ')');
-    camFor('follow', r);
-    crowdHype = isSuper ? 1.0 : .75;
-    if (GQC && GQC.Juice) {
-      GQC.Juice.squashStretch(r.holder, 1.24, 0.80, 1.24, 0.28);
-      GQC.Juice.spawnBurst(scene, r.holder.position.clone().add(V(0, .35, 0)), isSuper ? 'stars' : 'dust', 14);
-      GQC.Juice.popupScore(isSuper ? '🔥 SUPER TURBO!' : '⚡ BOOST!', r.holder.position.clone().add(V(0, 1.85, 0)), K.camera, r.team.c);
+
+    if (trackEv) {
+      showTrackEventBadge(trackEv, 2.2);
+      if (trackEv.id === 'banana') {
+        r.spinTimer = 0.85;
+        K.sfx('stumble');
+        K.fx.puff(r.holder.position.clone().add(V(0, .3, 0)), 10, { color: 0xffd84a, size: .4 });
+      } else {
+        K.sfx('whoosh');
+        K.fx.ring(r.holder.position.clone().add(V(0, .2, 0)), 0x4f9dff, 4.6);
+      }
     }
-    playRaceSfx('turbo');
-    K.fx.ring(r.holder.position.clone().add(V(0, .15, 0)), isSuper ? 0xffd84a : r.team.hex, isSuper ? 4.4 : 3.2);
-    if (isSuper) {
+    if (isStumble) {
+      r.wobbleTimer = 0.78;
+      K.sfx('stumble');
+      K.fx.puff(r.holder.position.clone().add(V(0, .25, 0)), 8, { color: 0xfff0e0, size: .35 });
+    }
+
+    var bannerTxt = isStumble ? '😅 WOBBLE STUMBLE! (short dash)' :
+      isMega ? '🚀 MEGA TURBO! (+1.55×!)' :
+      '⚡ FAST DASH! (' + r.score + '/' + STEPS + ')';
+    updateTurnUI(activeIdx, bannerTxt);
+    camFor('follow', r);
+    crowdHype = isMega ? 1.0 : (isStumble ? 0.35 : .75);
+
+    if (GQC && GQC.Juice) {
+      GQC.Juice.squashStretch(r.holder, isStumble ? 0.88 : 1.24, isStumble ? 1.14 : 0.80, 1.24, 0.28);
+      GQC.Juice.spawnBurst(scene, r.holder.position.clone().add(V(0, .35, 0)), isMega ? 'stars' : 'dust', 14);
+      GQC.Juice.popupScore(isStumble ? '😅 WOBBLE!' : (isMega ? '🚀 MEGA TURBO!' : '⚡ FAST DASH!'), r.holder.position.clone().add(V(0, 1.85, 0)), K.camera, r.team.c);
+    }
+    if (!isStumble) playRaceSfx('turbo');
+    K.fx.ring(r.holder.position.clone().add(V(0, .15, 0)), isMega ? 0x2fc58a : (isStumble ? 0xff5f6d : r.team.hex), isMega ? 4.6 : 3.0);
+
+    if (isStumble) {
+      K.ui.big('😅 WOBBLE STUMBLE!', .9, true);
+      K.say('Whoa! Wobble stumble!');
+    } else if (isMega) {
       if (GQC && GQC.Juice) GQC.Juice.shakeCamera(0.22, 0.28);
       else K.cam.shake(.24);
-      K.ui.big('🔥 SUPER TURBO!', .95, true);
-      K.say('Super turbo boost!');
-      K.fx.confetti(r.holder.position.clone().add(V(0, 1.4, 0)), 45);
+      K.ui.big('🚀 MEGA TURBO!', .95, true);
+      K.say('Mega turbo boost!');
+      K.fx.confetti(r.holder.position.clone().add(V(0, 1.4, 0)), 50);
     } else {
-      K.ui.big('⚡ TURBO BOOST!', .85, true);
+      K.ui.big('⚡ FAST DASH!', .85, true);
     }
 
     r.onCross = function () {
@@ -1048,15 +1134,17 @@
       if (Math.random() < dt * 5) K.sfx('step');
     });
 
-    var boostMult = isSuper ? 1.32 : 1.0;
-    var targetDist = r.score >= STEPS ? Math.max(STEP * boostMult + .1, TRACK - r.x + .4) : (STEP * boostMult + .05);
+    var targetDist = r.score >= STEPS && !isStumble && !(trackEv && trackEv.id === 'banana')
+      ? Math.max(STEP * boostMult + .1, TRACK - r.x + .4)
+      : Math.max(STEP * 0.32, STEP * boostMult + .05);
     r.sprint(targetDist, function () {
       if (game.phase === 'end') return;
       crowdHype = .15;
       updateLiveTrackUI(activeIdx);
       K.after(.45, advanceRound);
-    }, true);
-    if (isSuper) r.speed = 9.8;
+    }, !isStumble && !(trackEv && trackEv.id === 'banana'));
+    if (isMega || (trackEv && trackEv.id === 'rocket')) r.speed = 10.6;
+    else if (isStumble || (trackEv && trackEv.id === 'banana')) r.speed = 4.6;
   }
 
   function wrong(r) {

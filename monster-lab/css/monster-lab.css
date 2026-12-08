@@ -489,3 +489,109 @@ html, body {
   #right-panel h2 { width:100%; }
   .cp-section { min-width:140px; }
 }
+
+
+/* ============================================================================
+   SUNNY ADVENTURE PARK THEME UPGRADE (EAA Style Guide · Bright Smartboard 2D)
+   ============================================================================ */
+:root {
+  --bg-deep: #c8eaff;
+  --bg-panel: #fff8ec;
+  --bg-card: #ffffff;
+  --bg-hover: #eef6ff;
+  --border: #4f9dff;
+  --border-glow: #ff5fa2;
+  --gold: #ffb320;
+  --gold-dim: #cf8805;
+  --accent: #4f9dff;
+  --accent-dim: #2974d4;
+  --text-hi: #2b1d40;
+  --text-mid: #5b4772;
+  --text-lo: #7a6892;
+  --danger: #ff5fa2;
+  --success: #2fc58a;
+  --radius: 24px;
+  --radius-sm: 14px;
+  --shadow: 0 12px 28px rgba(43, 29, 64, 0.14);
+}
+
+html, body {
+  background: linear-gradient(180deg, #78c4ff 0%, #c8eaff 48%, #fff8ec 100%) !important;
+  color: #2b1d40 !important;
+}
+
+#lab-header,
+#showcase-panel,
+#right-panel,
+#lab-bottom,
+#dev-bar {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 4px solid #4f9dff !important;
+  border-radius: 24px !important;
+  box-shadow: 0 10px 24px rgba(43, 29, 64, 0.12), 0 5px 0 #d5e6fa !important;
+  color: #2b1d40 !important;
+}
+
+#lab-header {
+  border-color: #ff5fa2 !important;
+  box-shadow: 0 10px 24px rgba(43, 29, 64, 0.12), 0 5px 0 #ffd0e4 !important;
+}
+
+.lab-logo-text h1, #monster-name, #right-panel h2, #anim-preview h3 {
+  color: #2b1d40 !important;
+}
+.lab-logo-text p {
+  color: #5b4772 !important;
+  font-weight: 800 !important;
+}
+.lab-status-badge {
+  background: #fff8ec !important;
+  color: #2b1d40 !important;
+  border: 2px solid #2fc58a !important;
+  font-weight: 900 !important;
+}
+#monster-showcase {
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #e4f5ff 62%, #c6ebff 100%) !important;
+  border: 4px solid #ffb320 !important;
+  border-radius: 26px !important;
+}
+#monster-stage {
+  background: #ff5fa2 !important;
+  color: #ffffff !important;
+}
+#monster-xp-badge {
+  background: #ffb320 !important;
+  color: #2b1d40 !important;
+}
+
+.anim-btn,
+.dev-action-btn,
+#dev-toggle,
+.cp-btn,
+.cp-swatch {
+  background: #ffffff !important;
+  color: #2b1d40 !important;
+  border: 3px solid #4f9dff !important;
+  border-bottom: 5px solid #2974d4 !important;
+  border-radius: 16px !important;
+  font-weight: 900 !important;
+  transition: transform 140ms cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 140ms ease-out !important;
+  touch-action: manipulation;
+}
+.anim-btn:active,
+.dev-action-btn:active,
+#dev-toggle:active,
+.cp-btn:active {
+  transform: translateY(4px) scale(0.97) !important;
+}
+.anim-btn.active,
+.cp-btn.active {
+  background: #ff5fa2 !important;
+  color: #ffffff !important;
+  border-color: #d43879 !important;
+}
+#dev-state {
+  background: #fff8ec !important;
+  color: #2b1d40 !important;
+  border: 2px solid #eedcf2 !important;
+}

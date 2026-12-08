@@ -93,11 +93,20 @@
   ];
 
   var SCOREBOARD_DATA = {
+    season: {
+      name: 'Season 2 · Lantern Cup',
+      weekNum: 4,
+      totalWeeks: 8,
+      weeklyGoal: 120,
+      weeklyEarned: 86,
+      sessionPoints: 0,
+      bestStreak: 0
+    },
     teams: [
-      { name: 'Pink Team',   team: 'pink',   points: 86 },
-      { name: 'Yellow Team', team: 'yellow', points: 82 },
-      { name: 'Blue Team',   team: 'blue',   points: 78 },
-      { name: 'Green Team',  team: 'green',  points: 75 }
+      { name: 'Pink Squad · Emberwing',    shortName: 'Pink',   team: 'pink',   icon: '🔥', points: 86 },
+      { name: 'Yellow Squad · Sparktail',  shortName: 'Yellow', team: 'yellow', icon: '⚡', points: 82 },
+      { name: 'Blue Squad · Aquafind',     shortName: 'Blue',   team: 'blue',   icon: '💧', points: 78 },
+      { name: 'Green Squad · Florasprout', shortName: 'Green',  team: 'green',  icon: '🌿', points: 75 }
     ],
     classes: GRADE === 3
       ? [{ name: 'Class 3A', points: 168 }, { name: 'Class 3B', points: 162 }]
@@ -116,6 +125,58 @@
     ],
     myPlace: { name: 'You', place: 3, points: 13 }
   };
+
+  function getSeason2Status(myTeam) {
+    var teamKey = String(myTeam || Q.get('team') || 'yellow').toLowerCase();
+    var sorted = SCOREBOARD_DATA.teams.slice().sort(function (a, b) { return b.points - a.points; });
+    var myRank = 1;
+    var mySquad = sorted[0];
+    for (var i = 0; i < sorted.length; i++) {
+      if (sorted[i].team === teamKey) {
+        myRank = i + 1;
+        mySquad = sorted[i];
+        break;
+      }
+    }
+    var s = SCOREBOARD_DATA.season;
+    return {
+      name: s.name,
+      weekNum: s.weekNum,
+      totalWeeks: s.totalWeeks,
+      weeklyGoal: s.weeklyGoal,
+      weeklyEarned: s.weeklyEarned,
+      weeklyPct: Math.min(100, Math.round((s.weeklyEarned / Math.max(1, s.weeklyGoal)) * 100)),
+      sessionPoints: s.sessionPoints,
+      bestStreak: s.bestStreak,
+      myTeam: teamKey,
+      myRank: myRank,
+      mySquad: mySquad,
+      leader: sorted[0],
+      teams: sorted
+    };
+  }
+
+  function addSeasonPoints(pts, myTeam, streak) {
+    var add = Math.max(0, Number(pts) || 0);
+    if (!add) return getSeason2Status(myTeam);
+    var teamKey = String(myTeam || Q.get('team') || 'yellow').toLowerCase();
+    for (var i = 0; i < SCOREBOARD_DATA.teams.length; i++) {
+      if (SCOREBOARD_DATA.teams[i].team === teamKey) {
+        SCOREBOARD_DATA.teams[i].points += add;
+        break;
+      }
+    }
+    if (SCOREBOARD_DATA.classes.length) {
+      SCOREBOARD_DATA.classes[0].points += add;
+    }
+    SCOREBOARD_DATA.myPlace.points += add;
+    SCOREBOARD_DATA.season.weeklyEarned += add;
+    SCOREBOARD_DATA.season.sessionPoints += add;
+    if (streak && streak > SCOREBOARD_DATA.season.bestStreak) {
+      SCOREBOARD_DATA.season.bestStreak = streak;
+    }
+    return getSeason2Status(teamKey);
+  }
 
   function getCoins() {
     var st = hostStore(), w = hostWin();
@@ -260,6 +321,8 @@
     getWallPosts: getWallPosts,
     postSentence: postSentence,
     isChapterDone: isChapterDone,
+    getSeason2Status: getSeason2Status,
+    addSeasonPoints: addSeasonPoints,
     getEquipped: function () { return Object.assign({}, state.equipped); },
     setChapterDoneForDemo: function (n, v) { state.chDone[n] = !!v; persist(); }
   };

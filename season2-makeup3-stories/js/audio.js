@@ -47,6 +47,8 @@
     playChord([f, f * 1.25], 0.18, 'triangle');
   }
   function playBell() { playChord([1200, 1850, 2400], 0.9, 'sine'); }
+  function playReveal() { playChord([587.33, 739.99, 880.0, 1174.66], 0.42, 'triangle'); }
+  function playTick() { playChord([660, 880], 0.09, 'sine'); }
   function playApplause() {
     const c = ensureCtx();
     if (!c) return;
@@ -113,5 +115,5 @@
     return musicOn;
   }
 
-  window.LessonAudio = { playSuccess, playSoftFail, playTap, playTilePop, playBell, playApplause, playFanfare, speakClip, toggleMusic };
+  window.LessonAudio = { playSuccess, playSoftFail, playTap, playTilePop, playBell, playReveal, playTick, playApplause, playFanfare, speakClip, toggleMusic };
 })();

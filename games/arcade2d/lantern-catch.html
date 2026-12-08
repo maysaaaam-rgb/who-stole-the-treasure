@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>🏮 Lantern Word Catcher 2D · English Adventure Academy</title>
+  <link rel="icon" href="../../favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="arcade2d-core.css">
+  <style>
+    .lc-stage {
+      background: linear-gradient(180deg, #62bcff 0%, #a9e0ff 56%, #dff5ff 74%, #9be27a 75%, #5fb84e 100%);
+    }
+    /* Sunny decorative clouds & hills */
+    .lc-sun {
+      position: absolute;
+      top: 18px;
+      right: 34px;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 38%, #fffbe0 0%, #ffd84d 58%, #ffb320 100%);
+      box-shadow: 0 0 0 12px rgba(255, 224, 102, 0.28), 0 0 42px rgba(255, 195, 48, 0.55);
+      pointer-events: none;
+    }
+    .lc-cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      pointer-events: none;
+      box-shadow: 0 8px 16px rgba(79, 157, 255, 0.14);
+    }
+    .lc-cloud::before, .lc-cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .lc-cloud.c1 { width: 138px; height: 44px; top: 26px; left: 7%; }
+    .lc-cloud.c1::before { width: 58px; height: 58px; top: -24px; left: 22px; }
+    .lc-cloud.c1::after  { width: 46px; height: 46px; top: -16px; right: 20px; }
+    .lc-cloud.c2 { width: 118px; height: 38px; top: 72px; right: 18%; opacity: 0.85; }
+    .lc-cloud.c2::before { width: 50px; height: 50px; top: -20px; left: 18px; }
+    .lc-cloud.c2::after  { width: 38px; height: 38px; top: -12px; right: 16px; }
+
+    /* Prompt Banner */
+    .lc-prompt-bar {
+      position: relative;
+      z-index: 20;
+      margin: 14px auto 0;
+      width: min(860px, 92%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 22px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 5px solid var(--pink);
+      border-radius: 26px;
+      box-shadow: 0 12px 26px rgba(43, 29, 64, 0.16), 0 6px 0 var(--pink-d);
+    }
+    body.is-embed .lc-prompt-bar {
+      margin-top: 8px;
+      padding: 8px 16px;
+    }
+    .lc-clue-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .lc-clue-tag {
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pink-d);
+    }
+    .lc-clue-text {
+      font-size: clamp(1.35rem, 2.3vw, 2.05rem);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .lc-streak-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #fff4d6;
+      border: 3px solid var(--yellow);
+      color: #9a5b00;
+      font-weight: 900;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    /* Sky Field for Floating Lanterns */
+    .lc-sky-field {
+      position: absolute;
+      inset: 158px 18px 20px;
+      z-index: 15;
+    }
+    body.is-embed .lc-sky-field {
+      inset: 118px 12px 10px;
+    }
+    .lc-hill {
+      position: absolute;
+      bottom: -54px;
+      border-radius: 50% 50% 0 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .lc-hill.h1 { left: -8%; width: 52%; height: 220px; background: #8be068; }
+    .lc-hill.h2 { right: -6%; width: 56%; height: 240px; background: #72cf56; }
+    .lc-hill.h3 { left: 26%; width: 48%; height: 170px; background: #5fb84e; }
+
+    /* Glowing 3D Lantern Card */
+    .lc-lantern {
+      --lc-border: var(--yellow);
+      --lc-dark: var(--yellow-d);
+      position: absolute;
+      width: clamp(185px, 19vw, 248px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #ffffff;
+      border: 5px solid var(--lc-border);
+      border-bottom: 8px solid var(--lc-dark);
+      border-radius: 28px;
+      padding: 10px 10px 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 16px 32px rgba(43, 29, 64, 0.2), 0 0 26px rgba(255, 200, 70, 0.32);
+      transition: opacity 180ms ease-out, filter 180ms ease-out;
+      will-change: transform;
+    }
+    .lc-lantern::before {
+      content: "";
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 14px;
+      border-radius: 10px 10px 4px 4px;
+      background: var(--lc-dark);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.14);
+    }
+    .lc-lantern::after {
+      content: "✦";
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.25rem;
+      color: var(--yellow-d);
+      text-shadow: 0 2px 6px rgba(255, 179, 32, 0.6);
+      pointer-events: none;
+    }
+    .lc-lantern-art {
+      width: 100%;
+      height: clamp(118px, 17vh, 172px);
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 45%, #fffef8 0%, #fff3d1 65%, #ffe3a3 100%);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 8px;
+    }
+    .lc-lantern-art img {
+      width: 92%;
+      height: 92%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 10px rgba(43, 29, 64, 0.18));
+      pointer-events: none;
+    }
+    .lc-lantern-word {
+      margin-top: 8px;
+      font-size: clamp(1.25rem, 1.85vw, 1.65rem);
+      font-weight: 900;
+      color: var(--ink);
+      text-align: center;
+      line-height: 1.1;
+    }
+    .lc-lantern.dimmed {
+      opacity: 0.42;
+      filter: grayscale(0.35);
+    }
+    .lc-lantern.caught {
+      border-color: var(--green);
+      border-bottom-color: var(--green-d);
+      box-shadow: 0 0 0 6px rgba(47, 197, 138, 0.35), 0 18px 34px rgba(47, 197, 138, 0.35);
+    }
+
+    /* Golden Bonus Star */
+    .lc-bonus-star {
+      position: absolute;
+      top: 12px;
+      left: -90px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fff4a3, #ffb320);
+      border: 4px solid #ffffff;
+      border-bottom: 6px solid #cf8805;
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(255, 179, 32, 0.55);
+      touch-action: manipulation;
+    }
+    .lc-bonus-star.hidden {
+      display: none;
+    }
+
+    .lc-hint-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #fff4d6;
+      border: 2.5px solid var(--yellow);
+      color: #8a5200;
+      font-weight: 900;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="a2d-shell">
+    <!-- TOP HUD -->
+    <header class="a2d-hud">
+      <div class="a2d-brand">
+        <div class="a2d-brand-badge">🏮</div>
+        <div class="a2d-title-wrap">
+          <h1>Lantern Word Catcher</h1>
+          <small id="lc-subtitle">Grade 3 · Sunny Sky Arcade</small>
+        </div>
+      </div>
+
+      <div class="a2d-teams" id="lc-teams"></div>
+
+      <div class="a2d-controls">
+        <span class="a2d-round-pill" id="lc-round-pill">Round 1 / 8</span>
+        <button type="button" class="a2d-btn sm yellow" id="btn-grade">Grade 3</button>
+        <button type="button" class="a2d-btn sm lilac" id="btn-team-count">2 Teams</button>
+        <button type="button" class="a2d-btn sm white" id="btn-mute" title="Mute / Unmute">🔊</button>
+        <a href="../../index.html" class="a2d-btn sm pink a2d-hide-embed">🏠 Hub</a>
+      </div>
+    </header>
+
+    <!-- MAIN SUNNY SKY STAGE -->
+    <main class="a2d-stage lc-stage" id="lc-stage">
+      <div class="lc-sun"></div>
+      <div class="lc-cloud c1"></div>
+      <div class="lc-cloud c2"></div>
+      <div class="lc-hill h1"></div>
+      <div class="lc-hill h2"></div>
+      <div class="lc-hill h3"></div>
+
+      <!-- Clue Banner -->
+      <div class="lc-prompt-bar">
+        <div class="lc-clue-main">
+          <span class="lc-clue-tag" id="lc-clue-tag">✨ Tap the matching lantern!</span>
+          <div class="lc-clue-text" id="lc-clue-text">Loading clue...</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+          <button type="button" class="a2d-btn blue" id="btn-hear">🔊 Hear Clue</button>
+          <div class="lc-streak-badge" id="lc-streak">🔥 0x</div>
+        </div>
+      </div>
+
+      <!-- Floating Lantern Field -->
+      <div class="lc-sky-field" id="lc-sky-field">
+        <button type="button" class="lc-bonus-star hidden" id="lc-bonus-star">⭐ +25 BONUS!</button>
+      </div>
+    </main>
+
+    <!-- BOTTOM CHORAL SPEAKING DOCK -->
+    <footer class="a2d-dock">
+      <div class="a2d-choral-text" id="lc-choral">
+        <span>🗣️</span>
+        <span id="lc-choral-words">Catch the glowing lantern to unlock the class sentence!</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+        <span class="lc-hint-pill" id="lc-hint">Tap any glowing lantern!</span>
+        <button type="button" class="a2d-btn green" id="btn-next" disabled>Next Lantern ➜</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- VICTORY MODAL -->
+  <div class="a2d-victory" id="lc-victory">
+    <div class="a2d-victory-card">
+      <div style="font-size:3.4rem;">🏆🏮✨</div>
+      <h2 id="lc-win-title">Lantern Festival Champions!</h2>
+      <p style="font-size:1.1rem; font-weight:800; color:var(--ink-soft); margin:0;">Amazing teamwork! Every lantern lit up the sky!</p>
+      <div class="a2d-victory-scores" id="lc-win-scores"></div>
+      <button type="button" class="a2d-btn lg pink" id="btn-play-again">🔄 Play Again</button>
+    </div>
+  </div>
+
+  <script src="arcade2d-core.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const BANKS = {
+        3: [
+          { word: 'barter',   img: 'barter.webp',   clue: 'Trade goods without using money!', sentence: 'People used to barter food and cloth.' },
+          { word: 'coins',    img: 'coins.webp',    clue: 'Shiny round metal pieces used to pay!', sentence: 'We found three gold coins in the market.' },
+          { word: 'museum',   img: 'museum.webp',   clue: 'A building where we see old treasures!', sentence: 'Our class went to the history museum.' },
+          { word: 'harvest',  img: 'harvest.webp',  clue: 'Picking ripe crops from the farm!', sentence: 'Farmers celebrate a big autumn harvest.' },
+          { word: 'market',   img: 'market.webp',   clue: 'A busy place where people buy and sell!', sentence: 'We bought fresh apples at the market.' },
+          { word: 'painting', img: 'painting.webp', clue: 'A colourful picture made with a brush!', sentence: 'I saw an ancient painting on the wall.' },
+          { word: 'basket',   img: 'basket.webp',   clue: 'A woven container for carrying fruit!', sentence: 'She carried a heavy basket of bread.' },
+          { word: 'feast',    img: 'feast.webp',    clue: 'A huge happy meal for a special day!', sentence: 'The whole village enjoyed a royal feast.' },
+          { word: 'history',  img: 'history.webp',  clue: 'Stories and facts about the past!', sentence: 'We love learning about ancient history.' },
+          { word: 'trade',    img: 'trade.webp',    clue: 'Swap one thing for another thing!', sentence: 'Merchants came to trade spices and silk.' }
+        ],
+        4: [
+          { word: 'rabbit',   img: 'rabbit.webp',   clue: 'A fast furry animal with long ears!', sentence: 'Alice chased the white rabbit down the hole.' },
+          { word: 'mirror',   img: 'mirror.webp',   clue: 'Glass that shows your own face!', sentence: 'She looked into the magic mirror.' },
+          { word: 'melody',   img: 'melody.webp',   clue: 'A sweet tune that you can hum or sing!', sentence: 'The bird sang a cheerful morning melody.' },
+          { word: 'invent',   img: 'invent.webp',   clue: 'Create a brand-new machine or idea!', sentence: 'Young scientists love to invent helpful tools.' },
+          { word: 'rhythm',   img: 'rhythm.webp',   clue: 'The steady beat in a song!', sentence: 'Everyone clapped along to the drum rhythm.' },
+          { word: 'missing',  img: 'missing.webp',  clue: 'Lost — nobody can find it yet!', sentence: 'The golden crown was missing from the box!' },
+          { word: 'machine',  img: 'machine.webp',  clue: 'A clever device with moving parts!', sentence: 'The inventor built a flying machine.' },
+          { word: 'library',  img: 'library.webp',  clue: 'A quiet room full of storybooks!', sentence: 'We read mystery books in the library.' },
+          { word: 'valuable', img: 'valuable.webp', clue: 'Worth a lot of treasure or care!', sentence: 'That diamond ring is very valuable.' },
+          { word: 'problem',  img: 'problem.webp',  clue: 'A puzzle that needs a smart answer!', sentence: 'Our team worked together to solve the problem.' }
+        ]
+      };
+
+      const BORDER_COLORS = [
+        { c: '#ff5fa2', d: '#d43879' },
+        { c: '#4f9dff', d: '#2974d4' },
+        { c: '#ffb320', d: '#cf8805' },
+        { c: '#2fc58a', d: '#199665' }
+      ];
+
+      const teams = Arcade2D.createTeamManager(document.getElementById('lc-teams'), 'lantern-catch');
+      const skyField = document.getElementById('lc-sky-field');
+      const bonusStar = document.getElementById('lc-bonus-star');
+
+      let grade = Arcade2D.grade;
+      let rounds = [];
+      let roundIdx = 0;
+      let streak = 0;
+      let locked = false;
+      let lanternNodes = [];
+      let animId = null;
+      let starActive = false;
+      let starX = -100;
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function updateGradeUI() {
+        document.getElementById('btn-grade').textContent = 'Grade ' + grade;
+        document.getElementById('lc-subtitle').textContent =
+          (grade === 3 ? 'Grade 3 · Ancient Egypt & Trade' : 'Grade 4 · Wonderland & Mystery');
+      }
+
+      function startGame() {
+        updateGradeUI();
+        rounds = shuffle(BANKS[grade]).slice(0, 8);
+        roundIdx = 0;
+        streak = 0;
+        teams.reset();
+        document.getElementById('lc-victory').classList.remove('open');
+        document.getElementById('lc-streak').textContent = '🔥 0x';
+        loadRound();
+      }
+
+      function loadRound() {
+        locked = false;
+        const item = rounds[roundIdx];
+        document.getElementById('lc-round-pill').textContent = 'Round ' + (roundIdx + 1) + ' / ' + rounds.length;
+        document.getElementById('lc-clue-tag').textContent = '✨ ' + teams.teams[teams.state.activeIdx].name + ' Team Turn — Tap the matching lantern!';
+        document.getElementById('lc-clue-text').textContent = '“' + item.clue + '”';
+        document.getElementById('lc-choral-words').textContent = 'Catch the right lantern to read the class sentence together!';
+        document.getElementById('lc-hint').textContent = 'Listen carefully & tap!';
+        document.getElementById('btn-next').disabled = true;
+
+        // Clear previous lanterns
+        lanternNodes.forEach(n => n.el.remove());
+        lanternNodes = [];
+
+        // Pick 3 distractors + 1 target
+        const distractors = shuffle(BANKS[grade].filter(w => w.word !== item.word)).slice(0, 3);
+        const choices = shuffle([item, ...distractors]);
+
+        const fieldRect = skyField.getBoundingClientRect();
+        const fw = Math.max(fieldRect.width, 800);
+        const fh = Math.max(fieldRect.height, 320);
+
+        choices.forEach((choice, idx) => {
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'lc-lantern';
+          const col = BORDER_COLORS[idx % BORDER_COLORS.length];
+          el.style.setProperty('--lc-border', col.c);
+          el.style.setProperty('--lc-dark', col.d);
+          el.innerHTML =
+            '<div class="lc-lantern-art">' +
+              '<img src="../../exam-week/media/words/' + choice.img + '" alt="' + choice.word + '" decoding="async">' +
+            '</div>' +
+            '<div class="lc-lantern-word">' + choice.word + '</div>';
+
+          const slotW = fw / 4;
+          const baseX = slotW * idx + Math.max(8, (slotW - 220) / 2);
+          const baseY = (idx % 2 === 0 ? 22 : Math.min(72, Math.max(26, fh * 0.16)));
+
+          const node = {
+            el,
+            choice,
+            baseX,
+            baseY,
+            phase: idx * 1.45,
+            speed: 0.0018 + idx * 0.00025,
+            ampY: 14 + (idx % 2) * 6,
+            ampX: 12,
+            caught: false
+          };
+
+          el.addEventListener('pointerdown', (ev) => handleTap(node, ev));
+          skyField.appendChild(el);
+          lanternNodes.push(node);
+        });
+
+        // Occasionally launch golden bonus star
+        if (roundIdx === 2 || roundIdx === 5) {
+          starActive = true;
+          starX = -140;
+          bonusStar.classList.remove('hidden');
+        } else {
+          starActive = false;
+          bonusStar.classList.add('hidden');
+        }
+
+        if (!animId) animId = requestAnimationFrame(tick);
+      }
+
+      function tick(ts) {
+        lanternNodes.forEach((n) => {
+          if (n.caught) return;
+          const dx = Math.sin(ts * n.speed * 0.7 + n.phase) * n.ampX;
+          const dy = Math.cos(ts * n.speed + n.phase) * n.ampY;
+          const rot = Math.sin(ts * n.speed * 0.8 + n.phase) * 2.2;
+          n.el.style.transform = 'translate3d(' + (n.baseX + dx).toFixed(1) + 'px,' + (n.baseY + dy).toFixed(1) + 'px,0) rotate(' + rot.toFixed(2) + 'deg)';
+        });
+
+        if (starActive) {
+          starX += 2.6;
+          const sy = 14 + Math.sin(ts * 0.005) * 10;
+          bonusStar.style.transform = 'translate3d(' + starX.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
+          if (starX > skyField.clientWidth + 120) {
+            starActive = false;
+            bonusStar.classList.add('hidden');
+          }
+        }
+        animId = requestAnimationFrame(tick);
+      }
+
+      function handleTap(node, ev) {
+        if (locked) return;
+        const target = rounds[roundIdx];
+        const rect = node.el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+
+        if (node.choice.word === target.word) {
+          locked = true;
+          node.caught = true;
+          streak++;
+          const bonus = streak >= 3 ? 20 : 10;
+          node.el.classList.add('caught', 'a2d-pop');
+          Arcade2D.Audio.playCorrect(streak);
+          Arcade2D.FX.burst(cx, cy, 34);
+          teams.award(bonus, cx, cy - 20);
+          document.getElementById('lc-streak').textContent = '🔥 ' + streak + 'x';
+          document.getElementById('lc-hint').textContent = '🎉 Yes! ' + target.word.toUpperCase() + '!';
+          Arcade2D.renderChoral(document.getElementById('lc-choral-words'), target.sentence);
+          Arcade2D.Audio.speak(target.word + '. ' + target.sentence);
+          document.getElementById('btn-next').disabled = false;
+        } else {
+          // Zero-shame elastic wobble!
+          streak = 0;
+          document.getElementById('lc-streak').textContent = '🔥 0x';
+          Arcade2D.Audio.playSoftFail();
+          node.el.classList.remove('a2d-wobble');
+          void node.el.offsetWidth;
+          node.el.classList.add('a2d-wobble', 'dimmed');
+          document.getElementById('lc-hint').textContent = '💛 Good try! That is "' + node.choice.word + '". Try another lantern!';
+        }
+      }
+
+      bonusStar.addEventListener('pointerdown', (ev) => {
+        if (!starActive) return;
+        starActive = false;
+        bonusStar.classList.add('hidden');
+        const r = bonusStar.getBoundingClientRect();
+        Arcade2D.Audio.playFanfare();
+        Arcade2D.FX.burst(r.left + r.width / 2, r.top + r.height / 2, 36, ['#ffb320', '#fff4a3', '#ff5fa2', '#4f9dff']);
+        teams.award(25, r.left + r.width / 2, r.top + 20);
+      });
+
+      document.getElementById('btn-hear').addEventListener('pointerdown', () => {
+        const item = rounds[roundIdx];
+        Arcade2D.Audio.playPop();
+        Arcade2D.Audio.speak(item.clue);
+      });
+
+      document.getElementById('btn-next').addEventListener('pointerdown', () => {
+        Arcade2D.Audio.playPop();
+        if (roundIdx + 1 >= rounds.length) {
+          showVictory();
+        } else {
+          roundIdx++;
+          teams.nextTurn();
+          loadRound();
+        }
+      });
+
+      function showVictory() {
+        Arcade2D.Audio.playFanfare();
+        Arcade2D.FX.burst(window.innerWidth * 0.35, window.innerHeight * 0.4, 42);
+        Arcade2D.FX.burst(window.innerWidth * 0.65, window.innerHeight * 0.4, 42);
+        const leader = teams.getLeader();
+        document.getElementById('lc-win-title').textContent = leader.team.name + ' Wins the Lantern Festival!';
+        const wrap = document.getElementById('lc-win-scores');
+        wrap.innerHTML = '';
+        for (let i = 0; i < teams.state.count; i++) {
+          const t = teams.teams[i];
+          const card = document.createElement('div');
+          card.className = 'a2d-team-pill';
+          card.style.setProperty('--tc', t.color);
+          card.style.setProperty('--tcd', t.dark);
+          card.innerHTML =
+            '<img class="a2d-team-avatar" src="' + t.avatar + '" alt="' + t.name + '">' +
+            '<span class="a2d-team-name">' + t.name + '</span>' +
+            '<span class="a2d-team-score">' + teams.state.scores[i] + ' XP</span>';
+          wrap.appendChild(card);
+        }
+        document.getElementById('lc-victory').classList.add('open');
+      }
+
+      document.getElementById('btn-play-again').addEventListener('pointerdown', startGame);
+      document.getElementById('btn-grade').addEventListener('pointerdown', () => {
+        grade = grade === 3 ? 4 : 3;
+        Arcade2D.Audio.playPop();
+        startGame();
+      });
+      document.getElementById('btn-team-count').addEventListener('pointerdown', () => {
+        const c = teams.toggleCount();
+        document.getElementById('btn-team-count').textContent = c + ' Teams';
+      });
+      document.getElementById('btn-mute').addEventListener('pointerdown', (e) => {
+        Arcade2D.Audio.muted = !Arcade2D.Audio.muted;
+        e.currentTarget.textContent = Arcade2D.Audio.muted ? '🔇' : '🔊';
+      });
+
+      window.addEventListener('resize', () => {
+        if (rounds.length) loadRound();
+      });
+
+      startGame();
+    })();
+  </script>
+</body>
+</html>

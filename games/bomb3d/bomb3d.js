@@ -10,6 +10,22 @@
   var IN_WORLD = !!K.World && !K.Q.has('noworld');
   K.init({ fov: 36, fogNear: 80, fogFar: 240 });
   var scene = K.scene;
+  function syncBombViewport() {
+    var cv = K.renderer && K.renderer.domElement;
+    if (!cv || !K.camera) return;
+    var r = cv.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      K.camera.aspect = r.width / r.height;
+      K.camera.updateProjectionMatrix();
+    }
+  }
+  function onBombFsChange() {
+    syncBombViewport();
+    setTimeout(syncBombViewport, 120);
+    setTimeout(syncBombViewport, 350);
+  }
+  document.addEventListener('fullscreenchange', onBombFsChange);
+  document.addEventListener('webkitfullscreenchange', onBombFsChange);
 
   /* ---------------- rich procedural game-show audio layer ---------------- */
   function playBombSfx(kind) {
@@ -45,22 +61,23 @@
   var MODE = K.Q.get('mode') === 'keepgive' ? 'keepgive' : 'classic';
 
   var ALL_TEAMS = K.TEAMS.map(function (t) {
-    return Object.assign({ score: 0, boxesOpened: 0, bombsHit: 0 }, t);
+    return Object.assign({ score: 0, boxesOpened: 0, bombsHit: 0, shield: false }, t);
   });
   var TEAMS = ALL_TEAMS.slice(0, nTeams);
   var QS = K.questions('g3-u5-vocab');
 
   /* ---------------- what is inside the 12 boxes ---------------- */
   var KINDS = {
-    bomb:   { icon: '💣', text: 'BOMB! −5', say: 'Oh no, a bomb! Minus five!', color: '#ff5f5f' },
+    bomb:   { icon: '💣', text: 'BOMB! −5', say: 'Oh no, a bomb! Quick, defuse it!', color: '#ff5f5f' },
     p5:     { icon: '⭐', text: '+5', say: 'Plus five!', color: '#ffd84a', pts: 5 },
     p10:    { icon: '⭐', text: '+10', say: 'Plus ten!', color: '#ffd84a', pts: 10 },
     p20:    { icon: '🌟', text: '+20', say: 'Plus twenty! Wow!', color: '#ffb320', pts: 20 },
+    shield: { icon: '🛡️', text: 'SHIELD!', say: 'Mystery Shield! Protects from the next bomb!', color: '#4f9dff' },
     swap:   { icon: '🔄', text: 'SWAP!', say: 'Swap scores!', color: '#9b7bff' },
     steal:  { icon: '🦊', text: 'STEAL 5!', say: 'Steal five points!', color: '#4f9dff' },
     double: { icon: '✖️2', text: 'DOUBLE!', say: 'Double your points!', color: '#2fc58a' }
   };
-  var CONTENTS = K.shuffle(['bomb', 'bomb', 'bomb', 'bomb', 'p5', 'p5', 'p10', 'p10', 'p20', 'swap', 'steal', 'double']);
+  var CONTENTS = K.shuffle(['bomb', 'bomb', 'bomb', 'bomb', 'p5', 'shield', 'p10', 'p10', 'p20', 'swap', 'steal', 'double']);
 
   /* ---------------- world + stage (GameQualityCore Sunlit Carnival Stage) ---------------- */
   var GQC = window.GameQualityCore || null;
@@ -660,7 +677,7 @@
     getFps: function () { return Math.round(fpsAvg); },
     captureShot: function (mode) {
       K.ui.clear(); K.ui.topButtons(); addHelpTopButton();
-      hud = K.ui.teamBar(TEAMS, function (t) { return t.score + ' ⭐'; });
+      hud = K.ui.teamBar(TEAMS, function (t) { return t.score + ' ⭐' + (t.shield ? ' 🛡️' : ''); });
       turnBannerEl = K.ui.add(K.el('div', 'bm-turn-banner'));
       liveBoardEl = K.ui.add(K.el('div', 'bm-live-board'));
       active = 0;
@@ -713,7 +730,7 @@
     var cells = boxes.map(function (b) {
       if (!b.open) return '<span class="bm-bcell">#' + b.n + '</span>';
       var cls = b.kind === 'bomb' ? ' open bomb' : ' open bonus';
-      var txt = b.kind === 'bomb' ? '💣' : b.kind === 'swap' ? '🔄' : b.kind === 'steal' ? '🦊' : b.kind === 'double' ? '×2' : KINDS[b.kind].text;
+      var txt = b.kind === 'bomb' ? '💣' : b.kind === 'shield' ? '🛡️' : b.kind === 'swap' ? '🔄' : b.kind === 'steal' ? '🦊' : b.kind === 'double' ? '×2' : KINDS[b.kind].text;
       return '<span class="bm-bcell' + cls + '">' + txt + '</span>';
     }).join('');
     liveBoardEl.innerHTML =
@@ -817,7 +834,7 @@
     K.ui.clear();
     K.ui.topButtons();
     addHelpTopButton();
-    hud = K.ui.teamBar(TEAMS, function (t) { return t.score + ' ⭐'; });
+    hud = K.ui.teamBar(TEAMS, function (t) { return t.score + ' ⭐' + (t.shield ? ' 🛡️' : ''); });
     hud.refresh(-1);
     turnBannerEl = K.ui.add(K.el('div', 'bm-turn-banner'));
     turnBannerEl.style.display = 'none';
@@ -1058,13 +1075,60 @@
       }
     });
 
-    K.ui.big('💣 SIZZLE…', .95, true);
+    K.ui.big('💣 SIZZLE! DEFUSE IT!', 1.25, true);
     K.say(KINDS.bomb.say);
 
-    K.after(1.0, function () {
+    // Mystery Shield automatically blocks the bomb!
+    if (owner.shield) {
+      owner.shield = false;
+      K.after(0.85, function () {
+        K.offFrame(fn);
+        scene.remove(g);
+        var pS = b.holder.position.clone().add(V(0, .85, 0));
+        K.sfx('correct');
+        playBombSfx('bonus');
+        K.fx.confetti(pS, 95);
+        K.fx.ring(pS, 0x4f9dff, 5.2);
+        K.ui.big('🛡️ SHIELD SAVED YOU! 0 LOST!', 1.65, true);
+        K.say('Mystery Shield saved you!');
+        ch.setState('cheer');
+        shot('team', oi);
+        hud.refresh(active);
+        hud.bump(oi);
+        leaveIcon(b);
+        K.after(1.9, function () { ch.setState('idle'); next(); });
+      });
+      return;
+    }
+
+    // Quick Fuse-Defuse Timing Bar: tap in the GREEN zone before the fuse runs out to defuse (+3 Bonus)!
+    var defuseDone = false;
+    var dBar = K.ui.add(K.el('div', 'bm-defuse-bar'));
+    dBar.style.setProperty('--c', owner.c);
+    dBar.innerHTML =
+      '<div class="bm-defuse-head">✂️ QUICK! Tap in the GREEN zone to DEFUSE the Bomb!</div>' +
+      '<div class="bm-defuse-track"><div class="bm-defuse-sweet"></div><div class="bm-defuse-needle"></div></div>' +
+      '<button type="button" class="btn green bm-defuse-btn">✂️ DEFUSE!</button>';
+    var dNeedle = dBar.querySelector('.bm-defuse-needle');
+    var dPos = 0.5, dStart = performance.now();
+    var dFrame = K.onFrame(function () {
+      if (defuseDone) return;
+      dPos = 0.5 + 0.46 * Math.sin(((performance.now() - dStart) / 1000) * 6.4);
+      dNeedle.style.left = (dPos * 100).toFixed(1) + '%';
+    });
+
+    function cleanupDefuse() {
+      K.offFrame(dFrame);
+      if (dBar && dBar.parentNode) dBar.remove();
+      removeEventListener('keydown', onDefuseKey);
+    }
+
+    function explodeBomb() {
+      if (defuseDone) return;
+      defuseDone = true;
+      cleanupDefuse();
       K.offFrame(fn);
       scene.remove(g);
-      // Hit-stop / slow-motion on cartoon bomb explosion!
       var p = b.holder.position.clone().add(V(0, .75, 0));
       var lost = Math.min(5, owner.score);
       if (GQC && GQC.Juice) {
@@ -1100,7 +1164,49 @@
         ch.setState('idle');
         next();
       });
+    }
+
+    function attemptDefuse() {
+      if (defuseDone) return;
+      if (performance.now() - dStart < 140) return;
+      if (dPos >= 0.36 && dPos <= 0.64) {
+        defuseDone = true;
+        cleanupDefuse();
+        K.offFrame(fn);
+        scene.remove(g);
+        var pD = b.holder.position.clone().add(V(0, .85, 0));
+        owner.score += 3;
+        K.sfx('correct');
+        playBombSfx('bonus');
+        K.fx.confetti(pD, 110);
+        K.fx.ring(pD, 0x2fc58a, 5.5);
+        K.fx.text('✂️ DEFUSED! +3', pD.clone().add(V(0, .9, 0)), '#2fc58a', 1.75);
+        K.ui.big('✂️ BOMB DEFUSED! +3 BONUS!', 1.6, true);
+        K.say('Amazing! Bomb defused! Plus three!');
+        ch.setState('cheer');
+        shot('team', oi);
+        hud.refresh(active);
+        hud.bump(oi);
+        leaveIcon(b);
+        K.after(1.9, function () { ch.setState('idle'); next(); });
+      } else {
+        explodeBomb();
+      }
+    }
+
+    function onDefuseKey(e) {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); attemptDefuse(); }
+    }
+    dBar.addEventListener('pointerdown', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      attemptDefuse();
     });
+    addEventListener('keydown', onDefuseKey);
+    if (K.DEMO || (K.isAI && K.isAI(owner))) {
+      K.after(0.85, function () { if (!defuseDone) { if (Math.random() < 0.45) { dPos = 0.5; attemptDefuse(); } else explodeBomb(); } });
+    }
+    K.after(1.95, explodeBomb);
   }
 
   function reveal(b, owner, giver, given) {
@@ -1124,6 +1230,12 @@
       spawnBonusCoins(p.clone(), teamTargetPos, k.pts >= 20 ? 22 : 14);
       K.fx.text('⭐ ' + k.text, p.clone(), k.color, 1.8);
       K.ui.big('🌟 ' + k.text + ' Points!', 1.35, true);
+      return reward(oi, ch);
+    }
+    if (b.kind === 'shield') {
+      owner.shield = true;
+      K.fx.text('🛡️ SHIELD!', p.clone(), k.color, 1.8);
+      K.ui.big('🛡️ MYSTERY SHIELD! Safe from next Bomb!', 1.55, true);
       return reward(oi, ch);
     }
     if (b.kind === 'double') {

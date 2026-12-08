@@ -277,13 +277,27 @@
     p.needsUpdate = true;
   });
 
-  /* target circles in the goal mouth */
+  /* target circles in the goal mouth + random Golden 2x Bonus Corner */
+  var CORNER_IDXS = [0, 2, 3, 5];
+  var goldenTargetIdx = -1;
+  var goldBadgeTex = K.canvasTex(256, 96, function (c) {
+    c.fillStyle = '#ffd84a';
+    c.strokeStyle = '#2b1d40';
+    c.lineWidth = 8;
+    c.beginPath();
+    c.roundRect(10, 12, 236, 72, 36);
+    c.fill();
+    c.stroke();
+    c.font = '900 46px Nunito, Trebuchet MS, sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillStyle = '#2b1d40';
+    c.fillText('🌟 2×', 128, 50);
+  });
   var targets = TARGETS.map(function (tz, i) {
     var g = new T3.Group();
-    var ring = new T3.Mesh(
-      new T3.RingGeometry(.42, .56, 32),
-      new T3.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .95, side: T3.DoubleSide, depthTest: false })
-    );
+    var ringMat = new T3.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .95, side: T3.DoubleSide, depthTest: false });
+    var ring = new T3.Mesh(new T3.RingGeometry(.42, .56, 32), ringMat);
     var fill = new T3.Mesh(
       new T3.CircleGeometry(.42, 32),
       new T3.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: .38, side: T3.DoubleSide, depthTest: false })
@@ -299,20 +313,30 @@
       c.fillText(i + 1, 64, 70);
     });
     var lab = new T3.Mesh(new T3.PlaneGeometry(.5, .5), new T3.MeshBasicMaterial({ map: num, transparent: true, depthTest: false }));
-    [ring, fill, lab].forEach(function (m) { m.renderOrder = 8; g.add(m); });
+    var goldBadge = new T3.Mesh(
+      new T3.PlaneGeometry(1.05, .40),
+      new T3.MeshBasicMaterial({ map: goldBadgeTex, transparent: true, depthTest: false, side: T3.DoubleSide })
+    );
+    goldBadge.position.set(0, .74, 0);
+    goldBadge.visible = false;
+    [ring, fill, lab, goldBadge].forEach(function (m) { m.renderOrder = 8; g.add(m); });
     g.rotation.y = Math.PI / 2;
     g.position.set(GX + .05, tz[1], -tz[0]);
     g.visible = false;
     scene.add(g);
-    g.userData = { i: i, fill: fill };
+    g.userData = { i: i, fill: fill, ring: ring, goldBadge: goldBadge };
     return g;
   });
   K.onFrame(function (dt, t) {
     targets.forEach(function (g, i) {
       if (g.visible) {
-        var s = 1 + .08 * Math.sin(t * 5 + i);
-        g.scale.setScalar(s * (g.userData.hot ? 1.25 : 1));
-        g.userData.fill.material.opacity = g.userData.hot ? .82 : .38;
+        var isGold = (i === goldenTargetIdx);
+        var s = 1 + (isGold ? .12 : .08) * Math.sin(t * (isGold ? 7 : 5) + i);
+        g.scale.setScalar(s * (g.userData.hot ? 1.28 : (isGold ? 1.16 : 1)));
+        g.userData.fill.material.color.setHex(isGold ? 0xffb320 : 0xffd84a);
+        g.userData.fill.material.opacity = g.userData.hot ? .86 : (isGold ? .68 : .38);
+        g.userData.ring.material.color.setHex(isGold ? 0xffd84a : 0xffffff);
+        g.userData.goldBadge.visible = isGold;
       }
     });
   });
@@ -818,6 +842,16 @@
         aim(ch, team);
         showAim(-0.42, 0.72);
         K.cam.snap();
+      } else if (mode === 'timing') {
+        phase = 'aim'; window.__k3phase = 'aim';
+        goldenTargetIdx = 0;
+        ch.holder.position.set(SPOT + 2.25, 0, .88);
+        ch.root.rotation.set(0, -Math.PI / 2 - .28, 0);
+        targets.forEach(function (tg, ti) { tg.visible = true; tg.userData.hot = (ti === 0); });
+        shot('aim');
+        if (K.cam.follow) K.cam.follow(0);
+        K.cam.snap();
+        openStrikeTimingBar(ch, team, 0, { noAuto: true });
       } else if (mode === 'kick') {
         phase = 'kick'; window.__k3phase = 'kick';
         updateTurnUI(active, 'SHOOT!');
@@ -946,8 +980,16 @@
       K.cls.assign(TEAMS);
       start();
     };
+    var qp = K.el('button', 'btn k3-quickplay-btn', '⚡ Quick Play');
+    qp.type = 'button';
+    qp.title = 'Skip flashcards & jump straight into Round 1 with the active question pack';
+    qp.onclick = function () {
+      if (K.gm) K.gm.remDone = true;
+      go.onclick();
+    };
     rows.appendChild(howBtn);
     rows.appendChild(go);
+    rows.appendChild(qp);
     box.appendChild(rows);
     K.cls.setupRow(box, nTeams);
     K.ui.topButtons();
@@ -1164,12 +1206,110 @@
     } catch (e) {}
   }
 
+  function openStrikeTimingBar(ch, team, idx, opts) {
+    opts = opts || {};
+    var tz = TARGETS[idx] || TARGETS[0];
+    var isGolden = (idx === goldenTargetIdx);
+    phase = 'aim';
+    window.__k3phase = 'aim';
+    targets.forEach(function (tg, i) { tg.visible = true; tg.userData.hot = (i === idx); });
+    updateTurnUI(active, '⚡ Target #' + (idx + 1) + (isGolden ? ' (🌟 2× GOLDEN!)' : '') + ' — Tap GREEN to STRIKE!');
+
+    var bar = K.ui.add(K.el('div', 'pn-strike-bar'));
+    bar.style.setProperty('--c', isGolden ? '#ffb320' : team.c);
+    var left = K.el('div', 'pn-strike-left');
+    left.innerHTML =
+      '<div class="pn-strike-lbl">⚽ #' + (idx + 1) + ' ' + tz[2] + (isGolden ? ' <span class="pn-gold-pill">🌟 2×</span>' : '') + ' — Tap GREEN!</div>' +
+      '<div class="pn-strike-track"><div class="pn-strike-sweet"></div><div class="pn-strike-needle"></div></div>' +
+      '<div class="pn-strike-legend"><span class="z-bad">Weak/Wide</span><span class="z-ok">Normal</span><span class="z-max">🚀 TOP-CORNER ROCKET!</span><span class="z-ok">Normal</span><span class="z-bad">Weak/Wide</span></div>';
+    var needle = left.querySelector('.pn-strike-needle');
+    var btn = K.el('button', 'btn green', '⚽ STRIKE!');
+    bar.appendChild(left);
+    bar.appendChild(btn);
+
+    var done = false, t0 = K.now, needlePos = 0.5, mountedAt = performance.now();
+    var wallTimer = null, lastActAt = 0;
+    var baseAngle = clamp(-(tz[0] / 4.55) * (Math.PI / 4), -Math.PI / 3, Math.PI / 3);
+    var basePower = clamp((tz[1] - 0.22) / 1.82, 0.52, 0.78);
+    showAim(baseAngle, basePower);
+
+    var fn = K.onFrame(function () {
+      needlePos = 0.5 + 0.46 * Math.sin((K.now - t0) * 5.2);
+      needle.style.left = (needlePos * 100).toFixed(1) + '%';
+    });
+
+    function lockStrike(fromAuto) {
+      if (done) return;
+      var now = performance.now();
+      if (!fromAuto && (now - mountedAt < 140 || now - lastActAt < 140)) return;
+      if (!fromAuto) lastActAt = now;
+      done = true;
+      if (wallTimer) clearTimeout(wallTimer);
+      K.offFrame(fn);
+      removeEventListener('keydown', onKey);
+      K.renderer.domElement.removeEventListener('pointerdown', onCanvasTap);
+      bar.remove();
+      hideAim();
+      K.sfx('whoosh');
+
+      var tier = 'normal', shotPower = basePower, zOff = 0;
+      if (needlePos >= 0.42 && needlePos <= 0.58) {
+        tier = 'rocket';
+        shotPower = Math.max(basePower, 0.78);
+      } else if (needlePos < 0.25 || needlePos > 0.75) {
+        tier = 'weak';
+        shotPower = 0.32;
+        if (needlePos > 0.75) zOff = (tz[0] >= 0 ? 1 : -1) * 0.45;
+      }
+      var s = {
+        z: tz[0] + zOff,
+        y: tz[1],
+        power: shotPower,
+        accuracyTier: tier,
+        targetIdx: idx,
+        isGolden: isGolden
+      };
+      kick(ch, team, s);
+    }
+
+    function onKey(e) {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); lockStrike(false); }
+    }
+    function onCanvasTap(ev) {
+      if (ev && ev.target !== K.renderer.domElement) return;
+      lockStrike(false);
+    }
+
+    bar.addEventListener('pointerdown', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      lockStrike(false);
+    });
+    btn.onclick = function (ev) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      if (ev && ev.detail !== 0) return;
+      lockStrike(false);
+    };
+    addEventListener('keydown', onKey);
+    K.renderer.domElement.addEventListener('pointerdown', onCanvasTap);
+
+    if (!opts.noAuto) {
+      if (K.DEMO || (K.isAI && K.isAI(team))) {
+        K.after(.45 + Math.random() * .38, function () { lockStrike(true); });
+      } else {
+        wallTimer = setTimeout(function () { lockStrike(true); }, 8000);
+      }
+    }
+  }
+
   function aim(ch, team) {
     phase = 'aim';
     window.__k3phase = 'aim';
+    goldenTargetIdx = CORNER_IDXS[Math.floor(Math.random() * CORNER_IDXS.length)];
+    var goldLabel = '#' + (goldenTargetIdx + 1) + ' ' + TARGETS[goldenTargetIdx][2];
     shot('aim');
     makeMeter(team);
-    updateTurnUI(active, 'Hold & pull back the stick, then LET GO to shoot!');
+    updateTurnUI(active, 'Tap a target 1–6 or pull back! 🌟 2× Corner: ' + goldLabel);
     targets.forEach(function (tg) { tg.visible = true; tg.userData.hot = false; });
 
     // Full-pitch touch/drag fallback so kids can also pull anywhere on screen
@@ -1180,13 +1320,13 @@
     var slingDock = K.ui.add(K.el('div', 'pn-sling-dock'));
     slingDock.style.setProperty('--c', team.c);
     slingDock.innerHTML =
-      '<div class="pn-sling-head"><span class="pn-sling-badge">🎯 SLINGSHOT KICK</span><span class="pn-sling-hint">Hold &amp; pull back, aim into green, then <b>LET GO</b>!</span></div>' +
+      '<div class="pn-sling-head"><span class="pn-sling-badge">🎯 AIM &amp; STRIKE</span><span class="pn-gold-pill">🌟 2× Corner: #' + (goldenTargetIdx + 1) + '</span><span class="pn-sling-hint">Tap a goal target <b>1–6</b> or pull back!</span></div>' +
       '<div class="pn-sling-stage">' +
         '<div class="pn-sling-arc"></div>' +
         '<div class="pn-sling-band" id="pn-sling-band"></div>' +
         '<div class="pn-sling-anchor"></div>' +
         '<button type="button" class="pn-sling-knob" id="pn-sling-knob" aria-label="Hold and pull back to shoot">⚽</button>' +
-        '<div class="pn-sling-meter-readout" id="pn-sling-readout">Pull back to aim!</div>' +
+        '<div class="pn-sling-meter-readout" id="pn-sling-readout">Tap target 1–6 or pull back!</div>' +
       '</div>';
 
     var stageEl = slingDock.querySelector('.pn-sling-stage');
@@ -1281,13 +1421,16 @@
     }
     function tryTapGoalTarget(clientX, clientY) {
       if (!K.camera || !targets || !targets.length) return -1;
-      var bestI = -1, bestDist = 56, proj = new T3.Vector3();
+      var rect = (K.renderer && K.renderer.domElement && K.renderer.domElement.getBoundingClientRect)
+        ? K.renderer.domElement.getBoundingClientRect()
+        : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+      var bestI = -1, bestDist = Math.max(72, Math.round(rect.width * 0.055)), proj = new T3.Vector3();
       targets.forEach(function (tg, idx) {
         if (!tg || !tg.visible) return;
         proj.copy(tg.position).project(K.camera);
         if (proj.z > 1) return;
-        var sx = (proj.x * 0.5 + 0.5) * innerWidth;
-        var sy = (-proj.y * 0.5 + 0.5) * innerHeight;
+        var sx = rect.left + (proj.x * 0.5 + 0.5) * rect.width;
+        var sy = rect.top + (-proj.y * 0.5 + 0.5) * rect.height;
         var d = Math.hypot(clientX - sx, clientY - sy);
         if (d < bestDist) { bestDist = d; bestI = idx; }
       });
@@ -1296,10 +1439,17 @@
     function shootAtTargetIdx(idx) {
       var tz = TARGETS[idx];
       if (!tz || done) return false;
-      angle = clamp(-(tz[0] / 4.55) * (Math.PI / 4), -Math.PI / 3, Math.PI / 3);
-      power = clamp((tz[1] - 0.22) / 1.82, 0.48, 0.76);
-      paintStick(Math.sin(angle) * power * MAX_PULL, Math.cos(angle) * power * MAX_PULL * 0.82, angle, power);
-      fire();
+      done = true;
+      K.offFrame(swayFn);
+      removeEventListener('pointermove', moveDrag);
+      removeEventListener('pointerup', endDrag);
+      removeEventListener('pointercancel', endDrag);
+      removeEventListener('keydown', keyDown);
+      removeEventListener('keyup', keyUp);
+      pad.remove();
+      slingDock.remove();
+      if (meter) { meter.el.remove(); meter = null; }
+      openStrikeTimingBar(ch, team, idx);
       return true;
     }
 
@@ -1382,6 +1532,10 @@
       bandEl.style.width = '0px';
       K.sfx('whoosh');
       var s = shotFrom(angle, power);
+      if (goldenTargetIdx >= 0 && TARGETS[goldenTargetIdx]) {
+        var gtz = TARGETS[goldenTargetIdx];
+        if (Math.hypot(s.z - gtz[0], s.y - gtz[1]) < 1.15) s.isGolden = true;
+      }
       K.after(.18, function () {
         pad.remove();
         slingDock.remove();
@@ -1390,35 +1544,44 @@
       });
     }
     if (K.DEMO || (K.isAI && K.isAI(team))) {
-      var ta = rnd(-.66, .66), tp = rnd(.52, .79), t = 0;
-      K.after(.55, function () {
-        var fn = K.onFrame(function (dt) {
-          t += dt;
-          var u = clamp(t / .95, 0, 1), e = K.ease(u);
-          angle = ta * e;
-          power = tp * e;
-          paintStick(Math.sin(angle) * power * MAX_PULL, Math.cos(angle) * power * MAX_PULL * 0.82, angle, power);
-          if (u >= 1) { K.offFrame(fn); K.after(.2, fire); }
-        });
-      });
+      var pickIdx = Math.random() < 0.5 ? goldenTargetIdx : Math.floor(Math.random() * TARGETS.length);
+      K.after(.55, function () { shootAtTargetIdx(pickIdx >= 0 ? pickIdx : 0); });
     }
   }
 
-  /* decide what happens: skill first, then a fair duel with the keeper */
+  /* decide what happens: skill + timing first, then a smart diving goalkeeper duel */
   function decide(s) {
     var az = Math.abs(s.z);
     if (s.y > GH + .10) return { outcome: 'over', target: V(GX - .6, s.y + .4, s.z) };
     if (az > GW / 2 + .10) return { outcome: 'wide', target: V(GX - .6, Math.max(.4, s.y), s.z) };
     if (az > GW / 2 - .18 || s.y > GH - .15) return { outcome: 'post', target: V(GX, Math.min(s.y, GH), clamp(s.z, -GW / 2, GW / 2)) };
     var target = V(GX - .2, s.y, s.z);
-    if (s.power < SOFT) return { outcome: 'save', soft: true, target: target, keeperZ: s.z };
     var zone = s.z < -1.25 ? -1 : s.z > 1.25 ? 1 : 0;
-    // Keeper guards center shots more often, rewarding brave corner placement!
+
+    // Mistimed red-zone kick: keeper dives smartly to save (or shot slices wide!)
+    if (s.accuracyTier === 'weak') {
+      if (Math.random() < 0.24) {
+        var wideZ = (s.z >= 0 ? 1 : -1) * (GW / 2 + 0.55);
+        return { outcome: 'wide', target: V(GX - .6, Math.max(.45, s.y), wideZ), keeperZ: zone * 1.8 };
+      }
+      return { outcome: 'save', soft: false, target: target, keeperZ: s.z };
+    }
+    if (s.power < SOFT) return { outcome: 'save', soft: true, target: target, keeperZ: s.z };
+
     var r = Math.random();
-    var guess = zone === 0 ? (r < .52 ? 0 : (r < .76 ? -1 : 1)) : (r < .38 ? -1 : r < .76 ? 1 : 0);
-    var corner = az > 2.72 && s.power >= 0.56 && s.power <= STRONG;
-    var saved = guess === zone && !corner;
-    return { outcome: saved ? 'save' : 'goal', target: target, keeperZ: saved ? s.z : guess * 2.4 };
+    if (s.accuracyTier === 'rocket') {
+      // Green-zone top-corner rocket! Nearly unstoppable in the corners; keeper only has a small chance on center shots
+      var rocketSaveChance = zone === 0 ? 0.34 : 0.10;
+      var rSaved = r < rocketSaveChance;
+      var wrongDive = zone === 0 ? (Math.random() < 0.5 ? -1 : 1) : -zone;
+      return { outcome: rSaved ? 'save' : 'goal', target: target, keeperZ: rSaved ? s.z : wrongDive * 2.4 };
+    }
+
+    // Smarter goalkeeper on normal/slingshot kicks: high save rate on center shots, real diving duel on corners!
+    var saveChance = zone === 0 ? 0.62 : (az > 2.72 && s.power >= 0.64 ? 0.28 : 0.42);
+    var saved = r < saveChance;
+    var diveSide = saved ? s.z : ((zone === 0 ? (Math.random() < 0.5 ? -1 : 1) : -zone) * 2.4);
+    return { outcome: saved ? 'save' : 'goal', target: target, keeperZ: diveSide };
   }
 
   function kick(ch, team, s) {
@@ -1585,23 +1748,27 @@
       net.z = target.z;
       net.V = 11.5;
       ballPhys = { v: V(-3, -1, 0), inGoal: true };
-      team.score++;
+      var isGoldGoal = !!s.isGolden;
+      team.score += isGoldGoal ? 2 : 1;
+      goldenTargetIdx = -1;
       boardDraw();
       updateLiveScoreUI(active);
       K.sfx('goal');
       playPenaltySfx('net');
       crowdHype = 1;
+      var goalPop = isGoldGoal ? '🌟 GOLDEN 2× GOAL! (+2)' : (s.accuracyTier === 'rocket' ? '🚀 ROCKET GOAL! ⚽' : (Math.abs(target.z) > 2.65 ? 'TOP CORNER! ⚽' : '+1 GOAL! ⚽'));
+      var goalBig = isGoldGoal ? '🌟 GOLDEN 2× GOAL! (+2)' : (s.accuracyTier === 'rocket' ? '🚀 TOP-CORNER ROCKET!' : (Math.abs(target.z) > 2.65 ? '🌟 TOP CORNER GOAL!' : '⚽ GOAL!'));
       if (GQC && GQC.Juice) {
         GQC.Juice.hitstop(42);
-        GQC.Juice.shakeCamera(0.28, 0.34);
-        GQC.Juice.spawnBurst(scene, target.clone(), 'stars', 18);
-        GQC.Juice.popupScore(Math.abs(target.z) > 2.65 ? 'TOP CORNER! ⚽' : '+1 GOAL! ⚽', target.clone(), K.camera, team.c);
+        GQC.Juice.shakeCamera(isGoldGoal ? 0.34 : 0.28, 0.34);
+        GQC.Juice.spawnBurst(scene, target.clone(), 'stars', isGoldGoal ? 26 : 18);
+        GQC.Juice.popupScore(goalPop, target.clone(), K.camera, isGoldGoal ? '#ffb320' : team.c);
       } else {
         K.cam.shake(.32);
       }
-      K.fx.confetti(V(GX - 1, 3, 0), 160);
-      K.fx.ring(target.clone(), team.hex, 4.2);
-      K.ui.big(Math.abs(target.z) > 2.65 ? '🌟 TOP CORNER GOAL!' : '⚽ GOAL!', 1.5, true);
+      K.fx.confetti(V(GX - 1, 3, 0), isGoldGoal ? 220 : 160);
+      K.fx.ring(target.clone(), isGoldGoal ? 0xffd84a : team.hex, isGoldGoal ? 5.0 : 4.2);
+      K.ui.big(goalBig, 1.55, true);
       shot('goalcam', target.z);
       hud.refresh(active);
       hud.bump(active);

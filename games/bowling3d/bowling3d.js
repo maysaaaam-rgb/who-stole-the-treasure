@@ -12,6 +12,22 @@
   var IN_WORLD = !!K.World && !K.Q.has('noworld');
   K.init({ fov: 36, fogNear: 80, fogFar: 240 });
   var scene = K.scene;
+  function syncBowlingViewport() {
+    var cv = K.renderer && K.renderer.domElement;
+    if (!cv || !K.camera) return;
+    var r = cv.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      K.camera.aspect = r.width / r.height;
+      K.camera.updateProjectionMatrix();
+    }
+  }
+  function onBowlingFsChange() {
+    syncBowlingViewport();
+    setTimeout(syncBowlingViewport, 120);
+    setTimeout(syncBowlingViewport, 350);
+  }
+  document.addEventListener('fullscreenchange', onBowlingFsChange);
+  document.addEventListener('webkitfullscreenchange', onBowlingFsChange);
 
   /* ---------------- rich procedural bowling alley audio layer ---------------- */
   function playBowlSfx(kind) {
@@ -279,38 +295,42 @@
   var pinProfile = [[0, 0], [.09, 0], [.12, .08], [.165, .24], [.15, .38], [.09, .56], [.065, .66], [.088, .76], [.092, .84], [.065, .92], [0, .95]].map(function (p) { return new T3.Vector2(p[0], p[1]); });
   var pinGeo = new T3.LatheGeometry(pinProfile, 22);
   var pinWhite = new T3.MeshStandardMaterial({ color: 0xfffdf9, roughness: .18, metalness: .04 });
+  var pinGold = new T3.MeshStandardMaterial({ color: 0xffd84a, emissive: 0xffb320, emissiveIntensity: .22, roughness: .20, metalness: .45 });
   var pinCrimson = new T3.MeshStandardMaterial({ color: 0xe63946, roughness: .22 });
   var PIN_SPOTS = (function () {
     var s = [], d = .52;
     for (var r = 0; r < 4; r++) for (var k = 0; k <= r; k++) s.push([(k - r / 2) * d * 1.15, HEAD_Z - r * d * 1.0]);
     return s;
   })();
-  function makePin(t) {
-    var g = new T3.Group(), body = new T3.Mesh(pinGeo, pinWhite);
+  function makePin(t, isGold) {
+    var g = new T3.Group(), body = new T3.Mesh(pinGeo, isGold ? pinGold : pinWhite);
     body.castShadow = true;
     body.receiveShadow = true;
     g.add(body);
-    var bandMat = new T3.MeshStandardMaterial({ color: t.hex, roughness: .25 });
+    var bandMat = new T3.MeshStandardMaterial({ color: isGold ? 0xfff8dc : t.hex, roughness: .25 });
     [.64, .74].forEach(function (y, bi) {
       var band = new T3.Mesh(new T3.CylinderGeometry(.075, .079, .045, 18), bi === 0 ? pinCrimson : bandMat);
       band.position.y = y;
       g.add(band);
     });
     // 1.35x Target Readability Scale + warm AO contact ring!
-    g.scale.setScalar(1.34);
+    g.scale.setScalar(isGold ? 1.42 : 1.34);
     if (GQC && GQC.Atmosphere) GQC.Atmosphere.addBlobShadow(g, 0.28, { y: 0.008, opacity: 0.28 });
     return g;
   }
   function rackPins(lane) {
     lane.pins.forEach(function (p) { lane.group.remove(p.mesh); });
-    lane.pins = PIN_SPOTS.map(function (s) {
-      var m = makePin(lane.team);
+    var goldIdx = 1 + Math.floor(Math.random() * 9); // 1 gleaming Golden Bonus Pin (+3!) per rack
+    lane.pins = PIN_SPOTS.map(function (s, pi) {
+      var isGold = pi === goldIdx;
+      var m = makePin(lane.team, isGold);
       m.position.set(s[0], .37, s[1]);
       lane.group.add(m);
       return {
         mesh: m, x: s[0], y: .37, z: s[1],
         vx: 0, vy: 0, vz: 0,
         wx: 0, wy: 0, wz: 0,
+        isGold: isGold,
         down: false, moving: false, fall: 0, axis: V(1, 0, 0)
       };
     });
@@ -427,14 +447,14 @@
         L.pins.forEach(function (q) {
           if (q === p || q.down) return;
           var dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz);
-          if (d < PIN_R * 2.25 && sp > 1.95 && Math.random() < (b.sweet ? .82 : .68)) {
+          if (d < PIN_R * 2.55 && sp > 1.55 && Math.random() < (b.sweet ? .94 : .80)) {
             var nx = dx / (d || 1), nz = dz / (d || 1);
-            q.vx = p.vx * .5 + nx * 1.35;
-            q.vz = p.vz * .5 + nz * 1.35;
-            q.vy = .9 + Math.random() * .9;
+            q.vx = p.vx * .58 + nx * 1.55;
+            q.vz = p.vz * .58 + nz * 1.55;
+            q.vy = .95 + Math.random() * .95;
             knock(q);
-            p.vx *= .65;
-            p.vz *= .65;
+            p.vx *= .68;
+            p.vz *= .68;
           }
         });
       }
@@ -541,10 +561,27 @@
     aimArrow.position.z = FOUL_Z - .55;
     aimArrow.rotation.y = 0;
 
+    // Oil Slick luck twist (~35% of turns): visible glossy oil shimmer on the lane that adds extra curve!
+    var oilDir = Math.random() < 0.36 ? (Math.random() < 0.5 ? -1 : 1) : 0;
+    lane._oilDir = oilDir;
+    if (lane._oilMesh) { lane.group.remove(lane._oilMesh); lane._oilMesh = null; }
+    if (oilDir !== 0) {
+      var om = new T3.Mesh(
+        new T3.CircleGeometry(0.68, 28),
+        new T3.MeshBasicMaterial({ color: 0x4fd2ff, transparent: true, opacity: 0.44, side: T3.DoubleSide })
+      );
+      om.rotation.x = -Math.PI / 2;
+      om.scale.set(0.9, 1.85, 1);
+      om.position.set(oilDir * 0.16, 0.378, 0.6);
+      lane.group.add(om);
+      lane._oilMesh = om;
+    }
+
     var bar = K.ui.add(K.el('div', 'bw-aim'));
     bar.style.setProperty('--c', lane.team.c);
     var left = K.el('div', 'bw-aim-left');
-    var lbl = K.el('div', 'bw-aim-lbl', '🎯 Step 1: Tap to lock your AIM!');
+    var oilTag = oilDir !== 0 ? (' · 🧊 Oil ' + (oilDir > 0 ? '➡️' : '⬅️')) : ' · 🌟 Gold Pin +3!';
+    var lbl = K.el('div', 'bw-aim-lbl', '🎯 Step 1: Lock AIM!' + oilTag);
     var track = K.el('div', 'bw-pwr-track');
     track.style.display = 'none';
     var sweet = K.el('div', 'bw-pwr-sweet');
@@ -560,20 +597,23 @@
     var fn = K.onFrame(function () {
       var elap = K.now - t0;
       if (step === 'aim') {
-        var s = Math.sin(elap * 2.45);
+        var s = Math.sin(elap * 2.35);
         lockedX = s * sweep;
-        lockedAngle = -s * .045;
+        lockedAngle = s * .042;
         aimArrow.position.x = lane.x + lockedX;
         aimArrow.rotation.y = lockedAngle;
       } else if (step === 'power') {
-        pwr = .5 + .5 * Math.sin(elap * 4.2);
+        pwr = .5 + .5 * Math.sin(elap * 4.0);
         needle.style.left = Math.round(pwr * 100) + '%';
       }
     });
 
     var autoRoll = K.DEMO || (K.isAI && K.isAI(lane.team));
     var mountedAt = performance.now(), lastStepAt = 0;
+    var autoTimers = [];
     function cleanupAim() {
+      autoTimers.forEach(clearTimeout);
+      autoTimers = [];
       K.offFrame(fn);
       bar.remove();
       removeEventListener('keydown', onKey);
@@ -583,8 +623,8 @@
     function advanceStep(fromAuto) {
       var nowMs = performance.now();
       if (!fromAuto) {
-        if (nowMs - mountedAt < 170) return;
-        if (nowMs - lastStepAt < 160) return;
+        if (nowMs - mountedAt < 220) return;
+        if (nowMs - lastStepAt < 260) return;
       }
       lastStepAt = nowMs;
       if (step === 'aim') {
@@ -594,13 +634,13 @@
         track.style.display = 'block';
         btn.textContent = '🎳 ROLL!';
         btn.className = 'btn pink';
-        if (autoRoll) K.after(.42 + Math.random() * .25, function () { if (step === 'power') advanceStep(true); });
+        if (autoRoll) autoTimers.push(setTimeout(function () { if (step === 'power') advanceStep(true); }, 420 + Math.random() * 250));
       } else if (step === 'power') {
         step = 'done';
         cleanupAim();
         var isSweet = pwr >= .64 && pwr <= .88;
-        var speedMult = .78 + pwr * .38 + (isSweet ? .08 : 0);
-        done(lockedX, speedMult, isSweet);
+        var speedMult = .82 + pwr * .36 + (isSweet ? .08 : 0);
+        done(lockedX, lockedAngle, speedMult, isSweet);
       }
     }
     function onCanvasTap(ev) {
@@ -614,18 +654,15 @@
       }
     }
 
+    // Single clean pointerdown handler with 260ms lock (NO duplicate btn.onclick!) so smartboard taps never skip Step 2!
     bar.addEventListener('pointerdown', function (ev) {
       ev.preventDefault();
       ev.stopPropagation();
       advanceStep(false);
     });
-    btn.onclick = function (ev) {
-      if (ev) ev.stopPropagation();
-      advanceStep(false);
-    };
     addEventListener('keydown', onKey);
     K.renderer.domElement.addEventListener('pointerdown', onCanvasTap);
-    if (autoRoll) K.after(.55 + Math.random() * .35, function () { if (step === 'aim') advanceStep(true); });
+    if (autoRoll) autoTimers.push(setTimeout(function () { if (step === 'aim') advanceStep(true); }, 550 + Math.random() * 350));
   }
 
   /* ---------------- characters & live hand-held bowling ball ---------------- */
@@ -814,7 +851,11 @@
   }
 
   /* ---------------- flow ---------------- */
-  var phase = 'loading', round = 0, turnI = 0, demoN = 0, DEMO_WRONG = [3, 7];
+  var phase = 'loading', round = 0, turnI = 0, demoN = 0, DEMO_WRONG = [3, 7], uiRunId = 0;
+  function afterWall(ms, fn) {
+    var tok = uiRunId;
+    return setTimeout(function () { if (tok === uiRunId) fn(); }, ms);
+  }
 
   function rebuildSetup(newTeams, newRounds) {
     nTeams = clamp(newTeams || nTeams, 2, 4);
@@ -825,6 +866,7 @@
   }
 
   function title() {
+    uiRunId++;
     phase = 'title';
     window.__k3phase = 'title';
     while (podiumGroup.children.length) podiumGroup.remove(podiumGroup.children[0]);
@@ -896,12 +938,13 @@
     var seenHowTo = false;
     try { seenHowTo = localStorage.getItem('eaa_howto_bowling3d_v1') === '1'; } catch (e) {}
     if (K.Q.has('howto') || (!seenHowTo && !K.DEMO && !K.CAPTURE)) {
-      K.after(.35, function () { if (phase === 'title') openHowTo(); });
+      afterWall(350, function () { if (phase === 'title') openHowTo(); });
     }
-    if (K.DEMO) K.after(2.0, function () { if (phase === 'title') go.onclick(); });
+    if (K.DEMO) afterWall(1600, function () { if (phase === 'title') go.onclick(); });
   }
 
   function start() {
+    uiRunId++;
     K.ui.clear();
     K.ui.topButtons();
     addHelpTopButton();
@@ -929,10 +972,11 @@
     shot('ask', lane);
     if (m) {
       m.setState('hello');
-      K.after(.8, function () { if (phase === 'ask') m.setState('ready'); });
+      afterWall(650, function () { if (phase === 'ask') m.setState('ready'); });
     }
     K.sfx('hello');
-    K.after(.85, function () {
+    afterWall(450, function () {
+      if (phase !== 'ask') return;
       K.ui.ask(QS.next(), t, {
         prompt: 'answer right to aim your ball!',
         demoRight: DEMO_WRONG.indexOf(demoN) < 0,
@@ -943,14 +987,14 @@
             K.fx.burst(monSpot(turnI).add(V(0, 1.2, 0)), 18, { color: [t.hex, 0xffd84a], speed: 4, size: .14, life: .55 });
             shot('aim', lane);
             showHeldBall(turnI);
-            K.after(.18, function () {
+            afterWall(180, function () {
               phase = 'aim';
               window.__k3phase = 'aim';
               updateLiveScoreUI(turnI, '🎯 <b>Team ' + t.name + '</b>: Lock Aim &amp; Power!');
               if (m) m.setState('ready');
-              aim(lane, function (x, speedMult, isSweet) {
+              aim(lane, function (x, lockedAngle, speedMult, isSweet) {
                 hideHeldBall();
-                bowl(lane, x, false, speedMult, isSweet);
+                bowl(lane, x, lockedAngle, false, speedMult, isSweet);
               });
             });
           } else {
@@ -958,8 +1002,8 @@
             if (m) m.setState('sad');
             K.ui.toast('Oops! A wobbly ball…', 1.5, t.c);
             shot('aim', lane);
-            K.after(1.1, function () {
-              bowl(lane, rnd(-HALF * .95, HALF * .95), true, .76, false);
+            afterWall(900, function () {
+              bowl(lane, rnd(-HALF * .85, HALF * .85), rnd(-.04, .04), true, .78, false);
             });
           }
         }
@@ -967,7 +1011,7 @@
     });
   }
 
-  function bowl(lane, x, wobbly, speedMult, isSweet) {
+  function bowl(lane, x, angle, wobbly, speedMult, isSweet) {
     phase = 'roll';
     window.__k3phase = 'roll';
     var t = lane.team, m = mons[lane.i], ball = makeBall(t);
@@ -975,14 +1019,16 @@
     if (GQC && GQC.Juice) GQC.Juice.squashStretch(ball, 1.24, 0.80, 1.24, 0.26);
     lane.group.add(ball);
     var pwr = speedMult || 1;
+    var baseSpeed = (wobbly ? 6.3 : 9.4) * pwr;
+    var launchAng = wobbly ? rnd(-.05, .05) : (angle || 0);
     roll = {
       lane: lane,
       mesh: ball,
       x: clamp(x, -HALF + .1, HALF - .1),
       z: FOUL_Z - .2,
-      vx: wobbly ? rnd(-.28, .28) : 0,
-      vz: (wobbly ? -6.3 : -8.9) * pwr,
-      hook: wobbly ? rnd(-.42, .42) : (isSweet ? -x * .08 : rnd(-.09, .09)),
+      vx: -Math.sin(launchAng) * baseSpeed,
+      vz: -Math.cos(launchAng) * baseSpeed,
+      hook: wobbly ? rnd(-.38, .38) : ((isSweet ? -x * .045 : 0) + (lane._oilDir || 0) * 0.28),
       wobble: wobbly ? rnd(.65, 1.1) : 0,
       power: pwr,
       sweet: !!isSweet,
@@ -1017,9 +1063,12 @@
   function result(lane) {
     K.timeScale = 1.0;
     var t = lane.team, m = mons[lane.i], n = lane.pins.filter(function (p) { return p.down; }).length, strike = n === 10;
+    var goldDown = lane.pins.some(function (p) { return p.isGold && p.down; });
+    if (lane._oilMesh) { lane.group.remove(lane._oilMesh); lane._oilMesh = null; lane._oilDir = 0; }
     if (roll && roll.mesh) lane.group.remove(roll.mesh);
     roll = null;
-    var pts = n + (strike ? 5 : 0);
+    var goldBonus = goldDown ? 3 : 0;
+    var pts = n + (strike ? 5 : 0) + goldBonus;
     t.score += pts;
     t.rolls.push(n);
     if (strike) t.strikes++;
@@ -1028,8 +1077,11 @@
     updateLiveScoreUI(lane.i);
 
     var head = V(lane.x, 1.85, HEAD_Z);
+    if (goldDown && !strike) {
+      K.ui.toast('🌟 GOLDEN BONUS PIN! +3 Extra!', 1.6, '#ffb320');
+    }
     if (GQC && GQC.Juice && pts > 0) {
-      GQC.Juice.popupScore(strike ? '⚡ STRIKE! +15' : ('+' + pts + ' PINS!'), head.clone(), K.camera, t.c);
+      GQC.Juice.popupScore(strike ? ('⚡ STRIKE! +' + pts) : ('+' + pts + (goldDown ? ' 🌟' : ' PINS!')), head.clone(), K.camera, t.c);
     }
     if (strike) {
       K.sfx('strike');
@@ -1057,7 +1109,7 @@
       K.say('Good try! Next time!');
       if (m) m.setState('shrug');
     }
-    K.after(2.1, function () {
+    afterWall(1900, function () {
       if (m) {
         m.setState('idle');
         m.root.parent.rotation.y = 0;
@@ -1142,7 +1194,7 @@
     K.ui.big('🏆 Team ' + best.name + ' Wins!', 2.3, true);
     K.say('Team ' + best.name + ' wins the bowling trophy!');
 
-    K.after(2.4, function () {
+    afterWall(2000, function () {
       var box = K.ui.add(K.el('div', 'endbox'));
       var tableRows = order.map(function (ti, rk) {
         var t = TEAMS[ti];

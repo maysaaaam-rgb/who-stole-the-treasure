@@ -310,30 +310,30 @@
       if (n) saveEvents(list); store().setCalendarFlag('seed21');
     } catch (e) { /* ignore */ }
   }
-  /* Default weekly program mapping K12 times to Season 2 Make-Up & Unit 5 lessons */
+  /* Default weekly program mapping K12 times to Season 2 Speaking-First Make-Up, Mystery & Lantern Floor */
   var WEEK_TT = {
     'class-3a': {
       1: [{ t: '13:30', l: 's2-g3-l1' }, { t: '14:15', l: 's2-g3-l2' }],
-      2: [{ t: '10:30', l: 's2-g3-m1' }, { t: '11:15', l: 'magic-book-g3' }],
+      2: [{ t: '10:30', l: 's2-g3-m1' }, { t: '11:15', l: 's2-mystery' }],
       4: [{ t: '09:45', l: 's2-g3-m2' }],
-      5: [{ t: '10:30', l: 's2-g3-m3' }, { t: '11:15', l: 's2-floor' }]
+      5: [{ t: '10:30', l: 's2-g3-m3' }, { t: '11:15', l: 's2-show' }]
     },
     'class-3b': {
       1: [{ t: '16:05', l: 's2-g3-l1' }],
       3: [{ t: '10:30', l: 's2-g3-m1' }, { t: '11:15', l: 's2-g3-m2' }],
-      4: [{ t: '10:30', l: 'magic-book-g3' }, { t: '11:15', l: 'magic-book-g3' }],
-      5: [{ t: '09:00', l: 's2-g3-m3' }, { t: '09:45', l: 's2-floor' }]
+      4: [{ t: '10:30', l: 'build-bridge-g3' }, { t: '11:15', l: 's2-floor' }],
+      5: [{ t: '09:00', l: 's2-g3-m3' }, { t: '09:45', l: 's2-show' }]
     },
     'class-4a': {
       1: [{ t: '10:30', l: 's2-g4-l1' }, { t: '11:15', l: 's2-g4-l2' }],
       2: [{ t: '15:20', l: 's2-g4-m1' }],
-      3: [{ t: '14:15', l: 's2-g4-m2' }, { t: '15:20', l: 'magic-book-g4' }],
-      4: [{ t: '16:05', l: 's2-g4-m3' }, { t: '16:55', l: 's2-floor' }]
+      3: [{ t: '14:15', l: 's2-g4-m2' }, { t: '15:20', l: 's2-floor' }],
+      4: [{ t: '16:05', l: 's2-g4-m3' }, { t: '16:55', l: 's2-show' }]
     },
     'class-4b': {
       1: [{ t: '09:45', l: 's2-g4-l1' }],
-      2: [{ t: '09:00', l: 's2-g4-m1' }, { t: '09:45', l: 'magic-book-g4' }],
-      3: [{ t: '12:45', l: 's2-g4-m2' }, { t: '13:30', l: 'magic-book-g4' }],
+      2: [{ t: '09:00', l: 's2-g4-m1' }, { t: '09:45', l: 's2-mystery' }],
+      3: [{ t: '12:45', l: 's2-g4-m2' }, { t: '13:30', l: 's2-floor' }],
       5: [{ t: '14:15', l: 's2-g4-m3' }, { t: '15:20', l: 's2-show' }]
     }
   };
@@ -755,48 +755,48 @@
       store().setCalendarFlag('seed35c');
     } catch (e) { /* ignore */ }
   }
-  /* 7 Dec 2026: Seed Tuesday 8 Dec – Friday 11 Dec 2026 (22 lessons across 3A, 3B, 4A, 4B) — Post-Exam Make-Up Missions 1–3 + MEB Government Book slots with 2m Question Words & 5m Exit Sentence bookends. */
+  /* 8 Dec 2026: Seed Tuesday 8 Dec – Friday 11 Dec 2026 (22 periods across 3A, 3B, 4A, 4B) — Season 2 Lantern Island Week 1 (ZERO MEB books): 3 Distinct Creative Make-Up Lessons + 2D Arcade Activities + Mystery of the Missing Light Ch.1 Story Booklet + The Lantern Floor + Weekly Class XP Target. */
   function tueFriDec8to11MakeupOnce() {
     try {
-      if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seed36c')) return;
-      var list = customEvents().filter(function (e) { return !/^seed36/.test(String(e && e.id || '')); });
+      if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seed38a')) return;
+      var list = customEvents().filter(function (e) { return !/^seed3[678]/.test(String(e && e.id || '')); });
       var MAKEUP = [
         /* Tuesday 8 Dec 2026 (5 periods: 4B x2, 3A x2, 4A x1) */
-        ['2026-12-08', '09:00', 'class-4b', 'speaking', 'Make-Up Mission 1 (G4 Wonderland + Monday Catch-Up): Picture & Missing-Letter Rescue 3D', '4B Monday 1-period catch-up + Make-Up Mission 1: rescue English picture labels & missing-vowel words (shelves, swallow, electric, survive, sleepy, rhythm, Germany/German) in season2-makeup1-words/index.html?grade=g4 (Monster Bowling 3D + 5m Exit Sentence). Optional print: season2-makeup1-words/printable-exit-slip.html?grade=g4 and season2-makeup1-words/worksheet.html?grade=g4. Catch-up link: season2-lesson1-rescue/index.html?grade=g4. Plan: lesson-plans/Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide.pdf'],
-        ['2026-12-08', '09:45', 'class-4b', 'book', 'MEB Government Book #1: Countries & Nationalities + 2m Q-Words & 5m Exit Sentence', '2m Question-Words warm-up in games/penalty3d/index.html?teams=4&rounds=1&set=s2-g4-makeup1, 25m MEB Student Book pages, then 5m Exit Sentence ("I am from Türkiye. I am Turkish." / Germany -> German) + Writing XP. Plan: lesson-plans/Grade3-Grade4-Book-Lesson-Routine-Plan.pdf'],
-        ['2026-12-08', '10:30', 'class-3a', 'speaking', 'Make-Up Mission 1 (G3 Ancient Egypt): Picture-to-Word & Missing-Letter Rescue 3D', 'Directly rescues 3A Part B1 (30%) & Part B2 spelling (mirror, problem, harvest, classmate, memory, coins) in season2-makeup1-words/index.html?grade=g3 (Veo story, Missing-Vowel & Full-Word tiles, Monster Bowling 3D, Pair Back-Writing & 5m Exit Sentence). Printables: season2-makeup1-words/printable-exit-slip.html?grade=g3 and season2-makeup1-words/worksheet.html?grade=g3. Plan: lesson-plans/Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide.pdf'],
-        ['2026-12-08', '11:15', 'class-3a', 'book', 'MEB Government Book #1: School Life & Subjects + 2m Q-Words & 5m Exit Sentence', '2m Question-Words warm-up in games/penalty3d/index.html?teams=4&rounds=1&set=s2-g3-makeup1, 25m MEB Student Book pages, then 5m Exit Sentence ("My favourite subject is ___.") + Writing XP. Plan: lesson-plans/Grade3-Grade4-Book-Lesson-Routine-Plan.pdf'],
-        ['2026-12-08', '15:20', 'class-4a', 'speaking', 'Make-Up Mission 1 (G4 Wonderland): Picture-to-Word & Missing-Letter Rescue 3D', 'Directly rescues 4A Part A2/B1/B2 words (shelves, swallow, electric, survive, sleepy, rhythm, clean, noise, Germany/German) in season2-makeup1-words/index.html?grade=g4 (Monster Bowling 3D, Pair Back-Writing & 5m Exit Sentence). Printables: season2-makeup1-words/printable-exit-slip.html?grade=g4 and season2-makeup1-words/worksheet.html?grade=g4. Plan: lesson-plans/Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide.pdf'],
+        ['2026-12-08', '09:00', 'class-4b', 'speaking', '🔦 Lantern Treasure Vault (G4 Wonderland · Make-Up 1)', '35-min Speaking-First vault mission with Mystery Spotlight, 2D Lantern Word Catcher (games/arcade2d/lantern-catch.html?grade=4), 1v1 Word Duel, 3D Cannon/Bowling Arena, and 4-min Exit Sentence in season2-makeup1-words/index.html?grade=g4. Earns +10 XP toward our Weekly Class XP Target (Terrace / Speaking Room / Movie Day). Printables: season2-makeup1-words/printable-exit-slip.html?grade=g4 and season2-makeup1-words/worksheet.html?grade=g4. Plan: lesson-plans/Season2-MakeUp1-Guide.pdf'],
+        ['2026-12-08', '09:45', 'class-4b', 'unit5', '🕵️ Mystery of the Missing Light Ch.1 Booklet & 3D Penalty Arena (G4)', 'Hand out Mystery of the Missing Light — Chapter 1 Story Booklet (lesson-plans/Mystery-Missing-Light-Ch1-Grade4.pdf, lesson-plans/Mystery-Missing-Light-Ch1-Grade4.html) for between-class Speaking XP clues, unlock Clue #1 in season2/mystery.html, then play 3D Penalty Shootout (games/penalty3d/index.html?teams=4&set=s2-g4-makeup1) toward our Weekly Class XP Target!'],
+        ['2026-12-08', '10:30', 'class-3a', 'speaking', '🔦 Lantern Treasure Vault (G3 Ancient Egypt · Make-Up 1)', '35-min Speaking-First vault mission with Mystery Spotlight, 2D Lantern Word Catcher (games/arcade2d/lantern-catch.html?grade=3), 1v1 Word Duel, 3D Cannon/Bowling Arena, and 4-min Exit Sentence in season2-makeup1-words/index.html?grade=g3. Earns +10 XP toward our Weekly Class XP Target (Terrace / Speaking Room / Movie Day). Printables: season2-makeup1-words/printable-exit-slip.html?grade=g3 and season2-makeup1-words/worksheet.html?grade=g3. Plan: lesson-plans/Season2-MakeUp1-Guide.pdf'],
+        ['2026-12-08', '11:15', 'class-3a', 'unit5', '🕵️ Mystery of the Missing Light Ch.1 Booklet & 3D Penalty Arena (G3)', 'Hand out Mystery of the Missing Light — Chapter 1 Story Booklet (lesson-plans/Mystery-Missing-Light-Ch1-Grade3.pdf, lesson-plans/Mystery-Missing-Light-Ch1-Grade3.html) for between-class Speaking XP clues, unlock Clue #1 in season2/mystery.html, then play 3D Penalty Shootout (games/penalty3d/index.html?teams=4&set=s2-g3-makeup1) toward our Weekly Class XP Target!'],
+        ['2026-12-08', '15:20', 'class-4a', 'speaking', '🔦 Lantern Treasure Vault (G4 Wonderland · Make-Up 1) + Mystery Ch.1 Booklet', '35-min Speaking-First vault mission with Mystery Spotlight, 2D Lantern Word Catcher (games/arcade2d/lantern-catch.html?grade=4), 1v1 Word Duel, 3D Cannon/Bowling Arena, and 4-min Exit Sentence in season2-makeup1-words/index.html?grade=g4. Hand out Mystery of the Missing Light — Chapter 1 Story Booklet (lesson-plans/Mystery-Missing-Light-Ch1-Grade4.pdf, lesson-plans/Mystery-Missing-Light-Ch1-Grade4.html). Printables: season2-makeup1-words/printable-exit-slip.html?grade=g4. Plan: lesson-plans/Season2-MakeUp1-Guide.pdf'],
 
         /* Wednesday 9 Dec 2026 (6 periods: 3B x2, 4B x2, 4A x2) */
-        ['2026-12-09', '10:30', 'class-3b', 'speaking', 'Make-Up Mission 1 (G3 Ancient Egypt + Monday Catch-Up): Picture & Missing-Letter Rescue 3D', '3B Monday 1-period catch-up + Make-Up Mission 1: rescue picture words & missing vowels (mirror, problem, harvest, classmate, memory, coins) in season2-makeup1-words/index.html?grade=g3 (Monster Bowling 3D + 5m Exit Sentence). Printables: season2-makeup1-words/printable-exit-slip.html?grade=g3 and season2-makeup1-words/worksheet.html?grade=g3. Catch-up link: season2-lesson2-adventure/index.html?grade=g3. Plan: lesson-plans/Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide.pdf'],
-        ['2026-12-09', '11:15', 'class-3b', 'speaking', 'Make-Up Mission 2 (G3 · 3B Sentence Order Rescue): 4-Chunk Line-Up & Tug-of-War 3D', 'High-priority 3B Part D1 Word Order rescue (33% -> full 4-chunk sentences) & Part C Past Tense in season2-makeup2-sentences/index.html?grade=g3 (4-Chunk Sentence Lab, Tug of War 3D, 4-Child Living Sentence Line-Up & 5m Exit Sentence). Printables: season2-makeup2-sentences/printable-exit-slip.html?grade=g3 and season2-makeup2-sentences/worksheet.html?grade=g3. Plan: lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.pdf'],
-        ['2026-12-09', '12:45', 'class-4b', 'speaking', 'Make-Up Mission 2 (G4 Wonderland): Past Tense, "so" vs "but" & Tug-of-War 3D', 'Rescue irregular past verbs (was sleepy, fell, chased), Part C "so" vs "but", comparatives (louder than), and nationalities (German/Japanese) in season2-makeup2-sentences/index.html?grade=g4 (Tug of War 3D, Living Line-Up & 5m Exit Sentence). Printables: season2-makeup2-sentences/printable-exit-slip.html?grade=g4 and season2-makeup2-sentences/worksheet.html?grade=g4. Plan: lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.pdf'],
-        ['2026-12-09', '13:30', 'class-4b', 'book', 'MEB Government Book #2 + 2m Question Words & 5m "so / but" Exit Sentence', '2m Question-Words sprint, 25m MEB Student Book & Workbook exercises, and 5m Exit Sentence using "so" or "but" + Writing XP. Plan: lesson-plans/Grade3-Grade4-Book-Lesson-Routine-Plan.pdf'],
-        ['2026-12-09', '14:15', 'class-4a', 'speaking', 'Make-Up Mission 2 (G4 Wonderland): Past Tense, "so" vs "but" & Tug-of-War 3D', 'Directly rescues 4A irregular past verbs (was sleepy, fell, chased), Part C "so" vs "but", comparatives, and nationalities in season2-makeup2-sentences/index.html?grade=g4 (Tug of War 3D, Living Line-Up & 5m Exit Sentence). Printables: season2-makeup2-sentences/printable-exit-slip.html?grade=g4 and season2-makeup2-sentences/worksheet.html?grade=g4. Plan: lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.pdf'],
-        ['2026-12-09', '15:20', 'class-4a', 'book', 'MEB Government Book #2 + 2m Question Words & 5m Past-Tense Exit Sentence', '2m Question-Words sprint, 25m MEB Student Book & Workbook exercises, and 5m Past-Tense Exit Sentence + Writing XP. Plan: lesson-plans/Grade3-Grade4-Book-Lesson-Routine-Plan.pdf'],
+        ['2026-12-09', '10:30', 'class-3b', 'speaking', '🔦 Lantern Treasure Vault (G3 Ancient Egypt · Make-Up 1) + Mystery Ch.1 Booklet', '35-min Speaking-First vault mission with Mystery Spotlight, 2D Lantern Word Catcher (games/arcade2d/lantern-catch.html?grade=3), 1v1 Word Duel, 3D Cannon/Bowling Arena, and 4-min Exit Sentence in season2-makeup1-words/index.html?grade=g3. Hand out Mystery of the Missing Light — Chapter 1 Story Booklet (lesson-plans/Mystery-Missing-Light-Ch1-Grade3.pdf, lesson-plans/Mystery-Missing-Light-Ch1-Grade3.html). Printables: season2-makeup1-words/printable-exit-slip.html?grade=g3. Plan: lesson-plans/Season2-MakeUp1-Guide.pdf'],
+        ['2026-12-09', '11:15', 'class-3b', 'speaking', '🚂 Express Sentence Train & Sky Bridge (G3 · 3B 4-Chunk Rescue · Make-Up 2)', 'High-priority 3B 4-Chunk Sentence Train & Past-Tense speaking rescue with Animated Train-Car Coupler, 2D Bridge Builder (games/arcade2d/bridge-builder.html?grade=3), 1v1 Sentence Clash, 3D Tug/Penalty Arena, 4-Child Living Line-Up, and 4-min Exit Sentence in season2-makeup2-sentences/index.html?grade=g3. Printables: season2-makeup2-sentences/printable-exit-slip.html?grade=g3. Plan: lesson-plans/Season2-MakeUp2-Guide.pdf'],
+        ['2026-12-09', '12:45', 'class-4b', 'speaking', '🚂 Express Sentence Train & Sky Bridge (G4 Wonderland · Make-Up 2)', '35-min Speaking-First railway mission covering Past Tense and "so" vs "but" with Animated Train-Car Coupler, 2D Bridge Builder (games/arcade2d/bridge-builder.html?grade=4), 1v1 Sentence Clash, 3D Tug/Penalty Arena, and 4-min Exit Sentence in season2-makeup2-sentences/index.html?grade=g4. Printables: season2-makeup2-sentences/printable-exit-slip.html?grade=g4. Plan: lesson-plans/Season2-MakeUp2-Guide.pdf'],
+        ['2026-12-09', '13:30', 'class-4b', 'unit5', '🏆 The Lantern Floor Competition Launch & Mystery Ch.1 Clues (G4)', 'Check Mystery of the Missing Light Ch.1 speaking clues (+10 Speaking XP!), kick off The Lantern Floor Season 2 duels in season2/floor.html, and play 2D Bridge Builder (games/arcade2d/bridge-builder.html?grade=4) + 3D Cannon Arena (games/cannon3d/index.html?teams=4&set=s2-g4-makeup2) toward our Weekly Class XP Target!'],
+        ['2026-12-09', '14:15', 'class-4a', 'speaking', '🚂 Express Sentence Train & Sky Bridge (G4 Wonderland · Make-Up 2)', '35-min Speaking-First railway mission covering Past Tense and "so" vs "but" with Animated Train-Car Coupler, 2D Bridge Builder (games/arcade2d/bridge-builder.html?grade=4), 1v1 Sentence Clash, 3D Tug/Penalty Arena, and 4-min Exit Sentence in season2-makeup2-sentences/index.html?grade=g4. Printables: season2-makeup2-sentences/printable-exit-slip.html?grade=g4. Plan: lesson-plans/Season2-MakeUp2-Guide.pdf'],
+        ['2026-12-09', '15:20', 'class-4a', 'unit5', '🏆 The Lantern Floor Competition Launch & Mystery Ch.1 Clues (G4)', 'Check Mystery of the Missing Light Ch.1 speaking clues (+10 Speaking XP!), kick off The Lantern Floor Season 2 duels in season2/floor.html, and play 2D Bridge Builder (games/arcade2d/bridge-builder.html?grade=4) + 3D Cannon Arena (games/cannon3d/index.html?teams=4&set=s2-g4-makeup2) toward our Weekly Class XP Target!'],
 
         /* Thursday 10 Dec 2026 (5 periods: 3A x1, 3B x2, 4A x2) */
-        ['2026-12-10', '09:45', 'class-3a', 'speaking', 'Make-Up Mission 2 (G3 Ancient Egypt): Past Tense, Comparatives & Tug-of-War 3D', 'Rescue irregular past (went, stole, was missing), comparatives (faster than), "Thank you for", and 4-chunk sentence order in season2-makeup2-sentences/index.html?grade=g3 (Tug of War 3D, Living Line-Up & 5m Exit Sentence). Printables: season2-makeup2-sentences/printable-exit-slip.html?grade=g3 and season2-makeup2-sentences/worksheet.html?grade=g3. Plan: lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.pdf'],
-        ['2026-12-10', '10:30', 'class-3b', 'book', 'MEB Government Book #1 + 2m Q-Words & 5m 4-Chunk Exit Sentence', '2m Question-Words warm-up, 25m MEB Student Book pages, and 5m 4-Chunk Exit Sentence ([Who] [did what] [where]) + Writing XP. Plan: lesson-plans/Grade3-Grade4-Book-Lesson-Routine-Plan.pdf'],
-        ['2026-12-10', '11:15', 'class-3b', 'book', 'MEB Government Book #2 + 2m Q-Words & 5m Past-Tense Exit Sentence', '2m Question-Words warm-up, 25m MEB Workbook & pair speaking, and 5m Past-Tense Exit Sentence + Writing XP. Plan: lesson-plans/Grade3-Grade4-Book-Lesson-Routine-Plan.pdf'],
-        ['2026-12-10', '16:05', 'class-4a', 'speaking', 'Make-Up Mission 3 (G4 Wonderland): "Steal From the Question!" 3-Pt Q&A, Basketball Story & Sprint Race 3D', 'Rescue Part D2 3-point full sentences ("The ice cracked.", "They worked together.") & Part F 3-sentence Basketball Court story in season2-makeup3-stories/index.html?grade=g4 (Sprint Race 3D, 3-Finger Story Routine, Star Chair & 5m Exit Story Strip). Printables: season2-makeup3-stories/printable-exit-slip.html?grade=g4 and season2-makeup3-stories/worksheet.html?grade=g4. Bonus speaking: build-the-bridge/index.html?grade=4. Plan: lesson-plans/Season2-Week1-Makeup3-Full-Sentences-Story-Guide.pdf'],
-        ['2026-12-10', '16:55', 'class-4a', 'book', 'MEB Government Book #3 + Lantern Floor Rescued-Words Duel', '20m MEB Book pages + 10m Rescued-Words picture-word duel on season2/floor.html + 5m Exit Sentence celebration.'],
+        ['2026-12-10', '09:45', 'class-3a', 'speaking', '🚂 Express Sentence Train & Sky Bridge (G3 Ancient Egypt · Make-Up 2)', '35-min Speaking-First railway mission covering 4-Chunk Order and Past Tense with Animated Train-Car Coupler, 2D Bridge Builder (games/arcade2d/bridge-builder.html?grade=3), 1v1 Sentence Clash, 3D Tug/Penalty Arena, and 4-min Exit Sentence in season2-makeup2-sentences/index.html?grade=g3. Printables: season2-makeup2-sentences/printable-exit-slip.html?grade=g3. Plan: lesson-plans/Season2-MakeUp2-Guide.pdf'],
+        ['2026-12-10', '10:30', 'class-3b', 'unit5', '🌉 Sky Bridge Speaking Workshop & Mystery Ch.1 Clues (G3)', 'Check Mystery of the Missing Light Ch.1 clues (+10 Speaking XP!), build full spoken sentences in 2D Bridge Builder (games/arcade2d/bridge-builder.html?grade=3) and Build the Bridge 3D (build-the-bridge/index.html?grade=3), plus 3D Monster Bowling (games/bowling3d/index.html?teams=4&set=s2-g3-makeup2) toward our Weekly Class XP Target!'],
+        ['2026-12-10', '11:15', 'class-3b', 'unit5', '🏆 The Lantern Floor Competition Launch & 2D Lantern Word Catcher (G3)', 'Launch The Lantern Floor Season 2 timed picture-word duels in season2/floor.html, warm up with 2D Lantern Word Catcher (games/arcade2d/lantern-catch.html?grade=3) and Talk Show Studio (talk-show/index.html?grade=3&ep=1), plus 4-min Exit Sentence for +10 Writing XP!'],
+        ['2026-12-10', '16:05', 'class-4a', 'speaking', '🎭 Lantern Mystery Theatre & Detective Board (G4 Wonderland · Make-Up 3)', '35-min Speaking-First theatre finale with Spinning 3-Finger Story Wheel, 2D Detective Clue Spinner (games/arcade2d/clue-spinner.html?grade=4), "Steal From the Question!" 3-Pt Q&A, Author Star Chair, and 3D Sprint Race Arena in season2-makeup3-stories/index.html?grade=g4. Printables: season2-makeup3-stories/printable-exit-slip.html?grade=g4. Plan: lesson-plans/Season2-MakeUp3-Guide.pdf'],
+        ['2026-12-10', '16:55', 'class-4a', 'unit5', '🌟 Season 2 Week 1 Finale: Author Star Chair, Lantern Floor & XP Target Celebration (G4)', 'Author Star Chair in season2/show.html, Lantern Floor Season 2 Competition round in season2/floor.html, Mystery of the Missing Light Ch.1 wrap-up in season2/mystery.html (lesson-plans/Mystery-Missing-Light-Ch1-Grade4.pdf), and Weekly Class XP Target celebration (Terrace / Speaking Room / Movie Day)!'],
 
         /* Friday 11 Dec 2026 (6 periods: 3B x2, 3A x2, 4B x2) */
-        ['2026-12-11', '09:00', 'class-3b', 'speaking', 'Make-Up Mission 3 (G3 Ancient Egypt): "Steal From the Question!" 3-Pt Q&A, Museum Story & Sprint Race 3D', 'Rescue Part D2 3-point full sentences ("He stole the painting.", "She saw old houses and a market.") & Part F 3-sentence Museum Painting story in season2-makeup3-stories/index.html?grade=g3 (Sprint Race 3D, 3-Finger Story Routine, Star Chair & 5m Exit Story Strip). Printables: season2-makeup3-stories/printable-exit-slip.html?grade=g3 and season2-makeup3-stories/worksheet.html?grade=g3. Bonus speaking: build-the-bridge/index.html?grade=3. Plan: lesson-plans/Season2-Week1-Makeup3-Full-Sentences-Story-Guide.pdf'],
-        ['2026-12-11', '09:45', 'class-3b', 'book', 'MEB Government Book #3 + Lantern Floor Rescued-Words Duel', '20m MEB Book pages + 10m Rescued-Words picture-word duel on season2/floor.html + 5m Exit Sentence celebration.'],
-        ['2026-12-11', '10:30', 'class-3a', 'speaking', 'Make-Up Mission 3 (G3 Ancient Egypt): "Steal From the Question!" 3-Pt Q&A, Museum Story & Sprint Race 3D', 'Rescue Part D2 3-point full sentences & Part F 3-sentence Museum Painting story ("A thief stole the painting. The guards looked everywhere. Everyone clapped when it came back.") in season2-makeup3-stories/index.html?grade=g3 (Sprint Race 3D, 3-Finger Story Routine, Star Chair & 5m Exit Story Strip). Printables: season2-makeup3-stories/printable-exit-slip.html?grade=g3 and season2-makeup3-stories/worksheet.html?grade=g3. Bonus speaking: build-the-bridge/index.html?grade=3. Plan: lesson-plans/Season2-Week1-Makeup3-Full-Sentences-Story-Guide.pdf'],
-        ['2026-12-11', '11:15', 'class-3a', 'book', 'MEB Government Book #2/#3 + Lantern Floor Rescued-Words Duel', '20m MEB Book pages + 10m Rescued-Words picture-word duel on season2/floor.html + 5m Exit Sentence celebration.'],
-        ['2026-12-11', '14:15', 'class-4b', 'speaking', 'Make-Up Mission 3 (G4 Wonderland): "Steal From the Question!" 3-Pt Q&A, Basketball Story & Sprint Race 3D', 'Rescue Part D2 3-point full sentences & Part F 3-sentence Basketball Court story ("Four children are on the basketball court. One boy throws the ball into the basket. They pass the ball and win together.") in season2-makeup3-stories/index.html?grade=g4 (Sprint Race 3D, 3-Finger Story Routine, Star Chair & 5m Exit Story Strip). Printables: season2-makeup3-stories/printable-exit-slip.html?grade=g4 and season2-makeup3-stories/worksheet.html?grade=g4. Bonus speaking: build-the-bridge/index.html?grade=4. Plan: lesson-plans/Season2-Week1-Makeup3-Full-Sentences-Story-Guide.pdf'],
-        ['2026-12-11', '15:20', 'class-4b', 'book', 'MEB Government Book #3 + The Lantern Show Star Chair & Lantern Floor Finale', '20m MEB Book pages + 10m Friday Finale on season2/show.html and season2/floor.html + 5m Exit Sentence celebration.'],
-        ['2026-12-08', '', '', 'task', 'Week 1 Exam Make-Up Rule: Every period starts with 2-min Question Words (Who/Where/What/When/What happened) and ends with a quiet 5-min Exit Sentence (+10 Writing XP).', '']
+        ['2026-12-11', '09:00', 'class-3b', 'speaking', '🎭 Lantern Mystery Theatre & Detective Board (G3 Ancient Egypt · Make-Up 3)', '35-min Speaking-First theatre finale with Spinning 3-Finger Story Wheel, 2D Detective Clue Spinner (games/arcade2d/clue-spinner.html?grade=3), "Steal From the Question!" 3-Pt Q&A, Author Star Chair, and 3D Sprint Race Arena in season2-makeup3-stories/index.html?grade=g3. Printables: season2-makeup3-stories/printable-exit-slip.html?grade=g3. Plan: lesson-plans/Season2-MakeUp3-Guide.pdf'],
+        ['2026-12-11', '09:45', 'class-3b', 'unit5', '🌟 Season 2 Week 1 Finale: Author Star Chair, Lantern Floor & XP Target Celebration (G3)', 'Author Star Chair in season2/show.html, Lantern Floor Season 2 Competition round in season2/floor.html, Mystery of the Missing Light Ch.1 wrap-up in season2/mystery.html (lesson-plans/Mystery-Missing-Light-Ch1-Grade3.pdf), and Weekly Class XP Target celebration (Terrace / Speaking Room / Movie Day)!'],
+        ['2026-12-11', '10:30', 'class-3a', 'speaking', '🎭 Lantern Mystery Theatre & Detective Board (G3 Ancient Egypt · Make-Up 3)', '35-min Speaking-First theatre finale with Spinning 3-Finger Story Wheel, 2D Detective Clue Spinner (games/arcade2d/clue-spinner.html?grade=3), "Steal From the Question!" 3-Pt Q&A, Author Star Chair, and 3D Sprint Race Arena in season2-makeup3-stories/index.html?grade=g3. Printables: season2-makeup3-stories/printable-exit-slip.html?grade=g3. Plan: lesson-plans/Season2-MakeUp3-Guide.pdf'],
+        ['2026-12-11', '11:15', 'class-3a', 'unit5', '🌟 Season 2 Week 1 Finale: Author Star Chair, Lantern Floor & XP Target Celebration (G3)', 'Author Star Chair in season2/show.html, Lantern Floor Season 2 Competition round in season2/floor.html, Mystery of the Missing Light Ch.1 wrap-up in season2/mystery.html (lesson-plans/Mystery-Missing-Light-Ch1-Grade3.pdf), and Weekly Class XP Target celebration (Terrace / Speaking Room / Movie Day)!'],
+        ['2026-12-11', '14:15', 'class-4b', 'speaking', '🎭 Lantern Mystery Theatre & Detective Board (G4 Wonderland · Make-Up 3)', '35-min Speaking-First theatre finale with Spinning 3-Finger Story Wheel, 2D Detective Clue Spinner (games/arcade2d/clue-spinner.html?grade=4), "Steal From the Question!" 3-Pt Q&A, Author Star Chair, and 3D Sprint Race Arena in season2-makeup3-stories/index.html?grade=g4. Printables: season2-makeup3-stories/printable-exit-slip.html?grade=g4. Plan: lesson-plans/Season2-MakeUp3-Guide.pdf'],
+        ['2026-12-11', '15:20', 'class-4b', 'unit5', '🌟 Season 2 Week 1 Finale: Author Star Chair, Lantern Floor & XP Target Celebration (G4)', 'Author Star Chair in season2/show.html, Lantern Floor Season 2 Competition round in season2/floor.html, Mystery of the Missing Light Ch.1 wrap-up in season2/mystery.html (lesson-plans/Mystery-Missing-Light-Ch1-Grade4.pdf), and Weekly Class XP Target celebration (Terrace / Speaking Room / Movie Day)!'],
+        ['2026-12-08', '', '', 'task', 'Season 2 Lantern Island Week 1: 3 Creative Make-Up Lessons (Lantern Treasure Vault, Express Sentence Train & Sky Bridge, Lantern Mystery Theatre) + 2D Arcade Games + Mystery of the Missing Light Ch.1 Story Booklet + The Lantern Floor + Weekly Class XP Target!', '']
       ];
       list = list.filter(function (e) {
         return !MAKEUP.some(function (r) { return e && e.date === r[0] && (e.time || '') === r[1] && (e.classId || '') === r[2]; });
       });
       MAKEUP.forEach(function (r, idx) {
-        list.push({ id: 'seed36c-' + idx, date: r[0], time: r[1], classId: r[2], type: r[3], title: r[4], note: r[5] });
+        list.push({ id: 'seed38a-' + idx, date: r[0], time: r[1], classId: r[2], type: r[3], title: r[4], note: r[5] });
       });
       saveEvents(list);
       if (store().getTimetable && store().setTimetable) {
@@ -804,7 +804,7 @@
         Object.keys(WEEK_TT).forEach(function (cid) { nextTT[cid] = JSON.parse(JSON.stringify(WEEK_TT[cid])); });
         store().setTimetable(nextTT);
       }
-      store().setCalendarFlag('seed36c');
+      store().setCalendarFlag('seed38a');
     } catch (e) { /* the calendar still works */ }
   }
   function ensureSeeded() {
@@ -859,7 +859,7 @@
       '<div class="cal-top"><button class="cal-b g" onclick="CalendarView.step(-1)">◀</button><b style="font-size:1.15rem;min-width:170px;text-align:center;color:#3B2A1A;font-family:\'Fraunces\',Georgia,serif">' + label + '</b><button class="cal-b g" onclick="CalendarView.step(1)">▶</button>' +
       '<button class="cal-b g" onclick="CalendarView.today()">Today</button>' +
       '<button class="cal-b ' + (st.mode === 'month' ? 'on' : 'g') + '" onclick="CalendarView.mode(\'month\')">Month</button><button class="cal-b ' + (st.mode === 'week' ? 'on' : 'g') + '" onclick="CalendarView.mode(\'week\')">Week</button>' +
-      '<span style="flex:1"></span><a class="cal-b g" style="text-decoration:none" href="lesson-plans/Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide.pdf" target="_blank" rel="noopener">📋 Make-Up 1 Guide</a><a class="cal-b g" style="text-decoration:none" href="lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.pdf" target="_blank" rel="noopener">📋 Make-Up 2 Guide</a><a class="cal-b g" style="text-decoration:none" href="lesson-plans/Season2-Week1-Makeup3-Full-Sentences-Story-Guide.pdf" target="_blank" rel="noopener">📋 Make-Up 3 Guide</a><button class="cal-b ok" onclick="CalendarView.edit(\'\')">+ Add event</button></div>' +
+      '<span style="flex:1"></span><a class="cal-b g" style="text-decoration:none" href="lesson-plans/Season2-MakeUp1-Guide.pdf" target="_blank" rel="noopener">📋 Make-Up 1</a><a class="cal-b g" style="text-decoration:none" href="lesson-plans/Season2-MakeUp2-Guide.pdf" target="_blank" rel="noopener">📋 Make-Up 2</a><a class="cal-b g" style="text-decoration:none" href="lesson-plans/Season2-MakeUp3-Guide.pdf" target="_blank" rel="noopener">📋 Make-Up 3</a><a class="cal-b g" style="text-decoration:none" href="lesson-plans/Mystery-Missing-Light-Ch1-Grade3.pdf" target="_blank" rel="noopener">🕵️ Mystery G3 PDF</a><a class="cal-b g" style="text-decoration:none" href="lesson-plans/Mystery-Missing-Light-Ch1-Grade4.pdf" target="_blank" rel="noopener">🕵️ Mystery G4 PDF</a><button class="cal-b ok" onclick="CalendarView.edit(\'\')">+ Add event</button></div>' +
       '<div class="cal-top" style="margin-top:0"><button class="cal-b ' + (st.cls === 'all' ? 'on' : 'g') + '" onclick="CalendarView.cls(\'all\')">All classes</button>' +
       cl.map(function (c) { return '<button class="cal-b ' + (st.cls === c.id ? 'on' : 'g') + '" onclick="CalendarView.cls(\'' + esc(c.id) + '\')">' + esc(shortName(c.id)) + '</button>'; }).join('') + '</div>' +
       '<div class="cal-legend">' + Object.keys(TYPES).filter(function (k) { return k !== 'alice' && k !== 'chuseok'; }).map(function (k) { return '<span><i style="background:' + TYPES[k][2] + '"></i>' + TYPES[k][1] + '</span>'; }).join('') + '</div>';
@@ -889,10 +889,10 @@
     while ((m = re.exec(txt))) {
       var u = m[1].replace(/[.,;]+$/, '');
       if (/^alice-party/i.test(u)) continue;
-      if (/^lesson-plans\//.test(u) && !/\.(pdf|docx)$/.test(u)) u += '.pdf';
+      if (/^lesson-plans\//.test(u) && !/\.(pdf|docx|html)$/.test(u)) u += '.pdf';
       if (!/\.(html|pdf)/.test(u) && !/\/$/.test(u)) u += '/';
       if (!/\//.test(u) || seen[u]) continue; seen[u] = 1;
-      var lab = /^lesson-plans\//.test(u) ? '📋 Plan' : /exit-slip/i.test(u) ? '🖨️ Exit Slip' : /\.pdf$/.test(u) ? '🖨️ Print' : /^build-the-bridge\//i.test(u) ? '🌉 Bridge 3D' : /^games\/[a-z0-9]+3d\//i.test(u) ? '🎮 3D Game' : /^game-maker\//.test(u) ? '🎮 Game' : /worksheet/i.test(u) ? '🖨️ Worksheet' : /print|poster|paper|note|cards|sheet/.test(u) ? '🖨️ Open' : '▶ Open lesson';
+      var lab = /Mystery-Booklet|Mystery-Missing-Light/i.test(u) ? (/\.pdf$/i.test(u) ? '🕵️ Mystery Booklet PDF' : '🕵️ Mystery Booklet HTML') : /^lesson-plans\//.test(u) ? '📋 Plan' : /exit-slip/i.test(u) ? '🖨️ Exit Slip' : /\.pdf$/.test(u) ? '🖨️ Print' : /^games\/arcade2d\//i.test(u) ? '🕹️ 2D Arcade' : /^build-the-bridge\//i.test(u) ? '🌉 Bridge 3D' : /^games\/[a-z0-9]+3d\//i.test(u) ? '🎮 3D Game' : /^game-maker\//.test(u) ? '🎮 Game' : /worksheet/i.test(u) ? '🖨️ Worksheet' : /print|poster|paper|note|cards|sheet/.test(u) ? '🖨️ Open' : '▶ Open lesson';
       out.push([lab, u]);
     }
     /* lessons named in words, not paths */
@@ -901,13 +901,33 @@
     var PACK = { 'Grade4-Revision-1-Words-and-Writing-Pack.pdf': 'g4-revision-1.html', 'Grade4A-Revision-1-Reading-and-Writing-Pack.pdf': 'g4a-revision-1.html', 'Grade3-Revision-1-Words-and-Writing-Pack.pdf': 'g3-revision-1.html', 'Grade3-Revision-2-Reading-and-Writing-Pack.pdf': 'g3-revision-2.html' };
     out.slice().forEach(function (l) { var f = l[1].replace('revision-pack/', ''); if (PACK[f]) add('▶ Open lesson', 'revision-pack/' + PACK[f]); });
     if (g && /Remember first|Smart mix/i.test(txt)) add('🎮 Game', 'game-maker/index.html?set=smart-g' + g[1] + '&game=cannon');
-    out.sort(function (a, b) { var rank = function (x) { return x === '▶ Open lesson' ? 0 : x === '🎮 Game' ? 1 : x === '🖨️ Worksheet' ? 2 : x === '🖨️ Print' || x === '🖨️ Open' ? 3 : 4; }; return rank(a[0]) - rank(b[0]); });
+    out.sort(function (a, b) {
+      var rank = function (x) {
+        return x === '▶ Open lesson' ? 0
+          : x === '🕹️ 2D Arcade' ? 1
+          : (x === '🎮 3D Game' || x === '🎮 Game' || x === '🌉 Bridge 3D') ? 2
+          : (x === '🕵️ Mystery Booklet PDF' || x === '🕵️ Mystery Booklet HTML') ? 3
+          : (x === '🖨️ Exit Slip' || x === '🖨️ Worksheet' || x === '🖨️ Print' || x === '🖨️ Open') ? 4
+          : 5;
+      };
+      return rank(a[0]) - rank(b[0]);
+    });
     return out;
   }
   function k12TextOf(e) {
     var t = String(e.title || '').trim();
-    var n = String(e.note || '').replace(/\s*Open\b[^.]*\./gi, '').replace(/\s*Plan:\s*[^\s.]+\.?/gi, '').replace(/\s*Game:\s*[^\s.]+\.?/gi, '').trim();
-    return n ? (t + ': ' + n) : t;
+    var n = String(e.note || '')
+      .replace(/\s*\([^)]*\.(?:html|pdf)[^)]*\)/gi, '')
+      .replace(/\s*(?:Printables?|Plan|Game|Open|Booklet):\s*(?:[a-z0-9/._-]+\.(?:html|pdf)(?:\?[a-z0-9_=&-]+)?(?:\s*(?:and|,|\/)\s*)?)+/gi, '')
+      .replace(/\s*in\s+[a-z0-9/._-]+\.(?:html|pdf)(?:\?[a-z0-9_=&-]+)?/gi, '')
+      .replace(/\s*[a-z0-9/._-]+\.(?:html|pdf)(?:\?[a-z0-9_=&-]+)?/gi, '')
+      .replace(/\s+in\s*(?=[.,!?;]|$)/gi, '')
+      .replace(/\s*\.\s*\./g, '.')
+      .replace(/\s+([.,!?;])/g, '$1')
+      .replace(/\s{2,}/g, ' ')
+      .replace(/[\s.]+$/, '')
+      .trim();
+    return n ? (t + ': ' + n + (/[!?]$/.test(n) ? '' : '.')) : t;
   }
   function linkBtns(e) {
     var L = linksOf(e);

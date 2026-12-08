@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>🔍 Detective Clue Spinner & Mystery Wheel 2D · English Adventure Academy</title>
+  <link rel="icon" href="../../favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="arcade2d-core.css">
+  <style>
+    .cs-stage {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.92fr) 1.28fr;
+      gap: 16px;
+      padding: 14px 18px;
+      background: linear-gradient(180deg, #74c6ff 0%, #c8ecff 55%, #fff8ec 100%);
+    }
+    body.is-embed .cs-stage {
+      padding: 8px 12px;
+      gap: 10px;
+    }
+
+    /* Left: Spinning Mystery Wheel Card */
+    .cs-wheel-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 5px solid var(--pink);
+      border-bottom: 8px solid var(--pink-d);
+      border-radius: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px;
+      gap: 10px;
+      position: relative;
+      min-height: 0;
+    }
+    .cs-wheel-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: min(440px, 56vh);
+      height: min(440px, 56vh);
+    }
+    body.is-embed .cs-wheel-wrap {
+      width: min(320px, 46vh);
+      height: min(320px, 46vh);
+    }
+    .cs-idle-steps {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+    }
+    .cs-step-card {
+      background: #fff8ec;
+      border: 3.5px solid var(--yellow);
+      border-bottom: 6px solid var(--yellow-d);
+      border-radius: 22px;
+      padding: 16px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-weight: 900;
+      color: var(--ink);
+      font-size: clamp(0.95rem, 1.3vw, 1.18rem);
+    }
+    .cs-step-icon {
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+    #cs-wheel-canvas {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 12px 18px rgba(43, 29, 64, 0.22));
+    }
+    .cs-pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 30px solid var(--yellow);
+      filter: drop-shadow(0 4px 0 var(--yellow-d));
+      z-index: 10;
+    }
+
+    /* Right: Magnifying Glass Reveal & Alibi Board */
+    .cs-clue-card {
+      background: rgba(255, 255, 255, 0.97);
+      border: 5px solid var(--blue);
+      border-bottom: 8px solid var(--blue-d);
+      border-radius: 28px;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 10px;
+      min-height: 0;
+    }
+    .cs-reveal-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .cs-lens {
+      position: relative;
+      width: clamp(110px, 14vh, 148px);
+      height: clamp(110px, 14vh, 148px);
+      border-radius: 50%;
+      border: 6px solid var(--yellow);
+      box-shadow: 0 8px 0 var(--yellow-d), inset 0 0 24px rgba(79, 157, 255, 0.25);
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #fff4d6 72%, #ffe3a3 100%);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      padding: 12px;
+    }
+    .cs-lens img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 280ms var(--snap), filter 280ms ease-out;
+    }
+    .cs-lens.locked img {
+      filter: blur(7px) opacity(0.35);
+      transform: scale(0.85);
+    }
+    .cs-q-box {
+      flex: 1;
+      min-width: 0;
+    }
+    .cs-q-tag {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: #fff4d6;
+      border: 2px solid var(--yellow);
+      color: #8a5200;
+      font-weight: 900;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .cs-q-text {
+      font-size: clamp(1.25rem, 2vw, 1.75rem);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.18;
+    }
+
+    /* Answer Buttons */
+    .cs-answers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      align-content: center;
+    }
+    .cs-ans-btn {
+      min-height: 64px;
+      padding: 10px 14px;
+      border-radius: 20px;
+      background: #fff8ec;
+      border: 4px solid var(--lilac);
+      border-bottom: 6px solid var(--lilac-d);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: clamp(1.05rem, 1.55vw, 1.38rem);
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 140ms var(--snap), opacity 160ms ease-out;
+    }
+    .cs-ans-btn:active:not(:disabled) {
+      transform: translateY(4px) scale(0.97);
+    }
+    .cs-ans-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .cs-ans-btn.correct {
+      background: var(--green);
+      border-color: var(--green-d);
+      color: #ffffff;
+    }
+    .cs-ans-btn.dimmed {
+      opacity: 0.4;
+    }
+
+    /* 3-Sentence Alibi Tracker */
+    .cs-alibi-board {
+      background: #fff8ec;
+      border: 3.5px solid var(--green);
+      border-radius: 20px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cs-alibi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: var(--green-d);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .cs-alibi-slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .cs-slot {
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2.5px dashed #cbb5de;
+      font-size: clamp(0.88rem, 1.15vw, 1.05rem);
+      font-weight: 800;
+      color: var(--ink-soft);
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+    }
+    .cs-slot.done {
+      border-style: solid;
+      border-color: var(--green);
+      background: #e9fbf3;
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <div class="a2d-shell">
+    <!-- TOP HUD -->
+    <header class="a2d-hud">
+      <div class="a2d-brand">
+        <div class="a2d-brand-badge">🔍</div>
+        <div class="a2d-title-wrap">
+          <h1>Detective Clue Spinner</h1>
+          <small id="cs-subtitle">Grade 3 · Mystery Wheel & Alibi</small>
+        </div>
+      </div>
+
+      <div class="a2d-teams" id="cs-teams"></div>
+
+      <div class="a2d-controls">
+        <span class="a2d-round-pill" id="cs-clue-pill">Clues 0 / 3</span>
+        <button type="button" class="a2d-btn sm yellow" id="btn-grade">Grade 3</button>
+        <button type="button" class="a2d-btn sm lilac" id="btn-team-count">2 Teams</button>
+        <button type="button" class="a2d-btn sm white" id="btn-mute" title="Mute / Unmute">🔊</button>
+        <a href="../../index.html" class="a2d-btn sm pink a2d-hide-embed">🏠 Hub</a>
+      </div>
+    </header>
+
+    <!-- MAIN DETECTIVE STAGE -->
+    <main class="a2d-stage cs-stage">
+      <!-- LEFT: SPINNING MYSTERY WHEEL -->
+      <section class="cs-wheel-card">
+        <div class="cs-wheel-wrap">
+          <div class="cs-pointer"></div>
+          <canvas id="cs-wheel-canvas" width="360" height="360"></canvas>
+        </div>
+        <button type="button" class="a2d-btn lg pink" id="btn-spin">🎰 SPIN CLUE WHEEL!</button>
+      </section>
+
+      <!-- RIGHT: MAGNIFYING GLASS REVEAL & 3-SENTENCE ALIBI -->
+      <section class="cs-clue-card">
+        <div class="cs-reveal-top">
+          <div class="cs-lens locked" id="cs-lens">
+            <img id="cs-lens-img" src="../../exam-week/media/words/museum.webp" alt="Mystery Clue">
+          </div>
+          <div class="cs-q-box">
+            <div class="cs-q-tag" id="cs-q-tag">🔍 Step 1: Spin the Wheel!</div>
+            <div class="cs-q-text" id="cs-q-text">Tap SPIN to reveal a mystery picture clue!</div>
+          </div>
+          <button type="button" class="a2d-btn blue" id="btn-hear">🔊 Hear</button>
+        </div>
+
+        <div class="cs-answers" id="cs-answers"></div>
+
+        <div class="cs-alibi-board">
+          <div class="cs-alibi-head">
+            <span>🕵️ 3-Sentence Spoken Alibi</span>
+            <button type="button" class="a2d-btn sm green" id="btn-alibi" disabled>🎤 Speak Alibi (+30 XP!)</button>
+          </div>
+          <div class="cs-alibi-slots">
+            <div class="cs-slot" id="cs-slot-0">1. Clue #1 locked...</div>
+            <div class="cs-slot" id="cs-slot-1">2. Clue #2 locked...</div>
+            <div class="cs-slot" id="cs-slot-2">3. Clue #3 locked...</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM CHORAL DOCK -->
+    <footer class="a2d-dock">
+      <div class="a2d-choral-text">
+        <span>🗣️</span>
+        <span id="cs-choral-words">Spin the wheel, solve 3 clues, then shout the full 3-sentence alibi!</span>
+      </div>
+      <span id="cs-hint" style="font-weight:900; color:var(--ink-soft);">Ready to spin!</span>
+    </footer>
+  </div>
+
+  <!-- VICTORY MODAL -->
+  <div class="a2d-victory" id="cs-victory">
+    <div class="a2d-victory-card">
+      <div style="font-size:3.4rem;">🏆🔍✨</div>
+      <h2 id="cs-win-title">Case Solved! Master Detectives!</h2>
+      <p style="font-size:1.1rem; font-weight:800; color:var(--ink-soft); margin:0;">You unlocked all 3 clues and spoke the complete alibi!</p>
+      <div class="a2d-victory-scores" id="cs-win-scores"></div>
+      <button type="button" class="a2d-btn lg pink" id="btn-play-again">🔄 New Mystery Case</button>
+    </div>
+  </div>
+
+  <script src="arcade2d-core.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const CASES = {
+        3: [
+          { label: 'WHERE?', img: 'museum.webp',  q: 'Where did the missing coin disappear?', answer: 'In the museum', choices: ['In the museum', 'In the winter', 'In the melody'], sentence: 'First, the coin vanished in the museum.' },
+          { label: 'WHO?',   img: 'captain.webp', q: 'Who saw the shiny footprint?', answer: 'The captain', choices: ['The captain', 'The basket', 'The harvest'], sentence: 'Next, the captain saw a shiny footprint.' },
+          { label: 'WHAT?',  img: 'coins.webp',   q: 'What was inside the secret basket?', answer: 'Gold coins', choices: ['Gold coins', 'Loud noise', 'Cold ice'], sentence: 'Finally, we found the gold coins in the basket!' },
+          { label: 'HOW?',   img: 'barter.webp',  q: 'How did the merchant pay for bread?', answer: 'With barter', choices: ['With barter', 'With snow', 'With sleep'], sentence: 'The merchant paid with fair barter.' },
+          { label: 'WHEN?',  img: 'festival.webp',q: 'When did the village celebrate?', answer: 'At the festival', choices: ['At the festival', 'In the desk', 'On the door'], sentence: 'Everyone cheered at the bright festival.' },
+          { label: 'CLUE!',  img: 'painting.webp',q: 'What hid the secret door?', answer: 'A painting', choices: ['A painting', 'A mountain', 'A coach'], sentence: 'A huge painting hid the secret door!' }
+        ],
+        4: [
+          { label: 'WHO?',   img: 'rabbit.webp',  q: 'Who ran past the garden gate?', answer: 'The white rabbit', choices: ['The white rabbit', 'The electric drum', 'The maths book'], sentence: 'First, the white rabbit ran past the gate.' },
+          { label: 'WHERE?', img: 'library.webp', q: 'Where did Alice find the key?', answer: 'In the library', choices: ['In the library', 'In the summer', 'In the ice'], sentence: 'Next, Alice found the golden key in the library.' },
+          { label: 'WHAT?',  img: 'mirror.webp',  q: 'What showed the secret message?', answer: 'The magic mirror', choices: ['The magic mirror', 'The noisy desk', 'The heavy basket'], sentence: 'Finally, the magic mirror revealed the secret message!' },
+          { label: 'CLUE!',  img: 'stole.webp',   q: 'What happened to the queen’s tarts?', answer: 'Someone stole them', choices: ['Someone stole them', 'Someone grew them', 'Someone sang them'], sentence: 'Someone stole the tarts before tea time!' },
+          { label: 'HOW?',   img: 'machine.webp', q: 'How did the inventor cross the river?', answer: 'By flying machine', choices: ['By flying machine', 'By sleepy nap', 'By quiet shelf'], sentence: 'The inventor crossed by flying machine.' },
+          { label: 'SOUND!', img: 'melody.webp',  q: 'What woke up the sleepy dormouse?', answer: 'A sweet melody', choices: ['A sweet melody', 'A cold winter', 'A wooden door'], sentence: 'A sweet melody woke up the dormouse!' }
+        ]
+      };
+
+      const SLICE_COLORS = ['#ff5fa2', '#4f9dff', '#ffb320', '#2fc58a', '#9b7bff', '#ff8a5b'];
+      const teams = Arcade2D.createTeamManager(document.getElementById('cs-teams'), 'clue-spinner');
+
+      const canvas = document.getElementById('cs-wheel-canvas');
+      const ctx = canvas.getContext('2d');
+
+      let grade = Arcade2D.grade;
+      let angle = 0;
+      let spinning = false;
+      let currentClue = null;
+      let unlockedSentences = [];
+
+      function drawWheel() {
+        const items = CASES[grade];
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const r = 158;
+        const sliceArc = (Math.PI * 2) / items.length;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Outer glossy rim
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 14, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#ffb320';
+        ctx.stroke();
+
+        items.forEach((item, i) => {
+          const start = angle + i * sliceArc - Math.PI / 2;
+          const end = start + sliceArc;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, start, end);
+          ctx.closePath();
+          ctx.fillStyle = SLICE_COLORS[i % SLICE_COLORS.length];
+          ctx.fill();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          // Slice text
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(start + sliceArc / 2);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 20px Nunito, sans-serif';
+          ctx.shadowColor = 'rgba(43,29,64,0.35)';
+          ctx.shadowBlur = 4;
+          ctx.fillText(item.label, r - 20, 7);
+          ctx.restore();
+        });
+
+        // Center hub
+        ctx.beginPath();
+        ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff8ec';
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#2b1d40';
+        ctx.stroke();
+        ctx.fillStyle = '#2b1d40';
+        ctx.font = '900 24px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🔍', cx, cy + 1);
+      }
+
+      function spinWheel() {
+        if (spinning || unlockedSentences.length >= 3) return;
+        spinning = true;
+        document.getElementById('btn-spin').disabled = true;
+        document.getElementById('cs-lens').classList.add('locked');
+        document.getElementById('cs-answers').innerHTML =
+          '<div class="cs-idle-steps">' +
+            '<div class="cs-step-card"><span class="cs-step-icon">🎰</span><span>1. Spin the Mystery Wheel</span></div>' +
+            '<div class="cs-step-card"><span class="cs-step-icon">🔍</span><span>2. Solve the Picture Clue</span></div>' +
+            '<div class="cs-step-card"><span class="cs-step-icon">🎤</span><span>3. Shout 3-Sentence Alibi!</span></div>' +
+          '</div>';
+        document.getElementById('cs-q-tag').textContent = '🎰 Spinning...';
+        document.getElementById('cs-q-text').textContent = 'Which mystery clue will appear?';
+
+        const items = CASES[grade];
+        const targetIdx = Math.floor(Math.random() * items.length);
+        const sliceArc = (Math.PI * 2) / items.length;
+        const extraSpins = 4 + Math.floor(Math.random() * 2);
+        // Align chosen slice to top pointer (-PI/2)
+        const targetAngle = extraSpins * Math.PI * 2 + (items.length - targetIdx - 0.5) * sliceArc;
+        const startAngle = angle;
+        const delta = targetAngle - (startAngle % (Math.PI * 2));
+        const duration = 2100;
+        const t0 = performance.now();
+        let lastSlice = -1;
+
+        function animate(now) {
+          const p = Math.min(1, (now - t0) / duration);
+          const eased = 1 - Math.pow(1 - p, 3.4);
+          angle = startAngle + delta * eased;
+          drawWheel();
+
+          const currentSlice = Math.floor(((angle % (Math.PI * 2)) + Math.PI * 2) / sliceArc) % items.length;
+          if (currentSlice !== lastSlice) {
+            lastSlice = currentSlice;
+            Arcade2D.Audio.playSpinTick();
+          }
+
+          if (p < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            spinning = false;
+            revealClue(items[targetIdx]);
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+
+      function revealClue(clue) {
+        currentClue = clue;
+        const lens = document.getElementById('cs-lens');
+        document.getElementById('cs-lens-img').src = '../../exam-week/media/words/' + clue.img;
+        lens.classList.remove('locked');
+        lens.classList.add('a2d-pop');
+        setTimeout(() => lens.classList.remove('a2d-pop'), 320);
+
+        const activeTeam = teams.teams[teams.state.activeIdx];
+        document.getElementById('cs-q-tag').textContent = '🔍 ' + clue.label + ' · ' + activeTeam.name + ' Team';
+        document.getElementById('cs-q-text').textContent = clue.q;
+        document.getElementById('cs-hint').textContent = 'Tap the right detective answer!';
+        Arcade2D.Audio.playPop();
+        Arcade2D.Audio.speak(clue.q);
+
+        const ansEl = document.getElementById('cs-answers');
+        ansEl.innerHTML = '';
+        const shuffled = clue.choices.slice().sort(() => Math.random() - 0.5);
+        shuffled.forEach((choice) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cs-ans-btn';
+          btn.textContent = choice;
+          btn.addEventListener('pointerdown', () => checkAnswer(btn, choice, clue));
+          ansEl.appendChild(btn);
+        });
+      }
+
+      function checkAnswer(btn, choice, clue) {
+        if (!currentClue) return;
+        const r = btn.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+
+        if (choice === clue.answer) {
+          currentClue = null;
+          btn.classList.add('correct', 'a2d-pop');
+          document.querySelectorAll('.cs-ans-btn').forEach(b => (b.disabled = true));
+
+          Arcade2D.Audio.playCorrect(unlockedSentences.length + 1);
+          Arcade2D.FX.burst(cx, cy, 32);
+          teams.award(15, cx, cy - 16);
+
+          const slotIdx = unlockedSentences.length;
+          unlockedSentences.push(clue.sentence);
+          const slot = document.getElementById('cs-slot-' + slotIdx);
+          if (slot) {
+            slot.textContent = (slotIdx + 1) + '. ' + clue.sentence;
+            slot.classList.add('done', 'a2d-pop');
+          }
+          document.getElementById('cs-clue-pill').textContent = 'Clues ' + unlockedSentences.length + ' / 3';
+          Arcade2D.renderChoral(document.getElementById('cs-choral-words'), clue.sentence);
+          Arcade2D.Audio.speak(clue.sentence);
+
+          if (unlockedSentences.length >= 3) {
+            document.getElementById('btn-spin').disabled = true;
+            document.getElementById('btn-alibi').disabled = false;
+            document.getElementById('cs-hint').textContent = '🎤 All 3 clues ready! Speak the full alibi!';
+          } else {
+            teams.nextTurn();
+            document.getElementById('btn-spin').disabled = false;
+            document.getElementById('cs-hint').textContent = '✨ Clue saved! Spin again!';
+          }
+        } else {
+          Arcade2D.Audio.playSoftFail();
+          btn.classList.remove('a2d-wobble');
+          void btn.offsetWidth;
+          btn.classList.add('a2d-wobble', 'dimmed');
+          document.getElementById('cs-hint').textContent = '💛 Look closely at the magnifying glass picture!';
+        }
+      }
+
+      document.getElementById('btn-alibi').addEventListener('pointerdown', (e) => {
+        const fullAlibi = unlockedSentences.join(' ');
+        Arcade2D.Audio.playFanfare();
+        Arcade2D.Audio.speak(fullAlibi);
+        Arcade2D.renderChoral(document.getElementById('cs-choral-words'), fullAlibi);
+        const r = e.currentTarget.getBoundingClientRect();
+        teams.award(30, r.left + r.width / 2, r.top - 20);
+        Arcade2D.FX.burst(window.innerWidth * 0.35, window.innerHeight * 0.4, 42);
+        Arcade2D.FX.burst(window.innerWidth * 0.65, window.innerHeight * 0.4, 42);
+
+        setTimeout(() => {
+          const leader = teams.getLeader();
+          document.getElementById('cs-win-title').textContent = leader.team.name + ' Solved the Mystery!';
+          const wrap = document.getElementById('cs-win-scores');
+          wrap.innerHTML = '';
+          for (let i = 0; i < teams.state.count; i++) {
+            const t = teams.teams[i];
+            const card = document.createElement('div');
+            card.className = 'a2d-team-pill';
+            card.style.setProperty('--tc', t.color);
+            card.style.setProperty('--tcd', t.dark);
+            card.innerHTML =
+              '<img class="a2d-team-avatar" src="' + t.avatar + '" alt="' + t.name + '">' +
+              '<span class="a2d-team-name">' + t.name + '</span>' +
+              '<span class="a2d-team-score">' + teams.state.scores[i] + ' XP</span>';
+            wrap.appendChild(card);
+          }
+          document.getElementById('cs-victory').classList.add('open');
+        }, 700);
+      });
+
+      function resetCase() {
+        document.getElementById('btn-grade').textContent = 'Grade ' + grade;
+        document.getElementById('cs-subtitle').textContent =
+          (grade === 3 ? 'Grade 3 · Ancient Mystery Wheel' : 'Grade 4 · Wonderland Detective Wheel');
+        unlockedSentences = [];
+        currentClue = null;
+        spinning = false;
+        teams.reset();
+        document.getElementById('cs-victory').classList.remove('open');
+        document.getElementById('cs-clue-pill').textContent = 'Clues 0 / 3';
+        document.getElementById('btn-spin').disabled = false;
+        document.getElementById('btn-alibi').disabled = true;
+        document.getElementById('cs-lens').classList.add('locked');
+        document.getElementById('cs-answers').innerHTML =
+          '<div class="cs-idle-steps">' +
+            '<div class="cs-step-card"><span class="cs-step-icon">🎰</span><span>1. Spin the Mystery Wheel</span></div>' +
+            '<div class="cs-step-card"><span class="cs-step-icon">🔍</span><span>2. Solve the Picture Clue</span></div>' +
+            '<div class="cs-step-card"><span class="cs-step-icon">🎤</span><span>3. Shout 3-Sentence Alibi!</span></div>' +
+          '</div>';
+        document.getElementById('cs-q-tag').textContent = '🔍 Step 1: Spin the Wheel!';
+        document.getElementById('cs-q-text').textContent = 'Tap SPIN to reveal a mystery picture clue!';
+        document.getElementById('cs-choral-words').textContent = 'Spin the wheel, solve 3 clues, then shout the full 3-sentence alibi!';
+        for (let i = 0; i < 3; i++) {
+          const s = document.getElementById('cs-slot-' + i);
+          s.className = 'cs-slot';
+          s.textContent = (i + 1) + '. Clue #' + (i + 1) + ' locked...';
+        }
+        drawWheel();
+      }
+
+      document.getElementById('btn-spin').addEventListener('pointerdown', spinWheel);
+      document.getElementById('btn-hear').addEventListener('pointerdown', () => {
+        if (currentClue) Arcade2D.Audio.speak(currentClue.q);
+        else Arcade2D.Audio.speak('Spin the clue wheel!');
+      });
+      document.getElementById('btn-play-again').addEventListener('pointerdown', resetCase);
+      document.getElementById('btn-grade').addEventListener('pointerdown', () => {
+        grade = grade === 3 ? 4 : 3;
+        Arcade2D.Audio.playPop();
+        resetCase();
+      });
+      document.getElementById('btn-team-count').addEventListener('pointerdown', () => {
+        const c = teams.toggleCount();
+        document.getElementById('btn-team-count').textContent = c + ' Teams';
+      });
+      document.getElementById('btn-mute').addEventListener('pointerdown', (e) => {
+        Arcade2D.Audio.muted = !Arcade2D.Audio.muted;
+        e.currentTarget.textContent = Arcade2D.Audio.muted ? '🔇' : '🔊';
+      });
+
+      resetCase();
+    })();
+  </script>
+</body>
+</html>

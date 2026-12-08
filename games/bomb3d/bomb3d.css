@@ -59,7 +59,7 @@
 }
 .bm-howto-card {
   width: min(820px, 95vw);
-  max-height: 90vh;
+  max-height: 86vh;
   overflow-y: auto;
   background: #fffdf8;
   border: 6px solid #ffb320;
@@ -69,7 +69,7 @@
   text-align: center;
   color: #2b1d40;
   font-family: 'Nunito', 'Trebuchet MS', sans-serif;
-  animation: cardUp 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  animation: k3CardEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .bm-howto-title {
   font-size: clamp(1.45rem, 2.6vw, 2rem);
@@ -361,7 +361,8 @@
 }
 .qcard {
   width: min(860px, 92vw) !important;
-  max-height: 29.5vh !important;
+  max-height: min(44vh, 380px) !important;
+  overflow-y: auto !important;
   padding: 12px 20px 14px !important;
   border-radius: 26px !important;
   border-width: 5px !important;
@@ -391,4 +392,66 @@
   width: min(860px, 95vw) !important;
   padding: 8px 14px 10px !important;
   background: linear-gradient(180deg, rgba(255, 250, 240, 0.78) 0%, rgba(255, 253, 248, 0.95) 100%) !important;
+}
+
+/* Quick Fuse-Defuse Timing Bar */
+.bm-defuse-bar {
+  position: fixed;
+  bottom: 20px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: min(560px, 94vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px 14px;
+  border-radius: 26px;
+  background: #fff8ec;
+  border: 5px solid #ff5f5f;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.18);
+  font: 900 1.08rem 'Nunito', 'Trebuchet MS', sans-serif;
+  color: #2b1d40;
+  z-index: 40;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.bm-defuse-head {
+  text-align: center;
+  color: #b82222;
+}
+.bm-defuse-track {
+  position: relative;
+  width: 100%;
+  height: 26px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff6b6b 0%, #ffb320 32%, #2fc58a 50%, #ffb320 68%, #ff6b6b 100%);
+  border: 3px solid #2b1d40;
+  overflow: hidden;
+}
+.bm-defuse-sweet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 36%;
+  width: 28%;
+  background: rgba(47, 197, 138, 0.55);
+  border-left: 3px dashed #fff;
+  border-right: 3px dashed #fff;
+}
+.bm-defuse-needle {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 50%;
+  width: 12px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #fff;
+  border: 3px solid #2b1d40;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+}
+.bm-defuse-btn {
+  min-width: 190px;
 }

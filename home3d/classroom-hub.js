@@ -739,7 +739,7 @@
           '<a class="h3-ov-ext" id="h3OvExt" href="#" target="_blank" rel="noopener" title="Open in separate tab">↗</a>' +
         '</div>' +
         '<div class="h3-ov-body" id="h3OvBody">' +
-          '<iframe id="h3OvFrame" class="h3-ov-frame" allow="microphone; autoplay; fullscreen"></iframe>' +
+          '<iframe id="h3OvFrame" class="h3-ov-frame" allowfullscreen allow="fullscreen; autoplay; microphone"></iframe>' +
         '</div>' +
       '</div>';
     document.body.appendChild(overlayEl);
@@ -964,7 +964,20 @@
     }
   }
 
-  /* ── Anti-Nesting Bridge: child pages inside #h3-live-overlay post eaa:closeOverlay / eaa:goPlace ── */
+  /* ── Anti-Nesting Bridge: child pages inside #h3-live-overlay post eaa:closeOverlay / eaa:goPlace / eaa:request-fullscreen ── */
+  function postFsStateToChild(active) {
+    try {
+      if (overlayFrame && overlayFrame.contentWindow) {
+        overlayFrame.contentWindow.postMessage({ type: 'eaa:fullscreen-state', active: !!active }, '*');
+      }
+    } catch (e) {}
+  }
+  function onHubFsChange() {
+    postFsStateToChild(!!(document.fullscreenElement || document.webkitFullscreenElement));
+  }
+  document.addEventListener('fullscreenchange', onHubFsChange);
+  document.addEventListener('webkitfullscreenchange', onHubFsChange);
+
   root.addEventListener('message', function (ev) {
     var d = ev && ev.data;
     if (!d || typeof d !== 'object') return;
@@ -972,6 +985,43 @@
       closeOverlay();
     } else if (d.type === 'eaa:goPlace' && d.view) {
       goPlatformView(String(d.view));
+    } else if (d.type === 'eaa:fullscreen-state') {
+      postFsStateToChild(!!d.active);
+    } else if (d.type === 'eaa:request-fullscreen') {
+      var wantExit = d.action === 'exit';
+      var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      var forwardParent = function () {
+        try {
+          if (root.parent && root.parent !== root) {
+            root.parent.postMessage({ type: 'eaa:request-fullscreen', action: d.action || 'toggle' }, '*');
+          }
+        } catch (e) {}
+      };
+      try {
+        if (isFs || wantExit) {
+          var ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (isFs && ex) {
+            var p2 = ex.call(document);
+            if (p2 && p2.catch) p2.catch(forwardParent);
+          } else {
+            forwardParent();
+          }
+          return;
+        }
+        var target = (overlayEl && !overlayEl.classList.contains('hidden')) ? overlayEl : document.documentElement;
+        var req = target && (target.requestFullscreen || target.webkitRequestFullscreen);
+        var allowed = (document.fullscreenEnabled !== undefined)
+          ? !!document.fullscreenEnabled
+          : (document.webkitFullscreenEnabled !== undefined ? !!document.webkitFullscreenEnabled : true);
+        if (req && allowed) {
+          var p = req.call(target);
+          if (p && p.catch) p.catch(forwardParent);
+        } else {
+          forwardParent();
+        }
+      } catch (e) {
+        forwardParent();
+      }
     }
   });
 

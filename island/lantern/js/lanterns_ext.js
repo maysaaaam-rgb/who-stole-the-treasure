@@ -192,6 +192,44 @@
     var flyOrbGeo = new T3.OctahedronGeometry(0.32, 1);
     var flyLanterns = [];
 
+    // 1-draw-call 3D Golden Celebration Spark Pool (erupts when any lantern lights!)
+    var SPARK_N = 48;
+    var sparkPos = new Float32Array(SPARK_N * 3);
+    var sparkVel = new Float32Array(SPARK_N * 3);
+    var sparkLife = new Float32Array(SPARK_N);
+    var sparkGeo = new T3.BufferGeometry();
+    sparkGeo.setAttribute('position', new T3.BufferAttribute(sparkPos, 3));
+    var sparkMat = new T3.PointsMaterial({
+      map: haloTex,
+      color: 0xFFE07A,
+      size: 0.72,
+      transparent: true,
+      opacity: 0.0,
+      blending: T3.AdditiveBlending,
+      depthWrite: false
+    });
+    var sparkPts = new T3.Points(sparkGeo, sparkMat);
+    sparkPts.frustumCulled = false;
+    sparkPts.visible = false;
+    extGroup.add(sparkPts);
+
+    function triggerLanternBurst(x, y, z) {
+      sparkPts.visible = true;
+      sparkMat.opacity = 0.96;
+      for (var s = 0; s < SPARK_N; s++) {
+        var ang = (s / SPARK_N) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+        var spd = 1.6 + Math.random() * 2.8;
+        sparkPos[s * 3] = x + (Math.random() - 0.5) * 0.25;
+        sparkPos[s * 3 + 1] = y + (Math.random() - 0.5) * 0.25;
+        sparkPos[s * 3 + 2] = z + (Math.random() - 0.5) * 0.25;
+        sparkVel[s * 3] = Math.cos(ang) * spd;
+        sparkVel[s * 3 + 1] = 2.6 + Math.random() * 3.4;
+        sparkVel[s * 3 + 2] = Math.sin(ang) * spd;
+        sparkLife[s] = 0.85 + Math.random() * 0.55;
+      }
+      sparkGeo.attributes.position.needsUpdate = true;
+    }
+
     for (var pi = 0; pi < allLanterns.length; pi++) {
       var Ln = allLanterns[pi];
       var pMat = new T3.MeshBasicMaterial({
@@ -343,6 +381,12 @@
         res = { litCount: lc2, total: allLanterns.length, ratio: lc2 / allLanterns.length, allLit: lc2 >= allLanterns.length, newlyLit: newlyLit, lantern: L };
       }
       launchLanternToTree(idx);
+      var litL = allLanterns[idx];
+      if (litL) {
+        litL._bounceT = 1.0;
+        var rotL = litL.rotY || 0;
+        triggerLanternBurst(litL.x + Math.cos(rotL) * 0.48, litL.y + 1.55, litL.z - Math.sin(rotL) * 0.48);
+      }
       return res;
     }
 
@@ -421,6 +465,15 @@
         }
         for (var k = 0; k < allLanterns.length; k++) {
           var Lk = allLanterns[k];
+          if (Lk._bounceT > 0 && Lk.group) {
+            Lk._bounceT = Math.max(0, Lk._bounceT - safeDt * 1.9);
+            var bt = 1.0 - Lk._bounceT;
+            var damp = Math.exp(-bt * 4.2);
+            var sy = 1.0 + Math.sin(bt * Math.PI * 3.0) * 0.24 * damp;
+            var sxz = 1.0 - (sy - 1.0) * 0.45;
+            Lk.group.scale.set(sxz, sy, sxz);
+            if (Lk._bounceT === 0) Lk.group.scale.set(1, 1, 1);
+          }
           if (!Lk._pillar || !Lk._pillarMat) continue;
           if (Lk.lit) {
             Lk._pillar.visible = true;
@@ -428,6 +481,27 @@
             Lk._pillarMat.opacity = 0.40 * Lk._pillarLit * (0.88 + 0.12 * Math.sin(elapsed * 1.7 + k));
             Lk._pillar.scale.set(1.0, 0.25 + 0.75 * Lk._pillarLit, 1.0);
           }
+        }
+        // Update 3D golden lantern burst sparks
+        if (sparkPts.visible) {
+          var aliveAny = false;
+          var maxLife = 0;
+          for (var si = 0; si < SPARK_N; si++) {
+            if (sparkLife[si] > 0) {
+              aliveAny = true;
+              sparkLife[si] = Math.max(0, sparkLife[si] - safeDt);
+              if (sparkLife[si] > maxLife) maxLife = sparkLife[si];
+              sparkVel[si * 3 + 1] -= 5.8 * safeDt;
+              sparkPos[si * 3] += sparkVel[si * 3] * safeDt;
+              sparkPos[si * 3 + 1] += sparkVel[si * 3 + 1] * safeDt;
+              sparkPos[si * 3 + 2] += sparkVel[si * 3 + 2] * safeDt;
+            } else {
+              sparkPos[si * 3 + 1] = -99;
+            }
+          }
+          sparkGeo.attributes.position.needsUpdate = true;
+          sparkMat.opacity = Math.min(0.95, maxLife * 1.15);
+          if (!aliveAny) sparkPts.visible = false;
         }
         // Animate flying lanterns along graceful golden arc up into The Lantern Tree branches!
         for (var f = 0; f < flyLanterns.length; f++) {

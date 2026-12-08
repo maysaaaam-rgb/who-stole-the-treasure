@@ -45,7 +45,21 @@
   K.now = 0;
   K.timeScale = 1;
   K.after = function (sec, fn) { var j = { at: K.now + sec, fn: fn }; jobs.push(j); return j; };
-  K.cancel = function (j) { var i = jobs.indexOf(j); if (i >= 0) jobs.splice(i, 1); };
+  K.wallAfter = function (sec, fn) {
+    if (K.CAPTURE) return K.after(sec, fn);
+    var done = false;
+    var id = setTimeout(function () {
+      if (done) return;
+      done = true;
+      try { fn(); } catch (err) { console.error('[K3 wallAfter]', err); }
+    }, Math.max(0, Math.round((sec || 0) * 1000)));
+    return { _wallId: id, cancel: function () { done = true; clearTimeout(id); } };
+  };
+  K.cancel = function (j) {
+    if (!j) return;
+    if (j._wallId != null) { if (j.cancel) j.cancel(); else clearTimeout(j._wallId); return; }
+    var i = jobs.indexOf(j); if (i >= 0) jobs.splice(i, 1);
+  };
   K.onFrame = function (fn) { frameFns.push(fn); return fn; };
   K.offFrame = function (fn) { var i = frameFns.indexOf(fn); if (i >= 0) frameFns.splice(i, 1); };
   function runJobs() {
@@ -161,8 +175,10 @@
     K._computePixelRatio = computePixelRatio;
     function resize() {
       var vv = root.visualViewport;
-      var w = Math.max(2, Math.round((vv && vv.width) || innerWidth || 1280));
-      var h = Math.max(2, Math.round((vv && vv.height) || innerHeight || 720));
+      var cw = (canvas && canvas.clientWidth) || (vv ? vv.width : innerWidth) || innerWidth || 1280;
+      var ch = (canvas && canvas.clientHeight) || (vv ? vv.height : innerHeight) || innerHeight || 720;
+      var w = Math.max(1, Math.round(cw));
+      var h = Math.max(1, Math.round(ch));
       r.setPixelRatio(computePixelRatio(w, h));
       r.setSize(w, h, false);
       if (K._resizePostFX) K._resizePostFX(w, h);
@@ -175,8 +191,15 @@
       r.shadowMap.needsUpdate = true;
     }
     K.resize = resize;
+    function onFullscreenResize() {
+      resize();
+      setTimeout(resize, 120);
+      setTimeout(resize, 350);
+    }
     addEventListener('resize', resize);
     addEventListener('orientationchange', function () { setTimeout(resize, 120); setTimeout(resize, 360); });
+    document.addEventListener('fullscreenchange', onFullscreenResize);
+    document.addEventListener('webkitfullscreenchange', onFullscreenResize);
     if (root.visualViewport && root.visualViewport.addEventListener) root.visualViewport.addEventListener('resize', resize);
     if (canvas) {
       canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); }, false);
@@ -1931,8 +1954,8 @@
   K.ui.root = function () { return ui || (ui = document.getElementById('ui')); };
   K.ui.add = function (e) { K.ui.root().appendChild(e); return e; };
   K.ui.clear = function () { K.ui.root().innerHTML = ''; };
-  K.ui.big = function (txt, sec, small) { var b = K.ui.add(K.el('div', 'big' + (small ? ' small' : ''), txt)); K.after(sec || .9, function () { b.remove(); }); return b; };
-  K.ui.toast = function (txt, sec, color) { var b = K.ui.add(K.el('div', 'toast', txt)); if (color) b.style.setProperty('--c', color); K.after(sec || 2, function () { b.remove(); }); return b; };
+  K.ui.big = function (txt, sec, small) { var b = K.ui.add(K.el('div', 'big' + (small ? ' small' : ''), txt)); K.wallAfter(sec || .9, function () { b.remove(); }); return b; };
+  K.ui.toast = function (txt, sec, color) { var b = K.ui.add(K.el('div', 'toast', txt)); if (color) b.style.setProperty('--c', color); K.wallAfter(sec || 2, function () { b.remove(); }); return b; };
   /* a row of big choice buttons in the middle of the screen; resolves with the chosen value */
   K.ui.choose = function (title, choices, opts) {
     opts = opts || {};
@@ -1997,21 +2020,69 @@
     // Append grpBtn right at the front of topbtns below!
     tb._grpBtn = grpBtn;
     var de = document.documentElement;
-    var canFs = !!(de.requestFullscreen || de.webkitRequestFullscreen);
+    var inIframe = false;
+    try { inIframe = !!(root.parent && root.parent !== root); } catch (e) {}
+    var hasReqFs = !!(de.requestFullscreen || de.webkitRequestFullscreen);
+    var fsEnabled = (document.fullscreenEnabled !== undefined)
+      ? !!document.fullscreenEnabled
+      : (document.webkitFullscreenEnabled !== undefined ? !!document.webkitFullscreenEnabled : hasReqFs);
+    var canFs = (hasReqFs && fsEnabled) || inIframe;
+    var parentFs = false;
     var fs = K.el('button', 'ibtn', '⛶'); fs.title = 'Full screen';
     if (!canFs) fs.style.display = 'none';
+    function syncFsBtn() {
+      var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || parentFs);
+      fs.textContent = isFs ? '✕' : '⛶';
+      fs.title = isFs ? 'Exit full screen' : 'Full screen';
+      fs.setAttribute('aria-pressed', isFs ? 'true' : 'false');
+    }
+    document.addEventListener('fullscreenchange', syncFsBtn);
+    document.addEventListener('webkitfullscreenchange', syncFsBtn);
+    root.addEventListener('message', function (ev) {
+      var d = ev && ev.data;
+      if (d && d.type === 'eaa:fullscreen-state') {
+        parentFs = !!d.active;
+        syncFsBtn();
+        if (K.resize) { K.resize(); setTimeout(K.resize, 120); setTimeout(K.resize, 350); }
+      }
+    });
+    function askParentFs(wantExit) {
+      try {
+        if (root.parent && root.parent !== root) {
+          root.parent.postMessage({ type: 'eaa:request-fullscreen', action: wantExit ? 'exit' : 'toggle' }, '*');
+        }
+      } catch (e) {}
+    }
     fs.onclick = function () {
       try {
         var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-        if (!isFs) {
-          var req = de.requestFullscreen || de.webkitRequestFullscreen;
-          if (req) { var p = req.call(de); if (p && p.catch) p.catch(function () {}); }
-        } else {
+        if (isFs) {
           var ex = document.exitFullscreen || document.webkitExitFullscreen;
-          if (ex) { var p2 = ex.call(document); if (p2 && p2.catch) p2.catch(function () {}); }
+          if (ex) {
+            var p2 = ex.call(document);
+            if (p2 && p2.catch) p2.catch(function () { askParentFs(true); });
+          }
+          return;
         }
-      } catch (e) {}
+        if (parentFs && inIframe) {
+          askParentFs(true);
+          return;
+        }
+        var req = de.requestFullscreen || de.webkitRequestFullscreen;
+        var allowed = (document.fullscreenEnabled !== undefined)
+          ? !!document.fullscreenEnabled
+          : (document.webkitFullscreenEnabled !== undefined ? !!document.webkitFullscreenEnabled : true);
+        if (req && allowed) {
+          var p = req.call(de);
+          if (p && p.catch) p.catch(function () { askParentFs(false); });
+        } else if (inIframe) {
+          askParentFs(false);
+        }
+      } catch (e) {
+        if (inIframe) askParentFs(false);
+      }
     };
+    syncFsBtn();
     var is3dGame = /\/games\/[^/]+3d\//i.test(location.pathname);
     var fromIsl = K.island && (K.island.from === 'home3d' || K.island.from === 'island' || K.island.from === 'practice-island');
     var backHref = back || (K.island ? K.island.backHref() : (is3dGame || Q.get('from') === 'gm' ? '../../game-maker/index.html' : '../index.html'));
@@ -2710,7 +2781,7 @@
         if (sp) { sp.turns++; if (ok) sp.right++; team.speakerIdx = (team.speakerIdx || 0) + 1; }
         K.sfx(ok ? 'correct' : 'wrong');
         if (ok && item.speakChoice) K.say(item.a);
-        K.after(isAiTurn ? .42 : (ok ? .42 : .85), function () {
+        K.wallAfter(isAiTurn ? .42 : (ok ? .42 : .85), function () {
           wrap.remove();
           K.gm.tally(item, ok).then(function () {
             return K.gm.judge(team, ok);
@@ -2747,7 +2818,7 @@
         spkBox.appendChild(actRow);
         card.appendChild(spkBox);
         if (!isAiTurn) keyFn = function (e) { if (e.key === '1') bOk.click(); else if (e.key === '2') bSuper.click(); else if (e.key === '3') bTry.click(); };
-        if (isAiTurn || K.DEMO) K.after(1.1, function () { settle(opts.demoRight !== undefined ? opts.demoRight : true); });
+        if (isAiTurn || K.DEMO) K.wallAfter(1.1, function () { settle(opts.demoRight !== undefined ? opts.demoRight : true); });
       } else {
         // MULTIPLE-CHOICE & SPEAKING-CHOICE CARD UI
         var choices = K.shuffle([item.a].concat(item.w.slice(0, 2)));
@@ -2775,12 +2846,12 @@
         card.appendChild(grid);
         if (!isAiTurn) keyFn = function (e) { var n = +e.key; if (n >= 1 && n <= 3 && grid.children[n - 1]) grid.children[n - 1].click(); };
         if (isAiTurn) {
-          K.after(0.85, function () {
+          K.wallAfter(0.85, function () {
             var aiRight = Math.random() < 0.72;
             var aiBtn = Array.prototype.find.call(grid.children, function (b) { return (b.dataset.ans === item.a) === aiRight; }) || grid.children[0];
             if (aiBtn) finishAnswer(aiBtn, aiBtn.dataset.ans);
           });
-        } else if (K.DEMO) K.after(1.7 + Math.random() * .6, function () {
+        } else if (K.DEMO) K.wallAfter(1.7 + Math.random() * .6, function () {
           var right = opts.demoRight !== undefined ? opts.demoRight : Math.random() < .8;
           var targetBtn = Array.prototype.find.call(grid.children, function (b) { return (b.dataset.ans === item.a) === right; });
           if (targetBtn) targetBtn.click();
@@ -2791,7 +2862,7 @@
       if (sp) K.cls.paintFaces(card);
       var say = function () { K.say(sayPrompt); };
       var sb = card.querySelector('.qsay'); if (sb) sb.onclick = say;
-      if (!isAiTurn && ((typeof item.speak === 'string' && item.speak) || isSpeaking)) K.after(.35, say);
+      if (!isAiTurn && ((typeof item.speak === 'string' && item.speak) || isSpeaking)) K.wallAfter(.35, say);
     });
   };
 

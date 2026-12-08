@@ -37,17 +37,25 @@
     setTimeout(function () { if (t.parentNode) t.remove(); }, 5500);
   }
 
+  function weekStartMs() {
+    var d = new Date();
+    var day = d.getDay();
+    var diff = (day === 0 ? -6 : 1 - day);
+    d.setDate(d.getDate() + diff);
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+  }
   function goalKey(cls) { return 'eaa_board_goal_' + cls.id; }
   function loadGoal(cls) {
     // The cloud copy (shared with the Classroom Store save) is the truth; this browser only keeps a fallback.
     try { var cg = root.ClassroomStore && root.ClassroomStore.getBoardGoal(cls.id); if (cg && cg.target) return cg; } catch (e) { /* use fallback */ }
     try { var g = JSON.parse(localStorage.getItem(goalKey(cls))); if (g && g.target) return g; } catch (e) { /* none saved */ }
-    return { label: 'Extra play time', target: 500, since: new Date().setHours(0, 0, 0, 0), daily: true, bonus: 0 };
+    return { label: 'Terrace Lesson!', icon: '☀️', target: 600, since: weekStartMs(), daily: false, bonus: 0 };
   }
-  // daily = the bar starts again every morning; bonus = optional coins (Season 2 default: 0, max 5)
+  // daily = false (default): weekly big target; daily = true: resets every morning; bonus = optional coins (Season 2 default: 0, max 5)
   var GOAL_MAX_BONUS = 5;
   var lastGoalTriggerAt = 0;
-  function isDaily(g) { return g.daily !== false; }
+  function isDaily(g) { return !!(g && g.daily === true); }
   function bonusOf(g) { return g.bonus == null ? 0 : Math.max(0, Math.min(GOAL_MAX_BONUS, Math.floor(Number(g.bonus) || 0))); }
   function todayKey() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function goalLockKey(cls, g) { return 'eaa_goal_paid_' + (cls ? cls.id : 'x') + '_' + (isDaily(g) ? todayKey() : String(g.since || 0)); }
@@ -93,10 +101,11 @@
   function goalProgress(cls, g) {
     var ids = {}; S().getStudentsByClass(cls.id).forEach(function (s) { ids[s.id] = 1; });
     var sum = 0;
+    var baseFrom = isDaily(g) ? new Date().setHours(0, 0, 0, 0) : (g.since || weekStartMs());
+    var from = Math.max(baseFrom, Number(g.resetAt) || 0);
     (S().state.xpTransactions || []).forEach(function (t) {
       if (ids[t.studentId] && t.status !== 'voided' && t.status !== 'reverted') {
         var amt = Number(t.amount) || 0, ts = new Date(t.timestamp).getTime();
-        var from = Math.max(isDaily(g) ? new Date().setHours(0, 0, 0, 0) : (g.since || 0), Number(g.resetAt) || 0);
         if (amt > 0 && ts >= from) sum += amt;
       }
     });
@@ -617,9 +626,23 @@
     CGP + '.cb-cap-stat{appearance:none;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:13px;background:#FAF1DC;border:1.5px solid #E5D4B3;color:#2B1D12;cursor:pointer;font-family:"Plus Jakarta Sans",system-ui,sans-serif;transition:background .15s,transform .12s}' +
     CGP + '.cb-cap-stat:hover{background:#FFF3D1}' +
     CGP + '.cb-cap-stat i{font-style:normal;font-size:1.05rem}' +
-    CGP + '.cb-cap-stat span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;text-align:left}' +
+    CGP + '.cb-cap-stat > span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;text-align:left}' +
     CGP + '.cb-cap-stat b{font-size:.88rem;font-weight:900;color:#2B1D12;font-variant-numeric:tabular-nums}' +
     CGP + '.cb-cap-stat small{font-size:.63rem;font-weight:700;color:#7A6248}' +
+    CGP + '.cb-cap-stat.cb-wk-pill{height:38px;padding:0 12px 0 10px;gap:8px;background:linear-gradient(180deg,#FFF8E3 0%,#FCEAC1 100%);border:1.5px solid #E2B659;border-bottom:3px solid #C6922E;min-width:235px;max-width:320px;flex:0 1 auto;overflow:hidden}' +
+    CGP + '.cb-cap-stat.cb-wk-pill:hover{background:linear-gradient(180deg,#FFFBF0 0%,#FFE39F 100%)}' +
+    CGP + '.cb-cap-stat.cb-wk-pill:active{transform:translateY(2px);border-bottom-width:1.5px}' +
+    CGP + '.cb-cap-stat.cb-wk-pill.won{background:linear-gradient(180deg,#D5F5E3 0%,#A7EBC7 100%);border-color:#2EAD7B;border-bottom-color:#1B7A54;box-shadow:0 0 12px rgba(46,173,123,.35)}' +
+    CGP + '.cb-cap-stat.cb-wk-pill .cb-wk-ic{font-style:normal;font-size:1.08rem;line-height:1;flex:0 0 auto}' +
+    CGP + '.cb-cap-stat.cb-wk-pill .cb-wk-col{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;min-width:0;flex:1 1 auto}' +
+    CGP + '.cb-cap-stat.cb-wk-pill .cb-wk-row{display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:6px;white-space:nowrap;line-height:1;width:100%}' +
+    CGP + '.cb-cap-stat.cb-wk-pill .cb-wk-lbl{font-size:.79rem;font-weight:900;color:#3B2300;overflow:hidden;text-overflow:ellipsis;max-width:155px}' +
+    CGP + '.cb-cap-stat.cb-wk-pill .cb-wk-sep{display:inline;font-size:.72rem;font-weight:800;color:#A17430;flex:0 0 auto}' +
+    CGP + '.cb-cap-stat.cb-wk-pill .cb-wk-xp{font-style:normal;font-size:.75rem;font-weight:900;color:#8C5205;font-variant-numeric:tabular-nums;flex:0 0 auto}' +
+    CGP + '.cb-cap-stat.cb-wk-pill.won .cb-wk-xp{color:#126142}' +
+    CGP + '.cb-cap-stat.cb-wk-pill .cb-wk-bar{display:block;width:100%;height:6px;border-radius:999px;background:rgba(138,90,30,.18);border:1px solid rgba(180,121,21,.28);overflow:hidden;box-shadow:inset 0 1px 2px rgba(92,68,36,.18)}' +
+    CGP + '.cb-cap-stat.cb-wk-pill .cb-wk-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FBBF24 0%,#F59E0B 60%,#D97706 100%);box-shadow:0 0 8px rgba(245,158,11,.55);transition:width .45s cubic-bezier(.22,.9,.32,1)}' +
+    CGP + '.cb-cap-stat.cb-wk-pill.won .cb-wk-bar i{background:linear-gradient(90deg,#34D399 0%,#10B981 100%)}' +
     CGP + '#cb-goal.cb-cap-goal{display:none!important}' +
     CGP + '.cb-cap-stat.pulse{animation:cbChestPulse .5s cubic-bezier(.175,.885,.32,1.275)}' +
     '@keyframes cbChestPulse{0%{transform:scale(1)}40%{transform:scale(1.12);background:#FFE59E}100%{transform:scale(1)}}' +
@@ -729,6 +752,10 @@
       CGP + '.cb-cap-cls{font-size:1.02rem!important}' + CGP + '.cb-cap-s2{padding:3px 9px;font-size:.68rem}' +
       CGP + '.cb-cap-views button{font-size:.78rem!important;padding:4px 10px!important}' +
       CGP + '.cb-cap-stat{height:30px;padding:0 9px}' + CGP + '.cb-cap-stat b{font-size:.78rem}' + CGP + '.cb-cap-stat small{font-size:.56rem}' +
+      CGP + '.cb-cap-stat.cb-wk-pill{height:32px;min-width:205px;max-width:265px;padding:0 9px 0 8px;gap:6px;border-bottom-width:2.5px}' +
+      CGP + '.cb-cap-stat.cb-wk-pill .cb-wk-ic{font-size:.92rem}' + CGP + '.cb-cap-stat.cb-wk-pill .cb-wk-col{gap:3px}' +
+      CGP + '.cb-cap-stat.cb-wk-pill .cb-wk-lbl{font-size:.71rem;max-width:116px}' + CGP + '.cb-cap-stat.cb-wk-pill .cb-wk-xp{font-size:.68rem}' +
+      CGP + '.cb-cap-stat.cb-wk-pill .cb-wk-bar{height:4.5px}' +
       CGP + '.cb-cap-util{width:30px;height:30px;font-size:.82rem}' +
       CGP + '.cb-camps-body{grid-template-columns:minmax(0,1fr) 114px;gap:8px}' +
       CGP + '.cb-camps-body.rail-left{grid-template-columns:114px minmax(0,1fr)}' +
@@ -750,7 +777,25 @@
       CGP + '.cb-qc-btn{min-height:28px;padding:4px 7px;font-size:.72rem;border-radius:10px}' +
       CGP + '.cb-qc-amts button{padding:4px 0;font-size:.72rem}' +
     '}' +
-    '@media(max-width:959px){' + CGP + '.cb-hud-capsule{height:auto;padding:8px 10px;flex-wrap:wrap;justify-content:center}.cb-clash-arena{grid-template-columns:1fr;gap:10px}.cb-clash-vs{margin:0 auto;width:62px;height:62px;font-size:1.3rem}}';
+    '@media(max-width:959px){' + CGP + '.cb-hud-capsule{height:auto;padding:8px 10px;flex-wrap:wrap;justify-content:center}.cb-clash-arena{grid-template-columns:1fr;gap:10px}.cb-clash-vs{margin:0 auto;width:62px;height:62px;font-size:1.3rem}}' +
+    '@media(max-width:640px){' +
+      CGP + '.cb-hud-capsule{height:auto!important;padding:8px 10px!important;gap:8px!important;flex-wrap:wrap!important;justify-content:center!important}' +
+      CGP + '.cb-hud-left,' + CGP + '.cb-hud-right{flex-wrap:wrap!important;justify-content:center!important;flex:1 1 100%!important;max-width:100%!important;gap:6px!important}' +
+      CGP + '.cb-cap-stat.cb-wk-pill{min-width:0!important;max-width:100%!important;width:100%!important;flex:1 1 100%!important}' +
+      CGP + '.cb-cap-stat.cb-wk-pill .cb-wk-lbl{max-width:none!important}' +
+      CGP + '.cb-camps-body,' + CGP + '.cb-camps-body.rail-left{grid-template-columns:1fr!important;grid-template-rows:auto auto!important;gap:10px!important;height:auto!important;max-height:none!important;overflow:visible!important}' +
+      CGP + '.cb-camps-bento-grid{grid-template-columns:1fr!important;grid-template-rows:auto!important;gap:10px!important;height:auto!important;max-height:none!important;overflow:visible!important}' +
+      CGP + '.cb-camp-bento{height:auto!important;min-height:0!important;overflow:hidden!important}' +
+      CGP + '.cb-camp-heroes{flex:0 0 auto!important;height:auto!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto!important;gap:8px!important;padding:4px 10px 10px!important}' +
+      CGP + '.cb-st.cb-hero-tile{height:auto!important;min-height:168px!important}' +
+      CGP + '.cb-hero-stage{flex:0 0 auto!important;height:96px!important;min-height:96px!important}' +
+      CGP + '.cb-quickcast{order:2!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;padding:9px 8px!important;gap:6px!important}' +
+      CGP + '.cb-qc-head{width:100%!important;justify-content:center!important;padding-bottom:4px!important}' +
+      CGP + '.cb-qc-flip,' + CGP + '.cb-qc-div{display:none!important}' +
+      CGP + '.cb-qc-btn{width:auto!important;flex:1 1 calc(50% - 6px)!important;min-width:118px!important;justify-content:center!important}' +
+      CGP + '.cb-qc-amts{width:100%!important;flex:1 1 100%!important}' +
+      CGP + '.cb-more-wrap{width:100%!important}' +
+    '}';
 
 function ensureCss() {
     if (document.getElementById('cb-css')) return;
@@ -775,34 +820,77 @@ function ensureCss() {
   }
 
   var viewCls = null;
-  function paintGoal(visualOnly) {
-    var g = loadGoal(viewCls), got = goalProgress(viewCls, g), pct = Math.min(100, Math.round(got / g.target * 100));
-    var el = document.getElementById('cb-goal'); if (!el) return;
-    var barI = el.querySelector('i'); if (barI) barI.style.width = pct + '%';
-    var bn = bonusOf(g), what = g.label + (bn && g.label.indexOf('coins') < 0 ? ' + ' + bn + ' coins each' : '');
-    if (el.classList.contains('cb-cap-goal')) {
-      var capLbl = el.querySelector('.l');
-      var capSc = el.querySelector('.cb-cap-gscore');
-      if (capLbl) capLbl.textContent = pct >= 100 ? ('🎉 ' + what + ' Ready!') : 'Lantern Festival Chest:';
-      if (capSc) capSc.textContent = Math.min(got, g.target) + '/' + g.target + ' XP';
-    } else {
-      var rEl = el.querySelector('.r'), lEl = el.querySelector('.l');
-      if (rEl) rEl.textContent = pct >= 100 ? '🎉 ' + what + ' unlocked! Tap to celebrate' : pct + '% · ' + what;
-      if (lEl) lEl.textContent = '🎯 ' + (isDaily(g) ? 'Today\u2019s goal ' : 'Class goal ') + Math.min(got, g.target) + ' / ' + g.target + ' XP';
+  var PRIZES = [
+    ['☀️', 'Terrace Lesson!'],
+    ['🎤', 'Speaking Room Lesson!'],
+    ['🎬', 'Movie Day!'],
+    ['🎮', '3D Game Day!'],
+    ['⚽', 'Extra Play Time'],
+    ['🍕', 'Pizza / Snack Party'],
+    ['🎧', 'Class DJ for 5 minutes'],
+    ['🎨', 'Drawing Time'],
+    ['🎟️', 'No-Homework Day']
+  ];
+  function goalIcon(g) {
+    if (g && g.icon) return g.icon;
+    var lb = String((g && g.label) || '').toLowerCase();
+    for (var i = 0; i < PRIZES.length; i++) {
+      if (PRIZES[i][1].toLowerCase() === lb) return PRIZES[i][0];
     }
-    el.classList.toggle('won', pct >= 100);
+    if (/terrace|outside|garden|sun/.test(lb)) return '☀️';
+    if (/speak|mic|karaoke/.test(lb)) return '🎤';
+    if (/movie|film|cinema/.test(lb)) return '🎬';
+    if (/game|3d|arcade/.test(lb)) return '🎮';
+    if (/play|ball|sport/.test(lb)) return '⚽';
+    if (/pizza|snack|party|cupcake|cake/.test(lb)) return '🍕';
+    if (/dj|music/.test(lb)) return '🎧';
+    if (/draw|art/.test(lb)) return '🎨';
+    if (/homework|pass|ticket/.test(lb)) return '🎟️';
+    return '🏆';
+  }
+  function paintGoal(visualOnly) {
+    if (!viewCls) return;
+    var g = loadGoal(viewCls), target = Math.max(1, Number(g.target) || 600), got = goalProgress(viewCls, g), pct = Math.min(100, Math.round(got / target * 100));
+    var bn = bonusOf(g), what = g.label + (bn && g.label.indexOf('coins') < 0 ? ' + ' + bn + ' coins each' : '');
+    var wkPill = document.getElementById('cb-cap-chest');
+    if (wkPill && wkPill.classList.contains('cb-wk-pill')) {
+      var wkIc = document.getElementById('cb-wk-ic');
+      var wkLbl = document.getElementById('cb-wk-lbl');
+      var wkXp = document.getElementById('cb-wk-xp');
+      var wkFill = document.getElementById('cb-wk-fill');
+      if (wkIc) wkIc.textContent = pct >= 100 ? '🎉' : goalIcon(g);
+      if (wkLbl) wkLbl.textContent = g.label || 'Weekly Goal';
+      if (wkXp) wkXp.textContent = pct >= 100 ? 'Ready!' : (got.toLocaleString('en-US') + ' / ' + target.toLocaleString('en-US') + ' XP');
+      if (wkFill) wkFill.style.width = pct + '%';
+      wkPill.classList.toggle('won', pct >= 100);
+      wkPill.title = (isDaily(g) ? 'Daily Goal: ' : 'Weekly Target: ') + what + ' (' + got + ' / ' + target + ' XP · ' + pct + '%) — Click to edit or celebrate';
+    }
+    var el = document.getElementById('cb-goal');
+    if (el) {
+      var barI = el.querySelector('i'); if (barI) barI.style.width = pct + '%';
+      if (el.classList.contains('cb-cap-goal')) {
+        var capLbl = el.querySelector('.l');
+        var capSc = el.querySelector('.cb-cap-gscore');
+        if (capLbl) capLbl.textContent = pct >= 100 ? ('🎉 ' + what + ' Ready!') : (goalIcon(g) + ' ' + g.label);
+        if (capSc) capSc.textContent = Math.min(got, target) + '/' + target + ' XP';
+      } else {
+        var rEl = el.querySelector('.r'), lEl = el.querySelector('.l');
+        if (rEl) rEl.textContent = pct >= 100 ? '🎉 ' + what + ' unlocked! Tap to celebrate' : pct + '% · ' + what;
+        if (lEl) lEl.textContent = goalIcon(g) + ' ' + (isDaily(g) ? 'Today\u2019s goal ' : 'This week\u2019s target ') + Math.min(got, target) + ' / ' + target + ' XP';
+      }
+      el.classList.toggle('won', pct >= 100);
+    }
     if (!visualOnly && pct >= 100 && !isWon(g)) {
       var nowTs = Date.now();
       if ((g.reachedAt && (nowTs - Number(g.reachedAt)) < 60000) || (nowTs - lastGoalTriggerAt) < 60000) return;
       lastGoalTriggerAt = nowTs;
       g.reachedAt = nowTs; if (isDaily(g)) g.wonDay = todayKey();
-      g.history = (g.history || []).concat([{ label: g.label, target: g.target, reachedAt: g.reachedAt }]).slice(-30);
+      g.history = (g.history || []).concat([{ label: g.label, target: target, reachedAt: g.reachedAt }]).slice(-30);
       var n = bn && !isPaid(g) ? payBonus(g) : null;
       saveGoal(viewCls, g); celebrate(g, n);
     }
   }
 
-  var PRIZES = [['⚽', 'Extra play time'], ['🍕', 'Pizza party!'], ['🎬', '10-minute movie'], ['🎮', 'Game day'], ['🎧', 'Class DJ for 5 minutes'], ['🎨', 'Drawing time'], ['🧁', 'Snack party'], ['🎟️', 'No-homework day']];
   function confettiBurst() {
     var w = document.createElement('div'), em = ['🎉', '⭐', '🍕', '🌟', '✨', '🎊', '🏆']; w.className = 'cb-conf';
     for (var k = 0; k < 60; k++) { var i = document.createElement('i'); i.textContent = em[k % em.length]; i.style.left = (Math.random() * 98) + '%'; i.style.fontSize = (2 + Math.random() * 2.6) + 'rem'; i.style.animationDelay = (Math.random() * 1.2) + 's'; w.appendChild(i); }
@@ -836,9 +924,9 @@ function ensureCss() {
     var kids = S().getStudentsByClass(viewCls.id), here = kids.filter(function (s) { return !absent[s.id]; });
     var bonus = bonusOf(g), paid = isPaid(g);
     var m = document.createElement('div'); m.className = 'cb-gm';
-    m.innerHTML = '<div class="cb-win2"><div class="big">🏆</div><h2>Class goal reached!</h2><div>' + esc(viewCls.name) + ' earned ' + g.target + ' XP together.</div>' +
+    m.innerHTML = '<div class="cb-win2"><div class="big">' + goalIcon(g) + '</div><h2>' + (isDaily(g) ? 'Daily goal reached!' : 'Weekly target reached!') + '</h2><div>' + esc(viewCls.name) + ' earned ' + g.target + ' XP together!</div>' +
       '<div class="prize">' + esc(g.label) + '</div>' +
-      '<div class="todo"><b>What happens now:</b><br>' + esc(g.plan || (/coins/i.test(g.label) ? 'Everyone here gets the coins now. Spend them in the Classroom Store!' : 'Tell the class when the prize happens (for example: Friday, last 10 minutes). Everyone who helped is invited!')) + '</div>' +
+      '<div class="todo"><b>What happens now:</b><br>' + esc(g.plan || (/coins/i.test(g.label) ? 'Everyone here gets the coins now. Spend them in the Classroom Store!' : 'Tell the class when the reward happens (for example: Terrace Lesson, Speaking Room, or Friday Movie Day!). Everyone who helped is invited!')) + '</div>' +
       (bonus ? '<div class="todo">🪙 <b>+' + bonus + ' coins</b> for every pupil here today' + (paid ? ': <b>given to ' + (justPaid != null ? justPaid : (g.lastPaid || here.length)) + ' pupils ✓</b>' : ' (' + here.length + ' pupils).') + '</div>' : '') +
       (isDaily(g) ? '<div class="todo">🌅 Tomorrow the bar starts again from 0. Can we do it again?</div>' : '') +
       '<div class="row" style="justify-content:center">' + (bonus && !paid ? '<button id="cb-g-pay">🪙 Give +' + bonus + ' coins to everyone here</button>' : '') +
@@ -860,20 +948,23 @@ function ensureCss() {
   }
   /** Choose the prize, how much XP the class needs, and an optional coin bonus. */
   function goalEditor() {
-    var g = loadGoal(viewCls), label = g.label, target = g.target, bonus = bonusOf(g), plan = g.plan || '', daily = isDaily(g);
+    var g = loadGoal(viewCls), label = g.label, target = Number(g.target) || 600, bonus = bonusOf(g), plan = g.plan || '', daily = isDaily(g), icon = goalIcon(g);
     var old = document.querySelector('.cb-gm'); if (old) old.remove();
     var m = document.createElement('div'); m.className = 'cb-gm';
     function opt(list, cur, attr) { return list.map(function (x) { var v = Array.isArray(x) ? x[1] : x, t = Array.isArray(x) ? x[0] + ' ' + x[1] : x; return '<button type="button" data-' + attr + '="' + esc(v) + '" class="' + (String(v) === String(cur) ? 'on' : '') + '">' + esc(t) + '</button>'; }).join(''); }
-    m.innerHTML = '<div><h2>🎯 Class goal for ' + esc(viewCls.name) + '</h2><p>Every point you give on the Class Board fills the bar. When it is full, the board celebrates and shows the prize.</p>' +
-      '<label>1. The prize</label><div class="opts" id="cb-g-p">' + opt(PRIZES, label, 'p') + '</div><input id="cb-g-label" value="' + esc(label) + '" maxlength="40" style="margin-top:8px">' +
-      '<label>2. Repeat</label><div class="opts" id="cb-g-d">' + opt([['🌅', 'Every day'], ['1️⃣', 'Only once']], daily ? 'Every day' : 'Only once', 'd') + '</div><div style="opacity:.75;font-size:.85rem;margin-top:4px">Every day: the bar starts again from 0 each morning.</div>' +
-      '<label>3. How much XP the class needs</label><div class="opts" id="cb-g-t">' + opt([200, 300, 500, 800, 1000], target, 't') + '</div>' +
+    m.innerHTML = '<div><h2>🎯 Weekly class target for ' + esc(viewCls.name) + '</h2><p>Every point you give on the Class Board fills this target bar. When the class hits the big XP goal, the board celebrates!</p>' +
+      '<label>1. The reward</label><div class="opts" id="cb-g-p">' + opt(PRIZES, label, 'p') + '</div><input id="cb-g-label" value="' + esc(label) + '" maxlength="40" style="margin-top:8px">' +
+      '<label>2. Target period</label><div class="opts" id="cb-g-d">' + opt([['📅', 'This Week (Big Target)'], ['🌅', 'Every day']], daily ? 'Every day' : 'This Week (Big Target)', 'd') + '</div><div style="opacity:.78;font-size:.85rem;margin-top:4px">This Week (Big Target): builds XP all week for a big reward like Terrace Lesson, Speaking Room, or Movie Day. Every day: resets to 0 each morning.</div>' +
+      '<label>3. How much XP the class needs</label><div class="opts" id="cb-g-t">' + opt([400, 600, 800, 1000, 1500], target, 't') + '</div>' +
       '<label>4. Optional coins for every pupil here (default 0 · max 5)</label><div class="opts" id="cb-g-b">' + opt([0, 2, 5], bonus, 'b') + '</div>' +
-      '<label>5. When and how (shown on the celebration screen)</label><input id="cb-g-plan" maxlength="120" placeholder="For example: Friday, the last 10 minutes of the lesson" value="' + esc(plan) + '">' +
-      '<div class="row"><button class="g2" id="cb-g-reset" style="margin-right:auto">↺ Reset the bar to 0</button><button class="g2" id="cb-g-x">Cancel</button><button id="cb-g-save">Start this goal</button></div></div>';
+      '<label>5. When and how (shown on the celebration screen)</label><input id="cb-g-plan" maxlength="120" placeholder="For example: Friday lesson on the terrace, or last 15 minutes Movie Day" value="' + esc(plan) + '">' +
+      '<div class="row"><button class="g2" id="cb-g-reset" style="margin-right:auto">↺ Reset the bar to 0</button><button class="g2" id="cb-g-x">Cancel</button><button id="cb-g-save">Save Weekly Target</button></div></div>';
     document.body.appendChild(m);
     function pick(boxId, attr, fn) { m.querySelector(boxId).addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; [].forEach.call(this.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); fn(b.getAttribute('data-' + attr)); }); }
-    pick('#cb-g-p', 'p', function (v) { m.querySelector('#cb-g-label').value = v; });
+    pick('#cb-g-p', 'p', function (v) {
+      m.querySelector('#cb-g-label').value = v;
+      icon = goalIcon({ label: v });
+    });
     pick('#cb-g-t', 't', function (v) { target = parseInt(v, 10); });
     pick('#cb-g-b', 'b', function (v) { bonus = Math.max(0, Math.min(GOAL_MAX_BONUS, parseInt(v, 10) || 0)); });
     pick('#cb-g-d', 'd', function (v) { daily = v === 'Every day'; });
@@ -881,8 +972,23 @@ function ensureCss() {
     // Reset: the bar counts only XP given from now on. Coins already paid today are not paid twice.
     m.querySelector('#cb-g-reset').onclick = function () { resetBar(); m.remove(); };
     m.querySelector('#cb-g-save').onclick = function () {
-      var lb = m.querySelector('#cb-g-label').value.trim() || 'Class reward';
-      saveGoal(viewCls, { label: lb, target: target || 300, since: Date.now(), bonus: Math.max(0, Math.min(GOAL_MAX_BONUS, bonus || 0)), daily: daily, plan: m.querySelector('#cb-g-plan').value.trim(), history: g.history || [], resetAt: g.resetAt, wonDay: daily && isWon(g) ? g.wonDay : undefined, paidDay: daily ? g.paidDay : undefined, paidAt: g.paidAt });
+      var lb = m.querySelector('#cb-g-label').value.trim() || 'Terrace Lesson!';
+      var fresh = isWon(g);
+      var sinceVal = daily ? new Date().setHours(0, 0, 0, 0) : (fresh ? Date.now() : (!isDaily(g) && g.since ? g.since : weekStartMs()));
+      saveGoal(viewCls, {
+        label: lb,
+        icon: goalIcon({ label: lb, icon: lb === label ? icon : '' }),
+        target: target || 600,
+        since: sinceVal,
+        bonus: Math.max(0, Math.min(GOAL_MAX_BONUS, bonus || 0)),
+        daily: daily,
+        plan: m.querySelector('#cb-g-plan').value.trim(),
+        history: g.history || [],
+        resetAt: fresh ? undefined : g.resetAt,
+        wonDay: daily && isWon(g) ? g.wonDay : undefined,
+        paidDay: daily ? g.paidDay : undefined,
+        paidAt: g.paidAt
+      });
       m.remove(); paintGoal();
     };
   }
@@ -1056,7 +1162,14 @@ function ensureCss() {
           '<div class="cb-hud-right">' +
             '<div class="cb-clock cb-cap-clock" id="cb-clock" onclick="ClassBoard.play()" title="Tap to start or pause timer"><span>⏱</span><b>' + fmt(timer.left) + '</b></div>' +
             '<button type="button" class="cb-cap-stat" onclick="openFastAttendanceModal && openFastAttendanceModal()" title="Roll Call / Attendance"><i>👥</i><span><b><em id="cb-here" style="font-style:normal">' + present + '</em> / ' + list.length + '</b><small>Here today</small></span></button>' +
-            '<button type="button" class="cb-cap-stat" id="cb-cap-chest" onclick="ClassBoard.setGoal()" title="Class XP &amp; Lantern Festival Goal"><i>🏆</i><span><b id="cb-total">' + totalClassXP.toLocaleString('en-US') + '</b><small>Class XP</small></span></button>' +
+            '<button type="button" class="cb-cap-stat cb-wk-pill" id="cb-cap-chest" onclick="ClassBoard.setGoal()" title="Weekly Class Target — click to edit or celebrate">' +
+              '<i class="cb-wk-ic" id="cb-wk-ic">' + goalIcon(loadGoal(cls)) + '</i>' +
+              '<span class="cb-wk-col">' +
+                '<span class="cb-wk-row"><b class="cb-wk-lbl" id="cb-wk-lbl">' + esc(loadGoal(cls).label) + '</b><span class="cb-wk-sep">·</span><em class="cb-wk-xp" id="cb-wk-xp">0 / ' + (Number(loadGoal(cls).target) || 600) + ' XP</em></span>' +
+                '<span class="cb-wk-bar"><i id="cb-wk-fill" style="width:0%"></i></span>' +
+              '</span>' +
+              '<span id="cb-total" style="display:none">' + totalClassXP.toLocaleString('en-US') + '</span>' +
+            '</button>' +
             '<div id="cb-goal" class="cb-cap-goal" style="display:none"><b class="l"></b><em class="cb-cap-gscore"></em><div class="bar"><i></i></div></div>' +
             '<input type="search" id="cb-cap-filter" class="cb-cap-filter" placeholder="Find pupil…" oninput="ClassBoard.filterPupils(this.value)" aria-label="Filter pupils">' +
             '<button type="button" class="cb-cap-util" id="cb-cap-fbtn" onclick="ClassBoard.toggleFilter()" title="Quick filter pupils">🔍</button>' +
