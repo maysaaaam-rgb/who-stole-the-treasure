@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Make-Up Mission 3 · 🎭 Lantern Mystery Theatre &amp; Detective Board · Season 2</title>
   <link rel="icon" href="../favicon.ico">
-  <link rel="stylesheet" href="css/lesson.css?v=20261209theatre">
+  <link rel="stylesheet" href="css/lesson.css?v=20261209studio1">
 </head>
 <body class="storybook-mode theme-theatre">
   <!-- Coral-Pink & Royal-Lilac Storybook Theatre Backdrop -->
@@ -97,21 +97,24 @@
     </aside>
   </div>
 
-  <!-- Optional Story Clip Video Modal (Opens ONLY on teacher click — zero autoplay!) -->
+  <!-- Optional YouTube / Story Clip Video Modal (Opens ONLY on teacher click — zero autoplay!) -->
   <div class="video-modal-backdrop" id="video-modal-backdrop" aria-hidden="true">
     <div class="video-modal-card" role="dialog" aria-modal="true" aria-labelledby="video-modal-title">
       <div class="video-modal-head">
-        <h3 id="video-modal-title">🎬 Season 2 · Lantern Island Story Clip</h3>
-        <button type="button" class="ui-btn ui-btn-coral ui-btn-sm" id="close-video-modal">✕ Close Clip</button>
+        <h3 id="video-modal-title">Season 2 · Lantern Island Story Video</h3>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <a class="ui-btn ui-btn-blue ui-btn-sm" id="video-modal-yt-link" href="https://www.youtube.com/watch?v=I8V0Y5GAcY8" target="_blank" rel="noopener" style="display:none">Open on YouTube ↗</a>
+          <button type="button" class="ui-btn ui-btn-coral ui-btn-sm" id="close-video-modal">✕ Close Video</button>
+        </div>
       </div>
-      <div class="video-modal-body">
+      <div class="video-modal-body" id="video-modal-stage">
         <video id="story-clip-video" controls playsinline preload="none"></video>
       </div>
     </div>
   </div>
 
-  <script src="js/audio.js?v=20261209theatre"></script>
-  <script src="js/data.js?v=20261209theatre"></script>
-  <script src="js/app.js?v=20261209theatre"></script>
+  <script src="js/audio.js?v=20261209studio1"></script>
+  <script src="js/data.js?v=20261209studio1"></script>
+  <script src="js/app.js?v=20261209studio1"></script>
 </body>
 </html>
