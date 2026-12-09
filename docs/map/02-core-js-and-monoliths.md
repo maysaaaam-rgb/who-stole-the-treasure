@@ -145,8 +145,8 @@
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | [offline.js](file:///C:/Users/maysa/Desktop/DV/js/offline.js) | 2.7 KB | 62 | #2 (`v=2`) | `EAAOffline` | Turns on the offline safety net (sw.js) and shows a small note when the internet is down. |
 | [private-data.js](file:///C:/Users/maysa/Desktop/DV/js/private-data.js) | 122.8 KB | 69 | #41 (`v=2`) | `EAAPrivate` | PRIVATE DATA BUNDLE (encrypted). |
-| [school-cloud-sync.js](file:///C:/Users/maysa/Desktop/DV/js/school-cloud-sync.js) | 12.6 KB | 295 | #7 (`v=3.1`) | `addEventListener`, `SchoolCloudSync` | ENGLISH ADVENTURE ACADEMY — UNIFIED CLOUD PERSISTENCE & CROSS-DEVICE SYNC SERVICE (v2.0) |
-| [supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js) | 83.8 KB | 1865 | #5 (`v=4.6`) | `createClient`, `supabaseClient`, `pushStudentXPBatch`, `markXpIntent` | ENGLISH ADVENTURE ACADEMY — SUPABASE POSTGRESQL DATABASE CLIENT (v2.0) |
+| [school-cloud-sync.js](file:///C:/Users/maysa/Desktop/DV/js/school-cloud-sync.js) | 12.6 KB | 295 | #7 (`v=20261209egress1`) | `addEventListener`, `SchoolCloudSync` | ENGLISH ADVENTURE ACADEMY — UNIFIED CLOUD PERSISTENCE & CROSS-DEVICE SYNC SERVICE (v2.0) |
+| [supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js) | 85.1 KB | 1903 | #5 (`v=20261209egress1`) | `createClient`, `supabaseClient`, `pushStudentXPBatch`, `markXpIntent` | ENGLISH ADVENTURE ACADEMY — SUPABASE POSTGRESQL DATABASE CLIENT (v2.0) |
 | [supabase-config.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-config.js) | 1.1 KB | 28 | #4 (`v=2.5`) | `SUPABASE_CONFIG` | ENGLISH ADVENTURE ACADEMY — PRODUCTION SUPABASE CONFIGURATION |
 | [teacher-auth.js](file:///C:/Users/maysa/Desktop/DV/js/teacher-auth.js) | 76.2 KB | 1660 | #6 (`v=2.2`) | `lockPlatformSession`, `openSecurityCenterModal`, `openSmartboardCodeModal`, `TeacherAuth` | ENGLISH ADVENTURE ACADEMY — UNIFIED TEACHER VERIFICATION & SECURITY ENGINE (v2.1) |
 
@@ -718,35 +718,35 @@
 
 ---
 
-### 📦 [js/supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js) — 1865 lines (83.8 KB)
+### 📦 [js/supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js) — 1903 lines (85.1 KB)
 
 #### Section Banners (9)
 | Lines | Section Title |
 | :---: | :--- |
-| [L318–L455](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L318-L455) | 1. STUDENTS CRUD (Full student roster & attributes in PostgreSQL) |
-| [L456–L514](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L456-L514) | 2. TEACHER NOTES TABLE (PostgreSQL) |
-| [L515–L594](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L515-L594) | 3. ASSESSMENT RESULTS TABLE (PostgreSQL) |
-| [L595–L673](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L595-L673) | 4. XP AUDIT LEDGER (PostgreSQL) |
-| [L674–L694](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L674-L694) | 5. ATTENDANCE (PostgreSQL) |
-| [L695–L751](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L695-L751) | 5B. CLASSES COHORT TABLE (PostgreSQL) |
-| [L752–L1027](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L752-L1027) | 6. EDUCATIONAL RESOURCES & LIBRARY (PostgreSQL / Supabase) |
-| [L1028–L1069](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1028-L1069) | 7. REALTIME MULTI-DEVICE SUBSCRIPTIONS |
-| [L1070–L1865](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1070-L1865) | 7. TWO-WAY STORE SYNCHRONIZATION (Authoritative Supabase -> Store) |
+| [L321–L458](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L321-L458) | 1. STUDENTS CRUD (Full student roster & attributes in PostgreSQL) |
+| [L459–L517](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L459-L517) | 2. TEACHER NOTES TABLE (PostgreSQL) |
+| [L518–L597](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L518-L597) | 3. ASSESSMENT RESULTS TABLE (PostgreSQL) |
+| [L598–L675](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L598-L675) | 4. XP AUDIT LEDGER (PostgreSQL) |
+| [L676–L696](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L676-L696) | 5. ATTENDANCE (PostgreSQL) |
+| [L697–L753](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L697-L753) | 5B. CLASSES COHORT TABLE (PostgreSQL) |
+| [L754–L1029](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L754-L1029) | 6. EDUCATIONAL RESOURCES & LIBRARY (PostgreSQL / Supabase) |
+| [L1030–L1088](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1030-L1088) | 7. REALTIME MULTI-DEVICE SUBSCRIPTIONS |
+| [L1089–L1903](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1089-L1903) | 7. TWO-WAY STORE SYNCHRONIZATION (Authoritative Supabase -> Store) |
 
 
 #### Key Functions & Methods (showing 10 of 10)
 | Line | Function / Method |
 | :---: | :--- |
-| [L1390](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1390) | `toSupabaseRecord` |
-| [L1438](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1438) | `fromSupabaseRecord` |
-| [L1494](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1494) | `syncWithSupabaseCloud` |
-| [L1566](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1566) | `forcePushToSupabase` |
-| [L1636](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1636) | `safeSyncStudentToSupabase` |
-| [L1681](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1681) | `safeBackgroundSupabaseSync` |
-| [L1727](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1727) | `pushStudentXPBatch` |
-| [L1771](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1771) | `markXpIntent` |
-| [L1822](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1822) | `forcePushTerm2ResetToCloud` |
-| [L1833](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1833) | `syncSingleStudentXP` |
+| [L1428](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1428) | `toSupabaseRecord` |
+| [L1476](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1476) | `fromSupabaseRecord` |
+| [L1532](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1532) | `syncWithSupabaseCloud` |
+| [L1604](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1604) | `forcePushToSupabase` |
+| [L1674](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1674) | `safeSyncStudentToSupabase` |
+| [L1719](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1719) | `safeBackgroundSupabaseSync` |
+| [L1765](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1765) | `pushStudentXPBatch` |
+| [L1809](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1809) | `markXpIntent` |
+| [L1860](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1860) | `forcePushTerm2ResetToCloud` |
+| [L1871](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1871) | `syncSingleStudentXP` |
 
 ---
 

@@ -183,7 +183,7 @@
 
 ---
 
-## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 72 plans)
+## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 79 plans)
 
 | Lesson Plan Stem | Grade | Word (`.docx`) | PDF (`.pdf`) |
 | :--- | :---: | :---: | :---: |
@@ -245,6 +245,8 @@
 | `Monday-26-October-Order` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Monday-26-October-Order.pdf) |
 | `Mystery-Missing-Light-Ch1-Grade3` | Grade 3 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Mystery-Missing-Light-Ch1-Grade3.pdf) |
 | `Mystery-Missing-Light-Ch1-Grade4` | Grade 4 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Mystery-Missing-Light-Ch1-Grade4.pdf) |
+| `Mystery-Missing-Light-Ch1-MiniBook-Grade3` | Grade 3 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Mystery-Missing-Light-Ch1-MiniBook-Grade3.pdf) |
+| `Mystery-Missing-Light-Ch1-MiniBook-Grade4` | Grade 4 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Mystery-Missing-Light-Ch1-MiniBook-Grade4.pdf) |
 | `Season2-MakeUp1-Guide` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-MakeUp1-Guide.pdf) |
 | `Season2-MakeUp2-Guide` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-MakeUp2-Guide.pdf) |
 | `Season2-MakeUp3-Guide` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-MakeUp3-Guide.pdf) |
@@ -255,6 +257,11 @@
 | `Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.pdf) |
 | `Season2-Week1-Makeup3-Full-Sentences-Story-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup3-Full-Sentences-Story-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup3-Full-Sentences-Story-Guide.pdf) |
 | `Season2-Week1-Monday-Exam-Rescue-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Monday-Exam-Rescue-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Monday-Exam-Rescue-Guide.pdf) |
+| `Starlight-Express-Ch1-MiniBook-3A` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Starlight-Express-Ch1-MiniBook-3A.pdf) |
+| `Starlight-Express-Ch1-MiniBook-3B` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Starlight-Express-Ch1-MiniBook-3B.pdf) |
+| `Starlight-Express-Ch1-MiniBook-4A` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Starlight-Express-Ch1-MiniBook-4A.pdf) |
+| `Starlight-Express-Ch1-MiniBook-4B` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Starlight-Express-Ch1-MiniBook-4B.pdf) |
+| `Starlight-Express-Ch1-Teacher-Key` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Starlight-Express-Ch1-Teacher-Key.pdf) |
 | `Unit3-Games-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit3-Games-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit3-Games-Guide.pdf) |
 | `Wednesday-28-October-Order` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Wednesday-28-October-Order.pdf) |
 | `Week-2-6-November-Order` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Week-2-6-November-Order.pdf) |

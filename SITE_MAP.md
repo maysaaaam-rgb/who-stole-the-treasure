@@ -17,7 +17,7 @@
 | **Platform Stylesheets (`css/*.css`)** | **14** (9 in `index.html`) | [01-platform-screens-and-dom.md](file:///C:/Users/maysa/Desktop/DV/docs/map/01-platform-screens-and-dom.md) |
 | **Game Maker 2.0 Arcade Modes** | **3 modes** + **97 question sets** | [04-game-maker.md](file:///C:/Users/maysa/Desktop/DV/docs/map/04-game-maker.md) |
 | **Registered `GAMES_DATA` Modules** | **141** | [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) |
-| **Printable Lesson Plans (Word/PDF)** | **72 lessons** | [05-lessons-island-and-curriculum.md](file:///C:/Users/maysa/Desktop/DV/docs/map/05-lessons-island-and-curriculum.md) |
+| **Printable Lesson Plans (Word/PDF)** | **79 lessons** | [05-lessons-island-and-curriculum.md](file:///C:/Users/maysa/Desktop/DV/docs/map/05-lessons-island-and-curriculum.md) |
 | **Supabase Cloud Tables / Storage Keys** | **16 tables** / **30 keys** | [06-cloud-storage-and-privacy.md](file:///C:/Users/maysa/Desktop/DV/docs/map/06-cloud-storage-and-privacy.md) |
 
 ---

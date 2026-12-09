@@ -116,6 +116,58 @@
     });
   }
 
+  function openYouTubeModal() {
+    const isG4 = state.grade === 'g4';
+    const ytId = isG4 ? 'mL4M87esfhk' : 'I8V0Y5GAcY8';
+    const ytTitle = isG4
+      ? '📺 Simple Past Tense Cartoon Lesson (Grade 4)'
+      : '📺 What Did You Do? · Past Tense Song & Dialogue (Grade 3)';
+    let modal = $('yt-modal-backdrop');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'yt-modal-backdrop';
+      modal.className = 'video-modal-backdrop';
+      modal.innerHTML = `
+        <div class="video-modal-card" style="max-width:960px;width:92vw;">
+          <div class="video-modal-head">
+            <h3 id="yt-modal-title"></h3>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <a id="yt-open-link" target="_blank" rel="noopener" class="ui-btn ui-btn-blue ui-btn-sm" style="text-decoration:none;">↗ Open on YouTube</a>
+              <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" id="yt-modal-close">✕ Close</button>
+            </div>
+          </div>
+          <div style="position:relative;width:100%;aspect-ratio:16/9;background:#0f172a;border-radius:16px;overflow:hidden;">
+            <iframe id="yt-embed-frame" style="width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+      $('yt-modal-close').onclick = closeYouTubeModal;
+      modal.onclick = (e) => { if (e.target === modal) closeYouTubeModal(); };
+    }
+    $('yt-modal-title').textContent = ytTitle;
+    $('yt-open-link').href = 'https://www.youtube.com/watch?v=' + ytId;
+    $('yt-embed-frame').src = 'https://www.youtube.com/embed/' + ytId + '?rel=0';
+    modal.classList.add('open');
+    A.playTap();
+  }
+
+  function closeYouTubeModal() {
+    const modal = $('yt-modal-backdrop');
+    if (!modal) return;
+    modal.classList.remove('open');
+    const fr = $('yt-embed-frame');
+    if (fr) fr.src = 'about:blank';
+  }
+
+  window.addEventListener('message', (ev) => {
+    if (ev && ev.data && ev.data.type === 'eaa:arcade-xp') {
+      addTeamPts(curTeam().id, ev.data.xp || 10);
+      addLantern(ev.data.xp || 10);
+      triggerSparkle($('stage-card'));
+      renderTeams();
+    }
+  });
+
   function openVideoModal() {
     const gr = g();
     const backdrop = $('video-modal-backdrop');
@@ -319,7 +371,8 @@
           <p class="stage-sub">${gr.label} · Tap &amp; Shout Together! · 5-Min Speaking Warm-Up</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <button class="ui-btn ui-btn-blue ui-btn-sm" id="hook-watch-clip">🎬 Watch Short Story Clip</button>
+          <button class="ui-btn ui-btn-pink ui-btn-sm" id="hook-watch-yt">📺 YouTube Song Video</button>
+          <button class="ui-btn ui-btn-blue ui-btn-sm" id="hook-watch-clip">🎬 Story Clip</button>
           <button class="ui-btn ui-btn-teal ui-btn-sm" id="hook-story-voice">🔊 Story Voice</button>
           <button class="ui-btn ui-btn-green ui-btn-sm" id="hook-class-cheer">🏆 +10 Whole Class Spoke!</button>
         </div>
@@ -373,6 +426,7 @@
       </div>
     `;
 
+    $('hook-watch-yt').onclick = () => openYouTubeModal();
     $('hook-watch-clip').onclick = () => openVideoModal();
     $('hook-story-voice').onclick = () => A.speakClip(gr.storyClip, hk.storyPrompt);
     $('hook-class-cheer').onclick = () => {
@@ -517,6 +571,25 @@
      ZERO auto-advance! Speaking Mode prompt + Hear Full Sentence + Next ->
      ========================================================= */
   function renderBuild(host) {
+    if (state.labMode !== 'trap') {
+      const gNum = state.grade === 'g4' ? '4' : '3';
+      const src = `../games/arcade2d/bridge-builder.html?grade=${gNum}&v=20261209studio1`;
+      host.innerHTML = `
+        <div style="position:relative;width:100%;height:100%;min-height:540px;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-weight:900;color:#1e3a8a;font-size:1rem;">🚂 Express Sentence Train · Canyon Sky Bridge</span>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" id="btn-switch-trap">⚡ Grammar Trap Drill</button>
+              <a href="${src}" target="_blank" rel="noopener" class="ui-btn ui-btn-blue ui-btn-sm" style="text-decoration:none;">⛶ Open Full Screen</a>
+            </div>
+          </div>
+          <iframe src="${src}" allow="fullscreen; autoplay" allowfullscreen style="flex:1;width:100%;border:0;border-radius:18px;box-shadow:0 10px 28px rgba(15,23,42,0.22);min-height:480px;"></iframe>
+        </div>`;
+      $('btn-switch-trap').onclick = () => { state.labMode = 'trap'; A.playTap(); renderBuild(host); };
+      state.completed.build = true;
+      renderStepRail();
+      return;
+    }
     const puzzles = g().puzzles;
     const item = puzzles[state.pzIdx] || puzzles[0];
     if (!state.chunkSlots.length) preparePuzzle();
@@ -750,6 +823,19 @@
      Teams see picture + clue words -> SPEAK BEFORE REVEAL -> Audio -> +10!
      ========================================================= */
   function renderBattle(host) {
+    const gNum = state.grade === 'g4' ? '4' : '3';
+    const src = `../games/arcade2d/speaking-battle.html?grade=${gNum}&v=20261209studio1`;
+    host.innerHTML = `
+      <div style="position:relative;width:100%;height:100%;min-height:540px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-weight:900;color:#be185d;font-size:1rem;">⚔️ Live Speaking Battle · Sentence Showdown</span>
+          <a href="${src}" target="_blank" rel="noopener" class="ui-btn ui-btn-pink ui-btn-sm" style="text-decoration:none;">⛶ Open Full Screen</a>
+        </div>
+        <iframe src="${src}" allow="fullscreen; autoplay" allowfullscreen style="flex:1;width:100%;border:0;border-radius:18px;box-shadow:0 10px 28px rgba(15,23,42,0.22);min-height:480px;"></iframe>
+      </div>`;
+    state.completed.battle = true;
+    renderStepRail();
+    return;
     const list = g().speakingBattles;
     const item = list[state.battleIdx] || list[0];
     const isLast = state.battleIdx >= list.length - 1;
