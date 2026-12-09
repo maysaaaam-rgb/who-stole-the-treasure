@@ -8,7 +8,7 @@
 
 | Entry Page | Size / Lines | Purpose |
 | :--- | :---: | :--- |
-| [index.html](file:///C:/Users/maysa/Desktop/DV/index.html) | 280.4 KB (4301L) | Main School Platform SPA Host (Teacher, Student, Parent, Class Mode) |
+| [index.html](file:///C:/Users/maysa/Desktop/DV/index.html) | 280.5 KB (4301L) | Main School Platform SPA Host (Teacher, Student, Parent, Class Mode) |
 | [directory.html](file:///C:/Users/maysa/Desktop/DV/directory.html) | 0.7 KB (15L) | Students Directory & Monster Companions Grid |
 | [site-map/index.html](file:///C:/Users/maysa/Desktop/DV/site-map/index.html) | 6.8 KB (149L) | Interactive Visual Site Map & Developer Explorer (Read-Only) |
 | [game-maker/index.html](file:///C:/Users/maysa/Desktop/DV/game-maker/index.html) | 3.8 KB (72L) | Game Maker 2.0 Arcade Host (22 Modes + 75 Question Sets) |
@@ -188,15 +188,15 @@
 
 | Order | Stylesheet | `?v=` | Index Line |
 | :---: | :--- | :---: | :---: |
-| 1 | [css/school-platform.css](file:///C:/Users/maysa/Desktop/DV/css/school-platform.css) | `8` | [L24](file:///C:/Users/maysa/Desktop/DV/index.html#L24) |
-| 2 | [css/eaa-theme.css](file:///C:/Users/maysa/Desktop/DV/css/eaa-theme.css) | `3` | [L25](file:///C:/Users/maysa/Desktop/DV/index.html#L25) |
-| 3 | [css/style.css](file:///C:/Users/maysa/Desktop/DV/css/style.css) | `4` | [L26](file:///C:/Users/maysa/Desktop/DV/index.html#L26) |
-| 4 | [css/ui-polish.css](file:///C:/Users/maysa/Desktop/DV/css/ui-polish.css) | `17` | [L27](file:///C:/Users/maysa/Desktop/DV/index.html#L27) |
-| 5 | [css/glass-theme.css](file:///C:/Users/maysa/Desktop/DV/css/glass-theme.css) | `6` | [L28](file:///C:/Users/maysa/Desktop/DV/index.html#L28) |
-| 6 | [css/class-mode.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode.css) | `20261208p1` | [L29](file:///C:/Users/maysa/Desktop/DV/index.html#L29) |
-| 7 | [css/class-mode-pages.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode-pages.css) | `7` | [L30](file:///C:/Users/maysa/Desktop/DV/index.html#L30) |
-| 8 | [css/tines-theme.css](file:///C:/Users/maysa/Desktop/DV/css/tines-theme.css) | `20261121b` | [L31](file:///C:/Users/maysa/Desktop/DV/index.html#L31) |
-| 9 | [css/lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | `20261208cb8` | [L32](file:///C:/Users/maysa/Desktop/DV/index.html#L32) |
+| 1 | [css/school-platform.css](file:///C:/Users/maysa/Desktop/DV/css/school-platform.css) | `20261209hd1` | [L24](file:///C:/Users/maysa/Desktop/DV/index.html#L24) |
+| 2 | [css/eaa-theme.css](file:///C:/Users/maysa/Desktop/DV/css/eaa-theme.css) | `20261209hd1` | [L25](file:///C:/Users/maysa/Desktop/DV/index.html#L25) |
+| 3 | [css/style.css](file:///C:/Users/maysa/Desktop/DV/css/style.css) | `20261209hd1` | [L26](file:///C:/Users/maysa/Desktop/DV/index.html#L26) |
+| 4 | [css/ui-polish.css](file:///C:/Users/maysa/Desktop/DV/css/ui-polish.css) | `20261209hd1` | [L27](file:///C:/Users/maysa/Desktop/DV/index.html#L27) |
+| 5 | [css/glass-theme.css](file:///C:/Users/maysa/Desktop/DV/css/glass-theme.css) | `20261209hd1` | [L28](file:///C:/Users/maysa/Desktop/DV/index.html#L28) |
+| 6 | [css/class-mode.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode.css) | `20261209hd1` | [L29](file:///C:/Users/maysa/Desktop/DV/index.html#L29) |
+| 7 | [css/class-mode-pages.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode-pages.css) | `20261209hd1` | [L30](file:///C:/Users/maysa/Desktop/DV/index.html#L30) |
+| 8 | [css/tines-theme.css](file:///C:/Users/maysa/Desktop/DV/css/tines-theme.css) | `20261209hd1` | [L31](file:///C:/Users/maysa/Desktop/DV/index.html#L31) |
+| 9 | [css/lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | `20261209hd1` | [L32](file:///C:/Users/maysa/Desktop/DV/index.html#L32) |
 
 ---
 
@@ -269,8 +269,8 @@
 | 63 | [js/daily-report.js](file:///C:/Users/maysa/Desktop/DV/js/daily-report.js) | `1` | [L3002](file:///C:/Users/maysa/Desktop/DV/index.html#L3002) |
 | 64 | [js/pupil-profile.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-profile.js) | `10` | [L3003](file:///C:/Users/maysa/Desktop/DV/index.html#L3003) |
 | 65 | [js/pupil-card.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-card.js) | `20261129nm` | [L3004](file:///C:/Users/maysa/Desktop/DV/index.html#L3004) |
-| 66 | [js/platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) | `20261208m3` | [L3005](file:///C:/Users/maysa/Desktop/DV/index.html#L3005) |
-| 67 | [js/island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) | `20261208p1` | [L3006](file:///C:/Users/maysa/Desktop/DV/index.html#L3006) |
+| 66 | [js/platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) | `20261209hd1` | [L3005](file:///C:/Users/maysa/Desktop/DV/index.html#L3005) |
+| 67 | [js/island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) | `20261209hd1` | [L3006](file:///C:/Users/maysa/Desktop/DV/index.html#L3006) |
 | 68 | [js/daily-backup.js](file:///C:/Users/maysa/Desktop/DV/js/daily-backup.js) | `1` | [L3007](file:///C:/Users/maysa/Desktop/DV/index.html#L3007) |
 | 69 | [js/school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js) | `20261208m3` | [L3008](file:///C:/Users/maysa/Desktop/DV/index.html#L3008) |
 | 70 | [js/games-points-bridge.js](file:///C:/Users/maysa/Desktop/DV/js/games-points-bridge.js) | `1` | [L3009](file:///C:/Users/maysa/Desktop/DV/index.html#L3009) |

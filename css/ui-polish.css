@@ -295,8 +295,8 @@ button.btn-card-more-3dots.card-menu-btn { color: #475569 !important; }
   --text-muted: #a8b6cc;
   --border-light: rgba(255, 255, 255, 0.12);
   background: rgba(15, 23, 42, 0.8) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-color: rgba(255, 255, 255, 0.1) !important;
   box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4), 0 2px 6px -1px rgba(0, 0, 0, 0.2) !important;
   color: #f8fafc;
@@ -326,7 +326,7 @@ button.btn-card-more-3dots.card-menu-btn { color: #475569 !important; }
 .par-hero h1 { margin: 4px 0 4px; font-size: clamp(1.3rem, 3.4vw, 1.8rem); font-weight: 900; color: #fff; line-height: 1.2; }
 .par-hero p { margin: 0; color: #cbd5e1; font-size: 0.92rem; }
 .par-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
-.par-stat, .par-card { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4); }
+.par-stat, .par-card { background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4); }
 .par-stat { padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
 .par-stat span { font-size: 0.8rem; font-weight: 800; color: #a8b6cc; }
 .par-stat strong { font-size: 2.1rem; line-height: 1.1; font-weight: 900; color: #f8fafc; }
@@ -524,8 +524,8 @@ h1, h2, h3, .card-title-text, .cm-card b, .hero-tile-heading, .empty-state-title
     z-index: 1060;
     padding: 5px 6px calc(5px + env(safe-area-inset-bottom, 0px));
     background: rgba(10, 15, 29, 0.96);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     border-top: 1px solid rgba(148, 163, 184, 0.22);
     box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.5);
   }
@@ -693,8 +693,8 @@ h1, h2, h3, .card-title-text, .cm-card b, .hero-tile-heading, .empty-state-title
     padding: 14px 12px 24px !important;
     border-radius: 0 20px 20px 0 !important;
     background: rgba(15, 23, 42, 0.98) !important;
-    backdrop-filter: blur(18px) !important;
-    -webkit-backdrop-filter: blur(18px) !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
     border-right: 1px solid rgba(148, 163, 184, 0.25) !important;
     box-shadow: 18px 0 48px rgba(0, 0, 0, 0.65) !important;
   }

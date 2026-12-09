@@ -408,8 +408,8 @@ header.app-header,
   width: 100%;
   z-index: 1000 !important;
   background: rgba(6, 9, 17, 0.94) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
@@ -568,8 +568,8 @@ header.app-header,
   left: 50% !important;
   transform: translateX(-50%) !important;
   background: rgba(15, 23, 42, 0.95) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
   border: 1.5px solid rgba(56, 189, 248, 0.35) !important;
   border-radius: 16px !important;
   padding: 8px !important;
@@ -711,8 +711,8 @@ header.app-header,
   position: fixed;
   inset: 0;
   background: rgba(7, 7, 25, 0.85);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   z-index: 10000;
   display: flex;
   align-items: center;
