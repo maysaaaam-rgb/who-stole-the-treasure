@@ -8,16 +8,17 @@
   var K = window.K3, T3 = window.THREE;
   K.ROOT = '../';
   var rnd = K.rnd, clamp = K.clamp, V = function (x, y, z) { return new T3.Vector3(x, y, z); };
-  K.init({ fov: 30, fog: 0xf7c59f, fogNear: 150, fogFar: 325, far: 1600, autoPortraitFov: false });   // Lantern Island golden-hour warm sunset haze
+  K.init({ fov: 30, fog: 0xf7cfa8, fogDensity: 0.0020, far: 1600, autoPortraitFov: false });   // Crisp low-density golden-hour atmosphere
   var scene = K.scene, ROOT = '../';
-  scene.fog = new T3.Fog(0xf7c59f, 150, 325);
+  scene.fog = new T3.FogExp2(0xf7cfa8, 0.0020);
   var NOLINKS = K.Q.has('nolinks') || K.DEMO;
-  var mat = function (c, o) { return new T3.MeshStandardMaterial(Object.assign({ color: c, roughness: .88, metalness: 0, envMapIntensity: .22 }, o || {})); };
+  var mat = function (c, o) { return new T3.MeshStandardMaterial(Object.assign({ color: c, roughness: .88, metalness: 0, envMapIntensity: .24 }, o || {})); };
   var R3 = K.renderer;
+  var MAX_ANISO = Math.min(8, (R3.capabilities && R3.capabilities.getMaxAnisotropy) ? R3.capabilities.getMaxAnisotropy() : 4);
   if (/[?&]fps=1/.test(location.search) && !K.CAPTURE && !K.DEMO) { try { document.body.appendChild(K.qualityButton('ibtn k3-qbtn k3-qbtn-float')); } catch (eQ) {} }   // Auto quality runs silently; pass ?fps=1 to show dev FPS/quality toggle
-  if (K.resize) K.resize(); // Enforce kit3d 4K Smartboard pixel-budget cap (never 6K supersampling!)
+  if (T3.SRGBColorSpace) R3.outputColorSpace = T3.SRGBColorSpace;
   R3.toneMapping = T3.ACESFilmicToneMapping;
-  R3.toneMappingExposure = 1.06;   // rich golden-hour warmth with sculpted violet-blue shadows
+  R3.toneMappingExposure = 1.09;   // crisp sunlit golden-hour clarity with rich landmark contrast
   R3.shadowMap.enabled = true;
   R3.shadowMap.type = K.MOBILE ? T3.PCFShadowMap : T3.PCFSoftShadowMap;
   if (!K.CAPTURE) {
@@ -25,6 +26,129 @@
     R3.shadowMap.needsUpdate = true;
     K.shadowStride = K.LOW_GPU ? 6 : 4;
   }
+
+  /* ---------------- Smart HD Smartscreen Resolution + Adaptive FPS Governor ---------------- */
+  var _hdGov = {
+    dynPr: 0,
+    targetPr: 1,
+    minPr: K.MOBILE ? 1.0 : 1.15,
+    rollingFps: 60,
+    lowSec: 0,
+    highSec: 0,
+    lastTs: 0,
+    winDt: 0,
+    winFrames: 0,
+    hidden: false
+  };
+  function _computeHdTargetPr(w, h) {
+    if (K.CAPTURE) return +K.Q.get('pr') || 1;
+    var dpr = window.devicePixelRatio || 1;
+    if (K.Q.get('q') === 'low' || K.qualityPref === 'fast') return clamp(Math.min(dpr, 1.25), 1.0, 1.25);
+    if (K.MOBILE) return clamp(Math.min(dpr, 1.5), 1.0, 1.5);
+    // Big 1080p smartscreens (dpr === 1) get crisp 1.5x supersampling; 4K/HiDPI screens get native up to 2.0x (capped at ~8.3MP = crisp 4K)
+    var basePr = dpr > 1.05 ? Math.min(dpr, 2.0) : (Math.max(w, h) >= 1200 ? 1.5 : Math.min(dpr, 1.5));
+    var maxBackingPixels = 8350000;
+    var capPr = Math.sqrt(maxBackingPixels / Math.max(1, w * h));
+    return clamp(Math.min(basePr, capPr), _hdGov.minPr, 2.0);
+  }
+  function hdResize() {
+    var cv = R3.domElement;
+    var vv = window.visualViewport;
+    var cw = (cv && cv.clientWidth) || (vv ? vv.width : window.innerWidth) || window.innerWidth || 1280;
+    var ch = (cv && cv.clientHeight) || (vv ? vv.height : window.innerHeight) || window.innerHeight || 720;
+    var w = Math.max(1, Math.round(cw));
+    var h = Math.max(1, Math.round(ch));
+    var targetPr = _computeHdTargetPr(w, h);
+    _hdGov.targetPr = targetPr;
+    if (!_hdGov.dynPr || _hdGov.dynPr > targetPr) _hdGov.dynPr = targetPr;
+    if (_hdGov.dynPr < _hdGov.minPr) _hdGov.dynPr = Math.min(targetPr, _hdGov.minPr);
+    var usePr = K.CAPTURE ? targetPr : +_hdGov.dynPr.toFixed(2);
+    K._dynScale = 1.0; // Prevent kit3d legacy downscaler from forcing blurry <1.0 ratios
+    R3.setPixelRatio(usePr);
+    R3.setSize(w, h, false);
+    if (K._resizePostFX) K._resizePostFX(w, h);
+    K.camera.aspect = w / h;
+    K.camera.updateProjectionMatrix();
+    R3.shadowMap.needsUpdate = true;
+  }
+  K.resize = hdResize;
+  hdResize();
+  if (typeof ResizeObserver !== 'undefined' && R3.domElement) {
+    try {
+      var _hdRO = new ResizeObserver(function () { hdResize(); });
+      _hdRO.observe(R3.domElement);
+      if (document.documentElement) _hdRO.observe(document.documentElement);
+    } catch (eRO) {}
+  }
+  function _onHdFsResize() { hdResize(); setTimeout(hdResize, 100); setTimeout(hdResize, 320); }
+  document.addEventListener('fullscreenchange', _onHdFsResize);
+  document.addEventListener('webkitfullscreenchange', _onHdFsResize);
+  document.addEventListener('visibilitychange', function () {
+    _hdGov.hidden = !!document.hidden;
+    _hdGov.lastTs = 0;
+    _hdGov.winDt = 0;
+    _hdGov.winFrames = 0;
+    _hdGov.lowSec = 0;
+    if (!_hdGov.hidden) {
+      hdResize();
+      R3.shadowMap.needsUpdate = true;
+    }
+  });
+  K.onFrame(function () {
+    if (K.CAPTURE || document.hidden || K.ecoHalfRate) { _hdGov.lastTs = 0; return; }
+    var now = performance.now();
+    if (_hdGov.lastTs > 0) {
+      var dtSec = (now - _hdGov.lastTs) * 0.001;
+      if (dtSec > 0.001 && dtSec < 0.25) {
+        _hdGov.winDt += dtSec;
+        _hdGov.winFrames++;
+        if (_hdGov.winDt >= 0.5) {
+          var fps = _hdGov.winFrames / _hdGov.winDt;
+          _hdGov.rollingFps = Math.round(_hdGov.rollingFps * 0.45 + fps * 0.55);
+          var span = _hdGov.winDt;
+          _hdGov.winDt = 0;
+          _hdGov.winFrames = 0;
+          if (K.now > 4.0) {
+            if (_hdGov.rollingFps < 32) {
+              _hdGov.lowSec += span;
+              _hdGov.highSec = 0;
+              if (_hdGov.lowSec >= 2.0 && _hdGov.dynPr > _hdGov.minPr + 0.01) {
+                _hdGov.lowSec = 0;
+                _hdGov.dynPr = Math.max(_hdGov.minPr, +(_hdGov.dynPr - 0.1).toFixed(2));
+                K.shadowStride = Math.min(8, (K.shadowStride || 4) + 2);
+                hdResize();
+              }
+            } else {
+              _hdGov.lowSec = 0;
+              if (_hdGov.rollingFps >= 48 && _hdGov.dynPr < _hdGov.targetPr - 0.01) {
+                _hdGov.highSec += span;
+                if (_hdGov.highSec >= 4.0) {
+                  _hdGov.highSec = 0;
+                  _hdGov.dynPr = Math.min(_hdGov.targetPr, +(_hdGov.dynPr + 0.1).toFixed(2));
+                  hdResize();
+                }
+              } else {
+                _hdGov.highSec = 0;
+              }
+            }
+          }
+        }
+      }
+    }
+    _hdGov.lastTs = now;
+  });
+  window.__home3dHD = {
+    getStats: function () {
+      return {
+        currentPr: R3.getPixelRatio(),
+        targetPr: _hdGov.targetPr,
+        minPr: _hdGov.minPr,
+        rollingFps: _hdGov.rollingFps,
+        maxAniso: MAX_ANISO,
+        hidden: _hdGov.hidden
+      };
+    }
+  };
   // Cool-running 6-hour Eco Mode: drops to 30fps after 90s idle, wakes to 60fps in 0ms on any interaction
   var _lastClassroomAct = performance.now();
   function _wakeClassroomEco() { _lastClassroomAct = performance.now(); K.ecoHalfRate = false; }
@@ -42,9 +166,38 @@
   })();
   function add(m, x, y, z, parent) { m.position.set(x || 0, y || 0, z || 0); m.castShadow = true; m.receiveShadow = true; (parent || scene).add(m); return m; }
   var TL = new T3.TextureLoader();
-  function texH(file, rx, ry) { var t = TL.load(ROOT + 'assets/3d/home/tex/' + file); t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry == null ? rx : ry); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 8; return t; }   // Gemini's painted textures
-  function tex(file, rep) { var t = TL.load(ROOT + 'games/world/art/' + file); t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 4; return t; }
-  function bakedTex(file) { var t = TL.load('art/tex/' + file); t.flipY = false; t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 8; return t; }
+  function upgradeTexture(t) {
+    if (!t || !t.isTexture) return t;
+    if ((t.anisotropy || 1) < MAX_ANISO) {
+      t.anisotropy = MAX_ANISO;
+      if (t.generateMipmaps !== false && t.minFilter !== T3.LinearMipmapLinearFilter && !t.isDataTexture) {
+        t.minFilter = T3.LinearMipmapLinearFilter;
+      }
+      t.magFilter = T3.LinearFilter;
+      t.needsUpdate = true;
+    }
+    return t;
+  }
+  function upgradeObjectTextures(rootObj) {
+    if (!rootObj || !rootObj.traverse) return rootObj;
+    var slots = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'bumpMap'];
+    rootObj.traverse(function (o) {
+      if (!o.isMesh && !o.isSprite) return;
+      if (!o.material) return;
+      var mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (var i = 0; i < mats.length; i++) {
+        var m = mats[i];
+        if (!m) continue;
+        for (var j = 0; j < slots.length; j++) {
+          if (m[slots[j]]) upgradeTexture(m[slots[j]]);
+        }
+      }
+    });
+    return rootObj;
+  }
+  function texH(file, rx, ry) { var t = TL.load(ROOT + 'assets/3d/home/tex/' + file); t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry == null ? rx : ry); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = MAX_ANISO; return t; }   // Gemini's painted textures
+  function tex(file, rep) { var t = TL.load(ROOT + 'games/world/art/' + file); t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = MAX_ANISO; return t; }
+  function bakedTex(file) { var t = TL.load('art/tex/' + file); t.flipY = false; t.colorSpace = T3.SRGBColorSpace; t.anisotropy = MAX_ANISO; return t; }
   var RECOLOR_TEX = {
     'castle': bakedTex('castle-recolor.webp'),
     'lighthouse': bakedTex('lighthouse-recolor.webp'),
@@ -97,20 +250,20 @@
     K.onFrame(function () { sky.position.copy(K.camera.position); });
     scene.add(sky);
   })();
-  var hemiLight = new T3.HemisphereLight(0x646bc8, 0x72648a, 0.54);   // cool violet-blue sky shadow (#5B5F97) + soft dusk ground fill
+  var hemiLight = new T3.HemisphereLight(0x7ca6e8, 0x8a7968, 0.50);   // sunlit sky + warm ground fill (<=0.55 so surfaces never bleach flat)
   scene.add(hemiLight);
-  var sun = new T3.DirectionalLight(0xffaa4c, 2.95);   // low golden-hour sun from the west (right side) casting long soft shadows
+  var sun = new T3.DirectionalLight(0xffc978, 2.75);   // crisp golden-hour sun from the west casting sharp directional shadows
   var smSz = K.MOBILE ? 1024 : 2048;
   sun.castShadow = true; sun.shadow.mapSize.set(smSz, smSz);
-  sun.shadow.radius = K.MOBILE ? 1.8 : 4.2;
-  sun.shadow.bias = -.00045; sun.shadow.normalBias = .032;
-  var sc = sun.shadow.camera; sc.left = -88; sc.right = 88; sc.top = 64; sc.bottom = -64; sc.near = 1; sc.far = 275;
-  sun.position.set(72, 22.0, 16); sun.target.position.set(-4, 0, 4); scene.add(sun); scene.add(sun.target);
-  // Cool violet-blue (#5B5F97) counter-fill on the east/left shadow faces so shadow sides read distinctly violet-blue
-  var shadowFillLight = new T3.DirectionalLight(0x5e66cc, 1.12);
+  sun.shadow.radius = K.MOBILE ? 1.6 : 2.4;
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+  var sc = sun.shadow.camera; sc.left = -68; sc.right = 68; sc.top = 50; sc.bottom = -50; sc.near = 1; sc.far = 240;
+  sun.position.set(72, 24.0, 16); sun.target.position.set(-4, 0, 4); scene.add(sun); scene.add(sun.target);
+  // Subtle cool violet-blue counter-fill on the east/left shadow faces so shaded sides stay sculpted and clear
+  var shadowFillLight = new T3.DirectionalLight(0x687cd8, 0.78);
   shadowFillLight.position.set(-68, 19, 14); scene.add(shadowFillLight);
-  // Warm amber sunset rim light so seated pupils, 4 Team Monsters & landmarks glow on their sunward silhouette
-  var rimLight = new T3.DirectionalLight(0xffc857, 0.80);
+  // Warm amber sunset rim light so seated pupils, 4 Team Monsters & landmarks pop cleanly off water/turf
+  var rimLight = new T3.DirectionalLight(0xffe4b5, 0.68);
   rimLight.position.set(58, 17, -44); scene.add(rimLight);
 
   // Sea: sunny cartoon adventure-park water matching docs/design/home-world.jpg.
@@ -286,16 +439,16 @@
         '    c = mix(c, lin(0.955, 0.855, 0.685), foam1 * (0.44 + st * 0.10));',
         '    c = mix(c, lin(0.88, 0.78, 0.62), foam2 * 0.20);',
         '  }',
-        '  // Warm peach-gold sunset haze (#F7C59F -> #FCD6A8) around edges & horizon, fading to pale teal (#BFE3DD) at very top',
-        '  float radHaze = smoothstep(72.0, 178.0, length(vW));',
-        '  float northHaze = smoothstep(-52.0, -136.0, vW.y);',
-        '  float edgeHaze = clamp(max(radHaze * 0.88, northHaze * 0.96), 0.0, 1.0);',
-        '  float westGlow = smoothstep(-35.0, 88.0, vW.x) * smoothstep(28.0, -68.0, vW.y);',
-        '  vec3 peachHor = mix(lin(0.955, 0.755, 0.605), lin(0.992, 0.835, 0.595), westGlow);',
-        '  vec3 topTeal  = lin(0.749, 0.890, 0.867);',
-        '  vec3 warmHaze = mix(peachHor, topTeal, clamp(smoothstep(-118.0, -195.0, vW.y) * 0.58 + smoothstep(-195.0, -340.0, vW.y) * 0.38, 0.0, 0.96));',
-        '  vec3 hazeCol  = mix(warmHaze, lin(0.28, 0.38, 0.48), st);',
-        '  c = mix(c, hazeCol, edgeHaze * (0.90 - st * 0.25));',
+        '  // Warm peach-gold sunset haze (#F7C59F -> #FCD6A8) pushed cleanly toward horizon so islands & sea stay crisp and vivid',
+        '  float radHaze = smoothstep(95.0, 215.0, length(vW));',
+  '  float northHaze = smoothstep(-76.0, -168.0, vW.y);',
+  '  float edgeHaze = clamp(max(radHaze * 0.82, northHaze * 0.88), 0.0, 1.0);',
+  '  float westGlow = smoothstep(-35.0, 88.0, vW.x) * smoothstep(28.0, -68.0, vW.y);',
+  '  vec3 peachHor = mix(lin(0.955, 0.755, 0.605), lin(0.992, 0.835, 0.595), westGlow);',
+  '  vec3 topTeal  = lin(0.749, 0.890, 0.867);',
+  '  vec3 warmHaze = mix(peachHor, topTeal, clamp(smoothstep(-118.0, -195.0, vW.y) * 0.58 + smoothstep(-195.0, -340.0, vW.y) * 0.38, 0.0, 0.96));',
+  '  vec3 hazeCol  = mix(warmHaze, lin(0.28, 0.38, 0.48), st);',
+  '  c = mix(c, hazeCol, edgeHaze * (0.72 - st * 0.20));',
         '  gl_FragColor = vec4(c, 1.0);',
         '  #include <colorspace_fragment>',
         '}'
@@ -376,7 +529,7 @@
       c.restore();
     }
     function draw() {
-      var W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 1.25);
+      var W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 2);
       if (W < 2 || H < 2) return;
       var s = Math.max(W, H * 1.35) * 0.10 * 0.48;
       var cw = Math.min(460, Math.ceil(s * 2.5)), ch = Math.min(280, Math.ceil(s * 1.8));
@@ -1880,7 +2033,7 @@
       var baseD = fitDistance(Math.round(clamp(view.yaw, -.6, .6) * 20) / 20) * (isPortrait ? 0.76 : 1.03);
       var maxD = Math.max(240, baseD * 1.25);
       var d = clamp(baseD * view.zoom * (1 + islandGlideArc * 0.14), 11, maxD);
-      if (scene.fog) {
+      if (scene.fog && !scene.fog.isFogExp2) {
         scene.fog.near = Math.max(148, d * 1.02);
         scene.fog.far = Math.max(315, d * 2.05);
       }
@@ -2473,9 +2626,9 @@
   /* ---------------- boot ---------------- */
   var LAYOUT = null, MODELS = {};
   var loading = K.ui.add(K.el('div', 'loading', '<span>Sailing to Adventure Island…</span>'));
-  function glb(path, h, opts) { return K.tryGLB(ROOT + 'assets/3d/' + path).then(function (g) { return g ? K.fitModel(g.scene, h, opts) : null; }); }
-  function gameGlb(relPath, h, opts) { return K.tryGLB(ROOT + relPath).then(function (g) { return g ? K.fitModel(g.scene, h, opts) : null; }); }
-  function localGlb(relPath, h, opts) { return K.tryGLB(relPath).then(function (g) { return g ? K.fitModel(g.scene, h, opts) : null; }); }
+  function glb(path, h, opts) { return K.tryGLB(ROOT + 'assets/3d/' + path).then(function (g) { return g ? upgradeObjectTextures(K.fitModel(g.scene, h, opts)) : null; }); }
+  function gameGlb(relPath, h, opts) { return K.tryGLB(ROOT + relPath).then(function (g) { return g ? upgradeObjectTextures(K.fitModel(g.scene, h, opts)) : null; }); }
+  function localGlb(relPath, h, opts) { return K.tryGLB(relPath).then(function (g) { return g ? upgradeObjectTextures(K.fitModel(g.scene, h, opts)) : null; }); }
   function getJSON(url) { return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   var shapeParam = K.Q.get('shape') || '1';
   var layoutUrl = (shapeParam === '2' || shapeParam === '3')
@@ -3762,10 +3915,13 @@
       highlightPupil: highlightPupil
     };
     window.dispatchEvent(new CustomEvent('home3d:ready'));
+    // Upgrade anisotropic filtering across EVERY loaded GLB, terrain, banner & dynamic texture in the scene
+    upgradeObjectTextures(scene);
+    setTimeout(function () { upgradeObjectTextures(scene); R3.shadowMap.needsUpdate = true; }, 1600);
     // Register AFTER home3d:ready so QuietIsland's calm-state midday sky-blue override never undoes Golden Hour
     (function lockGoldenHourAtmosphere() {
-      var cFogCalm = new T3.Color(0xf7c59f), cFogStorm = new T3.Color(0x415875);
-      var cSunCalm = new T3.Color(0xffaa4c), cSunStorm = new T3.Color(0x9bb2cc);
+      var cFogCalm = new T3.Color(0xf7cfa8), cFogStorm = new T3.Color(0x415875);
+      var cSunCalm = new T3.Color(0xffc978), cSunStorm = new T3.Color(0x9bb2cc);
       var cOrbAmber = new T3.Color(0xffcf66), cConeAmber = new T3.Color(0xffae42);
       var lhRef = extrasByModel['lighthouse'];
       var bOrb = null, bCone = null, bLight = null;
@@ -3787,11 +3943,14 @@
       var glCanvas = K.renderer && K.renderer.domElement;
       K.onFrame(function (dt, tt) {
         var st = clamp(seaU.uStorm.value || 0, 0, 1);
-        if (scene.fog) scene.fog.color.copy(cFogCalm).lerp(cFogStorm, st);
+        if (scene.fog) {
+          scene.fog.color.copy(cFogCalm).lerp(cFogStorm, st);
+          if (scene.fog.isFogExp2) scene.fog.density = K.lerp(0.0020, 0.0042, st);
+        }
         sun.color.copy(cSunCalm).lerp(cSunStorm, st);
-        sun.intensity = K.lerp(2.95, 0.55, st);
-        hemiLight.intensity = K.lerp(0.54, 0.62, st);
-        shadowFillLight.intensity = K.lerp(1.12, 0.28, st);
+        sun.intensity = K.lerp(2.75, 0.55, st);
+        hemiLight.intensity = K.lerp(0.50, 0.60, st);
+        shadowFillLight.intensity = K.lerp(0.78, 0.28, st);
         if (glCanvas) {
           glCanvas.style.filter = st > 0.04
             ? ('brightness(' + (1 - st * 0.30).toFixed(2) + ') saturate(' + (1 - st * 0.32).toFixed(2) + ')')

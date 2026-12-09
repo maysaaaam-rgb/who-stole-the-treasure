@@ -91,7 +91,7 @@ html.class-mode .resource-card-v3 .btn-detail-trigger, html.class-mode .resource
 html.class-mode .resource-card-v3 .card-xp-pill { color: #fff3b0 !important; text-shadow: 0 1px 0 rgba(40, 20, 120, 0.5); }
 
 /* the teacher toolkit dock at the bottom: same lavender glass as the Class Board dock */
-html.class-mode .classroom-unified-dock { background: rgba(246, 244, 255, 0.96) !important; border: 1px solid rgba(91, 91, 214, 0.25) !important; box-shadow: 0 10px 26px -8px rgba(42, 30, 120, 0.5) !important; backdrop-filter: blur(10px); }
+html.class-mode .classroom-unified-dock { background: rgba(246, 244, 255, 0.96) !important; border: 1px solid rgba(91, 91, 214, 0.25) !important; box-shadow: 0 10px 26px -8px rgba(42, 30, 120, 0.5) !important; backdrop-filter: blur(6px); }
 html.class-mode .classroom-unified-dock .dock-pill-btn { background: #fff !important; color: #2f2e6b !important; border: 0 !important; border-bottom: 4px solid rgba(60, 50, 140, 0.3) !important; border-radius: 12px !important; }
 html.class-mode .classroom-unified-dock .dock-pill-btn .dock-btn-label { color: #2f2e6b !important; }
 html.class-mode .classroom-unified-dock .dock-pill-btn.dock-btn-primary { background: #f59e0b !important; color: #2b1700 !important; border-bottom-color: #b45309 !important; }

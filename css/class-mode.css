@@ -192,8 +192,8 @@ html.class-mode .cb-dock button.p { background: var(--pm-orange) !important; col
   -webkit-tap-highlight-color: transparent;
 }
 html.class-mode .app-header {
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(8px) saturate(130%);
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
 }
 @media (max-width: 1200px) {
   html.class-mode .cb-dock {

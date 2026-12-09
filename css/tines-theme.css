@@ -67,8 +67,8 @@ html.class-mode:not(.platform-locked) body {
 .app-header,
 html.class-mode .app-header {
   background: rgba(15, 23, 42, 0.86) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
   border-bottom: 2px solid var(--tines-border) !important;
   box-shadow: 0 2px 12px rgba(37, 36, 43, 0.05) !important;
   color: var(--tines-ink) !important;
@@ -1406,7 +1406,7 @@ html.class-mode:not(.platform-locked) body {
   background: linear-gradient(180deg, #78c4ff 0%, #c8eaff 42%, #fff8ec 100%) fixed !important;
   color: #2b1d40 !important;
 }
-.app-header { background: rgba(255, 255, 255, 0.94) !important; border-bottom: 3px solid #cfe6ff !important; backdrop-filter: blur(12px); box-shadow: 0 6px 18px -6px rgba(43, 29, 64, 0.16) !important; }
+.app-header { background: rgba(255, 255, 255, 0.94) !important; border-bottom: 3px solid #cfe6ff !important; backdrop-filter: blur(8px); box-shadow: 0 6px 18px -6px rgba(43, 29, 64, 0.16) !important; }
 input, select, textarea { color-scheme: light; }
 html.class-mode body .app-header .brand-logo-btn span, html:not(.class-mode) body .app-header .brand-logo-btn span, html body .brand-logo-btn span { color: #2b1d40 !important; }
 html body .cal-t { color: #6f4fe0 !important; }

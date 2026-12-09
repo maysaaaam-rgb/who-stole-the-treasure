@@ -2017,3 +2017,32 @@ html:not(#_b) body #cal-modal textarea {
     padding: 8px 8px 24px !important;
   }
 }
+
+/* ==========================================================================
+   SMARTBOARD SMOOTHNESS PASS (Composite-only motion & <=8px backdrop-filter)
+   ========================================================================== */
+html:not(#_b) body .cs-glass-card,
+html:not(#_b) body .cs-studio-top,
+html:not(#_b) body .cs-avstage,
+html:not(#_b) body .cs-prize-card,
+html:not(#_b) body .cb-team-pod,
+html:not(#_b) body .cb-more-menu {
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+html:not(#_b) body #cb-root.is-camps .cb-hud-capsule,
+html:not(#_b) body #cb-root.is-camps .cb-camp-bento,
+html:not(#_b) body #cb-root.is-camps .cb-quickcast {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html:not(#_b) body .pn-tile,
+html:not(#_b) body .cm-card,
+html:not(#_b) body .cb-st,
+html:not(#_b) body .cs-prize-card {
+  contain: layout style;
+}
+html:not(#_b) body .modal-overlay {
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
