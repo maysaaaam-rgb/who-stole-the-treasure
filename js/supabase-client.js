@@ -36,6 +36,9 @@
       this.liveStatus = 'checking'; // 'connected' | 'offline' | 'error' | 'checking' | 'unconfigured'
       this.listeners = [];
       this._realtimeChannel = null;
+      this._realtimeSyncTimer = null;
+      this._realtimeSyncPending = false;
+      this._syncInFlightPromise = null;
       this._activeStore = null;
       this._resourcesTableUnavailable = false;
 
@@ -622,21 +625,20 @@
       return { success: true, transaction: row };
     }
 
-    async getXPTransactions(studentId = null) {
+    async getXPTransactions(studentId = null, limit = 500) {
       const client = this._ensureClient();
-      // The cloud hands back at most 1000 rows per request, so read page by page. Without this a device
-      // that loads fresh is missing the oldest awards and its totals come out too low.
-      const PAGE = 1000, all = [];
-      for (let from = 0; from < 100000; from += PAGE) {
-        let query = client.from('xp_transactions').select('*').order('timestamp', { ascending: false }).order('id', { ascending: true }).range(from, from + PAGE - 1);
-        if (studentId) query = query.eq('student_id', String(studentId));
-        const { data, error } = await query;
-        if (error) throw new Error('Supabase getXPTransactions error: ' + error.message);
-        const rows = data || [];
-        all.push(...rows);
-        if (rows.length < PAGE) break;
-      }
-      return all;
+      // Bounded recent ledger fetch (default 500 newest rows) to prevent unbounded egress.
+      // Authoritative student XP totals live on public.students.xp; older local ledger rows are preserved on merge.
+      let query = client
+        .from('xp_transactions')
+        .select('*')
+        .order('timestamp', { ascending: false })
+        .order('id', { ascending: true })
+        .limit(limit);
+      if (studentId) query = query.eq('student_id', String(studentId));
+      const { data, error } = await query;
+      if (error) throw new Error('Supabase getXPTransactions error: ' + error.message);
+      return data || [];
     }
 
     async deleteXPTransaction(txId) {
@@ -1033,11 +1035,30 @@
       this._activeStore = store;
       if (!this.client || !this.isConfigured) return;
 
-      // Clean up previous subscription if any
+      // Clean up previous subscription & pending debounce timer if any
+      if (this._realtimeSyncTimer) {
+        clearTimeout(this._realtimeSyncTimer);
+        this._realtimeSyncTimer = null;
+      }
+      this._realtimeSyncPending = false;
       if (this._realtimeChannel) {
         try { this.client.removeChannel(this._realtimeChannel); } catch (e) {}
         this._realtimeChannel = null;
       }
+
+      const scheduleRealtimeSync = () => {
+        if (this.isSyncing) {
+          this._realtimeSyncPending = true;
+          return;
+        }
+        if (this._realtimeSyncTimer) clearTimeout(this._realtimeSyncTimer);
+        this._realtimeSyncTimer = setTimeout(() => {
+          this._realtimeSyncTimer = null;
+          this.syncAllWithStore(store).catch(err => {
+            console.warn('[AdventureSupabase] Realtime sync-back error:', err);
+          });
+        }, 2000);
+      };
 
       try {
         const channel = this.client.channel('adventure-realtime-all');
@@ -1048,10 +1069,8 @@
         tables.forEach(tableName => {
           channel.on('postgres_changes', { event: '*', schema: 'public', table: tableName }, payload => {
             console.log(`[AdventureSupabase:Realtime] ${tableName} event:`, payload.eventType);
-            // Trigger store sync when remote changes arrive
-            this.syncAllWithStore(store).catch(err => {
-              console.warn('[AdventureSupabase] Realtime sync-back error:', err);
-            });
+            // Debounce store sync so batch XP/attendance writes trigger 1 sync instead of N parallel full downloads
+            scheduleRealtimeSync();
           });
         });
 
@@ -1077,11 +1096,16 @@
       if (root.__eaa_offline_emergency === true) return { success: false, reason: 'offline_emergency_paused' };
       if (root.TeacherAuth && root.TeacherAuth.required() && (!root.TeacherAuth.signedIn() || (root.TeacherAuth.canSyncCloud && !root.TeacherAuth.canSyncCloud()))) return { success: false, reason: 'signed_out' };
 
+      if (this._syncInFlightPromise) {
+        return this._syncInFlightPromise;
+      }
+
       this._activeStore = store;
       this.isSyncing = true;
       this.lastSyncStatus = 'syncing';
       this.notify();
 
+      this._syncInFlightPromise = (async () => {
       try {
         const [classes, students, notes, assessments, xpTxs, attendance, cloudResources] = await Promise.all([
           this.getClasses().catch(() => []),
@@ -1089,7 +1113,7 @@
           this.getTeacherNotes(),
           this.getAssessments(),
           this.getXPTransactions(),
-          this._ensureClient().from('attendance_records').select('*').then(r => r.data || []),
+          this._ensureClient().from('attendance_records').select('*').order('date', { ascending: false }).limit(1000).then(r => r.data || []),
           this.getResources(false).catch(() => [])
         ]);
 
@@ -1258,7 +1282,21 @@
         this.notify();
         console.error('[AdventureSupabase] syncAllWithStore error:', fullErrMsg, err);
         return { success: false, error: fullErrMsg };
+      } finally {
+        this._syncInFlightPromise = null;
+        if (this._realtimeSyncPending) {
+          this._realtimeSyncPending = false;
+          if (this._realtimeSyncTimer) clearTimeout(this._realtimeSyncTimer);
+          this._realtimeSyncTimer = setTimeout(() => {
+            this._realtimeSyncTimer = null;
+            if (this._activeStore) {
+              this.syncAllWithStore(this._activeStore).catch(() => {});
+            }
+          }, 2000);
+        }
       }
+      })();
+      return this._syncInFlightPromise;
     }
 
     async uploadLocalStudentsToCloud(store) {

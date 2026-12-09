@@ -263,7 +263,7 @@
 
       // Synchronize on window focus & tab visibility change (iPad wake, PC tab focus)
       // Throttled: focus + visibilitychange fire together, and the poll may overlap.
-      const MIN_SYNC_GAP_MS = 10000;
+      const MIN_SYNC_GAP_MS = 60000;
       let lastTriggeredAt = Date.now();
       const throttledSync = () => {
         if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
@@ -281,9 +281,9 @@
         }
       }
 
-      // Continuous 15-second background polling fallback
+      // 5-minute background polling fallback (Supabase Realtime delivers live updates)
       if (typeof setInterval !== 'undefined') {
-        setInterval(throttledSync, 15000);
+        setInterval(throttledSync, 300000);
       }
     }
   }

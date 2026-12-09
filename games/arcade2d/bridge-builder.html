@@ -1,575 +1,828 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>🌉 Sentence Bridge Builder 2D · English Adventure Academy</title>
-  <link rel="icon" href="../../favicon.ico">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="arcade2d-core.css">
-  <style>
-    .bb-stage {
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      padding: 14px 20px 16px;
-      gap: 10px;
-      background: linear-gradient(180deg, #68c1ff 0%, #b8e7ff 56%, #e1f6ff 72%, #2ec4d6 73%, #1994c8 100%);
-    }
-    body.is-embed .bb-stage {
-      padding: 8px 14px 10px;
-      gap: 6px;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Express Sentence Train · Canyon Sky Bridge 2D</title>
+<style>
+  :root {
+    --font: 'Nunito', 'Fredoka', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+    --ink: #2b1d40;
+    --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100vw; height: 100vh; overflow: hidden;
+    font-family: var(--font); color: #fff;
+    background: #54a8e8 url('art/bg_sky_bridge_canyon.jpg') center center / cover no-repeat;
+  }
 
-    /* Top Sentence Prompt Card */
-    .bb-prompt-card {
-      position: relative;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      width: min(980px, 100%);
-      margin: 0 auto;
-      padding: 12px 20px;
-      background: rgba(255, 255, 255, 0.97);
-      border: 5px solid var(--blue);
-      border-bottom: 7px solid var(--blue-d);
-      border-radius: 26px;
-      box-shadow: 0 12px 26px rgba(43, 29, 64, 0.14);
-    }
-    .bb-pic-box {
-      width: 92px;
-      height: 92px;
-      border-radius: 20px;
-      background: radial-gradient(circle, #fffef6 0%, #fff1cc 100%);
-      border: 3px solid var(--yellow);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      padding: 6px;
-    }
-    body.is-embed .bb-pic-box {
-      width: 72px;
-      height: 72px;
-    }
-    .bb-pic-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-    .bb-sentence-col {
-      flex: 1;
-      min-width: 0;
-    }
-    .bb-rule-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 12px;
-      border-radius: 999px;
-      background: #eef6ff;
-      border: 2px solid var(--blue);
-      color: var(--blue-d);
-      font-size: 0.82rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-bottom: 4px;
-    }
-    .bb-sentence {
-      font-size: clamp(1.35rem, 2.35vw, 2.1rem);
-      font-weight: 900;
-      color: var(--ink);
-      line-height: 1.22;
-    }
-    .bb-blank {
-      display: inline-block;
-      min-width: 112px;
-      padding: 2px 14px;
-      margin: 0 4px;
-      border-radius: 14px;
-      background: #fff4d6;
-      border: 3.5px dashed var(--yellow-d);
-      color: var(--yellow-d);
-      text-align: center;
-      transition: transform 180ms var(--snap), background-color 180ms ease-out;
-    }
-    .bb-blank.filled {
-      background: #d8f9ea;
-      border-style: solid;
-      border-color: var(--green);
-      color: var(--green-d);
-    }
+  /* Subtle warm sunlight depth vignette */
+  .stage {
+    position: relative; width: 100vw; height: 100vh; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background: linear-gradient(180deg, rgba(16,32,68,0.18) 0%, rgba(16,32,68,0.02) 22%, rgba(20,10,5,0.05) 75%, rgba(20,10,5,0.28) 100%);
+  }
 
-    /* Canyon & Bridge Visual Scene */
-    .bb-canyon {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      min-height: 180px;
-      overflow: hidden;
-      border-radius: 22px;
-    }
-    .bb-cliff {
-      position: absolute;
-      bottom: 0;
-      width: 24%;
-      height: 62%;
-      background: linear-gradient(180deg, #6cc64f 0%, #58ad3f 22%, #c99457 23%, #a3713c 100%);
-      border-top: 6px solid #8de06e;
-      box-shadow: 0 -4px 0 rgba(0, 0, 0, 0.08) inset;
-    }
-    .bb-cliff.left  { left: 0; border-radius: 0 28px 0 0; }
-    .bb-cliff.right { right: 0; border-radius: 28px 0 0 0; }
+  /* ===== ZONE 1: TOP GAME HUD (0% - 14%) ===== */
+  .top-hud {
+    height: 13.5vh; min-height: 74px; max-height: 122px;
+    padding: 1.2vh 1.8vw 0;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 1vw;
+    z-index: 20; pointer-events: none;
+  }
+  .top-hud > * { pointer-events: auto; }
 
-    /* Bridge Deck & Gap */
-    .bb-bridge-wrap {
-      position: absolute;
-      left: 23%;
-      right: 23%;
-      bottom: 54%;
-      height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      transform-origin: center;
-      transition: transform 240ms var(--ease-out);
-    }
-    .bb-bridge-wrap.wind-sway {
-      animation: bbBridgeSway 1.6s ease-in-out infinite;
-    }
-    @keyframes bbBridgeSway {
-      0%, 100% { transform: rotate(-1.4deg) translateY(0px); }
-      50% { transform: rotate(1.4deg) translateY(4px); }
-    }
-    .bb-plank-fixed {
-      flex: 1;
-      height: 24px;
-      border-radius: 10px;
-      background: linear-gradient(180deg, #e5a95c 0%, #c68336 100%);
-      border: 3px solid #8a551c;
-      border-bottom-width: 6px;
-    }
-    .bb-plank-gap {
-      flex: 1.7;
-      height: 34px;
-      border-radius: 12px;
-      border: 3.5px dashed #ffb320;
-      background: rgba(255, 248, 220, 0.55);
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 1rem;
-      color: #8a5200;
-      transition: transform 200ms var(--snap), background-color 200ms ease-out;
-    }
-    .bb-plank-gap.snapped {
-      background: linear-gradient(180deg, #52df9f 0%, #2fc58a 100%);
-      border-style: solid;
-      border-color: #199665;
-      border-bottom-width: 6px;
-      color: #ffffff;
-      font-size: 1.15rem;
-    }
+  .hud-left { display: flex; flex-direction: column; gap: 6px; }
+  .title-plaque {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(180deg, #27537d 0%, #193657 100%);
+    border: 3px solid #f7cf68; border-radius: 18px;
+    padding: 7px 16px 7px 12px;
+    box-shadow: 0 5px 0 #10243d, 0 8px 18px rgba(0,0,0,0.32), inset 0 2px 3px rgba(255,255,255,0.35);
+  }
+  .title-icon { font-size: clamp(1.3rem, 2.2vw, 2rem); filter: drop-shadow(0 2px 3px rgba(0,0,0,0.4)); }
+  .title-main { font-size: clamp(0.95rem, 1.45vw, 1.45rem); font-weight: 900; color: #fff8e6; line-height: 1.1; }
+  .title-sub  { font-size: clamp(0.7rem, 0.95vw, 0.95rem); font-weight: 800; color: #ffd97d; }
 
-    /* Animated Explorer Cart & Monster Rider */
-    .bb-explorer {
-      position: absolute;
-      bottom: 61%;
-      left: 6%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      z-index: 12;
-      transition: left 950ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .bb-explorer.crossing {
-      left: 78%;
-    }
-    .bb-rider-img {
-      width: clamp(72px, 7.5vw, 94px);
-      height: clamp(72px, 7.5vw, 94px);
-      object-fit: cover;
-      object-position: center 42%;
-      border-radius: 50%;
-      border: 5px solid #ffffff;
-      box-shadow: 0 6px 14px rgba(43, 29, 64, 0.25);
-      background: #fff8ec;
-      animation: bbChug 0.55s ease-in-out infinite alternate;
-    }
-    .bb-wave {
-      position: absolute;
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.45);
-      pointer-events: none;
-    }
-    .bb-wave.w1 { bottom: 20%; left: 32%; width: 14%; }
-    .bb-wave.w2 { bottom: 12%; left: 50%; width: 18%; }
-    .bb-wave.w3 { bottom: 24%; left: 56%; width: 11%; }
-    @keyframes bbChug {
-      from { transform: translateY(0) rotate(-2deg); }
-      to   { transform: translateY(-6px) rotate(2deg); }
-    }
-    .bb-cart {
-      margin-top: -12px;
-      padding: 4px 18px;
-      border-radius: 14px;
-      background: linear-gradient(180deg, #ff7ab3, #ff5fa2);
-      border: 3px solid #ffffff;
-      border-bottom: 6px solid #d43879;
-      color: #fff;
-      font-weight: 900;
-      font-size: 0.9rem;
-      box-shadow: 0 8px 14px rgba(43, 29, 64, 0.2);
-    }
+  .stars-row { display: flex; align-items: center; gap: 6px; padding-left: 8px; }
+  .star-slot {
+    font-size: clamp(1.25rem, 1.9vw, 1.85rem);
+    filter: drop-shadow(0 3px 2px rgba(0,0,0,0.35));
+    transition: transform 0.35s var(--spring), filter 0.3s;
+  }
+  .star-slot.dim { opacity: 0.45; filter: grayscale(0.8) drop-shadow(0 2px 2px rgba(0,0,0,0.3)); }
+  .star-slot.lit { transform: scale(1.18); animation: starPop 0.45s var(--spring); }
+  @keyframes starPop { 0%{transform:scale(0.5) rotate(-20deg)} 60%{transform:scale(1.35) rotate(8deg)} 100%{transform:scale(1.18)} }
 
-    /* Wind Gust Banner */
-    .bb-wind-badge {
-      position: absolute;
-      top: 10px;
-      right: 16px;
-      z-index: 18;
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #fff4a3, #ffb320);
-      border: 3px solid #ffffff;
-      border-bottom: 5px solid #cf8805;
-      color: var(--ink);
-      font-weight: 900;
-      font-size: 1rem;
-      box-shadow: 0 8px 18px rgba(255, 179, 32, 0.4);
-      display: none;
-    }
-    .bb-wind-badge.show {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+  .guide-btn {
+    align-self: flex-start; margin-top: 2px;
+    background: linear-gradient(180deg, #fffdf6 0%, #efe6d5 100%);
+    color: var(--ink); font-family: var(--font); font-weight: 900;
+    font-size: clamp(0.75rem, 1vw, 0.95rem);
+    border: 2.5px solid #d4b886; border-bottom: 4px solid #a88855;
+    border-radius: 12px; padding: 5px 12px; cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    transition: transform 0.12s var(--spring);
+  }
+  .guide-btn:active { transform: translateY(2px); }
 
-    /* Plank Choice Buttons */
-    .bb-choices {
-      position: relative;
-      z-index: 20;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      width: min(960px, 100%);
-      margin: 0 auto;
-    }
-    .bb-plank-btn {
-      min-height: 76px;
-      padding: 12px 18px;
-      border-radius: 22px;
-      background: linear-gradient(180deg, #fff9ea 0%, #ffe6b3 100%);
-      border: 4px solid #e09f3e;
-      border-bottom: 7px solid #b37218;
-      color: var(--ink);
-      font-family: var(--font);
-      font-size: clamp(1.25rem, 2vw, 1.75rem);
-      font-weight: 900;
-      cursor: pointer;
-      touch-action: manipulation;
-      box-shadow: 0 10px 20px rgba(43, 29, 64, 0.14);
-      transition: transform 140ms var(--snap), opacity 160ms ease-out;
-    }
-    .bb-plank-btn:active:not(:disabled) {
-      transform: translateY(4px) scale(0.97);
-    }
-    .bb-plank-btn.dimmed {
-      opacity: 0.42;
-    }
-    .bb-plank-btn.correct {
-      background: linear-gradient(180deg, #52df9f 0%, #2fc58a 100%);
-      border-color: #199665;
-      color: #ffffff;
-    }
-  </style>
+  /* Center Visual Anchor Pills */
+  .hud-center { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .rule-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 16px; border-radius: 999px;
+    font-size: clamp(0.9rem, 1.3vw, 1.3rem); font-weight: 900;
+    border: 3px solid #ffe49c;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.28), inset 0 2px 3px rgba(255,255,255,0.55);
+    transition: transform 0.2s var(--spring), box-shadow 0.2s;
+  }
+  .rule-cap  { background: linear-gradient(180deg, #32a8d9 0%, #1d73a8 100%); color: #fff; }
+  .rule-stop { background: linear-gradient(180deg, #f05d43 0%, #c73524 100%); color: #fff; }
+  .rule-pill.pulse-hint { animation: pillBounce 0.65s ease-in-out 2; box-shadow: 0 0 0 6px rgba(255,220,90,0.75), 0 6px 18px rgba(0,0,0,0.35); }
+  @keyframes pillBounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.14) translateY(-4px)} }
+
+  /* Right Arcade Timer Capsule */
+  .timer-capsule {
+    display: flex; align-items: center; gap: 8px;
+    background: linear-gradient(180deg, #fffdf7 0%, #f3e4c3 100%);
+    border: 3px solid #e0a93b; border-radius: 999px;
+    padding: 6px 10px 6px 8px;
+    box-shadow: 0 5px 0 #9e6c14, 0 8px 18px rgba(0,0,0,0.28), inset 0 2px 3px rgba(255,255,255,0.9);
+  }
+  .timer-readout {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(180deg, #27537d 0%, #173452 100%);
+    color: #fff; font-size: clamp(1rem, 1.45vw, 1.45rem); font-weight: 900;
+    padding: 6px 14px; border-radius: 999px; min-width: 88px; justify-content: center;
+    cursor: pointer; border: 2px solid #74b9ff;
+  }
+  .timer-readout.urgent { background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%); border-color: #fde047; animation: urgentPulse 0.55s infinite; }
+  @keyframes urgentPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.09)} }
+  .t-preset {
+    background: #fff; color: var(--ink); font-family: var(--font); font-weight: 900;
+    font-size: clamp(0.75rem, 0.95vw, 0.95rem);
+    border: 2px solid #d6c39c; border-bottom: 3px solid #b59d70;
+    border-radius: 12px; padding: 5px 9px; cursor: pointer;
+  }
+  .t-preset.on { background: #ffb320; color: #2b1d40; border-color: #b45309; }
+  .t-preset:active { transform: translateY(2px); }
+
+  /* ===== ZONE 2: MAIN PLAYABLE STAGE (15% - 82%) ===== */
+  .play-stage {
+    position: relative; flex: 1; width: 100%;
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+    padding-bottom: 13vh; /* aligns carriages right on the wooden railway tracks! */
+  }
+
+  /* Upper-middle Clue Portrait + Banner (never blocks carriages) */
+  .clue-and-banner {
+    position: absolute; top: 1vh; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 16px; max-width: 92vw; z-index: 12;
+  }
+  .clue-medallion {
+    width: clamp(86px, 9.5vw, 132px); height: clamp(86px, 9.5vw, 132px);
+    border-radius: 22px; overflow: hidden; flex-shrink: 0;
+    background: radial-gradient(circle at 50% 40%, #fffdf5 0%, #ffe8b3 100%);
+    border: 4px solid #f5b938;
+    box-shadow: 0 6px 0 #a36b0e, 0 12px 24px rgba(0,0,0,0.34), inset 0 2px 4px rgba(255,255,255,0.9);
+    display: flex; align-items: center; justify-content: center; padding: 6px;
+    animation: floatGentle 3.2s ease-in-out infinite;
+  }
+  .clue-medallion img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; filter: drop-shadow(0 4px 6px rgba(43,29,64,0.22)); }
+  @keyframes floatGentle { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+  .story-ribbon {
+    background: linear-gradient(180deg, #2b83ad 0%, #175478 100%);
+    border: 3.5px solid #f7cf68; border-radius: 20px;
+    padding: 10px 24px; text-align: center;
+    box-shadow: 0 6px 0 #0d3650, 0 12px 24px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.4);
+    min-width: clamp(320px, 38vw, 620px);
+    transition: transform 0.3s var(--spring), background 0.3s;
+  }
+  .story-ribbon.solved {
+    background: linear-gradient(180deg, #1ea87a 0%, #107052 100%);
+    border-color: #ffe27a; transform: scale(1.04);
+  }
+  .ribbon-kicker { font-size: clamp(0.8rem, 1.1vw, 1.1rem); font-weight: 900; color: #ffe58f; margin-bottom: 2px; }
+  .ribbon-text   { font-size: clamp(1.2rem, 2.05vw, 2.15rem); font-weight: 900; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.35); }
+
+  /* ===== TRAIN CARRIAGES ON THE SKY BRIDGE TRACKS (Kid Reach Zone 42% - 78%) ===== */
+  .train-track-zone {
+    width: 100%; padding-left: 22vw; padding-right: 3vw;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 15; position: relative;
+  }
+  .carriages-row {
+    display: flex; align-items: center; justify-content: center;
+    gap: 1.4vw; width: 100%; max-width: 1380px;
+  }
+
+  .carriage-wrap {
+    position: relative; flex: 1; min-width: 130px; max-width: 310px;
+    display: flex; flex-direction: column; align-items: center;
+    cursor: pointer; touch-action: none;
+    transition: transform 0.24s var(--spring), filter 0.2s;
+  }
+  .carriage-wrap:hover { transform: translateY(-6px); }
+  .carriage-wrap.selected {
+    transform: scale(1.07) translateY(-16px) !important;
+    z-index: 25; filter: drop-shadow(0 0 18px rgba(255,220,90,0.95));
+  }
+  .carriage-wrap.wobble { animation: cartWobble 0.45s ease-in-out; }
+  @keyframes cartWobble { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-12px) rotate(-3deg)} 45%{transform:translateX(12px) rotate(3deg)} 70%{transform:translateX(-7px) rotate(-1.5deg)} }
+  .carriage-wrap.coupled { animation: cartCouple 0.55s var(--spring); }
+  @keyframes cartCouple { 0%{transform:scale(1)} 40%{transform:scale(1.08) translateY(-10px)} 100%{transform:scale(1) translateY(0)} }
+
+  /* Golden Coupler Connector between carriages */
+  .coupler {
+    width: 24px; height: 18px; flex-shrink: 0; margin: 0 -1.2vw; z-index: 14;
+    background: linear-gradient(180deg, #ffe27a 0%, #d48c1c 100%);
+    border: 2.5px solid #78440a; border-radius: 6px;
+    box-shadow: 0 3px 0 #4d2904;
+    transition: transform 0.3s var(--spring), box-shadow 0.3s;
+  }
+  .coupler.locked { background: linear-gradient(180deg, #fff199 0%, #f59e0b 100%); box-shadow: 0 0 14px #fde047, 0 3px 0 #78440a; transform: scale(1.15); }
+
+  /* Gem-Rimmed 3D Wooden Carriage Body */
+  .cart-body {
+    width: 100%; min-height: clamp(112px, 17.5vh, 185px);
+    border-radius: 22px; padding: 10px;
+    position: relative; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 9px 0 var(--rim-dark), 0 16px 26px rgba(0,0,0,0.42), inset 0 3px 4px rgba(255,255,255,0.75);
+    border: 3px solid var(--rim-hi);
+    background: linear-gradient(160deg, var(--rim-light) 0%, var(--rim-mid) 55%, var(--rim-dark) 100%);
+  }
+  .gem-0 { --rim-hi:#bfe6ff; --rim-light:#60b9ff; --rim-mid:#2678d9; --rim-dark:#13458c; } /* Sapphire */
+  .gem-1 { --rim-hi:#b8f7dc; --rim-light:#4ce0a2; --rim-mid:#189e68; --rim-dark:#0b5e3c; } /* Emerald */
+  .gem-2 { --rim-hi:#fff0ad; --rim-light:#ffd152; --rim-mid:#e08a12; --rim-dark:#8c4e06; } /* Amber */
+  .gem-3 { --rim-hi:#ffc9e5; --rim-light:#ff7bc0; --rim-mid:#d93688; --rim-dark:#82144d; } /* Rose */
+
+  .cart-wood {
+    width: 100%; height: 100%; min-height: clamp(92px, 14.5vh, 160px);
+    border-radius: 14px; padding: 12px 14px;
+    background:
+      repeating-linear-gradient(0deg, rgba(60,30,10,0.12) 0px, rgba(60,30,10,0.12) 2px, transparent 2px, transparent 24px),
+      linear-gradient(180deg, #b8773c 0%, #8f5623 55%, #704017 100%);
+    border: 2.5px solid rgba(255,235,190,0.45);
+    box-shadow: inset 0 4px 10px rgba(35,16,4,0.45);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+  .cart-word {
+    font-size: clamp(1.55rem, 2.7vw, 2.75rem); font-weight: 900; color: #fffdf7;
+    line-height: 1.1; letter-spacing: 0.3px;
+    text-shadow: 0 3px 0 rgba(45,20,5,0.75), 0 5px 10px rgba(0,0,0,0.35);
+    word-break: break-word;
+  }
+  .swap-hint {
+    position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+    background: #ffd43b; color: #2b1d40; font-size: 0.78rem; font-weight: 900;
+    padding: 2px 10px; border-radius: 999px; border: 2px solid #8c4e06;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.3); white-space: nowrap; opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .carriage-wrap.selected .swap-hint { opacity: 1; }
+
+  /* Corner Hint / Verified Badges */
+  .badge-corner {
+    position: absolute; font-size: clamp(1.4rem, 2.1vw, 2.1rem);
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45));
+    z-index: 20; pointer-events: none; display: none;
+  }
+  .badge-tl { top: -12px; left: -10px; }
+  .badge-br { bottom: -10px; right: -10px; }
+  .badge-corner.show { display: block; animation: starPop 0.4s var(--spring); }
+
+  /* Train Iron Wheels underneath each carriage */
+  .wheels {
+    display: flex; justify-content: space-around; width: 76%; margin-top: -4px; z-index: 10;
+  }
+  .wheel {
+    width: clamp(26px, 2.6vw, 38px); height: clamp(26px, 2.6vw, 38px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #94a3b8 0%, #475569 55%, #1e293b 100%);
+    border: 3.5px solid #cbd5e1;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.5), inset 0 0 0 4px #334155;
+  }
+
+  /* ===== ZONE 3: BOTTOM ERGONOMIC ACTION DOCK (84% - 98%) ===== */
+  .bottom-dock {
+    position: absolute; bottom: 1.8vh; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    background: linear-gradient(180deg, rgba(164,104,48,0.92) 0%, rgba(114,66,24,0.96) 100%);
+    border: 3.5px solid #e6b86a; border-radius: 26px;
+    padding: 10px 20px;
+    box-shadow: 0 7px 0 #59310f, 0 14px 30px rgba(0,0,0,0.45), inset 0 2px 3px rgba(255,255,255,0.4);
+    z-index: 25;
+  }
+
+  .btn3d {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 58px; padding: 10px 22px; border-radius: 18px;
+    font-family: var(--font); font-size: clamp(1rem, 1.35vw, 1.38rem); font-weight: 900;
+    cursor: pointer; border: 3px solid rgba(255,255,255,0.65);
+    transition: transform 0.12s var(--spring), filter 0.15s;
+    white-space: nowrap;
+  }
+  .btn3d:active { transform: translateY(4px) !important; }
+  .btn-blue {
+    background: linear-gradient(180deg, #4cb8ff 0%, #1d74d8 100%); color: #fff;
+    box-shadow: 0 6px 0 #10458a, inset 0 2px 3px rgba(255,255,255,0.75);
+  }
+  .btn-hero {
+    min-width: clamp(210px, 21vw, 310px); min-height: 64px;
+    font-size: clamp(1.15rem, 1.6vw, 1.65rem);
+    background: linear-gradient(180deg, #34d399 0%, #059669 100%); color: #fff;
+    box-shadow: 0 6px 0 #065f46, 0 0 18px rgba(52,211,153,0.45), inset 0 2px 4px rgba(255,255,255,0.8);
+  }
+  .btn-hero.xp-ready {
+    background: linear-gradient(180deg, #ffe066 0%, #f59e0b 100%); color: #2b1d40;
+    border-color: #fff6cc;
+    box-shadow: 0 6px 0 #a15c00, 0 0 24px rgba(255,212,59,0.85), inset 0 2px 4px rgba(255,255,255,0.9);
+    animation: heroGlow 1.1s ease-in-out infinite;
+  }
+  @keyframes heroGlow { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+  .btn-amber {
+    background: linear-gradient(180deg, #ffd152 0%, #e08a12 100%); color: #2b1d40;
+    box-shadow: 0 6px 0 #8c4e06, inset 0 2px 3px rgba(255,255,255,0.8);
+  }
+
+  /* ===== COLLAPSIBLE TEACHER GUIDE POPOVER (Rule 2) ===== */
+  .guide-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.55); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; z-index: 100;
+  }
+  .guide-backdrop.open { display: flex; }
+  .guide-card {
+    width: min(520px, 90vw); background: #fffdf6; color: var(--ink);
+    border: 4px solid #f5b938; border-radius: 26px; padding: 22px 26px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .guide-card h3 { font-size: 1.35rem; font-weight: 900; margin-bottom: 10px; color: #1e3a8a; }
+  .guide-card ul { padding-left: 20px; line-height: 1.6; font-weight: 700; font-size: 1rem; margin-bottom: 16px; }
+  .guide-card li { margin-bottom: 6px; }
+
+  /* Confetti Canvas */
+  #fxCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+
+  /* Toast XP Popup */
+  .xp-toast {
+    position: fixed; top: 44%; left: 50%; transform: translate(-50%,-50%) scale(0.6);
+    background: linear-gradient(180deg, #ffe066 0%, #f59e0b 100%); color: #2b1d40;
+    font-size: clamp(1.8rem, 3.2vw, 3.2rem); font-weight: 900;
+    padding: 16px 36px; border-radius: 999px; border: 4px solid #fff;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.4); opacity: 0; pointer-events: none; z-index: 70;
+    transition: transform 0.35s var(--spring), opacity 0.3s;
+  }
+  .xp-toast.show { opacity: 1; transform: translate(-50%,-60%) scale(1.05); }
+</style>
 </head>
 <body>
-  <div class="a2d-shell">
-    <!-- TOP HUD -->
-    <header class="a2d-hud">
-      <div class="a2d-brand">
-        <div class="a2d-brand-badge">🌉</div>
-        <div class="a2d-title-wrap">
-          <h1>Sentence Bridge Builder</h1>
-          <small id="bb-subtitle">Grade 3 · Past Tense & Connectors</small>
+<canvas id="fxCanvas"></canvas>
+<div class="xp-toast" id="xpToast">⭐ +10 XP CLASS!</div>
+
+<div class="stage">
+  <!-- ZONE 1: TOP GAME HUD -->
+  <header class="top-hud">
+    <div class="hud-left">
+      <div class="title-plaque">
+        <span class="title-icon">🚂</span>
+        <div>
+          <div class="title-main" id="hudTitle">Express Sentence Train · Round 1 / 6</div>
+          <div class="title-sub" id="hudSub">Canyon Sky Bridge · Tap 2 carriages to swap!</div>
         </div>
       </div>
-
-      <div class="a2d-teams" id="bb-teams"></div>
-
-      <div class="a2d-controls">
-        <span class="a2d-round-pill" id="bb-round-pill">Bridge 1 / 8</span>
-        <button type="button" class="a2d-btn sm yellow" id="btn-grade">Grade 3</button>
-        <button type="button" class="a2d-btn sm lilac" id="btn-team-count">2 Teams</button>
-        <button type="button" class="a2d-btn sm white" id="btn-mute" title="Mute / Unmute">🔊</button>
-        <a href="../../index.html" class="a2d-btn sm pink a2d-hide-embed">🏠 Hub</a>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="guide-btn" id="btnGuide">👩‍🏫 Guide</button>
+        <div class="stars-row" id="starsRow"></div>
       </div>
-    </header>
-
-    <!-- MAIN CANYON STAGE -->
-    <main class="a2d-stage bb-stage">
-      <!-- Sentence Card -->
-      <section class="bb-prompt-card">
-        <div class="bb-pic-box">
-          <img id="bb-pic" src="../../exam-week/media/words/market.webp" alt="Sentence picture">
-        </div>
-        <div class="bb-sentence-col">
-          <div class="bb-rule-tag" id="bb-rule-tag">⚡ Past Tense Bridge</div>
-          <div class="bb-sentence" id="bb-sentence">Loading...</div>
-        </div>
-        <button type="button" class="a2d-btn blue" id="btn-hear">🔊 Read</button>
-      </section>
-
-      <!-- Animated Canyon & Rope Bridge -->
-      <section class="bb-canyon" id="bb-canyon">
-        <div class="bb-wind-badge" id="bb-wind-badge">💨 Mystery Wind Gust! +15 Bonus!</div>
-        <div class="bb-explorer" id="bb-explorer">
-          <img class="bb-rider-img" id="bb-rider-img" src="../../assets/packs/characters/emberwing_stage_baby.png" alt="Team Explorer">
-          <div class="bb-cart">🚂 Express</div>
-        </div>
-        <div class="bb-cliff left"></div>
-        <div class="bb-wave w1"></div>
-        <div class="bb-wave w2"></div>
-        <div class="bb-wave w3"></div>
-        <div class="bb-bridge-wrap" id="bb-bridge-wrap">
-          <div class="bb-plank-fixed"></div>
-          <div class="bb-plank-gap" id="bb-plank-gap">? PLANK ?</div>
-          <div class="bb-plank-fixed"></div>
-        </div>
-        <div class="bb-cliff right"></div>
-      </section>
-
-      <!-- Tactile Plank Choices -->
-      <section class="bb-choices" id="bb-choices"></section>
-    </main>
-
-    <!-- BOTTOM CHORAL DOCK -->
-    <footer class="a2d-dock">
-      <div class="a2d-choral-text">
-        <span>🗣️</span>
-        <span id="bb-choral-words">Pick the right wooden plank to fix the bridge!</span>
-      </div>
-      <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
-        <span id="bb-hint" style="font-weight:900; color:var(--ink-soft);">Tap a plank!</span>
-        <button type="button" class="a2d-btn green" id="btn-next" disabled>Next Bridge ➜</button>
-      </div>
-    </footer>
-  </div>
-
-  <!-- VICTORY MODAL -->
-  <div class="a2d-victory" id="bb-victory">
-    <div class="a2d-victory-card">
-      <div style="font-size:3.4rem;">🏆🌉🚂</div>
-      <h2 id="bb-win-title">Master Bridge Builders!</h2>
-      <p style="font-size:1.1rem; font-weight:800; color:var(--ink-soft); margin:0;">Every explorer crossed the canyon safely!</p>
-      <div class="a2d-victory-scores" id="bb-win-scores"></div>
-      <button type="button" class="a2d-btn lg pink" id="btn-play-again">🔄 Play Again</button>
     </div>
+
+    <div class="hud-center">
+      <div class="rule-pill rule-cap" id="pillCap">👑 Capital = FIRST!</div>
+      <div class="rule-pill rule-stop" id="pillStop">🛑 Full Stop = LAST!</div>
+    </div>
+
+    <div class="timer-capsule">
+      <div class="timer-readout" id="timerReadout" title="Click to Start/Pause">⏱ <span id="timerSec">60s</span></div>
+      <button class="t-preset" data-sec="30">30s</button>
+      <button class="t-preset" data-sec="45">45s</button>
+      <button class="t-preset on" data-sec="60">60s</button>
+      <button class="t-preset" id="btnResetTimer">↻ Reset</button>
+    </div>
+  </header>
+
+  <!-- ZONE 2: MAIN PLAYABLE STAGE -->
+  <main class="play-stage">
+    <div class="clue-and-banner">
+      <div class="clue-medallion">
+        <img id="clueImg" src="../../exam-week/media/words/coins.webp" alt="Round Clue Picture">
+      </div>
+      <div class="story-ribbon" id="storyRibbon">
+        <div class="ribbon-kicker" id="ribbonKicker">🚂 Fix the Broken Train Bridge!</div>
+        <div class="ribbon-text" id="ribbonText">Put the 4 carriages in the right order!</div>
+      </div>
+    </div>
+
+    <div class="train-track-zone">
+      <div class="carriages-row" id="carriagesRow"></div>
+    </div>
+  </main>
+
+  <!-- ZONE 3: BOTTOM ERGONOMIC ACTION DOCK -->
+  <footer class="bottom-dock">
+    <button class="btn3d btn-blue" id="btnAudio">🔊 Hear Words</button>
+    <button class="btn3d btn-hero" id="btnCheck">✅ Test the Bridge!</button>
+    <button class="btn3d btn-amber" id="btnHint">👁️ Hint</button>
+    <button class="btn3d btn-amber" id="btnNext">Next Train →</button>
+  </footer>
+</div>
+
+<!-- COLLAPSIBLE TEACHER GUIDE MODAL (Hidden during student play) -->
+<div class="guide-backdrop" id="guideModal">
+  <div class="guide-card">
+    <h3>👩‍🏫 Teacher Guide · Express Sentence Train</h3>
+    <ul>
+      <li><b>Smartboard 2-Tap Swap:</b> Students tap 1 carriage (it lifts &amp; glows), then tap a 2nd carriage to swap positions. Pointer drag-and-drop also works!</li>
+      <li><b>Progressive Hint:</b> Tap <b>👁️ Hint</b> once to crown the Capital FIRST word (👑); tap again to mark the Full-Stop LAST word (🛑).</li>
+      <li><b>Safe Failure:</b> Wrong order gently wobbles the carriages and pulses the matching grammar pill without spoiling the answer.</li>
+      <li><b>Speaking Routine:</b> Once fixed, tap <b>🔊 Play Sentence</b> for choral reading, then tap <b>⭐ +10 XP Class!</b> before <b>Next Train →</b>.</li>
+      <li><b>Shortcuts:</b> <code>Space</code> = Test/Next · <code>H</code> = Hint · <code>A</code> = Audio · <code>T</code> = Start/Pause Timer.</li>
+    </ul>
+    <button class="btn3d btn-blue" id="btnCloseGuide" style="width:100%;min-height:48px;">Got it! Close Guide</button>
   </div>
+</div>
 
-  <script src="arcade2d-core.js"></script>
-  <script>
-    (function () {
-      'use strict';
+<script>
+(function(){
+  'use strict';
 
-      const BANKS = {
-        3: [
-          { tag: 'Past Tense', img: 'market.webp',   before: 'Yesterday we', after: 'to the ancient market.', answer: 'went', choices: ['went', 'go', 'going'], hint: 'Yesterday = past tense of go!' },
-          { tag: 'SO / BUT',   img: 'coins.webp',    before: 'He had no coins,', after: 'he bartered his apples.', answer: 'so', choices: ['so', 'but', 'or'], hint: 'Use SO to show the result!' },
-          { tag: 'Past Tense', img: 'found.webp',    before: 'The explorer', after: 'a golden key in the sand.', answer: 'found', choices: ['found', 'find', 'finding'], hint: 'Past tense of find is irregular!' },
-          { tag: 'SO / BUT',   img: 'winter.webp',   before: 'It was cold in winter,', after: 'the bears stayed warm.', answer: 'but', choices: ['but', 'so', 'and'], hint: 'Use BUT for a surprise contrast!' },
-          { tag: 'Past Tense', img: 'saw.webp',      before: 'At the museum I', after: 'a giant painting.', answer: 'saw', choices: ['saw', 'see', 'seen'], hint: 'Past tense of see is saw!' },
-          { tag: 'Past Tense', img: 'grew.webp',     before: 'Farmers', after: 'sweet wheat near the river.', answer: 'grew', choices: ['grew', 'grow', 'growing'], hint: 'Past tense of grow is grew!' },
-          { tag: 'SO / BUT',   img: 'harvest.webp',  before: 'The harvest was huge,', after: 'everyone had a feast!', answer: 'so', choices: ['so', 'but', 'because'], hint: 'Result = use SO!' },
-          { tag: 'Past Tense', img: 'paid.webp',     before: 'She', after: 'two shiny coins for a basket.', answer: 'paid', choices: ['paid', 'pay', 'paying'], hint: 'Past tense of pay is paid!' }
-        ],
-        4: [
-          { tag: 'SO / BUT',   img: 'rabbit.webp',   before: 'Alice ran fast,', after: 'the white rabbit was faster!', answer: 'but', choices: ['but', 'so', 'or'], hint: 'Surprise contrast = use BUT!' },
-          { tag: 'Past Tense', img: 'chased.webp',   before: 'The detective', after: 'the clues across Wonderland.', answer: 'chased', choices: ['chased', 'chase', 'chasing'], hint: 'Regular past tense ends in -ed!' },
-          { tag: 'SO / BUT',   img: 'sleepy.webp',   before: 'The dormouse was sleepy,', after: 'he took a nap in the teapot.', answer: 'so', choices: ['so', 'but', 'or'], hint: 'Cause and result = use SO!' },
-          { tag: 'Past Tense', img: 'fell.webp',     before: 'Alice', after: 'down the deep rabbit hole.', answer: 'fell', choices: ['fell', 'fall', 'falling'], hint: 'Past tense of fall is fell!' },
-          { tag: 'Past Tense', img: 'stole.webp',    before: 'Someone', after: 'the queen’s golden tarts!', answer: 'stole', choices: ['stole', 'steal', 'stealing'], hint: 'Past tense of steal is stole!' },
-          { tag: 'Word Order', img: 'invent.webp',   before: 'Can you', after: 'a clever flying machine?', answer: 'invent', choices: ['invent', 'invented', 'inventing'], hint: 'After CAN, use the base verb!' },
-          { tag: 'SO / BUT',   img: 'loud.webp',     before: 'The drum was very loud,', after: 'the melody was still sweet.', answer: 'but', choices: ['but', 'so', 'because'], hint: 'Contrast = use BUT!' },
-          { tag: 'Past Tense', img: 'missing.webp',  before: 'We looked in the library', after: 'found the missing map!', answer: 'and', choices: ['and', 'but', 'or'], hint: 'Two happy actions together = AND!' }
-        ]
-      };
+  const params = new URLSearchParams(location.search);
+  const grade = (params.get('grade') || '3').replace(/^g/i, '');
+  const isG4 = grade === '4';
 
-      const teams = Arcade2D.createTeamManager(document.getElementById('bb-teams'), 'bridge-builder');
-      let grade = Arcade2D.grade;
-      let rounds = [];
-      let roundIdx = 0;
-      let locked = false;
-      let isWindy = false;
+  // Rule 8: Clean Data-Driven Rounds (Every single round has a real 3D clueImage!)
+  const ROUNDS_G3 = [
+    {
+      id: 'g3-1',
+      clueImage: '../../exam-week/media/words/coins.webp',
+      solved: ['The thief', 'stole', 'the', 'money.'],
+      scrambled: ['stole', 'money.', 'The thief', 'the'],
+      hint: 'Start with Capital "The thief" and end with "money."'
+    },
+    {
+      id: 'g3-2',
+      clueImage: '../../exam-week/media/words/mirror.webp',
+      solved: ['She', 'looked in', 'the magic', 'mirror.'],
+      scrambled: ['the magic', 'mirror.', 'looked in', 'She'],
+      hint: 'Start with Capital "She" and end with "mirror."'
+    },
+    {
+      id: 'g3-3',
+      clueImage: '../../exam-week/media/words/market.webp',
+      solved: ['We', 'bought', 'fresh fruit', 'at the market.'],
+      scrambled: ['at the market.', 'We', 'fresh fruit', 'bought'],
+      hint: 'Start with Capital "We" and end with "at the market."'
+    },
+    {
+      id: 'g3-4',
+      clueImage: '../../exam-week/media/words/time-capsule.webp',
+      solved: ['Yesterday,', 'we buried', 'a time', 'capsule.'],
+      scrambled: ['a time', 'Yesterday,', 'capsule.', 'we buried'],
+      hint: 'Start with Capital "Yesterday," and end with "capsule."'
+    },
+    {
+      id: 'g3-5',
+      clueImage: '../../exam-week/media/words/harvest.webp',
+      solved: ['The farmers', 'worked', 'during the', 'harvest.'],
+      scrambled: ['during the', 'The farmers', 'harvest.', 'worked'],
+      hint: 'Start with Capital "The farmers" and end with "harvest."'
+    },
+    {
+      id: 'g3-6',
+      clueImage: '../../exam-week/media/words/classmate.webp',
+      solved: ['My classmate', 'solved', 'the big', 'problem.'],
+      scrambled: ['the big', 'problem.', 'solved', 'My classmate'],
+      hint: 'Start with Capital "My classmate" and end with "problem."'
+    }
+  ];
 
-      function shuffle(arr) {
-        const a = arr.slice();
-        for (let i = a.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [a[i], a[j]] = [a[j], a[i]];
-        }
-        return a;
+  const ROUNDS_G4 = [
+    {
+      id: 'g4-1',
+      clueImage: '../../exam-week/media/words/sleepy.webp',
+      solved: ['It was late,', 'so', 'the boy felt', 'sleepy.'],
+      scrambled: ['the boy felt', 'sleepy.', 'It was late,', 'so'],
+      hint: 'Start with Capital "It was late," and end with "sleepy."'
+    },
+    {
+      id: 'g4-2',
+      clueImage: '../../exam-week/media/words/electric.webp',
+      solved: ['The storm hit,', 'so', 'the electric', 'lights went out.'],
+      scrambled: ['lights went out.', 'so', 'The storm hit,', 'the electric'],
+      hint: 'Start with Capital "The storm hit," and end with "lights went out."'
+    },
+    {
+      id: 'g4-3',
+      clueImage: '../../exam-week/media/words/rhythm.webp',
+      solved: ['We heard', 'a noise,', 'but', 'liked the rhythm.'],
+      scrambled: ['liked the rhythm.', 'but', 'We heard', 'a noise,'],
+      hint: 'Start with Capital "We heard" and end with "liked the rhythm."'
+    },
+    {
+      id: 'g4-4',
+      clueImage: '../../exam-week/media/words/shelves.webp',
+      solved: ['The shelves', 'were high,', 'so', 'she jumped up.'],
+      scrambled: ['so', 'she jumped up.', 'were high,', 'The shelves'],
+      hint: 'Start with Capital "The shelves" and end with "she jumped up."'
+    },
+    {
+      id: 'g4-5',
+      clueImage: '../../exam-week/media/words/swallow.webp',
+      solved: ['Winter came,', 'so', 'the swallow', 'flew south.'],
+      scrambled: ['flew south.', 'the swallow', 'Winter came,', 'so'],
+      hint: 'Start with Capital "Winter came," and end with "flew south."'
+    },
+    {
+      id: 'g4-6',
+      clueImage: '../../exam-week/media/words/germany.webp',
+      solved: ['Beethoven lived', 'in Germany,', 'but', 'traveled far.'],
+      scrambled: ['traveled far.', 'in Germany,', 'Beethoven lived', 'but'],
+      hint: 'Start with Capital "Beethoven lived" and end with "traveled far."'
+    }
+  ];
+
+  const ROUNDS = isG4 ? ROUNDS_G4 : ROUNDS_G3;
+  let roundIdx = 0;
+  let currentOrder = [];
+  let selectedIdx = null;
+  let solvedState = false;
+  let xpClaimed = false;
+  let hintLevel = 0;
+  let completedSet = new Set();
+
+  // Polyphonic Web Audio Engine (Zero raw beeps!)
+  let actx = null;
+  function ensureAudio() {
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) actx = new AC();
+    }
+    if (actx && actx.state === 'suspended') actx.resume();
+  }
+  function playNote(freq, dur, delay, type, vol) {
+    if (!actx) return;
+    const t = actx.currentTime + delay;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'triangle';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol || 0.16, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function sfxPop() { ensureAudio(); playNote(523.25, 0.11, 0, 'sine', 0.14); playNote(659.25, 0.12, 0.03, 'triangle', 0.1); }
+  function sfxSwap() { ensureAudio(); playNote(440, 0.1, 0, 'triangle', 0.12); playNote(587.33, 0.13, 0.05, 'sine', 0.14); }
+  function sfxSoftFail() { ensureAudio(); playNote(246.94, 0.22, 0, 'sine', 0.16); playNote(220.00, 0.28, 0.14, 'sine', 0.15); }
+  function sfxWin() {
+    ensureAudio();
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      playNote(f, 0.38, i * 0.08, 'triangle', 0.17);
+      playNote(f * 0.5, 0.36, i * 0.08, 'sine', 0.08);
+    });
+  }
+  function speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = 0.88; u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  // Confetti Particle System
+  const fxCanvas = document.getElementById('fxCanvas');
+  const fctx = fxCanvas.getContext('2d');
+  let particles = [];
+  function resizeFx() { fxCanvas.width = innerWidth; fxCanvas.height = innerHeight; }
+  addEventListener('resize', resizeFx); resizeFx();
+  function burstConfetti() {
+    const cols = ['#ffd43b', '#ff5fa2', '#4f9dff', '#2fc58a', '#ffffff', '#fb923c'];
+    for (let i = 0; i < 90; i++) {
+      particles.push({
+        x: innerWidth * (0.25 + Math.random() * 0.55),
+        y: innerHeight * 0.48,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -5 - Math.random() * 11,
+        size: 6 + Math.random() * 7,
+        rot: Math.random() * 6.28,
+        vr: (Math.random() - 0.5) * 0.25,
+        c: cols[i % cols.length],
+        life: 1
+      });
+    }
+  }
+  (function loopFx() {
+    fctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.rot += p.vr; p.life -= 0.014;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      fctx.save(); fctx.globalAlpha = p.life; fctx.translate(p.x, p.y); fctx.rotate(p.rot);
+      fctx.fillStyle = p.c; fctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.65);
+      fctx.restore();
+    }
+    requestAnimationFrame(loopFx);
+  })();
+
+  // Timer Logic
+  let timerTotal = 60, timerLeft = 60, timerId = null;
+  const timerSecEl = document.getElementById('timerSec');
+  const timerReadout = document.getElementById('timerReadout');
+  function renderTimer() {
+    timerSecEl.textContent = timerLeft + 's';
+    timerReadout.classList.toggle('urgent', timerLeft <= 5 && timerLeft > 0);
+  }
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+  function startTimer() {
+    if (timerId) { stopTimer(); return; }
+    if (timerLeft <= 0) timerLeft = timerTotal;
+    timerId = setInterval(() => {
+      timerLeft--;
+      renderTimer();
+      if (timerLeft <= 0) { stopTimer(); sfxSoftFail(); }
+    }, 1000);
+  }
+  timerReadout.addEventListener('click', () => { ensureAudio(); startTimer(); });
+  document.querySelectorAll('.t-preset[data-sec]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopTimer();
+      timerTotal = +btn.dataset.sec; timerLeft = timerTotal;
+      document.querySelectorAll('.t-preset[data-sec]').forEach(b => b.classList.toggle('on', b === btn));
+      renderTimer();
+    });
+  });
+  document.getElementById('btnResetTimer').addEventListener('click', () => { stopTimer(); timerLeft = timerTotal; renderTimer(); });
+
+  // Render Round
+  function loadRound(idx) {
+    roundIdx = (idx + ROUNDS.length) % ROUNDS.length;
+    const r = ROUNDS[roundIdx];
+    currentOrder = r.scrambled.slice();
+    selectedIdx = null;
+    solvedState = false;
+    xpClaimed = false;
+    hintLevel = 0;
+
+    document.getElementById('hudTitle').textContent = `Express Sentence Train · Round ${roundIdx + 1} / ${ROUNDS.length}`;
+    document.getElementById('hudSub').textContent = isG4 ? 'Grade 4 · Connector Sky Bridge' : 'Grade 3 · Word-Order Sky Bridge';
+    document.getElementById('clueImg').src = r.clueImage;
+
+    const ribbon = document.getElementById('storyRibbon');
+    ribbon.classList.remove('solved');
+    document.getElementById('ribbonKicker').textContent = '🚂 Fix the Broken Train Bridge!';
+    document.getElementById('ribbonText').textContent = 'Tap 2 carriages to fix the sentence!';
+
+    const btnCheck = document.getElementById('btnCheck');
+    btnCheck.classList.remove('xp-ready');
+    btnCheck.textContent = '✅ Test the Bridge!';
+    document.getElementById('btnAudio').textContent = '🔊 Hear Words';
+
+    renderStars();
+    renderCarriages();
+  }
+
+  function renderStars() {
+    const row = document.getElementById('starsRow');
+    row.innerHTML = ROUNDS.map((_, i) => {
+      const lit = completedSet.has(i);
+      return `<span class="star-slot ${lit ? 'lit' : 'dim'}">⭐</span>`;
+    }).join('');
+  }
+
+  let dragSrcIdx = null;
+  function renderCarriages() {
+    const row = document.getElementById('carriagesRow');
+    const r = ROUNDS[roundIdx];
+    row.innerHTML = '';
+
+    currentOrder.forEach((word, i) => {
+      if (i > 0) {
+        const coup = document.createElement('div');
+        coup.className = 'coupler' + (solvedState ? ' locked' : '');
+        row.appendChild(coup);
       }
+      const wrap = document.createElement('div');
+      wrap.className = 'carriage-wrap' + (selectedIdx === i ? ' selected' : '') + (solvedState ? ' coupled' : '');
+      wrap.dataset.idx = i;
+      wrap.draggable = !solvedState;
 
-      function startGame() {
-        document.getElementById('btn-grade').textContent = 'Grade ' + grade;
-        document.getElementById('bb-subtitle').textContent =
-          (grade === 3 ? 'Grade 3 · Past Tense & SO / BUT' : 'Grade 4 · Wonderland Grammar Bridge');
-        rounds = shuffle(BANKS[grade]);
-        roundIdx = 0;
-        teams.reset();
-        document.getElementById('bb-victory').classList.remove('open');
-        loadRound();
-      }
+      const isFirstWord = word === r.solved[0];
+      const isLastWord  = word === r.solved[r.solved.length - 1];
+      const showCrown = (solvedState && i === 0) || (hintLevel >= 1 && isFirstWord);
+      const showCheck = (solvedState && i === currentOrder.length - 1);
+      const showStop  = (!solvedState && hintLevel >= 2 && isLastWord);
 
-      function loadRound() {
-        locked = false;
-        const item = rounds[roundIdx];
-        const activeTeam = teams.teams[teams.state.activeIdx];
-        isWindy = (roundIdx === 2 || roundIdx === 5);
+      wrap.innerHTML = `
+        <div class="swap-hint">⇄ Tap another cart!</div>
+        <div class="cart-body gem-${i % 4}">
+          <span class="badge-corner badge-tl ${showCrown ? 'show' : ''}">👑</span>
+          <span class="badge-corner badge-br ${showCheck ? 'show' : ''}">✅</span>
+          <span class="badge-corner badge-br ${showStop ? 'show' : ''}">🛑</span>
+          <div class="cart-wood">
+            <div class="cart-word">${word}</div>
+          </div>
+        </div>
+        <div class="wheels"><div class="wheel"></div><div class="wheel"></div></div>
+      `;
 
-        document.getElementById('bb-round-pill').textContent = 'Bridge ' + (roundIdx + 1) + ' / ' + rounds.length;
-        document.getElementById('bb-pic').src = '../../exam-week/media/words/' + item.img;
-        document.getElementById('bb-rule-tag').textContent = '⚡ ' + item.tag + ' · ' + activeTeam.name + ' Team';
-        document.getElementById('bb-sentence').innerHTML =
-          item.before + ' <span class="bb-blank" id="bb-blank">_____</span> ' + item.after;
-
-        const explorer = document.getElementById('bb-explorer');
-        explorer.classList.remove('crossing');
-        document.getElementById('bb-rider-img').src = activeTeam.avatar;
-
-        const gap = document.getElementById('bb-plank-gap');
-        gap.className = 'bb-plank-gap';
-        gap.textContent = '? PLANK ?';
-
-        const bridgeWrap = document.getElementById('bb-bridge-wrap');
-        bridgeWrap.classList.toggle('wind-sway', isWindy);
-        document.getElementById('bb-wind-badge').classList.toggle('show', isWindy);
-
-        document.getElementById('bb-choral-words').textContent = 'Choose the right plank so the explorer can cross!';
-        document.getElementById('bb-hint').textContent = isWindy ? '💨 Windy! Pick fast for +15!' : 'Tap a wooden plank!';
-        document.getElementById('btn-next').disabled = true;
-
-        const choicesEl = document.getElementById('bb-choices');
-        choicesEl.innerHTML = '';
-        shuffle(item.choices).forEach((word) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'bb-plank-btn';
-          btn.textContent = '🪵 ' + word;
-          btn.addEventListener('pointerdown', () => handleChoice(btn, word, item));
-          choicesEl.appendChild(btn);
-        });
-      }
-
-      function handleChoice(btn, word, item) {
-        if (locked) return;
-        const r = btn.getBoundingClientRect();
-        const cx = r.left + r.width / 2;
-        const cy = r.top + r.height / 2;
-
-        if (word === item.answer) {
-          locked = true;
-          btn.classList.add('correct', 'a2d-pop');
-          const blank = document.getElementById('bb-blank');
-          blank.textContent = item.answer;
-          blank.classList.add('filled', 'a2d-pop');
-
-          const gap = document.getElementById('bb-plank-gap');
-          gap.textContent = item.answer.toUpperCase();
-          gap.classList.add('snapped', 'a2d-pop');
-          document.getElementById('bb-bridge-wrap').classList.remove('wind-sway');
-
-          const gr = gap.getBoundingClientRect();
-          Arcade2D.FX.dustPuff(gr.left + gr.width / 2, gr.top + gr.height / 2);
-          Arcade2D.FX.burst(cx, cy, 30);
-          Arcade2D.Audio.playCorrect(isWindy ? 3 : 1);
-
-          const pts = isWindy ? 25 : 10;
-          teams.award(pts, gr.left + gr.width / 2, gr.top - 10);
-
-          // Explorer chugs across the bridge!
-          setTimeout(() => {
-            document.getElementById('bb-explorer').classList.add('crossing');
-          }, 160);
-
-          const fullSentence = item.before + ' ' + item.answer + ' ' + item.after;
-          Arcade2D.renderChoral(document.getElementById('bb-choral-words'), fullSentence);
-          Arcade2D.Audio.speak(fullSentence);
-          document.getElementById('bb-hint').textContent = '🎉 Bridge fixed! Say it together!';
-          document.getElementById('btn-next').disabled = false;
+      // Dual-Input: 2-Tap Swap + Audio Speak on tap
+      wrap.addEventListener('pointerdown', (e) => {
+        if (e.button && e.button !== 0) return;
+        ensureAudio();
+        if (solvedState) { speak(word); sfxPop(); return; }
+        if (selectedIdx === null) {
+          selectedIdx = i;
+          sfxPop();
+          speak(word);
+          renderCarriages();
+        } else if (selectedIdx === i) {
+          selectedIdx = null;
+          renderCarriages();
         } else {
-          // Soft-fail wobble
-          Arcade2D.Audio.playSoftFail();
-          btn.classList.remove('a2d-wobble');
-          void btn.offsetWidth;
-          btn.classList.add('a2d-wobble', 'dimmed');
-          document.getElementById('bb-hint').textContent = '💡 ' + item.hint;
+          const tmp = currentOrder[selectedIdx];
+          currentOrder[selectedIdx] = currentOrder[i];
+          currentOrder[i] = tmp;
+          selectedIdx = null;
+          sfxSwap();
+          renderCarriages();
         }
+      });
+
+      // Drag-and-Drop support alongside 2-Tap Swap
+      wrap.addEventListener('dragstart', () => { dragSrcIdx = i; });
+      wrap.addEventListener('dragover', (e) => { e.preventDefault(); });
+      wrap.addEventListener('drop', (e) => {
+        e.preventDefault();
+        if (dragSrcIdx === null || dragSrcIdx === i || solvedState) return;
+        const tmp = currentOrder[dragSrcIdx];
+        currentOrder[dragSrcIdx] = currentOrder[i];
+        currentOrder[i] = tmp;
+        dragSrcIdx = null; selectedIdx = null;
+        sfxSwap();
+        renderCarriages();
+      });
+
+      row.appendChild(wrap);
+    });
+  }
+
+  // Test Bridge / Claim XP
+  document.getElementById('btnCheck').addEventListener('click', () => {
+    ensureAudio();
+    const r = ROUNDS[roundIdx];
+    if (solvedState) {
+      if (!xpClaimed) {
+        xpClaimed = true;
+        sfxWin(); burstConfetti();
+        const toast = document.getElementById('xpToast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 1500);
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'eaa:arcade-xp', xp: 10, game: 'bridge-builder' }, '*');
+          }
+        } catch (_) {}
       }
+      return;
+    }
 
-      document.getElementById('btn-hear').addEventListener('pointerdown', () => {
-        const item = rounds[roundIdx];
-        Arcade2D.Audio.playPop();
-        Arcade2D.Audio.speak(item.before + ' blank ' + item.after);
+    const ok = currentOrder.every((w, i) => w === r.solved[i]);
+    if (ok) {
+      solvedState = true;
+      selectedIdx = null;
+      completedSet.add(roundIdx);
+      stopTimer();
+      sfxWin();
+      burstConfetti();
+
+      const fullSentence = r.solved.join(' ');
+      const ribbon = document.getElementById('storyRibbon');
+      ribbon.classList.add('solved');
+      document.getElementById('ribbonKicker').textContent = '🎉 Bridge Fixed! Read aloud & write:';
+      document.getElementById('ribbonText').textContent = fullSentence;
+
+      const btnCheck = document.getElementById('btnCheck');
+      btnCheck.classList.add('xp-ready');
+      btnCheck.textContent = '⭐ +10 XP Class!';
+      document.getElementById('btnAudio').textContent = '🔊 Play Sentence';
+
+      renderStars();
+      renderCarriages();
+      setTimeout(() => speak(fullSentence), 350);
+    } else {
+      sfxSoftFail();
+      document.querySelectorAll('.carriage-wrap').forEach(el => {
+        el.classList.remove('wobble'); void el.offsetWidth; el.classList.add('wobble');
       });
-
-      document.getElementById('btn-next').addEventListener('pointerdown', () => {
-        Arcade2D.Audio.playPop();
-        if (roundIdx + 1 >= rounds.length) {
-          showVictory();
-        } else {
-          roundIdx++;
-          teams.nextTurn();
-          loadRound();
-        }
-      });
-
-      function showVictory() {
-        Arcade2D.Audio.playFanfare();
-        Arcade2D.FX.burst(window.innerWidth * 0.35, window.innerHeight * 0.4, 42);
-        Arcade2D.FX.burst(window.innerWidth * 0.65, window.innerHeight * 0.4, 42);
-        const leader = teams.getLeader();
-        document.getElementById('bb-win-title').textContent = leader.team.name + ' Built Every Bridge!';
-        const wrap = document.getElementById('bb-win-scores');
-        wrap.innerHTML = '';
-        for (let i = 0; i < teams.state.count; i++) {
-          const t = teams.teams[i];
-          const card = document.createElement('div');
-          card.className = 'a2d-team-pill';
-          card.style.setProperty('--tc', t.color);
-          card.style.setProperty('--tcd', t.dark);
-          card.innerHTML =
-            '<img class="a2d-team-avatar" src="' + t.avatar + '" alt="' + t.name + '">' +
-            '<span class="a2d-team-name">' + t.name + '</span>' +
-            '<span class="a2d-team-score">' + teams.state.scores[i] + ' XP</span>';
-          wrap.appendChild(card);
-        }
-        document.getElementById('bb-victory').classList.add('open');
+      // Pulse the exact clue pill that helps kids self-correct!
+      const capWrong = currentOrder[0] !== r.solved[0];
+      const stopWrong = currentOrder[currentOrder.length - 1] !== r.solved[r.solved.length - 1];
+      if (capWrong) {
+        const p = document.getElementById('pillCap');
+        p.classList.remove('pulse-hint'); void p.offsetWidth; p.classList.add('pulse-hint');
       }
+      if (stopWrong) {
+        const p = document.getElementById('pillStop');
+        p.classList.remove('pulse-hint'); void p.offsetWidth; p.classList.add('pulse-hint');
+      }
+    }
+  });
 
-      document.getElementById('btn-play-again').addEventListener('pointerdown', startGame);
-      document.getElementById('btn-grade').addEventListener('pointerdown', () => {
-        grade = grade === 3 ? 4 : 3;
-        Arcade2D.Audio.playPop();
-        startGame();
-      });
-      document.getElementById('btn-team-count').addEventListener('pointerdown', () => {
-        const c = teams.toggleCount();
-        document.getElementById('btn-team-count').textContent = c + ' Teams';
-      });
-      document.getElementById('btn-mute').addEventListener('pointerdown', (e) => {
-        Arcade2D.Audio.muted = !Arcade2D.Audio.muted;
-        e.currentTarget.textContent = Arcade2D.Audio.muted ? '🔇' : '🔊';
-      });
+  // Progressive Hint
+  document.getElementById('btnHint').addEventListener('click', () => {
+    ensureAudio();
+    if (solvedState) return;
+    hintLevel = Math.min(2, hintLevel + 1);
+    sfxPop();
+    const p = hintLevel === 1 ? document.getElementById('pillCap') : document.getElementById('pillStop');
+    p.classList.remove('pulse-hint'); void p.offsetWidth; p.classList.add('pulse-hint');
+    renderCarriages();
+  });
 
-      startGame();
-    })();
-  </script>
+  // Hear Words / Play Sentence
+  document.getElementById('btnAudio').addEventListener('click', () => {
+    ensureAudio(); sfxPop();
+    const r = ROUNDS[roundIdx];
+    speak(solvedState ? r.solved.join(' ') : currentOrder.join(' ... '));
+  });
+
+  // Next Train
+  document.getElementById('btnNext').addEventListener('click', () => {
+    ensureAudio(); sfxPop();
+    loadRound(roundIdx + 1);
+  });
+
+  // Collapsible Teacher Guide Popover
+  const guideModal = document.getElementById('guideModal');
+  document.getElementById('btnGuide').addEventListener('click', () => guideModal.classList.add('open'));
+  document.getElementById('btnCloseGuide').addEventListener('click', () => guideModal.classList.remove('open'));
+  guideModal.addEventListener('click', (e) => { if (e.target === guideModal) guideModal.classList.remove('open'); });
+
+  // Keyboard shortcuts
+  addEventListener('keydown', (e) => {
+    if (e.code === 'Escape') guideModal.classList.remove('open');
+    if (e.code === 'Space') { e.preventDefault(); document.getElementById('btnCheck').click(); }
+    if (e.key === 'h' || e.key === 'H') document.getElementById('btnHint').click();
+    if (e.key === 'a' || e.key === 'A') document.getElementById('btnAudio').click();
+    if (e.key === 't' || e.key === 'T') startTimer();
+  });
+
+  renderTimer();
+  loadRound(0);
+})();
+</script>
 </body>
 </html>

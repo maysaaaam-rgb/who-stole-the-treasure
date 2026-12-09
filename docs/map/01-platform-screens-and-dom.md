@@ -208,9 +208,9 @@
 | 2 | [js/offline.js](file:///C:/Users/maysa/Desktop/DV/js/offline.js) | `2` | [L2930](file:///C:/Users/maysa/Desktop/DV/index.html#L2930) |
 | 3 | `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2` | `—` | [L2931](file:///C:/Users/maysa/Desktop/DV/index.html#L2931) |
 | 4 | [js/supabase-config.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-config.js) | `2.5` | [L2932](file:///C:/Users/maysa/Desktop/DV/index.html#L2932) |
-| 5 | [js/supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js) | `4.6` | [L2933](file:///C:/Users/maysa/Desktop/DV/index.html#L2933) |
+| 5 | [js/supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js) | `20261209egress1` | [L2933](file:///C:/Users/maysa/Desktop/DV/index.html#L2933) |
 | 6 | [js/teacher-auth.js](file:///C:/Users/maysa/Desktop/DV/js/teacher-auth.js) | `2.2` | [L2934](file:///C:/Users/maysa/Desktop/DV/index.html#L2934) |
-| 7 | [js/school-cloud-sync.js](file:///C:/Users/maysa/Desktop/DV/js/school-cloud-sync.js) | `3.1` | [L2937](file:///C:/Users/maysa/Desktop/DV/index.html#L2937) |
+| 7 | [js/school-cloud-sync.js](file:///C:/Users/maysa/Desktop/DV/js/school-cloud-sync.js) | `20261209egress1` | [L2937](file:///C:/Users/maysa/Desktop/DV/index.html#L2937) |
 | 8 | [js/homework-data.js](file:///C:/Users/maysa/Desktop/DV/js/homework-data.js) | `3.1` | [L2940](file:///C:/Users/maysa/Desktop/DV/index.html#L2940) |
 | 9 | [js/evolution-levels.js](file:///C:/Users/maysa/Desktop/DV/js/evolution-levels.js) | `1` | [L2943](file:///C:/Users/maysa/Desktop/DV/index.html#L2943) |
 | 10 | [js/school-store.js](file:///C:/Users/maysa/Desktop/DV/js/school-store.js) | `20261125a` | [L2944](file:///C:/Users/maysa/Desktop/DV/index.html#L2944) |
