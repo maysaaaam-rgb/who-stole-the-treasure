@@ -789,11 +789,33 @@ body.real-game-mode .stage-card {
   background: #1C152B; border-radius: 16px; overflow: hidden;
   border: 2.5px solid #E5C878; aspect-ratio: 16 / 9;
 }
-.video-modal-body video { width: 100%; height: 100%; display: block; object-fit: contain; }
+.video-modal-body video,
+.video-modal-body iframe { width: 100%; height: 100%; display: block; border: 0; object-fit: contain; }
+.yt-fallback-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 10px; font-size: 13.5px; font-weight: 800; color: var(--ink-muted);
+}
 
-/* Tighter Block 1 height budget so 1366x768 has 0px scroll overflow */
-.hook-art-stage { min-height: clamp(120px, 19vh, 215px); }
-.hook-art-stage img { max-height: clamp(112px, 18vh, 204px); }
+/* Living 3D Actor Animations on Hook & Vault Stages (Never Dead Static Pictures!) */
+.hook-art-stage { min-height: clamp(120px, 19vh, 215px); position: relative; }
+.hook-art-stage img {
+  max-height: clamp(112px, 18vh, 204px);
+  animation: livingActorFloat 3.4s ease-in-out infinite;
+  filter: drop-shadow(0 12px 18px rgba(43, 29, 64, 0.22));
+  will-change: transform;
+}
+.hook-art-stage .art-pedestal,
+.art-viewport .art-pedestal {
+  animation: pedestalGlowPulse 3.4s ease-in-out infinite;
+}
+@keyframes livingActorFloat {
+  0%, 100% { transform: translateY(0px) rotate(-1.5deg) scale(1); }
+  50% { transform: translateY(-10px) rotate(1.5deg) scale(1.045); }
+}
+@keyframes pedestalGlowPulse {
+  0%, 100% { transform: translateX(-50%) scale(0.95); opacity: 0.72; }
+  50% { transform: translateX(-50%) scale(1.1); opacity: 1; }
+}
 
 @media (max-height: 820px) {
   .hud-top { top: 6px; }

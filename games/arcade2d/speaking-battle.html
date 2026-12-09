@@ -17,6 +17,12 @@
     background: #67b8f0 url('art/bg_speaking_arena.jpg') center center / cover no-repeat;
   }
 
+  /* Ambient Golden Arena Dust Canvas */
+  #dustCanvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    pointer-events: none; z-index: 12;
+  }
+
   .stage {
     position: relative; width: 100vw; height: 100vh; overflow: hidden;
     display: flex; flex-direction: column; justify-content: space-between;
@@ -32,13 +38,22 @@
   }
 
   .battle-badge {
-    display: inline-flex; align-items: center; gap: 10px;
+    display: inline-flex; align-items: center; gap: 12px;
     background: linear-gradient(180deg, #2b456d 0%, #192b47 100%);
     border: 3px solid #f7cf68; border-radius: 18px;
-    padding: 7px 18px 7px 12px;
+    padding: 6px 18px 6px 10px;
     box-shadow: 0 5px 0 #0f1b30, 0 8px 20px rgba(0,0,0,0.35), inset 0 2px 3px rgba(255,255,255,0.35);
   }
-  .battle-badge-icon { font-size: clamp(1.5rem, 2.3vw, 2.2rem); }
+  .battle-badge-img {
+    width: clamp(38px, 3.2vw, 52px); height: clamp(38px, 3.2vw, 52px);
+    object-fit: contain;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));
+    animation: emblemBob 3.2s ease-in-out infinite;
+  }
+  @keyframes emblemBob {
+    0%, 100% { transform: translateY(0) rotate(-2deg) scale(1); }
+    50% { transform: translateY(-3px) rotate(3deg) scale(1.06); }
+  }
   .battle-title { font-size: clamp(0.95rem, 1.4vw, 1.4rem); font-weight: 900; color: #fff8e6; line-height: 1.1; }
   .battle-sub   { font-size: clamp(0.72rem, 0.95vw, 0.95rem); font-weight: 800; color: #ffd97d; }
 
@@ -72,8 +87,18 @@
     display: flex; flex-direction: column; gap: 5px;
   }
   .timer-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .timer-num { font-size: clamp(1.1rem, 1.55vw, 1.55rem); font-weight: 900; color: #fff; cursor: pointer; }
+  .timer-num {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: clamp(1.1rem, 1.55vw, 1.55rem); font-weight: 900; color: #fff; cursor: pointer;
+  }
+  .timer-dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: #34d399; box-shadow: 0 0 10px #34d399;
+    animation: dotPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes dotPulse { 0%,100%{transform:scale(1);opacity:0.85} 50%{transform:scale(1.3);opacity:1} }
   .timer-num.urgent { color: #fde047; animation: urgentPulse 0.55s infinite; }
+  .timer-num.urgent .timer-dot { background: #fb7185; box-shadow: 0 0 12px #fb7185; }
   @keyframes urgentPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
   .mini-wave { display: flex; align-items: center; gap: 4px; height: 26px; }
   .mini-wave span {
@@ -98,8 +123,8 @@
   /* ===== ZONE 2: MAIN PLAYABLE ARENA (15% - 82%) ===== */
   .arena-main {
     flex: 1; padding: 1.5vh 2.5vw 11vh;
-    display: grid; grid-template-columns: minmax(240px, 26vw) 1fr;
-    gap: 2.2vw; align-items: center; z-index: 15;
+    display: grid; grid-template-columns: minmax(250px, 25.5vw) 1fr;
+    gap: 2.1vw; align-items: center; z-index: 15;
   }
 
   /* Left: Ornate Golden-Framed 3D Clue Picture Portrait */
@@ -107,122 +132,350 @@
     position: relative;
     background: linear-gradient(180deg, #fffdf6 0%, #f3e2bc 100%);
     border: 5px solid #d6a346; border-radius: 26px;
-    padding: 18px 16px 26px;
+    padding: 16px 14px 24px;
     box-shadow: 0 10px 0 #8a5e18, 0 18px 34px rgba(0,0,0,0.42), inset 0 2px 6px rgba(255,255,255,0.9);
     display: flex; flex-direction: column; align-items: center; gap: 10px;
-    height: min(60vh, 520px); justify-content: space-between;
+    height: min(62vh, 540px); justify-content: space-between;
   }
   .clue-header-pill {
     background: linear-gradient(180deg, #5c4938 0%, #3b2d22 100%);
     color: #fff6dc; font-weight: 900; font-size: clamp(0.85rem, 1.15vw, 1.15rem);
-    padding: 6px 18px; border-radius: 999px; border: 2.5px solid #f0c975;
-    margin-top: -32px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    letter-spacing: 0.04em;
+    padding: 6px 20px; border-radius: 999px; border: 2.5px solid #f0c975;
+    margin-top: -30px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    z-index: 2;
   }
   .clue-img-wrap {
+    position: relative;
     flex: 1; width: 100%; display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(circle at 50% 48%, #ffffff 0%, #f7ebd2 100%);
-    border-radius: 18px; border: 3px solid #e5cfa3; padding: 14px; overflow: hidden;
+    background: radial-gradient(circle at 50% 48%, #fffdf8 0%, #f5e6c4 100%);
+    border-radius: 18px; border: 3px solid #e5cfa3; overflow: hidden;
+    box-shadow: inset 0 4px 14px rgba(138,94,24,0.18);
+  }
+  .clue-img-wrap::after {
+    content: '';
+    position: absolute; inset: -40%;
+    background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,0.42) 50%, transparent 58%);
+    transform: translateX(-100%);
+    animation: clueSheen 6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes clueSheen {
+    0%, 65% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
   }
   .clue-img-wrap img {
-    max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply;
-    filter: drop-shadow(0 8px 14px rgba(43,29,64,0.22));
-    animation: floatPortrait 3.4s ease-in-out infinite;
+    width: 100%; height: 100%; object-fit: cover;
+    animation: clueAlive 4.2s ease-in-out infinite;
+    transform-origin: center center;
   }
-  @keyframes floatPortrait { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
+  @keyframes clueAlive {
+    0%, 100% { transform: scale(1.02) translateY(0px) rotate(0deg); }
+    50% { transform: scale(1.075) translateY(-4px) rotate(0.8deg); }
+  }
 
   .duel-ribbon {
     background: linear-gradient(180deg, #f45392 0%, #be185d 100%);
     color: #fff; font-weight: 900; font-size: clamp(0.9rem, 1.25vw, 1.25rem);
-    padding: 7px 26px; border-radius: 14px; border: 2.5px solid #ffe49c;
-    margin-bottom: -38px; box-shadow: 0 5px 0 #7a0c3a, 0 8px 16px rgba(0,0,0,0.35);
+    letter-spacing: 0.03em;
+    padding: 7px 28px; border-radius: 14px; border: 2.5px solid #ffe49c;
+    margin-bottom: -36px; box-shadow: 0 5px 0 #7a0c3a, 0 8px 16px rgba(0,0,0,0.35);
+    z-index: 2;
   }
 
   /* Right: Illuminated Crystal Pedestal Arena Board */
   .crystal-board {
+    position: relative;
     background: linear-gradient(180deg, rgba(22,31,54,0.92) 0%, rgba(16,22,40,0.96) 100%);
     border: 4.5px solid #e0b04b; border-radius: 28px;
-    padding: 18px 22px 16px;
+    padding: 16px 22px 14px;
     box-shadow: 0 10px 0 #6e4a0c, 0 22px 44px rgba(0,0,0,0.5), inset 0 2px 6px rgba(255,255,255,0.2);
     display: flex; flex-direction: column; justify-content: space-between;
-    height: min(60vh, 520px);
+    height: min(62vh, 540px);
   }
 
   .board-prompt {
-    text-align: center; font-size: clamp(1rem, 1.45vw, 1.45rem); font-weight: 900;
+    text-align: center; font-size: clamp(1rem, 1.42vw, 1.42rem); font-weight: 900;
     color: #fff7df; text-shadow: 0 2px 4px rgba(0,0,0,0.5);
   }
 
   /* 4 Illuminated Crystal Tiles + Pedestals */
   .tiles-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4vw;
-    align-items: end; flex: 1; padding: 14px 4px 6px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.35vw;
+    align-items: end; flex: 1; padding: 12px 4px 6px;
   }
   .pedestal-col {
     display: flex; flex-direction: column; align-items: center; gap: 10px;
-    cursor: pointer; perspective: 900px;
+    cursor: pointer; perspective: 950px; position: relative;
   }
   .crystal-tile {
-    width: 100%; height: clamp(150px, 27vh, 250px);
-    border-radius: 22px; padding: 14px 10px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; height: clamp(185px, 33vh, 305px);
+    border-radius: 22px; padding: 10px 10px 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px;
     text-align: center; position: relative;
-    transition: transform 0.45s var(--spring), box-shadow 0.3s;
+    transition: transform 0.35s var(--spring), box-shadow 0.3s;
     transform-style: preserve-3d;
+    overflow: hidden;
   }
-  .crystal-tile:hover { transform: translateY(-6px); }
+  .crystal-tile:hover { transform: translateY(-7px) scale(1.02); }
+
+  /* Subtle Diagonal Crystal Sheen */
+  .crystal-tile::after {
+    content: '';
+    position: absolute; inset: -30%;
+    background: linear-gradient(120deg, transparent 43%, rgba(255,255,255,0.36) 50%, transparent 57%);
+    transform: translateX(-120%);
+    animation: tileSheen 5.6s ease-in-out infinite;
+    pointer-events: none; z-index: 4;
+  }
+  .pedestal-col:nth-child(1) .crystal-tile::after { animation-delay: 0.2s; }
+  .pedestal-col:nth-child(2) .crystal-tile::after { animation-delay: 1.4s; }
+  .pedestal-col:nth-child(3) .crystal-tile::after { animation-delay: 2.6s; }
+  .pedestal-col:nth-child(4) .crystal-tile::after { animation-delay: 3.8s; }
+  @keyframes tileSheen {
+    0%, 72% { transform: translateX(-120%); }
+    100% { transform: translateX(120%); }
+  }
 
   .c-amber {
     background: linear-gradient(180deg, #fffdf7 0%, #fef3d6 100%);
     border: 5px solid #f5b938; color: #2b1d40;
-    box-shadow: 0 0 18px rgba(245,185,56,0.4), inset 0 3px 6px rgba(255,255,255,0.9);
+    box-shadow: 0 0 20px rgba(245,185,56,0.42), inset 0 3px 6px rgba(255,255,255,0.92);
   }
   .c-blue {
     background: linear-gradient(180deg, #f5fbff 0%, #dcefff 100%);
     border: 5px solid #4fa8ff; color: #17365e;
-    box-shadow: 0 0 18px rgba(79,168,255,0.45), inset 0 3px 6px rgba(255,255,255,0.9);
+    box-shadow: 0 0 20px rgba(79,168,255,0.45), inset 0 3px 6px rgba(255,255,255,0.92);
   }
   .c-green {
     background: linear-gradient(180deg, #f3fff9 0%, #dafae8 100%);
     border: 5px solid #2fc58a; color: #124d36;
-    box-shadow: 0 0 18px rgba(47,197,138,0.45), inset 0 3px 6px rgba(255,255,255,0.9);
+    box-shadow: 0 0 20px rgba(47,197,138,0.45), inset 0 3px 6px rgba(255,255,255,0.92);
   }
-  /* Pulsing Mystery Crystal Tile (Rule 4) */
-  .c-mystery {
-    background: radial-gradient(circle at 50% 35%, #8a5e14 0%, #3d2807 100%);
-    border: 5px solid #ffe066; color: #fffbeb;
-    box-shadow: 0 0 28px rgba(255,212,59,0.85), inset 0 3px 10px rgba(255,240,160,0.65);
-    animation: mysteryFloat 2.2s ease-in-out infinite;
-  }
-  @keyframes mysteryFloat { 0%,100%{transform:translateY(0);box-shadow:0 0 24px rgba(255,212,59,0.75)} 50%{transform:translateY(-8px);box-shadow:0 0 38px rgba(255,224,102,1)} }
-  .c-mystery.revealed {
-    animation: flipReveal 0.6s var(--spring) forwards;
-    background: linear-gradient(180deg, #fff5c0 0%, #ffd43b 100%);
-    color: #2b1d40; border-color: #ffffff;
-    box-shadow: 0 0 36px rgba(255,224,102,1), inset 0 3px 6px rgba(255,255,255,0.95);
-  }
-  @keyframes flipReveal { 0%{transform:rotateY(0) scale(1)} 50%{transform:rotateY(90deg) scale(1.12)} 100%{transform:rotateY(0) scale(1.04)} }
 
-  .tile-ico { font-size: clamp(2rem, 3.3vw, 3.3rem); line-height: 1; }
-  .tile-txt { font-size: clamp(1.35rem, 2.2vw, 2.3rem); font-weight: 900; line-height: 1.12; }
-  .tile-hint-sub { font-size: clamp(0.85rem, 1.15vw, 1.15rem); font-weight: 900; color: #fde047; }
+  /* Pulsing Golden Mystery Crystal Tile + Radiant Rotating Aura */
+  .c-mystery {
+    background: radial-gradient(circle at 50% 38%, #8f5f12 0%, #442b06 72%, #291803 100%);
+    border: 5px solid #ffe066; color: #fffbeb;
+    box-shadow: 0 0 30px rgba(255,212,59,0.88), inset 0 3px 12px rgba(255,240,160,0.65);
+    animation: mysteryFloat 2.3s ease-in-out infinite;
+  }
+  @keyframes mysteryFloat {
+    0%, 100% { transform: translateY(0px); box-shadow: 0 0 26px rgba(255,212,59,0.78), inset 0 3px 12px rgba(255,240,160,0.6); }
+    50% { transform: translateY(-8px); box-shadow: 0 0 42px rgba(255,228,110,1), inset 0 3px 16px rgba(255,246,190,0.85); }
+  }
+  .c-mystery.revealed {
+    animation: flipReveal 0.68s var(--spring) forwards;
+    background: linear-gradient(180deg, #fff8cf 0%, #ffd43b 100%);
+    color: #2b1d40; border-color: #ffffff;
+    box-shadow: 0 0 40px rgba(255,224,102,1), inset 0 3px 8px rgba(255,255,255,0.95);
+  }
+  @keyframes flipReveal {
+    0% { transform: rotateY(0deg) scale(1); }
+    45% { transform: rotateY(90deg) scale(1.14); }
+    100% { transform: rotateY(0deg) scale(1.04); }
+  }
+
+  /* Rotating Sunbeam Aura behind Mystery Crystal */
+  .mystery-aura {
+    position: absolute;
+    width: 240%; height: 240%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(255, 232, 128, 0.36) 0deg 14deg,
+      transparent 14deg 30deg
+    );
+    animation: spinAura 9s linear infinite;
+    pointer-events: none; z-index: 0;
+  }
+  .c-mystery.revealed .mystery-aura {
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(255, 255, 255, 0.55) 0deg 15deg,
+      transparent 15deg 30deg
+    );
+    animation-duration: 7s;
+  }
+  @keyframes spinAura {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+  .mystery-core-glow {
+    position: absolute;
+    width: 140px; height: 140px;
+    top: 38%; left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,244,179,0.75) 0%, rgba(255,196,46,0.22) 55%, transparent 75%);
+    animation: corePulse 2.1s ease-in-out infinite;
+    pointer-events: none; z-index: 1;
+  }
+  @keyframes corePulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.72; }
+    50% { transform: translate(-50%, -50%) scale(1.18); opacity: 1; }
+  }
+
+  /* 3D Artwork Stage inside each Crystal Tile (~62% height) */
+  .tile-art-stage {
+    position: relative; z-index: 2;
+    width: 100%; flex: 1; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 2px 4px;
+  }
+
+  /* Full-bleed RGB 3D illustration card frame */
+  .tile-art-frame {
+    width: min(94%, 206px); aspect-ratio: 1 / 1; max-height: 100%;
+    border-radius: 18px; overflow: hidden;
+    border: 3.5px solid rgba(255,255,255,0.92);
+    box-shadow: 0 10px 20px rgba(43,29,64,0.26), inset 0 2px 6px rgba(255,255,255,0.65);
+    background: #fff8e6;
+    animation: tileArtFloat 3.4s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
+  .tile-art-frame img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 0.35s var(--spring);
+  }
+  .crystal-tile:hover .tile-art-frame img { transform: scale(1.08); }
+
+  /* Transparent RGBA 3D Cutout floating freely */
+  .tile-art-cutout {
+    max-width: 92%; max-height: 100%; height: 100%;
+    object-fit: contain; display: block;
+    filter: drop-shadow(0 10px 14px rgba(15,10,30,0.42));
+    animation: tileCutoutFloat 3.2s ease-in-out infinite;
+    transform-origin: center center;
+  }
+  .c-mystery:not(.revealed) .tile-art-cutout {
+    animation: mysteryBoxDance 2.4s ease-in-out infinite;
+    filter: drop-shadow(0 10px 18px rgba(255,212,59,0.55));
+  }
+  .c-mystery.revealed .tile-art-frame,
+  .c-mystery.revealed .tile-art-cutout {
+    animation: revealArtPop 0.65s var(--spring) forwards, tileArtFloat 3.2s ease-in-out 0.7s infinite;
+  }
+
+  /* Staggered living motion delays across the 4 tiles */
+  .pedestal-col:nth-child(1) .tile-art-frame,
+  .pedestal-col:nth-child(1) .tile-art-cutout { animation-delay: 0s; }
+  .pedestal-col:nth-child(2) .tile-art-frame,
+  .pedestal-col:nth-child(2) .tile-art-cutout { animation-delay: 0.45s; }
+  .pedestal-col:nth-child(3) .tile-art-frame,
+  .pedestal-col:nth-child(3) .tile-art-cutout { animation-delay: 0.9s; }
+  .pedestal-col:nth-child(4) .tile-art-frame,
+  .pedestal-col:nth-child(4) .tile-art-cutout { animation-delay: 1.35s; }
+
+  @keyframes tileArtFloat {
+    0%, 100% { transform: translateY(0px) scale(1) rotate(-1.2deg); }
+    50% { transform: translateY(-6px) scale(1.045) rotate(1.4deg); }
+  }
+  @keyframes tileCutoutFloat {
+    0%, 100% { transform: translateY(0px) scale(1) rotate(-2deg); }
+    50% { transform: translateY(-8px) scale(1.06) rotate(2.2deg); }
+  }
+  @keyframes mysteryBoxDance {
+    0%, 100% { transform: translateY(0px) scale(1) rotate(-3deg); }
+    35% { transform: translateY(-9px) scale(1.08) rotate(3.5deg); }
+    70% { transform: translateY(-4px) scale(1.03) rotate(-2deg); }
+  }
+  @keyframes revealArtPop {
+    0% { transform: scale(0.35) rotate(-12deg); opacity: 0.2; }
+    65% { transform: scale(1.14) rotate(3deg); opacity: 1; }
+    100% { transform: scale(1.02) rotate(0deg); opacity: 1; }
+  }
+
+  /* Celebratory Wave Bounce on Solved */
+  .crystal-tile.celebrate-pop {
+    animation: celebrateTile 0.55s var(--spring);
+  }
+  @keyframes celebrateTile {
+    0% { transform: scale(1); }
+    45% { transform: translateY(-10px) scale(1.06); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  .tile-txt {
+    position: relative; z-index: 3;
+    font-size: clamp(1.18rem, 1.85vw, 1.95rem); font-weight: 900; line-height: 1.1;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.45);
+  }
+  .c-mystery:not(.revealed) .tile-txt {
+    text-shadow: 0 2px 6px rgba(0,0,0,0.65);
+  }
+  .tile-hint-sub {
+    position: relative; z-index: 3;
+    font-size: clamp(0.82rem, 1.05vw, 1.05rem); font-weight: 900;
+    color: #2b1d40; background: #ffe066;
+    padding: 3px 12px; border-radius: 999px;
+    border: 2px solid #fff;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+    animation: revealArtPop 0.4s var(--spring);
+  }
 
   /* Glowing Holographic Pedestal Discs */
   .pedestal {
-    width: 86%; height: 22px; border-radius: 50%;
+    width: 86%; height: 20px; border-radius: 50%;
     border: 3px solid rgba(255,255,255,0.65);
     box-shadow: 0 6px 14px rgba(0,0,0,0.55);
+    animation: pedestalPulse 3.2s ease-in-out infinite;
+  }
+  .pedestal-col:nth-child(2) .pedestal { animation-delay: 0.45s; }
+  .pedestal-col:nth-child(3) .pedestal { animation-delay: 0.9s; }
+  .pedestal-col:nth-child(4) .pedestal { animation-delay: 1.35s; }
+  @keyframes pedestalPulse {
+    0%, 100% { transform: scaleX(1); opacity: 0.9; }
+    50% { transform: scaleX(0.93); opacity: 1; }
   }
   .ped-amber { background: radial-gradient(circle, #fde68a 0%, #d97706 100%); }
   .ped-blue  { background: radial-gradient(circle, #bae6fd 0%, #2563eb 100%); }
-  .ped-gold  { background: radial-gradient(circle, #fffbeb 0%, #f59e0b 100%); box-shadow: 0 0 18px #fde047; }
+  .ped-gold  { background: radial-gradient(circle, #fffbeb 0%, #f59e0b 100%); box-shadow: 0 0 22px #fde047; }
   .ped-green { background: radial-gradient(circle, #bbf7d0 0%, #059669 100%); }
+
+  /* Dramatic Starburst Ring Overlay on Reveal */
+  .reveal-starburst {
+    position: fixed;
+    width: 340px; height: 340px;
+    transform: translate(-50%, -50%) scale(0.2);
+    pointer-events: none; z-index: 65;
+    animation: starburstRing 0.88s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .reveal-starburst::before {
+    content: '';
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 10px solid #fff3a1;
+    box-shadow: 0 0 38px #ffd43b, inset 0 0 30px #fff7cc;
+  }
+  .reveal-starburst::after {
+    content: '';
+    position: absolute; inset: -22%; border-radius: 50%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(255, 240, 145, 0.85) 0deg 10deg,
+      transparent 10deg 30deg
+    );
+    -webkit-mask-image: radial-gradient(circle, transparent 22%, #000 54%, transparent 72%);
+    mask-image: radial-gradient(circle, transparent 22%, #000 54%, transparent 72%);
+    animation: spinBurst 0.88s linear forwards;
+  }
+  @keyframes starburstRing {
+    0% { transform: translate(-50%, -50%) scale(0.2); opacity: 1; }
+    55% { transform: translate(-50%, -50%) scale(1.45); opacity: 0.95; }
+    100% { transform: translate(-50%, -50%) scale(2.15); opacity: 0; }
+  }
+  @keyframes spinBurst {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(65deg); }
+  }
 
   /* Voice Waveform Speaking Prompt Bar */
   .voice-strip {
     display: flex; align-items: center; justify-content: center; gap: 14px;
-    background: rgba(10,16,32,0.75); border: 2px solid rgba(245,185,56,0.55);
-    border-radius: 14px; padding: 9px 16px; margin-top: 6px;
-    font-size: clamp(0.95rem, 1.3vw, 1.3rem); font-weight: 800; color: #fef3c7;
+    background: rgba(10,16,32,0.78); border: 2px solid rgba(245,185,56,0.55);
+    border-radius: 14px; padding: 8px 16px; margin-top: 6px;
+    font-size: clamp(0.95rem, 1.28vw, 1.28rem); font-weight: 800; color: #fef3c7;
   }
   .voice-strip.solved-strip { border-color: #34d399; color: #a7f3d0; }
 
@@ -285,24 +538,30 @@
   #fxCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
   .xp-toast {
     position: fixed; top: 44%; left: 50%; transform: translate(-50%,-50%) scale(0.6);
+    display: inline-flex; align-items: center; gap: 14px;
     background: linear-gradient(180deg, #ffe066 0%, #f59e0b 100%); color: #2b1d40;
     font-size: clamp(1.8rem, 3.2vw, 3.2rem); font-weight: 900;
-    padding: 16px 36px; border-radius: 999px; border: 4px solid #fff;
+    padding: 14px 36px; border-radius: 999px; border: 4px solid #fff;
     box-shadow: 0 12px 35px rgba(0,0,0,0.4); opacity: 0; pointer-events: none; z-index: 70;
     transition: transform 0.35s var(--spring), opacity 0.3s;
   }
+  .xp-toast img { width: 48px; height: 48px; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.25)); }
   .xp-toast.show { opacity: 1; transform: translate(-50%,-60%) scale(1.05); }
 </style>
 </head>
 <body>
+<canvas id="dustCanvas"></canvas>
 <canvas id="fxCanvas"></canvas>
-<div class="xp-toast" id="xpToast">⭐ +10 XP WINNER!</div>
+<div class="xp-toast" id="xpToast">
+  <img src="../../season2/art/r_s1_gold.webp" alt="">
+  <span>+10 XP WINNER!</span>
+</div>
 
 <div class="stage">
   <!-- ZONE 1: TOP HUD -->
   <header class="top-hud">
     <div class="battle-badge">
-      <span class="battle-badge-icon">⚔️</span>
+      <img class="battle-badge-img" src="../../season2/art/r_season2_emblem.webp" alt="Battle Emblem">
       <div>
         <div class="battle-title">Live Speaking Battle · Sentence Showdown</div>
         <div class="battle-sub" id="hudSub">Battle 1 of 6 · Speak First, Then Reveal!</div>
@@ -313,14 +572,14 @@
 
     <div class="timer-box">
       <div class="timer-top">
-        <div class="timer-num" id="timerNum">⏱ 45s</div>
+        <div class="timer-num" id="timerNum"><span class="timer-dot"></span><span id="timerVal">45s</span></div>
         <div class="mini-wave"><span></span><span></span><span></span><span></span><span></span></div>
       </div>
       <div class="timer-presets">
         <button class="t-btn" data-sec="30">30s</button>
         <button class="t-btn on" data-sec="45">45s</button>
         <button class="t-btn" data-sec="60">60s</button>
-        <button class="t-btn" id="btnReset">↻</button>
+        <button class="t-btn" id="btnReset">Reset</button>
       </div>
     </div>
   </header>
@@ -328,19 +587,19 @@
   <!-- ZONE 2: MAIN ARENA -->
   <main class="arena-main">
     <section class="clue-frame">
-      <div class="clue-header-pill">🔍 CLUE PICTURE</div>
+      <div class="clue-header-pill">CLUE PICTURE</div>
       <div class="clue-img-wrap">
         <img id="clueImg" src="../../exam-week/media/words/coins.webp" alt="Clue Picture">
       </div>
-      <div class="duel-ribbon">⚔️ 1 vs 1 Duel</div>
+      <div class="duel-ribbon">1 vs 1 Duel</div>
     </section>
 
     <section class="crystal-board">
-      <div class="board-prompt" id="boardPrompt">🗣️ Speak the complete sentence aloud FIRST — then tap Reveal Answer!</div>
+      <div class="board-prompt" id="boardPrompt">Speak the complete sentence aloud FIRST — then tap Reveal Answer!</div>
       <div class="tiles-grid" id="tilesGrid"></div>
       <div class="voice-strip" id="voiceStrip">
         <div class="mini-wave"><span></span><span></span><span></span><span></span><span></span></div>
-        <span id="voicePromptText">🎤 Speak complete sentence...</span>
+        <span id="voicePromptText">Speak complete sentence...</span>
         <div class="mini-wave"><span></span><span></span><span></span><span></span><span></span></div>
       </div>
     </section>
@@ -348,23 +607,23 @@
 
   <!-- ZONE 3: BOTTOM ERGONOMIC DOCK -->
   <footer class="bottom-dock">
-    <button class="btn3d btn-blue" id="btnAudio">🔊 Hear Clues</button>
-    <button class="btn3d btn-reveal" id="btnReveal">⚔️ REVEAL ANSWER!</button>
-    <button class="btn3d btn-amber" id="btnHint">👁️ Show Hint</button>
+    <button class="btn3d btn-blue" id="btnAudio">Hear Clues</button>
+    <button class="btn3d btn-reveal" id="btnReveal">REVEAL ANSWER!</button>
+    <button class="btn3d btn-amber" id="btnHint">Show Hint</button>
     <button class="btn3d btn-amber" id="btnNext">Next Battle →</button>
   </footer>
 </div>
 
-<button class="corner-guide" id="btnGuide">👩‍🏫 Guide</button>
+<button class="corner-guide" id="btnGuide">Teacher Guide</button>
 
 <div class="guide-backdrop" id="guideModal">
   <div class="guide-card">
-    <h3>👩‍🏫 Teacher Guide · Live Speaking Battle</h3>
+    <h3>Teacher Guide · Live Speaking Battle</h3>
     <ul>
       <li><b>1 vs 1 Duel Flow:</b> Call 2 students (from 2 teams) to stand facing the board.</li>
-      <li><b>Speak BEFORE Reveal:</b> Both students read the 4 crystal clues aloud and transform the pulsing Golden Mystery Crystal (e.g., <code>steal → stole</code> or <code>SO / BUT</code>).</li>
-      <li><b>Progressive Hint:</b> Tap <b>👁️ Show Hint</b> to reveal the first letters inside the Golden Mystery Crystal without giving the full word away.</li>
-      <li><b>Reward:</b> Tap <b>⚔️ REVEAL ANSWER!</b> to flip the crystal into gold, play TTS narration, and award <b>⭐ +10 XP</b>!</li>
+      <li><b>Speak BEFORE Reveal:</b> Both students read the 4 crystal picture clues aloud and transform the pulsing Golden Mystery Crystal (e.g., <code>steal → stole</code> or <code>SO / BUT</code>).</li>
+      <li><b>Progressive Hint:</b> Tap <b>Show Hint</b> to reveal the first letters inside the Golden Mystery Crystal without giving the full word away.</li>
+      <li><b>Reward:</b> Tap <b>REVEAL ANSWER!</b> to flip the crystal into gold, play TTS narration, and award <b>+10 XP</b>!</li>
     </ul>
     <button class="btn3d btn-blue" id="btnCloseGuide" style="width:100%;min-height:48px;">Close Guide</button>
   </div>
@@ -378,64 +637,66 @@
   const grade = (params.get('grade') || '3').replace(/^g/i, '');
   const isG4 = grade === '4';
 
+  const MYSTERY_IMG = '../../season2/art/o_mystery_box.webp';
+
   const BATTLES_G3 = [
     {
       clueImage: '../../exam-week/media/words/coins.webp',
       tiles: [
-        { ico:'📅', text:'Yesterday,', cls:'c-amber', ped:'ped-amber' },
-        { ico:'🕵️', text:'the thief', cls:'c-blue', ped:'ped-blue' },
-        { ico:'❓', prompt:'steal → ?', hint:'st___', answer:'stole', cls:'c-mystery', ped:'ped-gold', mystery:true },
-        { ico:'💰', text:'the money.', cls:'c-green', ped:'ped-green' }
+        { img:'../../exam-week/media/words/past.webp', text:'Yesterday,', cls:'c-amber', ped:'ped-amber' },
+        { img:'../../season2/art/c_fen.webp', cutout:true, text:'the thief', cls:'c-blue', ped:'ped-blue' },
+        { img:MYSTERY_IMG, cutout:true, revealImg:'../../exam-week/media/words/stole.webp', prompt:'steal → ?', hint:'st___', answer:'stole', cls:'c-mystery', ped:'ped-gold', mystery:true },
+        { img:'../../exam-week/media/words/money.webp', text:'the money.', cls:'c-green', ped:'ped-green' }
       ],
       solved: 'Yesterday, the thief stole the money.'
     },
     {
       clueImage: '../../exam-week/media/words/mirror.webp',
       tiles: [
-        { ico:'📅', text:'Last night,', cls:'c-amber', ped:'ped-amber' },
-        { ico:'👧', text:'Jannah', cls:'c-blue', ped:'ped-blue' },
-        { ico:'❓', prompt:'see → ?', hint:'s__', answer:'saw', cls:'c-mystery', ped:'ped-gold', mystery:true },
-        { ico:'🪞', text:'a magic mirror.', cls:'c-green', ped:'ped-green' }
+        { img:'../../season2/art/o_great_lantern.webp', cutout:true, text:'Last night,', cls:'c-amber', ped:'ped-amber' },
+        { img:'../../exam-week/media/words/classmate.webp', text:'Jannah', cls:'c-blue', ped:'ped-blue' },
+        { img:MYSTERY_IMG, cutout:true, revealImg:'../../exam-week/media/words/saw.webp', prompt:'see → ?', hint:'s__', answer:'saw', cls:'c-mystery', ped:'ped-gold', mystery:true },
+        { img:'../../exam-week/media/words/mirror.webp', text:'a magic mirror.', cls:'c-green', ped:'ped-green' }
       ],
       solved: 'Last night, Jannah saw a magic mirror.'
     },
     {
       clueImage: '../../exam-week/media/words/market.webp',
       tiles: [
-        { ico:'📅', text:'Yesterday,', cls:'c-amber', ped:'ped-amber' },
-        { ico:'👨‍👩‍👧', text:'we', cls:'c-blue', ped:'ped-blue' },
-        { ico:'❓', prompt:'go → ?', hint:'w___', answer:'went', cls:'c-mystery', ped:'ped-gold', mystery:true },
-        { ico:'🧺', text:'to the market.', cls:'c-green', ped:'ped-green' }
+        { img:'../../exam-week/media/words/past.webp', text:'Yesterday,', cls:'c-amber', ped:'ped-amber' },
+        { img:'../../exam-week/media/words/team.webp', text:'we', cls:'c-blue', ped:'ped-blue' },
+        { img:MYSTERY_IMG, cutout:true, revealImg:'../../exam-week/media/words/went.webp', prompt:'go → ?', hint:'w___', answer:'went', cls:'c-mystery', ped:'ped-gold', mystery:true },
+        { img:'../../season2/art/o_market_stall.webp', cutout:true, text:'to the market.', cls:'c-green', ped:'ped-green' }
       ],
       solved: 'Yesterday, we went to the market.'
     },
     {
       clueImage: '../../exam-week/media/words/time-capsule.webp',
       tiles: [
-        { ico:'📅', text:'Last week,', cls:'c-amber', ped:'ped-amber' },
-        { ico:'🧒', text:'the class', cls:'c-blue', ped:'ped-blue' },
-        { ico:'❓', prompt:'find → ?', hint:'f____', answer:'found', cls:'c-mystery', ped:'ped-gold', mystery:true },
-        { ico:'🚀', text:'a time capsule.', cls:'c-green', ped:'ped-green' }
+        { img:'../../exam-week/media/words/history.webp', text:'Last week,', cls:'c-amber', ped:'ped-amber' },
+        { img:'../../exam-week/media/words/team.webp', text:'the class', cls:'c-blue', ped:'ped-blue' },
+        { img:MYSTERY_IMG, cutout:true, revealImg:'../../exam-week/media/words/found.webp', prompt:'find → ?', hint:'f____', answer:'found', cls:'c-mystery', ped:'ped-gold', mystery:true },
+        { img:'../../exam-week/media/words/time-capsule.webp', text:'a time capsule.', cls:'c-green', ped:'ped-green' }
       ],
       solved: 'Last week, the class found a time capsule.'
     },
     {
       clueImage: '../../exam-week/media/words/harvest.webp',
       tiles: [
-        { ico:'📅', text:'In autumn,', cls:'c-amber', ped:'ped-amber' },
-        { ico:'🌾', text:'the farmers', cls:'c-blue', ped:'ped-blue' },
-        { ico:'❓', prompt:'have → ?', hint:'h__', answer:'had', cls:'c-mystery', ped:'ped-gold', mystery:true },
-        { ico:'🥖', text:'a big harvest.', cls:'c-green', ped:'ped-green' }
+        { img:'../../exam-week/media/words/nature.webp', text:'In autumn,', cls:'c-amber', ped:'ped-amber' },
+        { img:'../../exam-week/media/words/grow.webp', text:'the farmers', cls:'c-blue', ped:'ped-blue' },
+        { img:MYSTERY_IMG, cutout:true, revealImg:'../../exam-week/media/words/feast.webp', prompt:'have → ?', hint:'h__', answer:'had', cls:'c-mystery', ped:'ped-gold', mystery:true },
+        { img:'../../exam-week/media/words/harvest.webp', text:'a big harvest.', cls:'c-green', ped:'ped-green' }
       ],
       solved: 'In autumn, the farmers had a big harvest.'
     },
     {
       clueImage: '../../exam-week/media/words/classmate.webp',
       tiles: [
-        { ico:'📅', text:'Today,', cls:'c-amber', ped:'ped-amber' },
-        { ico:'🤝', text:'my classmate', cls:'c-blue', ped:'ped-blue' },
-        { ico:'❓', prompt:'make → ?', hint:'m___', answer:'made', cls:'c-mystery', ped:'ped-gold', mystery:true },
-        { ico:'🌟', text:'a happy memory.', cls:'c-green', ped:'ped-green' }
+        { img:'../../exam-week/media/words/festival.webp', text:'Today,', cls:'c-amber', ped:'ped-amber' },
+        { img:'../../exam-week/media/words/classmate.webp', text:'my classmate', cls:'c-blue', ped:'ped-blue' },
+        { img:MYSTERY_IMG, cutout:true, revealImg:'../../exam-week/media/words/invent.webp', prompt:'make → ?', hint:'m___', answer:'made', cls:'c-mystery', ped:'ped-gold', mystery:true },
+        { img:'../../exam-week/media/words/memory.webp', text:'a happy memory.', cls:'c-green', ped:'ped-green' }
       ],
       solved: 'Today, my classmate made a happy memory.'
     }
@@ -445,60 +706,60 @@
     {
       clueImage: '../../exam-week/media/words/sleepy.webp',
       tiles: [
-        { ico:'🌙', text:'It was late,', cls:'c-amber', ped:'ped-amber' },
-        { ico:'❓', prompt:'SO or BUT?', hint:'Result → s_', answer:'so', cls:'c-mystery', ped:'ped-gold', mystery:true },
-        { ico:'😴', text:'the boy', cls:'c-blue', ped:'ped-blue' },
-        { ico:'🛏️', text:'felt sleepy.', cls:'c-green', ped:'ped-green' }
+        { img:'../../season2/art/o_great_lantern.webp', cutout:true, text:'It was late,', cls:'c-amber', ped:'ped-amber' },
+        { img:MYSTERY_IMG, cutout:true, revealImg:'../../season2/art/r_s1_gold.webp', revealCutout:true, prompt:'SO or BUT?', hint:'Result → s_', answer:'so', cls:'c-mystery', ped:'ped-gold', mystery:true },
+        { img:'../../exam-week/media/words/classmate.webp', text:'the boy', cls:'c-blue', ped:'ped-blue' },
+        { img:'../../exam-week/media/words/sleepy.webp', text:'felt sleepy.', cls:'c-green', ped:'ped-green' }
       ],
       solved: 'It was late, so the boy felt sleepy.'
     },
     {
       clueImage: '../../exam-week/media/words/electric.webp',
       tiles: [
-        { ico:'⛈️', text:'The storm hit,', cls:'c-amber', ped:'ped-amber' },
-        { ico:'❓', prompt:'SO or BUT?', hint:'Result → s_', answer:'so', cls:'c-mystery', ped:'ped-gold', mystery:true },
-        { ico:'⚡', text:'the electric', cls:'c-blue', ped:'ped-blue' },
-        { ico:'💡', text:'lights went out.', cls:'c-green', ped:'ped-green' }
+        { img:'../../season2/art/o_weather_map.webp', cutout:true, text:'The storm hit,', cls:'c-amber', ped:'ped-amber' },
+        { img:MYSTERY_IMG, cutout:true, revealImg:'../../season2/art/r_s1_gold.webp', revealCutout:true, prompt:'SO or BUT?', hint:'Result → s_', answer:'so', cls:'c-mystery', ped:'ped-gold', mystery:true },
+        { img:'../../exam-week/media/words/electric.webp', text:'the electric', cls:'c-blue', ped:'ped-blue' },
+        { img:'../../exam-week/media/words/machine.webp', text:'lights went out.', cls:'c-green', ped:'ped-green' }
       ],
       solved: 'The storm hit, so the electric lights went out.'
     },
     {
       clueImage: '../../exam-week/media/words/rhythm.webp',
       tiles: [
-        { ico:'🔊', text:'It was noisy,', cls:'c-amber', ped:'ped-amber' },
-        { ico:'❓', prompt:'SO or BUT?', hint:'Contrast → b__', answer:'but', cls:'c-mystery', ped:'ped-gold', mystery:true },
-        { ico:'🎵', text:'we loved', cls:'c-blue', ped:'ped-blue' },
-        { ico:'🥁', text:'the rhythm.', cls:'c-green', ped:'ped-green' }
+        { img:'../../exam-week/media/words/noise.webp', text:'It was noisy,', cls:'c-amber', ped:'ped-amber' },
+        { img:MYSTERY_IMG, cutout:true, revealImg:'../../season2/art/r_s1_diamond.webp', revealCutout:true, prompt:'SO or BUT?', hint:'Contrast → b__', answer:'but', cls:'c-mystery', ped:'ped-gold', mystery:true },
+        { img:'../../exam-week/media/words/music.webp', text:'we loved', cls:'c-blue', ped:'ped-blue' },
+        { img:'../../exam-week/media/words/rhythm.webp', text:'the rhythm.', cls:'c-green', ped:'ped-green' }
       ],
       solved: 'It was noisy, but we loved the rhythm.'
     },
     {
       clueImage: '../../exam-week/media/words/shelves.webp',
       tiles: [
-        { ico:'📚', text:'The shelves', cls:'c-amber', ped:'ped-amber' },
-        { ico:'📏', text:'were high,', cls:'c-blue', ped:'ped-blue' },
-        { ico:'❓', prompt:'SO or BUT?', hint:'Result → s_', answer:'so', cls:'c-mystery', ped:'ped-gold', mystery:true },
-        { ico:'🪜', text:'she used a step.', cls:'c-green', ped:'ped-green' }
+        { img:'../../exam-week/media/words/shelves.webp', text:'The shelves', cls:'c-amber', ped:'ped-amber' },
+        { img:'../../exam-week/media/words/library.webp', text:'were high,', cls:'c-blue', ped:'ped-blue' },
+        { img:MYSTERY_IMG, cutout:true, revealImg:'../../season2/art/r_s1_gold.webp', revealCutout:true, prompt:'SO or BUT?', hint:'Result → s_', answer:'so', cls:'c-mystery', ped:'ped-gold', mystery:true },
+        { img:'../../exam-week/media/words/plan.webp', text:'she used a step.', cls:'c-green', ped:'ped-green' }
       ],
       solved: 'The shelves were high, so she used a step.'
     },
     {
       clueImage: '../../exam-week/media/words/swallow.webp',
       tiles: [
-        { ico:'❄️', text:'It was cold,', cls:'c-amber', ped:'ped-amber' },
-        { ico:'❓', prompt:'SO or BUT?', hint:'Contrast → b__', answer:'but', cls:'c-mystery', ped:'ped-gold', mystery:true },
-        { ico:'🐦', text:'the swallow', cls:'c-blue', ped:'ped-blue' },
-        { ico:'💪', text:'survived winter.', cls:'c-green', ped:'ped-green' }
+        { img:'../../exam-week/media/words/winter.webp', text:'It was cold,', cls:'c-amber', ped:'ped-amber' },
+        { img:MYSTERY_IMG, cutout:true, revealImg:'../../season2/art/r_s1_diamond.webp', revealCutout:true, prompt:'SO or BUT?', hint:'Contrast → b__', answer:'but', cls:'c-mystery', ped:'ped-gold', mystery:true },
+        { img:'../../exam-week/media/words/swallow.webp', text:'the swallow', cls:'c-blue', ped:'ped-blue' },
+        { img:'../../exam-week/media/words/survive.webp', text:'survived winter.', cls:'c-green', ped:'ped-green' }
       ],
       solved: 'It was cold, but the swallow survived winter.'
     },
     {
       clueImage: '../../exam-week/media/words/germany.webp',
       tiles: [
-        { ico:'🎼', text:'Beethoven lived', cls:'c-amber', ped:'ped-amber' },
-        { ico:'🇩🇪', text:'in Germany,', cls:'c-blue', ped:'ped-blue' },
-        { ico:'❓', prompt:'SO or BUT?', hint:'Contrast → b__', answer:'but', cls:'c-mystery', ped:'ped-gold', mystery:true },
-        { ico:'🌍', text:'the world knows him.', cls:'c-green', ped:'ped-green' }
+        { img:'../../exam-week/media/words/melody.webp', text:'Beethoven lived', cls:'c-amber', ped:'ped-amber' },
+        { img:'../../exam-week/media/words/germany.webp', text:'in Germany,', cls:'c-blue', ped:'ped-blue' },
+        { img:MYSTERY_IMG, cutout:true, revealImg:'../../season2/art/r_s1_diamond.webp', revealCutout:true, prompt:'SO or BUT?', hint:'Contrast → b__', answer:'but', cls:'c-mystery', ped:'ped-gold', mystery:true },
+        { img:'../../season2/art/r_class_champion.webp', cutout:true, text:'the world knows him.', cls:'c-green', ped:'ped-green' }
       ],
       solved: 'Beethoven lived in Germany, but the world knows him.'
     }
@@ -531,22 +792,133 @@
     try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; u.rate = 0.88; u.pitch = 1.05; window.speechSynthesis.speak(u); } catch (_) {}
   }
 
-  // Confetti
+  // ===== AMBIENT FLOATING GOLDEN ARENA DUST =====
+  const dustCanvas = document.getElementById('dustCanvas'), dctx = dustCanvas.getContext('2d');
+  const dustMotes = [];
+  function resizeCanvases() {
+    dustCanvas.width = innerWidth; dustCanvas.height = innerHeight;
+    fxCanvas.width = innerWidth; fxCanvas.height = innerHeight;
+  }
+  function initDust() {
+    dustMotes.length = 0;
+    const count = 60;
+    for (let i = 0; i < count; i++) {
+      dustMotes.push({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        r: 2.0 + Math.random() * 4.4,
+        vy: -(0.28 + Math.random() * 0.7),
+        swayAmp: 0.3 + Math.random() * 0.6,
+        swaySpd: 0.008 + Math.random() * 0.016,
+        phase: Math.random() * Math.PI * 2,
+        twinkleSpd: 0.024 + Math.random() * 0.032,
+        baseAlpha: 0.36 + Math.random() * 0.54
+      });
+    }
+  }
+
+  // ===== CONFETTI + STARBURST FX CANVAS =====
   const fxCanvas = document.getElementById('fxCanvas'), fctx = fxCanvas.getContext('2d');
   let pts = [];
-  function resizeFx() { fxCanvas.width = innerWidth; fxCanvas.height = innerHeight; }
-  addEventListener('resize', resizeFx); resizeFx();
-  function burst() {
-    const cols = ['#ffd43b','#ff5fa2','#4f9dff','#2fc58a','#ffffff'];
-    for (let i = 0; i < 85; i++) pts.push({ x: innerWidth*0.6, y: innerHeight*0.48, vx:(Math.random()-0.5)*15, vy:-5-Math.random()*11, s:6+Math.random()*7, r:Math.random()*6, vr:(Math.random()-0.5)*0.25, c:cols[i%cols.length], l:1 });
+  let shockwaves = [];
+  addEventListener('resize', () => { resizeCanvases(); initDust(); });
+  resizeCanvases();
+  initDust();
+
+  function drawStar(ctx, x, y, r, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      ctx.lineTo(Math.cos(a + Math.PI / 4) * (r * 0.34), Math.sin(a + Math.PI / 4) * (r * 0.34));
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
   }
+
+  function burst(ox, oy) {
+    const cx = ox || innerWidth * 0.62;
+    const cy = oy || innerHeight * 0.48;
+    const cols = ['#ffd43b','#ff5fa2','#4f9dff','#2fc58a','#ffffff','#ffe875'];
+    for (let i = 0; i < 82; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 4 + Math.random() * 12;
+      pts.push({
+        x: cx, y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 3.2,
+        s: 6 + Math.random() * 7,
+        r: Math.random() * 6,
+        vr: (Math.random() - 0.5) * 0.26,
+        c: cols[i % cols.length],
+        star: i < 24,
+        l: 1
+      });
+    }
+    shockwaves.push({ x: cx, y: cy, r: 18, maxR: 250, l: 1 });
+  }
+
+  function spawnStarburstRing(cx, cy) {
+    const ring = document.createElement('div');
+    ring.className = 'reveal-starburst';
+    ring.style.left = cx + 'px';
+    ring.style.top = cy + 'px';
+    document.body.appendChild(ring);
+    setTimeout(() => ring.remove(), 920);
+  }
+
+  let tick = 0;
   (function anim(){
-    fctx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
-    for(let i=pts.length-1;i>=0;i--){
-      const p=pts[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=0.28; p.r+=p.vr; p.l-=0.015;
-      if(p.l<=0){pts.splice(i,1);continue;}
-      fctx.save(); fctx.globalAlpha=p.l; fctx.translate(p.x,p.y); fctx.rotate(p.r);
-      fctx.fillStyle=p.c; fctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.65); fctx.restore();
+    tick++;
+    // Draw ambient golden colosseum dust
+    dctx.clearRect(0, 0, dustCanvas.width, dustCanvas.height);
+    for (let i = 0; i < dustMotes.length; i++) {
+      const m = dustMotes[i];
+      m.y += m.vy;
+      m.x += Math.sin(tick * m.swaySpd + m.phase) * m.swayAmp;
+      if (m.y < -12) { m.y = dustCanvas.height + 12; m.x = Math.random() * dustCanvas.width; }
+      const alpha = m.baseAlpha * (0.55 + 0.45 * Math.sin(tick * m.twinkleSpd + m.phase));
+      const grad = dctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 3.1);
+      grad.addColorStop(0, `rgba(255, 248, 200, ${alpha.toFixed(3)})`);
+      grad.addColorStop(0.45, `rgba(255, 214, 92, ${(alpha * 0.55).toFixed(3)})`);
+      grad.addColorStop(1, 'rgba(255, 214, 92, 0)');
+      dctx.fillStyle = grad;
+      dctx.beginPath();
+      dctx.arc(m.x, m.y, m.r * 3.1, 0, Math.PI * 2);
+      dctx.fill();
+    }
+
+    // Draw celebratory starburst + confetti
+    fctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const s = shockwaves[i];
+      s.r += (s.maxR - s.r) * 0.14;
+      s.l -= 0.032;
+      if (s.l <= 0) { shockwaves.splice(i, 1); continue; }
+      fctx.save();
+      fctx.strokeStyle = `rgba(255, 232, 118, ${s.l.toFixed(3)})`;
+      fctx.lineWidth = 6 * s.l;
+      fctx.beginPath();
+      fctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      fctx.stroke();
+      fctx.restore();
+    }
+    for (let i = pts.length - 1; i >= 0; i--) {
+      const p = pts[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.26; p.r += p.vr; p.l -= 0.015;
+      if (p.l <= 0) { pts.splice(i, 1); continue; }
+      fctx.save(); fctx.globalAlpha = p.l; fctx.fillStyle = p.c;
+      if (p.star) {
+        drawStar(fctx, p.x, p.y, p.s * 1.15, p.r);
+      } else {
+        fctx.translate(p.x, p.y); fctx.rotate(p.r);
+        fctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.65);
+      }
+      fctx.restore();
     }
     requestAnimationFrame(anim);
   })();
@@ -554,7 +926,8 @@
   // Timer
   let tTotal = 45, tLeft = 45, tId = null;
   const tNum = document.getElementById('timerNum');
-  function drawT() { tNum.textContent = '⏱ ' + tLeft + 's'; tNum.classList.toggle('urgent', tLeft <= 5 && tLeft > 0); }
+  const tVal = document.getElementById('timerVal');
+  function drawT() { tVal.textContent = tLeft + 's'; tNum.classList.toggle('urgent', tLeft <= 5 && tLeft > 0); }
   function stopT() { if (tId) { clearInterval(tId); tId = null; } }
   function toggleT() {
     if (tId) { stopT(); return; }
@@ -587,35 +960,41 @@
 
     document.getElementById('hudSub').textContent = `Battle ${bIdx + 1} of ${BATTLES.length} · ${isG4 ? 'Grade 4 Connectors' : 'Grade 3 Past Tense'}`;
     document.getElementById('clueImg').src = b.clueImage;
-    document.getElementById('boardPrompt').textContent = '🗣️ Speak the complete sentence aloud FIRST — then tap Reveal Answer!';
+    document.getElementById('boardPrompt').textContent = 'Speak the complete sentence aloud FIRST — then tap Reveal Answer!';
     document.getElementById('voiceStrip').classList.remove('solved-strip');
-    document.getElementById('voicePromptText').textContent = '🎤 Speak complete sentence: "' + b.tiles.map(t => t.mystery ? '...' : t.text).join(' ') + '"';
+    document.getElementById('voicePromptText').textContent = 'Speak complete sentence: "' + b.tiles.map(t => t.mystery ? '...' : t.text).join(' ') + '"';
 
     const btnRev = document.getElementById('btnReveal');
     btnRev.classList.remove('xp-mode');
-    btnRev.textContent = '⚔️ REVEAL ANSWER!';
-    document.getElementById('btnAudio').textContent = '🔊 Hear Clues';
+    btnRev.textContent = 'REVEAL ANSWER!';
+    document.getElementById('btnAudio').textContent = 'Hear Clues';
 
     renderShields();
-    renderTiles();
+    renderTiles(false);
   }
 
-  function renderTiles() {
+  function renderTiles(justRevealed) {
     const grid = document.getElementById('tilesGrid');
     const b = BATTLES[bIdx];
     grid.innerHTML = '';
-    b.tiles.forEach(t => {
+    b.tiles.forEach((t, idx) => {
       const col = document.createElement('div');
       col.className = 'pedestal-col';
       const isMyst = !!t.mystery;
-      const tileCls = t.cls + (isMyst && revealed ? ' revealed' : '');
+      const tileCls = t.cls + (isMyst && revealed ? ' revealed' : '') + (!isMyst && justRevealed ? ' celebrate-pop' : '');
       const label = isMyst ? (revealed ? t.answer : t.prompt) : t.text;
-      const ico = isMyst ? (revealed ? '✨' : '❓') : t.ico;
-      const sub = (isMyst && hinted && !revealed) ? `<div class="tile-hint-sub">💡 ${t.hint}</div>` : '';
+      const imgSrc = isMyst ? (revealed ? t.revealImg : t.img) : t.img;
+      const useCutout = isMyst ? (revealed ? !!t.revealCutout : true) : !!t.cutout;
+      const sub = (isMyst && hinted && !revealed) ? `<div class="tile-hint-sub">HINT: ${t.hint}</div>` : '';
+      const auraHtml = isMyst ? '<div class="mystery-aura"></div><div class="mystery-core-glow"></div>' : '';
+      const artHtml = useCutout
+        ? `<img class="tile-art-cutout" src="${imgSrc}" alt="${label}">`
+        : `<div class="tile-art-frame"><img src="${imgSrc}" alt="${label}"></div>`;
 
       col.innerHTML = `
-        <div class="crystal-tile ${tileCls}">
-          <div class="tile-ico">${ico}</div>
+        <div class="crystal-tile ${tileCls}" ${!isMyst && justRevealed ? `style="animation-delay:${idx * 0.08}s"` : ''}>
+          ${auraHtml}
+          <div class="tile-art-stage">${artHtml}</div>
           <div class="tile-txt">${label}</div>
           ${sub}
         </div>
@@ -630,26 +1009,38 @@
     });
   }
 
+  function getMysteryCenter() {
+    const el = document.querySelector('.c-mystery');
+    if (!el) return { x: innerWidth * 0.62, y: innerHeight * 0.48 };
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
   document.getElementById('btnReveal').addEventListener('click', () => {
     ensureAudio();
     const b = BATTLES[bIdx];
+    const center = getMysteryCenter();
     if (!revealed) {
       revealed = true;
       doneSet.add(bIdx);
       stopT();
-      sfxWin(); burst();
-      document.getElementById('boardPrompt').textContent = '🎉 AWESOME SPEAKING! Choral Read Aloud:';
+      sfxWin();
+      spawnStarburstRing(center.x, center.y);
+      burst(center.x, center.y);
+      document.getElementById('boardPrompt').textContent = 'AWESOME SPEAKING! Choral Read Aloud:';
       document.getElementById('voiceStrip').classList.add('solved-strip');
-      document.getElementById('voicePromptText').textContent = '🌟 "' + b.solved + '"';
+      document.getElementById('voicePromptText').textContent = '"' + b.solved + '"';
       const btnRev = document.getElementById('btnReveal');
       btnRev.classList.add('xp-mode');
-      btnRev.textContent = '⭐ Award +10 XP!';
-      document.getElementById('btnAudio').textContent = '🔊 Play Sentence';
+      btnRev.textContent = 'Award +10 XP!';
+      document.getElementById('btnAudio').textContent = 'Play Sentence';
       renderShields();
-      renderTiles();
+      renderTiles(true);
       setTimeout(() => speak(b.solved), 350);
     } else {
-      sfxWin(); burst();
+      sfxWin();
+      spawnStarburstRing(center.x, center.y);
+      burst(center.x, center.y);
       const toast = document.getElementById('xpToast');
       toast.classList.add('show');
       setTimeout(() => toast.classList.remove('show'), 1500);
@@ -658,7 +1049,7 @@
 
   document.getElementById('btnHint').addEventListener('click', () => {
     ensureAudio(); sfxPop();
-    if (!revealed) { hinted = true; renderTiles(); }
+    if (!revealed) { hinted = true; renderTiles(false); }
   });
 
   document.getElementById('btnAudio').addEventListener('click', () => {

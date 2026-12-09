@@ -1,627 +1,1350 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>🔍 Detective Clue Spinner & Mystery Wheel 2D · English Adventure Academy</title>
-  <link rel="icon" href="../../favicon.ico">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="arcade2d-core.css">
-  <style>
-    .cs-stage {
-      display: grid;
-      grid-template-columns: minmax(320px, 0.92fr) 1.28fr;
-      gap: 16px;
-      padding: 14px 18px;
-      background: linear-gradient(180deg, #74c6ff 0%, #c8ecff 55%, #fff8ec 100%);
-    }
-    body.is-embed .cs-stage {
-      padding: 8px 12px;
-      gap: 10px;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mystery Story Wheel · Lantern Theatre</title>
+<link rel="icon" href="../../favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font: 'Nunito', 'Fredoka', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+    --ink: #2b1d40;
+    --gold: #ffd43b;
+    --gold-d: #b8740a;
+    --pink: #ff5fa2;
+    --pink-d: #a61c58;
+    --blue: #4f9dff;
+    --blue-d: #1b5ec2;
+    --green: #2fc58a;
+    --green-d: #0e7c51;
+    --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100vw; height: 100vh; overflow: hidden;
+    font-family: var(--font); color: #fff;
+    background: #1b112c url('art/bg_mystery_theatre.jpg') center center / cover no-repeat;
+  }
 
-    /* Left: Spinning Mystery Wheel Card */
-    .cs-wheel-card {
-      background: rgba(255, 255, 255, 0.96);
-      border: 5px solid var(--pink);
-      border-bottom: 8px solid var(--pink-d);
-      border-radius: 28px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 12px 16px;
-      gap: 10px;
-      position: relative;
-      min-height: 0;
-    }
-    .cs-wheel-wrap {
-      position: relative;
-      display: grid;
-      place-items: center;
-      width: min(440px, 56vh);
-      height: min(440px, 56vh);
-    }
-    body.is-embed .cs-wheel-wrap {
-      width: min(320px, 46vh);
-      height: min(320px, 46vh);
-    }
-    .cs-idle-steps {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      width: 100%;
-    }
-    .cs-step-card {
-      background: #fff8ec;
-      border: 3.5px solid var(--yellow);
-      border-bottom: 6px solid var(--yellow-d);
-      border-radius: 22px;
-      padding: 16px 14px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      font-weight: 900;
-      color: var(--ink);
-      font-size: clamp(0.95rem, 1.3vw, 1.18rem);
-    }
-    .cs-step-icon {
-      font-size: 2.2rem;
-      line-height: 1;
-    }
-    #cs-wheel-canvas {
-      width: 100%;
-      height: 100%;
-      filter: drop-shadow(0 12px 18px rgba(43, 29, 64, 0.22));
-    }
-    .cs-pointer {
-      position: absolute;
-      top: -12px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0;
-      height: 0;
-      border-left: 16px solid transparent;
-      border-right: 16px solid transparent;
-      border-top: 30px solid var(--yellow);
-      filter: drop-shadow(0 4px 0 var(--yellow-d));
-      z-index: 10;
-    }
+  /* ===== LIVING THEATRE ATMOSPHERE (SPOTLIGHTS, MARQUEE LIGHTS, SPARKLES) ===== */
+  .stage {
+    position: relative; width: 100vw; height: 100vh; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(255, 224, 130, 0.08) 0%, rgba(18, 10, 34, 0.24) 68%, rgba(12, 7, 24, 0.56) 100%);
+  }
 
-    /* Right: Magnifying Glass Reveal & Alibi Board */
-    .cs-clue-card {
-      background: rgba(255, 255, 255, 0.97);
-      border: 5px solid var(--blue);
-      border-bottom: 8px solid var(--blue-d);
-      border-radius: 28px;
-      padding: 14px 18px;
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      gap: 10px;
-      min-height: 0;
-    }
-    .cs-reveal-top {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-    .cs-lens {
-      position: relative;
-      width: clamp(110px, 14vh, 148px);
-      height: clamp(110px, 14vh, 148px);
-      border-radius: 50%;
-      border: 6px solid var(--yellow);
-      box-shadow: 0 8px 0 var(--yellow-d), inset 0 0 24px rgba(79, 157, 255, 0.25);
-      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #fff4d6 72%, #ffe3a3 100%);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      overflow: hidden;
-      padding: 12px;
-    }
-    .cs-lens img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      transition: transform 280ms var(--snap), filter 280ms ease-out;
-    }
-    .cs-lens.locked img {
-      filter: blur(7px) opacity(0.35);
-      transform: scale(0.85);
-    }
-    .cs-q-box {
-      flex: 1;
-      min-width: 0;
-    }
-    .cs-q-tag {
-      display: inline-block;
-      padding: 3px 12px;
-      border-radius: 999px;
-      background: #fff4d6;
-      border: 2px solid var(--yellow);
-      color: #8a5200;
-      font-weight: 900;
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-    .cs-q-text {
-      font-size: clamp(1.25rem, 2vw, 1.75rem);
-      font-weight: 900;
-      color: var(--ink);
-      line-height: 1.18;
-    }
+  .spotlights {
+    position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden;
+  }
+  .beam {
+    position: absolute; top: -18vh; width: 26vw; height: 135vh;
+    transform-origin: top center;
+    background: linear-gradient(180deg, rgba(255, 232, 148, 0.32) 0%, rgba(255, 198, 92, 0.11) 52%, transparent 92%);
+    filter: blur(10px);
+    mix-blend-mode: screen;
+  }
+  .beam-l { left: 10vw; animation: sweepL 7.5s ease-in-out infinite alternate; }
+  .beam-r { right: 10vw; animation: sweepR 8.4s ease-in-out infinite alternate; }
+  .beam-c {
+    left: 38vw; width: 24vw; opacity: 0.65;
+    background: linear-gradient(180deg, rgba(255, 138, 198, 0.24) 0%, rgba(255, 220, 120, 0.08) 55%, transparent 90%);
+    animation: sweepC 9.2s ease-in-out infinite alternate;
+  }
+  @keyframes sweepL { 0% { transform: rotate(-22deg); opacity: 0.7; } 100% { transform: rotate(18deg); opacity: 1; } }
+  @keyframes sweepR { 0% { transform: rotate(22deg); opacity: 0.7; } 100% { transform: rotate(-18deg); opacity: 1; } }
+  @keyframes sweepC { 0% { transform: rotate(-10deg) scaleX(0.95); } 100% { transform: rotate(10deg) scaleX(1.1); } }
 
-    /* Answer Buttons */
-    .cs-answers {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      align-content: center;
-    }
-    .cs-ans-btn {
-      min-height: 64px;
-      padding: 10px 14px;
-      border-radius: 20px;
-      background: #fff8ec;
-      border: 4px solid var(--lilac);
-      border-bottom: 6px solid var(--lilac-d);
-      color: var(--ink);
-      font-family: var(--font);
-      font-size: clamp(1.05rem, 1.55vw, 1.38rem);
-      font-weight: 900;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: transform 140ms var(--snap), opacity 160ms ease-out;
-    }
-    .cs-ans-btn:active:not(:disabled) {
-      transform: translateY(4px) scale(0.97);
-    }
-    .cs-ans-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    .cs-ans-btn.correct {
-      background: var(--green);
-      border-color: var(--green-d);
-      color: #ffffff;
-    }
-    .cs-ans-btn.dimmed {
-      opacity: 0.4;
-    }
+  /* Proscenium Twinkling Bulbs Strip */
+  .proscenium-lights {
+    position: fixed; top: 0; left: 0; right: 0; height: 14px;
+    display: flex; align-items: center; justify-content: space-around;
+    padding: 0 2vw; z-index: 25; pointer-events: none;
+    background: linear-gradient(180deg, rgba(48, 16, 42, 0.85) 0%, transparent 100%);
+  }
+  .p-bulb {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffef0 0%, #ffd43b 65%, #f59e0b 100%);
+    box-shadow: 0 0 10px #ffd43b, 0 0 18px rgba(255, 212, 59, 0.8);
+    animation: bulbTwinkle 1.6s ease-in-out infinite alternate;
+  }
+  .p-bulb:nth-child(even) { animation-delay: 0.8s; background: radial-gradient(circle at 35% 35%, #fff5fa 0%, #ff85bc 65%, #e11d74 100%); box-shadow: 0 0 10px #ff85bc; }
+  @keyframes bulbTwinkle { 0% { opacity: 0.45; transform: scale(0.82); } 100% { opacity: 1; transform: scale(1.18); } }
 
-    /* 3-Sentence Alibi Tracker */
-    .cs-alibi-board {
-      background: #fff8ec;
-      border: 3.5px solid var(--green);
-      border-radius: 20px;
-      padding: 10px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .cs-alibi-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.88rem;
-      font-weight: 900;
-      color: var(--green-d);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .cs-alibi-slots {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .cs-slot {
-      padding: 8px 10px;
-      border-radius: 14px;
-      background: #ffffff;
-      border: 2.5px dashed #cbb5de;
-      font-size: clamp(0.88rem, 1.15vw, 1.05rem);
-      font-weight: 800;
-      color: var(--ink-soft);
-      min-height: 54px;
-      display: flex;
-      align-items: center;
-    }
-    .cs-slot.done {
-      border-style: solid;
-      border-color: var(--green);
-      background: #e9fbf3;
-      color: var(--ink);
-    }
-  </style>
+  #fxCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+
+  .ic {
+    width: 20px; height: 20px; fill: none; stroke: currentColor;
+    stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+  }
+
+  /* ===== ZONE 1: TOP GAME HUD (0% - 13.5%) ===== */
+  .top-hud {
+    height: 13vh; min-height: 76px; max-height: 118px;
+    padding: 1.6vh 1.8vw 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 1vw;
+    z-index: 20;
+  }
+
+  .theatre-badge {
+    display: inline-flex; align-items: center; gap: 11px;
+    background: linear-gradient(180deg, #3a1f5c 0%, #201038 100%);
+    border: 3px solid #f7cf68; border-radius: 20px;
+    padding: 6px 16px 6px 10px;
+    box-shadow: 0 5px 0 #120822, 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.3);
+  }
+  .badge-art {
+    width: clamp(42px, 3.6vw, 54px); height: clamp(42px, 3.6vw, 54px);
+    object-fit: contain;
+    filter: drop-shadow(0 0 10px rgba(255, 212, 59, 0.75));
+    animation: gentleFloat 3s ease-in-out infinite;
+  }
+  @keyframes gentleFloat { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+  .badge-title { font-size: clamp(0.95rem, 1.38vw, 1.38rem); font-weight: 900; color: #fff8e6; line-height: 1.1; }
+  .badge-sub { font-size: clamp(0.72rem, 0.92vw, 0.94rem); font-weight: 800; color: #ffd97d; }
+
+  .grade-pill {
+    margin-left: 6px;
+    background: linear-gradient(180deg, #ff7ab5 0%, #d42670 100%);
+    color: #fff; font-family: var(--font); font-weight: 900; font-size: 0.82rem;
+    padding: 5px 11px; border-radius: 11px; border: 2px solid #ffe49c;
+    box-shadow: 0 3px 0 #7a0c3a; cursor: pointer; transition: transform 0.12s var(--spring);
+  }
+  .grade-pill:active { transform: translateY(2px); }
+
+  /* Center Story Shields #1 - #6 */
+  .shields-row { display: flex; align-items: center; gap: 8px; }
+  .shield {
+    width: clamp(42px, 3.6vw, 56px); height: clamp(46px, 4vw, 60px);
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(0.92rem, 1.25vw, 1.25rem); font-weight: 900; color: #e2e8f0;
+    background: linear-gradient(180deg, #5e4b7a 0%, #372852 100%);
+    border: 3px solid #cbb8eb; border-radius: 12px 12px 24px 24px;
+    box-shadow: 0 4px 0 #1f1433, 0 6px 14px rgba(0, 0, 0, 0.35);
+    cursor: pointer; transition: transform 0.2s var(--spring);
+  }
+  .shield.active {
+    background: linear-gradient(180deg, #ff6aa8 0%, #c81d66 100%);
+    border-color: #ffe27a; color: #fff;
+    transform: scale(1.16) translateY(-2px);
+    box-shadow: 0 0 20px rgba(255, 212, 59, 0.85), 0 5px 0 #7a0c3a;
+  }
+  .shield.done {
+    background: linear-gradient(180deg, #2fc58a 0%, #0f8a5b 100%);
+    border-color: #bbf7d0; color: #fff;
+  }
+
+  /* Right Arcade Timer Box */
+  .timer-box {
+    background: linear-gradient(180deg, #3a1f5c 0%, #201038 100%);
+    border: 3px solid #f7cf68; border-radius: 18px; padding: 6px 12px;
+    box-shadow: 0 5px 0 #120822, 0 8px 20px rgba(0, 0, 0, 0.38);
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .timer-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .timer-num {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: clamp(1.05rem, 1.48vw, 1.48rem); font-weight: 900; color: #fff; cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-num.urgent { color: #fde047; animation: urgentPulse 0.55s infinite; }
+  @keyframes urgentPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+  .mini-wave { display: flex; align-items: center; gap: 4px; height: 24px; }
+  .mini-wave span {
+    width: 4px; border-radius: 4px; background: linear-gradient(180deg, #fde047, #ff5fa2);
+    animation: waveBar 1.05s ease-in-out infinite;
+  }
+  .mini-wave span:nth-child(1) { height: 9px; animation-delay: 0s; }
+  .mini-wave span:nth-child(2) { height: 18px; animation-delay: 0.14s; }
+  .mini-wave span:nth-child(3) { height: 22px; animation-delay: 0.28s; }
+  .mini-wave span:nth-child(4) { height: 15px; animation-delay: 0.42s; }
+  .mini-wave span:nth-child(5) { height: 10px; animation-delay: 0.56s; }
+  @keyframes waveBar { 0%, 100% { height: 6px; opacity: 0.55; } 50% { height: 21px; opacity: 1; } }
+
+  .timer-presets { display: flex; gap: 5px; }
+  .t-btn {
+    background: #fff8e6; color: var(--ink); font-family: var(--font); font-weight: 900;
+    font-size: 0.78rem; padding: 3px 8px; border-radius: 8px;
+    border: 2px solid #d4b886; cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .t-btn:active { transform: translateY(1px); }
+  .t-btn.on { background: #ffb320; border-color: #92400e; }
+
+  /* ===== ZONE 2: MAIN PLAYABLE STAGE (15% - 82%) ===== */
+  .theatre-main {
+    flex: 1; padding: 1vh 2.2vw 11.5vh;
+    display: grid; grid-template-columns: minmax(320px, 36vw) 1fr;
+    gap: 2vw; align-items: center; z-index: 15; min-height: 0;
+  }
+
+  /* LEFT: 3D MYSTERY WHEEL STAGE */
+  .wheel-zone {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: min(64vh, 560px);
+  }
+  .wheel-halo {
+    position: absolute; width: min(56vh, 33vw); height: min(56vh, 33vw);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 212, 59, 0.38) 0%, rgba(255, 95, 162, 0.18) 46%, transparent 72%);
+    filter: blur(12px);
+    animation: haloPulse 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .wheel-halo.flash {
+    background: radial-gradient(circle, rgba(255, 240, 150, 0.85) 0%, rgba(255, 95, 162, 0.45) 55%, transparent 78%);
+    transform: scale(1.16); transition: transform 0.28s var(--spring);
+  }
+  @keyframes haloPulse { 0%, 100% { transform: scale(0.96); opacity: 0.75; } 50% { transform: scale(1.06); opacity: 1; } }
+
+  .wheel-frame {
+    position: relative;
+    width: min(57vh, 33vw, 500px);
+    height: min(57vh, 33vw, 500px);
+    display: grid; place-items: center;
+    cursor: pointer;
+    animation: wheelBreath 4.2s ease-in-out infinite;
+  }
+  .wheel-frame.is-spinning { animation: none; }
+  @keyframes wheelBreath { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+  #wheelCanvas {
+    width: 100%; height: 100%;
+    filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.58));
+  }
+
+  /* Bouncing Golden Pointer Flapper */
+  .pointer-wrap {
+    position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+    z-index: 12; transform-origin: 50% 14px;
+    transition: transform 0.08s ease-out;
+    pointer-events: none;
+  }
+  .pointer-wrap.kick { transform: translateX(-50%) rotate(-24deg); }
+  .pointer-svg {
+    width: clamp(44px, 4.2vw, 58px); height: clamp(54px, 5vw, 70px);
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.5));
+  }
+
+  /* Pedestal Base under Wheel */
+  .wheel-stand {
+    width: min(260px, 20vw); height: 26px; margin-top: -12px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 40%, #ffe08a 0%, #c47e14 55%, #5c3206 100%);
+    border: 3px solid #fff3c4;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    z-index: 1;
+  }
+
+  /* RIGHT: 3 LIVING ILLUMINATED CRYSTAL STORY PEDESTALS */
+  .story-board {
+    background: linear-gradient(180deg, rgba(28, 17, 52, 0.9) 0%, rgba(16, 10, 34, 0.95) 100%);
+    border: 4.5px solid #e6b64c; border-radius: 28px;
+    padding: 16px 22px 14px;
+    box-shadow: 0 10px 0 #6e4508, 0 22px 48px rgba(0, 0, 0, 0.55), inset 0 2px 8px rgba(255, 255, 255, 0.2);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    height: min(64vh, 550px);
+    position: relative; overflow: hidden;
+  }
+  .story-board::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 0%, rgba(255, 212, 59, 0.15) 0%, transparent 55%);
+  }
+
+  .board-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; z-index: 2;
+  }
+  .board-prompt {
+    font-size: clamp(1rem, 1.42vw, 1.44rem); font-weight: 900;
+    color: #fff7df; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  }
+  .story-tag-pill {
+    background: linear-gradient(180deg, #ff74b0 0%, #c81d66 100%);
+    color: #fff; font-weight: 900; font-size: clamp(0.78rem, 0.98vw, 1rem);
+    padding: 5px 14px; border-radius: 999px; border: 2px solid #ffe49c;
+    box-shadow: 0 3px 0 #7a0c3a; white-space: nowrap;
+  }
+
+  /* 3 Crystal Pedestals Grid */
+  .pedestals-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5vw;
+    align-items: end; flex: 1; padding: 6px 4px 2px; z-index: 2; min-height: 0;
+  }
+  .ped-col {
+    display: flex; flex-direction: column; align-items: center; gap: 9px;
+    cursor: pointer; perspective: 1000px; height: 100%; justify-content: flex-end;
+    position: relative;
+  }
+  .ped-cat {
+    padding: 4px 14px; border-radius: 999px;
+    font-size: clamp(0.76rem, 0.98vw, 1rem); font-weight: 900; letter-spacing: 0.04em;
+    color: #fff; border: 2px solid rgba(255, 255, 255, 0.78);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    z-index: 4; margin-bottom: -18px;
+  }
+  .cat-who   { background: linear-gradient(180deg, #52b0ff 0%, #1d64cf 100%); }
+  .cat-where { background: linear-gradient(180deg, #3bd697 0%, #0d8a58 100%); }
+  .cat-what  { background: linear-gradient(180deg, #ff6aa8 0%, #c81d66 100%); }
+
+  .crystal-card {
+    width: 100%; flex: 1; min-height: 170px; max-height: 310px;
+    border-radius: 24px; padding: 20px 12px 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px;
+    text-align: center; position: relative; overflow: hidden;
+    transform-style: preserve-3d;
+    transition: transform 0.38s var(--spring), box-shadow 0.3s;
+  }
+  .crystal-card:hover { transform: translateY(-7px) scale(1.02); }
+  .crystal-card:active { transform: translateY(2px) scale(0.98); }
+
+  .card-blue {
+    background: linear-gradient(180deg, #f5fbff 0%, #d8ecff 100%);
+    border: 5px solid #4fa8ff; color: #163259;
+    box-shadow: 0 0 22px rgba(79, 168, 255, 0.45), inset 0 3px 6px rgba(255, 255, 255, 0.92);
+  }
+  .card-green {
+    background: linear-gradient(180deg, #f2fff8 0%, #d5fae5 100%);
+    border: 5px solid #2fc58a; color: #114732;
+    box-shadow: 0 0 22px rgba(47, 197, 138, 0.45), inset 0 3px 6px rgba(255, 255, 255, 0.92);
+  }
+  .card-pink {
+    background: linear-gradient(180deg, #fff5fa 0%, #ffd9ea 100%);
+    border: 5px solid #ff5fa2; color: #5c1336;
+    box-shadow: 0 0 22px rgba(255, 95, 162, 0.5), inset 0 3px 6px rgba(255, 255, 255, 0.92);
+  }
+
+  /* Shimmer sweep across crystal card */
+  .crystal-card::after {
+    content: ''; position: absolute; top: -40%; left: -120%; width: 70%; height: 180%;
+    background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.65) 50%, transparent 80%);
+    transform: rotate(15deg); pointer-events: none;
+    animation: cardShimmer 4.5s ease-in-out infinite;
+  }
+  .ped-col:nth-child(2) .crystal-card::after { animation-delay: 1.4s; }
+  .ped-col:nth-child(3) .crystal-card::after { animation-delay: 2.8s; }
+  @keyframes cardShimmer { 0%, 62% { left: -120%; } 100% { left: 165%; } }
+
+  /* Physical Pop + rotateY Flip Reveal Animation */
+  .crystal-card.flip-pop {
+    animation: crystalFlipPop 0.68s var(--spring) both;
+  }
+  @keyframes crystalFlipPop {
+    0%   { transform: rotateY(92deg) scale(0.78) translateY(16px); filter: brightness(1.6); }
+    55%  { transform: rotateY(-12deg) scale(1.07) translateY(-10px); filter: brightness(1.18); }
+    100% { transform: rotateY(0deg) scale(1) translateY(0); filter: brightness(1); }
+  }
+
+  /* Golden Shockwave Ring behind pedestal on reveal */
+  .shockwave {
+    position: absolute; top: 50%; left: 50%; width: 60px; height: 60px;
+    border-radius: 50%; border: 5px solid #ffe066;
+    transform: translate(-50%, -50%) scale(0.3); opacity: 0; pointer-events: none; z-index: 10;
+    box-shadow: 0 0 20px #ffd43b;
+  }
+  .shockwave.burst {
+    animation: shockBurst 0.65s ease-out forwards;
+  }
+  @keyframes shockBurst {
+    0%   { transform: translate(-50%, -50%) scale(0.3); opacity: 1; border-width: 6px; }
+    100% { transform: translate(-50%, -50%) scale(3.4); opacity: 0; border-width: 1px; }
+  }
+
+  /* Living 3D Art Portrait inside Crystal Card */
+  .card-art-stage {
+    position: relative; flex: 1; width: 100%; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 4px;
+  }
+  .art-glow-disc {
+    position: absolute; bottom: 4px; width: 68%; height: 16px; border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(43, 29, 64, 0.22) 0%, transparent 75%);
+    animation: shadowBreath 3.2s ease-in-out infinite;
+  }
+  @keyframes shadowBreath { 0%, 100% { transform: scale(1); opacity: 0.75; } 50% { transform: scale(0.84); opacity: 0.45; } }
+
+  .card-art-stage img {
+    max-width: 92%; max-height: clamp(92px, 17vh, 175px);
+    object-fit: contain; position: relative; z-index: 2;
+    border-radius: 14px;
+    filter: drop-shadow(0 10px 14px rgba(43, 29, 64, 0.25));
+    animation: livingPortrait 3.2s ease-in-out infinite;
+  }
+  .ped-col:nth-child(2) .card-art-stage img { animation-delay: 0.55s; }
+  .ped-col:nth-child(3) .card-art-stage img { animation-delay: 1.1s; }
+  @keyframes livingPortrait {
+    0%, 100% { transform: translateY(0) rotate(-1.5deg) scale(1); }
+    50%      { transform: translateY(-9px) rotate(1.8deg) scale(1.045); }
+  }
+
+  .card-label {
+    font-size: clamp(1.05rem, 1.55vw, 1.6rem); font-weight: 900; line-height: 1.15;
+    padding: 4px 6px 0;
+  }
+  .card-hint-tag {
+    font-size: clamp(0.75rem, 0.95vw, 0.95rem); font-weight: 900;
+    color: #92400e; background: #fef3c7; border: 2px solid #f59e0b;
+    padding: 2px 10px; border-radius: 999px;
+    animation: popIn 0.25s var(--spring);
+  }
+  @keyframes popIn { 0% { opacity: 0; transform: scale(0.7); } 100% { opacity: 1; transform: scale(1); } }
+
+  /* Glowing Holographic Pedestal Discs */
+  .pedestal-disc {
+    width: 84%; height: 20px; border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+  }
+  .ped-blue  { background: radial-gradient(circle, #bae6fd 0%, #2563eb 100%); box-shadow: 0 0 18px rgba(79, 168, 255, 0.7); }
+  .ped-green { background: radial-gradient(circle, #bbf7d0 0%, #059669 100%); box-shadow: 0 0 18px rgba(47, 197, 138, 0.7); }
+  .ped-pink  { background: radial-gradient(circle, #fbcfe8 0%, #db2777 100%); box-shadow: 0 0 18px rgba(255, 95, 162, 0.75); }
+
+  /* Animated Live Voice Waveform Prompt Bar */
+  .voice-strip {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    background: rgba(12, 8, 28, 0.8); border: 2.5px solid rgba(247, 207, 104, 0.68);
+    border-radius: 16px; padding: 9px 16px; z-index: 2;
+    font-size: clamp(0.92rem, 1.24vw, 1.28rem); font-weight: 900; color: #fef3c7;
+    text-align: center; transition: border-color 0.3s, background 0.3s;
+  }
+  .voice-strip.ready-glow {
+    border-color: #34d399; color: #d1fae5;
+    background: rgba(10, 46, 36, 0.86);
+    box-shadow: 0 0 20px rgba(52, 211, 153, 0.32);
+  }
+
+  /* ===== ZONE 3: BOTTOM ERGONOMIC ACTION DOCK (84% - 98%) ===== */
+  .bottom-dock {
+    position: absolute; bottom: 1.8vh; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; justify-content: center; gap: 14px; z-index: 25;
+  }
+  .btn3d {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 56px; padding: 9px 20px; border-radius: 18px;
+    font-family: var(--font); font-size: clamp(0.95rem, 1.28vw, 1.3rem); font-weight: 900;
+    cursor: pointer; border: 3px solid rgba(255, 255, 255, 0.75);
+    transition: transform 0.12s var(--spring), filter 0.15s; white-space: nowrap;
+  }
+  .btn3d:hover { filter: brightness(1.06); }
+  .btn3d:active { transform: translateY(4px) !important; }
+  .btn3d:disabled { opacity: 0.55; pointer-events: none; }
+
+  .btn-spin {
+    min-width: clamp(220px, 21vw, 310px); min-height: 64px;
+    font-size: clamp(1.12rem, 1.55vw, 1.6rem);
+    background: linear-gradient(180deg, #ff66a8 0%, #c81d66 100%); color: #fff;
+    border-color: #ffe49c;
+    box-shadow: 0 6px 0 #7a0c3a, 0 0 26px rgba(255, 95, 162, 0.78), inset 0 2px 4px rgba(255, 255, 255, 0.85);
+    animation: heroPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes heroPulse {
+    0%, 100% { box-shadow: 0 6px 0 #7a0c3a, 0 0 20px rgba(255, 95, 162, 0.65), inset 0 2px 4px rgba(255, 255, 255, 0.85); }
+    50%      { box-shadow: 0 6px 0 #7a0c3a, 0 0 34px rgba(255, 212, 59, 0.95), inset 0 2px 4px rgba(255, 255, 255, 0.95); }
+  }
+  .btn-blue {
+    background: linear-gradient(180deg, #4cb8ff 0%, #1d74d8 100%); color: #fff;
+    box-shadow: 0 6px 0 #10458a, 0 10px 20px rgba(0, 0, 0, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.75);
+  }
+  .btn-amber {
+    background: linear-gradient(180deg, #ffd152 0%, #e08a12 100%); color: var(--ink);
+    box-shadow: 0 6px 0 #8c4e06, 0 10px 20px rgba(0, 0, 0, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.8);
+  }
+  .btn-green {
+    background: linear-gradient(180deg, #46dc9f 0%, #149963 100%); color: #fff;
+    border-color: #d1fae5;
+    box-shadow: 0 6px 0 #0a5e3b, 0 10px 20px rgba(0, 0, 0, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.75);
+  }
+
+  /* Discrete Corner Guide Button (Rule 2) */
+  .corner-guide {
+    position: fixed; bottom: 1.8vh; right: 1.5vw; z-index: 30;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(180deg, #fffdf6 0%, #efe6d5 100%);
+    color: var(--ink); font-family: var(--font); font-weight: 900; font-size: 0.9rem;
+    border: 2.5px solid #d4b886; border-bottom: 4px solid #a88855;
+    border-radius: 12px; padding: 7px 14px; cursor: pointer;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
+  }
+  .guide-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 10, 30, 0.62); backdrop-filter: blur(5px);
+    display: none; align-items: center; justify-content: center; z-index: 100;
+  }
+  .guide-backdrop.open { display: flex; }
+  .guide-card {
+    width: min(530px, 90vw); background: #fffdf6; color: var(--ink);
+    border: 4px solid #f5b938; border-radius: 26px; padding: 22px 26px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5);
+  }
+  .guide-card h3 { font-size: 1.35rem; font-weight: 900; margin-bottom: 10px; color: #6b1650; }
+  .guide-card ul { padding-left: 20px; line-height: 1.6; font-weight: 700; font-size: 1rem; margin-bottom: 16px; }
+  .guide-card li { margin-bottom: 6px; }
+
+  /* Floating XP Toast */
+  .xp-toast {
+    position: fixed; top: 44%; left: 50%; transform: translate(-50%, -50%) scale(0.6);
+    background: linear-gradient(180deg, #ffe066 0%, #f59e0b 100%); color: var(--ink);
+    font-size: clamp(1.7rem, 3vw, 3rem); font-weight: 900;
+    padding: 15px 36px; border-radius: 999px; border: 4px solid #fff;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.48); opacity: 0; pointer-events: none; z-index: 75;
+    transition: transform 0.36s var(--spring), opacity 0.28s;
+  }
+  .xp-toast.show { opacity: 1; transform: translate(-50%, -62%) scale(1.06); }
+</style>
 </head>
 <body>
-  <div class="a2d-shell">
-    <!-- TOP HUD -->
-    <header class="a2d-hud">
-      <div class="a2d-brand">
-        <div class="a2d-brand-badge">🔍</div>
-        <div class="a2d-title-wrap">
-          <h1>Detective Clue Spinner</h1>
-          <small id="cs-subtitle">Grade 3 · Mystery Wheel & Alibi</small>
-        </div>
+<div class="spotlights" aria-hidden="true">
+  <div class="beam beam-l"></div>
+  <div class="beam beam-c"></div>
+  <div class="beam beam-r"></div>
+</div>
+<div class="proscenium-lights" id="prosceniumLights" aria-hidden="true"></div>
+<canvas id="fxCanvas"></canvas>
+<div class="xp-toast" id="xpToast">+10 XP CLASS STORY!</div>
+
+<div class="stage">
+  <!-- ZONE 1: TOP GAME HUD -->
+  <header class="top-hud">
+    <div class="theatre-badge">
+      <img class="badge-art" src="../../season2/art/o_great_lantern.webp" alt="Lantern Theatre">
+      <div>
+        <div class="badge-title">Mystery Story Wheel · Lantern Theatre</div>
+        <div class="badge-sub" id="hudSub">Story 1 of 6 · Grade 3 Ancient Egypt</div>
       </div>
-
-      <div class="a2d-teams" id="cs-teams"></div>
-
-      <div class="a2d-controls">
-        <span class="a2d-round-pill" id="cs-clue-pill">Clues 0 / 3</span>
-        <button type="button" class="a2d-btn sm yellow" id="btn-grade">Grade 3</button>
-        <button type="button" class="a2d-btn sm lilac" id="btn-team-count">2 Teams</button>
-        <button type="button" class="a2d-btn sm white" id="btn-mute" title="Mute / Unmute">🔊</button>
-        <a href="../../index.html" class="a2d-btn sm pink a2d-hide-embed">🏠 Hub</a>
-      </div>
-    </header>
-
-    <!-- MAIN DETECTIVE STAGE -->
-    <main class="a2d-stage cs-stage">
-      <!-- LEFT: SPINNING MYSTERY WHEEL -->
-      <section class="cs-wheel-card">
-        <div class="cs-wheel-wrap">
-          <div class="cs-pointer"></div>
-          <canvas id="cs-wheel-canvas" width="360" height="360"></canvas>
-        </div>
-        <button type="button" class="a2d-btn lg pink" id="btn-spin">🎰 SPIN CLUE WHEEL!</button>
-      </section>
-
-      <!-- RIGHT: MAGNIFYING GLASS REVEAL & 3-SENTENCE ALIBI -->
-      <section class="cs-clue-card">
-        <div class="cs-reveal-top">
-          <div class="cs-lens locked" id="cs-lens">
-            <img id="cs-lens-img" src="../../exam-week/media/words/museum.webp" alt="Mystery Clue">
-          </div>
-          <div class="cs-q-box">
-            <div class="cs-q-tag" id="cs-q-tag">🔍 Step 1: Spin the Wheel!</div>
-            <div class="cs-q-text" id="cs-q-text">Tap SPIN to reveal a mystery picture clue!</div>
-          </div>
-          <button type="button" class="a2d-btn blue" id="btn-hear">🔊 Hear</button>
-        </div>
-
-        <div class="cs-answers" id="cs-answers"></div>
-
-        <div class="cs-alibi-board">
-          <div class="cs-alibi-head">
-            <span>🕵️ 3-Sentence Spoken Alibi</span>
-            <button type="button" class="a2d-btn sm green" id="btn-alibi" disabled>🎤 Speak Alibi (+30 XP!)</button>
-          </div>
-          <div class="cs-alibi-slots">
-            <div class="cs-slot" id="cs-slot-0">1. Clue #1 locked...</div>
-            <div class="cs-slot" id="cs-slot-1">2. Clue #2 locked...</div>
-            <div class="cs-slot" id="cs-slot-2">3. Clue #3 locked...</div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- BOTTOM CHORAL DOCK -->
-    <footer class="a2d-dock">
-      <div class="a2d-choral-text">
-        <span>🗣️</span>
-        <span id="cs-choral-words">Spin the wheel, solve 3 clues, then shout the full 3-sentence alibi!</span>
-      </div>
-      <span id="cs-hint" style="font-weight:900; color:var(--ink-soft);">Ready to spin!</span>
-    </footer>
-  </div>
-
-  <!-- VICTORY MODAL -->
-  <div class="a2d-victory" id="cs-victory">
-    <div class="a2d-victory-card">
-      <div style="font-size:3.4rem;">🏆🔍✨</div>
-      <h2 id="cs-win-title">Case Solved! Master Detectives!</h2>
-      <p style="font-size:1.1rem; font-weight:800; color:var(--ink-soft); margin:0;">You unlocked all 3 clues and spoke the complete alibi!</p>
-      <div class="a2d-victory-scores" id="cs-win-scores"></div>
-      <button type="button" class="a2d-btn lg pink" id="btn-play-again">🔄 New Mystery Case</button>
+      <button type="button" class="grade-pill" id="btnGrade" title="Switch Grade 3 / Grade 4">Grade 3</button>
     </div>
+
+    <div class="shields-row" id="shieldsRow"></div>
+
+    <div class="timer-box">
+      <div class="timer-top">
+        <div class="timer-num" id="timerNum" title="Tap to Start / Pause Timer">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>
+          <span id="timerText">45s</span>
+        </div>
+        <div class="mini-wave"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="timer-presets">
+        <button type="button" class="t-btn" data-sec="30">30s</button>
+        <button type="button" class="t-btn on" data-sec="45">45s</button>
+        <button type="button" class="t-btn" data-sec="60">60s</button>
+        <button type="button" class="t-btn" id="btnReset">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ZONE 2: MAIN PLAYABLE STAGE -->
+  <main class="theatre-main">
+    <!-- LEFT: 60FPS PHYSICS-EASED SPINNING 3D MYSTERY WHEEL -->
+    <section class="wheel-zone">
+      <div class="wheel-halo" id="wheelHalo"></div>
+      <div class="wheel-frame" id="wheelFrame" title="Tap wheel to spin!">
+        <div class="pointer-wrap" id="pointerWrap">
+          <svg class="pointer-svg" viewBox="0 0 60 72" fill="none">
+            <defs>
+              <linearGradient id="ptrGold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff4b8"/>
+                <stop offset="45%" stop-color="#ffd43b"/>
+                <stop offset="100%" stop-color="#b8740a"/>
+              </linearGradient>
+            </defs>
+            <circle cx="30" cy="14" r="11" fill="#7a0c3a" stroke="#fff4b8" stroke-width="3"/>
+            <path d="M12 18 L48 18 L30 68 Z" fill="url(#ptrGold)" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>
+            <circle cx="30" cy="14" r="5" fill="#ffe066"/>
+          </svg>
+        </div>
+        <canvas id="wheelCanvas" width="640" height="640"></canvas>
+      </div>
+      <div class="wheel-stand"></div>
+    </section>
+
+    <!-- RIGHT: 3 LIVING ILLUMINATED CRYSTAL STORY PEDESTALS -->
+    <section class="story-board">
+      <div class="board-head">
+        <div class="board-prompt" id="boardPrompt">Spin the Wheel, then speak your 3-Finger Mystery Story!</div>
+        <div class="story-tag-pill" id="storyTagPill">3-Finger Story</div>
+      </div>
+
+      <div class="pedestals-grid" id="pedestalsGrid">
+        <!-- Populated dynamically with 3 living crystal pedestals -->
+      </div>
+
+      <div class="voice-strip" id="voiceStrip">
+        <div class="mini-wave"><span></span><span></span><span></span><span></span><span></span></div>
+        <span id="voicePromptText">Speak your 3-Finger Story! 1) First... 2) Next... 3) Finally...</span>
+        <div class="mini-wave"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ZONE 3: BOTTOM ERGONOMIC DOCK -->
+  <footer class="bottom-dock">
+    <button type="button" class="btn3d btn-spin" id="btnSpin">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+      <span>SPIN THE WHEEL!</span>
+    </button>
+    <button type="button" class="btn3d btn-blue" id="btnHear">
+      <svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+      <span>Hear Story</span>
+    </button>
+    <button type="button" class="btn3d btn-amber" id="btnHint">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <span>Hint</span>
+    </button>
+    <button type="button" class="btn3d btn-green" id="btnXp">
+      <svg class="ic" viewBox="0 0 24 24"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.7 5.8 21 7 14 2 9.3 9 8.5 12 2"/></svg>
+      <span>+10 XP Class!</span>
+    </button>
+    <button type="button" class="btn3d btn-amber" id="btnNext">
+      <span>Next Story</span>
+      <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </footer>
+</div>
+
+<!-- DISCRETE CORNER TEACHER GUIDE -->
+<button type="button" class="corner-guide" id="btnGuide">
+  <svg class="ic" style="width:17px;height:17px" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+  <span>Guide</span>
+</button>
+
+<div class="guide-backdrop" id="guideModal">
+  <div class="guide-card">
+    <h3>Teacher Guide · Mystery Story Wheel</h3>
+    <ul>
+      <li><b>Spin the Mystery Wheel:</b> Tap <b>SPIN THE WHEEL!</b> (or tap the wheel directly) to spin with golden peg clicks and flip all 3 Story Pedestals!</li>
+      <li><b>3-Finger Speaking Flow:</b> Students hold up 3 fingers and speak 1 full sentence per crystal pedestal: <b>1. WHO?</b> → <b>2. WHERE?</b> → <b>3. WHAT HAPPENED?</b></li>
+      <li><b>Progressive Hint:</b> Tap <b>Hint</b> once for starter frames (<i>First… Next… Finally…</i>); tap again to reveal the full 3-sentence model!</li>
+      <li><b>Interactive Pedestals:</b> Tap any individual crystal card to hear its clue read aloud. Tap <b>+10 XP Class!</b> to celebrate and sync XP to the lesson scoreboard.</li>
+    </ul>
+    <button type="button" class="btn3d btn-blue" id="btnCloseGuide" style="width:100%;min-height:48px;">Close Guide</button>
   </div>
+</div>
 
-  <script src="arcade2d-core.js"></script>
-  <script>
-    (function () {
-      'use strict';
+<script>
+(function () {
+  'use strict';
 
-      const CASES = {
-        3: [
-          { label: 'WHERE?', img: 'museum.webp',  q: 'Where did the missing coin disappear?', answer: 'In the museum', choices: ['In the museum', 'In the winter', 'In the melody'], sentence: 'First, the coin vanished in the museum.' },
-          { label: 'WHO?',   img: 'captain.webp', q: 'Who saw the shiny footprint?', answer: 'The captain', choices: ['The captain', 'The basket', 'The harvest'], sentence: 'Next, the captain saw a shiny footprint.' },
-          { label: 'WHAT?',  img: 'coins.webp',   q: 'What was inside the secret basket?', answer: 'Gold coins', choices: ['Gold coins', 'Loud noise', 'Cold ice'], sentence: 'Finally, we found the gold coins in the basket!' },
-          { label: 'HOW?',   img: 'barter.webp',  q: 'How did the merchant pay for bread?', answer: 'With barter', choices: ['With barter', 'With snow', 'With sleep'], sentence: 'The merchant paid with fair barter.' },
-          { label: 'WHEN?',  img: 'festival.webp',q: 'When did the village celebrate?', answer: 'At the festival', choices: ['At the festival', 'In the desk', 'On the door'], sentence: 'Everyone cheered at the bright festival.' },
-          { label: 'CLUE!',  img: 'painting.webp',q: 'What hid the secret door?', answer: 'A painting', choices: ['A painting', 'A mountain', 'A coach'], sentence: 'A huge painting hid the secret door!' }
-        ],
-        4: [
-          { label: 'WHO?',   img: 'rabbit.webp',  q: 'Who ran past the garden gate?', answer: 'The white rabbit', choices: ['The white rabbit', 'The electric drum', 'The maths book'], sentence: 'First, the white rabbit ran past the gate.' },
-          { label: 'WHERE?', img: 'library.webp', q: 'Where did Alice find the key?', answer: 'In the library', choices: ['In the library', 'In the summer', 'In the ice'], sentence: 'Next, Alice found the golden key in the library.' },
-          { label: 'WHAT?',  img: 'mirror.webp',  q: 'What showed the secret message?', answer: 'The magic mirror', choices: ['The magic mirror', 'The noisy desk', 'The heavy basket'], sentence: 'Finally, the magic mirror revealed the secret message!' },
-          { label: 'CLUE!',  img: 'stole.webp',   q: 'What happened to the queen’s tarts?', answer: 'Someone stole them', choices: ['Someone stole them', 'Someone grew them', 'Someone sang them'], sentence: 'Someone stole the tarts before tea time!' },
-          { label: 'HOW?',   img: 'machine.webp', q: 'How did the inventor cross the river?', answer: 'By flying machine', choices: ['By flying machine', 'By sleepy nap', 'By quiet shelf'], sentence: 'The inventor crossed by flying machine.' },
-          { label: 'SOUND!', img: 'melody.webp',  q: 'What woke up the sleepy dormouse?', answer: 'A sweet melody', choices: ['A sweet melody', 'A cold winter', 'A wooden door'], sentence: 'A sweet melody woke up the dormouse!' }
-        ]
-      };
+  const params = new URLSearchParams(location.search);
+  let grade = (params.get('grade') || '3').replace(/^g/i, '') === '4' ? 4 : 3;
 
-      const SLICE_COLORS = ['#ff5fa2', '#4f9dff', '#ffb320', '#2fc58a', '#9b7bff', '#ff8a5b'];
-      const teams = Arcade2D.createTeamManager(document.getElementById('cs-teams'), 'clue-spinner');
+  // Build twinkling proscenium bulbs
+  const prosHost = document.getElementById('prosceniumLights');
+  for (let i = 0; i < 24; i++) {
+    const b = document.createElement('span');
+    b.className = 'p-bulb';
+    prosHost.appendChild(b);
+  }
 
-      const canvas = document.getElementById('cs-wheel-canvas');
-      const ctx = canvas.getContext('2d');
+  // Real 3D Storybook Art Paths (Zero Emojis!)
+  const S2 = '../../season2/art/';
+  const EW = '../../exam-week/media/words/';
 
-      let grade = Arcade2D.grade;
-      let angle = 0;
-      let spinning = false;
-      let currentClue = null;
-      let unlockedSentences = [];
+  const STORIES = {
+    3: [
+      {
+        title: 'The Missing Gold Coins',
+        sliceLabel: 'HOOT',
+        sliceImg: S2 + 'c_hoot.webp',
+        who:   { img: S2 + 'c_hoot.webp',      label: 'Hoot the Owl',          hint: 'First, Hoot the Owl...' },
+        where: { img: EW + 'museum.webp',      label: 'in the museum',         hint: 'Next, he went to the...' },
+        what:  { img: EW + 'coins.webp',       label: 'found the gold coins!', hint: 'Finally, he found...' },
+        model: 'First, Hoot the Owl flew out at night. Next, he went to the museum. Finally, he found the shiny gold coins!'
+      },
+      {
+        title: 'Captain Gull at the Market',
+        sliceLabel: 'GULL',
+        sliceImg: S2 + 'c_gull.webp',
+        who:   { img: S2 + 'c_gull.webp',      label: 'Captain Gull',           hint: 'First, Captain Gull...' },
+        where: { img: EW + 'market.webp',      label: 'at the busy market',     hint: 'Next, he walked to...' },
+        what:  { img: S2 + 'k_w1_crumbs_stairs.webp', label: 'saw crumbs on the stairs!', hint: 'Finally, he saw...' },
+        model: 'First, Captain Gull checked the harbor. Next, he walked to the busy market. Finally, he saw crumbs on the stairs!'
+      },
+      {
+        title: 'Fen Follows the Footprints',
+        sliceLabel: 'FEN',
+        sliceImg: S2 + 'c_fen.webp',
+        who:   { img: S2 + 'c_fen.webp',       label: 'Fen the Fox',            hint: 'First, Fen the Fox...' },
+        where: { img: S2 + 'o_market_stall.webp', label: 'by the lantern stall', hint: 'Next, she looked by...' },
+        what:  { img: S2 + 'k_w1_fox_prints.webp', label: 'spotted muddy prints!', hint: 'Finally, she spotted...' },
+        model: 'First, Fen the Fox grabbed her magnifying glass. Next, she looked by the lantern stall. Finally, she spotted muddy prints!'
+      },
+      {
+        title: 'Frosty and the Great Lantern',
+        sliceLabel: 'FROSTY',
+        sliceImg: S2 + 'c_frosty.webp',
+        who:   { img: S2 + 'c_frosty.webp',    label: 'Frosty',                 hint: 'First, Frosty...' },
+        where: { img: EW + 'festival.webp',    label: 'at the bright festival', hint: 'Next, he cheered at...' },
+        what:  { img: S2 + 'o_great_lantern.webp', label: 'lit the Great Lantern!', hint: 'Finally, he lit...' },
+        model: 'First, Frosty ran through the snow. Next, he arrived at the bright festival. Finally, he lit the Great Lantern!'
+      },
+      {
+        title: 'Bell and the Secret Painting',
+        sliceLabel: 'BELL',
+        sliceImg: S2 + 'c_bell.webp',
+        who:   { img: S2 + 'c_bell.webp',      label: 'Bell the Detective',     hint: 'First, Bell...' },
+        where: { img: EW + 'painting.webp',    label: 'behind the old painting', hint: 'Next, she checked behind...' },
+        what:  { img: S2 + 'k_w1_feather_stairs.webp', label: 'found a golden feather!', hint: 'Finally, she found...' },
+        model: 'First, Bell the Detective heard a strange sound. Next, she checked behind the old painting. Finally, she found a golden feather!'
+      },
+      {
+        title: 'The Mystery Box Surprise',
+        sliceLabel: 'LANTERN',
+        sliceImg: S2 + 'o_great_lantern.webp',
+        who:   { img: EW + 'captain.webp',     label: 'The Brave Captain',      hint: 'First, the captain...' },
+        where: { img: S2 + 'o_mystery_box.webp', label: 'inside the mystery box', hint: 'Next, he opened...' },
+        what:  { img: EW + 'time-capsule.webp', label: 'discovered a time capsule!', hint: 'Finally, he discovered...' },
+        model: 'First, the brave captain unlocked the door. Next, he looked inside the mystery box. Finally, he discovered a time capsule!'
+      }
+    ],
+    4: [
+      {
+        title: 'The White Rabbit in the Library',
+        sliceLabel: 'RABBIT',
+        sliceImg: EW + 'rabbit.webp',
+        who:   { img: EW + 'rabbit.webp',      label: 'The White Rabbit',       hint: 'First, the White Rabbit...' },
+        where: { img: EW + 'library.webp',     label: 'in the quiet library',   hint: 'Next, he hurried into...' },
+        what:  { img: EW + 'mirror.webp',      label: 'saw a magic mirror!',    hint: 'Finally, he saw...' },
+        model: 'First, the White Rabbit was late, so he ran fast. Next, he hurried into the quiet library. Finally, he saw a magic mirror!'
+      },
+      {
+        title: 'Fen and the Flying Machine',
+        sliceLabel: 'FEN',
+        sliceImg: S2 + 'c_fen.webp',
+        who:   { img: S2 + 'c_fen.webp',       label: 'Fen the Explorer',       hint: 'First, Fen...' },
+        where: { img: EW + 'machine.webp',     label: 'on a flying machine',    hint: 'Next, she climbed onto...' },
+        what:  { img: S2 + 'o_great_lantern.webp', label: 'rescued the Great Lantern!', hint: 'Finally, she rescued...' },
+        model: 'First, the fog was thick, but Fen stayed brave. Next, she flew on a flying machine. Finally, she rescued the Great Lantern!'
+      },
+      {
+        title: 'Hoot Hears a Sweet Melody',
+        sliceLabel: 'HOOT',
+        sliceImg: S2 + 'c_hoot.webp',
+        who:   { img: S2 + 'c_hoot.webp',      label: 'Hoot the Owl',           hint: 'First, Hoot...' },
+        where: { img: EW + 'melody.webp',      label: 'near the music hall',    hint: 'Next, he listened near...' },
+        what:  { img: S2 + 'k_w1_wool_door.webp', label: 'found wool on the door!', hint: 'Finally, he found...' },
+        model: 'First, it was dark, so Hoot listened carefully. Next, he flew near the music hall. Finally, he found wool on the door!'
+      },
+      {
+        title: 'Captain Gull Solves the Theft',
+        sliceLabel: 'GULL',
+        sliceImg: S2 + 'c_gull.webp',
+        who:   { img: S2 + 'c_gull.webp',      label: 'Captain Gull',           hint: 'First, Captain Gull...' },
+        where: { img: EW + 'market.webp',      label: 'at the Wonderland market', hint: 'Next, he searched...' },
+        what:  { img: EW + 'stole.webp',       label: 'caught who stole the tarts!', hint: 'Finally, he caught...' },
+        model: 'First, the tarts vanished, so Captain Gull searched fast. Next, he checked the Wonderland market. Finally, he caught who stole the tarts!'
+      },
+      {
+        title: 'Frosty and the Star Chair',
+        sliceLabel: 'FROSTY',
+        sliceImg: S2 + 'c_frosty.webp',
+        who:   { img: S2 + 'c_frosty.webp',    label: 'Frosty',                 hint: 'First, Frosty...' },
+        where: { img: S2 + 'o_star_chair.webp', label: 'on the Star Chair',     hint: 'Next, he sat on...' },
+        what:  { img: EW + 'coins.webp',       label: 'shared the treasure coins!', hint: 'Finally, he shared...' },
+        model: 'First, Frosty was shy, but he stood up proud. Next, he sat on the Star Chair. Finally, he shared the treasure coins!'
+      },
+      {
+        title: 'Bell and the Secret Basket',
+        sliceLabel: 'BELL',
+        sliceImg: S2 + 'c_bell.webp',
+        who:   { img: S2 + 'c_bell.webp',      label: 'Bell the Detective',     hint: 'First, Bell...' },
+        where: { img: EW + 'basket.webp',      label: 'under the picnic basket', hint: 'Next, she peeked under...' },
+        what:  { img: S2 + 'k_w1_fox_prints.webp', label: 'tracked the secret prints!', hint: 'Finally, she tracked...' },
+        model: 'First, the garden was quiet, so Bell looked closely. Next, she peeked under the picnic basket. Finally, she tracked the secret prints!'
+      }
+    ]
+  };
 
-      function drawWheel() {
-        const items = CASES[grade];
-        const cx = canvas.width / 2;
-        const cy = canvas.height / 2;
-        const r = 158;
-        const sliceArc = (Math.PI * 2) / items.length;
+  const SLICE_PALETTE = [
+    ['#ff75b5', '#c81d66'],
+    ['#5bb5ff', '#1b5ec2'],
+    ['#ffd447', '#d97706'],
+    ['#3dd99b', '#0d8a58'],
+    ['#a985ff', '#5b21b6'],
+    ['#ff9457', '#c2410c']
+  ];
 
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // State
+  let storyIdx = 0;
+  let hintLevel = 0; // 0 = off, 1 = starters, 2 = full model
+  let doneSet = new Set();
+  let wheelAngle = 0;
+  let spinning = false;
+  let bulbPhase = 0;
 
-        // Outer glossy rim
-        ctx.beginPath();
-        ctx.arc(cx, cy, r + 14, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.lineWidth = 6;
-        ctx.strokeStyle = '#ffb320';
-        ctx.stroke();
+  // Preload all wheel slice images
+  const imgCache = new Map();
+  function preloadAll() {
+    const urls = new Set([S2 + 'o_great_lantern.webp']);
+    [3, 4].forEach((gr) => {
+      STORIES[gr].forEach((s) => {
+        urls.add(s.sliceImg);
+        urls.add(s.who.img);
+        urls.add(s.where.img);
+        urls.add(s.what.img);
+      });
+    });
+    urls.forEach((src) => {
+      const im = new Image();
+      im.onload = () => drawWheel();
+      im.src = src;
+      imgCache.set(src, im);
+    });
+  }
 
-        items.forEach((item, i) => {
-          const start = angle + i * sliceArc - Math.PI / 2;
-          const end = start + sliceArc;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.arc(cx, cy, r, start, end);
-          ctx.closePath();
-          ctx.fillStyle = SLICE_COLORS[i % SLICE_COLORS.length];
-          ctx.fill();
-          ctx.lineWidth = 4;
-          ctx.strokeStyle = '#ffffff';
-          ctx.stroke();
+  // ===== POLYPHONIC WEB AUDIO ENGINE (NO RAW BEEPS!) =====
+  let actx = null;
+  function ensureAudio() {
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) actx = new AC();
+    }
+    if (actx && actx.state === 'suspended') actx.resume();
+  }
+  function tone(freq, dur, delay, type, vol) {
+    if (!actx) return;
+    const t = actx.currentTime + (delay || 0);
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = type || 'triangle';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol || 0.14, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function sfxPegTick(pitchBoost) {
+    ensureAudio();
+    const f = 680 + (pitchBoost || 0) * 140;
+    tone(f, 0.045, 0, 'triangle', 0.13);
+    tone(f * 1.5, 0.03, 0.004, 'sine', 0.06);
+  }
+  function sfxPop() {
+    ensureAudio();
+    tone(523.25, 0.11, 0, 'sine', 0.13);
+    tone(659.25, 0.12, 0.03, 'triangle', 0.09);
+  }
+  function sfxFlip(idx) {
+    ensureAudio();
+    const notes = [523.25, 659.25, 783.99];
+    const f = notes[idx % notes.length];
+    tone(f, 0.22, 0, 'triangle', 0.15);
+    tone(f * 1.5, 0.18, 0.03, 'sine', 0.08);
+  }
+  function sfxWin() {
+    ensureAudio();
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      tone(f, 0.42, i * 0.085, 'triangle', 0.16);
+      tone(f * 0.5, 0.36, i * 0.085, 'sine', 0.08);
+    });
+  }
+  function speak(txt) {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'en-US'; u.rate = 0.88; u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
 
-          // Slice text
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(start + sliceArc / 2);
-          ctx.textAlign = 'right';
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '900 20px Nunito, sans-serif';
-          ctx.shadowColor = 'rgba(43,29,64,0.35)';
-          ctx.shadowBlur = 4;
-          ctx.fillText(item.label, r - 20, 7);
-          ctx.restore();
-        });
+  // ===== AMBIENT THEATRE SPARKLES + CELEBRATION CONFETTI CANVAS =====
+  const fxCanvas = document.getElementById('fxCanvas');
+  const fctx = fxCanvas.getContext('2d');
+  let confetti = [];
+  let motes = [];
 
-        // Center hub
-        ctx.beginPath();
-        ctx.arc(cx, cy, 34, 0, Math.PI * 2);
-        ctx.fillStyle = '#fff8ec';
-        ctx.fill();
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = '#2b1d40';
-        ctx.stroke();
-        ctx.fillStyle = '#2b1d40';
-        ctx.font = '900 24px Nunito, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('🔍', cx, cy + 1);
+  function resizeFx() {
+    fxCanvas.width = innerWidth;
+    fxCanvas.height = innerHeight;
+    motes = [];
+    for (let i = 0; i < 34; i++) {
+      motes.push({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        r: 1.5 + Math.random() * 2.8,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: -0.25 - Math.random() * 0.45,
+        a: Math.random() * Math.PI * 2,
+        c: i % 3 === 0 ? '#ffe066' : (i % 3 === 1 ? '#ff9ecd' : '#ffffff')
+      });
+    }
+  }
+  addEventListener('resize', resizeFx);
+  resizeFx();
+
+  function burstConfetti(cx, cy, count) {
+    const cols = ['#ffd43b', '#ff5fa2', '#4f9dff', '#2fc58a', '#ffffff', '#c084fc'];
+    for (let i = 0; i < (count || 75); i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 4 + Math.random() * 12;
+      confetti.push({
+        x: cx, y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 4,
+        s: 6 + Math.random() * 7,
+        r: Math.random() * 6,
+        vr: (Math.random() - 0.5) * 0.28,
+        c: cols[i % cols.length],
+        l: 1
+      });
+    }
+  }
+
+  function animFx() {
+    fctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+    // Ambient drifting theatre gold dust
+    for (let i = 0; i < motes.length; i++) {
+      const m = motes[i];
+      m.x += m.vx; m.y += m.vy; m.a += 0.03;
+      if (m.y < -10) { m.y = fxCanvas.height + 10; m.x = Math.random() * fxCanvas.width; }
+      if (m.x < -10) m.x = fxCanvas.width + 10;
+      if (m.x > fxCanvas.width + 10) m.x = -10;
+      const alpha = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(m.a));
+      fctx.save();
+      fctx.globalAlpha = alpha;
+      fctx.fillStyle = m.c;
+      fctx.shadowColor = m.c;
+      fctx.shadowBlur = 8;
+      fctx.beginPath();
+      fctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      fctx.fill();
+      fctx.restore();
+    }
+
+    // Celebration confetti
+    for (let i = confetti.length - 1; i >= 0; i--) {
+      const p = confetti[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.26; p.r += p.vr; p.l -= 0.014;
+      if (p.l <= 0) { confetti.splice(i, 1); continue; }
+      fctx.save();
+      fctx.globalAlpha = p.l;
+      fctx.translate(p.x, p.y);
+      fctx.rotate(p.r);
+      fctx.fillStyle = p.c;
+      fctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.62);
+      fctx.restore();
+    }
+
+    bulbPhase += spinning ? 0.22 : 0.035;
+    if (!spinning) drawWheel();
+    requestAnimationFrame(animFx);
+  }
+
+  // ===== 3D SPINNING MYSTERY WHEEL CANVAS =====
+  const wCanvas = document.getElementById('wheelCanvas');
+  const wctx = wCanvas.getContext('2d');
+  const pointerWrap = document.getElementById('pointerWrap');
+  const wheelHalo = document.getElementById('wheelHalo');
+  const wheelFrame = document.getElementById('wheelFrame');
+
+  function kickPointer() {
+    pointerWrap.classList.add('kick');
+    clearTimeout(pointerWrap._t);
+    pointerWrap._t = setTimeout(() => pointerWrap.classList.remove('kick'), 85);
+  }
+
+  function drawWheel() {
+    const items = STORIES[grade];
+    const W = wCanvas.width, H = wCanvas.height;
+    const cx = W / 2, cy = H / 2;
+    const outerR = 294;
+    const rimR = 264;
+    const sliceArc = (Math.PI * 2) / items.length;
+
+    wctx.clearRect(0, 0, W, H);
+
+    // Outer Carved Wood & Brushed Gold Rim
+    const rimGrad = wctx.createRadialGradient(cx - 50, cy - 50, rimR - 10, cx, cy, outerR);
+    rimGrad.addColorStop(0, '#ffe896');
+    rimGrad.addColorStop(0.45, '#d69628');
+    rimGrad.addColorStop(0.82, '#7d460c');
+    rimGrad.addColorStop(1, '#4a2405');
+    wctx.beginPath();
+    wctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+    wctx.fillStyle = rimGrad;
+    wctx.fill();
+    wctx.lineWidth = 5;
+    wctx.strokeStyle = '#fff3c4';
+    wctx.stroke();
+
+    // Draw 6 Jewel-Toned Wedges with REAL 3D Art Portraits
+    items.forEach((item, i) => {
+      const start = wheelAngle + i * sliceArc - Math.PI / 2;
+      const end = start + sliceArc;
+      const mid = start + sliceArc / 2;
+      const pal = SLICE_PALETTE[i % SLICE_PALETTE.length];
+
+      const gGrad = wctx.createRadialGradient(cx, cy, 36, cx, cy, rimR);
+      gGrad.addColorStop(0, pal[0]);
+      gGrad.addColorStop(1, pal[1]);
+
+      wctx.beginPath();
+      wctx.moveTo(cx, cy);
+      wctx.arc(cx, cy, rimR, start, end);
+      wctx.closePath();
+      wctx.fillStyle = gGrad;
+      wctx.fill();
+      wctx.lineWidth = 4;
+      wctx.strokeStyle = 'rgba(255, 248, 220, 0.85)';
+      wctx.stroke();
+
+      // Portrait Medallion on Wedge
+      wctx.save();
+      wctx.translate(cx, cy);
+      wctx.rotate(mid);
+
+      // Medallion glowing backing circle
+      const medDist = 166;
+      const medR = 54;
+      wctx.beginPath();
+      wctx.arc(medDist, 0, medR, 0, Math.PI * 2);
+      wctx.fillStyle = 'rgba(255, 252, 244, 0.94)';
+      wctx.fill();
+      wctx.lineWidth = 4;
+      wctx.strokeStyle = '#ffe066';
+      wctx.stroke();
+
+      // Clip & Draw Real 3D Portrait inside Medallion
+      const im = imgCache.get(item.sliceImg);
+      if (im && im.complete && im.naturalWidth > 0) {
+        wctx.save();
+        wctx.beginPath();
+        wctx.arc(medDist, 0, medR - 3, 0, Math.PI * 2);
+        wctx.clip();
+        wctx.translate(medDist, 0);
+        wctx.rotate(Math.PI / 2);
+        const s = (medR - 4) * 1.92;
+        wctx.drawImage(im, -s / 2, -s / 2, s, s);
+        wctx.restore();
       }
 
-      function spinWheel() {
-        if (spinning || unlockedSentences.length >= 3) return;
-        spinning = true;
-        document.getElementById('btn-spin').disabled = true;
-        document.getElementById('cs-lens').classList.add('locked');
-        document.getElementById('cs-answers').innerHTML =
-          '<div class="cs-idle-steps">' +
-            '<div class="cs-step-card"><span class="cs-step-icon">🎰</span><span>1. Spin the Mystery Wheel</span></div>' +
-            '<div class="cs-step-card"><span class="cs-step-icon">🔍</span><span>2. Solve the Picture Clue</span></div>' +
-            '<div class="cs-step-card"><span class="cs-step-icon">🎤</span><span>3. Shout 3-Sentence Alibi!</span></div>' +
-          '</div>';
-        document.getElementById('cs-q-tag').textContent = '🎰 Spinning...';
-        document.getElementById('cs-q-text').textContent = 'Which mystery clue will appear?';
+      // Wedge Label near rim
+      wctx.fillStyle = '#ffffff';
+      wctx.font = '900 18px Nunito, sans-serif';
+      wctx.textAlign = 'center';
+      wctx.textBaseline = 'middle';
+      wctx.shadowColor = 'rgba(25, 10, 42, 0.75)';
+      wctx.shadowBlur = 5;
+      wctx.save();
+      wctx.translate(237, 0);
+      wctx.rotate(Math.PI / 2);
+      wctx.fillText(item.sliceLabel, 0, 0);
+      wctx.restore();
 
-        const items = CASES[grade];
-        const targetIdx = Math.floor(Math.random() * items.length);
-        const sliceArc = (Math.PI * 2) / items.length;
-        const extraSpins = 4 + Math.floor(Math.random() * 2);
-        // Align chosen slice to top pointer (-PI/2)
-        const targetAngle = extraSpins * Math.PI * 2 + (items.length - targetIdx - 0.5) * sliceArc;
-        const startAngle = angle;
-        const delta = targetAngle - (startAngle % (Math.PI * 2));
-        const duration = 2100;
-        const t0 = performance.now();
-        let lastSlice = -1;
+      wctx.restore();
+    });
 
-        function animate(now) {
-          const p = Math.min(1, (now - t0) / duration);
-          const eased = 1 - Math.pow(1 - p, 3.4);
-          angle = startAngle + delta * eased;
-          drawWheel();
+    // 18 Chasing Marquee Bulbs & Golden Pegs on Rim
+    const pegCount = 18;
+    for (let p = 0; p < pegCount; p++) {
+      const a = wheelAngle + (p * Math.PI * 2) / pegCount;
+      const px = cx + Math.cos(a) * (outerR - 14);
+      const py = cy + Math.sin(a) * (outerR - 14);
+      const lit = Math.sin(bulbPhase + p * 0.9) > 0;
+      wctx.beginPath();
+      wctx.arc(px, py, lit ? 7 : 5.5, 0, Math.PI * 2);
+      wctx.fillStyle = lit ? '#fff9c4' : '#b8740a';
+      wctx.shadowColor = lit ? '#ffd43b' : 'transparent';
+      wctx.shadowBlur = lit ? 14 : 0;
+      wctx.fill();
+      wctx.shadowBlur = 0;
+      wctx.lineWidth = 2;
+      wctx.strokeStyle = '#5c3206';
+      wctx.stroke();
+    }
 
-          const currentSlice = Math.floor(((angle % (Math.PI * 2)) + Math.PI * 2) / sliceArc) % items.length;
-          if (currentSlice !== lastSlice) {
-            lastSlice = currentSlice;
-            Arcade2D.Audio.playSpinTick();
-          }
+    // Center Ornate Gold Hub with Great Lantern 3D Art
+    const hubGrad = wctx.createRadialGradient(cx - 12, cy - 12, 8, cx, cy, 56);
+    hubGrad.addColorStop(0, '#fff7cc');
+    hubGrad.addColorStop(0.55, '#f5b938');
+    hubGrad.addColorStop(1, '#92400e');
+    wctx.beginPath();
+    wctx.arc(cx, cy, 54, 0, Math.PI * 2);
+    wctx.fillStyle = hubGrad;
+    wctx.fill();
+    wctx.lineWidth = 5;
+    wctx.strokeStyle = '#ffffff';
+    wctx.stroke();
 
-          if (p < 1) {
-            requestAnimationFrame(animate);
-          } else {
-            spinning = false;
-            revealClue(items[targetIdx]);
-          }
+    const hubImg = imgCache.get(S2 + 'o_great_lantern.webp');
+    if (hubImg && hubImg.complete && hubImg.naturalWidth > 0) {
+      wctx.drawImage(hubImg, cx - 34, cy - 34, 68, 68);
+    }
+  }
+
+  // ===== STORY PEDESTALS RENDERER =====
+  function renderShields() {
+    const list = STORIES[grade];
+    const row = document.getElementById('shieldsRow');
+    row.innerHTML = list.map((_, i) => {
+      const cls = i === storyIdx ? 'active' : (doneSet.has(grade + ':' + i) ? 'done' : '');
+      return `<div class="shield ${cls}" data-i="${i}">#${i + 1}</div>`;
+    }).join('');
+    row.querySelectorAll('.shield').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (spinning) return;
+        ensureAudio(); sfxPop();
+        loadStory(+el.dataset.i, true);
+      });
+    });
+  }
+
+  function loadStory(idx, animateFlip) {
+    const list = STORIES[grade];
+    storyIdx = (idx + list.length) % list.length;
+    hintLevel = 0;
+    const s = list[storyIdx];
+
+    document.getElementById('hudSub').textContent =
+      `Story ${storyIdx + 1} of ${list.length} · ${grade === 4 ? 'Grade 4 Wonderland' : 'Grade 3 Ancient Egypt'}`;
+    document.getElementById('btnGrade').textContent = 'Grade ' + grade;
+    document.getElementById('storyTagPill').textContent = s.title;
+    document.getElementById('boardPrompt').textContent =
+      'Speak your 3-Finger Story: 1. WHO? · 2. WHERE? · 3. WHAT HAPPENED?';
+    document.getElementById('voiceStrip').classList.remove('ready-glow');
+    document.getElementById('voicePromptText').textContent =
+      'Speak your 3-Finger Story! Hold up 3 fingers and say 3 full sentences!';
+
+    renderShields();
+    renderPedestals(animateFlip);
+  }
+
+  function renderPedestals(animateFlip) {
+    const s = STORIES[grade][storyIdx];
+    const grid = document.getElementById('pedestalsGrid');
+    const cols = [
+      { cat: '1. WHO?',           catCls: 'cat-who',   cardCls: 'card-blue',  pedCls: 'ped-blue',  data: s.who },
+      { cat: '2. WHERE?',         catCls: 'cat-where', cardCls: 'card-green', pedCls: 'ped-green', data: s.where },
+      { cat: '3. WHAT HAPPENED?', catCls: 'cat-what',  cardCls: 'card-pink',  pedCls: 'ped-pink',  data: s.what }
+    ];
+
+    grid.innerHTML = cols.map((c, idx) => `
+      <div class="ped-col" data-pidx="${idx}">
+        <div class="shockwave" id="shock-${idx}"></div>
+        <div class="ped-cat ${c.catCls}">${c.cat}</div>
+        <div class="crystal-card ${c.cardCls}" id="card-${idx}">
+          <div class="card-art-stage">
+            <div class="art-glow-disc"></div>
+            <img src="${c.data.img}" alt="${c.data.label}">
+          </div>
+          <div class="card-label">${c.data.label}</div>
+          ${hintLevel >= 1 ? `<div class="card-hint-tag">${c.data.hint}</div>` : ''}
+        </div>
+        <div class="pedestal-disc ${c.pedCls}"></div>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('.ped-col').forEach((col) => {
+      col.addEventListener('click', () => {
+        ensureAudio();
+        const i = +col.dataset.pidx;
+        sfxFlip(i);
+        const card = document.getElementById('card-' + i);
+        const shock = document.getElementById('shock-' + i);
+        if (card) {
+          card.classList.remove('flip-pop');
+          void card.offsetWidth;
+          card.classList.add('flip-pop');
         }
-        requestAnimationFrame(animate);
-      }
-
-      function revealClue(clue) {
-        currentClue = clue;
-        const lens = document.getElementById('cs-lens');
-        document.getElementById('cs-lens-img').src = '../../exam-week/media/words/' + clue.img;
-        lens.classList.remove('locked');
-        lens.classList.add('a2d-pop');
-        setTimeout(() => lens.classList.remove('a2d-pop'), 320);
-
-        const activeTeam = teams.teams[teams.state.activeIdx];
-        document.getElementById('cs-q-tag').textContent = '🔍 ' + clue.label + ' · ' + activeTeam.name + ' Team';
-        document.getElementById('cs-q-text').textContent = clue.q;
-        document.getElementById('cs-hint').textContent = 'Tap the right detective answer!';
-        Arcade2D.Audio.playPop();
-        Arcade2D.Audio.speak(clue.q);
-
-        const ansEl = document.getElementById('cs-answers');
-        ansEl.innerHTML = '';
-        const shuffled = clue.choices.slice().sort(() => Math.random() - 0.5);
-        shuffled.forEach((choice) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'cs-ans-btn';
-          btn.textContent = choice;
-          btn.addEventListener('pointerdown', () => checkAnswer(btn, choice, clue));
-          ansEl.appendChild(btn);
-        });
-      }
-
-      function checkAnswer(btn, choice, clue) {
-        if (!currentClue) return;
-        const r = btn.getBoundingClientRect();
-        const cx = r.left + r.width / 2;
-        const cy = r.top + r.height / 2;
-
-        if (choice === clue.answer) {
-          currentClue = null;
-          btn.classList.add('correct', 'a2d-pop');
-          document.querySelectorAll('.cs-ans-btn').forEach(b => (b.disabled = true));
-
-          Arcade2D.Audio.playCorrect(unlockedSentences.length + 1);
-          Arcade2D.FX.burst(cx, cy, 32);
-          teams.award(15, cx, cy - 16);
-
-          const slotIdx = unlockedSentences.length;
-          unlockedSentences.push(clue.sentence);
-          const slot = document.getElementById('cs-slot-' + slotIdx);
-          if (slot) {
-            slot.textContent = (slotIdx + 1) + '. ' + clue.sentence;
-            slot.classList.add('done', 'a2d-pop');
-          }
-          document.getElementById('cs-clue-pill').textContent = 'Clues ' + unlockedSentences.length + ' / 3';
-          Arcade2D.renderChoral(document.getElementById('cs-choral-words'), clue.sentence);
-          Arcade2D.Audio.speak(clue.sentence);
-
-          if (unlockedSentences.length >= 3) {
-            document.getElementById('btn-spin').disabled = true;
-            document.getElementById('btn-alibi').disabled = false;
-            document.getElementById('cs-hint').textContent = '🎤 All 3 clues ready! Speak the full alibi!';
-          } else {
-            teams.nextTurn();
-            document.getElementById('btn-spin').disabled = false;
-            document.getElementById('cs-hint').textContent = '✨ Clue saved! Spin again!';
-          }
-        } else {
-          Arcade2D.Audio.playSoftFail();
-          btn.classList.remove('a2d-wobble');
-          void btn.offsetWidth;
-          btn.classList.add('a2d-wobble', 'dimmed');
-          document.getElementById('cs-hint').textContent = '💛 Look closely at the magnifying glass picture!';
+        if (shock) {
+          shock.classList.remove('burst');
+          void shock.offsetWidth;
+          shock.classList.add('burst');
         }
-      }
+        speak(cols[i].data.label);
+      });
+    });
 
-      document.getElementById('btn-alibi').addEventListener('pointerdown', (e) => {
-        const fullAlibi = unlockedSentences.join(' ');
-        Arcade2D.Audio.playFanfare();
-        Arcade2D.Audio.speak(fullAlibi);
-        Arcade2D.renderChoral(document.getElementById('cs-choral-words'), fullAlibi);
-        const r = e.currentTarget.getBoundingClientRect();
-        teams.award(30, r.left + r.width / 2, r.top - 20);
-        Arcade2D.FX.burst(window.innerWidth * 0.35, window.innerHeight * 0.4, 42);
-        Arcade2D.FX.burst(window.innerWidth * 0.65, window.innerHeight * 0.4, 42);
-
+    if (animateFlip) {
+      cols.forEach((_, i) => {
         setTimeout(() => {
-          const leader = teams.getLeader();
-          document.getElementById('cs-win-title').textContent = leader.team.name + ' Solved the Mystery!';
-          const wrap = document.getElementById('cs-win-scores');
-          wrap.innerHTML = '';
-          for (let i = 0; i < teams.state.count; i++) {
-            const t = teams.teams[i];
-            const card = document.createElement('div');
-            card.className = 'a2d-team-pill';
-            card.style.setProperty('--tc', t.color);
-            card.style.setProperty('--tcd', t.dark);
-            card.innerHTML =
-              '<img class="a2d-team-avatar" src="' + t.avatar + '" alt="' + t.name + '">' +
-              '<span class="a2d-team-name">' + t.name + '</span>' +
-              '<span class="a2d-team-score">' + teams.state.scores[i] + ' XP</span>';
-            wrap.appendChild(card);
-          }
-          document.getElementById('cs-victory').classList.add('open');
-        }, 700);
+          const card = document.getElementById('card-' + i);
+          const shock = document.getElementById('shock-' + i);
+          if (card) card.classList.add('flip-pop');
+          if (shock) shock.classList.add('burst');
+          sfxFlip(i);
+        }, i * 170);
       });
+    }
+  }
 
-      function resetCase() {
-        document.getElementById('btn-grade').textContent = 'Grade ' + grade;
-        document.getElementById('cs-subtitle').textContent =
-          (grade === 3 ? 'Grade 3 · Ancient Mystery Wheel' : 'Grade 4 · Wonderland Detective Wheel');
-        unlockedSentences = [];
-        currentClue = null;
-        spinning = false;
-        teams.reset();
-        document.getElementById('cs-victory').classList.remove('open');
-        document.getElementById('cs-clue-pill').textContent = 'Clues 0 / 3';
-        document.getElementById('btn-spin').disabled = false;
-        document.getElementById('btn-alibi').disabled = true;
-        document.getElementById('cs-lens').classList.add('locked');
-        document.getElementById('cs-answers').innerHTML =
-          '<div class="cs-idle-steps">' +
-            '<div class="cs-step-card"><span class="cs-step-icon">🎰</span><span>1. Spin the Mystery Wheel</span></div>' +
-            '<div class="cs-step-card"><span class="cs-step-icon">🔍</span><span>2. Solve the Picture Clue</span></div>' +
-            '<div class="cs-step-card"><span class="cs-step-icon">🎤</span><span>3. Shout 3-Sentence Alibi!</span></div>' +
-          '</div>';
-        document.getElementById('cs-q-tag').textContent = '🔍 Step 1: Spin the Wheel!';
-        document.getElementById('cs-q-text').textContent = 'Tap SPIN to reveal a mystery picture clue!';
-        document.getElementById('cs-choral-words').textContent = 'Spin the wheel, solve 3 clues, then shout the full 3-sentence alibi!';
-        for (let i = 0; i < 3; i++) {
-          const s = document.getElementById('cs-slot-' + i);
-          s.className = 'cs-slot';
-          s.textContent = (i + 1) + '. Clue #' + (i + 1) + ' locked...';
-        }
-        drawWheel();
+  // ===== SPIN PHYSICS ENGINE (60FPS CUBIC-OUT + PEG TICKS) =====
+  function spinWheel() {
+    if (spinning) return;
+    ensureAudio();
+    spinning = true;
+    document.getElementById('btnSpin').disabled = true;
+    wheelFrame.classList.add('is-spinning');
+    document.getElementById('boardPrompt').textContent = 'Spinning the Mystery Story Wheel...';
+
+    const items = STORIES[grade];
+    // Pick a different story than current so every spin feels fresh
+    let targetIdx = Math.floor(Math.random() * items.length);
+    if (targetIdx === storyIdx) targetIdx = (targetIdx + 1) % items.length;
+
+    const sliceArc = (Math.PI * 2) / items.length;
+    const extraSpins = 4 + Math.floor(Math.random() * 2);
+    const targetMod = ((items.length - targetIdx - 0.5) * sliceArc + Math.PI * 2) % (Math.PI * 2);
+    const curMod = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    let delta = targetMod - curMod;
+    if (delta < 0) delta += Math.PI * 2;
+    delta += extraSpins * Math.PI * 2;
+
+    const startAngle = wheelAngle;
+    const duration = 2300;
+    const t0 = performance.now();
+    let lastPeg = -1;
+    const pegArc = (Math.PI * 2) / 18;
+
+    function step(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - p, 3.6);
+      wheelAngle = startAngle + delta * eased;
+      drawWheel();
+
+      const curPeg = Math.floor(((wheelAngle % (Math.PI * 2)) + Math.PI * 2) / pegArc);
+      if (curPeg !== lastPeg) {
+        lastPeg = curPeg;
+        kickPointer();
+        sfxPegTick(1 - p);
       }
 
-      document.getElementById('btn-spin').addEventListener('pointerdown', spinWheel);
-      document.getElementById('btn-hear').addEventListener('pointerdown', () => {
-        if (currentClue) Arcade2D.Audio.speak(currentClue.q);
-        else Arcade2D.Audio.speak('Spin the clue wheel!');
-      });
-      document.getElementById('btn-play-again').addEventListener('pointerdown', resetCase);
-      document.getElementById('btn-grade').addEventListener('pointerdown', () => {
-        grade = grade === 3 ? 4 : 3;
-        Arcade2D.Audio.playPop();
-        resetCase();
-      });
-      document.getElementById('btn-team-count').addEventListener('pointerdown', () => {
-        const c = teams.toggleCount();
-        document.getElementById('btn-team-count').textContent = c + ' Teams';
-      });
-      document.getElementById('btn-mute').addEventListener('pointerdown', (e) => {
-        Arcade2D.Audio.muted = !Arcade2D.Audio.muted;
-        e.currentTarget.textContent = Arcade2D.Audio.muted ? '🔇' : '🔊';
-      });
+      if (p < 1) {
+        requestAnimationFrame(step);
+      } else {
+        spinning = false;
+        document.getElementById('btnSpin').disabled = false;
+        wheelFrame.classList.remove('is-spinning');
+        wheelHalo.classList.add('flash');
+        setTimeout(() => wheelHalo.classList.remove('flash'), 650);
 
-      resetCase();
-    })();
-  </script>
+        doneSet.add(grade + ':' + targetIdx);
+        loadStory(targetIdx, true);
+        burstConfetti(innerWidth * 0.65, innerHeight * 0.45, 70);
+        setTimeout(() => {
+          sfxWin();
+          const st = STORIES[grade][targetIdx];
+          document.getElementById('voiceStrip').classList.add('ready-glow');
+          document.getElementById('voicePromptText').textContent =
+            `Speak your 3-Finger Story: ${st.who.label} · ${st.where.label} · ${st.what.label}`;
+        }, 420);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  // ===== TIMER =====
+  let tTotal = 45, tLeft = 45, tId = null;
+  const tNum = document.getElementById('timerNum');
+  const tText = document.getElementById('timerText');
+  function drawTimer() {
+    tText.textContent = tLeft + 's';
+    tNum.classList.toggle('urgent', tLeft <= 5 && tLeft > 0);
+  }
+  function stopTimer() { if (tId) { clearInterval(tId); tId = null; } }
+  function toggleTimer() {
+    if (tId) { stopTimer(); return; }
+    if (tLeft <= 0) tLeft = tTotal;
+    tId = setInterval(() => {
+      tLeft--;
+      drawTimer();
+      if (tLeft > 0 && tLeft <= 5) sfxPegTick(0.8);
+      if (tLeft <= 0) { stopTimer(); sfxWin(); }
+    }, 1000);
+  }
+  tNum.addEventListener('click', () => { ensureAudio(); toggleTimer(); });
+  document.querySelectorAll('.t-btn[data-sec]').forEach((b) => {
+    b.addEventListener('click', () => {
+      stopTimer();
+      tTotal = +b.dataset.sec; tLeft = tTotal;
+      document.querySelectorAll('.t-btn[data-sec]').forEach((x) => x.classList.toggle('on', x === b));
+      drawTimer();
+    });
+  });
+  document.getElementById('btnReset').addEventListener('click', () => {
+    stopTimer(); tLeft = tTotal; drawTimer();
+  });
+
+  // ===== BUTTON CONTROLS =====
+  document.getElementById('btnSpin').addEventListener('click', spinWheel);
+  wheelFrame.addEventListener('click', spinWheel);
+
+  document.getElementById('btnHear').addEventListener('click', () => {
+    ensureAudio(); sfxPop();
+    const s = STORIES[grade][storyIdx];
+    speak(s.model);
+  });
+
+  document.getElementById('btnHint').addEventListener('click', () => {
+    ensureAudio(); sfxPop();
+    hintLevel = (hintLevel + 1) % 3;
+    const s = STORIES[grade][storyIdx];
+    renderPedestals(false);
+    const strip = document.getElementById('voiceStrip');
+    const txt = document.getElementById('voicePromptText');
+    if (hintLevel === 1) {
+      strip.classList.remove('ready-glow');
+      txt.textContent = `Starter Frame: "${s.who.hint}" · "${s.where.hint}" · "${s.what.hint}"`;
+    } else if (hintLevel === 2) {
+      strip.classList.add('ready-glow');
+      txt.textContent = `"${s.model}"`;
+      speak(s.model);
+    } else {
+      strip.classList.remove('ready-glow');
+      txt.textContent = 'Speak your 3-Finger Story! Hold up 3 fingers and say 3 full sentences!';
+    }
+  });
+
+  document.getElementById('btnXp').addEventListener('click', () => {
+    ensureAudio(); sfxWin();
+    burstConfetti(innerWidth * 0.5, innerHeight * 0.5, 95);
+    doneSet.add(grade + ':' + storyIdx);
+    renderShields();
+    const toast = document.getElementById('xpToast');
+    toast.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toast.classList.remove('show'), 1550);
+    // Sync XP with parent lesson if embedded
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'eaa:award-xp', xp: 10, amount: 10, source: 'clue-spinner' }, '*');
+      }
+    } catch (_) {}
+  });
+
+  document.getElementById('btnNext').addEventListener('click', () => {
+    if (spinning) return;
+    ensureAudio(); sfxPop();
+    loadStory(storyIdx + 1, true);
+  });
+
+  document.getElementById('btnGrade').addEventListener('click', () => {
+    if (spinning) return;
+    ensureAudio(); sfxPop();
+    grade = grade === 3 ? 4 : 3;
+    loadStory(0, true);
+    drawWheel();
+  });
+
+  // Guide Popover
+  const gMod = document.getElementById('guideModal');
+  document.getElementById('btnGuide').addEventListener('click', () => gMod.classList.add('open'));
+  document.getElementById('btnCloseGuide').addEventListener('click', () => gMod.classList.remove('open'));
+  gMod.addEventListener('click', (e) => { if (e.target === gMod) gMod.classList.remove('open'); });
+
+  // Init
+  preloadAll();
+  drawTimer();
+  loadStory(0, false);
+  drawWheel();
+  requestAnimationFrame(animFx);
+})();
+</script>
 </body>
 </html>

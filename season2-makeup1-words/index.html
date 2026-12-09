@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Make-Up Mission 1 · 🔦 Lantern Treasure Vault · Season 2</title>
   <link rel="icon" href="../favicon.ico">
-  <link rel="stylesheet" href="css/lesson.css?v=20261209vault">
+  <link rel="stylesheet" href="css/lesson.css?v=20261209studio1">
 </head>
 <body class="storybook-mode theme-vault">
   <!-- Bright Sunlit Desert & Wonder Vault Backdrop -->
@@ -113,8 +113,23 @@
     </div>
   </div>
 
-  <script src="js/audio.js?v=20261209vault"></script>
-  <script src="js/data.js?v=20261209vault"></script>
-  <script src="js/app.js?v=20261209vault"></script>
+  <!-- Click-Only YouTube Song Video Modal (Zero Autoplay!) -->
+  <div class="video-modal-backdrop" id="yt-modal-backdrop" aria-hidden="true">
+    <div class="video-modal-card" role="dialog" aria-modal="true" aria-labelledby="yt-modal-title">
+      <div class="video-modal-head">
+        <h3 id="yt-modal-title">YouTube Song Video</h3>
+        <button type="button" class="ui-btn ui-btn-coral ui-btn-sm" id="close-yt-modal">Close Video</button>
+      </div>
+      <div class="video-modal-body" id="yt-modal-body"></div>
+      <div class="yt-fallback-row">
+        <span>Video blocked on school Wi-Fi? Open it directly on YouTube:</span>
+        <a class="ui-btn ui-btn-blue ui-btn-sm" id="yt-direct-link" href="https://www.youtube.com/watch?v=I8V0Y5GAcY8" target="_blank" rel="noopener">Open on YouTube</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js?v=20261209studio1"></script>
+  <script src="js/data.js?v=20261209studio1"></script>
+  <script src="js/app.js?v=20261209studio1"></script>
 </body>
 </html>

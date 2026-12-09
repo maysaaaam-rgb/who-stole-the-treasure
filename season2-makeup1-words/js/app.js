@@ -24,6 +24,11 @@
     { id: 'tug',     label: 'Tug 3D',      path: '../games/tug3d/index.html' }
   ];
 
+  const YT_SONGS = {
+    g3: { id: 'I8V0Y5GAcY8', title: 'Grade 3 · Ancient Egypt Song Video' },
+    g4: { id: 'mL4M87esfhk', title: 'Grade 4 · Wonderland Song Video' }
+  };
+
   const state = {
     grade: 'g3',
     stepIdx: 0,
@@ -36,6 +41,7 @@
     qwIdx: 0,
     qwSolved: false,
     wordIdx: 0,
+    spellView: 'studio', // 'studio' (Lantern Catch 2D) | 'classic' (Spell Vault)
     spellMode: 'vowels',
     spotlightMode: true,
     spotlightPeek: false,
@@ -44,6 +50,7 @@
     filledSlots: [],
     tilePool: [],
     solvedWords: {},
+    battleView: 'studio', // 'studio' (Speaking Battle 2D) | 'classic' (1v1 Prompts)
     battleIdx: 0,
     battleClueOn: false,
     battleDone: {},
@@ -123,6 +130,30 @@
       vid.removeAttribute('src');
       vid.load();
     }
+  }
+
+  function openYouTubeModal() {
+    const song = YT_SONGS[state.grade] || YT_SONGS.g3;
+    const backdrop = $('yt-modal-backdrop');
+    const body = $('yt-modal-body');
+    const title = $('yt-modal-title');
+    const link = $('yt-direct-link');
+    if (!backdrop || !body) return;
+    if (title) title.textContent = song.title;
+    if (link) link.href = `https://www.youtube.com/watch?v=${song.id}`;
+    body.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${song.id}?rel=0&modestbranding=1" title="${song.title}" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    A.playTap();
+  }
+
+  function closeYouTubeModal() {
+    const backdrop = $('yt-modal-backdrop');
+    const body = $('yt-modal-body');
+    if (!backdrop) return;
+    backdrop.classList.remove('open');
+    backdrop.setAttribute('aria-hidden', 'true');
+    if (body) body.innerHTML = '';
   }
 
   function advanceTurn() {
@@ -249,7 +280,10 @@
     const blk = BLOCKS[state.stepIdx];
     if (blk.id === 'spell' && !state.tilePool.length) prepareSpellWord();
 
-    document.body.classList.toggle('real-game-mode', blk.type === 'game3d');
+    const isFullStudio = blk.type === 'game3d'
+      || (blk.id === 'spell' && state.spellView === 'studio')
+      || (blk.id === 'battle' && state.battleView === 'studio');
+    document.body.classList.toggle('real-game-mode', isFullStudio);
     if ($('stop-caption')) {
       $('stop-caption').textContent = `Block ${state.stepIdx + 1} of 7 · ${g().worldName} · ${blk.title} (${blk.mins} min)`;
     }
@@ -295,8 +329,12 @@
           <p class="stage-sub">${gr.storyIntro}</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button class="ui-btn ui-btn-coral ui-btn-sm" id="hook-yt-song">
+            <svg class="ic" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>YouTube Song Video</span>
+          </button>
           <button class="ui-btn ui-btn-blue ui-btn-sm" id="hook-watch-clip">
-            <span>🎬 Watch Short Story Clip</span>
+            <span>Watch Short Story Clip</span>
           </button>
           <button class="ui-btn ui-btn-teal ui-btn-sm" id="hook-story-voice">
             <svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
@@ -334,6 +372,7 @@
         </div>
       </div>
     `;
+    $('hook-yt-song').onclick = () => openYouTubeModal();
     $('hook-watch-clip').onclick = () => openVideoModal();
     $('hook-story-voice').onclick = () => A.speakClip(gr.storyClip, gr.storyIntro);
     $('btn-say-together').onclick = () => {
@@ -450,8 +489,39 @@
     });
   }
 
-  /* BLOCK 3: Mystery Silhouette Spotlight & Treasure Vault Spell Lab (8 min — ZERO Auto-Advance!) */
+  /* BLOCK 3: Word Vault Lab — Studio Lantern Catch 2D + Classic Spell Workbench (8 min) */
   function renderSpell(host) {
+    const gradeNum = state.grade === 'g4' ? '4' : '3';
+    const studioUrl = `../games/arcade2d/lantern-catch.html?grade=${gradeNum}&v=20261209studio1`;
+    document.body.classList.toggle('real-game-mode', state.spellView === 'studio');
+
+    if (state.spellView === 'studio') {
+      host.innerHTML = `
+        <div class="game3d-bar">
+          <div class="game3d-cues">
+            <span class="cue-pill cue-teacher"><span class="cue-tag">Word Vault Lab:</span><span>Catch the floating 3D lantern &amp; read the sentence aloud!</span></span>
+          </div>
+          <div class="game3d-tabs">
+            <button class="ui-btn ui-btn-gold ui-btn-sm" id="spell-tab-studio">Lantern Catch Studio</button>
+            <button class="ui-btn ui-btn-ghost ui-btn-sm" id="spell-tab-classic">Spell Vault Workbench</button>
+            <a class="ui-btn ui-btn-green ui-btn-sm" href="${studioUrl}" target="_blank" rel="noopener">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              <span>Open Full Screen</span>
+            </a>
+          </div>
+        </div>
+        <div class="real-game-frame-wrap">
+          <iframe class="real-game-iframe" src="${studioUrl}" title="Lantern Treasure Vault 2D" allow="autoplay; fullscreen" allowfullscreen></iframe>
+        </div>
+      `;
+      $('spell-tab-classic').onclick = () => {
+        state.spellView = 'classic';
+        A.playTap();
+        renderSpell(host);
+      };
+      return;
+    }
+
     const words = g().words;
     const item = words[state.wordIdx] || words[0];
     if (!state.filledSlots.length) prepareSpellWord();
@@ -468,14 +538,15 @@
         : item.soloChallenge;
 
     host.innerHTML = `
-      ${actionBar('Tap 🔦 Shine Spotlight → let class guess → pop 🗝️ Open Chest → spell &amp; speak!', 'Guess the silhouette, shout the word 2×, then climb the Speaking Ladder!')}
+      ${actionBar('Tap Shine Spotlight → let class guess → Open Chest → spell &amp; speak!', 'Guess the shadow, shout the word 2×, then climb the Speaking Ladder!')}
       <div class="stage-head">
         <div>
-          <h2 class="stage-title">🔦 Mystery Silhouette Spotlight &amp; Treasure Vault</h2>
+          <h2 class="stage-title">Mystery Silhouette Spotlight &amp; Treasure Vault</h2>
           <p class="stage-sub">Vault Chest ${state.wordIdx + 1} of ${words.length} · ${curTeam().name}’s Turn</p>
         </div>
         <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
-          <button class="ui-btn ui-btn-sm ${state.spotlightMode ? 'ui-btn-gold' : 'ui-btn-ghost'}" id="toggle-spotlight">🔦 Spotlight ${state.spotlightMode ? 'ON' : 'OFF'}</button>
+          <button class="ui-btn ui-btn-gold ui-btn-sm" id="spell-tab-studio">Lantern Catch Studio</button>
+          <button class="ui-btn ui-btn-sm ${state.spotlightMode ? 'ui-btn-gold' : 'ui-btn-ghost'}" id="toggle-spotlight">Spotlight ${state.spotlightMode ? 'ON' : 'OFF'}</button>
           <button class="ui-btn ui-btn-sm ${state.spellMode === 'vowels' ? 'ui-btn-blue' : 'ui-btn-ghost'}" id="mode-vowels">Missing Vowels</button>
           <button class="ui-btn ui-btn-sm ${state.spellMode === 'full' ? 'ui-btn-blue' : 'ui-btn-ghost'}" id="mode-full">Full Word Tiles</button>
           <button class="ui-btn ui-btn-coral ui-btn-sm" id="spell-hear">
@@ -551,6 +622,13 @@
       </div>
     `;
 
+    if ($('spell-tab-studio')) {
+      $('spell-tab-studio').onclick = () => {
+        state.spellView = 'studio';
+        A.playTap();
+        renderSpell(host);
+      };
+    }
     $('toggle-spotlight').onclick = () => {
       state.spotlightMode = !state.spotlightMode;
       state.spotlightPeek = false;
@@ -658,8 +736,39 @@
     });
   }
 
-  /* BLOCK 4: Live Speaking Showdown — 1 vs 1 / Team Mic Battle (5 min, 9 Rich Prompts) */
+  /* BLOCK 4: 1v1 Word Duel — Studio Speaking Battle 2D + Classic Prompts (5 min) */
   function renderBattle(host) {
+    const gradeNum = state.grade === 'g4' ? '4' : '3';
+    const studioUrl = `../games/arcade2d/speaking-battle.html?grade=${gradeNum}&v=20261209studio1`;
+    document.body.classList.toggle('real-game-mode', state.battleView === 'studio');
+
+    if (state.battleView === 'studio') {
+      host.innerHTML = `
+        <div class="game3d-bar">
+          <div class="game3d-cues">
+            <span class="cue-pill cue-teacher"><span class="cue-tag">1v1 Word Duel:</span><span>Speak the full sentence first, then reveal the gold tile!</span></span>
+          </div>
+          <div class="game3d-tabs">
+            <button class="ui-btn ui-btn-gold ui-btn-sm" id="battle-tab-studio">Speaking Battle Studio</button>
+            <button class="ui-btn ui-btn-ghost ui-btn-sm" id="battle-tab-classic">Classic 1v1 Prompts</button>
+            <a class="ui-btn ui-btn-green ui-btn-sm" href="${studioUrl}" target="_blank" rel="noopener">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              <span>Open Full Screen</span>
+            </a>
+          </div>
+        </div>
+        <div class="real-game-frame-wrap">
+          <iframe class="real-game-iframe" src="${studioUrl}" title="Live Speaking Battle 2D" allow="autoplay; fullscreen" allowfullscreen></iframe>
+        </div>
+      `;
+      $('battle-tab-classic').onclick = () => {
+        state.battleView = 'classic';
+        A.playTap();
+        renderBattle(host);
+      };
+      return;
+    }
+
     const prompts = g().micBattle;
     const item = prompts[state.battleIdx] || prompts[0];
     host.innerHTML = `
@@ -670,6 +779,7 @@
           <p class="stage-sub">${item.title} · Prompt ${state.battleIdx + 1} of ${prompts.length}</p>
         </div>
         <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+          <button class="ui-btn ui-btn-gold ui-btn-sm" id="battle-tab-studio">Speaking Battle Studio</button>
           <button class="ui-btn ui-btn-ghost ui-btn-sm" id="battle-prev" ${state.battleIdx === 0 ? 'disabled' : ''}>← Prev</button>
           <button class="ui-btn ui-btn-green ui-btn-sm" id="battle-next">${state.battleIdx < prompts.length - 1 ? 'Next Prompt →' : 'Go to 3D Arena →'}</button>
         </div>
@@ -729,6 +839,13 @@
       </div>
     `;
 
+    if ($('battle-tab-studio')) {
+      $('battle-tab-studio').onclick = () => {
+        state.battleView = 'studio';
+        A.playTap();
+        renderBattle(host);
+      };
+    }
     $('battle-hear').onclick = () => A.speakClip(item.clip, item.model);
     $('battle-toggle-clue').onclick = () => {
       state.battleClueOn = !state.battleClueOn;
@@ -778,8 +895,8 @@
   /* BLOCK 5: 2D Lantern Word Catcher Arcade + Flagship 3D Arena (5 min — Fullscreen-Ready) */
   function renderGame3D(host) {
     const gradeNum = state.grade === 'g4' ? '4' : '3';
-    const arcadeUrl = `../games/arcade2d/lantern-catch.html?grade=${gradeNum}&embed=1`;
-    const arcadeFullUrl = `../games/arcade2d/lantern-catch.html?grade=${gradeNum}`;
+    const arcadeUrl = `../games/arcade2d/lantern-catch.html?grade=${gradeNum}&v=20261209studio1`;
+    const arcadeFullUrl = `../games/arcade2d/lantern-catch.html?grade=${gradeNum}&v=20261209studio1`;
     const curG = GAMES_3D.find((x) => x.id === state.game3dId) || GAMES_3D[0];
     const url3d = `${curG.path}?teams=4&rounds=2&board=1&set=${encodeURIComponent(g().setId)}`;
     const launchUrl = state.arenaMode === 'game3d' ? url3d : arcadeFullUrl;
@@ -1071,7 +1188,20 @@
       else document.exitFullscreen().catch(() => {});
     };
     window.addEventListener('message', (ev) => {
-      if (!ev || !ev.data || ev.data.type !== 'eaa:request-fullscreen') return;
+      if (!ev || !ev.data || !ev.data.type) return;
+      if (ev.data.type === 'eaa:arcade-xp') {
+        const xp = Math.max(1, Number(ev.data.xp) || 10);
+        const activeTeam = curTeam();
+        addTeamPts(activeTeam.id, xp);
+        addLantern(5);
+        const curBlk = BLOCKS[state.stepIdx];
+        if (curBlk) state.completed[curBlk.id] = true;
+        renderStepRail();
+        advanceTurn();
+        showToast(`+${xp} XP · ${activeTeam.name}!`);
+        return;
+      }
+      if (ev.data.type !== 'eaa:request-fullscreen') return;
       const frameWrap = document.querySelector('.real-game-frame-wrap') || document.documentElement;
       if (ev.data.action === 'exit' || document.fullscreenElement) {
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -1086,8 +1216,12 @@
     if ($('video-modal-backdrop')) {
       $('video-modal-backdrop').onclick = (e) => { if (e.target === $('video-modal-backdrop')) closeVideoModal(); };
     }
+    if ($('close-yt-modal')) $('close-yt-modal').onclick = closeYouTubeModal;
+    if ($('yt-modal-backdrop')) {
+      $('yt-modal-backdrop').onclick = (e) => { if (e.target === $('yt-modal-backdrop')) closeYouTubeModal(); };
+    }
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeVideoModal();
+      if (e.key === 'Escape') { closeVideoModal(); closeYouTubeModal(); }
     });
     $('btn-prev').onclick = () => goStep(state.stepIdx - 1);
     $('btn-next').onclick = () => {

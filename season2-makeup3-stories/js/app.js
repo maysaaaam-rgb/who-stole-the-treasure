@@ -24,6 +24,11 @@
     { id: 'penalty', label: 'Penalty 3D',     path: '../games/penalty3d/index.html' }
   ];
 
+  const YOUTUBE_STORIES = {
+    g3: { id: 'I8V0Y5GAcY8', title: 'Grade 3 · Ancient Egypt Mystery Story Video' },
+    g4: { id: 'mL4M87esfhk', title: 'Grade 4 · Wonderland Mystery Story Video' }
+  };
+
   const state = {
     grade: 'g3',
     stepIdx: 0,
@@ -32,7 +37,7 @@
     turnIdx: 0,
     scores: { pink: 0, blue: 0, yellow: 0, green: 0 },
 
-    /* Block 1: Story Hook (Zero Veo Autoplay) */
+    /* Block 1: Story Hook (Zero Autoplay) */
     spokenContrasts: {},
     activeChant: 0,
 
@@ -55,6 +60,7 @@
     ladderStage: 0, // 0 Whole Class | 1 Pair Speak | 2 Solo / 1v1
 
     /* Block 4: Live 1 vs 1 Speaking Battle */
+    battleView: 'studio', // 'studio' | 'classic'
     battleIdx: 0,
     battleRevealed: false,
     battleHintOn: false,
@@ -118,23 +124,44 @@
     });
   }
 
-  function openVideoModal() {
-    const gr = g();
+  function openYouTubeModal() {
+    const yt = YOUTUBE_STORIES[state.grade] || YOUTUBE_STORIES.g3;
     const backdrop = $('video-modal-backdrop');
-    const vid = $('story-clip-video');
+    const stage = $('video-modal-stage');
     const title = $('video-modal-title');
-    if (!backdrop || !vid || !gr.videoClip) return;
-    if (title) title.textContent = `🎬 ${gr.videoTitle || 'Season 2 · Lantern Island Story Clip'}`;
-    vid.src = gr.videoClip;
-    vid.currentTime = 0;
+    const ytLink = $('video-modal-yt-link');
+    if (!backdrop || !stage) return;
+    if (title) title.textContent = yt.title;
+    if (ytLink) {
+      ytLink.href = `https://www.youtube.com/watch?v=${yt.id}`;
+      ytLink.style.display = 'inline-flex';
+    }
+    stage.innerHTML = `<iframe src="https://www.youtube.com/embed/${yt.id}?rel=0&modestbranding=1" title="${yt.title}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     backdrop.classList.add('open');
     backdrop.setAttribute('aria-hidden', 'false');
     A.playTap();
-    vid.play().catch(() => {});
+  }
+
+  function openVideoModal() {
+    const gr = g();
+    const backdrop = $('video-modal-backdrop');
+    const stage = $('video-modal-stage');
+    const title = $('video-modal-title');
+    const ytLink = $('video-modal-yt-link');
+    if (!backdrop || !stage || !gr.videoClip) return;
+    if (title) title.textContent = gr.videoTitle || 'Season 2 · Lantern Island Story Clip';
+    if (ytLink) ytLink.style.display = 'none';
+    stage.innerHTML = `<video id="story-clip-video" controls playsinline preload="none" src="${gr.videoClip}"></video>`;
+    const vid = $('story-clip-video');
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    A.playTap();
+    if (vid) vid.play().catch(() => {});
   }
 
   function closeVideoModal() {
     const backdrop = $('video-modal-backdrop');
+    const stage = $('video-modal-stage');
     const vid = $('story-clip-video');
     if (!backdrop) return;
     backdrop.classList.remove('open');
@@ -144,6 +171,7 @@
       vid.removeAttribute('src');
       vid.load();
     }
+    if (stage) stage.innerHTML = '';
   }
 
   function advanceTurn() {
@@ -300,9 +328,10 @@
           <p class="stage-sub">${gr.label} · Tap &amp; Shout Together! · 5-Min Speaking Warm-Up</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <button type="button" class="ui-btn ui-btn-blue ui-btn-sm" id="hook-watch-clip">🎬 Watch Short Story Clip</button>
-          <button type="button" class="ui-btn ui-btn-teal ui-btn-sm" id="hook-story-voice">🔊 Story Voice</button>
-          <button type="button" class="ui-btn ui-btn-green ui-btn-sm" id="hook-class-cheer">🏆 +10 Whole Class Spoke!</button>
+          <button type="button" class="ui-btn ui-btn-coral ui-btn-sm" id="hook-yt-video">▶ YouTube Story Video</button>
+          <button type="button" class="ui-btn ui-btn-blue ui-btn-sm" id="hook-watch-clip">Story Clip</button>
+          <button type="button" class="ui-btn ui-btn-teal ui-btn-sm" id="hook-story-voice">Story Voice</button>
+          <button type="button" class="ui-btn ui-btn-green ui-btn-sm" id="hook-class-cheer">+10 Whole Class Spoke!</button>
         </div>
       </div>
       <div class="hook-grid">
@@ -310,10 +339,10 @@
           <img class="hook-scene-bg" src="${hk.sceneImg}" alt="${gr.worldName}" loading="lazy" decoding="async">
           <div class="hook-scene-scrim"></div>
           <div class="hook-actors">
-            <div class="hook-actor-wrap">
+            <div class="hook-actor-wrap" data-actor="hero" title="Tap to cheer!">
               <img class="hook-actor-img" src="${hk.charImg}" alt="Story Hero" loading="lazy" decoding="async">
             </div>
-            <div class="hook-actor-wrap">
+            <div class="hook-actor-wrap" data-actor="prop" title="Tap to inspect clue!">
               <img class="hook-actor-img prop" src="${hk.propImg}" alt="Story Prop" loading="lazy" decoding="async">
             </div>
           </div>
@@ -354,8 +383,19 @@
       </div>
     `;
 
+    $('hook-yt-video').onclick = () => openYouTubeModal();
     $('hook-watch-clip').onclick = () => openVideoModal();
     $('hook-story-voice').onclick = () => A.speakClip(gr.storyClip, hk.storyPrompt);
+    host.querySelectorAll('.hook-actor-wrap').forEach((wrap) => {
+      wrap.onclick = () => {
+        wrap.classList.remove('actor-hop');
+        void wrap.offsetWidth;
+        wrap.classList.add('actor-hop');
+        A.playTilePop(wrap.dataset.actor === 'hero' ? 2 : 4);
+        triggerSparkle(wrap);
+        A.speakClip(null, hk.storyPrompt);
+      };
+    });
     $('hook-class-cheer').onclick = () => {
       state.completed.hook = true;
       A.playSuccess();
@@ -494,111 +534,32 @@
     const keys = ['A', 'B', 'C'];
 
     if (isWheel) {
-      const list = g().d2Questions;
-      const cWho = list[state.wheelIdx[0] % list.length];
-      const cWhere = list[state.wheelIdx[1] % list.length];
-      const cWhat = list[state.wheelIdx[2] % list.length];
+      const gradeNum = state.grade === 'g4' ? '4' : '3';
+      const wheelUrl = `../games/arcade2d/clue-spinner.html?grade=${gradeNum}&v=20261209studio1`;
 
       host.innerHTML = `
-        ${actionBarHtml(
-          'Tap 🎡 Spin Mystery Wheel → let team tell a 3-Finger Detective Story → tap +10!',
-          'Look at WHO, WHERE, &amp; WHAT HAPPENED on the Detective Board &amp; tell 3 sentences!'
-        )}
         <div class="stage-head">
           <div>
-            <h2 class="stage-title">🔍 Detective Evidence Board &amp; Spinning Story Wheel</h2>
-            <p class="stage-sub"><b>${curTeam().name}’s Turn</b> · Spin for 3 Evidence Cards → Tell a 3-Finger Mystery Story!</p>
+            <h2 class="stage-title">Detective Story Wheel · Living Lantern Theatre</h2>
+            <p class="stage-sub"><b>${curTeam().name}’s Turn</b> · Spin for 3 Living Story Pedestals → Speak your 3-Finger Story!</p>
           </div>
           <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
-            <button type="button" class="ui-btn ui-btn-sm ui-btn-pink" id="mode-wheel">🎡 Detective Wheel</button>
+            <button type="button" class="ui-btn ui-btn-sm ui-btn-pink" id="mode-wheel">Detective Wheel</button>
             <button type="button" class="ui-btn ui-btn-sm ui-btn-ghost" id="mode-d2">3-Point Q&amp;A</button>
             <button type="button" class="ui-btn ui-btn-sm ui-btn-ghost" id="mode-partf">3-Finger Story</button>
+            <a class="ui-btn ui-btn-coral ui-btn-sm" href="${wheelUrl}" target="_blank" rel="noopener">⛶ Open Full Screen</a>
           </div>
         </div>
-        <div class="wheel-board-layout">
-          <div class="wheel-stage">
-            <div class="wheel-outer">
-              <div class="wheel-pointer">🔻</div>
-              <div class="story-wheel-disc" id="story-wheel-disc" style="transform:rotate(${state.wheelDeg}deg)">
-                <div class="wheel-hub">🎭</div>
-              </div>
-            </div>
-            <button type="button" class="ui-btn ui-btn-gold ui-btn-sm" id="btn-spin-wheel">🎡 SPIN MYSTERY WHEEL!</button>
-            <span style="font-size:12px;font-weight:800;color:var(--ink-muted);text-align:center">Or tap any pinned card to flip a new clue!</span>
-          </div>
-          <div class="detective-corkboard">
-            <div class="evidence-cards-row">
-              <button type="button" class="evidence-card c1" data-flip-card="0">
-                <span class="evidence-pin"></span>
-                <span class="evidence-tag">☝️ 1. WHO?</span>
-                <img src="${cWho.img}" alt="${cWho.shortLabel}" loading="lazy" decoding="async">
-                <span class="evidence-label">${cWho.shortLabel}</span>
-              </button>
-              <button type="button" class="evidence-card c2" data-flip-card="1">
-                <span class="evidence-pin"></span>
-                <span class="evidence-tag">✌️ 2. WHERE?</span>
-                <img src="${cWhere.img}" alt="${cWhere.shortLabel}" loading="lazy" decoding="async">
-                <span class="evidence-label">${cWhere.shortLabel}</span>
-              </button>
-              <button type="button" class="evidence-card c3" data-flip-card="2">
-                <span class="evidence-pin"></span>
-                <span class="evidence-tag">🤟 3. WHAT HAPPENED?</span>
-                <img src="${cWhat.img}" alt="${cWhat.shortLabel}" loading="lazy" decoding="async">
-                <span class="evidence-label">${cWhat.answer}</span>
-              </button>
-            </div>
-            <div class="detective-prompt-bar">
-              <div style="font-size:14.5px;font-weight:900;color:#6B1650">
-                🎭 Say 3 Sentences: 1) “First, …” · 2) “Next, …” · 3) “Finally, …”
-              </div>
-              <div style="display:flex;gap:7px;flex-wrap:wrap">
-                <button type="button" class="ui-btn ui-btn-teal ui-btn-sm" id="wheel-hear">🔊 Hear Clue</button>
-                <button type="button" class="ui-btn ui-btn-pink ui-btn-sm" id="wheel-award">🏆 +10 ${curTeam().name}</button>
-                <button type="button" class="ui-btn ui-btn-green ui-btn-sm" id="wheel-go-d2">3-Point Q&amp;A →</button>
-              </div>
-            </div>
-          </div>
+        <div class="studio-embed-wrap">
+          <iframe class="studio-embed-iframe" src="${wheelUrl}" title="Detective Story Wheel · Lantern Theatre" allow="autoplay; fullscreen" allowfullscreen></iframe>
         </div>
       `;
 
+      state.completed.storylab = true;
+      renderStepRail();
       $('mode-wheel').onclick = () => { state.labMode = 'wheel'; renderStoryLab(host); };
-      if ($('mode-wheel')) $('mode-wheel').onclick = () => { state.labMode = 'wheel'; renderStoryLab(host); };
-      $('mode-d2').onclick = () => { state.labMode = 'd2'; renderStoryLab(host); };
-      $('mode-partf').onclick = () => { state.labMode = 'partf'; state.ladderStage = 0; renderStoryLab(host); };
-      $('wheel-go-d2').onclick = () => { state.labMode = 'd2'; A.playTap(); renderStoryLab(host); };
-      $('wheel-hear').onclick = () => A.speakClip(cWhat.clip, cWhat.answer);
-      $('wheel-award').onclick = () => {
-        state.completed.storylab = true;
-        A.playSuccess();
-        addTeamPts(curTeam().id, 10);
-        addLantern(5);
-        triggerSparkle($('stage-card'));
-        showToast(`🎭 Great Detective Story! +10 ${curTeam().name}`);
-        advanceTurn();
-        renderStepRail();
-        renderStoryLab(host);
-      };
-      $('btn-spin-wheel').onclick = () => {
-        state.wheelDeg += 720 + Math.floor(Math.random() * 300) + 60;
-        const n = list.length;
-        const a = Math.floor(Math.random() * n);
-        const b = (a + 1 + Math.floor(Math.random() * (n - 1))) % n;
-        const c = (b + 1 + Math.floor(Math.random() * (n - 1))) % n;
-        state.wheelIdx = [a, b, c];
-        state.completed.storylab = true;
-        A.playTilePop(3);
-        setTimeout(() => { A.playSuccess(); triggerSparkle($('story-wheel-disc')); }, 550);
-        renderStepRail();
-        renderStoryLab(host);
-      };
-      host.querySelectorAll('[data-flip-card]').forEach((btn) => {
-        btn.onclick = () => {
-          const slot = Number(btn.dataset.flipCard);
-          state.wheelIdx[slot] = (state.wheelIdx[slot] + 1) % list.length;
-          A.playTilePop(slot + 1);
-          renderStoryLab(host);
-        };
-      });
+      $('mode-d2').onclick = () => { state.labMode = 'd2'; A.playTap(); renderStoryLab(host); };
+      $('mode-partf').onclick = () => { state.labMode = 'partf'; state.ladderStage = 0; A.playTap(); renderStoryLab(host); };
       return;
     }
 
@@ -918,9 +879,36 @@
 
   /* =========================================================
      BLOCK 4: LIVE 1 VS 1 SPEAKING BATTLE (5 min)
-     Teams see picture + clue tiles → SPEAK BEFORE REVEAL → Audio → +10!
+     Embeds Studio Speaking Battle Arena + 1-Click Full Screen + Classic View toggle!
      ========================================================= */
   function renderBattle(host) {
+    const gradeNum = state.grade === 'g4' ? '4' : '3';
+    const battleUrl = `../games/arcade2d/speaking-battle.html?grade=${gradeNum}&v=20261209studio1`;
+
+    if (state.battleView !== 'classic') {
+      state.completed.battle = true;
+      renderStepRail();
+      host.innerHTML = `
+        <div class="stage-head">
+          <div>
+            <h2 class="stage-title">Live Speaking Battle · 1 vs 1 Story Showdown</h2>
+            <p class="stage-sub"><b>${curTeam().name}’s Turn</b> · Speak the complete sentence FIRST, then reveal the golden crystal!</p>
+          </div>
+          <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+            <button type="button" class="ui-btn ui-btn-sm ui-btn-pink" id="battle-view-studio">Studio Arena</button>
+            <button type="button" class="ui-btn ui-btn-sm ui-btn-ghost" id="battle-view-classic">Classic Cards</button>
+            <a class="ui-btn ui-btn-coral ui-btn-sm" href="${battleUrl}" target="_blank" rel="noopener">⛶ Open Full Screen</a>
+          </div>
+        </div>
+        <div class="studio-embed-wrap">
+          <iframe class="studio-embed-iframe" src="${battleUrl}" title="Live Speaking Battle · 1 vs 1 Story Showdown" allow="autoplay; fullscreen" allowfullscreen></iframe>
+        </div>
+      `;
+      $('battle-view-studio').onclick = () => { state.battleView = 'studio'; renderBattle(host); };
+      $('battle-view-classic').onclick = () => { state.battleView = 'classic'; A.playTap(); renderBattle(host); };
+      return;
+    }
+
     const list = g().speakingBattles;
     const item = list[state.battleIdx] || list[0];
     const isLast = state.battleIdx >= list.length - 1;
@@ -932,11 +920,15 @@
       )}
       <div class="stage-head">
         <div>
-          <h2 class="stage-title">⚔️ Live Speaking Battle · 1 vs 1 Story Showdown</h2>
+          <h2 class="stage-title">Live Speaking Battle · 1 vs 1 Story Showdown</h2>
           <p class="stage-sub">Battle ${state.battleIdx + 1} of ${list.length} · <b>${curTeam().name}’s Turn</b> · Speak first, reveal second!</p>
         </div>
-        <div class="word-dots">
-          ${list.map((_, idx) => `<button type="button" class="word-dot ${idx === state.battleIdx ? 'active' : ''}" data-bidx="${idx}">#${idx + 1}</button>`).join('')}
+        <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+          <button type="button" class="ui-btn ui-btn-sm ui-btn-pink" id="battle-view-studio">Studio Arena</button>
+          <a class="ui-btn ui-btn-coral ui-btn-sm" href="${battleUrl}" target="_blank" rel="noopener">⛶ Open Full Screen</a>
+          <div class="word-dots">
+            ${list.map((_, idx) => `<button type="button" class="word-dot ${idx === state.battleIdx ? 'active' : ''}" data-bidx="${idx}">#${idx + 1}</button>`).join('')}
+          </div>
         </div>
       </div>
 
@@ -985,6 +977,9 @@
       </div>
     `;
 
+    if ($('battle-view-studio')) {
+      $('battle-view-studio').onclick = () => { state.battleView = 'studio'; A.playTap(); renderBattle(host); };
+    }
     host.querySelectorAll('[data-bidx]').forEach((b) => {
       b.onclick = () => {
         state.battleIdx = Number(b.dataset.bidx);
@@ -1047,8 +1042,8 @@
      ========================================================= */
   function renderGame3D(host) {
     const gradeNum = state.grade === 'g4' ? '4' : '3';
-    const arcadeUrl = `../games/arcade2d/clue-spinner.html?grade=${gradeNum}&embed=1`;
-    const arcadeFullUrl = `../games/arcade2d/clue-spinner.html?grade=${gradeNum}`;
+    const arcadeUrl = `../games/arcade2d/clue-spinner.html?grade=${gradeNum}&v=20261209studio1`;
+    const arcadeFullUrl = `../games/arcade2d/clue-spinner.html?grade=${gradeNum}&v=20261209studio1`;
     const curG = GAMES_3D.find((x) => x.id === state.game3dId) || GAMES_3D[0];
     const url3d = `${curG.path}?teams=4&rounds=2&board=1&set=${encodeURIComponent(g().setId)}`;
     const launchUrl = state.arenaMode === 'game3d' ? url3d : arcadeFullUrl;
@@ -1453,12 +1448,25 @@
       else document.exitFullscreen().catch(() => {});
     };
     window.addEventListener('message', (ev) => {
-      if (!ev || !ev.data || ev.data.type !== 'eaa:request-fullscreen') return;
-      const wrap = document.querySelector('.real-game-frame-wrap') || document.documentElement;
-      if (ev.data.action === 'exit') {
-        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      } else if (wrap && wrap.requestFullscreen) {
-        wrap.requestFullscreen().catch(() => {});
+      if (!ev || !ev.data || typeof ev.data !== 'object') return;
+      if (ev.data.type === 'eaa:request-fullscreen') {
+        const wrap = document.querySelector('.studio-embed-wrap, .real-game-frame-wrap') || document.documentElement;
+        if (ev.data.action === 'exit') {
+          if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        } else if (wrap && wrap.requestFullscreen) {
+          wrap.requestFullscreen().catch(() => {});
+        }
+        return;
+      }
+      if (ev.data.type === 'eaa:award-xp' || ev.data.type === 'eaa:xp' || ev.data.type === 'arcade2d:xp') {
+        const pts = Number(ev.data.xp || ev.data.amount || 10) || 10;
+        const team = curTeam();
+        A.playSuccess();
+        addTeamPts(team.id, pts);
+        addLantern(Math.min(12, Math.max(4, Math.round(pts * 0.6))));
+        triggerSparkle($('stage-card'));
+        showToast(`+${pts} XP · ${team.name}!`);
+        advanceTurn();
       }
     });
     $('btn-guide').onclick = () => $('drawer-backdrop').classList.add('open');
