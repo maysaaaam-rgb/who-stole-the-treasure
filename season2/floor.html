@@ -391,7 +391,15 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     fanfare: function () { chord([523.25, 659.25, 783.99, 1046.5], 1.4, .12, .13); setTimeout(function () { chord([783.99, 987.77, 1174.66, 1567.98], 2, .1, .02); }, 650); },
     count: function (n) { chord(n ? [659.25, 987.77] : [1046.5, 1318.51, 1567.98], .4, .1); }
   };
-  function say(t) { if (muted) return; try { var u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .88; u.pitch = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+  function stopVoices() {
+    try { speechSynthesis.cancel(); } catch (e) {}
+    try { if (curAnn) { curAnn.pause(); curAnn.currentTime = 0; curAnn = null; } } catch (e) {}
+  }
+  function say(t) {
+    if (muted) return;
+    stopVoices();
+    try { var u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .88; u.pitch = 1.05; speechSynthesis.speak(u); } catch (e) {}
+  }
 
   /* ============================================================ Neural Studio Voice Announcer + Adaptive 3-Stage Soundtrack */
   var ANN_CLIPS = {};
@@ -408,8 +416,8 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     if (muted) return;
     var au = ANN_CLIPS[key];
     if (!au) return;
+    stopVoices();
     try {
-      if (curAnn && curAnn !== au) { curAnn.pause(); curAnn.currentTime = 0; }
       curAnn = au;
       au.currentTime = 0;
       au.volume = 0.92;
@@ -836,6 +844,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     $('pauseBtn').textContent = next ? '▶ Resume' : '⏸️ Pause';
     if (next) {
       setMusicMode('off');
+      stopVoices();
     } else {
       D.last = performance.now();
       setMusicMode(D.t[D.who] < 5 ? 'panic' : 'duel');
@@ -1074,9 +1083,9 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   $('done').onclick = closeMe;
 
   /* ---------------- chrome */
-  function closeMe() { try { speechSynthesis.cancel(); } catch (e) {} try { if (window.parent && window.parent !== window) { window.parent.postMessage({ type: 'eaa:closeCeremony' }, '*'); return; } } catch (e) {} location.href = '../index.html'; }
+  function closeMe() { stopVoices(); try { if (window.parent && window.parent !== window) { window.parent.postMessage({ type: 'eaa:closeCeremony' }, '*'); return; } } catch (e) {} location.href = '../index.html'; }
   $('close').onclick = function () { if ((view === 'vDuel' || view === 'vFloor') && !confirm('Close the Lantern Floor? (Your Floor progress is saved!)')) return; if (D) { D.ended = true; cancelAnimationFrame(raf); } closeMe(); };
-  $('mute').onclick = function () { muted = !muted; this.textContent = muted ? '🔇' : '🔊'; if (muted) { setMusicMode('off'); if (curAnn) curAnn.pause(); } else if (view === 'vFloor') { setMusicMode('map'); } };
+  $('mute').onclick = function () { muted = !muted; this.textContent = muted ? '🔇' : '🔊'; if (muted) { setMusicMode('off'); stopVoices(); } else if (view === 'vFloor') { setMusicMode('map'); } };
   $('musicBtn').onclick = function () {
     musicOn = !musicOn;
     this.textContent = musicOn ? '🎵' : '🎵✕';
