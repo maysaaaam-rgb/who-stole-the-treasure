@@ -313,28 +313,28 @@
   /* Default weekly program mapping K12 times to Season 2 Speaking-First Make-Up, Mystery & Lantern Floor */
   var WEEK_TT = {
     'class-3a': {
-      1: [{ t: '13:30', l: 's2-g3-l1' }, { t: '14:15', l: 's2-g3-l2' }],
-      2: [{ t: '10:30', l: 's2-g3-m1' }, { t: '11:15', l: 's2-mystery' }],
+      1: [{ t: '13:30', l: 's2-g3-m3' }, { t: '14:15', l: 's2-show' }],
+      2: [{ t: '10:30', l: 's2-mystery' }, { t: '11:15', l: 's2-floor' }],
       4: [{ t: '09:45', l: 's2-g3-m2' }],
-      5: [{ t: '10:30', l: 's2-g3-m3' }, { t: '11:15', l: 's2-show' }]
+      5: [{ t: '10:30', l: 's2-g3-m2' }, { t: '11:15', l: 's2-floor' }]
     },
     'class-3b': {
-      1: [{ t: '16:05', l: 's2-g3-l1' }],
-      3: [{ t: '10:30', l: 's2-g3-m1' }, { t: '11:15', l: 's2-g3-m2' }],
+      1: [{ t: '16:05', l: 's2-g3-m3' }],
+      3: [{ t: '10:30', l: 's2-show' }, { t: '11:15', l: 's2-mystery' }],
       4: [{ t: '10:30', l: 'build-bridge-g3' }, { t: '11:15', l: 's2-floor' }],
-      5: [{ t: '09:00', l: 's2-g3-m3' }, { t: '09:45', l: 's2-show' }]
+      5: [{ t: '09:00', l: 's2-g3-m1' }, { t: '09:45', l: 's2-g3-m2' }]
     },
     'class-4a': {
-      1: [{ t: '10:30', l: 's2-g4-l1' }, { t: '11:15', l: 's2-g4-l2' }],
-      2: [{ t: '15:20', l: 's2-g4-m1' }],
-      3: [{ t: '14:15', l: 's2-g4-m2' }, { t: '15:20', l: 's2-floor' }],
+      1: [{ t: '10:30', l: 's2-g4-m2' }, { t: '11:15', l: 's2-floor' }],
+      2: [{ t: '15:20', l: 's2-g4-m3' }],
+      3: [{ t: '14:15', l: 's2-show' }, { t: '15:20', l: 's2-mystery' }],
       4: [{ t: '16:05', l: 's2-g4-m3' }, { t: '16:55', l: 's2-show' }]
     },
     'class-4b': {
-      1: [{ t: '09:45', l: 's2-g4-l1' }],
-      2: [{ t: '09:00', l: 's2-g4-m1' }, { t: '09:45', l: 's2-mystery' }],
+      1: [{ t: '09:45', l: 's2-g4-m3' }],
+      2: [{ t: '09:00', l: 's2-show' }, { t: '09:45', l: 's2-mystery' }],
       3: [{ t: '12:45', l: 's2-g4-m2' }, { t: '13:30', l: 's2-floor' }],
-      5: [{ t: '14:15', l: 's2-g4-m3' }, { t: '15:20', l: 's2-show' }]
+      5: [{ t: '14:15', l: 's2-g4-m2' }, { t: '15:20', l: 's2-floor' }]
     }
   };
   /* Retired themes: the Alice and Chuseok events of October leave the calendar (once per device). */
@@ -807,8 +807,71 @@
       store().setCalendarFlag('seed38a');
     } catch (e) { /* the calendar still works */ }
   }
+  /* 10 Dec 2026: Record Wed 9 Dec (Global Readings Book Day) & Thu 10 Dec (Inspection / Exam-Review / Book Day — no Make-Up lessons taught), shift missed Make-Up lessons forward to Fri 11 Dec (3B, 3A, 4B), and push Make-Up 3 + Season 2 Week 1 Finale to Mon 14 – Wed 16 Dec 2026. */
+  function shiftDec10to16Once() {
+    try {
+      if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seed39a')) return;
+      var list = customEvents().filter(function (e) { return !/^seed39/.test(String(e && e.id || '')); });
+      var SHIFT = [
+        /* Wednesday 9 Dec 2026 — Global Readings Book Day (Make-Up lessons shifted forward) */
+        ['2026-12-09', '10:30', 'class-3b', 'book', '📖 Global Readings Book Lesson (Reading & Workbook)', 'Worked in the Global Readings student book and workbook. Make-Up 1 & 2 shifted to Friday 11 Dec.'],
+        ['2026-12-09', '11:15', 'class-3b', 'book', '📖 Global Readings Book Lesson (Reading & Speaking)', 'Continued Global Readings book exercises and reading aloud. Make-Up 1 & 2 shifted to Friday 11 Dec.'],
+        ['2026-12-09', '12:45', 'class-4b', 'book', '📖 Global Readings Book Lesson (Reading & Workbook)', 'Worked in the Global Readings student book and workbook. Make-Up 2 & Lantern Floor shifted to Friday 11 Dec.'],
+        ['2026-12-09', '13:30', 'class-4b', 'book', '📖 Global Readings Book Lesson (Reading & Speaking)', 'Continued Global Readings book exercises and comprehension. Make-Up 2 & Lantern Floor shifted to Friday 11 Dec.'],
+        ['2026-12-09', '14:15', 'class-4a', 'book', '📖 Global Readings Book Lesson (Reading & Workbook)', 'Worked in the Global Readings student book and workbook. Make-Up 2 & Lantern Floor shifted to Monday 14 Dec.'],
+        ['2026-12-09', '15:20', 'class-4a', 'book', '📖 Global Readings Book Lesson (Reading & Speaking)', 'Continued Global Readings book exercises and comprehension. Make-Up 2 & Lantern Floor shifted to Monday 14 Dec.'],
+
+        /* Thursday 10 Dec 2026 — Inspection / Exam-Review / Book Day (No Make-Up Lesson Taught) */
+        ['2026-12-10', '09:45', 'class-3a', 'other', '📋 Inspection / Exam-Review & Book Day (No Make-Up Taught)', 'School inspection & exam-review / book day. Make-Up 2 (Express Sentence Train) shifted to Friday 11 Dec.'],
+        ['2026-12-10', '10:30', 'class-3b', 'other', '📋 Inspection / Exam-Review & Book Day (No Make-Up Taught)', 'School inspection & exam-review / book day. Make-Up 1 & 2 shifted to Friday 11 Dec.'],
+        ['2026-12-10', '11:15', 'class-3b', 'other', '📋 Inspection / Exam-Review & Book Day (No Make-Up Taught)', 'School inspection & exam-review / book day. Lantern Floor & Make-Up 3 shifted to Mon 14 – Wed 16 Dec.'],
+        ['2026-12-10', '16:05', 'class-4a', 'other', '📋 Inspection / Exam-Review & Book Day (No Make-Up Taught)', 'School inspection & exam-review / book day. Make-Up 2 shifted to Mon 14 Dec; Make-Up 3 shifted to Tue 15 Dec.'],
+        ['2026-12-10', '16:55', 'class-4a', 'other', '📋 Inspection / Exam-Review & Book Day (No Make-Up Taught)', 'School inspection & exam-review / book day. Week 1 Finale shifted to Wed 16 Dec.'],
+
+        /* Friday 11 Dec 2026 — Shifted Missed Make-Up Lessons (6 periods: 3B x2, 3A x2, 4B x2) */
+        ['2026-12-11', '09:00', 'class-3b', 'speaking', '🔦 Lantern Treasure Vault (G3 Ancient Egypt · Make-Up 1) + Mystery Ch.1 Booklet', 'Shifted from Wed 9 Dec: 35-min Speaking-First vault mission with Mystery Spotlight, 2D Lantern Word Catcher (games/arcade2d/lantern-catch.html?grade=3), 1v1 Word Duel, 3D Cannon/Bowling Arena, and 4-min Exit Sentence in season2-makeup1-words/index.html?grade=g3. Hand out Mystery of the Missing Light — Chapter 1 Story Booklet (lesson-plans/Mystery-Missing-Light-Ch1-Grade3.pdf). Printables: season2-makeup1-words/printable-exit-slip.html?grade=g3. Plan: lesson-plans/Season2-MakeUp1-Guide.pdf'],
+        ['2026-12-11', '09:45', 'class-3b', 'speaking', '🚂 Express Sentence Train & Sky Bridge (G3 · 3B 4-Chunk Rescue · Make-Up 2)', 'Shifted from Wed 9 Dec: High-priority 3B 4-Chunk Sentence Train & Past-Tense speaking rescue with Animated Train-Car Coupler, 2D Bridge Builder (games/arcade2d/bridge-builder.html?grade=3), 1v1 Sentence Clash, 3D Tug/Penalty Arena, 4-Child Living Line-Up, and 4-min Exit Sentence in season2-makeup2-sentences/index.html?grade=g3. Printables: season2-makeup2-sentences/printable-exit-slip.html?grade=g3. Plan: lesson-plans/Season2-MakeUp2-Guide.pdf'],
+        ['2026-12-11', '10:30', 'class-3a', 'speaking', '🚂 Express Sentence Train & Sky Bridge (G3 Ancient Egypt · Make-Up 2)', 'Shifted from Thu 10 Dec: 35-min Speaking-First railway mission covering 4-Chunk Order and Past Tense with Animated Train-Car Coupler, 2D Bridge Builder (games/arcade2d/bridge-builder.html?grade=3), 1v1 Sentence Clash, 3D Tug/Penalty Arena, and 4-min Exit Sentence in season2-makeup2-sentences/index.html?grade=g3. Printables: season2-makeup2-sentences/printable-exit-slip.html?grade=g3. Plan: lesson-plans/Season2-MakeUp2-Guide.pdf'],
+        ['2026-12-11', '11:15', 'class-3a', 'unit5', '🏆 The Lantern Floor Competition Launch & Mystery Ch.1 Clues (G3)', 'Check Mystery of the Missing Light Ch.1 clues (+10 Speaking XP!), kick off The Lantern Floor Season 2 timed duels in season2/floor.html, and play 2D Bridge Builder (games/arcade2d/bridge-builder.html?grade=3) + 3D Monster Bowling (games/bowling3d/index.html?teams=4&set=s2-g3-makeup2) toward our Weekly Class XP Target!'],
+        ['2026-12-11', '14:15', 'class-4b', 'speaking', '🚂 Express Sentence Train & Sky Bridge (G4 Wonderland · Make-Up 2)', 'Shifted from Wed 9 Dec: 35-min Speaking-First railway mission covering Past Tense and "so" vs "but" with Animated Train-Car Coupler, 2D Bridge Builder (games/arcade2d/bridge-builder.html?grade=4), 1v1 Sentence Clash, 3D Tug/Penalty Arena, and 4-min Exit Sentence in season2-makeup2-sentences/index.html?grade=g4. Printables: season2-makeup2-sentences/printable-exit-slip.html?grade=g4. Plan: lesson-plans/Season2-MakeUp2-Guide.pdf'],
+        ['2026-12-11', '15:20', 'class-4b', 'unit5', '🏆 The Lantern Floor Competition Launch & Mystery Ch.1 Clues (G4)', 'Shifted from Wed 9 Dec: Check Mystery of the Missing Light Ch.1 speaking clues (+10 Speaking XP!), kick off The Lantern Floor Season 2 duels in season2/floor.html, and play 2D Bridge Builder (games/arcade2d/bridge-builder.html?grade=4) + 3D Cannon Arena (games/cannon3d/index.html?teams=4&set=s2-g4-makeup2) toward our Weekly Class XP Target!'],
+
+        /* Monday 14 Dec 2026 — Make-Up 3 + Finale (and 4A Make-Up 2 + Lantern Floor) */
+        ['2026-12-14', '09:45', 'class-4b', 'speaking', '🎭 Lantern Mystery Theatre & Detective Board (G4 Wonderland · Make-Up 3)', '35-min Speaking-First theatre finale with Spinning 3-Finger Story Wheel, 2D Detective Clue Spinner (games/arcade2d/clue-spinner.html?grade=4), "Steal From the Question!" 3-Pt Q&A, Author Star Chair, and 3D Sprint Race Arena in season2-makeup3-stories/index.html?grade=g4. Printables: season2-makeup3-stories/printable-exit-slip.html?grade=g4. Plan: lesson-plans/Season2-MakeUp3-Guide.pdf'],
+        ['2026-12-14', '10:30', 'class-4a', 'speaking', '🚂 Express Sentence Train & Sky Bridge (G4 Wonderland · Make-Up 2)', 'Shifted from last week: 35-min Speaking-First railway mission covering Past Tense and "so" vs "but" with Animated Train-Car Coupler, 2D Bridge Builder (games/arcade2d/bridge-builder.html?grade=4), 1v1 Sentence Clash, 3D Tug/Penalty Arena, and 4-min Exit Sentence in season2-makeup2-sentences/index.html?grade=g4. Printables: season2-makeup2-sentences/printable-exit-slip.html?grade=g4. Plan: lesson-plans/Season2-MakeUp2-Guide.pdf'],
+        ['2026-12-14', '11:15', 'class-4a', 'unit5', '🏆 The Lantern Floor Competition Launch & Mystery Ch.1 Clues (G4)', 'Check Mystery of the Missing Light Ch.1 speaking clues (+10 Speaking XP!), kick off The Lantern Floor Season 2 duels in season2/floor.html, and play 2D Bridge Builder (games/arcade2d/bridge-builder.html?grade=4) + 3D Cannon Arena (games/cannon3d/index.html?teams=4&set=s2-g4-makeup2) toward our Weekly Class XP Target!'],
+        ['2026-12-14', '13:30', 'class-3a', 'speaking', '🎭 Lantern Mystery Theatre & Detective Board (G3 Ancient Egypt · Make-Up 3)', '35-min Speaking-First theatre finale with Spinning 3-Finger Story Wheel, 2D Detective Clue Spinner (games/arcade2d/clue-spinner.html?grade=3), "Steal From the Question!" 3-Pt Q&A, Author Star Chair, and 3D Sprint Race Arena in season2-makeup3-stories/index.html?grade=g3. Printables: season2-makeup3-stories/printable-exit-slip.html?grade=g3. Plan: lesson-plans/Season2-MakeUp3-Guide.pdf'],
+        ['2026-12-14', '14:15', 'class-3a', 'unit5', '🌟 Season 2 Week 1 Finale: Author Star Chair, Lantern Floor & XP Target Celebration (G3)', 'Author Star Chair in season2/show.html, Lantern Floor Season 2 Competition round in season2/floor.html, Mystery of the Missing Light Ch.1 wrap-up in season2/mystery.html (lesson-plans/Mystery-Missing-Light-Ch1-Grade3.pdf), and Weekly Class XP Target celebration (Terrace / Speaking Room / Movie Day)!'],
+        ['2026-12-14', '16:05', 'class-3b', 'speaking', '🎭 Lantern Mystery Theatre & Detective Board (G3 Ancient Egypt · Make-Up 3)', '35-min Speaking-First theatre finale with Spinning 3-Finger Story Wheel, 2D Detective Clue Spinner (games/arcade2d/clue-spinner.html?grade=3), "Steal From the Question!" 3-Pt Q&A, Author Star Chair, and 3D Sprint Race Arena in season2-makeup3-stories/index.html?grade=g3. Printables: season2-makeup3-stories/printable-exit-slip.html?grade=g3. Plan: lesson-plans/Season2-MakeUp3-Guide.pdf'],
+
+        /* Tuesday 15 Dec 2026 — 4B Finale + 4A Make-Up 3 */
+        ['2026-12-15', '09:00', 'class-4b', 'unit5', '🌟 Season 2 Week 1 Finale: Author Star Chair, Lantern Floor & XP Target Celebration (G4)', 'Author Star Chair in season2/show.html, Lantern Floor Season 2 Competition round in season2/floor.html, Mystery of the Missing Light Ch.1 wrap-up in season2/mystery.html (lesson-plans/Mystery-Missing-Light-Ch1-Grade4.pdf), and Weekly Class XP Target celebration (Terrace / Speaking Room / Movie Day)!'],
+        ['2026-12-15', '09:45', 'class-4b', 'speaking', '🔦 Missing Light Mystery Clues & 3D Sprint Race Arena (G4)', 'Review Mystery of the Missing Light Ch.1 cross-class clues in season2/mystery.html and play 3D Sprint Race (games/race3d/index.html?teams=4&set=s2-g4-makeup3) & Lantern Floor duels in season2/floor.html.'],
+        ['2026-12-15', '15:20', 'class-4a', 'speaking', '🎭 Lantern Mystery Theatre & Detective Board (G4 Wonderland · Make-Up 3)', '35-min Speaking-First theatre finale with Spinning 3-Finger Story Wheel, 2D Detective Clue Spinner (games/arcade2d/clue-spinner.html?grade=4), "Steal From the Question!" 3-Pt Q&A, Author Star Chair, and 3D Sprint Race Arena in season2-makeup3-stories/index.html?grade=g4. Printables: season2-makeup3-stories/printable-exit-slip.html?grade=g4. Plan: lesson-plans/Season2-MakeUp3-Guide.pdf'],
+
+        /* Wednesday 16 Dec 2026 — 3B & 4A Season 2 Week 1 Finales */
+        ['2026-12-16', '10:30', 'class-3b', 'unit5', '🌟 Season 2 Week 1 Finale: Author Star Chair, Lantern Floor & XP Target Celebration (G3)', 'Author Star Chair in season2/show.html, Lantern Floor Season 2 Competition round in season2/floor.html, Mystery of the Missing Light Ch.1 wrap-up in season2/mystery.html (lesson-plans/Mystery-Missing-Light-Ch1-Grade3.pdf), and Weekly Class XP Target celebration (Terrace / Speaking Room / Movie Day)!'],
+        ['2026-12-16', '11:15', 'class-3b', 'speaking', '🔦 Missing Light Mystery Clues & 3D Sprint Race Arena (G3)', 'Review Mystery of the Missing Light Ch.1 cross-class clues in season2/mystery.html and play 3D Sprint Race (games/race3d/index.html?teams=4&set=s2-g3-makeup3) & 2D Clue Spinner (games/arcade2d/clue-spinner.html?grade=3).'],
+        ['2026-12-16', '14:15', 'class-4a', 'unit5', '🌟 Season 2 Week 1 Finale: Author Star Chair, Lantern Floor & XP Target Celebration (G4)', 'Author Star Chair in season2/show.html, Lantern Floor Season 2 Competition round in season2/floor.html, Mystery of the Missing Light Ch.1 wrap-up in season2/mystery.html (lesson-plans/Mystery-Missing-Light-Ch1-Grade4.pdf), and Weekly Class XP Target celebration (Terrace / Speaking Room / Movie Day)!'],
+        ['2026-12-16', '15:20', 'class-4a', 'speaking', '🔦 Missing Light Mystery Clues & 3D Sprint Race Arena (G4)', 'Review Mystery of the Missing Light Ch.1 cross-class clues in season2/mystery.html and play 3D Sprint Race (games/race3d/index.html?teams=4&set=s2-g4-makeup3) & 2D Clue Spinner (games/arcade2d/clue-spinner.html?grade=4).']
+      ];
+      list = list.filter(function (e) {
+        return !SHIFT.some(function (r) { return e && e.date === r[0] && (e.time || '') === r[1] && (e.classId || '') === r[2]; });
+      });
+      SHIFT.forEach(function (r, idx) {
+        list.push({ id: 'seed39a-' + idx, date: r[0], time: r[1], classId: r[2], type: r[3], title: r[4], note: r[5] });
+      });
+      saveEvents(list);
+      if (store().getTimetable && store().setTimetable) {
+        var nextTT = {};
+        Object.keys(WEEK_TT).forEach(function (cid) { nextTT[cid] = JSON.parse(JSON.stringify(WEEK_TT[cid])); });
+        store().setTimetable(nextTT);
+      }
+      store().setCalendarFlag('seed39a');
+    } catch (e) { /* the calendar still works */ }
+  }
   function ensureSeeded() {
-    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce();
+    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once();
   }
   function lessonsOn(date, classId) {
     var wd = date.getDay(); if (wd < 1 || wd > 5) return [];

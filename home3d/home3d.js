@@ -8,17 +8,17 @@
   var K = window.K3, T3 = window.THREE;
   K.ROOT = '../';
   var rnd = K.rnd, clamp = K.clamp, V = function (x, y, z) { return new T3.Vector3(x, y, z); };
-  K.init({ fov: 30, fog: 0xf7cfa8, fogDensity: 0.0020, far: 1600, autoPortraitFov: false });   // Crisp low-density golden-hour atmosphere
+  K.init({ fov: 30, fog: 0x9edbff, fogDensity: 0.00065, far: 1600, autoPortraitFov: false });   // Crystal bright adventure-park atmosphere
   var scene = K.scene, ROOT = '../';
-  scene.fog = new T3.FogExp2(0xf7cfa8, 0.0020);
+  scene.fog = new T3.FogExp2(0x9edbff, 0.00065);
   var NOLINKS = K.Q.has('nolinks') || K.DEMO;
-  var mat = function (c, o) { return new T3.MeshStandardMaterial(Object.assign({ color: c, roughness: .88, metalness: 0, envMapIntensity: .24 }, o || {})); };
+  var mat = function (c, o) { return new T3.MeshStandardMaterial(Object.assign({ color: c, roughness: .84, metalness: 0, envMapIntensity: .42 }, o || {})); };
   var R3 = K.renderer;
   var MAX_ANISO = Math.min(8, (R3.capabilities && R3.capabilities.getMaxAnisotropy) ? R3.capabilities.getMaxAnisotropy() : 4);
   if (/[?&]fps=1/.test(location.search) && !K.CAPTURE && !K.DEMO) { try { document.body.appendChild(K.qualityButton('ibtn k3-qbtn k3-qbtn-float')); } catch (eQ) {} }   // Auto quality runs silently; pass ?fps=1 to show dev FPS/quality toggle
   if (T3.SRGBColorSpace) R3.outputColorSpace = T3.SRGBColorSpace;
   R3.toneMapping = T3.ACESFilmicToneMapping;
-  R3.toneMappingExposure = 1.09;   // crisp sunlit golden-hour clarity with rich landmark contrast
+  R3.toneMappingExposure = 1.10;   // vibrant sunlit Pixar clarity with rich contrast
   R3.shadowMap.enabled = true;
   R3.shadowMap.type = K.MOBILE ? T3.PCFShadowMap : T3.PCFSoftShadowMap;
   if (!K.CAPTURE) {
@@ -27,29 +27,42 @@
     K.shadowStride = K.LOW_GPU ? 6 : 4;
   }
 
-  /* ---------------- Smart HD Smartscreen Resolution + Adaptive FPS Governor ---------------- */
+  /* ---------------- Smart HD Smartscreen Resolution + Adaptive 60fps Classroom Governor ---------------- */
+  var _isWeakGpu = (function detectClassroomGpu() {
+    try {
+      var gl = R3.getContext && R3.getContext();
+      var dbg = gl && gl.getExtension && gl.getExtension('WEBGL_debug_renderer_info');
+      var ren = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
+      if (/uhd|hd graphics|iris|basic render|swiftshader|llvmpipe|software|mali|adreno/i.test(ren) && !/arc|rtx|gtx|radeon rx/i.test(ren)) return true;
+    } catch (eG) {}
+    return !!K.LOW_GPU;
+  })();
   var _hdGov = {
     dynPr: 0,
     targetPr: 1,
-    minPr: K.MOBILE ? 1.0 : 1.15,
+    minPr: 1.0,
     rollingFps: 60,
     lowSec: 0,
     highSec: 0,
     lastTs: 0,
     winDt: 0,
     winFrames: 0,
-    hidden: false
+    hidden: false,
+    weakGpu: _isWeakGpu
   };
   function _computeHdTargetPr(w, h) {
     if (K.CAPTURE) return +K.Q.get('pr') || 1;
     var dpr = window.devicePixelRatio || 1;
-    if (K.Q.get('q') === 'low' || K.qualityPref === 'fast') return clamp(Math.min(dpr, 1.25), 1.0, 1.25);
-    if (K.MOBILE) return clamp(Math.min(dpr, 1.5), 1.0, 1.5);
-    // Big 1080p smartscreens (dpr === 1) get crisp 1.5x supersampling; 4K/HiDPI screens get native up to 2.0x (capped at ~8.3MP = crisp 4K)
-    var basePr = dpr > 1.05 ? Math.min(dpr, 2.0) : (Math.max(w, h) >= 1200 ? 1.5 : Math.min(dpr, 1.5));
-    var maxBackingPixels = 8350000;
+    if (K.Q.get('q') === 'low' || K.qualityPref === 'fast') return 1.0;
+    if (K.MOBILE) return clamp(Math.min(dpr, 1.35), 1.0, 1.35);
+    // Classroom smartboards with integrated Intel UHD/HD GPUs run at crisp native 1.0x (1920x1080 + MSAA = 2.25x faster fillrate, zero blur!);
+    // Dedicated GPUs (Arc / RTX / RX) get 1.5x supersampling; 4K HiDPI panels stay capped at 1.5x for locked 60fps.
+    var basePr = _isWeakGpu
+      ? Math.min(dpr, 1.0)
+      : (dpr > 1.05 ? Math.min(dpr, 1.5) : (Math.max(w, h) >= 1200 ? 1.35 : Math.min(dpr, 1.35)));
+    var maxBackingPixels = _isWeakGpu ? 2400000 : 5200000;
     var capPr = Math.sqrt(maxBackingPixels / Math.max(1, w * h));
-    return clamp(Math.min(basePr, capPr), _hdGov.minPr, 2.0);
+    return clamp(Math.min(basePr, capPr), _hdGov.minPr, 1.5);
   }
   function hdResize() {
     var cv = R3.domElement;
@@ -158,9 +171,9 @@
   setInterval(function () {
     if (!K.CAPTURE && !K.DEMO && (performance.now() - _lastClassroomAct > 90000)) K.ecoHalfRate = true;
   }, 5000);
-  (function envLight() {   // Lantern Island golden-hour wrap light: peach-gold west, pale teal zenith, violet-blue east shadow
+  (function envLight() {   // Bright Pixar daylight wrap light: sunny azure sky, warm sunlit horizon, fresh meadow ground bounce
     var es = new T3.Scene(), sm = new T3.ShaderMaterial({ side: T3.BackSide, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: 'varying vec3 p; void main(){ vec3 d = normalize(p); float h = d.y; float west = clamp(d.x * 0.5 + 0.5, 0.0, 1.0); vec3 hor = mix(vec3(0.44, 0.46, 0.72), vec3(0.98, 0.76, 0.54), west); vec3 topC = vec3(0.70, 0.86, 0.84); vec3 c = h > 0.0 ? mix(hor, topC, pow(h, 0.62)) : mix(vec3(0.92, 0.78, 0.60), vec3(0.44, 0.56, 0.38), pow(-h, 0.55)); gl_FragColor = vec4(c, 1.0); }' });
+      fragmentShader: 'varying vec3 p; void main(){ vec3 d = normalize(p); float h = d.y; float west = clamp(d.x * 0.5 + 0.5, 0.0, 1.0); vec3 hor = mix(vec3(0.68, 0.88, 1.00), vec3(1.00, 0.94, 0.80), west); vec3 topC = vec3(0.32, 0.70, 0.98); vec3 c = h > 0.0 ? mix(hor, topC, pow(h, 0.58)) : mix(vec3(0.55, 0.80, 0.45), vec3(0.24, 0.58, 0.72), pow(-h, 0.55)); gl_FragColor = vec4(c, 1.0); }' });
     es.add(new T3.Mesh(new T3.SphereGeometry(10, 32, 16), sm));
     var pm = new T3.PMREMGenerator(R3); scene.environment = pm.fromScene(es, .02).texture; pm.dispose();
   })();
@@ -222,25 +235,25 @@
     return rootObj;
   }
 
-  /* ---------------- Golden-hour sky (peach-gold horizon -> pale teal top), low west sun, violet-blue shadows ---------------- */
+  /* ---------------- Bright Sunlit Adventure-Park Sky (Cerulean top -> Sky Azure -> Luminous Sunlit Horizon) ---------------- */
   (function goldenHourSky() {
     var skyMat = new T3.ShaderMaterial({
       side: T3.BackSide, depthWrite: false, fog: false,
       uniforms: {
-        uTop:  { value: new T3.Color(0xbfe3dd) },   // pale Lantern teal top (#BFE3DD)
-        uMid:  { value: new T3.Color(0xf7c59f) },   // soft peach-apricot mid (#F7C59F)
-        uBot:  { value: new T3.Color(0xfcd6a8) },   // warm sunset gold-peach horizon (#FCD6A8)
-        uSunC: { value: new T3.Color(0xffe29a) },
-        uSunD: { value: new T3.Vector3(0.86, 0.19, -0.47).normalize() }
+        uTop:  { value: new T3.Color(0x3f9df6) },   // crisp sunlit cerulean sky
+        uMid:  { value: new T3.Color(0x88d4ff) },   // bright adventure-park azure
+        uBot:  { value: new T3.Color(0xdcf4ff) },   // luminous sunlit pearl-sky horizon
+        uSunC: { value: new T3.Color(0xfff1be) },
+        uSunD: { value: new T3.Vector3(0.84, 0.28, -0.46).normalize() }
       },
       vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: [
         'uniform vec3 uTop; uniform vec3 uMid; uniform vec3 uBot; uniform vec3 uSunC; uniform vec3 uSunD; varying vec3 vP;',
         'void main(){',
         '  vec3 d = normalize(vP); float h = d.y;',
-        '  vec3 c = h > 0.08 ? mix(uMid, uTop, smoothstep(0.08, 0.48, h)) : mix(uBot, uMid, smoothstep(-0.08, 0.08, h));',
+        '  vec3 c = h > 0.08 ? mix(uMid, uTop, smoothstep(0.08, 0.50, h)) : mix(uBot, uMid, smoothstep(-0.08, 0.08, h));',
         '  float sd = max(0.0, dot(d, uSunD));',
-        '  c = mix(c, uSunC, pow(sd, 4.5) * 0.58 + pow(sd, 24.0) * 0.42);',
+        '  c = mix(c, uSunC, pow(sd, 5.0) * 0.42 + pow(sd, 26.0) * 0.48);',
         '  gl_FragColor = vec4(c, 1.0);',
         '  #include <colorspace_fragment>',
         '}'
@@ -250,21 +263,21 @@
     K.onFrame(function () { sky.position.copy(K.camera.position); });
     scene.add(sky);
   })();
-  var hemiLight = new T3.HemisphereLight(0x7ca6e8, 0x8a7968, 0.50);   // sunlit sky + warm ground fill (<=0.55 so surfaces never bleach flat)
+  var hemiLight = new T3.HemisphereLight(0x8ad6ff, 0x739850, 0.52);   // bright sky + warm meadow bounce (<=0.55 so contrast pops)
   scene.add(hemiLight);
-  var sun = new T3.DirectionalLight(0xffc978, 2.75);   // crisp golden-hour sun from the west casting sharp directional shadows
-  var smSz = K.MOBILE ? 1024 : 2048;
+  var sun = new T3.DirectionalLight(0xfff3d4, 2.90);   // crisp warm daylight sun casting sculpted Pixar shadows
+  var smSz = (K.MOBILE || _isWeakGpu) ? 1024 : 2048;
   sun.castShadow = true; sun.shadow.mapSize.set(smSz, smSz);
-  sun.shadow.radius = K.MOBILE ? 1.6 : 2.4;
+  sun.shadow.radius = K.MOBILE ? 1.6 : 2.2;
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
   var sc = sun.shadow.camera; sc.left = -68; sc.right = 68; sc.top = 50; sc.bottom = -50; sc.near = 1; sc.far = 240;
-  sun.position.set(72, 24.0, 16); sun.target.position.set(-4, 0, 4); scene.add(sun); scene.add(sun.target);
-  // Subtle cool violet-blue counter-fill on the east/left shadow faces so shaded sides stay sculpted and clear
-  var shadowFillLight = new T3.DirectionalLight(0x687cd8, 0.78);
-  shadowFillLight.position.set(-68, 19, 14); scene.add(shadowFillLight);
-  // Warm amber sunset rim light so seated pupils, 4 Team Monsters & landmarks pop cleanly off water/turf
-  var rimLight = new T3.DirectionalLight(0xffe4b5, 0.68);
-  rimLight.position.set(58, 17, -44); scene.add(rimLight);
+  sun.position.set(66, 38.0, 22); sun.target.position.set(-4, 0, 4); scene.add(sun); scene.add(sun.target);
+  // Subtle sky-blue cool shadow fill (kept restrained so shadows stay sculpted and 3D!)
+  var shadowFillLight = new T3.DirectionalLight(0x6ba8f0, 0.40);
+  shadowFillLight.position.set(-64, 22, 16); scene.add(shadowFillLight);
+  // Warm golden back rim light so landmarks, trees & 4 Team Monsters pop cleanly off water/turf
+  var rimLight = new T3.DirectionalLight(0xffeac2, 0.65);
+  rimLight.position.set(54, 22, -46); scene.add(rimLight);
 
   // Sea: sunny cartoon adventure-park water matching docs/design/home-world.jpg.
   // Smartboard Turbo: Static island coast distances & sandy shallows are baked ONCE into a 512x512 RGBA DataTexture
@@ -393,62 +406,59 @@
         '  float dist  = mix(72.0, max(0.0, farD < 7.2 ? nearD : farD), inB);',
         '  float sandNear = cm.b * inB;',
         '  float st = clamp(uStorm, 0.0, 1.0);',
-        '  // True linear-space Lantern Island teal sea (#1F8A8A -> #0F5257), gold sun-glitter path & soft cream surf (#F5E6C8)',
-        '  vec3 shal = mix(lin(0.18, 0.58, 0.56), lin(0.46, 0.67, 0.57), sandNear * 0.45);',
-        '  vec3 turq = mix(lin(0.122, 0.541, 0.541), lin(0.09, 0.25, 0.32), st);',
-        '  vec3 mid  = mix(lin(0.090, 0.450, 0.472), lin(0.07, 0.19, 0.27), st);',
-        '  vec3 deep = mix(lin(0.062, 0.345, 0.368), lin(0.05, 0.14, 0.21), st);',
-        '  shal = mix(shal, lin(0.16, 0.34, 0.40), st * 0.75);',
-        '  vec3 c = mix(shal, turq, smoothstep(0.0, 4.4, dist));',
-        '  c = mix(c, mid,  smoothstep(4.0, 22.0, dist));',
+        '  // Vibrant sunlit Pixar Luca / Mediterranean turquoise-to-cerulean ocean with crisp white surf foam!',
+        '  vec3 shal = mix(lin(0.24, 0.88, 0.84), lin(0.46, 0.94, 0.84), sandNear * 0.55);',
+        '  vec3 turq = mix(lin(0.11, 0.74, 0.86), lin(0.09, 0.25, 0.34), st);',
+        '  vec3 mid  = mix(lin(0.07, 0.56, 0.82), lin(0.07, 0.20, 0.29), st);',
+        '  vec3 deep = mix(lin(0.05, 0.41, 0.72), lin(0.05, 0.14, 0.22), st);',
+        '  shal = mix(shal, lin(0.16, 0.36, 0.44), st * 0.75);',
+        '  vec3 c = mix(shal, turq, smoothstep(0.0, 4.6, dist));',
+        '  c = mix(c, mid,  smoothstep(4.2, 22.0, dist));',
         '  c = mix(c, deep, smoothstep(18.0, 74.0, dist));',
         '  float spd = 1.0 + st * 2.2;',
         '  vec2 sp = vec2(vW.x * (0.0052 + st * 0.003) + uT * 0.003 * spd, vW.y * (0.014 + st * 0.007) - uT * 0.0045 * spd);',
         '  float swell = texture2D(uWaveMap, sp).r;',
-        '  c *= (0.92 + 0.18 * swell);',
+        '  c *= (0.93 + 0.17 * swell);',
         '  float rib = texture2D(uWaveMap, vec2(vW.x * 0.008 - uT * 0.0038 * spd, vW.y * 0.032 + sin(vW.x * 0.04 + uT * st) * 0.028)).g;',
-        '  float streak = smoothstep(0.68, 0.86, rib) * (1.0 - smoothstep(14.0, 95.0, dist));',
-        '  c = mix(c, lin(0.28, 0.66, 0.62), streak * 0.18 * (1.0 - st * 0.6));',
-        '  // Golden-hour sun glitter path toward the low western sun (right side)',
-        '  vec2 sunAxis = normalize(vec2(0.85, -0.52));',
+        '  float streak = smoothstep(0.66, 0.85, rib) * (1.0 - smoothstep(14.0, 98.0, dist));',
+        '  c = mix(c, lin(0.44, 0.90, 0.98), streak * 0.26 * (1.0 - st * 0.6));',
+        '  // Crisp sunlit diamond-gold shimmer path on the right lagoon',
+        '  vec2 sunAxis = normalize(vec2(0.84, -0.52));',
         '  float across = dot(vW - vec2(18.0, 6.0), vec2(sunAxis.y, -sunAxis.x));',
         '  float along  = dot(vW - vec2(6.0, 24.0), sunAxis);',
-        '  float waveRip = (swell - 0.5) * 10.5 + (rib - 0.5) * 7.0;',
-        '  float pathBand = exp(-pow((across + waveRip) / (15.5 + clamp(along, 0.0, 145.0) * 0.17), 2.0)) * smoothstep(-16.0, 24.0, along) * (1.0 - smoothstep(135.0, 235.0, along));',
-        '  float sunShimmer = pathBand * (0.45 + 0.55 * smoothstep(0.32, 0.78, rib)) * smoothstep(2.0, 6.5, dist) * (1.0 - st * 0.85);',
-        '  c = mix(c, lin(0.957, 0.722, 0.376), sunShimmer * 0.66);',
-        '  c += lin(1.00, 0.86, 0.50) * pow(max(0.0, sunShimmer), 1.9) * 0.42;',
+        '  float waveRip = (swell - 0.5) * 9.5 + (rib - 0.5) * 6.5;',
+        '  float pathBand = exp(-pow((across + waveRip) / (14.5 + clamp(along, 0.0, 145.0) * 0.16), 2.0)) * smoothstep(-16.0, 24.0, along) * (1.0 - smoothstep(135.0, 235.0, along));',
+        '  float sunShimmer = pathBand * (0.45 + 0.55 * smoothstep(0.36, 0.78, rib)) * smoothstep(2.0, 6.5, dist) * (1.0 - st * 0.85);',
+        '  c = mix(c, lin(0.88, 0.96, 1.00), sunShimmer * 0.42);',
+        '  c += lin(1.00, 0.95, 0.74) * pow(max(0.0, sunShimmer), 2.0) * 0.55;',
         '  if (dist < 118.0 && st < 0.85) {',
-        '    vec2 sg = floor(vW * 0.38); vec2 sf = fract(vW * 0.38) - 0.5;',
+        '    vec2 sg = floor(vW * 0.42); vec2 sf = fract(vW * 0.42) - 0.5;',
         '    float sr = h(sg);',
-        '    float glitThresh = mix(0.964, 0.875, clamp(pathBand * 1.3, 0.0, 1.0));',
+        '    float glitThresh = mix(0.955, 0.855, clamp(pathBand * 1.35, 0.0, 1.0));',
         '    if (sr > glitThresh) {',
-        '      float tw = 0.5 + 0.5 * sin(uT * 2.1 + sr * 62.8);',
-        '      float star = smoothstep(0.12, 0.02, length(sf)) * smoothstep(0.54, 1.0, tw) * (1.0 - st) * smoothstep(2.4, 6.8, dist) * (1.0 - smoothstep(55.0, 118.0, dist));',
-        '      c += lin(1.00, 0.84, 0.45) * star * (0.55 + pathBand * 0.90);',
+        '      float tw = 0.5 + 0.5 * sin(uT * 2.4 + sr * 62.8);',
+        '      float star = smoothstep(0.13, 0.02, length(sf)) * smoothstep(0.50, 1.0, tw) * (1.0 - st) * smoothstep(2.2, 6.4, dist) * (1.0 - smoothstep(55.0, 118.0, dist));',
+        '      c += lin(1.00, 0.96, 0.82) * star * (0.72 + pathBand * 1.05);',
         '    }',
         '  }',
         '  float wcap = smoothstep(0.66 - st * 0.12, 0.78 - st * 0.10, rib) * smoothstep(0.32, 0.95, st);',
-        '  c = mix(c, lin(0.84, 0.86, 0.88), wcap * 0.45);',
-        '  if (dist < 4.2) {',
-        '    float wave = sin(uT * (1.35 + st * 1.8) + vW.x * 0.22 + vW.y * 0.18) * (0.24 + st * 0.30);',
+        '  c = mix(c, lin(0.84, 0.88, 0.92), wcap * 0.45);',
+        '  if (dist < 4.4) {',
+        '    float wave = sin(uT * (1.45 + st * 1.8) + vW.x * 0.24 + vW.y * 0.20) * (0.24 + st * 0.30) + (rib - 0.5) * 0.45;',
         '    float dW = dist + wave;',
-        '    float foam1 = 1.0 - smoothstep(0.10, 1.08 + st * 0.45, dW);',
-        '    float foam2 = smoothstep(1.55, 2.15, dW) * (1.0 - smoothstep(2.15, 2.80, dW));',
-        '    // Delicate warm cream surf ring (#F5E6C8 / #EED5AA), never harsh bright white',
-        '    c = mix(c, lin(0.955, 0.855, 0.685), foam1 * (0.44 + st * 0.10));',
-        '    c = mix(c, lin(0.88, 0.78, 0.62), foam2 * 0.20);',
+        '    float foam1 = (1.0 - smoothstep(0.06, 0.72 + st * 0.35, dW)) * (0.72 + 0.28 * rib);',
+        '    float foam2 = smoothstep(1.35, 1.85, dW) * (1.0 - smoothstep(1.85, 2.45, dW)) * (0.55 + 0.45 * swell);',
+        '    // Lacy sunlit tropical shoreline surf (crisp near beach, organic wave breakup, never thick white collar)',
+        '    c = mix(c, lin(0.98, 0.99, 1.00), foam1 * (0.64 + st * 0.14));',
+        '    c = mix(c, lin(0.76, 0.96, 1.00), foam2 * 0.34);',
         '  }',
-        '  // Warm peach-gold sunset haze (#F7C59F -> #FCD6A8) pushed cleanly toward horizon so islands & sea stay crisp and vivid',
-        '  float radHaze = smoothstep(95.0, 215.0, length(vW));',
-  '  float northHaze = smoothstep(-76.0, -168.0, vW.y);',
-  '  float edgeHaze = clamp(max(radHaze * 0.82, northHaze * 0.88), 0.0, 1.0);',
-  '  float westGlow = smoothstep(-35.0, 88.0, vW.x) * smoothstep(28.0, -68.0, vW.y);',
-  '  vec3 peachHor = mix(lin(0.955, 0.755, 0.605), lin(0.992, 0.835, 0.595), westGlow);',
-  '  vec3 topTeal  = lin(0.749, 0.890, 0.867);',
-  '  vec3 warmHaze = mix(peachHor, topTeal, clamp(smoothstep(-118.0, -195.0, vW.y) * 0.58 + smoothstep(-195.0, -340.0, vW.y) * 0.38, 0.0, 0.96));',
-  '  vec3 hazeCol  = mix(warmHaze, lin(0.28, 0.38, 0.48), st);',
-  '  c = mix(c, hazeCol, edgeHaze * (0.72 - st * 0.20));',
+        '  // Clean luminous azure sky-mist pushed cleanly back to the far horizon (zero murky brown smog!)',
+        '  float radHaze = smoothstep(135.0, 290.0, length(vW));',
+        '  float northHaze = smoothstep(-105.0, -230.0, vW.y);',
+        '  float edgeHaze = clamp(max(radHaze * 0.78, northHaze * 0.85), 0.0, 1.0);',
+        '  vec3 clearHor = lin(0.72, 0.90, 1.00);',
+        '  vec3 hazeCol  = mix(clearHor, lin(0.28, 0.38, 0.48), st);',
+        '  c = mix(c, hazeCol, edgeHaze * (0.68 - st * 0.18));',
         '  gl_FragColor = vec4(c, 1.0);',
         '  #include <colorspace_fragment>',
         '}'
@@ -544,8 +554,8 @@
     window.__home3dCloudCv = wrap;
   })();
 
-  /* ---------------- islands: blobs with grassy tops and earth cliffs ---------------- */
-  var grassTex = texH('grass.jpg', .07), sandTex = texH('sand.jpg', .09);
+  /* ---------------- islands: lush painted storybook grass tops, seashell beaches & smooth cliffs ---------------- */
+  var grassTex = texH('grass.jpg', .045), sandTex = texH('sand.jpg', .085);
   function blobPts(cx, cz, rx, rz, seed, wob, rot) {
     var pts = [], n = 44, cr = Math.cos(rot || 0), sr = Math.sin(rot || 0);
     for (var i = 0; i < n; i++) {
@@ -586,7 +596,7 @@
   function landPiece(pts, h, kind) {
     var shape = new T3.Shape(); shape.setFromPoints(pts);
     var depth = h + 3.2;
-    var g = new T3.ExtrudeGeometry(shape, { depth: depth, bevelEnabled: true, bevelThickness: .7, bevelSize: .9, bevelSegments: 3, curveSegments: 6 });
+    var g = new T3.ExtrudeGeometry(shape, { depth: depth, bevelEnabled: true, bevelThickness: .72, bevelSize: .92, bevelSegments: 4, curveSegments: 12 });
     g.rotateX(-Math.PI / 2);
     (function fixSideUV() {   // sides: u along the coast, v 0 at the bottom .. 1 at the top
       var pos = g.attributes.position, uv = g.attributes.uv, grp = g.groups[1] || g.groups[0], idx = g.index;
@@ -594,22 +604,22 @@
       for (var i = grp.start; i < grp.start + grp.count; i++) { var v = idx ? idx.getX(i) : i; uv.setY(v, (pos.getY(v) - y0) / (y1 - y0)); }
       uv.needsUpdate = true;
     })();
-    // Sun-warmed fresh sage grass (#7FA36B -> #6E915B, warmer on the west/right side) + cream sand (#F5E6C8)
+    // Sunlit Pixar meadow grass + golden seashell sand with gentle warm-to-cool dappled sunlight
     var posAttr = g.attributes.position, vc = new Float32Array(posAttr.count * 3);
     for (var vi = 0; vi < posAttr.count; vi++) {
       var vx = posAttr.getX(vi), vz = posAttr.getZ(vi);
       var grad = Math.sin(vx * 0.065 + vz * 0.055) * 0.5 + Math.cos(vx * 0.045 - vz * 0.07) * 0.5;
       var sunWarm = clamp((vx + 28.0) / 76.0, 0.0, 1.0) * 0.07;
-      var sh = kind === 'sand' ? (0.97 + grad * 0.035) : (0.94 + grad * 0.065);
-      vc[vi * 3] = Math.min(1.08, sh * (kind === 'sand' ? 1.01 : (0.98 + sunWarm)));
-      vc[vi * 3 + 1] = Math.min(1.06, sh * (kind === 'sand' ? 0.99 : (1.00 + sunWarm * 0.35)));
-      vc[vi * 3 + 2] = Math.min(1.04, sh * (kind === 'sand' ? 0.93 : (0.90 - sunWarm * 0.30)));
+      var sh = kind === 'sand' ? (0.98 + grad * 0.03) : (0.92 + grad * 0.07);
+      vc[vi * 3] = Math.min(1.06, sh * (kind === 'sand' ? 1.02 : (0.95 + sunWarm)));
+      vc[vi * 3 + 1] = Math.min(1.08, sh * (kind === 'sand' ? 1.00 : (1.02 + sunWarm * 0.35)));
+      vc[vi * 3 + 2] = Math.min(1.04, sh * (kind === 'sand' ? 0.94 : (0.86 - sunWarm * 0.25)));
     }
     g.setAttribute('color', new T3.BufferAttribute(vc, 3));
     var top = kind === 'sand'
-      ? mat(0xf5e6c8, { roughness: .94, vertexColors: true })
-      : mat(0x8db274, { roughness: .94, vertexColors: true }); // Fresh sage warmed by the golden sun (#8DB274 -> #7FA36B)
-    var m = new T3.Mesh(g, [top, kind === 'sand' ? mat(0xd8ad72, { roughness: .94 }) : mat(0xc9965c, { map: cliffTex, roughness: .94 })]);
+      ? mat(0xffe9b0, { map: sandTex, roughness: .84, vertexColors: true })
+      : mat(0xdcf5b8, { map: grassTex, roughness: .82, vertexColors: true }); // Lush Pixar painted meadow grass with tiny flowers!
+    var m = new T3.Mesh(g, [top, kind === 'sand' ? mat(0xf0c878, { map: cliffSand, roughness: .86 }) : mat(0xd49b60, { map: cliffTex, roughness: .88 })]);
     m.position.y = h - depth - .7; m.receiveShadow = true; m.castShadow = true; scene.add(m);
     return m;
   }
@@ -3761,8 +3771,8 @@
       }
       if (baseBushes.length) buildBushes(baseBushes);
 
-      // Drifting fluffy 3D clouds in the background sky (warm sunset peach-gold glow)
-      var clMat = new T3.MeshStandardMaterial({ color: 0xfff0dc, roughness: .95, metalness: 0, emissive: 0xf7c59f, emissiveIntensity: .32 });
+      // Drifting fluffy sunlit white Pixar clouds in the background sky
+      var clMat = new T3.MeshStandardMaterial({ color: 0xffffff, roughness: .92, metalness: 0, emissive: 0xd8f0ff, emissiveIntensity: .38 });
       var clouds3d = [];
       for (var ci = 0; ci < 9; ci++) {
         var cg = new T3.Group();
@@ -3770,7 +3780,7 @@
           var s = new T3.Mesh(new T3.SphereGeometry(pf[3], 12, 10), clMat);
           s.position.set(pf[0], pf[1], pf[2]); s.scale.set(1.25, .72, 1.0); cg.add(s);
         });
-        var cx = -110 + ci * 28 + rnd(-6, 6), cy = 24 + (ci % 3) * 6, cz = -62 - (ci % 4) * 14;
+        var cx = -110 + ci * 28 + rnd(-6, 6), cy = 18 + (ci % 3) * 5, cz = -72 - (ci % 4) * 14;
         cg.position.set(cx, cy, cz);
         cg.scale.setScalar(rnd(.85, 1.35));
         scene.add(cg);
@@ -3915,22 +3925,56 @@
       highlightPupil: highlightPupil
     };
     window.dispatchEvent(new CustomEvent('home3d:ready'));
-    // Upgrade anisotropic filtering across EVERY loaded GLB, terrain, banner & dynamic texture in the scene
+    // Upgrade anisotropic filtering + trim shadow-casting on tiny non-hero micro-props for locked 60fps on classroom boards!
+    function optimizeShadowBudget(rootObj) {
+      if (!rootObj || !rootObj.traverse) return;
+      var box = new T3.Box3(), sz = new T3.Vector3();
+      rootObj.traverse(function (o) {
+        if (!o.isMesh || !o.castShadow || !o.geometry) return;
+        if (o.isInstancedMesh) { o.castShadow = false; return; }
+        try {
+          box.setFromObject(o);
+          box.getSize(sz);
+          var maxDim = Math.max(sz.x, sz.y, sz.z);
+          if (maxDim < 1.35) o.castShadow = false;
+        } catch (eS) {}
+      });
+      R3.shadowMap.needsUpdate = true;
+    }
     upgradeObjectTextures(scene);
-    setTimeout(function () { upgradeObjectTextures(scene); R3.shadowMap.needsUpdate = true; }, 1600);
-    // Register AFTER home3d:ready so QuietIsland's calm-state midday sky-blue override never undoes Golden Hour
+    optimizeShadowBudget(scene);
+    setTimeout(function () { upgradeObjectTextures(scene); optimizeShadowBudget(scene); }, 1600);
+    // Register AFTER home3d:ready: crisp adventure-park daylight + silky volumetric lighthouse beacon!
     (function lockGoldenHourAtmosphere() {
-      var cFogCalm = new T3.Color(0xf7cfa8), cFogStorm = new T3.Color(0x415875);
-      var cSunCalm = new T3.Color(0xffc978), cSunStorm = new T3.Color(0x9bb2cc);
-      var cOrbAmber = new T3.Color(0xffcf66), cConeAmber = new T3.Color(0xffae42);
+      var cFogCalm = new T3.Color(0x9edbff), cFogStorm = new T3.Color(0x415875);
+      var cSunCalm = new T3.Color(0xfff3d4), cSunStorm = new T3.Color(0x9bb2cc);
+      var cOrbAmber = new T3.Color(0xffe07d), cConeAmber = new T3.Color(0xffcc55);
       var lhRef = extrasByModel['lighthouse'];
-      var bOrb = null, bCone = null, bLight = null;
+      var bOrb = null, bCone = null, bLight = null, bUniforms = null;
       if (lhRef && lhRef.group) {
         lhRef.group.traverse(function (o) {
           if (o.isPointLight) bLight = o;
           if (!o.isMesh || !o.geometry || !o.material) return;
           if (o.geometry.type === 'SphereGeometry') bOrb = o;
           if (o.geometry.type === 'ConeGeometry' && o.material.transparent) bCone = o;
+        });
+      }
+      // Replace the sharp-edged green/flat cone with a silky volumetric Fresnel + axial-fade golden beam!
+      if (bCone) {
+        bUniforms = { uColor: { value: cConeAmber.clone() }, uAlpha: { value: 0.24 } };
+        bCone.material = new T3.ShaderMaterial({
+          uniforms: bUniforms,
+          transparent: true, depthWrite: false, side: T3.DoubleSide, blending: T3.AdditiveBlending,
+          vertexShader: 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+          fragmentShader: [
+            'uniform vec3 uColor; uniform float uAlpha; varying vec2 vUv; varying vec3 vN; varying vec3 vV;',
+            'void main(){',
+            '  float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.85);',
+            '  float axial = smoothstep(0.0, 0.25, vUv.y) * pow(1.0 - vUv.y, 1.55);',
+            '  float a = edge * axial * uAlpha;',
+            '  gl_FragColor = vec4(uColor, a);',
+            '}'
+          ].join('\n')
         });
       }
       // Harmonize any neon-purple butterfly wings added by QuietIsland into warm coral (#F08A5D)
@@ -3945,29 +3989,24 @@
         var st = clamp(seaU.uStorm.value || 0, 0, 1);
         if (scene.fog) {
           scene.fog.color.copy(cFogCalm).lerp(cFogStorm, st);
-          if (scene.fog.isFogExp2) scene.fog.density = K.lerp(0.0020, 0.0042, st);
+          if (scene.fog.isFogExp2) scene.fog.density = K.lerp(0.00065, 0.0038, st);
         }
         sun.color.copy(cSunCalm).lerp(cSunStorm, st);
-        sun.intensity = K.lerp(2.75, 0.55, st);
-        hemiLight.intensity = K.lerp(0.50, 0.60, st);
-        shadowFillLight.intensity = K.lerp(0.78, 0.28, st);
+        sun.intensity = K.lerp(2.90, 0.55, st);
+        hemiLight.intensity = K.lerp(0.52, 0.60, st);
+        shadowFillLight.intensity = K.lerp(0.40, 0.26, st);
         if (glCanvas) {
           glCanvas.style.filter = st > 0.04
             ? ('brightness(' + (1 - st * 0.30).toFixed(2) + ') saturate(' + (1 - st * 0.32).toFixed(2) + ')')
             : '';
         }
-        if (bCone && bCone.material && bCone.material.blending !== T3.NormalBlending) {
-          bCone.material.blending = T3.NormalBlending;
-          bCone.material.needsUpdate = true;
-        }
         if (st < 0.05 && !(window.QuietIsland && window.QuietIsland.isOn && window.QuietIsland.isOn())) {
           if (bOrb && bOrb.material) bOrb.material.color.copy(cOrbAmber);
-          if (bCone && bCone.material) {
-            bCone.material.color.copy(cConeAmber);
-            bCone.material.opacity = 0.17 + Math.sin(tt * 2.2) * 0.025;
+          if (bCone) {
+            if (bUniforms) { bUniforms.uColor.value.copy(cConeAmber); bUniforms.uAlpha.value = 0.22 + Math.sin(tt * 2.2) * 0.04; }
             bCone.rotation.y = tt * 0.45;
           }
-          if (bLight) { bLight.color.copy(cConeAmber); bLight.intensity = 1.6; }
+          if (bLight) { bLight.color.copy(cConeAmber); bLight.intensity = 1.8; }
         }
       });
     })();

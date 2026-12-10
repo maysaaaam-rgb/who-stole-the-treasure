@@ -12,9 +12,16 @@
   --spring:cubic-bezier(.175,.885,.32,1.275);--serif:'Fraunces',Georgia,serif;--sans:'Plus Jakarta Sans',system-ui,'Segoe UI',sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#0B2233;color:var(--cream);font-family:var(--sans);-webkit-user-select:none;user-select:none}
-#stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 110%,#2B5F63 0%,#123A4A 45%,#0A1F2E 100%)}
-#stage::before{content:"";position:absolute;inset:0;background:url(art/bg_floor_arena.webp) center/cover;opacity:.28;pointer-events:none}
-#fx{position:absolute;inset:0;pointer-events:none}
+#stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 108%,#357A7F 0%,#164B5E 48%,#0B2335 100%)}
+#stage::before{content:"";position:absolute;inset:-3%;background:url(art/bg_floor_arena.webp) center/cover;opacity:.52;pointer-events:none;animation:arenaBreath 22s ease-in-out infinite alternate}
+@keyframes arenaBreath{0%{transform:scale(1.00) translate3d(0,0,0)}100%{transform:scale(1.05) translate3d(0,-10px,0)}}
+#ue5-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;pointer-events:none;z-index:0}
+#ue5-bg.live{opacity:.88}
+#stage.has-ue5::before{opacity:.10}
+#ue5-sting-vs,#ue5-sting-win{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:62;opacity:0;mix-blend-mode:screen;transition:opacity .25s ease}
+#ue5-sting-vs.on,#ue5-sting-win.on{opacity:.96}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:1}
+.view{z-index:5}
 .btn{font:800 clamp(18px,1.25vw,24px)/1.1 var(--sans);min-height:56px;padding:10px 22px;border-radius:20px;cursor:pointer;color:var(--ink);background:var(--cream);border:3px solid var(--gold);border-bottom:7px solid #8A5A1E;transition:transform .14s var(--spring),border-bottom-width .14s;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
 .btn:active{transform:translateY(4px);border-bottom-width:3px}
 .btn.main{background:var(--btn);border-color:#8A5A1E}
@@ -130,7 +137,10 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
 </head>
 <body>
 <div id="stage">
+  <video id="ue5-bg" muted loop playsinline preload="auto"></video>
   <canvas id="fx"></canvas>
+  <video id="ue5-sting-vs" muted playsinline preload="auto"></video>
+  <video id="ue5-sting-win" muted playsinline preload="auto"></video>
 
   <section class="view on" id="vSetup"><div class="centre"><div class="card">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px"><img src="art/r_floor_trophy.webp" alt="" style="width:52px;height:52px;object-fit:contain"><div><h2 style="margin:0">🏮 Lantern Floor</h2><div style="font:700 14px var(--sans);color:#7A5A2E">Season 2 Class Duel Arena</div></div></div>
@@ -180,6 +190,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   <div id="top">
     <button class="btn ghost" id="close" type="button" title="Close (Esc)">✕</button>
     <div id="title">🏮 Lantern Floor</div>
+    <button class="btn ghost" id="ue5Btn" type="button" title="Toggle UE5 Cinema FX">🎬 FX</button>
     <button class="btn ghost" id="full" type="button" title="Full screen">⛶</button>
     <button class="btn ghost" id="mute" type="button" title="Sound on/off">🔊</button>
   </div>
@@ -232,13 +243,105 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   };
   function say(t) { if (muted) return; try { var u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .88; u.pitch = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
 
-  /* ============================================================ background motes + confetti */
+  /* ============================================================ UE5 Cinema Layer + Living Lanterns + Confetti */
+  var ue5Enabled = true, ue5Bg = $('ue5-bg'), ue5Stings = { vs: $('ue5-sting-vs'), win: $('ue5-sting-win') }, shockwaves = [], lanterns = [];
+  var UE5_MEDIA = {
+    bg: 'media/ue5_lantern_bay_loop.mp4',
+    vs: 'media/ue5_vs_clash.mp4',
+    win: 'media/ue5_victory_lanterns.mp4'
+  };
+  var ue5Avail = { bg: false, vs: false, win: false };
+  function initUe5Backdrop() {
+    if (!ue5Bg || typeof fetch !== 'function') return;
+    fetch('media/ue5-manifest.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (m) {
+        if (!m) return;
+        ue5Avail.bg = !!m.bg;
+        ue5Avail.vs = !!m.vs;
+        ue5Avail.win = !!m.win;
+        if (ue5Avail.bg) {
+          ue5Bg.oncanplay = function () {
+            if (ue5Enabled) {
+              ue5Bg.classList.add('live');
+              $('stage').classList.add('has-ue5');
+              ue5Bg.play().catch(function () {});
+            }
+          };
+          ue5Bg.onerror = function () { ue5Avail.bg = false; ue5Bg.classList.remove('live'); $('stage').classList.remove('has-ue5'); };
+          ue5Bg.src = UE5_MEDIA.bg;
+        }
+        // Preload both 2.5-3s celebration stingers so they explode with ZERO lag on VS & Victory!
+        ['vs', 'win'].forEach(function (k) {
+          var v = ue5Stings[k];
+          if (!v || !ue5Avail[k]) return;
+          v.onended = function () { v.classList.remove('on'); };
+          v.onerror = function () { ue5Avail[k] = false; v.classList.remove('on'); };
+          v.src = UE5_MEDIA[k];
+          v.load();
+        });
+      })
+      .catch(function () {});
+  }
+  function triggerSting(kind) {
+    // Procedural golden lantern shockwave + rising lanterns always fires; preloaded 3D .mp4 clip layers on top instantaneously!
+    var isWin = kind === 'win';
+    shockwaves.push({ x: W / 2, y: H * 0.48, r: 20, max: Math.max(W, H) * (isWin ? 0.85 : 0.65), a: 0.95, col: isWin ? '#FFD27A' : '#5EEAD4' });
+    if (isWin) {
+      for (var k = 0; k < 14; k++) lanterns.push(makeLantern(true));
+    }
+    var v = ue5Stings[kind];
+    if (!ue5Enabled || !v || !ue5Avail[kind]) return;
+    Object.keys(ue5Stings).forEach(function (ok) {
+      if (ok !== kind && ue5Stings[ok]) { ue5Stings[ok].pause(); ue5Stings[ok].classList.remove('on'); }
+    });
+    v.currentTime = 0;
+    v.classList.add('on');
+    v.play().catch(function () { v.classList.remove('on'); });
+  }
+  var TEAM_COLS = ['#FF5FA2', '#4F9DFF', '#FFB320', '#2FC58A', '#FFD27A'];
+  function makeLantern(burst) {
+    var sz = burst ? (14 + Math.random() * 16) : (9 + Math.random() * 14);
+    return {
+      x: burst ? (W * 0.15 + Math.random() * W * 0.70) : (Math.random() * W),
+      y: burst ? (H + 10 + Math.random() * 90) : (Math.random() * H),
+      sz: sz,
+      vy: burst ? (1.8 + Math.random() * 2.2) : (0.28 + Math.random() * 0.45),
+      sway: Math.random() * 6.28,
+      col: TEAM_COLS[Math.floor(Math.random() * TEAM_COLS.length)],
+      a: burst ? 0.92 : (0.38 + Math.random() * 0.35),
+      burst: !!burst
+    };
+  }
   var fx = $('fx'), g2 = fx.getContext('2d'), cf = $('confetti').getContext('2d'), W = 0, H = 0, DPR = Math.min(2, devicePixelRatio || 1), motes = [], bits = [];
   function resize() { W = innerWidth; H = innerHeight; [fx, $('confetti')].forEach(function (c) { c.width = W * DPR; c.height = H * DPR; c.style.width = W + 'px'; c.style.height = H + 'px'; }); g2.setTransform(DPR, 0, 0, DPR, 0, 0); if (view === 'vFloor') layout(); }
-  function mote() { return { x: Math.random() * W, y: H + 10, r: 1.5 + Math.random() * 3, v: .2 + Math.random() * .5, w: Math.random() * 6.28, a: .25 + Math.random() * .5 }; }
+  function mote() { return { x: Math.random() * W, y: H + 10, r: 1.5 + Math.random() * 3, v: .22 + Math.random() * .55, w: Math.random() * 6.28, a: .3 + Math.random() * .5 }; }
   function frame() {
-    g2.clearRect(0, 0, W, H); while (motes.length < 36) { var m0 = mote(); m0.y = Math.random() * H; motes.push(m0); }
-    motes.forEach(function (m) { m.y -= m.v; m.w += .02; m.x += Math.sin(m.w) * .3; if (m.y < -10) { var n = mote(); m.x = n.x; m.y = n.y; } var gr = g2.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 4); gr.addColorStop(0, 'rgba(255,220,140,' + m.a + ')'); gr.addColorStop(1, 'rgba(255,200,90,0)'); g2.fillStyle = gr; g2.beginPath(); g2.arc(m.x, m.y, m.r * 4, 0, 6.283); g2.fill(); });
+    g2.clearRect(0, 0, W, H);
+    while (motes.length < 40) { var m0 = mote(); m0.y = Math.random() * H; motes.push(m0); }
+    while (lanterns.filter(function (l) { return !l.burst; }).length < 14) lanterns.push(makeLantern(false));
+    motes.forEach(function (m) { m.y -= m.v; m.w += .02; m.x += Math.sin(m.w) * .35; if (m.y < -10) { var n = mote(); m.x = n.x; m.y = n.y; } var gr = g2.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 4.2); gr.addColorStop(0, 'rgba(255,228,150,' + m.a + ')'); gr.addColorStop(1, 'rgba(255,200,90,0)'); g2.fillStyle = gr; g2.beginPath(); g2.arc(m.x, m.y, m.r * 4.2, 0, 6.283); g2.fill(); });
+    for (var li = lanterns.length - 1; li >= 0; li--) {
+      var L = lanterns[li];
+      L.y -= L.vy; L.sway += 0.018; L.x += Math.sin(L.sway) * 0.45;
+      if (L.y < -40) { if (L.burst) { lanterns.splice(li, 1); continue; } L.y = H + 26; L.x = Math.random() * W; }
+      var lg = g2.createRadialGradient(L.x, L.y, 1, L.x, L.y, L.sz * 2.2);
+      lg.addColorStop(0, 'rgba(255,245,200,' + (L.a * 0.85) + ')');
+      lg.addColorStop(0.45, L.col + '55');
+      lg.addColorStop(1, 'rgba(255,190,80,0)');
+      g2.fillStyle = lg; g2.beginPath(); g2.arc(L.x, L.y, L.sz * 2.2, 0, 6.283); g2.fill();
+      g2.save(); g2.globalAlpha = L.a; g2.fillStyle = L.col;
+      g2.beginPath(); g2.roundRect ? g2.roundRect(L.x - L.sz * 0.42, L.y - L.sz * 0.56, L.sz * 0.84, L.sz * 1.05, L.sz * 0.3) : g2.arc(L.x, L.y, L.sz * 0.45, 0, 6.283); g2.fill();
+      g2.fillStyle = '#FFF6D8'; g2.beginPath(); g2.arc(L.x, L.y, L.sz * 0.24, 0, 6.283); g2.fill();
+      g2.restore();
+    }
+    for (var si = shockwaves.length - 1; si >= 0; si--) {
+      var sw = shockwaves[si];
+      sw.r += (sw.max - sw.r) * 0.11 + 10; sw.a *= 0.90;
+      if (sw.a < 0.03) { shockwaves.splice(si, 1); continue; }
+      g2.save(); g2.strokeStyle = sw.col; g2.globalAlpha = sw.a; g2.lineWidth = 6 * sw.a + 2;
+      g2.beginPath(); g2.arc(sw.x, sw.y, sw.r, 0, 6.283); g2.stroke(); g2.restore();
+    }
     cf.setTransform(DPR, 0, 0, DPR, 0, 0); cf.clearRect(0, 0, W, H);
     for (var i = bits.length - 1; i >= 0; i--) { var b = bits[i]; b.vy += .35; b.x += b.vx; b.y += b.vy; b.a += b.va; if (b.y > H + 30) { bits.splice(i, 1); continue; } cf.save(); cf.translate(b.x, b.y); cf.rotate(b.a); cf.fillStyle = b.c; cf.fillRect(-b.r, -b.r / 2, b.r * 2, b.r); cf.restore(); }
     requestAnimationFrame(frame);
@@ -339,7 +442,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   function beginVs(d) {
     def = d; phase = 'vs'; clearMarks(); backBar(); status('');
     $('vsIn').innerHTML = '<div class="side l">' + face(chal) + '<div class="nm">' + esc(chal.name) + '</div></div><div class="side r">' + face(def) + '<div class="nm">' + esc(def.name) + '</div></div><div class="x">VS</div><div class="catBig" style="--cc:' + def.cat.col + '"><span>' + esc(def.cat.name) + '</span></div>';
-    show('vVs'); sfx.whoosh(); say(chal.name + ' versus ' + def.name + '. ' + def.cat.name + '!');
+    show('vVs'); sfx.whoosh(); triggerSting('vs'); say(chal.name + ' versus ' + def.name + '. ' + def.cat.name + '!');
     setTimeout(startDuel, 3200);
   }
 
@@ -387,7 +490,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     D.ended = true; cancelAnimationFrame(raf);
     var win = D.pl[winI], lose = D.pl[1 - winI];
     lose.alive = false; outOrder.push(lose);
-    sfx.lose(); setTimeout(sfx.fanfare, 500); confetti(90);
+    sfx.lose(); setTimeout(sfx.fanfare, 500); confetti(90); triggerSting('win');
     $('resIn').innerHTML = '<div class="who">' + face(win) + '</div><h1 class="big">' + esc(win.name) + ' wins!</h1><div class="sub">' + esc(lose.name) + ' is now a coach 📣 and helps the class.</div><div class="row" style="justify-content:center"><button class="btn main" id="toFloor" type="button">Back to the Floor ▶</button></div>';
     show('vRes'); say(win.name + ' wins!');
     $('toFloor').onclick = function () {
@@ -410,7 +513,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     var BADGES = ['art/r_class_champion.webp', 'art/r_silver_defender.webp', 'art/r_bronze_defender.webp'];
     var pods = [1, 0, 2].map(function (i) { var o = p[i]; if (!o) return ''; return '<div class="pod p' + (i + 1) + '">' + face(o) + '<div class="nm">' + esc(o.name) + '</div><div class="ttl" style="display:inline-flex;align-items:center;gap:6px"><img src="' + BADGES[i] + '" alt="" style="width:32px;height:32px;object-fit:contain">' + T[i] + '</div><div class="ped">' + (i + 1) + '</div></div>'; }).join('');
     $('podium').innerHTML = pods; $('champTitle').textContent = 'Our Class Champion: ' + (p[0] ? p[0].name : '') + '!';
-    status(''); show('vChamp'); sfx.fanfare(); confetti(220); say('Our class champion is ' + (p[0] ? p[0].name : '') + '!');
+    status(''); show('vChamp'); sfx.fanfare(); confetti(220); triggerSting('win'); say('Our class champion is ' + (p[0] ? p[0].name : '') + '!');
     $('xpMsg').textContent = ''; xpGiven = false; $('giveXP').disabled = !host || typeof host.giveXP !== 'function';
     if (!host) $('xpMsg').textContent = 'Open the Floor from the platform to give XP.';
     $('giveXP').onclick = function () {
@@ -429,13 +532,24 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   function closeMe() { try { speechSynthesis.cancel(); } catch (e) {} try { if (window.parent && window.parent !== window) { window.parent.postMessage({ type: 'eaa:closeCeremony' }, '*'); return; } } catch (e) {} location.href = '../index.html'; }
   $('close').onclick = function () { if ((view === 'vDuel' || view === 'vFloor') && !confirm('Close the Lantern Floor?')) return; if (D) { D.ended = true; cancelAnimationFrame(raf); } closeMe(); };
   $('mute').onclick = function () { muted = !muted; this.textContent = muted ? '🔇' : '🔊'; };
+  $('ue5Btn').onclick = function () {
+    ue5Enabled = !ue5Enabled;
+    this.textContent = ue5Enabled ? '🎬 FX' : '🎬 Off';
+    if (ue5Bg && ue5Avail.bg) {
+      if (ue5Enabled) { ue5Bg.classList.add('live'); $('stage').classList.add('has-ue5'); ue5Bg.play().catch(function () {}); }
+      else { ue5Bg.pause(); ue5Bg.classList.remove('live'); $('stage').classList.remove('has-ue5'); }
+    }
+    if (!ue5Enabled) {
+      Object.keys(ue5Stings).forEach(function (k) { if (ue5Stings[k]) { ue5Stings[k].pause(); ue5Stings[k].classList.remove('on'); } });
+    }
+  };
   $('full').onclick = function () { var d = document, el = d.documentElement; try { var pe = window.parent !== window && window.parent.document.getElementById('eaa-ceremony'); if (pe) { el = pe; d = window.parent.document; } } catch (e) {} if (d.fullscreenElement) d.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(function () {}); };
   addEventListener('keydown', function (e) {
     if (e.key === 'Escape') return $('close').click();
     if (view === 'vDuel') { if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); right(); } else if (e.key === 'p' || e.key === 'P' || e.key === 'ArrowDown') { e.preventDefault(); pass(); } }
   });
   addEventListener('resize', resize);
-  resize(); requestAnimationFrame(frame); setup();
+  resize(); initUe5Backdrop(); requestAnimationFrame(frame); setup();
   try { window.focus(); } catch (e) {}
   addEventListener('pointerdown', function () { try { window.focus(); } catch (e) {} });
   window.__floor = { owners: function () { return owners; }, view: function () { return view; }, D: function () { return D; }, right: right, pass: pass, neighbours: function (o) { return neighboursOf(o); }, setChallenger: setChallenger, beginVs: beginVs, finish: finish };
