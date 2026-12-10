@@ -17,7 +17,7 @@
 (function (root) {
   'use strict';
 
-  var FRAME_V = '20261208p1';
+  var FRAME_V = '20261210hd3';
   var WHY = [
     { k: 'speaking', e: '🗣️', t: 'Speaking' }, { k: 'listening', e: '👂', t: 'Listening' },
     { k: 'reading', e: '📖', t: 'Reading' }, { k: 'writing', e: '✏️', t: 'Writing' },
