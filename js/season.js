@@ -284,7 +284,7 @@
   function season1XP(id) { var b = doc.base && doc.base[id]; return (doc.startedAt && b) ? (Number(b.xp) || 0) : null; }
   var cer = null;
   function openCeremony() { openPage('season2/launch.html?v=20261206trname', 'Lantern Festival'); }
-  function openFloor() { openPage('season2/floor.html?v=20261204s2', 'Lantern Floor'); }
+  function openFloor() { openPage('season2/floor.html?v=20261211colosseum', 'Lantern Floor'); }
   function openCertificates() { openPage('season2/certificates.html?v=20261205a4', 'Season 1 Certificates'); }
   function openMystery() { openPage('season2/mystery.html?v=20261205v2', 'The Missing Light'); }
   function openShow() { openPage('season2/show.html?v=20261205v2', 'The Lantern Show'); }
