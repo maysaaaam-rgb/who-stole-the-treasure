@@ -12,7 +12,7 @@
 | [class-mode-pages.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode-pages.css) | 16.8 KB | 119 | Yes (#7, `?v=20261209hd1`) |
 | [class-mode.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode.css) | 30.5 KB | 408 | Yes (#6, `?v=20261209hd1`) |
 | [clil-styles.css](file:///C:/Users/maysa/Desktop/DV/css/clil-styles.css) | 7.8 KB | 330 | Module / Legacy |
-| [eaa-theme.css](file:///C:/Users/maysa/Desktop/DV/css/eaa-theme.css) | 5.2 KB | 104 | Yes (#2, `?v=20261209hd1`) |
+| [eaa-theme.css](file:///C:/Users/maysa/Desktop/DV/css/eaa-theme.css) | 5.3 KB | 104 | Yes (#2, `?v=20261209hd1`) |
 | [expedition-styles.css](file:///C:/Users/maysa/Desktop/DV/css/expedition-styles.css) | 6.5 KB | 298 | Module / Legacy |
 | [glass-theme.css](file:///C:/Users/maysa/Desktop/DV/css/glass-theme.css) | 9.6 KB | 101 | Yes (#5, `?v=20261209hd1`) |
 | [lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | 123.8 KB | 2049 | Yes (#9, `?v=20261209hd1`) |
@@ -50,7 +50,7 @@
 | [room-game.js](file:///C:/Users/maysa/Desktop/DV/js/room-game.js) | 5.3 KB | 196 | Standalone | `roomGameEngine` | Room Rescue: Core Engine |
 | [room-svg.js](file:///C:/Users/maysa/Desktop/DV/js/room-svg.js) | 14.4 KB | 258 | Standalone | — | Room Rescue: Rich Vector/SVG Visual Assets |
 | [room-ui.js](file:///C:/Users/maysa/Desktop/DV/js/room-ui.js) | 58.3 KB | 1393 | Standalone | `roomUI` | Room Rescue: UI & Real Drag-and-Drop Controller |
-| [season.js](file:///C:/Users/maysa/Desktop/DV/js/season.js) | 20.5 KB | 314 | #20 (`v=20261207p`) | `EAASeason` | ═══════════════════════════════════════════════════════════════ |
+| [season.js](file:///C:/Users/maysa/Desktop/DV/js/season.js) | 20.5 KB | 314 | #20 (`v=20261211floor8`) | `EAASeason` | ═══════════════════════════════════════════════════════════════ |
 | [season1-report.js](file:///C:/Users/maysa/Desktop/DV/js/season1-report.js) | 19.6 KB | 227 | #62 (`v=20261206a`) | `Season1Report` | ═══════════════════════════════════════════════════════════════ |
 | [sound-engine.js](file:///C:/Users/maysa/Desktop/DV/js/sound-engine.js) | 17 KB | 537 | Standalone | `AcademySoundEngine`, `academyAudio` | Adventure Academy - Global Sound System (Harmonic Web Audio Engine) |
 | [voice.js](file:///C:/Users/maysa/Desktop/DV/js/voice.js) | 5.9 KB | 128 | Standalone | `EAAVoice` | EAA shared voice module (window.EAAVoice) |
@@ -89,19 +89,19 @@
 ### Curriculum, Library & Island (14)
 | File | Size | Lines | In `index.html` | `window.*` Exports | Summary |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| [calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) | 125.4 KB | 1028 | #25 (`v=20261208m3b`) | `renderCalendarView`, `CalendarView` | Teacher calendar (sidebar: 📅 Calendar). Month and Week views of: the lessons of every class (from the weekly timetable, or the k12 timetable until it is set), |
+| [calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) | 138.6 KB | 1091 | #25 (`v=20261210s39a`) | `renderCalendarView`, `CalendarView` | Teacher calendar (sidebar: 📅 Calendar). Month and Week views of: the lessons of every class (from the weekly timetable, or the k12 timetable until it is set), |
 | [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) | 427.8 KB | 10804 | #1 (`v=20261208m3`) | `GAMES_DATA` | English Adventure Academy — Curriculum & Games Registry |
 | [homework-data.js](file:///C:/Users/maysa/Desktop/DV/js/homework-data.js) | 15.3 KB | 392 | #8 (`v=3.1`) | `ALICE_HOMEWORK_ASSIGNMENTS`, `ALICE_WONDERLAND_XP_QUEST`, `AdventureAcademy`, `openMonsterLevelUpModal` | ADVENTURE ACADEMY — DISCRETE HOMEWORK XP TASKS DATA |
 | [island-apply.js](file:///C:/Users/maysa/Desktop/DV/js/island-apply.js) | 13.3 KB | 319 | #11 (`v=2`) | `IslandApply` | Practice Island — Platform XP & Monster Look Auto-Applier (js/island-apply.js) |
 | [island-curriculum-data.js](file:///C:/Users/maysa/Desktop/DV/js/island-curriculum-data.js) | 202.6 KB | 3813 | Standalone | `ISLAND_CURRICULUM_DATA` | ISLAND HOMEWORK REVISION PROJECT — MASTER CURRICULUM DATASET |
-| [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) | 43.9 KB | 696 | #67 (`v=20261209hd1`) | `IslandShell`, `lockPlatformSession`, `switchView` | ═══════════════════════════════════════════════════════════════ |
+| [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) | 43.9 KB | 696 | #67 (`v=20261210hd3`) | `IslandShell`, `lockPlatformSession`, `switchView` | ═══════════════════════════════════════════════════════════════ |
 | [library-curate.js](file:///C:/Users/maysa/Desktop/DV/js/library-curate.js) | 9.7 KB | 103 | #31 (`v=20261125c`) | `LibraryCurate` | Library clean-up: hide the lessons and games you do not want, star the best ones. |
 | [library-shelf.js](file:///C:/Users/maysa/Desktop/DV/js/library-shelf.js) | 18.7 KB | 310 | #53 (`v=20261207p`) | `LibraryShelf` | Library shelf: Unified Hub 2 ("Lessons & Games"). |
 | [library.js](file:///C:/Users/maysa/Desktop/DV/js/library.js) | 26.4 KB | 657 | #52 (`v=3.1.3`) | `getFilteredLibraryLessons`, `launchGame`, `LibraryController`, `CurriculumLibraryController` | ENGLISH ADVENTURE ACADEMY — LESSON LIBRARY ARCHITECTURE (V3.0) |
 | [retired-themes.js](file:///C:/Users/maysa/Desktop/DV/js/retired-themes.js) | 1.6 KB | 32 | #22 (`v=3`) | `RetiredThemes` | Retired themes (2 Nov 2026): Alice in Wonderland and the Chuseok / Korean festival are gone from the platform. |
 | [revision-board.js](file:///C:/Users/maysa/Desktop/DV/js/revision-board.js) | 10.5 KB | 107 | #26 (`v=1`) | `RevisionBoard` | Revision board (teacher only): what the class missed, each pupil's level, suggested groups and pairs, and the cloud copy. |
 | [theme-badges.js](file:///C:/Users/maysa/Desktop/DV/js/theme-badges.js) | 1.9 KB | 38 | #54 (`v=2.0`) | `updateClassroomTheme`, `resolveStudentCompanion`, `getStudentBadge`, `renderStudentThemeBadge` | ENGLISH ADVENTURE ACADEMY: class themes and companion badges (neutral version, 2 Nov 2026) |
-| [timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) | 50 KB | 423 | #23 (`v=20261208m3`) | `Timetable` | Weekly timetable: the teacher sets it once (per class, Monday to Friday) and the dashboard and the Class Board |
+| [timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) | 50.5 KB | 425 | #23 (`v=20261208m3`) | `Timetable` | Weekly timetable: the teacher sets it once (per class, Monday to Friday) and the dashboard and the Class Board |
 | [unit2-content.js](file:///C:/Users/maysa/Desktop/DV/js/unit2-content.js) | 53.1 KB | 128 | #24 (`v=ti101`) | `Unit2Content` | Unit 2 content for Grade 3 (Global Readings 2, Thank You) and Grade 4 (Global Readings 3, What Lives Here?). |
 
 ### Avatars, Monsters & Store (21)
@@ -1089,11 +1089,11 @@
 
 ---
 
-### 📦 [js/calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) — 1028 lines (125.4 KB)
+### 📦 [js/calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) — 1091 lines (138.6 KB)
 
 
 
-#### Key Functions & Methods (showing 60 of 66)
+#### Key Functions & Methods (showing 60 of 67)
 | Line | Function / Method |
 | :---: | :--- |
 | [L33](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L33) | `esc` |
@@ -1141,21 +1141,21 @@
 | [L721](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L721) | `monDec7Once` |
 | [L745](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L745) | `monDec7StarNameOnce` |
 | [L759](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L759) | `tueFriDec8to11MakeupOnce` |
-| [L810](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L810) | `ensureSeeded` |
-| [L813](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L813) | `lessonsOn` |
-| [L823](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L823) | `eventsOn` |
-| [L850](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L850) | `css` |
-| [L851](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L851) | `evHtml` |
-| [L855](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L855) | `head` |
-| [L867](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L867) | `monthHtml` |
-| [L877](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L877) | `weekHtml` |
-| [L886](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L886) | `linksOf` |
-| [L900](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L900) | `add` |
-| [L917](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L917) | `k12TextOf` |
-| [L932](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L932) | `linkBtns` |
-| [L944](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L944) | `sideHtml` |
-| [L954](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L954) | `draw` |
-| [L962](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L962) | `edit` |
+| [L811](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L811) | `shiftDec10to16Once` |
+| [L873](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L873) | `ensureSeeded` |
+| [L876](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L876) | `lessonsOn` |
+| [L886](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L886) | `eventsOn` |
+| [L913](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L913) | `css` |
+| [L914](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L914) | `evHtml` |
+| [L918](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L918) | `head` |
+| [L930](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L930) | `monthHtml` |
+| [L940](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L940) | `weekHtml` |
+| [L949](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L949) | `linksOf` |
+| [L963](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L963) | `add` |
+| [L980](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L980) | `k12TextOf` |
+| [L995](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L995) | `linkBtns` |
+| [L1007](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1007) | `sideHtml` |
+| [L1017](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1017) | `draw` |
 
 ---
 

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern Floor · Printable Picture Study & Category-Pick Sheet</title>
+<style>
+@font-face{font-family:'Nunito';font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/nunito-700.woff2') format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:800;font-display:swap;src:url('../fonts/nunito-800.woff2') format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:900;font-display:swap;src:url('../fonts/nunito-900.woff2') format('woff2')}
+:root{--ink:#2b1d40;--pink:#ff5fa2;--blue:#4f9dff;--yellow:#ffb320;--green:#2fc58a;--font:'Nunito','Trebuchet MS',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--ink);background:#f3f8ff;padding:16px}
+.toolbar{max-width:960px;margin:0 auto 14px;background:#fff;border:4px solid var(--blue);border-radius:20px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tbtn{font:800 15px var(--font);padding:8px 18px;border-radius:999px;border:2.5px solid #cfe2ff;border-bottom:5px solid #8eb1e6;background:#fff;color:var(--ink);cursor:pointer;text-decoration:none}
+.tbtn.on{background:var(--blue);color:#fff;border-color:#bde0ff;border-bottom-color:#2268c7}
+.tbtn.print{background:var(--green);color:#fff;border-color:#c8ffe8;border-bottom-color:#178a5c}
+
+.sheet{max-width:960px;margin:0 auto;background:#fff;border-radius:20px;padding:20px 24px;box-shadow:0 10px 30px rgba(43,29,64,.08)}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:3px solid var(--yellow);padding-bottom:10px;margin-bottom:12px}
+.hdr-l{display:flex;align-items:center;gap:12px}
+.hdr-l img{width:48px;height:48px;object-fit:contain}
+.hdr h1{margin:0;font-size:22px;font-weight:900}
+.name-box{display:flex;gap:14px;font-weight:800;font-size:14px}
+.line{display:inline-block;min-width:130px;border-bottom:2px solid var(--ink)}
+
+.note-box{background:#fff8ec;border:2.5px dashed var(--pink);border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:13.5px;font-weight:700;line-height:1.4}
+.picks-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.pick-write{background:#fff;border:2px solid var(--yellow);border-radius:12px;padding:7px 10px;font-weight:900;font-size:13px}
+
+.cat-block{margin-bottom:14px;break-inside:avoid;border:2px solid #dfeaff;border-radius:14px;padding:8px 10px}
+.cat-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-weight:900;font-size:15px}
+.cat-tag{font-size:11px;padding:2px 8px;border-radius:999px;background:#ffe7f2;color:#ad1c5c}
+.cat-tag.book{background:#e8f2ff;color:#1b57a8}
+.words-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.w-mini{background:#fffcf4;border:1.5px solid #ece4d0;border-radius:10px;padding:4px;text-align:center}
+.w-mini img{width:54px;height:54px;object-fit:contain;mix-blend-mode:multiply;display:block;margin:0 auto 2px}
+.w-mini span{display:block;font-weight:800;font-size:11.5px;line-height:1.15}
+
+@media print{
+  body{background:#fff;padding:0}
+  .toolbar{display:none!important}
+  .sheet{box-shadow:none;padding:6mm 8mm;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <strong>🏮 Study Sheet Grade:</strong>
+    <button class="tbtn on" id="g3Btn" type="button">Grade 3 (3A & 3B)</button>
+    <button class="tbtn" id="g4Btn" type="button">Grade 4 (4A & 4B)</button>
+  </div>
+  <div style="display:flex;gap:8px">
+    <a class="tbtn" href="floor-homework.html">🎮 Interactive Audio Practice</a>
+    <button class="tbtn print" onclick="window.print()" type="button">🖨️ Print A4 Sheet</button>
+  </div>
+</div>
+
+<div class="sheet">
+  <div class="hdr">
+    <div class="hdr-l">
+      <img src="art/r_floor_trophy.webp" alt="">
+      <div>
+        <h1 id="sheetTitle">Lantern Floor Tournament · Picture Study Sheet (Grade 3)</h1>
+        <div style="font-size:12.5px;font-weight:700;color:#5a4875">Practice the pictures out loud in English and pick your Top 3 Categories!</div>
+      </div>
+    </div>
+    <div class="name-box">
+      <div>Name: <span class="line"></span></div>
+      <div>Class: <span class="line" style="min-width:52px"></span></div>
+    </div>
+  </div>
+
+  <div class="note-box">
+    💌 <b>We read your "All About Me" papers!</b> We added 6 special categories from the things you love alongside your 7 class book categories. Study all categories so you can challenge any neighbour, then write your <b>Top 3 Favourite Categories</b> below!
+    <div class="picks-row">
+      <div class="pick-write">🥇 My 1st Choice: ___________________</div>
+      <div class="pick-write">🥈 My 2nd Choice: ___________________</div>
+      <div class="pick-write">🥉 My 3rd Choice: ___________________</div>
+    </div>
+  </div>
+
+  <div id="catsOut"></div>
+</div>
+
+<script src="floor-data.js?v=20261211hw3"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search || '');
+  var g = q.get('grade') === '4' ? 4 : 3;
+  function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function render() {
+    document.getElementById('g3Btn').classList.toggle('on', g === 3);
+    document.getElementById('g4Btn').classList.toggle('on', g === 4);
+    document.getElementById('sheetTitle').textContent = 'Lantern Floor Tournament · Picture Study Sheet (Grade ' + g + ')';
+    var cats = (window.FLOOR_DATA && window.FLOOR_DATA[g]) || [];
+    var ordered = cats.filter(function (c) { return String(c.unit || '').indexOf('Kids Love') === 0; }).concat(cats.filter(function (c) { return String(c.unit || '').indexOf('Kids Love') !== 0; }));
+    document.getElementById('catsOut').innerHTML = ordered.map(function (c) {
+      var isKids = String(c.unit || '').indexOf('Kids Love') === 0;
+      var words = c.words.map(function (w) {
+        return '<div class="w-mini"><img src="' + esc(w.img) + '" alt="' + esc(w.w) + '"><span>' + esc(w.w) + '</span></div>';
+      }).join('');
+      return '<div class="cat-block">' +
+        '<div class="cat-head"><span>' + esc((c.icon || '🏮') + ' ' + c.name) + ' (' + c.words.length + ' words)</span><span class="cat-tag' + (isKids ? '' : ' book') + '">' + (isKids ? ('💖 ' + esc(c.unit)) : ('📘 ' + esc(c.unit))) + '</span></div>' +
+        '<div class="words-grid">' + words + '</div></div>';
+    }).join('');
+  }
+  document.getElementById('g3Btn').onclick = function () { g = 3; render(); };
+  document.getElementById('g4Btn').onclick = function () { g = 4; render(); };
+  render();
+})();
+</script>
+</body>
+</html>
