@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Lantern Floor · Tournament Homework</title>
+<link rel="icon" type="image/webp" href="art/r_floor_trophy.webp">
+<style>
+@font-face{font-family:'Nunito';font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/nunito-700.woff2') format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:800;font-display:swap;src:url('../fonts/nunito-800.woff2') format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:900;font-display:swap;src:url('../fonts/nunito-900.woff2') format('woff2')}
+:root{
+  --ink:#2b1d40;--ink-soft:#574870;
+  --pink:#ff5fa2;--pink-d:#cc3574;
+  --blue:#4f9dff;--blue-d:#266ed4;
+  --yellow:#ffb320;--yellow-d:#c98200;
+  --green:#2fc58a;--green-d:#178a5c;
+  --cream:#fff9ee;--white:#ffffff;
+  --spring:cubic-bezier(.175,.885,.32,1.275);
+  --font:'Nunito','Trebuchet MS',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;font-family:var(--font);color:var(--ink);overflow-x:hidden}
+body{
+  background:
+    linear-gradient(180deg,rgba(120,196,255,.78) 0%,rgba(200,234,255,.86) 46%,rgba(255,248,236,.96) 100%),
+    url('../island/art/bg_plaza.webp') center top/cover fixed no-repeat;
+  padding-bottom:104px;
+}
+.sky-deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sun-glow{position:absolute;top:-120px;right:-80px;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,233,148,.6) 0%,rgba(255,212,82,.16) 46%,transparent 72%)}
+
+.wrap{position:relative;z-index:2;max-width:920px;margin:0 auto;padding:10px 14px 26px}
+
+/* SIMPLE A-TIER TOP HUD BAR (Homework XP + Private Personal Overall Rank) */
+.hud-bar{
+  background:linear-gradient(135deg,#182a59 0%,#233d7d 54%,#172855 100%);
+  border:3.5px solid #ffd452;border-bottom:7px solid #b57b05;
+  border-radius:24px;padding:9px 14px;color:#fff;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  box-shadow:0 12px 28px rgba(19,33,69,.26);margin-bottom:10px;
+}
+.hud-player{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+.hud-av-box{position:relative;flex:none}
+.hud-av-ring{
+  width:50px;height:50px;border-radius:50%;
+  background:radial-gradient(circle at 50% 35%,#fff7d6,#ffd452);
+  border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.28);
+  overflow:hidden;display:grid;place-items:center;
+}
+.hud-av-ring img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.hud-av-lv{
+  position:absolute;right:-5px;bottom:-4px;background:var(--pink);color:#fff;
+  font:900 10.5px/1 var(--font);padding:3px 6px;border-radius:999px;border:2px solid #fff;z-index:2;
+}
+.hud-meta{min-width:0;flex:1}
+.hud-name-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.hud-name{font-weight:900;font-size:16.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.private-rank-pill{
+  font:900 11.5px/1 var(--font);padding:4px 9px;border-radius:999px;
+  background:rgba(47,197,138,.24);border:1.5px solid #6ee7b7;color:#d1fae5;display:none;
+}
+.private-rank-pill.on{display:inline-flex;align-items:center;gap:4px}
+.hud-xp-row{display:flex;align-items:center;gap:8px;margin-top:4px}
+.xp-track{flex:1;min-width:90px;max-width:210px;height:11px;border-radius:999px;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.3);overflow:hidden}
+.xp-fill{height:100%;width:10%;border-radius:999px;background:linear-gradient(90deg,#ffd452,#ff9f1c,#2fc58a);transition:width .5s var(--spring)}
+.xp-txt{font:900 12.5px/1 var(--font);color:#ffe89e;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Floating +XP Burst */
+.xp-float{
+  position:fixed;z-index:120;pointer-events:none;
+  font:900 21px/1 var(--font);color:#fff;
+  background:linear-gradient(135deg,#ffb320,#ff5fa2);
+  border:3px solid #fff;border-radius:999px;padding:7px 15px;
+  box-shadow:0 10px 24px rgba(255,95,162,.45);
+  animation:xpPop 1s cubic-bezier(.16,1,.3,1) forwards;
+}
+@keyframes xpPop{
+  0%{opacity:0;transform:translate(-50%,14px) scale(.7)}
+  20%{opacity:1;transform:translate(-50%,-10px) scale(1.06)}
+  75%{opacity:1;transform:translate(-50%,-44px) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-70px) scale(.9)}
+}
+
+/* Tactile 3D Buttons */
+.btn{
+  font:900 15.5px/1.15 var(--font);border:none;border-radius:999px;cursor:pointer;
+  padding:11px 20px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  transition:transform .12s var(--spring),border-bottom-width .12s;text-decoration:none;user-select:none;
+}
+.btn:active{transform:translateY(4px)}
+.btn.blue{background:var(--blue);color:#fff;border:3px solid #8bc3ff;border-bottom:6px solid var(--blue-d);box-shadow:0 6px 14px rgba(79,157,255,.3)}
+.btn.pink{background:var(--pink);color:#fff;border:3px solid #ff9ec9;border-bottom:6px solid var(--pink-d);box-shadow:0 6px 14px rgba(255,95,162,.3)}
+.btn.yellow{background:var(--yellow);color:var(--ink);border:3px solid #ffe08c;border-bottom:6px solid var(--yellow-d);box-shadow:0 6px 14px rgba(255,179,32,.3)}
+.btn.green{background:var(--green);color:#fff;border:3px solid #79e8bb;border-bottom:6px solid var(--green-d);box-shadow:0 6px 14px rgba(47,197,138,.3)}
+.btn.white{background:var(--white);color:var(--ink);border:3px solid #d5e6ff;border-bottom:6px solid #a8c4ed}
+.btn.arena-ghost{background:rgba(255,255,255,.15);color:#fff;border:2.5px solid rgba(255,255,255,.35);border-bottom:4px solid rgba(10,18,40,.5)}
+.btn.sm{min-height:38px;padding:6px 13px;font-size:13px;border-bottom-width:4px}
+.btn:disabled{opacity:.48;pointer-events:none}
+
+/* Simple 4-Tab Bar */
+.nav-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.nav-tab{
+  background:rgba(255,255,255,.9);border:3px solid #cfe2ff;border-bottom:5px solid #9ab8e6;
+  border-radius:16px;padding:8px 6px;text-align:center;font-weight:900;font-size:13px;color:var(--ink-soft);
+  cursor:pointer;transition:transform .14s var(--spring);
+}
+.nav-tab:active{transform:translateY(3px)}
+.nav-tab.active{background:var(--white);border-color:var(--yellow);border-bottom-color:var(--yellow-d);color:var(--ink);box-shadow:0 6px 16px rgba(255,179,32,.24)}
+.nav-tab.done{background:#e7fff4;border-color:var(--green);border-bottom-color:var(--green-d);color:#0d6a45}
+.nav-tab.locked{opacity:.55;cursor:default}
+
+.screen{display:none;animation:screenIn .2s ease}
+.screen.on{display:block}
+@keyframes screenIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Cards & Glowing Lantern Arena Stage */
+.park-card{
+  background:rgba(255,255,255,.96);border:4.5px solid var(--yellow);border-bottom:8px solid var(--yellow-d);
+  border-radius:26px;padding:18px;box-shadow:0 14px 34px rgba(43,29,64,.13);margin-bottom:12px;
+}
+.park-card.pink{border-color:var(--pink);border-bottom-color:var(--pink-d)}
+.park-card.green{border-color:var(--green);border-bottom-color:var(--green-d)}
+
+.arena-shell{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(79,157,255,.3) 0%,transparent 58%),
+    linear-gradient(180deg,#15244d 0%,#1d3168 52%,#111d3f 100%);
+  border:4.5px solid #ffd452;border-bottom:9px solid #b57b05;
+  border-radius:28px;padding:14px 16px 16px;
+  box-shadow:0 18px 42px rgba(15,26,60,.34);position:relative;overflow:hidden;margin-bottom:12px;
+}
+.arena-shell::before{
+  content:'';position:absolute;left:-10%;right:-10%;bottom:-14px;height:120px;pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg,rgba(255,212,82,.13) 0 2px,transparent 2px 54px),
+    repeating-linear-gradient(0deg,rgba(79,157,255,.15) 0 2px,transparent 2px 34px);
+  transform:perspective(250px) rotateX(55deg);
+  mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.9) 100%);
+}
+.arena-shell > *{position:relative;z-index:1}
+
+/* Simple Welcome Lobby */
+.hero-grid{display:grid;grid-template-columns:210px 1fr;gap:18px;align-items:center}
+@media (max-width:700px){.hero-grid{grid-template-columns:1fr}}
+.avatar-stage{
+  background:radial-gradient(circle at 50% 34%,#fff7d8 0%,#ffe39a 60%,#ffd063 100%);
+  border:4px solid #fff;border-bottom:7px solid var(--yellow-d);
+  border-radius:24px;padding:14px 10px 10px;text-align:center;
+  box-shadow:0 10px 22px rgba(201,130,0,.2);
+}
+.avatar-stage-img-wrap{width:136px;height:136px;margin:0 auto;display:grid;place-items:center}
+.avatar-stage-img-wrap img{
+  max-width:130px;max-height:130px;object-fit:contain;
+  filter:drop-shadow(0 8px 12px rgba(43,29,64,.22));animation:idleBob 2.8s ease-in-out infinite;
+}
+.avatar-stage-img-wrap img.photo-av{
+  width:124px;height:124px;border-radius:24px;object-fit:cover;object-position:top center;border:4px solid #fff;background:#fff;
+}
+@keyframes idleBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.my-private-card{
+  margin-top:6px;padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.92);
+  border:2px solid #f2c44e;font:800 12px/1.35 var(--font);color:var(--ink);
+}
+.monster-pick-mini{display:flex;gap:6px;justify-content:center;margin-top:7px}
+.mp-dot{width:34px;height:34px;border-radius:50%;border:2.5px solid #fff;background:var(--white);cursor:pointer;padding:2px}
+.mp-dot.on{border-color:var(--pink);transform:scale(1.1)}
+.mp-dot img{width:100%;height:100%;object-fit:contain}
+
+.simple-note{
+  background:#fff6dc;border:2.5px solid #ffd88a;border-radius:16px;padding:9px 13px;
+  font-weight:800;font-size:14.5px;color:var(--ink);margin:6px 0 12px;
+}
+.cls-row{display:flex;gap:8px;margin:6px 0 12px}
+.cls-btn{
+  flex:1;min-height:48px;font:900 18px var(--font);border-radius:16px;
+  background:var(--cream);color:var(--ink);border:3px solid #d5e6ff;border-bottom:5px solid #9ebae6;cursor:pointer;
+}
+.cls-btn.on{background:var(--blue);color:#fff;border-color:#93c8ff;border-bottom-color:var(--blue-d)}
+.name-inp{
+  width:100%;min-height:50px;padding:10px 15px;font:900 17px var(--font);color:var(--ink);
+  border:3.5px solid #cde0ff;border-radius:16px;background:var(--white);outline:none;
+}
+.name-inp:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,95,162,.15)}
+
+/* Arena HUD & Practice Card */
+.arena-hud{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;color:#fff}
+.prog-lbl{font-weight:900;font-size:15px;white-space:nowrap;color:#ffe99e}
+.prog-track{flex:1;height:12px;border-radius:999px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.28);overflow:hidden}
+.prog-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#ffd452,#2fc58a);transition:width .35s var(--spring)}
+.timer-pill{font:900 20px/1 var(--font);padding:6px 14px;border-radius:999px;background:#fff8df;border:3px solid var(--yellow);color:var(--ink);font-variant-numeric:tabular-nums}
+.timer-pill.low{background:#ffe5ec;border-color:var(--pink);color:#b81759}
+
+.flash-stage{max-width:520px;margin:0 auto}
+.mode-toggle-row{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
+.mode-pill{font:900 13.5px var(--font);padding:6px 14px;border-radius:999px;border:2.5px solid rgba(255,255,255,.35);border-bottom:4px solid rgba(0,0,0,.35);background:rgba(255,255,255,.14);color:#e2ecff;cursor:pointer}
+.mode-pill.on{background:var(--pink);color:#fff;border-color:#ffd4e7;border-bottom-color:var(--pink-d)}
+.mode-pill.on.tap-on{background:var(--blue);border-color:#bde0ff;border-bottom-color:var(--blue-d)}
+
+.art-card{background:var(--cream);border:4.5px solid #ffd452;border-bottom:8px solid #c98200;border-radius:24px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.3);margin-bottom:9px}
+.art-top{position:relative;height:clamp(175px,28vh,240px);background:#FDF7E7;display:flex;align-items:center;justify-content:center;padding:8px;overflow:hidden}
+.art-top img{max-width:86%;max-height:94%;width:auto;height:auto;object-fit:contain;mix-blend-mode:multiply}
+.art-unit-pill{position:absolute;left:10px;top:10px;background:var(--white);border:2.5px solid var(--blue);border-radius:999px;padding:3px 10px;font-weight:900;font-size:12px;color:var(--ink)}
+.streak-pill{position:absolute;right:10px;top:10px;background:linear-gradient(135deg,#ff5fa2,#ffb320);color:#fff;border:2px solid #fff;border-radius:999px;padding:3px 9px;font:900 12px var(--font);display:none}
+.streak-pill.on{display:inline-flex}
+.listen-fab{position:absolute;right:10px;bottom:10px;min-height:42px;padding:5px 13px;border-radius:999px;background:var(--yellow);color:var(--ink);border:2.5px solid #fff6d1;border-bottom:5px solid var(--yellow-d);font:900 14px var(--font);cursor:pointer}
+.art-tray{background:var(--white);padding:7px 12px;text-align:center;border-top:2.5px solid #f4e6c2;font-weight:900;font-size:14px;color:var(--ink)}
+
+/* Stay-Open Mic Panel */
+.mic-panel{background:var(--white);border:4px solid var(--pink);border-bottom:7px solid var(--pink-d);border-radius:22px;padding:11px 13px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px}
+.mic-btn{font:900 clamp(16.5px,2.3vw,20px)/1.15 var(--font);min-height:56px;width:100%;max-width:340px;padding:10px 18px;border-radius:999px;border:3.5px solid #ffd8ea;border-bottom:6px solid var(--pink-d);background:linear-gradient(180deg,#ff77b1,#ff4d94);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 7px 18px rgba(255,77,148,.32)}
+.mic-btn.listening{background:linear-gradient(180deg,#ff5e57,#e0243d);border-color:#ffd4d1;border-bottom-color:#9e1022;animation:micPulse 1.1s ease-in-out infinite}
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,77,109,.55),0 7px 18px rgba(224,36,61,.35)}50%{box-shadow:0 0 0 13px rgba(255,77,109,0),0 7px 22px rgba(224,36,61,.5)}}
+.mic-waves{display:none;align-items:center;gap:4px;height:18px}
+.mic-btn.listening .mic-waves{display:inline-flex}
+.mic-waves i{display:block;width:4px;height:9px;border-radius:99px;background:#fff;animation:waveBar .5s ease-in-out infinite alternate}
+.mic-waves i:nth-child(2){animation-delay:.12s;height:16px}
+.mic-waves i:nth-child(3){animation-delay:.24s;height:12px}
+.mic-waves i:nth-child(4){animation-delay:.36s;height:18px}
+@keyframes waveBar{0%{transform:scaleY(.35)}100%{transform:scaleY(1)}}
+.heard-pill{min-height:30px;padding:4px 12px;border-radius:999px;background:var(--cream);border:2px solid #e5d8b8;font:800 13.5px/1.25 var(--font);color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;max-width:100%}
+.heard-pill.ok{background:#dcfff1;border-color:var(--green);color:#0b5e3d}
+.heard-pill.try{background:#fff3d6;border-color:var(--yellow);color:#7a4b00}
+.mic-sub-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+
+.choices-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.choices-grid.three .choice-btn:last-child{grid-column:1 / -1}
+.choice-btn{font:900 clamp(16px,2.1vw,19px)/1.2 var(--font);min-height:52px;padding:8px 14px;border-radius:16px;background:var(--white);color:var(--ink);border:3.5px solid #cfe2ff;border-bottom:6px solid #9ab8e6;cursor:pointer}
+.choice-btn.good{background:#dcfff1;border-color:var(--green);border-bottom-color:var(--green-d);color:#0b5e3d}
+.choice-btn.wobble{background:#fff3d6;border-color:var(--yellow);border-bottom-color:var(--yellow-d);animation:softWobble .35s ease-in-out}
+@keyframes softWobble{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* Category Picker */
+.sec-hdr{display:flex;align-items:center;gap:9px;margin:14px 0 9px;font-weight:900;font-size:clamp(17.5px,2.3vw,22px)}
+.badge-tag{font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px;background:var(--pink);color:#fff}
+.badge-tag.book{background:var(--blue)}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:12px}
+.cat-card{background:var(--white);border:4px solid #d5e6ff;border-bottom:7px solid #9dbbe8;border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.cat-card.picked-1{border-color:var(--yellow);border-bottom-color:var(--yellow-d)}
+.cat-card.picked-2{border-color:var(--blue);border-bottom-color:var(--blue-d)}
+.cat-card.picked-3{border-color:var(--green);border-bottom-color:var(--green-d)}
+.cat-art-strip{background:#FDF7E7;padding:9px 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center;min-height:102px;position:relative;border-bottom:3px solid #eef4ff}
+.cat-art-strip img{width:100%;aspect-ratio:1;object-fit:contain;mix-blend-mode:multiply}
+.rank-ribbon{position:absolute;right:7px;top:7px;font-weight:900;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--yellow);color:var(--ink);border:2px solid #fff}
+.cat-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cat-title{font-weight:900;font-size:17px}
+.cat-meta{font-weight:700;font-size:12.5px;color:var(--ink-soft)}
+.cat-btns{display:flex;gap:7px;margin-top:auto}
+.cat-btns .btn{flex:1;min-height:42px;padding:6px 9px;font-size:13px}
+
+.pick-dock{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);border-top:4px solid var(--yellow);padding:8px 12px;box-shadow:0 -8px 24px rgba(43,29,64,.15);display:none}
+.pick-dock.on{display:block}
+.pick-dock-in{max-width:920px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.slots-row{display:flex;gap:7px;flex-wrap:wrap;flex:1}
+.slot-chip{font-weight:800;font-size:12.5px;padding:5px 10px;border-radius:999px;background:var(--cream);border:2px dashed #c4d6f2;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot-chip.filled{background:#fff6d6;border:2px solid var(--yellow);color:var(--ink)}
+
+/* HOMEWORK-ONLY LEADERBOARD + PRIVATE PERSONAL OVERALL RANK BANNER */
+.my-overall-banner{
+  background:linear-gradient(135deg,rgba(47,197,138,.22),rgba(79,157,255,.22));
+  border:2px solid rgba(110,231,183,.7);border-radius:18px;padding:9px 14px;
+  color:#ecfdf5;font:800 13.5px/1.35 var(--font);margin-bottom:12px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.podium-row{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;max-width:640px;margin:10px auto 16px}
+.pod-card{
+  background:rgba(255,255,255,.96);border-radius:22px;padding:11px 8px 12px;text-align:center;
+  border:3.5px solid #cbd5e1;border-bottom:7px solid #94a3b8;box-shadow:0 10px 22px rgba(0,0,0,.22);
+}
+.pod-card.p1{
+  background:linear-gradient(180deg,#fffef6 0%,#ffefc2 100%);
+  border-color:#ffd452;border-bottom:9px solid #c78e0a;padding-top:16px;padding-bottom:20px;transform:translateY(-6px);
+}
+.pod-card.p2{border-color:#93c5fd;border-bottom-color:#3b82f6}
+.pod-card.p3{border-color:#fdba74;border-bottom-color:#ea580c}
+.pod-crown{font:900 18px/1.1 var(--font);margin-bottom:5px;white-space:nowrap}
+.pod-av{width:64px;height:64px;border-radius:50%;margin:0 auto 5px;border:3px solid #fff;background:#fff8e1;overflow:hidden}
+.pod-card.p1 .pod-av{width:78px;height:78px;border-color:#ffd452}
+.pod-av img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.pod-name{font-weight:900;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod-score{font-weight:900;font-size:13px;color:var(--blue-d);margin-top:2px;white-space:nowrap}
+.pod-xp{font-weight:800;font-size:12px;color:#0f766e;white-space:nowrap}
+
+.lb-list{display:flex;flex-direction:column;gap:7px;max-width:660px;margin:0 auto}
+.lb-row{
+  background:rgba(255,255,255,.95);border:3px solid #dbeafe;border-bottom:5px solid #bfdbfe;
+  border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:10px;
+}
+.lb-row.me{background:#fff8db;border-color:var(--yellow);border-bottom-color:var(--yellow-d)}
+.lb-rank{width:30px;height:30px;border-radius:10px;background:#eef4ff;display:grid;place-items:center;font-weight:900;font-size:14px;color:var(--ink);flex:none}
+.lb-av{width:40px;height:40px;border-radius:50%;overflow:hidden;border:2.5px solid #ffd452;background:#fff;flex:none}
+.lb-av img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.lb-info{flex:1;min-width:0}
+.lb-n{font-weight:900;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-sub{font-weight:700;font-size:12px;color:var(--ink-soft)}
+.lb-pts{text-align:right;flex:none}
+.lb-pts b{display:block;font-size:15.5px;color:var(--pink-d)}
+.lb-pts span{font-size:11.5px;font-weight:800;color:var(--green-d)}
+
+/* STUDY & SPEAK PRACTICE MODAL (Mic available on EVERY word!) */
+.modal-bg{position:fixed;inset:0;z-index:80;background:rgba(15,23,52,.64);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:10px}
+.modal-bg.on{display:flex}
+.modal-card{background:var(--white);border:4.5px solid var(--blue);border-bottom:8px solid var(--blue-d);border-radius:26px;max-width:860px;width:100%;max-height:91vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-head{padding:11px 15px;background:var(--cream);border-bottom:2.5px solid #e0ecff;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.study-mic-bar{
+  padding:9px 14px;background:linear-gradient(135deg,#fff0f6,#fff8e6);border-bottom:2.5px solid #ffd6e8;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.study-mic-target{font:900 15px/1.2 var(--font);color:var(--ink)}
+.modal-body{padding:12px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:10px}
+.word-tile{background:var(--cream);border:3px solid #d8e7ff;border-bottom:6px solid #a6c3ed;border-radius:18px;padding:8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
+.word-tile.active-word{border-color:var(--pink);border-bottom-color:var(--pink-d);background:#fff5f9}
+.word-tile.known{background:#eafff5;border-color:var(--green);border-bottom-color:var(--green-d)}
+.word-tile .wt-img{width:100%;aspect-ratio:1;background:#FDF7E7;border-radius:12px;display:grid;place-items:center;padding:5px;cursor:pointer}
+.word-tile .wt-img img{width:92%;height:92%;object-fit:contain;mix-blend-mode:multiply}
+.word-tile .wt-w{font-weight:900;font-size:15px;color:var(--ink)}
+.wt-acts{display:flex;gap:5px;width:100%}
+.wt-mini-btn{flex:1;font:900 12px/1 var(--font);padding:6px 4px;border-radius:10px;border:2px solid #cfe2ff;border-bottom:3.5px solid #9ab8e6;background:#fff;color:var(--ink);cursor:pointer}
+.wt-mini-btn.mic{background:#fff0f6;border-color:#ffb3d4;border-bottom-color:#e0488a;color:#b81759}
+
+.pass-ticket{background:linear-gradient(180deg,#fffdf7 0%,#fff2c9 100%);border:5px solid var(--yellow);border-bottom:9px solid var(--yellow-d);border-radius:26px;padding:18px;text-align:center;max-width:580px;margin:0 auto 12px}
+.pass-picks{display:grid;grid-template-columns:1fr;gap:6px;margin:10px 0;text-align:left}
+.pass-pick-row{background:var(--white);border:2.5px solid #ffe08c;border-radius:14px;padding:8px 12px;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:space-between}
+.sync-box{border-radius:14px;padding:9px 13px;font-weight:800;font-size:13.5px;margin:9px 0}
+.sync-box.ok{background:#e6fff4;border:2.5px solid var(--green);color:#0b6340}
+.sync-box.wait{background:#eef6ff;border:2.5px solid var(--blue);color:#1a4f9c}
+
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
+
+@media (max-width:640px){
+  body{padding-bottom:118px}
+  .wrap{padding:8px 10px 22px}
+  .hud-bar{padding:8px 10px;border-radius:20px;gap:8px;margin-bottom:8px;flex-wrap:nowrap}
+  .hud-av-ring{width:42px;height:42px}
+  .hud-name{font-size:14.5px;max-width:130px}
+  .hud-xp-row{flex-wrap:wrap;gap:3px 6px}
+  .xp-track{min-width:64px;max-width:110px;height:9px}
+  .xp-txt{font-size:11.5px}
+  #openStudyBtn{flex:none;padding:5px 10px;font-size:12px;min-height:34px;white-space:nowrap}
+  .nav-tabs{gap:5px;margin-bottom:8px}
+  .nav-tab{padding:7px 4px;font-size:11.5px;border-radius:13px}
+  .park-card,.arena-shell{padding:12px 11px 13px;border-radius:22px}
+  .avatar-stage{display:grid;grid-template-columns:80px 1fr;gap:3px 10px;align-items:center;text-align:left;padding:9px 11px;border-radius:18px}
+  .avatar-stage-img-wrap{grid-row:1 / 4;width:76px;height:76px}
+  .avatar-stage-img-wrap img{max-width:74px;max-height:74px}
+  .avatar-stage-img-wrap img.photo-av{width:72px;height:72px;border-radius:16px}
+  .monster-pick-mini{justify-content:flex-start;margin-top:3px;gap:5px}
+  .mp-dot{width:28px;height:28px}
+  .arena-hud{flex-wrap:wrap;gap:5px 8px;margin-bottom:7px}
+  .prog-track{order:3;flex:1 0 100%;height:10px}
+  .mode-toggle-row{gap:6px;margin-bottom:7px}
+  .mode-pill{flex:1;font-size:12.5px;padding:6px 8px;text-align:center}
+  .art-top{height:162px;padding:6px}
+  .art-tray{padding:6px 10px;font-size:13px}
+  .listen-fab{min-height:36px;padding:4px 11px;font-size:12.5px;right:8px;bottom:8px}
+  .mic-panel{padding:9px 10px;gap:6px;border-radius:18px}
+  .mic-btn{min-height:50px;font-size:16px;padding:8px 14px}
+  .heard-pill{min-height:26px;padding:4px 9px;font-size:12.5px}
+  .podium-row{gap:6px;margin:8px auto 12px}
+  .pod-card{padding:8px 5px 10px;border-radius:18px}
+  .pod-card.p1{padding:12px 5px 16px}
+  .pod-crown{font-size:13.5px}
+  .pod-av{width:48px;height:48px}
+  .pod-card.p1 .pod-av{width:62px;height:62px}
+  .pod-name{font-size:12.5px}
+  .pod-score{font-size:11px}
+  .pod-xp{font-size:10.5px}
+  .pick-dock{padding:7px 10px}
+  .slots-row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:100%;flex:none}
+  .slot-chip{font-size:11px;padding:5px 6px;text-align:center}
+  #goDuelStepBtn{width:100%;min-height:42px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.1s!important}}
+</style>
+</head>
+<body>
+<div class="sky-deco" aria-hidden="true"><div class="sun-glow"></div></div>
+<canvas id="confetti"></canvas>
+
+<div class="wrap">
+  <!-- SIMPLE TOP HUD: Homework XP + Private Personal Overall Rank -->
+  <header class="hud-bar">
+    <div class="hud-player">
+      <div class="hud-av-box">
+        <div class="hud-av-ring"><img id="hudAvImg" src="art/m_emberwing.webp" alt=""></div>
+        <span class="hud-av-lv" id="hudLvBadge">HW</span>
+      </div>
+      <div class="hud-meta">
+        <div class="hud-name-row">
+          <span class="hud-name" id="hudName">Explorer · 3A</span>
+          <span class="private-rank-pill" id="privateRankPill" title="Private — only you can see your overall platform rank!">🔒 Only You: Rank #—</span>
+        </div>
+        <div class="hud-xp-row">
+          <div class="xp-track"><div class="xp-fill" id="hudXpFill"></div></div>
+          <span class="xp-txt" id="hudXpTxt">⭐ 0 Homework XP</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn arena-ghost sm" id="openStudyBtn" type="button">📖 Practice &amp; Mic</button>
+  </header>
+
+  <!-- 4 SIMPLE TABS -->
+  <nav class="nav-tabs" id="stepsBar" aria-label="Homework steps">
+    <button class="nav-tab active" data-step="welcome" type="button">1. Warm-Up</button>
+    <button class="nav-tab locked" data-step="pick" type="button">2. Pick Top 3</button>
+    <button class="nav-tab locked" data-step="duel" type="button">3. Duel</button>
+    <button class="nav-tab" data-step="board" type="button">🏆 HW Board</button>
+  </nav>
+
+  <!-- SCREEN 1: SIMPLE WELCOME -->
+  <section class="screen on" id="sWelcome">
+    <div class="park-card">
+      <div class="hero-grid">
+        <div class="avatar-stage">
+          <div class="avatar-stage-img-wrap">
+            <img id="heroAvImg" src="art/m_emberwing.webp" alt="">
+          </div>
+          <div style="font-weight:900;font-size:16.5px" id="heroNameLbl">Explorer</div>
+          <div class="my-private-card" id="myPrivateBox">✨ Enter your first name to load your Avatar!</div>
+          <div class="monster-pick-mini" id="monsterMiniRow" title="Pick a team buddy">
+            <button class="mp-dot on" data-m="art/m_emberwing.webp" type="button"><img src="art/m_emberwing.webp" alt=""></button>
+            <button class="mp-dot" data-m="art/m_aquafind.webp" type="button"><img src="art/m_aquafind.webp" alt=""></button>
+            <button class="mp-dot" data-m="art/m_sparktail.webp" type="button"><img src="art/m_sparktail.webp" alt=""></button>
+            <button class="mp-dot" data-m="art/m_florasprout.webp" type="button"><img src="art/m_florasprout.webp" alt=""></button>
+          </div>
+        </div>
+
+        <div>
+          <h1 style="margin:0;font-weight:900;font-size:clamp(21px,3vw,29px)" id="welcomeTitle">🏆 Lantern Floor Homework!</h1>
+          <div class="simple-note" id="welcomeNote">
+            💌 Speak into the mic, pick your <b>Top 3 favourite categories</b> (from your questionnaire &amp; 5 Units!), and climb your class <b>Homework Leaderboard</b>!
+          </div>
+
+          <div style="font-weight:900;font-size:14.5px">1. Tap your class:</div>
+          <div class="cls-row" id="clsRow">
+            <button class="cls-btn on" data-cls="3A" data-g="3" type="button">3A</button>
+            <button class="cls-btn" data-cls="3B" data-g="3" type="button">3B</button>
+            <button class="cls-btn" data-cls="4A" data-g="4" type="button">4A</button>
+            <button class="cls-btn" data-cls="4B" data-g="4" type="button">4B</button>
+          </div>
+
+          <div style="font-weight:900;font-size:14.5px;margin-bottom:5px">2. Your first name:</div>
+          <input class="name-inp" id="firstNameInp" type="text" maxlength="24" placeholder="Write your first name…" autocomplete="given-name">
+
+          <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:13px">
+            <button class="btn pink" id="startWarmBtn" type="button" style="flex:1;min-width:190px">🚀 Play Homework!</button>
+            <button class="btn yellow" id="goBoardFromLobbyBtn" type="button">🏆 Homework Board</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 1B: 10-CARD WARM-UP (Mic + Tap) -->
+  <section class="screen" id="sWarmup">
+    <div class="arena-shell">
+      <div class="arena-hud">
+        <div class="prog-lbl" id="warmLbl">⭐ Warm-Up: 0 / 10</div>
+        <div class="prog-track"><div class="prog-fill" id="warmFill"></div></div>
+        <button class="btn arena-ghost sm" id="warmStudyBtn" type="button">📖 Words</button>
+      </div>
+      <div class="flash-stage">
+        <div class="mode-toggle-row" id="warmModeRow">
+          <button class="mode-pill on" data-mode="mic" type="button">🎤 Speak (+10 XP)</button>
+          <button class="mode-pill tap-on" data-mode="tap" type="button">👆 Tap (+5 XP)</button>
+        </div>
+        <div class="art-card">
+          <div class="art-top">
+            <span class="art-unit-pill" id="warmCatPill">Unit 1</span>
+            <span class="streak-pill" id="warmStreakPill">🔥 0</span>
+            <img id="warmImg" alt="">
+            <button class="listen-fab" id="warmListenBtn" type="button">🔊 Listen</button>
+          </div>
+          <div class="art-tray" id="warmPromptTray">What is this in English?</div>
+        </div>
+        <div class="mic-panel" id="warmMicPanel">
+          <button class="mic-btn" id="warmMicBtn" type="button">
+            <span>🎤 Tap to Speak</span>
+            <span class="mic-waves" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </button>
+          <div class="heard-pill" id="warmHeard">Tap the mic, take your time, and say the word!</div>
+          <div class="mic-sub-acts">
+            <button class="btn white sm" id="warmToTapBtn" type="button">👆 Tap Choices Instead</button>
+          </div>
+        </div>
+        <div class="choices-grid three" id="warmChoices" style="display:none"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: PICK TOP 3 CATEGORIES (Every category has Study + Mic Practice!) -->
+  <section class="screen" id="sPick">
+    <div class="park-card pink">
+      <h2 style="margin:0 0 4px;font-weight:900;font-size:clamp(19px,2.8vw,26px)">🌟 Pick Your Top 3 Categories</h2>
+      <p style="margin:0;font-weight:700;font-size:14.5px;color:var(--ink-soft)">Tap <b>🎤 Practice</b> on any deck to hear &amp; speak its words, and choose your <b>🥇 1st</b>, <b>🥈 2nd</b>, and <b>🥉 3rd</b> favourites!</p>
+    </div>
+
+    <div class="sec-hdr"><span>💖 Favourite Topics</span><span class="badge-tag" id="kidsTierTag">6 Decks</span></div>
+    <div class="cat-grid" id="kidsCatGrid"></div>
+
+    <div class="sec-hdr"><span>📘 Class Units</span><span class="badge-tag book" id="bookTierTag">7 Decks</span></div>
+    <div class="cat-grid" id="bookCatGrid"></div>
+  </section>
+
+  <!-- SCREEN 3: SIMPLE SPEED DUEL (Mic always available live!) -->
+  <section class="screen" id="sDuel">
+    <div class="park-card green" id="duelSetupBox">
+      <h2 style="margin:0 0 5px;font-weight:900;font-size:clamp(20px,2.8vw,27px)">⚔️ Step 3: Practice Duel (<span id="duelCatName">Your #1 Choice</span>)</h2>
+      <p style="margin:0 0 13px;font-weight:700;font-size:15px;color:var(--ink-soft)">Speak into your mic for <b>double Homework XP (+10 XP/word)</b>! Pick how you want to play:</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn pink" id="playFastDuelBtn" type="button" style="flex:1;min-width:210px">⚡ Start 30s Duel (My #1 Choice)</button>
+        <button class="btn blue" id="playCalmDuelBtn" type="button">🌿 Calm Practice (No Timer)</button>
+        <button class="btn white" id="playMixBtn" type="button">🎲 All-Decks Mix</button>
+      </div>
+    </div>
+
+    <div class="arena-shell" id="duelLiveBox" style="display:none">
+      <div class="arena-hud">
+        <div class="prog-lbl" id="duelScoreLbl">⭐ 0 / 10</div>
+        <div class="timer-pill" id="duelTimerPill">⏱️ 30.0s</div>
+      </div>
+      <div class="flash-stage">
+        <div class="mode-toggle-row" id="duelModeRow">
+          <button class="mode-pill on" data-mode="mic" type="button">🎤 Speak (+10 XP)</button>
+          <button class="mode-pill tap-on" data-mode="tap" type="button">👆 Tap (+5 XP)</button>
+        </div>
+        <div class="art-card">
+          <div class="art-top">
+            <span class="art-unit-pill" id="duelLiveCat">Category</span>
+            <span class="streak-pill" id="duelStreakPill">🔥 0</span>
+            <img id="duelImg" alt="">
+            <button class="listen-fab" id="duelListenBtn" type="button">🔊 Hint</button>
+          </div>
+          <div class="art-tray" id="duelPromptTray">What is this in English?</div>
+        </div>
+        <div class="mic-panel" id="duelMicPanel">
+          <button class="mic-btn" id="duelMicBtn" type="button">
+            <span>🎤 Tap to Speak</span>
+            <span class="mic-waves" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </button>
+          <div class="heard-pill" id="duelHeard">Mic stays open 20s — take your time &amp; speak!</div>
+          <div class="mic-sub-acts">
+            <button class="btn yellow sm" id="duelSkipBtn" type="button">⏭️ Pass</button>
+            <button class="btn white sm" id="duelToTapBtn" type="button">👆 Tap Choices</button>
+          </div>
+        </div>
+        <div class="choices-grid" id="duelChoices" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- DONE PASS -->
+    <div id="doneBox" style="display:none">
+      <div class="pass-ticket">
+        <img id="passAvImg" src="art/r_class_champion.webp" alt="" style="width:78px;height:78px;border-radius:50%;object-fit:cover;object-position:top center;border:4px solid #fff;box-shadow:0 6px 16px rgba(43,29,64,.2)">
+        <h2 style="margin:6px 0 2px;font-weight:900;font-size:clamp(21px,3vw,28px)">🏆 Homework Complete!</h2>
+        <div style="font-weight:900;font-size:16px;color:var(--ink-soft)" id="passWho">Explorer · Class 3A</div>
+        <div style="margin:7px 0;font-weight:900;font-size:15px;color:#178a5c" id="passStats">⭐ +0 Homework XP · ⚔️ Best Duel: 0/10</div>
+        <div class="pass-picks" id="passPicks"></div>
+        <div class="sync-box wait" id="syncStatusBox">Saving your Homework Score &amp; Top 3 Picks…</div>
+        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn green" id="sendSheetBtn" type="button">📤 Save to Homework Board</button>
+          <button class="btn yellow" id="viewBoardAfterDuelBtn" type="button">🏆 Homework Leaderboard</button>
+          <button class="btn blue" id="playAgainDuelBtn" type="button">↺ Play Again</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: HOMEWORK-ONLY LEADERBOARD + PRIVATE PERSONAL OVERALL RANK -->
+  <section class="screen" id="sBoard">
+    <div class="arena-shell">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <div>
+          <h2 style="margin:0;color:#fff;font-weight:900;font-size:clamp(20px,2.8vw,26px)">🏆 Class <span id="lbClsLbl">3A</span> Homework Leaderboard</h2>
+          <div style="color:#bfdbfe;font-weight:800;font-size:13px" id="lbSubLbl">This week's Lantern Floor Homework scores only!</div>
+        </div>
+        <div style="display:flex;gap:7px">
+          <button class="btn yellow sm" id="refreshBoardBtn" type="button">🔄 Refresh</button>
+          <button class="btn pink sm" id="boardPlayBtn" type="button">⚔️ Play More</button>
+        </div>
+      </div>
+
+      <!-- PRIVATE PERSONAL OVERALL SUMMARY (ONLY THIS PUPIL SEES THEIR OWN!) -->
+      <div class="my-overall-banner" id="myOverallBanner">
+        <span id="myOverallTxt">🔒 <b>Only You See This:</b> Enter your name &amp; sync to see your personal Overall Platform Rank!</span>
+      </div>
+
+      <div class="podium-row" id="podiumRow"></div>
+      <div class="lb-list" id="lbList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- STICKY TOP-3 DOCK -->
+<div class="pick-dock" id="pickDock">
+  <div class="pick-dock-in">
+    <div class="slots-row">
+      <div class="slot-chip" id="slot0">🥇 1st: —</div>
+      <div class="slot-chip" id="slot1">🥈 2nd: —</div>
+      <div class="slot-chip" id="slot2">🥉 3rd: —</div>
+    </div>
+    <button class="btn green" id="goDuelStepBtn" type="button" disabled>⚔️ Next: Practice Duel!</button>
+  </div>
+</div>
+
+<!-- STUDY & MIC PRACTICE MODAL (Mic available for EVERY single word!) -->
+<div class="modal-bg" id="studyModal" role="dialog" aria-modal="true" aria-labelledby="studyTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <div style="font-weight:900;font-size:18.5px" id="studyTitle">📖 Listen &amp; Speak Practice</div>
+        <div style="font-weight:700;font-size:12.5px;color:var(--ink-soft)">Tap 🔊 to listen or 🎤 to practice speaking any word (+5 XP)!</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn yellow sm" id="studyCatSelectBtn" type="button" style="display:none">⭐ Pick Deck</button>
+        <button class="btn white sm" id="closeStudyBtn" type="button">✕ Close</button>
+      </div>
+    </div>
+    <div class="study-mic-bar" id="studyMicBar">
+      <div class="study-mic-target" id="studyMicTarget">🎤 Tap <b>Speak</b> on any card below to test your voice!</div>
+      <button class="btn pink sm" id="studyMicBtn" type="button">🎤 Speak Word</button>
+    </div>
+    <div class="modal-body" id="studyGrid"></div>
+  </div>
+</div>
+
+<script src="floor-data.js?v=20261211hw3"></script>
+<script src="floor-sheet-config.js?v=20261211hw3"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var STORE_KEY = 'eaa_floor_hw_v3';
+  var RANK_LABELS = ['🥇 1st Choice', '🥈 2nd Choice', '🥉 3rd Choice'];
+  var MONSTERS = ['art/m_emberwing.webp', 'art/m_aquafind.webp', 'art/m_sparktail.webp', 'art/m_florasprout.webp'];
+
+  /* ============================================================ Natural Studio MP3 Audio + Polyphonic Chords (ZERO computer voices!) */
+  var audioCtx = null, curAudio = null;
+  function ac() {
+    if (!audioCtx) {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (C) audioCtx = new C();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+    return audioCtx;
+  }
+  function chord(notes, dur, vol) {
+    var ctx = ac(); if (!ctx) return;
+    var t = ctx.currentTime;
+    notes.forEach(function (hz, i) {
+      var o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+      o1.type = 'triangle'; o2.type = 'sine';
+      o1.frequency.setValueAtTime(hz, t + i * 0.05);
+      o2.frequency.setValueAtTime(hz * 2, t + i * 0.05);
+      g.gain.setValueAtTime(0.0001, t + i * 0.05);
+      g.gain.exponentialRampToValueAtTime(vol || 0.11, t + i * 0.05 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.05 + (dur || 0.35));
+      o1.connect(g); o2.connect(g); g.connect(ctx.destination);
+      o1.start(t + i * 0.05); o2.start(t + i * 0.05);
+      o1.stop(t + i * 0.05 + (dur || 0.35) + 0.02);
+      o2.stop(t + i * 0.05 + (dur || 0.35) + 0.02);
+    });
+  }
+  var sfx = {
+    right: function () { chord([523.25, 659.25, 783.99, 1046.5], 0.36, 0.11); },
+    softFail: function () { chord([246.94, 220], 0.26, 0.09); },
+    fanfare: function () { chord([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.54, 0.12); },
+    tap: function () { chord([587.33, 880], 0.13, 0.07); }
+  };
+  function wordSlug(w) { return String(w || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function playMp3(src) {
+    try { if (curAudio) { curAudio.pause(); curAudio.currentTime = 0; } } catch (e) {}
+    try { curAudio = new Audio(src); curAudio.play().catch(function () {}); } catch (e) {}
+  }
+  function playWord(w) { playMp3('audio/words/' + wordSlug(w) + '.mp3'); }
+  function playCat(id) { playMp3('audio/cats/' + id + '.mp3'); }
+
+  /* Confetti & Floating +Homework XP */
+  var confParts = [];
+  function burst(n) {
+    var c = $('confetti'), ctx = c.getContext('2d');
+    c.width = innerWidth; c.height = innerHeight;
+    var cols = ['#ff5fa2', '#4f9dff', '#ffb320', '#2fc58a', '#9b7bff'];
+    for (var i = 0; i < (n || 50); i++) {
+      confParts.push({
+        x: innerWidth * (0.2 + Math.random() * 0.6), y: innerHeight * 0.25,
+        vx: (Math.random() - 0.5) * 13, vy: -5 - Math.random() * 9,
+        r: 4 + Math.random() * 5, col: cols[i % cols.length], a: 1, rot: Math.random() * 6
+      });
+    }
+    if (confParts.length <= (n || 50)) {
+      (function tick() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        confParts = confParts.filter(function (p) { return p.a > 0.02; });
+        confParts.forEach(function (p) {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.a *= 0.972; p.rot += 0.14;
+          ctx.save(); ctx.globalAlpha = p.a; ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.col; ctx.fillRect(-p.r, -p.r * 0.6, p.r * 2, p.r * 1.2); ctx.restore();
+        });
+        if (confParts.length) requestAnimationFrame(tick);
+      })();
+    }
+  }
+  function floatXp(label) {
+    var el = document.createElement('div');
+    el.className = 'xp-float';
+    el.textContent = label;
+    el.style.left = (window.innerWidth * 0.5) + 'px';
+    el.style.top = (Math.min(window.innerHeight * 0.44, 330)) + 'px';
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1050);
+  }
+
+  /* ============================================================ State: Homework XP + Private Personal Overall Rank */
+  function loadState() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  var st = Object.assign({
+    cls: '3A', grade: 3, firstName: '', studentId: '',
+    baseXp: 0, baseLevel: 1, overallRank: null, classSize: 0,
+    trainingXp: 0, avatarDataUrl: '', buddyImg: 'art/m_emberwing.webp', syncedProfile: false,
+    warmDone: false, warmScore: 0, knownWords: {}, spokenWords: {},
+    picks: [], bestDuelScore: 0, bestStreak: 0, micSpoken: 0, sentAt: ''
+  }, loadState());
+
+  /* Apply URL grade / class filter (?grade=3, ?grade=4, ?class=3A) */
+  var lockedUrlGrade = 0;
+  (function applyUrlParams() {
+    try {
+      var sp = new URLSearchParams(location.search);
+      var qG = Number(sp.get('grade') || sp.get('g') || 0);
+      var qCls = String(sp.get('class') || sp.get('cls') || '').trim().toUpperCase();
+      if (/^[34][AB]$/.test(qCls)) {
+        st.cls = qCls; st.grade = qCls[0] === '4' ? 4 : 3;
+        lockedUrlGrade = st.grade;
+      } else if (qG === 3 || qG === 4) {
+        lockedUrlGrade = qG;
+        if (st.grade !== qG) {
+          st.grade = qG;
+          st.cls = qG === 4 ? '4A' : '3A';
+          st.picks = [];
+        }
+      }
+    } catch (e) {}
+  })();
+
+  function saveLocal() { try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (e) {} }
+  function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function shuffle(a) { var b = a.slice(); for (var i = b.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = b[i]; b[i] = b[j]; b[j] = t; } return b; }
+  function catsForGrade() { return (window.FLOOR_DATA && window.FLOOR_DATA[st.grade]) || []; }
+  function catById(id) { return catsForGrade().find(function (c) { return c.id === id; }) || null; }
+
+  function awardTrainingXp(amount, customLabel) {
+    if (!amount || amount <= 0) return;
+    st.trainingXp = (Number(st.trainingXp) || 0) + amount;
+    saveLocal();
+    paintHud();
+    floatXp(customLabel || ('⭐ +' + amount + ' HW XP!'));
+  }
+
+  function paintHud() {
+    var hwXp = Number(st.trainingXp) || 0;
+    var avSrc = st.avatarDataUrl || st.buddyImg || 'art/m_emberwing.webp';
+    $('hudAvImg').src = avSrc;
+    $('heroAvImg').src = avSrc;
+    $('heroAvImg').classList.toggle('photo-av', !!st.avatarDataUrl);
+    $('passAvImg').src = avSrc;
+    $('hudName').textContent = (st.firstName || 'Explorer') + ' · ' + st.cls;
+    $('heroNameLbl').textContent = (st.firstName || 'Explorer') + ' · ' + st.cls;
+    $('welcomeTitle').textContent = st.grade === 4 ? '🏆 Grade 4 Lantern Floor Homework!' : '🏆 Grade 3 Lantern Floor Homework!';
+    $('kidsTierTag').textContent = st.grade === 4 ? '6 A2 Decks' : '6 A1+ Decks';
+    $('bookTierTag').textContent = st.grade === 4 ? '7 A2 Unit Decks' : '7 A1+ Unit Decks';
+
+    // Homework XP bar fills toward 200 HW XP goal (and loops cleanly past 200)
+    var pct = Math.min(100, Math.max(8, Math.round(((hwXp % 200) / 200) * 100)));
+    if (hwXp >= 200 && hwXp % 200 === 0) pct = 100;
+    $('hudXpFill').style.width = pct + '%';
+    $('hudXpTxt').textContent = '⭐ +' + hwXp + ' Homework XP';
+
+    // Private Personal Overall Platform Info (ONLY THIS PUPIL SEES THIS!)
+    var pPill = $('privateRankPill');
+    var myBox = $('myPrivateBox');
+    var banner = $('myOverallTxt');
+    var myTotalOverall = (Number(st.baseXp) || 0) + hwXp;
+    var myOverallLv = Math.max(1, Math.floor(myTotalOverall / 100) + 1);
+
+    if (st.syncedProfile || st.baseXp > 0 || st.overallRank) {
+      $('hudLvBadge').textContent = 'Lv.' + myOverallLv;
+      var rkStr = st.overallRank ? ('Overall Rank #' + st.overallRank + (st.classSize ? ('/' + st.classSize) : '')) : ('Overall Lv.' + myOverallLv);
+      pPill.textContent = '🔒 Only You: ' + rkStr + ' · ' + myTotalOverall + ' XP';
+      pPill.classList.add('on');
+      myBox.innerHTML = '🔒 <b>Private to You:</b> ' + esc(rkStr) + ' · Overall <b>' + myTotalOverall + ' XP</b> (Lv.' + myOverallLv + ')';
+      banner.innerHTML = '🔒 <b>Private to You (' + esc(st.firstName || 'You') + '):</b> Your Personal Overall Platform Rank is <b>' + esc(rkStr) + '</b> (' + myTotalOverall + ' Total XP · Lv.' + myOverallLv + '). Classmates below only see Homework scores!';
+    } else {
+      $('hudLvBadge').textContent = 'HW';
+      pPill.classList.remove('on');
+      myBox.textContent = st.firstName
+        ? ('⭐ Homework XP: +' + hwXp + ' XP · Ready to play!')
+        : '✨ Write your first name to start!';
+      banner.innerHTML = '🔒 <b>Homework Board Only:</b> Everyone here is ranked ONLY by this week\'s Homework points! (Your overall class rank stays private to you.)';
+    }
+  }
+
+  /* ============================================================ Silent Avatar & Private Overall Rank Sync */
+  var lookupTimer = 0;
+  function lookupPupilProfile() {
+    var name = ($('firstNameInp').value || st.firstName || '').trim();
+    if (!name || name.length < 2) return;
+    st.firstName = name; saveLocal(); paintHud();
+    var cfg = window.FLOOR_SHEET_CONFIG || {};
+    var url = cfg.webAppUrl || '';
+    if (!url) return;
+    var q = url + '?action=lookup&cls=' + encodeURIComponent(st.cls) + '&name=' + encodeURIComponent(name) + '&token=' + encodeURIComponent(cfg.token || 'eaa-floor-s2-2026');
+    fetch(q).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.ok && d.found && d.profile) {
+        st.studentId = d.profile.studentId || st.studentId;
+        st.firstName = d.profile.firstName || st.firstName;
+        st.baseXp = Number(d.profile.baseXp) || 0;
+        st.baseLevel = Number(d.profile.level) || 1;
+        st.overallRank = d.profile.overallRank || null;
+        st.classSize = Number(d.profile.classSize) || 0;
+        if (d.profile.avatarDataUrl) st.avatarDataUrl = d.profile.avatarDataUrl;
+        st.syncedProfile = true;
+        if (d.progress) {
+          st.trainingXp = Math.max(st.trainingXp, Number(d.progress.trainingXp) || 0);
+          st.bestDuelScore = Math.max(st.bestDuelScore, Number(d.progress.bestDuelScore) || 0);
+          st.bestStreak = Math.max(st.bestStreak, Number(d.progress.bestStreak) || 0);
+          st.micSpoken = Math.max(st.micSpoken, Number(d.progress.spokenCount) || 0);
+          if (d.progress.warmUpDone) st.warmDone = true;
+          if (Array.isArray(d.progress.picks) && d.progress.picks.length && !st.picks.length) {
+            st.picks = d.progress.picks.filter(function (id) { return !!catById(id); }).slice(0, 3);
+          }
+        }
+        saveLocal(); paintHud(); updateStepsUI();
+      }
+    }).catch(function () {});
+  }
+
+  /* ============================================================ STAY-OPEN MIC ENGINE (20s Keep-Alive + All Practices!) */
+  var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var HAS_MIC = !!SpeechRec;
+  var inputMode = HAS_MIC ? 'mic' : 'tap';
+  var rec = null, recActive = false, recCtx = null, recDeadline = 0, recRestartTimer = 0, recTickTimer = 0, recTargetWord = '';
+
+  var SPOKEN_ALIASES = {
+    'football': ['soccer', 'futbol', 'foot ball'],
+    'volleyball': ['voleybol', 'voliball', 'volley'],
+    'basketball': ['basketbol', 'basket'],
+    'ballet': ['bale', 'balle', 'balet', 'ballerina'],
+    'gymnastics': ['jimnastik', 'cimnastik', 'gym'],
+    'table tennis': ['ping pong', 'pingpong'],
+    'goalkeeper': ['goalie', 'goaly', 'goal keeper', 'keeper'],
+    'referee': ['ref', 'refere', 'hakem'],
+    'stadium': ['stadyum', 'arena'],
+    'scoreboard': ['score board', 'score'],
+    'skateboard': ['skate board', 'skateboarding'],
+    'archery': ['bow and arrow', 'archer'],
+    'surfing': ['surf', 'surfboard'],
+    'trampoline': ['trambolin', 'trampolin'],
+    'kayaking': ['kayak', 'canoe'],
+    'rock climbing': ['climbing', 'climb', 'rock climb'],
+    'fencing': ['fence', 'sword'],
+    'parachute': ['parasut', 'parashoot'],
+    'marathon': ['maraton', 'running race'],
+    'cycling': ['bike', 'bicycle', 'riding a bike'],
+    'horse riding': ['horse', 'pony', 'riding a horse'],
+    'skating': ['skate', 'roller skates', 'roller skating'],
+    'skiing': ['ski'], 'drawing': ['draw'], 'painting': ['paint'],
+    'camping': ['camp', 'tent'],
+    'koala': ['koala bear'], 'flamingo': ['flamingos'], 'hedgehog': ['hedge hog'],
+    'cheetah': ['cita', 'cheeta'], 'chameleon': ['kameleon', 'cameleon'],
+    'octopus': ['oktopus'], 'peacock': ['pea cock'], 'platypus': ['platipus'],
+    'pancake': ['pancakes', 'pankek'], 'avocado': ['avokado'], 'smoothie': ['smuti', 'smoothy'],
+    'croissant': ['kruvasan', 'crossant', 'cwasan'], 'dumplings': ['dumpling'],
+    'tacos': ['taco'], 'lasagna': ['lazanya', 'lasagne'],
+    'hamburger': ['burger', 'cheeseburger'],
+    'french fries': ['fries', 'chips'], 'ice cream': ['icecream'],
+    'pasta': ['spaghetti', 'noodles', 'makarna'],
+    'origami': ['paper crane'], 'telescope': ['teleskop'], 'robotics': ['robot', 'robots', 'robotik'],
+    'microscope': ['mikroskop'], 'sculpture': ['statue', 'clay'], 'compass': ['pusula'], 'violin': ['keman'],
+    'scientist': ['science'], 'architect': ['arkitekt'], 'archaeologist': ['arkeolog', 'archeologist'],
+    'journalist': ['reporter', 'news reporter'], 'surgeon': ['doctor', 'sergeon'], 'magician': ['magic'],
+    'police officer': ['police', 'policeman', 'policewoman'],
+    'firefighter': ['fireman', 'fire fighter'],
+    'chef': ['shef', 'cook'], 'vet': ['veterinarian', 'wet', 'pet doctor'],
+    'maths': ['math'], 'penguin': ['penguen'], 'nest': ['bird nest', 'birds nest']
+  };
+  function cleanSpoken(s) {
+    var str = String(s || '').toLowerCase()
+      .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
+      .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c');
+    if (str.normalize) str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return str.replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function editDist(a, b) {
+    if (a === b) return 0;
+    var m = a.length, n = b.length;
+    if (!m) return n; if (!n) return m;
+    var dp = [];
+    for (var i = 0; i <= m; i++) dp[i] = [i];
+    for (var j = 0; j <= n; j++) dp[0][j] = j;
+    for (var i2 = 1; i2 <= m; i2++) {
+      for (var j2 = 1; j2 <= n; j2++) {
+        dp[i2][j2] = Math.min(dp[i2 - 1][j2] + 1, dp[i2][j2 - 1] + 1, dp[i2 - 1][j2 - 1] + (a[i2 - 1] === b[j2 - 1] ? 0 : 1));
+      }
+    }
+    return dp[m][n];
+  }
+  function matchesSpoken(transcript, targetWord) {
+    var said = cleanSpoken(transcript), tgt = cleanSpoken(targetWord);
+    if (!said || !tgt) return false;
+    var targets = [tgt].concat((SPOKEN_ALIASES[tgt] || []).map(cleanSpoken));
+    for (var ti = 0; ti < targets.length; ti++) {
+      var cand = targets[ti];
+      if (!cand) continue;
+      if (said === cand || (' ' + said + ' ').indexOf(' ' + cand + ' ') >= 0) return true;
+      var tol = cand.length >= 8 ? 2 : (cand.length >= 5 ? 1 : 0);
+      if (tol > 0) {
+        if (editDist(said, cand) <= tol) return true;
+        var words = said.split(' ');
+        for (var wi = 0; wi < words.length; wi++) {
+          if (words[wi].length >= 3 && editDist(words[wi], cand) <= tol) return true;
+          if (wi + 1 < words.length && editDist(words[wi] + ' ' + words[wi + 1], cand) <= tol) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function stopMic() {
+    recActive = false; recCtx = null; recDeadline = 0;
+    clearTimeout(recRestartTimer); clearInterval(recTickTimer);
+    try { if (rec) { rec.onresult = null; rec.onerror = null; rec.onend = null; rec.abort(); } } catch (e) {}
+    rec = null;
+    ['warmMicBtn', 'duelMicBtn'].forEach(function (id) {
+      var b = $(id); if (!b) return;
+      b.classList.remove('listening');
+      var sp = b.querySelector('span'); if (sp) sp.textContent = '🎤 Tap to Speak';
+    });
+    var sb = $('studyMicBtn');
+    if (sb) { sb.classList.remove('listening'); sb.textContent = '🎤 Speak Word'; }
+  }
+
+  /* Persistent 20-second Open Mic — never cuts off early while child is thinking! */
+  function startMic(ctx, customWord) {
+    ac();
+    if (!HAS_MIC) {
+      if (ctx === 'study') {
+        $('studyMicTarget').textContent = '⚠️ Mic is not supported in this browser — try Chrome or Safari!';
+      } else {
+        setInputMode('tap');
+      }
+      return;
+    }
+    if (recActive && recCtx === ctx && (!customWord || customWord === recTargetWord)) {
+      stopMic();
+      return;
+    }
+    stopMic();
+    try { if (curAudio) { curAudio.pause(); curAudio.currentTime = 0; } } catch (e) {}
+
+    recActive = true;
+    recCtx = ctx;
+    recTargetWord = customWord || '';
+    recDeadline = Date.now() + 20000; // Full 20 seconds of uninterrupted listening!
+
+    var btn = ctx === 'warm' ? $('warmMicBtn') : (ctx === 'duel' ? $('duelMicBtn') : $('studyMicBtn'));
+    var heardEl = ctx === 'warm' ? $('warmHeard') : (ctx === 'duel' ? $('duelHeard') : $('studyMicTarget'));
+
+    if (btn) {
+      btn.classList.add('listening');
+      if (ctx === 'study') btn.textContent = '🛑 Stop Mic';
+      else { var sp = btn.querySelector('span'); if (sp) sp.textContent = '🎙️ Listening… (Tap to Stop)'; }
+    }
+
+    function updateCountdownLabel(prefix) {
+      if (!recActive || !heardEl) return;
+      var secLeft = Math.max(1, Math.ceil((recDeadline - Date.now()) / 1000));
+      var wHint = ctx === 'study' ? (' "' + recTargetWord + '"') : '';
+      heardEl.textContent = (prefix || ('🎙️ Mic ON (' + secLeft + 's) — say' + wHint + ' out loud!'));
+    }
+    if (heardEl && ctx !== 'study') heardEl.className = 'heard-pill';
+    updateCountdownLabel();
+
+    recTickTimer = setInterval(function () {
+      if (!recActive) { clearInterval(recTickTimer); return; }
+      if (Date.now() >= recDeadline) {
+        stopMic();
+        if (heardEl) {
+          if (ctx !== 'study') heardEl.className = 'heard-pill try';
+          heardEl.textContent = '🎤 Mic paused — tap 🎤 again whenever you are ready!';
+        }
+        return;
+      }
+    }, 500);
+
+    var matched = false, fatalErr = false;
+
+    function bootRecInstance() {
+      if (!recActive || matched || fatalErr || Date.now() >= recDeadline) return;
+      try {
+        rec = new SpeechRec();
+        rec.lang = 'en-US';
+        rec.continuous = true;       // Keeps mic open across pauses & breaths!
+        rec.interimResults = true;
+        rec.maxAlternatives = 5;
+
+        rec.onresult = function (ev) {
+          if (matched || !recActive) return;
+          var targetW = ctx === 'study'
+            ? recTargetWord
+            : ((ctx === 'warm' ? (warmDeck[warmIdx] && warmDeck[warmIdx].w) : (duelDeck[duelIdx] && duelDeck[duelIdx].w)) || '');
+          if (!targetW) { stopMic(); return; }
+
+          var bestText = '';
+          for (var i = ev.resultIndex; i < ev.results.length; i++) {
+            var res = ev.results[i];
+            for (var a = 0; a < res.length; a++) {
+              var tr = (res[a] && res[a].transcript) ? res[a].transcript.trim() : '';
+              if (a === 0 && tr) bestText = tr;
+              if (tr && matchesSpoken(tr, targetW)) {
+                matched = true;
+                stopMic();
+                st.micSpoken = (st.micSpoken || 0) + 1;
+                st.spokenWords[wordSlug(targetW)] = true;
+                st.knownWords[wordSlug(targetW)] = true;
+                saveLocal();
+                if (ctx === 'study') {
+                  sfx.right(); playWord(targetW);
+                  if (!st.spokenRewarded) st.spokenRewarded = {};
+                  if (!st.spokenRewarded[wordSlug(targetW)]) {
+                    st.spokenRewarded[wordSlug(targetW)] = true;
+                    awardTrainingXp(5, '🎤 +5 HW XP!');
+                  }
+                  heardEl.innerHTML = '🎉 <b>Great voice!</b> You said <b>"' + esc(targetW) + '"</b>!';
+                  markStudyTileSpoken(targetW);
+                } else {
+                  heardEl.className = 'heard-pill ok';
+                  heardEl.textContent = '🎉 Awesome! "' + targetW + '" (+10 HW XP!)';
+                  if (ctx === 'warm') acceptWarmRight(warmDeck[warmIdx], null, true);
+                  else acceptDuelRight(duelDeck[duelIdx], null, true);
+                }
+                return;
+              }
+            }
+          }
+          if (bestText && heardEl) {
+            // Extend deadline slightly when the child is actively speaking!
+            recDeadline = Math.max(recDeadline, Date.now() + 8000);
+            if (ctx === 'study') {
+              heardEl.innerHTML = '💬 Heard <b>"' + esc(bestText) + '"</b> — try saying <b>"' + esc(targetW) + '"</b>!';
+            } else {
+              heardEl.className = 'heard-pill';
+              heardEl.textContent = '💬 Heard "' + bestText + '" — keep trying!';
+            }
+          }
+        };
+
+        rec.onerror = function (ev) {
+          var err = ev && ev.error;
+          if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') {
+            fatalErr = true;
+            stopMic();
+            if (heardEl) {
+              if (ctx !== 'study') {
+                heardEl.className = 'heard-pill try';
+                heardEl.textContent = '🔒 Please allow Microphone access in your browser (or tap Choices)!';
+              } else {
+                heardEl.textContent = '🔒 Allow Microphone access in your browser to test speaking!';
+              }
+            }
+          }
+          // Ignore 'no-speech' / 'aborted' so onend seamlessly keeps listening until the 20s window finishes!
+        };
+
+        rec.onend = function () {
+          if (!matched && !fatalErr && recActive && Date.now() < recDeadline) {
+            clearTimeout(recRestartTimer);
+            recRestartTimer = setTimeout(bootRecInstance, 140);
+          } else if (recActive && !matched) {
+            stopMic();
+          }
+        };
+
+        rec.start();
+      } catch (e) {
+        stopMic();
+      }
+    }
+
+    bootRecInstance();
+  }
+
+  function setInputMode(m) {
+    stopMic();
+    inputMode = (m === 'mic' && HAS_MIC) ? 'mic' : 'tap';
+    ['warmModeRow', 'duelModeRow'].forEach(function (id) {
+      var row = $(id); if (!row) return;
+      [].forEach.call(row.querySelectorAll('.mode-pill'), function (b) {
+        b.classList.toggle('on', b.dataset.mode === inputMode);
+        if (b.dataset.mode === 'mic' && !HAS_MIC) { b.disabled = true; b.title = 'Mic not supported in this browser'; }
+      });
+    });
+    var isMic = inputMode === 'mic';
+    $('warmMicPanel').style.display = isMic ? '' : 'none';
+    $('warmChoices').style.display = isMic ? 'none' : '';
+    $('warmPromptTray').textContent = isMic ? 'What is this in English?' : 'Listen & tap the matching word!';
+    $('duelMicPanel').style.display = isMic ? '' : 'none';
+    $('duelChoices').style.display = isMic ? 'none' : '';
+    $('duelPromptTray').textContent = isMic ? 'What is this in English?' : 'Tap the matching word!';
+  }
+
+  /* ============================================================ Navigation */
+  var curScreen = 'welcome';
+  function updateStepsUI() {
+    var btns = $('stepsBar').querySelectorAll('.nav-tab');
+    btns[0].className = 'nav-tab' + (curScreen === 'welcome' || curScreen === 'warmup' ? ' active' : (st.warmDone ? ' done' : ''));
+    btns[1].className = 'nav-tab' + (curScreen === 'pick' ? ' active' : (st.picks.length === 3 ? ' done' : (st.warmDone ? '' : ' locked')));
+    btns[2].className = 'nav-tab' + (curScreen === 'duel' ? ' active' : (st.bestDuelScore > 0 ? ' done' : (st.warmDone && st.picks.length === 3 ? '' : ' locked')));
+    btns[3].className = 'nav-tab' + (curScreen === 'board' ? ' active' : '');
+    $('pickDock').classList.toggle('on', curScreen === 'pick');
+  }
+  function goScreen(name) {
+    stopMic();
+    curScreen = name;
+    ['Welcome', 'Warmup', 'Pick', 'Duel', 'Board'].forEach(function (k) {
+      $('s' + k).classList.toggle('on', k.toLowerCase() === name);
+    });
+    updateStepsUI();
+    if (name === 'board') loadLeaderboard();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  $('stepsBar').onclick = function (e) {
+    var b = e.target.closest('.nav-tab'); if (!b) return;
+    var step = b.dataset.step;
+    if (step === 'welcome') goScreen('welcome');
+    else if (step === 'pick' && st.warmDone) { renderPickGrid(); goScreen('pick'); }
+    else if (step === 'duel' && st.warmDone && st.picks.length === 3) { openDuelSetup(); goScreen('duel'); }
+    else if (step === 'board') goScreen('board');
+  };
+
+  /* Welcome Form (Filters class buttons when ?grade=3 or ?grade=4 link is used!) */
+  function syncWelcomeForm() {
+    $('firstNameInp').value = st.firstName;
+    [].forEach.call($('clsRow').querySelectorAll('.cls-btn'), function (b) {
+      var bg = +b.dataset.g;
+      if (lockedUrlGrade === 3 || lockedUrlGrade === 4) {
+        b.style.display = (bg === lockedUrlGrade) ? '' : 'none';
+      }
+      b.classList.toggle('on', b.dataset.cls === st.cls);
+    });
+    [].forEach.call($('monsterMiniRow').querySelectorAll('.mp-dot'), function (b) {
+      b.classList.toggle('on', b.dataset.m === st.buddyImg);
+    });
+    $('startWarmBtn').textContent = st.warmDone ? '🌟 Continue Homework!' : '🚀 Play Homework!';
+    paintHud(); updateStepsUI();
+  }
+  $('clsRow').onclick = function (e) {
+    var b = e.target.closest('.cls-btn'); if (!b) return;
+    ac(); sfx.tap();
+    var newG = +b.dataset.g;
+    st.cls = b.dataset.cls;
+    if (newG !== st.grade) {
+      st.grade = newG;
+      st.picks = st.picks.filter(function (id) { return !!catById(id); });
+    }
+    saveLocal(); syncWelcomeForm();
+    if (st.firstName) lookupPupilProfile();
+  };
+  $('monsterMiniRow').onclick = function (e) {
+    var b = e.target.closest('.mp-dot'); if (!b) return;
+    ac(); sfx.tap();
+    st.buddyImg = b.dataset.m;
+    if (!st.syncedProfile) st.avatarDataUrl = '';
+    saveLocal(); syncWelcomeForm();
+  };
+  $('firstNameInp').addEventListener('input', function () {
+    st.firstName = this.value.trim();
+    saveLocal(); paintHud();
+    clearTimeout(lookupTimer);
+    lookupTimer = setTimeout(lookupPupilProfile, 650);
+  });
+  $('firstNameInp').addEventListener('blur', lookupPupilProfile);
+  $('goBoardFromLobbyBtn').onclick = function () { ac(); sfx.tap(); goScreen('board'); };
+
+  /* ============================================================ Practice 1: 10-Card Warm-Up */
+  var warmDeck = [], warmIdx = 0, warmLock = false, warmStreak = 0;
+  function buildWarmDeck() {
+    var bookCats = catsForGrade().filter(function (c) { return c.unit.indexOf('Kids Love') !== 0; });
+    var pool = [];
+    bookCats.forEach(function (c) {
+      shuffle(c.words).slice(0, 2).forEach(function (w) { pool.push({ w: w.w, img: w.img, catName: c.name }); });
+    });
+    warmDeck = shuffle(pool).slice(0, 10);
+    warmIdx = 0; warmStreak = 0;
+  }
+  function allGradeWords() {
+    var out = [];
+    catsForGrade().forEach(function (c) { c.words.forEach(function (w) { if (out.indexOf(w.w) < 0) out.push(w.w); }); });
+    return out;
+  }
+  function showWarmCard() {
+    if (warmIdx >= warmDeck.length) {
+      st.warmDone = true; st.warmScore = 10; saveLocal();
+      awardTrainingXp(30, '🎉 Warm-Up Done! +30 HW XP!');
+      sfx.fanfare(); burst(60);
+      submitToGoogleSheet(true);
+      renderPickGrid(); goScreen('pick');
+      return;
+    }
+    warmLock = false;
+    var cur = warmDeck[warmIdx];
+    $('warmLbl').textContent = '⭐ Warm-Up: ' + warmIdx + ' / ' + warmDeck.length;
+    $('warmFill').style.width = ((warmIdx / warmDeck.length) * 100).toFixed(0) + '%';
+    $('warmCatPill').textContent = '📘 ' + cur.catName;
+    $('warmImg').src = cur.img;
+    $('warmStreakPill').textContent = '🔥 ' + warmStreak;
+    $('warmStreakPill').classList.toggle('on', warmStreak >= 2);
+    $('warmHeard').className = 'heard-pill';
+    $('warmHeard').textContent = 'Tap 🎤, take your time (20s), and say the word!';
+    var distractors = shuffle(allGradeWords().filter(function (w) { return w.toLowerCase() !== cur.w.toLowerCase(); })).slice(0, 2);
+    var opts = shuffle([cur.w].concat(distractors));
+    $('warmChoices').innerHTML = opts.map(function (o) {
+      return '<button class="choice-btn" type="button" data-w="' + esc(o) + '">' + esc(o) + '</button>';
+    }).join('');
+    if (inputMode === 'tap') playWord(cur.w);
+  }
+  function acceptWarmRight(cur, btnEl, viaMic) {
+    if (warmLock) return;
+    warmLock = true; warmStreak++;
+    if (warmStreak > st.bestStreak) st.bestStreak = warmStreak;
+    if (btnEl) btnEl.classList.add('good');
+    st.knownWords[wordSlug(cur.w)] = true;
+    var xpGain = (viaMic ? 10 : 5) + (warmStreak >= 3 ? 5 : 0);
+    awardTrainingXp(xpGain, (viaMic ? '🎤 +' : '⭐ +') + xpGain + ' HW XP!');
+    sfx.right(); playWord(cur.w);
+    setTimeout(function () { warmIdx++; showWarmCard(); }, 760);
+  }
+  $('warmListenBtn').onclick = function () { stopMic(); if (warmDeck[warmIdx]) playWord(warmDeck[warmIdx].w); };
+  $('warmMicBtn').onclick = function () { startMic('warm'); };
+  $('warmToTapBtn').onclick = function () { ac(); setInputMode('tap'); };
+  $('warmModeRow').onclick = function (e) { var b = e.target.closest('.mode-pill'); if (!b) return; ac(); sfx.tap(); setInputMode(b.dataset.mode); };
+  $('warmChoices').onclick = function (e) {
+    var b = e.target.closest('.choice-btn'); if (!b || warmLock) return;
+    ac();
+    var cur = warmDeck[warmIdx];
+    if (b.dataset.w === cur.w) acceptWarmRight(cur, b, false);
+    else {
+      warmStreak = 0; $('warmStreakPill').classList.remove('on');
+      b.classList.remove('wobble'); void b.offsetWidth; b.classList.add('wobble');
+      sfx.softFail(); setTimeout(function () { playWord(cur.w); }, 250);
+    }
+  };
+  $('startWarmBtn').onclick = function () {
+    ac();
+    st.firstName = $('firstNameInp').value.trim();
+    if (!st.firstName) {
+      $('firstNameInp').focus();
+      $('firstNameInp').style.borderColor = '#ff5fa2';
+      sfx.softFail(); return;
+    }
+    saveLocal(); lookupPupilProfile();
+    if (st.warmDone) { renderPickGrid(); goScreen('pick'); return; }
+    buildWarmDeck(); goScreen('warmup'); showWarmCard();
+  };
+
+  /* ============================================================ Step 2: Top 3 Category Picker */
+  function renderPickGrid() {
+    var cats = catsForGrade();
+    var kids = cats.filter(function (c) { return c.unit.indexOf('Kids Love') === 0; });
+    var book = cats.filter(function (c) { return c.unit.indexOf('Kids Love') !== 0; });
+    function cardHtml(c) {
+      var rk = st.picks.indexOf(c.id);
+      var cls = rk >= 0 ? (' picked-' + (rk + 1)) : '';
+      var ribbon = rk >= 0 ? '<span class="rank-ribbon">' + RANK_LABELS[rk] + '</span>' : '';
+      var thumbs = c.words.slice(0, 3).map(function (w) { return '<img src="' + esc(w.img) + '" alt="" loading="lazy">'; }).join('');
+      var pickTxt = rk >= 0 ? ('✓ ' + RANK_LABELS[rk].split(' ')[0]) : '⭐ Pick';
+      var pickCls = rk >= 0 ? 'yellow' : 'pink';
+      return '<div class="cat-card' + cls + '" data-id="' + esc(c.id) + '">' +
+        '<div class="cat-art-strip">' + thumbs + ribbon + '</div>' +
+        '<div class="cat-body">' +
+          '<div class="cat-title">' + esc(c.icon || '') + ' ' + esc(c.name) + '</div>' +
+          '<div class="cat-meta">' + esc(c.unit) + ' · ' + c.words.length + ' words</div>' +
+          '<div class="cat-btns">' +
+            '<button class="btn white sm" data-act="study" data-id="' + esc(c.id) + '" type="button">🎤 Practice</button>' +
+            '<button class="btn ' + pickCls + ' sm" data-act="pick" data-id="' + esc(c.id) + '" type="button">' + pickTxt + '</button>' +
+          '</div>' +
+        '</div></div>';
+    }
+    $('kidsCatGrid').innerHTML = kids.map(cardHtml).join('');
+    $('bookCatGrid').innerHTML = book.map(cardHtml).join('');
+    updatePickDock();
+  }
+  function updatePickDock() {
+    for (var i = 0; i < 3; i++) {
+      var id = st.picks[i], c = id ? catById(id) : null;
+      var el = $('slot' + i);
+      el.textContent = (i === 0 ? '🥇 ' : (i === 1 ? '🥈 ' : '🥉 ')) + (c ? c.name : '—');
+      el.classList.toggle('filled', !!c);
+    }
+    $('goDuelStepBtn').disabled = st.picks.length < 3;
+    updateStepsUI();
+  }
+  function togglePick(id) {
+    ac();
+    var idx = st.picks.indexOf(id);
+    if (idx >= 0) { st.picks.splice(idx, 1); sfx.tap(); }
+    else {
+      if (st.picks.length >= 3) st.picks.pop();
+      st.picks.push(id);
+      sfx.right(); playCat(id);
+      if (st.picks.length === 3) burst(35);
+    }
+    saveLocal(); renderPickGrid();
+    submitToGoogleSheet(true);
+  }
+  function handleGridClick(e) {
+    var b = e.target.closest('button[data-act]'); if (!b) return;
+    if (b.dataset.act === 'pick') togglePick(b.dataset.id);
+    else if (b.dataset.act === 'study') openStudyModal(b.dataset.id);
+  }
+  $('kidsCatGrid').onclick = handleGridClick;
+  $('bookCatGrid').onclick = handleGridClick;
+  $('goDuelStepBtn').onclick = function () {
+    ac(); sfx.fanfare(); openDuelSetup(); goScreen('duel');
+  };
+
+  /* ============================================================ Practice 2: Study & Speak Modal (Mic on EVERY word!) */
+  var modalCatId = null, selectedStudyWord = '';
+  function markStudyTileSpoken(w) {
+    var slug = wordSlug(w);
+    [].forEach.call($('studyGrid').querySelectorAll('.word-tile'), function (t) {
+      if (wordSlug(t.dataset.w) === slug) {
+        t.classList.add('known');
+        var mb = t.querySelector('.wt-mini-btn.mic');
+        if (mb) mb.textContent = '✅ Spoken';
+      }
+    });
+  }
+  function selectStudyWord(w, autoMic) {
+    selectedStudyWord = w;
+    [].forEach.call($('studyGrid').querySelectorAll('.word-tile'), function (t) {
+      t.classList.toggle('active-word', t.dataset.w === w);
+    });
+    $('studyMicTarget').innerHTML = '🎯 Selected: <b>"' + esc(w) + '"</b> — tap <b>🎤 Speak Word</b> and say it!';
+    if (autoMic) startMic('study', w);
+  }
+  function openStudyModal(catId) {
+    stopMic();
+    modalCatId = catId || null;
+    var cats = catId ? [catById(catId)].filter(Boolean) : catsForGrade();
+    $('studyTitle').textContent = catId && cats[0] ? ((cats[0].icon || '📖') + ' ' + cats[0].name + ' · Listen & Speak') : ('📖 All Grade ' + st.grade + ' Words · Listen & Speak');
+    var selBtn = $('studyCatSelectBtn');
+    selBtn.style.display = catId ? '' : 'none';
+    if (catId) {
+      var rk = st.picks.indexOf(catId);
+      selBtn.textContent = rk >= 0 ? ('✓ ' + RANK_LABELS[rk]) : '⭐ Pick Deck';
+    }
+    var firstW = '';
+    var html = '';
+    cats.forEach(function (c) {
+      c.words.forEach(function (w) {
+        if (!firstW) firstW = w.w;
+        var spk = !!(st.spokenWords && st.spokenWords[wordSlug(w.w)]);
+        var kn = spk || !!st.knownWords[wordSlug(w.w)];
+        html += '<div class="word-tile' + (kn ? ' known' : '') + '" data-w="' + esc(w.w) + '">' +
+          '<div class="wt-img" data-act="hear"><img src="' + esc(w.img) + '" alt="" loading="lazy"></div>' +
+          '<div class="wt-w">' + esc(w.w) + '</div>' +
+          '<div class="wt-acts">' +
+            '<button class="wt-mini-btn" data-act="hear" type="button">🔊 Hear</button>' +
+            '<button class="wt-mini-btn mic" data-act="speak" type="button">' + (spk ? '✅ Spoken' : '🎤 Speak') + '</button>' +
+          '</div>' +
+        '</div>';
+      });
+    });
+    $('studyGrid').innerHTML = html;
+    $('studyModal').classList.add('on');
+    if (firstW) selectStudyWord(firstW, false);
+    if (catId) playCat(catId);
+  }
+  $('studyGrid').onclick = function (e) {
+    var tile = e.target.closest('.word-tile'); if (!tile) return;
+    ac();
+    var w = tile.dataset.w;
+    var actEl = e.target.closest('[data-act]');
+    var act = actEl ? actEl.dataset.act : 'hear';
+    if (act === 'speak') {
+      selectStudyWord(w, true);
+    } else {
+      stopMic();
+      selectStudyWord(w, false);
+      playWord(w);
+      if (!st.knownWords[wordSlug(w)]) {
+        st.knownWords[wordSlug(w)] = true;
+        awardTrainingXp(2, '🔊 +2 HW XP');
+      }
+      tile.classList.add('known');
+    }
+  };
+  $('studyMicBtn').onclick = function () {
+    if (!selectedStudyWord) return;
+    startMic('study', selectedStudyWord);
+  };
+  $('studyCatSelectBtn').onclick = function () { if (modalCatId) { togglePick(modalCatId); $('studyModal').classList.remove('on'); } };
+  $('closeStudyBtn').onclick = function () { stopMic(); $('studyModal').classList.remove('on'); };
+  $('studyModal').onclick = function (e) { if (e.target === $('studyModal')) { stopMic(); $('studyModal').classList.remove('on'); } };
+  $('openStudyBtn').onclick = function () { openStudyModal(null); };
+  $('warmStudyBtn').onclick = function () { openStudyModal(null); };
+
+  /* ============================================================ Practice 3: Simplified Speed Duel (Mic Live Inside Duel!) */
+  var duelDeck = [], duelIdx = 0, duelRight = 0, duelStreak = 0, duelLock = false, duelTimer = null, duelLeft = 0;
+  function openDuelSetup() {
+    var c1 = catById(st.picks[0]);
+    $('duelCatName').textContent = c1 ? ((c1.icon || '') + ' ' + c1.name) : 'Your #1 Choice';
+    $('duelSetupBox').style.display = '';
+    $('duelLiveBox').style.display = 'none';
+    $('doneBox').style.display = st.bestDuelScore > 0 ? '' : 'none';
+    if (st.bestDuelScore > 0) paintPassCard();
+  }
+  function startSoloDuel(secLimit, mixAll) {
+    ac(); stopMic();
+    var c1 = catById(st.picks[0]);
+    var pool = [];
+    if (mixAll || !c1) {
+      catsForGrade().forEach(function (c) { c.words.forEach(function (w) { pool.push({ w: w.w, img: w.img, catName: c.name }); }); });
+      duelDeck = shuffle(pool).slice(0, 10);
+    } else {
+      duelDeck = shuffle(c1.words.map(function (w) { return { w: w.w, img: w.img, catName: c1.name }; })).slice(0, 10);
+    }
+    duelIdx = 0; duelRight = 0; duelStreak = 0; duelLock = false;
+    $('duelSetupBox').style.display = 'none';
+    $('doneBox').style.display = 'none';
+    $('duelLiveBox').style.display = '';
+    clearInterval(duelTimer);
+    if (secLimit > 0) {
+      duelLeft = secLimit;
+      $('duelTimerPill').className = 'timer-pill';
+      $('duelTimerPill').textContent = '⏱️ ' + duelLeft.toFixed(1) + 's';
+      duelTimer = setInterval(function () {
+        duelLeft = Math.max(0, duelLeft - 0.1);
+        $('duelTimerPill').textContent = '⏱️ ' + duelLeft.toFixed(1) + 's';
+        $('duelTimerPill').classList.toggle('low', duelLeft <= 5);
+        if (duelLeft <= 0) { clearInterval(duelTimer); finishSoloDuel(); }
+      }, 100);
+    } else {
+      $('duelTimerPill').className = 'timer-pill';
+      $('duelTimerPill').textContent = '🌿 Calm';
+    }
+    showDuelCard();
+  }
+  function showDuelCard() {
+    if (duelIdx >= duelDeck.length) { clearInterval(duelTimer); finishSoloDuel(); return; }
+    duelLock = false;
+    var cur = duelDeck[duelIdx];
+    $('duelScoreLbl').textContent = '⭐ ' + duelRight + ' / ' + duelDeck.length;
+    $('duelLiveCat').textContent = cur.catName;
+    $('duelImg').src = cur.img;
+    $('duelStreakPill').textContent = '🔥 ' + duelStreak;
+    $('duelStreakPill').classList.toggle('on', duelStreak >= 2);
+    $('duelHeard').className = 'heard-pill';
+    $('duelHeard').textContent = 'Mic stays open 20s — take your time & speak!';
+    var distractors = shuffle(allGradeWords().filter(function (w) { return w.toLowerCase() !== cur.w.toLowerCase(); })).slice(0, 3);
+    var opts = shuffle([cur.w].concat(distractors));
+    $('duelChoices').innerHTML = opts.map(function (o) {
+      return '<button class="choice-btn" type="button" data-w="' + esc(o) + '">' + esc(o) + '</button>';
+    }).join('');
+  }
+  function acceptDuelRight(cur, btnEl, viaMic) {
+    if (duelLock) return;
+    duelLock = true; duelRight++; duelStreak++;
+    if (duelStreak > st.bestStreak) st.bestStreak = duelStreak;
+    if (btnEl) btnEl.classList.add('good');
+    st.knownWords[wordSlug(cur.w)] = true;
+    var xpGain = (viaMic ? 10 : 5) + (duelStreak >= 3 ? 5 : 0);
+    awardTrainingXp(xpGain, (viaMic ? '🎤 +' : '⚔️ +') + xpGain + ' HW XP!');
+    sfx.right(); playWord(cur.w);
+    setTimeout(function () { duelIdx++; showDuelCard(); }, 620);
+  }
+  $('duelListenBtn').onclick = function () { stopMic(); if (duelDeck[duelIdx]) playWord(duelDeck[duelIdx].w); };
+  $('duelMicBtn').onclick = function () { startMic('duel'); };
+  $('duelToTapBtn').onclick = function () { ac(); setInputMode('tap'); };
+  $('duelModeRow').onclick = function (e) { var b = e.target.closest('.mode-pill'); if (!b) return; ac(); sfx.tap(); setInputMode(b.dataset.mode); };
+  $('duelSkipBtn').onclick = function () {
+    if (duelLock) return;
+    ac(); stopMic(); duelStreak = 0; $('duelStreakPill').classList.remove('on');
+    var cur = duelDeck[duelIdx];
+    if (cur) {
+      $('duelHeard').className = 'heard-pill try';
+      $('duelHeard').textContent = '⏭️ "' + cur.w + '" — next!';
+      sfx.softFail(); playWord(cur.w);
+    }
+    duelLock = true;
+    setTimeout(function () { duelIdx++; showDuelCard(); }, 820);
+  };
+  $('duelChoices').onclick = function (e) {
+    var b = e.target.closest('.choice-btn'); if (!b || duelLock) return;
+    ac();
+    var cur = duelDeck[duelIdx];
+    if (b.dataset.w === cur.w) acceptDuelRight(cur, b, false);
+    else {
+      duelStreak = 0; $('duelStreakPill').classList.remove('on');
+      b.classList.remove('wobble'); void b.offsetWidth; b.classList.add('wobble');
+      sfx.softFail(); playWord(cur.w);
+    }
+  };
+  $('playFastDuelBtn').onclick = function () { startSoloDuel(30, false); };
+  $('playCalmDuelBtn').onclick = function () { startSoloDuel(0, false); };
+  $('playMixBtn').onclick = function () { startSoloDuel(30, true); };
+
+  function finishSoloDuel() {
+    stopMic();
+    if (duelRight > st.bestDuelScore) st.bestDuelScore = duelRight;
+    if (st.bestDuelScore < 1) st.bestDuelScore = Math.max(1, duelRight);
+    awardTrainingXp(25, '🏆 Duel Bonus +25 HW XP!');
+    sfx.fanfare(); burst(75);
+    $('duelLiveBox').style.display = 'none';
+    $('doneBox').style.display = '';
+    paintPassCard();
+    submitToGoogleSheet(true);
+  }
+  function paintPassCard() {
+    $('passWho').textContent = (st.firstName || 'Explorer') + ' · Class ' + st.cls;
+    var micPart = st.micSpoken ? (' · 🎤 Spoke ' + st.micSpoken) : '';
+    $('passStats').textContent = '⭐ +' + st.trainingXp + ' Homework XP · ⚔️ Best Duel: ' + st.bestDuelScore + '/10' + micPart;
+    $('passPicks').innerHTML = [0, 1, 2].map(function (k) {
+      var c = catById(st.picks[k]);
+      return '<div class="pass-pick-row"><span>' + RANK_LABELS[k] + '</span><span>' + esc(c ? ((c.icon || '') + ' ' + c.name) : '—') + '</span></div>';
+    }).join('');
+    paintHud(); updateStepsUI();
+  }
+  $('playAgainDuelBtn').onclick = function () { openDuelSetup(); $('doneBox').style.display = 'none'; };
+  $('viewBoardAfterDuelBtn').onclick = function () { ac(); sfx.tap(); goScreen('board'); };
+
+  /* ============================================================ HOMEWORK-ONLY LEADERBOARD (ZERO overall platform XP/level of classmates!) */
+  function buildLocalHwBoard() {
+    var rows = [];
+    if (st.firstName || st.trainingXp > 0 || st.bestDuelScore > 0) {
+      rows.push({
+        firstName: st.firstName || 'You',
+        cls: st.cls,
+        bestDuelScore: st.bestDuelScore,
+        bestStreak: st.bestStreak,
+        spokenCount: st.micSpoken,
+        trainingXp: st.trainingXp,
+        avatarDataUrl: st.avatarDataUrl || st.buddyImg,
+        hwPoints: st.bestDuelScore * 50 + st.trainingXp + st.bestStreak * 15,
+        isMe: true
+      });
+    }
+    return rows;
+  }
+
+  function renderLeaderboard(list, isLive) {
+    $('lbClsLbl').textContent = st.cls;
+    $('lbSubLbl').textContent = isLive
+      ? ('Class ' + st.cls + ' · Ranked by THIS Homework\'s Points only!')
+      : ('Class ' + st.cls + ' Homework Board · Play to boost your Homework Points!');
+    paintHud();
+    if (!list.length) {
+      $('podiumRow').innerHTML = '';
+      $('lbList').innerHTML = '<div class="lb-row"><div class="lb-info"><div class="lb-n">🌟 Be the first on Class ' + esc(st.cls) + '\'s Homework Board!</div><div class="lb-sub">Play the Warm-Up &amp; Duel to earn your first Homework Points!</div></div></div>';
+      return;
+    }
+    var pOrder = [1, 0, 2];
+    var crowns = ['👑 #1', '🥈 #2', '🥉 #3'];
+    $('podiumRow').innerHTML = pOrder.map(function (idx) {
+      var p = list[idx];
+      if (!p) return '<div></div>';
+      var av = p.avatarDataUrl || MONSTERS[idx % MONSTERS.length];
+      var pts = p.hwPoints != null ? p.hwPoints : ((p.bestDuelScore || 0) * 50 + (p.trainingXp || 0) + (p.bestStreak || 0) * 15);
+      return '<div class="pod-card p' + (idx + 1) + '">' +
+        '<div class="pod-crown">' + crowns[idx] + '</div>' +
+        '<div class="pod-av"><img src="' + esc(av) + '" alt=""></div>' +
+        '<div class="pod-name">' + esc(p.firstName) + (p.isMe ? ' (You)' : '') + '</div>' +
+        '<div class="pod-score">🏆 ' + pts + ' HW pts</div>' +
+        '<div class="pod-xp">⚔️ ' + (p.bestDuelScore || 0) + '/10 · +' + (p.trainingXp || 0) + ' HW XP</div>' +
+      '</div>';
+    }).join('');
+
+    $('lbList').innerHTML = list.map(function (p, i) {
+      var av = p.avatarDataUrl || MONSTERS[i % MONSTERS.length];
+      var isMe = p.isMe || (st.firstName && p.firstName.toLowerCase() === st.firstName.toLowerCase());
+      var pts = p.hwPoints != null ? p.hwPoints : ((p.bestDuelScore || 0) * 50 + (p.trainingXp || 0) + (p.bestStreak || 0) * 15);
+      return '<div class="lb-row' + (isMe ? ' me' : '') + '">' +
+        '<div class="lb-rank">#' + (i + 1) + '</div>' +
+        '<div class="lb-av"><img src="' + esc(av) + '" alt=""></div>' +
+        '<div class="lb-info">' +
+          '<div class="lb-n">' + esc(p.firstName) + (isMe ? ' ⭐ (You!)' : '') + '</div>' +
+          '<div class="lb-sub">⚔️ Duel ' + (p.bestDuelScore || 0) + '/10 · 🎤 Spoke ' + (p.spokenCount || 0) + ' words</div>' +
+        '</div>' +
+        '<div class="lb-pts"><b>' + pts + ' HW pts</b><span>+' + (p.trainingXp || 0) + ' HW XP</span></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function loadLeaderboard() {
+    var cfg = window.FLOOR_SHEET_CONFIG || {};
+    var url = cfg.webAppUrl || '';
+    if (!url) { renderLeaderboard(buildLocalHwBoard(), false); return; }
+    $('lbSubLbl').textContent = '⏳ Loading Class ' + st.cls + ' Homework Board…';
+    fetch(url + '?action=leaderboard&cls=' + encodeURIComponent(st.cls) + '&token=' + encodeURIComponent(cfg.token || 'eaa-floor-s2-2026'))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok && Array.isArray(d.leaderboard)) {
+          // Ensure current pupil also appears immediately if they haven't posted yet
+          var list = d.leaderboard.slice();
+          if (st.firstName && !list.some(function (x) { return String(x.firstName || '').toLowerCase() === st.firstName.toLowerCase(); }) && (st.trainingXp > 0 || st.bestDuelScore > 0)) {
+            list.push({
+              firstName: st.firstName, cls: st.cls, bestDuelScore: st.bestDuelScore, bestStreak: st.bestStreak,
+              spokenCount: st.micSpoken, trainingXp: st.trainingXp, avatarDataUrl: st.avatarDataUrl || st.buddyImg,
+              hwPoints: st.bestDuelScore * 50 + st.trainingXp + st.bestStreak * 15, isMe: true
+            });
+            list.sort(function (a, b) { return (b.hwPoints || 0) - (a.hwPoints || 0); });
+          }
+          renderLeaderboard(list, true);
+        } else {
+          renderLeaderboard(buildLocalHwBoard(), false);
+        }
+      }).catch(function () { renderLeaderboard(buildLocalHwBoard(), false); });
+  }
+  $('refreshBoardBtn').onclick = function () { ac(); sfx.tap(); loadLeaderboard(); };
+  $('boardPlayBtn').onclick = function () {
+    ac(); sfx.tap();
+    if (st.warmDone && st.picks.length === 3) { openDuelSetup(); goScreen('duel'); }
+    else if (st.warmDone) { renderPickGrid(); goScreen('pick'); }
+    else goScreen('welcome');
+  };
+
+  /* ============================================================ Save Homework Progress to Google Sheet */
+  function submitToGoogleSheet(auto) {
+    var cfg = window.FLOOR_SHEET_CONFIG || {};
+    var url = cfg.webAppUrl || '';
+    var box = $('syncStatusBox'), btn = $('sendSheetBtn');
+    if (!st.firstName) return;
+    var c1 = catById(st.picks[0]), c2 = catById(st.picks[1]), c3 = catById(st.picks[2]);
+    var payload = {
+      action: 'submit',
+      token: cfg.token || 'eaa-floor-s2-2026',
+      cls: st.cls,
+      firstName: st.firstName,
+      studentId: st.studentId || '',
+      warmUpDone: !!st.warmDone,
+      duelScore: st.bestDuelScore,
+      bestStreak: st.bestStreak,
+      spokenCount: st.micSpoken,
+      trainingXp: st.trainingXp,
+      wordsStudied: Object.keys(st.knownWords).length,
+      c1Id: c1 ? c1.id : '', c1Name: c1 ? c1.name : '',
+      c2Id: c2 ? c2.id : '', c2Name: c2 ? c2.name : '',
+      c3Id: c3 ? c3.id : '', c3Name: c3 ? c3.name : ''
+    };
+    if (!url) {
+      if (box) {
+        box.className = 'sync-box ok';
+        box.textContent = '🌟 Saved on this device! (+' + st.trainingXp + ' Homework XP)';
+      }
+      return;
+    }
+    if (btn && !auto) { btn.disabled = true; btn.textContent = '⏳ Saving…'; }
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (btn) { btn.disabled = false; btn.textContent = '✅ Saved to Homework Board!'; }
+      if (d && d.ok && box) {
+        st.sentAt = new Date().toISOString(); saveLocal();
+        box.className = 'sync-box ok';
+        box.textContent = '✅ Saved to Class ' + st.cls + ' Homework Leaderboard!';
+      }
+    }).catch(function () {
+      if (btn) { btn.disabled = false; btn.textContent = '📤 Retry Saving'; }
+      if (box) { box.className = 'sync-box wait'; box.textContent = '📌 Saved on this phone! Tap Retry when online.'; }
+    });
+  }
+  $('sendSheetBtn').onclick = function () { ac(); submitToGoogleSheet(false); };
+
+  syncWelcomeForm();
+  if (st.firstName) lookupPupilProfile();
+  setInputMode(inputMode);
+  window.__floorHw = {
+    state: function () { return st; },
+    goScreen: goScreen,
+    openStudyModal: openStudyModal,
+    setInputMode: setInputMode,
+    matchesSpoken: matchesSpoken,
+    awardTrainingXp: awardTrainingXp,
+    loadLeaderboard: loadLeaderboard,
+    startMic: startMic,
+    stopMic: stopMic,
+    micStatus: function () { return { active: recActive, ctx: recCtx, msLeft: Math.max(0, recDeadline - Date.now()) }; }
+  };
+})();
+</script>
+</body>
+</html>
