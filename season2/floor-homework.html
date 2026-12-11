@@ -32,6 +32,14 @@ body{
   background:radial-gradient(circle,rgba(255,233,148,.6) 0%,rgba(255,212,82,.16) 46%,transparent 72%)}
 
 .wrap{position:relative;z-index:2;max-width:920px;margin:0 auto;padding:10px 14px 26px}
+.inapp-bar{
+  display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  background:#fff8db;border:3px solid var(--yellow);border-bottom:5px solid var(--yellow-d);
+  border-radius:18px;padding:8px 12px;margin-bottom:9px;font:800 13px/1.3 var(--font);color:var(--ink);
+  box-shadow:0 8px 18px rgba(43,29,64,.14);
+}
+.inapp-bar.on{display:flex}
+.inapp-acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 
 /* SIMPLE A-TIER TOP HUD BAR (Homework XP + Private Personal Overall Rank) */
 .hud-bar{
@@ -386,6 +394,15 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
 <canvas id="confetti"></canvas>
 
 <div class="wrap">
+  <!-- 1-TAP IN-APP BROWSER ESCAPE BAR (Auto-shows inside K12NET / WebView or if Mic is blocked) -->
+  <div class="inapp-bar" id="inAppBar">
+    <span>🎤 For the <b>Microphone</b>, open this page in Chrome or Safari:</span>
+    <div class="inapp-acts">
+      <a class="btn blue sm" id="openChromeBtn" href="#" style="display:none">🌐 Open in Chrome</a>
+      <button class="btn yellow sm" id="copyLinkBtn" type="button">📋 Copy Link</button>
+      <button class="btn white sm" id="hideInAppBtn" type="button" aria-label="Close">✕</button>
+    </div>
+  </div>
   <!-- SIMPLE TOP HUD: Homework XP + Private Personal Overall Rank -->
   <header class="hud-bar">
     <div class="hud-player">
@@ -641,8 +658,8 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   </div>
 </div>
 
-<script src="floor-data.js?v=20261211hw5"></script>
-<script src="floor-sheet-config.js?v=20261211hw5"></script>
+<script src="floor-data.js?v=20261212hw6"></script>
+<script src="floor-sheet-config.js?v=20261212hw6"></script>
 <script>
 (function () {
   'use strict';
@@ -1138,6 +1155,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
           if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') {
             fatalErr = true;
             stopMic();
+            if ($('inAppBar')) $('inAppBar').classList.add('on');
             if (heardEl) {
               if (ctx !== 'study') {
                 heardEl.className = 'heard-pill try';
@@ -1802,6 +1820,47 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     });
   }
   $('sendSheetBtn').onclick = function () { ac(); submitToGoogleSheet(false); };
+
+  /* 1-Tap In-App WebView Escape Bar (K12NET / WhatsApp mobile app helper) */
+  (function initInAppHelper() {
+    var ua = navigator.userAgent || '';
+    var isAndroid = /Android/i.test(ua);
+    var isIOS = /(iPhone|iPad|iPod)/i.test(ua);
+    var isWebView = /;\s*wv\b|k12net|FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(ua) || (isIOS && !/Safari/i.test(ua));
+    var bar = $('inAppBar'), chromeBtn = $('openChromeBtn'), copyBtn = $('copyLinkBtn'), hideBtn = $('hideInAppBtn');
+    if (!bar) return;
+    if (isAndroid && chromeBtn && /^https?:/i.test(location.protocol)) {
+      var noProto = location.href.replace(/^https?:\/\//i, '');
+      chromeBtn.href = 'intent://' + noProto + '#Intent;scheme=' + location.protocol.replace(':', '') + ';package=com.android.chrome;end';
+      chromeBtn.style.display = '';
+    }
+    if (isWebView || !HAS_MIC) bar.classList.add('on');
+    if (hideBtn) hideBtn.onclick = function () { bar.classList.remove('on'); };
+    if (copyBtn) {
+      copyBtn.onclick = function () {
+        var url = location.href;
+        function done() {
+          copyBtn.textContent = '✅ Copied! Paste in Safari/Chrome';
+          setTimeout(function () { copyBtn.textContent = '📋 Copy Link'; }, 2800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(done).catch(function () { fallbackCopy(url); done(); });
+        } else {
+          fallbackCopy(url); done();
+        }
+      };
+    }
+    function fallbackCopy(text) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-9999px';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, 9999);
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+  })();
 
   syncWelcomeForm();
   if (st.firstName) lookupPupilProfile();
