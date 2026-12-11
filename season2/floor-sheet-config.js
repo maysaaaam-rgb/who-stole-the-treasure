@@ -9,7 +9,7 @@
   root.FLOOR_SHEET_CONFIG = {
     spreadsheetId: '178ihqMKy3N2OcpJM5ESkwKrNCJvXu68VUZMxbTyKSnY',
     sheetUrl: 'https://docs.google.com/spreadsheets/d/178ihqMKy3N2OcpJM5ESkwKrNCJvXu68VUZMxbTyKSnY/edit',
-    webAppUrl: savedUrl || '',
+    webAppUrl: savedUrl || 'https://script.google.com/macros/s/AKfycbzin1G_2-XlfEMsAdu5ejBGcLU7d6xch_qqSFNixB9uSdVwLKvTR4fn-B13ug6oOUSs/exec',
     token: 'eaa-floor-s2-2026'
   };
 })(window);
