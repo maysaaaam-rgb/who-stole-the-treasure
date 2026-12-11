@@ -70,7 +70,7 @@ body{
 /* Floating +XP Burst */
 .xp-float{
   position:fixed;z-index:120;pointer-events:none;
-  font:900 21px/1 var(--font);color:#fff;
+  font:900 clamp(15.5px,4.4vw,21px)/1.15 var(--font);color:#fff;white-space:nowrap;
   background:linear-gradient(135deg,#ffb320,#ff5fa2);
   border:3px solid #fff;border-radius:999px;padding:7px 15px;
   box-shadow:0 10px 24px rgba(255,95,162,.45);
@@ -178,11 +178,18 @@ body{
   background:var(--cream);color:var(--ink);border:3px solid #d5e6ff;border-bottom:5px solid #9ebae6;cursor:pointer;
 }
 .cls-btn.on{background:var(--blue);color:#fff;border-color:#93c8ff;border-bottom-color:var(--blue-d)}
+.name-row{display:grid;grid-template-columns:1fr 112px;gap:8px}
 .name-inp{
-  width:100%;min-height:50px;padding:10px 15px;font:900 17px var(--font);color:var(--ink);
-  border:3.5px solid #cde0ff;border-radius:16px;background:var(--white);outline:none;
+  width:100%;min-height:50px;padding:10px 14px;font:900 17px var(--font);color:var(--ink);
+  border:3.5px solid #cde0ff;border-radius:16px;background:var(--white);outline:none;min-width:0;
 }
+.name-inp.init{text-align:center;text-transform:uppercase;padding:10px 8px}
 .name-inp:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,95,162,.15)}
+.dup-box{margin-top:8px;padding:9px 11px;border-radius:16px;background:#fff6dc;border:2.5px solid var(--yellow);display:none}
+.dup-box.on{display:block}
+.dup-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.dup-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 6px;border-radius:999px;background:#fff;border:2.5px solid var(--blue);font:900 14px var(--font);color:var(--ink);cursor:pointer}
+.dup-chip img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:top center}
 
 /* Arena HUD & Practice Card */
 .arena-hud{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;color:#fff}
@@ -440,8 +447,15 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
             <button class="cls-btn" data-cls="4B" data-g="4" type="button">4B</button>
           </div>
 
-          <div style="font-weight:900;font-size:14.5px;margin-bottom:5px">2. Your first name:</div>
-          <input class="name-inp" id="firstNameInp" type="text" maxlength="24" placeholder="Write your first name…" autocomplete="given-name">
+          <div style="font-weight:900;font-size:14.5px;margin-bottom:5px">2. Your first name + first letter of your surname:</div>
+          <div class="name-row">
+            <input class="name-inp" id="firstNameInp" type="text" maxlength="20" placeholder="First name (e.g. Ali)" autocomplete="given-name">
+            <input class="name-inp init" id="lastInitInp" type="text" maxlength="2" placeholder="Surname (K)" autocomplete="family-name" title="First 1-2 letters of your surname">
+          </div>
+          <div class="dup-box" id="dupPickBox">
+            <div style="font-weight:900;font-size:13.5px">👋 Two classmates share this name! Tap your avatar:</div>
+            <div class="dup-list" id="dupPickList"></div>
+          </div>
 
           <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:13px">
             <button class="btn pink" id="startWarmBtn" type="button" style="flex:1;min-width:190px">🚀 Play Homework!</button>
@@ -462,8 +476,8 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       </div>
       <div class="flash-stage">
         <div class="mode-toggle-row" id="warmModeRow">
-          <button class="mode-pill on" data-mode="mic" type="button">🎤 Speak (+10 XP)</button>
-          <button class="mode-pill tap-on" data-mode="tap" type="button">👆 Tap (+5 XP)</button>
+          <button class="mode-pill on" data-mode="mic" type="button">🎤 Speak (+2 XP / new word)</button>
+          <button class="mode-pill tap-on" data-mode="tap" type="button">👆 Tap (+2 XP / new word)</button>
         </div>
         <div class="art-card">
           <div class="art-top">
@@ -507,11 +521,13 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   <section class="screen" id="sDuel">
     <div class="park-card green" id="duelSetupBox">
       <h2 style="margin:0 0 5px;font-weight:900;font-size:clamp(20px,2.8vw,27px)">⚔️ Step 3: Practice Duel (<span id="duelCatName">Your #1 Choice</span>)</h2>
-      <p style="margin:0 0 13px;font-weight:700;font-size:15px;color:var(--ink-soft)">Speak into your mic for <b>double Homework XP (+10 XP/word)</b>! Pick how you want to play:</p>
+      <p style="margin:0 0 11px;font-weight:700;font-size:15px;color:var(--ink-soft)">Earn <b>+2 XP</b> for every new word — and finish the <b>30s Duel early</b> for a <b>⚡ Speed Bonus XP</b>!</p>
+      <div style="margin-bottom:12px">
+        <select id="duelDeckSel" class="name-inp" style="min-height:46px;font-size:15.5px;padding:8px 12px" aria-label="Choose category to practice"></select>
+      </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn pink" id="playFastDuelBtn" type="button" style="flex:1;min-width:210px">⚡ Start 30s Duel (My #1 Choice)</button>
+        <button class="btn pink" id="playFastDuelBtn" type="button" style="flex:1;min-width:210px">⚡ Start 30s Speed Duel!</button>
         <button class="btn blue" id="playCalmDuelBtn" type="button">🌿 Calm Practice (No Timer)</button>
-        <button class="btn white" id="playMixBtn" type="button">🎲 All-Decks Mix</button>
       </div>
     </div>
 
@@ -522,8 +538,8 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       </div>
       <div class="flash-stage">
         <div class="mode-toggle-row" id="duelModeRow">
-          <button class="mode-pill on" data-mode="mic" type="button">🎤 Speak (+10 XP)</button>
-          <button class="mode-pill tap-on" data-mode="tap" type="button">👆 Tap (+5 XP)</button>
+          <button class="mode-pill on" data-mode="mic" type="button">🎤 Speak (+2 XP / new word)</button>
+          <button class="mode-pill tap-on" data-mode="tap" type="button">👆 Tap (+2 XP / new word)</button>
         </div>
         <div class="art-card">
           <div class="art-top">
@@ -610,7 +626,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     <div class="modal-head">
       <div>
         <div style="font-weight:900;font-size:18.5px" id="studyTitle">📖 Listen &amp; Speak Practice</div>
-        <div style="font-weight:700;font-size:12.5px;color:var(--ink-soft)">Tap 🔊 to listen or 🎤 to practice speaking any word (+5 XP)!</div>
+        <div style="font-weight:700;font-size:12.5px;color:var(--ink-soft)">Tap 🔊 to listen or 🎤 to speak any new word (+2 XP each)!</div>
       </div>
       <div style="display:flex;gap:6px;align-items:center">
         <button class="btn yellow sm" id="studyCatSelectBtn" type="button" style="display:none">⭐ Pick Deck</button>
@@ -625,8 +641,8 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   </div>
 </div>
 
-<script src="floor-data.js?v=20261211hw3"></script>
-<script src="floor-sheet-config.js?v=20261211hw3"></script>
+<script src="floor-data.js?v=20261211hw4"></script>
+<script src="floor-sheet-config.js?v=20261211hw4"></script>
 <script>
 (function () {
   'use strict';
@@ -717,12 +733,34 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { return {}; }
   }
   var st = Object.assign({
-    cls: '3A', grade: 3, firstName: '', studentId: '',
+    cls: '3A', grade: 3, firstName: '', lastInitial: '', studentId: '',
     baseXp: 0, baseLevel: 1, overallRank: null, classSize: 0,
-    trainingXp: 0, avatarDataUrl: '', buddyImg: 'art/m_emberwing.webp', syncedProfile: false,
-    warmDone: false, warmScore: 0, knownWords: {}, spokenWords: {},
+    trainingXp: 0, bestSpeedBonus: 0, fastestSecLeft: 0,
+    avatarDataUrl: '', buddyImg: 'art/m_emberwing.webp', syncedProfile: false,
+    warmDone: false, warmScore: 0, knownWords: {}, spokenWords: {}, masteredXpWords: {},
     picks: [], bestDuelScore: 0, bestStreak: 0, micSpoken: 0, sentAt: ''
   }, loadState());
+  if (!st.masteredXpWords) st.masteredXpWords = {};
+  /* Anti-farming: every unique word pays +2 XP ONCE across all 13 categories! */
+  function awardWordMasteryXp(word, viaMic) {
+    var slug = wordSlug(word);
+    if (!slug) return 0;
+    st.knownWords[slug] = true;
+    if (viaMic) st.spokenWords[slug] = true;
+    if (st.masteredXpWords[slug]) {
+      saveLocal();
+      return 0;
+    }
+    st.masteredXpWords[slug] = true;
+    awardTrainingXp(2, (viaMic ? '🎤 ' : '⭐ ') + '+2 XP!');
+    return 2;
+  }
+  function displayName(fn, li) {
+    var f = String(fn != null ? fn : st.firstName || '').trim();
+    var l = String(li != null ? li : st.lastInitial || '').trim().toUpperCase().replace(/[^A-ZÇĞİÖŞÜ]/g, '').slice(0, 2);
+    if (!f) return 'Explorer';
+    return l ? (f + ' ' + l + '.') : f;
+  }
 
   /* Apply URL grade / class filter (?grade=3, ?grade=4, ?class=3A) */
   var lockedUrlGrade = 0;
@@ -766,8 +804,8 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     $('heroAvImg').src = avSrc;
     $('heroAvImg').classList.toggle('photo-av', !!st.avatarDataUrl);
     $('passAvImg').src = avSrc;
-    $('hudName').textContent = (st.firstName || 'Explorer') + ' · ' + st.cls;
-    $('heroNameLbl').textContent = (st.firstName || 'Explorer') + ' · ' + st.cls;
+    $('hudName').textContent = displayName() + ' · ' + st.cls;
+    $('heroNameLbl').textContent = displayName() + ' · ' + st.cls;
     $('welcomeTitle').textContent = st.grade === 4 ? '🏆 Grade 4 Lantern Floor Homework!' : '🏆 Grade 3 Lantern Floor Homework!';
     $('kidsTierTag').textContent = st.grade === 4 ? '6 A2 Decks' : '6 A1+ Decks';
     $('bookTierTag').textContent = st.grade === 4 ? '7 A2 Unit Decks' : '7 A1+ Unit Decks';
@@ -802,37 +840,72 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     }
   }
 
-  /* ============================================================ Silent Avatar & Private Overall Rank Sync */
+  /* ============================================================ Silent Avatar & Private Overall Rank Sync (handles duplicate first names!) */
   var lookupTimer = 0;
-  function lookupPupilProfile() {
+  function applyMatchedProfile(profile, progress) {
+    if (!profile) return;
+    st.studentId = profile.studentId || st.studentId;
+    st.firstName = profile.firstName || st.firstName;
+    if (profile.lastInitial) st.lastInitial = profile.lastInitial;
+    st.baseXp = Number(profile.baseXp) || 0;
+    st.baseLevel = Number(profile.level) || 1;
+    st.overallRank = profile.overallRank || null;
+    st.classSize = Number(profile.classSize) || 0;
+    if (profile.avatarDataUrl) st.avatarDataUrl = profile.avatarDataUrl;
+    st.syncedProfile = true;
+    if (progress) {
+      st.trainingXp = Math.max(st.trainingXp, Number(progress.trainingXp) || 0);
+      st.bestDuelScore = Math.max(st.bestDuelScore, Number(progress.bestDuelScore) || 0);
+      st.bestStreak = Math.max(st.bestStreak, Number(progress.bestStreak) || 0);
+      st.micSpoken = Math.max(st.micSpoken, Number(progress.spokenCount) || 0);
+      if (progress.warmUpDone) st.warmDone = true;
+      if (Array.isArray(progress.picks) && progress.picks.length && !st.picks.length) {
+        st.picks = progress.picks.filter(function (id) { return !!catById(id); }).slice(0, 3);
+      }
+    }
+    $('dupPickBox').classList.remove('on');
+    $('lastInitInp').value = st.lastInitial || '';
+    saveLocal(); paintHud(); updateStepsUI();
+  }
+  function showDupChoices(choices) {
+    var box = $('dupPickBox'), list = $('dupPickList');
+    if (!Array.isArray(choices) || choices.length < 2) { box.classList.remove('on'); return; }
+    list.innerHTML = choices.map(function (c, idx) {
+      var av = c.avatarDataUrl || MONSTERS[idx % MONSTERS.length];
+      var lbl = displayName(c.firstName, c.lastInitial);
+      return '<button class="dup-chip" type="button" data-idx="' + idx + '"><img src="' + esc(av) + '" alt=""><span>' + esc(lbl) + '</span></button>';
+    }).join('');
+    box.classList.add('on');
+    list.onclick = function (e) {
+      var b = e.target.closest('.dup-chip'); if (!b) return;
+      ac(); sfx.right();
+      var chosen = choices[+b.dataset.idx];
+      if (!chosen) return;
+      st.studentId = chosen.studentId || '';
+      st.lastInitial = chosen.lastInitial || st.lastInitial;
+      $('lastInitInp').value = st.lastInitial;
+      applyMatchedProfile(chosen, chosen.progress || null);
+      lookupPupilProfile(chosen.studentId);
+    };
+  }
+  function lookupPupilProfile(forceStudentId) {
     var name = ($('firstNameInp').value || st.firstName || '').trim();
+    var last = ($('lastInitInp').value || st.lastInitial || '').trim().toUpperCase().replace(/[^A-ZÇĞİÖŞÜ]/g, '').slice(0, 2);
     if (!name || name.length < 2) return;
-    st.firstName = name; saveLocal(); paintHud();
+    st.firstName = name; st.lastInitial = last; saveLocal(); paintHud();
     var cfg = window.FLOOR_SHEET_CONFIG || {};
     var url = cfg.webAppUrl || '';
     if (!url) return;
-    var q = url + '?action=lookup&cls=' + encodeURIComponent(st.cls) + '&name=' + encodeURIComponent(name) + '&token=' + encodeURIComponent(cfg.token || 'eaa-floor-s2-2026');
+    var q = url + '?action=lookup&cls=' + encodeURIComponent(st.cls) +
+      '&name=' + encodeURIComponent(name) +
+      '&last=' + encodeURIComponent(last) +
+      (forceStudentId ? ('&sid=' + encodeURIComponent(forceStudentId)) : '') +
+      '&token=' + encodeURIComponent(cfg.token || 'eaa-floor-s2-2026');
     fetch(q).then(function (r) { return r.json(); }).then(function (d) {
-      if (d && d.ok && d.found && d.profile) {
-        st.studentId = d.profile.studentId || st.studentId;
-        st.firstName = d.profile.firstName || st.firstName;
-        st.baseXp = Number(d.profile.baseXp) || 0;
-        st.baseLevel = Number(d.profile.level) || 1;
-        st.overallRank = d.profile.overallRank || null;
-        st.classSize = Number(d.profile.classSize) || 0;
-        if (d.profile.avatarDataUrl) st.avatarDataUrl = d.profile.avatarDataUrl;
-        st.syncedProfile = true;
-        if (d.progress) {
-          st.trainingXp = Math.max(st.trainingXp, Number(d.progress.trainingXp) || 0);
-          st.bestDuelScore = Math.max(st.bestDuelScore, Number(d.progress.bestDuelScore) || 0);
-          st.bestStreak = Math.max(st.bestStreak, Number(d.progress.bestStreak) || 0);
-          st.micSpoken = Math.max(st.micSpoken, Number(d.progress.spokenCount) || 0);
-          if (d.progress.warmUpDone) st.warmDone = true;
-          if (Array.isArray(d.progress.picks) && d.progress.picks.length && !st.picks.length) {
-            st.picks = d.progress.picks.filter(function (id) { return !!catById(id); }).slice(0, 3);
-          }
-        }
-        saveLocal(); paintHud(); updateStepsUI();
+      if (d && d.ok && d.ambiguous && Array.isArray(d.choices)) {
+        showDupChoices(d.choices);
+      } else if (d && d.ok && d.found && d.profile) {
+        applyMatchedProfile(d.profile, d.progress);
       }
     }).catch(function () {});
   }
@@ -974,6 +1047,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       else { var sp = btn.querySelector('span'); if (sp) sp.textContent = '🎙️ Listening… (Tap to Stop)'; }
     }
 
+    var hasHeardSpeech = false;
     function updateCountdownLabel(prefix) {
       if (!recActive || !heardEl) return;
       var secLeft = Math.max(1, Math.ceil((recDeadline - Date.now()) / 1000));
@@ -993,6 +1067,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
         }
         return;
       }
+      if (!hasHeardSpeech) updateCountdownLabel();
     }, 500);
 
     var matched = false, fatalErr = false;
@@ -1028,16 +1103,16 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
                 saveLocal();
                 if (ctx === 'study') {
                   sfx.right(); playWord(targetW);
-                  if (!st.spokenRewarded) st.spokenRewarded = {};
-                  if (!st.spokenRewarded[wordSlug(targetW)]) {
-                    st.spokenRewarded[wordSlug(targetW)] = true;
-                    awardTrainingXp(5, '🎤 +5 HW XP!');
-                  }
-                  heardEl.innerHTML = '🎉 <b>Great voice!</b> You said <b>"' + esc(targetW) + '"</b>!';
+                  var got = awardWordMasteryXp(targetW, true);
+                  heardEl.innerHTML = got
+                    ? ('🎉 <b>Great voice!</b> "' + esc(targetW) + '" (<b>+2 XP!</b>)')
+                    : ('✅ <b>Great voice!</b> "' + esc(targetW) + '" (already mastered!)');
                   markStudyTileSpoken(targetW);
                 } else {
                   heardEl.className = 'heard-pill ok';
-                  heardEl.textContent = '🎉 Awesome! "' + targetW + '" (+10 HW XP!)';
+                  heardEl.textContent = st.masteredXpWords[wordSlug(targetW)]
+                    ? ('✅ "' + targetW + '" (mastered!)')
+                    : ('🎉 Awesome! "' + targetW + '" (+2 XP!)');
                   if (ctx === 'warm') acceptWarmRight(warmDeck[warmIdx], null, true);
                   else acceptDuelRight(duelDeck[duelIdx], null, true);
                 }
@@ -1046,6 +1121,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
             }
           }
           if (bestText && heardEl) {
+            hasHeardSpeech = true;
             // Extend deadline slightly when the child is actively speaking!
             recDeadline = Math.max(recDeadline, Date.now() + 8000);
             if (ctx === 'study') {
@@ -1123,6 +1199,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   }
   function goScreen(name) {
     stopMic();
+    if (name !== 'duel') { clearInterval(duelTimer); duelTimer = null; }
     curScreen = name;
     ['Welcome', 'Warmup', 'Pick', 'Duel', 'Board'].forEach(function (k) {
       $('s' + k).classList.toggle('on', k.toLowerCase() === name);
@@ -1143,6 +1220,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   /* Welcome Form (Filters class buttons when ?grade=3 or ?grade=4 link is used!) */
   function syncWelcomeForm() {
     $('firstNameInp').value = st.firstName;
+    $('lastInitInp').value = st.lastInitial || '';
     [].forEach.call($('clsRow').querySelectorAll('.cls-btn'), function (b) {
       var bg = +b.dataset.g;
       if (lockedUrlGrade === 3 || lockedUrlGrade === 4) {
@@ -1177,11 +1255,21 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   };
   $('firstNameInp').addEventListener('input', function () {
     st.firstName = this.value.trim();
+    st.studentId = '';
     saveLocal(); paintHud();
     clearTimeout(lookupTimer);
-    lookupTimer = setTimeout(lookupPupilProfile, 650);
+    lookupTimer = setTimeout(function () { lookupPupilProfile(); }, 550);
   });
-  $('firstNameInp').addEventListener('blur', lookupPupilProfile);
+  $('lastInitInp').addEventListener('input', function () {
+    st.lastInitial = this.value.trim().toUpperCase().replace(/[^A-ZÇĞİÖŞÜ]/g, '').slice(0, 2);
+    this.value = st.lastInitial;
+    st.studentId = '';
+    saveLocal(); paintHud();
+    clearTimeout(lookupTimer);
+    lookupTimer = setTimeout(function () { lookupPupilProfile(); }, 450);
+  });
+  $('firstNameInp').addEventListener('blur', function () { lookupPupilProfile(); });
+  $('lastInitInp').addEventListener('blur', function () { lookupPupilProfile(); });
   $('goBoardFromLobbyBtn').onclick = function () { ac(); sfx.tap(); goScreen('board'); };
 
   /* ============================================================ Practice 1: 10-Card Warm-Up */
@@ -1203,7 +1291,6 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   function showWarmCard() {
     if (warmIdx >= warmDeck.length) {
       st.warmDone = true; st.warmScore = 10; saveLocal();
-      awardTrainingXp(30, '🎉 Warm-Up Done! +30 HW XP!');
       sfx.fanfare(); burst(60);
       submitToGoogleSheet(true);
       renderPickGrid(); goScreen('pick');
@@ -1231,11 +1318,9 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     warmLock = true; warmStreak++;
     if (warmStreak > st.bestStreak) st.bestStreak = warmStreak;
     if (btnEl) btnEl.classList.add('good');
-    st.knownWords[wordSlug(cur.w)] = true;
-    var xpGain = (viaMic ? 10 : 5) + (warmStreak >= 3 ? 5 : 0);
-    awardTrainingXp(xpGain, (viaMic ? '🎤 +' : '⭐ +') + xpGain + ' HW XP!');
+    awardWordMasteryXp(cur.w, viaMic);
     sfx.right(); playWord(cur.w);
-    setTimeout(function () { warmIdx++; showWarmCard(); }, 760);
+    setTimeout(function () { warmIdx++; showWarmCard(); }, 740);
   }
   $('warmListenBtn').onclick = function () { stopMic(); if (warmDeck[warmIdx]) playWord(warmDeck[warmIdx].w); };
   $('warmMicBtn').onclick = function () { startMic('warm'); };
@@ -1255,9 +1340,15 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   $('startWarmBtn').onclick = function () {
     ac();
     st.firstName = $('firstNameInp').value.trim();
+    st.lastInitial = $('lastInitInp').value.trim().toUpperCase().replace(/[^A-ZÇĞİÖŞÜ]/g, '').slice(0, 2);
     if (!st.firstName) {
       $('firstNameInp').focus();
       $('firstNameInp').style.borderColor = '#ff5fa2';
+      sfx.softFail(); return;
+    }
+    if (!st.lastInitial) {
+      $('lastInitInp').focus();
+      $('lastInitInp').style.borderColor = '#ff5fa2';
       sfx.softFail(); return;
     }
     saveLocal(); lookupPupilProfile();
@@ -1277,11 +1368,16 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       var thumbs = c.words.slice(0, 3).map(function (w) { return '<img src="' + esc(w.img) + '" alt="" loading="lazy">'; }).join('');
       var pickTxt = rk >= 0 ? ('✓ ' + RANK_LABELS[rk].split(' ')[0]) : '⭐ Pick';
       var pickCls = rk >= 0 ? 'yellow' : 'pink';
+      var doneCnt = c.words.filter(function (w) { return !!st.masteredXpWords[wordSlug(w.w)]; }).length;
+      var xpLeft = (c.words.length - doneCnt) * 2;
+      var metaTxt = doneCnt >= c.words.length
+        ? ('✅ All ' + c.words.length + ' words mastered!')
+        : (doneCnt + '/' + c.words.length + ' done · +' + xpLeft + ' XP left');
       return '<div class="cat-card' + cls + '" data-id="' + esc(c.id) + '">' +
         '<div class="cat-art-strip">' + thumbs + ribbon + '</div>' +
         '<div class="cat-body">' +
           '<div class="cat-title">' + esc(c.icon || '') + ' ' + esc(c.name) + '</div>' +
-          '<div class="cat-meta">' + esc(c.unit) + ' · ' + c.words.length + ' words</div>' +
+          '<div class="cat-meta">' + esc(metaTxt) + '</div>' +
           '<div class="cat-btns">' +
             '<button class="btn white sm" data-act="study" data-id="' + esc(c.id) + '" type="button">🎤 Practice</button>' +
             '<button class="btn ' + pickCls + ' sm" data-act="pick" data-id="' + esc(c.id) + '" type="button">' + pickTxt + '</button>' +
@@ -1391,10 +1487,8 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       stopMic();
       selectStudyWord(w, false);
       playWord(w);
-      if (!st.knownWords[wordSlug(w)]) {
-        st.knownWords[wordSlug(w)] = true;
-        awardTrainingXp(2, '🔊 +2 HW XP');
-      }
+      st.knownWords[wordSlug(w)] = true;
+      saveLocal();
       tile.classList.add('known');
     }
   };
@@ -1402,33 +1496,56 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     if (!selectedStudyWord) return;
     startMic('study', selectedStudyWord);
   };
-  $('studyCatSelectBtn').onclick = function () { if (modalCatId) { togglePick(modalCatId); $('studyModal').classList.remove('on'); } };
-  $('closeStudyBtn').onclick = function () { stopMic(); $('studyModal').classList.remove('on'); };
-  $('studyModal').onclick = function (e) { if (e.target === $('studyModal')) { stopMic(); $('studyModal').classList.remove('on'); } };
+  function closeStudyModal() {
+    stopMic();
+    $('studyModal').classList.remove('on');
+    if (curScreen === 'pick') renderPickGrid();
+    submitToGoogleSheet(true);
+  }
+  $('studyCatSelectBtn').onclick = function () { if (modalCatId) { togglePick(modalCatId); closeStudyModal(); } };
+  $('closeStudyBtn').onclick = closeStudyModal;
+  $('studyModal').onclick = function (e) { if (e.target === $('studyModal')) closeStudyModal(); };
   $('openStudyBtn').onclick = function () { openStudyModal(null); };
   $('warmStudyBtn').onclick = function () { openStudyModal(null); };
 
   /* ============================================================ Practice 3: Simplified Speed Duel (Mic Live Inside Duel!) */
-  var duelDeck = [], duelIdx = 0, duelRight = 0, duelStreak = 0, duelLock = false, duelTimer = null, duelLeft = 0;
+  var duelDeck = [], duelIdx = 0, duelRight = 0, duelStreak = 0, duelLock = false, duelTimer = null, duelLeft = 0, duelTimed = false;
   function openDuelSetup() {
+    clearInterval(duelTimer); duelTimer = null;
     var c1 = catById(st.picks[0]);
-    $('duelCatName').textContent = c1 ? ((c1.icon || '') + ' ' + c1.name) : 'Your #1 Choice';
+    $('duelCatName').textContent = c1 ? ((c1.icon || '') + ' ' + c1.name) : 'Any Category';
+    var sel = $('duelDeckSel');
+    if (sel) {
+      var cats = catsForGrade();
+      var opts = [];
+      if (c1) opts.push('<option value="' + esc(c1.id) + '">🥇 My #1 Choice: ' + esc((c1.icon || '') + ' ' + c1.name) + '</option>');
+      opts.push('<option value="__mix__">🎲 All-Categories Mix (10 random words)</option>');
+      cats.forEach(function (c) {
+        if (c1 && c.id === c1.id) return;
+        var doneCnt = c.words.filter(function (w) { return !!st.masteredXpWords[wordSlug(w.w)]; }).length;
+        var leftXp = (c.words.length - doneCnt) * 2;
+        opts.push('<option value="' + esc(c.id) + '">' + esc((c.icon || '') + ' ' + c.name) + (leftXp > 0 ? (' (+' + leftXp + ' XP left)') : ' (✅ mastered)') + '</option>');
+      });
+      sel.innerHTML = opts.join('');
+    }
     $('duelSetupBox').style.display = '';
     $('duelLiveBox').style.display = 'none';
     $('doneBox').style.display = st.bestDuelScore > 0 ? '' : 'none';
     if (st.bestDuelScore > 0) paintPassCard();
   }
-  function startSoloDuel(secLimit, mixAll) {
+  function startSoloDuel(secLimit) {
     ac(); stopMic();
-    var c1 = catById(st.picks[0]);
+    var sel = $('duelDeckSel');
+    var chosenId = (sel && sel.value) || (st.picks[0] || '__mix__');
+    var chosenCat = chosenId !== '__mix__' ? catById(chosenId) : null;
     var pool = [];
-    if (mixAll || !c1) {
+    if (!chosenCat) {
       catsForGrade().forEach(function (c) { c.words.forEach(function (w) { pool.push({ w: w.w, img: w.img, catName: c.name }); }); });
       duelDeck = shuffle(pool).slice(0, 10);
     } else {
-      duelDeck = shuffle(c1.words.map(function (w) { return { w: w.w, img: w.img, catName: c1.name }; })).slice(0, 10);
+      duelDeck = shuffle(chosenCat.words.map(function (w) { return { w: w.w, img: w.img, catName: chosenCat.name }; })).slice(0, 10);
     }
-    duelIdx = 0; duelRight = 0; duelStreak = 0; duelLock = false;
+    duelIdx = 0; duelRight = 0; duelStreak = 0; duelLock = false; duelTimed = secLimit > 0; duelLeft = secLimit > 0 ? secLimit : 0;
     $('duelSetupBox').style.display = 'none';
     $('doneBox').style.display = 'none';
     $('duelLiveBox').style.display = '';
@@ -1471,11 +1588,9 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     duelLock = true; duelRight++; duelStreak++;
     if (duelStreak > st.bestStreak) st.bestStreak = duelStreak;
     if (btnEl) btnEl.classList.add('good');
-    st.knownWords[wordSlug(cur.w)] = true;
-    var xpGain = (viaMic ? 10 : 5) + (duelStreak >= 3 ? 5 : 0);
-    awardTrainingXp(xpGain, (viaMic ? '🎤 +' : '⚔️ +') + xpGain + ' HW XP!');
+    awardWordMasteryXp(cur.w, viaMic);
     sfx.right(); playWord(cur.w);
-    setTimeout(function () { duelIdx++; showDuelCard(); }, 620);
+    setTimeout(function () { duelIdx++; showDuelCard(); }, 600);
   }
   $('duelListenBtn').onclick = function () { stopMic(); if (duelDeck[duelIdx]) playWord(duelDeck[duelIdx].w); };
   $('duelMicBtn').onclick = function () { startMic('duel'); };
@@ -1504,15 +1619,27 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       sfx.softFail(); playWord(cur.w);
     }
   };
-  $('playFastDuelBtn').onclick = function () { startSoloDuel(30, false); };
-  $('playCalmDuelBtn').onclick = function () { startSoloDuel(0, false); };
-  $('playMixBtn').onclick = function () { startSoloDuel(30, true); };
+  $('playFastDuelBtn').onclick = function () { startSoloDuel(30); };
+  $('playCalmDuelBtn').onclick = function () { startSoloDuel(0); };
 
   function finishSoloDuel() {
     stopMic();
     if (duelRight > st.bestDuelScore) st.bestDuelScore = duelRight;
     if (st.bestDuelScore < 1) st.bestDuelScore = Math.max(1, duelRight);
-    awardTrainingXp(25, '🏆 Duel Bonus +25 HW XP!');
+    /* Fast Finish Speed Bonus: finishing all 10 cards early in the 30s Duel earns +1 XP per 3s left (max +10 XP), only paying extra when beating your record! */
+    var speedEarned = 0;
+    if (duelTimed && duelRight >= duelDeck.length && duelLeft > 0) {
+      var secLeft = Math.round(duelLeft);
+      if (secLeft > (st.fastestSecLeft || 0)) st.fastestSecLeft = secLeft;
+      var targetBonus = Math.min(10, Math.max(1, Math.ceil(duelLeft / 3)));
+      var prevBonus = Number(st.bestSpeedBonus) || 0;
+      if (targetBonus > prevBonus) {
+        speedEarned = targetBonus - prevBonus;
+        st.bestSpeedBonus = targetBonus;
+        awardTrainingXp(speedEarned, '⚡ Fast Finish! +' + speedEarned + ' Speed XP!');
+      }
+    }
+    saveLocal();
     sfx.fanfare(); burst(75);
     $('duelLiveBox').style.display = 'none';
     $('doneBox').style.display = '';
@@ -1520,9 +1647,10 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     submitToGoogleSheet(true);
   }
   function paintPassCard() {
-    $('passWho').textContent = (st.firstName || 'Explorer') + ' · Class ' + st.cls;
+    $('passWho').textContent = displayName() + ' · Class ' + st.cls;
+    var spdPart = st.bestSpeedBonus ? (' (⚡ +' + st.bestSpeedBonus + ' Speed Bonus)') : '';
     var micPart = st.micSpoken ? (' · 🎤 Spoke ' + st.micSpoken) : '';
-    $('passStats').textContent = '⭐ +' + st.trainingXp + ' Homework XP · ⚔️ Best Duel: ' + st.bestDuelScore + '/10' + micPart;
+    $('passStats').textContent = '⭐ +' + st.trainingXp + ' Homework XP' + spdPart + ' · ⚔️ Best Duel: ' + st.bestDuelScore + '/10' + micPart;
     $('passPicks').innerHTML = [0, 1, 2].map(function (k) {
       var c = catById(st.picks[k]);
       return '<div class="pass-pick-row"><span>' + RANK_LABELS[k] + '</span><span>' + esc(c ? ((c.icon || '') + ' ' + c.name) : '—') + '</span></div>';
@@ -1537,7 +1665,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     var rows = [];
     if (st.firstName || st.trainingXp > 0 || st.bestDuelScore > 0) {
       rows.push({
-        firstName: st.firstName || 'You',
+        firstName: displayName(),
         cls: st.cls,
         bestDuelScore: st.bestDuelScore,
         bestStreak: st.bestStreak,
@@ -1554,42 +1682,39 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   function renderLeaderboard(list, isLive) {
     $('lbClsLbl').textContent = st.cls;
     $('lbSubLbl').textContent = isLive
-      ? ('Class ' + st.cls + ' · Ranked by THIS Homework\'s Points only!')
-      : ('Class ' + st.cls + ' Homework Board · Play to boost your Homework Points!');
+      ? ('Class ' + st.cls + ' · Ranked by Homework XP only!')
+      : ('Class ' + st.cls + ' Homework Board · Practice more categories to earn +2 XP per new word!');
     paintHud();
     if (!list.length) {
       $('podiumRow').innerHTML = '';
-      $('lbList').innerHTML = '<div class="lb-row"><div class="lb-info"><div class="lb-n">🌟 Be the first on Class ' + esc(st.cls) + '\'s Homework Board!</div><div class="lb-sub">Play the Warm-Up &amp; Duel to earn your first Homework Points!</div></div></div>';
+      $('lbList').innerHTML = '<div class="lb-row"><div class="lb-info"><div class="lb-n">🌟 Be the first on Class ' + esc(st.cls) + '\'s Homework Board!</div><div class="lb-sub">Practice words &amp; finish fast to earn Homework XP!</div></div></div>';
       return;
     }
+    list = list.slice().sort(function (a, b) { return (Number(b.trainingXp) || 0) - (Number(a.trainingXp) || 0); });
     var pOrder = [1, 0, 2];
     var crowns = ['👑 #1', '🥈 #2', '🥉 #3'];
     $('podiumRow').innerHTML = pOrder.map(function (idx) {
       var p = list[idx];
       if (!p) return '<div></div>';
       var av = p.avatarDataUrl || MONSTERS[idx % MONSTERS.length];
-      var pts = p.hwPoints != null ? p.hwPoints : ((p.bestDuelScore || 0) * 50 + (p.trainingXp || 0) + (p.bestStreak || 0) * 15);
       return '<div class="pod-card p' + (idx + 1) + '">' +
         '<div class="pod-crown">' + crowns[idx] + '</div>' +
         '<div class="pod-av"><img src="' + esc(av) + '" alt=""></div>' +
         '<div class="pod-name">' + esc(p.firstName) + (p.isMe ? ' (You)' : '') + '</div>' +
-        '<div class="pod-score">🏆 ' + pts + ' HW pts</div>' +
-        '<div class="pod-xp">⚔️ ' + (p.bestDuelScore || 0) + '/10 · +' + (p.trainingXp || 0) + ' HW XP</div>' +
+        '<div class="pod-score">⭐ ' + (p.trainingXp || 0) + ' XP</div>' +
       '</div>';
     }).join('');
 
     $('lbList').innerHTML = list.map(function (p, i) {
       var av = p.avatarDataUrl || MONSTERS[i % MONSTERS.length];
-      var isMe = p.isMe || (st.firstName && p.firstName.toLowerCase() === st.firstName.toLowerCase());
-      var pts = p.hwPoints != null ? p.hwPoints : ((p.bestDuelScore || 0) * 50 + (p.trainingXp || 0) + (p.bestStreak || 0) * 15);
+      var isMe = p.isMe || (st.firstName && String(p.firstName || '').toLowerCase() === displayName().toLowerCase());
       return '<div class="lb-row' + (isMe ? ' me' : '') + '">' +
         '<div class="lb-rank">#' + (i + 1) + '</div>' +
         '<div class="lb-av"><img src="' + esc(av) + '" alt=""></div>' +
         '<div class="lb-info">' +
           '<div class="lb-n">' + esc(p.firstName) + (isMe ? ' ⭐ (You!)' : '') + '</div>' +
-          '<div class="lb-sub">⚔️ Duel ' + (p.bestDuelScore || 0) + '/10 · 🎤 Spoke ' + (p.spokenCount || 0) + ' words</div>' +
         '</div>' +
-        '<div class="lb-pts"><b>' + pts + ' HW pts</b><span>+' + (p.trainingXp || 0) + ' HW XP</span></div>' +
+        '<div class="lb-pts"><b>⭐ ' + (p.trainingXp || 0) + ' XP</b></div>' +
       '</div>';
     }).join('');
   }
@@ -1605,9 +1730,9 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
         if (d && d.ok && Array.isArray(d.leaderboard)) {
           // Ensure current pupil also appears immediately if they haven't posted yet
           var list = d.leaderboard.slice();
-          if (st.firstName && !list.some(function (x) { return String(x.firstName || '').toLowerCase() === st.firstName.toLowerCase(); }) && (st.trainingXp > 0 || st.bestDuelScore > 0)) {
+          if (st.firstName && !list.some(function (x) { return String(x.firstName || '').toLowerCase() === displayName().toLowerCase(); }) && (st.trainingXp > 0 || st.bestDuelScore > 0)) {
             list.push({
-              firstName: st.firstName, cls: st.cls, bestDuelScore: st.bestDuelScore, bestStreak: st.bestStreak,
+              firstName: displayName(), cls: st.cls, bestDuelScore: st.bestDuelScore, bestStreak: st.bestStreak,
               spokenCount: st.micSpoken, trainingXp: st.trainingXp, avatarDataUrl: st.avatarDataUrl || st.buddyImg,
               hwPoints: st.bestDuelScore * 50 + st.trainingXp + st.bestStreak * 15, isMe: true
             });
@@ -1638,7 +1763,9 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       action: 'submit',
       token: cfg.token || 'eaa-floor-s2-2026',
       cls: st.cls,
-      firstName: st.firstName,
+      firstName: displayName(),
+      rawFirst: st.firstName,
+      lastInitial: st.lastInitial || '',
       studentId: st.studentId || '',
       warmUpDone: !!st.warmDone,
       duelScore: st.bestDuelScore,
@@ -1686,6 +1813,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     setInputMode: setInputMode,
     matchesSpoken: matchesSpoken,
     awardTrainingXp: awardTrainingXp,
+    awardWordMasteryXp: awardWordMasteryXp,
     loadLeaderboard: loadLeaderboard,
     startMic: startMic,
     stopMic: stopMic,
