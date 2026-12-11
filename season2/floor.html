@@ -412,8 +412,8 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   <canvas id="confetti"></canvas>
 </div>
 
-<script src="floor-data.js?v=20261211hw3"></script>
-<script src="floor-sheet-config.js?v=20261211hw3"></script>
+<script src="floor-data.js?v=20261211hw4"></script>
+<script src="floor-sheet-config.js?v=20261211hw4"></script>
 <script>
 (function () {
   'use strict';
@@ -950,11 +950,13 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       var ccode = classCodeOf(cls).toUpperCase();
       btn.disabled = true; btn.textContent = '⏳ Pushing Avatars…';
       Promise.all(kids.map(function (k) {
-        var first = String(k.name || '').trim().split(/\s+/)[0] || 'Pupil';
+        var parts = String(k.name || '').trim().split(/\s+/);
+        var first = parts[0] || 'Pupil';
+        var lastInit = parts.length > 1 ? String(parts[parts.length - 1]).slice(0, 1).toUpperCase() : '';
         var realXp = Number(k.totalXP || k.xp || 0) || 0;
         var realLv = Math.max(1, Math.floor(realXp / 100) + 1);
         return shrinkAvatarToDataUrl(k.img || k.avatar || '').then(function (av) {
-          return { cls: ccode, studentId: k.id, firstName: first, xp: realXp, level: realLv, avatarDataUrl: av };
+          return { cls: ccode, studentId: k.id, firstName: first, lastInitial: lastInit, xp: realXp, level: realLv, avatarDataUrl: av };
         });
       })).then(function (roster) {
         return fetch(url, {
@@ -984,15 +986,21 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
           btn.disabled = false; btn.textContent = '🔄 Sync Picks & XP';
           var rows = (d && d.ok && Array.isArray(d.rows)) ? d.rows : null;
           if (!rows) throw new Error((d && d.error) || 'Invalid response');
-          var byFirst = {};
+          var byKey = {};
           rows.forEach(function (r) {
-            if (r.studentId) byFirst[r.studentId] = r;
-            byFirst[normSlug(String(r.firstName || '').split(/\s+/)[0])] = r;
+            if (r.studentId) byKey[r.studentId] = r;
+            var rp = String(r.firstName || '').trim().split(/\s+/);
+            var rf = normSlug(rp[0] || '');
+            var rl = normSlug(rp[1] || '');
+            if (rf && rl) byKey[rf + '_' + rl.slice(0, 1)] = r;
+            if (rf && !byKey[rf]) byKey[rf] = r;
           });
           var cap = Math.max(2, Math.ceil(kids.length / Math.max(1, cats.length))), usedCnt = {}, matched = 0, xpList = [];
           kids.forEach(function (k) {
-            var first = normSlug(String(k.name || '').split(/\s+/)[0]);
-            var rec = byFirst[k.id] || byFirst[first];
+            var kp = String(k.name || '').trim().split(/\s+/);
+            var kf = normSlug(kp[0] || '');
+            var kl = kp.length > 1 ? normSlug(kp[kp.length - 1]).slice(0, 1) : '';
+            var rec = byKey[k.id] || (kl && byKey[kf + '_' + kl]) || byKey[kf];
             if (!rec) return;
             var choices = [rec.c1Id, rec.c2Id, rec.c3Id].filter(function (cid) { return cid && cats.some(function (c) { return c.id === cid; }); });
             var chosen = '';
