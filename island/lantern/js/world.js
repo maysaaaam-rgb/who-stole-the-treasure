@@ -80,32 +80,65 @@
     worldGroup.name = 'LanternIslandGoldenHour';
     scene.add(worldGroup);
 
-    // 1. Fixed Golden-Hour Sky Dome (#FCD6A8 peach -> #F7C59F soft gold -> #BFE3DD pale teal)
+    // 1. Fixed Golden-Hour Sky Dome (Rich Sunset Peach -> Warm Apricot -> Dreamy Sky-Teal)
     var skyGeo = new THREE.SphereGeometry(185, 28, 18);
     var sPos = skyGeo.attributes.position;
     var sCol = new Float32Array(sPos.count * 3);
-    var cHorizon = new THREE.Color(0xFCD6A8);
-    var cMid = new THREE.Color(0xF7C59F);
-    var cTop = new THREE.Color(0xBFE3DD);
-    var cSunWarm = new THREE.Color(0xFFD68A);
-    var sunDir = new THREE.Vector3(-0.96, 0.16, 0.0).normalize(); // Low western sun over the sea
+    var cHorizon = new THREE.Color(0xFFBC80);
+    var cMid = new THREE.Color(0xF8CB96);
+    var cUpper = new THREE.Color(0x88C8CC);
+    var cTop = new THREE.Color(0x5B93B8);
+    var cSunWarm = new THREE.Color(0xFFE094);
+    var sunDir = new THREE.Vector3(-0.92, 0.19, -0.22).normalize(); // Low western golden sun
     var tmp = new THREE.Color();
     var v = new THREE.Vector3();
     for (var si = 0; si < sPos.count; si++) {
       v.fromBufferAttribute(sPos, si).normalize();
       var elev = Math.max(0, v.y);
-      if (elev < 0.28) {
-        tmp.copy(cHorizon).lerp(cMid, elev / 0.28);
+      if (elev < 0.22) {
+        tmp.copy(cHorizon).lerp(cMid, elev / 0.22);
+      } else if (elev < 0.56) {
+        tmp.copy(cMid).lerp(cUpper, (elev - 0.22) / 0.34);
       } else {
-        tmp.copy(cMid).lerp(cTop, Math.pow((elev - 0.28) / 0.72, 0.85));
+        tmp.copy(cUpper).lerp(cTop, Math.pow((elev - 0.56) / 0.44, 0.9));
       }
       var sunDot = Math.max(0, v.dot(sunDir));
-      tmp.lerp(cSunWarm, Math.pow(sunDot, 5) * 0.55);
+      tmp.lerp(cSunWarm, Math.pow(sunDot, 4) * 0.58);
       sCol[si * 3] = tmp.r; sCol[si * 3 + 1] = tmp.g; sCol[si * 3 + 2] = tmp.b;
     }
     skyGeo.setAttribute('color', new THREE.BufferAttribute(sCol, 3));
     var skyMesh = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false }));
     worldGroup.add(skyMesh);
+
+    // Soft painterly golden-hour sky clouds (1 draw call, gentle drift)
+    var cloudParts = [];
+    var cloudDefs = [
+      { x: -38, y: 26, z: -58, sx: 11, sy: 2.6, sz: 5.5 },
+      { x:  18, y: 28, z: -66, sx: 14, sy: 3.0, sz: 6.0 },
+      { x:  58, y: 24, z: -40, sx: 10, sy: 2.4, sz: 5.0 },
+      { x: -64, y: 22, z: -10, sx: 12, sy: 2.8, sz: 5.5 },
+      { x: -16, y: 31, z: -76, sx: 13, sy: 2.6, sz: 5.2 },
+      { x:  44, y: 27, z:  44, sx: 11, sy: 2.5, sz: 5.0 }
+    ];
+    for (var cli = 0; cli < cloudDefs.length; cli++) {
+      var cd = cloudDefs[cli];
+      for (var puff = 0; puff < 3; puff++) {
+        var pg = new THREE.IcosahedronGeometry(1.0, 1);
+        var ox = (puff - 1) * cd.sx * 0.48;
+        var oy = puff === 1 ? cd.sy * 0.32 : 0;
+        var sc = puff === 1 ? 1.1 : 0.78;
+        pg.scale(cd.sx * 0.46 * sc, cd.sy * sc, cd.sz * 0.55 * sc);
+        pg.translate(cd.x + ox, cd.y + oy, cd.z);
+        cloudParts.push(colorize(THREE, pg, function (x, y, z, outC) {
+          var topMix = smoothstep(cd.y - cd.sy, cd.y + cd.sy * 1.1, y);
+          outC.setHex(0xF6C49C).lerp(new THREE.Color(0xFFF3DE), topMix);
+        }));
+      }
+    }
+    var cloudsMesh = new THREE.Mesh(mergeGeos(THREE, cloudParts), new THREE.MeshBasicMaterial({
+      vertexColors: true, transparent: true, opacity: 0.76, fog: false
+    }));
+    worldGroup.add(cloudsMesh);
 
     // Soft glowing western sun disc
     var sunGlowTex = makeGlowTex(THREE, [
@@ -118,33 +151,33 @@
       map: sunGlowTex, color: 0xFFF2CC, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false
     }));
     sunSprite.position.copy(sunDir).multiplyScalar(150);
-    sunSprite.scale.set(42, 42, 1);
+    sunSprite.scale.set(44, 44, 1);
     worldGroup.add(sunSprite);
 
-    // Soft golden-hour fog
-    scene.fog = new THREE.FogExp2(0xE8C8B0, 0.0058);
+    // Low-density warm golden-hour fog (keeps sea & horizon crisp, never muddy whiteout)
+    scene.fog = new THREE.FogExp2(0xF2CFA8, 0.0030);
 
-    // 2. Fixed Golden-Hour Lighting (Warm Sunset Gold #F4B860 vs Cool Violet-Blue Shadows #5B5F97)
-    var hemiLight = new THREE.HemisphereLight(0xFCD6A8, 0x5B5F97, 0.68);
+    // 2. Fixed Golden-Hour Lighting (Warm Sunset Gold #FFB85C vs Cool Violet-Blue Shadows #565B96)
+    var hemiLight = new THREE.HemisphereLight(0xFFDAB0, 0x565B96, 0.72);
     scene.add(hemiLight);
 
-    var sunLight = new THREE.DirectionalLight(0xF4B860, 2.35);
-    sunLight.position.set(-48, 20, 4);
+    var sunLight = new THREE.DirectionalLight(0xFFB85C, 2.55);
+    sunLight.position.set(-46, 23, -8);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(1024, 1024);
-    sunLight.shadow.camera.left = -36;
-    sunLight.shadow.camera.right = 36;
-    sunLight.shadow.camera.top = 36;
-    sunLight.shadow.camera.bottom = -36;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.left = -28;
+    sunLight.shadow.camera.right = 28;
+    sunLight.shadow.camera.top = 28;
+    sunLight.shadow.camera.bottom = -28;
     sunLight.shadow.camera.near = 6;
-    sunLight.shadow.camera.far = 115;
-    sunLight.shadow.bias = -0.0005;
-    sunLight.shadow.normalBias = 0.025;
+    sunLight.shadow.camera.far = 110;
+    sunLight.shadow.bias = -0.0004;
+    sunLight.shadow.normalBias = 0.02;
     scene.add(sunLight);
 
-    // Warm rim light from the east-south so characters pop warmly
-    var rimLight = new THREE.DirectionalLight(0xFFE0A8, 0.55);
-    rimLight.position.set(28, 16, 22);
+    // Warm rim light from the east-south so characters and foliage pop warmly
+    var rimLight = new THREE.DirectionalLight(0xFFE5B4, 0.65);
+    rimLight.position.set(28, 16, 24);
     scene.add(rimLight);
 
     // 3. Painterly Low-Poly Round 60 m Island Terrain (Vertex-Colour Gradients)
@@ -196,39 +229,85 @@
     }
     terrainGeo.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
     terrainGeo.computeVertexNormals();
+
+    // Subtle painterly sand-ripple & grass grain texture (sRGB, tiled softly over vertex colors)
+    var grainC = document.createElement('canvas');
+    grainC.width = 256; grainC.height = 256;
+    var gCtx = grainC.getContext('2d');
+    gCtx.fillStyle = '#FFFFFF';
+    gCtx.fillRect(0, 0, 256, 256);
+    // Soft wind-blown sand ripple waves
+    for (var ry0 = 0; ry0 < 256; ry0 += 16) {
+      var rg0 = gCtx.createLinearGradient(0, ry0, 0, ry0 + 16);
+      rg0.addColorStop(0.0, 'rgba(218, 198, 172, 0.14)');
+      rg0.addColorStop(0.5, 'rgba(255, 252, 244, 0.10)');
+      rg0.addColorStop(1.0, 'rgba(218, 198, 172, 0.14)');
+      gCtx.fillStyle = rg0;
+      gCtx.beginPath();
+      gCtx.moveTo(0, ry0);
+      for (var rx0 = 0; rx0 <= 256; rx0 += 32) {
+        gCtx.lineTo(rx0, ry0 + Math.sin((rx0 / 256) * Math.PI * 2 + ry0 * 0.1) * 4.5);
+      }
+      gCtx.lineTo(256, ry0 + 16);
+      gCtx.lineTo(0, ry0 + 16);
+      gCtx.closePath();
+      gCtx.fill();
+    }
+    // Fine warm sand speckle
+    for (var sp0 = 0; sp0 < 520; sp0++) {
+      var sx0 = (sp0 * 73) % 256;
+      var sy0 = (sp0 * 139) % 256;
+      gCtx.fillStyle = sp0 % 2 ? 'rgba(205, 178, 145, 0.12)' : 'rgba(255, 250, 236, 0.12)';
+      gCtx.fillRect(sx0, sy0, 2, 2);
+    }
+    var terrainTex = new THREE.CanvasTexture(grainC);
+    if (THREE.SRGBColorSpace) terrainTex.colorSpace = THREE.SRGBColorSpace;
+    terrainTex.wrapS = THREE.RepeatWrapping;
+    terrainTex.wrapT = THREE.RepeatWrapping;
+    terrainTex.repeat.set(14, 14);
+
     var terrainMesh = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({
-      vertexColors: true, roughness: 0.88, metalness: 0.02, flatShading: true
+      vertexColors: true, map: terrainTex, roughness: 0.90, metalness: 0.02, flatShading: true
     }));
     terrainMesh.receiveShadow = true;
     worldGroup.add(terrainMesh);
 
-    // 4. Teal Sea (#1F8A8A shallow -> #0F5257 deep teal) + Soft Shoreline Foam Ring
+    // 4. Sunlit Turquoise-Teal Sea (#24A8AA shallow -> #0E5664 deep) + Soft Shoreline Foam Ring
     var seaGeo = new THREE.PlaneGeometry(360, 360, 44, 44);
     seaGeo.rotateX(-Math.PI * 0.5);
     var wPos = seaGeo.attributes.position;
     var wCol = new Float32Array(wPos.count * 3);
-    var cSeaShallow = new THREE.Color(0x1F8A8A);
-    var cSeaDeep = new THREE.Color(0x0F5257);
+    var cSeaShallow = new THREE.Color(0x28B4B4);
+    var cSeaDeep = new THREE.Color(0x0E5262);
     for (var wi = 0; wi < wPos.count; wi++) {
       var wx = wPos.getX(wi), wz = wPos.getZ(wi);
       var wr = Math.hypot(wx, wz);
-      tmp.copy(cSeaShallow).lerp(cSeaDeep, smoothstep(30, 120, wr));
+      tmp.copy(cSeaShallow).lerp(cSeaDeep, smoothstep(30, 115, wr));
       wCol[wi * 3] = tmp.r; wCol[wi * 3 + 1] = tmp.g; wCol[wi * 3 + 2] = tmp.b;
     }
     seaGeo.setAttribute('color', new THREE.BufferAttribute(wCol, 3));
     var seaMesh = new THREE.Mesh(seaGeo, new THREE.MeshStandardMaterial({
-      vertexColors: true, roughness: 0.32, metalness: 0.12, transparent: true, opacity: 0.92, flatShading: true
+      vertexColors: true, roughness: 0.26, metalness: 0.14, transparent: true, opacity: 0.94, flatShading: true
     }));
     seaMesh.position.y = -0.05;
     worldGroup.add(seaMesh);
 
-    // Soft circular foam ring hugging the 30 m shoreline
-    var foamGeo = new THREE.RingGeometry(29.3, 30.8, 56);
+    // Soft circular foam ring hugging the 30 m shoreline + golden western sun reflection on water
+    var foamGeo = new THREE.RingGeometry(29.2, 31.0, 56);
     foamGeo.rotateX(-Math.PI * 0.5);
-    var foamMat = new THREE.MeshBasicMaterial({ color: 0xFFF5DD, transparent: true, opacity: 0.36, depthWrite: false });
+    var foamMat = new THREE.MeshBasicMaterial({ color: 0xFFF5DD, transparent: true, opacity: 0.38, depthWrite: false });
     var foamMesh = new THREE.Mesh(foamGeo, foamMat);
     foamMesh.position.y = 0.04;
     worldGroup.add(foamMesh);
+
+    var sunReflGeo = new THREE.PlaneGeometry(58, 16);
+    sunReflGeo.rotateX(-Math.PI * 0.5);
+    var sunReflMat = new THREE.MeshBasicMaterial({
+      map: sunGlowTex, color: 0xFFE09E, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    var sunReflMesh = new THREE.Mesh(sunReflGeo, sunReflMat);
+    sunReflMesh.position.set(-54, 0.06, -4);
+    worldGroup.add(sunReflMesh);
 
     // 5. HERO LANDMARK ON HILLTOP (0, 0): The Lantern Tree (Ch1) OR Stone Compass Tower (Ch2)
     var treeY = BeachMath.heightAt(0, 0);
@@ -284,26 +363,47 @@
       canopyMesh = compassNeedle;
     } else {
       var barkParts = [];
-      // Wide flared gnarled roots + sturdy trunk
-      var roots = new THREE.CylinderGeometry(1.35, 2.55, 2.2, 8);
-      roots.translate(0, 1.1, 0);
-      barkParts.push(colorize(THREE, roots, 0x6E4B32));
+      // 6 sweeping gnarled buttress roots sloping DOWNWARD from trunk into the hilltop grass
+      for (var ri2 = 0; ri2 < 6; ri2++) {
+        var ra = (ri2 / 6) * Math.PI * 2 + 0.35;
+        var rootGeo = new THREE.CylinderGeometry(0.62, 0.26, 3.0, 6);
+        rootGeo.translate(0, -1.35, 0);
+        rootGeo.rotateZ(0.76);
+        rootGeo.rotateY(ra);
+        rootGeo.translate(Math.cos(ra) * 0.78, 1.95, Math.sin(ra) * 0.78);
+        barkParts.push(colorize(THREE, rootGeo, ri2 % 2 ? 0x6E492F : 0x7A5337));
+      }
 
-      var trunk = new THREE.CylinderGeometry(0.95, 1.45, 5.2, 8);
-      trunk.translate(0, 4.4, 0);
-      barkParts.push(colorize(THREE, trunk, 0x7A5438));
+      // Smooth seamless ancient trunk (flared base -> sturdy waist -> wide upper crown fork)
+      var trunkBase = new THREE.CylinderGeometry(1.24, 1.88, 2.4, 10);
+      trunkBase.translate(0, 1.2, 0);
+      var trunkMid = new THREE.CylinderGeometry(1.06, 1.24, 3.8, 10);
+      trunkMid.translate(0, 4.3, 0);
+      var trunkCrown = new THREE.CylinderGeometry(1.36, 1.06, 1.4, 10);
+      trunkCrown.translate(0, 6.9, 0);
+      barkParts.push(
+        colorize(THREE, trunkBase, function (x, y, z, outC) {
+          outC.setHex(0x6D482E).lerp(new THREE.Color(0x946644), smoothstep(-1.5, 1.5, -x));
+        }),
+        colorize(THREE, trunkMid, function (x, y, z, outC) {
+          outC.setHex(0x734D32).lerp(new THREE.Color(0x9C6D49), smoothstep(-1.2, 1.2, -x));
+        }),
+        colorize(THREE, trunkCrown, function (x, y, z, outC) {
+          outC.setHex(0x734D32).lerp(new THREE.Color(0x9A6B48), smoothstep(-1.2, 1.2, -x));
+        })
+      );
 
-      // 6 sweeping wide branches radiating out
+      // 6 sweeping wide branches radiating out into forked boughs
       var branchAngles = [0.2, 1.25, 2.3, 3.35, 4.4, 5.45];
       for (var bi = 0; bi < branchAngles.length; bi++) {
         var ba = branchAngles[bi];
-        var bLen = 4.6 + (bi % 2) * 0.8;
-        var bGeo = new THREE.CylinderGeometry(0.22, 0.48, bLen, 6);
+        var bLen = 4.9 + (bi % 2) * 0.85;
+        var bGeo = new THREE.CylinderGeometry(0.24, 0.52, bLen, 6);
         bGeo.translate(0, bLen * 0.5, 0);
-        bGeo.rotateZ(-0.98);
+        bGeo.rotateZ(-1.02);
         bGeo.rotateY(ba);
-        bGeo.translate(0, 5.6 + (bi % 2) * 0.5, 0);
-        barkParts.push(colorize(THREE, bGeo, 0x744E34));
+        bGeo.translate(-0.1, 5.6 + (bi % 2) * 0.45, 0);
+        barkParts.push(colorize(THREE, bGeo, 0x795236));
       }
 
       var barkMesh = new THREE.Mesh(mergeGeos(THREE, barkParts), new THREE.MeshStandardMaterial({
@@ -313,31 +413,44 @@
       barkMesh.receiveShadow = true;
       treeGroup.add(barkMesh);
 
-      // Layered lush sage-to-olive foliage clusters (lighter on top!)
+      // Organic layered ancient bough canopy (16 flattened soft clouds of golden-sage foliage!)
       var leafParts = [];
       var canopyClusters = [
-        { x:  0.0, y: 9.6, z:  0.0, r: 4.4 },
-        { x:  3.4, y: 8.2, z:  1.4, r: 3.1 },
-        { x: -3.5, y: 8.3, z:  1.2, r: 3.2 },
-        { x:  1.5, y: 8.4, z: -3.4, r: 3.0 },
-        { x: -1.8, y: 8.1, z: -3.2, r: 2.9 },
-        { x:  0.4, y: 8.0, z:  3.6, r: 3.0 },
-        { x: -3.2, y: 7.4, z: -1.6, r: 2.5 },
-        { x:  3.3, y: 7.5, z: -1.8, r: 2.5 }
+        // Broad crown tiers
+        { x:  0.0, y: 10.1, z:  0.0, r: 4.1, sy: 0.56 },
+        { x: -1.8, y: 10.6, z:  0.8, r: 2.9, sy: 0.58 },
+        { x:  2.1, y: 10.3, z: -0.6, r: 2.8, sy: 0.55 },
+        // Sweeping mid-boughs
+        { x:  4.0, y:  8.5, z:  1.6, r: 3.1, sy: 0.54 },
+        { x: -4.2, y:  8.6, z:  1.4, r: 3.2, sy: 0.54 },
+        { x:  1.8, y:  8.7, z: -3.8, r: 3.0, sy: 0.56 },
+        { x: -2.2, y:  8.4, z: -3.5, r: 2.9, sy: 0.55 },
+        { x:  0.5, y:  8.3, z:  3.9, r: 3.1, sy: 0.54 },
+        // Outer cascading bough tips (frames the hanging lanterns gracefully!)
+        { x: -5.4, y:  7.5, z: -0.4, r: 2.3, sy: 0.52 },
+        { x:  5.3, y:  7.6, z: -0.6, r: 2.2, sy: 0.52 },
+        { x: -3.4, y:  7.6, z:  3.4, r: 2.4, sy: 0.54 },
+        { x:  3.5, y:  7.5, z:  3.2, r: 2.3, sy: 0.52 },
+        { x: -3.5, y:  7.5, z: -2.2, r: 2.5, sy: 0.54 },
+        { x:  3.6, y:  7.6, z: -2.3, r: 2.4, sy: 0.54 },
+        { x:  0.0, y:  7.6, z: -4.8, r: 2.2, sy: 0.52 },
+        { x: -0.6, y:  7.4, z:  5.0, r: 2.1, sy: 0.50 }
       ];
       for (var ci = 0; ci < canopyClusters.length; ci++) {
         var cl = canopyClusters[ci];
-        var cg = new THREE.IcosahedronGeometry(cl.r, 1);
-        cg.scale(1.12, 0.72, 1.12);
+        var cg = new THREE.IcosahedronGeometry(cl.r, 2);
+        cg.scale(1.16, cl.sy, 1.16);
         cg.translate(cl.x, cl.y, cl.z);
         leafParts.push(colorize(THREE, cg, function (x, y, z, outC) {
-          var topMix = smoothstep(6.2, 12.2, y);
-          outC.copy(cGrassDark).lerp(cGrassLight, topMix);
-          if (x < -1.0) outC.lerp(new THREE.Color(0xF4B860), 0.14 * topMix);
+          var topMix = smoothstep(6.2, 11.8, y);
+          // Warm backlit sage-emerald underside -> sunlit golden-moss crown -> warm sunset tips on west
+          outC.setHex(0x649654).lerp(new THREE.Color(0xA8CE72), topMix);
+          var sunRim = smoothstep(1.5, -5.0, x) * (0.35 + topMix * 0.65);
+          outC.lerp(new THREE.Color(0xF6C66A), sunRim * 0.28);
         }));
       }
       canopyMesh = new THREE.Mesh(mergeGeos(THREE, leafParts), new THREE.MeshStandardMaterial({
-        vertexColors: true, roughness: 0.82, flatShading: true
+        vertexColors: true, emissive: new THREE.Color(0x3E5028), emissiveIntensity: 0.26, roughness: 0.80, flatShading: true
       }));
       canopyMesh.castShadow = true;
       canopyMesh.receiveShadow = true;
@@ -345,28 +458,72 @@
     }
 
     // Glowing golden heart inside the Lantern Tree (grows brighter 0/10 -> 10/10!)
-    var treeLight = new THREE.PointLight(0xFFC857, 1.6, 28, 1.4);
+    var treeLight = new THREE.PointLight(0xFFC857, 2.6, 34, 1.3);
     treeLight.position.set(0, 7.6, 0);
     treeGroup.add(treeLight);
 
     var treeGlowMat = new THREE.SpriteMaterial({
-      map: sunGlowTex, color: 0xFFC857, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false
+      map: sunGlowTex, color: 0xFFD26A, transparent: true, opacity: 0.44, blending: THREE.AdditiveBlending, depthWrite: false
     });
     var treeGlow = new THREE.Sprite(treeGlowMat);
     treeGlow.position.set(0, 8.2, 0);
-    treeGlow.scale.set(13, 13, 1);
+    treeGlow.scale.set(16, 16, 1);
     treeGroup.add(treeGlow);
 
-    // 10 hanging branch anchor points around the Lantern Tree where lit lanterns fly up & hang!
+    // 10 hanging branch anchor points around the Lantern Tree + stylized capped amber paper lanterns!
     var treeBranchAnchors = [];
+    var treeLanternParts = [];
+    var treeLanternCords = [];
+    var treeLanternGlows = [];
     for (var ai = 0; ai < 10; ai++) {
       var ang = (ai / 10) * Math.PI * 2 + 0.3;
-      var rad = 3.2 + (ai % 2) * 1.15;
+      var rad = 3.3 + (ai % 2) * 1.15;
+      var lx = Math.cos(ang) * rad;
+      var ly = 5.5 + (ai % 3) * 0.72;
+      var lz = Math.sin(ang) * rad;
       treeBranchAnchors.push({
-        x: Math.cos(ang) * rad,
-        y: treeY + 5.7 + (ai % 3) * 0.75,
-        z: Math.sin(ang) * rad
+        x: lx,
+        y: treeY + ly,
+        z: lz
       });
+      if (!isCompassTower) {
+        var cord = new THREE.CylinderGeometry(0.025, 0.025, 1.5, 4);
+        cord.translate(lx, ly + 0.75, lz);
+        var capTop = new THREE.CylinderGeometry(0.14, 0.26, 0.14, 6);
+        capTop.translate(lx, ly + 0.36, lz);
+        var capBot = new THREE.CylinderGeometry(0.22, 0.12, 0.12, 6);
+        capBot.translate(lx, ly - 0.36, lz);
+        treeLanternCords.push(
+          colorize(THREE, cord, 0x4E321D),
+          colorize(THREE, capTop, 0x4E321D),
+          colorize(THREE, capBot, 0x4E321D)
+        );
+
+        var bulb = new THREE.CylinderGeometry(0.24, 0.22, 0.62, 6);
+        bulb.translate(lx, ly, lz);
+        treeLanternParts.push(colorize(THREE, bulb, ai % 2 ? 0xFFD166 : 0xFFA544));
+
+        var lgMat = new THREE.SpriteMaterial({
+          map: sunGlowTex, color: 0xFFC452, transparent: true, opacity: 0.48, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        var lgSp = new THREE.Sprite(lgMat);
+        lgSp.position.set(lx, ly, lz);
+        lgSp.scale.set(2.2, 2.2, 1);
+        treeGroup.add(lgSp);
+        treeLanternGlows.push({ mat: lgMat, baseScale: 2.2, sprite: lgSp, phase: ai * 0.9 });
+      }
+    }
+    var treeLanternMat = null;
+    if (!isCompassTower && treeLanternParts.length) {
+      var cordsMesh = new THREE.Mesh(mergeGeos(THREE, treeLanternCords), new THREE.MeshStandardMaterial({
+        vertexColors: true, roughness: 0.9, flatShading: true
+      }));
+      treeGroup.add(cordsMesh);
+      treeLanternMat = new THREE.MeshStandardMaterial({
+        vertexColors: true, emissive: new THREE.Color(0xFFB838), emissiveIntensity: 0.85, roughness: 0.35, flatShading: true
+      });
+      var treeLanternsMesh = new THREE.Mesh(mergeGeos(THREE, treeLanternParts), treeLanternMat);
+      treeGroup.add(treeLanternsMesh);
     }
 
     // 6. South Pier + Moored Rowing Boat (at START south shoreline x=0, z=29..36)
@@ -407,6 +564,44 @@
     boatMesh.rotation.y = 0.28;
     worldGroup.add(boatMesh);
 
+    // Distant sailboat gliding peacefully across the open western turquoise horizon (1 draw call!)
+    var sailParts = [];
+    var sHull = new THREE.CylinderGeometry(0.55, 0.85, 3.8, 6);
+    sHull.rotateZ(Math.PI * 0.5);
+    sHull.scale(1.0, 0.55, 0.85);
+    sHull.translate(0, 0.32, 0);
+    var sMast = new THREE.CylinderGeometry(0.06, 0.08, 4.4, 5);
+    sMast.translate(0, 2.4, 0);
+    var sMain = new THREE.ConeGeometry(1.45, 3.5, 3);
+    sMain.scale(0.14, 1.0, 1.0);
+    sMain.translate(0.18, 2.75, 0.55);
+    var sJib = new THREE.ConeGeometry(0.95, 2.5, 3);
+    sJib.scale(0.12, 1.0, 1.0);
+    sJib.translate(0.18, 2.25, -0.72);
+    var sFlag = new THREE.BoxGeometry(0.08, 0.28, 0.72);
+    sFlag.translate(0, 4.55, -0.35);
+    sailParts.push(
+      colorize(THREE, sHull, 0x8C5836),
+      colorize(THREE, sMast, 0x6E452A),
+      colorize(THREE, sMain, 0xFFF4DF),
+      colorize(THREE, sJib, 0xFCD6A8),
+      colorize(THREE, sFlag, 0xF07855)
+    );
+    var sailboatMesh = new THREE.Mesh(mergeGeos(THREE, sailParts), new THREE.MeshStandardMaterial({
+      vertexColors: true, roughness: 0.72, flatShading: true
+    }));
+    sailboatMesh.position.set(-45, 0.05, -8);
+    worldGroup.add(sailboatMesh);
+
+    // Cozy warm bench-side ground lantern beside the Keeper's hilltop overlook
+    var benchLanternY = BeachMath.heightAt(-4.85, 8.2);
+    var benchGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: sunGlowTex, color: 0xFFC857, transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    benchGlow.position.set(-4.85, benchLanternY + 0.42, 8.2);
+    benchGlow.scale.set(1.65, 1.65, 1);
+    worldGroup.add(benchGlow);
+
     // 7. Camp Plaza (beside pier, south-west inside loop at (-11.5, 25.2))
     var plazaY = BeachMath.heightAt(-11.5, 25.2);
     var plazaParts = [];
@@ -429,23 +624,38 @@
     plazaMesh.castShadow = true;
     worldGroup.add(plazaMesh);
 
-    // 8. Sparse Natural Details between stops (1 InstancedMesh grass tufts + 5 palms + few smooth rocks)
-    var grassGeo = new THREE.ConeGeometry(0.14, 0.55, 4);
-    grassGeo.translate(0, 0.27, 0);
-    var grassMat = new THREE.MeshStandardMaterial({ color: 0x7FA36B, roughness: 0.85, flatShading: true });
-    var grassCount = 90;
+    // 8. Lush Natural Details (Multi-blade grass tufts on hill ONLY + Stepping Stones + Curved Palms + Rocks)
+    // 8a. 3-blade fanned grass tuft geometry (1 InstancedMesh = 1 draw call, zero sand spikes!)
+    var tuftBlades = [];
+    var bladeDefs = [
+      { rx: 0.16, ry: 0.0,  rz:  0.22, h: 0.44, r: 0.075, col: 0x7BA662 },
+      { rx: -0.18, ry: 2.1, rz: -0.16, h: 0.36, r: 0.065, col: 0x679150 },
+      { rx: 0.12, ry: 4.2,  rz:  0.18, h: 0.30, r: 0.060, col: 0x91B86E }
+    ];
+    for (var bdi = 0; bdi < bladeDefs.length; bdi++) {
+      var bd = bladeDefs[bdi];
+      var bg = new THREE.ConeGeometry(bd.r, bd.h, 4);
+      bg.translate(0, bd.h * 0.5, 0);
+      bg.rotateX(bd.rx);
+      bg.rotateZ(bd.rz);
+      bg.rotateY(bd.ry);
+      tuftBlades.push(colorize(THREE, bg, bd.col));
+    }
+    var grassGeo = mergeGeos(THREE, tuftBlades);
+    var grassMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, flatShading: true });
+    var grassCount = 130;
     var grassInst = new THREE.InstancedMesh(grassGeo, grassMat, grassCount);
     var dummy = new THREE.Object3D();
     var placedG = 0;
-    for (var gi = 0; gi < 260 && placedG < grassCount; gi++) {
+    for (var gi = 0; gi < 420 && placedG < grassCount; gi++) {
       var ga = rand() * Math.PI * 2;
-      var gr = 4.5 + rand() * 21.5;
+      var gr = 4.0 + rand() * 11.4; // Strictly on the grassy hill (r < 15.4), never on bare sand!
       var gx = Math.cos(ga) * gr;
       var gz = Math.sin(ga) * gr;
-      if (BeachMath.pathDistance(gx, gz) < 2.2) continue;
+      if (BeachMath.pathDistance(gx, gz) < 2.1) continue;
       var gy = BeachMath.heightAt(gx, gz);
       dummy.position.set(gx, gy - 0.03, gz);
-      dummy.rotation.set(0, rand() * Math.PI * 2, (rand() - 0.5) * 0.22);
+      dummy.rotation.set(0, rand() * Math.PI * 2, (rand() - 0.5) * 0.15);
       dummy.scale.setScalar(0.75 + rand() * 0.65);
       dummy.updateMatrix();
       grassInst.setMatrixAt(placedG++, dummy.matrix);
@@ -454,7 +664,108 @@
     grassInst.instanceMatrix.needsUpdate = true;
     worldGroup.add(grassInst);
 
-    // 5 painterly low-poly palms well off the loop path
+    // 8b. Warm Sandstone Stepping Stones (aligned 100% with BeachMath painted paths, 1 draw call)
+    var stoneStepParts = [];
+    var stepPoints = [];
+    // South pier spur (0, 23.6) -> (0, 21.5)
+    stepPoints.push({ x: 0.0, z: 23.4, r: 0.44 }, { x: -0.1, z: 22.1, r: 0.40 });
+    // Hill climb curve matching BeachMath.pathDistance: (-8.1, 19.9) -> (-3.0, 8.6)
+    var climbWaypoints = [
+      [-6.8, 18.2], [-5.6, 16.2], [-4.6, 14.2], [-4.0, 12.2], [-3.5, 10.3], [-3.2, 8.8]
+    ];
+    for (var cw = 0; cw < climbWaypoints.length; cw++) {
+      stepPoints.push({ x: climbWaypoints[cw][0], z: climbWaypoints[cw][1], r: 0.42 + (cw % 2) * 0.08 });
+    }
+    // Gentle loop stepping stones around the 21.5 m ring
+    for (var lp = 0; lp < 24; lp++) {
+      var la = (lp / 24) * Math.PI * 2;
+      var lx2 = Math.cos(la) * 21.5 + (rand() - 0.5) * 0.25;
+      var lz2 = Math.sin(la) * 21.5 + (rand() - 0.5) * 0.25;
+      stepPoints.push({ x: lx2, z: lz2, r: 0.38 + (lp % 3) * 0.06 });
+    }
+    for (var ssi = 0; ssi < stepPoints.length; ssi++) {
+      var pt = stepPoints[ssi];
+      var psy = BeachMath.heightAt(pt.x, pt.z);
+      var sg = new THREE.CylinderGeometry(pt.r, pt.r * 1.06, 0.08, 6);
+      sg.scale(1.12, 1.0, 0.86);
+      sg.rotateY(rand() * Math.PI);
+      sg.translate(pt.x, psy + 0.015, pt.z);
+      stoneStepParts.push(colorize(THREE, sg, ssi % 2 ? 0xD9B784 : 0xCFA872));
+    }
+    // Cheerful golden-hour wildflowers blooming on the grassy hill (merged into 1 draw call!)
+    var wildPalette = [0xFFD166, 0xFF8C69, 0xFFF2CC, 0xFFB347];
+    for (var wf = 0; wf < 42; wf++) {
+      var wa = rand() * Math.PI * 2;
+      var wr = 5.2 + rand() * 9.2;
+      var wx2 = Math.cos(wa) * wr;
+      var wz2 = Math.sin(wa) * wr;
+      if (BeachMath.pathDistance(wx2, wz2) < 2.2) continue;
+      var wy2 = BeachMath.heightAt(wx2, wz2);
+      var bloom = new THREE.DodecahedronGeometry(0.11 + (wf % 3) * 0.025, 0);
+      bloom.scale(1.1, 0.65, 1.1);
+      bloom.translate(wx2, wy2 + 0.14, wz2);
+      stoneStepParts.push(colorize(THREE, bloom, wildPalette[wf % wildPalette.length]));
+    }
+    // Coastal beach details: coral starfish, cream seashells, shoreline pebbles & weathered driftwood (same 1 draw call!)
+    var starSpots = [
+      { x: -4.2, z: 24.4 }, { x: 4.8, z: 23.6 }, { x: -7.8, z: 22.8 },
+      { x: 9.2, z: 22.4 }, { x: -12.6, z: 18.6 }, { x: 14.5, z: 14.8 }
+    ];
+    for (var stf = 0; stf < starSpots.length; stf++) {
+      var sf = starSpots[stf];
+      var sfy = BeachMath.heightAt(sf.x, sf.z);
+      for (var arm = 0; arm < 5; arm++) {
+        var aa = (arm / 5) * Math.PI * 2 + stf;
+        var aGeo = new THREE.ConeGeometry(0.08, 0.28, 4);
+        aGeo.rotateX(Math.PI * 0.5);
+        aGeo.rotateY(aa);
+        aGeo.translate(sf.x + Math.sin(aa) * 0.11, sfy + 0.03, sf.z + Math.cos(aa) * 0.11);
+        stoneStepParts.push(colorize(THREE, aGeo, stf % 2 ? 0xF07855 : 0xFFA36C));
+      }
+    }
+    // Cream seashells & smooth coastal pebbles tucked beside the foreground beach & path edges
+    var shellSpots = [
+      { x: -2.4, z: 22.8 }, { x: 2.8, z: 21.8 }, { x: -5.4, z: 20.6 }, { x: 5.8, z: 19.6 },
+      { x: -1.8, z: 19.2 }, { x: 3.4, z: 24.8 }, { x: -6.2, z: 24.2 }, { x: 7.4, z: 17.4 },
+      { x: -9.8, z: 16.4 }, { x: 1.6, z: 18.8 }, { x: -3.2, z: 25.4 }, { x: 6.2, z: 22.2 }
+    ];
+    for (var sh = 0; sh < shellSpots.length; sh++) {
+      var sp2 = shellSpots[sh];
+      var shy = BeachMath.heightAt(sp2.x, sp2.z);
+      var shGeo = new THREE.DodecahedronGeometry(sh % 3 === 0 ? 0.14 : 0.10, 0);
+      shGeo.scale(1.25, 0.55, 0.95);
+      shGeo.rotateY(sh * 1.1);
+      shGeo.translate(sp2.x, shy + 0.04, sp2.z);
+      stoneStepParts.push(colorize(THREE, shGeo, sh % 3 === 0 ? 0xFFF2DC : (sh % 3 === 1 ? 0xE6C6A8 : 0xB8A6A0)));
+    }
+    // Two sun-bleached weathered driftwood logs with small branch stubs (well off path!)
+    var driftLogs = [
+      { x: 5.6, z: 25.4, ry: 0.42, len: 1.75 },
+      { x: -9.4, z: 22.2, ry: -0.58, len: 1.55 }
+    ];
+    for (var dl = 0; dl < driftLogs.length; dl++) {
+      var d = driftLogs[dl];
+      var dy = BeachMath.heightAt(d.x, d.z);
+      var logGeo = new THREE.CylinderGeometry(0.07, 0.14, d.len, 6);
+      logGeo.rotateZ(Math.PI * 0.5);
+      logGeo.rotateY(d.ry);
+      logGeo.translate(d.x, dy + 0.06, d.z);
+      var stubGeo = new THREE.CylinderGeometry(0.035, 0.07, 0.55, 5);
+      stubGeo.rotateZ(Math.PI * 0.32);
+      stubGeo.rotateY(d.ry + 0.55);
+      stubGeo.translate(d.x + Math.cos(d.ry) * 0.25, dy + 0.14, d.z - Math.sin(d.ry) * 0.25);
+      stoneStepParts.push(
+        colorize(THREE, logGeo, 0xB89A78),
+        colorize(THREE, stubGeo, 0xA88B6A)
+      );
+    }
+    var steppingStonesMesh = new THREE.Mesh(mergeGeos(THREE, stoneStepParts), new THREE.MeshStandardMaterial({
+      vertexColors: true, roughness: 0.88, flatShading: true
+    }));
+    steppingStonesMesh.receiveShadow = true;
+    worldGroup.add(steppingStonesMesh);
+
+    // 8c. 5 Gracefully Curved Stylized Palms (segmented curving trunk + lush arched drooping fronds + coconuts, 1 draw call)
     var palmSpots = [
       { x: 13.0, z: 11.2 }, { x: 14.2, z: -9.5 }, { x: -11.5, z: -13.2 },
       { x: -14.5, z: 6.0 }, { x: 4.5, z: -13.8 }
@@ -463,26 +774,64 @@
     for (var pi = 0; pi < palmSpots.length; pi++) {
       var ps = palmSpots[pi];
       var py = BeachMath.heightAt(ps.x, ps.z);
-      var pTrunk = new THREE.CylinderGeometry(0.15, 0.26, 4.4, 6);
-      pTrunk.rotateZ(0.14 * (pi % 2 ? 1 : -1));
-      pTrunk.translate(ps.x, py + 2.1, ps.z);
-      palmParts.push(colorize(THREE, pTrunk, 0x8E6444));
-      for (var fr = 0; fr < 5; fr++) {
-        var fa = (fr / 5) * Math.PI * 2 + pi;
-        var frond = new THREE.ConeGeometry(0.55, 2.3, 4);
-        frond.rotateX(1.22);
-        frond.rotateY(fa);
-        frond.translate(ps.x + Math.sin(fa) * 0.9, py + 4.35, ps.z + Math.cos(fa) * 0.9);
-        palmParts.push(colorize(THREE, frond, fr % 2 ? 0x7FA36B : 0x5E8C54));
+      var leanDir = (pi * 1.37) % (Math.PI * 2);
+      var leanX = Math.cos(leanDir), leanZ = Math.sin(leanDir);
+      var curX = ps.x, curY = py, curZ = ps.z;
+      var segs = 4;
+      for (var sgIdx = 0; sgIdx < segs; sgIdx++) {
+        var frac = sgIdx / segs;
+        var nextFrac = (sgIdx + 1) / segs;
+        var segH = 1.25;
+        var rBot = 0.25 - frac * 0.08;
+        var rTop = 0.25 - nextFrac * 0.08;
+        var tilt = 0.08 + frac * 0.22;
+        var sGeo = new THREE.CylinderGeometry(rTop, rBot, segH + 0.08, 6);
+        sGeo.translate(0, segH * 0.5, 0);
+        sGeo.rotateZ(-tilt * leanX);
+        sGeo.rotateX(tilt * leanZ);
+        sGeo.translate(curX, curY, curZ);
+        palmParts.push(colorize(THREE, sGeo, sgIdx % 2 ? 0x8F6342 : 0x7E5436));
+        curX += leanX * Math.sin(tilt) * segH;
+        curY += Math.cos(tilt) * segH;
+        curZ += leanZ * Math.sin(tilt) * segH;
+      }
+      // Small coconuts tucked under crown
+      for (var cn = 0; cn < 3; cn++) {
+        var ca2 = (cn / 3) * Math.PI * 2 + pi;
+        var coco = new THREE.DodecahedronGeometry(0.16, 0);
+        coco.translate(curX + Math.cos(ca2) * 0.22, curY - 0.14, curZ + Math.sin(ca2) * 0.22);
+        palmParts.push(colorize(THREE, coco, 0x6B4226));
+      }
+      // 7 lush arched 2-segment drooping palm fronds
+      for (var fr = 0; fr < 7; fr++) {
+        var fa = (fr / 7) * Math.PI * 2 + pi * 0.6;
+        var dirX = Math.sin(fa), dirZ = Math.cos(fa);
+        // Inner gently rising broad leaf arch
+        var f1 = new THREE.BoxGeometry(0.62, 0.08, 1.40);
+        f1.translate(0, 0, 0.68);
+        f1.rotateX(-0.18);
+        f1.rotateY(fa);
+        f1.translate(curX, curY + 0.08, curZ);
+        palmParts.push(colorize(THREE, f1, fr % 2 ? 0x82B066 : 0x639452));
+        // Outer gracefully drooping leaf tip
+        var midX = curX + dirX * 1.32;
+        var midY = curY + 0.28;
+        var midZ = curZ + dirZ * 1.32;
+        var f2 = new THREE.ConeGeometry(0.36, 1.55, 4);
+        f2.rotateX(Math.PI * 0.5 + 0.68);
+        f2.scale(1.18, 0.42, 1.0);
+        f2.rotateY(fa);
+        f2.translate(midX + dirX * 0.52, midY - 0.46, midZ + dirZ * 0.52);
+        palmParts.push(colorize(THREE, f2, fr % 2 ? 0x99C474 : 0x72A35C));
       }
     }
     var palmsMesh = new THREE.Mesh(mergeGeos(THREE, palmParts), new THREE.MeshStandardMaterial({
-      vertexColors: true, roughness: 0.85, flatShading: true
+      vertexColors: true, roughness: 0.82, flatShading: true
     }));
     palmsMesh.castShadow = true;
     worldGroup.add(palmsMesh);
 
-    // Few smooth painterly rocks at BeachMath.OBSTACLES (kind === 'rock')
+    // 8d. Smooth painterly rocks + nestled shrubs + crisp hill-rim bushes/stones + pier bollards (1 draw call!)
     var rockParts = [];
     for (var oi = 0; oi < BeachMath.OBSTACLES.length; oi++) {
       var ob = BeachMath.OBSTACLES[oi];
@@ -491,11 +840,64 @@
       var rg = new THREE.DodecahedronGeometry(ob.r * 0.88, 0);
       rg.scale(1.15, 0.68, 1.05);
       rg.translate(ob.x, ry + ob.r * 0.35, ob.z);
-      rockParts.push(colorize(THREE, rg, 0x8D8596));
+      rockParts.push(colorize(THREE, rg, function (x, y, z, outC) {
+        var hi = smoothstep(ry, ry + ob.r * 1.1, y);
+        outC.setHex(0x6D687E).lerp(new THREE.Color(0x9C929C), hi);
+      }));
+      // Cozy bush tucked beside each boulder so rocks feel grounded
+      var bsh = new THREE.IcosahedronGeometry(ob.r * 0.42, 0);
+      bsh.scale(1.1, 0.72, 1.1);
+      bsh.translate(ob.x + ob.r * 0.62, ry + ob.r * 0.18, ob.z + ob.r * 0.35);
+      rockParts.push(colorize(THREE, bsh, oi % 2 ? 0x6E9A59 : 0x5B854B));
+    }
+    // Crisp painterly hill-rim border: alternating low coastal bushes & sunlit stones at r = 14.2..15.6
+    for (var hr = 0; hr < 26; hr++) {
+      var ha = (hr / 26) * Math.PI * 2 + 0.14;
+      var hRad = 14.3 + (hr % 3) * 0.48;
+      var hx = Math.cos(ha) * hRad;
+      var hz = Math.sin(ha) * hRad;
+      if (BeachMath.pathDistance(hx, hz) < 2.6) continue;
+      var hy = BeachMath.heightAt(hx, hz);
+      if (hr % 3 === 0) {
+        // Small sunlit coastal stone edging the hill transition
+        var stg = new THREE.DodecahedronGeometry(0.46 + (hr % 2) * 0.14, 0);
+        stg.scale(1.25, 0.58, 1.0);
+        stg.rotateY(ha);
+        stg.translate(hx, hy + 0.16, hz);
+        rockParts.push(colorize(THREE, stg, 0x9A8E96));
+      } else {
+        // Multi-puff organic coastal sage-olive shrub hugging the hill base
+        var rMain = 0.44 + (hr % 2) * 0.12;
+        var fsh = new THREE.IcosahedronGeometry(rMain, 1);
+        fsh.scale(1.15, 0.60, 1.10);
+        fsh.translate(hx, hy + 0.18, hz);
+        var fsh2 = new THREE.IcosahedronGeometry(rMain * 0.68, 1);
+        fsh2.scale(1.1, 0.58, 1.05);
+        fsh2.translate(hx + Math.cos(ha + 1.1) * rMain * 0.72, hy + 0.14, hz + Math.sin(ha + 1.1) * rMain * 0.72);
+        rockParts.push(
+          colorize(THREE, fsh, hr % 2 ? 0x74A45A : 0x5D8D4D),
+          colorize(THREE, fsh2, hr % 2 ? 0x88B668 : 0x6D9C56)
+        );
+      }
+    }
+    // Two warm wooden mooring bollards with coiled rope rings flanking the South Pier entrance
+    var bollards = [{ x: -1.65, z: 28.4 }, { x: 1.65, z: 28.4 }];
+    for (var bi2 = 0; bi2 < bollards.length; bi2++) {
+      var bl = bollards[bi2];
+      var bly = BeachMath.heightAt(bl.x, bl.z);
+      var post = new THREE.CylinderGeometry(0.16, 0.20, 0.92, 7);
+      post.translate(bl.x, bly + 0.42, bl.z);
+      var rope = new THREE.TorusGeometry(0.20, 0.045, 6, 12);
+      rope.rotateX(Math.PI * 0.5);
+      rope.translate(bl.x, bly + 0.56, bl.z);
+      rockParts.push(
+        colorize(THREE, post, 0x7C5436),
+        colorize(THREE, rope, 0xD9B982)
+      );
     }
     if (rockParts.length) {
       var rocksMesh = new THREE.Mesh(mergeGeos(THREE, rockParts), new THREE.MeshStandardMaterial({
-        vertexColors: true, roughness: 0.9, flatShading: true
+        vertexColors: true, roughness: 0.88, flatShading: true
       }));
       rocksMesh.castShadow = true;
       rocksMesh.receiveShadow = true;
@@ -507,11 +909,12 @@
 
     function setLanternGlow(ratio) {
       glowRatio = clamp(Number(ratio) || 0, 0, 1);
-      treeLight.intensity = 1.6 + glowRatio * 5.2;
-      treeGlowMat.opacity = 0.25 + glowRatio * 0.65;
-      var sc = 13 + glowRatio * 9;
+      treeLight.intensity = 2.4 + glowRatio * 5.2;
+      treeGlowMat.opacity = 0.42 + glowRatio * 0.50;
+      var sc = 16 + glowRatio * 9;
       treeGlow.scale.set(sc, sc, 1);
-      hemiLight.intensity = 0.68 + glowRatio * 0.22;
+      hemiLight.intensity = 0.72 + glowRatio * 0.22;
+      if (treeLanternMat) treeLanternMat.emissiveIntensity = 0.85 + glowRatio * 1.25;
     }
 
     function triggerCelebrationFlash(dur) {
@@ -524,19 +927,33 @@
 
     function update(dt, elapsed) {
       var safeDt = clamp(dt || 0.016, 0.001, 0.08);
-      // Gentle boat bob & foam shimmer
+      // Gentle boat bob, sailboat glide, foam shimmer & drifting golden clouds
       boatMesh.position.y = 0.08 + Math.sin(elapsed * 1.6) * 0.06;
       boatMesh.rotation.z = Math.sin(elapsed * 1.3) * 0.05;
-      foamMat.opacity = 0.28 + 0.12 * Math.sin(elapsed * 1.8);
+      var sailAng = -2.92 + Math.sin(elapsed * 0.045) * 0.14;
+      sailboatMesh.position.set(Math.cos(sailAng) * 46, 0.08 + Math.sin(elapsed * 1.4) * 0.08, Math.sin(sailAng) * 46);
+      sailboatMesh.rotation.y = -sailAng + Math.PI * 0.5;
+      sailboatMesh.rotation.z = Math.sin(elapsed * 1.1) * 0.04;
+      foamMat.opacity = 0.30 + 0.12 * Math.sin(elapsed * 1.8);
       foamMesh.scale.setScalar(1.0 + 0.008 * Math.sin(elapsed * 1.5));
+      sunReflMat.opacity = 0.28 + 0.10 * Math.sin(elapsed * 1.25);
+      cloudsMesh.rotation.y = elapsed * 0.006;
+
+      // Soft twinkling lantern halos in the Giant Lantern Tree
+      for (var li = 0; li < treeLanternGlows.length; li++) {
+        var lg = treeLanternGlows[li];
+        var tw = 0.88 + 0.18 * Math.sin(elapsed * 2.2 + lg.phase);
+        lg.mat.opacity = (0.44 + glowRatio * 0.40) * tw;
+        lg.sprite.scale.setScalar(lg.baseScale * (0.94 + 0.10 * tw));
+      }
 
       // Gentle canopy breathing & celebration golden flash
       canopyMesh.rotation.y = Math.sin(elapsed * 0.45) * 0.025;
       if (flashTimer > 0) {
         flashTimer = Math.max(0, flashTimer - safeDt);
         var pulse = 0.5 + 0.5 * Math.sin(elapsed * 10);
-        treeLight.intensity = 6.8 + pulse * 4.5;
-        treeGlowMat.opacity = 0.78 + pulse * 0.22;
+        treeLight.intensity = 7.4 + pulse * 4.5;
+        treeGlowMat.opacity = 0.82 + pulse * 0.18;
       }
     }
 

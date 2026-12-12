@@ -434,6 +434,13 @@
   }
 
   function playLanternChime(litIndex, streakMult) {
+    triggerFeedback('medium');
+    if (skyFX && typeof skyFX.triggerSpeakingLightRing === 'function') {
+      var burstSrc = activeLantern || (walker && walker.getState ? walker.getState() : null);
+      if (burstSrc && typeof burstSrc.x === 'number') {
+        skyFX.triggerSpeakingLightRing(burstSrc.x, burstSrc.y || BeachMath.heightAt(burstSrc.x, burstSrc.z), burstSrc.z);
+      }
+    }
     if (audioState.muted || !audioState.unlocked) return;
     playPolyphonicLanternChord(litIndex, streakMult);
     if (!audioState.correctSfx) return;
@@ -461,11 +468,17 @@
   }
 
   function playWinFanfare() {
+    triggerFeedback('large');
     playSfxFile(audioState.winSfx);
     playSfxFile(audioState.cheerSfx);
   }
 
   function playTreasureSfx() {
+    triggerFeedback('medium');
+    if (skyFX && typeof skyFX.triggerSpeakingLightRing === 'function' && walker && walker.getState) {
+      var ps = walker.getState();
+      if (ps) skyFX.triggerSpeakingLightRing(ps.x, ps.y, ps.z);
+    }
     playSfxFile(audioState.chestSfx);
   }
 
@@ -474,7 +487,14 @@
   }
 
   function playHopSfx() {
+    triggerFeedback('small');
     playSfxFile(audioState.hopSfx);
+  }
+
+  // Perceptual slider-to-gain curve (audio-design Pattern 1): square 0..1 slider so travel feels natural
+  function busGain(slider01) {
+    var g = Math.max(0, Math.min(1, Number(slider01) || 0));
+    return g * g;
   }
 
   function setMusicWarmth(ratio) {
@@ -482,6 +502,7 @@
     // Adds one gentle warmth layer every 2 lanterns (5 distinct steps: 0, 2, 4, 6, 8, 10)
     var stepped = Math.floor(r * 5 + 0.001) / 5;
     audioState.musicWarmth = stepped;
+    var volScale = busGain(comfortSettings.volume);
     if (audioState.musicFilter && audioState.musicCtx) {
       try {
         var now = audioState.musicCtx.currentTime;
@@ -492,12 +513,19 @@
     if (audioState.musicGain && audioState.musicCtx) {
       try {
         var now2 = audioState.musicCtx.currentTime;
-        var baseGain = comfortSettings.musicOn ? (0.065 + stepped * 0.105) * comfortSettings.volume : 0.0001;
-        audioState.musicGain.gain.setTargetAtTime(audioState.voiceDucking ? Math.min(0.032, baseGain) : baseGain, now2, 0.35);
+        var baseGain = comfortSettings.musicOn ? (0.065 + stepped * 0.105) * volScale : 0.0001;
+        // Smooth -12 dB voice ducking (factor 0.25) so English clues stay crystal-clear
+        var targetGain = audioState.voiceDucking ? Math.max(0.0001, baseGain * 0.25) : baseGain;
+        audioState.musicGain.gain.setTargetAtTime(targetGain, now2, audioState.voiceDucking ? 0.08 : 0.35);
       } catch (e) {}
     } else if (audioState.music) {
-      var v = comfortSettings.musicOn ? (0.065 + stepped * 0.105) * comfortSettings.volume : 0;
-      audioState.music.volume = audioState.voiceDucking ? Math.min(0.032, v) : v;
+      var v = comfortSettings.musicOn ? (0.065 + stepped * 0.105) * volScale : 0;
+      audioState.music.volume = audioState.voiceDucking ? v * 0.25 : v;
+    }
+    // Also duck sea waves ambience under voice dialogue (audio-design Pattern 2)
+    if (audioState.waves) {
+      var seaBase = 0.055 * volScale;
+      audioState.waves.volume = audioState.muted ? 0 : (audioState.voiceDucking ? seaBase * 0.30 : seaBase);
     }
   }
 
@@ -571,6 +599,9 @@
     try {
       var a = audioState.stepPool[audioState.stepIdx % audioState.stepPool.length];
       audioState.stepIdx++;
+      // SFX variation (audio-design Pattern 3): +/- 7% pitch & +/- 18% volume kills machine-gun repeat
+      a.playbackRate = 0.93 + Math.random() * 0.14;
+      a.volume = Math.min(1, (0.15 + Math.random() * 0.05) * busGain(comfortSettings.volume));
       a.currentTime = 0;
       a.play().catch(function () {});
     } catch (e) {}
@@ -582,6 +613,8 @@
     try {
       var a = audioState.tapPool[audioState.tapIdx % audioState.tapPool.length];
       audioState.tapIdx++;
+      a.playbackRate = 0.96 + Math.random() * 0.08;
+      a.volume = Math.min(1, 0.28 * busGain(comfortSettings.volume));
       a.currentTime = 0;
       a.play().catch(function () {});
     } catch (e) {}
@@ -1254,7 +1287,10 @@
   updateProgressUI(false);
   updateMissionUI();
 
+  var lastFocusBeforeDialog = null;
+
   function showDialogFrame(speaker, unit, text, okLabel) {
+    if (!dialogOpen) lastFocusBeforeDialog = document.activeElement;
     dialogOpen = true;
     activeSpeechText = text;
     document.body.classList.add('ln-dialog-open');
@@ -1272,6 +1308,15 @@
     if (dialogEl) {
       dialogEl.classList.add('open');
       dialogEl.setAttribute('aria-hidden', 'false');
+      // Focus first interactive choice or OK button (game-ui-ux Pattern 4)
+      setTimeout(function () {
+        if (!dialogOpen) return;
+        var firstChoice = choicesEl && !choicesEl.hidden ? choicesEl.querySelector('button') : null;
+        var target = firstChoice || okBtn;
+        if (target && typeof target.focus === 'function') {
+          try { target.focus({ preventScroll: true }); } catch (e) {}
+        }
+      }, 40);
     }
   }
 
@@ -1648,6 +1693,10 @@
       dialogEl.classList.remove('open');
       dialogEl.setAttribute('aria-hidden', 'true');
     }
+    if (lastFocusBeforeDialog && typeof lastFocusBeforeDialog.focus === 'function') {
+      try { lastFocusBeforeDialog.focus({ preventScroll: true }); } catch (e) {}
+      lastFocusBeforeDialog = null;
+    }
     if (chars && chars.keeper && chars.keeper.setTalking) {
       chars.keeper.setTalking(false);
     }
@@ -1960,12 +2009,68 @@
     BeachMath.KEEPER_POS.x - BeachMath.START_POS.x,
     BeachMath.KEEPER_POS.z - BeachMath.START_POS.z
   );
-  // Raised 3/4 follow camera so the loop path ahead, next goal, and Lantern Tree are visible
-  var camOrbitPitch = 0.44;
-  var camOrbitDist = 7.4;
+  // Heroic adventure-camera framing (camera-systems): player grounded in lower third,
+  // Giant Lantern Tree canopy, Keeper, golden sky & teal sea framed cleanly above!
+  var camOrbitPitch = 0.20;
+  var camOrbitDist = 7.2;
   var camUserOrbitTimer = 0;
   var camMode = 'follow';
   var camInitialized = false;
+  var camLookAhead = new T3.Vector3();
+  var camShakeOffset = new T3.Vector3();
+
+  // Tiered Game-Feel Engine (game-feel skill): decaying trauma shake + overlapping-safe hit-stop
+  var feelState = {
+    trauma: 0,
+    shakeTime: 0,
+    decay: 1.5,
+    timeScale: 1.0,
+    hitStopId: 0
+  };
+
+  function addCameraTrauma(amount) {
+    if (comfortSettings.reduceMotion) return;
+    feelState.trauma = Math.min(1.0, feelState.trauma + (Number(amount) || 0));
+  }
+
+  function triggerHitStop(duration, slow) {
+    if (comfortSettings.reduceMotion) return;
+    feelState.hitStopId += 1;
+    var myId = feelState.hitStopId;
+    feelState.timeScale = slow !== undefined ? slow : 0.08;
+    setTimeout(function () {
+      if (myId === feelState.hitStopId) feelState.timeScale = 1.0;
+    }, Math.round((duration || 0.045) * 1000));
+  }
+
+  function updateGameFeel(realDt) {
+    if (feelState.trauma <= 0 || comfortSettings.reduceMotion) {
+      feelState.trauma = 0;
+      camShakeOffset.set(0, 0, 0);
+      return;
+    }
+    feelState.trauma = Math.max(0, feelState.trauma - feelState.decay * realDt);
+    var shake = feelState.trauma * feelState.trauma;
+    feelState.shakeTime += realDt * 28.0;
+    // Summed sines at unrelated rates: smooth tactile punch, never per-frame static buzz
+    camShakeOffset.set(
+      0.24 * shake * Math.sin(feelState.shakeTime * 1.7),
+      0.16 * shake * Math.sin(feelState.shakeTime * 2.3),
+      0.14 * shake * Math.sin(feelState.shakeTime * 1.1)
+    );
+  }
+
+  function triggerFeedback(tier) {
+    if (tier === 'large') {
+      addCameraTrauma(0.55);
+      triggerHitStop(0.065, 0.12);
+    } else if (tier === 'medium') {
+      addCameraTrauma(0.28);
+      triggerHitStop(0.042, 0.18);
+    } else {
+      addCameraTrauma(0.11);
+    }
+  }
 
   // Drag-to-Orbit (mouse or touch drag > 10px) + Mouse Wheel Zoom
   var orbitDrag = null;
@@ -2112,17 +2217,26 @@
       var rx = -fz;
       var rz = fx;
 
-      var aspectDist = camera.aspect < 0.85 ? camOrbitDist * 1.15 : camOrbitDist;
+      var aspectDist = camera.aspect < 0.85 ? camOrbitDist * 1.18 : camOrbitDist;
       var horizDist = aspectDist * Math.cos(camOrbitPitch);
-      var vertOff = Math.max(1.35, aspectDist * Math.sin(camOrbitPitch) + 1.05);
-      var sideBias = -0.28;
+      var vertOff = Math.max(1.30, aspectDist * Math.sin(camOrbitPitch) + 0.82);
+      var sideBias = -0.22;
       var cx = px - fx * horizDist + rx * sideBias;
       var cz = pz - fz * horizDist + rz * sideBias;
       var camGround = Math.max(BeachMath.heightAt(cx, cz), 0);
       var cy = Math.max(py + vertOff, camGround + 1.45);
 
+      // Eased velocity look-ahead (camera-systems Pattern 3): leads travel without whipping
+      var moveFactor = (pState.walking || pState.running || pState.flying) ? Math.min(1.0, (pState.speed || 0) / 5.5) : 0;
+      var targetLeadX = Math.sin(pState.yaw || 0) * moveFactor * 1.35;
+      var targetLeadZ = Math.cos(pState.yaw || 0) * moveFactor * 1.35;
+      var leadAlpha = 1 - Math.exp(-3.4 * dt);
+      camLookAhead.x += (targetLeadX - camLookAhead.x) * leadAlpha;
+      camLookAhead.z += (targetLeadZ - camLookAhead.z) * leadAlpha;
+
       desiredCamPos.set(cx, cy, cz);
-      desiredLook.set(px + fx * 1.8, py + 1.18, pz + fz * 1.8);
+      // Look slightly higher ahead so the Giant Lantern Tree canopy & Keeper shine above the player
+      desiredLook.set(px + fx * 3.8 + camLookAhead.x, py + 2.45, pz + fz * 3.8 + camLookAhead.z);
     }
 
     enforceCameraSafety(desiredCamPos);
@@ -2161,23 +2275,19 @@
       cinematic.age += dt;
       var u = Math.min(1, cinematic.age / cinematic.dur);
       var ease = u * u * (3 - 2 * u);
-      var lh = BeachMath.LIGHTHOUSE_POS || { x: 22.0, z: -6.8 };
-      var hz = skyFX && skyFX.getHorizonFocusPos ? skyFX.getHorizonFocusPos() : { x: 18, y: 4.5, z: 74 };
+      var treeTopY = BeachMath.heightAt(0, 0) + 6.4;
+      var hz = skyFX && skyFX.getHorizonFocusPos ? skyFX.getHorizonFocusPos() : { x: -88, y: 4.5, z: 0 };
       if (cinematic.mode === 'horizon') {
         desiredCamPos.set(pState.x - 2 + ease * 4, pState.y + 4.2 + ease * 2.5, pState.z - 5.5);
         desiredLook.set(hz.x, hz.y, hz.z);
       } else {
-        // Beach -> Lighthouse -> Horizon pull-back sweep
-        desiredCamPos.set(pState.x - 1.5 - ease * 5.0, pState.y + 3.0 + ease * 4.5, pState.z - 4.5 - ease * 6.5);
-        desiredLook.set(
-          pState.x + (lh.x - pState.x) * Math.min(1, ease * 1.15),
-          2.0 + ease * 3.2,
-          pState.z + (hz.z * 0.25 - pState.z) * ease
-        );
+        // Heroic Beach -> Giant Lantern Tree sweep
+        desiredCamPos.set(pState.x - 2.2 - ease * 3.5, pState.y + 2.6 + ease * 3.4, pState.z + 6.5 - ease * 2.0);
+        desiredLook.set(0, treeTopY * (0.65 + ease * 0.35), 0);
       }
       camPos.lerp(desiredCamPos, 1 - Math.exp(-3.6 * dt));
       camLook.lerp(desiredLook, 1 - Math.exp(-3.8 * dt));
-      camera.position.copy(camPos);
+      camera.position.copy(camPos).add(camShakeOffset);
       camera.lookAt(camLook);
       if (u >= 1) stopCinematic();
       return;
@@ -2188,14 +2298,14 @@
       camLook.copy(desiredLook);
       camInitialized = true;
     } else {
-      var posAlpha = 1 - Math.exp(-(dialogOpen ? 3.8 : 4.2) * dt);
-      var lookAlpha = 1 - Math.exp(-(dialogOpen ? 4.6 : 5.4) * dt);
+      var posAlpha = 1 - Math.exp(-(dialogOpen ? 3.8 : 4.6) * dt);
+      var lookAlpha = 1 - Math.exp(-(dialogOpen ? 4.6 : 5.8) * dt);
       camPos.lerp(desiredCamPos, posAlpha);
       camLook.lerp(desiredLook, lookAlpha);
     }
-    // Strict post-lerp collision guard EVERY frame
+    // Strict post-lerp collision guard EVERY frame, then apply visual-only shake offset
     enforceCameraSafety(camPos);
-    camera.position.copy(camPos);
+    camera.position.copy(camPos).add(camShakeOffset);
     camera.lookAt(camLook);
   }
 
@@ -2389,7 +2499,9 @@
       }
     }
 
-    var dt = Math.min(rawDt, 0.05);
+    var realDt = Math.min(rawDt, 0.05);
+    updateGameFeel(realDt);
+    var dt = realDt * feelState.timeScale;
     elapsed += dt;
 
     if (world && typeof world.update === 'function') {
@@ -2404,21 +2516,21 @@
       expansion.update(dt, elapsed);
     }
 
-    if (skyFX && typeof skyFX.update === 'function') {
-      var fxDt = comfortSettings.reduceMotion ? dt * 0.3 : dt;
-      skyFX.update(fxDt, comfortSettings.reduceMotion ? elapsed * 0.3 : elapsed, quest ? quest.lanterns : null);
-    }
-
     if (walker) {
       walker.update(dt, elapsed);
       var pState = walker.getState();
+      var storyTarget = getActiveStoryTarget();
+
+      if (skyFX && typeof skyFX.update === 'function') {
+        var fxDt = comfortSettings.reduceMotion ? dt * 0.3 : dt;
+        skyFX.update(fxDt, comfortSettings.reduceMotion ? elapsed * 0.3 : elapsed, quest ? quest.lanterns : null, pState, storyTarget);
+      }
 
       if (ch1Stops && typeof ch1Stops.update === 'function') {
         ch1Stops.update(dt, elapsed, pState);
       }
 
       if (gameplay && typeof gameplay.update === 'function') {
-        var storyTarget = getActiveStoryTarget();
         gameplay.update(dt, elapsed, pState, storyTarget, isFlyMode, {
           onEnergyEmpty: function () {
             if (isFlyMode) {

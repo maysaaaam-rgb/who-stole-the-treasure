@@ -278,6 +278,87 @@
     var stepAccum = 0;
     var footSide = -1;
 
+    // Pooled Volumetric-Style Soft Sand-Dust Cloud Sprites (zero GC churn, smooth opacity fade!)
+    function makeDustCloudTexture() {
+      var c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      var ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 128, 128);
+      // 3 overlapping soft radial puffs for an organic warm sand-cloud silhouette
+      var puffs = [
+        { x: 64, y: 66, r: 46, a: 0.56 },
+        { x: 46, y: 58, r: 34, a: 0.44 },
+        { x: 82, y: 60, r: 34, a: 0.42 },
+        { x: 64, y: 46, r: 30, a: 0.36 }
+      ];
+      for (var pi = 0; pi < puffs.length; pi++) {
+        var pf = puffs[pi];
+        var g = ctx.createRadialGradient(pf.x, pf.y, 4, pf.x, pf.y, pf.r);
+        g.addColorStop(0.0, 'rgba(252, 236, 202, ' + pf.a + ')');
+        g.addColorStop(0.55, 'rgba(240, 212, 166, ' + (pf.a * 0.55) + ')');
+        g.addColorStop(1.0, 'rgba(232, 198, 148, 0.0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(pf.x, pf.y, pf.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      var tex = new T3.CanvasTexture(c);
+      if (T3.SRGBColorSpace) tex.colorSpace = T3.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    var DUST_POOL = 24;
+    var dustTex = makeDustCloudTexture();
+    var dustSlots = [];
+    var dustCursor = 0;
+    for (var di = 0; di < DUST_POOL; di++) {
+      var dMat = new T3.SpriteMaterial({
+        map: dustTex,
+        color: 0xFFF3D6,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false
+      });
+      var dSp = new T3.Sprite(dMat);
+      dSp.visible = false;
+      dSp.renderOrder = 3;
+      scene.add(dSp);
+      dustSlots.push({
+        active: false, sprite: dSp, mat: dMat,
+        x: 0, y: -50, z: 0, vx: 0, vy: 0, vz: 0,
+        age: 0, maxLife: 0.65, baseScale: 0.35, baseOpacity: 0.72
+      });
+    }
+
+    function spawnSandDust(x, y, z, count, spread) {
+      var n = count || 2;
+      var sp = spread || 0.75;
+      for (var k = 0; k < n; k++) {
+        var ds = dustSlots[dustCursor];
+        dustCursor = (dustCursor + 1) % DUST_POOL;
+        var ang = Math.random() * Math.PI * 2;
+        var spd = (0.28 + Math.random() * 0.52) * sp;
+        ds.active = true;
+        ds.x = x + (Math.random() - 0.5) * 0.18;
+        ds.y = y + 0.12;
+        ds.z = z + (Math.random() - 0.5) * 0.18;
+        ds.vx = Math.cos(ang) * spd;
+        ds.vy = 0.42 + Math.random() * 0.36;
+        ds.vz = Math.sin(ang) * spd;
+        ds.age = 0;
+        ds.maxLife = 0.52 + Math.random() * 0.28;
+        ds.baseScale = 0.34 + Math.random() * 0.24;
+        ds.baseOpacity = 0.68 + Math.random() * 0.18;
+        ds.sprite.position.set(ds.x, ds.y, ds.z);
+        ds.sprite.scale.setScalar(ds.baseScale * 0.6);
+        ds.mat.opacity = ds.baseOpacity;
+        ds.sprite.visible = true;
+      }
+    }
+
+    var wasGroundedForDust = true;
+
     function stampFootprint(px, pz, yaw, side) {
       // Right vector for +Z forward character is (-cos(yaw), sin(yaw))
       var rx = -Math.cos(yaw);
@@ -303,6 +384,7 @@
       slot.mesh.visible = true;
 
       fpTotalCount++;
+      spawnSandDust(fx, fy, fz, 2, 0.58);
       if (audio && audio.playStep) audio.playStep();
     }
 
@@ -731,6 +813,37 @@
         }
       }
       fpActiveCount = activeCount;
+
+      // Landing sand-dust cloud burst + animate soft volumetric-style sprite puffs
+      var groundedNow = state.flyHeight < 0.35 && jumpY < 0.05;
+      if (!wasGroundedForDust && groundedNow) {
+        spawnSandDust(state.x, BeachMath.heightAt(state.x, state.z), state.z, 6, 1.15);
+      }
+      wasGroundedForDust = groundedNow;
+      for (var dIdx = 0; dIdx < DUST_POOL; dIdx++) {
+        var dp = dustSlots[dIdx];
+        if (!dp.active) continue;
+        dp.age += safeDt;
+        if (dp.age >= dp.maxLife) {
+          dp.active = false;
+          dp.sprite.visible = false;
+          dp.mat.opacity = 0;
+        } else {
+          var tD = dp.age / dp.maxLife;
+          dp.x += dp.vx * safeDt;
+          dp.y += dp.vy * safeDt;
+          dp.z += dp.vz * safeDt;
+          // Gentle air drag & soft upward drift like real beach sand mist
+          dp.vx *= Math.max(0, 1 - 2.4 * safeDt);
+          dp.vz *= Math.max(0, 1 - 2.4 * safeDt);
+          dp.vy = Math.max(-0.15, dp.vy - 0.85 * safeDt);
+          var scD = dp.baseScale * (0.55 + tD * 1.45);
+          dp.sprite.position.set(dp.x, dp.y, dp.z);
+          dp.sprite.scale.setScalar(scD);
+          // Smooth bell fade-in then soft dissolve
+          dp.mat.opacity = dp.baseOpacity * Math.sin(Math.min(1, tD * 2.5) * Math.PI * 0.5) * Math.pow(1 - tD, 1.4);
+        }
+      }
 
       // Animate pulsing golden target ring
       if (ringMesh.visible) {
