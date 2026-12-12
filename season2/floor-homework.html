@@ -1372,13 +1372,22 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       sfx.softFail(); setTimeout(function () { playWord(cur.w); }, 250);
     }
   };
+  function cleanRealFirstName(raw) {
+    return String(raw || '').replace(/[^A-Za-zÇĞİÖŞÜçğıöşü\s'-]/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function isValidRealFirstName(name) {
+    var letters = String(name || '').replace(/[^A-Za-zÇĞİÖŞÜçğıöşü]/g, '');
+    return letters.length >= 2;
+  }
   $('startWarmBtn').onclick = function () {
     ac();
-    st.firstName = $('firstNameInp').value.trim();
+    st.firstName = cleanRealFirstName($('firstNameInp').value);
+    $('firstNameInp').value = st.firstName;
     st.lastInitial = $('lastInitInp').value.trim().toUpperCase().replace(/[^A-ZÇĞİÖŞÜ]/g, '').slice(0, 2);
-    if (!st.firstName) {
+    if (!isValidRealFirstName(st.firstName)) {
       $('firstNameInp').focus();
       $('firstNameInp').style.borderColor = '#ff5fa2';
+      $('firstNameInp').placeholder = 'Type your real first name (2+ letters)';
       sfx.softFail(); return;
     }
     if (!st.lastInitial) {
@@ -1852,10 +1861,12 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
 
   /* ============================================================ Save Homework Progress to Google Sheet */
   function submitToGoogleSheet(auto) {
+    if (IS_MOD) return;
     var cfg = window.FLOOR_SHEET_CONFIG || {};
     var url = cfg.webAppUrl || '';
     var box = $('syncStatusBox'), btn = $('sendSheetBtn');
-    if (!st.firstName) return;
+    st.firstName = cleanRealFirstName(st.firstName);
+    if (!isValidRealFirstName(st.firstName) || !st.lastInitial) return;
     var c1 = catById(st.picks[0]), c2 = catById(st.picks[1]), c3 = catById(st.picks[2]);
     var payload = {
       action: 'submit',
