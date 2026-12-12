@@ -23,3 +23,6 @@ jobs:
 
       - name: Run site check
         run: node tools/check-site.js --ci
+
+      - name: Run pre-push safety guard
+        run: node tools/pre-push-check.mjs

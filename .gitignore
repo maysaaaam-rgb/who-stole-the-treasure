@@ -66,3 +66,11 @@ scratch/
 # Local-only classroom photos for Season 2 Launch Show (never publish pupil photos)
 season2/local-memories/
 season2/local-vo/
+
+# Local-only backup archive of retired/unused folders (2026-12-13 cleanup)
+/_archive/
+
+# Heavy local printable PDFs (kept on PC for printing, untracked from GitHub Pages)
+/tea-party-cards/output/*.pdf
+/cat-meme-posters/cat-meme-grammar-posters.pdf
+/egypt-project/*.pdf
