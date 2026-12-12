@@ -28,6 +28,7 @@
     { g: 'plan', v: 'command', icon: '🧑‍🏫', label: 'Teacher Hub', tip: 'Pupils, XP history, homework, logs' },
     { g: 'plan', v: 'store-teacher', icon: '🪙', label: 'Store settings', tip: 'Prices, sales, coins, who bought what' },
     { g: 'plan', v: 'floor', icon: '🏆', label: 'Lantern Floor', tip: 'Season 2 picture-word duels: find the Class Champion' },
+    { g: 'plan', v: 'hwmod', icon: '📊', label: 'Homework Monitor', tip: 'Live read-only 4-class Lantern Floor Homework leaderboard' },
     { g: 'plan', v: 'mystery', icon: '🔦', label: 'The Missing Light', tip: 'Season 2 4-class weekly mystery board & clues' },
     { g: 'plan', v: 'show', icon: '🎤', label: 'The Lantern Show', tip: 'Weekly TV show: weather, jokes & Star Chair' },
     { g: 'plan', v: 'lesson-archive', icon: '📦', label: 'Old lessons', tip: 'Units 1–4 archive' },
@@ -74,6 +75,7 @@
       case 'ceremony': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openCeremony(); else openUrl('season2/launch.html'); return;
       case 'certificates': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openCertificates(); else openUrl('season2/certificates.html'); return;
       case 'floor': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openFloor(); else openUrl('season2/floor.html'); return;
+      case 'hwmod': openUrl('season2/floor-homework.html?mod=1', 'hwmod'); return;
       case 'mystery': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openMystery(); else openUrl('season2/mystery.html'); return;
       case 'show': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openShow(); else openUrl('season2/show.html'); return;
       case 'gm':
@@ -92,6 +94,7 @@
       case 'pairpicker': openUrl('games/pickers/index.html?game=slime'); return;
       case 'plans': sw('library'); setTimeout(function () { if (root.LibraryShelf && root.LibraryShelf.openTab) root.LibraryShelf.openTab('plans'); }, 60); return;
       case 'smartboard': openUrl('smart-board/index.html'); return;
+      case 'doccam': if (root.DocCamera && root.DocCamera.open) root.DocCamera.open(); else openUrl('doc-camera/index.html', 'doccam'); return;
       case 'book': openUrl('magic-book/index.html?grade=' + (arg || activeGrade())); return;
       case 'timer': if (root.openClassroomToolkitModal) root.openClassroomToolkitModal('timer'); return;
       case 'pick': if (root.ClassMode) root.ClassMode.go('pick'); else sw('board'); return;
@@ -723,6 +726,7 @@
       '<div class="pn-tiles">' +
         tile('platform-art/dock/tools/class-board.webp', 'Class Board', 'Teams, points, timer and picker', "switchView('board')") +
         tile('platform-art/dock/tools/smart-board.webp', 'Smart Board', 'Neat writing, word cards, pictures', "PlatformNav.go('smartboard')") +
+        tile('📷', 'Document Camera', 'Live desk visualizer: freeze, zoom & draw', "PlatformNav.go('doccam')") +
         tile('platform-art/dock/tools/magic-book.webp', 'Magic Book, Grade 3', "Unit 5: Let's Go Back", "PlatformNav.go('book',3)") +
         tile('platform-art/dock/tools/magic-book.webp', 'Magic Book, Grade 4', 'Unit 5: Make Some Noise', "PlatformNav.go('book',4)") +
         tile('platform-art/dock/tools/game-maker.webp', 'Game Maker', 'Turn any unit into a team game', "PlatformNav.go('gm')") +
@@ -768,7 +772,7 @@
   var SETS = [['g3-u5-vocab', "Unit 5 words · Let's Go Back (Grade 3)"], ['g3-u5-timebook', 'The Time Book (Grade 3)'], ['g3-u5-capsules', 'Time capsules (Grade 3)'], ['g3-u5-mega', 'Unit 5 mega mix (Grade 3)'],
     ['g4-u5-vocab', 'Unit 5 words · Make Some Noise (Grade 4)'], ['g4-u5-foley', 'Foley sound studio (Grade 4)'], ['g4-u5-beethoven', 'Beethoven & the concert hall (Grade 4)'], ['g4-u5-mega', 'Unit 5 mega mix (Grade 4)'],
     ['smart-g3', 'Smart mix (Grade 3)'], ['smart-g4', 'Smart mix (Grade 4)'], ['u14-g3', 'Units 1–4 (Grade 3)'], ['u14-g4', 'Units 1–4 (Grade 4)']];
-  var TOOLS = [['🪄', 'Smart Board', 'smartboard'], ['📙', 'Magic Book Grade 3', 'book', 3], ['📘', 'Magic Book Grade 4', 'book', 4], ['🎮', 'Game Maker', 'gm'], ['⏱️', 'Timer', 'timer'], ['🎲', 'Pick a pupil', 'pick'], ['👥', 'Groups', 'groups'],
+  var TOOLS = [['🪄', 'Smart Board', 'smartboard'], ['📷', 'Document Camera (Visualizer)', 'doccam'], ['📙', 'Magic Book Grade 3', 'book', 3], ['📘', 'Magic Book Grade 4', 'book', 4], ['🎮', 'Game Maker', 'gm'], ['⏱️', 'Timer', 'timer'], ['🎲', 'Pick a pupil', 'pick'], ['👥', 'Groups', 'groups'],
     ['😴', 'Sleepy Mio', 'sleepy'], ['🎤', 'Karaoke', 'karaoke'], ['🚻', 'Bathroom pass', 'bathroom'], ['🛍️', 'Pupil shop', 'store-pupil'], ['🏆', 'Class Podium', 'rewards'], ['📺', 'Class Board', 'board'], ['⭐', 'Give XP', 'givexp'], ['🏮', 'Lantern Island (teacher preview)', 'lantern']];
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i'); }
   function index() {

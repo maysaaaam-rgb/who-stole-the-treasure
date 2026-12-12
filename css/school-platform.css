@@ -68,6 +68,7 @@ body {
   background-color: var(--bg-canvas);
   color: var(--text-main);
   min-height: 100vh;
+  min-height: 100dvh;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -8843,6 +8844,7 @@ body.classroom-mode-active .classroom-students-grid {
   width: 460px;
   max-width: 92vw;
   height: 100vh;
+  height: 100dvh;
   background: #0b1120;
   border-left: 1px solid #1e293b;
   z-index: 1000;

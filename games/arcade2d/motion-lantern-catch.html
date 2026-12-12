@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <title>Motion Lantern Catch · English Adventure Academy</title>
+  <style>
+    :root {
+      --ink: #2b1d40;
+      --cream: #fff8ec;
+      --pink: #ff5fa2;
+      --blue: #4f9dff;
+      --yellow: #ffb320;
+      --green: #2fc58a;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%; overflow: hidden;
+      font-family: "Nunito", "Segoe UI", system-ui, sans-serif;
+      background: linear-gradient(160deg, #78c4ff 0%, #c8eaff 55%, #fff8ec 100%);
+      color: var(--ink);
+      user-select: none; -webkit-user-select: none;
+    }
+    .mlc-app {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+    }
+    .mlc-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 8px 14px; background: var(--cream); border-bottom: 4px solid var(--yellow);
+      box-shadow: 0 4px 16px rgba(43,29,64,0.12); z-index: 6;
+    }
+    .mlc-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mlc-title { font-weight: 900; font-size: 1.15rem; display: flex; align-items: center; gap: 6px; }
+    .mlc-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+      background: #ffffff; border: 3px solid var(--blue); font-weight: 900; font-size: 1rem;
+    }
+    .mlc-pill.is-score { border-color: var(--green); color: #12734c; }
+    .mlc-pill.is-streak { border-color: var(--pink); color: #b8225d; }
+    .mlc-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      min-height: 40px; padding: 6px 13px; border-radius: 15px;
+      border: 3px solid #d9c8a9; border-bottom: 5px solid #b8a07a;
+      background: #ffffff; color: var(--ink); font-weight: 900; font-size: 0.88rem; cursor: pointer;
+      transition: transform 0.12s cubic-bezier(0.175,0.885,0.32,1.275);
+    }
+    .mlc-btn:active { transform: translateY(4px); border-bottom-width: 2px; }
+    .mlc-btn.is-on { background: #fff0c7; border-color: var(--yellow); border-bottom-color: #c98200; }
+    .mlc-btn-green { background: var(--green); color: #fff; border-color: #20a872; border-bottom-color: #157c53; }
+    .mlc-btn-blue { background: var(--blue); color: #fff; border-color: #3582e6; border-bottom-color: #1f5fb5; }
+    .mlc-btn-pink { background: var(--pink); color: #fff; border-color: #e03f83; border-bottom-color: #ad215d; }
+
+    .mlc-stage {
+      position: relative; flex: 1; margin: 10px 14px 12px; border-radius: 26px; overflow: hidden;
+      border: 5px solid var(--blue); background: #dff2ff;
+      box-shadow: 0 14px 36px rgba(43,29,64,0.18);
+    }
+    #mlc-video {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      transform: scaleX(-1); opacity: 0.92;
+    }
+    #mlc-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; touch-action: none;
+    }
+
+    /* Giant 4-meter readable Target Word Banner */
+    .mlc-prompt {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 5;
+      display: inline-flex; align-items: center; gap: 12px; padding: 10px 26px; border-radius: 999px;
+      background: rgba(255, 248, 236, 0.96); border: 4px solid var(--yellow);
+      border-bottom: 6px solid #c98200; box-shadow: 0 10px 26px rgba(43,29,64,0.22);
+      font-weight: 900; font-size: clamp(1.25rem, 2.6vw, 2.0rem); color: var(--ink);
+      white-space: nowrap; cursor: pointer;
+    }
+    .mlc-prompt-word { color: #d62d72; text-decoration: underline; text-decoration-color: var(--yellow); text-underline-offset: 4px; }
+
+    /* Start / Grade Selection Card */
+    .mlc-veil {
+      position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center;
+      background: rgba(200, 234, 255, 0.84); backdrop-filter: blur(4px); padding: 18px;
+    }
+    .mlc-veil[hidden] { display: none !important; }
+    .mlc-card {
+      max-width: 560px; width: 100%; padding: 26px 28px; border-radius: 28px;
+      background: var(--cream); border: 5px solid var(--yellow);
+      box-shadow: 0 18px 44px rgba(43,29,64,0.22); text-align: center;
+    }
+    .mlc-card h1 { margin: 0 0 8px; font-size: 1.9rem; font-weight: 900; }
+    .mlc-card p { margin: 0 0 18px; font-size: 1.05rem; font-weight: 700; color: #54426e; line-height: 1.45; }
+    .mlc-grade-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
+    .mlc-sens-row {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 14px;
+      background: #fff; border: 3px solid #d9c8a9; font-weight: 800; font-size: 0.9rem; margin-bottom: 16px;
+    }
+    .mlc-status {
+      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 5;
+      padding: 6px 16px; border-radius: 999px; background: rgba(255,248,236,0.92);
+      border: 3px solid var(--green); font-weight: 900; font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="mlc-app">
+    <div class="mlc-topbar">
+      <div class="mlc-group">
+        <div class="mlc-title"><span>🏮</span><span>Motion Lantern Catch</span></div>
+        <span class="mlc-pill is-score">⭐ <span id="mlc-score">0</span></span>
+        <span class="mlc-pill is-streak">🔥 <span id="mlc-streak">0</span></span>
+      </div>
+      <div class="mlc-group">
+        <button type="button" class="mlc-btn is-on" id="mlc-g3-btn">🏺 Grade 3</button>
+        <button type="button" class="mlc-btn" id="mlc-g4-btn">🎬 Grade 4</button>
+        <button type="button" class="mlc-btn" id="mlc-say-btn" title="Hear the word again">🔊 Hear Word</button>
+        <button type="button" class="mlc-btn" id="mlc-spark-btn" title="Show golden motion aura on your hands">✨ Hand Glow</button>
+        <button type="button" class="mlc-btn" id="mlc-fs-btn" title="Fullscreen">⛶</button>
+        <button type="button" class="mlc-btn mlc-btn-blue" onclick="location.href='../../doc-camera/index.html'">📷 Doc Cam</button>
+        <button type="button" class="mlc-btn mlc-btn-pink" onclick="location.href='../../index.html'">← Platform</button>
+      </div>
+    </div>
+
+    <div class="mlc-stage" id="mlc-stage">
+      <video id="mlc-video" autoplay playsinline muted></video>
+      <canvas id="mlc-canvas"></canvas>
+
+      <button type="button" class="mlc-prompt" id="mlc-prompt" hidden title="Tap to hear the word again">
+        <span>🔊 Catch:</span>
+        <span id="mlc-target-icon">👑</span>
+        <span class="mlc-prompt-word" id="mlc-target-word">pharaoh</span>
+      </button>
+
+      <div class="mlc-status" id="mlc-status" hidden>👋 Wave your hands in the air to catch the glowing lantern!</div>
+
+      <div class="mlc-veil" id="mlc-veil">
+        <div class="mlc-card">
+          <div style="font-size:3rem;line-height:1;margin-bottom:6px;">👋🏮✨</div>
+          <h1>Motion Lantern Catch!</h1>
+          <p>Stand in front of your camera and <strong>wave your hands</strong> to catch the glowing lantern with the right English word! (100% local in your browser — nothing is recorded.)</p>
+          <div class="mlc-grade-row">
+            <button type="button" class="mlc-btn mlc-btn-green" id="mlc-start-g3" style="font-size:1.05rem;padding:10px 20px;">▶ Play Grade 3 (Egypt)</button>
+            <button type="button" class="mlc-btn mlc-btn-blue" id="mlc-start-g4" style="font-size:1.05rem;padding:10px 20px;">▶ Play Grade 4 (Noise)</button>
+          </div>
+          <div class="mlc-sens-row">
+            <span>👋 Sensitivity:</span>
+            <input type="range" id="mlc-sens" min="14" max="42" value="24" style="width:110px;accent-color:#4f9dff;">
+            <span id="mlc-sens-lbl">Normal</span>
+          </div>
+          <div id="mlc-cam-note" style="font-size:0.86rem;font-weight:800;color:#6a5882;">Connecting to camera when you press Play… (mouse/touch also works!)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var WORD_BANKS = {
+      3: [
+        { word: 'pharaoh', icon: '👑' },
+        { word: 'chariot', icon: '🛞' },
+        { word: 'spacecraft', icon: '🚀' },
+        { word: 'newspapers', icon: '📰' },
+        { word: 'ancient', icon: '🏛️' },
+        { word: 'pyramid', icon: '🔺' },
+        { word: 'museum', icon: '🏺' },
+        { word: 'scroll', icon: '📜' },
+        { word: 'statue', icon: '🗿' },
+        { word: 'treasure', icon: '💎' }
+      ],
+      4: [
+        { word: 'knight', icon: '🛡️' },
+        { word: 'studio', icon: '🎬' },
+        { word: 'composer', icon: '🎼' },
+        { word: 'deaf', icon: '🧏' },
+        { word: 'symphony', icon: '🎻' },
+        { word: 'actor', icon: '🎭' },
+        { word: 'camera', icon: '🎥' },
+        { word: 'stage', icon: '🎤' },
+        { word: 'violin', icon: '🎻' },
+        { word: 'buzz', icon: '🐝' }
+      ]
+    };
+
+    var video = document.getElementById('mlc-video');
+    var canvas = document.getElementById('mlc-canvas');
+    var ctx = canvas.getContext('2d');
+    var stageEl = document.getElementById('mlc-stage');
+    var veilEl = document.getElementById('mlc-veil');
+    var promptEl = document.getElementById('mlc-prompt');
+    var statusEl = document.getElementById('mlc-status');
+    var targetWordEl = document.getElementById('mlc-target-word');
+    var targetIconEl = document.getElementById('mlc-target-icon');
+    var scoreEl = document.getElementById('mlc-score');
+    var streakEl = document.getElementById('mlc-streak');
+    var camNoteEl = document.getElementById('mlc-cam-note');
+    var sensSlider = document.getElementById('mlc-sens');
+    var sensLbl = document.getElementById('mlc-sens-lbl');
+
+    var MW = 160, MH = 90;
+    var offCanvas = document.createElement('canvas');
+    offCanvas.width = MW; offCanvas.height = MH;
+    var offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+    var prevLum = null;
+    var motionMap = new Uint8Array(MW * MH);
+
+    var game = {
+      running: false,
+      grade: 3,
+      score: 0,
+      streak: 0,
+      target: null,
+      lanterns: [],
+      particles: [],
+      popups: [],
+      showHandGlow: true,
+      threshold: 24,
+      hitStop: 0,
+      shakeTrauma: 0,
+      shakeT: 0,
+      stream: null,
+      audioCtx: null,
+      lastTime: 0,
+      roundLock: 0
+    };
+
+    /* ---------- Polyphonic Web Audio Synthesis (AGENTS.md §1.3) ---------- */
+    function playSound(kind) {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!game.audioCtx) game.audioCtx = new AC();
+        var ac = game.audioCtx;
+        if (ac.state === 'suspended') ac.resume().catch(function () {});
+        var now = ac.currentTime;
+        var notes = kind === 'win' ? [523.25, 659.25, 783.99, 1046.5] : [246.94, 220.0];
+        var type = kind === 'win' ? 'triangle' : 'sine';
+        for (var i = 0; i < notes.length; i++) {
+          var osc = ac.createOscillator();
+          var g = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(notes[i], now + i * 0.06);
+          g.gain.setValueAtTime(0.0001, now + i * 0.06);
+          g.gain.linearRampToValueAtTime(0.11, now + i * 0.06 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + 0.34);
+          osc.connect(g); g.connect(ac.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.36);
+        }
+      } catch (e) {}
+    }
+
+    function speakWord(w) {
+      try {
+        if (!window.speechSynthesis) return;
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance('Catch ' + w);
+        u.lang = 'en-US';
+        u.rate = 0.88;
+        u.pitch = 1.05;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function resize() {
+      var r = stageEl.getBoundingClientRect();
+      canvas.width = Math.max(320, Math.round(r.width));
+      canvas.height = Math.max(240, Math.round(r.height));
+    }
+
+    function spawnBurst(x, y, color, count) {
+      for (var i = 0; i < count; i++) {
+        var a = Math.random() * Math.PI * 2;
+        var sp = 120 + Math.random() * 260;
+        game.particles.push({
+          x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60,
+          r: 5 + Math.random() * 7, color: color, life: 1.0
+        });
+      }
+    }
+
+    function startRound() {
+      var bank = WORD_BANKS[game.grade] || WORD_BANKS[3];
+      var shuffled = bank.slice().sort(function () { return Math.random() - 0.5; });
+      var picks = shuffled.slice(0, 3);
+      game.target = picks[0];
+      // Shuffle display positions (Left, Center, Right)
+      var lanes = [0.22, 0.50, 0.78].sort(function () { return Math.random() - 0.5; });
+      var colors = ['#ff5fa2', '#4f9dff', '#2fc58a'];
+      game.lanterns = picks.map(function (item, idx) {
+        return {
+          word: item.word,
+          icon: item.icon,
+          correct: item.word === game.target.word,
+          nx: lanes[idx],
+          ny: 0.24 + (idx % 2) * 0.08,
+          vy: 0.055 + Math.random() * 0.025,
+          phase: idx * 2.1,
+          color: colors[idx],
+          charge: 0,
+          wobble: 0,
+          caught: false
+        };
+      });
+      targetWordEl.textContent = game.target.word;
+      targetIconEl.textContent = game.target.icon;
+      speakWord(game.target.word);
+    }
+
+    function catchLantern(L, px, py) {
+      if (L.caught || game.roundLock > 0) return;
+      if (L.correct) {
+        L.caught = true;
+        game.roundLock = 0.85;
+        game.hitStop = 0.045;
+        game.shakeTrauma = Math.min(1, game.shakeTrauma + 0.45);
+        game.streak += 1;
+        var pts = 10 + Math.min(20, (game.streak - 1) * 5);
+        game.score += pts;
+        scoreEl.textContent = String(game.score);
+        streakEl.textContent = String(game.streak);
+        playSound('win');
+        spawnBurst(px, py, '#ffb320', 22);
+        spawnBurst(px, py, '#ff5fa2', 12);
+        game.popups.push({ x: px, y: py, text: '+' + pts + ' ⭐', color: '#2fc58a', life: 1.0 });
+        statusEl.textContent = '🌟 Awesome! You caught "' + L.word + '"!';
+        setTimeout(function () { if (game.running) startRound(); }, 800);
+      } else {
+        // Soft-fail: gentle elastic wobble, zero score deduction!
+        L.wobble = 1.0;
+        L.charge = 0;
+        game.streak = 0;
+        streakEl.textContent = '0';
+        playSound('softfail');
+        game.popups.push({ x: px, y: py, text: 'Try "' + game.target.word + '"!', color: '#ff5fa2', life: 1.0 });
+        statusEl.textContent = '💡 Almost! Look for ' + game.target.icon + ' ' + game.target.word + '!';
+      }
+    }
+
+    function updateMotionMap() {
+      if (!video || video.readyState < 2 || !video.videoWidth) return false;
+      // Mirror horizontally when drawing to offscreen so motionMap aligns 1:1 with mirrored video!
+      offCtx.save();
+      offCtx.translate(MW, 0);
+      offCtx.scale(-1, 1);
+      offCtx.drawImage(video, 0, 0, MW, MH);
+      offCtx.restore();
+      var data = offCtx.getImageData(0, 0, MW, MH).data;
+      if (!prevLum) {
+        prevLum = new Uint8ClampedArray(MW * MH);
+        for (var i = 0, q = 0; i < data.length; i += 4, q++) {
+          prevLum[q] = (data[i] * 3 + data[i + 1] * 6 + data[i + 2]) / 10;
+        }
+        return false;
+      }
+      var th = game.threshold;
+      for (var p = 0, k = 0; p < data.length; p += 4, k++) {
+        var lum = (data[p] * 3 + data[p + 1] * 6 + data[p + 2]) / 10;
+        var diff = Math.abs(lum - prevLum[k]);
+        prevLum[k] = lum;
+        motionMap[k] = diff > th ? Math.min(255, (diff - th) * 4) : 0;
+      }
+      return true;
+    }
+
+    function sampleZoneMotion(nx, ny, nRad) {
+      var cx = Math.floor(nx * MW);
+      var cy = Math.floor(ny * MH);
+      var rx = Math.max(4, Math.floor(nRad * MW));
+      var ry = Math.max(4, Math.floor(nRad * MH));
+      var x0 = Math.max(0, cx - rx), x1 = Math.min(MW - 1, cx + rx);
+      var y0 = Math.max(0, cy - ry), y1 = Math.min(MH - 1, cy + ry);
+      var hits = 0, total = 0;
+      for (var y = y0; y <= y1; y++) {
+        var row = y * MW;
+        for (var x = x0; x <= x1; x++) {
+          total++;
+          if (motionMap[row + x] > 0) hits++;
+        }
+      }
+      return total > 0 ? (hits / total) : 0;
+    }
+
+    function loop(now) {
+      if (!game.running) return;
+      requestAnimationFrame(loop);
+      var realDt = Math.min(0.05, Math.max(0.008, (now - (game.lastTime || now)) * 0.001));
+      game.lastTime = now;
+
+      if (game.hitStop > 0) {
+        game.hitStop = Math.max(0, game.hitStop - realDt);
+      }
+      var dt = game.hitStop > 0 ? realDt * 0.1 : realDt;
+      if (game.roundLock > 0) game.roundLock = Math.max(0, game.roundLock - realDt);
+
+      // Decay trauma screen shake in real time (game-feel Pattern 1)
+      var shakeX = 0, shakeY = 0;
+      if (game.shakeTrauma > 0) {
+        game.shakeTrauma = Math.max(0, game.shakeTrauma - realDt * 1.8);
+        var sh = game.shakeTrauma * game.shakeTrauma;
+        game.shakeT += realDt * 32;
+        shakeX = Math.sin(game.shakeT * 1.7) * 14 * sh;
+        shakeY = Math.sin(game.shakeT * 2.3) * 10 * sh;
+      }
+
+      var hasCam = updateMotionMap();
+      var W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(shakeX, shakeY);
+
+      // Draw subtle golden hand-motion aura sparkles wherever pupils wave!
+      if (hasCam && game.showHandGlow) {
+        ctx.fillStyle = 'rgba(255, 212, 82, 0.36)';
+        var sx = W / MW, sy = H / MH;
+        for (var my = 0; my < MH; my += 2) {
+          var row = my * MW;
+          for (var mx = 0; mx < MW; mx += 2) {
+            if (motionMap[row + mx] > 40) {
+              ctx.beginPath();
+              ctx.arc((mx + 1) * sx, (my + 1) * sy, 7, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      // Update & draw glowing English Word Lanterns
+      var elapsed = now * 0.001;
+      for (var i = 0; i < game.lanterns.length; i++) {
+        var L = game.lanterns[i];
+        if (L.caught) continue;
+        L.ny += L.vy * dt;
+        if (L.ny > 0.84) L.ny = 0.22;
+        if (L.wobble > 0) L.wobble = Math.max(0, L.wobble - realDt * 2.6);
+
+        var px = (L.nx + Math.sin(elapsed * 1.6 + L.phase) * 0.03) * W + Math.sin(L.wobble * 28) * 12 * L.wobble;
+        var py = L.ny * H;
+        var rad = Math.min(W, H) * 0.095;
+
+        // Multi-zone hand-wave detection right inside this lantern!
+        if (hasCam && game.roundLock <= 0) {
+          var mRatio = sampleZoneMotion(px / W, py / H, 0.09);
+          if (mRatio > 0.09) {
+            L.charge = Math.min(1, L.charge + realDt * 4.5);
+            if (L.charge >= 1) catchLantern(L, px, py);
+          } else {
+            L.charge = Math.max(0, L.charge - realDt * 2.2);
+          }
+        }
+
+        // Lantern golden outer halo
+        var halo = ctx.createRadialGradient(px, py, rad * 0.3, px, py, rad * 1.55);
+        halo.addColorStop(0, 'rgba(255, 224, 122, 0.65)');
+        halo.addColorStop(1, 'rgba(255, 179, 32, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(px, py, rad * 1.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Lantern body
+        ctx.fillStyle = '#fff8ec';
+        ctx.strokeStyle = L.color;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.roundRect(px - rad * 1.15, py - rad * 0.82, rad * 2.3, rad * 1.64, 24);
+        ctx.fill();
+        ctx.stroke();
+
+        // Motion charge ring (fills golden as you wave at it!)
+        if (L.charge > 0.02) {
+          ctx.strokeStyle = '#ffb320';
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.arc(px, py, rad * 1.28, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * L.charge);
+          ctx.stroke();
+        }
+
+        // Icon + Big readable English word
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = Math.round(rad * 0.68) + 'px "Segoe UI Emoji","Nunito",sans-serif';
+        ctx.fillText(L.icon, px, py - rad * 0.24);
+        ctx.fillStyle = '#2b1d40';
+        ctx.font = '900 ' + Math.max(20, Math.round(rad * 0.36)) + 'px "Nunito","Segoe UI",sans-serif';
+        ctx.fillText(L.word, px, py + rad * 0.36);
+      }
+
+      // Particles
+      for (var pi = game.particles.length - 1; pi >= 0; pi--) {
+        var pt = game.particles[pi];
+        pt.life -= realDt * 1.7;
+        if (pt.life <= 0) { game.particles.splice(pi, 1); continue; }
+        pt.x += pt.vx * realDt; pt.y += pt.vy * realDt; pt.vy += 380 * realDt;
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r * pt.life, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Floating score popups
+      for (var ui = game.popups.length - 1; ui >= 0; ui--) {
+        var pop = game.popups[ui];
+        pop.life -= realDt * 1.1;
+        if (pop.life <= 0) { game.popups.splice(ui, 1); continue; }
+        pop.y -= 65 * realDt;
+        ctx.globalAlpha = pop.life;
+        ctx.font = '900 32px "Nunito","Segoe UI",sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fff8ec';
+        ctx.strokeStyle = pop.color;
+        ctx.lineWidth = 6;
+        ctx.strokeText(pop.text, pop.x, pop.y);
+        ctx.fillText(pop.text, pop.x, pop.y);
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    function startGame(grade) {
+      game.grade = grade;
+      document.getElementById('mlc-g3-btn').classList.toggle('is-on', grade === 3);
+      document.getElementById('mlc-g4-btn').classList.toggle('is-on', grade === 4);
+      veilEl.hidden = true;
+      promptEl.hidden = false;
+      statusEl.hidden = false;
+      resize();
+
+      if (!game.stream && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false })
+          .then(function (s) {
+            game.stream = s;
+            video.srcObject = s;
+            video.play().catch(function () {});
+          })
+          .catch(function () {
+            statusEl.textContent = '👆 Camera busy/unavailable — tap or click lanterns to play!';
+          });
+      }
+      if (!game.running) {
+        game.running = true;
+        game.lastTime = performance.now();
+        requestAnimationFrame(loop);
+      }
+      startRound();
+    }
+
+    // Touch / Click fallback on lanterns
+    canvas.addEventListener('pointerdown', function (e) {
+      if (!game.running) return;
+      var r = canvas.getBoundingClientRect();
+      var x = e.clientX - r.left, y = e.clientY - r.top;
+      var W = canvas.width, H = canvas.height;
+      var rad = Math.min(W, H) * 0.11;
+      for (var i = 0; i < game.lanterns.length; i++) {
+        var L = game.lanterns[i];
+        if (L.caught) continue;
+        var lx = L.nx * W, ly = L.ny * H;
+        if (Math.hypot(x - lx, y - ly) <= rad * 1.4) {
+          catchLantern(L, lx, ly);
+          break;
+        }
+      }
+    });
+
+    document.getElementById('mlc-start-g3').addEventListener('click', function () { startGame(3); });
+    document.getElementById('mlc-start-g4').addEventListener('click', function () { startGame(4); });
+    document.getElementById('mlc-g3-btn').addEventListener('click', function () { startGame(3); });
+    document.getElementById('mlc-g4-btn').addEventListener('click', function () { startGame(4); });
+    document.getElementById('mlc-say-btn').addEventListener('click', function () { if (game.target) speakWord(game.target.word); });
+    promptEl.addEventListener('click', function () { if (game.target) speakWord(game.target.word); });
+    document.getElementById('mlc-spark-btn').addEventListener('click', function () {
+      game.showHandGlow = !game.showHandGlow;
+      this.classList.toggle('is-on', game.showHandGlow);
+    });
+    document.getElementById('mlc-spark-btn').classList.add('is-on');
+    document.getElementById('mlc-fs-btn').addEventListener('click', function () {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
+      else document.exitFullscreen().catch(function () {});
+    });
+    sensSlider.addEventListener('input', function () {
+      // Lower threshold = higher sensitivity
+      var v = Number(sensSlider.value) || 24;
+      game.threshold = 56 - v;
+      sensLbl.textContent = v >= 34 ? 'High' : (v <= 18 ? 'Low' : 'Normal');
+    });
+    window.addEventListener('resize', resize);
+    window.addEventListener('beforeunload', function () {
+      if (game.stream) game.stream.getTracks().forEach(function (t) { t.stop(); });
+    });
+    window.__MOTION_GAME = { game: game, startGame: startGame };
+  })();
+  </script>
+</body>
+</html>

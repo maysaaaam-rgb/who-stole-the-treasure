@@ -89,6 +89,7 @@
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 128, 128);
     _shadowTex = new T3.CanvasTexture(cv);
+    if (T3.SRGBColorSpace) _shadowTex.colorSpace = T3.SRGBColorSpace;
     return _shadowTex;
   }
 
@@ -284,6 +285,21 @@
       P.footL = 0.34;
       P.footR = 0.38;
       P.bob = 0.10 * Math.sin(t * 3.8);
+    } else if (mode === 'cheer') {
+      // Joyful celebration cheer: both arms raised high, happy bounce, bright upward gaze!
+      var ch = Math.sin(t * 9.5);
+      P.liftL = 2.68 + 0.14 * ch;
+      P.liftR = 2.68 - 0.14 * ch;
+      P.armL = 0.25;
+      P.armR = 0.25;
+      P.elbowL = -0.35 + 0.22 * ch;
+      P.elbowR = -0.35 - 0.22 * ch;
+      P.lean = -0.08;
+      P.headP = -0.16;
+      P.headY = 0.16 * Math.sin(t * 4.5);
+      P.bob = 0.085 * Math.abs(Math.sin(t * 6.2));
+      P.kneeL = 0.16 * Math.max(0, -ch);
+      P.kneeR = 0.16 * Math.max(0, ch);
     } else if (mode === 'wave') {
       P.headY = 0.28;
       P.headR = -0.07;
@@ -1305,21 +1321,26 @@
         getPosition: playerRig.getPosition
       };
 
-      // Sky-inspired flowing team scarf (vertex-animated with movement + dusk wind!)
+      // Sky-inspired cozy explorer neck scarf (collar ring + tapered flowing tail)
       var TEAM_SCARF_HEX = { pink: 0xff5fa2, blue: 0x4f9dff, yellow: 0xffb320, green: 0x2fc58a };
       var scarfSegs = 6;
-      var scarfGeo = new T3.PlaneGeometry(0.18, 0.72, 1, scarfSegs);
-      scarfGeo.translate(0, -0.36, 0);
+      var scarfGeo = new T3.PlaneGeometry(0.085, 0.27, 1, scarfSegs);
+      scarfGeo.translate(0, -0.135, 0);
       var scarfMat = new T3.MeshStandardMaterial({
         color: TEAM_SCARF_HEX[sanitizeTeam(opts.team)] || 0xffb320,
         emissive: new T3.Color(TEAM_SCARF_HEX[sanitizeTeam(opts.team)] || 0xffb320),
-        emissiveIntensity: 0.22,
-        roughness: 0.65,
+        emissiveIntensity: 0.14,
+        roughness: 0.72,
         side: T3.DoubleSide
       });
+      var scarfCollar = new T3.Mesh(new T3.TorusGeometry(0.105, 0.028, 8, 16), scarfMat);
+      scarfCollar.rotation.x = Math.PI * 0.5;
+      scarfCollar.position.set(0, 1.18, 0.01);
+      playerRig.group.add(scarfCollar);
+
       var scarfMesh = new T3.Mesh(scarfGeo, scarfMat);
-      scarfMesh.position.set(0, 1.18, -0.13);
-      scarfMesh.rotation.x = 0.28;
+      scarfMesh.position.set(0.03, 1.17, -0.10);
+      scarfMesh.rotation.x = 0.24;
       playerRig.group.add(scarfMesh);
 
       var origSetAppearance = playerRig.setAppearance;
@@ -1332,6 +1353,65 @@
         return origSetAppearance ? origSetAppearance(ap) : undefined;
       };
 
+      // Tripo / Mixamo AnimationMixer Cross-Fade Hook (threejs-gltf-loading Pattern 2 & 3)
+      // Activates when ?tripoKid=1 is passed (0 failed requests while island/lantern/models/kid/ is empty)
+      var tripoMixer = null;
+      var tripoActions = {};
+      var tripoCurrent = null;
+      var wantTripoKid = /[?&]tripoKid=1(?:&|$)/.test((root.location && root.location.search) || '');
+      if (wantTripoKid) {
+        var clipDefs = [
+          ['idle',  'lantern/models/kid/kid_idle.glb'],
+          ['walk',  'lantern/models/kid/kid_walk.glb'],
+          ['run',   'lantern/models/kid/kid_run.glb'],
+          ['jump',  'lantern/models/kid/kid_jump.glb'],
+          ['wave',  'lantern/models/kid/kid_wave.glb'],
+          ['cheer', 'lantern/models/kid/kid_cheer.glb']
+        ];
+        Promise.all(clipDefs.map(function (cd) { return loadGLB(cd[1]); })).then(function (loaded) {
+          var baseGltf = loaded[0];
+          if (!baseGltf || !baseGltf.scene) return;
+          var modelRoot = baseGltf.scene;
+          modelRoot.traverse(function (n) {
+            if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; }
+          });
+          // Normalize height to ~1.35 m child scale
+          var box = new T3.Box3().setFromObject(modelRoot);
+          var sz = box.getSize(new T3.Vector3());
+          if (sz.y > 0.01) {
+            var s = 1.35 / sz.y;
+            modelRoot.scale.setScalar(s);
+            box.setFromObject(modelRoot);
+            modelRoot.position.y -= box.min.y;
+          }
+          // Swap procedural visual mesh for rigged Tripo root while keeping shadow & scarf
+          playerRig.group.children.forEach(function (ch) {
+            if (ch !== scarfMesh && ch !== scarfCollar && ch.renderOrder !== 2) ch.visible = false;
+          });
+          playerRig.group.add(modelRoot);
+          tripoMixer = new T3.AnimationMixer(modelRoot);
+          for (var ci2 = 0; ci2 < loaded.length; ci2++) {
+            var g = loaded[ci2];
+            if (g && g.animations && g.animations.length) {
+              tripoActions[clipDefs[ci2][0]] = tripoMixer.clipAction(g.animations[0]);
+            }
+          }
+          if (tripoActions.idle) {
+            tripoCurrent = tripoActions.idle;
+            tripoCurrent.play();
+          }
+        });
+      }
+
+      function transitionTripoPose(poseName) {
+        if (!tripoMixer) return;
+        var next = tripoActions[poseName] || tripoActions.idle;
+        if (!next || next === tripoCurrent) return;
+        next.reset().play();
+        if (tripoCurrent) tripoCurrent.crossFadeTo(next, 0.24, false);
+        tripoCurrent = next;
+      }
+
       var wasAirborne = false;
       var landSquash = 0;
       var runLean = 0;
@@ -1342,20 +1422,33 @@
 
         // 1. Update child avatar animation (synced with playerState.speed)
         var speed = (playerState && typeof playerState.speed === 'number') ? playerState.speed : undefined;
-        playerRig._updateRig(safeDt, speed);
+        if (tripoMixer) {
+          var wantClip = (playerState && playerState.pose) || (speed > 4.2 ? 'run' : (speed > 0.2 ? 'walk' : 'idle'));
+          transitionTripoPose(wantClip);
+          tripoMixer.update(safeDt);
+        } else {
+          playerRig._updateRig(safeDt, speed);
+        }
 
-        // Avatar feel: gentle forward run lean + soft landing squash after jump
+        // Avatar feel (game-feel Pattern 3): jump takeoff stretch + landing squash with spring overshoot
         var isRun = !!(playerState && playerState.running);
         var isWalk = !!(playerState && playerState.walking);
         var isAir = !!(playerState && (playerState.jumping || playerState.flying));
-        if (wasAirborne && !isAir) {
-          landSquash = 1.0;
+        if (!wasAirborne && isAir) {
+          landSquash = -0.85; // Negative = vertical takeoff stretch
+        } else if (wasAirborne && !isAir) {
+          landSquash = 1.0;   // Positive = landing impact squash
         }
         wasAirborne = isAir;
-        if (landSquash > 0.001) {
-          landSquash = Math.max(0, landSquash - safeDt * 4.2);
-          var sq = Math.sin(landSquash * Math.PI);
-          playerRig.group.scale.set(1 + sq * 0.11, 1 - sq * 0.13, 1 + sq * 0.11);
+        if (Math.abs(landSquash) > 0.001) {
+          var sign = landSquash > 0 ? 1 : -1;
+          landSquash = sign * Math.max(0, Math.abs(landSquash) - safeDt * 4.4);
+          // Damped sine overshoot: squashes/stretches, overshoots slightly, settles cleanly at 1.0
+          var p = 1 - Math.abs(landSquash);
+          var wave = Math.sin(p * Math.PI * 1.45) * Math.exp(-p * 2.4) * sign;
+          var sy = 1 - wave * 0.19;
+          var sxz = 1 / Math.sqrt(Math.max(0.65, sy)); // Volume-preserving!
+          playerRig.group.scale.set(sxz, sy, sxz);
         } else {
           playerRig.group.scale.set(1, 1, 1);
         }
@@ -1363,16 +1456,16 @@
         runLean += (wantLean - runLean) * (1 - Math.exp(-8.0 * safeDt));
         playerRig.group.rotation.x = runLean;
 
-        // Vertex-animated scarf billowing with movement speed and dusk breeze
+        // Vertex-animated cozy explorer scarf billowing naturally with movement speed & golden-hour breeze
         var sPos = scarfGeo.attributes.position;
-        var spFactor = Math.min(1.6, (speed || 0) * 0.35 + 0.25);
+        var spFactor = Math.min(1.5, (speed || 0) * 0.32 + 0.22);
         for (var vi = 0; vi < sPos.count; vi++) {
           var row = Math.floor(vi / 2);
           var u = row / scarfSegs;
-          var waveX = Math.sin(t * (3.2 + spFactor * 3.0) - u * 4.2) * (0.04 + u * 0.12 * spFactor);
-          var trailZ = -u * (0.18 + spFactor * 0.36) + Math.cos(t * 2.6 - u * 3.0) * 0.04 * u;
-          var side = (vi % 2 === 0 ? -0.09 : 0.09) * (1 - u * 0.25);
-          sPos.setXYZ(vi, side + waveX, -u * 0.72, trailZ);
+          var waveX = Math.sin(t * (3.0 + spFactor * 2.8) - u * 3.8) * (0.02 + u * 0.08 * spFactor);
+          var trailZ = -u * (0.10 + spFactor * 0.24) + Math.cos(t * 2.4 - u * 2.8) * 0.025 * u;
+          var side = (vi % 2 === 0 ? -0.048 : 0.048) * (1 - u * 0.30);
+          sPos.setXYZ(vi, side + waveX, -u * 0.34, trailZ);
         }
         sPos.needsUpdate = true;
 
