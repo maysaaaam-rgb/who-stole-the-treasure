@@ -386,6 +386,18 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   .slot-chip{font-size:11px;padding:5px 6px;text-align:center}
   #goDuelStepBtn{width:100%;min-height:42px}
 }
+/* TEACHER / MODERATOR VIEW (?mod=1) */
+.mod-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.mod-tab{cursor:pointer;border:none;border-radius:14px;padding:7px 13px;font:900 13px var(--font);background:rgba(255,255,255,.14);color:#e2e8f0;border-bottom:4px solid rgba(15,23,42,.35);transition:transform .12s,background .15s}
+.mod-tab:hover{background:rgba(255,255,255,.22)}
+.mod-tab:active{transform:translateY(2px)}
+.mod-tab.on{background:#ffb320;color:#2b1d40;border-bottom-color:#c97e00}
+.mod-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
+.mod-stat{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.18);border-radius:16px;padding:9px 10px;text-align:center;color:#fff}
+.mod-stat b{display:block;font-size:20px;font-weight:900;color:#fde68a;line-height:1.1}
+.mod-stat span{font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;letter-spacing:.04em}
+.mod-cls-pill{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:900;background:#4f9dff;color:#fff;vertical-align:middle}
+@media (max-width:600px){.mod-stats{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.1s!important}}
 </style>
 </head>
@@ -608,11 +620,16 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
           <h2 style="margin:0;color:#fff;font-weight:900;font-size:clamp(20px,2.8vw,26px)">🏆 Class <span id="lbClsLbl">3A</span> Homework Leaderboard</h2>
           <div style="color:#bfdbfe;font-weight:800;font-size:13px" id="lbSubLbl">This week's Lantern Floor Homework scores only!</div>
         </div>
-        <div style="display:flex;gap:7px">
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <a class="btn blue sm" id="modSheetBtn" href="https://docs.google.com/spreadsheets/d/178ihqMKy3N2OcpJM5ESkwKrNCJvXu68VUZMxbTyKSnY/edit" target="_blank" rel="noopener" style="display:none;text-decoration:none">📊 Google Sheet</a>
           <button class="btn yellow sm" id="refreshBoardBtn" type="button">🔄 Refresh</button>
           <button class="btn pink sm" id="boardPlayBtn" type="button">⚔️ Play More</button>
         </div>
       </div>
+
+      <!-- TEACHER / MODERATOR CLASS FILTER & SUMMARY (ONLY IN ?mod=1 MODE) -->
+      <div class="mod-bar" id="modBar" style="display:none"></div>
+      <div class="mod-stats" id="modStats" style="display:none"></div>
 
       <!-- PRIVATE PERSONAL OVERALL SUMMARY (ONLY THIS PUPIL SEES THEIR OWN!) -->
       <div class="my-overall-banner" id="myOverallBanner">
@@ -1697,15 +1714,66 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     return rows;
   }
 
+  var IS_MOD = /[?&](mod|teacher)=1\b/i.test(location.search);
+  var modAllRows = [];
+  var modFilter = 'ALL';
+
+  function renderModControls() {
+    if (!IS_MOD) return;
+    var bar = $('modBar'), stats = $('modStats');
+    if (bar) bar.style.display = 'flex';
+    if (stats) stats.style.display = 'grid';
+    var counts = { ALL: modAllRows.length, '3A': 0, '3B': 0, '4A': 0, '4B': 0 };
+    modAllRows.forEach(function (r) { if (counts[r.cls] !== undefined) counts[r.cls]++; });
+    var tabs = ['ALL', '3A', '3B', '4A', '4B'];
+    if (bar) {
+      bar.innerHTML = tabs.map(function (t) {
+        var lbl = t === 'ALL' ? ('🌟 All Classes (' + counts.ALL + ')') : (t + ' (' + counts[t] + ')');
+        return '<button type="button" class="mod-tab' + (modFilter === t ? ' on' : '') + '" data-mod-cls="' + t + '">' + lbl + '</button>';
+      }).join('');
+      bar.querySelectorAll('.mod-tab').forEach(function (btn) {
+        btn.onclick = function () {
+          modFilter = btn.getAttribute('data-mod-cls') || 'ALL';
+          renderModView();
+        };
+      });
+    }
+  }
+
+  function renderModView() {
+    renderModControls();
+    var filtered = modFilter === 'ALL'
+      ? modAllRows.slice()
+      : modAllRows.filter(function (r) { return String(r.cls || '') === modFilter; });
+    var totalSpoken = 0, totalXp = 0, topDuel = 0;
+    filtered.forEach(function (r) {
+      totalSpoken += Number(r.spokenCount) || 0;
+      totalXp += Number(r.trainingXp) || 0;
+      if ((Number(r.bestDuelScore) || 0) > topDuel) topDuel = Number(r.bestDuelScore) || 0;
+    });
+    var stats = $('modStats');
+    if (stats) {
+      stats.innerHTML =
+        '<div class="mod-stat"><b>' + filtered.length + '</b><span>Pupils Synced</span></div>' +
+        '<div class="mod-stat"><b>' + totalSpoken + '</b><span>Words Spoken</span></div>' +
+        '<div class="mod-stat"><b>' + topDuel + '</b><span>Top Duel Score</span></div>' +
+        '<div class="mod-stat"><b>' + totalXp + '</b><span>Total HW XP</span></div>';
+    }
+    renderLeaderboard(filtered, true);
+  }
+
   function renderLeaderboard(list, isLive) {
-    $('lbClsLbl').textContent = st.cls;
-    $('lbSubLbl').textContent = isLive
-      ? ('Class ' + st.cls + ' · Ranked by Homework XP only!')
-      : ('Class ' + st.cls + ' Homework Board · Practice more categories to earn +2 XP per new word!');
+    $('lbClsLbl').textContent = IS_MOD ? (modFilter === 'ALL' ? 'All Classes (Moderator)' : (modFilter + ' (Moderator)')) : st.cls;
+    var nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    $('lbSubLbl').textContent = IS_MOD
+      ? ('Live Teacher Monitor · Last refreshed ' + nowStr + ' · Auto-refreshes every 60s')
+      : (isLive
+        ? ('Class ' + st.cls + ' · Ranked by Homework XP only!')
+        : ('Class ' + st.cls + ' Homework Board · Practice more categories to earn +2 XP per new word!'));
     paintHud();
     if (!list.length) {
       $('podiumRow').innerHTML = '';
-      $('lbList').innerHTML = '<div class="lb-row"><div class="lb-info"><div class="lb-n">🌟 Be the first on Class ' + esc(st.cls) + '\'s Homework Board!</div><div class="lb-sub">Practice words &amp; finish fast to earn Homework XP!</div></div></div>';
+      $('lbList').innerHTML = '<div class="lb-row"><div class="lb-info"><div class="lb-n">' + (IS_MOD ? ('📭 No submissions yet for ' + esc(modFilter === 'ALL' ? 'any class' : 'Class ' + modFilter) + '.') : ('🌟 Be the first on Class ' + esc(st.cls) + '\'s Homework Board!')) + '</div><div class="lb-sub">' + (IS_MOD ? 'Tap Refresh after pupils submit their homework.' : 'Practice words &amp; finish fast to earn Homework XP!') + '</div></div></div>';
       return;
     }
     list = list.slice().sort(function (a, b) { return (Number(b.trainingXp) || 0) - (Number(a.trainingXp) || 0); });
@@ -1715,22 +1783,28 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       var p = list[idx];
       if (!p) return '<div></div>';
       var av = p.avatarDataUrl || MONSTERS[idx % MONSTERS.length];
+      var clsBadge = (IS_MOD && modFilter === 'ALL' && p.cls) ? (' <span class="mod-cls-pill">' + esc(p.cls) + '</span>') : '';
       return '<div class="pod-card p' + (idx + 1) + '">' +
         '<div class="pod-crown">' + crowns[idx] + '</div>' +
         '<div class="pod-av"><img src="' + esc(av) + '" alt=""></div>' +
-        '<div class="pod-name">' + esc(p.firstName) + (p.isMe ? ' (You)' : '') + '</div>' +
+        '<div class="pod-name">' + esc(p.firstName) + (IS_MOD ? clsBadge : (p.isMe ? ' (You)' : '')) + '</div>' +
         '<div class="pod-score">⭐ ' + (p.trainingXp || 0) + ' XP</div>' +
       '</div>';
     }).join('');
 
     $('lbList').innerHTML = list.map(function (p, i) {
       var av = p.avatarDataUrl || MONSTERS[i % MONSTERS.length];
-      var isMe = p.isMe || (st.firstName && String(p.firstName || '').toLowerCase() === displayName().toLowerCase());
+      var isMe = !IS_MOD && (p.isMe || (st.firstName && String(p.firstName || '').toLowerCase() === displayName().toLowerCase()));
+      var clsBadge = (IS_MOD && modFilter === 'ALL' && p.cls) ? ('<span class="mod-cls-pill">' + esc(p.cls) + '</span>') : '';
+      var modDetails = IS_MOD
+        ? ('<div class="lb-sub">🎤 ' + (Number(p.spokenCount) || 0) + ' words · ⚔️ Duel ' + (Number(p.bestDuelScore) || 0) + ' · 🔥 Streak ' + (Number(p.bestStreak) || 0) + '</div>')
+        : '';
       return '<div class="lb-row' + (isMe ? ' me' : '') + '">' +
         '<div class="lb-rank">#' + (i + 1) + '</div>' +
         '<div class="lb-av"><img src="' + esc(av) + '" alt=""></div>' +
         '<div class="lb-info">' +
-          '<div class="lb-n">' + esc(p.firstName) + (isMe ? ' ⭐ (You!)' : '') + '</div>' +
+          '<div class="lb-n">' + esc(p.firstName) + clsBadge + (isMe ? ' ⭐ (You!)' : '') + '</div>' +
+          modDetails +
         '</div>' +
         '<div class="lb-pts"><b>⭐ ' + (p.trainingXp || 0) + ' XP</b></div>' +
       '</div>';
@@ -1740,12 +1814,18 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   function loadLeaderboard() {
     var cfg = window.FLOOR_SHEET_CONFIG || {};
     var url = cfg.webAppUrl || '';
-    if (!url) { renderLeaderboard(buildLocalHwBoard(), false); return; }
-    $('lbSubLbl').textContent = '⏳ Loading Class ' + st.cls + ' Homework Board…';
-    fetch(url + '?action=leaderboard&cls=' + encodeURIComponent(st.cls) + '&token=' + encodeURIComponent(cfg.token || 'eaa-floor-s2-2026'))
+    if (!url) { renderLeaderboard(IS_MOD ? [] : buildLocalHwBoard(), false); return; }
+    $('lbSubLbl').textContent = IS_MOD ? '⏳ Loading all 4 classes from Google Sheet…' : ('⏳ Loading Class ' + st.cls + ' Homework Board…');
+    var clsParam = IS_MOD ? '' : encodeURIComponent(st.cls);
+    fetch(url + '?action=leaderboard&cls=' + clsParam + '&token=' + encodeURIComponent(cfg.token || 'eaa-floor-s2-2026'))
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (d && d.ok && Array.isArray(d.leaderboard)) {
+          if (IS_MOD) {
+            modAllRows = d.leaderboard.slice();
+            renderModView();
+            return;
+          }
           // Ensure current pupil also appears immediately if they haven't posted yet
           var list = d.leaderboard.slice();
           if (st.firstName && !list.some(function (x) { return String(x.firstName || '').toLowerCase() === displayName().toLowerCase(); }) && (st.trainingXp > 0 || st.bestDuelScore > 0)) {
@@ -1758,9 +1838,9 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
           }
           renderLeaderboard(list, true);
         } else {
-          renderLeaderboard(buildLocalHwBoard(), false);
+          renderLeaderboard(IS_MOD ? [] : buildLocalHwBoard(), false);
         }
-      }).catch(function () { renderLeaderboard(buildLocalHwBoard(), false); });
+      }).catch(function () { renderLeaderboard(IS_MOD ? [] : buildLocalHwBoard(), false); });
   }
   $('refreshBoardBtn').onclick = function () { ac(); sfx.tap(); loadLeaderboard(); };
   $('boardPlayBtn').onclick = function () {
@@ -1863,8 +1943,23 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   })();
 
   syncWelcomeForm();
-  if (st.firstName) lookupPupilProfile();
-  setInputMode(inputMode);
+  if (IS_MOD) {
+    if ($('inAppBar')) $('inAppBar').classList.remove('on');
+    if ($('myOverallBanner')) $('myOverallBanner').style.display = 'none';
+    if ($('boardPlayBtn')) $('boardPlayBtn').style.display = 'none';
+    if ($('openStudyBtn')) $('openStudyBtn').style.display = 'none';
+    if ($('modSheetBtn')) $('modSheetBtn').style.display = '';
+    if ($('hudName')) $('hudName').textContent = 'Teacher Moderator · All 4 Classes';
+    if ($('hudLvBadge')) $('hudLvBadge').textContent = 'MOD';
+    if ($('privateRankPill')) $('privateRankPill').textContent = '🛡️ Read-Only Monitor';
+    var clsQ = (location.search.match(/[?&]cls=(3A|3B|4A|4B)\b/i) || [])[1];
+    if (clsQ) modFilter = clsQ.toUpperCase();
+    goScreen('board');
+    setInterval(function () { if (IS_MOD) loadLeaderboard(); }, 60000);
+  } else {
+    if (st.firstName) lookupPupilProfile();
+    setInputMode(inputMode);
+  }
   window.__floorHw = {
     state: function () { return st; },
     goScreen: goScreen,
