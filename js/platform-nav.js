@@ -61,6 +61,37 @@
   }
   root.loadScriptOnce = loadScriptOnce;
 
+  /* Lazy-load stubs for heavy on-demand tools (saves ~140 KB on cold start) */
+  if (!root.VoiceFX) {
+    root.VoiceFX = {
+      open: function () {
+        var args = arguments;
+        loadScriptOnce('js/voice-fx.js?v=5', function () { if (root.VoiceFX && root.VoiceFX.open) root.VoiceFX.open.apply(root.VoiceFX, args); });
+      },
+      toggle: function () {
+        var args = arguments;
+        loadScriptOnce('js/voice-fx.js?v=5', function () { if (root.VoiceFX && root.VoiceFX.toggle) root.VoiceFX.toggle.apply(root.VoiceFX, args); });
+      }
+    };
+  }
+  if (!root.openProgressCheckForClass) {
+    root.openProgressCheckForClass = function () {
+      var args = arguments;
+      loadScriptOnce('js/progress-check.js?v=3.0', function () {
+        if (root.openProgressCheckForClass) root.openProgressCheckForClass.apply(root, args);
+      });
+    };
+  }
+  if (!root.renderProgressCheckView) {
+    root.renderProgressCheckView = function (container) {
+      var args = arguments;
+      if (container) container.innerHTML = '<div style="padding:32px;text-align:center;font-weight:700;opacity:.75;">Loading Progress Check…</div>';
+      loadScriptOnce('js/progress-check.js?v=3.0', function () {
+        if (root.renderProgressCheckView) root.renderProgressCheckView.apply(root, args);
+      });
+    };
+  }
+
   function sw(v) { if (root.switchView) root.switchView(v); }
   function openSeasonUrl(u, clsId) {
     if (!root.EAASeason) return false;

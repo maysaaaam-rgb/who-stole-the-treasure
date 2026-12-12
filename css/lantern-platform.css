@@ -7,21 +7,21 @@
 
 html, html.class-mode, html:not(.class-mode), body {
   --bp-ink: #3B2A1A; --bp-ink2: #5A4330; --bp-muted: #7A6248;
-  --bp-cream: #F3E2C0; --bp-card: #FFF8E8; --bp-line: #DCC596;
+  --bp-cream: #FAF6EE; --bp-card: #FFFFFF; --bp-line: #E4D6BA;
   --bp-pink: #ff5fa2; --bp-blue: #4f9dff; --bp-yellow: #F4B860; --bp-green: #2fc58a; --bp-lilac: #1F8A8A;
 
-  --tines-linen: #F3E2C0; --tines-linen-alt: #FBEFD6; --tines-card: #FFF8E8;
-  --tines-border: #DCC596; --tines-border-strong: #C99A3B;
+  --tines-linen: #FAF6EE; --tines-linen-alt: #F6EFE0; --tines-card: #FFFFFF;
+  --tines-border: #E4D6BA; --tines-border-strong: #C99A3B;
   --tines-ink: #3B2A1A; --tines-ink-secondary: #5A4330; --tines-ink-muted: #7A6248;
   --tines-lavender: rgba(31,138,138, .16); --tines-lavender-border: #1F8A8A;
 
-  --bg-canvas: #F3E2C0 !important; --bg-surface: #FFF8E8 !important; --bg-muted: #FBEFD6 !important; --bg-card-secondary: #FFF8E8 !important;
+  --bg-canvas: #FAF6EE !important; --bg-surface: #FFFFFF !important; --bg-muted: #F6EFE0 !important; --bg-card-secondary: #FFFDF8 !important;
   --text-main: #3B2A1A !important; --text-secondary: #5A4330 !important; --text-muted: #7A6248 !important;
-  --border-light: #DCC596 !important; --border-subtle: #f1e3cc !important;
+  --border-light: #E4D6BA !important; --border-subtle: #EFE6D5 !important;
   --color-primary-soft: rgba(31,138,138, .16) !important;
 
-  --eaa-bg: #F3E2C0; --eaa-bg-glow: linear-gradient(180deg, #BFE3DD 0%, #F7C59F 62%, #FCD6A8 100%);
-  --eaa-surface: rgba(255, 248, 232, .95); --eaa-surface-2: #FFF8E8; --eaa-line: #DCC596;
+  --eaa-bg: #FAF6EE; --eaa-bg-glow: linear-gradient(180deg, #BFE3DD 0%, #F7C59F 62%, #FCD6A8 100%);
+  --eaa-surface: rgba(255, 255, 255, .96); --eaa-surface-2: #FFFFFF; --eaa-line: #E4D6BA;
   --eaa-text: #3B2A1A; --eaa-muted: #7A6248;
   --eaa-shadow-1: 0 8px 20px -10px rgba(59,42,26, .28); --eaa-shadow-2: 0 18px 36px -14px rgba(59,42,26, .35);
   --eaa-rim: inset 0 1px 0 rgba(255, 255, 255, .8);
@@ -2045,4 +2045,10 @@ html:not(#_b) body .cs-prize-card {
 html:not(#_b) body .modal-overlay {
   backdrop-filter: blur(6px) !important;
   -webkit-backdrop-filter: blur(6px) !important;
+}
+
+/* Tabular numerals for jitter-free classroom timers, scores & XP counters */
+.cb-tm, .cb-goal, .timer-display, .xp-pill, .xp-badge, .score-val,
+[id*="timer"], [class*="timer"], [class*="score"], [class*="xp-"] {
+  font-variant-numeric: tabular-nums;
 }

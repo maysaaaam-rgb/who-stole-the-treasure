@@ -30,8 +30,8 @@ const dups = [...seen.entries()].filter(([, n]) => n > 1);
 if (dups.length) fail('Duplicate IDs in index.html: ' + dups.map(([k, n]) => `${k} (x${n})`).join(', '));
 else pass('Zero duplicate IDs in index.html');
 
-// 2. Check staged (or modified) files
-const stagedRaw = execSync('git diff --cached --name-only').toString('utf8').trim();
+// 2. Check staged (added/copied/modified/renamed) files — skip deletions
+const stagedRaw = execSync('git diff --cached --name-only --diff-filter=ACMR').toString('utf8').trim();
 const files = stagedRaw ? stagedRaw.split('\n').filter(Boolean) : [];
 console.log(`Checking ${files.length} staged file(s)...`);
 
