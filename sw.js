@@ -10,7 +10,7 @@ var VERSION = 'eaa-offline-v5-20261116';
 var CODE = VERSION + '-code';     // pages, scripts, styles, json
 var MEDIA = VERSION + '-media';   // pictures, sounds, fonts, pdf
 var MEDIA_MAX = 1500;             // oldest copies are dropped past this
-var SLOW_MS = 6000;               // slower than this = use the saved copy
+var SLOW_MS = 2200;               // slower than this = use the saved copy (fast school Wi-Fi fallback)
 var EXTRA_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 var MEDIA_RE = /\.(png|jpe?g|webp|gif|svg|ico|mp3|wav|ogg|m4a|mp4|webm|woff2?|ttf|pdf)$/i;
 

@@ -25,9 +25,9 @@
 
 ---
 
-## 3. Registered `GAMES_DATA` Modules (141 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
+## 3. Registered `GAMES_DATA` Modules (142 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
 
-### Grade 3 Modules (93)
+### Grade 3 Modules (94)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
 | `pharaoh-living-book` | 👑 👑 The Pharaoh's Kingdom • 3D Living Pop-Up Book (Lessons 1–8) | `pharaoh-living-book.html` | — | ✅ Present | — |
@@ -123,6 +123,7 @@
 | `arcade2d-lantern-catch` | 🏮 🏮 Lantern Word Catcher (2D Arcade) | `games/arcade2d/lantern-catch.html` | — | ✅ Present | ✅ |
 | `arcade2d-bridge-builder` | 🌉 🌉 Sky Bridge Builder (2D Arcade) | `games/arcade2d/bridge-builder.html` | — | ✅ Present | ✅ |
 | `arcade2d-clue-spinner` | 🔍 🔍 Detective Clue Spinner (2D Arcade) | `games/arcade2d/clue-spinner.html` | — | ✅ Present | ✅ |
+| `season2-storybook-theater` | 📖 📖 The Golden Time Capsule · Living Storybook Theater (Grade 3 Unit 5) | `season2-storybook-theater/index.html` | 🖨️ Yes | ✅ Present | ✅ |
 
 ### Grade 4 Modules (48)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
@@ -183,7 +184,7 @@
 
 ---
 
-## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 79 plans)
+## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 80 plans)
 
 | Lesson Plan Stem | Grade | Word (`.docx`) | PDF (`.pdf`) |
 | :--- | :---: | :---: | :---: |
@@ -252,6 +253,7 @@
 | `Season2-MakeUp3-Guide` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-MakeUp3-Guide.pdf) |
 | `Season2-Mystery-Booklet-Ch1-Grade3-Egypt` | Grade 3 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Mystery-Booklet-Ch1-Grade3-Egypt.pdf) |
 | `Season2-Mystery-Booklet-Ch1-Grade4-Wonderland` | Grade 4 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Mystery-Booklet-Ch1-Grade4-Wonderland.pdf) |
+| `Season2-Storybook-Theater-Golden-Time-Capsule-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Storybook-Theater-Golden-Time-Capsule-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Storybook-Theater-Golden-Time-Capsule-Guide.pdf) |
 | `Season2-Week1-Lesson2-Unit5-Adventure-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Lesson2-Unit5-Adventure-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Lesson2-Unit5-Adventure-Guide.pdf) |
 | `Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide.pdf) |
 | `Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.pdf) |

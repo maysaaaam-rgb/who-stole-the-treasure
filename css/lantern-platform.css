@@ -534,7 +534,7 @@ html:not(#_b) body.eaa-shell .cb > .cb-why { margin-bottom: 8px !important; }
 /* the small Menu tab sits at the bottom-left: keep the board tool bar clear of it */
 html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock { max-width: calc(100vw - 2 * 190px) !important; }
 /* the board has room for its tool bar now that the Dock folds away */
-html:not(#_b) body.eaa-shell.eaa-v-board .cb { padding-bottom: 84px !important; min-height: calc(100vh - 20px) !important; }
+html:not(#_b) body.eaa-shell.eaa-v-board .cb { padding-bottom: 84px !important; min-height: calc(100vh - 20px) !important; min-height: calc(100dvh - 20px) !important; }
 @media (max-width: 1500px) {
   html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock button { padding: 5px 7px !important; font-size: .74rem !important; }
   html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock .sep, html:not(#_b) body.eaa-shell.eaa-v-board .cb-dock > span:not([class]) { display: none !important; }
