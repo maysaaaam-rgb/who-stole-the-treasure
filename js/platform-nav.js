@@ -44,6 +44,23 @@
   }
 
   /* ---------------------------------------------------------------- actions */
+  var _loadedScripts = {};
+  function loadScriptOnce(src, cb) {
+    if (_loadedScripts[src] === true) { if (cb) cb(); return; }
+    if (Array.isArray(_loadedScripts[src])) { if (cb) _loadedScripts[src].push(cb); return; }
+    _loadedScripts[src] = cb ? [cb] : [];
+    var s = document.createElement('script');
+    s.src = src;
+    s.onload = function () {
+      var q = _loadedScripts[src];
+      _loadedScripts[src] = true;
+      if (Array.isArray(q)) q.forEach(function (fn) { try { fn(); } catch (e) {} });
+    };
+    s.onerror = function () { delete _loadedScripts[src]; };
+    document.head.appendChild(s);
+  }
+  root.loadScriptOnce = loadScriptOnce;
+
   function sw(v) { if (root.switchView) root.switchView(v); }
   function openSeasonUrl(u, clsId) {
     if (!root.EAASeason) return false;
@@ -94,13 +111,31 @@
       case 'pairpicker': openUrl('games/pickers/index.html?game=slime'); return;
       case 'plans': sw('library'); setTimeout(function () { if (root.LibraryShelf && root.LibraryShelf.openTab) root.LibraryShelf.openTab('plans'); }, 60); return;
       case 'smartboard': openUrl('smart-board/index.html'); return;
-      case 'doccam': if (root.DocCamera && root.DocCamera.open) root.DocCamera.open(); else openUrl('doc-camera/index.html', 'doccam'); return;
+      case 'doccam':
+        if (root.DocCamera && root.DocCamera.open) root.DocCamera.open();
+        else loadScriptOnce('js/doc-camera.js?v=20261213a', function () {
+          if (root.DocCamera && root.DocCamera.open) root.DocCamera.open();
+          else openUrl('doc-camera/index.html', 'doccam');
+        });
+        return;
       case 'book': openUrl('magic-book/index.html?grade=' + (arg || activeGrade())); return;
       case 'timer': if (root.openClassroomToolkitModal) root.openClassroomToolkitModal('timer'); return;
       case 'pick': if (root.ClassMode) root.ClassMode.go('pick'); else sw('board'); return;
       case 'groups': sw('board'); setTimeout(function () { try { root.ClassBoard.groups(); } catch (e) { /* optional */ } }, 400); return;
-      case 'sleepy': if (root.SleepyMonster && root.SleepyMonster.open) root.SleepyMonster.open(); else if (root.openSleepyMonster) root.openSleepyMonster(); return;
-      case 'bathroom': if (root.BathroomPass) root.BathroomPass.open(); return;
+      case 'sleepy':
+        if (root.SleepyMonster && root.SleepyMonster.open) root.SleepyMonster.open();
+        else if (root.openSleepyMonster) root.openSleepyMonster();
+        else loadScriptOnce('js/sleepy-monster.js?v=20261205m1', function () {
+          if (root.SleepyMonster && root.SleepyMonster.open) root.SleepyMonster.open();
+          else if (root.openSleepyMonster) root.openSleepyMonster();
+        });
+        return;
+      case 'bathroom':
+        if (root.BathroomPass && root.BathroomPass.open) root.BathroomPass.open();
+        else loadScriptOnce('js/bathroom-pass.js?v=20261205m1', function () {
+          if (root.BathroomPass && root.BathroomPass.open) root.BathroomPass.open();
+        });
+        return;
       case 'karaoke': if (root.ClassBoard && root.ClassBoard.karaoke) root.ClassBoard.karaoke(); else openUrl('karaoke-stage/index.html', 'karaoke'); return;
       case 'game': if (root.launchGame) root.launchGame(arg); return;
       case 'class': try { S().setActiveClass(arg); } catch (e) { /* optional */ } sw('board'); return;
