@@ -923,25 +923,32 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     };
   }
   function lookupPupilProfile(forceStudentId) {
-    var name = ($('firstNameInp').value || st.firstName || '').trim();
-    var last = ($('lastInitInp').value || st.lastInitial || '').trim().toUpperCase().replace(/[^A-ZÇĞİÖŞÜ]/g, '').slice(0, 2);
+    var rawName = ($('firstNameInp').value || st.firstName || '').trim();
+    var name = rawName.replace(/\s+/g, ' ');
+    var last = ($('lastInitInp').value || st.lastInitial || '').trim().toUpperCase().replace(/[^A-ZÇĞİÖŞÜ]/g, '').slice(0, 1);
     if (!name || name.length < 2) return;
     st.firstName = name; st.lastInitial = last; saveLocal(); paintHud();
     var cfg = window.FLOOR_SHEET_CONFIG || {};
     var url = cfg.webAppUrl || '';
     if (!url) return;
-    var q = url + '?action=lookup&cls=' + encodeURIComponent(st.cls) +
-      '&name=' + encodeURIComponent(name) +
-      '&last=' + encodeURIComponent(last) +
-      (forceStudentId ? ('&sid=' + encodeURIComponent(forceStudentId)) : '') +
-      '&token=' + encodeURIComponent(cfg.token || 'eaa-floor-s2-2026');
-    fetch(q).then(function (r) { return r.json(); }).then(function (d) {
-      if (d && d.ok && d.ambiguous && Array.isArray(d.choices)) {
-        showDupChoices(d.choices);
-      } else if (d && d.ok && d.found && d.profile) {
-        applyMatchedProfile(d.profile, d.progress);
-      }
-    }).catch(function () {});
+    function runLookup(queryName, allowFirstWordFallback) {
+      var q = url + '?action=lookup&cls=' + encodeURIComponent(st.cls) +
+        '&name=' + encodeURIComponent(queryName) +
+        '&last=' + encodeURIComponent(last) +
+        (forceStudentId ? ('&sid=' + encodeURIComponent(forceStudentId)) : '') +
+        '&token=' + encodeURIComponent(cfg.token || 'eaa-floor-s2-2026');
+      fetch(q).then(function (r) { return r.json(); }).then(function (d) {
+        if (d && d.ok && d.ambiguous && Array.isArray(d.choices)) {
+          showDupChoices(d.choices);
+        } else if (d && d.ok && d.found && d.profile) {
+          applyMatchedProfile(d.profile, d.progress);
+        } else if (allowFirstWordFallback && queryName.indexOf(' ') > 0) {
+          var firstWord = queryName.split(' ')[0];
+          if (firstWord && firstWord.length >= 2) runLookup(firstWord, false);
+        }
+      }).catch(function () {});
+    }
+    runLookup(name, true);
   }
 
   /* ============================================================ STAY-OPEN MIC ENGINE (20s Keep-Alive + All Practices!) */
