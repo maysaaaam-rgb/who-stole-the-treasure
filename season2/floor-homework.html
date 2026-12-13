@@ -1882,31 +1882,65 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     $('lbSubLbl').textContent = IS_MOD ? '⏳ Syncing all pupils from Google Sheet…' : ('⏳ Loading Class ' + st.cls + ' Homework Board…');
 
     if (IS_MOD) {
-      // Fetch ALL uncapped rows from action=submissions (action=leaderboard caps at 25!)
-      // and merge avatar portraits from action=leaderboard so every new pupil appears immediately.
+      // Fetch ALL uncapped rows from action=submissions AND fetch real avatars for ALL 4 classes
+      // (cls=3A, 3B, 4A, 4B in parallel — up to 100 pupils, bypassing the 25-row combined leaderboard cap!)
       var subP = fetch(url + '?action=submissions&token=' + tok + bust, { cache: 'no-store' })
         .then(function (r) { return r.json(); });
-      var lbP = fetch(url + '?action=leaderboard&cls=&token=' + tok + bust, { cache: 'no-store' })
-        .then(function (r) { return r.json(); })
-        .catch(function () { return null; });
+      var clsList = ['3A', '3B', '4A', '4B'];
+      var lbPromises = clsList.map(function (c) {
+        return fetch(url + '?action=leaderboard&cls=' + c + '&token=' + tok + bust, { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .catch(function () { return null; });
+      });
 
-      Promise.all([subP, lbP]).then(function (pair) {
-        var subData = pair[0], lbData = pair[1];
-        var avatarMap = {};
-        if (lbData && lbData.ok && Array.isArray(lbData.leaderboard)) {
+      Promise.all([subP].concat(lbPromises)).then(function (results) {
+        var subData = results[0];
+        var lbResults = results.slice(1);
+        var avatarByExact = {}, avatarByFirst = {};
+        lbResults.forEach(function (lbData) {
+          if (!lbData || !lbData.ok || !Array.isArray(lbData.leaderboard)) return;
           lbData.leaderboard.forEach(function (item) {
             if (!item || !item.avatarDataUrl) return;
-            var key = String(item.cls || '').toUpperCase() + '|' + String(item.firstName || '').trim().toLowerCase();
-            avatarMap[key] = item.avatarDataUrl;
+            var c = String(item.cls || '').toUpperCase();
+            var fn = String(item.firstName || '').trim().toLowerCase();
+            var firstTok = fn.split(/\s+/)[0] || '';
+            avatarByExact[c + '|' + fn] = item.avatarDataUrl;
+            if (firstTok && !avatarByFirst[c + '|' + firstTok]) avatarByFirst[c + '|' + firstTok] = item.avatarDataUrl;
           });
-        }
+        });
+        // Also merge live avatars from host Teacher Platform (schoolStore) if opened inside the platform
+        var hostAvById = {}, hostAvByFirst = {};
+        try {
+          var hs = (window.parent && window.parent !== window && window.parent.schoolStore)
+            || (window.opener && window.opener !== window && window.opener.schoolStore) || null;
+          if (hs && typeof hs.getClasses === 'function' && typeof hs.getStudentsByClass === 'function') {
+            (hs.getClasses() || []).forEach(function (cl) {
+              var code = String(cl.name || cl.id || '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(-2);
+              (hs.getStudentsByClass(cl.id) || []).forEach(function (stu) {
+                var av = stu.avatarDataUrl || stu.avatar || '';
+                if (!av) return;
+                if (stu.id) hostAvById[stu.id] = av;
+                var ft = String(stu.firstName || stu.name || '').trim().toLowerCase().split(/\s+/)[0] || '';
+                if (code && ft && !hostAvByFirst[code + '|' + ft]) hostAvByFirst[code + '|' + ft] = av;
+              });
+            });
+          }
+        } catch (e) {}
+
         if (subData && subData.ok && Array.isArray(subData.rows)) {
           modAllRows = subData.rows.map(function (r) {
             var cls = String(r.cls || '').toUpperCase();
             var fn = String(r.firstName || '').trim();
+            var fnLow = fn.toLowerCase();
+            var firstTok = fnLow.split(/\s+/)[0] || '';
             var sp = Math.max(0, Number(r.spokenCount) || 0);
             var wd = Math.max(0, Number(r.wordsStudied) || 0);
             var txp = Math.max(Number(r.trainingXp) || 0, calcFairXp(sp, wd));
+            var av = (r.studentId && hostAvById[r.studentId])
+              || avatarByExact[cls + '|' + fnLow]
+              || avatarByFirst[cls + '|' + firstTok]
+              || hostAvByFirst[cls + '|' + firstTok]
+              || '';
             return {
               ts: r.ts || '',
               cls: cls,
@@ -1917,14 +1951,18 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
               spokenCount: sp,
               wordsStudied: wd,
               trainingXp: txp,
-              avatarDataUrl: avatarMap[cls + '|' + fn.toLowerCase()] || ''
+              avatarDataUrl: av
             };
           });
           renderModView();
           return;
         }
-        if (lbData && lbData.ok && Array.isArray(lbData.leaderboard)) {
-          modAllRows = lbData.leaderboard.slice();
+        var combined = [];
+        lbResults.forEach(function (lbData) {
+          if (lbData && lbData.ok && Array.isArray(lbData.leaderboard)) combined = combined.concat(lbData.leaderboard);
+        });
+        if (combined.length) {
+          modAllRows = combined;
           renderModView();
           return;
         }
