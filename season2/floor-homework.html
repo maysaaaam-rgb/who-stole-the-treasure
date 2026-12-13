@@ -1778,21 +1778,33 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     renderLeaderboard(filtered, true);
   }
 
+  function fairHwScore(p) {
+    var xp = Number(p.trainingXp) || 0;
+    var spoken = Number(p.spokenCount) || 0;
+    var duel = Number(p.bestDuelScore) || 0;
+    var streak = Number(p.bestStreak) || 0;
+    return xp + (spoken * 4) + (duel * 5) + streak;
+  }
+
   function renderLeaderboard(list, isLive) {
     $('lbClsLbl').textContent = IS_MOD ? (modFilter === 'ALL' ? 'All Classes (Moderator)' : (modFilter + ' (Moderator)')) : st.cls;
     var nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     $('lbSubLbl').textContent = IS_MOD
-      ? ('Live Teacher Monitor · Last refreshed ' + nowStr + ' · Auto-refreshes every 60s')
+      ? ('Live Teacher Monitor · Speaking-First Fair Score · Refreshed ' + nowStr)
       : (isLive
-        ? ('Class ' + st.cls + ' · Ranked by Homework XP only!')
-        : ('Class ' + st.cls + ' Homework Board · Practice more categories to earn +2 XP per new word!'));
+        ? ('Class ' + st.cls + ' · Speaking out loud earns the biggest boost!')
+        : ('Class ' + st.cls + ' Homework Board · Speak into the mic to climb #1!'));
     paintHud();
     if (!list.length) {
       $('podiumRow').innerHTML = '';
-      $('lbList').innerHTML = '<div class="lb-row"><div class="lb-info"><div class="lb-n">' + (IS_MOD ? ('📭 No submissions yet for ' + esc(modFilter === 'ALL' ? 'any class' : 'Class ' + modFilter) + '.') : ('🌟 Be the first on Class ' + esc(st.cls) + '\'s Homework Board!')) + '</div><div class="lb-sub">' + (IS_MOD ? 'Tap Refresh after pupils submit their homework.' : 'Practice words &amp; finish fast to earn Homework XP!') + '</div></div></div>';
+      $('lbList').innerHTML = '<div class="lb-row"><div class="lb-info"><div class="lb-n">' + (IS_MOD ? ('📭 No submissions yet for ' + esc(modFilter === 'ALL' ? 'any class' : 'Class ' + modFilter) + '.') : ('🌟 Be the first on Class ' + esc(st.cls) + '\'s Homework Board!')) + '</div><div class="lb-sub">' + (IS_MOD ? 'Tap Refresh after pupils submit their homework.' : 'Speak words &amp; finish fast to earn Homework points!') + '</div></div></div>';
       return;
     }
-    list = list.slice().sort(function (a, b) { return (Number(b.trainingXp) || 0) - (Number(a.trainingXp) || 0); });
+    list = list.slice().sort(function (a, b) {
+      var diff = fairHwScore(b) - fairHwScore(a);
+      if (diff !== 0) return diff;
+      return (Number(b.spokenCount) || 0) - (Number(a.spokenCount) || 0);
+    });
     var pOrder = [1, 0, 2];
     var crowns = ['👑 #1', '🥈 #2', '🥉 #3'];
     $('podiumRow').innerHTML = pOrder.map(function (idx) {
@@ -1800,11 +1812,12 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       if (!p) return '<div></div>';
       var av = p.avatarDataUrl || MONSTERS[idx % MONSTERS.length];
       var clsBadge = (IS_MOD && modFilter === 'ALL' && p.cls) ? (' <span class="mod-cls-pill">' + esc(p.cls) + '</span>') : '';
+      var sp = Number(p.spokenCount) || 0;
       return '<div class="pod-card p' + (idx + 1) + '">' +
         '<div class="pod-crown">' + crowns[idx] + '</div>' +
         '<div class="pod-av"><img src="' + esc(av) + '" alt=""></div>' +
         '<div class="pod-name">' + esc(p.firstName) + (IS_MOD ? clsBadge : (p.isMe ? ' (You)' : '')) + '</div>' +
-        '<div class="pod-score">⭐ ' + (p.trainingXp || 0) + ' XP</div>' +
+        '<div class="pod-score">⭐ ' + fairHwScore(p) + ' pts' + (sp > 0 ? (' · 🎤 ' + sp) : '') + '</div>' +
       '</div>';
     }).join('');
 
@@ -1812,17 +1825,18 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       var av = p.avatarDataUrl || MONSTERS[i % MONSTERS.length];
       var isMe = !IS_MOD && (p.isMe || (st.firstName && String(p.firstName || '').toLowerCase() === displayName().toLowerCase()));
       var clsBadge = (IS_MOD && modFilter === 'ALL' && p.cls) ? ('<span class="mod-cls-pill">' + esc(p.cls) + '</span>') : '';
-      var modDetails = IS_MOD
-        ? ('<div class="lb-sub">🎤 ' + (Number(p.spokenCount) || 0) + ' words · ⚔️ Duel ' + (Number(p.bestDuelScore) || 0) + ' · 🔥 Streak ' + (Number(p.bestStreak) || 0) + '</div>')
-        : '';
+      var sp = Number(p.spokenCount) || 0;
+      var subDetails = IS_MOD
+        ? ('<div class="lb-sub">🎤 ' + sp + ' spoken · ⭐ ' + (Number(p.trainingXp) || 0) + ' XP · ⚔️ Duel ' + (Number(p.bestDuelScore) || 0) + ' · 🔥 Streak ' + (Number(p.bestStreak) || 0) + '</div>')
+        : ('<div class="lb-sub">🎤 ' + sp + ' spoken · ⚔️ Duel ' + (Number(p.bestDuelScore) || 0) + '</div>');
       return '<div class="lb-row' + (isMe ? ' me' : '') + '">' +
         '<div class="lb-rank">#' + (i + 1) + '</div>' +
         '<div class="lb-av"><img src="' + esc(av) + '" alt=""></div>' +
         '<div class="lb-info">' +
           '<div class="lb-n">' + esc(p.firstName) + clsBadge + (isMe ? ' ⭐ (You!)' : '') + '</div>' +
-          modDetails +
+          subDetails +
         '</div>' +
-        '<div class="lb-pts"><b>⭐ ' + (p.trainingXp || 0) + ' XP</b></div>' +
+        '<div class="lb-pts"><b>⭐ ' + fairHwScore(p) + ' pts</b></div>' +
       '</div>';
     }).join('');
   }
