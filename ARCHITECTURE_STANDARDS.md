@@ -120,3 +120,39 @@ Every 3D game in `games/*3d/` MUST initialize through `GameQualityCore` (`games/
    - [ ] High-contrast `1.35×–1.5×` target separation against sand, turf, and water.
    - [ ] Bottom/Top 18% UI Safe Zones clean across Smartboard (`1920×1080`), Laptop (`1366×768`), and Mobile (`844×390` & `390×844`) with `0` console errors.
 
+---
+
+## 👾 8. Monster Studio 8-Layer Composite Stage Contract (`js/monster-renderer.js`)
+
+Inside `#avatar-preview-box`, the preview is strictly ordered in an 8-layer composite stage (`280×280`) followed by `#preview-pedestal`:
+
+| Layer ID | Z-Index | Purpose & Contents |
+| :--- | :--- | :--- |
+| `#layer-aura-back` | `z-0` | Magical aura particles, flames, sparkles, cosmic star rings |
+| `#layer-back-gear` | `z-10` | Back gear behind torso: Wings, Capes, Tails, Backpacks |
+| `#layer-body` | `z-20` | Base monster silhouette, paws, torso, front ears (excluding horns) |
+| `#layer-clothing` | `z-30` | Outfits wrapped to torso: Vests, Robes, Hoodies, Armor, Uniforms |
+| `#layer-face` | `z-40` | Face expressions: Eyes, Muzzle/Snout, Mouth, Cheeks (**over clothing**) |
+| `#layer-glasses` | `z-50` | Face accessories: Round wire glasses, Goggles, Shades |
+| `#layer-horns` | `z-60` | Horns & crests (Sprout nubs, Curved horns, Crystal, Gold, Star) |
+| `#layer-headwear` | `z-70` | Headwear: Hats, Caps, Crowns, Wizard hats, Bandanas, Held items |
+| `#preview-pedestal` | `z-1` | Grounded isometric reflection disc (`.pedestal-disk` / `.pedestal-disc`) |
+
+- **Vector HTML Guard:** Never insert raw `<g>` or `<path>` directly into HTML `<div>` containers (`0px` `HTMLUnknownElement`). Wrap every layer in `<svg viewBox="0 0 200 200" width="100%" height="100%">...</svg>` via `MonsterRenderer.renderMonsterLiveStage`.
+- **Store Creature Exception:** Store-buyable companion bodies (e.g., Sky Dragon `equipped.creature = 'creature-dragon'`) in `js/monster-renderer.js` must expose anchor points (head top, eyes, neck, shoulders, paws, chest) and pass `_tmp/monster-fit.html?creature=...` across all levels & item groups.
+- **Level Lock Guard:** Locked items (`unlockLevel > currentMonster.level`) must render with `pointer-events: none !important; opacity: 0.45 !important; filter: grayscale(0.7) !important;`, show `<span class="monster-item-lock-pill">🔒 Level X</span>`, and be rejected in both `handleSelectMonsterItem` and `equipItem`.
+- **Roster Float & Affinity:** Roster cards use `.monster-avatar-container.roster-monster-sprite` (`monsterFloat` / `idleBob`), `.pedestal-disc.roster-pedestal-disk` (`pedestalPulse`), and element borders (`.element-ember`, `.element-aqua`, `.element-verdant`, `.element-astral`, `.element-spark`).
+
+---
+
+## 🔔 9. Native Classroom Soundboard Singleton (`js/classroom-sounds.js`)
+
+`window.classSoundboard` synthesizes zero-latency Web Audio SFX (never replace with external `.mp3` links):
+1. `playPartyHorn()`: Multi-oscillator sawtooth (`260 Hz -> 460 Hz`) + `18 Hz` flutter LFO.
+2. `playAttentionBell()`: Triple-sine bell chime (`1200 Hz`, `1850 Hz`, `2400 Hz`, `2.4s` decay).
+3. `playQuietChime()`: `432 Hz` warm singing bowl tone (`3s` exponential decay).
+4. `playCountdownBuzzer()`: Three `880 Hz` pips followed by `140 Hz` sawtooth buzzer.
+5. `playApplause()`: Bandpass-filtered pink noise burst clusters.
+6. `playCoinReward()`: Ascending two-tone arpeggio (`987 Hz B5 -> 1318 Hz E6`).
+7. `playFanfare()`: 4-note ascending fanfare (`C5 -> E5 -> G5 -> C6`).
+

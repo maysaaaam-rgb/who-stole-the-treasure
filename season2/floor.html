@@ -995,7 +995,9 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
             if (rf && rl) byKey[rf + '_' + rl.slice(0, 1)] = r;
             if (rf && !byKey[rf]) byKey[rf] = r;
           });
-          var cap = Math.max(2, Math.ceil(kids.length / Math.max(1, cats.length))), usedCnt = {}, matched = 0, xpList = [];
+          var cap = Math.max(2, Math.ceil(kids.length / Math.max(1, cats.length))), usedCnt = {}, matched = 0, xpList = [], alreadyCount = 0;
+          var localApplied = {};
+          try { localApplied = JSON.parse(localStorage.getItem('eaa_floor_applied_xp_v1') || '{}'); } catch (e) { localApplied = {}; }
           kids.forEach(function (k) {
             var kp = String(k.name || '').trim().split(/\s+/);
             var kf = normSlug(kp[0] || '');
@@ -1013,20 +1015,47 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
               usedCnt[chosen] = (usedCnt[chosen] || 0) + 1;
               matched++;
             }
-            if (Number(rec.trainingXp) > 0) xpList.push({ kid: k, xp: Math.min(80, Number(rec.trainingXp)) });
+            var targetXp = Math.min(80, Math.max(0, Number(rec.trainingXp) || 0));
+            if (targetXp > 0) {
+              var ledgerXp = 0;
+              try {
+                if (host && typeof host.getXPTransactions === 'function') {
+                  var txs = host.getXPTransactions(k.id, false) || [];
+                  txs.forEach(function (tx) {
+                    if (tx && !tx.voided && tx.reason === 'Lantern Floor Phone Arena Training' && Number(tx.amount) > 0) {
+                      ledgerXp += Number(tx.amount);
+                    }
+                  });
+                }
+              } catch (e) {}
+              var already = Math.max(ledgerXp, Number(localApplied[k.id]) || 0);
+              var delta = Math.max(0, targetXp - already);
+              if (delta > 0) xpList.push({ kid: k, xp: delta, total: targetXp });
+              else alreadyCount++;
+            }
           });
           savePickedCats(); drawClass();
           var xpSum = xpList.reduce(function (s, x) { return s + x.xp; }, 0);
           var applyBtnHtml = (xpList.length && host && typeof host.giveXP === 'function')
-            ? ' <button type="button" class="hw-link sync" id="applyHwXpBtn">⭐ Apply +' + xpSum + ' Homework XP</button>' : '';
-          msg.innerHTML = '✅ <b>Synced!</b> Matched <b>' + matched + '</b> picks &amp; <b>+' + xpSum + ' Training XP</b> (' + xpList.length + ' trained).' + applyBtnHtml;
-          var ab = $('applyHwXpBtn');
+            ? ' <button type="button" class="hw-link sync" id="applyHwXpBtn">⭐ Apply +' + xpSum + ' New Homework XP</button>' : '';
+          var xpNote = xpList.length
+            ? ('<b>+' + xpSum + ' New Training XP</b> (' + xpList.length + ' pupil' + (xpList.length === 1 ? '' : 's') + (alreadyCount ? ', ' + alreadyCount + ' already paid' : '') + ').')
+            : ('<b>0 new XP</b> (' + alreadyCount + ' already applied — duplicates blocked!).');
+          msg.innerHTML = '✅ <b>Synced!</b> Matched <b>' + matched + '</b> picks · ' + xpNote + applyBtnHtml;
+          var ab = $('applyHwXpBtn'), didApply = false;
           if (ab) ab.onclick = function () {
+            if (didApply) return;
+            didApply = true;
             ab.disabled = true;
             var given = 0;
             xpList.forEach(function (x) {
-              try { host.giveXP(x.kid.id, x.xp, 'Lantern Floor Phone Arena Training', 'Teacher', { category: 'positive', icon: '🎤' }); given++; } catch (e) {}
+              try {
+                host.giveXP(x.kid.id, x.xp, 'Lantern Floor Phone Arena Training', 'Teacher', { category: 'positive', icon: '🎤' });
+                localApplied[x.kid.id] = Math.max(Number(localApplied[x.kid.id]) || 0, x.total);
+                given++;
+              } catch (e) {}
             });
+            try { localStorage.setItem('eaa_floor_applied_xp_v1', JSON.stringify(localApplied)); } catch (e) {}
             ab.textContent = '✅ Applied to ' + given + ' pupils!';
           };
         })

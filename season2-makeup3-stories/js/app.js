@@ -1477,7 +1477,12 @@
       $('video-modal-backdrop').onclick = (e) => { if (e.target === $('video-modal-backdrop')) closeVideoModal(); };
     }
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeVideoModal();
+      if (e.key === 'Escape') { closeVideoModal(); $('drawer-backdrop').classList.remove('open'); return; }
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { if (state.stepIdx < BLOCKS.length - 1) goStep(state.stepIdx + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (state.stepIdx > 0) goStep(state.stepIdx - 1); }
+      else if (e.key === 'b' || e.key === 'B') { A.playBell(); }
     });
     $('btn-prev').onclick = () => goStep(state.stepIdx - 1);
     $('btn-next').onclick = () => {
@@ -1485,13 +1490,16 @@
       else { A.playFanfare(); addLantern(100); showToast('Make-Up Mission 3 Complete!'); }
     };
 
-    const qg = new URLSearchParams(location.search).get('grade');
+    const qs = new URLSearchParams(location.search);
+    const qg = qs.get('grade');
     if (qg === 'g4' || qg === '4') state.grade = 'g4';
     else if (qg === 'g3' || qg === '3') state.grade = 'g3';
+    const qb = parseInt(qs.get('block') || '1', 10);
+    const startIdx = (qb >= 1 && qb <= BLOCKS.length) ? (qb - 1) : 0;
 
     renderHeader();
     renderTeams();
-    goStep(0);
+    goStep(startIdx);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

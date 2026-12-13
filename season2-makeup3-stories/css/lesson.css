@@ -1215,25 +1215,16 @@ body.theme-theatre .hud-pill {
   box-shadow: 0 8px 24px rgba(114, 34, 118, 0.18), inset 0 1px 0 #FFF;
 }
 body.theme-theatre .stage-card {
-  background: linear-gradient(180deg, rgba(255, 251, 254, 0.97) 0%, rgba(246, 240, 255, 0.96) 100%);
-  border: 4px solid #C0267A;
-  box-shadow: 0 18px 42px rgba(124, 24, 90, 0.2), inset 0 0 0 2px rgba(155, 93, 229, 0.35);
+  background: #FFFDF9;
+  border: 4px solid var(--team-pink);
+  box-shadow: 0 18px 44px rgba(43, 29, 64, 0.2), inset 0 1px 0 #FFFFFF;
   position: relative;
-}
-body.theme-theatre .stage-card::before {
-  content: '🎭 LANTERN MYSTERY THEATRE & DETECTIVE BOARD';
-  position: absolute; top: 0; right: 24px; z-index: 8;
-  padding: 3px 14px 4px; border-radius: 0 0 12px 12px;
-  background: linear-gradient(180deg, #F472B6 0%, #C0267A 100%);
-  border: 2px solid #701A4B; border-top: none; color: #FFFFFF;
-  font-size: 11px; font-weight: 900; letter-spacing: 0.06em;
-  box-shadow: 0 3px 6px rgba(112, 26, 75, 0.28);
 }
 body.theme-theatre .objectives-strip {
   background: linear-gradient(90deg, rgba(255, 214, 234, 0.58) 0%, rgba(221, 210, 255, 0.55) 100%);
   border: 2px solid rgba(192, 38, 122, 0.45);
 }
-body.theme-theatre .stage-title { color: #6B1650; }
+body.theme-theatre .stage-title { color: #2b1d40; }
 
 /* Detective Evidence Board + Spinning 3-Finger Story Wheel */
 .wheel-board-layout {
@@ -1408,4 +1399,219 @@ body.theme-theatre .stage-title { color: #6B1650; }
 }
 @media (max-height: 820px) {
   .studio-embed-wrap { height: clamp(340px, 57vh, 520px); }
+}
+
+/* ==========================================================================
+   4-METER SMARTBOARD READABILITY & BRIGHT ADVENTURE-PARK POLISH (2026-12-13)
+   - Reclaims vertical space by moving redundant teacher metadata to Guide
+   - Widens stage card, enlarges 4-meter typography & tactile 3D push-buttons
+   - Enlarges 4-team monster chips for easy smartboard finger taps
+   ========================================================================== */
+body.theme-theatre .objectives-strip {
+  display: none;
+}
+body.theme-theatre .reward-strip-pill {
+  display: none;
+}
+body.theme-theatre .team-strip {
+  top: 58px;
+  gap: 12px;
+}
+body.theme-theatre .team-card {
+  padding: 4px 10px 4px 6px;
+  border-width: 3px;
+  border-bottom-width: 5px;
+  background: #FFFFFF;
+}
+body.theme-theatre .team-mascot {
+  width: 36px; height: 36px;
+}
+body.theme-theatre .team-name {
+  font-size: 15px;
+}
+body.theme-theatre .team-pts {
+  font-size: 18px; min-width: 24px;
+}
+body.theme-theatre .team-plus {
+  height: 32px; padding: 0 12px; font-size: 14px;
+  border-bottom-width: 4px;
+}
+body.theme-theatre .stage-wrap {
+  top: 108px; left: 32px; right: 32px; bottom: 56px;
+}
+body.theme-theatre .stage-card {
+  width: min(1300px, 100%);
+  padding: 10px 18px 12px;
+  gap: 8px;
+}
+body.theme-theatre .action-bar {
+  padding: 5px 12px;
+  background: #F4F9FF;
+  border: 2.5px solid var(--team-blue);
+  border-radius: 13px;
+  font-size: clamp(13px, 1.0vw, 15px);
+}
+body.theme-theatre .cue-pill {
+  padding: 2px 10px;
+  font-size: clamp(12.5px, 0.96vw, 14.5px);
+}
+body.theme-theatre .stage-head {
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+body.theme-theatre .stage-title {
+  font-size: clamp(20px, 1.75vw, 28px);
+  line-height: 1.12;
+}
+body.theme-theatre .stage-sub {
+  font-size: clamp(13.5px, 1.1vw, 16px);
+}
+body.theme-theatre .ui-btn-sm {
+  min-height: 40px; padding: 0 13px; font-size: 14px;
+  border-bottom-width: 5px;
+}
+body.theme-theatre .hook-grid {
+  grid-template-columns: 0.86fr 1.34fr;
+  gap: 14px;
+}
+body.theme-theatre .hook-scene-card {
+  border-width: 4px;
+}
+body.theme-theatre .hook-scene-footer {
+  padding: 10px 14px;
+  background: #FFFFFF;
+}
+body.theme-theatre .hook-scene-footer p {
+  font-size: clamp(14px, 1.15vw, 17px);
+  line-height: 1.32;
+}
+body.theme-theatre .hook-right {
+  gap: 8px;
+}
+body.theme-theatre .contrast-board {
+  padding: 9px 12px;
+  border-width: 3.5px;
+}
+body.theme-theatre .contrast-head {
+  font-size: 12.5px;
+  margin-bottom: 6px;
+}
+body.theme-theatre .contrast-list {
+  gap: 6px;
+}
+body.theme-theatre .contrast-row {
+  padding: 6px 12px;
+  background: #FFFFFF;
+  border: 2.5px solid #E4D2A8;
+  border-bottom: 4px solid #C99A3B;
+  border-radius: 13px;
+}
+body.theme-theatre .contrast-now {
+  font-size: clamp(15.5px, 1.3vw, 19px);
+  color: #8B4A62;
+  text-decoration: line-through;
+  text-decoration-color: rgba(220, 38, 38, 0.55);
+  text-decoration-thickness: 2px;
+}
+body.theme-theatre .contrast-arr {
+  font-size: 18px;
+}
+body.theme-theatre .contrast-past {
+  font-size: clamp(17.5px, 1.52vw, 22px);
+  color: #0E5E5E;
+  line-height: 1.18;
+}
+body.theme-theatre .contrast-spk {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  border-bottom: 4px solid var(--teal-lip);
+  font-size: 16px;
+}
+body.theme-theatre .chant-strip {
+  gap: 8px;
+}
+body.theme-theatre .chant-card {
+  padding: 8px 10px;
+  border-width: 3px;
+  border-bottom-width: 5px;
+  border-radius: 14px;
+  background: #FFFFFF;
+}
+body.theme-theatre .chant-card:nth-child(1) { border-color: var(--team-pink); border-bottom-color: var(--coral-lip); }
+body.theme-theatre .chant-card:nth-child(2) { border-color: var(--team-yellow); border-bottom-color: var(--gold-lip); }
+body.theme-theatre .chant-card:nth-child(3) { border-color: var(--team-green); border-bottom-color: var(--green-lip); }
+body.theme-theatre .chant-badge {
+  font-size: 11.5px; padding: 2px 8px; margin-bottom: 4px;
+}
+body.theme-theatre .chant-line {
+  font-size: clamp(13.5px, 1.12vw, 16.5px);
+  line-height: 1.24;
+}
+body.theme-theatre .chant-tpr {
+  font-size: clamp(12px, 0.96vw, 13.5px);
+  margin-top: 4px;
+  line-height: 1.22;
+}
+body.theme-theatre .choice-card {
+  min-height: 92px;
+  font-size: clamp(19px, 1.7vw, 24px);
+  border-width: 3px;
+  border-bottom-width: 6px;
+}
+body.theme-theatre .qw-clue {
+  font-size: clamp(19px, 1.75vw, 25px);
+}
+/* CRITICAL FIX: Keep Block 3 (Detective Wheel) & Block 4 (Speaking Battle) iframes full-height! */
+body.theme-theatre .stage-card:has(.studio-embed-wrap),
+body.theme-theatre .stage-card.is-game3d {
+  height: 100%;
+}
+body.theme-theatre .studio-embed-wrap {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 430px;
+}
+/* Block 6 (3-Finger Strip) & Block 7 (Exit Story): 4-Meter Smartboard Readability */
+body.theme-theatre .stage-head > div:last-child {
+  display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; flex-shrink: 0;
+}
+body.theme-theatre .ho-cards,
+body.theme-theatre .finger-cards {
+  gap: 14px;
+}
+body.theme-theatre .ho-card {
+  min-height: 138px;
+  padding: 16px 18px;
+  border-width: 3.5px;
+  border-bottom-width: 6px;
+}
+body.theme-theatre .ho-card-text,
+body.theme-theatre .ho-card p {
+  font-size: clamp(19px, 1.65vw, 24px);
+  line-height: 1.28;
+}
+body.theme-theatre .exit-slots {
+  gap: 14px;
+}
+body.theme-theatre .exit-slot {
+  min-height: 98px;
+  padding: 14px 16px;
+  border-width: 3px;
+  border-bottom-width: 5px;
+}
+body.theme-theatre .exit-slot-sentence {
+  font-size: clamp(18px, 1.55vw, 23px);
+  font-weight: 900;
+}
+body.theme-theatre .wb-chip {
+  padding: 8px 14px;
+  font-size: clamp(15px, 1.25vw, 18px);
+  font-weight: 900;
+  border-width: 2.5px;
+  border-bottom-width: 4px;
+}
+body.theme-theatre .check-chip {
+  padding: 8px 16px;
+  font-size: clamp(14.5px, 1.2vw, 17px);
+  font-weight: 900;
 }
