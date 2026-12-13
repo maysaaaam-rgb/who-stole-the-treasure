@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice Actor Showdown — Smartboard Dubbing &amp; Speaking Competition</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261213vas1" />
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+  <input type="file" id="localVideoInput" accept="video/mp4,video/webm,video/*" style="display:none" />
+
+  <div class="vas-shell">
+    <!-- TOP HEADER HUD -->
+    <header class="vas-header">
+      <div class="hdr-left">
+        <a class="brand-pill" href="../index.html#games" title="Back to Platform">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          <span>Voice Actor Showdown</span>
+        </a>
+
+        <nav class="round-pills" id="roundPills" aria-label="Showdown Rounds"></nav>
+      </div>
+
+      <div class="hdr-right">
+        <button type="button" class="mic-pill" id="btnMicTest" title="Click to test classroom microphone level">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+          <span id="micTestLabel">Mic Test</span>
+          <div class="mic-meter"><div class="mic-meter-fill" id="micMeterFill"></div></div>
+        </button>
+
+        <button type="button" class="btn3d gold" id="btnPodium">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <span>Podium</span>
+        </button>
+
+        <button type="button" class="btn3d" id="btnFs" title="Fullscreen Smartboard" aria-label="Fullscreen">
+          <svg class="ico" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN 2-COLUMN SMARTBOARD STAGE -->
+    <main class="vas-stage">
+      <!-- LEFT: VIDEO THEATER + SYNCED SUBTITLES -->
+      <section class="panel-card">
+        <div class="round-head">
+          <div>
+            <div class="round-badge" id="roundBadge">Round 1 · Easy · Solo</div>
+            <h1 class="round-title" id="roundTitle">Can I Pet That Dog?</h1>
+          </div>
+          <div class="subscene-bar" id="subsceneBar"></div>
+        </div>
+
+        <div class="video-box">
+          <div id="ytPlayerWrap"></div>
+          <video id="localVideoEl" playsinline controls></video>
+          <div class="countdown-overlay" id="countdownOverlay">
+            <div style="font-size:1.15rem;font-weight:900;letter-spacing:0.12em;text-transform:uppercase;">Get Ready to Act!</div>
+            <div class="countdown-num" id="countdownNum">3</div>
+          </div>
+        </div>
+
+        <div class="subtitle-stage">
+          <div class="sub-en" id="subEn"></div>
+          <div class="sub-tr" id="subTr"></div>
+          <div class="acting-tip" id="actingTip"></div>
+        </div>
+
+        <div class="video-controls-row">
+          <button type="button" class="btn3d teal" id="btnReplay">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span>Replay Clip</span>
+          </button>
+          <button type="button" class="btn3d" id="btnSlow">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Slow (0.8x)</span>
+          </button>
+          <button type="button" class="btn3d" id="btnTrHint">TR Hint</button>
+          <button type="button" class="btn3d" id="btnHearModel">
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            <span>Hear Line</span>
+          </button>
+          <button type="button" class="btn3d" id="btnLocalVideo" title="Load a local MP4/WebM clip if school Wi-Fi blocks YouTube">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Local MP4</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT: CHARACTER TURN SPOTLIGHT + MIC RECORDING + SCORING -->
+      <section class="panel-card">
+        <div class="round-head">
+          <div>
+            <div class="round-badge" id="turnModeBadge">Solo Spotlight</div>
+            <h2 class="round-title" style="font-size:1.3rem;">On-Stage Voice Actor</h2>
+          </div>
+          <button type="button" class="btn3d" id="btnToggleDuet" title="Switch between Solo and 2-Student Duet Mode">Solo / Duet</button>
+        </div>
+
+        <div class="spotlight-stage" id="spotlightStage"></div>
+
+        <!-- TOUCH-FIRST BIG BUTTONS IN LOWER TWO-THIRDS -->
+        <div class="action-deck">
+          <button type="button" class="btn3d green xl span-2" id="btnGoRecord">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            <span id="goBtnText">GO! 3-2-1 Record Voice</span>
+          </button>
+
+          <button type="button" class="btn3d teal xl" id="btnPlayBack" disabled>
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Play Back</span>
+          </button>
+
+          <button type="button" class="btn3d gold xl" id="btnDubVideo" disabled title="Replay muted video synced with the student's recorded voice!">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+            <span>Dub Video!</span>
+          </button>
+        </div>
+
+        <!-- LIVE SCORE & TEACHER BONUS DECK -->
+        <div class="score-card">
+          <div class="score-top">
+            <div>
+              <div class="round-badge">Round Score (Min 40 for Trying!)</div>
+              <div class="score-big" id="roundScoreText">0 / 100 pts</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn3d" id="btnManualMinus" style="min-height:38px;padding:4px 10px;">-10</button>
+              <button type="button" class="btn3d" id="btnManualPlus" style="min-height:38px;padding:4px 10px;">+10</button>
+              <button type="button" class="btn3d" id="btnRetry" style="min-height:38px;padding:4px 10px;">Retry</button>
+            </div>
+          </div>
+
+          <div class="heard-text" id="heardText">Tap “GO!” to start the 3-2-1 voice acting countdown!</div>
+
+          <div class="bonus-row">
+            <button type="button" class="btn3d pink" data-bonus="Funniest Voice!">+10 Funniest!</button>
+            <button type="button" class="btn3d gold" data-bonus="Best Expression!">+10 Expression!</button>
+            <button type="button" class="btn3d teal" data-bonus="Crowd Favorite!">+10 Crowd Fav!</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM CHARACTER LEADERBOARD & TURN CONTROLS -->
+    <footer class="vas-footer">
+      <div class="cast-strip" id="castStrip"></div>
+      <div class="hdr-right">
+        <button type="button" class="btn3d" id="btnNextActor">Next Actor →</button>
+        <button type="button" class="btn3d teal" id="btnNextRound">Next Round →</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- CELEBRATORY 1ST / 2ND / 3RD CHARACTER PODIUM MODAL -->
+  <div class="podium-modal" id="podiumModal" role="dialog" aria-modal="true" aria-label="Voice Actor Showdown Podium">
+    <div class="podium-box">
+      <div class="round-badge">Grand Finale Celebration</div>
+      <h2 style="font-family:'Fraunces',serif;font-size:2rem;color:var(--ink);">Voice Actor Showdown Podium!</h2>
+      <div class="podium-columns" id="podiumColumns"></div>
+      <div style="display:flex;justify-content:center;gap:10px;">
+        <button type="button" class="btn3d gold xl" id="btnEncoreConfetti">Applause &amp; Confetti!</button>
+        <button type="button" class="btn3d xl" id="btnClosePodium">Back to Stage</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/clips-data.js?v=20261213vas1"></script>
+  <script src="js/app.js?v=20261213vas1"></script>
+</body>
+</html>

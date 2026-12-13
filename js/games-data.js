@@ -10873,6 +10873,31 @@ const GAMES_REGISTRY = [
     "featured": true,
     "status": "active",
     "tags": ["Season 2", "Anime Mystery", "Smartboard", "Booklet", "Wonderland", "Grade 4", "4A", "4B"]
+  },
+  {
+    "id": "voice-actor-showdown",
+    "type": "game",
+    "gameKind": "speaking",
+    "title": "🎙️ Voice Actor Showdown · Viral Video Dubbing Arena (G3 & G4)",
+    "subtitle": "Smartboard Speaking & Dubbing Competition · Solo & Duet Modes, Live Mic, Playback & Podium",
+    "description": "Hilarious viral-video dubbing and speaking showdown for Grade 3 & Grade 4 A1/A1+ learners: 6 preloaded rounds (Can I Pet That Dog?, Oh No Our Table!, Kazoo Kid, It's Corn!, Apparently Kid, and 4-scene Big Sister & Little Brother Duet), Slow 0.8x toggle, optional TR Hint, local MP4 fallback, live Mic Test meter, MediaRecorder playback + Muted Video Dubbing, Teacher Bonus buttons, and 1st/2nd/3rd Character Podium.",
+    "grades": [3, 4],
+    "grade": "Grade 3 & 4",
+    "unit": 5,
+    "duration": 20,
+    "durationText": "20 min",
+    "estimatedMinutes": 20,
+    "xp": 40,
+    "skills": ["Speaking", "Listening", "Pronunciation", "Reading"],
+    "route": "voice-actor-showdown/index.html",
+    "url": "voice-actor-showdown/index.html",
+    "thumbnailIcon": "🎙️",
+    "thumbnail": "assets/monsters/art/emberwing_growing_cheer.webp",
+    "thumbnailUrl": "assets/monsters/art/emberwing_growing_cheer.webp",
+    "categoryLabel": "Season 2 Speaking Arena",
+    "featured": true,
+    "status": "active",
+    "tags": ["Speaking", "Dubbing", "Smartboard", "Voice Actor", "YouTube", "Duet", "Grade 3", "Grade 4"]
   }
 ];
 
