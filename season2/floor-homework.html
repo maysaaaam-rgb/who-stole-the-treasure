@@ -1850,8 +1850,16 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       var isMe = !IS_MOD && (p.isMe || (st.firstName && String(p.firstName || '').toLowerCase() === displayName().toLowerCase()));
       var clsBadge = (IS_MOD && modFilter === 'ALL' && p.cls) ? ('<span class="mod-cls-pill">' + esc(p.cls) + '</span>') : '';
       var sp = Number(p.spokenCount) || 0;
+      var wd = Number(p.wordsStudied) || 0;
+      var tsTxt = '';
+      if (IS_MOD && p.ts) {
+        try {
+          var dObj = new Date(p.ts);
+          if (!isNaN(dObj.getTime())) tsTxt = ' · 🕒 ' + dObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        } catch (e) {}
+      }
       var subDetails = IS_MOD
-        ? ('<div class="lb-sub">🎤 ' + sp + ' spoken · ⚔️ Duel ' + (Number(p.bestDuelScore) || 0) + ' · 🔥 Streak ' + (Number(p.bestStreak) || 0) + '</div>')
+        ? ('<div class="lb-sub">🎤 ' + sp + ' spoken' + (wd ? (' · 📖 ' + wd + ' studied') : '') + ' · ⚔️ Duel ' + (Number(p.bestDuelScore) || 0) + ' · 🔥 ' + (Number(p.bestStreak) || 0) + tsTxt + '</div>')
         : ('<div class="lb-sub">🎤 ' + sp + ' spoken · ⚔️ Duel ' + (Number(p.bestDuelScore) || 0) + '</div>');
       return '<div class="lb-row' + (isMe ? ' me' : '') + '">' +
         '<div class="lb-rank">#' + (i + 1) + '</div>' +
@@ -1869,17 +1877,69 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     var cfg = window.FLOOR_SHEET_CONFIG || {};
     var url = cfg.webAppUrl || '';
     if (!url) { renderLeaderboard(IS_MOD ? [] : buildLocalHwBoard(), false); return; }
-    $('lbSubLbl').textContent = IS_MOD ? '⏳ Loading all 4 classes from Google Sheet…' : ('⏳ Loading Class ' + st.cls + ' Homework Board…');
-    var clsParam = IS_MOD ? '' : encodeURIComponent(st.cls);
-    fetch(url + '?action=leaderboard&cls=' + clsParam + '&token=' + encodeURIComponent(cfg.token || 'eaa-floor-s2-2026'))
+    var tok = encodeURIComponent(cfg.token || 'eaa-floor-s2-2026');
+    var bust = '&_t=' + Date.now();
+    $('lbSubLbl').textContent = IS_MOD ? '⏳ Syncing all pupils from Google Sheet…' : ('⏳ Loading Class ' + st.cls + ' Homework Board…');
+
+    if (IS_MOD) {
+      // Fetch ALL uncapped rows from action=submissions (action=leaderboard caps at 25!)
+      // and merge avatar portraits from action=leaderboard so every new pupil appears immediately.
+      var subP = fetch(url + '?action=submissions&token=' + tok + bust, { cache: 'no-store' })
+        .then(function (r) { return r.json(); });
+      var lbP = fetch(url + '?action=leaderboard&cls=&token=' + tok + bust, { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .catch(function () { return null; });
+
+      Promise.all([subP, lbP]).then(function (pair) {
+        var subData = pair[0], lbData = pair[1];
+        var avatarMap = {};
+        if (lbData && lbData.ok && Array.isArray(lbData.leaderboard)) {
+          lbData.leaderboard.forEach(function (item) {
+            if (!item || !item.avatarDataUrl) return;
+            var key = String(item.cls || '').toUpperCase() + '|' + String(item.firstName || '').trim().toLowerCase();
+            avatarMap[key] = item.avatarDataUrl;
+          });
+        }
+        if (subData && subData.ok && Array.isArray(subData.rows)) {
+          modAllRows = subData.rows.map(function (r) {
+            var cls = String(r.cls || '').toUpperCase();
+            var fn = String(r.firstName || '').trim();
+            var sp = Math.max(0, Number(r.spokenCount) || 0);
+            var wd = Math.max(0, Number(r.wordsStudied) || 0);
+            var txp = Math.max(Number(r.trainingXp) || 0, calcFairXp(sp, wd));
+            return {
+              ts: r.ts || '',
+              cls: cls,
+              firstName: fn,
+              studentId: r.studentId || '',
+              bestDuelScore: Number(r.duelScore) || 0,
+              bestStreak: Number(r.bestStreak) || 0,
+              spokenCount: sp,
+              wordsStudied: wd,
+              trainingXp: txp,
+              avatarDataUrl: avatarMap[cls + '|' + fn.toLowerCase()] || ''
+            };
+          });
+          renderModView();
+          return;
+        }
+        if (lbData && lbData.ok && Array.isArray(lbData.leaderboard)) {
+          modAllRows = lbData.leaderboard.slice();
+          renderModView();
+          return;
+        }
+        $('lbSubLbl').textContent = '⚠️ Could not reach Google Sheet — tap Refresh to retry.';
+      }).catch(function () {
+        $('lbSubLbl').textContent = '⚠️ Sync hiccup — tap Refresh to retry (keeping last loaded list).';
+      });
+      return;
+    }
+
+    var clsParam = encodeURIComponent(st.cls);
+    fetch(url + '?action=leaderboard&cls=' + clsParam + '&token=' + tok + bust, { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (d && d.ok && Array.isArray(d.leaderboard)) {
-          if (IS_MOD) {
-            modAllRows = d.leaderboard.slice();
-            renderModView();
-            return;
-          }
           // Ensure current pupil also appears immediately if they haven't posted yet
           var list = d.leaderboard.slice();
           if (st.firstName && !list.some(function (x) { return String(x.firstName || '').toLowerCase() === displayName().toLowerCase(); }) && (st.trainingXp > 0 || st.bestDuelScore > 0)) {
@@ -1892,9 +1952,9 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
           }
           renderLeaderboard(list, true);
         } else {
-          renderLeaderboard(IS_MOD ? [] : buildLocalHwBoard(), false);
+          renderLeaderboard(buildLocalHwBoard(), false);
         }
-      }).catch(function () { renderLeaderboard(IS_MOD ? [] : buildLocalHwBoard(), false); });
+      }).catch(function () { renderLeaderboard(buildLocalHwBoard(), false); });
   }
   $('refreshBoardBtn').onclick = function () { ac(); sfx.tap(); loadLeaderboard(); };
   $('boardPlayBtn').onclick = function () {
@@ -2013,7 +2073,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     var clsQ = (location.search.match(/[?&]cls=(3A|3B|4A|4B)\b/i) || [])[1];
     if (clsQ) modFilter = clsQ.toUpperCase();
     goScreen('board');
-    setInterval(function () { if (IS_MOD) loadLeaderboard(); }, 60000);
+    setInterval(function () { if (IS_MOD) loadLeaderboard(); }, 30000);
   } else {
     if (st.firstName) lookupPupilProfile();
     setInputMode(inputMode);
