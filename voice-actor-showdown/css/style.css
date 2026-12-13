@@ -1,0 +1,679 @@
+/* ==========================================================================
+   Voice Actor Showdown — Smartboard Stage Stylesheet
+   Warm Storybook Stage Lighting (#FAF6EE / #FFFFFF / #C99A3B / #0F5257),
+   100dvh Locked Layout, Touch-First Lower Controls, 5px Bottom-Lip 3D Buttons
+   ========================================================================== */
+
+:root {
+  --bg: #FAF6EE;
+  --bg-warm: #F2E7D3;
+  --card: #FFFFFF;
+  --hairline: #E4D6BA;
+  --gold: #C99A3B;
+  --gold-bright: #F4B860;
+  --ink: #2B1D12;
+  --ink-soft: #65523E;
+  --teal: #1F8A8A;
+  --teal-deep: #0F5257;
+  --stage-dark: #161F34;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 25% 12%, #FFFDF8 0%, var(--bg) 55%, var(--bg-warm) 100%);
+  color: var(--ink);
+  font-family: 'Nunito', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#confettiCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 95;
+}
+
+.vas-shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.vas-shell > * { min-width: 0; }
+
+/* ========================
+   TOP HEADER HUD
+   ======================== */
+.vas-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px;
+  background: rgba(255, 252, 245, 0.96);
+  border-bottom: 2px solid var(--hairline);
+  box-shadow: 0 4px 14px rgba(43, 29, 18, 0.06);
+  z-index: 30;
+}
+
+.hdr-left, .hdr-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--teal-deep);
+  color: #FFFDF8;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 800;
+  font-size: 0.96rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.round-pills {
+  display: inline-flex;
+  background: #EFE6D4;
+  border: 1.5px solid var(--hairline);
+  padding: 3px;
+  border-radius: 999px;
+  gap: 2px;
+}
+
+.round-pills button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 0.78rem;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.round-pills button.active {
+  background: #C87D12;
+  color: #fff;
+}
+
+/* Mic Meter Pill */
+.mic-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFF9EB;
+  border: 1.5px solid #E5C57B;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #6B450B;
+  cursor: pointer;
+}
+
+.mic-meter {
+  width: 52px;
+  height: 10px;
+  background: #EADAB8;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.mic-meter-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #2FC58A, #FFB320, #FF5FA2);
+  border-radius: 999px;
+  transition: width 70ms linear;
+}
+
+/* Tactile 3D Push Buttons */
+.btn3d {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #FFFFFF;
+  color: var(--ink);
+  border: 1.8px solid #D5C3A1;
+  border-bottom: 5px solid #B9A27A;
+  border-radius: 15px;
+  padding: 7px 13px;
+  min-height: 46px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 0.88rem;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: transform 130ms cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 130ms ease;
+}
+
+.btn3d:active { transform: translateY(4px); }
+.btn3d:disabled { opacity: 0.45; cursor: default; transform: none; }
+
+.btn3d.teal {
+  background: var(--teal);
+  color: #fff;
+  border-color: #166A6A;
+  border-bottom-color: #0D4747;
+}
+
+.btn3d.gold {
+  background: var(--gold-bright);
+  color: #3B2306;
+  border-color: #C98B27;
+  border-bottom-color: #9E6812;
+}
+
+.btn3d.green {
+  background: #2FC58A;
+  color: #083322;
+  border-color: #1FA06D;
+  border-bottom-color: #147750;
+}
+
+.btn3d.pink {
+  background: #FF5FA2;
+  color: #fff;
+  border-color: #D63E7E;
+  border-bottom-color: #A8285E;
+}
+
+.btn3d.active-on {
+  background: var(--teal-deep);
+  color: #fff;
+  border-color: #09373A;
+  border-bottom-color: #062527;
+}
+
+.btn3d.xl {
+  min-height: 58px;
+  padding: 10px 22px;
+  font-size: clamp(1rem, 1.35vw, 1.22rem);
+  border-radius: 18px;
+}
+
+.ico {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* ========================
+   MAIN STAGE (VIDEO + SPOTLIGHT)
+   ======================== */
+.vas-stage {
+  display: grid;
+  grid-template-columns: 1.28fr 0.92fr;
+  gap: 14px;
+  padding: 12px 16px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel-card {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border: 2px solid var(--hairline);
+  border-radius: 22px;
+  box-shadow: 0 12px 28px rgba(43, 29, 18, 0.08);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.round-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.round-badge {
+  font-size: 0.74rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--teal);
+}
+
+.round-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.25rem, 1.85vw, 1.68rem);
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.12;
+}
+
+.subscene-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.subscene-bar button {
+  appearance: none;
+  border: 1.5px solid var(--hairline);
+  background: #FAF6EE;
+  color: var(--ink-soft);
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 0.78rem;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.subscene-bar button.active {
+  background: var(--teal-deep);
+  border-color: var(--teal-deep);
+  color: #fff;
+}
+
+/* Video Theater Box */
+.video-box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--stage-dark);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#ytPlayerWrap,
+#localVideoEl {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+#localVideoEl {
+  display: none;
+  object-fit: contain;
+  background: #000;
+}
+
+.countdown-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.72);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 15;
+  color: #FFD166;
+}
+
+.countdown-overlay.show { display: flex; }
+
+.countdown-num {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(4.5rem, 9vw, 7rem);
+  font-weight: 800;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+  animation: popBeat 450ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popBeat {
+  from { transform: scale(0.5); opacity: 0.3; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Synced Giant Subtitles Box */
+.subtitle-stage {
+  background: #FAF6EE;
+  border: 2px solid var(--hairline);
+  border-radius: 16px;
+  padding: 11px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sub-en {
+  font-size: clamp(1.3rem, 2.05vw, 1.85rem);
+  font-weight: 900;
+  line-height: 1.24;
+  color: var(--ink);
+}
+
+.sub-word {
+  display: inline-block;
+  padding: 1px 4px;
+  border-radius: 7px;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.sub-word.active-w {
+  background: #FDE08D;
+  color: #3B2306;
+  transform: scale(1.06);
+}
+
+.sub-word.matched-w {
+  background: #D1F7E5;
+  color: #0A4D33;
+}
+
+.sub-tr {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #0F5257;
+  background: #E6F6F5;
+  border-radius: 9px;
+  padding: 4px 10px;
+  display: none;
+}
+
+.sub-tr.show { display: block; }
+
+.acting-tip {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #8C5811;
+}
+
+.video-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+
+/* ========================
+   RIGHT PANEL: CHARACTER SPOTLIGHT & SCORING
+   ======================== */
+.spotlight-stage {
+  position: relative;
+  flex: 1;
+  background: radial-gradient(circle at 50% 25%, #FFF8E6 0%, #F5E7C8 65%, #E8D5B0 100%);
+  border: 2px solid #DFC48C;
+  border-radius: 18px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 150px;
+  overflow: hidden;
+}
+
+.actor-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+  transition: transform 180ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.actor-card img {
+  width: clamp(86px, 11vh, 118px);
+  height: clamp(86px, 11vh, 118px);
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(43, 29, 18, 0.22));
+  transition: transform 140ms ease;
+}
+
+.actor-card.state-ready img {
+  animation: gentleBob 2.4s ease-in-out infinite;
+}
+
+.actor-card.state-speaking img {
+  animation: speakPulse 320ms ease-in-out infinite alternate;
+}
+
+.actor-card.state-cheering img {
+  animation: cheerJump 420ms cubic-bezier(0.175, 0.885, 0.32, 1.275) infinite alternate;
+}
+
+@keyframes gentleBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes speakPulse {
+  from { transform: scale(1) rotate(-2deg); }
+  to { transform: scale(1.08) rotate(2deg); }
+}
+
+@keyframes cheerJump {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-12px) scale(1.09); }
+}
+
+.role-pill {
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: var(--teal-deep);
+  color: #fff;
+  padding: 2.5px 10px;
+  border-radius: 999px;
+}
+
+.actor-name {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.actor-state-tag {
+  font-size: 0.74rem;
+  font-weight: 900;
+  color: #8C5811;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #DFC48C;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+/* Big Touch-First Action Deck (Lower Two-Thirds!) */
+.action-deck {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.action-deck .btn3d.span-2 {
+  grid-column: 1 / -1;
+}
+
+/* Score & Bonus Card */
+.score-card {
+  background: #FAF6EE;
+  border: 2px solid var(--hairline);
+  border-radius: 16px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.score-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.score-big {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.6rem, 2.3vw, 2.1rem);
+  font-weight: 800;
+  color: var(--teal-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.heard-text {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  min-height: 20px;
+}
+
+.bonus-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.bonus-row .btn3d {
+  min-height: 42px;
+  padding: 5px 6px;
+  font-size: 0.75rem;
+}
+
+/* ========================
+   BOTTOM LEADERBOARD FOOTER
+   ======================== */
+.vas-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 14px 9px;
+  background: rgba(255, 252, 245, 0.96);
+  border-top: 2px solid var(--hairline);
+}
+
+.cast-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  gap: 9px;
+  flex: 1;
+  max-width: 960px;
+}
+
+.cast-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 2.5px solid var(--hairline);
+  border-radius: 15px;
+  padding: 4px 10px 4px 6px;
+  cursor: pointer;
+  transition: transform 130ms ease, box-shadow 130ms ease;
+}
+
+.cast-chip.active-turn {
+  box-shadow: 0 0 0 3px rgba(244, 184, 96, 0.65);
+  transform: translateY(-2px);
+}
+
+.cast-chip img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.cast-chip-name { font-size: 0.82rem; font-weight: 900; color: var(--ink); }
+.cast-chip-pts  { font-size: 1.02rem; font-weight: 900; color: var(--teal-deep); font-variant-numeric: tabular-nums; }
+
+/* ========================
+   PODIUM CELEBRATION MODAL
+   ======================== */
+.podium-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(22, 31, 52, 0.68);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 85;
+}
+
+.podium-modal.open { display: flex; }
+
+.podium-box {
+  width: min(760px, 94vw);
+  background: #FAF6EE;
+  border: 3px solid var(--gold);
+  border-radius: 26px;
+  padding: 24px 28px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.podium-columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  align-items: end;
+  margin-top: 8px;
+}
+
+.pod-col {
+  background: #FFFFFF;
+  border: 2px solid var(--hairline);
+  border-radius: 18px;
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.pod-col.first {
+  border-color: #E29A21;
+  background: linear-gradient(180deg, #FFFDF2 0%, #FFF3CC 100%);
+  padding-top: 22px;
+}
+
+.pod-col img {
+  width: 86px;
+  height: 86px;
+  object-fit: contain;
+}
+
+@media (max-width: 1520px) {
+  .brand-pill { font-size: 0.84rem; padding: 5px 10px; }
+  .round-pills button { padding: 4px 8px; font-size: 0.72rem; }
+  .vas-header .btn3d { padding: 5px 9px; min-height: 38px; font-size: 0.76rem; }
+  .vas-stage { padding: 9px 12px; gap: 10px; }
+  .panel-card { padding: 11px 13px; gap: 8px; }
+  .spotlight-stage { min-height: 132px; padding: 8px 10px; }
+  .btn3d.xl { min-height: 50px; padding: 8px 14px; }
+}
