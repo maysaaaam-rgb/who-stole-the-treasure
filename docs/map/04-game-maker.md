@@ -32,13 +32,13 @@
 | [revision.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/revision.js) | 19.7 KB | 249 | `6` |
 | [sets-speaking.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-speaking.js) | 27.4 KB | 349 | `4` |
 | [sets-unit4.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit4.js) | 9.2 KB | 162 | `2` |
-| [sets-unit5.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit5.js) | 25.8 KB | 355 | `20261208m3` |
+| [sets-unit5.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit5.js) | 29.8 KB | 395 | `20261208m3` |
 | [sets-units14.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-units14.js) | 7 KB | 121 | `2` |
 | [teacher-tools.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/teacher-tools.js) | 10.5 KB | 153 | `2` |
 
 ---
 
-## 3. All 97 Built-In Question & Speaking Sets (`GM.sets`)
+## 3. All 99 Built-In Question & Speaking Sets (`GM.sets`)
 
 | Set ID | Grade | Questions | Title |
 | :--- | :---: | :---: | :--- |
@@ -75,6 +75,8 @@
 | `s2-g4-makeup2` | `4` | **12** | G4 Make-Up 2 • Past Tense, "so" vs "but" & Sentence Order |
 | `s2-g3-makeup3` | `3` | **12** | G3 Make-Up 3 • 3-Point Answers & Missing Painting Story |
 | `s2-g4-makeup3` | `4` | **12** | G4 Make-Up 3 • 3-Point Answers & Basketball Court Story |
+| `s2-g3-mystery` | `3` | **12** | G3 Mystery • Pharaoh Tuti & the Runaway Scarab |
+| `s2-g4-mystery` | `4` | **12** | G4 Mystery • Alice in 2027 Mirror Portal |
 | `u14-g3` | `3` | **40** | Units 1–4 Mix · Grade 3 (All 4 Units) |
 | `u14-g4` | `4` | **40** | Units 1–4 Mix · Grade 4 (All 4 Units) |
 | `speak-g3` | `3` | **30** | Grade 3 · Units 1–5 Easy Speaking & Acting |

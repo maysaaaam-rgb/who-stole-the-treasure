@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smartboard Anime Mystery Lesson (3A · 3B · 4A · 4B) — English Adventure Academy</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,600&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/smartboard.css?v=20261213anime3" />
+</head>
+<body data-book="g3" data-side="A">
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="sb-shell">
+    <!-- PINNED TOP CLASSROOM HUD -->
+    <header class="sb-hud">
+      <div class="hud-left">
+        <div class="class-pill-group" role="group" aria-label="Select Class">
+          <button type="button" class="active" data-cls="3A" data-book="g3" data-side="A">3A</button>
+          <button type="button" data-cls="3B" data-book="g3" data-side="B">3B</button>
+          <button type="button" data-cls="4A" data-book="g4" data-side="A">4A</button>
+          <button type="button" data-cls="4B" data-book="g4" data-side="B">4B</button>
+        </div>
+
+        <nav class="beat-rail" id="beatRail" aria-label="35-Minute Lesson Steps"></nav>
+      </div>
+
+      <div class="hud-right">
+        <div class="lantern-pill" title="4-Class Shared Lantern Charge">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M9 3h6l2 4H7l2-4z"/><rect x="7" y="7" width="10" height="11" rx="3"/><path d="M9 21h6"/><path d="M12 10v5"/></svg>
+          <div class="lantern-bar"><div class="lantern-fill" id="lanternFill"></div></div>
+          <span id="lanternPct">15%</span>
+        </div>
+
+        <button type="button" class="btn3d gold" id="btnTimer" title="Click to Pause / Resume 35-min Timer">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></svg>
+          <span id="timerText">35:00</span>
+        </button>
+
+        <button type="button" class="btn3d icon-only" id="btnBell" title="Attention Bell">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+        <button type="button" class="btn3d icon-only" id="btnClap" title="Team Applause Chime">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 5.2L20 8l-4 4 .9 5.6L12 15l-4.9 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
+        </button>
+        <button type="button" class="btn3d icon-only" id="btnMusic" title="Toggle Mystery Background Music">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </button>
+
+        <a class="btn3d" id="btnOpenBooklet" href="index.html?book=g3&amp;ed=3A" target="_blank" rel="noopener" title="Open Printable Folded A5 Booklet">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>A5 Booklet</span>
+        </a>
+
+        <button type="button" class="btn3d" id="btnGuide">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span>Guide</span>
+        </button>
+
+        <button type="button" class="btn3d icon-only" id="btnFs" title="Fullscreen Smartboard">
+          <svg class="ico" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN 100dvh STAGE -->
+    <main class="sb-stage" id="sbStage"></main>
+
+    <!-- PINNED 4-TEAM MONSTER SCOREBOARD + NEXT STEP -->
+    <footer class="sb-footer">
+      <div class="team-strip" id="teamStrip"></div>
+      <div class="hud-right">
+        <button type="button" class="btn3d" id="btnPrevBeat">← Back</button>
+        <button type="button" class="btn3d teal" id="btnNextBeat">Next Step →</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- PRO TEACHER GUIDE DRAWER -->
+  <div class="guide-backdrop" id="guideBackdrop" role="dialog" aria-modal="true" aria-label="Pro Teacher Guide">
+    <aside class="guide-drawer">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <h2 style="font-family:'Fraunces',serif;font-size:1.35rem;">35-Min Mystery Booklet Lesson Guide</h2>
+        <button type="button" class="btn3d" id="btnCloseGuide">Close</button>
+      </div>
+      <div class="guide-block">
+        <h3>Before Class (1-Minute Setup)</h3>
+        <p>1. Hand out the folded A5 booklets (<strong>3A Sun</strong> to 3A, <strong>3B Moon</strong> to 3B, <strong>4A Sun</strong> to 4A, <strong>4B Moon</strong> to 4B).<br/>
+        2. Tap your class button (<strong>3A / 3B / 4A / 4B</strong>) in the top-left corner so the board matches their exact edition clues!</p>
+      </div>
+      <div class="guide-block">
+        <h3>Exact 35-Minute Pacing (`2 + 12 + 6 + 6 + 4 + 5 = 35m`)</h3>
+        <p>• <strong>1. Question Words (2m):</strong> 4 teams match <em>Who / What / Where / When</em> and read the full 3-point sentence out loud.<br/>
+        • <strong>2. Big-Board Comic &amp; Roles (12m):</strong> Assign the 6–7 character roles across your 4 teams. Read Chapters 1–4 panel-by-panel on the board while students follow in their A5 booklets!<br/>
+        • <strong>3. Clue Spelling Duel (6m):</strong> Teams spell the 6 mystery evidence words with chunky letter tiles.<br/>
+        • <strong>4. 3D Mystery Cannon / Bowling (6m):</strong> 4-team 3D physics showdown testing today’s story clues!<br/>
+        • <strong>5. Suspect Board &amp; Hallway Prep (4m):</strong> Students tap clues on the 5 suspects and rehearse their hallway English interview question for breaktime.<br/>
+        • <strong>6. Exit Sentence &amp; Writing XP (5m):</strong> Students write 1–2 detective sentences in their booklet/notebook and earn Writing XP!</p>
+      </div>
+      <div class="guide-block">
+        <h3>3-Tier Zero-Shame Differentiation</h3>
+        <p>• <strong>★ Explorers:</strong> Toggle the Word Bank on Beat 6 and complete Starter A.<br/>
+        • <strong>★★ Detectives:</strong> Write a full 3-point sentence answering the mystery question.<br/>
+        • <strong>★★★ Star Authors:</strong> Write <em>“I suspect ___ because ___”</em> using two clues and lead the team role-play!</p>
+      </div>
+      <div class="guide-block">
+        <h3>Teacher-Only Show-Week Cipher Key (Keep Secret!)</h3>
+        <p>• <strong>Grade 3 (`3A + 3B + G4 Mirror`):</strong> 5 Glyphs = <strong>N - E - F - E - R</strong> (Queen Nefer — ate figs + left-handed + at Palace Dock + Golden Lotus!).<br/>
+        • <strong>Grade 4 (`4A + 4B + G3 Scarab`):</strong> 5 Glyphs = <strong>M - A - R - C - H</strong> (Maya Hare — strawberry boba + red high-tops + no glasses + human thumbprint!).</p>
+      </div>
+    </aside>
+  </div>
+
+  <script src="js/portfolio-data.js?v=20261213anime3"></script>
+  <script src="js/smartboard.js?v=20261213anime3"></script>
+</body>
+</html>

@@ -337,6 +337,46 @@
         q('3-Point Answer: "Where do Foley artists work?"', 'Foley artists work in a quiet sound studio.', 'Studio.', 'Loud.', '🎙️'),
         q('Before you finish writing, check: Capital letter, spaces, and ____!', 'full stop ( . )', 'no capital', 'Turkish word', '✅')
       ]
+    },
+    {
+      id: 's2-g3-mystery',
+      title: 'G3 Mystery • Pharaoh Tuti & the Runaway Scarab',
+      grade: 3, unit: 5, icon: '🪲', tag: 'Season 2 • Anime Mystery Booklet',
+      desc: 'Chapters 1–4 comprehension, Question Words, and 3-point detective sentences.',
+      questions: [
+        q('In Chapter 1, what was broken on Pharaoh Tuti’s golden box?', 'The red wax seal was broken.', 'A basketball.', 'The school bus.', '🔐'),
+        q('Where did the Golden Scarab fly first?', 'It flew to the Pyramid Market.', 'Under the bed.', 'To the snow.', '🏺'),
+        q('3-Point Answer: "What crumbs were on the box latch?"', 'Purple honey-fig crumbs were on the latch.', 'Figs.', 'Yes.', '🍇'),
+        q('Which hand did the shadowy figure use to wind the star-key?', 'They used their left hand!', 'Both feet.', 'No hand.', '🖐️'),
+        q('Who hates honey-figs in the royal crew?', 'Captain Rami hates honey-figs.', 'Mimi the cat.', 'The River Nile.', '⛵'),
+        q('In Chapter 3, who woke up inside the secret pyramid tomb?', 'The Ancient Tomb Mummy woke up!', 'A robot.', 'A snowman.', '🏛️'),
+        q('Why couldn’t Merchant Zaki be at the Palace Dock at sunrise?', 'He was baking bread at the market.', 'He was sleeping on the moon.', 'Market.', '🥖'),
+        q('What flower pedestal unlocked the hidden Sun Crystal?', 'The Golden Lotus pedestal unlocked it.', 'A cactus.', 'A tomato.', '🪷'),
+        q('What did Pharaoh Tuti use to light the Great Festival Lantern?', 'He used the glowing Sun Crystal.', 'A flashlight.', 'Cold water.', '✨'),
+        q('Question Word Check: "____ opened the golden box?" asks for a person!', 'Who', 'Where', 'When', '🕵️'),
+        q('Question Word Check: "____ did the scarab fly?" asks for a place!', 'Where', 'Who', 'How old', '🗺️'),
+        q('How do we ask Class 3B or Grade 4 for a clue in the hallway?', 'Excuse me! What is your clue?', 'Give paper!', 'Turkish word.', '💬')
+      ]
+    },
+    {
+      id: 's2-g4-mystery',
+      title: 'G4 Mystery • Alice in 2027 Mirror Portal',
+      grade: 4, unit: 5, icon: '🪞', tag: 'Season 2 • Anime Mystery Booklet',
+      desc: 'Chapters 1–4 comprehension, Question Words, and 3-point detective sentences.',
+      questions: [
+        q('At what time did Wonderland’s Clock Tower freeze?', 'Wonderland’s Clock Tower froze at six o’clock.', 'Six.', 'In the kitchen.', '🕕'),
+        q('What royal flower is carved on top of Alice’s Magic Mirror?', 'A Golden Lotus crown is carved on top.', 'A banana.', 'A football.', '🪷'),
+        q('3-Point Answer: "What spilled beside the Mirror keypad?"', 'Pink strawberry boba spilled beside the keypad.', 'Boba.', 'Yes, it did.', '🧋'),
+        q('Why is Dash Rabbit cleared by Clue #1?', 'Dash hates boba and only drinks carrot juice.', 'Carrot.', 'Because he is tall.', '🥕'),
+        q('What did the security camera spot in Chapter 2?', 'It spotted red high-top sneakers and no glasses.', 'Blue boots.', 'Purple glasses.', '👟'),
+        q('Why is Judge Ruby cleared by the shoe clue?', 'Judge Ruby wears shiny silver sneakers.', 'Silver.', 'At the museum.', '👑'),
+        q('Why couldn’t Chesh the Cheshire Cat unlock the Solar Vault?', 'The vault needed a human thumbprint!', 'He forgot his glasses.', 'Cat paws.', '🐾'),
+        q('What Egyptian symbol guards the 2027 Solar Battery Vault?', 'A Golden Winged Scarab guards the vault.', 'A penguin.', 'A guitar.', '🪲'),
+        q('Why did the secret coder open the 2027 Mirror Portal?', 'They wanted a Solar Battery to fix Wonderland’s clock!', 'To steal boba.', 'For homework.', '🔋'),
+        q('Question Word Check: "____ happened to Wonderland’s clock?" asks for a past action!', 'What', 'Who', 'Where', '⚡'),
+        q('Question Word Check: "____ did Alice and Dash race?" asks for a place!', 'Where', 'Who', 'When', '🛴'),
+        q('How do we ask Class 4B or Grade 3 for a clue in English?', 'Excuse me! What is your mystery clue?', 'Show me!', 'One word.', '💬')
+      ]
     }
   ];
 
