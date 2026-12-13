@@ -50,19 +50,19 @@ window.MAKEUP3_DATA = {
         ],
         chants: [
           {
-            badge: 'Chant 1 · Steal the Words!',
-            line: 'Cross out WHAT — steal the words! My favourite subject IS Music!',
-            tpr: 'Make a big X with your arms ("Cross out WHAT!"), then scoop words to your chest!'
+            badge: 'Chant 1 · Steal Words!',
+            line: 'Cross out WHAT! My favourite subject IS Music!',
+            tpr: 'Make a big X, then scoop words to your chest!'
           },
           {
             badge: 'Chant 2 · DID + SEE = SAW!',
-            line: 'DID plus SEE turns into SAW! Yesterday I SAW a valuable painting!',
-            tpr: 'Put binoculars to your eyes and shout "DID + SEE = SAW!"'
+            line: 'DID + SEE = SAW! Yesterday I SAW a painting!',
+            tpr: 'Hold pretend binoculars and shout SAW!'
           },
           {
             badge: 'Chant 3 · 3-Finger Story!',
-            line: 'Finger 1: It is a painting. Finger 2: It was in the museum. Finger 3: Yesterday it was missing!',
-            tpr: 'Hold up 1, 2, 3 fingers proudly — three short clean sentences win all 10 points!'
+            line: '1. It is a painting. 2. In the museum. 3. It was missing!',
+            tpr: 'Hold up 1, 2, 3 fingers proudly!'
           }
         ]
       },
@@ -342,18 +342,18 @@ window.MAKEUP3_DATA = {
         chants: [
           {
             badge: 'Chant 1 · Steal the Subject!',
-            line: 'Cross out WHAT DOES — steal A COACH! A coach HELPS and teaches the team!',
-            tpr: 'Make a big X ("Cross out WHAT DOES!"), then blow a pretend coach whistle!'
+            line: 'Cross out WHAT DOES! A coach HELPS the team!',
+            tpr: 'Make a big X, then blow a pretend whistle!'
           },
           {
-            badge: 'Chant 2 · What Happened?',
-            line: 'WHAT HAPPENED needs a PAST action! The ice MELTED and changed to water!',
-            tpr: 'Stand tall like an ice block, then slowly melt down ("The ice melted!")'
+            badge: 'Chant 2 · Past Action!',
+            line: 'WHAT HAPPENED? The ice MELTED into water!',
+            tpr: 'Stand tall like ice, then melt down!'
           },
           {
-            badge: 'Chant 3 · 3-Finger Court Story!',
-            line: 'Finger 1: It is a sunny court. Finger 2: Two teams are playing. Finger 3: They score in the HOOP!',
-            tpr: 'Hold up 1, 2, 3 fingers, then jump-shoot a 3-pointer into the English HOOP!'
+            badge: 'Chant 3 · 3-Finger Story!',
+            line: '1. Sunny court. 2. Two teams play. 3. Score in the HOOP!',
+            tpr: 'Hold up 1, 2, 3 fingers and jump-shoot!'
           }
         ]
       },
