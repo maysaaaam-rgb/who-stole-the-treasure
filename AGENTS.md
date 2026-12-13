@@ -20,6 +20,7 @@ The teacher judges by **feeling**: *"Does it have soul? Can I find things? Would
 5. **One milestone at a time — don't rush:** Align on a plan first when scope is big. Finish **one** milestone, show proof, **stop, and wait** for the teacher's `"next"` or `"push"`.
 6. **Child's 5-second feeling:** In visual reports, answer: *What does a child feel in the first 5 seconds? What makes them say "wow"? What might still bore or confuse them?*
 7. **Numbers ≠ quality:** FPS, file counts, and bot passes only prove code runs — never that it looks or teaches well.
+8. **Dedicated Full-Craft Pass for Every Game & Lesson (Zero Laziness):** Spend your entire dedicated turn polishing each game or lesson the teacher asks for — **never** rush a game or lesson in a fast leftover pass at the end of another task. Give every game its own atmospheric world lighting, purposeful multi-screen show flow (`Lobby → Stage → Podium`), phase-aware smartboard controls, zero dead space, and genuine tactile craft that rivals or beats flagship studio builds.
 
 ---
 
