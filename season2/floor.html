@@ -859,7 +859,14 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   }
   function setup() {
     var list = classes(), act = null; try { act = host && host.getActiveClass && host.getActiveClass(); } catch (e) {}
-    cls = list.filter(function (c) { return act && c.id === act.id; })[0] || list[0];
+    var qCls = '';
+    try { qCls = (new URLSearchParams(location.search).get('class') || '').toLowerCase().replace(/[^a-z0-9]/g, ''); } catch (e) {}
+    var qMatch = qCls ? list.filter(function (c) {
+      var idN = String(c.id || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      var nmN = String(c.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      return idN === qCls || idN === ('class' + qCls) || nmN === qCls || nmN.indexOf(qCls) >= 0;
+    })[0] : null;
+    cls = qMatch || list.filter(function (c) { return act && c.id === act.id; })[0] || list[0];
     try { pickedCats = JSON.parse(localStorage.getItem('eaa_floor_picked_cats_v1') || '{}') || {}; } catch (e) { pickedCats = {}; }
     function savePickedCats() { try { localStorage.setItem('eaa_floor_picked_cats_v1', JSON.stringify(pickedCats)); } catch (e) {} }
     function renderResumeBanner() {

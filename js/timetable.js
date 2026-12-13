@@ -8,9 +8,17 @@
      and within each unit & grade in strict teaching sequence (Lesson 1 -> Lesson 2 -> ... -> Review -> Quiz/Printable/Homework). */
   var CATALOG = [
     // =========================================================================
-    // SEASON 2 — LANTERN FESTIVAL, FLOOR, MYSTERY & SHOW (Dec 2026)
+    // SEASON 2 — PORTFOLIO ANIME MYSTERY, VOICE SHOWDOWN & LANTERN FLOOR (Dec 2026)
     // =========================================================================
+    { id: 's2-g3a-anime-mystery', icon: '📺', title: 'Anime Mystery Smartboard (3A Sun) · Pharaoh Tuti & the Runaway Scarab (Ch. 1–4, 3D Cannon, Suspects & Exit Sentence)', route: 'portfolio-pack/smartboard.html?class=3A', g: 3, unit: 5, kind: 'lesson', order: 0, added: '2026-12-14' },
+    { id: 's2-g3b-anime-mystery', icon: '📺', title: 'Anime Mystery Smartboard (3B Moon) · Pharaoh Tuti & the Runaway Scarab (Ch. 1–4, 3D Cannon, Suspects & Exit Sentence)', route: 'portfolio-pack/smartboard.html?class=3B', g: 3, unit: 5, kind: 'lesson', order: 0, added: '2026-12-14' },
+    { id: 's2-g4a-anime-mystery', icon: '📺', title: 'Anime Mystery Smartboard (4A Sun) · Alice in 2027: Mirror Portal Mystery (Ch. 1–4, 3D Bowling, Suspects & Exit Sentence)', route: 'portfolio-pack/smartboard.html?class=4A', g: 4, unit: 5, kind: 'lesson', order: 0, added: '2026-12-14' },
+    { id: 's2-g4b-anime-mystery', icon: '📺', title: 'Anime Mystery Smartboard (4B Moon) · Alice in 2027: Mirror Portal Mystery (Ch. 1–4, 3D Bowling, Suspects & Exit Sentence)', route: 'portfolio-pack/smartboard.html?class=4B', g: 4, unit: 5, kind: 'lesson', order: 0, added: '2026-12-14' },
+    { id: 's2-g3-booklet', icon: '📖', title: 'Folded A5 Anime Mystery Booklet · Grade 3 (3A Sun & 3B Moon · Print Saddle-Stitch)', route: 'portfolio-pack/index.html?book=g3&ed=3A', g: 3, unit: 5, kind: 'printable', order: 0, added: '2026-12-14' },
+    { id: 's2-g4-booklet', icon: '📖', title: 'Folded A5 Anime Mystery Booklet · Grade 4 (4A Sun & 4B Moon · Print Saddle-Stitch)', route: 'portfolio-pack/index.html?book=g4&ed=4A', g: 4, unit: 5, kind: 'printable', order: 0, added: '2026-12-14' },
+    { id: 'voice-actor-showdown', icon: '🎬', title: 'Voice Actor Showdown · Smartboard Viral-Video Dubbing & Speaking Game (6 Rounds + Duet)', route: 'voice-actor-showdown/index.html', g: 0, unit: 5, kind: 'game', order: 0, added: '2026-12-14' },
     { id: 's2-launch', icon: '🏮', title: 'Season 2 Launch Show · The Lantern Festival: Voyage, Star Walkouts, Great Lantern & Score Switch', route: 'season2/launch.html', g: 0, unit: 0, kind: 'lesson', order: 0, added: '2026-12-06' },
+    { id: 's2-g3-storybook-theater', icon: '📖', title: 'The Golden Time Capsule · Living Storybook Theater (G3 Unit 5, pp. 72–75): 4 Golden Locks, Clickable Hotspots, Read-Along Voice, 3D Cannon & Exit Sentence', route: 'season2-storybook-theater/index.html', g: 3, unit: 5, kind: 'lesson', order: 0, added: '2026-12-12' },
     { id: 's2-g3-m1', icon: '🔦', title: 'Lantern Treasure Vault (G3 Ancient Egypt · Make-Up 1) · Mystery Spotlight, 2D Lantern Word Catcher, 1v1 Word Duel & 3D Cannon/Bowling', route: 'season2-makeup1-words/index.html?grade=g3', g: 3, unit: 5, kind: 'lesson', order: 0, added: '2026-12-08' },
     { id: 's2-g4-m1', icon: '🔦', title: 'Lantern Treasure Vault (G4 Wonderland · Make-Up 1) · Mystery Spotlight, 2D Lantern Word Catcher, 1v1 Word Duel & 3D Cannon/Bowling', route: 'season2-makeup1-words/index.html?grade=g4', g: 4, unit: 5, kind: 'lesson', order: 0, added: '2026-12-08' },
     { id: 's2-g3-m1-ws', icon: '🖨️', title: 'Lantern Treasure Vault Printable Worksheet & 4-Up Exit Slip (Grade 3 Ancient Egypt)', route: 'season2-makeup1-words/worksheet.html?grade=g3', g: 3, unit: 5, kind: 'printable', order: 0, added: '2026-12-08' },
@@ -218,6 +226,46 @@
         }
       });
       return { label: label, day: DAYS[wd], list: shipList, set: true };
+    }
+    // Monday 14 Dec 2026 — Anime Mystery Booklet Launch + Voice Actor Showdown + Lantern Floor Championship!
+    if (ymdKey === '2026-12-14') {
+      var cCode = String(clsId || '').replace(/^class-/i, '').toUpperCase();
+      var gNum = /4/.test(cCode) ? 'g4' : 'g3';
+      var edLabel = (cCode === '3B' || cCode === '4B') ? (cCode + ' Moon') : (cCode + ' Sun');
+      var storyTitle = gNum === 'g4'
+        ? 'Alice in 2027: Mirror Portal Mystery (' + edLabel + ')'
+        : 'Pharaoh Tuti & the Runaway Scarab (' + edLabel + ')';
+      var mon14 = [];
+      if (cCode === '4B') {
+        mon14 = [
+          { time: '09:45', icon: '📺', title: 'Anime Mystery Launch · ' + storyTitle + ' (Ch. 1–4 Smartboard)', route: 'portfolio-pack/smartboard.html?class=4B', view: null },
+          { time: 'Print', icon: '📖', title: 'Folded A5 Booklet (4B Moon Edition · Read & Print)', route: 'portfolio-pack/index.html?book=g4&ed=4B', view: null },
+          { time: 'Bonus', icon: '🎬', title: 'Voice Actor Showdown · Smartboard Dubbing Game (6 Rounds)', route: 'voice-actor-showdown/index.html', view: null },
+          { time: 'Arena', icon: '🏆', title: 'Lantern Floor · Sync 4B Homework XP & Live Duels', route: 'season2/floor.html?class=4B', view: null }
+        ];
+      } else if (cCode === '4A') {
+        mon14 = [
+          { time: '10:30', icon: '📺', title: 'L1 · Anime Mystery Launch: ' + storyTitle + ' (Ch. 1–4 Smartboard)', route: 'portfolio-pack/smartboard.html?class=4A', view: null },
+          { time: '11:15', icon: '🎬', title: 'L2 · Voice Actor Showdown (Viral Dubbing & Duet Speaking)', route: 'voice-actor-showdown/index.html', view: null },
+          { time: 'Arena', icon: '🏆', title: 'Lantern Floor · Sync 4A Homework XP & Live Duels', route: 'season2/floor.html?class=4A', view: null },
+          { time: 'Print', icon: '📖', title: 'Folded A5 Booklet (4A Sun Edition · Read & Print)', route: 'portfolio-pack/index.html?book=g4&ed=4A', view: null }
+        ];
+      } else if (cCode === '3A') {
+        mon14 = [
+          { time: '13:30', icon: '📺', title: 'L1 · Anime Mystery Launch: ' + storyTitle + ' (Ch. 1–4 Smartboard)', route: 'portfolio-pack/smartboard.html?class=3A', view: null },
+          { time: '14:15', icon: '🎬', title: 'L2 · Voice Actor Showdown (Viral Dubbing & Duet Speaking)', route: 'voice-actor-showdown/index.html', view: null },
+          { time: 'Arena', icon: '🏆', title: 'Lantern Floor · Sync 3A Homework XP & Live Duels', route: 'season2/floor.html?class=3A', view: null },
+          { time: 'Print', icon: '📖', title: 'Folded A5 Booklet (3A Sun Edition · Read & Print)', route: 'portfolio-pack/index.html?book=g3&ed=3A', view: null }
+        ];
+      } else {
+        mon14 = [
+          { time: '16:05', icon: '📺', title: 'Anime Mystery Launch · ' + storyTitle + ' (Ch. 1–4 Smartboard)', route: 'portfolio-pack/smartboard.html?class=3B', view: null },
+          { time: 'Print', icon: '📖', title: 'Folded A5 Booklet (3B Moon Edition · Read & Print)', route: 'portfolio-pack/index.html?book=g3&ed=3B', view: null },
+          { time: 'Bonus', icon: '🎬', title: 'Voice Actor Showdown · Smartboard Dubbing Game (6 Rounds)', route: 'voice-actor-showdown/index.html', view: null },
+          { time: 'Arena', icon: '🏆', title: 'Lantern Floor · Sync 3B Homework XP & Live Duels', route: 'season2/floor.html?class=3B', view: null }
+        ];
+      }
+      return { label: label, day: DAYS[wd], list: mon14, set: true };
     }
     // Season 2 Opening Day (Monday 7 Dec 2026): Launch Show + 2 ready 3D lessons per grade!
     if (ymdKey === '2026-12-07') {

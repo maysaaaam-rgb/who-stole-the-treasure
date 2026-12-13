@@ -870,8 +870,63 @@
       store().setCalendarFlag('seed39a');
     } catch (e) { /* the calendar still works */ }
   }
+  /* 14 Dec 2026: Seed Week of Mon 14 Dec – Fri 18 Dec 2026 — Anime Mystery Folded A5 Booklet Launch, Voice Actor Showdown & Lantern Floor Championship across 3A, 3B, 4A, 4B. */
+  function weekDec14to18PortfolioOnce() {
+    try {
+      if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seed40a')) return;
+      var list = customEvents().filter(function (e) { return !/^seed40/.test(String(e && e.id || '')); });
+      var W14 = [
+        /* Monday 14 Dec 2026 (6 periods: 4B x1, 4A x2, 3A x2, 3B x1) */
+        ['2026-12-14', '09:45', 'class-4b', 'speaking', '📺 Anime Mystery Launch: Alice in 2027 (4B Moon) + A5 Booklet', 'Hand out Folded A5 Booklet (portfolio-pack/index.html?book=g4&ed=4B) and run the 35-min Smartboard Lesson (portfolio-pack/smartboard.html?class=4B): 2-min Question Words, Ch. 1–4 role-reading, Spelling Challenge, 3D Bowling Arena, Suspect Eliminator & 5-min Exit Sentence. Sync 4B Homework XP in season2/floor.html?class=4B!'],
+        ['2026-12-14', '10:30', 'class-4a', 'speaking', '📺 L1 · Anime Mystery Launch: Alice in 2027 (4A Sun) + A5 Booklet', 'Hand out Folded A5 Booklet (portfolio-pack/index.html?book=g4&ed=4A) and run the 35-min Smartboard Lesson (portfolio-pack/smartboard.html?class=4A): Question Words, Ch. 1–4 read-aloud, Spelling, 3D Bowling Arena, Suspect Board & Exit Sentence.'],
+        ['2026-12-14', '11:15', 'class-4a', 'speaking', '🎬 L2 · Voice Actor Showdown + 🏆 Lantern Floor Championship (4A)', 'Kick off Voice Actor Showdown (voice-actor-showdown/index.html) viral dubbing & duet rounds (Can I Pet That Dog?, Oh No Our Table!, Kazoo Kid, Big Sister Duet), then sync 4A Homework XP & run live duels in season2/floor.html?class=4A!'],
+        ['2026-12-14', '13:30', 'class-3a', 'speaking', '📺 L1 · Anime Mystery Launch: Pharaoh Tuti (3A Sun) + A5 Booklet', 'Hand out Folded A5 Booklet (portfolio-pack/index.html?book=g3&ed=3A) and run the 35-min Smartboard Lesson (portfolio-pack/smartboard.html?class=3A): Question Words, Ch. 1–4 read-aloud, Spelling, 3D Cannon Arena, Suspect Board & Exit Sentence.'],
+        ['2026-12-14', '14:15', 'class-3a', 'speaking', '🎬 L2 · Voice Actor Showdown + 🏆 Lantern Floor Championship (3A)', 'Play Voice Actor Showdown (voice-actor-showdown/index.html) viral dubbing & duet rounds, then celebrate our top 3A Homework Champions & sync Homework XP for live duels in season2/floor.html?class=3A!'],
+        ['2026-12-14', '16:05', 'class-3b', 'speaking', '📺 Anime Mystery Launch: Pharaoh Tuti (3B Moon) + A5 Booklet', 'Hand out Folded A5 Booklet (portfolio-pack/index.html?book=g3&ed=3B) and run the 35-min Smartboard Lesson (portfolio-pack/smartboard.html?class=3B): Question Words, Ch. 1–4 read-aloud, Spelling, 3D Cannon Arena, Suspect Board & Exit Sentence. Celebrate our top 3B Homework Champions & sync 3B XP in season2/floor.html?class=3B!'],
+
+        /* Tuesday 15 Dec 2026 (5 periods: 4B x2, 3A x2, 4A x1) */
+        ['2026-12-15', '09:00', 'class-4b', 'speaking', '🎬 Voice Actor Showdown (4B Dubbing & Duet Speaking)', 'Run 6 viral-video dubbing rounds + Big Sister Duet in voice-actor-showdown/index.html with live mic playback and 1st/2nd/3rd podium!'],
+        ['2026-12-15', '09:45', 'class-4b', 'unit5', '🏆 Lantern Floor Championship (4B) + Cross-Class Clue Check', 'Sync 4B Homework XP & run live duels in season2/floor.html?class=4B, plus check 4B ↔ 4A hallway mystery clues in portfolio-pack/smartboard.html?class=4B&beat=4.'],
+        ['2026-12-15', '10:30', 'class-3a', 'speaking', '🕵️ Anime Mystery Ch. 2–3 Role-Play & Cross-Class Clues (3A)', 'Act out Pharaoh Tuti Ch. 2–3 dialogue in teams (portfolio-pack/smartboard.html?class=3A&beat=1), collect 3B hallway clues on the Suspect Board, and play 3D Cannon!'],
+        ['2026-12-15', '11:15', 'class-3a', 'unit5', '🏆 Lantern Floor Championship Round 2 (3A)', 'Continue saved Season Floor territory duels in season2/floor.html?class=3A + 5-min Exit Sentence!'],
+        ['2026-12-15', '15:20', 'class-4a', 'speaking', '🕵️ Anime Mystery Ch. 2–3 Role-Play & Hallway Clue Swap (4A)', 'Act out Alice in 2027 Ch. 2–3 dialogue (portfolio-pack/smartboard.html?class=4A&beat=1) and compare 4A Sun vs. 4B Moon suspect clues!'],
+
+        /* Wednesday 16 Dec 2026 (6 periods: 3B x2, 4B x2, 4A x2) */
+        ['2026-12-16', '10:30', 'class-3b', 'speaking', '🎬 Voice Actor Showdown (3B Dubbing & Duet Speaking)', 'Run Voice Actor Showdown (voice-actor-showdown/index.html) with 3B teams, mic recording playback, and confetti podium!'],
+        ['2026-12-16', '11:15', 'class-3b', 'unit5', '🏆 Lantern Floor Championship (3B) + Hallway Clue Check', 'Sync 3B Homework XP & run live Lantern Floor duels in season2/floor.html?class=3B, then check 3A ↔ 3B clues in portfolio-pack/smartboard.html?class=3B&beat=4.'],
+        ['2026-12-16', '12:45', 'class-4b', 'speaking', '🕵️ Anime Mystery Ch. 3–4 Role-Play & Suspect Elimination (4B)', 'Rehearse speaking lines for Show Day (portfolio-pack/smartboard.html?class=4B&beat=4) and narrow suspects down with 4A clues!'],
+        ['2026-12-16', '13:30', 'class-4b', 'unit5', '🏆 Lantern Floor Semi-Finals (4B)', 'Continue saved 4B Season Floor in season2/floor.html?class=4B!'],
+        ['2026-12-16', '14:15', 'class-4a', 'speaking', '🕵️ Anime Mystery Ch. 3–4 Role-Play & Suspect Elimination (4A)', 'Rehearse speaking lines for Show Day (portfolio-pack/smartboard.html?class=4A&beat=4) and narrow suspects down with 4B clues!'],
+        ['2026-12-16', '15:20', 'class-4a', 'unit5', '🏆 Lantern Floor Semi-Finals (4A)', 'Continue saved 4A Season Floor in season2/floor.html?class=4A!'],
+
+        /* Thursday 17 Dec 2026 (5 periods: 3A x1, 3B x2, 4A x2) */
+        ['2026-12-17', '09:45', 'class-3a', 'speaking', '🎭 Portfolio Show Rehearsal · Pharaoh Tuti Stage Lines (3A)', 'Practice 3A character lines & Author Star Chair (portfolio-pack/smartboard.html?class=3A) + Exit Sentence writing!'],
+        ['2026-12-17', '10:30', 'class-3b', 'speaking', '🕵️ Anime Mystery Ch. 3–4 Role-Play & Suspect Board (3B)', 'Rehearse Pharaoh Tuti Ch. 3–4 lines & eliminate suspects (portfolio-pack/smartboard.html?class=3B&beat=4).'],
+        ['2026-12-17', '11:15', 'class-3b', 'unit5', '🏆 Lantern Floor Semi-Finals (3B)', 'Continue saved 3B Season Floor territory battles in season2/floor.html?class=3B!'],
+        ['2026-12-17', '16:05', 'class-4a', 'speaking', '🎭 Portfolio Show Rehearsal · Alice in 2027 Stage Lines (4A)', 'Practice 4A stage lines, voice acting expression (voice-actor-showdown/index.html) & Exit Sentence!'],
+        ['2026-12-17', '16:55', 'class-4a', 'unit5', '🏆 Lantern Floor Finals & Weekly XP Celebration (4A)', 'Crown the 4A Lantern Floor Champion in season2/floor.html?class=4A!'],
+
+        /* Friday 18 Dec 2026 (6 periods: 3B x2, 3A x2, 4B x2) */
+        ['2026-12-18', '09:00', 'class-3b', 'speaking', '🎭 Portfolio Show Rehearsal · Pharaoh Tuti Stage Lines (3B)', 'Practice 3B character lines & Author Star Chair in portfolio-pack/smartboard.html?class=3B.'],
+        ['2026-12-18', '09:45', 'class-3b', 'unit5', '🏆 Lantern Floor Finals & Weekly XP Celebration (3B)', 'Crown the 3B Lantern Floor Champion in season2/floor.html?class=3B!'],
+        ['2026-12-18', '10:30', 'class-3a', 'speaking', '🎬 Voice Actor Showdown Round 2 & Story Rehearsal (3A)', 'Play fresh Voice Actor Showdown dubbing rounds (voice-actor-showdown/index.html) + Pharaoh Tuti rehearsal!'],
+        ['2026-12-18', '11:15', 'class-3a', 'unit5', '🏆 Lantern Floor Finals & Weekly XP Celebration (3A)', 'Crown the 3A Lantern Floor Champion in season2/floor.html?class=3A!'],
+        ['2026-12-18', '14:15', 'class-4b', 'speaking', '🎭 Portfolio Show Rehearsal · Alice in 2027 Stage Lines (4B)', 'Practice 4B character lines & Author Star Chair in portfolio-pack/smartboard.html?class=4B.'],
+        ['2026-12-18', '15:20', 'class-4b', 'unit5', '🏆 Lantern Floor Finals & Weekly XP Celebration (4B)', 'Crown the 4B Lantern Floor Champion in season2/floor.html?class=4B!'],
+        ['2026-12-14', '', '', 'task', 'Portfolio Week 1 (14–18 Dec): Hand out Folded A5 Anime Mystery Booklets (3A/3B Sun & Moon · 4A/4B Sun & Moon), run Smartboard Lessons, play Voice Actor Showdown, and sync 30+ Homework XP submissions in Lantern Floor!', '']
+      ];
+      list = list.filter(function (e) {
+        return !W14.some(function (r) { return e && e.date === r[0] && (e.time || '') === r[1] && (e.classId || '') === r[2]; });
+      });
+      W14.forEach(function (r, idx) {
+        list.push({ id: 'seed40a-' + idx, date: r[0], time: r[1], classId: r[2], type: r[3], title: r[4], note: r[5] });
+      });
+      saveEvents(list);
+      store().setCalendarFlag('seed40a');
+    } catch (e) { /* the calendar still works */ }
+  }
   function ensureSeeded() {
-    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once();
+    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce();
   }
   function lessonsOn(date, classId) {
     var wd = date.getDay(); if (wd < 1 || wd > 5) return [];
@@ -922,7 +977,7 @@
       '<div class="cal-top"><button class="cal-b g" onclick="CalendarView.step(-1)">◀</button><b style="font-size:1.15rem;min-width:170px;text-align:center;color:#3B2A1A;font-family:\'Fraunces\',Georgia,serif">' + label + '</b><button class="cal-b g" onclick="CalendarView.step(1)">▶</button>' +
       '<button class="cal-b g" onclick="CalendarView.today()">Today</button>' +
       '<button class="cal-b ' + (st.mode === 'month' ? 'on' : 'g') + '" onclick="CalendarView.mode(\'month\')">Month</button><button class="cal-b ' + (st.mode === 'week' ? 'on' : 'g') + '" onclick="CalendarView.mode(\'week\')">Week</button>' +
-      '<span style="flex:1"></span><a class="cal-b g" style="text-decoration:none" href="lesson-plans/Season2-MakeUp1-Guide.pdf" target="_blank" rel="noopener">📋 Make-Up 1</a><a class="cal-b g" style="text-decoration:none" href="lesson-plans/Season2-MakeUp2-Guide.pdf" target="_blank" rel="noopener">📋 Make-Up 2</a><a class="cal-b g" style="text-decoration:none" href="lesson-plans/Season2-MakeUp3-Guide.pdf" target="_blank" rel="noopener">📋 Make-Up 3</a><a class="cal-b g" style="text-decoration:none" href="lesson-plans/Mystery-Missing-Light-Ch1-Grade3.pdf" target="_blank" rel="noopener">🕵️ Mystery G3 PDF</a><a class="cal-b g" style="text-decoration:none" href="lesson-plans/Mystery-Missing-Light-Ch1-Grade4.pdf" target="_blank" rel="noopener">🕵️ Mystery G4 PDF</a><button class="cal-b ok" onclick="CalendarView.edit(\'\')">+ Add event</button></div>' +
+      '<span style="flex:1"></span><a class="cal-b g" style="text-decoration:none" href="portfolio-pack/smartboard.html?class=3A" target="_blank" rel="noopener">📺 Mystery Board</a><a class="cal-b g" style="text-decoration:none" href="portfolio-pack/index.html?book=g3&amp;ed=3A" target="_blank" rel="noopener">📖 G3 Booklet</a><a class="cal-b g" style="text-decoration:none" href="portfolio-pack/index.html?book=g4&amp;ed=4A" target="_blank" rel="noopener">📖 G4 Booklet</a><a class="cal-b g" style="text-decoration:none" href="voice-actor-showdown/index.html" target="_blank" rel="noopener">🎬 Voice Showdown</a><a class="cal-b g" style="text-decoration:none" href="season2/floor.html" target="_blank" rel="noopener">🏆 Lantern Floor</a><button class="cal-b ok" onclick="CalendarView.edit(\'\')">+ Add event</button></div>' +
       '<div class="cal-top" style="margin-top:0"><button class="cal-b ' + (st.cls === 'all' ? 'on' : 'g') + '" onclick="CalendarView.cls(\'all\')">All classes</button>' +
       cl.map(function (c) { return '<button class="cal-b ' + (st.cls === c.id ? 'on' : 'g') + '" onclick="CalendarView.cls(\'' + esc(c.id) + '\')">' + esc(shortName(c.id)) + '</button>'; }).join('') + '</div>' +
       '<div class="cal-legend">' + Object.keys(TYPES).filter(function (k) { return k !== 'alice' && k !== 'chuseok'; }).map(function (k) { return '<span><i style="background:' + TYPES[k][2] + '"></i>' + TYPES[k][1] + '</span>'; }).join('') + '</div>';
@@ -955,7 +1010,7 @@
       if (/^lesson-plans\//.test(u) && !/\.(pdf|docx|html)$/.test(u)) u += '.pdf';
       if (!/\.(html|pdf)/.test(u) && !/\/$/.test(u)) u += '/';
       if (!/\//.test(u) || seen[u]) continue; seen[u] = 1;
-      var lab = /Mystery-Booklet|Mystery-Missing-Light/i.test(u) ? (/\.pdf$/i.test(u) ? '🕵️ Mystery Booklet PDF' : '🕵️ Mystery Booklet HTML') : /^lesson-plans\//.test(u) ? '📋 Plan' : /exit-slip/i.test(u) ? '🖨️ Exit Slip' : /\.pdf$/.test(u) ? '🖨️ Print' : /^games\/arcade2d\//i.test(u) ? '🕹️ 2D Arcade' : /^build-the-bridge\//i.test(u) ? '🌉 Bridge 3D' : /^games\/[a-z0-9]+3d\//i.test(u) ? '🎮 3D Game' : /^game-maker\//.test(u) ? '🎮 Game' : /worksheet/i.test(u) ? '🖨️ Worksheet' : /print|poster|paper|note|cards|sheet/.test(u) ? '🖨️ Open' : '▶ Open lesson';
+      var lab = /^portfolio-pack\/smartboard\.html/i.test(u) ? '📺 Smartboard Lesson' : /^portfolio-pack\/index\.html/i.test(u) ? '📖 Print A5 Booklet' : /^voice-actor-showdown\//i.test(u) ? '🎬 Voice Showdown' : /Mystery-Booklet|Mystery-Missing-Light/i.test(u) ? (/\.pdf$/i.test(u) ? '🕵️ Mystery Booklet PDF' : '🕵️ Mystery Booklet HTML') : /^lesson-plans\//.test(u) ? '📋 Plan' : /exit-slip/i.test(u) ? '🖨️ Exit Slip' : /\.pdf$/.test(u) ? '🖨️ Print' : /^games\/arcade2d\//i.test(u) ? '🕹️ 2D Arcade' : /^build-the-bridge\//i.test(u) ? '🌉 Bridge 3D' : /^games\/[a-z0-9]+3d\//i.test(u) ? '🎮 3D Game' : /^game-maker\//.test(u) ? '🎮 Game' : /worksheet/i.test(u) ? '🖨️ Worksheet' : /print|poster|paper|note|cards|sheet/.test(u) ? '🖨️ Open' : '▶ Open lesson';
       out.push([lab, u]);
     }
     /* lessons named in words, not paths */
