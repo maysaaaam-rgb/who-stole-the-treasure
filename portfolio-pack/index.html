@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A5 Graphic Mystery Storybooks — Grade 3 Old Egypt &amp; Grade 4 Alice in 2027</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,600&family=Lora:ital,wght@0,500;1,500&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/portfolio.css?v=20261213anime3" />
+</head>
+<body data-book="g3" data-side="A">
+
+  <header class="reader-bar">
+    <div class="bar-left">
+      <div class="book-pill" role="group" aria-label="Select Grade Storybook">
+        <button type="button" class="active" data-book="g3">Grade 3 · Old Egypt</button>
+        <button type="button" data-book="g4">Grade 4 · Alice in 2027</button>
+      </div>
+
+      <div class="edition-pill" role="group" aria-label="Class A5 Twin Edition">
+        <button type="button" class="active" id="btn-ed-a" data-side="A">3A Sun</button>
+        <button type="button" id="btn-ed-b" data-side="B">3B Moon</button>
+      </div>
+    </div>
+
+    <nav class="spread-switch" id="spread-switch" aria-label="Book spreads"></nav>
+
+    <div class="bar-actions">
+      <a class="bar-btn" id="btn-smartboard" href="smartboard.html?class=3A&amp;beat=1" title="Open the 35-Minute Classroom Smartboard Companion Lesson">
+        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span>Smartboard Lesson</span>
+      </a>
+      <button type="button" class="bar-btn" id="btn-read" title="Read current spread out loud">
+        <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span id="read-label">Read Spread</span>
+      </button>
+      <button type="button" class="bar-btn" id="btn-print-spreads" title="Print all 6 spreads in reading order">
+        <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span id="print-spreads-label">Print 3A</span>
+      </button>
+      <button type="button" class="bar-btn" id="btn-print-saddle" title="Print 3 double-sided A4 sheets imposed to fold &amp; staple into a 12-page A5 booklet">
+        <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>Fold &amp; Staple A5</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div id="stage-spreads"></div>
+
+    <div class="desk-hint">
+      <button type="button" class="turn-btn" id="btn-prev">← Previous</button>
+      <span id="spread-caption">Pages 1–2 · Ch. 1</span>
+      <button type="button" class="turn-btn" id="btn-next">Next Spread →</button>
+    </div>
+  </main>
+
+  <div class="saddle-print-root" id="saddle-print-root" aria-hidden="true"></div>
+
+  <script src="js/portfolio-data.js?v=20261213anime3"></script>
+  <script src="js/portfolio-app.js?v=20261213anime3"></script>
+</body>
+</html>

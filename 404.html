@@ -153,7 +153,13 @@
       let targetUrl = null;
       let targetName = '';
 
-      if (pathname.includes('game-maker') || pathname.includes('gamemaker') || pathname.endsWith('/games') || pathname.endsWith('/games/') || pathname.includes('all-games')) {
+      if (pathname.includes('portfolio-pack') || pathname.endsWith('/portfolio') || pathname.endsWith('/portfolio/')) {
+        targetUrl = basePrefix + 'portfolio-pack/index.html';
+        targetName = '📚 40-Day Printable Portfolio Pack';
+      } else if (pathname.includes('study-home') || pathname.endsWith('/study') || pathname.endsWith('/homework-hub')) {
+        targetUrl = basePrefix + 'study-home/index.html';
+        targetName = '📱 Home Study Hub · 40-Day Mission';
+      } else if (pathname.includes('game-maker') || pathname.includes('gamemaker') || pathname.endsWith('/games') || pathname.endsWith('/games/') || pathname.includes('all-games')) {
         targetUrl = basePrefix + 'game-maker/index.html';
         targetName = '🎮 All Games & Game Maker';
       } else if (pathname.includes('treasure-planet') || pathname.includes('island/planet') || pathname.endsWith('/planet') || pathname.endsWith('/planet.html')) {
@@ -341,6 +347,12 @@
       } else if (pathname.includes('unit4-g3-angry-mountain') || pathname.includes('angry-mountain')) {
         targetUrl = basePrefix + 'unit4-g3-angry-mountain/index.html';
         targetName = '🌋 Unit 4 Lesson 3: The Angry Mountain (pp. 65–69)';
+      } else if (pathname.includes('portfolio-pack/smartboard') || pathname.includes('mystery-smartboard')) {
+        targetUrl = basePrefix + 'portfolio-pack/smartboard.html';
+        targetName = '🕵️ Season 2 Anime Mystery Smartboard Lesson (3A · 3B · 4A · 4B)';
+      } else if (pathname.includes('portfolio-pack') || pathname.includes('mystery-booklet')) {
+        targetUrl = basePrefix + 'portfolio-pack/index.html';
+        targetName = '📖 Folded A5 Anime Mystery Storybooks (Grade 3 & Grade 4)';
       } else if (pathname.includes('season2-storybook-theater') || pathname.includes('storybook-theater') || pathname.includes('golden-time-capsule')) {
         targetUrl = basePrefix + 'season2-storybook-theater/index.html';
         targetName = '📖 The Golden Time Capsule · Living Storybook Theater';

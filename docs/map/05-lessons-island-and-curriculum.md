@@ -25,9 +25,9 @@
 
 ---
 
-## 3. Registered `GAMES_DATA` Modules (142 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
+## 3. Registered `GAMES_DATA` Modules (144 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
 
-### Grade 3 Modules (94)
+### Grade 3 Modules (95)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
 | `pharaoh-living-book` | 👑 👑 The Pharaoh's Kingdom • 3D Living Pop-Up Book (Lessons 1–8) | `pharaoh-living-book.html` | — | ✅ Present | — |
@@ -124,8 +124,9 @@
 | `arcade2d-bridge-builder` | 🌉 🌉 Sky Bridge Builder (2D Arcade) | `games/arcade2d/bridge-builder.html` | — | ✅ Present | ✅ |
 | `arcade2d-clue-spinner` | 🔍 🔍 Detective Clue Spinner (2D Arcade) | `games/arcade2d/clue-spinner.html` | — | ✅ Present | ✅ |
 | `season2-storybook-theater` | 📖 📖 The Golden Time Capsule · Living Storybook Theater (Grade 3 Unit 5) | `season2-storybook-theater/index.html` | 🖨️ Yes | ✅ Present | ✅ |
+| `s2-g3-anime-mystery` | 🪲 🕵️ Pharaoh Tuti & the Runaway Scarab · Anime Mystery & Smartboard (3A / 3B) | `portfolio-pack/smartboard.html?class=3A` | 🖨️ Yes | ✅ Present | ✅ |
 
-### Grade 4 Modules (48)
+### Grade 4 Modules (49)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
 | `unit4-g4-team-players` | 🏀 🏀 Unit 4 · Team Players: Dream Team League Match Day 1 (Grade 4) | `unit4-g4-lessons/index.html` | 🖨️ Yes | ✅ Present | — |
@@ -176,6 +177,7 @@
 | `res-global-readings-3` | 📚 Global Readings 3: Student's Book | `javascript:openTextbookViewer(1, 'book-global-readings-3')` | — | ⚠️ Published Only | — |
 | `rev-g4-sound-detectives` | 🦊 🦊 Sound Detectives: Grade 4 Unit 5 Revision (Foley Sound Studio & Beethoven’s 9th) | `review-g4-sound-detectives/index.html` | 🖨️ Yes | ✅ Present | ✅ |
 | `courtside-to-curtain` | 🎭 🎭 Courtside to Curtain Call 3D: The Festival Adventure | `courtside-to-curtain/index.html` | 🖨️ Yes | ✅ Present | ✅ |
+| `s2-g4-anime-mystery` | 🪞 🪞 Alice in 2027: Mirror Portal Mystery · Anime Booklet & Smartboard (4A / 4B) | `portfolio-pack/smartboard.html?class=4A` | 🖨️ Yes | ✅ Present | ✅ |
 
 ### Shared / Multi-Grade Modules (0)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
