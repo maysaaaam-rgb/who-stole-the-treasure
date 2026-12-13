@@ -775,20 +775,41 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     picks: [], bestDuelScore: 0, bestStreak: 0, micSpoken: 0, sentAt: ''
   }, loadState());
   if (!st.masteredXpWords) st.masteredXpWords = {};
-  /* Anti-farming: every unique word pays +2 XP ONCE across all 13 categories! */
+  if (!st.knownWords) st.knownWords = {};
+  if (!st.spokenWords) st.spokenWords = {};
+  function calcFairXp(spoken, studied) {
+    var sp = Math.max(0, Number(spoken) || 0);
+    var wd = Math.max(0, Number(studied) || 0);
+    return (sp * 2) + Math.max(0, wd - sp);
+  }
+  function syncMyFairXp() {
+    var studiedCnt = Math.max(Object.keys(st.knownWords).length, Number(st.serverWordsStudied) || 0);
+    var spokenCnt = Math.max(Object.keys(st.spokenWords).length, Number(st.micSpoken) || 0);
+    st.micSpoken = spokenCnt;
+    st.trainingXp = calcFairXp(spokenCnt, studiedCnt);
+    return st.trainingXp;
+  }
+  // Auto-normalize any old cached phone XP to exact (2 * spoken + 1 * clicked) formula
+  if (Object.keys(st.knownWords).length > 0 || Object.keys(st.spokenWords).length > 0 || Number(st.micSpoken) > 0) {
+    syncMyFairXp();
+  }
+  /* Anti-farming: every unique word pays +1 XP on click, upgraded to +2 XP when spoken! */
   function awardWordMasteryXp(word, viaMic) {
     var slug = wordSlug(word);
     if (!slug) return 0;
     st.knownWords[slug] = true;
+    var prevTier = st.masteredXpWords[slug] === 2 ? 2 : (st.masteredXpWords[slug] ? 1 : 0);
     if (viaMic) st.spokenWords[slug] = true;
-    if (st.masteredXpWords[slug]) {
-      saveLocal();
-      return 0;
+    var nextTier = viaMic ? 2 : Math.max(prevTier, 1);
+    var delta = Math.max(0, nextTier - prevTier);
+    st.masteredXpWords[slug] = nextTier;
+    syncMyFairXp();
+    saveLocal();
+    paintHud();
+    if (delta > 0) {
+      floatXp((viaMic ? '🎤 Speaking +' : '⭐ +') + delta + ' XP!');
     }
-    st.masteredXpWords[slug] = true;
-    var earn = viaMic ? 2 : 1;
-    awardTrainingXp(earn, (viaMic ? '🎤 Speaking +' : '⭐ +') + earn + ' XP!');
-    return earn;
+    return delta;
   }
   function displayName(fn, li) {
     var f = String(fn != null ? fn : st.firstName || '').trim();
@@ -889,10 +910,17 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     if (profile.avatarDataUrl) st.avatarDataUrl = profile.avatarDataUrl;
     st.syncedProfile = true;
     if (progress) {
-      st.trainingXp = Math.max(st.trainingXp, Number(progress.trainingXp) || 0);
       st.bestDuelScore = Math.max(st.bestDuelScore, Number(progress.bestDuelScore) || 0);
       st.bestStreak = Math.max(st.bestStreak, Number(progress.bestStreak) || 0);
       st.micSpoken = Math.max(st.micSpoken, Number(progress.spokenCount) || 0);
+      if (progress.wordsStudied) {
+        st.serverWordsStudied = Math.max(Number(st.serverWordsStudied) || 0, Number(progress.wordsStudied) || 0);
+      }
+      if (Object.keys(st.knownWords).length > 0 || st.serverWordsStudied > 0 || st.micSpoken > 0) {
+        syncMyFairXp();
+      } else {
+        st.trainingXp = Math.max(st.trainingXp, Number(progress.trainingXp) || 0);
+      }
       if (progress.warmUpDone) st.warmDone = true;
       if (Array.isArray(progress.picks) && progress.picks.length && !st.picks.length) {
         st.picks = progress.picks.filter(function (id) { return !!catById(id); }).slice(0, 3);
@@ -1678,19 +1706,16 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     stopMic();
     if (duelRight > st.bestDuelScore) st.bestDuelScore = duelRight;
     if (st.bestDuelScore < 1) st.bestDuelScore = Math.max(1, duelRight);
-    /* Fast Finish Speed Bonus: finishing all 10 cards early in the 30s Duel earns +1 XP per 3s left (max +10 XP), only paying extra when beating your record! */
-    var speedEarned = 0;
     if (duelTimed && duelRight >= duelDeck.length && duelLeft > 0) {
       var secLeft = Math.round(duelLeft);
       if (secLeft > (st.fastestSecLeft || 0)) st.fastestSecLeft = secLeft;
       var targetBonus = Math.min(10, Math.max(1, Math.ceil(duelLeft / 3)));
-      var prevBonus = Number(st.bestSpeedBonus) || 0;
-      if (targetBonus > prevBonus) {
-        speedEarned = targetBonus - prevBonus;
+      if (targetBonus > (Number(st.bestSpeedBonus) || 0)) {
         st.bestSpeedBonus = targetBonus;
-        awardTrainingXp(speedEarned, '⚡ Fast Finish! +' + speedEarned + ' Speed XP!');
+        floatXp('⚡ Fast Finish! ' + secLeft + 's left!');
       }
     }
+    syncMyFairXp();
     saveLocal();
     sfx.fanfare(); burst(75);
     $('duelLiveBox').style.display = 'none';
@@ -1780,31 +1805,29 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   }
 
   function fairHwScore(p) {
-    var xp = Number(p.trainingXp) || 0;
-    var spoken = Number(p.spokenCount) || 0;
-    var duel = Number(p.bestDuelScore) || 0;
-    var streak = Number(p.bestStreak) || 0;
-    return xp + (spoken * 4) + (duel * 5) + streak;
+    return Number(p.trainingXp) || 0;
   }
 
   function renderLeaderboard(list, isLive) {
     $('lbClsLbl').textContent = IS_MOD ? (modFilter === 'ALL' ? 'All Classes (Moderator)' : (modFilter + ' (Moderator)')) : st.cls;
     var nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     $('lbSubLbl').textContent = IS_MOD
-      ? ('Live Teacher Monitor · Speaking-First Fair Score · Refreshed ' + nowStr)
+      ? ('Live Teacher Monitor · 🎤 +2 XP spoken · ⭐ +1 XP clicked · Refreshed ' + nowStr)
       : (isLive
-        ? ('Class ' + st.cls + ' · Speaking out loud earns the biggest boost!')
-        : ('Class ' + st.cls + ' Homework Board · Speak into the mic to climb #1!'));
+        ? ('Class ' + st.cls + ' · 🎤 +2 XP per spoken word · ⭐ +1 XP per clicked word!')
+        : ('Class ' + st.cls + ' Homework Board · Speak into the mic for +2 XP per word!'));
     paintHud();
     if (!list.length) {
       $('podiumRow').innerHTML = '';
-      $('lbList').innerHTML = '<div class="lb-row"><div class="lb-info"><div class="lb-n">' + (IS_MOD ? ('📭 No submissions yet for ' + esc(modFilter === 'ALL' ? 'any class' : 'Class ' + modFilter) + '.') : ('🌟 Be the first on Class ' + esc(st.cls) + '\'s Homework Board!')) + '</div><div class="lb-sub">' + (IS_MOD ? 'Tap Refresh after pupils submit their homework.' : 'Speak words &amp; finish fast to earn Homework points!') + '</div></div></div>';
+      $('lbList').innerHTML = '<div class="lb-row"><div class="lb-info"><div class="lb-n">' + (IS_MOD ? ('📭 No submissions yet for ' + esc(modFilter === 'ALL' ? 'any class' : 'Class ' + modFilter) + '.') : ('🌟 Be the first on Class ' + esc(st.cls) + '\'s Homework Board!')) + '</div><div class="lb-sub">' + (IS_MOD ? 'Tap Refresh after pupils submit their homework.' : 'Speak words &amp; finish fast to earn Homework XP!') + '</div></div></div>';
       return;
     }
     list = list.slice().sort(function (a, b) {
       var diff = fairHwScore(b) - fairHwScore(a);
       if (diff !== 0) return diff;
-      return (Number(b.spokenCount) || 0) - (Number(a.spokenCount) || 0);
+      var sDiff = (Number(b.spokenCount) || 0) - (Number(a.spokenCount) || 0);
+      if (sDiff !== 0) return sDiff;
+      return (Number(b.bestDuelScore) || 0) - (Number(a.bestDuelScore) || 0);
     });
     var pOrder = [1, 0, 2];
     var crowns = ['👑 #1', '🥈 #2', '🥉 #3'];
@@ -1818,7 +1841,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
         '<div class="pod-crown">' + crowns[idx] + '</div>' +
         '<div class="pod-av"><img src="' + esc(av) + '" alt=""></div>' +
         '<div class="pod-name">' + esc(p.firstName) + (IS_MOD ? clsBadge : (p.isMe ? ' (You)' : '')) + '</div>' +
-        '<div class="pod-score">⭐ ' + fairHwScore(p) + ' pts' + (sp > 0 ? (' · 🎤 ' + sp) : '') + '</div>' +
+        '<div class="pod-score">⭐ ' + fairHwScore(p) + ' XP' + (sp > 0 ? (' · 🎤 ' + sp) : '') + '</div>' +
       '</div>';
     }).join('');
 
@@ -1828,7 +1851,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       var clsBadge = (IS_MOD && modFilter === 'ALL' && p.cls) ? ('<span class="mod-cls-pill">' + esc(p.cls) + '</span>') : '';
       var sp = Number(p.spokenCount) || 0;
       var subDetails = IS_MOD
-        ? ('<div class="lb-sub">🎤 ' + sp + ' spoken · ⭐ ' + (Number(p.trainingXp) || 0) + ' XP · ⚔️ Duel ' + (Number(p.bestDuelScore) || 0) + ' · 🔥 Streak ' + (Number(p.bestStreak) || 0) + '</div>')
+        ? ('<div class="lb-sub">🎤 ' + sp + ' spoken · ⚔️ Duel ' + (Number(p.bestDuelScore) || 0) + ' · 🔥 Streak ' + (Number(p.bestStreak) || 0) + '</div>')
         : ('<div class="lb-sub">🎤 ' + sp + ' spoken · ⚔️ Duel ' + (Number(p.bestDuelScore) || 0) + '</div>');
       return '<div class="lb-row' + (isMe ? ' me' : '') + '">' +
         '<div class="lb-rank">#' + (i + 1) + '</div>' +
@@ -1837,7 +1860,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
           '<div class="lb-n">' + esc(p.firstName) + clsBadge + (isMe ? ' ⭐ (You!)' : '') + '</div>' +
           subDetails +
         '</div>' +
-        '<div class="lb-pts"><b>⭐ ' + fairHwScore(p) + ' pts</b></div>' +
+        '<div class="lb-pts"><b>⭐ ' + fairHwScore(p) + ' XP</b></div>' +
       '</div>';
     }).join('');
   }
@@ -1889,6 +1912,8 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     var box = $('syncStatusBox'), btn = $('sendSheetBtn');
     st.firstName = cleanRealFirstName(st.firstName);
     if (!isValidRealFirstName(st.firstName) || !st.lastInitial) return;
+    syncMyFairXp();
+    var studiedCount = Math.max(Object.keys(st.knownWords).length, Number(st.serverWordsStudied) || 0, st.micSpoken);
     var c1 = catById(st.picks[0]), c2 = catById(st.picks[1]), c3 = catById(st.picks[2]);
     var payload = {
       action: 'submit',
@@ -1903,7 +1928,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       bestStreak: st.bestStreak,
       spokenCount: st.micSpoken,
       trainingXp: st.trainingXp,
-      wordsStudied: Object.keys(st.knownWords).length,
+      wordsStudied: studiedCount,
       c1Id: c1 ? c1.id : '', c1Name: c1 ? c1.name : '',
       c2Id: c2 ? c2.id : '', c2Name: c2 ? c2.name : '',
       c3Id: c3 ? c3.id : '', c3Name: c3 ? c3.name : ''
