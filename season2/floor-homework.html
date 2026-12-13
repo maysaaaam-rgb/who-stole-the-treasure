@@ -786,8 +786,9 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       return 0;
     }
     st.masteredXpWords[slug] = true;
-    awardTrainingXp(2, (viaMic ? '🎤 ' : '⭐ ') + '+2 XP!');
-    return 2;
+    var earn = viaMic ? 2 : 1;
+    awardTrainingXp(earn, (viaMic ? '🎤 Speaking +' : '⭐ +') + earn + ' XP!');
+    return earn;
   }
   function displayName(fn, li) {
     var f = String(fn != null ? fn : st.firstName || '').trim();
