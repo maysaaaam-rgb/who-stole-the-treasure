@@ -419,7 +419,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     <div id="title">🏮 Lantern Floor</div>
     <button class="btn ghost" id="musicBtn" type="button" title="Toggle Adaptive Music">🎵</button>
     <button class="btn ghost" id="ue5Btn" type="button" title="Toggle 3D Cinema FX">🎬 FX</button>
-    <button class="btn ghost" id="full" type="button" title="Full screen">⛶</button>
+    <button class="btn ghost" id="full" type="button" title="Full screen (F)">⛶</button>
     <button class="btn ghost" id="mute" type="button" title="Sound on/off">🔊</button>
   </div>
   <div id="status"></div>
@@ -465,60 +465,95 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     return l.filter(function (s) { return s && !s.archived; }).map(function (s, i) { return { id: s.id, name: hostWin.EAAPupilName ? hostWin.EAAPupilName(s) : (s.firstName || s.name || 'Pupil'), img: pictureOf(s) || DEMO_AVATARS[i % DEMO_AVATARS.length] }; });
   }
 
-  /* ============================================================ sound */
-  var AC = null, master = null, muted = false;
-  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .8; master.connect(AC.destination); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
-  function tone(f, t0, dur, vol, type) { var a = ac(); if (!a || muted) return; [0, 4].forEach(function (det, k) { var o = a.createOscillator(), g = a.createGain(); o.type = k ? 'triangle' : (type || 'sine'); o.frequency.value = f; o.detune.value = det; g.gain.setValueAtTime(.0001, a.currentTime + t0); g.gain.exponentialRampToValueAtTime(vol * (k ? .35 : 1), a.currentTime + t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + t0 + dur); o.connect(g); g.connect(master); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + .05); }); }
-  function chord(fs, dur, vol, gap) { fs.forEach(function (f, i) { tone(f, i * (gap || 0), dur, vol || .12); }); }
-  function noise(dur, freq, vol) { var a = ac(); if (!a || muted) return; var b = a.createBuffer(1, a.sampleRate * dur, a.sampleRate), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = vol; s.buffer = b; s.connect(f); f.connect(g); g.connect(master); s.start(); }
+  /* ============================================================ Studio MP3 Sound Engine (Zero Oscillators / Zero Computer Beeps!) */
+  var muted = false;
+  var SFX_POOL = {};
+  var SFX_URLS = [
+    '../assets/store/sounds/box_tap.mp3',
+    '../assets/store/sounds/not_enough.mp3',
+    '../assets/store/sounds/box_open_epic.mp3',
+    '../games/board3d/sfx/correct.mp3',
+    '../games/board3d/sfx/wrong.mp3',
+    '../games/board3d/sfx/whoosh.mp3',
+    '../games/board3d/sfx/win.mp3',
+    '../games/board3d/sfx/star.mp3',
+    '../games/board3d/sfx/pop.mp3',
+    '../games/board3d/sfx/crowd.mp3',
+    '../games/race3d/sfx/countdown.mp3',
+    '../games/race3d/sfx/go.mp3'
+  ];
+  function getSfxSlot(url) {
+    var pool = SFX_POOL[url];
+    if (!pool) {
+      pool = [];
+      for (var i = 0; i < 4; i++) {
+        try {
+          var a = new Audio(url);
+          a.preload = 'auto';
+          pool.push(a);
+        } catch (e) {}
+      }
+      SFX_POOL[url] = pool;
+    }
+    for (var j = 0; j < pool.length; j++) {
+      if (pool[j].paused || pool[j].ended) return pool[j];
+    }
+    return pool[0] || null;
+  }
+  function playSfx(url, vol, rate) {
+    if (muted || !url) return;
+    var a = getSfxSlot(url);
+    if (!a) return;
+    try {
+      a.currentTime = 0;
+      a.volume = Math.max(0, Math.min(1, vol == null ? 0.8 : vol));
+      a.playbackRate = rate || 1.0;
+      a.play().catch(function () {});
+    } catch (e) {}
+  }
+  var audioUnlocked = false;
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    SFX_URLS.forEach(function (u) { getSfxSlot(u); });
+  }
   var sfx = {
-    right: function () { chord([523.25, 659.25, 783.99, 1046.5], .5, .11, .045); },
-    pass: function () { chord([246.94, 220], .55, .08, .13); },
-    shield: function () { chord([659.25, 880, 1318.51], .55, .10, .04); },
-    tick: function () { chord([987.77, 1318.51], .12, .055); },
-    tap: function () { chord([392, 523.25], .3, .07, .04); },
-    spin: function () { tone(659.25 + Math.random() * 300, 0, .12, .055); },
+    right: function () { playSfx('../games/board3d/sfx/correct.mp3', 0.86, 1.0); },
+    pass: function () { playSfx('../games/board3d/sfx/wrong.mp3', 0.72, 1.0); },
+    shield: function () { playSfx('../games/board3d/sfx/star.mp3', 0.86, 1.05); },
+    tick: function () { playSfx('../assets/store/sounds/box_tap.mp3', 0.32, 1.08); },
+    tap: function () { playSfx('../assets/store/sounds/box_tap.mp3', 0.62, 1.0); },
+    pop: function () { playSfx('../games/board3d/sfx/pop.mp3', 0.34, 1.0); },
+    spin: function () { playSfx('../games/board3d/sfx/pop.mp3', 0.42, 1.0); },
     randStep: function (i, tot) {
       var p = i / Math.max(1, tot);
-      var freq = 340 + p * 540;
-      tone(freq, 0, .11, .065, 'triangle');
-      tone(freq * 1.5, .01, .09, .035, 'sine');
-      if (tot - i <= 5) tone(98, 0, .16, .11, 'sine');
+      playSfx('../games/board3d/sfx/pop.mp3', 0.42 + p * 0.16, 0.94 + p * 0.28);
     },
     radarPing: function (k) {
-      var notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
-      var f = notes[k % notes.length];
-      chord([f, f * 1.25], .24, .06, .02);
+      playSfx('../games/board3d/sfx/pop.mp3', 0.36, 0.98 + (k % 6) * 0.05);
     },
-    handoff: function () { chord([587.33, 880, 1174.66], .22, .075, .025); },
-    buzzer: function () {
-      chord([196, 233.08, 293.66], .75, .14, 0);
-      setTimeout(function () { chord([174.61, 207.65, 261.63], .85, .13, 0); }, 180);
-    },
-    whoosh: function () { noise(.5, 900, .15); },
+    handoff: function () { playSfx('../games/board3d/sfx/whoosh.mp3', 0.56, 1.12); },
+    buzzer: function () { playSfx('../assets/store/sounds/not_enough.mp3', 0.84, 0.96); },
+    whoosh: function () { playSfx('../games/board3d/sfx/whoosh.mp3', 0.78, 1.0); },
     bassDrop: function () {
-      var a = ac(); if (!a || muted) return;
-      var o = a.createOscillator(), g = a.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(145, a.currentTime);
-      o.frequency.exponentialRampToValueAtTime(42, a.currentTime + 0.55);
-      g.gain.setValueAtTime(0.28, a.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.65);
-      o.connect(g); g.connect(master); o.start(); o.stop(a.currentTime + 0.68);
-      chord([392, 587.33, 783.99], .65, .09, .02);
+      playSfx('../games/board3d/sfx/whoosh.mp3', 0.82, 0.92);
+      playSfx('../games/board3d/sfx/star.mp3', 0.68, 0.95);
     },
-    cardFlip: function () { noise(.14, 1600, .09); tone(587.33, 0, .09, .035, 'triangle'); },
-    powerup: function () { chord([523.25, 659.25, 783.99, 1046.5, 1318.51], .7, .10, .055); },
-    cheer: function () {
-      var a = ac(); if (!a || muted) return;
-      for (var k = 0; k < 4; k++) {
-        (function (delay) {
-          setTimeout(function () { noise(.42, 1100 + delay * 2, .08); }, delay);
-        })(k * 130);
-      }
+    cardFlip: function () { playSfx('../assets/store/sounds/box_tap.mp3', 0.38, 1.06); },
+    powerup: function () { playSfx('../games/board3d/sfx/star.mp3', 0.88, 1.0); },
+    captureStep: function (i) {
+      playSfx('../games/board3d/sfx/correct.mp3', 0.62, Math.min(1.25, 0.98 + (i || 0) * 0.05));
     },
-    lose: function () { chord([392, 329.63, 261.63], .9, .1, .16); },
-    fanfare: function () { chord([523.25, 659.25, 783.99, 1046.5], 1.4, .12, .13); setTimeout(function () { chord([783.99, 987.77, 1174.66, 1567.98], 2, .1, .02); }, 650); },
-    count: function (n) { chord(n ? [659.25, 987.77] : [1046.5, 1318.51, 1567.98], .4, .1); }
+    cheer: function () { playSfx('../games/board3d/sfx/crowd.mp3', 0.68, 1.0); },
+    lose: function () { playSfx('../assets/store/sounds/not_enough.mp3', 0.68, 1.0); },
+    fanfare: function () {
+      playSfx('../assets/store/sounds/box_open_epic.mp3', 0.84, 1.0);
+      playSfx('../games/board3d/sfx/win.mp3', 0.76, 1.0);
+    },
+    count: function (n) {
+      if (n) playSfx('../games/race3d/sfx/countdown.mp3', 0.76, 1.0);
+      else playSfx('../games/race3d/sfx/go.mp3', 0.88, 1.0);
+    }
   };
   var STUDIO_CACHE = {};
   function wordSlug(w) {
@@ -538,31 +573,65 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     if (!Array.isArray(words)) return;
     words.forEach(function (x) { if (x && x.w) getClip('audio/words/' + wordSlug(x.w) + '.mp3'); });
   }
+  function pickNaturalEnVoice() {
+    if (!window.speechSynthesis || typeof window.speechSynthesis.getVoices !== 'function') return null;
+    var vs = window.speechSynthesis.getVoices() || [];
+    if (!vs.length) return null;
+    var prefs = ['Google US English', 'Natural', 'Aria', 'Jenny', 'Samantha'];
+    for (var p = 0; p < prefs.length; p++) {
+      var hit = vs.filter(function (v) {
+        return v && /en[-_]?US/i.test(v.lang || '') && String(v.name || '').indexOf(prefs[p]) >= 0;
+      })[0];
+      if (hit) return hit;
+    }
+    return vs.filter(function (v) { return v && /en[-_]?US/i.test(v.lang || ''); })[0]
+      || vs.filter(function (v) { return v && /^en/i.test(v.lang || ''); })[0]
+      || null;
+  }
+  function speakNaturalFallback(text) {
+    if (muted || !text || !window.speechSynthesis) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(String(text));
+      u.lang = 'en-US';
+      u.rate = 0.88;
+      u.pitch = 1.05;
+      var v = pickNaturalEnVoice();
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
   function stopVoices() {
     try { if (curAnn) { curAnn.pause(); curAnn.currentTime = 0; curAnn = null; } } catch (e) {}
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
   }
-  function playStudio(url, vol) {
+  function playStudio(url, vol, fallbackText) {
     if (muted || !url) return;
     var au = getClip(url);
-    if (!au) return;
+    if (!au) { if (fallbackText) speakNaturalFallback(fallbackText); return; }
     stopVoices();
     try {
       curAnn = au;
       au.currentTime = 0;
       au.volume = vol || 0.94;
-      au.play().catch(function () {});
-    } catch (e) {}
+      var pr = au.play();
+      if (pr && typeof pr.catch === 'function') {
+        pr.catch(function () { if (fallbackText) speakNaturalFallback(fallbackText); });
+      }
+    } catch (e) {
+      if (fallbackText) speakNaturalFallback(fallbackText);
+    }
   }
   function sayWord(w) {
     if (!w) return;
-    playStudio('audio/words/' + wordSlug(w) + '.mp3', 0.96);
+    playStudio('audio/words/' + wordSlug(w) + '.mp3', 0.96, w);
   }
   function sayCat(catId) {
     if (!catId) return;
     playStudio('audio/cats/' + catId + '.mp3', 0.94);
   }
 
-  /* ============================================================ Neural Studio Voice Announcer + Adaptive 3-Stage Soundtrack */
+  /* ============================================================ Neural Studio Voice Announcer + Studio MP3 Adaptive Soundtrack */
   var ANN_CLIPS = {};
   var ANN_NAMES = ['welcome', 'challenger', 'duel', 'panic', 'captured', 'streak', 'powerup', 'champion'];
   ANN_NAMES.forEach(function (k) {
@@ -586,36 +655,43 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     } catch (e) {}
   }
 
-  var musicOn = true, bgmMode = 'off', bgmTimer = 0, bgmStep = 0;
-  var MAP_NOTES = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 440.00];
-  var DUEL_BASS = [130.81, 130.81, 146.83, 164.81, 130.81, 130.81, 196.00, 164.81];
+  var musicOn = true, bgmMode = 'off';
+  var BGM_TRACKS = {
+    map: (function () { try { var a = new Audio('../games/board3d/sfx/music.mp3'); a.loop = true; a.preload = 'auto'; return a; } catch (e) { return null; } })(),
+    duel: (function () { try { var a = new Audio('../games/race3d/sfx/music.mp3'); a.loop = true; a.preload = 'auto'; return a; } catch (e) { return null; } })()
+  };
+  function stopAllBgm() {
+    Object.keys(BGM_TRACKS).forEach(function (k) {
+      var a = BGM_TRACKS[k];
+      if (a) { try { a.pause(); } catch (e) {} }
+    });
+  }
   function setMusicMode(m) {
-    if (bgmMode === m) return;
+    if (bgmMode === m && m !== 'off') {
+      if (!musicOn || muted) stopAllBgm();
+      return;
+    }
     bgmMode = m;
-    clearTimeout(bgmTimer); bgmTimer = 0;
-    if (!musicOn || muted || bgmMode === 'off') return;
-    (function loop() {
-      if (!musicOn || muted || bgmMode === 'off') return;
-      if (bgmMode === 'map') {
-        tone(MAP_NOTES[bgmStep % MAP_NOTES.length], 0, .65, .022, 'sine');
-        if (bgmStep % 4 === 0) tone(MAP_NOTES[bgmStep % MAP_NOTES.length] * 2, .08, .45, .012, 'triangle');
-        bgmStep++;
-        bgmTimer = setTimeout(loop, 720);
-      } else if (bgmMode === 'duel') {
-        var bf = DUEL_BASS[bgmStep % DUEL_BASS.length];
-        tone(bf, 0, .24, .048, 'triangle');
-        if (bgmStep % 2 === 1) noise(.045, 2200, .025);
-        bgmStep++;
-        bgmTimer = setTimeout(loop, 390);
-      } else if (bgmMode === 'panic') {
-        // Urgent racing double-heartbeat pulse for <5.0s!
-        tone(76, 0, .14, .11, 'sine');
-        tone(94, .11, .12, .08, 'sine');
-        tone(659.25 + (bgmStep % 2) * 120, 0, .08, .03, 'triangle');
-        bgmStep++;
-        bgmTimer = setTimeout(loop, 270);
+    if (!musicOn || muted || bgmMode === 'off') {
+      stopAllBgm();
+      return;
+    }
+    var targetKey = bgmMode === 'map' ? 'map' : 'duel';
+    Object.keys(BGM_TRACKS).forEach(function (k) {
+      var a = BGM_TRACKS[k];
+      if (!a) return;
+      if (k !== targetKey) {
+        try { a.pause(); a.currentTime = 0; } catch (e) {}
       }
-    })();
+    });
+    var active = BGM_TRACKS[targetKey];
+    if (active) {
+      try {
+        active.volume = bgmMode === 'panic' ? 0.28 : (bgmMode === 'duel' ? 0.22 : 0.16);
+        active.playbackRate = bgmMode === 'panic' ? 1.12 : 1.0;
+        if (active.paused) active.play().catch(function () {});
+      } catch (e) {}
+    }
   }
 
   var puBannerTimer = 0;
@@ -894,7 +970,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       var leaderTxt = (bestIdx >= 0 && bestN >= 2) ? ' · 👑 Leader: <b>' + esc(st.owners[bestIdx].name) + '</b> (' + bestN + ' sq)' : '';
       bar.innerHTML = '<div class="resume-info">🏆 <b>Saved Season Floor</b> · ' + alCount + ' pupils left' + leaderTxt + '</div><div class="resume-acts"><button class="btn teal mini-btn" id="resumeBtn" type="button">▶ Resume Season Floor</button><button class="btn ghost mini-btn" id="resetSaveBtn" type="button" title="Clear saved tournament">🗑️ Reset</button></div>';
       bar.style.display = 'flex';
-      $('resumeBtn').onclick = function () { ac(); resumeSaved(st); };
+      $('resumeBtn').onclick = function () { unlockAudio(); resumeSaved(st); };
       $('resetSaveBtn').onclick = function () { if (confirm('Clear saved Season Floor for ' + (cls.name || 'this class') + '?')) { clearState(cls.id); renderResumeBanner(); } };
     }
     function drawClass() {
@@ -1101,7 +1177,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
         [].forEach.call($('clockChips').children, function (x) { x.classList.toggle('on', +x.dataset.s === 30); });
       }
     };
-    $('go').onclick = function () { ac(); start(); };
+    $('go').onclick = function () { unlockAudio(); start(); };
     drawClass();
   }
 
@@ -1252,7 +1328,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     saveState();
     show('vFloor'); status('Tap a pupil to challenge, or press 🎲 Random challenger.'); sfx.whoosh();
     setMusicMode('map'); announce('welcome');
-    tiles.forEach(function (t, i) { t.el.style.opacity = 0; setTimeout(function () { t.el.style.transition = 'opacity .4s'; t.el.style.opacity = 1; if (i % 3 === 0) tone(523.25 + (i % 8) * 60, 0, .3, .04); }, 60 * i); });
+    tiles.forEach(function (t, i) { t.el.style.opacity = 0; setTimeout(function () { t.el.style.transition = 'opacity .4s'; t.el.style.opacity = 1; if (i % 3 === 0) sfx.pop(); }, 60 * i); });
   }
   function tileCounts() {
     var map = new Map(), best = 1, leader = null, heroTile = new Map(), ownedIdx = new Map();
@@ -1332,11 +1408,11 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   }
   function repaintAll() { fixNeighbourColorCollisions(); var tc = tileCounts(); tiles.forEach(function (t, i) { paintTile(t, tc, i); }); }
   function layout() {
-    var g = $('grid'), availW = Math.min(W - 148, 1660), availH = H - (W < 700 ? 162 : 186);
+    var g = $('grid'), availW = Math.min(W - 148, 2240), availH = H - (W < 700 ? 162 : 186);
     var tileH = Math.floor(Math.min(availH / rows, availW / cols));
-    tileH = Math.max(64, Math.min(tileH, 218));
+    tileH = Math.max(64, Math.min(tileH, 300));
     var tileW = Math.floor(Math.min(availW / cols, tileH * 1.24));
-    tileW = Math.max(tileH, Math.min(tileW, 268));
+    tileW = Math.max(tileH, Math.min(tileW, 360));
     g.style.gridTemplateColumns = 'repeat(' + cols + ',' + tileW + 'px)';
     g.style.gridAutoRows = tileH + 'px';
   }
@@ -1391,12 +1467,12 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     $('rand').style.display = 'none'; $('pickFor').style.display = ''; $('cancel').style.display = ''; sfx.tap();
   }
   function onTile(e) {
-    var el = e.target.closest('.tile'); if (!el || el.classList.contains('arena-plinth')) return; var t = tiles[+el.dataset.i]; if (!t) return; ac();
+    var el = e.target.closest('.tile'); if (!el || el.classList.contains('arena-plinth')) return; var t = tiles[+el.dataset.i]; if (!t) return; unlockAudio();
     if (phase === 'idle') return setChallenger(t.owner);
     if (phase === 'pickDef') { if (t.owner === chal) return; if (neighboursOf(chal).indexOf(t.owner) < 0) { sfx.pass(); return; } return beginVs(t.owner); }
   }
   $('rand').onclick = function () {
-    if (phase !== 'idle') return; ac(); phase = 'spinning';
+    if (phase !== 'idle') return; unlockAudio(); phase = 'spinning';
     $('floorBar').classList.add('busy');
     var pool = alive().filter(function (o) { return neighboursOf(o).length; }); if (!pool.length) return finish();
     var pick = pool[Math.floor(Math.random() * pool.length)], n = 0, steps = 18 + Math.floor(Math.random() * 5), lastO = null;
@@ -1534,7 +1610,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     }).join('   ');
     var hp = $('hintPill');
     if (hp) { hp.textContent = '💡 ' + masked; hp.classList.add('on'); }
-    tone(880, 0, .25, .06, 'triangle');
+    sfx.tap();
   }
   function startDuel() {
     var deck = shuffle(def.cat.words);
@@ -1680,7 +1756,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     if ($('undoFloorBtn')) $('undoFloorBtn').style.display = 'none';
     clearMarks(); repaintAll(); saveState();
     status('↩️ Last duel undone! Ready for a fresh challenge.');
-    tone(440, 0, .18, .08, 'triangle');
+    sfx.tap();
   }
   if ($('undoFloorBtn')) $('undoFloorBtn').onclick = undoLastFloorDuel;
 
@@ -1706,7 +1782,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     if (peekOn && D.cur) $('teacherPeek').textContent = '👁️ ' + D.cur.w;
     paintSides();
     if ($('undoDuelBtn')) $('undoDuelBtn').disabled = D.undoStack.length === 0;
-    tone(440, 0, .16, .08, 'triangle');
+    sfx.tap();
   }
   function right() {
     if (!D || D.lock || D.ended || D.paused) return; pushDuelUndo(); D.lock = true; D.coachUntil = 0; $('coachBadge').classList.remove('on'); hideHint();
@@ -1773,7 +1849,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
         t.owner = win;
         repaintAll();
         t.el.classList.remove('conquer-wave'); void t.el.offsetWidth; t.el.classList.add('conquer-wave');
-        tone(523.25 + i * 92, 0, .42, .09, 'triangle');
+        sfx.captureStep(i);
       }, 380 + i * 210);
     });
     setTimeout(function () {
@@ -1888,7 +1964,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   $('musicBtn').onclick = function () {
     musicOn = !musicOn;
     this.textContent = musicOn ? '🎵' : '🎵✕';
-    if (!musicOn) { clearTimeout(bgmTimer); bgmTimer = 0; }
+    if (!musicOn) { stopAllBgm(); }
     else if (!muted) { var cur = bgmMode; bgmMode = 'off'; setMusicMode(cur === 'off' ? 'map' : cur); }
   };
   $('ue5Btn').onclick = function () {
@@ -1903,8 +1979,53 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       }
     }
   };
-  $('full').onclick = function () { var d = document, el = d.documentElement; try { var pe = window.parent !== window && window.parent.document.getElementById('eaa-ceremony'); if (pe) { el = pe; d = window.parent.document; } } catch (e) {} if (d.fullscreenElement) d.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(function () {}); };
+  function toggleFullscreen() {
+    var d = document, el = d.documentElement;
+    var inIframe = false;
+    try { inIframe = window.parent && window.parent !== window; } catch (e) { inIframe = true; }
+    var fsEl = d.fullscreenElement || d.webkitFullscreenElement;
+    if (fsEl) {
+      if (d.exitFullscreen) d.exitFullscreen().catch(function () {});
+      else if (d.webkitExitFullscreen) d.webkitExitFullscreen();
+      return;
+    }
+    var req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) {
+      try {
+        var pr = req.call(el);
+        if (pr && typeof pr.catch === 'function') {
+          pr.catch(function () {
+            if (inIframe) try { window.parent.postMessage({ type: 'eaa:request-fullscreen', action: 'toggle' }, '*'); } catch (e) {}
+          });
+        }
+        return;
+      } catch (e) {}
+    }
+    if (inIframe) {
+      try { window.parent.postMessage({ type: 'eaa:request-fullscreen', action: 'toggle' }, '*'); } catch (e) {}
+    }
+  }
+  function onFullscreenChange() {
+    var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    var fb = $('full');
+    if (fb) {
+      fb.textContent = isFs ? '🗗' : '⛶';
+      fb.title = isFs ? 'Exit Full screen (F)' : 'Full screen (F)';
+    }
+    resize();
+    setTimeout(resize, 120);
+  }
+  $('full').onclick = toggleFullscreen;
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', onFullscreenChange);
   addEventListener('keydown', function (e) {
+    var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+    var isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+    if (!isTyping && (e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      toggleFullscreen();
+      return;
+    }
     if (e.key === 'Escape') {
       if (view === 'vDuel' && D && !D.ended) { e.preventDefault(); togglePause(); return; }
       return $('close').click();

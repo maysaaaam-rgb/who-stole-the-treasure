@@ -31,43 +31,21 @@
   document.addEventListener('fullscreenchange', onBoardFsChange);
   document.addEventListener('webkitfullscreenchange', onBoardFsChange);
 
-  /* ---------------- rich procedural board-game audio layer ---------------- */
+  /* ---------------- studio board-game SFX layer ---------------- */
   function playBoardSfx(kind) {
-    var a = K.audio ? K.audio() : null;
-    if (!a || K.CAPTURE || K.muted) return;
-    var now = a.currentTime;
-    try {
-      if (kind === 'hop') {
-        var o = a.createOscillator(), g = a.createGain();
-        o.type = 'sine'; o.frequency.setValueAtTime(310, now); o.frequency.exponentialRampToValueAtTime(520, now + 0.09);
-        g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-        o.connect(g); g.connect(a.destination); o.start(now); o.stop(now + 0.12);
-      } else if (kind === 'die') {
-        [380, 470, 560].forEach(function (f, i) {
-          var o2 = a.createOscillator(), g2 = a.createGain();
-          o2.type = 'triangle'; o2.frequency.value = f;
-          g2.gain.setValueAtTime(0.11, now + i * 0.06);
-          g2.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.09);
-          o2.connect(g2); g2.connect(a.destination); o2.start(now + i * 0.06); o2.stop(now + i * 0.06 + 0.10);
-        });
-      } else if (kind === 'ladder') {
-        [523.25, 587.33, 659.25, 783.99, 1046.5].forEach(function (f, i) {
-          var o3 = a.createOscillator(), g3 = a.createGain();
-          o3.type = 'triangle'; o3.frequency.value = f;
-          g3.gain.setValueAtTime(0.10, now + i * 0.09);
-          g3.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.22);
-          o3.connect(g3); g3.connect(a.destination); o3.start(now + i * 0.09); o3.stop(now + i * 0.09 + 0.24);
-        });
-      } else if (kind === 'chest') {
-        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) {
-          var o4 = a.createOscillator(), g4 = a.createGain();
-          o4.type = 'triangle'; o4.frequency.value = f;
-          g4.gain.setValueAtTime(0.11, now + i * 0.06);
-          g4.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.45);
-          o4.connect(g4); g4.connect(a.destination); o4.start(now + i * 0.06); o4.stop(now + i * 0.06 + 0.48);
-        });
-      }
-    } catch (e) {}
+    if (K.CAPTURE || K.muted || !K.sfx) return;
+    var map = {
+      hop: ['step', 0.8],
+      die: ['dice', 0.9],
+      ladder: ['ladder', 0.9],
+      slide: ['slide', 0.9],
+      star: ['star', 0.9],
+      pop: ['pop', 0.85],
+      chest: ['star', 1.0],
+      win: ['win', 1.0]
+    };
+    var hit = map[kind];
+    if (hit) K.sfx(hit[0], hit[1]);
   }
 
   var nTeams = clamp(+K.Q.get('teams') || 4, 2, 4), MAX_ROUNDS = clamp(+K.Q.get('rounds') || 8, 1, 12);

@@ -10,39 +10,19 @@
   K.init({ fov: 36, fogNear: IN_WORLD ? 90 : 45, fogFar: IN_WORLD ? 260 : 120 });
   var scene = K.scene;
 
-  /* ---------------- rich procedural track audio layer ---------------- */
+  /* ---------------- studio track SFX layer ---------------- */
   function playRaceSfx(kind) {
-    var a = K.audio ? K.audio() : null;
-    if (!a || K.CAPTURE || K.muted) return;
-    var now = a.currentTime;
-    try {
-      if (kind === 'turbo') {
-        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
-          var o = a.createOscillator(), g = a.createGain();
-          o.type = 'triangle'; o.frequency.setValueAtTime(f, now + i * 0.04);
-          o.frequency.exponentialRampToValueAtTime(f * 1.12, now + i * 0.04 + 0.16);
-          g.gain.setValueAtTime(0.09, now + i * 0.04);
-          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.04 + 0.24);
-          o.connect(g); g.connect(a.destination);
-          o.start(now + i * 0.04); o.stop(now + i * 0.04 + 0.26);
-        });
-      } else if (kind === 'stride') {
-        var o2 = a.createOscillator(), g2 = a.createGain();
-        o2.type = 'sine'; o2.frequency.setValueAtTime(115, now); o2.frequency.exponentialRampToValueAtTime(52, now + 0.06);
-        g2.gain.setValueAtTime(0.14, now); g2.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-        o2.connect(g2); g2.connect(a.destination);
-        o2.start(now); o2.stop(now + 0.08);
-      } else if (kind === 'tape') {
-        [587.33, 739.99, 880, 1174.66].forEach(function (f, i) {
-          var o3 = a.createOscillator(), g3 = a.createGain();
-          o3.type = 'triangle'; o3.frequency.value = f;
-          g3.gain.setValueAtTime(0.10, now + i * 0.05);
-          g3.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.45);
-          o3.connect(g3); g3.connect(a.destination);
-          o3.start(now + i * 0.05); o3.stop(now + i * 0.05 + 0.47);
-        });
-      }
-    } catch (e) {}
+    if (K.CAPTURE || K.muted || !K.sfx) return;
+    var map = {
+      turbo: ['whoosh', 0.9],
+      stride: ['step', 0.75],
+      tape: ['win', 0.95],
+      countdown: ['countdown', 0.9],
+      go: ['go', 0.95],
+      stumble: ['stumble', 0.9]
+    };
+    var hit = map[kind];
+    if (hit) K.sfx(hit[0], hit[1]);
   }
 
   var nTeams = clamp(+K.Q.get('teams') || 4, 2, 4);

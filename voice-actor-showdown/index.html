@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800;9..144,900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261214studio">
+  <link rel="stylesheet" href="css/style.css?v=20261214studio2">
 </head>
 <body>
   <canvas id="confettiCanvas" aria-hidden="true"></canvas>
@@ -31,8 +31,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
         <span id="stageFxLbl">Stage FX On</span>
       </button>
-      <button type="button" class="icon-pill" id="fsBtn" title="Fullscreen Smartboard" aria-label="Fullscreen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      <button type="button" class="fs-pill" id="fsBtn" title="Fullscreen Smartboard (F)" aria-label="Toggle Fullscreen Smartboard" aria-pressed="false">
+        <span class="fs-glyph" aria-hidden="true">⛶</span>
+        <span id="fsBtnLbl">Fullscreen</span>
       </button>
     </div>
   </header>
@@ -387,7 +388,7 @@
     </aside>
   </div>
 
-  <script src="js/clips-data.js?v=20261214studio"></script>
-  <script src="js/app.js?v=20261214studio"></script>
+  <script src="js/clips-data.js?v=20261214studio2"></script>
+  <script src="js/app.js?v=20261214studio2"></script>
 </body>
 </html>

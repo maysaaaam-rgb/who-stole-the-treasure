@@ -822,11 +822,13 @@
   };
 
   /* =========================================================================
-   * 6. TACTILE AUDIO ENGINE (Howler + Polyphonic Web Audio + Separate Music Mute)
+   * 6. TACTILE AUDIO ENGINE (Howler + Studio MP3 Audio Pool + Separate Music Mute)
    * ========================================================================= */
   var _ac = null;
-  var _musicTimer = null;
   var _howls = {};
+  var _sfxPool = {};
+  var _musicAudio = null;
+  var STUDIO_SFX_BASE = '../../assets/store/sounds/';
 
   function getAC() {
     if (root.K3 && root.K3.CAPTURE) return null;
@@ -835,6 +837,40 @@
     }
     if (_ac && _ac.state === 'suspended') { try { _ac.resume(); } catch (e) {} }
     return _ac;
+  }
+
+  function playStudioMp3(fileName, vol) {
+    if (E3D.sfxMuted || (root.K3 && root.K3.CAPTURE)) return;
+    try {
+      var src = STUDIO_SFX_BASE + fileName;
+      var pool = _sfxPool[fileName];
+      if (!pool) {
+        pool = [];
+        for (var i = 0; i < 4; i++) {
+          var el = new Audio(src);
+          el.preload = 'auto';
+          pool.push(el);
+        }
+        _sfxPool[fileName] = pool;
+      }
+      var chosen = null;
+      for (var j = 0; j < pool.length; j++) {
+        if (pool[j].paused || pool[j].ended) { chosen = pool[j]; break; }
+      }
+      if (!chosen) chosen = pool[0];
+      chosen.currentTime = 0;
+      chosen.volume = Math.max(0, Math.min(1, vol != null ? vol : 0.75));
+      var p = chosen.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+
+  function playK3OrStudio(k3Name, fallbackFile, vol) {
+    if (E3D.sfxMuted || (root.K3 && root.K3.CAPTURE)) return;
+    if (root.K3 && typeof root.K3.sfx === 'function' && k3Name) {
+      try { root.K3.sfx(k3Name, vol); return; } catch (e) {}
+    }
+    playStudioMp3(fallbackFile, vol);
   }
 
   E3D.Audio = {
@@ -849,9 +885,14 @@
     setMusicMuted: function (muted) {
       E3D.musicMuted = !!muted;
       if (_howls.music) _howls.music.mute(E3D.musicMuted);
-      if (E3D.musicMuted && _musicTimer) {
-        clearInterval(_musicTimer);
-        _musicTimer = null;
+      if (_musicAudio) {
+        _musicAudio.muted = E3D.musicMuted;
+        if (E3D.musicMuted) {
+          try { _musicAudio.pause(); } catch (e) {}
+        } else {
+          var p = _musicAudio.play();
+          if (p && p.catch) p.catch(function () {});
+        }
       } else if (!E3D.musicMuted) {
         this.startIslandMarimbaLoop();
       }
@@ -863,101 +904,40 @@
       if (Howler) Howler.mute(E3D.sfxMuted && E3D.musicMuted);
     },
 
-    // Warm breathing tropical marimba phrases + gentle ocean surf wave wash (never repetitive!)
+    // Studio island background music loop (zero oscillator synthesis)
     startIslandMarimbaLoop: function () {
-      if (E3D.musicMuted || _musicTimer || (root.K3 && root.K3.CAPTURE)) return;
-      // 24-step sunny phrase with generous breathing rests (0 = rest)
-      var phrase = [
-        523.25, 659.25, 783.99, 0,  880.00, 783.99, 0,      0,
-        587.33, 783.99, 987.77, 0,  783.99, 659.25, 523.25, 0,
-        0,      659.25, 0,      783.99, 659.25, 0,  0,      0
-      ];
-      var step = 0;
-      _musicTimer = setInterval(function () {
-        if (E3D.musicMuted) return;
-        var a = getAC();
-        if (!a || a.state !== 'running') return;
-        var idx = step % phrase.length;
-        var f = phrase[idx];
-        // Soft ocean wave surf swell every 12 steps (~5.8s)
-        if (idx === 0 || idx === 12) {
-          var wLen = Math.floor(a.sampleRate * 2.2), wBuf = a.createBuffer(1, wLen, a.sampleRate), ch = wBuf.getChannelData(0);
-          for (var i = 0; i < wLen; i++) ch[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * (i / wLen));
-          var ws = a.createBufferSource(), lp = a.createBiquadFilter(), wg = a.createGain();
-          lp.type = 'lowpass'; lp.frequency.value = 440;
-          wg.gain.value = 0.032;
-          ws.buffer = wBuf; ws.connect(lp); lp.connect(wg); wg.connect(a.destination);
-          ws.start(a.currentTime);
+      if (E3D.musicMuted || (root.K3 && root.K3.CAPTURE)) return;
+      if (_howls.music) {
+        try { if (!_howls.music.playing()) _howls.music.play(); } catch (e) {}
+        return;
+      }
+      try {
+        if (!_musicAudio) {
+          _musicAudio = new Audio(STUDIO_SFX_BASE + 'shop_music.mp3');
+          _musicAudio.loop = true;
+          _musicAudio.volume = 0.22;
         }
-        step++;
-        if (!f) return;
-        var t0 = a.currentTime;
-        var o1 = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain();
-        o1.type = 'sine'; o2.type = 'triangle';
-        o1.frequency.setValueAtTime(f, t0);
-        o2.frequency.setValueAtTime(f * 2, t0);
-        g.gain.setValueAtTime(0.0001, t0);
-        g.gain.linearRampToValueAtTime(0.026, t0 + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.42);
-        o1.connect(g); o2.connect(g); g.connect(a.destination);
-        o1.start(t0); o2.start(t0);
-        o1.stop(t0 + 0.45); o2.stop(t0 + 0.45);
-      }, 480);
+        _musicAudio.muted = E3D.musicMuted;
+        if (_musicAudio.paused) {
+          var p = _musicAudio.play();
+          if (p && p.catch) p.catch(function () {});
+        }
+      } catch (e) {}
     },
 
-    cannonWhistle: function (durSec) {
-      if (E3D.sfxMuted) return;
-      var a = getAC(); if (!a) return;
-      var t = a.currentTime, d = Math.min(1.6, Math.max(0.5, durSec || 1.1));
-      var o1 = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain();
-      o1.type = 'sine'; o2.type = 'triangle';
-      o1.frequency.setValueAtTime(840, t); o1.frequency.exponentialRampToValueAtTime(340, t + d);
-      o2.frequency.setValueAtTime(1680, t); o2.frequency.exponentialRampToValueAtTime(680, t + d);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.055, t + 0.08);
-      g.gain.exponentialRampToValueAtTime(0.0006, t + d);
-      o1.connect(g); o2.connect(g); g.connect(a.destination);
-      o1.start(t); o2.start(t); o1.stop(t + d + 0.02); o2.stop(t + d + 0.02);
+    cannonWhistle: function () {
+      playK3OrStudio('whoosh', 'box_tap.mp3', 0.45);
     },
 
     shipSinkGlug: function () {
-      if (E3D.sfxMuted) return;
-      var a = getAC(); if (!a) return;
-      [0, 0.14, 0.29, 0.45].forEach(function (off, i) {
-        var t = a.currentTime + off;
-        var o1 = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain();
-        o1.type = 'sine'; o2.type = 'triangle';
-        var f0 = 210 + i * 35;
-        o1.frequency.setValueAtTime(f0, t); o1.frequency.exponentialRampToValueAtTime(f0 * 1.65, t + 0.11);
-        o2.frequency.setValueAtTime(f0 * 1.5, t); o2.frequency.exponentialRampToValueAtTime(f0 * 2.2, t + 0.11);
-        g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-        o1.connect(g); o2.connect(g); g.connect(a.destination);
-        o1.start(t); o2.start(t); o1.stop(t + 0.13); o2.stop(t + 0.13);
-      });
+      playK3OrStudio('splash', 'not_enough.mp3', 0.65);
     },
 
-    // Rich multi-layered gameplay SFX (zero harsh raw square/sawtooth beeps per AGENTS.md §1.3)
+    // Rich studio gameplay SFX (zero oscillator beeps)
     cannonFire: function (power01) {
-      if (E3D.sfxMuted) return;
-      var a = getAC(); if (!a) return;
-      var t = a.currentTime, p = 0.7 + 0.3 * (power01 || 0.8);
-      // 1) Deep sub-bass chest thump
-      var sub = a.createOscillator(), sg = a.createGain();
-      sub.type = 'sine';
-      sub.frequency.setValueAtTime(125 * p, t);
-      sub.frequency.exponentialRampToValueAtTime(34, t + 0.48);
-      sg.gain.setValueAtTime(0.52 * p, t);
-      sg.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
-      sub.connect(sg); sg.connect(a.destination);
-      sub.start(t); sub.stop(t + 0.54);
-      // 2) Warm low-pass filtered cannon blast burst
-      var len = Math.floor(a.sampleRate * 0.55), buf = a.createBuffer(1, len, a.sampleRate), ch = buf.getChannelData(0);
-      for (var i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
-      var ns = a.createBufferSource(), lp = a.createBiquadFilter(), ng = a.createGain();
-      lp.type = 'lowpass'; lp.frequency.setValueAtTime(620, t); lp.frequency.exponentialRampToValueAtTime(140, t + 0.5);
-      ng.gain.setValueAtTime(0.46 * p, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.54);
-      ns.buffer = buf; ns.connect(lp); lp.connect(ng); ng.connect(a.destination);
-      ns.start(t);
+      if (E3D.sfxMuted || (root.K3 && root.K3.CAPTURE)) return;
+      var p = 0.7 + 0.3 * (power01 || 0.8);
+      playK3OrStudio('boom', 'box_open_epic.mp3', Math.min(1, 0.78 * p));
     },
 
     woodCrunch: function (intensity) {
@@ -979,50 +959,39 @@
     },
 
     tntBoom: function () {
-      if (E3D.sfxMuted) return;
-      var a = getAC(); if (!a) return;
-      var t = a.currentTime;
-      var o1 = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain();
-      o1.type = 'sine'; o2.type = 'triangle';
-      o1.frequency.setValueAtTime(140, t); o1.frequency.exponentialRampToValueAtTime(28, t + 0.78);
-      o2.frequency.setValueAtTime(210, t); o2.frequency.exponentialRampToValueAtTime(42, t + 0.65);
-      g.gain.setValueAtTime(0.58, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.82);
-      o1.connect(g); o2.connect(g); g.connect(a.destination);
-      o1.start(t); o2.start(t); o1.stop(t + 0.85); o2.stop(t + 0.85);
-
-      var len = Math.floor(a.sampleRate * 0.85), buf = a.createBuffer(1, len, a.sampleRate), ch = buf.getChannelData(0);
-      for (var i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.5);
-      var ns = a.createBufferSource(), lp = a.createBiquadFilter(), ng = a.createGain();
-      lp.type = 'lowpass'; lp.frequency.setValueAtTime(920, t); lp.frequency.exponentialRampToValueAtTime(110, t + 0.8);
-      ng.gain.setValueAtTime(0.55, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.84);
-      ns.buffer = buf; ns.connect(lp); lp.connect(ng); ng.connect(a.destination);
-      ns.start(t);
+      playK3OrStudio('boom', 'box_open_epic.mp3', 0.92);
     },
 
     ratchetTick: function (pitch01) {
-      if (E3D.sfxMuted) return;
-      var a = getAC(); if (!a) return;
-      var t = a.currentTime, f = 320 + (pitch01 || 0.5) * 280;
-      var o1 = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain();
-      o1.type = 'triangle'; o2.type = 'sine';
-      o1.frequency.setValueAtTime(f, t); o2.frequency.setValueAtTime(f * 1.5, t);
-      g.gain.setValueAtTime(0.065, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.042);
-      o1.connect(g); o2.connect(g); g.connect(a.destination);
-      o1.start(t); o2.start(t); o1.stop(t + 0.045); o2.stop(t + 0.045);
+      playK3OrStudio('pop', 'box_tap.mp3', 0.35 + (pitch01 || 0.5) * 0.15);
     },
 
     buoyBoing: function () {
-      if (E3D.sfxMuted) return;
-      var a = getAC(); if (!a) return;
-      var t = a.currentTime;
-      // Warm rubbery harmonic boing + gentle 2-tone soft-fail clue (246.94Hz -> 220Hz per AGENTS.md §1.3)
-      var o1 = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain();
-      o1.type = 'sine'; o2.type = 'triangle';
-      o1.frequency.setValueAtTime(195, t); o1.frequency.exponentialRampToValueAtTime(410, t + 0.14); o1.frequency.exponentialRampToValueAtTime(220, t + 0.36);
-      o2.frequency.setValueAtTime(246.94, t + 0.05); o2.frequency.exponentialRampToValueAtTime(220.0, t + 0.38);
-      g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.40);
-      o1.connect(g); o2.connect(g); g.connect(a.destination);
-      o1.start(t); o2.start(t); o1.stop(t + 0.42); o2.stop(t + 0.42);
+      playK3OrStudio('wrong', 'not_enough.mp3', 0.65);
+    },
+
+    playCorrect: function () {
+      playK3OrStudio('correct', 'coin_give.mp3', 0.85);
+    },
+
+    playWrong: function () {
+      playK3OrStudio('wrong', 'not_enough.mp3', 0.75);
+    },
+
+    playTick: function () {
+      playK3OrStudio('pop', 'box_tap.mp3', 0.45);
+    },
+
+    playPop: function () {
+      playK3OrStudio('pop', 'box_tap.mp3', 0.75);
+    },
+
+    playImpact: function () {
+      playK3OrStudio('boom', 'box_open_epic.mp3', 0.85);
+    },
+
+    playFanfare: function () {
+      playK3OrStudio('win', 'box_open_epic.mp3', 0.95);
     },
 
     waterSplash: function () {

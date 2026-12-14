@@ -27,33 +27,18 @@
   document.addEventListener('fullscreenchange', onBombFsChange);
   document.addEventListener('webkitfullscreenchange', onBombFsChange);
 
-  /* ---------------- rich procedural game-show audio layer ---------------- */
+  /* ---------------- studio game-show SFX layer ---------------- */
   function playBombSfx(kind) {
-    var a = K.audio ? K.audio() : null;
-    if (!a || K.CAPTURE || K.muted) return;
-    var now = a.currentTime;
-    try {
-      if (kind === 'pop') {
-        var o = a.createOscillator(), g = a.createGain();
-        o.type = 'sine'; o.frequency.setValueAtTime(240, now); o.frequency.exponentialRampToValueAtTime(680, now + 0.08);
-        g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-        o.connect(g); g.connect(a.destination); o.start(now); o.stop(now + 0.12);
-      } else if (kind === 'bonus') {
-        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
-          var o2 = a.createOscillator(), g2 = a.createGain();
-          o2.type = 'triangle'; o2.frequency.value = f;
-          g2.gain.setValueAtTime(0.10, now + i * 0.05);
-          g2.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.35);
-          o2.connect(g2); g2.connect(a.destination); o2.start(now + i * 0.05); o2.stop(now + i * 0.05 + 0.37);
-        });
-      } else if (kind === 'boom') {
-        // Silly cartoon boing-boom (deep bass thump + warm descending slide — never harsh)
-        var ob = a.createOscillator(), gb = a.createGain();
-        ob.type = 'sine'; ob.frequency.setValueAtTime(160, now); ob.frequency.exponentialRampToValueAtTime(38, now + 0.32);
-        gb.gain.setValueAtTime(0.32, now); gb.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-        ob.connect(gb); gb.connect(a.destination); ob.start(now); ob.stop(now + 0.36);
-      }
-    } catch (e) {}
+    if (K.CAPTURE || K.muted || !K.sfx) return;
+    var map = {
+      pop: ['pop', 0.9],
+      bonus: ['correct', 0.95],
+      boom: ['boom', 0.95],
+      fuse: ['fuse', 0.85],
+      wrong: ['wrong', 0.9]
+    };
+    var hit = map[kind];
+    if (hit) K.sfx(hit[0], hit[1]);
   }
 
   var nTeams = clamp(+K.Q.get('teams') || 4, 2, 4);
