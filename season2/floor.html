@@ -18,7 +18,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0B2233;color:var(--cr
 #colosseum-glows{position:fixed;inset:0;pointer-events:none;z-index:1}
 .cl-lamp{position:absolute;width:clamp(90px,9vw,160px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,220,120,.58) 0%,rgba(255,165,50,.22) 45%,transparent 74%);mix-blend-mode:screen;animation:lampBreath 3.2s ease-in-out infinite alternate}
 @keyframes lampBreath{0%{opacity:.55;transform:translate(-50%,-50%) scale(.92)}100%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}}
-#stage::before{content:"";position:absolute;inset:-2.5%;background:url(art/bg_lantern_colosseum.webp) center/cover no-repeat;opacity:1;pointer-events:none;animation:arenaBreath 24s ease-in-out infinite alternate;filter:saturate(1.06) contrast(1.03)}
+#stage::before{content:"";position:absolute;inset:-2.5%;background:url(art/bg_lantern_colosseum.webp) center/cover no-repeat;opacity:1;pointer-events:none;animation:arenaBreath 24s ease-in-out infinite alternate;filter:saturate(1.06) contrast(1.03);transition:background-image .35s ease}
+#stage[data-view="vFloor"]::before{background-image:url(art/bg_studio_floor.webp)}
+#stage[data-view="vDuel"]::before{background-image:url(art/bg_studio_duel.webp)}
+#stage[data-view="vChamp"]::before{background-image:url(art/bg_studio_podium.webp)}
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 56%,rgba(255,215,120,.04) 0%,rgba(14,10,22,.28) 72%,rgba(10,8,18,.52) 100%);z-index:1}
 @keyframes arenaBreath{0%{transform:scale(1.00) translate3d(0,0,0)}100%{transform:scale(1.04) translate3d(0,-8px,0)}}
 #ue5-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;pointer-events:none;z-index:0}
@@ -54,7 +57,8 @@ h1.big{font:800 clamp(38px,4.2vw,84px)/1.05 var(--serif);margin:0;color:#FFF6DA;
 
 /* setup */
 #vSetup .centre{padding:68px 20px 16px}
-.card{background:linear-gradient(180deg,#FFFDF6 0%,#F8EAD0 100%);color:var(--ink);border:5px solid #D9A13B;border-bottom:10px solid #8C5B14;border-radius:28px;padding:20px 26px;width:min(1040px,100%);box-shadow:0 30px 80px -15px rgba(0,0,0,.78),inset 0 3px 0 rgba(255,255,255,.9);text-align:left;max-height:calc(100vh - 86px);overflow:auto}
+.card{background:linear-gradient(180deg,#FFFDF6 0%,#F8EAD0 100%);color:var(--ink);border:5px solid #D9A13B;border-bottom:10px solid #8C5B14;border-radius:28px;padding:18px 24px 12px;width:min(1040px,100%);box-shadow:0 30px 80px -15px rgba(0,0,0,.78),inset 0 3px 0 rgba(255,255,255,.9);text-align:left;max-height:calc(100dvh - 82px);overflow:auto}
+.setup-cta-sticky{position:sticky;bottom:-12px;z-index:8;display:flex;justify-content:flex-end;margin-top:10px;margin-bottom:0;padding:10px 0 4px;background:linear-gradient(180deg,rgba(248,234,208,0) 0%,#F8EAD0 34%)}
 .card h2{font:800 clamp(24px,2vw,36px) var(--serif);margin:0 0 2px}
 .lbl{font:800 15px var(--sans);color:#7A5A2E;margin-top:6px}
 .setup-split{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start}
@@ -353,7 +357,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     </div>
     <div class="lbl">Who is here today? (tap name = absent · dropdown = chosen category)</div><div class="row" id="kids"></div>
     <div class="lbl">13 Categories (7 Book Units + 6 From Pupils' Questionnaire!)</div><div class="cats" id="cats"></div>
-    <div class="row" style="justify-content:flex-end;margin-top:12px;margin-bottom:0"><button class="btn main" id="go" type="button">🏮 Light up New Floor</button></div>
+    <div class="setup-cta-sticky"><button class="btn main" id="go" type="button">🏮 Light up New Floor</button></div>
   </div></div></section>
 
   <section class="view" id="vFloor">
@@ -362,6 +366,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       <button class="btn main" id="rand" type="button">🎲 Random challenger</button>
       <button class="btn ghost" id="pickFor" type="button" style="display:none">🎲 Pick a neighbour</button>
       <button class="btn ghost" id="cancel" type="button" style="display:none">↶ Back</button>
+      <button class="btn ghost" id="undoFloorBtn" type="button" style="display:none" title="Reverse the last territory conquest">↩️ Undo Duel</button>
       <button class="btn ghost" id="endEarly" type="button">🏁 Finish</button>
     </div>
   </section>
@@ -374,6 +379,8 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     <div id="catTag"><span></span></div>
     <div id="sentFrame"></div>
     <div id="duelTools">
+      <button class="btn ghost mini-btn" id="hearWordBtn" type="button" title="Hear English Word (S)">🔊 Word</button>
+      <button class="btn ghost mini-btn" id="undoDuelBtn" type="button" title="Undo Last Tap (Z)" disabled>↩️ Undo</button>
       <button class="btn ghost mini-btn" id="pauseBtn" type="button" title="Pause Duel">⏸️ Pause</button>
       <button class="btn ghost mini-btn" id="peekBtn" type="button" title="Discreet Teacher Answer Peek (T)">👁️ Peek</button>
     </div>
@@ -384,7 +391,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     </div>
     <div class="dside r" id="dR"></div>
     <div id="count3"></div>
-    <div id="keys">Space = ✅ Right · H = 💡 Hint · C = 📣 Coach · P = ⏭️ Pass · T = 👁️ Peek</div>
+    <div id="keys">Space = ✅ Right · H = 💡 Hint · C = 📣 Coach · P = ⏭️ Pass · Z = ↩️ Undo · S = 🔊 Word · T = 👁️ Peek</div>
     <div id="dBar"><button class="btn teal" id="right" type="button">✅ RIGHT!</button><button class="btn main hint-btn" id="hintBtn" type="button">💡 Hint</button><button class="btn ghost coach-btn" id="coachBtn" type="button" title="Ask a Coach! Freezes clock for 5s (C)">📣 Coach</button><button class="btn coral" id="pass" type="button">⏭️ PASS (-3s)</button></div>
     <div id="teacherPeek"></div>
   </section>
@@ -785,7 +792,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   /* ============================================================ state & Season Save/Resume */
   var view = 'vSetup', cls = null, grade = 3, cats = [], kids = [], absent = {}, clockSec = 20, speakMode = 'words', peekOn = false;
   var owners = [], tiles = [], cols = 0, rows = 0, phase = 'idle', chal = null, def = null, outOrder = [];
-  function show(v) { view = v; ['vSetup', 'vFloor', 'vVs', 'vDuel', 'vRes', 'vChamp'].forEach(function (id) { $(id).classList.toggle('on', id === v); }); if (v === 'vFloor') layout(); else { $('terrCallout').classList.remove('on'); clearTimeout(terrCalloutTimer); } if (v !== 'vDuel') { $('pauseOverlay').classList.remove('on'); $('teacherPeek').classList.remove('on'); $('puBanner').classList.remove('on'); clearTimeout(puBannerTimer); } }
+  function show(v) { view = v; if ($('stage')) $('stage').dataset.view = v; ['vSetup', 'vFloor', 'vVs', 'vDuel', 'vRes', 'vChamp'].forEach(function (id) { $(id).classList.toggle('on', id === v); }); if (v === 'vFloor') layout(); else { $('terrCallout').classList.remove('on'); clearTimeout(terrCalloutTimer); } if (v !== 'vDuel') { $('pauseOverlay').classList.remove('on'); $('teacherPeek').classList.remove('on'); $('puBanner').classList.remove('on'); clearTimeout(puBannerTimer); } }
   function status(t) { $('status').textContent = t || ''; }
   function saveKey(cid) { return 'eaa_floor_state_v2_' + (cid || 'demo'); }
   function saveState() {
@@ -1640,8 +1647,62 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     shakeStage(); sfx.buzzer();
     setTimeout(function () { endDuel(winI, true); }, 680);
   }
+  var lastFloorSnap = null;
+  function saveFloorUndoSnap() {
+    lastFloorSnap = {
+      owners: owners.map(function (o) {
+        return { alive: !!o.alive, streak: o.streak || 0, catId: o.cat ? o.cat.id : '', puId: o.powerup ? o.powerup.id : '', bonusXP: o.bonusXP || 0 };
+      }),
+      tileOwners: tiles.map(function (t) { return owners.indexOf(t.owner); }),
+      outOrder: outOrder.map(function (o) { return owners.indexOf(o); })
+    };
+  }
+  function undoLastFloorDuel() {
+    if (!lastFloorSnap || phase === 'conquering') return;
+    lastFloorSnap.owners.forEach(function (s, i) {
+      if (!owners[i]) return;
+      owners[i].alive = s.alive;
+      owners[i].streak = s.streak;
+      owners[i].bonusXP = s.bonusXP;
+      owners[i].cat = cats.filter(function (c) { return c.id === s.catId; })[0] || owners[i].cat;
+      owners[i].powerup = s.puId ? (POWERUPS.filter(function (p) { return p.id === s.puId; })[0] || null) : null;
+    });
+    lastFloorSnap.tileOwners.forEach(function (oi, i) { if (tiles[i] && owners[oi]) tiles[i].owner = owners[oi]; });
+    outOrder = lastFloorSnap.outOrder.map(function (oi) { return owners[oi]; }).filter(Boolean);
+    lastFloorSnap = null;
+    if ($('undoFloorBtn')) $('undoFloorBtn').style.display = 'none';
+    clearMarks(); repaintAll(); saveState();
+    status('↩️ Last duel undone! Ready for a fresh challenge.');
+    tone(440, 0, .18, .08, 'triangle');
+  }
+  if ($('undoFloorBtn')) $('undoFloorBtn').onclick = undoLastFloorDuel;
+
+  function pushDuelUndo() {
+    if (!D) return;
+    if (!D.undoStack) D.undoStack = [];
+    D.undoStack.push({ who: D.who, k: D.k, cur: D.cur, t: D.t.slice(), shields: D.shields.slice() });
+    if (D.undoStack.length > 10) D.undoStack.shift();
+    if ($('undoDuelBtn')) $('undoDuelBtn').disabled = false;
+  }
+  function undoDuelAction() {
+    if (!D || D.ended || !D.undoStack || !D.undoStack.length) return;
+    var snap = D.undoStack.pop();
+    D.lock = false; D.passLeft = 0; D.coachUntil = 0;
+    D.who = snap.who; D.k = snap.k; D.cur = snap.cur;
+    D.t = snap.t.slice(); D.shields = snap.shields.slice();
+    $('passDrainWrap').classList.remove('on'); $('passCountdown').classList.remove('on');
+    $('coachBadge').classList.remove('on'); hideHint();
+    var card = $('pic'), im = card.querySelector('.pic-inner img'), w = card.querySelector('.word');
+    card.classList.remove('right-flash', 'pass-wobble');
+    w.className = 'word'; w.textContent = '';
+    if (im && D.cur && D.cur.img) { im.src = D.cur.img; im.classList.remove('swap'); }
+    if (peekOn && D.cur) $('teacherPeek').textContent = '👁️ ' + D.cur.w;
+    paintSides();
+    if ($('undoDuelBtn')) $('undoDuelBtn').disabled = D.undoStack.length === 0;
+    tone(440, 0, .16, .08, 'triangle');
+  }
   function right() {
-    if (!D || D.lock || D.ended || D.paused) return; D.lock = true; D.coachUntil = 0; $('coachBadge').classList.remove('on'); hideHint();
+    if (!D || D.lock || D.ended || D.paused) return; pushDuelUndo(); D.lock = true; D.coachUntil = 0; $('coachBadge').classList.remove('on'); hideHint();
     var card = $('pic'), w = card.querySelector('.word');
     w.textContent = D.cur.w; w.className = 'word on'; card.classList.add('right-flash');
     shakeStage(); sfx.right(); confetti(22); sayWord(D.cur.w);
@@ -1659,7 +1720,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     setTimeout(function () { if (D.ended) return; D.who = 1 - D.who; D.lastTick = 99; paintSides(); nextPic(); D.lock = false; }, 620);
   }
   function pass() {
-    if (!D || D.lock || D.ended || D.paused) return; D.lock = true; D.coachUntil = 0; $('coachBadge').classList.remove('on'); hideHint();
+    if (!D || D.lock || D.ended || D.paused) return; pushDuelUndo(); D.lock = true; D.coachUntil = 0; $('coachBadge').classList.remove('on'); hideHint();
     var card = $('pic'), w = card.querySelector('.word');
     w.textContent = D.cur.w; w.className = 'word on pass'; card.classList.add('pass-wobble');
     // Check Free Pass Shield power-up!
@@ -1680,6 +1741,8 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     $('passCountdown').classList.add('on');
   }
   $('right').onclick = right; $('hintBtn').onclick = showHint; $('coachBtn').onclick = askCoach; $('pass').onclick = pass;
+  $('undoDuelBtn').onclick = undoDuelAction;
+  $('hearWordBtn').onclick = function () { if (D && D.cur && D.cur.w) sayWord(D.cur.w); };
   $('pauseBtn').onclick = function () { togglePause(); };
   $('resumeDuelBtn').onclick = function () { togglePause(false); };
   $('peekBtn').onclick = togglePeek;
@@ -1713,6 +1776,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       showTerrCallout('🏰 ' + win.name + ' +' + taken.length + ' Square' + (taken.length > 1 ? 's' : '') + '! · ' + totalSq + ' Total!');
       sfx.powerup();
       saveState();
+      if ($('undoFloorBtn')) $('undoFloorBtn').style.display = lastFloorSnap ? '' : 'none';
       $('floorBar').classList.remove('busy');
       phase = 'idle';
       if (alive().length <= 1) return setTimeout(finish, 650);
@@ -1729,6 +1793,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     $('panic-vignette').classList.remove('on'); $('pauseOverlay').classList.remove('on'); $('coachBadge').classList.remove('on');
     $('passDrainWrap').classList.remove('on'); $('passCountdown').classList.remove('on');
     setMusicMode('map');
+    saveFloorUndoSnap();
     var win = D.pl[winI], lose = D.pl[1 - winI];
     var oldSq = tiles.filter(function (t) { return t.owner === win; }).length;
     var gainSq = tiles.filter(function (t) { return t.owner === lose; }).length;
@@ -1842,6 +1907,8 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       else if (e.key === 'h' || e.key === 'H') { e.preventDefault(); showHint(); }
       else if (e.key === 'c' || e.key === 'C') { e.preventDefault(); askCoach(); }
       else if (e.key === 't' || e.key === 'T') { e.preventDefault(); togglePeek(); }
+      else if (e.key === 'z' || e.key === 'Z') { e.preventDefault(); undoDuelAction(); }
+      else if (e.key === 's' || e.key === 'S') { e.preventDefault(); if (D && D.cur && D.cur.w) sayWord(D.cur.w); }
       else if (e.key === 'p' || e.key === 'P' || e.key === 'ArrowDown') { e.preventDefault(); pass(); }
     }
   });
