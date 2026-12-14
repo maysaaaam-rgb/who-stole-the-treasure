@@ -2115,12 +2115,16 @@
       gmPill.title = backTitle;
       gmPill.addEventListener('click', leaveGame);
     }
-    addEventListener('keydown', function (ev) {
+    if (K.ui._topBtnKeyFn) {
+      removeEventListener('keydown', K.ui._topBtnKeyFn);
+    }
+    K.ui._topBtnKeyFn = function (ev) {
       if (ev.target && /input|textarea|select/i.test(ev.target.tagName)) return;
       var k = (ev.key || '').toLowerCase();
       if (k === 'm') mu.click();
       else if (k === 'f' && canFs) fs.click();
-    });
+    };
+    addEventListener('keydown', K.ui._topBtnKeyFn);
   };
 
   /* ---------- Merged Game Maker Classroom Features (Remember First, Speaking Mode, Smart Mix, Teacher Controls) ---------- */
@@ -3351,15 +3355,16 @@
           draw({ teamMode: 'fair', remix: true, ignoreCustom: true });
         };
         modeRow.appendChild(mix);
+        var totalPupils = 0;
+        (built.teams || []).forEach(function (t) { totalPupils += (t.pupils ? t.pupils.length : 0); });
+        var editBtn = K.el('button', 'clsbtn cls-edit-teams', '👥 Edit Teams (' + totalPupils + ' pupils) ▾');
+        editBtn.type = 'button';
+        editBtn.title = 'Open full team & pupil roster editor';
+        editBtn.onclick = function () {
+          if (C.openGroupEditor) C.openGroupEditor();
+        };
+        modeRow.appendChild(editBtn);
         wrap.appendChild(modeRow);
-
-        var rosterBox = K.el('div', 'cls-roster-box');
-        wrap.appendChild(rosterBox);
-        renderInteractiveRoster(rosterBox, nTeams, built, function () {
-          C.preview = built.teams;
-          C.benched = built.benched;
-          saveCustomRoster(C.classId, nTeams, built.teams, built.benched);
-        });
       }
       draw();
       root.addEventListener('eaa:avatars-ready', function () { C.paintFaces(wrap); });

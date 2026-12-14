@@ -97,13 +97,13 @@
     return V((col - (COLS - 1) / 2) * STEP, 0, ((ROWS - 1) / 2 - row) * STEP);
   }
 
-  var pastel = [0xffd8ea, 0xd4e8ff, 0xffebc2, 0xcaf4e2];
-  var rimCols = [0xff5fa2, 0x4f9dff, 0xffb320, 0x2fc58a];
-  var tiles = [], starCrystals = [], slideCurves = {}, boardGroup = new T3.Group(), podiumGroup = new T3.Group();
+  var tiles = [], starCrystals = [], slideCurves = {}, slideExitPush = {}, boardGroup = new T3.Group(), podiumGroup = new T3.Group();
   scene.add(boardGroup);
   scene.add(podiumGroup);
 
   var chestSpot = tilePos(N).add(V(0, .55, 0));
+  var chestAnchor = V(chestSpot.x + 1.18, .53, chestSpot.z - .98);
+  var chestLidAnchor = chestAnchor.clone().add(V(0, .65, 0));
   var chestClosedMesh = null, chestOpenMesh = null, giantDiceMesh = null, trophyModel = null, chestLight = null;
   var flyingCoins = [];
 
@@ -161,6 +161,7 @@
     tiles = [];
     starCrystals = [];
     slideCurves = {};
+    slideExitPush = {};
 
     // Board wooden table frame & sunny cream tabletop
     var base = new T3.Mesh(new T3.BoxGeometry(COLS * STEP + 4.0, .42, ROWS * STEP + 2.6), K.mat(0xc48b52));
@@ -174,9 +175,22 @@
     top.receiveShadow = true;
     boardGroup.add(top);
 
+    // Attached wooden Start Deck slab under START tile (0) + Giant Die monument (eliminates overhang!)
+    var p0 = tilePos(0);
+    var startDeckBase = new T3.Mesh(new T3.BoxGeometry(4.6, .42, 4.3), K.mat(0xc48b52));
+    startDeckBase.position.set(p0.x - .85, .05, p0.z);
+    startDeckBase.receiveShadow = true;
+    startDeckBase.castShadow = true;
+    boardGroup.add(startDeckBase);
+
+    var startDeckTop = new T3.Mesh(new T3.BoxGeometry(3.95, .08, 3.65), K.mat(0xfff6e0));
+    startDeckTop.position.set(p0.x - .85, .29, p0.z);
+    startDeckTop.receiveShadow = true;
+    boardGroup.add(startDeckTop);
+
     // Stepping-stone connector arrows between squares 0 -> 1 -> ... -> 30
     var connGeo = new T3.ConeGeometry(.14, .34, 3);
-    var connMat = K.mat(0xe2c799);
+    var connMat = K.mat(0xd8bc8c);
     for (var cn = 0; cn < N; cn++) {
       var pA = tilePos(cn), pB = tilePos(cn + 1), mid = pA.clone().lerp(pB, .5);
       var cm = new T3.Mesh(connGeo, connMat);
@@ -186,22 +200,58 @@
       boardGroup.add(cm);
     }
 
+    // Mario Party Neutral Path Palette (warm cream #fff9ec & soft linen #f3ead8 with warm wood trim)
+    // Saturated colours reserved exclusively for Ladder (Emerald), Slide (Coral/Magenta), Star (Rich Gold), Mystery (Royal Violet)
     for (var n = 0; n <= N; n++) {
       var p = tilePos(n);
       var special = LADDERS[n] ? 'ladder' : SLIDES[n] ? 'slide' : STARS[n] ? 'star' : MYSTERY[n] ? 'mystery' : '';
-      var col = n === 0 ? 0xffffff : n === N ? 0xffd84a : special === 'ladder' ? 0x92f0b8 : special === 'slide' ? 0xffb3c8 : special === 'star' ? 0xffe86e : special === 'mystery' ? 0xd9c7ff : pastel[n % 4];
-      var rimHex = n === 0 ? 0x2fc58a : n === N ? 0xffb320 : special === 'ladder' ? 0x2fc58a : special === 'slide' ? 0xff5fa2 : special === 'star' ? 0xffb320 : special === 'mystery' ? 0x9b7bff : rimCols[n % 4];
+      var fillHex = n === 0 ? '#fffdf7'
+        : n === N ? '#ffe066'
+        : special === 'ladder' ? '#7bf0b0'
+        : special === 'slide' ? '#ff9ebb'
+        : special === 'star' ? '#ffe45e'
+        : special === 'mystery' ? '#cdb3ff'
+        : (n % 2 === 1 ? '#fff9ec' : '#f3ead8');
+      var rimHex = n === 0 ? 0x1fb878
+        : n === N ? 0xd98a00
+        : special === 'ladder' ? 0x169c62
+        : special === 'slide' ? 0xe03372
+        : special === 'star' ? 0xe09600
+        : special === 'mystery' ? 0x7342e0
+        : (n % 2 === 1 ? 0xdcb882 : 0xc8a272);
       var dest = LADDERS[n] || SLIDES[n] || 0;
 
-      var face = K.canvasTex(256, 256, (function (n, special, rimHex, dest) {
+      var face = K.canvasTex(256, 256, (function (n, special, fillHex, rimHex, dest) {
         return function (c, W, H) {
           var hexStr = '#' + ('000000' + rimHex.toString(16)).slice(-6);
-          c.fillStyle = '#ffffff';
+          c.fillStyle = fillHex;
           c.fillRect(0, 0, W, H);
-          // Rounded colourful border frame on tile top
+          // Warm rounded border frame on tile top
           c.lineWidth = 18;
           c.strokeStyle = hexStr;
           c.strokeRect(12, 12, W - 24, H - 24);
+
+          // Top-left corner square number on every numbered tile (1..30) so characters/props never cover digits!
+          if (n > 0) {
+            var numStr = String(n);
+            var badgeW = numStr.length > 1 ? 74 : 56;
+            c.fillStyle = special || n === N ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.72)';
+            K.roundRect(c, 22, 22, badgeW, 52, 14);
+            c.fill();
+            c.lineWidth = 3;
+            c.strokeStyle = hexStr;
+            c.stroke();
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillStyle = special === 'ladder' ? '#0e6b42'
+              : special === 'slide' ? '#a81c52'
+              : special === 'star' ? '#8f5900'
+              : special === 'mystery' ? '#4d23a8'
+              : n === N ? '#8f5900'
+              : '#4a3520';
+            c.font = '900 36px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText(numStr, 22 + badgeW / 2, 49);
+          }
 
           c.textAlign = 'center';
           c.textBaseline = 'middle';
@@ -209,46 +259,52 @@
           var maxW = W - 56;
           if (n === 0) {
             c.font = '900 50px "Nunito", "Trebuchet MS", sans-serif';
-            c.fillText('START', W / 2, H / 2 - 18, maxW);
-            c.font = '900 40px "Nunito", "Trebuchet MS", sans-serif';
-            c.fillText('🎲 GO!', W / 2, H / 2 + 40, maxW);
-          } else if (n === N) {
-            c.font = '900 68px "Nunito", "Trebuchet MS", sans-serif';
-            c.fillText('🏆', W / 2, H / 2 - 22, maxW);
-            c.font = '900 32px "Nunito", "Trebuchet MS", sans-serif';
-            c.fillText('FINISH 30', W / 2, H - 46, maxW);
-          } else if (special === 'star') {
-            c.font = '900 76px "Nunito", "Trebuchet MS", sans-serif';
-            c.fillText('⭐', W / 2, H / 2 - 18, maxW);
-            c.font = '900 34px "Nunito", "Trebuchet MS", sans-serif';
-            c.fillText(n + ' · +2!', W / 2, H - 44, maxW);
-          } else if (special === 'mystery') {
-            c.font = '900 74px "Nunito", "Trebuchet MS", sans-serif';
-            c.fillText('❓', W / 2, H / 2 - 20, maxW);
-            c.fillStyle = '#6f42c1';
-            c.font = '900 30px "Nunito", "Trebuchet MS", sans-serif';
-            c.fillText(n + ' · TWIST!', W / 2, H - 44, maxW);
-          } else if (special === 'ladder') {
-            c.font = '900 66px "Nunito", "Trebuchet MS", sans-serif';
-            c.fillText(String(n), W / 2, H / 2 - 22, maxW);
+            c.fillText('START', W / 2, H / 2 - 20, maxW);
             c.fillStyle = '#148554';
-            c.font = '900 32px "Nunito", "Trebuchet MS", sans-serif';
-            c.fillText('UP → ' + dest, W / 2, H - 46, maxW);
-          } else if (special === 'slide') {
+            c.font = '900 40px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText('🎲 GO!', W / 2, H / 2 + 38, maxW);
+          } else if (n === N) {
             c.font = '900 66px "Nunito", "Trebuchet MS", sans-serif';
-            c.fillText(String(n), W / 2, H / 2 - 22, maxW);
-            c.fillStyle = '#c82b6e';
+            c.fillText('🏆', W / 2 + 12, H / 2 - 4, maxW);
+            c.fillStyle = '#7a4b00';
             c.font = '900 32px "Nunito", "Trebuchet MS", sans-serif';
-            c.fillText('SLIDE → ' + dest, W / 2, H - 46, maxW);
+            c.fillText('FINISH!', W / 2, H - 42, maxW);
+          } else if (special === 'star') {
+            c.font = '900 72px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText('⭐', W / 2 + 10, H / 2 - 4, maxW);
+            c.fillStyle = '#8f5900';
+            c.font = '900 34px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText('STAR +2!', W / 2, H - 42, maxW);
+          } else if (special === 'mystery') {
+            c.font = '900 72px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText('❓', W / 2 + 10, H / 2 - 4, maxW);
+            c.fillStyle = '#4d23a8';
+            c.font = '900 32px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText('MYSTERY!', W / 2, H - 42, maxW);
+          } else if (special === 'ladder') {
+            c.font = '900 62px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText('🪜', W / 2 + 12, H / 2 - 4, maxW);
+            c.fillStyle = '#0e6b42';
+            c.font = '900 32px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText('UP → ' + dest, W / 2, H - 42, maxW);
+          } else if (special === 'slide') {
+            c.font = '900 62px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText('🛝', W / 2 + 12, H / 2 - 4, maxW);
+            c.fillStyle = '#a81c52';
+            c.font = '900 32px "Nunito", "Trebuchet MS", sans-serif';
+            c.fillText('SLIDE → ' + dest, W / 2, H - 42, maxW);
           } else {
-            c.font = '900 88px "Nunito", "Trebuchet MS", sans-serif';
-            c.fillText(String(n), W / 2, H / 2 + 4, maxW);
+            // Clean neutral center with subtle warm emblem so monsters pop clearly
+            c.fillStyle = 'rgba(180, 148, 102, 0.22)';
+            c.beginPath();
+            c.arc(W / 2 + 14, H / 2 + 16, 36, 0, Math.PI * 2);
+            c.fill();
           }
         };
-      })(n, special, rimHex, dest));
+      })(n, special, fillHex, rimHex, dest));
 
       var sideMat = new T3.MeshStandardMaterial({ color: rimHex, roughness: .42 });
-      var topMat = new T3.MeshStandardMaterial({ color: col, map: face, roughness: .35 });
+      var topMat = new T3.MeshStandardMaterial({ color: 0xffffff, map: face, roughness: .35 });
       var tile = new T3.Mesh(new T3.BoxGeometry(STEP * .88, .24, STEP * .88), [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]);
       tile.position.set(p.x, .43, p.z);
       tile.userData.y0 = .43;
@@ -284,7 +340,7 @@
       g.lookAt(B.x, .88, B.z);
       boardGroup.add(g);
       [-.32, .32].forEach(function (x) {
-        var r = new T3.Mesh(new T3.BoxGeometry(.11, .11, len * .96), K.mat(0x2fc58a));
+        var r = new T3.Mesh(new T3.BoxGeometry(.11, .11, len * .96), K.mat(0x169c62));
         r.position.x = x;
         r.castShadow = true;
         g.add(r);
@@ -298,17 +354,23 @@
       }
     });
 
-    // Slides: smooth curved pastel chutes anchored at tile corners so square numbers stay 100% readable!
+    // Slides: smooth curved coral/magenta chutes anchored at tile corners + exit push vectors so characters never clip!
     Object.keys(SLIDES).forEach(function (a, si) {
-      var rawA = tilePos(+a), rawB = tilePos(SLIDES[a]);
+      var destSq = SLIDES[a];
+      var rawA = tilePos(+a), rawB = tilePos(destSq);
       var dirAB = rawB.clone().sub(rawA).setY(0).normalize();
       var side = V(-dirAB.z, 0, dirAB.x).normalize();
       var A = rawA.clone().addScaledVector(dirAB, 0.52).addScaledVector(side, 0.36);
       var B = rawB.clone().addScaledVector(dirAB, -0.56).addScaledVector(side, 0.32);
+      // Push characters standing on destSq slightly away from the slide mouth B
+      var away = rawB.clone().sub(B).setY(0);
+      if (away.lengthSq() > 0.0001) {
+        slideExitPush[destSq] = away.normalize().multiplyScalar(0.38);
+      }
       var mid = A.clone().lerp(B, .5);
       var curve = new T3.CatmullRomCurve3([V(A.x, 1.48, A.z), V(mid.x + side.x * .68, 1.04, mid.z + side.z * .68), V(B.x, .60, B.z)]);
       slideCurves[+a] = curve;
-      var sCol = [0xff5fa2, 0x4f9dff, 0xffb320][si % 3];
+      var sCol = [0xe8437f, 0xff6b8b, 0xd6336c][si % 3];
       var tube = new T3.Mesh(new T3.TubeGeometry(curve, 44, .19, 12, false), new T3.MeshStandardMaterial({ color: sCol, roughness: .25 }));
       tube.castShadow = true;
       boardGroup.add(tube);
@@ -317,18 +379,17 @@
       boardGroup.add(post);
     });
 
-    // Giant Dice monument beside START square + 4 outer corner team pennants framing the board
-    var p0 = tilePos(0);
+    // Giant Dice monument seated squarely on the wooden Start Deck beside START square
     if (giantDiceMesh) {
       var monDie = giantDiceMesh.clone(true);
       monDie.scale.multiplyScalar(1.05);
-      monDie.position.set(p0.x - 1.75, .32, p0.z - .45);
+      monDie.position.set(p0.x - 1.75, .34, p0.z - .45);
       monDie.rotation.y = .45;
       boardGroup.add(monDie);
       if (GQC && GQC.Atmosphere) GQC.Atmosphere.addBlobShadow(monDie, 0.95, { y: 0.02, opacity: 0.28 });
     }
     var bwHalf = (COLS * STEP + 3.9) * 0.5, bdHalf = (ROWS * STEP + 2.5) * 0.5;
-    [[-bwHalf - 1.2, -bdHalf, 0], [bwHalf, -bdHalf, 1], [-bwHalf - 1.2, bdHalf, 2], [bwHalf, bdHalf, 3]].forEach(function (cp) {
+    [[-bwHalf, -bdHalf, 0], [bwHalf, -bdHalf, 1], [p0.x - 2.95, bdHalf, 2], [bwHalf, bdHalf, 3]].forEach(function (cp) {
       var pole = new T3.Mesh(new T3.CylinderGeometry(.075, .095, 2.7, 10), new T3.MeshStandardMaterial({ color: 0xffffff, roughness: .35 }));
       pole.position.set(cp[0], 1.45, cp[1]);
       pole.castShadow = true;
@@ -350,22 +411,88 @@
       boardGroup.add(fl);
     });
 
-    // Closed & Open Treasure Chests seated cleanly behind-right of Square 30 so the winning kid never clips into the chest!
+    // Cozy storybook meadow props: low white park fence rails along north edge + 4 chunky corner flower beds
+    var fenceMat = new T3.MeshStandardMaterial({ color: 0xfffcf5, roughness: .42 });
+    var fenceZ = -bdHalf - 0.88;
+    var fenceStart = -bwHalf + 0.3, fenceEnd = bwHalf - 0.3, fenceSpan = fenceEnd - fenceStart;
+    var nPosts = 9;
+    for (var fp = 0; fp <= nPosts; fp++) {
+      var fx = fenceStart + (fp / nPosts) * fenceSpan;
+      var fPost = new T3.Mesh(new T3.BoxGeometry(.18, .72, .18), fenceMat);
+      fPost.position.set(fx, .36, fenceZ);
+      fPost.castShadow = true;
+      fPost.receiveShadow = true;
+      boardGroup.add(fPost);
+      var fCap = new T3.Mesh(new T3.SphereGeometry(.12, 8, 6), fenceMat);
+      fCap.position.set(fx, .74, fenceZ);
+      boardGroup.add(fCap);
+    }
+    [.28, .54].forEach(function (ry) {
+      var rail = new T3.Mesh(new T3.BoxGeometry(fenceSpan, .09, .08), fenceMat);
+      rail.position.set((fenceStart + fenceEnd) * 0.5, ry, fenceZ);
+      rail.castShadow = true;
+      boardGroup.add(rail);
+    });
+
+    var flowerBedSpots = [
+      [-bwHalf - 1.35, -bdHalf - 0.75],
+      [bwHalf + 1.35, -bdHalf - 0.75],
+      [p0.x - 3.65, bdHalf + 0.55],
+      [bwHalf + 1.35, bdHalf + 0.45]
+    ];
+    var bedWoodMat = new T3.MeshStandardMaterial({ color: 0xb57c46, roughness: .58 });
+    var bedGrassMat = new T3.MeshStandardMaterial({ color: 0x58b847, roughness: .7 });
+    var stemMat = new T3.MeshStandardMaterial({ color: 0x3b9c3d, roughness: .6 });
+    var bloomCols = [0xff6fa8, 0xffd84a, 0x66b8ff, 0xffffff, 0xff9457];
+    var centerMat = new T3.MeshStandardMaterial({ color: 0xffc420, roughness: .35 });
+    flowerBedSpots.forEach(function (spot, bi) {
+      var fg = new T3.Group();
+      fg.position.set(spot[0], 0, spot[1]);
+      var rim = new T3.Mesh(new T3.CylinderGeometry(.82, .90, .20, 14), bedWoodMat);
+      rim.position.y = .10;
+      rim.receiveShadow = true;
+      rim.castShadow = true;
+      fg.add(rim);
+      var mound = new T3.Mesh(new T3.CylinderGeometry(.72, .76, .16, 14), bedGrassMat);
+      mound.position.y = .18;
+      mound.receiveShadow = true;
+      fg.add(mound);
+      for (var fi = 0; fi < 6; fi++) {
+        var fa = (fi / 6) * Math.PI * 2 + bi * 0.5;
+        var fr = fi === 0 ? 0.08 : 0.44;
+        var bx = Math.cos(fa) * fr, bz = Math.sin(fa) * fr;
+        var stem = new T3.Mesh(new T3.CylinderGeometry(.032, .04, .24, 6), stemMat);
+        stem.position.set(bx, .32, bz);
+        fg.add(stem);
+        var petalMat = new T3.MeshStandardMaterial({ color: bloomCols[(fi + bi) % bloomCols.length], roughness: .42 });
+        var bloom = new T3.Mesh(new T3.DodecahedronGeometry(.13, 0), petalMat);
+        bloom.scale.set(1.15, 0.65, 1.15);
+        bloom.position.set(bx, .45, bz);
+        bloom.castShadow = true;
+        fg.add(bloom);
+        var dot = new T3.Mesh(new T3.SphereGeometry(.055, 8, 6), centerMat);
+        dot.position.set(bx, .50, bz);
+        fg.add(dot);
+      }
+      boardGroup.add(fg);
+    });
+
+    // Closed & Open Treasure Chests aligned to shared chestAnchor + chestLight right above open lid!
     if (chestClosedMesh) {
-      chestClosedMesh.position.set(chestSpot.x + 1.18, .53, chestSpot.z - .98);
+      chestClosedMesh.position.copy(chestAnchor);
       chestClosedMesh.rotation.y = -.45;
       chestClosedMesh.visible = true;
       boardGroup.add(chestClosedMesh);
       if (GQC && GQC.Atmosphere) GQC.Atmosphere.addBlobShadow(chestClosedMesh, 1.05, { y: 0.02, opacity: 0.28 });
     }
     if (chestOpenMesh) {
-      chestOpenMesh.position.set(chestSpot.x + 1.18, .53, chestSpot.z - .98);
+      chestOpenMesh.position.copy(chestAnchor);
       chestOpenMesh.rotation.y = -.45;
       chestOpenMesh.visible = false;
       boardGroup.add(chestOpenMesh);
     }
     chestLight = new T3.PointLight(0xffd84a, 2.2, 8);
-    chestLight.position.set(chestSpot.x, 2.2, chestSpot.z);
+    chestLight.position.copy(chestLidAnchor).add(V(0, .9, 0));
     boardGroup.add(chestLight);
   }
 
@@ -429,7 +556,7 @@
     if (GQC && GQC.Juice) {
       GQC.Juice.hitstop(42);
       GQC.Juice.shakeCamera(0.28, 0.34);
-      GQC.Juice.spawnBurst(scene, chestSpot.clone().add(V(0, .8, 0)), 'stars', 22);
+      GQC.Juice.spawnBurst(scene, chestLidAnchor.clone(), 'stars', 22);
     } else {
       K.timeScale = 0.32;
       setTimeout(function () { K.timeScale = 1.0; }, 380);
@@ -439,7 +566,7 @@
     var coinMat = new T3.MeshStandardMaterial({ color: 0xffd84a, emissive: 0xffb320, emissiveIntensity: .35, roughness: .2, metalness: .4 });
     for (var i = 0; i < 24; i++) {
       var cm = new T3.Mesh(coinGeo, coinMat);
-      cm.position.set(chestSpot.x + .55, 1.0, chestSpot.z - .42);
+      cm.position.copy(chestLidAnchor);
       scene.add(cm);
       var a = rnd(0, Math.PI * 2), r = rnd(1.2, 3.8);
       flyingCoins.push({
@@ -549,15 +676,31 @@
     mons.forEach(function (m, i) {
       if (m) m.update(dt * (m._pace || 1));
       if (holders[i] && holders[i].userData.lab) {
+        var lab = holders[i].userData.lab;
         var onStartPile = TEAMS[i] && TEAMS[i].pos === 0 && (phase === 'title' || TEAMS.filter(function (t) { return t.pos === 0; }).length > 1);
-        holders[i].userData.lab.visible = phase !== 'title' && phase !== 'end' && (!onStartPile || i === turnI);
+        lab.visible = phase !== 'title' && phase !== 'end' && (!onStartPile || i === turnI);
+        // Keep depthTest: true on non-active team labels so foreground nameplates never draw over background players
+        var isActiveTeam = i === turnI && (phase === 'ask' || phase === 'move');
+        if (lab.material) {
+          lab.material.depthTest = !isActiveTeam;
+          lab.material.depthWrite = false;
+        }
+        lab.renderOrder = isActiveTeam ? 6 : 1;
       }
     });
   });
   function spotOn(n, ti) {
     var p = tilePos(n), here = TEAMS.filter(function (t) { return t.pos === n; }).length, k = ti % 4;
     var off = here > 1 || n === 0 ? [[-.52, -.45], [.52, -.45], [-.52, .45], [.52, .45]][k] : [0, 0];
-    return V(p.x + off[0], .55, p.z + off[1]);
+    var sx = p.x + off[0], sz = p.z + off[1];
+    // Offset characters slightly away from slide exit mouths so they never clip into slide chutes
+    var push = slideExitPush[n];
+    if (push) {
+      var scale = here > 1 ? 0.55 : 1.0;
+      sx += push.x * scale;
+      sz += push.z * scale;
+    }
+    return V(sx, .55, sz);
   }
   function placeAll(except) {
     if (phase === 'end') return;
@@ -701,8 +844,8 @@
     if (name === 'title') {
       K.cam.follow = function () {
         var a = Math.sin(K.now * .16) * .20;
-        K.cam.tPos.set(Math.sin(a) * 14.5 - 0.8, isPortrait ? 17.5 : 13.8, Math.cos(a) * (isPortrait ? 20.5 : 16.2));
-        K.cam.tLook.set(-0.6, isPortrait ? -2.8 : -1.8, .8);
+        K.cam.tPos.set(Math.sin(a) * 14.5 - 0.8, isPortrait ? 17.5 : 13.6, Math.cos(a) * (isPortrait ? 20.5 : 16.4));
+        K.cam.tLook.set(-0.6, isPortrait ? -1.4 : -0.55, .4);
       };
       K.cam.k = 1.4;
     }
@@ -725,13 +868,13 @@
       K.cam.k = 3.0;
     }
     if (name === 'chest') {
-      K.cam.set(V(chestSpot.x + 2.4, 4.2, chestSpot.z + 6.2), V(chestSpot.x + .2, 1.0, chestSpot.z - .2), 3.0);
+      K.cam.set(V(chestAnchor.x + 1.8, 4.0, chestAnchor.z + 6.4), chestLidAnchor.clone(), 3.0);
     }
     if (name === 'end') {
       K.cam.follow = function () {
         var a = Math.sin(K.now * .28) * 1.4;
-        K.cam.tPos.set(a, 3.6, 13.4);
-        K.cam.tLook.set(0, .45, 6.8);
+        K.cam.tPos.set(a, 3.1, 14.8);
+        K.cam.tLook.set(0, 1.35, 7.2);
       };
       K.cam.k = 2;
     }
@@ -786,7 +929,7 @@
   }
 
   /* ---------------- HUD & Live Race Progress ---------------- */
-  var hud = null, turnBannerEl = null, liveBoardEl = null;
+  var hud = null, turnBannerEl = null;
   function refresh(active) {
     if (hud) hud.refresh(active);
     updateTurnMarker(active);
@@ -797,17 +940,6 @@
       var t = TEAMS[activeI];
       turnBannerEl.style.setProperty('--c', t.c);
       turnBannerEl.innerHTML = '<span class="bd-turn-dot"></span><span>Round ' + (round + 1) + ' of ' + MAX_ROUNDS + ' · <b>Team ' + t.name + '’s Turn!</b> (Square ' + t.pos + ' / ' + N + ')</span>';
-    }
-    if (liveBoardEl) {
-      var rowsHtml = TEAMS.map(function (t, ti) {
-        var pct = Math.round(clamp(t.pos / N, 0, 1) * 100);
-        return '<div class="bd-live-row' + (ti === activeI ? ' on' : '') + '" style="--c:' + t.c + '">' +
-          '<b>' + t.name + '</b>' +
-          '<div class="bd-prog-track"><div class="bd-prog-fill" style="width:' + pct + '%"></div></div>' +
-          '<span class="bd-live-sq">' + (t.pos >= N ? '🏆30' : t.pos + '/30') + '</span>' +
-        '</div>';
-      }).join('');
-      liveBoardEl.innerHTML = '<div class="bd-live-head">🗺️ Treasure Race · 30 Squares</div>' + rowsHtml;
     }
   }
 
@@ -834,40 +966,68 @@
     shot('title');
     K.cam.snap();
 
-    var box = K.ui.add(K.el('div', 'endbox'));
-    box.innerHTML =
+    // Nintendo-style split Title Screen: top logo + open 3D board middle + compact bottom dock
+    var shell = K.ui.add(K.el('div', 'bd-title-shell'));
+
+    var topZone = K.el('div', 'bd-title-top');
+    topZone.innerHTML =
       '<img class="logo" src="art/logo.png" alt="Board Game 3D" onerror="this.remove()">' +
-      '<div class="say" style="--c:#ff5fa2">🎲 Roll the Giant Die! 🪜 Ladders up · 🛝 slides down · ⭐ +2 steps · 🏆 Treasure Chest!</div>';
+      '<div class="say" style="--c:#ff5fa2">🎲 Roll the Giant Die · 🪜 Ladders · ⭐ +2 · 🏆 Treasure!</div>';
+    shell.appendChild(topZone);
+
+    var dock = K.el('div', 'bd-title-dock');
+    var controls = K.el('div', 'bd-title-controls');
 
     var setup = K.el('div', 'bd-setup');
     var tGrp = K.el('div', 'bd-setup-grp', '<span>👥 Teams:</span>');
+    var teamBtns = [];
     [2, 3, 4].forEach(function (nt) {
       var b = K.el('button', 'bd-pill' + (nt === nTeams ? ' on' : ''), String(nt));
+      b.type = 'button';
+      b.dataset.val = String(nt);
       b.onclick = function () {
         K.sfx('hello');
         rebuildSetup(nt, MAX_ROUNDS);
-        title();
+        teamBtns.forEach(function (btn) { btn.classList.toggle('on', +btn.dataset.val === nTeams); });
+        renderClsSlot();
       };
+      teamBtns.push(b);
       tGrp.appendChild(b);
     });
+
     var rGrp = K.el('div', 'bd-setup-grp', '<span>🔄 Rounds:</span>');
+    var roundBtns = [];
     [4, 6, 8, 10].forEach(function (nr) {
       var b = K.el('button', 'bd-pill' + (nr === MAX_ROUNDS ? ' on' : ''), String(nr));
+      b.type = 'button';
+      b.dataset.val = String(nr);
       b.onclick = function () {
         K.sfx('hello');
         rebuildSetup(nTeams, nr);
-        title();
+        roundBtns.forEach(function (btn) { btn.classList.toggle('on', +btn.dataset.val === MAX_ROUNDS); });
       };
+      roundBtns.push(b);
       rGrp.appendChild(b);
     });
     setup.appendChild(tGrp);
     setup.appendChild(rGrp);
-    box.appendChild(setup);
+    controls.appendChild(setup);
 
-    var rows = K.el('div', 'rows');
+    var clsSlot = K.el('div', 'bd-title-cls');
+    function renderClsSlot() {
+      clsSlot.innerHTML = '';
+      K.cls.setupRow(clsSlot, nTeams);
+    }
+    renderClsSlot();
+    controls.appendChild(clsSlot);
+    dock.appendChild(controls);
+
+    var cta = K.el('div', 'bd-title-cta');
     var howBtn = K.el('button', 'btn soft', '❓ How to Play');
+    howBtn.type = 'button';
     howBtn.onclick = function () { K.audio(); K.loadSounds(['hello']); openHowTo(); };
     var go = K.el('button', 'btn green', '▶ Play Board Game!');
+    go.type = 'button';
     go.onclick = function () {
       K.audio();
       K.loadSounds(['hello', 'correct', 'wrong', 'dice', 'step', 'ladder', 'slide', 'star', 'pop', 'whoosh', 'win', 'music', 'crowd']);
@@ -876,10 +1036,11 @@
       K.cls.assign(TEAMS);
       start();
     };
-    rows.appendChild(howBtn);
-    rows.appendChild(go);
-    box.appendChild(rows);
-    K.cls.setupRow(box, nTeams);
+    cta.appendChild(howBtn);
+    cta.appendChild(go);
+    dock.appendChild(cta);
+
+    shell.appendChild(dock);
     K.ui.topButtons();
     addHelpTopButton();
 
@@ -906,7 +1067,6 @@
     addHelpTopButton();
     hud = K.ui.teamBar(TEAMS, function (t) { return t.pos === N ? '🏆' : '▢ ' + t.pos; });
     turnBannerEl = K.ui.add(K.el('div', 'bd-turn-banner'));
-    liveBoardEl = K.ui.add(K.el('div', 'bd-live-board'));
     refresh(-1);
     round = 0;
     turnI = 0;
@@ -918,7 +1078,7 @@
     var bar = K.ui.add(K.el('div', 'bd-roll-bar'));
     bar.style.setProperty('--c', t.c);
     var left = K.el('div', 'bd-roll-left');
-    left.innerHTML = '<div>🎲 Tap in the GOLD zone for a 🍀 LUCKY ROLL!</div>' +
+    left.innerHTML = '<div>Tap on GOLD ⭐ = Big Roll!</div>' +
       '<div class="bd-roll-track"><div class="bd-roll-sweet"></div><div class="bd-roll-needle"></div></div>';
     var needle = left.querySelector('.bd-roll-needle');
     var btn = K.el('button', 'btn green', '🎲 Roll Die!');
@@ -942,9 +1102,7 @@
       bar.remove();
 
       var isLucky = pos >= 0.40 && pos <= 0.64;
-      var r1 = 1 + Math.floor(Math.random() * 6);
-      var r2 = 1 + Math.floor(Math.random() * 6);
-      var v = isLucky ? Math.max(r1, r2) : r1;
+      var v = isLucky ? (4 + Math.floor(Math.random() * 3)) : (1 + Math.floor(Math.random() * 6));
       K.sfx('dice');
       if (isLucky) {
         K.fx.confetti(holders[ti].position.clone().add(V(0, 1.8, 0)), 45);
@@ -996,15 +1154,16 @@
     window.__k3phase = 'ask';
     refresh(ti);
     demoN++;
-    if (ti === 0) K.ui.big('Round ' + (round + 1) + ' of ' + MAX_ROUNDS, 1.1, true);
+    if (ti === 0) K.ui.big('Round ' + (round + 1) + ' of ' + MAX_ROUNDS, 1.05, true);
     shot('ask');
     if (m) {
       m.setState('hello');
       K.after(.8, function () { if (phase === 'ask') m.setState('idle'); });
     }
     K.sfx('hello');
-    K.after(.85, function () {
-      K.ui.ask(QS.next(), t, {
+    var qItem = QS.next();
+    K.after(ti === 0 ? 1.15 : .85, function () {
+      K.ui.ask(qItem, t, {
         prompt: 'answer right to roll the Giant Die!',
         demoRight: DEMO_WRONG.indexOf(demoN) < 0,
         onAnswer: function (ok) {
@@ -1021,8 +1180,17 @@
             K.sfx('wrong');
             if (m) m.setState('sad');
             shot('follow', ti);
-            K.ui.toast('One little step forward…', 1.4, t.c);
-            K.after(.65, function () { move(ti, 1); });
+            var ansText = String((qItem && qItem.a) || '').trim();
+            var fullSent = (qItem && qItem.q && /_+/.test(qItem.q) && ansText)
+              ? String(qItem.q).replace(/_+/g, ansText)
+              : ansText;
+            if (ansText) {
+              K.ui.toast('💡 Answer: ' + ansText + ' · +1 step!', 1.6, t.c);
+              K.say(fullSent);
+            } else {
+              K.ui.toast('One little step forward…', 1.6, t.c);
+            }
+            K.after(1.6, function () { move(ti, 1); });
           }
         }
       });
@@ -1047,7 +1215,7 @@
       openTreasureChest();
       playBoardSfx('chest');
       K.sfx('win');
-      K.fx.confetti(chestSpot.clone().add(V(0, 2.2, 0)), 220);
+      K.fx.confetti(chestLidAnchor.clone().add(V(0, 1.4, 0)), 220);
       K.ui.big('🏆 Team ' + t.name + ' Opened the Treasure!', 2.2, true);
       K.say('Team ' + t.name + ' found the treasure!');
       if (mons[ti]) mons[ti].setState('cheer');
@@ -1079,11 +1247,14 @@
       for (var oi = 0; oi < nTeams; oi++) {
         if (oi !== ti && TEAMS[oi].pos > 0 && TEAMS[oi].pos !== t.pos) others.push(oi);
       }
+      var closeOthers = others.filter(function (oi) {
+        return Math.abs(TEAMS[oi].pos - t.pos) <= 6;
+      });
       var rTwist = Math.random();
-      if (others.length && rTwist < 0.38) {
-        // SWAP SPACES with the team furthest ahead (or random other team)
-        others.sort(function (a, b) { return TEAMS[b].pos - TEAMS[a].pos; });
-        var targetIdx = others[0];
+      if (closeOthers.length && rTwist < 0.38) {
+        // SWAP SPACES only when gap <= 6 squares so it stays fun and fair!
+        closeOthers.sort(function (a, b) { return TEAMS[b].pos - TEAMS[a].pos; });
+        var targetIdx = closeOthers[0];
         var oldA = t.pos, oldB = TEAMS[targetIdx].pos;
         t.pos = oldB;
         TEAMS[targetIdx].pos = oldA;
@@ -1094,6 +1265,21 @@
         placeAll();
         refresh(ti);
         return after();
+      } else if (others.length && rTwist < 0.38) {
+        // Gap > 6 squares: award a joyful +2 Team Boost instead of an unfair giant swap!
+        K.sfx('star');
+        K.ui.big('🚀 TEAM BOOST! +2 Steps!', 1.4, true);
+        K.fx.text('🚀 +2 Boost!', at, '#2fc58a', 1.35);
+        K.fx.burst(at, 28, { color: [0x2fc58a, 0xffd84a, t.hex], speed: 4.5, size: .16, life: .65 });
+        K.say('Team boost! Two bonus steps!');
+        return K.after(.75, function () {
+          var bPath = [];
+          for (var bk = n + 1; bk <= Math.min(N, n + 2); bk++) bPath.push(bk);
+          walk(ti, bPath, function () {
+            refresh(ti);
+            land(ti);
+          });
+        });
       } else if (rTwist < 0.74) {
         // LUCKY SHORTCUT (+3 Steps!)
         K.sfx('star');
@@ -1110,17 +1296,19 @@
           });
         });
       } else {
-        // MYSTERY TRAP (-2 Steps!)
+        // MYSTERY TRAP (-2 Steps animated as backward hops!)
         var backTo = Math.max(1, n - 2);
+        var backPath = [];
+        for (var bsq = n - 1; bsq >= backTo; bsq--) backPath.push(bsq);
         K.sfx('slide');
         K.ui.big('🌀 MYSTERY TRAP! Back 2 Steps!', 1.4, true);
         K.fx.text('🌀 −2 Steps!', at, '#9b7bff', 1.35);
         K.say('Whoa! Mystery trap! Two steps back!');
         return K.after(.75, function () {
-          t.pos = backTo;
-          placeAll();
-          refresh(ti);
-          after();
+          walk(ti, backPath, function () {
+            refresh(ti);
+            after();
+          });
         });
       }
     }
@@ -1153,10 +1341,10 @@
   function buildPodium3D(order) {
     while (podiumGroup.children.length) podiumGroup.remove(podiumGroup.children[0]);
     var stepSpecs = [
-      { rank: 1, x: 0,    h: 1.20, w: 1.9, col: 0xffd84a },
-      { rank: 2, x: -2.1, h: 0.82, w: 1.7, col: 0xdce4f2 },
-      { rank: 3, x: 2.1,  h: 0.60, w: 1.7, col: 0xf0a868 },
-      { rank: 4, x: 4.1,  h: 0.38, w: 1.5, col: 0xe9e2f5 }
+      { rank: 1, x: 0,    h: 0.90, w: 1.9, col: 0xffd84a, ringCol: 0xe8a818, medBg: '#ffd84a', medBorder: '#fff6c2', medInk: '#6b4200' },
+      { rank: 2, x: -2.1, h: 0.62, w: 1.7, col: 0xdce4f2, ringCol: 0x9aa8be, medBg: '#e4ecf7', medBorder: '#ffffff', medInk: '#39465c' },
+      { rank: 3, x: 2.1,  h: 0.42, w: 1.7, col: 0xf0a868, ringCol: 0xc27134, medBg: '#f0a868', medBorder: '#ffe2c2', medInk: '#5c2c06' },
+      { rank: 4, x: 4.1,  h: 0.28, w: 1.5, col: 0xe9e2f5, ringCol: 0xbcb0d6, medBg: '#e9e2f5', medBorder: '#ffffff', medInk: '#4a3568' }
     ];
     var pz = 7.4;
     order.forEach(function (ti, rk) {
@@ -1165,9 +1353,25 @@
       g.position.set(sp.x, 0, pz);
       podiumGroup.add(g);
 
+      // Gold / silver / bronze beveled pedestal base ring + trim collar
+      var ringMat = new T3.MeshStandardMaterial({ color: sp.ringCol, roughness: .24, metalness: .32 });
+      var bevelRing = new T3.Mesh(
+        new T3.CylinderGeometry(sp.w * .59, sp.w * .65, .14, 32),
+        ringMat
+      );
+      bevelRing.position.y = .28 + .07;
+      bevelRing.castShadow = true;
+      bevelRing.receiveShadow = true;
+      g.add(bevelRing);
+
+      var trimTorus = new T3.Mesh(new T3.TorusGeometry(sp.w * .57, .042, 10, 32), ringMat);
+      trimTorus.rotation.x = Math.PI / 2;
+      trimTorus.position.y = .28 + .14;
+      g.add(trimTorus);
+
       var base = new T3.Mesh(
-        new T3.CylinderGeometry(sp.w * .52, sp.w * .58, sp.h, 28),
-        new T3.MeshStandardMaterial({ color: sp.col, roughness: .32, metalness: .08 })
+        new T3.CylinderGeometry(sp.w * .52, sp.w * .57, sp.h, 28),
+        new T3.MeshStandardMaterial({ color: sp.col, roughness: .30, metalness: .10 })
       );
       base.position.y = .28 + sp.h / 2;
       base.castShadow = true;
@@ -1181,9 +1385,44 @@
       cap.position.y = .28 + sp.h + .04;
       g.add(cap);
 
+      // Embossed 1 / 2 / 3 medallion mounted on the front face of the podium cylinder
+      var medR = Math.min(0.28, Math.max(0.16, sp.h * 0.36));
+      var medTex = K.canvasTex(128, 128, (function (sp) {
+        return function (c, W, H) {
+          c.clearRect(0, 0, W, H);
+          c.fillStyle = sp.medBg;
+          c.beginPath();
+          c.arc(W / 2, H / 2, W * 0.46, 0, Math.PI * 2);
+          c.fill();
+          c.lineWidth = 10;
+          c.strokeStyle = sp.medBorder;
+          c.stroke();
+          c.lineWidth = 4;
+          c.strokeStyle = sp.medInk;
+          c.beginPath();
+          c.arc(W / 2, H / 2, W * 0.36, 0, Math.PI * 2);
+          c.stroke();
+          c.fillStyle = sp.medInk;
+          c.font = '900 64px "Nunito", "Trebuchet MS", sans-serif';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(String(sp.rank), W / 2, H / 2 + 4);
+        };
+      })(sp));
+      var medSideMat = new T3.MeshStandardMaterial({ color: sp.ringCol, roughness: .22, metalness: .35 });
+      var medFaceMat = new T3.MeshStandardMaterial({ map: medTex, roughness: .26, metalness: .18 });
+      var med = new T3.Mesh(
+        new T3.CylinderGeometry(medR, medR, 0.06, 28),
+        [medSideMat, medFaceMat, medSideMat]
+      );
+      med.rotation.x = Math.PI / 2;
+      med.position.set(0, .28 + Math.max(medR + .06, sp.h * .56), sp.w * .54);
+      med.castShadow = true;
+      g.add(med);
+
       var numLab = K.label('#' + sp.rank + ' ' + t.name, t.c);
-      numLab.scale.multiplyScalar(.66);
-      numLab.position.set(0, .28 + sp.h + 1.65, 0);
+      numLab.scale.multiplyScalar(.64);
+      numLab.position.set(0, .28 + sp.h + 1.55, 0);
       g.add(numLab);
 
       if (rk === 0 && trophyModel) {
@@ -1208,9 +1447,10 @@
     phase = 'end';
     window.__k3phase = 'end';
     updateTurnMarker(-1);
-    if (turnBannerEl) turnBannerEl.remove();
-    if (liveBoardEl) liveBoardEl.remove();
-    if (hud) hud.refresh(-1);
+    if (turnBannerEl) { turnBannerEl.remove(); turnBannerEl = null; }
+    var hudEl = document.querySelector('.hud');
+    if (hudEl) hudEl.remove();
+    hud = null;
     openTreasureChest();
 
     var order = TEAMS.map(function (t, i) { return i; }).sort(function (a, b) {
@@ -1291,6 +1531,11 @@
       var lab = K.label(K.TEAMS[i].name, K.TEAMS[i].c);
       lab.scale.multiplyScalar(.58);
       lab.position.y = ch.height + .35;
+      if (lab.material) {
+        lab.material.depthTest = true;
+        lab.material.depthWrite = false;
+      }
+      lab.renderOrder = 1;
       h.add(lab);
       h.userData.lab = lab;
     });
@@ -1313,7 +1558,6 @@
         K.ui.clear(); K.ui.topButtons(); addHelpTopButton();
         hud = K.ui.teamBar(TEAMS, function (t) { return t.pos === N ? '🏆' : '▢ ' + t.pos; });
         turnBannerEl = K.ui.add(K.el('div', 'bd-turn-banner'));
-        liveBoardEl = K.ui.add(K.el('div', 'bd-live-board'));
         die.hide();
         var demoPos = mode === 'chest' ? [30, 24, 18, 12] : [9, 6, 4, 2];
         TEAMS.forEach(function (t, i) { t.pos = demoPos[i] || 2; });
