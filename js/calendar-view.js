@@ -925,8 +925,66 @@
       store().setCalendarFlag('seed40a');
     } catch (e) { /* the calendar still works */ }
   }
+  /* 15 Dec 2026: Teacher's confirmed plan change — Tue 15 Dec upgraded 3D Games & Smart Board schedule + 5-Week Outdoor Garden / Speaking Room Weekly Plan (1 lesson/week/class; Anime Mystery Portfolio Show parked for Semester 2). */
+  function dec15OutdoorPlanOnce() {
+    try {
+      if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seedDec15OutdoorPlan')) return;
+      var list = customEvents().filter(function (e) {
+        return !/^seedDec15OutdoorPlan-/.test(String(e && e.id || ''));
+      });
+      var PLAN = [
+        /* Plan Change Milestone */
+        ['2026-12-15', '', '', 'task', '📌 Plan Update: 5-Week Outdoor Speaking Plan Active · Anime Mystery Portfolio Show Parked for Semester 2', 'Anime Mystery Portfolio Show & Folded A5 Booklets are saved and parked for Semester 2. For the remaining 5 weeks of Semester 1, every class gets 1 Outdoor Garden / Speaking Room lesson per week (W1 Street Reporter · W2 Garden Clue Hunt · W3 Pop-Up Market & Café · W4 Freeze-Frame Action Theatre · W5 Outdoor Speaking Olympics).'],
+
+        /* Tuesday 15 Dec 2026 — Real K12 Schedule (4B: 09:00, 09:45 · 3A: 10:30, 11:15 · 4A: 15:20) */
+        ['2026-12-15', '09:00', 'class-4b', 'speaking', '💥 Bomb or Bonus 3D + 🧭 Smart Board Warm-Up (4B)', 'Launch Smart Board (smart-board/index.html) for 2-min Question Words warm-up, then run upgraded Bomb or Bonus 3D (games/bomb3d/index.html?set=speak-choice-g4&teams=4) + quick dubbing round in Voice Actor Showdown (voice-actor-showdown/index.html).'],
+        ['2026-12-15', '09:45', 'class-4b', 'unit5', '🎳 Strike Club Bowling 3D + 🏆 Lantern Floor Championship (4B)', 'Play upgraded Strike Club Bowling 3D (games/bowling3d/index.html?set=speak-choice-g4&teams=4), then sync 4B Homework XP & run live timed duels in Lantern Floor (season2/floor.html?class=4B) + 5-min Exit Sentence!'],
+        ['2026-12-15', '10:30', 'class-3a', 'speaking', '💥 Bomb or Bonus 3D + 🧭 Smart Board Warm-Up (3A)', 'Launch Smart Board (smart-board/index.html) for 2-min Question Words warm-up, then run upgraded Bomb or Bonus 3D (games/bomb3d/index.html?set=speak-choice-g3&teams=4) + Voice Actor Showdown (voice-actor-showdown/index.html).'],
+        ['2026-12-15', '11:15', 'class-3a', 'unit5', '🎳 Strike Club Bowling 3D + 🏆 Lantern Floor Championship (3A)', 'Play upgraded Strike Club Bowling 3D (games/bowling3d/index.html?set=speak-choice-g3&teams=4), then run live territory duels in Lantern Floor (season2/floor.html?class=3A) + 5-min Exit Sentence!'],
+        ['2026-12-15', '15:20', 'class-4a', 'speaking', '💥 Bomb or Bonus 3D, 🎳 Strike Club Bowling 3D & 🎬 Voice Showdown (4A)', 'Warm up on Smart Board (smart-board/index.html), battle in Bomb or Bonus 3D (games/bomb3d/index.html?set=speak-choice-g4&teams=4) & Strike Club Bowling 3D (games/bowling3d/index.html?set=speak-choice-g4&teams=4), plus Voice Actor Showdown (voice-actor-showdown/index.html) & Lantern Floor (season2/floor.html?class=4A).'],
+
+        /* Week 1 (Thu 17 / Fri 18 Dec 2026): Outdoor Speaking #1 — Street Reporter */
+        ['2026-12-17', '09:45', 'class-3a', 'speaking', '🌿 Outdoor Speaking #1 — Street Reporter (3A)', 'Outdoor Garden / Speaking Room: Live interviews using What / Where / Who / When with full 3-point answers. Prep prompts on Smart Board (smart-board/index.html) & award Speaking XP in Lantern Floor (season2/floor.html?class=3A).'],
+        ['2026-12-17', '10:30', 'class-3b', 'speaking', '🌿 Outdoor Speaking #1 — Street Reporter (3B)', 'Outdoor Garden / Speaking Room: Live interviews using What / Where / Who / When with full 3-point answers. Prep prompts on Smart Board (smart-board/index.html) & award Speaking XP in Lantern Floor (season2/floor.html?class=3B).'],
+        ['2026-12-17', '16:05', 'class-4a', 'speaking', '🌿 Outdoor Speaking #1 — Street Reporter (4A)', 'Outdoor Garden / Speaking Room: Live interviews using What / Where / Who / When with full 3-point answers. Prep prompts on Smart Board (smart-board/index.html) & award Speaking XP in Lantern Floor (season2/floor.html?class=4A).'],
+        ['2026-12-18', '14:15', 'class-4b', 'speaking', '🌿 Outdoor Speaking #1 — Street Reporter (4B)', 'Outdoor Garden / Speaking Room: Live interviews using What / Where / Who / When with full 3-point answers. Prep prompts on Smart Board (smart-board/index.html) & award Speaking XP in Lantern Floor (season2/floor.html?class=4B).'],
+
+        /* Week 2 (21–25 Dec 2026): Outdoor Speaking #2 — Garden Clue Hunt */
+        ['2026-12-24', '09:45', 'class-3a', 'speaking', '🌿 Outdoor Speaking #2 — Garden Clue Hunt (3A)', 'Outdoor Garden / Speaking Room: Teams find hidden clue cards outdoors, describe locations with prepositions, and build a 3-Finger Story (What · Where · What happened). Recap on Smart Board (smart-board/index.html).'],
+        ['2026-12-24', '10:30', 'class-3b', 'speaking', '🌿 Outdoor Speaking #2 — Garden Clue Hunt (3B)', 'Outdoor Garden / Speaking Room: Teams find hidden clue cards outdoors, describe locations with prepositions, and build a 3-Finger Story (What · Where · What happened). Recap on Smart Board (smart-board/index.html).'],
+        ['2026-12-24', '16:05', 'class-4a', 'speaking', '🌿 Outdoor Speaking #2 — Garden Clue Hunt (4A)', 'Outdoor Garden / Speaking Room: Teams find hidden clue cards outdoors, describe locations with prepositions, and build a 3-Finger Story (What · Where · What happened). Recap on Smart Board (smart-board/index.html).'],
+        ['2026-12-25', '14:15', 'class-4b', 'speaking', '🌿 Outdoor Speaking #2 — Garden Clue Hunt (4B)', 'Outdoor Garden / Speaking Room: Teams find hidden clue cards outdoors, describe locations with prepositions, and build a 3-Finger Story (What · Where · What happened). Recap on Smart Board (smart-board/index.html).'],
+
+        /* Week 3 (28 Dec 2026 – 1 Jan 2027): Outdoor Speaking #3 — Pop-Up Market & Café (4B on Wed 30 Dec to avoid 1 Jan holiday) */
+        ['2026-12-30', '12:45', 'class-4b', 'speaking', '🌿 Outdoor Speaking #3 — Pop-Up Market & Café (4B)', 'Outdoor Garden / Speaking Room: Real-life shopping, prices ("How much is it?") & polite café requests ("Can I have..., please?"). Display menus & timer on Smart Board (smart-board/index.html).'],
+        ['2026-12-31', '09:45', 'class-3a', 'speaking', '🌿 Outdoor Speaking #3 — Pop-Up Market & Café (3A)', 'Outdoor Garden / Speaking Room: Real-life shopping, prices ("How much is it?") & polite café requests ("Can I have..., please?"). Display menus & timer on Smart Board (smart-board/index.html).'],
+        ['2026-12-31', '10:30', 'class-3b', 'speaking', '🌿 Outdoor Speaking #3 — Pop-Up Market & Café (3B)', 'Outdoor Garden / Speaking Room: Real-life shopping, prices ("How much is it?") & polite café requests ("Can I have..., please?"). Display menus & timer on Smart Board (smart-board/index.html).'],
+        ['2026-12-31', '16:05', 'class-4a', 'speaking', '🌿 Outdoor Speaking #3 — Pop-Up Market & Café (4A)', 'Outdoor Garden / Speaking Room: Real-life shopping, prices ("How much is it?") & polite café requests ("Can I have..., please?"). Display menus & timer on Smart Board (smart-board/index.html).'],
+
+        /* Week 4 (4–8 Jan 2027): Outdoor Speaking #4 — Freeze-Frame Action Theatre */
+        ['2027-01-07', '09:45', 'class-3a', 'speaking', '🎭 Outdoor Speaking #4 — Freeze-Frame Action Theatre (3A)', 'Speaking Room / Garden: Teams strike a freeze-frame pose and narrate past-tense scenes aloud ("He dropped the box!", "They ran to the gate!"). Score scenes on Smart Board (smart-board/index.html) & Voice Actor Showdown (voice-actor-showdown/index.html).'],
+        ['2027-01-07', '10:30', 'class-3b', 'speaking', '🎭 Outdoor Speaking #4 — Freeze-Frame Action Theatre (3B)', 'Speaking Room / Garden: Teams strike a freeze-frame pose and narrate past-tense scenes aloud ("He dropped the box!", "They ran to the gate!"). Score scenes on Smart Board (smart-board/index.html) & Voice Actor Showdown (voice-actor-showdown/index.html).'],
+        ['2027-01-07', '16:05', 'class-4a', 'speaking', '🎭 Outdoor Speaking #4 — Freeze-Frame Action Theatre (4A)', 'Speaking Room / Garden: Teams strike a freeze-frame pose and narrate past-tense scenes aloud ("She found the key!", "We heard a loud noise!"). Score scenes on Smart Board (smart-board/index.html) & Voice Actor Showdown (voice-actor-showdown/index.html).'],
+        ['2027-01-08', '14:15', 'class-4b', 'speaking', '🎭 Outdoor Speaking #4 — Freeze-Frame Action Theatre (4B)', 'Speaking Room / Garden: Teams strike a freeze-frame pose and narrate past-tense scenes aloud ("She found the key!", "We heard a loud noise!"). Score scenes on Smart Board (smart-board/index.html) & Voice Actor Showdown (voice-actor-showdown/index.html).'],
+
+        /* Week 5 (11–15 Jan 2027): Outdoor Speaking #5 — Outdoor Speaking Olympics */
+        ['2027-01-14', '09:45', 'class-3a', 'speaking', '🏅 Outdoor Speaking #5 — Outdoor Speaking Olympics (3A)', 'End-of-Semester Finale outdoors: 4-Team speaking relay challenges (Question Sprint, Clue Pass, Act & Say, Sentence Bridge) + Lantern Floor celebration (season2/floor.html?class=3A)!'],
+        ['2027-01-14', '10:30', 'class-3b', 'speaking', '🏅 Outdoor Speaking #5 — Outdoor Speaking Olympics (3B)', 'End-of-Semester Finale outdoors: 4-Team speaking relay challenges (Question Sprint, Clue Pass, Act & Say, Sentence Bridge) + Lantern Floor celebration (season2/floor.html?class=3B)!'],
+        ['2027-01-14', '16:05', 'class-4a', 'speaking', '🏅 Outdoor Speaking #5 — Outdoor Speaking Olympics (4A)', 'End-of-Semester Finale outdoors: 4-Team speaking relay challenges (Question Sprint, Clue Pass, Act & Say, Sentence Bridge) + Lantern Floor celebration (season2/floor.html?class=4A)!'],
+        ['2027-01-15', '14:15', 'class-4b', 'speaking', '🏅 Outdoor Speaking #5 — Outdoor Speaking Olympics (4B)', 'End-of-Semester Finale outdoors: 4-Team speaking relay challenges (Question Sprint, Clue Pass, Act & Say, Sentence Bridge) + Lantern Floor celebration (season2/floor.html?class=4B)!']
+      ];
+      list = list.filter(function (e) {
+        return !PLAN.some(function (r) { return e && e.date === r[0] && (e.time || '') === r[1] && (e.classId || '') === r[2]; });
+      });
+      PLAN.forEach(function (r, idx) {
+        list.push({ id: 'seedDec15OutdoorPlan-' + idx, date: r[0], time: r[1], classId: r[2], type: r[3], title: r[4], note: r[5] });
+      });
+      saveEvents(list);
+      store().setCalendarFlag('seedDec15OutdoorPlan');
+    } catch (e) { /* the calendar still works */ }
+  }
   function ensureSeeded() {
-    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce();
+    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce();
   }
   function lessonsOn(date, classId) {
     var wd = date.getDay(); if (wd < 1 || wd > 5) return [];
@@ -977,7 +1035,7 @@
       '<div class="cal-top"><button class="cal-b g" onclick="CalendarView.step(-1)">◀</button><b style="font-size:1.15rem;min-width:170px;text-align:center;color:#3B2A1A;font-family:\'Fraunces\',Georgia,serif">' + label + '</b><button class="cal-b g" onclick="CalendarView.step(1)">▶</button>' +
       '<button class="cal-b g" onclick="CalendarView.today()">Today</button>' +
       '<button class="cal-b ' + (st.mode === 'month' ? 'on' : 'g') + '" onclick="CalendarView.mode(\'month\')">Month</button><button class="cal-b ' + (st.mode === 'week' ? 'on' : 'g') + '" onclick="CalendarView.mode(\'week\')">Week</button>' +
-      '<span style="flex:1"></span><a class="cal-b g" style="text-decoration:none" href="portfolio-pack/smartboard.html?class=3A" target="_blank" rel="noopener">📺 Mystery Board</a><a class="cal-b g" style="text-decoration:none" href="portfolio-pack/index.html?book=g3&amp;ed=3A" target="_blank" rel="noopener">📖 G3 Booklet</a><a class="cal-b g" style="text-decoration:none" href="portfolio-pack/index.html?book=g4&amp;ed=4A" target="_blank" rel="noopener">📖 G4 Booklet</a><a class="cal-b g" style="text-decoration:none" href="voice-actor-showdown/index.html" target="_blank" rel="noopener">🎬 Voice Showdown</a><a class="cal-b g" style="text-decoration:none" href="season2/floor.html" target="_blank" rel="noopener">🏆 Lantern Floor</a><button class="cal-b ok" onclick="CalendarView.edit(\'\')">+ Add event</button></div>' +
+      '<span style="flex:1"></span><a class="cal-b g" style="text-decoration:none" href="smart-board/index.html" target="_blank" rel="noopener">🧭 Smart Board</a><a class="cal-b g" style="text-decoration:none" href="games/bomb3d/index.html" target="_blank" rel="noopener">💥 Bomb 3D</a><a class="cal-b g" style="text-decoration:none" href="games/bowling3d/index.html" target="_blank" rel="noopener">🎳 Bowling 3D</a><a class="cal-b g" style="text-decoration:none" href="voice-actor-showdown/index.html" target="_blank" rel="noopener">🎬 Voice Showdown</a><a class="cal-b g" style="text-decoration:none" href="season2/floor.html" target="_blank" rel="noopener">🏆 Lantern Floor</a><button class="cal-b ok" onclick="CalendarView.edit(\'\')">+ Add event</button></div>' +
       '<div class="cal-top" style="margin-top:0"><button class="cal-b ' + (st.cls === 'all' ? 'on' : 'g') + '" onclick="CalendarView.cls(\'all\')">All classes</button>' +
       cl.map(function (c) { return '<button class="cal-b ' + (st.cls === c.id ? 'on' : 'g') + '" onclick="CalendarView.cls(\'' + esc(c.id) + '\')">' + esc(shortName(c.id)) + '</button>'; }).join('') + '</div>' +
       '<div class="cal-legend">' + Object.keys(TYPES).filter(function (k) { return k !== 'alice' && k !== 'chuseok'; }).map(function (k) { return '<span><i style="background:' + TYPES[k][2] + '"></i>' + TYPES[k][1] + '</span>'; }).join('') + '</div>';
@@ -1010,22 +1068,47 @@
       if (/^lesson-plans\//.test(u) && !/\.(pdf|docx|html)$/.test(u)) u += '.pdf';
       if (!/\.(html|pdf)/.test(u) && !/\/$/.test(u)) u += '/';
       if (!/\//.test(u) || seen[u]) continue; seen[u] = 1;
-      var lab = /^portfolio-pack\/smartboard\.html/i.test(u) ? '📺 Smartboard Lesson' : /^portfolio-pack\/index\.html/i.test(u) ? '📖 Print A5 Booklet' : /^voice-actor-showdown\//i.test(u) ? '🎬 Voice Showdown' : /Mystery-Booklet|Mystery-Missing-Light/i.test(u) ? (/\.pdf$/i.test(u) ? '🕵️ Mystery Booklet PDF' : '🕵️ Mystery Booklet HTML') : /^lesson-plans\//.test(u) ? '📋 Plan' : /exit-slip/i.test(u) ? '🖨️ Exit Slip' : /\.pdf$/.test(u) ? '🖨️ Print' : /^games\/arcade2d\//i.test(u) ? '🕹️ 2D Arcade' : /^build-the-bridge\//i.test(u) ? '🌉 Bridge 3D' : /^games\/[a-z0-9]+3d\//i.test(u) ? '🎮 3D Game' : /^game-maker\//.test(u) ? '🎮 Game' : /worksheet/i.test(u) ? '🖨️ Worksheet' : /print|poster|paper|note|cards|sheet/.test(u) ? '🖨️ Open' : '▶ Open lesson';
+      var lab = /^portfolio-pack\/smartboard\.html/i.test(u) ? '📺 Smartboard Lesson'
+        : /^portfolio-pack\/index\.html/i.test(u) ? '📖 Print A5 Booklet'
+        : /^smart-board\//i.test(u) ? '🧭 Smart Board'
+        : /^games\/bomb3d\//i.test(u) ? '💥 Bomb or Bonus 3D'
+        : /^games\/bowling3d\//i.test(u) ? '🎳 Strike Club Bowling 3D'
+        : /^games\/cannon3d\//i.test(u) ? '🏴‍☠️ Cannon 3D'
+        : /^games\/board3d\//i.test(u) ? '🎲 Board Game 3D'
+        : /^season2\/floor\.html/i.test(u) ? '🏆 Lantern Floor'
+        : /^voice-actor-showdown\//i.test(u) ? '🎬 Voice Showdown'
+        : /Mystery-Booklet|Mystery-Missing-Light/i.test(u) ? (/\.pdf$/i.test(u) ? '🕵️ Mystery Booklet PDF' : '🕵️ Mystery Booklet HTML')
+        : /^lesson-plans\//.test(u) ? '📋 Plan'
+        : /exit-slip/i.test(u) ? '🖨️ Exit Slip'
+        : /\.pdf$/.test(u) ? '🖨️ Print'
+        : /^games\/arcade2d\//i.test(u) ? '🕹️ 2D Arcade'
+        : /^build-the-bridge\//i.test(u) ? '🌉 Bridge 3D'
+        : /^games\/[a-z0-9]+3d\//i.test(u) ? '🎮 3D Game'
+        : /^game-maker\//.test(u) ? '🎮 Game'
+        : /worksheet/i.test(u) ? '🖨️ Worksheet'
+        : /print|poster|paper|note|cards|sheet/.test(u) ? '🖨️ Open'
+        : '▶ Open lesson';
       out.push([lab, u]);
     }
     /* lessons named in words, not paths */
     var g = /class-(\d)/.exec(e.classId || ''), ck = (/class-(\w+)/.exec(e.classId || '') || [])[1];
     function add(lab, u) { if (!seen[u]) { seen[u] = 1; out.push([lab, u]); } }
+    function hasPrefix(p) { var lp = p.toLowerCase(); return out.some(function (l) { return String(l[1] || '').toLowerCase().indexOf(lp) === 0; }); }
     var PACK = { 'Grade4-Revision-1-Words-and-Writing-Pack.pdf': 'g4-revision-1.html', 'Grade4A-Revision-1-Reading-and-Writing-Pack.pdf': 'g4a-revision-1.html', 'Grade3-Revision-1-Words-and-Writing-Pack.pdf': 'g3-revision-1.html', 'Grade3-Revision-2-Reading-and-Writing-Pack.pdf': 'g3-revision-2.html' };
     out.slice().forEach(function (l) { var f = l[1].replace('revision-pack/', ''); if (PACK[f]) add('▶ Open lesson', 'revision-pack/' + PACK[f]); });
     if (g && /Remember first|Smart mix/i.test(txt)) add('🎮 Game', 'game-maker/index.html?set=smart-g' + g[1] + '&game=cannon');
+    if (/\bbomb\s+or\s+bonus\b|\bbomb\s*3d\b/i.test(txt) && !hasPrefix('games/bomb3d/')) add('💥 Bomb or Bonus 3D', 'games/bomb3d/index.html');
+    if (/\bstrike\s+club\b|\bbowling\s*3d\b/i.test(txt) && !hasPrefix('games/bowling3d/')) add('🎳 Strike Club Bowling 3D', 'games/bowling3d/index.html');
+    if (/\bsmart\s+board\b/i.test(txt) && !hasPrefix('smart-board/')) add('🧭 Smart Board', 'smart-board/index.html');
+    if (/\blantern\s+floor\b/i.test(txt) && !hasPrefix('season2/floor.html')) add('🏆 Lantern Floor', 'season2/floor.html' + (ck ? '?class=' + ck.toUpperCase() : ''));
+    if (/\bvoice(?:\s+actor)?\s+showdown\b/i.test(txt) && !hasPrefix('voice-actor-showdown/')) add('🎬 Voice Showdown', 'voice-actor-showdown/index.html');
     out.sort(function (a, b) {
       var rank = function (x) {
-        return x === '▶ Open lesson' ? 0
-          : x === '🕹️ 2D Arcade' ? 1
-          : (x === '🎮 3D Game' || x === '🎮 Game' || x === '🌉 Bridge 3D') ? 2
+        return (x === '▶ Open lesson' || x === '📺 Smartboard Lesson' || x === '🧭 Smart Board') ? 0
+          : (x === '💥 Bomb or Bonus 3D' || x === '🎳 Strike Club Bowling 3D' || x === '🎬 Voice Showdown' || x === '🏆 Lantern Floor' || x === '🕹️ 2D Arcade') ? 1
+          : (x === '🎮 3D Game' || x === '🏴‍☠️ Cannon 3D' || x === '🎲 Board Game 3D' || x === '🎮 Game' || x === '🌉 Bridge 3D') ? 2
           : (x === '🕵️ Mystery Booklet PDF' || x === '🕵️ Mystery Booklet HTML') ? 3
-          : (x === '🖨️ Exit Slip' || x === '🖨️ Worksheet' || x === '🖨️ Print' || x === '🖨️ Open') ? 4
+          : (x === '🖨️ Exit Slip' || x === '🖨️ Worksheet' || x === '🖨️ Print' || x === '🖨️ Open' || x === '📖 Print A5 Booklet') ? 4
           : 5;
       };
       return rank(a[0]) - rank(b[0]);

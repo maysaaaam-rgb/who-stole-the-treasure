@@ -595,4 +595,283 @@
     });
     $('#stampPal').querySelector('.pal-close').addEventListener('click', () => $('#stampPal').classList.add('hidden'));
   });
+
+  /* ================================================================== 🌗 Reveal Curtain / Shade */
+  function initCurtain() {
+    const btn = $('#btnCurtain');
+    const overlay = $('#curtainOverlay');
+    const handle = $('#curtainHandle');
+    const closeBtn = $('#btnCurtainClose');
+    if (!btn || !overlay || !handle) return;
+
+    let open = false;
+    let heightPx = 0;
+    let dragPid = null;
+    let dragOffset = 0;
+
+    function clampHeight(h) {
+      const vh = root.innerHeight || 768;
+      return SB.clamp(Math.round(h), 74, Math.max(120, vh - 58));
+    }
+    function applyHeight(h) {
+      heightPx = clampHeight(h);
+      overlay.style.height = heightPx + 'px';
+      handle.setAttribute('aria-valuenow', String(Math.round((heightPx / Math.max(1, root.innerHeight)) * 100)));
+    }
+    function setOpen(next) {
+      open = !!next;
+      overlay.classList.toggle('hidden', !open);
+      btn.classList.toggle('active', open);
+      if (open) {
+        if (!heightPx) applyHeight(Math.round((root.innerHeight || 768) * 0.72));
+        else applyHeight(heightPx);
+      }
+      AU.pop();
+    }
+
+    btn.addEventListener('click', () => setOpen(!open));
+    if (closeBtn) closeBtn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(false); });
+
+    function startDrag(e) {
+      if (e.target && e.target.closest && e.target.closest('#btnCurtainClose')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragPid = e.pointerId;
+      dragOffset = heightPx - e.clientY;
+      overlay.classList.add('dragging');
+      try { overlay.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    overlay.addEventListener('pointerdown', startDrag);
+    overlay.addEventListener('pointermove', (e) => {
+      if (dragPid === null || e.pointerId !== dragPid) return;
+      applyHeight(e.clientY + dragOffset);
+    });
+    function endDrag(e) {
+      if (dragPid === null || e.pointerId !== dragPid) return;
+      dragPid = null;
+      overlay.classList.remove('dragging');
+    }
+    overlay.addEventListener('pointerup', endDrag);
+    overlay.addEventListener('pointercancel', endDrag);
+    handle.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); applyHeight(heightPx + 40); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); applyHeight(heightPx - 40); }
+      else if (e.key === 'Escape') { e.preventDefault(); setOpen(false); }
+    });
+    root.addEventListener('resize', () => { if (open) applyHeight(heightPx); });
+  }
+
+  /* ================================================================== ⏱️ Built-in Classroom Timer Pill */
+  function initTimerPill() {
+    const pill = $('#timerPill');
+    const btn = $('#btnTimer');
+    const clock = $('#tpClock');
+    const pop = $('#tpPop');
+    const toggleBtn = $('#tpToggle');
+    const resetBtn = $('#tpReset');
+    if (!pill || !btn || !clock || !pop || !toggleBtn || !resetBtn) return;
+
+    let baseSec = 120;
+    let remSec = 120;
+    let running = false;
+    let iv = null;
+
+    function fmt(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+    }
+    function paint() {
+      clock.textContent = fmt(remSec);
+      pill.classList.toggle('running', running);
+      pill.classList.toggle('ending', running && remSec > 0 && remSec <= 10);
+      pill.classList.toggle('done', !running && remSec === 0);
+      toggleBtn.textContent = running ? '⏸ Pause' : (remSec === 0 ? '🔁 Again' : '▶ Start');
+    }
+    function stop() {
+      running = false;
+      if (iv) { clearInterval(iv); iv = null; }
+      paint();
+    }
+    function finish() {
+      stop();
+      AU.chime();
+      setTimeout(() => AU.correct(), 380);
+      toast('⏰ Time\'s up!', 4200);
+    }
+    function start() {
+      if (remSec <= 0) remSec = baseSec;
+      running = true;
+      pill.classList.remove('done');
+      paint();
+      AU.pop();
+      if (iv) clearInterval(iv);
+      iv = setInterval(() => {
+        remSec -= 1;
+        if (remSec <= 0) { remSec = 0; finish(); return; }
+        if (remSec <= 3) AU.tick();
+        paint();
+      }, 1000);
+    }
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = pop.classList.contains('hidden');
+      pop.classList.toggle('hidden', !willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      AU.tick();
+    });
+
+    pop.querySelectorAll('.tp-pre').forEach((pre) => {
+      pre.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stop();
+        baseSec = Number(pre.dataset.sec) || 120;
+        remSec = baseSec;
+        pop.querySelectorAll('.tp-pre').forEach((p) => p.classList.toggle('active', p === pre));
+        paint();
+        AU.tick();
+      });
+    });
+
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (running) { stop(); AU.tick(); }
+      else { start(); pop.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); }
+    });
+
+    resetBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stop();
+      remSec = baseSec;
+      paint();
+      AU.tick();
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (!pop.classList.contains('hidden') && !pill.contains(e.target)) {
+        pop.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    paint();
+  }
+
+  /* ================================================================== 📚 1-Tap ESL Anchor Cards */
+  const ANCHOR_SPECS = {
+    'question-words': {
+      chip: '❓ Question Words',
+      tip: 'Drop a 2-min Question Words Sprint anchor card onto the board',
+      theme: 'sky',
+      icon: '❓',
+      title: 'Question Words Sprint',
+      badge: '2-Min Warm-Up',
+      speakText: 'Question words. What is a thing. Where is a place. Who is a person. When is a time. What happened is the story.',
+      rows: [
+        { key: 'What?', ans: 'a thing or action', ex: 'What is in the box?', color: '#2563eb' },
+        { key: 'Where?', ans: 'a place', ex: 'Where is the cat?', color: '#059669' },
+        { key: 'Who?', ans: 'a person', ex: 'Who is your teacher?', color: '#9333ea' },
+        { key: 'When?', ans: 'a time or day', ex: 'When is English class?', color: '#d97706' },
+        { key: 'What happened?', ans: 'an event / story', ex: 'What happened next?', color: '#e11d48' }
+      ],
+      foot: 'Tap any row to hear it aloud!'
+    },
+    'three-point': {
+      chip: '✍️ 3-Point Sentence',
+      tip: 'Drop a Steal-From-the-Question 3-Point Sentence anchor card',
+      theme: 'amber',
+      icon: '✍️',
+      title: 'Steal From the Question!',
+      badge: '3-Point Full Sentence',
+      speakText: 'Steal from the question! Do not say just Music. Say: My favourite subject is Music.',
+      question: 'Q: What is your favourite subject?',
+      trap: 'Music.',
+      hero: 'My favourite subject is Music.',
+      checks: ['1. Capital letter (M)', '2. Steal words from Q', '3. Full stop (.)'],
+      foot: 'Tap the green sentence to hear it!'
+    },
+    'exit-sentence': {
+      chip: '📝 Exit Sentence',
+      tip: 'Drop a 5-Min Exit Sentence & 3-Tier Starters anchor card',
+      theme: 'emerald',
+      icon: '📝',
+      title: '5-Min Exit Sentence',
+      badge: 'Writing XP ✏️',
+      speakText: 'Exit Sentence time. Check capitals, finger spaces, and full stops.',
+      checks: ['🅰️ Capitals', '👆 Finger spaces', '🔵 Full stops'],
+      tiers: [
+        { stars: '★', frame: 'I like ___ . / It is ___ .' },
+        { stars: '★★', frame: 'Today I learned ___ . It is in ___ .' },
+        { stars: '★★★', frame: 'I think ___ because ___ .' }
+      ],
+      foot: 'Write neatly on the board or in your notebook!'
+    }
+  };
+
+  BUILDERS.anchor = function (body, o) {
+    const d = o.data || {};
+    body.className += ' card anchor-card anchor-' + (d.theme || 'sky');
+    let inner = `<div class="card-head"><span>${esc(d.icon || '📚')}</span><span>${esc(d.title || 'Anchor Card')}</span><span class="anchor-badge">${esc(d.badge || '')}</span></div>`;
+
+    if (Array.isArray(d.rows)) {
+      inner += '<div class="anchor-rows">' + d.rows.map((r, i) =>
+        `<button type="button" class="anchor-row" data-say="${esc(r.key + ' ' + r.ans + '. ' + r.ex)}" style="--ac:${esc(r.color || '#2563eb')}">` +
+        `<span class="ar-key">${esc(r.key)}</span><span class="ar-arrow">➜</span><span class="ar-ans">${esc(r.ans)}</span></button>`
+      ).join('') + '</div>';
+    }
+    if (d.question) {
+      inner += `<div class="anchor-q">${esc(d.question)}</div>`;
+      inner += `<div class="anchor-compare">` +
+        `<div class="anchor-trap"><span class="ac-tag">❌ 1-Word Trap</span><s>${esc(d.trap || '')}</s></div>` +
+        `<button type="button" class="anchor-hero" data-say="${esc(d.hero || '')}"><span class="ac-tag">✅ 3-Point Sentence</span><b>${esc(d.hero || '')}</b></button>` +
+        `</div>`;
+    }
+    if (Array.isArray(d.checks)) {
+      inner += '<div class="anchor-checks">' + d.checks.map((c) => `<span class="anchor-check">${esc(c)}</span>`).join('') + '</div>';
+    }
+    if (Array.isArray(d.tiers)) {
+      inner += '<div class="anchor-tiers">' + d.tiers.map((t) =>
+        `<button type="button" class="anchor-tier" data-say="${esc(t.frame.replace(/_+/g, 'blank'))}"><span class="at-stars">${esc(t.stars)}</span><span class="at-frame">${esc(t.frame)}</span></button>`
+      ).join('') + '</div>';
+    }
+    if (d.foot) inner += `<div class="anchor-foot">${esc(d.foot)}</div>`;
+
+    body.innerHTML = inner;
+    body.querySelectorAll('[data-say]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        AU.speak(el.dataset.say, { rate: 0.84 });
+        el.classList.remove('said'); void el.offsetWidth; el.classList.add('said');
+      });
+    });
+  };
+
+  function initAnchorChips() {
+    const box = $('#quickChips');
+    if (!box) return;
+    const frag = document.createDocumentFragment();
+    Object.keys(ANCHOR_SPECS).forEach((key) => {
+      const spec = ANCHOR_SPECS[key];
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip anchor-chip anchor-chip-' + spec.theme;
+      b.textContent = spec.chip;
+      b.title = spec.tip;
+      b.addEventListener('click', () => {
+        SB.addObject('anchor', Object.assign({ key }, spec));
+        AU.pop();
+      });
+      frag.appendChild(b);
+    });
+    box.insertBefore(frag, box.firstChild);
+  }
+
+  SB.onStart.push(() => {
+    initCurtain();
+    initTimerPill();
+    initAnchorChips();
+  });
 })(window);

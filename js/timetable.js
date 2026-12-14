@@ -8,7 +8,16 @@
      and within each unit & grade in strict teaching sequence (Lesson 1 -> Lesson 2 -> ... -> Review -> Quiz/Printable/Homework). */
   var CATALOG = [
     // =========================================================================
-    // SEASON 2 — PORTFOLIO ANIME MYSTERY, VOICE SHOWDOWN & LANTERN FLOOR (Dec 2026)
+    // FLAGSHIP 3D SMARTBOARD GAMES & SMART BOARD (Upgraded Dec 2026)
+    // =========================================================================
+    { id: 'smart-board', icon: '🧭', title: 'Smart Board · Live Whiteboard, Timer, Question Words & Speaking Tools', route: 'smart-board/index.html', g: 0, unit: 0, kind: 'lesson', order: 0, added: '2026-12-15' },
+    { id: 'bomb3d', icon: '💥', title: 'Bomb or Bonus 3D · Pirate Island Risk-Reward Team Showdown', route: 'games/bomb3d/index.html', g: 0, unit: 5, kind: 'game', order: 0, added: '2026-12-15' },
+    { id: 'bowling3d', icon: '🎳', title: 'Strike Club Bowling 3D · 4-Team Alley Physics & Speaking Showdown', route: 'games/bowling3d/index.html', g: 0, unit: 5, kind: 'game', order: 0, added: '2026-12-15' },
+    { id: 'cannon3d', icon: '🏴‍☠️', title: 'Cannon Island 3D · Pirate Ship Target Blast & Speaking Arena', route: 'games/cannon3d/index.html', g: 0, unit: 5, kind: 'game', order: 0, added: '2026-12-15' },
+    { id: 'board3d', icon: '🎲', title: 'Treasure Island Board 3D · 3D Dice Adventure & Team Challenge', route: 'games/board3d/index.html', g: 0, unit: 5, kind: 'game', order: 0, added: '2026-12-15' },
+
+    // =========================================================================
+    // SEASON 2 — PORTFOLIO ANIME MYSTERY (Parked for Sem 2), VOICE SHOWDOWN & LANTERN FLOOR (Dec 2026)
     // =========================================================================
     { id: 's2-g3a-anime-mystery', icon: '📺', title: 'Anime Mystery Smartboard (3A Sun) · Pharaoh Tuti & the Runaway Scarab (Ch. 1–4, 3D Cannon, Suspects & Exit Sentence)', route: 'portfolio-pack/smartboard.html?class=3A', g: 3, unit: 5, kind: 'lesson', order: 0, added: '2026-12-14' },
     { id: 's2-g3b-anime-mystery', icon: '📺', title: 'Anime Mystery Smartboard (3B Moon) · Pharaoh Tuti & the Runaway Scarab (Ch. 1–4, 3D Cannon, Suspects & Exit Sentence)', route: 'portfolio-pack/smartboard.html?class=3B', g: 3, unit: 5, kind: 'lesson', order: 0, added: '2026-12-14' },
@@ -226,6 +235,37 @@
         }
       });
       return { label: label, day: DAYS[wd], list: shipList, set: true };
+    }
+    // Tuesday 15 Dec 2026 — Upgraded 3D Games (Bomb 3D, Strike Club Bowling 3D), Smart Board, Voice Showdown & Lantern Floor!
+    if (ymdKey === '2026-12-15') {
+      var tCode = String(clsId || '').replace(/^class-/i, '').toUpperCase();
+      var tue15 = [];
+      if (tCode === '4B') {
+        tue15 = [
+          { time: '09:00', icon: '💥', title: 'L1 · Bomb or Bonus 3D + Smart Board Warm-Up (4B)', route: 'games/bomb3d/index.html?set=speak-choice-g4&teams=4', view: null },
+          { time: '09:45', icon: '🎳', title: 'L2 · Strike Club Bowling 3D + Lantern Floor (4B)', route: 'games/bowling3d/index.html?set=speak-choice-g4&teams=4', view: null },
+          { time: 'Board', icon: '🧭', title: 'Smart Board · Question Words, Timer & Writing Board', route: 'smart-board/index.html', view: null },
+          { time: 'Arena', icon: '🏆', title: 'Lantern Floor · 4B Championship Duels & XP Sync', route: 'season2/floor.html?class=4B', view: null },
+          { time: 'Bonus', icon: '🎬', title: 'Voice Actor Showdown · Viral Dubbing Game', route: 'voice-actor-showdown/index.html', view: null }
+        ];
+      } else if (tCode === '3A') {
+        tue15 = [
+          { time: '10:30', icon: '💥', title: 'L1 · Bomb or Bonus 3D + Smart Board Warm-Up (3A)', route: 'games/bomb3d/index.html?set=speak-choice-g3&teams=4', view: null },
+          { time: '11:15', icon: '🎳', title: 'L2 · Strike Club Bowling 3D + Lantern Floor (3A)', route: 'games/bowling3d/index.html?set=speak-choice-g3&teams=4', view: null },
+          { time: 'Board', icon: '🧭', title: 'Smart Board · Question Words, Timer & Writing Board', route: 'smart-board/index.html', view: null },
+          { time: 'Arena', icon: '🏆', title: 'Lantern Floor · 3A Championship Duels & XP Sync', route: 'season2/floor.html?class=3A', view: null },
+          { time: 'Bonus', icon: '🎬', title: 'Voice Actor Showdown · Viral Dubbing Game', route: 'voice-actor-showdown/index.html', view: null }
+        ];
+      } else if (tCode === '4A') {
+        tue15 = [
+          { time: '15:20', icon: '💥', title: 'L1 · Bomb or Bonus 3D + Smart Board Warm-Up (4A)', route: 'games/bomb3d/index.html?set=speak-choice-g4&teams=4', view: null },
+          { time: 'Game 2', icon: '🎳', title: 'Strike Club Bowling 3D · 4A Team Showdown', route: 'games/bowling3d/index.html?set=speak-choice-g4&teams=4', view: null },
+          { time: 'Board', icon: '🧭', title: 'Smart Board · Question Words, Timer & Writing Board', route: 'smart-board/index.html', view: null },
+          { time: 'Arena', icon: '🏆', title: 'Lantern Floor · 4A Championship Duels & XP Sync', route: 'season2/floor.html?class=4A', view: null },
+          { time: 'Bonus', icon: '🎬', title: 'Voice Actor Showdown · Viral Dubbing Game', route: 'voice-actor-showdown/index.html', view: null }
+        ];
+      }
+      return { label: label, day: DAYS[wd], list: tue15, set: true };
     }
     // Monday 14 Dec 2026 — Anime Mystery Booklet Launch + Voice Actor Showdown + Lantern Floor Championship!
     if (ymdKey === '2026-12-14') {
