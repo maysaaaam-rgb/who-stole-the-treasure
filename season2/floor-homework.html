@@ -1281,12 +1281,31 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   }
   $('stepsBar').onclick = function (e) {
     var b = e.target.closest('.nav-tab'); if (!b) return;
+    ac(); sfx.tap();
     var step = b.dataset.step;
-    if (step === 'welcome') goScreen('welcome');
-    else if (step === 'pick' && st.warmDone) { renderPickGrid(); goScreen('pick'); }
-    else if (step === 'duel' && st.warmDone && st.picks.length === 3) { openDuelSetup(); goScreen('duel'); }
-    else if (step === 'board') goScreen('board');
+    if (step === 'welcome') {
+      if (st.warmDone && isValidRealFirstName(st.firstName) && st.lastInitial && curScreen !== 'warmup') {
+        buildWarmDeck(); goScreen('warmup'); showWarmCard();
+      } else {
+        goScreen('welcome');
+      }
+    } else if (step === 'pick') {
+      if (st.warmDone || st.bestDuelScore > 0) { renderPickGrid(); goScreen('pick'); }
+      else { goScreen('welcome'); }
+    } else if (step === 'duel') {
+      if ((st.warmDone && st.picks.length === 3) || st.bestDuelScore > 0) { openDuelSetup(); goScreen('duel'); }
+      else if (st.warmDone) { renderPickGrid(); goScreen('pick'); }
+      else { goScreen('welcome'); }
+    } else if (step === 'board') {
+      goScreen('board');
+    }
   };
+  var hudPlayerEl = document.querySelector('.hud-player');
+  if (hudPlayerEl) {
+    hudPlayerEl.style.cursor = 'pointer';
+    hudPlayerEl.title = 'Tap to edit name or class';
+    hudPlayerEl.onclick = function () { ac(); sfx.tap(); goScreen('welcome'); };
+  }
 
   /* Welcome Form (Filters class buttons when ?grade=3 or ?grade=4 link is used!) */
   function syncWelcomeForm() {
@@ -1997,7 +2016,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   $('refreshBoardBtn').onclick = function () { ac(); sfx.tap(); loadLeaderboard(); };
   $('boardPlayBtn').onclick = function () {
     ac(); sfx.tap();
-    if (st.warmDone && st.picks.length === 3) { openDuelSetup(); goScreen('duel'); }
+    if ((st.warmDone && st.picks.length === 3) || st.bestDuelScore > 0) { openDuelSetup(); goScreen('duel'); }
     else if (st.warmDone) { renderPickGrid(); goScreen('pick'); }
     else goScreen('welcome');
   };
