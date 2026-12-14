@@ -1418,6 +1418,7 @@
         var ownerIdx = (ammoRec && ammoRec.data.teamIdx != null) ? ammoRec.data.teamIdx : STATE.turnIdx;
         physStage.hideRecord(tnt);
         awardHitPoints(tnt.points || 35, vPos, '💥 BOOM +35', ownerIdx);
+        spawnShockwaveRing(vPos, 0xf97316, 7.5);
         triggerTntExplosion(vPos, ownerIdx);
         return;
       }
@@ -1439,6 +1440,7 @@
       STATE.targetSunk = true;
       K.sfx('bullseye');
       K.fx.confetti(hitPos, 45);
+      spawnShockwaveRing(hitPos, 0x34d399, 8.5);
       triggerTntExplosion(hitPos, tIdx);
       sinkShipObject(other.data.shipObj);
       awardHitPoints(75, hitPos, '🎯 SUNK! +75', tIdx);
@@ -2129,21 +2131,76 @@
     });
   }
 
-  function showTopClueBanner(it, borderCol) {
+  function showTopClueBanner(it, borderCol, isSteal) {
     if (targetClueEl) { targetClueEl.remove(); targetClueEl = null; }
     if (!it) return;
     targetClueEl = K.ui.add(K.el('div', 'cn-target-clue'));
-    targetClueEl.style.setProperty('--c', borderCol || '#4f9dff');
+    targetClueEl.style.setProperty('--c', isSteal ? '#ea580c' : (borderCol || '#4f9dff'));
     var mediaHtml = it.img
       ? '<img alt="" src="' + K.ROOT + it.img + '">'
       : (it.pic ? '<span class="cn-clue-emo">' + it.pic + '</span>' : '<span class="cn-clue-emo">🏴‍☠️</span>');
-    targetClueEl.innerHTML = mediaHtml + '<div class="cn-clue-txt">Hit the Sail: ' + K.esc(it.q) + '</div>';
-    var sb = K.el('button', 'cn-say-btn', '🔊');
+    var stealHtml = isSteal ? '<span class="cn-steal-pill">⚡ STEAL TURN!</span>' : '';
+    targetClueEl.innerHTML = mediaHtml + stealHtml + '<div class="cn-clue-txt">Sink the Sail: ' + K.esc(it.q) + '</div>';
     var sayStr = (it.speak || it.q || '').replace(/_+/g, 'blank');
+    var sb = K.el('button', 'cn-say-btn', '🔊');
+    sb.type = 'button';
+    sb.title = 'Listen at normal speed';
     sb.onclick = function () { K.say(sayStr); };
+    var slowB = K.el('button', 'cn-slow-btn', '🐢 Slow');
+    slowB.type = 'button';
+    slowB.title = 'Listen slowly for A1 learners';
+    slowB.onclick = function () {
+      try {
+        if (window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(sayStr);
+          u.lang = 'en-US'; u.rate = 0.68; u.pitch = 1.04;
+          window.speechSynthesis.speak(u);
+          return;
+        }
+      } catch (e) {}
+      K.say(sayStr);
+    };
     targetClueEl.appendChild(sb);
+    targetClueEl.appendChild(slowB);
     K.after(0.25, function () { K.say(sayStr); });
   }
+
+  /* 3D Expanding Shockwave Ring FX (Pixar-style impact feedback on hits & blasts!) */
+  var _shockwaves = [];
+  var _swGeo = null;
+  function spawnShockwaveRing(pos, hexColor, maxScale) {
+    if (!pos || !K || !K.scene) return;
+    if (!_swGeo) _swGeo = new T3.RingGeometry(0.45, 0.85, 28);
+    var mat = new T3.MeshBasicMaterial({
+      color: hexColor || 0xfbbf24,
+      side: T3.DoubleSide,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false
+    });
+    var mesh = new T3.Mesh(_swGeo, mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(pos.x, Math.max(0.25, pos.y), pos.z);
+    mesh.scale.setScalar(0.5);
+    K.scene.add(mesh);
+    _shockwaves.push({ mesh: mesh, age: 0, life: 0.55, maxScale: maxScale || 5.2 });
+  }
+  K.onFrame(function (dt) {
+    for (var i = _shockwaves.length - 1; i >= 0; i--) {
+      var sw = _shockwaves[i];
+      sw.age += dt;
+      var t = Math.min(1, sw.age / sw.life);
+      var ease = 1 - Math.pow(1 - t, 3);
+      sw.mesh.scale.setScalar(0.5 + ease * sw.maxScale);
+      sw.mesh.material.opacity = 0.9 * (1 - t);
+      if (sw.age >= sw.life) {
+        if (sw.mesh.parent) sw.mesh.parent.remove(sw.mesh);
+        sw.mesh.material.dispose();
+        _shockwaves.splice(i, 1);
+      }
+    }
+  });
 
   function beginCinemaAimPhase(team, isTargetMode) {
     STATE.phase = 'aim';
@@ -2162,7 +2219,7 @@
     K.cam.set(_camPosTmp.clone(), _camLookTmp.clone(), 4.0);
 
     if (isTargetMode && STATE.currentItem) {
-      showTopClueBanner(STATE.currentItem, team.c);
+      showTopClueBanner(STATE.currentItem, team.c, STATE.targetAttempts > 1);
     } else if (targetClueEl) {
       targetClueEl.remove(); targetClueEl = null;
     }
@@ -2171,8 +2228,7 @@
     aimHud.style.setProperty('--c', team.c);
     var sp = K.cls && K.cls.speaker && K.cls.speaker(team);
     var who = sp ? sp.name : (STATE.context === 'solo' ? 'Explorer' : ('Team ' + team.name));
-    var verb = STATE.aimStyle === 'slingshot' ? 'Pull back & release or Tap FIRE!' : 'Drag anywhere or Tap target + FIRE!';
-    var promptEl = K.el('span', 'cn-aim-prompt', '🎯 ' + K.esc(who) + ': ' + verb);
+    var promptEl = K.el('span', 'cn-aim-prompt', '🎯 ' + K.esc(who) + ': Aim & FIRE!');
     aimHud.appendChild(promptEl);
 
     // Live Wind Gust Challenge badge right in the aim bar + gentle live gust oscillation!
@@ -2215,6 +2271,36 @@
       if (gustFrameFn) { K.offFrame(gustFrameFn); gustFrameFn = null; }
     }
 
+    // Ergonomic Smartboard Fine-Tune Aim Pad (8-year-old reach: Left/Right/Down/Up + live PWR %)
+    var aimPad = K.el('div', 'cn-aim-pad');
+    var pwrValEl = K.el('b', '', Math.round(rig.power * 100) + '%');
+    function nudgeRig(dYawDeg, dPowPct) {
+      var nextYaw = K.clamp(rig.yaw + (dYawDeg * Math.PI / 180), -0.62, 0.62);
+      var nextPow = K.clamp(rig.power + dPowPct / 100, 0.22, 0.96);
+      setRigAimFromNormalized(rig, nextYaw, nextPow);
+      pwrValEl.textContent = Math.round(rig.power * 100) + '%';
+      E3D.Audio.ratchetTick(0.65);
+      updateTrajectoryArc(rig, true);
+    }
+    [
+      { lbl: '◀', title: 'Aim Left', dy: 4, dp: 0 },
+      { lbl: '▶', title: 'Aim Right', dy: -4, dp: 0 },
+      { lbl: '▼', title: 'Less Power', dy: 0, dp: -6 },
+      { lbl: '▲', title: 'More Power', dy: 0, dp: 6 }
+    ].forEach(function (cfg) {
+      var nb = K.el('button', 'cn-nudge-btn', cfg.lbl);
+      nb.type = 'button';
+      nb.title = cfg.title;
+      nb.setAttribute('aria-label', cfg.title);
+      nb.onclick = function () { nudgeRig(cfg.dy, cfg.dp); };
+      aimPad.appendChild(nb);
+    });
+    var pwrBox = K.el('div', 'cn-pwr-badge');
+    pwrBox.innerHTML = '<small>PWR</small>';
+    pwrBox.appendChild(pwrValEl);
+    aimPad.appendChild(pwrBox);
+    aimHud.appendChild(aimPad);
+
     var availAmmo = isTargetMode ? ['iron'] : (
       STATE.unlockedTier >= 2 ? ['boulder', 'bomb', 'triple', 'iron'] :
       STATE.unlockedTier === 1 ? ['bomb', 'iron'] : ['pebble']
@@ -2242,6 +2328,7 @@
       aimHud.remove();
       launchCinemaShot(rig, team);
     }, function () {
+      pwrValEl.textContent = Math.round(rig.power * 100) + '%';
       promptEl.textContent = '🎯 Aimed! Tap again or press 🚀 FIRE!';
       fireBtn.classList.remove('cn-fire-pulse');
       void fireBtn.offsetWidth;

@@ -100,19 +100,110 @@ html, body {
 
 /* ===== Open-Air Title / Setup Screen (Unified with kit3d Adventure Park) ===== */
 .cn-title-box {
-  bottom: 2.8vh !important;
-  gap: 10px !important;
-  max-width: min(940px, 95vw);
+  bottom: 2.2vh !important;
+  gap: 8px !important;
+  max-width: min(960px, 96vw);
+  max-height: calc(100dvh - 16px) !important;
   pointer-events: none;
 }
 .cn-title-box > * { pointer-events: auto; }
 .cn-logo {
   width: auto !important;
-  max-width: min(500px, 80vw);
-  max-height: 130px;
+  max-width: min(480px, 78vw);
+  max-height: 118px;
   object-fit: contain;
   pointer-events: none !important;
 }
+@media (max-height: 820px) {
+  .cn-title-box { bottom: 18px !important; gap: 5px !important; max-height: calc(100dvh - 28px) !important; }
+  .cn-logo { max-height: 68px !important; }
+  .cn-say { padding: 5px 14px !important; font-size: 0.94rem !important; }
+}
+
+/* Keep Aim Dock single-row/clean-wrap with zero vertical text squishing */
+.cn-aim-hud {
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  max-width: min(1180px, 96vw) !important;
+  gap: 6px 9px !important;
+  padding: 8px 14px !important;
+}
+.cn-aim-hud .cn-aim-prompt,
+.cn-aim-hud .cn-ammo-chip {
+  white-space: nowrap !important;
+  flex: none !important;
+}
+
+/* Ergonomic Smartboard Fine-Tune Aim Pad + Power Readout (8-year-old reach!) */
+.cn-aim-pad {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 16px;
+  background: rgba(248, 250, 252, 0.96);
+  border: 2.5px solid #cbd5e1;
+}
+.cn-nudge-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 2px solid #cbd5e1;
+  border-bottom: 4px solid #94a3b8;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 1.15rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.1s var(--spring-snap), border-color 0.12s;
+}
+.cn-nudge-btn:hover { border-color: #2b1d40; }
+.cn-nudge-btn:active { transform: translateY(3px); border-bottom-width: 1px; }
+.cn-pwr-badge {
+  padding: 0 7px;
+  text-align: center;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.cn-pwr-badge small { display: block; font-size: 0.65rem; font-weight: 900; color: #64748b; letter-spacing: 0.04em; }
+.cn-pwr-badge b { font-size: 0.94rem; font-weight: 900; color: #0284c7; }
+
+/* Answer Sail Clue Banner Upgrades (Steal Badge + Slow Turtle Speech) */
+.cn-steal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f97316;
+  border: 2px solid #7c2d12;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.cn-slow-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 2.5px solid #0284c7;
+  border-bottom: 4px solid #0369a1;
+  background: #e0f2fe;
+  color: #0c4a6e;
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 0.88rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cn-slow-btn:active { transform: translateY(3px); border-bottom-width: 1px; }
 .cn-say {
   font-size: clamp(1.05rem, 1.8vw, 1.32rem) !important;
   padding: 10px 22px !important;
