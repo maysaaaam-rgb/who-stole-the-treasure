@@ -1226,6 +1226,63 @@ html, body {
   .tele-words { font-size: clamp(1.25rem, 1.8vw, 1.65rem); }
   .stage-dock { padding: 11px 14px; }
 }
+@media (max-height: 840px) {
+  /* Lobby 100dvh lock at 1366x768 */
+  .lobby-wrap { padding: 12px 20px 80px; }
+  .lobby-hero { margin-bottom: 12px; gap: 14px; }
+  .hero-title { font-size: clamp(1.75rem, 2.7vw, 2.35rem); }
+  .hero-sub { margin-top: 5px; font-size: 0.9rem; }
+  .mic-card { padding: 12px 15px; }
+  .mic-card-top { margin-bottom: 8px; }
+  .studio-panel { padding: 13px 15px; }
+  .panel-head { margin-bottom: 9px; }
+  .cast-grid { gap: 8px; margin-bottom: 10px; }
+  .cast-card { padding: 8px 8px; gap: 4px; }
+  .cast-av-btn { width: 58px; height: 58px; }
+  .lineup-list { gap: 6px; }
+  .lineup-item { padding: 8px 12px; }
+  .lobby-launch-bar { padding: 8px 20px; }
+  /* Stage + Scoring Dock 100dvh lock at 1366x768 */
+  .stage-wrap { padding: 8px 18px 10px; gap: 7px; }
+  .stage-title { font-size: clamp(1.3rem, 2vw, 1.75rem); }
+  .left-col, .right-col { gap: 8px; }
+  .video-frame { max-height: 248px; }
+  .video-ctrl-bar { padding: 6px 10px; }
+  .teleprompter-card { padding: 9px 14px; }
+  .tele-top { margin-bottom: 6px; }
+  .tele-words { font-size: clamp(1.2rem, 1.7vw, 1.55rem); }
+  .spotlight-card { padding: 10px 14px 10px; }
+  .spotlight-head { margin-bottom: 6px; }
+  .spotlight-stage { padding: 2px 0; }
+  .spot-ring { width: 84px; height: 84px; }
+  .spotlight-stage.duet .spot-ring { width: 74px; height: 74px; }
+  .spot-name { font-size: 1.15rem; }
+  .standings-card { padding: 9px 12px; }
+  .standings-head { margin-bottom: 6px; }
+  .standings-grid { gap: 5px; }
+  .st-row { padding: 4px 8px; }
+  .stage-dock { padding: 9px 12px; }
+  .dock-btn, .dock-go { min-height: 48px; }
+  .dock-scoring.active { gap: 7px; }
+  .play-back-btn { min-height: 48px; }
+  .sync-vid-btn { padding: 5px 10px; }
+  .score-summary-box { padding: 7px 12px; }
+  .slider-row { margin-top: 4px; }
+  .round-pts-val { font-size: 1.65rem; }
+  .bonus-pill { min-height: 34px; padding: 0 11px; font-size: 0.8rem; }
+  .scoring-bot-row { padding-top: 0; }
+  .scoring-bot-row .btn-gold, .scoring-bot-row .btn-outline, .scoring-bot-row .btn-ghost { min-height: 42px; padding: 0 16px; }
+  /* Podium 100dvh lock at 1366x768 */
+  .podium-wrap { padding: 10px 20px 14px; }
+  .podium-sub { margin-bottom: 12px; }
+  .podium-stage { margin-bottom: 12px; }
+  .pod-col.rank-1 .pod-av { width: 118px; height: 118px; }
+  .pod-av { width: 98px; height: 98px; }
+  .pod-col.rank-1 .pod-pedestal { height: 106px; }
+  .pod-col.rank-2 .pod-pedestal { height: 84px; }
+  .pod-col.rank-3 .pod-pedestal { height: 68px; }
+  .cast-honors { padding: 11px 16px; margin-bottom: 14px; }
+}
 @media (max-width: 980px) {
   .lobby-hero, .lobby-grid, .stage-grid { grid-template-columns: 1fr; }
   .scoring-top-row { flex-wrap: wrap; }
