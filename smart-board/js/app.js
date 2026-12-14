@@ -58,7 +58,7 @@
 
   /* ------------------------------------------------------------------ canvas */
   function resize() {
-    dpr = Math.min(root.devicePixelRatio || 1, 2);
+    dpr = Math.min(root.devicePixelRatio || 1, root.innerWidth >= 2200 ? 1.25 : 1.5);
     W = root.innerWidth; H = root.innerHeight;
     [ink, live].forEach((c) => { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); });
     ictx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -262,11 +262,82 @@
     return Date.now() - lastPenAt < 4000;
   }
 
+  /* ------------------------------------------------------------------ 🎯 laser pointer */
+  const LASER_LIFE = 650;
+  let laserPid = null, laserPts = [], laserRaf = 0;
+  function pushLaser(p) {
+    const now = performance.now();
+    const last = laserPts[laserPts.length - 1];
+    if (!last || Math.hypot(p[0] - last.x, p[1] - last.y) >= 1.5 || now - last.t > 24) {
+      laserPts.push({ x: p[0], y: p[1], t: now });
+      if (laserPts.length > 220) laserPts.shift();
+    }
+    if (!laserRaf) laserRaf = requestAnimationFrame(drawLaserFrame);
+  }
+  function drawLaserFrame(now) {
+    laserRaf = 0;
+    const tNow = now || performance.now();
+    laserPts = laserPts.filter((q) => tNow - q.t < LASER_LIFE);
+    lctx.clearRect(0, 0, W, H);
+    if (!laserPts.length) return;
+    lctx.save();
+    lctx.lineCap = 'round';
+    lctx.lineJoin = 'round';
+    for (let i = 1; i < laserPts.length; i++) {
+      const a = laserPts[i - 1], b = laserPts[i];
+      const age = (tNow - b.t) / LASER_LIFE;
+      const alpha = Math.max(0, 1 - age);
+      if (alpha <= 0.01) continue;
+      // Outer crimson glow
+      lctx.shadowColor = 'rgba(239, 68, 68, 0.9)';
+      lctx.shadowBlur = 16;
+      lctx.strokeStyle = `rgba(239, 68, 68, ${(alpha * 0.52).toFixed(3)})`;
+      lctx.lineWidth = 14 * (0.45 + alpha * 0.55);
+      lctx.beginPath(); lctx.moveTo(a.x, a.y); lctx.lineTo(b.x, b.y); lctx.stroke();
+      // Mid fiery orange-red
+      lctx.shadowBlur = 6;
+      lctx.strokeStyle = `rgba(249, 115, 22, ${(alpha * 0.85).toFixed(3)})`;
+      lctx.lineWidth = 7 * (0.45 + alpha * 0.55);
+      lctx.beginPath(); lctx.moveTo(a.x, a.y); lctx.lineTo(b.x, b.y); lctx.stroke();
+      // Inner bright gold-white core
+      lctx.shadowBlur = 0;
+      lctx.strokeStyle = `rgba(254, 240, 138, ${(alpha * 0.96).toFixed(3)})`;
+      lctx.lineWidth = 3 * (0.5 + alpha * 0.5);
+      lctx.beginPath(); lctx.moveTo(a.x, a.y); lctx.lineTo(b.x, b.y); lctx.stroke();
+    }
+    const tip = laserPts[laserPts.length - 1];
+    const tipAlpha = Math.max(0, 1 - (tNow - tip.t) / LASER_LIFE);
+    if (tipAlpha > 0.05) {
+      lctx.shadowColor = '#ef4444';
+      lctx.shadowBlur = 20;
+      lctx.fillStyle = `rgba(239, 68, 68, ${(tipAlpha * 0.65).toFixed(3)})`;
+      lctx.beginPath(); lctx.arc(tip.x, tip.y, 11, 0, Math.PI * 2); lctx.fill();
+      lctx.shadowBlur = 0;
+      lctx.fillStyle = `rgba(254, 249, 195, ${tipAlpha.toFixed(3)})`;
+      lctx.beginPath(); lctx.arc(tip.x, tip.y, 4.5, 0, Math.PI * 2); lctx.fill();
+    }
+    lctx.restore();
+    if (laserPts.length || laserPid !== null) laserRaf = requestAnimationFrame(drawLaserFrame);
+  }
+  function clearLaser() {
+    laserPid = null;
+    laserPts = [];
+    if (laserRaf) { cancelAnimationFrame(laserRaf); laserRaf = 0; }
+  }
+
   ink.addEventListener('pointerdown', (e) => {
     updateBoardRect();
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (isPalm(e)) return;
     if (erasing || dusting || sweeping) return;
+    if (tool === 'laser') {
+      select(null); closeSuggest();
+      if (document.activeElement === cmdInput) cmdInput.blur();
+      try { ink.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      laserPid = e.pointerId;
+      pushLaser(pt(e));
+      return;
+    }
     if (curs.size && !hooks.multi) return; // one writer at a time (two during a race)
     if (tool === 'stamp' && SB.onStampTap) { SB.onStampTap(pt(e)); return; }
     select(null); closeSuggest();
@@ -283,6 +354,7 @@
   ink.addEventListener('pointermove', (e) => {
     let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     if (!evs || !evs.length) evs = [e];   // some boards/drivers give an empty list: never lose the pen line
+    if (laserPid !== null && e.pointerId === laserPid) { evs.forEach((ev) => pushLaser(pt(ev))); return; }
     if (erasing && e.pointerId === erasing.pid) { evs.forEach((ev) => eraseAt(pt(ev))); return; }
     if (dusting && e.pointerId === dusting.pid) { evs.forEach((ev) => moveDust(pt(ev))); return; }
     if (tool === 'eraser' && !erasing) { drawEraserRing(pt(e)); return; }
@@ -323,6 +395,7 @@
     AU.pop();
   }
   function endPointer(e) {
+    if (laserPid !== null && e.pointerId === laserPid) { laserPid = null; return; }
     if (dusting && e.pointerId === dusting.pid) { endDust(); return; }
     if (AU.quiet) AU.quiet('chalk');
     if (erasing && e.pointerId === erasing.pid) { erasing = null; lctx.clearRect(0, 0, W, H); if (tool === 'eraser') drawEraserRing(pt(e)); save(); return; }
@@ -877,6 +950,7 @@
       case 'check': return d.corrected;
       case 'ask': return d.answer;
       case 'spell': return d.word;
+      case 'anchor': return d.speakText || d.title || '';
       default: return '';
     }
   }
@@ -1549,7 +1623,7 @@
   }
   function setColor(c) {
     color = c;
-    if (tool === 'eraser' || tool === 'duster') setTool('pen');
+    if (tool === 'eraser' || tool === 'duster' || tool === 'laser') setTool('pen');
     buildSwatches();
   }
   function setTool(t) {
@@ -1559,7 +1633,9 @@
     if (t !== 'stamp' && root.SB && root.SB.onToolChange) root.SB.onToolChange(t);
     board.classList.toggle('tool-eraser', t === 'eraser');
     board.classList.toggle('tool-duster', t === 'duster');
+    board.classList.toggle('tool-laser', t === 'laser');
     if (t !== 'duster') fxCall('hide');
+    if (t !== 'laser') clearLaser();
     lctx.clearRect(0, 0, W, H);
   }
   document.querySelectorAll('.tool-btn[data-tool]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.tool !== 'stamp') setTool(b.dataset.tool); }));
@@ -1672,9 +1748,46 @@
     $('#btnMute').textContent = AU.muted ? '🔕' : '🔔';
     if (AU.muted) AU.stopSpeaking();
   });
-  $('#btnFull').addEventListener('click', () => {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  let parentFullscreen = false;
+  function syncFullscreenBtn() {
+    const isFs = !!(document.fullscreenElement || parentFullscreen);
+    const btn = $('#btnFull');
+    if (!btn) return;
+    btn.textContent = isFs ? '✕' : '⛶';
+    btn.title = isFs ? 'Exit Fullscreen (F)' : 'Fullscreen (F)';
+    btn.setAttribute('aria-label', isFs ? 'Exit Fullscreen' : 'Fullscreen');
+    btn.classList.toggle('active', isFs);
+  }
+  function requestParentFullscreen() {
+    try {
+      if (root.parent && root.parent !== root) {
+        root.parent.postMessage({ type: 'eaa:request-fullscreen', action: 'toggle' }, '*');
+        return true;
+      }
+    } catch (e) { /* ignore */ }
+    return false;
+  }
+  function toggleFullscreen() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => { requestParentFullscreen(); });
+      return;
+    }
+    if (parentFullscreen && requestParentFullscreen()) return;
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => { requestParentFullscreen(); });
+    } else {
+      requestParentFullscreen();
+    }
+  }
+  $('#btnFull').addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', () => { syncFullscreenBtn(); resize(); });
+  root.addEventListener('message', (e) => {
+    const d = e && e.data;
+    if (d && d.type === 'eaa:fullscreen-state') {
+      parentFullscreen = !!(d.active ?? d.fullscreen ?? d.isFullscreen);
+      syncFullscreenBtn();
+      setTimeout(resize, 60);
+    }
   });
 
   root.addEventListener('keydown', (e) => {
@@ -1682,6 +1795,7 @@
     if ((e.ctrlKey || e.metaKey) && !typing && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
     if ((e.ctrlKey || e.metaKey) && !typing && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
     if (typing) return;
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'f') { e.preventDefault(); toggleFullscreen(); return; }
     if (e.key === '/') { e.preventDefault(); cmdInput.focus(); cmdInput.value = '/'; cmdInput.dispatchEvent(new Event('input')); return; }
     if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) { e.preventDefault(); removeObj(selectedId); return; }
     if (e.key === 'Escape') { select(null); closeSuggest(); closeSettings(); }
