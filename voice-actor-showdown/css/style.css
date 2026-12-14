@@ -157,6 +157,28 @@ html, body {
   cursor: pointer;
 }
 .icon-pill:hover { color: var(--ink); border-color: var(--border-gold); }
+.fs-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 10px;
+  background: var(--bg-panel);
+  border: 1.5px solid var(--border);
+  color: var(--ink-soft);
+  font: 800 0.82rem/1 var(--sans);
+  cursor: pointer;
+  transition: transform 0.14s var(--spring), color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.fs-pill .fs-glyph { font-size: 1rem; line-height: 1; }
+.fs-pill:hover { color: var(--ink); border-color: var(--border-gold); }
+.fs-pill:active { transform: translateY(2px); }
+.fs-pill.on {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: var(--gold);
+  color: var(--gold-hi);
+}
 
 /* ==========================================================================
    TACTILE 3D STUDIO BUTTONS
@@ -834,10 +856,13 @@ html, body {
 }
 .energy-fill {
   height: 100%;
-  width: 4%;
+  width: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, #fbbf24 0%, #f43f5e 100%);
-  transition: width 0.08s linear;
+  transform-origin: left center;
+  transform: scaleX(0.04);
+  transition: transform 0.08s linear;
+  will-change: transform;
 }
 
 /* Live Standings Card */
@@ -1283,8 +1308,107 @@ html, body {
   .pod-col.rank-3 .pod-pedestal { height: 68px; }
   .cast-honors { padding: 11px 16px; margin-bottom: 14px; }
 }
+@media (min-width: 981px) {
+  /* 100dvh Zero-Vertical-Overflow Smartboard Stage Lock (1366x768, 1920x1080, 2560x1440) */
+  html, body {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .view.active {
+    height: calc(100dvh - 58px);
+    overflow: hidden;
+  }
+  .lobby-wrap {
+    max-width: min(1760px, 95vw);
+    height: calc(100dvh - 58px - 72px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-bottom: 14px;
+  }
+  .lobby-grid {
+    min-height: 0;
+  }
+  .stage-wrap {
+    max-width: min(1840px, 96vw);
+    height: calc(100dvh - 58px);
+    overflow: hidden;
+    justify-content: space-between;
+  }
+  .stage-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .left-col, .right-col {
+    min-height: 0;
+    justify-content: space-between;
+  }
+  .video-frame {
+    max-height: clamp(210px, 34vh, 470px);
+  }
+  .podium-wrap {
+    max-width: min(1480px, 94vw);
+    height: calc(100dvh - 58px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 2100px) {
+  /* Big Smartboard 2560x1440 (QHD / 4K) 4-Meter Readability Scaling */
+  .top-nav { height: 68px; padding: 0 36px; }
+  .view.active { height: calc(100dvh - 68px); }
+  .lobby-wrap { height: calc(100dvh - 68px - 84px); padding: 26px 36px 20px; }
+  .stage-wrap { height: calc(100dvh - 68px); padding: 20px 36px 24px; gap: 16px; }
+  .podium-wrap { height: calc(100dvh - 68px); }
+  .brand-btn { font-size: 1.32rem; }
+  .nav-tab { font-size: 1.08rem; padding: 0 20px; }
+  .fx-pill, .fs-pill { height: 44px; padding: 0 18px; font-size: 0.96rem; }
+  .hero-title { font-size: 3.4rem; }
+  .hero-sub { font-size: 1.18rem; max-width: 720px; }
+  .panel-title { font-size: 1.48rem; }
+  .cast-av-btn { width: 88px; height: 88px; }
+  .cast-name { font-size: 1.12rem; }
+  .lineup-title { font-size: 1.16rem; }
+  .lineup-meta { font-size: 0.92rem; }
+  .stage-title { font-size: 2.55rem; }
+  .round-crumb { font-size: 0.96rem; }
+  .video-frame { max-height: 500px; }
+  .tele-words { font-size: 2.45rem; }
+  .acting-tip { font-size: 1.02rem; }
+  .spot-ring { width: 158px; height: 158px; }
+  .spotlight-stage.duet .spot-ring { width: 132px; height: 132px; }
+  .spot-name { font-size: 1.85rem; }
+  .spot-status { font-size: 1.04rem; }
+  .st-row { padding: 9px 14px; }
+  .st-av { width: 34px; height: 34px; }
+  .st-name, .st-pts { font-size: 1.04rem; }
+  .dock-btn, .dock-go { min-height: 66px; font-size: 1.24rem; }
+  .pod-col { width: 300px; }
+  .pod-av { width: 142px; height: 142px; }
+  .pod-col.rank-1 .pod-av { width: 172px; height: 172px; }
+  .pod-name { font-size: 1.78rem; }
+  .pod-pts { font-size: 1.4rem; }
+  .pod-col.rank-1 .pod-pedestal { height: 160px; }
+  .pod-col.rank-2 .pod-pedestal { height: 124px; }
+  .pod-col.rank-3 .pod-pedestal { height: 98px; }
+}
+
 @media (max-width: 980px) {
   .lobby-hero, .lobby-grid, .stage-grid { grid-template-columns: 1fr; }
   .scoring-top-row { flex-wrap: wrap; }
   .podium-stage { flex-wrap: wrap; }
+  .fs-pill span:last-child { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.08s !important;
+  }
 }

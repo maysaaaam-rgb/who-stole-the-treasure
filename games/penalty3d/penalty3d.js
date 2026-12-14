@@ -11,63 +11,20 @@
   K.init({ fov: 36, fogNear: 90, fogFar: 260 });
   var scene = K.scene;
 
-  /* ---------------- rich procedural stadium audio layer ---------------- */
+  /* ---------------- studio stadium SFX layer ---------------- */
   function playPenaltySfx(kind) {
-    var a = K.audio ? K.audio() : null;
-    if (!a || K.CAPTURE || K.muted) return;
-    var now = a.currentTime;
-    try {
-      if (kind === 'boot') {
-        // Deep leather ball thump + turf brush
-        var osc = a.createOscillator(), g = a.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(148, now);
-        osc.frequency.exponentialRampToValueAtTime(44, now + 0.14);
-        g.gain.setValueAtTime(0.36, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-        osc.connect(g); g.connect(a.destination);
-        osc.start(now); osc.stop(now + 0.17);
-      } else if (kind === 'net') {
-        // Nylon net ripple swish + bright C-major stadium chord swell
-        var len = Math.floor(a.sampleRate * 0.28);
-        var buf = a.createBuffer(1, len, a.sampleRate), ch0 = buf.getChannelData(0);
-        for (var i = 0; i < len; i++) ch0[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
-        var src = a.createBufferSource(); src.buffer = buf;
-        var flt = a.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 1850; flt.Q.value = 1.4;
-        var ng = a.createGain(); ng.gain.setValueAtTime(0.22, now); ng.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-        src.connect(flt); flt.connect(ng); ng.connect(a.destination);
-        src.start(now);
-        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, idx) {
-          var o = a.createOscillator(), og = a.createGain();
-          o.type = 'triangle'; o.frequency.value = f;
-          og.gain.setValueAtTime(0.001, now + idx * 0.045);
-          og.gain.linearRampToValueAtTime(0.08, now + idx * 0.045 + 0.03);
-          og.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.42);
-          o.connect(og); og.connect(a.destination);
-          o.start(now + idx * 0.045); o.stop(now + idx * 0.045 + 0.44);
-        });
-      } else if (kind === 'glove') {
-        // Padded leather catch thud
-        var o2 = a.createOscillator(), g2 = a.createGain();
-        o2.type = 'triangle';
-        o2.frequency.setValueAtTime(195, now);
-        o2.frequency.exponentialRampToValueAtTime(72, now + 0.11);
-        g2.gain.setValueAtTime(0.26, now);
-        g2.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-        o2.connect(g2); g2.connect(a.destination);
-        o2.start(now); o2.stop(now + 0.13);
-      } else if (kind === 'ping') {
-        // Metallic crossbar / goalpost double-harmonic ring
-        [680, 1185].forEach(function (f) {
-          var o3 = a.createOscillator(), g3 = a.createGain();
-          o3.type = 'sine'; o3.frequency.value = f;
-          g3.gain.setValueAtTime(0.14, now);
-          g3.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-          o3.connect(g3); g3.connect(a.destination);
-          o3.start(now); o3.stop(now + 0.38);
-        });
-      }
-    } catch (e) {}
+    if (K.CAPTURE || K.muted || !K.sfx) return;
+    var map = {
+      boot: ['kick', 0.95],
+      net: ['goal', 0.95],
+      glove: ['save', 0.9],
+      ping: ['post', 0.95],
+      whistle: ['whistle', 0.9],
+      boo: ['boo', 0.85],
+      thud: ['thud', 0.85]
+    };
+    var hit = map[kind];
+    if (hit) K.sfx(hit[0], hit[1]);
   }
 
   var nTeams = clamp(+K.Q.get('teams') || 4, 2, 4);
@@ -1194,16 +1151,8 @@
   }
 
   function playPullTick(power) {
-    try {
-      var ctx = K.sfxCtx && K.sfxCtx();
-      if (!ctx) return;
-      var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(220 + power * 340, t);
-      g.gain.setValueAtTime(0.055, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
-      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.05);
-    } catch (e) {}
+    if (K.CAPTURE || K.muted || !K.sfx) return;
+    K.sfx('thud', clamp(0.18 + (power || 0) * 0.28, 0.18, 0.46));
   }
 
   function openStrikeTimingBar(ch, team, idx, opts) {

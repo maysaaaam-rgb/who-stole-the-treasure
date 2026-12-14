@@ -48,6 +48,7 @@
     : 1;
 
   function syncBowlingViewport() {
+    if (K.resize) K.resize();
     var cv = K.renderer && K.renderer.domElement;
     if (!cv || !K.camera) return;
     var r = cv.getBoundingClientRect();
@@ -194,32 +195,69 @@
   }
 
   /* ============================================================================
-     2. Real Alley Web Audio Engine (Ported from Strike Club audio.ts)
+     2. Real Studio MP3 Alley Audio Engine (Zero Oscillators / Zero Synth Noise)
      ============================================================================ */
   var alleyAudio = (function () {
-    var ctx = null, masterGain = null, noiseBuffer = null;
+    var ctx = null, masterGain = null;
     var rollSource = null, rollFilter = null, rollGain = null;
     var lastImpactTime = 0;
+    var buffers = {}, loading = {};
+    var htmlPool = [], htmlPoolIdx = 0;
+    var MP3_MAP = {
+      roll: 'sfx/roll.mp3',
+      pins: 'sfx/pins.mp3',
+      strike: 'sfx/strike.mp3',
+      gutter: 'sfx/gutter.mp3',
+      whoosh: 'sfx/whoosh.mp3',
+      correct: 'sfx/correct.mp3',
+      wrong: 'sfx/wrong.mp3',
+      win: 'sfx/win.mp3',
+      crowd: 'sfx/crowd.mp3',
+      tap: '../../assets/store/sounds/box_tap.mp3',
+      coin: '../../assets/store/sounds/coin_give.mp3'
+    };
 
     function isSilent() { return !!(K.muted || K.CAPTURE); }
 
-    function createPinkNoiseBuffer(audioCtx, durationSec) {
-      var length = Math.floor(audioCtx.sampleRate * durationSec);
-      var buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
-      var out = buffer.getChannelData(0);
-      var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-      for (var i = 0; i < length; i++) {
-        var white = Math.random() * 2 - 1;
-        b0 = 0.99886 * b0 + white * 0.0555179;
-        b1 = 0.99332 * b1 + white * 0.0750759;
-        b2 = 0.96900 * b2 + white * 0.1538520;
-        b3 = 0.86650 * b3 + white * 0.3104856;
-        b4 = 0.55000 * b4 + white * 0.5329522;
-        b5 = -0.7616 * b5 - white * 0.0168980;
-        out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
-        b6 = white * 0.115926;
-      }
-      return buffer;
+    function playHtmlFallback(key, vol, rate) {
+      if (isSilent()) return;
+      var url = MP3_MAP[key];
+      if (!url) return;
+      try {
+        var el = htmlPool[htmlPoolIdx];
+        if (!el) {
+          el = new Audio();
+          el.preload = 'auto';
+          htmlPool[htmlPoolIdx] = el;
+        }
+        htmlPoolIdx = (htmlPoolIdx + 1) % 6;
+        el.src = url;
+        el.volume = clamp(vol == null ? 0.7 : vol, 0, 1);
+        el.playbackRate = clamp(rate == null ? 1 : rate, 0.75, 1.35);
+        var p = el.play();
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) {}
+    }
+
+    function loadClip(key) {
+      if (K.CAPTURE || buffers[key] || loading[key] || !MP3_MAP[key]) return;
+      if (!ctx) return;
+      loading[key] = true;
+      fetch(MP3_MAP[key]).then(function (r) {
+        if (!r.ok) throw 0;
+        return r.arrayBuffer();
+      }).then(function (ab) {
+        return ctx.decodeAudioData(ab);
+      }).then(function (buf) {
+        buffers[key] = buf;
+        loading[key] = false;
+      }).catch(function () {
+        loading[key] = false;
+      });
+    }
+
+    function preloadAll() {
+      Object.keys(MP3_MAP).forEach(loadClip);
     }
 
     function unlock() {
@@ -234,68 +272,57 @@
           ctx = new AC();
         }
         masterGain = ctx.createGain();
-        masterGain.gain.value = isSilent() ? 0 : 0.72;
+        masterGain.gain.value = isSilent() ? 0 : 0.82;
         masterGain.connect(ctx.destination);
-        noiseBuffer = createPinkNoiseBuffer(ctx, 2.5);
       }
       if (masterGain) {
-        masterGain.gain.setTargetAtTime(isSilent() ? 0 : 0.72, ctx.currentTime, 0.025);
+        masterGain.gain.setTargetAtTime(isSilent() ? 0 : 0.82, ctx.currentTime, 0.025);
       }
       if (ctx.state === 'suspended') {
         ctx.resume().catch(function () {});
       }
+      preloadAll();
       return ctx;
     }
 
-    function playUiTick(pitch) {
+    function playClip(key, vol, rate, delaySec) {
       var c = unlock();
-      if (!c || !masterGain || isSilent()) return;
-      var p = pitch || 640, now = c.currentTime;
-      try {
-        var osc = c.createOscillator(), g = c.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(p, now);
-        osc.frequency.exponentialRampToValueAtTime(p * 1.25, now + 0.045);
-        g.gain.setValueAtTime(0.08, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-        osc.connect(g); g.connect(masterGain);
-        osc.start(now); osc.stop(now + 0.06);
-      } catch (e) {}
+      if (isSilent()) return;
+      var v = vol == null ? 0.7 : vol;
+      var r = rate == null ? 1.0 : rate;
+      if (c && masterGain && buffers[key]) {
+        try {
+          var src = c.createBufferSource();
+          src.buffer = buffers[key];
+          src.playbackRate.value = clamp(r, 0.7, 1.4);
+          var g = c.createGain();
+          g.gain.value = clamp(v, 0, 1.5);
+          src.connect(g);
+          g.connect(masterGain);
+          src.start(c.currentTime + (delaySec || 0));
+          return;
+        } catch (e) {}
+      }
+      if (!delaySec) playHtmlFallback(key, Math.min(1, v * 0.85), r);
+      loadClip(key);
+    }
+
+    function playUiTick(pitch) {
+      var rate = clamp((pitch || 640) / 640, 0.92, 1.08);
+      playClip('tap', 0.34, rate);
     }
 
     function playPowerLock(inSweetSpot) {
-      var c = unlock();
-      if (!c || !masterGain || isSilent()) return;
-      var now = c.currentTime;
-      var notes = inSweetSpot ? [587.33, 880, 1174.66] : [440, 554.37];
-      notes.forEach(function (freq, idx) {
-        try {
-          var osc = c.createOscillator(), g = c.createGain();
-          osc.type = inSweetSpot ? 'sine' : 'triangle';
-          var t = now + idx * 0.035;
-          osc.frequency.setValueAtTime(freq, t);
-          g.gain.setValueAtTime(inSweetSpot ? 0.14 : 0.09, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-          osc.connect(g); g.connect(masterGain);
-          osc.start(t); osc.stop(t + 0.24);
-        } catch (e) {}
-      });
+      if (inSweetSpot) {
+        playClip('coin', 0.62, 1.04);
+      } else {
+        playClip('tap', 0.48, 0.95);
+      }
     }
 
     function playBallDrop() {
-      var c = unlock();
-      if (!c || !masterGain || isSilent()) return;
-      var now = c.currentTime;
-      try {
-        var osc = c.createOscillator(), g = c.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(145, now);
-        osc.frequency.exponentialRampToValueAtTime(48, now + 0.14);
-        g.gain.setValueAtTime(0.32, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-        osc.connect(g); g.connect(masterGain);
-        osc.start(now); osc.stop(now + 0.18);
-      } catch (e) {}
+      playClip('whoosh', 0.45, 0.96);
+      playClip('tap', 0.42, 0.82);
     }
 
     function stopRollingSound() {
@@ -307,139 +334,84 @@
 
     function startRollingSound() {
       var c = unlock();
-      if (!c || !masterGain || !noiseBuffer) return;
+      if (!c || !masterGain || isSilent()) return;
       stopRollingSound();
+      if (!buffers.roll) {
+        loadClip('roll');
+        return;
+      }
       try {
         var src = c.createBufferSource();
-        src.buffer = noiseBuffer;
+        src.buffer = buffers.roll;
         src.loop = true;
+        src.playbackRate.value = 1.0;
 
         var filter = c.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.value = 180;
-        filter.Q.value = 1.1;
+        filter.type = 'lowpass';
+        filter.frequency.value = 1600;
 
         var g = c.createGain();
         g.gain.value = 0.001;
 
-        src.connect(filter); filter.connect(g); g.connect(masterGain);
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(masterGain);
         src.start();
         rollSource = src; rollFilter = filter; rollGain = g;
       } catch (e) {}
     }
 
     function updateRollingSound(speed, inGutter, active) {
-      if (!ctx || !rollFilter || !rollGain) return;
+      if (!ctx) return;
+      if (active && !rollSource && buffers.roll && !isSilent()) {
+        startRollingSound();
+      }
+      if (!rollFilter || !rollGain || !rollSource) return;
       var now = ctx.currentTime;
-      if (masterGain) masterGain.gain.setTargetAtTime(isSilent() ? 0 : 0.72, now, 0.03);
+      if (masterGain) masterGain.gain.setTargetAtTime(isSilent() ? 0 : 0.82, now, 0.03);
       if (!active || speed < 0.2 || isSilent()) {
         rollGain.gain.setTargetAtTime(0.0001, now, 0.06);
         return;
       }
       var norm = Math.min(1, speed / 11);
-      var freq = inGutter ? 320 + norm * 160 : 120 + norm * 150;
-      var vol = (inGutter ? 0.24 : 0.34) * norm;
+      var freq = inGutter ? 900 + norm * 650 : 1200 + norm * 1400;
+      var vol = (inGutter ? 0.28 : 0.55) * norm;
+      var rate = 0.88 + norm * 0.22;
       rollFilter.frequency.setTargetAtTime(freq, now, 0.04);
       rollGain.gain.setTargetAtTime(vol, now, 0.04);
+      rollSource.playbackRate.setTargetAtTime(rate, now, 0.05);
     }
 
     function playPinImpact(intensity, isBallHit) {
       var c = unlock();
-      if (!c || !masterGain || !noiseBuffer || isSilent()) return;
+      if (!c || isSilent()) return;
       var now = c.currentTime;
-      if (!isBallHit && now - lastImpactTime < 0.022) return;
+      if (!isBallHit && now - lastImpactTime < 0.045) return;
       lastImpactTime = now;
-      var power = Math.max(0.12, Math.min(1, intensity));
-      try {
-        // 1. Crisp maple wood crack (bandpass pink noise burst)
-        var noise = c.createBufferSource();
-        noise.buffer = noiseBuffer;
-        var bp = c.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = isBallHit ? 920 + Math.random() * 450 : 1350 + Math.random() * 650;
-        bp.Q.value = 2.4;
-        var nGain = c.createGain();
-        nGain.gain.setValueAtTime((isBallHit ? 0.55 : 0.32) * power, now);
-        nGain.gain.exponentialRampToValueAtTime(0.001, now + (isBallHit ? 0.14 : 0.09));
-        noise.connect(bp); bp.connect(nGain); nGain.connect(masterGain);
-        noise.start(now, Math.random() * 1.2, 0.16);
-
-        // 2. Resonant hard maple pin clack (dual woody partials)
-        var freqs = isBallHit
-          ? [340 + Math.random() * 60, 790 + Math.random() * 120]
-          : [620 + Math.random() * 180, 1180 + Math.random() * 240];
-        freqs.forEach(function (f, idx) {
-          var osc = c.createOscillator(), g = c.createGain();
-          osc.type = idx === 0 ? 'triangle' : 'sine';
-          osc.frequency.setValueAtTime(f, now);
-          osc.frequency.exponentialRampToValueAtTime(f * 0.72, now + 0.075);
-          g.gain.setValueAtTime((isBallHit ? 0.24 : 0.14) * power, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
-          osc.connect(g); g.connect(masterGain);
-          osc.start(now); osc.stop(now + 0.095);
-        });
-      } catch (e) {}
+      var power = Math.max(0.18, Math.min(1, intensity || 0.5));
+      var rate = 0.92 + Math.random() * 0.16;
+      var vol = (isBallHit ? 0.92 : 0.52) * power;
+      playClip('pins', vol, rate);
     }
 
     function playGutterDrop() {
-      var c = unlock();
-      if (!c || !masterGain || isSilent()) return;
-      var now = c.currentTime;
-      try {
-        var osc = c.createOscillator(), g = c.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(190, now);
-        osc.frequency.exponentialRampToValueAtTime(68, now + 0.18);
-        g.gain.setValueAtTime(0.24, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-        osc.connect(g); g.connect(masterGain);
-        osc.start(now); osc.stop(now + 0.22);
-      } catch (e) {}
+      playClip('gutter', 0.68, 0.96 + Math.random() * 0.08);
     }
 
     function playFanfare(kind) {
-      var c = unlock();
-      if (!c || !masterGain || isSilent()) return;
-      var now = c.currentTime;
-      var seqs = {
-        strike: [
-          { f: 523.25, t: 0, d: 0.14 },
-          { f: 659.25, t: 0.08, d: 0.14 },
-          { f: 783.99, t: 0.16, d: 0.16 },
-          { f: 1046.5, t: 0.24, d: 0.42 }
-        ],
-        spare: [
-          { f: 440, t: 0, d: 0.14 },
-          { f: 554.37, t: 0.09, d: 0.15 },
-          { f: 659.25, t: 0.18, d: 0.34 }
-        ],
-        gutter: [
-          { f: 246.94, t: 0, d: 0.16 },
-          { f: 220.0, t: 0.15, d: 0.28 }
-        ],
-        podium: [
-          { f: 523.25, t: 0, d: 0.15 },
-          { f: 659.25, t: 0.1, d: 0.15 },
-          { f: 783.99, t: 0.2, d: 0.15 },
-          { f: 987.77, t: 0.3, d: 0.16 },
-          { f: 1046.5, t: 0.42, d: 0.55 }
-        ]
-      };
-      var notes = seqs[kind] || seqs.spare;
-      notes.forEach(function (note) {
-        try {
-          var osc = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
-          osc.type = kind === 'gutter' ? 'sine' : 'triangle';
-          lp.type = 'lowpass';
-          lp.frequency.value = kind === 'gutter' ? 680 : 2800;
-          var start = now + note.t;
-          osc.frequency.setValueAtTime(note.f, start);
-          g.gain.setValueAtTime(0.14, start);
-          g.gain.exponentialRampToValueAtTime(0.001, start + note.d);
-          osc.connect(lp); lp.connect(g); g.connect(masterGain);
-          osc.start(start); osc.stop(start + note.d + 0.02);
-        } catch (e) {}
-      });
+      if (kind === 'strike') {
+        playClip('strike', 0.92, 1.0);
+        playClip('crowd', 0.36, 1.0, 0.12);
+      } else if (kind === 'spare') {
+        playClip('correct', 0.86, 1.02);
+      } else if (kind === 'gutter') {
+        playClip('wrong', 0.62, 0.98);
+      } else if (kind === 'podium') {
+        playClip('win', 0.92, 1.0);
+        playClip('crowd', 0.42, 1.0, 0.15);
+      } else {
+        playClip('correct', 0.78, 1.0);
+      }
     }
 
     return {

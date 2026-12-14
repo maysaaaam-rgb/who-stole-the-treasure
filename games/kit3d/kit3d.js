@@ -164,13 +164,15 @@
     K.camera = new T3.PerspectiveCamera(K._baseFov, 16 / 9, .1, opts.far || 400);
     function computePixelRatio(w, h) {
       if (K.CAPTURE) return +K.Q.get('pr') || 1;
-      if (K.quality === 'ultra') return Math.min(2, root.devicePixelRatio || 1);
       var dpr = root.devicePixelRatio || 1;
-      var maxPr = K.MOBILE ? Math.min(1.25, dpr) : (K.SMARTBOARD || K.quality === 'low' ? Math.min(1.25, dpr) : (K.LOW_GPU ? Math.min(1.4, dpr) : Math.min(2.0, dpr)));
-      // Crisp 60fps Smartboard budget (sharp text/edges, zero GPU overload on touch smartboards)
+      var viewW = root.innerWidth || w || 1280;
+      var smartCap = Math.min(dpr, viewW >= 2200 ? 1.25 : 1.5);
+      if (K.quality === 'ultra') return Math.min(smartCap, dpr);
+      var maxPr = K.MOBILE ? Math.min(1.25, smartCap) : (K.SMARTBOARD || K.quality === 'low' ? Math.min(1.25, smartCap) : (K.LOW_GPU ? Math.min(1.4, smartCap) : smartCap));
+      // Crisp 60fps Smartboard budget (sharp text/edges, zero GPU overload on 1080p/4K touch smartboards)
       var maxPixels = K.quality === 'low' ? 1600000 : (K.MOBILE ? 1850000 : (K.SMARTBOARD ? 2304000 : (K.LOW_GPU ? 3686400 : 4600000)));
       var budgetPr = Math.sqrt(maxPixels / Math.max(1, w * h));
-      return K.clamp(Math.min(maxPr, budgetPr) * K._dynScale, 0.65, 2.0);
+      return K.clamp(Math.min(maxPr, budgetPr) * K._dynScale, 0.65, smartCap);
     }
     K._computePixelRatio = computePixelRatio;
     function resize() {
@@ -196,8 +198,22 @@
       setTimeout(resize, 120);
       setTimeout(resize, 350);
     }
+    function onOrientationResize() {
+      setTimeout(resize, 120);
+      setTimeout(resize, 360);
+    }
+    if (K._resizeHooks) {
+      removeEventListener('resize', K._resizeHooks.resize);
+      removeEventListener('orientationchange', K._resizeHooks.orient);
+      document.removeEventListener('fullscreenchange', K._resizeHooks.fs);
+      document.removeEventListener('webkitfullscreenchange', K._resizeHooks.fs);
+      if (root.visualViewport && root.visualViewport.removeEventListener) {
+        root.visualViewport.removeEventListener('resize', K._resizeHooks.resize);
+      }
+    }
+    K._resizeHooks = { resize: resize, orient: onOrientationResize, fs: onFullscreenResize };
     addEventListener('resize', resize);
-    addEventListener('orientationchange', function () { setTimeout(resize, 120); setTimeout(resize, 360); });
+    addEventListener('orientationchange', onOrientationResize);
     document.addEventListener('fullscreenchange', onFullscreenResize);
     document.addEventListener('webkitfullscreenchange', onFullscreenResize);
     if (root.visualViewport && root.visualViewport.addEventListener) root.visualViewport.addEventListener('resize', resize);
@@ -479,93 +495,138 @@
     s.scale.set(w / 256 * 1.05, .4, 1); s.renderOrder = 5; return s;
   };
 
-  /* ---------- sound: ./sfx/<name>.mp3 if present, else synth ---------- */
-  var AC = null, BUF = {}, loops = {};
+  /* ---------- sound: 100% real studio .mp3 playback (zero oscillator/computer synth) ---------- */
+  var AC = null, BUF = {}, loops = {}, _sfxLoading = {}, _sfxResolved = {}, _declaredLocal = {};
+  var _audioPool = [], _poolIdx = 0;
+  var _CORE_SFX = ['tap', 'correct', 'wrong', 'win', 'star', 'whoosh', 'hello'];
+  var _SHARED_ONLY_UNLESS_DECLARED = { tap: 1, click: 1, pop: 1, star: 1, bullseye: 1, coin: 1 };
+  var _SFX_FALLBACK = {
+    tap: '../../assets/store/sounds/box_tap.mp3',
+    click: '../../assets/store/sounds/box_tap.mp3',
+    pop: '../../assets/store/sounds/box_tap.mp3',
+    correct: '../board3d/sfx/correct.mp3',
+    wrong: '../../assets/store/sounds/not_enough.mp3',
+    win: '../../assets/store/sounds/box_open_epic.mp3',
+    star: '../../assets/store/sounds/coin_give.mp3',
+    bullseye: '../../assets/store/sounds/coin_give.mp3',
+    coin: '../../assets/store/sounds/coin_give.mp3'
+  };
   K.muted = false;
-  K.audio = function () { if (!AC) { try { AC = new (root.AudioContext || root.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; };
-  function tone(f, d, type, vol, slide) {
-    var a = K.audio(); if (!a || K.CAPTURE || K.muted) return;
-    var o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
-    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
-    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
-    g.gain.setValueAtTime(vol || .2, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
-    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d);
-  }
-  function noise(d, vol, freq, type) {
-    var a = K.audio(); if (!a || K.CAPTURE || K.muted) return;
-    var n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), ch = b.getChannelData(0);
-    for (var i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
-    var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
-    f.type = type || 'bandpass'; f.frequency.value = freq || 1200; g.gain.value = vol || .3;
-    s.buffer = b; s.connect(f); f.connect(g); g.connect(a.destination); s.start();
-  }
-  K.tone = tone; K.noise = noise;
-  /* Polyphonic dual-oscillator ADSR chord helper (AGENTS.md §1.3: zero raw square/sawtooth beeps!) */
-  function polyChord(freqs, dur, vol, stagger) {
-    var a = K.audio(); if (!a || K.CAPTURE || K.muted) return;
-    freqs.forEach(function (f, i) {
-      var t0 = a.currentTime + i * (stagger || 0);
-      var o1 = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain();
-      o1.type = 'triangle'; o2.type = 'sine';
-      o1.frequency.setValueAtTime(f, t0); o2.frequency.setValueAtTime(f * 2, t0);
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.linearRampToValueAtTime((vol || 0.16) / Math.sqrt(freqs.length), t0 + 0.018);
-      g.gain.exponentialRampToValueAtTime(0.0008, t0 + (dur || 0.34));
-      o1.connect(g); o2.connect(g); g.connect(a.destination);
-      o1.start(t0); o2.start(t0); o1.stop(t0 + (dur || 0.34) + 0.02); o2.stop(t0 + (dur || 0.34) + 0.02);
-    });
-  }
-  var SYN = {
-    countdown: function () { polyChord([523.25, 659.25], .22, .18, 0); },
-    go: function () { polyChord([523.25, 659.25, 783.99, 1046.5], .48, .26, .03); noise(.9, .28, 1100); },
-    correct: function () { polyChord([523.25, 659.25, 783.99, 1046.5], .34, .26, .075); },
-    wrong: function () { polyChord([246.94, 220.00], .36, .18, .12); },
-    step: function () { tone(520, .08, 'sine', .14, 620); },
-    stumble: function () { polyChord([330, 293.66], .32, .2, .08); },
-    hello: function () { polyChord([523.25, 783.99], .18, .16, .05); },
-    whoosh: function () { noise(.5, .3, 2200); },
-    win: function () { noise(2.0, .38, 1100); polyChord([523.25, 659.25, 783.99, 1046.5], .45, .28, .11); },
-    pop: function () { noise(.10, .48, 2500, 'highpass'); polyChord([783.99, 1046.5], .12, .16, .02); },
-    boom: function () { noise(.85, .75, 160, 'lowpass'); tone(95, .55, 'sine', .42, 42); },
-    fuse: function () { noise(1.2, .12, 5000, 'highpass'); },
-    pfft: function () { noise(.55, .32, 420); polyChord([246.94, 220], .38, .15, .09); },
-    thud: function () { tone(115, .24, 'sine', .4, 52); noise(.14, .28, 320); },
-    hay: function () { noise(.5, .38, 1800); },
-    bullseye: function () { polyChord([783.99, 987.77, 1174.66, 1567.98], .32, .26, .075); noise(1.3, .3, 1200); },
-    load: function () { polyChord([261.63, 392.00], .22, .22, .05); },
-    boing: function () { tone(260, .38, 'sine', .26, 580); },
-    pull: function () { noise(.28, .4, 700); tone(165, .24, 'sine', .26, 115); },
-    splash: function () { noise(.85, .62, 650, 'lowpass'); tone(220, .42, 'sine', .26, 75); },
-    whistle: function () { polyChord([1567.98, 2093.0], .42, .14, .04); },
-    dice: function () { for (var i = 0; i < 5; i++) (function (i) { setTimeout(function () { noise(.06, .28, 2600); }, i * 85); })(i); },
-    ladder: function () { polyChord([523.25, 659.25, 783.99, 1046.5], .22, .22, .085); },
-    slide: function () { tone(987.77, .62, 'sine', .18, 329.63); },
-    star: function () { polyChord([1318.5, 1567.98, 2093.0], .26, .18, .065); }
+  K.audio = function () {
+    if (!AC) { try { AC = new (root.AudioContext || root.webkitAudioContext)(); } catch (e) {} }
+    if (AC && AC.state === 'suspended') { try { AC.resume(); } catch (e) {} }
+    return AC;
   };
-  K.sfx = function (name, vol) {
-    if (K.muted || K.CAPTURE) return;
+  /* Legacy stubs kept as silent no-ops so zero computer oscillator beeps can ever play */
+  K.tone = function () {};
+  K.noise = function () {};
+
+  function sfxUrls(name) {
+    if (!name) return ['../../assets/store/sounds/box_tap.mp3'];
+    if (_sfxResolved[name]) return [_sfxResolved[name]];
+    if (name === 'music' || name === 'crowd') return ['sfx/' + name + '.mp3'];
+    var fallback = _SFX_FALLBACK[name] || '../../assets/store/sounds/box_tap.mp3';
+    if (_SHARED_ONLY_UNLESS_DECLARED[name] && !_declaredLocal[name]) {
+      return [fallback];
+    }
+    var primary = (name === 'tap' || name === 'click') ? (_declaredLocal.pop ? 'sfx/pop.mp3' : fallback) : ('sfx/' + name + '.mp3');
+    return primary === fallback ? [primary] : [primary, fallback];
+  }
+
+  function playHtmlAudio(urls, vol) {
+    if (K.muted || K.CAPTURE || !urls || !urls.length) return;
+    try {
+      var el = _audioPool[_poolIdx];
+      if (!el) {
+        el = new Audio();
+        el.preload = 'auto';
+        _audioPool[_poolIdx] = el;
+      }
+      _poolIdx = (_poolIdx + 1) % 8;
+      var idx = 0;
+      var tryNext = function () {
+        if (idx >= urls.length) return;
+        var u = urls[idx++];
+        el.onerror = tryNext;
+        el.src = u;
+        el.volume = K.clamp(vol == null ? 0.85 : vol, 0, 1);
+        var p = el.play();
+        if (p && p.catch) p.catch(function () {});
+      };
+      tryNext();
+    } catch (e) {}
+  }
+
+  function loadOneSfx(name) {
+    if (!name || K.CAPTURE || BUF[name] || _sfxLoading[name]) return;
     var a = K.audio();
-    if (a && BUF[name]) { var s = a.createBufferSource(), g = a.createGain(); s.buffer = BUF[name]; g.gain.value = vol || 1; s.connect(g); g.connect(a.destination); s.start(); return; }
-    if (SYN[name]) SYN[name]();
+    if (!a) return;
+    var urls = sfxUrls(name);
+    var isLoop = (name === 'music' || name === 'crowd');
+    _sfxLoading[name] = true;
+    (function tryIdx(i) {
+      if (i >= urls.length) { _sfxLoading[name] = false; return; }
+      var url = urls[i];
+      fetch(url).then(function (r) {
+        if (!r.ok) throw 0;
+        return r.arrayBuffer();
+      }).then(function (ab) {
+        return a.decodeAudioData(ab);
+      }).then(function (buf) {
+        BUF[name] = buf;
+        _sfxResolved[name] = url;
+        _sfxLoading[name] = false;
+        if (isLoop) K.loop(name);
+      }).catch(function () {
+        tryIdx(i + 1);
+      });
+    })(0);
+  }
+
+  K.sfx = function (name, vol) {
+    if (K.muted || K.CAPTURE || !name) return;
+    var a = K.audio();
+    var gainVal = (vol == null ? 1 : vol);
+    if (a && BUF[name]) {
+      try {
+        var s = a.createBufferSource(), g = a.createGain();
+        s.buffer = BUF[name];
+        g.gain.value = gainVal;
+        s.connect(g); g.connect(a.destination);
+        s.start();
+        return;
+      } catch (e) {}
+    }
+    /* Not decoded yet: play real studio .mp3 via HTMLAudio pool immediately & cache buffer for next time */
+    playHtmlAudio(sfxUrls(name), Math.min(1, gainVal * 0.9));
+    loadOneSfx(name);
   };
+
   K.loadSounds = function (names, opts) {
-    var a = K.audio(); if (!a || K.loadSounds.done || K.CAPTURE) return; K.loadSounds.done = true;
-    var list = (opts && opts.noLoops) ? names.slice() : names.concat(['music', 'crowd']);
+    if (K.CAPTURE) return;
+    var a = K.audio();
+    if (!a) return;
+    var extra = Array.isArray(names) ? names : [];
+    extra.forEach(function (k) { if (k) _declaredLocal[k] = true; });
+    var list = extra.concat(_CORE_SFX);
+    if (!opts || !opts.noLoops) list = list.concat(['music', 'crowd']);
+    var seen = {};
     list.forEach(function (k) {
-      fetch('sfx/' + k + '.mp3').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
-        .then(function (b) { return a.decodeAudioData(b); })
-        .then(function (buf) { BUF[k] = buf; if (k === 'music' || k === 'crowd') K.loop(k); }).catch(function () {});
+      if (!k || seen[k]) return;
+      seen[k] = true;
+      loadOneSfx(k);
     });
   };
   /* Unlock iOS Safari / Android Chrome Web Audio on first user tap */
   ['pointerdown', 'touchstart'].forEach(function (ev) {
     root.addEventListener(ev, function unlock() {
-      if (!K.CAPTURE) K.audio();
+      if (!K.CAPTURE) { K.audio(); K.loadSounds([], { noLoops: true }); }
       root.removeEventListener(ev, unlock, true);
     }, { capture: true, passive: true });
   });
-  /* short English phrases spoken aloud (rate .88, pitch 1.05, en-US); silent in automatic tests or when muted; ducks music & crowd cleanly */
+  /* Natural English voice & neural word .mp3 playback; ducks music & crowd cleanly */
   var _duckTimer = null;
+  var _wordCache = {}; // slug -> AudioBuffer | 'missing' | 'loading'
   K.duckAudio = function (on, holdMs) {
     if (_duckTimer) { clearTimeout(_duckTimer); _duckTimer = null; }
     K.loopVol('music', on ? .06 : .25);
@@ -574,15 +635,80 @@
       _duckTimer = setTimeout(function () { K.duckAudio(false); }, holdMs);
     }
   };
-  K.say = function (text) {
+  function pickNaturalEnVoice() {
+    if (!root.speechSynthesis || !root.speechSynthesis.getVoices) return null;
+    var voices = root.speechSynthesis.getVoices() || [];
+    if (!voices.length) return null;
+    var enUs = voices.filter(function (x) { return /^en(-|_)US/i.test(x.lang); });
+    var enAny = voices.filter(function (x) { return /^en/i.test(x.lang); });
+    var pref = /Google US English|Natural|Aria|Jenny|Samantha|Ava|Neural/i;
+    return enUs.filter(function (x) { return pref.test(x.name); })[0]
+      || enAny.filter(function (x) { return pref.test(x.name); })[0]
+      || enUs[0]
+      || enAny[0]
+      || null;
+  }
+  function speakTTS(text) {
     if (K.muted || K.CAPTURE || K.DEMO || !root.speechSynthesis || !text) return;
     try {
-      var u = new SpeechSynthesisUtterance(String(text)); u.lang = 'en-US'; u.rate = .88; u.pitch = 1.05;
-      var v = (speechSynthesis.getVoices() || []).filter(function (x) { return /^en(-|_)US/i.test(x.lang); })[0]; if (v) u.voice = v;
+      var u = new SpeechSynthesisUtterance(String(text));
+      u.lang = 'en-US'; u.rate = .88; u.pitch = 1.05;
+      var v = pickNaturalEnVoice();
+      if (v) u.voice = v;
       K.duckAudio(true, Math.max(2200, Math.min(7500, String(text).length * 85)));
       u.onend = u.onerror = function () { K.duckAudio(false); };
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
     } catch (e) {}
+  }
+  function playWordBuffer(buf) {
+    var a = K.audio();
+    if (!a || !buf || K.muted || K.CAPTURE) return false;
+    try {
+      var s = a.createBufferSource(), g = a.createGain();
+      s.buffer = buf;
+      g.gain.value = 1.0;
+      s.connect(g); g.connect(a.destination);
+      K.duckAudio(true, Math.max(1200, Math.round((buf.duration || 1.2) * 1000) + 250));
+      s.onended = function () { K.duckAudio(false); };
+      s.start();
+      return true;
+    } catch (e) { return false; }
+  }
+  K.say = function (text) {
+    if (K.muted || K.CAPTURE || K.DEMO || !text) return;
+    var raw = String(text).trim();
+    if (!raw) return;
+    var words = raw.split(/\s+/).filter(Boolean);
+    if (words.length >= 1 && words.length <= 3) {
+      var slug = raw.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
+      if (slug) {
+        var cached = _wordCache[slug];
+        if (cached && cached !== 'missing' && cached !== 'loading') {
+          if (playWordBuffer(cached)) return;
+        } else if (cached !== 'missing') {
+          var url = (K.ROOT || '../../') + 'season2/audio/words/' + slug + '.mp3';
+          if (cached === 'loading') { speakTTS(raw); return; }
+          _wordCache[slug] = 'loading';
+          var a = K.audio();
+          fetch(url).then(function (r) {
+            if (!r.ok) throw 0;
+            return r.arrayBuffer();
+          }).then(function (ab) {
+            if (!a) throw 0;
+            return a.decodeAudioData(ab);
+          }).then(function (buf) {
+            _wordCache[slug] = buf;
+            if (!playWordBuffer(buf)) speakTTS(raw);
+          }).catch(function () {
+            _wordCache[slug] = 'missing';
+            speakTTS(raw);
+          });
+          return;
+        }
+      }
+    }
+    speakTTS(raw);
   };
   K.loop = function (k) {
     if (loops[k] || !BUF[k]) return;
@@ -2022,30 +2148,40 @@
     var de = document.documentElement;
     var inIframe = false;
     try { inIframe = !!(root.parent && root.parent !== root); } catch (e) {}
-    var hasReqFs = !!(de.requestFullscreen || de.webkitRequestFullscreen);
+    var hasReqFs = !!(de.requestFullscreen || de.webkitRequestFullscreen || de.msRequestFullscreen);
     var fsEnabled = (document.fullscreenEnabled !== undefined)
       ? !!document.fullscreenEnabled
       : (document.webkitFullscreenEnabled !== undefined ? !!document.webkitFullscreenEnabled : hasReqFs);
     var canFs = (hasReqFs && fsEnabled) || inIframe;
     var parentFs = false;
-    var fs = K.el('button', 'ibtn', '⛶'); fs.title = 'Full screen';
+    var fs = K.el('button', 'ibtn', '⛶'); fs.title = 'Full screen (F)';
     if (!canFs) fs.style.display = 'none';
     function syncFsBtn() {
-      var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || parentFs);
+      var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || parentFs);
       fs.textContent = isFs ? '✕' : '⛶';
-      fs.title = isFs ? 'Exit full screen' : 'Full screen';
+      fs.title = isFs ? 'Exit full screen (F)' : 'Full screen (F)';
       fs.setAttribute('aria-pressed', isFs ? 'true' : 'false');
     }
-    document.addEventListener('fullscreenchange', syncFsBtn);
-    document.addEventListener('webkitfullscreenchange', syncFsBtn);
-    root.addEventListener('message', function (ev) {
+    function onFsMsg(ev) {
       var d = ev && ev.data;
       if (d && d.type === 'eaa:fullscreen-state') {
         parentFs = !!d.active;
         syncFsBtn();
         if (K.resize) { K.resize(); setTimeout(K.resize, 120); setTimeout(K.resize, 350); }
       }
-    });
+    }
+    if (K.ui._fsSyncFn) {
+      document.removeEventListener('fullscreenchange', K.ui._fsSyncFn);
+      document.removeEventListener('webkitfullscreenchange', K.ui._fsSyncFn);
+    }
+    if (K.ui._fsMsgFn) {
+      root.removeEventListener('message', K.ui._fsMsgFn);
+    }
+    K.ui._fsSyncFn = syncFsBtn;
+    K.ui._fsMsgFn = onFsMsg;
+    document.addEventListener('fullscreenchange', syncFsBtn);
+    document.addEventListener('webkitfullscreenchange', syncFsBtn);
+    root.addEventListener('message', onFsMsg);
     function askParentFs(wantExit) {
       try {
         if (root.parent && root.parent !== root) {
@@ -2055,9 +2191,9 @@
     }
     fs.onclick = function () {
       try {
-        var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
         if (isFs) {
-          var ex = document.exitFullscreen || document.webkitExitFullscreen;
+          var ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
           if (ex) {
             var p2 = ex.call(document);
             if (p2 && p2.catch) p2.catch(function () { askParentFs(true); });
@@ -2068,7 +2204,7 @@
           askParentFs(true);
           return;
         }
-        var req = de.requestFullscreen || de.webkitRequestFullscreen;
+        var req = de.requestFullscreen || de.webkitRequestFullscreen || de.msRequestFullscreen;
         var allowed = (document.fullscreenEnabled !== undefined)
           ? !!document.fullscreenEnabled
           : (document.webkitFullscreenEnabled !== undefined ? !!document.webkitFullscreenEnabled : true);

@@ -373,50 +373,12 @@
     }
     return {
       ropeCreak: function (heavy) {
-        if (!ensure() || !nBuf) return;
-        var t = ctx.currentTime, dur = heavy ? 0.58 : 0.38;
-        // Layered creaking hemp fiber stretch
-        var o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
-        o.type = 'sawtooth'; o2.type = 'triangle';
-        o.frequency.setValueAtTime(heavy ? 88 : 122, t);
-        o.frequency.exponentialRampToValueAtTime(heavy ? 175 : 210, t + dur * 0.55);
-        o.frequency.exponentialRampToValueAtTime(104, t + dur);
-        o2.frequency.setValueAtTime(heavy ? 132 : 184, t);
-        o2.frequency.exponentialRampToValueAtTime(heavy ? 240 : 280, t + dur * 0.55);
-        f.type = 'bandpass'; f.frequency.value = 540; f.Q.value = 4.2;
-        g.gain.setValueAtTime(0.001, t);
-        g.gain.linearRampToValueAtTime(heavy ? 0.14 : 0.085, t + 0.07);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        o.connect(f); o2.connect(f); f.connect(g); g.connect(ctx.destination);
-        o.start(t); o2.start(t); o.stop(t + dur + 0.04); o2.stop(t + dur + 0.04);
+        if (K.muted || K.CAPTURE || !K.sfx) return;
+        K.sfx('pull', heavy ? 0.95 : 0.72);
       },
       heaveShout: function (stepIdx) {
-        if (!ensure() || !nBuf) return;
-        // Energetic formant-filtered "HEAVE!" / "HO!" group effort shout
-        var t = ctx.currentTime, dur = stepIdx >= 2 ? 0.34 : 0.24;
-        var pitch0 = stepIdx >= 2 ? 275 : (stepIdx === 1 ? 245 : 225);
-        var o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = 'sawtooth';
-        o.frequency.setValueAtTime(pitch0, t);
-        o.frequency.exponentialRampToValueAtTime(pitch0 * 1.24, t + dur * 0.35);
-        o.frequency.exponentialRampToValueAtTime(pitch0 * 0.78, t + dur);
-        var f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter();
-        f1.type = 'bandpass'; f1.frequency.setValueAtTime(stepIdx >= 2 ? 680 : 540, t); f1.Q.value = 3.2;
-        f2.type = 'bandpass'; f2.frequency.setValueAtTime(stepIdx >= 2 ? 1950 : 1650, t); f2.Q.value = 3.6;
-        g.gain.setValueAtTime(0.001, t);
-        g.gain.linearRampToValueAtTime(stepIdx >= 2 ? 0.16 : 0.11, t + 0.035);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(ctx.destination);
-        o.start(t); o.stop(t + dur + 0.03);
-        // Breath burst on consonant "H"
-        var bs = ctx.createBufferSource(); bs.buffer = nBuf;
-        var bf = ctx.createBiquadFilter(); bf.type = 'bandpass'; bf.frequency.value = 1400; bf.Q.value = 1.4;
-        var bg = ctx.createGain();
-        bg.gain.setValueAtTime(0.001, t);
-        bg.gain.linearRampToValueAtTime(0.08, t + 0.015);
-        bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-        bs.connect(bf); bf.connect(bg); bg.connect(ctx.destination);
-        bs.start(t); bs.stop(t + 0.1);
+        if (K.muted || K.CAPTURE || !K.sfx) return;
+        K.sfx('whoosh', stepIdx >= 2 ? 0.9 : 0.65);
       },
       footScuff: function () {
         if (!ensure() || !nBuf) return;

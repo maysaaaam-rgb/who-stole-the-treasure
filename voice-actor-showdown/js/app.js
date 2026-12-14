@@ -64,48 +64,78 @@
   };
 
   // =========================================================================
-  // POLYPHONIC WEB AUDIO (Zero raw single-oscillator beeps!)
+  // STUDIO MP3 SOUND ENGINE (Zero Oscillators / Zero Computer Beeps!)
   // =========================================================================
-  let audioCtx = null;
-  function getAudioCtx() {
-    if (!audioCtx) {
+  let micAudioCtx = null;
+  function getMicAudioCtx() {
+    if (!micAudioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
+      if (AC) micAudioCtx = new AC();
     }
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-    return audioCtx;
+    if (micAudioCtx && micAudioCtx.state === 'suspended') micAudioCtx.resume().catch(() => {});
+    return micAudioCtx;
   }
 
-  function playChord(freqs, dur = 0.28, vol = 0.08, delay = 0) {
-    if (!state.fxOn) return;
-    const ctx = getAudioCtx();
-    if (!ctx) return;
-    const now = ctx.currentTime + delay;
-    freqs.forEach((f, i) => {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = i % 2 === 0 ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(f, now);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(vol / freqs.length, now + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-      osc.connect(g);
-      g.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + dur + 0.03);
-    });
+  const sfxPool = {};
+  const STUDIO_SFX_URLS = [
+    '../assets/store/sounds/box_tap.mp3',
+    '../assets/store/sounds/coin_give.mp3',
+    '../assets/store/sounds/box_open_epic.mp3',
+    '../games/race3d/sfx/countdown.mp3',
+    '../games/race3d/sfx/go.mp3',
+    '../games/board3d/sfx/crowd.mp3',
+    '../games/board3d/sfx/win.mp3'
+  ];
+
+  function getSfxAudio(url) {
+    let list = sfxPool[url];
+    if (!list) {
+      list = [];
+      for (let i = 0; i < 4; i++) {
+        try {
+          const a = new Audio(url);
+          a.preload = 'auto';
+          list.push(a);
+        } catch (e) {}
+      }
+      sfxPool[url] = list;
+    }
+    for (const a of list) {
+      if (a.paused || a.ended) return a;
+    }
+    return list[0] || null;
   }
+
+  function playStudioSfx(url, vol = 0.8) {
+    if (!state.fxOn || !url) return;
+    const a = getSfxAudio(url);
+    if (!a) return;
+    try {
+      a.currentTime = 0;
+      a.volume = Math.max(0, Math.min(1, vol));
+      a.play().catch(() => {});
+    } catch (e) {}
+  }
+
+  STUDIO_SFX_URLS.forEach((u) => getSfxAudio(u));
 
   const SFX = {
-    tick: () => playChord([392, 587.33], 0.16, 0.09),
-    go: () => { playChord([523.25, 659.25, 783.99], 0.24, 0.11); playChord([659.25, 783.99, 1046.5], 0.34, 0.11, 0.09); },
-    bonus: () => { playChord([587.33, 880], 0.18, 0.09); playChord([783.99, 1174.66], 0.28, 0.1, 0.08); },
-    win: () => {
-      playChord([523.25, 659.25, 783.99], 0.22, 0.1, 0);
-      playChord([587.33, 783.99, 987.77], 0.22, 0.1, 0.11);
-      playChord([659.25, 783.99, 1046.5], 0.45, 0.12, 0.22);
+    click: () => playStudioSfx('../assets/store/sounds/box_tap.mp3', 0.65),
+    tick: () => playStudioSfx('../games/race3d/sfx/countdown.mp3', 0.82),
+    go: () => playStudioSfx('../games/race3d/sfx/go.mp3', 0.88),
+    bonus: () => {
+      playStudioSfx('../assets/store/sounds/box_tap.mp3', 0.52);
+      playStudioSfx('../assets/store/sounds/coin_give.mp3', 0.74);
     },
-    click: () => playChord([440, 659.25], 0.1, 0.05)
+    award: () => {
+      playStudioSfx('../assets/store/sounds/coin_give.mp3', 0.84);
+      playStudioSfx('../games/board3d/sfx/crowd.mp3', 0.65);
+    },
+    win: () => {
+      playStudioSfx('../assets/store/sounds/box_open_epic.mp3', 0.86);
+      playStudioSfx('../games/board3d/sfx/win.mp3', 0.78);
+      playStudioSfx('../games/board3d/sfx/crowd.mp3', 0.55);
+    }
   };
 
   // =========================================================================
@@ -278,7 +308,7 @@
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       state.micStream = stream;
       state.lobbyMicActive = true;
-      const ctx = getAudioCtx();
+      const ctx = getMicAudioCtx();
       const src = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 256;
@@ -669,7 +699,7 @@
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       state.micStream = stream;
-      const ctx = getAudioCtx();
+      const ctx = getMicAudioCtx();
       const src = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 256;
@@ -699,13 +729,13 @@
         if (pct > peakEnergy) peakEnergy = pct;
         state.energyPct = peakEnergy;
         $('liveEnergyPct').textContent = `${pct}% energy`;
-        $('liveEnergyFill').style.width = `${Math.max(4, pct)}%`;
+        $('liveEnergyFill').style.transform = `scaleX(${Math.max(0.04, pct / 100).toFixed(3)})`;
         state.micRaf = requestAnimationFrame(meterLoop);
       };
       meterLoop();
     } catch (e) {
       $('liveEnergyPct').textContent = 'Teacher Judge Mode';
-      $('liveEnergyFill').style.width = '45%';
+      $('liveEnergyFill').style.transform = 'scaleX(0.45)';
     }
 
     // Live Web Speech API word matching
@@ -764,7 +794,7 @@
     });
     renderSpotlight();
     renderDockPhase();
-    SFX.win();
+    SFX.award();
     burstConfetti(45);
   }
 
@@ -825,6 +855,20 @@
     audio.play().catch(() => { $('playBackLbl').textContent = 'Play Back!'; });
   }
 
+  function pickNaturalEnVoice() {
+    if (!window.speechSynthesis || typeof window.speechSynthesis.getVoices !== 'function') return null;
+    const vs = window.speechSynthesis.getVoices() || [];
+    if (!vs.length) return null;
+    const prefs = ['Google US English', 'Natural', 'Aria', 'Jenny', 'Samantha'];
+    for (const p of prefs) {
+      const hit = vs.find((v) => v && /en[-_]?US/i.test(v.lang || '') && String(v.name || '').includes(p));
+      if (hit) return hit;
+    }
+    return vs.find((v) => v && /en[-_]?US/i.test(v.lang || ''))
+      || vs.find((v) => v && /^en/i.test(v.lang || ''))
+      || null;
+  }
+
   function speakEnglishLine() {
     if (!window.speechSynthesis) return;
     try {
@@ -833,6 +877,8 @@
       u.lang = 'en-US';
       u.rate = state.slowMode ? 0.78 : 0.88;
       u.pitch = 1.05;
+      const v = pickNaturalEnVoice();
+      if (v) u.voice = v;
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -857,7 +903,7 @@
       }
     }
 
-    SFX.go();
+    SFX.award();
     burstConfetti(35);
 
     // Advance turn or round
@@ -973,10 +1019,61 @@
     $('stageFxLbl').textContent = state.fxOn ? 'Stage FX On' : 'Stage FX Off';
     if (state.fxOn) SFX.click();
   };
+  function toggleFullscreen() {
+    let inIframe = false;
+    try { inIframe = window.parent && window.parent !== window; } catch (e) { inIframe = true; }
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) {
+      if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      return;
+    }
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) {
+      try {
+        const pr = req.call(el);
+        if (pr && typeof pr.catch === 'function') {
+          pr.catch(() => {
+            if (inIframe) try { window.parent.postMessage({ type: 'eaa:request-fullscreen', action: 'toggle' }, '*'); } catch (e) {}
+          });
+        }
+        return;
+      } catch (e) {}
+    }
+    if (inIframe) {
+      try { window.parent.postMessage({ type: 'eaa:request-fullscreen', action: 'toggle' }, '*'); } catch (e) {}
+    }
+  }
+
+  function syncFullscreenUi() {
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const btn = $('fsBtn');
+    if (btn) {
+      btn.classList.toggle('on', isFs);
+      btn.setAttribute('aria-pressed', String(isFs));
+      btn.title = isFs ? 'Exit Fullscreen Smartboard (F)' : 'Fullscreen Smartboard (F)';
+      const lbl = $('fsBtnLbl');
+      if (lbl) lbl.textContent = isFs ? 'Exit Full' : 'Fullscreen';
+    }
+    resizeConfetti();
+    setTimeout(resizeConfetti, 120);
+  }
+
   $('fsBtn').onclick = () => {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
-    else document.exitFullscreen().catch(() => {});
+    SFX.click();
+    toggleFullscreen();
   };
+  document.addEventListener('fullscreenchange', syncFullscreenUi);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenUi);
+  window.addEventListener('keydown', (e) => {
+    const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+    if (!isTyping && (e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      toggleFullscreen();
+    }
+  });
 
   // Lobby events
   $('lobbyMicBtn').onclick = toggleLobbyMic;
