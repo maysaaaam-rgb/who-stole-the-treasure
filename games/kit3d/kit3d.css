@@ -55,9 +55,19 @@ button { touch-action: manipulation; }
 @keyframes pop { 50% { transform: scale(1.08); } }
 @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 
-/* end */
-.endbox { position: fixed; left: 50%; bottom: 4vh; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.endbox .rows { display: flex; gap: 10px; }
+/* end / title stack — strictly locked inside 100dvh so Start button is NEVER cut off on 1366x768 laptops or smartboards! */
+.endbox { position: fixed; left: 50%; bottom: 2.5vh; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 11px; max-height: calc(100dvh - 18px); max-width: 96vw; overflow-y: auto; overflow-x: visible; padding: 4px 6px 6px; scrollbar-width: thin; }
+.endbox .rows { display: flex; gap: 10px; flex: none; position: sticky; bottom: 0; z-index: 4; padding: 4px 8px; border-radius: 999px; }
+@media (max-height: 820px) {
+  .endbox { bottom: 18px; gap: 6px; max-height: calc(100dvh - 28px); }
+  .logo { max-height: 74px; width: auto; }
+  .say { padding: 6px 16px; font-size: 0.96rem; }
+  .btn { padding: 10px 22px; font-size: 1.05rem; }
+  .clsteams { max-height: 22dvh; overflow-y: auto; gap: 6px; padding: 2px; }
+  .clsteam { padding: 5px 8px 6px; gap: 4px; }
+  .clskid { font-size: .8rem; }
+  .clskid i { width: 22px; height: 22px; }
+}
 
 /* loading */
 .loading { position: fixed; inset: 0; display: grid; place-items: center; background: linear-gradient(#bfe6ff, #fff3fa); font-weight: 900; font-size: 1.6rem; color: #7255e0; z-index: 10; }
