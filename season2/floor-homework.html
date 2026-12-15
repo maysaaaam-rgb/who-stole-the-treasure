@@ -498,8 +498,8 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     <button class="btn arena-ghost sm" id="openStudyBtn" type="button">📖 Practice &amp; Mic</button>
   </header>
 
-  <!-- 4 SIMPLE TABS (Opens on Champions Board by default!) -->
-  <nav class="nav-tabs" id="stepsBar" aria-label="Homework steps">
+  <!-- 4 SIMPLE TABS (Hidden while Official Finale is locked & Practice is closed) -->
+  <nav class="nav-tabs" id="stepsBar" aria-label="Homework steps" style="display:none">
     <button class="nav-tab active" data-step="board" type="button">🏆 Champions</button>
     <button class="nav-tab" data-step="welcome" type="button">1. Free Practice</button>
     <button class="nav-tab locked" data-step="pick" type="button">2. Categories</button>
@@ -695,10 +695,10 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
           <div style="color:#bfdbfe;font-weight:800;font-size:13px" id="lbSubLbl">Official Final Standings · Submissions Closed 🔒</div>
         </div>
         <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
-          <span class="locked-pill">🔒 Submissions Closed</span>
+          <span class="locked-pill">🔒 Competition &amp; Practice Closed</span>
           <a class="btn blue sm" id="modSheetBtn" href="https://docs.google.com/spreadsheets/d/178ihqMKy3N2OcpJM5ESkwKrNCJvXu68VUZMxbTyKSnY/edit" target="_blank" rel="noopener" style="display:none;text-decoration:none">📊 Google Sheet</a>
           <button class="btn yellow sm" id="refreshBoardBtn" type="button" style="display:none">🔄 Refresh</button>
-          <button class="btn green sm" id="boardPlayBtn" type="button">📖 Free Practice (Just for Fun)</button>
+          <button class="btn green sm" id="boardPlayBtn" type="button" style="display:none">📖 Free Practice</button>
         </div>
       </div>
 
@@ -924,6 +924,14 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   }
 
   function paintHud() {
+    if (COMPETITION_LOCKED && !IS_MOD) {
+      if ($('hudAvImg')) $('hudAvImg').src = 'art/r_floor_trophy.webp';
+      if ($('hudName')) $('hudName').textContent = 'Lantern Floor · Final Champions';
+      if ($('hudLvBadge')) $('hudLvBadge').textContent = '🏆';
+      if ($('hudXpTxt')) $('hudXpTxt').textContent = '🏮 Ready for Next Week!';
+      if ($('hudXpFill')) $('hudXpFill').style.width = '100%';
+      return;
+    }
     var hwXp = Number(st.trainingXp) || 0;
     var avSrc = st.avatarDataUrl || st.buddyImg || 'art/m_emberwing.webp';
     $('hudAvImg').src = avSrc;
@@ -1347,6 +1355,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     $('pickDock').classList.toggle('on', curScreen === 'pick');
   }
   function goScreen(name) {
+    if (COMPETITION_LOCKED) name = 'board';
     stopMic();
     if (name !== 'duel') { clearInterval(duelTimer); duelTimer = null; }
     curScreen = name;
@@ -2332,6 +2341,18 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     $('welcomeNote').innerHTML = '🔒 <b>Official Homework Competition is now closed!</b> You can still practise words &amp; speaking here <b>just for fun</b> to get ready for next week\'s live <b>Lantern Floor Class Competition</b>! 🏮';
   }
   if ($('startWarmBtn')) $('startWarmBtn').textContent = '📖 Start Free Practice (No Score Change)';
+  if (COMPETITION_LOCKED) {
+    if ($('openStudyBtn')) $('openStudyBtn').style.display = 'none';
+    if ($('boardPlayBtn')) $('boardPlayBtn').style.display = 'none';
+    if ($('stepsBar')) $('stepsBar').style.display = 'none';
+    if (hudPlayerEl) { hudPlayerEl.style.cursor = 'default'; hudPlayerEl.onclick = null; }
+    if (!IS_MOD) {
+      if ($('hudName')) $('hudName').textContent = 'Lantern Floor · Final Champions';
+      if ($('hudLvBadge')) $('hudLvBadge').textContent = '🏆';
+      if ($('hudXpTxt')) $('hudXpTxt').textContent = '🏮 Ready for Next Week!';
+      if ($('hudXpFill')) $('hudXpFill').style.width = '100%';
+    }
+  }
   if (IS_MOD) {
     if ($('inAppBar')) $('inAppBar').classList.remove('on');
     if ($('myOverallBanner')) $('myOverallBanner').style.display = 'none';
