@@ -436,15 +436,49 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   /* ============================================================ platform (read only, except Give XP) */
-  var hostWin = null, host = null;
-  (function () { var c = []; try { c.push(window.parent); } catch (e) {} try { c.push(window.opener); } catch (e) {} try { c.push(window.top); } catch (e) {}
-    for (var i = 0; i < c.length; i++) { try { var w = c[i]; if (w && w !== window && w.schoolStore && typeof w.schoolStore.getClasses === 'function') { hostWin = w; host = w.schoolStore; return; } } catch (e) {} } })();
+  var hostWin = null, host = null, hostFromLocal = false;
+  (function () {
+    var c = [];
+    try { c.push(window.parent); } catch (e) {}
+    try { c.push(window.opener); } catch (e) {}
+    try { c.push(window.top); } catch (e) {}
+    for (var i = 0; i < c.length; i++) {
+      try {
+        var w = c[i];
+        if (w && w !== window && w.schoolStore && typeof w.schoolStore.getClasses === 'function') {
+          hostWin = w; host = w.schoolStore; return;
+        }
+      } catch (e) {}
+    }
+    // Standalone tab fallback: read the signed-in teacher's localStorage master store on the same origin!
+    try {
+      var raw = localStorage.getItem('eaa_master_school_v6');
+      if (raw) {
+        var data = JSON.parse(raw);
+        var clsList = (data && Array.isArray(data.classes)) ? data.classes : [];
+        var stuList = (data && Array.isArray(data.students)) ? data.students : [];
+        if (clsList.length && stuList.length) {
+          hostFromLocal = true;
+          hostWin = window;
+          host = {
+            getClasses: function () { return clsList; },
+            getActiveClass: function () { return clsList[0] || null; },
+            getStudentsByClass: function (cid) {
+              return stuList.filter(function (s) { return s && (s.classId === cid || s.class_id === cid); });
+            }
+          };
+        }
+      }
+    } catch (e) {}
+  })();
   function abs(u) { if (!u) return ''; try { return new URL(u, hostWin ? hostWin.location.href : location.href).href; } catch (e) { return u; } }
   function classes() { if (!host) return [{ id: 'demo', name: 'Demo class', grade: 'Grade 3' }]; try { return (host.getClasses() || []).filter(function (c) { return c && !c.archived && c.grade !== 'System' && c.grade !== 'Sync'; }); } catch (e) { return []; } }
   function gradeOf(c) { var s = String((c && (c.grade || '')) + ' ' + (c && c.name || '')); return /4/.test(s) ? 4 : 3; }
   function pictureOf(s) {
-    var u = ''; try { u = hostWin.PupilAvatars ? hostWin.PupilAvatars.imgFor(s.id) : ''; } catch (e) {}
-    if (!u) { try { var prof = host.getMonsterProfile ? host.getMonsterProfile(s.id) : null; u = hostWin.getStudentMonsterAvatarUrl ? hostWin.getStudentMonsterAvatarUrl(s, prof, host.calculateMonsterState(s.id)) : ''; } catch (e) {} }
+    var u = '';
+    try { u = (hostWin && hostWin.PupilAvatars) ? hostWin.PupilAvatars.imgFor(s.id) : ''; } catch (e) {}
+    if (!u && s && (s.avatarDataUrl || s.avatar)) u = s.avatarDataUrl || s.avatar;
+    if (!u) { try { var prof = host.getMonsterProfile ? host.getMonsterProfile(s.id) : null; u = (hostWin && hostWin.getStudentMonsterAvatarUrl) ? hostWin.getStudentMonsterAvatarUrl(s, prof, host.calculateMonsterState(s.id)) : ''; } catch (e) {} }
     return abs(u);
   }
   var DEMO_AVATARS = [
