@@ -691,8 +691,8 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
 
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
         <div>
-          <h2 style="margin:0;color:#fff;font-weight:900;font-size:clamp(19px,2.7vw,25px)">👑 <span id="lbClsLbl">All School</span> · Top 10 Champions</h2>
-          <div style="color:#bfdbfe;font-weight:800;font-size:13px" id="lbSubLbl">Official Final Standings · Submissions Closed 🔒</div>
+          <h2 style="margin:0;color:#fff;font-weight:900;font-size:clamp(19px,2.7vw,25px)">👑 <span id="lbClsLbl">All School</span> · Champions &amp; Participants</h2>
+          <div style="color:#bfdbfe;font-weight:800;font-size:13px" id="lbSubLbl">Official Final Standings · Competition Closed 🔒</div>
         </div>
         <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
           <span class="locked-pill">🔒 Competition &amp; Practice Closed</span>
@@ -1918,11 +1918,11 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     var counts = { ALL: modAllRows.length, '3A': 0, '3B': 0, '4A': 0, '4B': 0 };
     modAllRows.forEach(function (r) { if (counts[r.cls] !== undefined) counts[r.cls]++; });
     var tabs = [
-      { id: 'ALL', lbl: '🌟 All School Top 10' },
-      { id: '3A', lbl: '🦁 Class 3A' + (counts['3A'] ? ' (' + Math.min(10, counts['3A']) + ')' : '') },
-      { id: '3B', lbl: '🦊 Class 3B' + (counts['3B'] ? ' (' + Math.min(10, counts['3B']) + ')' : '') },
-      { id: '4A', lbl: '🦉 Class 4A' + (counts['4A'] ? ' (' + Math.min(10, counts['4A']) + ')' : '') },
-      { id: '4B', lbl: '🐉 Class 4B' + (counts['4B'] ? ' (' + Math.min(10, counts['4B']) + ')' : '') }
+      { id: 'ALL', lbl: '🌟 All School' + (counts.ALL ? ' (' + counts.ALL + ')' : '') },
+      { id: '3A', lbl: '🦁 Class 3A' + (counts['3A'] ? ' (' + counts['3A'] + ')' : '') },
+      { id: '3B', lbl: '🦊 Class 3B' + (counts['3B'] ? ' (' + counts['3B'] + ')' : '') },
+      { id: '4A', lbl: '🦉 Class 4A' + (counts['4A'] ? ' (' + counts['4A'] + ')' : '') },
+      { id: '4B', lbl: '🐉 Class 4B' + (counts['4B'] ? ' (' + counts['4B'] + ')' : '') }
     ];
     box.innerHTML = tabs.map(function (t) {
       return '<button type="button" class="cls-ftab' + (modFilter === t.id ? ' on' : '') + '" data-cls-tab="' + t.id + '">' + t.lbl + '</button>';
@@ -2050,15 +2050,16 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       restStart = 3;
     }
 
-    // Focus strictly on the First 10 (up to rank #10; if Co-#1, include index up to 10 so all 10 rank spots appear!)
-    var maxEnd = (IS_MOD && showAllModRows) ? list.length : (isCoFirst ? 11 : 10);
-    var honorsSlice = list.slice(restStart, maxEnd);
+    // Show Top 10 Speaking Honors first, then a warm divider + ALL remaining participating pupils!
+    var honorsCutoff = isCoFirst ? 11 : 10;
+    var restSlice = list.slice(restStart);
     if ($('top10Hdr')) {
-      $('top10Hdr').style.display = honorsSlice.length ? '' : 'none';
+      $('top10Hdr').style.display = restSlice.length ? '' : 'none';
       $('top10Hdr').textContent = '🌟 Top 10 Speaking Honors (' + scopeTitle + ')';
     }
 
-    var rowsHtml = honorsSlice.map(function (p, sliceIdx) {
+    var insertedAllDivider = false;
+    var rowsHtml = restSlice.map(function (p, sliceIdx) {
       var realIdx = restStart + sliceIdx;
       var dispRank = ranks[realIdx] || (realIdx + 1);
       var fb = fallbackMonsterFor(p, realIdx);
@@ -2067,7 +2068,12 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       var clsBadge = (modFilter === 'ALL' && p.cls) ? (' <span class="mod-cls-pill">' + esc(p.cls) + '</span>') : '';
       var sp = Number(p.spokenCount) || 0;
       var subDetails = '<div class="lb-sub">🎤 ' + sp + ' words spoken · ⚔️ Duel ' + (Number(p.bestDuelScore) || 0) + '/10</div>';
-      return '<div class="lb-row' + (isMe ? ' me' : '') + '">' +
+      var divider = '';
+      if (!insertedAllDivider && realIdx >= honorsCutoff) {
+        insertedAllDivider = true;
+        divider = '<div class="top10-hdr" style="margin-top:16px">💛 All Speaking Participants — Great Job Everyone!</div>';
+      }
+      return divider + '<div class="lb-row' + (isMe ? ' me' : '') + '">' +
         '<div class="lb-rank">#' + dispRank + '</div>' +
         '<div class="lb-av"><img src="' + esc(av) + '" alt="' + esc(p.firstName) + '" onerror="this.onerror=null;this.src=\'' + esc(fb) + '\'"></div>' +
         '<div class="lb-info">' +
@@ -2077,21 +2083,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
         '<div class="lb-pts"><b>⭐ ' + fairHwScore(p) + ' XP</b></div>' +
       '</div>';
     }).join('');
-
-    if (IS_MOD && list.length > (isCoFirst ? 11 : 10)) {
-      rowsHtml += '<div style="text-align:center;margin-top:10px"><button type="button" class="btn arena-ghost sm" id="toggleAllModBtn">' +
-        (showAllModRows ? '🔼 Show Top 10 Only' : ('🔽 Teacher View: Show All ' + list.length + ' Pupils')) +
-      '</button></div>';
-    }
     $('lbList').innerHTML = rowsHtml;
-    var togBtn = $('toggleAllModBtn');
-    if (togBtn) {
-      togBtn.onclick = function () {
-        sfx.tap();
-        showAllModRows = !showAllModRows;
-        renderModView();
-      };
-    }
 
     if (!didFinaleConfetti && list.length > 0) {
       didFinaleConfetti = true;
