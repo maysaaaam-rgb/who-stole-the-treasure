@@ -106,7 +106,7 @@
         if (!entry || !entry.id || !entry.studentId) return;
         if (entry.done || doneMap[entry.id]) return;
 
-        var amt = Math.max(1, Math.min(200, Math.round(Number(entry.amount) || 0)));
+        var amt = Math.max(1, Math.min(3000, Math.round(Number(entry.amount) || 0)));
         var student = store.getStudent ? store.getStudent(entry.studentId) : null;
         if (!student) {
           // Keep entry if store hasn't hydrated this pupil yet (unless >7 days old)

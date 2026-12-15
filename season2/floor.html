@@ -76,6 +76,39 @@ h1.big{font:800 clamp(38px,4.2vw,84px)/1.05 var(--serif);margin:0;color:#FFF6DA;
 .hw-link{font:800 13px var(--sans);padding:5px 11px;border-radius:10px;background:#FFFDF7;color:#3B2A1A;border:2px solid #D4B475;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .hw-link:hover{background:#FFF4D4}
 .hw-link.sync{background:linear-gradient(180deg,#2EC4B6,#158A84);color:#fff;border-color:#0D5E5A}
+/* Zero-Mistake Homework XP Review & Approval Modal */
+#hwXpModal{position:fixed;inset:0;z-index:88;display:none;place-items:center;padding:16px;background:rgba(16,11,24,.76);backdrop-filter:blur(7px)}
+#hwXpModal.on{display:grid}
+.hwxp-card{width:min(1040px,96vw);max-height:min(88dvh,780px);display:flex;flex-direction:column;background:#FAF6EE;color:#3B2A1A;border:4px solid #D99B26;border-bottom:8px solid #8A5410;border-radius:26px;box-shadow:0 28px 70px rgba(0,0,0,.72);overflow:hidden}
+.hwxp-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:linear-gradient(180deg,#FFF8E6,#F3E4C6);border-bottom:2px solid #E4D6BA}
+.hwxp-head h3{margin:0;font:900 clamp(18px,1.8vw,23px) var(--serif);color:#3B2406}
+.hwxp-sub{font:700 13px var(--sans);color:#6B4F2B;margin-top:2px}
+.hwxp-controls{display:flex;flex-direction:column;gap:8px;padding:10px 18px;background:#FFFDF8;border-bottom:2px solid #E4D6BA}
+.hwxp-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.hwxp-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hwxp-pill{cursor:pointer;font:800 12.5px var(--sans);padding:5px 11px;border-radius:999px;border:2px solid #D4B475;background:#FFF8EA;color:#4A3319;transition:transform .12s,background .15s}
+.hwxp-pill:hover{background:#FFECC4}
+.hwxp-pill.on{background:linear-gradient(180deg,#FFB938,#E08E0B);color:#2B1903;border-color:#9C5D04}
+.hwxp-guard{display:inline-flex;align-items:center;gap:7px;font:800 12.5px var(--sans);color:#5A3504;background:#FFF3CD;border:1.8px solid #E6B84D;border-radius:12px;padding:5px 11px;cursor:pointer}
+.hwxp-guard input{width:16px;height:16px;accent-color:#158A84;cursor:pointer}
+.hwxp-body{flex:1;overflow-y:auto;padding:10px 18px}
+.hwxp-tbl{width:100%;border-collapse:separate;border-spacing:0 6px;font:700 13.5px var(--sans)}
+.hwxp-tbl th{text-align:left;font:900 11.5px var(--sans);text-transform:uppercase;letter-spacing:.04em;color:#7A5A2E;padding:4px 8px;position:sticky;top:0;background:#FAF6EE;z-index:2}
+.hwxp-tbl td{background:#FFFFFF;padding:7px 8px;border-top:1.5px solid #E4D6BA;border-bottom:1.5px solid #E4D6BA;vertical-align:middle}
+.hwxp-tbl td:first-child{border-left:1.5px solid #E4D6BA;border-radius:12px 0 0 12px;width:36px;text-align:center}
+.hwxp-tbl td:last-child{border-right:1.5px solid #E4D6BA;border-radius:0 12px 12px 0;width:120px}
+.hwxp-tbl tr.is-paid td{background:#F3F7F4;opacity:.82}
+.hwxp-who{display:flex;align-items:center;gap:9px}
+.hwxp-av{width:38px;height:38px;border-radius:10px;object-fit:cover;object-position:50% 15%;background:#FFF3DA;border:1.5px solid #DEC492;flex-shrink:0}
+.hwxp-cls{display:inline-block;padding:1px 7px;border-radius:999px;font:900 11px var(--sans);background:#1F8A8A;color:#fff;margin-left:5px}
+.hwxp-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font:800 12px var(--sans);font-variant-numeric:tabular-nums}
+.hwxp-badge.paid{background:#DCFCE7;color:#14532D;border:1.5px solid #86EFAC}
+.hwxp-badge.warn{background:#FEF3C7;color:#78350F;border:1.5px solid #FCD34D}
+.hwxp-badge.zero{background:#F1F5F9;color:#64748B;border:1.5px solid #CBD5E1}
+.hwxp-inp{width:78px;padding:5px 8px;border-radius:10px;border:2px solid #1F8A8A;font:900 14px var(--sans);color:#0F5257;text-align:right;background:#FFFDF9;font-variant-numeric:tabular-nums}
+.hwxp-inp:disabled{border-color:#CBD5E1;color:#94A3B8;background:#F8FAFC}
+.hwxp-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;background:#F6ECDA;border-top:2px solid #DEC492}
+.hwxp-sum{font:900 14.5px var(--sans);color:#3B2406;font-variant-numeric:tabular-nums}
 .tip{font:600 14.5px/1.4 var(--sans);color:#5A4330;background:#FBEFD6;border-radius:14px;padding:8px 13px;margin:4px 0 8px}
 .cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .cat{display:inline-flex;align-items:center;gap:6px;font:800 14px var(--sans);border-radius:12px;padding:3px 10px 3px 4px;background:#fff;border:2.5px solid var(--c)}
@@ -353,11 +386,11 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       <div><div class="lbl">Speaking mode</div><div class="row" id="modeChips"><button class="chip on" data-m="words" type="button">⚡ Speed Words</button><button class="chip" data-m="sentence" type="button">🗣️ Full Sentence</button></div></div>
     </div>
     <div class="hw-bar">
-      <div style="font:800 13.5px var(--sans);color:#5A4122" id="hwSyncMsg">📋 <b>Tournament Homework & Category Picks:</b> Sync choices from Google Sheet or pick next to any pupil.</div>
+      <div style="font:800 13.5px var(--sans);color:#5A4122" id="hwSyncMsg">📋 <b>Tournament Homework &amp; Safe XP Sync:</b> Push all 4 classes' real clothes to phones, or sync picks &amp; safely review XP (checks XP given earlier!).</div>
       <div class="hw-links">
-        <button class="hw-link sync" id="pushRosterBtn" type="button">📤 Push Avatars &amp; XP to Phones</button>
-        <button class="hw-link sync" id="syncSheetBtn" type="button">🔄 Sync Picks &amp; XP</button>
-        <a class="hw-link" id="openHwLink" href="floor-homework.html" target="_blank" rel="noopener">🎮 Phone Arena</a>
+        <button class="hw-link sync" id="pushRosterBtn" type="button">📤 Push Real Clothes (All 4 Classes)</button>
+        <button class="hw-link sync" id="syncSheetBtn" type="button">🛡️ Sync Picks &amp; Safe XP Review</button>
+        <a class="hw-link" id="openHwLink" href="floor-homework.html" target="_blank" rel="noopener">🏆 Champions Board</a>
         <a class="hw-link" id="openPrintLink" href="floor-study-sheet.html" target="_blank" rel="noopener">🖨️ Printable Sheet</a>
         <a class="hw-link" id="openGsheetLink" href="https://docs.google.com/spreadsheets/d/178ihqMKy3N2OcpJM5ESkwKrNCJvXu68VUZMxbTyKSnY/edit" target="_blank" rel="noopener">📊 Google Sheet</a>
       </div>
@@ -405,6 +438,60 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
 
   <div id="pauseOverlay"><div class="pause-box"><div class="pause-ttl">⏸️ Duel Paused</div><button class="btn teal" id="resumeDuelBtn" type="button">▶ Resume Duel</button></div></div>
 
+  <div id="hwXpModal" role="dialog" aria-modal="true" aria-labelledby="hwXpTitle">
+    <div class="hwxp-card">
+      <div class="hwxp-head">
+        <div>
+          <h3 id="hwXpTitle">🛡️ Safe Homework XP Review &amp; Approval</h3>
+          <div class="hwxp-sub" id="hwXpSub">Checks every pupil's XP ledger (including XP given 2 days ago) so zero duplicates ever happen!</div>
+        </div>
+        <button class="btn ghost mini-btn" id="closeHwXpBtn" type="button">✕ Close</button>
+      </div>
+      <div class="hwxp-controls">
+        <div class="hwxp-row">
+          <div class="hwxp-pills" id="hwXpClsTabs"></div>
+          <div class="hwxp-pills">
+            <button type="button" class="hwxp-pill" id="hwXpCheckUnpaidBtn">☑️ Select Unpaid Only</button>
+            <button type="button" class="hwxp-pill" id="hwXpUncheckAllBtn">☐ Uncheck All</button>
+          </div>
+        </div>
+        <div class="hwxp-row">
+          <div class="hwxp-pills" id="hwXpModePills">
+            <button type="button" class="hwxp-pill on" data-mode="tiers" title="#1 +150 · Top 3 +120 · Top 10 +90 · 100+ spoken +70 · Participated +40">🏆 Fair Tiers (150 · 120 · 90 · 70 · 40)</button>
+            <button type="button" class="hwxp-pill" data-mode="cap250" title="2 XP/spoken + 1 XP/tap, capped at 250 XP max">🛡️ Speaking XP (Max 250)</button>
+            <button type="button" class="hwxp-pill" data-mode="raw" title="Exact raw Training XP minus already paid">📐 Raw Training XP (Uncapped)</button>
+          </div>
+          <label class="hwxp-guard" title="Subtract any manual Class Board XP given in the last 4 days (since Dec 11) so pupils you already rewarded 2 days ago are skipped automatically!">
+            <input type="checkbox" id="hwXpDeductRecentChk" checked>
+            <span>🛡️ Also subtract recent Board XP (since Dec 11)</span>
+          </label>
+        </div>
+      </div>
+      <div class="hwxp-body">
+        <table class="hwxp-tbl">
+          <thead>
+            <tr>
+              <th>Give</th>
+              <th>Pupil</th>
+              <th>Spoken / Raw HW</th>
+              <th>Paid HW XP</th>
+              <th>Other XP (Dec 11+)</th>
+              <th>+XP to Award</th>
+            </tr>
+          </thead>
+          <tbody id="hwXpTbody"></tbody>
+        </table>
+      </div>
+      <div class="hwxp-foot">
+        <div class="hwxp-sum" id="hwXpSumTxt">0 pupils selected · +0 XP</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <a class="hw-link" href="../index.html#board" target="_blank" rel="noopener">📺 Open Class Board</a>
+          <button class="btn teal mini-btn" id="confirmHwXpBtn" type="button">⭐ Confirm &amp; Award Selected XP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <section class="view" id="vRes"><div class="centre" id="resIn"></div></section>
 
   <section class="view" id="vChamp"><div class="centre">
@@ -435,8 +522,103 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
-  /* ============================================================ platform (read only, except Give XP) */
-  var hostWin = null, host = null, hostFromLocal = false;
+  /* ============================================================ platform (live or standalone localStorage + Supabase Cloud Hydration + XP Inbox Bridge + Lazy PupilAvatars) */
+  var hostWin = null, host = null, hostFromLocal = false, standaloneAvPromise = null;
+  var cloudMirror = { classes: null, students: null, xpTransactions: null };
+  function isTeacherSession() {
+    try {
+      if (sessionStorage.getItem('eaa_auth_unlocked') === 'true') return true;
+      if (localStorage.getItem('eaa_device_trust_v2') === 'trusted' && localStorage.getItem('eaa_explicit_locked_v2') !== '1') return true;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || '';
+        if (/^sb-.*-auth-token$/i.test(k) && localStorage.getItem(k)) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function readLocalMaster() {
+    var base = {};
+    try {
+      var raw = localStorage.getItem('eaa_master_school_v6');
+      base = raw ? (JSON.parse(raw) || {}) : {};
+    } catch (e) { base = {}; }
+    if (cloudMirror.classes && cloudMirror.classes.length) base.classes = cloudMirror.classes;
+    if (cloudMirror.students && cloudMirror.students.length) base.students = cloudMirror.students;
+    if (cloudMirror.xpTransactions && cloudMirror.xpTransactions.length) {
+      var locTx = Array.isArray(base.xpTransactions) ? base.xpTransactions : [];
+      var seenTx = {};
+      var mergedTx = [];
+      cloudMirror.xpTransactions.concat(locTx).forEach(function (t) {
+        if (!t) return;
+        var tid = String(t.id || '');
+        if (tid && seenTx[tid]) return;
+        if (tid) seenTx[tid] = 1;
+        mergedTx.push(t);
+      });
+      base.xpTransactions = mergedTx;
+    }
+    return base;
+  }
+  function queueStandaloneXp(studentId, amount, reason, opts) {
+    var amt = Math.round(Number(amount) || 0);
+    if (!studentId || amt <= 0) return { success: false };
+    opts = opts || {};
+    var id = String(opts.id || ('gxp_floor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) + '_' + studentId));
+    try {
+      var doneList = JSON.parse(localStorage.getItem('eaa_games_points_done_v1') || '[]') || [];
+      if (doneList.indexOf(id) >= 0) return { success: true, duplicate: true };
+      var inbox = JSON.parse(localStorage.getItem('eaa_games_points_inbox') || '[]');
+      if (!Array.isArray(inbox)) inbox = [];
+      if (inbox.some(function (x) { return x && x.id === id; })) return { success: true, duplicate: true };
+      inbox.push({
+        id: id,
+        studentId: studentId,
+        classId: opts.classId || (cls && cls.id) || '',
+        amount: amt,
+        reason: reason || 'Lantern Floor',
+        gameTitle: 'Lantern Floor',
+        gameId: 'lantern-floor',
+        icon: opts.icon || '🏮',
+        ts: Date.now()
+      });
+      localStorage.setItem('eaa_games_points_inbox', JSON.stringify(inbox));
+      if (typeof BroadcastChannel === 'function') {
+        try {
+          var bc = new BroadcastChannel('eaa_games_xp');
+          bc.postMessage({ type: 'drain' });
+          bc.close();
+        } catch (eBc) {}
+      }
+      // Also persist transaction straight to Supabase xp_transactions if signed in (100% idempotent via id: 'tx_' + id & sourceId: id!)
+      try {
+        var AS = window.AdventureSupabase;
+        if (AS && typeof AS.saveXPTransaction === 'function' && AS.client && AS.client.auth) {
+          AS.client.auth.getSession().then(function (sr) {
+            if (sr && sr.data && sr.data.session) {
+              var nowIso = new Date().toISOString();
+              AS.saveXPTransaction({
+                id: 'tx_' + id,
+                studentId: studentId,
+                amount: amt,
+                reason: reason || 'Lantern Floor',
+                category: 'positive',
+                icon: opts.icon || '🏮',
+                date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                timestamp: nowIso,
+                source: 'Games Collection',
+                sourceId: id,
+                classId: opts.classId || (cls && cls.id) || null,
+                status: 'active'
+              }).catch(function () {});
+            }
+          }).catch(function () {});
+        }
+      } catch (eSb) {}
+      return { success: true, queued: true, id: id };
+    } catch (e) {
+      return { success: false };
+    }
+  }
   (function () {
     var c = [];
     try { c.push(window.parent); } catch (e) {}
@@ -450,35 +632,231 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
         }
       } catch (e) {}
     }
-    // Standalone tab fallback: read the signed-in teacher's localStorage master store on the same origin!
-    try {
-      var raw = localStorage.getItem('eaa_master_school_v6');
-      if (raw) {
-        var data = JSON.parse(raw);
-        var clsList = (data && Array.isArray(data.classes)) ? data.classes : [];
-        var stuList = (data && Array.isArray(data.students)) ? data.students : [];
-        if (clsList.length && stuList.length) {
-          hostFromLocal = true;
-          hostWin = window;
-          host = {
-            getClasses: function () { return clsList; },
-            getActiveClass: function () { return clsList[0] || null; },
-            getStudentsByClass: function (cid) {
-              return stuList.filter(function (s) { return s && (s.classId === cid || s.class_id === cid); });
-            }
-          };
+    // Standalone tab fallback: read the signed-in teacher's localStorage master store (+ live Supabase cloud hydration!) + queue XP cleanly via eaa_games_points_inbox!
+    function makeStandaloneHost() {
+      return {
+        get state() { return readLocalMaster(); },
+        getClasses: function () { var d = readLocalMaster(); return Array.isArray(d.classes) ? d.classes : []; },
+        getActiveClass: function () {
+          var listNow = this.getClasses().filter(function (x) { return x && !x.archived && x.grade !== 'System' && x.grade !== 'Sync'; });
+          var actId = '';
+          try { actId = localStorage.getItem('adventure_active_class') || (readLocalMaster().activeClassId) || ''; } catch (e) {}
+          return listNow.filter(function (x) { return x.id === actId; })[0] || listNow[0] || null;
+        },
+        getStudentsByClass: function (cid) {
+          var d = readLocalMaster();
+          var sArr = Array.isArray(d.students) ? d.students : [];
+          return sArr.filter(function (s) { return s && (s.classId === cid || s.class_id === cid); });
+        },
+        getStudent: function (sid) {
+          var d = readLocalMaster();
+          var sArr = Array.isArray(d.students) ? d.students : [];
+          for (var j = 0; j < sArr.length; j++) { if (sArr[j] && sArr[j].id === sid) return sArr[j]; }
+          return null;
+        },
+        getMonsterProfile: function (sid) {
+          var st = this.getStudent(sid);
+          if (st && st.monsterProfile && typeof st.monsterProfile === 'object') return st.monsterProfile;
+          var d = readLocalMaster();
+          var mp = d.monsterProfiles;
+          if (Array.isArray(mp)) {
+            for (var j = 0; j < mp.length; j++) { if (mp[j] && (mp[j].studentId === sid || mp[j].id === sid)) return mp[j]; }
+          } else if (mp && typeof mp === 'object' && mp[sid]) {
+            return mp[sid];
+          }
+          return (st && st.monster_customization) || null;
+        },
+        getStudentInventory: function (sid) {
+          var d = readLocalMaster();
+          if (d.studentInventories && Array.isArray(d.studentInventories[sid])) return d.studentInventories[sid];
+          if (Array.isArray(d.studentInventory)) return d.studentInventory.filter(function (x) { return x && x.studentId === sid; });
+          return [];
+        },
+        calculateMonsterState: function (sid) {
+          var st = this.getStudent(sid);
+          var xp = Number((st && (st.totalXP || st.xp)) || 0) + Number((st && st.archivedXP) || 0);
+          var lv = Math.max(7, Math.min(10, Math.floor(xp / 100) + 1));
+          return { level: lv, currentLevel: lv, highestUnlockedLevel: lv };
+        },
+        getXPTransactions: function (sid, includeVoided) {
+          var d = readLocalMaster();
+          var txs = Array.isArray(d.xpTransactions) ? d.xpTransactions : [];
+          var out = txs.filter(function (t) {
+            var tSid = t && (t.studentId || t.student_id);
+            if (!t || tSid !== sid) return false;
+            if (!includeVoided && (t.voided || t.status === 'voided')) return false;
+            return true;
+          });
+          // Include pending (not-yet-drained) awards in eaa_games_points_inbox so standalone awards count immediately!
+          try {
+            var doneMap = {};
+            (JSON.parse(localStorage.getItem('eaa_games_points_done_v1') || '[]') || []).forEach(function (id) { doneMap[id] = 1; });
+            var inbox = JSON.parse(localStorage.getItem('eaa_games_points_inbox') || '[]') || [];
+            inbox.forEach(function (entry) {
+              if (!entry || entry.studentId !== sid || entry.done || doneMap[entry.id]) return;
+              var txId = 'tx_' + entry.id;
+              if (out.some(function (t) { return t.id === txId || t.sourceId === entry.id || t.source_id === entry.id; })) return;
+              var iso = new Date(entry.ts || Date.now()).toISOString();
+              out.push({
+                id: txId,
+                sourceId: entry.id,
+                studentId: sid,
+                amount: Number(entry.amount) || 0,
+                points: Number(entry.amount) || 0,
+                reason: entry.reason || 'Lantern Floor',
+                date: iso.slice(0, 10),
+                timestamp: iso,
+                status: 'active',
+                pendingInbox: true
+              });
+            });
+          } catch (eIn) {}
+          return out;
+        },
+        giveXP: function (sid, amount, reason, source, opts) {
+          return queueStandaloneXp(sid, amount, reason, opts);
         }
+      };
+    }
+    window.__attachFloorStandaloneHost = function () {
+      if (!host) {
+        hostFromLocal = true;
+        hostWin = window;
+        host = makeStandaloneHost();
+      }
+      if (!window.schoolStore) window.schoolStore = host;
+    };
+    try {
+      var initData = readLocalMaster();
+      var clsList = Array.isArray(initData.classes) ? initData.classes : [];
+      var stuList = Array.isArray(initData.students) ? initData.students : [];
+      if (clsList.length && stuList.length) {
+        window.__attachFloorStandaloneHost();
       }
     } catch (e) {}
   })();
+
+  function loadScriptOnce(url) {
+    return new Promise(function (resolve) {
+      var ex = document.querySelector('script[data-eaa-src="' + url + '"]');
+      if (ex) { resolve(true); return; }
+      var s = document.createElement('script');
+      s.src = url;
+      s.async = true;
+      s.setAttribute('data-eaa-src', url);
+      s.onload = function () { resolve(true); };
+      s.onerror = function () { resolve(false); };
+      document.head.appendChild(s);
+    });
+  }
+  function hydrateCloudRosterIfSignedIn() {
+    var AS = window.AdventureSupabase;
+    if (!AS || !AS.client || !AS.client.auth || typeof AS.client.auth.getSession !== 'function') return Promise.resolve(false);
+    return AS.client.auth.getSession().then(function (res) {
+      var sess = res && res.data && res.data.session;
+      if (!sess) return false;
+      return Promise.all([
+        typeof AS.getClasses === 'function' ? AS.getClasses().catch(function () { return null; }) : Promise.resolve(null),
+        typeof AS.getStudents === 'function' ? AS.getStudents().catch(function () { return null; }) : Promise.resolve(null),
+        typeof AS.getXPTransactions === 'function' ? AS.getXPTransactions(null, 800).catch(function () { return null; }) : Promise.resolve(null)
+      ]).then(function (arr) {
+        var cRows = arr[0], sRows = arr[1], txRows = arr[2];
+        var gotRoster = false;
+        if (Array.isArray(cRows) && cRows.length) { cloudMirror.classes = cRows; gotRoster = true; }
+        if (Array.isArray(sRows) && sRows.length) { cloudMirror.students = sRows; gotRoster = true; }
+        if (Array.isArray(txRows) && txRows.length) { cloudMirror.xpTransactions = txRows; }
+        if (gotRoster && (hostFromLocal || !host)) {
+          var wasDemo = !host;
+          if (window.__attachFloorStandaloneHost) window.__attachFloorStandaloneHost();
+          if (wasDemo) setup();
+          else if (drawClassFn && view === 'vSetup') drawClassFn();
+        }
+        return gotRoster;
+      });
+    }).catch(function () { return false; });
+  }
+  function ensureAvatarsLoaded() {
+    var existingPA = (hostWin && hostWin.PupilAvatars && hostWin !== window) ? hostWin.PupilAvatars : null;
+    if (existingPA && typeof existingPA.load === 'function') {
+      return Promise.resolve(existingPA.load()).catch(function () {}).then(function () { return existingPA; });
+    }
+    if (standaloneAvPromise) return standaloneAvPromise;
+    window.EAA_AVATAR_BASE = '../assets/avatars/';
+    window.EAA_HIDE_MONSTERS = true;
+    var chain = Promise.resolve();
+    if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+      chain = chain
+        .then(function () { return loadScriptOnce('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'); })
+        .then(function () { return loadScriptOnce('../js/supabase-config.js?v=2.5'); })
+        .then(function () { return loadScriptOnce('../js/supabase-client.js?v=20261209egress1'); })
+        .then(function () { return hydrateCloudRosterIfSignedIn(); });
+    }
+    standaloneAvPromise = chain
+      .then(function () { return loadScriptOnce('../js/pupil-ranks.js?v=20261206s2final'); })
+      .then(function () { return loadScriptOnce('../js/monster-pets.js?v=20261124a'); })
+      .then(function () { return loadScriptOnce('../js/monster-outfits.js?v=3'); })
+      .then(function () { return loadScriptOnce('../js/pupil-avatars.js?v=20261208cb2'); })
+      .then(function () {
+        var PA = window.PupilAvatars;
+        if (PA && typeof PA.load === 'function') {
+          return Promise.resolve(PA.load()).catch(function () {}).then(function () { return PA; });
+        }
+        return PA || null;
+      });
+    return standaloneAvPromise;
+  }
+  function refreshLiveAvatarUrls() {
+    if (drawClassFn && view === 'vSetup') drawClassFn();
+    if ($('hwXpModal') && $('hwXpModal').classList.contains('on') && hwModalState && hwModalState.entries && hwModalState.entries.length) {
+      var allMap = {};
+      classes().forEach(function (cObj) { pupilsOf(cObj).forEach(function (k) { allMap[k.id] = k.img; }); });
+      hwModalState.entries.forEach(function (en) { if (allMap[en.kid.id]) en.kid.img = allMap[en.kid.id]; });
+      var imgs = $('hwXpModal').querySelectorAll('tr[data-sid] img.hwxp-av');
+      for (var ii = 0; ii < imgs.length; ii++) {
+        var tr = imgs[ii].closest('tr[data-sid]');
+        var sid = tr && tr.getAttribute('data-sid');
+        if (sid && allMap[sid]) imgs[ii].src = allMap[sid];
+      }
+    }
+    if (owners && owners.length && cls) {
+      var map = {};
+      pupilsOf(cls).forEach(function (k) { map[k.id] = k.img; });
+      var changed = false;
+      owners.forEach(function (o) {
+        if (map[o.id] && map[o.id] !== o.img && !/head_demo\.webp/i.test(map[o.id])) {
+          o.img = map[o.id];
+          changed = true;
+        }
+      });
+      if (changed && typeof repaintAll === 'function' && view === 'vFloor') repaintAll();
+    }
+  }
+  window.addEventListener('eaa:avatars-ready', refreshLiveAvatarUrls);
+  try { if (hostWin && hostWin !== window) hostWin.addEventListener('eaa:avatars-ready', refreshLiveAvatarUrls); } catch (e) {}
+  if (hostFromLocal || isTeacherSession()) { setTimeout(function () { ensureAvatarsLoaded().then(refreshLiveAvatarUrls); }, 60); }
+
   function abs(u) { if (!u) return ''; try { return new URL(u, hostWin ? hostWin.location.href : location.href).href; } catch (e) { return u; } }
   function classes() { if (!host) return [{ id: 'demo', name: 'Demo class', grade: 'Grade 3' }]; try { return (host.getClasses() || []).filter(function (c) { return c && !c.archived && c.grade !== 'System' && c.grade !== 'Sync'; }); } catch (e) { return []; } }
   function gradeOf(c) { var s = String((c && (c.grade || '')) + ' ' + (c && c.name || '')); return /4/.test(s) ? 4 : 3; }
   function pictureOf(s) {
     var u = '';
-    try { u = (hostWin && hostWin.PupilAvatars) ? hostWin.PupilAvatars.imgFor(s.id) : ''; } catch (e) {}
-    if (!u && s && (s.avatarDataUrl || s.avatar)) u = s.avatarDataUrl || s.avatar;
-    if (!u) { try { var prof = host.getMonsterProfile ? host.getMonsterProfile(s.id) : null; u = (hostWin && hostWin.getStudentMonsterAvatarUrl) ? hostWin.getStudentMonsterAvatarUrl(s, prof, host.calculateMonsterState(s.id)) : ''; } catch (e) {} }
+    try {
+      var PA = (hostWin && hostWin.PupilAvatars) || window.PupilAvatars;
+      if (PA) {
+        if (typeof PA.pictureFor === 'function') u = PA.pictureFor(s.id) || '';
+        if ((!u || /head_demo\.webp/i.test(u)) && typeof PA.imgFor === 'function') {
+          var imU = PA.imgFor(s.id);
+          if (imU) u = imU;
+        }
+      }
+    } catch (e) {}
+    if ((!u || /head_demo\.webp/i.test(u)) && s) {
+      var cand = s.avatarDataUrl || s.avatar || '';
+      if (typeof cand === 'string' && cand && (/^data:image\//i.test(cand) || /^(art\/|\.\.\/assets\/|assets\/)/i.test(cand)) && !/egg/i.test(cand)) {
+        if (/^assets\//i.test(cand)) cand = '../' + cand;
+        u = cand;
+      }
+    }
     return abs(u);
   }
   var DEMO_AVATARS = [
@@ -496,7 +874,10 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   function pupilsOf(c) {
     if (!host) return ['Emberwing', 'Aquafind', 'Sparktail', 'Florasprout', 'Fen', 'Hoot', 'Pip', 'Frosty', 'Gull', 'Bell'].map(function (n, i) { return { id: 'd' + i, name: n, img: DEMO_AVATARS[i % DEMO_AVATARS.length] }; });
     var l = []; try { l = host.getStudentsByClass(c.id) || []; } catch (e) {}
-    return l.filter(function (s) { return s && !s.archived; }).map(function (s, i) { return { id: s.id, name: hostWin.EAAPupilName ? hostWin.EAAPupilName(s) : (s.firstName || s.name || 'Pupil'), img: pictureOf(s) || DEMO_AVATARS[i % DEMO_AVATARS.length] }; });
+    return l.filter(function (s) { return s && !s.archived; }).map(function (s, i) {
+      var nm = (hostWin && hostWin.EAAPupilName) ? hostWin.EAAPupilName(s) : (s.firstName || s.name || 'Pupil');
+      return { id: s.id, classId: c.id, name: nm, totalXP: s.totalXP || s.xp || 0, img: pictureOf(s) || DEMO_AVATARS[i % DEMO_AVATARS.length] };
+    });
   }
 
   /* ============================================================ Studio MP3 Sound Engine (Zero Oscillators / Zero Computer Beeps!) */
@@ -1059,143 +1440,474 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
         im.crossOrigin = 'anonymous';
         im.onload = function () {
           try {
+            var w = im.naturalWidth || 128, h = im.naturalHeight || 128;
+            // Auto-trim empty transparent borders so full-body outfits (hats, jackets, trousers, wings & pets!) fill the portrait cleanly!
+            var tmp = document.createElement('canvas');
+            tmp.width = w; tmp.height = h;
+            var tc = tmp.getContext('2d');
+            tc.drawImage(im, 0, 0);
+            var sx = 0, sy = 0, sw = w, sh = h;
+            try {
+              var px = tc.getImageData(0, 0, w, h).data;
+              var minX = w, minY = h, maxX = 0, maxY = 0, hit = false;
+              for (var y = 0; y < h; y += 2) {
+                for (var x = 0; x < w; x += 2) {
+                  if (px[(y * w + x) * 4 + 3] > 24) {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                    hit = true;
+                  }
+                }
+              }
+              if (hit && maxX > minX && maxY > minY) {
+                var pad = Math.round(Math.max(w, h) * 0.025);
+                sx = Math.max(0, minX - pad);
+                sy = Math.max(0, minY - pad);
+                sw = Math.min(w - sx, (maxX - minX) + pad * 2);
+                var fullSh = Math.min(h - sy, (maxY - minY) + pad * 2);
+                // 3/4 Hero Portrait framing on tall full-body avatars so face, crown, waving arms, jacket & waist fill the square 1.45x bigger!
+                sh = (fullSh > sw * 1.32) ? Math.round(fullSh * 0.74) : fullSh;
+              }
+            } catch (eCrop) {}
+            var SZ = 160;
             var cv = document.createElement('canvas');
-            cv.width = 128; cv.height = 128;
+            cv.width = SZ; cv.height = SZ;
             var cx = cv.getContext('2d');
-            var s = Math.max(128 / im.naturalWidth, 128 / im.naturalHeight);
-            var dw = im.naturalWidth * s, dh = im.naturalHeight * s;
-            cx.drawImage(im, (128 - dw) / 2, 0, dw, dh);
-            var out = cv.toDataURL('image/webp', 0.72);
-            resolve(out.length < 42000 ? out : '');
+            var s = Math.max(SZ / sw, SZ / sh);
+            if (sw * s > SZ * 1.18) s = Math.min(SZ / sw, SZ / sh);
+            var dw = sw * s, dh = sh * s;
+            cx.drawImage(im, sx, sy, sw, sh, (SZ - dw) / 2, 0, dw, dh);
+            var out = cv.toDataURL('image/webp', 0.78);
+            if (out.length >= 44000) out = cv.toDataURL('image/webp', 0.64);
+            resolve(out.length < 46000 ? out : '');
           } catch (e) { resolve(''); }
         };
         im.onerror = function () { resolve(''); };
         im.src = src;
       });
     }
+    function composeRealAvatarForPupil(PA, stu) {
+      if (PA && stu && stu.id && typeof PA.previewLook === 'function') {
+        return PA.previewLook(stu.id, { emotion: 'smile' }).then(function (u) {
+          if (u && !/head_demo\.webp/i.test(u)) return u;
+          if (typeof PA.pictureFor === 'function') {
+            var pf = PA.pictureFor(stu.id);
+            if (pf && !/head_demo\.webp/i.test(pf)) return pf;
+          }
+          return pictureOf(stu);
+        }).catch(function () { return pictureOf(stu); });
+      }
+      return Promise.resolve(pictureOf(stu));
+    }
     $('pushRosterBtn').onclick = function () {
       var cfg = window.FLOOR_SHEET_CONFIG || {};
       var url = getSheetUrlOrPrompt();
       if (!url) return;
       var btn = $('pushRosterBtn'), msg = $('hwSyncMsg');
-      var ccode = classCodeOf(cls).toUpperCase();
-      btn.disabled = true; btn.textContent = '⏳ Pushing Avatars…';
-      Promise.all(kids.map(function (k) {
-        var parts = String(k.name || '').trim().split(/\s+/);
-        var first = parts[0] || 'Pupil';
-        var lastInit = parts.length > 1 ? String(parts[parts.length - 1]).slice(0, 1).toUpperCase() : '';
-        var realXp = Number(k.totalXP || k.xp || 0) || 0;
-        var realLv = Math.max(1, Math.floor(realXp / 100) + 1);
-        return shrinkAvatarToDataUrl(k.img || k.avatar || '').then(function (av) {
-          return { cls: ccode, studentId: k.id, firstName: first, lastInitial: lastInit, xp: realXp, level: realLv, avatarDataUrl: av };
+      var allCls = classes().filter(function (c) { return /^[34][ab]$/i.test(classCodeOf(c)); });
+      if (!allCls.length && cls) allCls = [cls];
+      btn.disabled = true; btn.textContent = '⏳ Composing Real Clothes…';
+      msg.innerHTML = '⏳ Loading real cartoon faces &amp; latest shop clothes for <b>' + allCls.map(function (c) { return classCodeOf(c).toUpperCase(); }).join(', ') + '</b>…';
+      var avCache = { byId: {}, byExact: {}, byFirst: {} };
+      try { avCache = Object.assign(avCache, JSON.parse(localStorage.getItem('eaa_floor_av_cache_v3') || '{}') || {}); } catch (e) {}
+      var totalUpdated = 0, pushedCodes = [];
+      ensureAvatarsLoaded().then(function (PA) {
+        var seq = Promise.resolve();
+        allCls.forEach(function (cObj) {
+          seq = seq.then(function () {
+            var ccode = classCodeOf(cObj).toUpperCase();
+            btn.textContent = '⏳ Pushing ' + ccode + '…';
+            var rawKids = [];
+            try { rawKids = (host && host.getStudentsByClass ? host.getStudentsByClass(cObj.id) : []) || []; } catch (e) {}
+            rawKids = rawKids.filter(function (s) { return s && !s.archived; });
+            if (!rawKids.length) rawKids = pupilsOf(cObj);
+            return Promise.all(rawKids.map(function (s) {
+              var disp = (hostWin && hostWin.EAAPupilName) ? hostWin.EAAPupilName(s) : (s.firstName || s.name || 'Pupil');
+              var parts = String(disp || '').trim().split(/\s+/);
+              var first = parts[0] || 'Pupil';
+              var lastInit = parts.length > 1 ? String(parts[parts.length - 1]).slice(0, 1).toUpperCase() : '';
+              var realXp = Number(s.totalXP || s.xp || 0) || 0;
+              var realLv = Math.max(1, Math.floor(realXp / 100) + 1);
+              return composeRealAvatarForPupil(PA, s).then(shrinkAvatarToDataUrl).then(function (av) {
+                if (av) {
+                  if (s.id) avCache.byId[s.id] = av;
+                  var fnKey = normSlug(disp);
+                  var ftKey = normSlug(first);
+                  if (fnKey) avCache.byExact[ccode + '|' + fnKey] = av;
+                  if (ftKey) avCache.byFirst[ccode + '|' + ftKey] = av;
+                }
+                return { cls: ccode, studentId: s.id, firstName: first, lastInitial: lastInit, xp: realXp, level: realLv, avatarDataUrl: av };
+              });
+            })).then(function (roster) {
+              return fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'sync_roster', token: cfg.token || 'eaa-floor-s2-2026', cls: ccode, roster: roster })
+              }).then(function (r) { return r.json(); }).then(function (d) {
+                if (!d || !d.ok) throw new Error((d && d.error) || ('Failed on ' + ccode));
+                totalUpdated += (d.updated || roster.length);
+                pushedCodes.push(ccode);
+              });
+            });
+          });
         });
-      })).then(function (roster) {
-        return fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'sync_roster', token: cfg.token || 'eaa-floor-s2-2026', cls: ccode, roster: roster })
-        }).then(function (r) { return r.json(); });
-      }).then(function (d) {
-        btn.disabled = false; btn.textContent = '📤 Push Avatars & XP to Phones';
-        if (!d || !d.ok) throw new Error((d && d.error) || 'Failed');
-        msg.innerHTML = '✅ <b>Pushed ' + (d.updated || kids.length) + ' pupil avatars &amp; real XP levels</b> for ' + esc(cls ? cls.name : ccode) + ' to your private Sheet! Pupils can now type their name on their phones to see their real avatar &amp; XP!';
+        return seq;
+      }).then(function () {
+        try { localStorage.setItem('eaa_floor_av_cache_v3', JSON.stringify(avCache)); } catch (e) {}
+        btn.disabled = false; btn.textContent = '📤 Push Real Clothes (All 4 Classes)';
+        refreshLiveAvatarUrls();
+        msg.innerHTML = '✅ <b>Pushed ' + totalUpdated + ' real cartoon avatars &amp; latest clothes</b> across <b>' + esc(pushedCodes.join(', ')) + '</b>! Refresh <a href="floor-homework.html" target="_blank" rel="noopener"><b>Champions Board</b></a> to see everyone\'s real outfits!';
       }).catch(function (err) {
-        btn.disabled = false; btn.textContent = '📤 Push Avatars & XP to Phones';
+        btn.disabled = false; btn.textContent = '📤 Push Real Clothes (All 4 Classes)';
         msg.innerHTML = '⚠️ Could not push roster (' + esc(err && err.message ? err.message : 'check URL') + ').';
       });
     };
+
+    /* ---------------- Zero-Mistake Homework XP Review & Approval Modal ---------------- */
+    var CO_CHAMPIONS = { 'student-3a-206': 1, 'student-3a-209': 1 };
+    var hwModalState = { entries: [], clsFilter: 'ALL', mode: 'tiers', deductRecent: true };
+
+    function inspectStudentLedger(sid, localApplied) {
+      var paidHw = 0, recentOther = 0, recentNotes = [], hasTxApi = !!(host && typeof host.getXPTransactions === 'function');
+      if (hasTxApi) {
+        try {
+          var txs = host.getXPTransactions(sid, false) || [];
+          txs.forEach(function (tx) {
+            if (!tx || tx.voided || tx.status === 'voided') return;
+            var amt = Number(tx.amount != null ? tx.amount : tx.points) || 0;
+            if (amt <= 0) return;
+            var rsn = String(tx.reason || '');
+            var dt = String(tx.date || tx.timestamp || tx.createdAt || '').slice(0, 10);
+            if (/lantern floor|phone arena|homework/i.test(rsn)) {
+              paidHw += amt;
+            } else if (dt >= '2026-12-11') {
+              recentOther += amt;
+              recentNotes.push('+' + amt + ' (' + (dt.slice(5) || 'recent') + (rsn ? ': ' + rsn.slice(0, 22) : '') + ')');
+            }
+          });
+        } catch (e) {}
+      }
+      var locAmt = Number(localApplied && localApplied[sid]) || 0;
+      if (locAmt > paidHw) paidHw = locAmt;
+      return { paidHw: Math.round(paidHw), recentOther: Math.round(recentOther), recentNotes: recentNotes };
+    }
+
+    function calcPresetTargetXp(entry, mode) {
+      if (mode === 'raw') return entry.rawXp;
+      if (mode === 'cap250') return Math.min(250, entry.rawXp);
+      // 'tiers' (Recommended fair classroom championship tiers)
+      if (entry.schoolRank === 1) return 150;
+      if (entry.schoolRank <= 3) return 120;
+      if (entry.schoolRank <= 10) return 90;
+      if (entry.spoken >= 100) return 70;
+      return 40;
+    }
+
+    function recomputeHwModalAmounts() {
+      hwModalState.entries.forEach(function (en) {
+        var target = calcPresetTargetXp(en, hwModalState.mode);
+        var already = en.paidHw + (hwModalState.deductRecent ? en.recentOther : 0);
+        var suggest = Math.max(0, target - already);
+        en.targetXp = target;
+        en.giveXp = suggest;
+        en.checked = suggest > 0;
+      });
+    }
+
+    function updateHwModalSummary() {
+      var vis = hwModalState.entries.filter(function (en) {
+        return hwModalState.clsFilter === 'ALL' || en.ccode === hwModalState.clsFilter;
+      });
+      var selCount = 0, selXp = 0;
+      vis.forEach(function (en) {
+        if (en.checked && en.giveXp > 0) { selCount++; selXp += en.giveXp; }
+      });
+      if ($('hwXpSumTxt')) {
+        $('hwXpSumTxt').textContent = selCount + ' pupil' + (selCount === 1 ? '' : 's') + ' selected in ' + (hwModalState.clsFilter === 'ALL' ? 'All 4 Classes' : hwModalState.clsFilter) + ' · +' + selXp + ' XP total';
+      }
+      var cBtn = $('confirmHwXpBtn');
+      if (cBtn) {
+        cBtn.disabled = !selCount || !host || typeof host.giveXP !== 'function';
+        cBtn.textContent = selCount ? ('⭐ Confirm & Award +' + selXp + ' XP (' + selCount + ')') : '✓ Nothing New to Award';
+      }
+    }
+
+    function renderHwXpModal() {
+      var counts = { ALL: hwModalState.entries.length, '3A': 0, '3B': 0, '4A': 0, '4B': 0 };
+      hwModalState.entries.forEach(function (e) { if (counts[e.ccode] != null) counts[e.ccode]++; });
+      $('hwXpClsTabs').innerHTML = ['ALL', '3A', '3B', '4A', '4B'].map(function (cid) {
+        var lbl = cid === 'ALL' ? ('🌟 All 4 Classes (' + counts.ALL + ')') : ('Class ' + cid + ' (' + (counts[cid] || 0) + ')');
+        return '<button type="button" class="hwxp-pill' + (hwModalState.clsFilter === cid ? ' on' : '') + '" data-cls="' + cid + '">' + lbl + '</button>';
+      }).join('');
+      [].forEach.call($('hwXpModePills').querySelectorAll('.hwxp-pill'), function (b) {
+        b.classList.toggle('on', b.dataset.mode === hwModalState.mode);
+      });
+      $('hwXpDeductRecentChk').checked = !!hwModalState.deductRecent;
+
+      var vis = hwModalState.entries.filter(function (en) {
+        return hwModalState.clsFilter === 'ALL' || en.ccode === hwModalState.clsFilter;
+      });
+      if (!vis.length) {
+        $('hwXpTbody').innerHTML = '<tr><td colspan="6" style="text-align:center;padding:18px;border-radius:12px">No homework submissions found for this filter.</td></tr>';
+        updateHwModalSummary();
+        return;
+      }
+      $('hwXpTbody').innerHTML = vis.map(function (en) {
+        var paidBadge = en.paidHw > 0
+          ? '<span class="hwxp-badge paid">✓ +' + en.paidHw + ' XP</span>'
+          : '<span class="hwxp-badge zero">0 XP</span>';
+        var recentBadge = en.recentOther > 0
+          ? '<span class="hwxp-badge warn" title="' + esc(en.recentNotes.join(' · ')) + '">⚠️ +' + en.recentOther + ' XP</span>'
+          : '<span class="hwxp-badge zero">—</span>';
+        var isDone = (en.giveXp <= 0);
+        return '<tr class="' + (isDone ? 'is-paid' : '') + '" data-sid="' + esc(en.kid.id) + '">' +
+          '<td><input type="checkbox" class="hwxp-chk" data-sid="' + esc(en.kid.id) + '"' + (en.checked ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:#158A84;cursor:pointer"></td>' +
+          '<td><div class="hwxp-who"><img class="hwxp-av" src="' + esc(en.kid.img || DEMO_AVATARS[0]) + '" alt="" onerror="this.onerror=null;this.src=\'' + DEMO_AVATARS[0] + '\'"><div><b>#' + en.schoolRank + ' ' + esc(en.displayName || en.kid.name) + '</b><span class="hwxp-cls">' + esc(en.ccode) + '</span><div style="font-size:11.5px;color:#7A5A2E">Target: ' + en.targetXp + ' XP</div></div></div></td>' +
+          '<td><b>🎤 ' + en.spoken + '</b> spoken<div style="font-size:11.5px;color:#7A5A2E">Raw HW: ' + en.rawXp + ' XP</div></td>' +
+          '<td>' + paidBadge + '</td>' +
+          '<td>' + recentBadge + '</td>' +
+          '<td><input type="number" class="hwxp-inp" data-sid="' + esc(en.kid.id) + '" min="0" max="3000" step="5" value="' + en.giveXp + '"></td>' +
+        '</tr>';
+      }).join('');
+      updateHwModalSummary();
+    }
+
+    $('closeHwXpBtn').onclick = function () { $('hwXpModal').classList.remove('on'); };
+    $('hwXpModal').onclick = function (e) { if (e.target === $('hwXpModal')) $('hwXpModal').classList.remove('on'); };
+    $('hwXpClsTabs').onclick = function (e) {
+      var b = e.target.closest('[data-cls]'); if (!b) return;
+      hwModalState.clsFilter = b.dataset.cls;
+      renderHwXpModal();
+    };
+    $('hwXpModePills').onclick = function (e) {
+      var b = e.target.closest('[data-mode]'); if (!b) return;
+      hwModalState.mode = b.dataset.mode;
+      recomputeHwModalAmounts();
+      renderHwXpModal();
+    };
+    $('hwXpDeductRecentChk').onchange = function () {
+      hwModalState.deductRecent = !!this.checked;
+      recomputeHwModalAmounts();
+      renderHwXpModal();
+    };
+    $('hwXpCheckUnpaidBtn').onclick = function () {
+      hwModalState.entries.forEach(function (en) {
+        if (hwModalState.clsFilter === 'ALL' || en.ccode === hwModalState.clsFilter) {
+          en.checked = en.giveXp > 0;
+        }
+      });
+      renderHwXpModal();
+    };
+    $('hwXpUncheckAllBtn').onclick = function () {
+      hwModalState.entries.forEach(function (en) {
+        if (hwModalState.clsFilter === 'ALL' || en.ccode === hwModalState.clsFilter) en.checked = false;
+      });
+      renderHwXpModal();
+    };
+    $('hwXpTbody').onchange = function (e) {
+      var sid = e.target && e.target.dataset && e.target.dataset.sid;
+      if (!sid) return;
+      var en = hwModalState.entries.filter(function (x) { return x.kid.id === sid; })[0];
+      if (!en) return;
+      if (e.target.classList.contains('hwxp-chk')) {
+        en.checked = !!e.target.checked;
+        if (en.checked && en.giveXp <= 0) {
+          en.giveXp = en.targetXp || 25;
+          var inp = $('hwXpTbody').querySelector('.hwxp-inp[data-sid="' + sid + '"]');
+          if (inp) inp.value = en.giveXp;
+        }
+      } else if (e.target.classList.contains('hwxp-inp')) {
+        en.giveXp = Math.max(0, Math.min(3000, Math.round(Number(e.target.value) || 0)));
+        e.target.value = en.giveXp;
+        en.checked = en.giveXp > 0;
+        var chk = $('hwXpTbody').querySelector('.hwxp-chk[data-sid="' + sid + '"]');
+        if (chk) chk.checked = en.checked;
+      }
+      updateHwModalSummary();
+    };
+    $('hwXpTbody').oninput = function (e) {
+      if (e.target && e.target.classList.contains('hwxp-inp')) {
+        var sid = e.target.dataset.sid;
+        var en = hwModalState.entries.filter(function (x) { return x.kid.id === sid; })[0];
+        if (!en) return;
+        en.giveXp = Math.max(0, Math.min(3000, Math.round(Number(e.target.value) || 0)));
+        en.checked = en.giveXp > 0;
+        var chk = $('hwXpTbody').querySelector('.hwxp-chk[data-sid="' + sid + '"]');
+        if (chk) chk.checked = en.checked;
+        updateHwModalSummary();
+      }
+    };
+    $('confirmHwXpBtn').onclick = function () {
+      if (!host || typeof host.giveXP !== 'function') return;
+      var vis = hwModalState.entries.filter(function (en) {
+        return (hwModalState.clsFilter === 'ALL' || en.ccode === hwModalState.clsFilter) && en.checked && en.giveXp > 0;
+      });
+      if (!vis.length) return;
+      var localApplied = {};
+      try { localApplied = JSON.parse(localStorage.getItem('eaa_floor_applied_xp_v1') || '{}') || {}; } catch (e) {}
+      var awarded = 0, sumXp = 0;
+      vis.forEach(function (en) {
+        var newPaidTotal = en.paidHw + en.giveXp;
+        var detId = 'hw_s2_final_' + en.kid.id + '_' + newPaidTotal;
+        try {
+          var res = host.giveXP(en.kid.id, en.giveXp, 'Lantern Floor Phone Arena Training', 'Teacher', {
+            id: detId,
+            category: 'positive',
+            icon: '🏆',
+            classId: en.kid.classId || ''
+          });
+          if (!res || res.success !== false) {
+            localApplied[en.kid.id] = Math.max(Number(localApplied[en.kid.id]) || 0, newPaidTotal);
+            en.paidHw = newPaidTotal;
+            sumXp += en.giveXp;
+            en.giveXp = 0;
+            en.checked = false;
+            awarded++;
+          }
+        } catch (e) {}
+      });
+      try { localStorage.setItem('eaa_floor_applied_xp_v1', JSON.stringify(localApplied)); } catch (e) {}
+      sfx.fanfare();
+      renderHwXpModal();
+      var syncNote = hostFromLocal
+        ? ' (Queued to Class Board &amp; Cloud — opens &amp; syncs automatically when Class Board is open!)'
+        : ' (Saved live to Class Board &amp; Cloud!)';
+      $('hwXpSub').innerHTML = '✅ <b>Awarded +' + sumXp + ' XP to ' + awarded + ' pupil' + (awarded === 1 ? '' : 's') + '!</b>' + syncNote;
+      $('hwSyncMsg').innerHTML = '✅ <b>Awarded +' + sumXp + ' Homework XP to ' + awarded + ' pupil' + (awarded === 1 ? '' : 's') + '!</b> Zero duplicates.' + syncNote;
+    };
+
     $('syncSheetBtn').onclick = function () {
       var cfg = window.FLOOR_SHEET_CONFIG || {};
       var url = getSheetUrlOrPrompt();
       if (!url) return;
       var btn = $('syncSheetBtn'), msg = $('hwSyncMsg');
-      var ccode = classCodeOf(cls).toUpperCase();
-      btn.disabled = true; btn.textContent = '⏳ Syncing…';
-      fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'action=submissions&cls=' + encodeURIComponent(ccode) + '&token=' + encodeURIComponent(cfg.token || 'eaa-floor-s2-2026'), { cache: 'no-store' })
+      btn.disabled = true; btn.textContent = '⏳ Reading Homework & Ledger…';
+      fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'action=submissions&token=' + encodeURIComponent(cfg.token || 'eaa-floor-s2-2026') + '&_t=' + Date.now(), { cache: 'no-store' })
         .then(function (r) { return r.json(); })
         .then(function (d) {
-          btn.disabled = false; btn.textContent = '🔄 Sync Picks & XP';
+          btn.disabled = false; btn.textContent = '🛡️ Sync Picks & Safe XP Review';
           var rows = (d && d.ok && Array.isArray(d.rows)) ? d.rows : null;
           if (!rows) throw new Error((d && d.error) || 'Invalid response');
-          var byKey = {};
+
+          // Merge duplicate attempts per pupil & class
+          var mergedByCls = { '3A': {}, '3B': {}, '4A': {}, '4B': {} };
           rows.forEach(function (r) {
-            if (r.studentId) byKey[r.studentId] = r;
+            if (!r) return;
+            var rc = String(r.cls || '').toUpperCase();
+            if (!mergedByCls[rc]) mergedByCls[rc] = {};
+            var sid = String(r.studentId || '').trim();
             var rp = String(r.firstName || '').trim().split(/\s+/);
             var rf = normSlug(rp[0] || '');
-            var rl = normSlug(rp[1] || '');
-            if (rf && rl) byKey[rf + '_' + rl.slice(0, 1)] = r;
-            if (rf && !byKey[rf]) byKey[rf] = r;
+            var rl = rp.length > 1 ? normSlug(rp[rp.length - 1]).slice(0, 1) : '';
+            var keys = [];
+            if (sid) keys.push('id:' + sid);
+            if (rf && rl) keys.push(rf + '_' + rl);
+            if (rf) keys.push(rf);
+            var rec = null;
+            for (var ki = 0; ki < keys.length; ki++) { if (mergedByCls[rc][keys[ki]]) { rec = mergedByCls[rc][keys[ki]]; break; } }
+            var sp = Math.max(0, Number(r.spokenCount) || 0);
+            var stW = Math.max(0, Number(r.wordsStudied) || 0);
+            var raw = Math.max(Number(r.trainingXp) || 0, sp * 2 + Math.max(0, stW - sp));
+            if (!rec) {
+              rec = { studentId: sid, firstName: r.firstName, c1Id: r.c1Id, c2Id: r.c2Id, c3Id: r.c3Id, spokenCount: sp, wordsStudied: stW, rawXp: raw };
+            } else {
+              rec.spokenCount = Math.max(rec.spokenCount, sp);
+              rec.wordsStudied = Math.max(rec.wordsStudied, stW);
+              rec.rawXp = Math.max(rec.rawXp, raw);
+              if (r.c1Id) rec.c1Id = r.c1Id;
+              if (r.c2Id) rec.c2Id = r.c2Id;
+              if (r.c3Id) rec.c3Id = r.c3Id;
+            }
+            keys.forEach(function (k) { mergedByCls[rc][k] = rec; });
           });
-          var cap = Math.max(2, Math.ceil(kids.length / Math.max(1, cats.length))), usedCnt = {}, matched = 0, xpList = [], alreadyCount = 0;
+
           var localApplied = {};
-          try { localApplied = JSON.parse(localStorage.getItem('eaa_floor_applied_xp_v1') || '{}'); } catch (e) { localApplied = {}; }
-          kids.forEach(function (k) {
-            var kp = String(k.name || '').trim().split(/\s+/);
-            var kf = normSlug(kp[0] || '');
-            var kl = kp.length > 1 ? normSlug(kp[kp.length - 1]).slice(0, 1) : '';
-            var rec = byKey[k.id] || (kl && byKey[kf + '_' + kl]) || byKey[kf];
-            if (!rec) return;
-            var choices = [rec.c1Id, rec.c2Id, rec.c3Id].filter(function (cid) { return cid && cats.some(function (c) { return c.id === cid; }); });
-            var chosen = '';
-            for (var ci = 0; ci < choices.length; ci++) {
-              if ((usedCnt[choices[ci]] || 0) < cap) { chosen = choices[ci]; break; }
-            }
-            if (!chosen && choices.length) chosen = choices[0];
-            if (chosen) {
-              pickedCats[k.id] = chosen;
-              usedCnt[chosen] = (usedCnt[chosen] || 0) + 1;
-              matched++;
-            }
-            var spoken = Math.max(0, Number(rec.spokenCount) || 0);
-            var studied = Math.max(0, Number(rec.wordsStudied) || 0);
-            var clickedOnly = Math.max(0, studied - spoken);
-            var targetXp = (spoken * 2) + clickedOnly;
-            if (targetXp > 0) {
-              var hasLedger = !!(host && typeof host.getXPTransactions === 'function');
-              var ledgerXp = 0;
-              try {
-                if (hasLedger) {
-                  var txs = host.getXPTransactions(k.id, false) || [];
-                  txs.forEach(function (tx) {
-                    if (tx && !tx.voided && tx.reason === 'Lantern Floor Phone Arena Training' && Number(tx.amount) > 0) {
-                      ledgerXp += Number(tx.amount);
-                    }
-                  });
-                }
-              } catch (e) { hasLedger = false; }
-              var already = hasLedger ? ledgerXp : (Number(localApplied[k.id]) || 0);
-              var delta = Math.max(0, targetXp - already);
-              if (delta > 0) xpList.push({ kid: k, xp: delta, total: targetXp });
-              else alreadyCount++;
+          try { localApplied = JSON.parse(localStorage.getItem('eaa_floor_applied_xp_v1') || '{}') || {}; } catch (e) {}
+          var allCls = classes();
+          var matchedTotal = 0, entries = [];
+
+          allCls.forEach(function (cObj) {
+            var ccode = classCodeOf(cObj).toUpperCase();
+            var cMap = mergedByCls[ccode] || {};
+            var cGrade = gradeOf(cObj);
+            var cCats = (window.FLOOR_DATA || {})[cGrade] || [];
+            var cKids = pupilsOf(cObj);
+            var cap = Math.max(2, Math.ceil(cKids.length / Math.max(1, cCats.length))), usedCnt = {};
+            var seenRecs = {};
+            cKids.forEach(function (k) {
+              var kp = String(k.name || '').trim().split(/\s+/);
+              var kf = normSlug(kp[0] || '');
+              var kl = kp.length > 1 ? normSlug(kp[kp.length - 1]).slice(0, 1) : '';
+              var rec = cMap['id:' + k.id] || (kl && cMap[kf + '_' + kl]) || cMap[kf];
+              if (!rec || seenRecs[k.id]) return;
+              seenRecs[k.id] = 1;
+              var choices = [rec.c1Id, rec.c2Id, rec.c3Id].filter(function (cid) { return cid && cCats.some(function (c) { return c.id === cid; }); });
+              var chosen = '';
+              for (var ci = 0; ci < choices.length; ci++) {
+                if ((usedCnt[choices[ci]] || 0) < cap) { chosen = choices[ci]; break; }
+              }
+              if (!chosen && choices.length) chosen = choices[0];
+              if (chosen) {
+                pickedCats[k.id] = chosen;
+                usedCnt[chosen] = (usedCnt[chosen] || 0) + 1;
+                matchedTotal++;
+              }
+              if (rec.rawXp > 0 || rec.spokenCount > 0) {
+                var led = inspectStudentLedger(k.id, localApplied);
+                var niceNm = (/^Pupil\s+\d+$/i.test(String(k.name || '').trim()) && rec.firstName) ? String(rec.firstName).trim() : k.name;
+                entries.push({
+                  kid: k,
+                  displayName: niceNm,
+                  ccode: ccode,
+                  spoken: rec.spokenCount,
+                  rawXp: rec.rawXp,
+                  paidHw: led.paidHw,
+                  recentOther: led.recentOther,
+                  recentNotes: led.recentNotes,
+                  schoolRank: 99,
+                  targetXp: 0,
+                  giveXp: 0,
+                  checked: false
+                });
+              }
+            });
+          });
+
+          // Apply Twin #1 Co-Champion tie-lock so rankings match Champions Showcase 100%
+          var coPeakXp = 0, coPeakSp = 0;
+          entries.forEach(function (e) {
+            if (CO_CHAMPIONS[e.kid.id]) {
+              if (e.rawXp > coPeakXp) coPeakXp = e.rawXp;
+              if (e.spoken > coPeakSp) coPeakSp = e.spoken;
             }
           });
-          savePickedCats(); drawClass();
-          var xpSum = xpList.reduce(function (s, x) { return s + x.xp; }, 0);
-          var applyBtnHtml = (xpList.length && host && typeof host.giveXP === 'function')
-            ? ' <button type="button" class="hw-link sync" id="applyHwXpBtn">⭐ Apply +' + xpSum + ' New Homework XP</button>' : '';
-          var xpNote = xpList.length
-            ? ('<b>+' + xpSum + ' New Training XP</b> (' + xpList.length + ' pupil' + (xpList.length === 1 ? '' : 's') + (alreadyCount ? ', ' + alreadyCount + ' already paid' : '') + ').')
-            : ('<b>0 new XP</b> (' + alreadyCount + ' already applied — duplicates blocked!).');
-          msg.innerHTML = '✅ <b>Synced!</b> Matched <b>' + matched + '</b> picks · ' + xpNote + applyBtnHtml;
-          var ab = $('applyHwXpBtn'), didApply = false;
-          if (ab) ab.onclick = function () {
-            if (didApply) return;
-            didApply = true;
-            ab.disabled = true;
-            var given = 0;
-            xpList.forEach(function (x) {
-              try {
-                host.giveXP(x.kid.id, x.xp, 'Lantern Floor Phone Arena Training', 'Teacher', { category: 'positive', icon: '🎤' });
-                localApplied[x.kid.id] = Math.max(Number(localApplied[x.kid.id]) || 0, x.total);
-                given++;
-              } catch (e) {}
+          if (coPeakXp > 0) {
+            entries.forEach(function (e) {
+              if (CO_CHAMPIONS[e.kid.id]) { e.rawXp = coPeakXp; e.spoken = coPeakSp; }
             });
-            try { localStorage.setItem('eaa_floor_applied_xp_v1', JSON.stringify(localApplied)); } catch (e) {}
-            ab.textContent = '✅ Applied to ' + given + ' pupils!';
-          };
+          }
+          entries.sort(function (a, b) { return (b.rawXp - a.rawXp) || (b.spoken - a.spoken); });
+          for (var ri = 0; ri < entries.length; ri++) {
+            if (ri > 0 && entries[ri].rawXp === entries[ri - 1].rawXp) entries[ri].schoolRank = entries[ri - 1].schoolRank;
+            else entries[ri].schoolRank = ri === 0 ? 1 : (entries[ri - 1].schoolRank + 1);
+          }
+
+          savePickedCats();
+          drawClass();
+
+          hwModalState.entries = entries;
+          hwModalState.clsFilter = 'ALL';
+          recomputeHwModalAmounts();
+          renderHwXpModal();
+          $('hwXpModal').classList.add('on');
+          msg.innerHTML = '✅ <b>Synced ' + matchedTotal + ' category picks across all classes!</b> Review &amp; approve XP safely in the review window. <button type="button" class="hw-link sync" id="reopenHwXpBtn">🛡️ Open Safe XP Review</button>';
+          var ro = $('reopenHwXpBtn');
+          if (ro) ro.onclick = function () { $('hwXpModal').classList.add('on'); renderHwXpModal(); };
         })
         .catch(function (err) {
-          btn.disabled = false; btn.textContent = '🔄 Sync Picks & XP';
+          btn.disabled = false; btn.textContent = '🛡️ Sync Picks & Safe XP Review';
           msg.innerHTML = '⚠️ Could not read Web App URL (' + esc(err && err.message ? err.message : 'check URL') + '). <button type="button" class="hw-link" id="resetSheetUrlBtn">Change URL</button>';
           var rb = $('resetSheetUrlBtn');
           if (rb) rb.onclick = function () { cfg.webAppUrl = ''; try { localStorage.removeItem('eaa_floor_sheet_webapp_url'); } catch (e) {} $('syncSheetBtn').click(); };
@@ -1213,6 +1925,9 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     };
     $('go').onclick = function () { unlockAudio(); start(); };
     drawClass();
+    if (/[?&]openXp=1\b/i.test(location.search)) {
+      setTimeout(function () { if ($('syncSheetBtn')) $('syncSheetBtn').click(); }, 350);
+    }
   }
 
   /* ---------------- the floor (High-Contrast LED Territory Palettes + Seamless Merging) */
@@ -2061,6 +2776,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       return;
     }
     if (e.key === 'Escape') {
+      if ($('hwXpModal') && $('hwXpModal').classList.contains('on')) { e.preventDefault(); $('hwXpModal').classList.remove('on'); return; }
       if (view === 'vDuel' && D && !D.ended) { e.preventDefault(); togglePause(); return; }
       return $('close').click();
     }
