@@ -6,9 +6,9 @@
 <title>Lantern Floor · Tournament Homework</title>
 <link rel="icon" type="image/webp" href="art/r_floor_trophy.webp">
 <style>
-@font-face{font-family:'Nunito';font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/nunito-700.woff2') format('woff2')}
-@font-face{font-family:'Nunito';font-style:normal;font-weight:800;font-display:swap;src:url('../fonts/nunito-800.woff2') format('woff2')}
-@font-face{font-family:'Nunito';font-style:normal;font-weight:900;font-display:swap;src:url('../fonts/nunito-900.woff2') format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:700;font-display:swap;src:url('../island/lantern/fonts/nunito-bold.woff2') format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:800;font-display:swap;src:url('../island/lantern/fonts/nunito-extrabold.woff2') format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:900;font-display:swap;src:url('../island/lantern/fonts/nunito-extrabold.woff2') format('woff2')}
 :root{
   --ink:#2b1d40;--ink-soft:#574870;
   --pink:#ff5fa2;--pink-d:#cc3574;
@@ -272,46 +272,100 @@ body{
 .slot-chip.filled{background:#fff6d6;border:2px solid var(--yellow);color:var(--ink)}
 
 /* HOMEWORK-ONLY LEADERBOARD + PRIVATE PERSONAL OVERALL RANK BANNER */
+/* GRAND FINALE TEACHER CONGRATS CARD + HERO TOP-3 PODIUM & TOP-10 SHOWCASE */
+.finale-hero{
+  background:linear-gradient(135deg,#fffef7 0%,#fff3cc 58%,#ffe59e 100%);
+  border:4.5px solid #ffd452;border-bottom:9px solid #c78e0a;border-radius:26px;
+  padding:16px 18px;margin-bottom:14px;color:var(--ink);
+  box-shadow:0 14px 32px rgba(0,0,0,.25);text-align:center;position:relative;overflow:hidden;
+}
+.finale-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;
+  background:linear-gradient(135deg,#ff5fa2,#ff8b3d);color:#fff;font:900 12.5px/1 var(--font);
+  border:2.5px solid #fff;box-shadow:0 4px 12px rgba(255,95,162,.32);margin-bottom:8px;
+}
+.finale-title{margin:0 0 7px;font:900 clamp(20px,3vw,28px)/1.18 var(--font);color:#2b1d40}
+.finale-msg{margin:0 auto 10px;max-width:720px;font:800 clamp(14px,1.7vw,16.5px)/1.45 var(--font);color:#4a3563}
+.finale-nextweek{
+  background:linear-gradient(135deg,#e7fff4 0%,#d9f3ff 100%);
+  border:3px solid #2fc58a;border-bottom:5px solid #178a5c;border-radius:18px;
+  padding:10px 14px;font:900 clamp(13.5px,1.6vw,15.5px)/1.38 var(--font);color:#0b5638;
+  max-width:720px;margin:0 auto;
+}
+.locked-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;
+  background:rgba(255,212,82,.2);border:2px solid #ffd452;color:#ffe89e;
+  font:900 12.5px/1 var(--font);
+}
+.cls-filter-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:0 0 14px}
+.cls-ftab{
+  cursor:pointer;border:2.5px solid rgba(255,255,255,.28);border-bottom:5px solid rgba(10,18,40,.45);
+  border-radius:16px;padding:8px 14px;font:900 13.5px/1 var(--font);
+  background:rgba(255,255,255,.13);color:#f1f5f9;transition:transform .12s var(--spring),background .15s;
+}
+.cls-ftab:hover{background:rgba(255,255,255,.22)}
+.cls-ftab:active{transform:translateY(2px)}
+.cls-ftab.on{background:#ffd452;color:#2b1d40;border-color:#fff6cc;border-bottom-color:#b87a00;box-shadow:0 6px 16px rgba(255,212,82,.32)}
+
 .my-overall-banner{
   background:linear-gradient(135deg,rgba(47,197,138,.22),rgba(79,157,255,.22));
   border:2px solid rgba(110,231,183,.7);border-radius:18px;padding:9px 14px;
   color:#ecfdf5;font:800 13.5px/1.35 var(--font);margin-bottom:12px;
   display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
 }
-.podium-row{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;max-width:640px;margin:10px auto 16px}
+.podium-row{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:12px;align-items:end;max-width:780px;margin:12px auto 18px}
+.podium-row.co-first{grid-template-columns:.92fr 1.12fr 1.12fr .92fr;max-width:860px}
 .pod-card{
-  background:rgba(255,255,255,.96);border-radius:22px;padding:11px 8px 12px;text-align:center;
-  border:3.5px solid #cbd5e1;border-bottom:7px solid #94a3b8;box-shadow:0 10px 22px rgba(0,0,0,.22);
+  background:rgba(255,255,255,.97);border-radius:24px;padding:13px 10px 14px;text-align:center;
+  border:4px solid #cbd5e1;border-bottom:8px solid #94a3b8;box-shadow:0 12px 26px rgba(0,0,0,.26);
+  position:relative;min-width:0;overflow:hidden;
 }
 .pod-card.p1{
-  background:linear-gradient(180deg,#fffef6 0%,#ffefc2 100%);
-  border-color:#ffd452;border-bottom:9px solid #c78e0a;padding-top:16px;padding-bottom:20px;transform:translateY(-6px);
+  background:linear-gradient(180deg,#fffef6 0%,#ffecad 100%);
+  border-color:#ffd452;border-bottom:10px solid #c78e0a;padding-top:16px;padding-bottom:18px;transform:translateY(-8px);
+  box-shadow:0 0 28px rgba(255,212,82,.42),0 14px 30px rgba(0,0,0,.3);
 }
-.pod-card.p2{border-color:#93c5fd;border-bottom-color:#3b82f6}
-.pod-card.p3{border-color:#fdba74;border-bottom-color:#ea580c}
-.pod-crown{font:900 18px/1.1 var(--font);margin-bottom:5px;white-space:nowrap}
-.pod-av{width:64px;height:64px;border-radius:50%;margin:0 auto 5px;border:3px solid #fff;background:#fff8e1;overflow:hidden}
-.pod-card.p1 .pod-av{width:78px;height:78px;border-color:#ffd452}
-.pod-av img{width:100%;height:100%;object-fit:cover;object-position:top center}
-.pod-name{font-weight:900;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pod-score{font-weight:900;font-size:13px;color:var(--blue-d);margin-top:2px;white-space:nowrap}
-.pod-xp{font-weight:800;font-size:12px;color:#0f766e;white-space:nowrap}
+.pod-card.p2{background:linear-gradient(180deg,#ffffff 0%,#eef6ff 100%);border-color:#93c5fd;border-bottom-color:#2563eb}
+.pod-card.p3{background:linear-gradient(180deg,#ffffff 0%,#fff2e4 100%);border-color:#fdba74;border-bottom-color:#ea580c}
+.pod-crown{font:900 16.5px/1.15 var(--font);margin-bottom:7px;white-space:nowrap;color:#2b1d40}
+.pod-card.p1 .pod-crown{font-size:18px;color:#9a5b00}
+.pod-av{
+  width:108px;height:108px;border-radius:22px;margin:0 auto 8px;
+  border:3.5px solid #fff;background:radial-gradient(circle at 50% 35%,#fffdf5 0%,#ffe9a8 100%);
+  box-shadow:0 6px 14px rgba(43,29,64,.16);overflow:hidden;display:grid;place-items:center;padding:3px;
+}
+.pod-card.p1 .pod-av{
+  width:128px;height:128px;border-radius:26px;border:4px solid #ffd452;
+  background:radial-gradient(circle at 50% 35%,#ffffff 0%,#ffe184 100%);
+}
+.pod-av img{width:100%;height:100%;object-fit:contain;object-position:center;filter:drop-shadow(0 4px 6px rgba(43,29,64,.16))}
+.pod-name{font-weight:900;font-size:16.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod-card.p1 .pod-name{font-size:18px}
+.pod-score{font-weight:900;font-size:14px;color:var(--pink-d);margin-top:3px;white-space:nowrap}
+.pod-xp{font-weight:800;font-size:12.5px;color:#0f766e;margin-top:2px;white-space:nowrap}
 
-.lb-list{display:flex;flex-direction:column;gap:7px;max-width:660px;margin:0 auto}
+.top10-hdr{
+  text-align:center;color:#ffe89e;font:900 15px/1.2 var(--font);letter-spacing:.03em;
+  margin:4px auto 10px;text-transform:uppercase;
+}
+.lb-list{display:flex;flex-direction:column;gap:8px;max-width:740px;margin:0 auto}
 .lb-row{
-  background:rgba(255,255,255,.95);border:3px solid #dbeafe;border-bottom:5px solid #bfdbfe;
-  border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.96);border:3px solid #dbeafe;border-bottom:6px solid #93c5fd;
+  border-radius:18px;padding:9px 14px;display:flex;align-items:center;gap:12px;
 }
 .lb-row.me{background:#fff8db;border-color:var(--yellow);border-bottom-color:var(--yellow-d)}
-.lb-rank{width:30px;height:30px;border-radius:10px;background:#eef4ff;display:grid;place-items:center;font-weight:900;font-size:14px;color:var(--ink);flex:none}
-.lb-av{width:40px;height:40px;border-radius:50%;overflow:hidden;border:2.5px solid #ffd452;background:#fff;flex:none}
-.lb-av img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.lb-rank{width:36px;height:36px;border-radius:12px;background:#eef4ff;display:grid;place-items:center;font-weight:900;font-size:15px;color:var(--ink);flex:none}
+.lb-av{
+  width:58px;height:58px;border-radius:16px;overflow:hidden;border:3px solid #ffd452;
+  background:radial-gradient(circle at 50% 35%,#fffdf6,#ffecb8);flex:none;display:grid;place-items:center;padding:2px;
+}
+.lb-av img{width:100%;height:100%;object-fit:contain;object-position:center}
 .lb-info{flex:1;min-width:0}
-.lb-n{font-weight:900;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lb-sub{font-weight:700;font-size:12px;color:var(--ink-soft)}
+.lb-n{font-weight:900;font-size:16px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-sub{font-weight:800;font-size:12.5px;color:var(--ink-soft)}
 .lb-pts{text-align:right;flex:none}
-.lb-pts b{display:block;font-size:15.5px;color:var(--pink-d)}
-.lb-pts span{font-size:11.5px;font-weight:800;color:var(--green-d)}
+.lb-pts b{display:block;font-size:16.5px;color:var(--pink-d)}
+.lb-pts span{font-size:12px;font-weight:800;color:var(--green-d)}
 
 /* STUDY & SPEAK PRACTICE MODAL (Mic available on EVERY word!) */
 .modal-bg{position:fixed;inset:0;z-index:80;background:rgba(15,23,52,.64);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:10px}
@@ -372,15 +426,23 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   .mic-panel{padding:9px 10px;gap:6px;border-radius:18px}
   .mic-btn{min-height:50px;font-size:16px;padding:8px 14px}
   .heard-pill{min-height:26px;padding:4px 9px;font-size:12.5px}
-  .podium-row{gap:6px;margin:8px auto 12px}
-  .pod-card{padding:8px 5px 10px;border-radius:18px}
-  .pod-card.p1{padding:12px 5px 16px}
+  .podium-row,.podium-row.co-first{grid-template-columns:1fr 1fr;gap:9px;margin:10px auto 14px}
+  .podium-row .pod-card.p1{grid-column:1 / -1;order:-1;transform:none;padding:13px 10px 15px}
+  .podium-row.co-first .pod-card.p1{grid-column:auto;order:-1;transform:none}
+  .pod-card{padding:10px 6px 11px;border-radius:18px}
   .pod-crown{font-size:13.5px}
-  .pod-av{width:48px;height:48px}
-  .pod-card.p1 .pod-av{width:62px;height:62px}
-  .pod-name{font-size:12.5px}
-  .pod-score{font-size:11px}
-  .pod-xp{font-size:10.5px}
+  .pod-av{width:82px;height:82px;border-radius:18px}
+  .pod-card.p1 .pod-av{width:96px;height:96px;border-radius:20px}
+  .pod-name{font-size:14px}
+  .pod-card.p1 .pod-name{font-size:15.5px}
+  .pod-score{font-size:12.5px}
+  .pod-xp{font-size:11.5px}
+  .lb-row{padding:8px 10px;gap:9px}
+  .lb-rank{width:30px;height:30px;font-size:13.5px;border-radius:10px}
+  .lb-av{width:46px;height:46px;border-radius:13px}
+  .lb-n{font-size:14.5px}
+  .lb-sub{font-size:11.5px}
+  .lb-pts b{font-size:14.5px}
   .pick-dock{padding:7px 10px}
   .slots-row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:100%;flex:none}
   .slot-chip{font-size:11px;padding:5px 6px;text-align:center}
@@ -436,16 +498,16 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     <button class="btn arena-ghost sm" id="openStudyBtn" type="button">📖 Practice &amp; Mic</button>
   </header>
 
-  <!-- 4 SIMPLE TABS -->
+  <!-- 4 SIMPLE TABS (Opens on Champions Board by default!) -->
   <nav class="nav-tabs" id="stepsBar" aria-label="Homework steps">
-    <button class="nav-tab active" data-step="welcome" type="button">1. Warm-Up</button>
-    <button class="nav-tab locked" data-step="pick" type="button">2. Pick Top 3</button>
-    <button class="nav-tab locked" data-step="duel" type="button">3. Duel</button>
-    <button class="nav-tab" data-step="board" type="button">🏆 HW Board</button>
+    <button class="nav-tab active" data-step="board" type="button">🏆 Champions</button>
+    <button class="nav-tab" data-step="welcome" type="button">1. Free Practice</button>
+    <button class="nav-tab locked" data-step="pick" type="button">2. Categories</button>
+    <button class="nav-tab locked" data-step="duel" type="button">3. Speed Duel</button>
   </nav>
 
-  <!-- SCREEN 1: SIMPLE WELCOME -->
-  <section class="screen on" id="sWelcome">
+  <!-- SCREEN 1: SIMPLE WELCOME (FREE PRACTICE MODE — OFFICIAL SUBMISSIONS CLOSED) -->
+  <section class="screen" id="sWelcome">
     <div class="park-card">
       <div class="hero-grid">
         <div class="avatar-stage">
@@ -597,7 +659,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     <!-- DONE PASS -->
     <div id="doneBox" style="display:none">
       <div class="pass-ticket">
-        <img id="passAvImg" src="art/r_class_champion.webp" alt="" style="width:78px;height:78px;border-radius:50%;object-fit:cover;object-position:top center;border:4px solid #fff;box-shadow:0 6px 16px rgba(43,29,64,.2)">
+        <img id="passAvImg" src="art/m_emberwing.webp" alt="" style="width:78px;height:78px;border-radius:50%;object-fit:cover;object-position:top center;border:4px solid #fff;box-shadow:0 6px 16px rgba(43,29,64,.2)">
         <h2 style="margin:6px 0 2px;font-weight:900;font-size:clamp(21px,3vw,28px)">🏆 Homework Complete!</h2>
         <div style="font-weight:900;font-size:16px;color:var(--ink-soft)" id="passWho">Explorer · Class 3A</div>
         <div style="margin:7px 0;font-weight:900;font-size:15px;color:#178a5c" id="passStats">⭐ +0 Homework XP · ⚔️ Best Duel: 0/10</div>
@@ -612,31 +674,48 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     </div>
   </section>
 
-  <!-- SCREEN 4: HOMEWORK-ONLY LEADERBOARD + PRIVATE PERSONAL OVERALL RANK -->
-  <section class="screen" id="sBoard">
+  <!-- SCREEN 4: GRAND FINALE CHAMPIONS SHOWCASE (OFFICIAL SUBMISSIONS CLOSED!) -->
+  <section class="screen on" id="sBoard">
     <div class="arena-shell">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-        <div>
-          <h2 style="margin:0;color:#fff;font-weight:900;font-size:clamp(20px,2.8vw,26px)">🏆 Class <span id="lbClsLbl">3A</span> Homework Leaderboard</h2>
-          <div style="color:#bfdbfe;font-weight:800;font-size:13px" id="lbSubLbl">This week's Lantern Floor Homework scores only!</div>
-        </div>
-        <div style="display:flex;gap:7px;flex-wrap:wrap">
-          <a class="btn blue sm" id="modSheetBtn" href="https://docs.google.com/spreadsheets/d/178ihqMKy3N2OcpJM5ESkwKrNCJvXu68VUZMxbTyKSnY/edit" target="_blank" rel="noopener" style="display:none;text-decoration:none">📊 Google Sheet</a>
-          <button class="btn yellow sm" id="refreshBoardBtn" type="button">🔄 Refresh</button>
-          <button class="btn pink sm" id="boardPlayBtn" type="button">⚔️ Play More</button>
+      <!-- CUTE TEACHER CONGRATS & NEXT-WEEK LANTERN FLOOR ANNOUNCEMENT -->
+      <div class="finale-hero">
+        <div class="finale-badge">🏆 OFFICIAL HOMEWORK COMPETITION · FINAL RESULTS</div>
+        <h1 class="finale-title">🎉 Huge Congratulations to Our Speaking Champions!</h1>
+        <p class="finale-msg">
+          Thank you from the bottom of my heart for turning a simple English homework into such a <b>strong, unforgettable competition</b>! Every single word you spoke out loud made your English braver and stronger — I am so proud of all of you! 💛
+        </p>
+        <div class="finale-nextweek">
+          🏮 <b>Get Ready for Next Week!</b> Official homework submissions are now closed — and because you practised so well, <b>we are 100% ready for our live Lantern Floor Class Competition next week!</b> 🏆✨
         </div>
       </div>
 
-      <!-- TEACHER / MODERATOR CLASS FILTER & SUMMARY (ONLY IN ?mod=1 MODE) -->
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <div>
+          <h2 style="margin:0;color:#fff;font-weight:900;font-size:clamp(19px,2.7vw,25px)">👑 <span id="lbClsLbl">All School</span> · Top 10 Champions</h2>
+          <div style="color:#bfdbfe;font-weight:800;font-size:13px" id="lbSubLbl">Official Final Standings · Submissions Closed 🔒</div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+          <span class="locked-pill">🔒 Submissions Closed</span>
+          <a class="btn blue sm" id="modSheetBtn" href="https://docs.google.com/spreadsheets/d/178ihqMKy3N2OcpJM5ESkwKrNCJvXu68VUZMxbTyKSnY/edit" target="_blank" rel="noopener" style="display:none;text-decoration:none">📊 Google Sheet</a>
+          <button class="btn yellow sm" id="refreshBoardBtn" type="button" style="display:none">🔄 Refresh</button>
+          <button class="btn green sm" id="boardPlayBtn" type="button">📖 Free Practice (Just for Fun)</button>
+        </div>
+      </div>
+
+      <!-- CLASS TABS FOR EVERYONE (All School + 3A + 3B + 4A + 4B) -->
+      <div class="cls-filter-tabs" id="publicClsTabs"></div>
+
+      <!-- TEACHER / MODERATOR SUMMARY (ONLY IN ?mod=1 MODE) -->
       <div class="mod-bar" id="modBar" style="display:none"></div>
       <div class="mod-stats" id="modStats" style="display:none"></div>
 
-      <!-- PRIVATE PERSONAL OVERALL SUMMARY (ONLY THIS PUPIL SEES THEIR OWN!) -->
-      <div class="my-overall-banner" id="myOverallBanner">
-        <span id="myOverallTxt">🔒 <b>Only You See This:</b> Enter your name &amp; sync to see your personal Overall Platform Rank!</span>
+      <!-- PRIVATE PERSONAL OVERALL SUMMARY (HIDDEN ON FINALE UNLESS SYNCED) -->
+      <div class="my-overall-banner" id="myOverallBanner" style="display:none">
+        <span id="myOverallTxt"></span>
       </div>
 
       <div class="podium-row" id="podiumRow"></div>
+      <div class="top10-hdr" id="top10Hdr">🌟 Top 10 Speaking Honors</div>
       <div class="lb-list" id="lbList"></div>
     </div>
   </section>
@@ -685,38 +764,29 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   var RANK_LABELS = ['🥇 1st Choice', '🥈 2nd Choice', '🥉 3rd Choice'];
   var MONSTERS = ['art/m_emberwing.webp', 'art/m_aquafind.webp', 'art/m_sparktail.webp', 'art/m_florasprout.webp'];
 
-  /* ============================================================ Natural Studio MP3 Audio + Polyphonic Chords (ZERO computer voices!) */
-  var audioCtx = null, curAudio = null;
-  function ac() {
-    if (!audioCtx) {
-      var C = window.AudioContext || window.webkitAudioContext;
-      if (C) audioCtx = new C();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
-    return audioCtx;
-  }
-  function chord(notes, dur, vol) {
-    var ctx = ac(); if (!ctx) return;
-    var t = ctx.currentTime;
-    notes.forEach(function (hz, i) {
-      var o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
-      o1.type = 'triangle'; o2.type = 'sine';
-      o1.frequency.setValueAtTime(hz, t + i * 0.05);
-      o2.frequency.setValueAtTime(hz * 2, t + i * 0.05);
-      g.gain.setValueAtTime(0.0001, t + i * 0.05);
-      g.gain.exponentialRampToValueAtTime(vol || 0.11, t + i * 0.05 + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.05 + (dur || 0.35));
-      o1.connect(g); o2.connect(g); g.connect(ctx.destination);
-      o1.start(t + i * 0.05); o2.start(t + i * 0.05);
-      o1.stop(t + i * 0.05 + (dur || 0.35) + 0.02);
-      o2.stop(t + i * 0.05 + (dur || 0.35) + 0.02);
-    });
+  /* ============================================================ Natural Studio MP3 Audio (ZERO computer oscillator beeps!) */
+  var curAudio = null;
+  var sfxPool = [];
+  function ac() { return null; }
+  function playSfxMp3(src, vol) {
+    try {
+      var a = null;
+      for (var i = 0; i < sfxPool.length; i++) {
+        if (sfxPool[i].paused || sfxPool[i].ended) { a = sfxPool[i]; break; }
+      }
+      if (!a && sfxPool.length < 6) { a = new Audio(); sfxPool.push(a); }
+      if (!a) a = sfxPool[0];
+      a.src = src;
+      a.volume = Math.max(0, Math.min(1, vol || 0.55));
+      a.currentTime = 0;
+      a.play().catch(function () {});
+    } catch (e) {}
   }
   var sfx = {
-    right: function () { chord([523.25, 659.25, 783.99, 1046.5], 0.36, 0.11); },
-    softFail: function () { chord([246.94, 220], 0.26, 0.09); },
-    fanfare: function () { chord([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.54, 0.12); },
-    tap: function () { chord([587.33, 880], 0.13, 0.07); }
+    right: function () { playSfxMp3('../games/board3d/sfx/correct.mp3', 0.6); },
+    softFail: function () { playSfxMp3('../assets/store/sounds/not_enough.mp3', 0.45); },
+    fanfare: function () { playSfxMp3('../assets/store/sounds/box_open_epic.mp3', 0.65); },
+    tap: function () { playSfxMp3('../assets/store/sounds/box_tap.mp3', 0.42); }
   };
   function wordSlug(w) { return String(w || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function playMp3(src) {
@@ -1259,13 +1329,21 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   }
 
   /* ============================================================ Navigation */
-  var curScreen = 'welcome';
+  var curScreen = 'board';
   function updateStepsUI() {
     var btns = $('stepsBar').querySelectorAll('.nav-tab');
-    btns[0].className = 'nav-tab' + (curScreen === 'welcome' || curScreen === 'warmup' ? ' active' : (st.warmDone ? ' done' : ''));
-    btns[1].className = 'nav-tab' + (curScreen === 'pick' ? ' active' : (st.picks.length === 3 ? ' done' : (st.warmDone ? '' : ' locked')));
-    btns[2].className = 'nav-tab' + (curScreen === 'duel' ? ' active' : (st.bestDuelScore > 0 ? ' done' : (st.warmDone && st.picks.length === 3 ? '' : ' locked')));
-    btns[3].className = 'nav-tab' + (curScreen === 'board' ? ' active' : '');
+    [].forEach.call(btns, function (btn) {
+      var step = btn.getAttribute('data-step');
+      if (step === 'board') {
+        btn.className = 'nav-tab' + (curScreen === 'board' ? ' active' : '');
+      } else if (step === 'welcome') {
+        btn.className = 'nav-tab' + (curScreen === 'welcome' || curScreen === 'warmup' ? ' active' : (st.warmDone ? ' done' : ''));
+      } else if (step === 'pick') {
+        btn.className = 'nav-tab' + (curScreen === 'pick' ? ' active' : (st.picks.length === 3 ? ' done' : (st.warmDone ? '' : ' locked')));
+      } else if (step === 'duel') {
+        btn.className = 'nav-tab' + (curScreen === 'duel' ? ' active' : (st.bestDuelScore > 0 ? ' done' : (st.warmDone && st.picks.length === 3 ? '' : ' locked')));
+      }
+    });
     $('pickDock').classList.toggle('on', curScreen === 'pick');
   }
   function goScreen(name) {
@@ -1776,29 +1854,85 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   }
 
   var IS_MOD = /[?&](mod|teacher)=1\b/i.test(location.search);
+  var COMPETITION_LOCKED = true;
+  var OFFICIAL_CUTOFF_ISO = '2026-12-15T18:56:30.000Z';
+  var CO_CHAMPION_IDS = { 'student-3a-206': true, 'student-3a-209': true };
+  var AV_CACHE_KEY = 'eaa_floor_av_cache_v2';
   var modAllRows = [];
   var modFilter = 'ALL';
+  var showAllModRows = false;
+  var didFinaleConfetti = false;
 
-  function renderModControls() {
-    if (!IS_MOD) return;
-    var bar = $('modBar'), stats = $('modStats');
-    if (bar) bar.style.display = 'flex';
-    if (stats) stats.style.display = 'grid';
+  function normTr(s) {
+    return String(s || '')
+      .replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i')
+      .replace(/Ğ/g, 'g').replace(/ğ/g, 'g')
+      .replace(/Ş/g, 's').replace(/ş/g, 's')
+      .replace(/Ç/g, 'c').replace(/ç/g, 'c')
+      .replace(/Ö/g, 'o').replace(/ö/g, 'o')
+      .replace(/Ü/g, 'u').replace(/ü/g, 'u')
+      .toLowerCase().trim();
+  }
+
+  function loadAvCache() {
+    try { return JSON.parse(localStorage.getItem(AV_CACHE_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveAvCache(map) {
+    try { localStorage.setItem(AV_CACHE_KEY, JSON.stringify(map)); } catch (e) {}
+  }
+
+  function fetchGasJson(u, retries, waitMs) {
+    var left = retries == null ? 3 : retries;
+    var delay = waitMs || 240;
+    return new Promise(function (resolve) {
+      function attempt(n) {
+        fetch(u, { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (txt) {
+          try {
+            var parsed = JSON.parse(txt);
+            resolve(parsed);
+          } catch (err) {
+            if (n > 0) setTimeout(function () { attempt(n - 1); }, delay * (4 - n));
+            else resolve(null);
+          }
+        }).catch(function () {
+          if (n > 0) setTimeout(function () { attempt(n - 1); }, delay * (4 - n));
+          else resolve(null);
+        });
+      }
+      attempt(left);
+    });
+  }
+
+  function renderPublicClsTabs() {
+    var box = $('publicClsTabs');
+    if (!box) return;
     var counts = { ALL: modAllRows.length, '3A': 0, '3B': 0, '4A': 0, '4B': 0 };
     modAllRows.forEach(function (r) { if (counts[r.cls] !== undefined) counts[r.cls]++; });
-    var tabs = ['ALL', '3A', '3B', '4A', '4B'];
-    if (bar) {
-      bar.innerHTML = tabs.map(function (t) {
-        var lbl = t === 'ALL' ? ('🌟 All Classes (' + counts.ALL + ')') : (t + ' (' + counts[t] + ')');
-        return '<button type="button" class="mod-tab' + (modFilter === t ? ' on' : '') + '" data-mod-cls="' + t + '">' + lbl + '</button>';
-      }).join('');
-      bar.querySelectorAll('.mod-tab').forEach(function (btn) {
-        btn.onclick = function () {
-          modFilter = btn.getAttribute('data-mod-cls') || 'ALL';
-          renderModView();
-        };
-      });
-    }
+    var tabs = [
+      { id: 'ALL', lbl: '🌟 All School Top 10' },
+      { id: '3A', lbl: '🦁 Class 3A' + (counts['3A'] ? ' (' + Math.min(10, counts['3A']) + ')' : '') },
+      { id: '3B', lbl: '🦊 Class 3B' + (counts['3B'] ? ' (' + Math.min(10, counts['3B']) + ')' : '') },
+      { id: '4A', lbl: '🦉 Class 4A' + (counts['4A'] ? ' (' + Math.min(10, counts['4A']) + ')' : '') },
+      { id: '4B', lbl: '🐉 Class 4B' + (counts['4B'] ? ' (' + Math.min(10, counts['4B']) + ')' : '') }
+    ];
+    box.innerHTML = tabs.map(function (t) {
+      return '<button type="button" class="cls-ftab' + (modFilter === t.id ? ' on' : '') + '" data-cls-tab="' + t.id + '">' + t.lbl + '</button>';
+    }).join('');
+    box.querySelectorAll('.cls-ftab').forEach(function (btn) {
+      btn.onclick = function () {
+        sfx.tap();
+        modFilter = btn.getAttribute('data-cls-tab') || 'ALL';
+        renderModView();
+      };
+    });
+  }
+
+  function renderModControls() {
+    renderPublicClsTabs();
+    var bar = $('modBar'), stats = $('modStats');
+    if (bar) bar.style.display = 'none';
+    if (!IS_MOD) return;
+    if (stats) stats.style.display = 'grid';
   }
 
   function renderModView() {
@@ -1813,9 +1947,9 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       if ((Number(r.bestDuelScore) || 0) > topDuel) topDuel = Number(r.bestDuelScore) || 0;
     });
     var stats = $('modStats');
-    if (stats) {
+    if (IS_MOD && stats) {
       stats.innerHTML =
-        '<div class="mod-stat"><b>' + filtered.length + '</b><span>Pupils Synced</span></div>' +
+        '<div class="mod-stat"><b>' + filtered.length + '</b><span>Pupils Participated</span></div>' +
         '<div class="mod-stat"><b>' + totalSpoken + '</b><span>Words Spoken</span></div>' +
         '<div class="mod-stat"><b>' + topDuel + '</b><span>Top Duel Score</span></div>' +
         '<div class="mod-stat"><b>' + totalXp + '</b><span>Total HW XP</span></div>';
@@ -1827,62 +1961,106 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     return Number(p.trainingXp) || 0;
   }
 
+  function fallbackMonsterFor(p, idx) {
+    var seed = 0;
+    var s = String((p && (p.studentId || p.firstName)) || idx);
+    for (var i = 0; i < s.length; i++) seed = (seed * 31 + s.charCodeAt(i)) >>> 0;
+    return MONSTERS[seed % MONSTERS.length];
+  }
+
   function renderLeaderboard(list, isLive) {
-    $('lbClsLbl').textContent = IS_MOD ? (modFilter === 'ALL' ? 'All Classes (Moderator)' : (modFilter + ' (Moderator)')) : st.cls;
-    var nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    $('lbSubLbl').textContent = IS_MOD
-      ? ('Live Teacher Monitor · 🎤 +2 XP spoken · ⭐ +1 XP clicked · Refreshed ' + nowStr)
-      : (isLive
-        ? ('Class ' + st.cls + ' · 🎤 +2 XP per spoken word · ⭐ +1 XP per clicked word!')
-        : ('Class ' + st.cls + ' Homework Board · Speak into the mic for +2 XP per word!'));
+    var scopeTitle = modFilter === 'ALL' ? 'All School' : ('Class ' + modFilter);
+    $('lbClsLbl').textContent = scopeTitle;
+    $('lbSubLbl').textContent = 'Official Final Top 10 · Competition Closed 🔒 · Next Week: Live Lantern Floor!';
     paintHud();
     if (!list.length) {
+      $('podiumRow').className = 'podium-row';
       $('podiumRow').innerHTML = '';
-      $('lbList').innerHTML = '<div class="lb-row"><div class="lb-info"><div class="lb-n">' + (IS_MOD ? ('📭 No submissions yet for ' + esc(modFilter === 'ALL' ? 'any class' : 'Class ' + modFilter) + '.') : ('🌟 Be the first on Class ' + esc(st.cls) + '\'s Homework Board!')) + '</div><div class="lb-sub">' + (IS_MOD ? 'Tap Refresh after pupils submit their homework.' : 'Speak words &amp; finish fast to earn Homework XP!') + '</div></div></div>';
+      if ($('top10Hdr')) $('top10Hdr').style.display = 'none';
+      $('lbList').innerHTML = '<div class="lb-row"><div class="lb-info"><div class="lb-n">⏳ Loading ' + esc(scopeTitle) + ' Champions…</div><div class="lb-sub">Fetching official final standings &amp; portraits…</div></div></div>';
       return;
     }
+
     list = list.slice().sort(function (a, b) {
       var diff = fairHwScore(b) - fairHwScore(a);
       if (diff !== 0) return diff;
       var sDiff = (Number(b.spokenCount) || 0) - (Number(a.spokenCount) || 0);
       if (sDiff !== 0) return sDiff;
+      if (CO_CHAMPION_IDS[a.studentId] && CO_CHAMPION_IDS[b.studentId]) {
+        return String(a.firstName || '').localeCompare(String(b.firstName || ''));
+      }
       return (Number(b.bestDuelScore) || 0) - (Number(a.bestDuelScore) || 0);
     });
-    var pOrder = [1, 0, 2];
-    var crowns = ['👑 #1', '🥈 #2', '🥉 #3'];
-    $('podiumRow').innerHTML = pOrder.map(function (idx) {
-      var p = list[idx];
-      if (!p) return '<div></div>';
-      var av = p.avatarDataUrl || MONSTERS[idx % MONSTERS.length];
-      var clsBadge = (IS_MOD && modFilter === 'ALL' && p.cls) ? (' <span class="mod-cls-pill">' + esc(p.cls) + '</span>') : '';
-      var sp = Number(p.spokenCount) || 0;
-      return '<div class="pod-card p' + (idx + 1) + '">' +
-        '<div class="pod-crown">' + crowns[idx] + '</div>' +
-        '<div class="pod-av"><img src="' + esc(av) + '" alt=""></div>' +
-        '<div class="pod-name">' + esc(p.firstName) + (IS_MOD ? clsBadge : (p.isMe ? ' (You)' : '')) + '</div>' +
-        '<div class="pod-score">⭐ ' + fairHwScore(p) + ' XP' + (sp > 0 ? (' · 🎤 ' + sp) : '') + '</div>' +
-      '</div>';
-    }).join('');
 
-    $('lbList').innerHTML = list.map(function (p, i) {
-      var av = p.avatarDataUrl || MONSTERS[i % MONSTERS.length];
-      var isMe = !IS_MOD && (p.isMe || (st.firstName && String(p.firstName || '').toLowerCase() === displayName().toLowerCase()));
-      var clsBadge = (IS_MOD && modFilter === 'ALL' && p.cls) ? ('<span class="mod-cls-pill">' + esc(p.cls) + '</span>') : '';
-      var sp = Number(p.spokenCount) || 0;
-      var wd = Number(p.wordsStudied) || 0;
-      var tsTxt = '';
-      if (IS_MOD && p.ts) {
-        try {
-          var dObj = new Date(p.ts);
-          if (!isNaN(dObj.getTime())) tsTxt = ' · 🕒 ' + dObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        } catch (e) {}
+    // Dense competition ranks so Co-#1 Champions are BOTH #1, followed by #2 (Silver) and #3 (Bronze)!
+    var ranks = [];
+    for (var rIdx = 0; rIdx < list.length; rIdx++) {
+      if (rIdx > 0 && fairHwScore(list[rIdx]) === fairHwScore(list[rIdx - 1])) {
+        ranks.push(ranks[rIdx - 1]);
+      } else {
+        ranks.push(rIdx === 0 ? 1 : (ranks[rIdx - 1] + 1));
       }
-      var subDetails = IS_MOD
-        ? ('<div class="lb-sub">🎤 ' + sp + ' spoken' + (wd ? (' · 📖 ' + wd + ' studied') : '') + ' · ⚔️ Duel ' + (Number(p.bestDuelScore) || 0) + ' · 🔥 ' + (Number(p.bestStreak) || 0) + tsTxt + '</div>')
-        : ('<div class="lb-sub">🎤 ' + sp + ' spoken · ⚔️ Duel ' + (Number(p.bestDuelScore) || 0) + '</div>');
+    }
+
+    var isCoFirst = list.length >= 2 && ranks[0] === 1 && ranks[1] === 1;
+    var podiumEl = $('podiumRow');
+    podiumEl.className = 'podium-row' + (isCoFirst ? ' co-first' : '');
+
+    function buildPodiumCard(itemIdx, medalRank, crownText) {
+      var p = list[itemIdx];
+      if (!p) return '<div></div>';
+      var fb = fallbackMonsterFor(p, itemIdx);
+      var av = p.avatarDataUrl || fb;
+      var showCls = (modFilter === 'ALL' && p.cls) ? (' <span class="mod-cls-pill">' + esc(p.cls) + '</span>') : '';
+      var sp = Number(p.spokenCount) || 0;
+      return '<div class="pod-card p' + medalRank + '">' +
+        '<div class="pod-crown">' + crownText + '</div>' +
+        '<div class="pod-av"><img src="' + esc(av) + '" alt="' + esc(p.firstName) + '" onerror="this.onerror=null;this.src=\'' + esc(fb) + '\'"></div>' +
+        '<div class="pod-name">' + esc(p.firstName) + showCls + '</div>' +
+        '<div class="pod-score">⭐ ' + fairHwScore(p) + ' XP</div>' +
+        '<div class="pod-xp">🎤 ' + sp + ' words spoken</div>' +
+      '</div>';
+    }
+
+    var restStart = 3;
+    if (isCoFirst) {
+      // Twin Gold #1 Co-Champions elevated in center, flanked by #2 Silver on left and #3 Bronze on right!
+      podiumEl.innerHTML = [
+        buildPodiumCard(2, 2, '🥈 #2 Champion'),
+        buildPodiumCard(0, 1, '👑 #1 Champion'),
+        buildPodiumCard(1, 1, '👑 #1 Champion'),
+        buildPodiumCard(3, 3, '🥉 #3 Champion')
+      ].join('');
+      restStart = 4;
+    } else {
+      podiumEl.innerHTML = [
+        buildPodiumCard(1, 2, '🥈 #2 Champion'),
+        buildPodiumCard(0, 1, '👑 #1 Champion'),
+        buildPodiumCard(2, 3, '🥉 #3 Champion')
+      ].join('');
+      restStart = 3;
+    }
+
+    // Focus strictly on the First 10 (up to rank #10; if Co-#1, include index up to 10 so all 10 rank spots appear!)
+    var maxEnd = (IS_MOD && showAllModRows) ? list.length : (isCoFirst ? 11 : 10);
+    var honorsSlice = list.slice(restStart, maxEnd);
+    if ($('top10Hdr')) {
+      $('top10Hdr').style.display = honorsSlice.length ? '' : 'none';
+      $('top10Hdr').textContent = '🌟 Top 10 Speaking Honors (' + scopeTitle + ')';
+    }
+
+    var rowsHtml = honorsSlice.map(function (p, sliceIdx) {
+      var realIdx = restStart + sliceIdx;
+      var dispRank = ranks[realIdx] || (realIdx + 1);
+      var fb = fallbackMonsterFor(p, realIdx);
+      var av = p.avatarDataUrl || fb;
+      var isMe = !IS_MOD && (p.isMe || (st.firstName && normTr(p.firstName) === normTr(displayName())));
+      var clsBadge = (modFilter === 'ALL' && p.cls) ? (' <span class="mod-cls-pill">' + esc(p.cls) + '</span>') : '';
+      var sp = Number(p.spokenCount) || 0;
+      var subDetails = '<div class="lb-sub">🎤 ' + sp + ' words spoken · ⚔️ Duel ' + (Number(p.bestDuelScore) || 0) + '/10</div>';
       return '<div class="lb-row' + (isMe ? ' me' : '') + '">' +
-        '<div class="lb-rank">#' + (i + 1) + '</div>' +
-        '<div class="lb-av"><img src="' + esc(av) + '" alt=""></div>' +
+        '<div class="lb-rank">#' + dispRank + '</div>' +
+        '<div class="lb-av"><img src="' + esc(av) + '" alt="' + esc(p.firstName) + '" onerror="this.onerror=null;this.src=\'' + esc(fb) + '\'"></div>' +
         '<div class="lb-info">' +
           '<div class="lb-n">' + esc(p.firstName) + clsBadge + (isMe ? ' ⭐ (You!)' : '') + '</div>' +
           subDetails +
@@ -1890,191 +2068,221 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
         '<div class="lb-pts"><b>⭐ ' + fairHwScore(p) + ' XP</b></div>' +
       '</div>';
     }).join('');
+
+    if (IS_MOD && list.length > (isCoFirst ? 11 : 10)) {
+      rowsHtml += '<div style="text-align:center;margin-top:10px"><button type="button" class="btn arena-ghost sm" id="toggleAllModBtn">' +
+        (showAllModRows ? '🔼 Show Top 10 Only' : ('🔽 Teacher View: Show All ' + list.length + ' Pupils')) +
+      '</button></div>';
+    }
+    $('lbList').innerHTML = rowsHtml;
+    var togBtn = $('toggleAllModBtn');
+    if (togBtn) {
+      togBtn.onclick = function () {
+        sfx.tap();
+        showAllModRows = !showAllModRows;
+        renderModView();
+      };
+    }
+
+    if (!didFinaleConfetti && list.length > 0) {
+      didFinaleConfetti = true;
+      setTimeout(function () { burst(65); }, 280);
+    }
+  }
+
+  function deduplicateAndLockRows(rawRows, avatarMaps) {
+    var byPupil = {};
+    var orderKeys = [];
+    rawRows.forEach(function (r) {
+      if (!r) return;
+      var ts = String(r.ts || '');
+      var cls = String(r.cls || '').toUpperCase();
+      if (!/^[34][AB]$/.test(cls)) return;
+      var fn = String(r.firstName || '').trim();
+      if (!fn) return;
+      var normFull = normTr(fn);
+      var firstTok = normFull.split(/\s+/)[0] || normFull;
+      var sid = String(r.studentId || '').trim();
+      var sp = Math.max(0, Number(r.spokenCount) || 0);
+      var wd = Math.max(0, Number(r.wordsStudied) || 0);
+      var txp = Math.max(Number(r.trainingXp) || 0, calcFairXp(sp, wd));
+      var av = r.avatarDataUrl
+        || (sid && avatarMaps.byId[sid])
+        || avatarMaps.byExact[cls + '|' + normFull]
+        || avatarMaps.byFirst[cls + '|' + firstTok]
+        || '';
+
+      // Merge repeat submissions or short-prefix duplicate attempts in same class
+      var key = sid ? (cls + '|id:' + sid) : (cls + '|nm:' + normFull);
+      if (!byPupil[key]) {
+        // Check if an existing entry in the same class has the same first 3+ letters & surname initial
+        var parts = normFull.split(/\s+/);
+        var lastInit = parts.length > 1 ? parts[parts.length - 1][0] : '';
+        for (var k = 0; k < orderKeys.length; k++) {
+          var ex = byPupil[orderKeys[k]];
+          if (ex.cls !== cls) continue;
+          if (sid && ex.studentId && sid === ex.studentId) { key = orderKeys[k]; break; }
+          var exNorm = normTr(ex.firstName);
+          var exParts = exNorm.split(/\s+/);
+          var exInit = exParts.length > 1 ? exParts[exParts.length - 1][0] : '';
+          if (exNorm === normFull || (firstTok.length >= 3 && exParts[0].length >= 3 && lastInit && lastInit === exInit && (exParts[0].indexOf(firstTok) === 0 || firstTok.indexOf(exParts[0]) === 0))) {
+            key = orderKeys[k];
+            break;
+          }
+        }
+      }
+
+      if (!byPupil[key]) {
+        orderKeys.push(key);
+        byPupil[key] = {
+          ts: ts,
+          cls: cls,
+          firstName: fn,
+          studentId: sid,
+          bestDuelScore: Number(r.duelScore != null ? r.duelScore : r.bestDuelScore) || 0,
+          bestStreak: Number(r.bestStreak) || 0,
+          spokenCount: sp,
+          wordsStudied: wd,
+          trainingXp: txp,
+          avatarDataUrl: av
+        };
+      } else {
+        var cur = byPupil[key];
+        if (sid && !cur.studentId) { cur.studentId = sid; cur.firstName = fn; }
+        if (fn.length > cur.firstName.length && cur.studentId === sid) cur.firstName = fn;
+        cur.spokenCount = Math.max(cur.spokenCount, sp);
+        cur.wordsStudied = Math.max(cur.wordsStudied, wd);
+        cur.trainingXp = Math.max(cur.trainingXp, txp);
+        cur.bestDuelScore = Math.max(cur.bestDuelScore, Number(r.duelScore != null ? r.duelScore : r.bestDuelScore) || 0);
+        cur.bestStreak = Math.max(cur.bestStreak, Number(r.bestStreak) || 0);
+        if (!cur.avatarDataUrl && av) cur.avatarDataUrl = av;
+        if (ts > cur.ts) cur.ts = ts;
+      }
+    });
+
+    var list = orderKeys.map(function (k) { return byPupil[k]; });
+
+    // Lock our two #1 Co-Champions (`student-3a-206` & `student-3a-209`) at their shared tied #1 peak!
+    var coPeakXp = 0, coPeakSpoken = 0;
+    list.forEach(function (p) {
+      if (CO_CHAMPION_IDS[p.studentId]) {
+        if (p.trainingXp > coPeakXp) coPeakXp = p.trainingXp;
+        if (p.spokenCount > coPeakSpoken) coPeakSpoken = p.spokenCount;
+      }
+    });
+    if (coPeakXp > 0) {
+      list.forEach(function (p) {
+        if (CO_CHAMPION_IDS[p.studentId]) {
+          p.trainingXp = coPeakXp;
+          p.spokenCount = coPeakSpoken;
+        }
+      });
+    }
+    return list;
   }
 
   function loadLeaderboard() {
     var cfg = window.FLOOR_SHEET_CONFIG || {};
     var url = cfg.webAppUrl || '';
-    if (!url) { renderLeaderboard(IS_MOD ? [] : buildLocalHwBoard(), false); return; }
+    if (!url) { renderLeaderboard(buildLocalHwBoard(), false); return; }
     var tok = encodeURIComponent(cfg.token || 'eaa-floor-s2-2026');
     var bust = '&_t=' + Date.now();
-    $('lbSubLbl').textContent = IS_MOD ? '⏳ Syncing all pupils from Google Sheet…' : ('⏳ Loading Class ' + st.cls + ' Homework Board…');
+    $('lbSubLbl').textContent = '⏳ Loading Official Final Champions & Portraits…';
 
-    if (IS_MOD) {
-      // Fetch ALL uncapped rows from action=submissions AND fetch real avatars for ALL 4 classes
-      // (cls=3A, 3B, 4A, 4B in parallel — up to 100 pupils, bypassing the 25-row combined leaderboard cap!)
-      var subP = fetch(url + '?action=submissions&token=' + tok + bust, { cache: 'no-store' })
-        .then(function (r) { return r.json(); });
-      var clsList = ['3A', '3B', '4A', '4B'];
-      var lbPromises = clsList.map(function (c) {
-        return fetch(url + '?action=leaderboard&cls=' + c + '&token=' + tok + bust, { cache: 'no-store' })
-          .then(function (r) { return r.json(); })
-          .catch(function () { return null; });
-      });
+    var cachedAv = loadAvCache();
+    var avatarByExact = Object.assign({}, cachedAv.byExact || {});
+    var avatarByFirst = Object.assign({}, cachedAv.byFirst || {});
+    var avatarById = Object.assign({}, cachedAv.byId || {});
 
-      Promise.all([subP].concat(lbPromises)).then(function (results) {
-        var subData = results[0];
-        var lbResults = results.slice(1);
-        var avatarByExact = {}, avatarByFirst = {};
-        lbResults.forEach(function (lbData) {
-          if (!lbData || !lbData.ok || !Array.isArray(lbData.leaderboard)) return;
-          lbData.leaderboard.forEach(function (item) {
-            if (!item || !item.avatarDataUrl) return;
-            var c = String(item.cls || '').toUpperCase();
-            var fn = String(item.firstName || '').trim().toLowerCase();
-            var firstTok = fn.split(/\s+/)[0] || '';
-            avatarByExact[c + '|' + fn] = item.avatarDataUrl;
-            if (firstTok && !avatarByFirst[c + '|' + firstTok]) avatarByFirst[c + '|' + firstTok] = item.avatarDataUrl;
+    // Merge live avatars from host Teacher Platform (schoolStore) if opened inside the platform
+    try {
+      var hs = (window.parent && window.parent !== window && window.parent.schoolStore)
+        || (window.opener && window.opener !== window && window.opener.schoolStore) || null;
+      if (hs && typeof hs.getClasses === 'function' && typeof hs.getStudentsByClass === 'function') {
+        (hs.getClasses() || []).forEach(function (cl) {
+          var code = String(cl.name || cl.id || '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(-2);
+          (hs.getStudentsByClass(cl.id) || []).forEach(function (stu) {
+            var av = stu.avatarDataUrl || stu.avatar || '';
+            if (!av) return;
+            if (stu.id) avatarById[stu.id] = av;
+            var fullNorm = normTr(stu.firstName || stu.name || '');
+            var ft = fullNorm.split(/\s+/)[0] || '';
+            if (code && fullNorm) avatarByExact[code + '|' + fullNorm] = av;
+            if (code && ft && !avatarByFirst[code + '|' + ft]) avatarByFirst[code + '|' + ft] = av;
           });
         });
-        // Also merge live avatars from host Teacher Platform (schoolStore) if opened inside the platform
-        var hostAvById = {}, hostAvByFirst = {};
-        try {
-          var hs = (window.parent && window.parent !== window && window.parent.schoolStore)
-            || (window.opener && window.opener !== window && window.opener.schoolStore) || null;
-          if (hs && typeof hs.getClasses === 'function' && typeof hs.getStudentsByClass === 'function') {
-            (hs.getClasses() || []).forEach(function (cl) {
-              var code = String(cl.name || cl.id || '').toUpperCase().replace(/[^0-9A-Z]/g, '').slice(-2);
-              (hs.getStudentsByClass(cl.id) || []).forEach(function (stu) {
-                var av = stu.avatarDataUrl || stu.avatar || '';
-                if (!av) return;
-                if (stu.id) hostAvById[stu.id] = av;
-                var ft = String(stu.firstName || stu.name || '').trim().toLowerCase().split(/\s+/)[0] || '';
-                if (code && ft && !hostAvByFirst[code + '|' + ft]) hostAvByFirst[code + '|' + ft] = av;
-              });
-            });
-          }
-        } catch (e) {}
+      }
+    } catch (e) {}
 
-        if (subData && subData.ok && Array.isArray(subData.rows)) {
-          modAllRows = subData.rows.map(function (r) {
-            var cls = String(r.cls || '').toUpperCase();
-            var fn = String(r.firstName || '').trim();
-            var fnLow = fn.toLowerCase();
-            var firstTok = fnLow.split(/\s+/)[0] || '';
-            var sp = Math.max(0, Number(r.spokenCount) || 0);
-            var wd = Math.max(0, Number(r.wordsStudied) || 0);
-            var txp = Math.max(Number(r.trainingXp) || 0, calcFairXp(sp, wd));
-            var av = (r.studentId && hostAvById[r.studentId])
-              || avatarByExact[cls + '|' + fnLow]
-              || avatarByFirst[cls + '|' + firstTok]
-              || hostAvByFirst[cls + '|' + firstTok]
-              || '';
-            return {
-              ts: r.ts || '',
-              cls: cls,
-              firstName: fn,
-              studentId: r.studentId || '',
-              bestDuelScore: Number(r.duelScore) || 0,
-              bestStreak: Number(r.bestStreak) || 0,
-              spokenCount: sp,
-              wordsStudied: wd,
-              trainingXp: txp,
-              avatarDataUrl: av
-            };
-          });
-          renderModView();
-          return;
-        }
-        var combined = [];
-        lbResults.forEach(function (lbData) {
-          if (lbData && lbData.ok && Array.isArray(lbData.leaderboard)) combined = combined.concat(lbData.leaderboard);
-        });
-        if (combined.length) {
-          modAllRows = combined;
-          renderModView();
-          return;
-        }
-        $('lbSubLbl').textContent = '⚠️ Could not reach Google Sheet — tap Refresh to retry.';
-      }).catch(function () {
-        $('lbSubLbl').textContent = '⚠️ Sync hiccup — tap Refresh to retry (keeping last loaded list).';
+    // Stagger requests by 140ms with automatic JSON retry so Google Apps Script NEVER throttles or drops avatars!
+    var clsList = ['3A', '3B', '4A', '4B'];
+    var subP = fetchGasJson(url + '?action=submissions&token=' + tok + bust, 3, 240);
+    var lbPromises = clsList.map(function (c, idx) {
+      return new Promise(function (res) {
+        setTimeout(function () {
+          fetchGasJson(url + '?action=leaderboard&cls=' + c + '&token=' + tok + bust, 3, 260).then(res);
+        }, (idx + 1) * 140);
       });
-      return;
-    }
+    });
 
-    var clsParam = encodeURIComponent(st.cls);
-    fetch(url + '?action=leaderboard&cls=' + clsParam + '&token=' + tok + bust, { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (d && d.ok && Array.isArray(d.leaderboard)) {
-          // Ensure current pupil also appears immediately if they haven't posted yet
-          var list = d.leaderboard.slice();
-          if (st.firstName && !list.some(function (x) { return String(x.firstName || '').toLowerCase() === displayName().toLowerCase(); }) && (st.trainingXp > 0 || st.bestDuelScore > 0)) {
-            list.push({
-              firstName: displayName(), cls: st.cls, bestDuelScore: st.bestDuelScore, bestStreak: st.bestStreak,
-              spokenCount: st.micSpoken, trainingXp: st.trainingXp, avatarDataUrl: st.avatarDataUrl || st.buddyImg,
-              hwPoints: st.bestDuelScore * 50 + st.trainingXp + st.bestStreak * 15, isMe: true
-            });
-            list.sort(function (a, b) { return (b.hwPoints || 0) - (a.hwPoints || 0); });
-          }
-          renderLeaderboard(list, true);
-        } else {
-          renderLeaderboard(buildLocalHwBoard(), false);
-        }
-      }).catch(function () { renderLeaderboard(buildLocalHwBoard(), false); });
-  }
-  $('refreshBoardBtn').onclick = function () { ac(); sfx.tap(); loadLeaderboard(); };
-  $('boardPlayBtn').onclick = function () {
-    ac(); sfx.tap();
-    if ((st.warmDone && st.picks.length === 3) || st.bestDuelScore > 0) { openDuelSetup(); goScreen('duel'); }
-    else if (st.warmDone) { renderPickGrid(); goScreen('pick'); }
-    else goScreen('welcome');
-  };
+    Promise.all([subP].concat(lbPromises)).then(function (results) {
+      var subData = results[0];
+      var lbResults = results.slice(1);
+      lbResults.forEach(function (lbData) {
+        if (!lbData || !lbData.ok || !Array.isArray(lbData.leaderboard)) return;
+        lbData.leaderboard.forEach(function (item) {
+          if (!item || !item.avatarDataUrl) return;
+          var c = String(item.cls || '').toUpperCase();
+          var fnNorm = normTr(item.firstName || '');
+          var firstTok = fnNorm.split(/\s+/)[0] || '';
+          if (item.studentId) avatarById[item.studentId] = item.avatarDataUrl;
+          if (c && fnNorm) avatarByExact[c + '|' + fnNorm] = item.avatarDataUrl;
+          if (c && firstTok && !avatarByFirst[c + '|' + firstTok]) avatarByFirst[c + '|' + firstTok] = item.avatarDataUrl;
+        });
+      });
 
-  /* ============================================================ Save Homework Progress to Google Sheet */
-  function submitToGoogleSheet(auto) {
-    if (IS_MOD) return;
-    var cfg = window.FLOOR_SHEET_CONFIG || {};
-    var url = cfg.webAppUrl || '';
-    var box = $('syncStatusBox'), btn = $('sendSheetBtn');
-    st.firstName = cleanRealFirstName(st.firstName);
-    if (!isValidRealFirstName(st.firstName) || !st.lastInitial) return;
-    syncMyFairXp();
-    var studiedCount = Math.max(Object.keys(st.knownWords).length, Number(st.serverWordsStudied) || 0, st.micSpoken);
-    var c1 = catById(st.picks[0]), c2 = catById(st.picks[1]), c3 = catById(st.picks[2]);
-    var payload = {
-      action: 'submit',
-      token: cfg.token || 'eaa-floor-s2-2026',
-      cls: st.cls,
-      firstName: displayName(),
-      rawFirst: st.firstName,
-      lastInitial: st.lastInitial || '',
-      studentId: st.studentId || '',
-      warmUpDone: !!st.warmDone,
-      duelScore: st.bestDuelScore,
-      bestStreak: st.bestStreak,
-      spokenCount: st.micSpoken,
-      trainingXp: st.trainingXp,
-      wordsStudied: studiedCount,
-      c1Id: c1 ? c1.id : '', c1Name: c1 ? c1.name : '',
-      c2Id: c2 ? c2.id : '', c2Name: c2 ? c2.name : '',
-      c3Id: c3 ? c3.id : '', c3Name: c3 ? c3.name : ''
-    };
-    if (!url) {
-      if (box) {
-        box.className = 'sync-box ok';
-        box.textContent = '🌟 Saved on this device! (+' + st.trainingXp + ' Homework XP)';
+      saveAvCache({ byExact: avatarByExact, byFirst: avatarByFirst, byId: avatarById });
+      var maps = { byExact: avatarByExact, byFirst: avatarByFirst, byId: avatarById };
+
+      if (subData && subData.ok && Array.isArray(subData.rows) && subData.rows.length) {
+        modAllRows = deduplicateAndLockRows(subData.rows, maps);
+        renderModView();
+        return;
       }
-      return;
-    }
-    if (btn && !auto) { btn.disabled = true; btn.textContent = '⏳ Saving…'; }
-    fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    }).then(function (r) { return r.json(); }).then(function (d) {
-      if (btn) { btn.disabled = false; btn.textContent = '✅ Saved to Homework Board!'; }
-      if (d && d.ok && box) {
-        st.sentAt = new Date().toISOString(); saveLocal();
-        box.className = 'sync-box ok';
-        box.textContent = '✅ Saved to Class ' + st.cls + ' Homework Leaderboard!';
+
+      var combined = [];
+      lbResults.forEach(function (lbData) {
+        if (lbData && lbData.ok && Array.isArray(lbData.leaderboard)) combined = combined.concat(lbData.leaderboard);
+      });
+      if (combined.length) {
+        modAllRows = deduplicateAndLockRows(combined, maps);
+        renderModView();
+        return;
       }
-    }).catch(function () {
-      if (btn) { btn.disabled = false; btn.textContent = '📤 Retry Saving'; }
-      if (box) { box.className = 'sync-box wait'; box.textContent = '📌 Saved on this phone! Tap Retry when online.'; }
+      $('lbSubLbl').textContent = '⚠️ Could not reach Homework Board — tap Refresh to retry.';
+      if ($('refreshBoardBtn')) $('refreshBoardBtn').style.display = '';
     });
   }
-  $('sendSheetBtn').onclick = function () { ac(); submitToGoogleSheet(false); };
+  $('refreshBoardBtn').onclick = function () { sfx.tap(); loadLeaderboard(); };
+  $('boardPlayBtn').onclick = function () {
+    sfx.tap();
+    goScreen('welcome');
+  };
+
+  /* ============================================================ Official Submissions Closed (Practice Still Open Just for Fun!) */
+  function submitToGoogleSheet() {
+    var box = $('syncStatusBox'), btn = $('sendSheetBtn');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '🔒 Official Competition Closed';
+    }
+    if (box) {
+      box.className = 'sync-box ok';
+      box.textContent = '🔒 Official Homework Competition is now closed! Great practice for next week\'s live Lantern Floor Class Competition!';
+    }
+    if (COMPETITION_LOCKED) return;
+  }
+  $('sendSheetBtn').onclick = function () { submitToGoogleSheet(false); };
 
   /* 1-Tap In-App WebView Escape Bar (K12NET / WhatsApp mobile app helper) */
   (function initInAppHelper() {
@@ -2089,7 +2297,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       chromeBtn.href = 'intent://' + noProto + '#Intent;scheme=' + location.protocol.replace(':', '') + ';package=com.android.chrome;end';
       chromeBtn.style.display = '';
     }
-    if (isWebView || !HAS_MIC) bar.classList.add('on');
+    if (!COMPETITION_LOCKED && (isWebView || !HAS_MIC)) bar.classList.add('on');
     if (hideBtn) hideBtn.onclick = function () { bar.classList.remove('on'); };
     if (copyBtn) {
       copyBtn.onclick = function () {
@@ -2118,22 +2326,27 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   })();
 
   syncWelcomeForm();
+  var initClsQ = (location.search.match(/[?&](?:cls|class)=(3A|3B|4A|4B)\b/i) || [])[1];
+  if (initClsQ) modFilter = initClsQ.toUpperCase();
+  if ($('welcomeNote')) {
+    $('welcomeNote').innerHTML = '🔒 <b>Official Homework Competition is now closed!</b> You can still practise words &amp; speaking here <b>just for fun</b> to get ready for next week\'s live <b>Lantern Floor Class Competition</b>! 🏮';
+  }
+  if ($('startWarmBtn')) $('startWarmBtn').textContent = '📖 Start Free Practice (No Score Change)';
   if (IS_MOD) {
     if ($('inAppBar')) $('inAppBar').classList.remove('on');
     if ($('myOverallBanner')) $('myOverallBanner').style.display = 'none';
     if ($('boardPlayBtn')) $('boardPlayBtn').style.display = 'none';
     if ($('openStudyBtn')) $('openStudyBtn').style.display = 'none';
     if ($('modSheetBtn')) $('modSheetBtn').style.display = '';
-    if ($('hudName')) $('hudName').textContent = 'Teacher Moderator · All 4 Classes';
+    if ($('refreshBoardBtn')) $('refreshBoardBtn').style.display = '';
+    if ($('hudName')) $('hudName').textContent = 'Teacher Moderator · Final Standings';
     if ($('hudLvBadge')) $('hudLvBadge').textContent = 'MOD';
-    if ($('privateRankPill')) $('privateRankPill').textContent = '🛡️ Read-Only Monitor';
-    var clsQ = (location.search.match(/[?&]cls=(3A|3B|4A|4B)\b/i) || [])[1];
-    if (clsQ) modFilter = clsQ.toUpperCase();
+    if ($('privateRankPill')) $('privateRankPill').textContent = '🛡️ Official Final Board';
     goScreen('board');
-    setInterval(function () { if (IS_MOD) loadLeaderboard(); }, 30000);
   } else {
     if (st.firstName) lookupPupilProfile();
     setInputMode(inputMode);
+    goScreen('board');
   }
   window.__floorHw = {
     state: function () { return st; },
