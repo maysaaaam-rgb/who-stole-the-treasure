@@ -457,14 +457,17 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
         </div>
         <div class="hwxp-row">
           <div class="hwxp-pills" id="hwXpModePills">
-            <button type="button" class="hwxp-pill on" data-mode="tiers" title="#1 +150 · Top 3 +120 · Top 10 +90 · 100+ spoken +70 · Participated +40">🏆 Fair Tiers (150 · 120 · 90 · 70 · 40)</button>
-            <button type="button" class="hwxp-pill" data-mode="cap250" title="2 XP/spoken + 1 XP/tap, capped at 250 XP max">🛡️ Speaking XP (Max 250)</button>
-            <button type="button" class="hwxp-pill" data-mode="raw" title="Exact raw Training XP minus already paid">📐 Raw Training XP (Uncapped)</button>
+            <button type="button" class="hwxp-pill on" data-mode="tiers" title="Brings every pupil's total HW XP up to a fair finish line (#1=500, #2=420, #3=360, Top 10=300, 100+ words=200, Done=100) minus what they already got 2 days ago!">🏆 Fair Finish Line (500 · 420 · 360 · 300 · 200 · 100)</button>
+            <button type="button" class="hwxp-pill" data-mode="bonus" title="Simple extra trophy bonus on top of whatever they got 2 days ago (#1 +100, Top 3 +75, Top 10 +50, Others +25)">🎁 Final Bonus Only (+100 · +75 · +50 · +25)</button>
+            <button type="button" class="hwxp-pill" data-mode="raw" title="Full 2 XP per spoken word minus what they already got in Paid HW XP">📐 Full Remaining (Raw HW − Paid HW)</button>
           </div>
-          <label class="hwxp-guard" title="Subtract any manual Class Board XP given in the last 4 days (since Dec 11) so pupils you already rewarded 2 days ago are skipped automatically!">
-            <input type="checkbox" id="hwXpDeductRecentChk" checked>
-            <span>🛡️ Also subtract recent Board XP (since Dec 11)</span>
+          <label class="hwxp-guard" title="Leave OFF for normal homework grading (shows your regular class XP since Dec 11 for info only). Turn ON only if you paid homework XP using regular Class Board buttons instead of Homework!">
+            <input type="checkbox" id="hwXpDeductRecentChk">
+            <span>Also subtract Class Board XP (Dec 11+)</span>
           </label>
+        </div>
+        <div style="font:700 12.5px var(--sans);color:#5A4122;background:#F6ECDA;border:1.5px solid #DEC492;border-radius:10px;padding:6px 10px" id="hwXpExplain">
+          💡 <b>How this works:</b> <b>Paid HW XP</b> (green) = what they already got 2 days ago. <b>+XP to Award</b> (right box) = <b>ONLY what is left to give now!</b> (Pupils who got less 2 days ago, like Gülce or Kemal, automatically catch up!)
         </div>
       </div>
       <div class="hwxp-body">
@@ -850,9 +853,15 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
         }
       }
     } catch (e) {}
+    if ((!u || /head_demo\.webp/i.test(u)) && s && s.id) {
+      try {
+        var avc = JSON.parse(localStorage.getItem('eaa_floor_av_cache_v3') || '{}');
+        if (avc && avc.byId && avc.byId[s.id]) u = avc.byId[s.id];
+      } catch (eC) {}
+    }
     if ((!u || /head_demo\.webp/i.test(u)) && s) {
       var cand = s.avatarDataUrl || s.avatar || '';
-      if (typeof cand === 'string' && cand && (/^data:image\//i.test(cand) || /^(art\/|\.\.\/assets\/|assets\/)/i.test(cand)) && !/egg/i.test(cand)) {
+      if (typeof cand === 'string' && cand && (/^data:image\//i.test(cand) || /^(art\/|\.\.\/assets\/|assets\/)/i.test(cand)) && !/egg|monsters\//i.test(cand)) {
         if (/^assets\//i.test(cand)) cand = '../' + cand;
         u = cand;
       }
@@ -1567,7 +1576,22 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
 
     /* ---------------- Zero-Mistake Homework XP Review & Approval Modal ---------------- */
     var CO_CHAMPIONS = { 'student-3a-206': 1, 'student-3a-209': 1 };
-    var hwModalState = { entries: [], clsFilter: 'ALL', mode: 'tiers', deductRecent: true };
+    var hwModalState = { entries: [], clsFilter: 'ALL', mode: 'tiers', deductRecent: false };
+    var RECENT_CUTOFF_MS = Date.parse('2026-12-11T00:00:00Z');
+
+    function parseTxTimeMs(tx) {
+      var ts = tx && (tx.timestamp || tx.createdAt || tx.created_at || '');
+      if (ts) {
+        var m = Date.parse(String(ts));
+        if (!isNaN(m)) return m;
+      }
+      var dt = tx && tx.date ? String(tx.date) : '';
+      if (dt) {
+        var m2 = Date.parse(dt);
+        if (!isNaN(m2)) return m2;
+      }
+      return 0;
+    }
 
     function inspectStudentLedger(sid, localApplied) {
       var paidHw = 0, recentOther = 0, recentNotes = [], hasTxApi = !!(host && typeof host.getXPTransactions === 'function');
@@ -1579,12 +1603,13 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
             var amt = Number(tx.amount != null ? tx.amount : tx.points) || 0;
             if (amt <= 0) return;
             var rsn = String(tx.reason || '');
-            var dt = String(tx.date || tx.timestamp || tx.createdAt || '').slice(0, 10);
+            var ms = parseTxTimeMs(tx);
+            var dayLbl = ms ? new Date(ms).toISOString().slice(5, 10) : String(tx.date || '').slice(0, 10);
             if (/lantern floor|phone arena|homework/i.test(rsn)) {
               paidHw += amt;
-            } else if (dt >= '2026-12-11') {
+            } else if (ms >= RECENT_CUTOFF_MS) {
               recentOther += amt;
-              recentNotes.push('+' + amt + ' (' + (dt.slice(5) || 'recent') + (rsn ? ': ' + rsn.slice(0, 22) : '') + ')');
+              recentNotes.push('+' + amt + ' (' + (dayLbl || 'recent') + (rsn ? ': ' + rsn.slice(0, 22) : '') + ')');
             }
           });
         } catch (e) {}
@@ -1596,20 +1621,41 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
 
     function calcPresetTargetXp(entry, mode) {
       if (mode === 'raw') return entry.rawXp;
-      if (mode === 'cap250') return Math.min(250, entry.rawXp);
-      // 'tiers' (Recommended fair classroom championship tiers)
-      if (entry.schoolRank === 1) return 150;
-      if (entry.schoolRank <= 3) return 120;
-      if (entry.schoolRank <= 10) return 90;
-      if (entry.spoken >= 100) return 70;
-      return 40;
+      if (mode === 'bonus') {
+        if (entry.schoolRank === 1) return 100;
+        if (entry.schoolRank <= 3) return 75;
+        if (entry.schoolRank <= 10) return 50;
+        return 25;
+      }
+      // 'tiers' (Fair Finish Line — brings total HW XP to fair podium levels so pupils who got less 2 days ago catch up!)
+      if (entry.schoolRank === 1) return 500;
+      if (entry.schoolRank === 2) return 420;
+      if (entry.schoolRank === 3) return 360;
+      if (entry.schoolRank <= 10) return 300;
+      if (entry.spoken >= 100) return 200;
+      return 100;
     }
 
     function recomputeHwModalAmounts() {
+      var ex = $('hwXpExplain');
+      if (ex) {
+        if (hwModalState.mode === 'bonus') {
+          ex.innerHTML = '🎁 <b>Final Bonus Only:</b> Gives a fresh celebration bonus on top of whatever they got 2 days ago (<b>#1: +100 · #2–#3: +75 · Top 10: +50 · Others: +25</b>).';
+        } else if (hwModalState.mode === 'raw') {
+          ex.innerHTML = '📐 <b>Full Remaining Homework XP:</b> Gives <b>Raw HW XP − Paid HW XP</b> (every remaining spoken word × 2 XP).';
+        } else {
+          ex.innerHTML = '🏆 <b>Fair Finish Line (Recommended):</b> Brings every pupil\'s total Homework XP up to a fair finish line (<b>#1 = 500 · #2 = 420 · #3 = 360 · Top 10 = 300 · 100+ spoken = 200 · Others = 100</b>), subtracting ONLY their green <b>Paid HW XP</b> from 2 days ago!';
+        }
+      }
       hwModalState.entries.forEach(function (en) {
         var target = calcPresetTargetXp(en, hwModalState.mode);
-        var already = en.paidHw + (hwModalState.deductRecent ? en.recentOther : 0);
-        var suggest = Math.max(0, target - already);
+        var suggest;
+        if (hwModalState.mode === 'bonus') {
+          suggest = target;
+        } else {
+          var already = en.paidHw + (hwModalState.deductRecent ? en.recentOther : 0);
+          suggest = Math.max(0, target - already);
+        }
         en.targetXp = target;
         en.giveXp = suggest;
         en.checked = suggest > 0;
