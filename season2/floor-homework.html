@@ -330,12 +330,12 @@ body{
 .pod-crown{font:900 16.5px/1.15 var(--font);margin-bottom:7px;white-space:nowrap;color:#2b1d40}
 .pod-card.p1 .pod-crown{font-size:18px;color:#9a5b00}
 .pod-av{
-  width:108px;height:108px;border-radius:22px;margin:0 auto 8px;
+  width:116px;height:132px;border-radius:22px;margin:0 auto 8px;
   border:3.5px solid #fff;background:radial-gradient(circle at 50% 35%,#fffdf5 0%,#ffe9a8 100%);
   box-shadow:0 6px 14px rgba(43,29,64,.16);overflow:hidden;display:grid;place-items:center;padding:3px;
 }
 .pod-card.p1 .pod-av{
-  width:128px;height:128px;border-radius:26px;border:4px solid #ffd452;
+  width:136px;height:152px;border-radius:26px;border:4px solid #ffd452;
   background:radial-gradient(circle at 50% 35%,#ffffff 0%,#ffe184 100%);
 }
 .pod-av img{width:100%;height:100%;object-fit:contain;object-position:center;filter:drop-shadow(0 4px 6px rgba(43,29,64,.16))}
@@ -696,6 +696,8 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
         </div>
         <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
           <span class="locked-pill">🔒 Competition &amp; Practice Closed</span>
+          <button class="btn yellow sm" id="hwSyncClothesBtn" type="button" style="display:none">📤 Sync Real Clothes to Phones</button>
+          <a class="btn green sm" id="hwSafeXpBtn" href="floor.html?openXp=1" style="display:none;text-decoration:none">🛡️ Safe XP Award</a>
           <a class="btn blue sm" id="modSheetBtn" href="https://docs.google.com/spreadsheets/d/178ihqMKy3N2OcpJM5ESkwKrNCJvXu68VUZMxbTyKSnY/edit" target="_blank" rel="noopener" style="display:none;text-decoration:none">📊 Google Sheet</a>
           <button class="btn yellow sm" id="refreshBoardBtn" type="button" style="display:none">🔄 Refresh</button>
           <button class="btn green sm" id="boardPlayBtn" type="button" style="display:none">📖 Free Practice</button>
@@ -924,12 +926,13 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   }
 
   function paintHud() {
-    if (COMPETITION_LOCKED && !IS_MOD) {
+    if (COMPETITION_LOCKED) {
       if ($('hudAvImg')) $('hudAvImg').src = 'art/r_floor_trophy.webp';
-      if ($('hudName')) $('hudName').textContent = 'Lantern Floor · Final Champions';
+      if ($('hudName')) { $('hudName').textContent = 'Lantern Floor · Final Champions'; $('hudName').style.maxWidth = 'none'; }
       if ($('hudLvBadge')) $('hudLvBadge').textContent = '🏆';
       if ($('hudXpTxt')) $('hudXpTxt').textContent = '🏮 Ready for Next Week!';
       if ($('hudXpFill')) $('hudXpFill').style.width = '100%';
+      if ($('openStudyBtn')) $('openStudyBtn').style.display = 'none';
       return;
     }
     var hwXp = Number(st.trainingXp) || 0;
@@ -1866,11 +1869,25 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
   var COMPETITION_LOCKED = true;
   var OFFICIAL_CUTOFF_ISO = '2026-12-15T18:56:30.000Z';
   var CO_CHAMPION_IDS = { 'student-3a-206': true, 'student-3a-209': true };
-  var AV_CACHE_KEY = 'eaa_floor_av_cache_v2';
+  var AV_CACHE_KEY = 'eaa_floor_av_cache_v3';
   var modAllRows = [];
   var modFilter = 'ALL';
   var showAllModRows = false;
   var didFinaleConfetti = false;
+  var liveTeacherAv = { byId: {}, byExact: {}, byFirst: {} };
+
+  function isTeacherBrowser() {
+    if (IS_MOD) return true;
+    try {
+      if (sessionStorage.getItem('eaa_auth_unlocked') === 'true') return true;
+      if (localStorage.getItem('eaa_device_trust_v2') === 'trusted' && localStorage.getItem('eaa_explicit_locked_v2') !== '1') return true;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || '';
+        if (/^sb-.*-auth-token$/i.test(k) && localStorage.getItem(k)) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
 
   function normTr(s) {
     return String(s || '')
@@ -2107,10 +2124,13 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
       var sp = Math.max(0, Number(r.spokenCount) || 0);
       var wd = Math.max(0, Number(r.wordsStudied) || 0);
       var txp = Math.max(Number(r.trainingXp) || 0, calcFairXp(sp, wd));
-      var av = r.avatarDataUrl
+      var av = (sid && liveTeacherAv.byId[sid])
+        || liveTeacherAv.byExact[cls + '|' + normFull]
+        || liveTeacherAv.byFirst[cls + '|' + firstTok]
         || (sid && avatarMaps.byId[sid])
         || avatarMaps.byExact[cls + '|' + normFull]
         || avatarMaps.byFirst[cls + '|' + firstTok]
+        || r.avatarDataUrl
         || '';
 
       // Merge repeat submissions or short-prefix duplicate attempts in same class
@@ -2156,7 +2176,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
         cur.trainingXp = Math.max(cur.trainingXp, txp);
         cur.bestDuelScore = Math.max(cur.bestDuelScore, Number(r.duelScore != null ? r.duelScore : r.bestDuelScore) || 0);
         cur.bestStreak = Math.max(cur.bestStreak, Number(r.bestStreak) || 0);
-        if (!cur.avatarDataUrl && av) cur.avatarDataUrl = av;
+        if (av && (!cur.avatarDataUrl || (sid && (liveTeacherAv.byId[sid] || avatarMaps.byId[sid]) === av))) cur.avatarDataUrl = av;
         if (ts > cur.ts) cur.ts = ts;
       }
     });
@@ -2269,6 +2289,252 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
     sfx.tap();
     goScreen('welcome');
   };
+
+  /* ============================================================ Live Teacher Real-Clothes Composer & Auto-Phone Roster Sync */
+  var hwTeacherBootP = null;
+  function hwLoadScriptOnce(src) {
+    return new Promise(function (resolve) {
+      var ex = document.querySelector('script[data-eaa-hw="' + src + '"]');
+      if (ex) { resolve(true); return; }
+      var s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.setAttribute('data-eaa-hw', src);
+      s.onload = function () { resolve(true); };
+      s.onerror = function () { resolve(false); };
+      document.head.appendChild(s);
+    });
+  }
+  function hwAutoCropPortrait(src) {
+    return new Promise(function (resolve) {
+      if (!src) return resolve('');
+      var im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = function () {
+        try {
+          var w = im.naturalWidth || 128, h = im.naturalHeight || 128;
+          var tmp = document.createElement('canvas');
+          tmp.width = w; tmp.height = h;
+          var tc = tmp.getContext('2d');
+          tc.drawImage(im, 0, 0);
+          var sx = 0, sy = 0, sw = w, sh = h;
+          try {
+            var px = tc.getImageData(0, 0, w, h).data;
+            var minX = w, minY = h, maxX = 0, maxY = 0, hit = false;
+            for (var y = 0; y < h; y += 2) {
+              for (var x = 0; x < w; x += 2) {
+                if (px[(y * w + x) * 4 + 3] > 24) {
+                  if (x < minX) minX = x;
+                  if (x > maxX) maxX = x;
+                  if (y < minY) minY = y;
+                  if (y > maxY) maxY = y;
+                  hit = true;
+                }
+              }
+            }
+            if (hit && maxX > minX && maxY > minY) {
+              var pad = Math.round(Math.max(w, h) * 0.025);
+              sx = Math.max(0, minX - pad);
+              sy = Math.max(0, minY - pad);
+              sw = Math.min(w - sx, (maxX - minX) + pad * 2);
+              var fullSh = Math.min(h - sy, (maxY - minY) + pad * 2);
+              // 3/4 Hero Portrait framing on tall full-body avatars so face, hat, waving hands, jacket & waist fill the frame 1.45x bigger!
+              sh = (fullSh > sw * 1.32) ? Math.round(fullSh * 0.74) : fullSh;
+            }
+          } catch (eC) {}
+          var SZ = 160;
+          var cv = document.createElement('canvas');
+          cv.width = SZ; cv.height = SZ;
+          var cx = cv.getContext('2d');
+    var sc = Math.max(SZ / sw, SZ / sh);
+          if (sw * sc > SZ * 1.18) sc = Math.min(SZ / sw, SZ / sh);
+          var dw = sw * sc, dh = sh * sc;
+          cx.drawImage(im, sx, sy, sw, sh, (SZ - dw) / 2, 0, dw, dh);
+          var out = cv.toDataURL('image/webp', 0.78);
+          if (out.length >= 44000) out = cv.toDataURL('image/webp', 0.64);
+          resolve(out.length < 46000 ? out : '');
+        } catch (e) { resolve(''); }
+      };
+      im.onerror = function () { resolve(''); };
+      im.src = src;
+    });
+  }
+  function applyLiveTeacherAvatarsToBoard() {
+    if (!modAllRows || !modAllRows.length) return;
+    var updated = false;
+    modAllRows.forEach(function (r) {
+      if (!r) return;
+      var sid = String(r.studentId || '').trim();
+      var c = String(r.cls || '').toUpperCase();
+      var fn = normTr(r.firstName || '');
+      var ft = fn.split(/\s+/)[0] || '';
+      var fresh = (sid && liveTeacherAv.byId[sid]) || liveTeacherAv.byExact[c + '|' + fn] || liveTeacherAv.byFirst[c + '|' + ft] || '';
+      if (fresh && fresh !== r.avatarDataUrl) {
+        r.avatarDataUrl = fresh;
+        updated = true;
+      }
+    });
+    if (updated) renderModView();
+  }
+  function syncRealClothesFromTeacher(forcePushToSheet) {
+    var btn = $('hwSyncClothesBtn');
+    if (btn && forcePushToSheet) { btn.disabled = true; btn.textContent = '⏳ Syncing Real Clothes…'; }
+    window.EAA_AVATAR_BASE = '../assets/avatars/';
+    window.EAA_HIDE_MONSTERS = true;
+    var localStore = {};
+    try { localStore = JSON.parse(localStorage.getItem('eaa_master_school_v6') || '{}') || {}; } catch (e) {}
+    var cloudCls = null, cloudStu = null, hasActiveSbSession = false;
+
+    if (!hwTeacherBootP) {
+      hwTeacherBootP = hwLoadScriptOnce('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')
+        .then(function () { return hwLoadScriptOnce('../js/supabase-config.js?v=2.5'); })
+        .then(function () { return hwLoadScriptOnce('../js/supabase-client.js?v=20261209egress1'); })
+        .then(function () { return hwLoadScriptOnce('../js/pupil-ranks.js?v=20261206s2final'); })
+        .then(function () { return hwLoadScriptOnce('../js/monster-pets.js?v=20261124a'); })
+        .then(function () { return hwLoadScriptOnce('../js/monster-outfits.js?v=3'); })
+        .then(function () { return hwLoadScriptOnce('../js/pupil-avatars.js?v=20261208cb2'); });
+    }
+
+    return hwTeacherBootP.then(function () {
+      var AS = window.AdventureSupabase;
+      if (!AS || !AS.client || !AS.client.auth) return null;
+      return AS.client.auth.getSession().then(function (sr) {
+        if (!sr || !sr.data || !sr.data.session) return null;
+        hasActiveSbSession = true;
+        return Promise.all([
+          typeof AS.getClasses === 'function' ? AS.getClasses().catch(function () { return null; }) : Promise.resolve(null),
+          typeof AS.getStudents === 'function' ? AS.getStudents().catch(function () { return null; }) : Promise.resolve(null)
+        ]).then(function (pair) {
+          if (Array.isArray(pair[0]) && pair[0].length) cloudCls = pair[0];
+          if (Array.isArray(pair[1]) && pair[1].length) cloudStu = pair[1];
+        });
+      }).catch(function () {});
+    }).then(function () {
+      var clsArr = cloudCls || (Array.isArray(localStore.classes) ? localStore.classes : []);
+      var stuArr = cloudStu || (Array.isArray(localStore.students) ? localStore.students : []);
+      if (!stuArr.length) return null;
+      if (!window.schoolStore) {
+        window.schoolStore = {
+          state: { classes: clsArr, students: stuArr, monsterProfiles: localStore.monsterProfiles || {} },
+          getClasses: function () { return clsArr; },
+          getActiveClass: function () { return clsArr[0] || null; },
+          getStudentsByClass: function (cid) { return stuArr.filter(function (s) { return s && (s.classId === cid || s.class_id === cid); }); },
+          getStudent: function (sid) { for (var i = 0; i < stuArr.length; i++) { if (stuArr[i] && stuArr[i].id === sid) return stuArr[i]; } return null; },
+          getMonsterProfile: function (sid) {
+            var st = this.getStudent(sid);
+            if (st && st.monsterProfile) return st.monsterProfile;
+            var mp = localStore.monsterProfiles;
+            if (Array.isArray(mp)) { for (var i = 0; i < mp.length; i++) { if (mp[i] && (mp[i].studentId === sid || mp[i].id === sid)) return mp[i]; } }
+            else if (mp && mp[sid]) return mp[sid];
+            return (st && st.monster_customization) || null;
+          },
+          calculateMonsterState: function () { return { level: 10, currentLevel: 10, highestUnlockedLevel: 10 }; }
+        };
+      }
+      var PA = window.PupilAvatars;
+      if (!PA || typeof PA.load !== 'function') return null;
+      return Promise.resolve(PA.load()).catch(function () {}).then(function () {
+        var realClasses = clsArr.filter(function (c) {
+          if (!c || c.archived || c.grade === 'System' || c.grade === 'Sync') return false;
+          return /([34][ab])/i.test(String(c.id || '') + ' ' + String(c.name || ''));
+        });
+        var rostersByCode = {};
+        var sigParts = [];
+        var realHeadCount = 0;
+        var seq = Promise.resolve();
+        realClasses.forEach(function (cObj) {
+          var m = /([34][ab])/i.exec(String(cObj.id || '') + ' ' + String(cObj.name || ''));
+          var ccode = m ? m[1].toUpperCase() : '';
+          if (!ccode) return;
+          var cKids = stuArr.filter(function (s) { return s && !s.archived && (s.classId === cObj.id || s.class_id === cObj.id); });
+          seq = seq.then(function () {
+            return Promise.all(cKids.map(function (s) {
+              var fnRaw = String(s.firstName || s.name || 'Pupil').trim();
+              var lRaw = String(s.lastName || '').trim();
+              var first = fnRaw.split(/\s+/)[0] || 'Pupil';
+              var lastInit = lRaw ? lRaw.slice(0, 1).toUpperCase() : (fnRaw.split(/\s+/).length > 1 ? fnRaw.split(/\s+/).pop().slice(0, 1).toUpperCase() : '');
+              var disp = lastInit ? (first + ' ' + lastInit + '.') : first;
+              var look = (typeof PA.lookOf === 'function') ? PA.lookOf(s.id) : {};
+              var mp = window.schoolStore.getMonsterProfile(s.id);
+              sigParts.push(s.id + ':' + JSON.stringify((look && look.wear) || {}) + ':' + JSON.stringify((mp && mp.equipped) || {}));
+              if (typeof PA.hasHead === 'function' && PA.hasHead(s.id)) realHeadCount++;
+              var rawP = (typeof PA.previewLook === 'function')
+                ? PA.previewLook(s.id, { emotion: 'smile' }).catch(function () { return ''; })
+                : Promise.resolve('');
+              return rawP.then(hwAutoCropPortrait).then(function (thumb) {
+                if (thumb) {
+                  liveTeacherAv.byId[s.id] = thumb;
+                  var fullN = normTr(disp);
+                  var firstN = normTr(first);
+                  if (fullN) liveTeacherAv.byExact[ccode + '|' + fullN] = thumb;
+                  if (firstN) liveTeacherAv.byFirst[ccode + '|' + firstN] = thumb;
+                }
+                var rxp = Number(s.totalXP || s.xp || 0) || 0;
+                return { cls: ccode, studentId: s.id, firstName: first, lastInitial: lastInit, xp: rxp, level: Math.max(1, Math.floor(rxp / 100) + 1), avatarDataUrl: thumb };
+              });
+            })).then(function (rList) {
+              rostersByCode[ccode] = rList;
+              applyLiveTeacherAvatarsToBoard();
+            });
+          });
+        });
+        return seq.then(function () {
+          var curCache = loadAvCache();
+          saveAvCache({
+            byId: Object.assign({}, curCache.byId || {}, liveTeacherAv.byId),
+            byExact: Object.assign({}, curCache.byExact || {}, liveTeacherAv.byExact),
+            byFirst: Object.assign({}, curCache.byFirst || {}, liveTeacherAv.byFirst)
+          });
+          applyLiveTeacherAvatarsToBoard();
+
+          // Auto-push updated real clothes to Google Sheet Roster whenever signed in & clothes changed (or button clicked)!
+          var sig = sigParts.sort().join('|');
+          var sigHash = 0;
+          for (var hi = 0; hi < sig.length; hi++) sigHash = ((sigHash << 5) - sigHash + sig.charCodeAt(hi)) | 0;
+          var sigStr = 'v3_' + realHeadCount + '_' + sigHash;
+          var lastSig = '';
+          try { lastSig = localStorage.getItem('eaa_floor_pushed_sig_v3') || ''; } catch (e) {}
+          var cfg = window.FLOOR_SHEET_CONFIG || {};
+          var shouldPush = cfg.webAppUrl && (forcePushToSheet || (hasActiveSbSession && realHeadCount >= 8 && sigStr !== lastSig));
+          if (!shouldPush) {
+            if (btn && forcePushToSheet) { btn.disabled = false; btn.textContent = '✅ Clothes Up to Date'; }
+            return;
+          }
+          var codes = Object.keys(rostersByCode);
+          var pSeq = Promise.resolve();
+          codes.forEach(function (cc) {
+            pSeq = pSeq.then(function () {
+              if (btn && forcePushToSheet) btn.textContent = '⏳ Pushing ' + cc + '…';
+              return fetch(cfg.webAppUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'sync_roster', token: cfg.token || 'eaa-floor-s2-2026', cls: cc, roster: rostersByCode[cc] })
+              }).then(function (r) { return r.json(); }).catch(function () { return null; });
+            });
+          });
+          return pSeq.then(function () {
+            try { localStorage.setItem('eaa_floor_pushed_sig_v3', sigStr); } catch (e) {}
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = forcePushToSheet ? '✅ Synced All 4 Classes!' : '📤 Sync Real Clothes to Phones';
+            }
+          });
+        });
+      });
+    }).catch(function () {
+      if (btn) { btn.disabled = false; btn.textContent = '📤 Sync Real Clothes to Phones'; }
+    });
+  }
+
+  if (isTeacherBrowser()) {
+    if ($('hwSyncClothesBtn')) {
+      $('hwSyncClothesBtn').style.display = '';
+      $('hwSyncClothesBtn').onclick = function () { sfx.tap(); syncRealClothesFromTeacher(true); };
+    }
+    if ($('hwSafeXpBtn')) $('hwSafeXpBtn').style.display = '';
+    if ($('modSheetBtn')) $('modSheetBtn').style.display = '';
+    setTimeout(function () { syncRealClothesFromTeacher(false); }, 180);
+  }
 
   /* ============================================================ Official Submissions Closed (Practice Still Open Just for Fun!) */
   function submitToGoogleSheet() {

@@ -10,8 +10,19 @@
   const clips = (window.VAS_CLIPS || []).map((c) => Object.assign({}, c));
   let cast = (window.VAS_DEFAULT_CAST || []).map((c) => Object.assign({}, c));
 
-  // Optional link to Teacher Platform schoolStore (when launched from platform)
+  // Optional link to Teacher Platform schoolStore (live parent/opener OR standalone localStorage + XP Inbox Bridge!)
   let hostStore = null;
+  function isVasTeacherSession() {
+    try {
+      if (sessionStorage.getItem('eaa_auth_unlocked') === 'true') return true;
+      if (localStorage.getItem('eaa_device_trust_v2') === 'trusted' && localStorage.getItem('eaa_explicit_locked_v2') !== '1') return true;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || '';
+        if (/^sb-.*-auth-token$/i.test(k) && localStorage.getItem(k)) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
   try {
     const wins = [window.parent, window.opener, window.top];
     for (const w of wins) {
@@ -21,6 +32,56 @@
       }
     }
   } catch (e) {}
+  if (!hostStore) {
+    try {
+      const raw = localStorage.getItem('eaa_master_school_v6');
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && Array.isArray(parsed.classes) && Array.isArray(parsed.students) && parsed.students.length) {
+        hostStore = {
+          getClasses() {
+            const d = JSON.parse(localStorage.getItem('eaa_master_school_v6') || '{}');
+            return Array.isArray(d.classes) ? d.classes : parsed.classes;
+          },
+          getActiveClass() {
+            const clsList = this.getClasses().filter((c) => c && !c.archived && c.grade !== 'System' && c.grade !== 'Sync');
+            const actId = localStorage.getItem('adventure_active_class') || parsed.activeClassId || '';
+            return clsList.find((c) => c.id === actId) || clsList[0] || null;
+          },
+          getStudentsByClass(cid) {
+            const d = JSON.parse(localStorage.getItem('eaa_master_school_v6') || '{}');
+            const sArr = Array.isArray(d.students) ? d.students : parsed.students;
+            return sArr.filter((s) => s && !s.archived && (s.classId === cid || s.class_id === cid));
+          },
+          giveXP(studentId, amount, reason, source, opts) {
+            const amt = Math.round(Number(amount) || 0);
+            if (!studentId || amt <= 0) return { success: false };
+            const id = (opts && opts.id) || ('gxp_vas_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) + '_' + studentId);
+            const inbox = JSON.parse(localStorage.getItem('eaa_games_points_inbox') || '[]') || [];
+            inbox.push({
+              id,
+              studentId,
+              classId: (opts && opts.classId) || '',
+              amount: amt,
+              reason: reason || 'Voice Actor Showdown',
+              gameTitle: 'Voice Actor Showdown',
+              gameId: 'voice-actor-showdown',
+              icon: (opts && opts.icon) || '🎬',
+              ts: Date.now()
+            });
+            localStorage.setItem('eaa_games_points_inbox', JSON.stringify(inbox));
+            if (typeof BroadcastChannel === 'function') {
+              try {
+                const bc = new BroadcastChannel('eaa_games_xp');
+                bc.postMessage({ type: 'drain' });
+                bc.close();
+              } catch (eBc) {}
+            }
+            return { success: true, queued: true };
+          }
+        };
+      }
+    } catch (e) {}
+  }
 
   // =========================================================================
   // STATE
@@ -213,6 +274,19 @@
     return `${m}:${r < 10 ? '0' : ''}${r}`;
   }
   function avatarOf(actor, cheering) {
+    if (actor && actor.studentId && !actor.manualAvatar) {
+      try {
+        const wins = [window, window.parent, window.opener, window.top];
+        for (const w of wins) {
+          if (w && w.PupilAvatars && typeof w.PupilAvatars.pictureFor === 'function') {
+            const pic = w.PupilAvatars.pictureFor(actor.studentId);
+            if (pic && !/head_demo\.webp/i.test(pic)) return pic;
+          }
+        }
+        const cached = JSON.parse(localStorage.getItem('eaa_floor_av_cache_v3') || '{}');
+        if (cached && cached.byId && cached.byId[actor.studentId]) return cached.byId[actor.studentId];
+      } catch (e) {}
+    }
     const av = AVATARS[(actor.avatarIdx || 0) % AVATARS.length] || AVATARS[0];
     return cheering ? av.cheerImg : av.readyImg;
   }
@@ -1088,6 +1162,7 @@
     if (cycBtn) {
       const i = +cycBtn.dataset.cycle;
       cast[i].avatarIdx = ((cast[i].avatarIdx || 0) + 1) % AVATARS.length;
+      cast[i].manualAvatar = true;
       SFX.click();
       renderLobby();
     }
