@@ -1,5 +1,5 @@
 /* Adventure Island home — calm smooth coastal look (bright park look, docs/STYLE_GUIDE.md) */
-.h3-clouds { position: fixed; inset: 0; pointer-events: none;
+.h3-clouds { position: fixed; inset: 0; pointer-events: none; z-index: 1;
   background:
     radial-gradient(ellipse 150px 90px at 3% 6%, #fff 60%, transparent 62%),
     radial-gradient(ellipse 120px 70px at 12% 2%, #fff 60%, transparent 62%),
@@ -57,7 +57,7 @@
 .h3-q:active i { transform: translateY(4px); border-bottom-width: 1px; }
 @media (max-width: 1100px) { .h3-teams { top: 74px; right: 16px; } .h3-goal { top: 16px; } .h3-team { font-size: .9rem; } .h3-team img { width: 30px; height: 30px; } .h3-zoom-bar { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); } }
 @media (max-width: 760px) { .h3-teams { top: 120px; } .h3-isl-switch { display: none; } .h3-q i { width: 44px; height: 44px; font-size: 1.28rem; } .h3-q { font-size: .74rem; } .h3-quick { gap: 9px; padding: 7px 14px 5px; justify-content: flex-start; } .h3-zoom-bar { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); } }
-.h3-cloudcv { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; pointer-events: none; animation: h3drift 14s ease-in-out infinite alternate; }
+.h3-cloudcv { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; pointer-events: none; z-index: 1; animation: h3drift 14s ease-in-out infinite alternate; }
 @keyframes h3drift { from { transform: translateX(-6px); } to { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .h3-cloudcv { animation: none; } }
 
@@ -1403,12 +1403,14 @@ body.h3-high-contrast .h3-wb-stage {
   display: none !important;
 }
 
-/* Remove ALL cartoon white corner cloud overlays (.h3-cloud-wrap, .h3-cloud-corner, .h3-clouds, .h3-cloudcv) so top-left & top-right chips are 100% uncovered */
+/* Keep clouds strictly behind all HUD controls and uncovered top-left/top-right chips */
 .h3-cloud-wrap,
 .h3-cloud-corner,
 .h3-clouds,
 .h3-cloudcv {
   display: none !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
 }
 
 /* Hide the ✕ close/back button when docked inside the platform home */
@@ -1565,9 +1567,107 @@ html.eaa-docked .h3-access-bar {
   }
 }
 
-/* Show the fps counter ONCE only (top-right inside .topbtns; hide duplicate bottom-left float pill) */
-.k3-qbtn-float {
+/* Hide dev Auto FPS counter unless ?debug=1 is explicitly in the URL */
+.k3-qbtn,
+.k3-qbtn-float,
+.topbtns .k3-qbtn {
   display: none !important;
+}
+html.h3-debug .topbtns .k3-qbtn,
+html.h3-debug .k3-qbtn-float {
+  display: inline-flex !important;
+}
+
+/* Interactive Warm-Parchment Landmark Signposts (bottom-left safe zone above Dock) */
+.h3-signposts {
+  position: fixed;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 42;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 230px);
+  pointer-events: none;
+}
+html.eaa-docked .h3-signposts {
+  bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+}
+.h3-signpost-btn {
+  pointer-events: auto;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFF8E8 0%, #F3E2C0 100%);
+  border: 2px solid #C99A3B;
+  border-bottom: 4px solid #9B7122;
+  color: #3B2A1A;
+  font-family: 'Georgia', 'Palatino Linotype', serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(59, 42, 26, 0.20);
+  transition: transform 0.14s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.h3-signpost-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, #FFFDF7 0%, #FCE9C4 100%);
+}
+.h3-signpost-btn:active {
+  transform: translateY(3px);
+  border-bottom-width: 1px;
+}
+.h3-signpost-btn:focus-visible {
+  outline: 3px solid #0F6E6E;
+  outline-offset: 2px;
+}
+.h3-signpost-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: #0F6E6E;
+}
+.h3-signpost-arrow {
+  color: #8A5A1E;
+  font-weight: 900;
+}
+.h3-signpost-dest {
+  color: #0F5257;
+  font-weight: 900;
+}
+@media (max-width: 980px) {
+  .h3-signposts { gap: 6px; max-width: calc(100vw - 200px); }
+  .h3-signpost-btn { padding: 5px 10px; font-size: 0.76rem; min-height: 36px; }
+}
+@media (max-width: 680px) {
+  .h3-signposts,
+  html.eaa-docked .h3-signposts {
+    left: 8px;
+    right: 8px;
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 16px);
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+  .h3-signpost-btn { flex: 0 0 auto; font-size: 0.72rem; padding: 4px 9px; min-height: 32px; gap: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h3-signpost-btn,
+  .h3-zbtn,
+  .h3-cam-btn,
+  .h3-gear-btn {
+    transition: none !important;
+  }
 }
 
 /* Platform Dock Rule: hide legacy island bottom menus when docked, but KEEP .h3-zoom-bar and .h3-p3-ctx-bar above the Dock! */
@@ -1583,6 +1683,7 @@ html.eaa-docked .h3-shape-bar {
    hide the island's top bars too so they never bleed through behind #eaa-top */
 html.eaa-under-sheet .h3-cls-bar,
 html.eaa-under-sheet .h3-access-bar,
+html.eaa-under-sheet .h3-signposts,
 html.eaa-under-sheet .topbtns {
   visibility: hidden !important;
 }

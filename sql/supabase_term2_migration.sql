@@ -18,11 +18,12 @@ ALTER TABLE students
 
 CREATE INDEX IF NOT EXISTS idx_students_grade ON students(grade);
 
--- 2. Clear RLS permission blocks for client-side syncing across devices
-ALTER TABLE students ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Allow anon full access" ON students;
-CREATE POLICY "Allow anon full access" 
-ON students FOR ALL 
-TO anon 
-USING (true) 
-WITH CHECK (true);
+-- 2. Enforce authenticated teacher-only RLS (schema-reference SQL for Supabase SQL Editor)
+ALTER TABLE public.students ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow anon full access" ON public.students;
+DROP POLICY IF EXISTS "Teacher access to students" ON public.students;
+CREATE POLICY "Teacher access to students"
+ON public.students FOR ALL
+TO authenticated
+USING (public.is_teacher())
+WITH CHECK (public.is_teacher());

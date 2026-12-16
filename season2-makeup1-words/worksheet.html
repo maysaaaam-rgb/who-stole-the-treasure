@@ -25,6 +25,9 @@
     .scram-row { border: 1.5px solid #DCC596; border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; background: #FFFDF8; }
     .chips { font-weight: 800; font-size: 11.5pt; color: #0F5257; margin-bottom: 6px; }
     .exit-box { background: #EEFBFB; border: 2px solid #1F8A8A; border-radius: 14px; padding: 10px 14px; margin-top: 10px; }
+    .support-box { margin-top: 12px; border: 2px dashed #C99A3B; border-radius: 12px; padding: 8px 12px; background: #FFFDF8; }
+    .support-box summary { font-weight: 900; font-size: 10.5pt; color: #8A5A1E; cursor: pointer; }
+    .support-box .bank { margin: 8px 0 0; }
     @media print { .toolbar { display: none; } body { background: #fff; } .page { margin: 0; border: 0; padding: 0; max-width: none; } }
   </style>
 </head>
@@ -85,7 +88,6 @@
           <div class="name-box">Name: ____________________<br><br>Class: _______ &nbsp; Date: _______</div>
         </div>
         <h2>Part A · Look at the Picture, Fill Missing Vowels &amp; Write the Full Word</h2>
-        <div class="bank">${d.bank}</div>
         <div class="pic-grid">
           ${d.cards.map((c) => `
             <div class="pic-card">
@@ -104,6 +106,10 @@
           <div class="wline"></div>
           <div style="font-size:9.5pt;font-weight:800;color:#0F5257;margin-top:6px">[ ] Capital letter &nbsp;&nbsp; [ ] Finger spaces &nbsp;&nbsp; [ ] Full stop ( . ) &nbsp;&nbsp; — Earn +10 Writing XP!</div>
         </div>
+        <details class="support-box">
+          <summary>★ Explorer Support Box (Fold Under Before Starting · Tap to Open Word Bank)</summary>
+          <div class="bank">${d.bank}</div>
+        </details>
       `;
     }
     const q = new URLSearchParams(location.search).get('grade');

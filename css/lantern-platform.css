@@ -43,8 +43,8 @@ html:not(#_b) body .app-header button, html:not(#_b) body .app-header .role-pill
 }
 html:not(#_b) body .app-header button:active { transform: translateY(3px); border-bottom-width: 1px !important; }
 html:not(#_b) body .app-header #cm-classes button, html:not(#_b) body .app-header .cm-classes button { background: #E3F1EE !important; }
-html:not(#_b) body .app-header #cm-classes button.on, html:not(#_b) body .app-header #cm-classes button.is-on, html:not(#_b) body .app-header #cm-classes button[aria-pressed="true"], html:not(#_b) body .app-header #cm-classes button.active { background: var(--bp-lilac) !important; color: #fff !important; border-bottom-color: #0F5257 !important; }
-html:not(#_b) body .app-header .cm-toggle { background: var(--bp-yellow) !important; color: #3B2A1A !important; border-bottom-color: #8A5A1E !important; }
+html:not(#_b) body .app-header #cm-classes button.on, html:not(#_b) body .app-header #cm-classes button.is-on, html:not(#_b) body .app-header #cm-classes button[aria-pressed="true"], html:not(#_b) body .app-header #cm-classes button.active { background: #0F6E6E !important; color: #fff !important; border-bottom-color: #094545 !important; }
+html:not(#_b) body .app-header .cm-toggle { background: var(--bp-yellow) !important; color: #2B1D12 !important; border-bottom-color: #8A5A1E !important; }
 
 /* left menu (rail) */
 html:not(#_b) body .app-sidebar, html:not(#_b) body .app-sidebar { background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
@@ -70,7 +70,7 @@ html:not(#_b) body .cb-hd small { color: var(--bp-muted) !important; }
 html:not(#_b) body .cb-hd button, html:not(#_b) body .cb-hd select, html:not(#_b) body .cb-today a, html:not(#_b) body .cb-today button, html:not(#_b) body .cb-hd .cb-sw button {
   background: #FFF8E8 !important; color: var(--bp-ink) !important; border: 2px solid var(--bp-line) !important; border-bottom: 5px solid #C99A3B !important; border-radius: 16px !important; font-weight: 700 !important; backdrop-filter: none !important;
 }
-html:not(#_b) body .cb-hd button.on, html:not(#_b) body .cb-hd button.p, html:not(#_b) body .cb-hd .cb-sw button.on { background: var(--bp-yellow) !important; border-bottom-color: #8A5A1E !important; color: #3B2A1A !important; }
+html:not(#_b) body .cb-hd button.on, html:not(#_b) body .cb-hd button.p, html:not(#_b) body .cb-hd .cb-sw button.on { background: var(--bp-yellow) !important; border-bottom-color: #8A5A1E !important; color: #2B1D12 !important; }
 html:not(#_b) body .cb-today a { background: #e9fbf2 !important; border-color: #9fe3c4 !important; border-bottom-color: #2fc58a !important; }
 html:not(#_b) body .cb-hd .cb-tm div { background: #F3E2C0 !important; color: var(--bp-ink) !important; border: 2px solid var(--bp-line) !important; border-bottom: 4px solid #C99A3B !important; border-radius: 16px !important; }
 html:not(#_b) body .cb-hd .cb-tm div *, html:not(#_b) body .cb-hd .cb-tm b, html:not(#_b) body .cb-hd .cb-tm span, html:not(#_b) body .cb-hd .cb-tm small { color: var(--bp-ink) !important; }
@@ -81,7 +81,7 @@ html:not(#_b) body .cb-goal.won { background: linear-gradient(90deg, #fff0b8, #f
 /* pupil tiles: name chip and +10 button */
 html:not(#_b) body .cb-st b.n { background: rgba(255, 255, 255, .96) !important; color: var(--bp-ink) !important; border: 2px solid var(--bp-line); border-bottom: 4px solid #C99A3B; border-radius: 99px; padding: 4px 14px; text-shadow: none !important; }
 html:not(#_b) body .cb-st.plated b.n { background: #FFF8E8 !important; }
-html:not(#_b) body .cb-add button, html:not(#_b) body .cb-st.plated .cb-add button { background: var(--bp-green) !important; color: #fff !important; border: 0 !important; border-bottom: 5px solid #1d8f66 !important; border-radius: 99px !important; font-weight: 800 !important; }
+html:not(#_b) body .cb-add button, html:not(#_b) body .cb-st.plated .cb-add button { background: var(--bp-green) !important; color: #2B1D12 !important; border: 0 !important; border-bottom: 5px solid #1d8f66 !important; border-radius: 99px !important; font-weight: 800 !important; }
 html:not(#_b) body .cb-add button:hover, html:not(#_b) body .cb-st.plated .cb-add button:hover { background: #26b07a !important; }
 html:not(#_b) body .cb-st.pick { background: rgba(244,184,96, .35) !important; border-color: var(--bp-yellow) !important; }
 
@@ -93,7 +93,7 @@ html:not(#_b) body .cb-dock button, html:not(#_b) body .cb-dock button {
   background: #F3E2C0 !important; color: var(--bp-ink) !important; border: 2px solid var(--bp-line) !important; border-bottom: 5px solid #C99A3B !important; font-weight: 700 !important;
 }
 html:not(#_b) body .cb-dock button:hover { background: #ffeccb !important; }
-html:not(#_b) body .cb-dock button.p, html:not(#_b) body .cb-dock button.p { background: var(--bp-green) !important; color: #fff !important; border-bottom-color: #1d8f66 !important; }
+html:not(#_b) body .cb-dock button.p, html:not(#_b) body .cb-dock button.p { background: var(--bp-green) !important; color: #2B1D12 !important; border-bottom-color: #1d8f66 !important; }
 html:not(#_b) body .cb-dock .sep { background: var(--bp-line) !important; }
 html:not(#_b) body .cb-dock .cb-more-menu, html:not(#_b) body .cb-more-menu { background: #FFF8E8 !important; border: 3px solid #DCC596 !important; box-shadow: 0 14px 28px -12px rgba(59,42,26, .45) !important; }
 html:not(#_b) body .cb-dock .cb-more-menu button { background: #F3E2C0 !important; color: var(--bp-ink) !important; border-bottom: 4px solid #C99A3B !important; }
@@ -231,45 +231,45 @@ html:not(#_b) body .thematic-companion-card .thematic-quote { color: var(--bp-in
 html:not(#_b) body .thematic-companion-card .thematic-char-role { color: var(--bp-ink) !important; }
 html:not(#_b) body ::selection { color: var(--bp-ink) !important; }
 @media (max-width: 768px) { html:not(#_b) body .eaa-mobile-drawer-scrim { background: rgba(59,42,26, 0.42) !important; } }
-@media (max-width: 768px) { html:not(#_b) body .eaa-mobile-tabbar { border-top: 2px solid #dcecff !important; box-shadow: 0 -8px 22px rgba(59,42,26,.14) !important; } }
+@media (max-width: 768px) { html:not(#_b) body .eaa-mobile-tabbar { border-top: 2px solid #E4D6BA !important; box-shadow: 0 -8px 22px rgba(59,42,26,.14) !important; } }
 @media (max-width: 768px) { html:not(#_b) body .eaa-mob-tab { color: var(--bp-muted) !important; } }
-@media (max-width: 768px) { html:not(#_b) body .eaa-mob-tab.is-active { background: #E3F1EE !important; border-color: #C99A3B !important; border-bottom-color: #4f9dff !important; color: var(--bp-ink) !important; } }
-@media (max-width: 768px) { html:not(#_b) body .eaa-mob-tab[data-mob-tab="games"] { background: linear-gradient(180deg, #ff76b0, #ff5fa2) !important; color: #ffffff !important; border-color: #ffd0e5 !important; border-bottom: 4px solid #c93d7d !important; box-shadow: 0 4px 10px rgba(255,95,162,.28) !important; } }
+@media (max-width: 768px) { html:not(#_b) body .eaa-mob-tab.is-active { background: #E3F1EE !important; border-color: #C99A3B !important; border-bottom-color: #0F6E6E !important; color: var(--bp-ink) !important; } }
+@media (max-width: 768px) { html:not(#_b) body .eaa-mob-tab[data-mob-tab="games"] { background: linear-gradient(180deg, #D9387C, #C42469) !important; color: #ffffff !important; border-color: #F4B860 !important; border-bottom: 4px solid #8F154A !important; box-shadow: 0 4px 10px rgba(196,36,105,.28) !important; } }
 @media (max-width: 768px) { html:not(#_b) body .eaa-mob-tab[data-mob-tab="games"] * { color: #ffffff !important; } }
 
 /* ===== Avatar Studio / Shop / Podium (classroom-store.js, class-rewards.js) ===== */
-html:not(#_b) body .cs-studio-top, html:not(#_b) body .cs-studio, html:not(#_b) body .cs-avwrap, html:not(#_b) body .cs-shelf-top, html:not(#_b) body .cr-hd, html:not(#_b) body .cr-fund, html:not(#_b) body .cr-legend { background: #FFF8E8 !important; border: 3px solid #DCC596 !important; color: var(--bp-ink) !important; box-shadow: 0 10px 22px -14px rgba(59,42,26,.35) !important; }
-html:not(#_b) body .cs-item, html:not(#_b) body .cs-avcard, html:not(#_b) body .cs-prize-card, html:not(#_b) body .cs-try-card, html:not(#_b) body .cs-glass-card, html:not(#_b) body .cs-info, html:not(#_b) body .cr-card, html:not(#_b) body .cr-pod, html:not(#_b) body .cs-wearing-box { background: #FFF8E8 !important; border: 3px solid #DCC596 !important; border-bottom: 6px solid #b5d8fb !important; color: var(--bp-ink) !important; }
-html:not(#_b) body .cs-ped { background: radial-gradient(ellipse, rgba(79,157,255,.32) 0%, transparent 72%) !important; border: 0 !important; }
-html:not(#_b) body .cs-pbtn, html:not(#_b) body .cs-pose-btn, html:not(#_b) body .cs-avchip, html:not(#_b) body .cs-wchip, html:not(#_b) body .cs-sw, html:not(#_b) body .cs-mode-btn, html:not(#_b) body .cs-3d-btn, html:not(#_b) body .cs-3d-mini, html:not(#_b) body .cs-coin-pill, html:not(#_b) body .cs-lvl-pill, html:not(#_b) body .cr-pill, html:not(#_b) body .cs-dark-inp { background: #F3E2C0 !important; border: 2px solid #DCC596 !important; border-bottom: 4px solid #C99A3B !important; color: var(--bp-ink) !important; }
+html:not(#_b) body .cs-studio-top, html:not(#_b) body .cs-studio, html:not(#_b) body .cs-avwrap, html:not(#_b) body .cs-shelf-top, html:not(#_b) body .cr-hd, html:not(#_b) body .cr-fund, html:not(#_b) body .cr-legend { background: #FFF8E8 !important; border: 3px solid #E4D6BA !important; color: var(--bp-ink) !important; box-shadow: 0 10px 22px -14px rgba(59,42,26,.35) !important; }
+html:not(#_b) body .cs-item, html:not(#_b) body .cs-avcard, html:not(#_b) body .cs-prize-card, html:not(#_b) body .cs-try-card, html:not(#_b) body .cs-glass-card, html:not(#_b) body .cs-info, html:not(#_b) body .cr-card, html:not(#_b) body .cr-pod, html:not(#_b) body .cs-wearing-box { background: #FFF8E8 !important; border: 3px solid #E4D6BA !important; border-bottom: 6px solid #C99A3B !important; color: var(--bp-ink) !important; }
+html:not(#_b) body .cs-ped { background: radial-gradient(ellipse, rgba(201,154,59,.24) 0%, transparent 72%) !important; border: 0 !important; }
+html:not(#_b) body .cs-pbtn, html:not(#_b) body .cs-pose-btn, html:not(#_b) body .cs-avchip, html:not(#_b) body .cs-wchip, html:not(#_b) body .cs-sw, html:not(#_b) body .cs-mode-btn, html:not(#_b) body .cs-3d-btn, html:not(#_b) body .cs-3d-mini, html:not(#_b) body .cs-coin-pill, html:not(#_b) body .cs-lvl-pill, html:not(#_b) body .cr-pill, html:not(#_b) body .cs-dark-inp { background: #F3E2C0 !important; border: 2px solid #E4D6BA !important; border-bottom: 4px solid #C99A3B !important; color: var(--bp-ink) !important; }
 html:not(#_b) body .cs-swatch { border: 3px solid #ffffff !important; border-bottom: 5px solid rgba(59,42,26,.28) !important; box-shadow: 0 3px 10px rgba(59,42,26,.16) !important; }
 html:not(#_b) body .cs-swatch.on { border-color: #F4B860 !important; box-shadow: 0 0 0 3px #F4B860 !important; transform: scale(1.08); }
-html:not(#_b) body .cs-swtray { background: #F3E2C0 !important; border: 2px solid #DCC596 !important; }
-html:not(#_b) body .cs-pbtn.on, html:not(#_b) body .cs-pbtn.active, html:not(#_b) body .cs-pose-btn.on, html:not(#_b) body .cs-mode-btn.on, html:not(#_b) body .cs-avchip.on { background: #4f9dff !important; border-color: #C99A3B !important; border-bottom-color: #0F5257 !important; color: #fff !important; }
-html:not(#_b) body .cs-pose-btn.id-girl.on { background: #ff5fa2 !important; border-color: #ffa6cb !important; border-bottom-color: #c93d7d !important; color: #fff !important; }
-html:not(#_b) body .cs-pose-btn.id-boy.on { background: #4f9dff !important; border-color: #C99A3B !important; border-bottom-color: #0F5257 !important; color: #fff !important; }
-html:not(#_b) body .cs-avcard-act.wear, html:not(#_b) body .cs-3d-btn:not(.ghost):not(.ok):not(.gold):not(.danger) { background: #4f9dff !important; border-color: #C99A3B !important; border-bottom: 5px solid #0F5257 !important; color: #fff !important; }
-html:not(#_b) body .cs-avcard-act.on, html:not(#_b) body .cs-3d-btn.ok { background: #2fc58a !important; border-color: #8ee4c2 !important; border-bottom: 5px solid #1b9466 !important; color: #fff !important; }
-html:not(#_b) body .cs-avcard-act.buy, html:not(#_b) body .cs-3d-btn.gold { background: #F4B860 !important; border-color: #ffe09c !important; border-bottom: 5px solid #C99A3B !important; color: #3B2A1A !important; }
-html:not(#_b) body .cs-3d-btn.danger { background: #ff5fa2 !important; border-color: #ffa6cb !important; border-bottom: 5px solid #c93d7d !important; color: #fff !important; }
-html:not(#_b) body .cs-avcard-act.short { background: #F3E2C0 !important; border-color: #DCC596 !important; border-bottom: 4px solid #C99A3B !important; color: #7A6248 !important; }
+html:not(#_b) body .cs-swtray { background: #F3E2C0 !important; border: 2px solid #E4D6BA !important; }
+html:not(#_b) body .cs-pbtn.on, html:not(#_b) body .cs-pbtn.active, html:not(#_b) body .cs-pose-btn.on, html:not(#_b) body .cs-mode-btn.on, html:not(#_b) body .cs-avchip.on { background: #1D6FD8 !important; border-color: #C99A3B !important; border-bottom-color: #0F5257 !important; color: #fff !important; }
+html:not(#_b) body .cs-pose-btn.id-girl.on { background: #C42469 !important; border-color: #E4D6BA !important; border-bottom-color: #8F154A !important; color: #fff !important; }
+html:not(#_b) body .cs-pose-btn.id-boy.on { background: #1D6FD8 !important; border-color: #C99A3B !important; border-bottom-color: #0F5257 !important; color: #fff !important; }
+html:not(#_b) body .cs-avcard-act.wear, html:not(#_b) body .cs-3d-btn:not(.ghost):not(.ok):not(.gold):not(.danger) { background: #1D6FD8 !important; border-color: #C99A3B !important; border-bottom: 5px solid #0F5257 !important; color: #fff !important; }
+html:not(#_b) body .cs-avcard-act.on, html:not(#_b) body .cs-3d-btn.ok { background: #2fc58a !important; border-color: #198d60 !important; border-bottom: 5px solid #15734e !important; color: #2B1D12 !important; }
+html:not(#_b) body .cs-avcard-act.buy, html:not(#_b) body .cs-3d-btn.gold { background: #F4B860 !important; border-color: #C99A3B !important; border-bottom: 5px solid #8A5A1E !important; color: #2B1D12 !important; }
+html:not(#_b) body .cs-3d-btn.danger { background: #C42469 !important; border-color: #E4D6BA !important; border-bottom: 5px solid #8F154A !important; color: #fff !important; }
+html:not(#_b) body .cs-avcard-act.short { background: #F3E2C0 !important; border-color: #E4D6BA !important; border-bottom: 4px solid #C99A3B !important; color: #5C4A38 !important; }
 html:not(#_b) body .cs-nm, html:not(#_b) body .cs-avbar-name, html:not(#_b) body .cs-avstage-nm, html:not(#_b) body .cs-avcard-pic b, html:not(#_b) body .cs-avcard-pic span, html:not(#_b) body .cs-studio-title, html:not(#_b) body .cs-field-lbl, html:not(#_b) body .cs-swtray-lbl, html:not(#_b) body .cr-hd *, html:not(#_b) body .cs-studio-top h2, html:not(#_b) body .cs-studio-top h3 { color: var(--bp-ink) !important; }
 html:not(#_b) body .cs-info, html:not(#_b) body .cs-row-line { color: var(--bp-muted) !important; }
 html:not(#_b) body .cs-avstage-in { background: radial-gradient(circle at 50% 40%, #ffffff 0%, #E3F1EE 70%, #BFE3DD 100%) !important; border: 3px solid #C99A3B !important; }
 html:not(#_b) body .cs-avstage-in i { display: none !important; }
-html:not(#_b) body .cs-pic, html:not(#_b) body .cs-avcard-pic, html:not(#_b) body .cs-art { background: #f3f9ff !important; border-radius: 14px; padding: 6px 4px; }
+html:not(#_b) body .cs-pic, html:not(#_b) body .cs-avcard-pic, html:not(#_b) body .cs-art { background: #FAF6EE !important; border-radius: 14px; padding: 6px 4px; }
 /* top bar of the shop view and pupil strip */
 html:not(#_b) body #app-view-container [class*="cs-"][style*="background"][style*="rgba(15"], html:not(#_b) body #app-view-container [class*="cs-"][style*="background"][style*="#0"] { background: #FFF8E8 !important; color: var(--bp-ink) !important; }
 html:not(#_b) body #app-view-container button[class*="cs-"]:not(.on):not(.cs-3d-btn):not(.wear):not(.buy) { color: var(--bp-ink) !important; }
-html:not(#_b) body .cs-avstage, html:not(#_b) body .cs-avstage-hd, html:not(#_b) body .cs-avbar, html:not(#_b) body .cs-pstrip, html:not(#_b) body .cs-grid, html:not(#_b) body .cs-shelf { background: #FFF8E8 !important; border-color: #DCC596 !important; color: var(--bp-ink) !important; }
+html:not(#_b) body .cs-avstage, html:not(#_b) body .cs-avstage-hd, html:not(#_b) body .cs-avbar, html:not(#_b) body .cs-pstrip, html:not(#_b) body .cs-grid, html:not(#_b) body .cs-shelf { background: #FFF8E8 !important; border-color: #E4D6BA !important; color: var(--bp-ink) !important; }
 html:not(#_b) body .cs-avstage-hd *, html:not(#_b) body .cs-avstage-nm { color: var(--bp-ink) !important; }
 html:not(#_b) body .cs-free-tag, html:not(#_b) body .cs-rar { color: #0f6b4a !important; background: #d9f7ea !important; border-color: #8ee4c2 !important; }
 html:not(#_b) body .cs-3d-mini { color: var(--bp-ink) !important; }
 
 /* Teacher Mode sidebar: readable ink on the bright page */
 html:not(.class-mode):not(#_b) body .app-sidebar, html:not(.class-mode):not(#_b) body .app-sidebar * { color: var(--bp-ink) !important; text-shadow: none !important; }
-html:not(.class-mode):not(#_b) body .app-sidebar { background: rgba(255,255,255,.78) !important; border-radius: 20px !important; }
-html:not(.class-mode):not(#_b) body .app-sidebar .active, html:not(.class-mode):not(#_b) body .app-sidebar [aria-current], html:not(.class-mode):not(#_b) body .app-sidebar .is-active { background: #e6dcff !important; border-color: #1F8A8A !important; }
+html:not(.class-mode):not(#_b) body .app-sidebar { background: rgba(255,255,255,.88) !important; border-radius: 20px !important; border: 2px solid #E4D6BA !important; }
+html:not(.class-mode):not(#_b) body .app-sidebar .active, html:not(.class-mode):not(#_b) body .app-sidebar [aria-current], html:not(.class-mode):not(#_b) body .app-sidebar .is-active { background: #FFF1C9 !important; border-color: #C99A3B !important; color: #2B1D12 !important; }
 html:not(#_b) body .cs-glass-card h1, html:not(#_b) body .cs-glass-card h2, html:not(#_b) body .cs-glass-card h3, html:not(#_b) body .cs-glass-card h4, html:not(#_b) body .cs-glass-card strong, html:not(#_b) body .cs-fold h3, html:not(#_b) body .cs-fold h4 { color: var(--bp-ink) !important; }
 html:not(#_b) body .cs-glass-card p, html:not(#_b) body .cs-glass-card small, html:not(#_b) body .cs-glass-card label, html:not(#_b) body .cs-glass-card div { color: var(--bp-ink2) !important; }
 html:not(#_b) body .cs-fold, html:not(#_b) body .cs-fold > summary { background: #F3E2C0 !important; color: var(--bp-ink) !important; border: 2px solid #DCC596 !important; }
@@ -392,7 +392,7 @@ body:has(#app-view-container[data-view="home"]) .classroom-unified-dock {
 
 /* ── 24 Nov 2026: shop text readable on the bright white cards (old dark-theme inline colours) ── */
 html:not(#_b) body .cs-studio :is([style*="color:#FBEFD6"], [style*="color:#e5edff"], [style*="color:#e2e8f0"], [style*="color:#cbd5e1"], [style*="color: #FBEFD6"]) { color: #3B2A1A !important; }
-html:not(#_b) body .cs-studio :is([style*="color:#94a3b8"], [style*="color:#64748b"]) { color: #7A6248 !important; }
+html:not(#_b) body .cs-studio :is([style*="color:#94a3b8"], [style*="color:#64748b"]) { color: #5C4A38 !important; }
 html:not(#_b) body .cs-studio [style*="color:#fde047"] { color: #8A5A1E !important; }
 html:not(#_b) body .cs-studio [style*="color:#38bdf8"] { color: #0F5257 !important; }
 html:not(#_b) body .cs-studio .cs-sec-title { font: 800 1.2rem Fraunces, Georgia, serif; color: #3B2A1A; }
@@ -423,7 +423,7 @@ html:not(#_b) body .cs-pbtn span { color: #8A5A1E !important; }
 .cs-who-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
 .cs-who-btns button { border: 0; border-radius: 18px; padding: 12px 18px; font-weight: 900; font-size: 1rem; cursor: pointer; border-bottom: 5px solid rgba(0,0,0,.22); transition: transform .12s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
 .cs-who-btns button:active { transform: translateY(4px); border-bottom-width: 1px; }
-.cs-who-yes { background: #2fc58a; color: #fff; }
+.cs-who-yes { background: #2fc58a; color: #2B1D12; }
 .cs-who-no { background: #FFF8E8; color: #3B2A1A; border: 2px solid #DCC596 !important; border-bottom: 5px solid #DCC596 !important; }
 html:not(#_b) body .cs-pstrip { padding-top: 10px !important; }
 
@@ -438,7 +438,7 @@ body.eaa-sheet .app-main .card, body.eaa-sheet .app-main .panel, body.eaa-sheet 
 }
 /* main actions = gold wax seal; secondary = parchment tab */
 html:not(#_b) body .btn-primary, html:not(#_b) body .btn-primary-action, html:not(#_b) body .btn-3d-primary, html:not(#_b) body .btn-launch-lesson {
-  background: #F4B860 !important; color: #3B2A1A !important; border: 2px solid #A87A22 !important; border-bottom: 5px solid #A87A22 !important; border-radius: 16px !important;
+  background: #F4B860 !important; color: #2B1D12 !important; border: 2px solid #A87A22 !important; border-bottom: 5px solid #A87A22 !important; border-radius: 16px !important;
 }
 html:not(#_b) body .btn-sm-secondary, html:not(#_b) body .btn-secondary {
   background: #FFF8E8 !important; color: #3B2A1A !important; border: 2px solid #DCC596 !important; border-bottom: 4px solid #C99A3B !important;
@@ -455,17 +455,17 @@ body.eaa-sheet ::-webkit-scrollbar-thumb { background: #DCC596; border-radius: 8
 /* ════════ Page fixes from the 29 Nov page check (home3d/art/check/REPORT.md) ════════ */
 /* Week Plan: the month title was almost invisible; old purple and green buttons */
 html:not(#_b) body .cal-top b { color: #3B2A1A !important; font-family: Fraunces, Georgia, serif !important; font-size: 1.35rem !important; }
-html:not(#_b) body .cal-b.on { background: #1F8A8A !important; border-color: #0F5257 !important; color: #fff !important; }
-html:not(#_b) body .cal-b.ok { background: #F4B860 !important; border-color: #A87A22 !important; color: #3B2A1A !important; }
+html:not(#_b) body .cal-b.on { background: #0F6E6E !important; border-color: #094545 !important; color: #fff !important; }
+html:not(#_b) body .cal-b.ok { background: #F4B860 !important; border-color: #A87A22 !important; color: #2B1D12 !important; }
 html:not(#_b) body .cal-t { color: #0F5257 !important; }
 html:not(#_b) body .cal-cell.sel { border-color: #C99A3B !important; box-shadow: 0 0 0 3px rgba(201,154,59,.35) !important; }
 /* Games shelf */
-html:not(#_b) body .cm-chip.on { background: #1F8A8A !important; background-image: none !important; color: #fff !important; border-color: #0F5257 !important; }
-html:not(#_b) body .cm-play { background: #1F8A8A !important; }
-/* Shop and Store settings: sky-blue buttons become sea teal */
+html:not(#_b) body .cm-chip.on { background: #0F6E6E !important; background-image: none !important; color: #fff !important; border-color: #094545 !important; }
+html:not(#_b) body .cm-play { background: #0F6E6E !important; color: #fff !important; }
+/* Shop and Store settings: sky-blue buttons become accessible sea teal */
 html:not(#_b) body .cs-avcard-act.wear, html:not(#_b) body .cs-pose-btn.on, html:not(#_b) body .cs-mode-btn.on,
 html:not(#_b) body .cs-pbtn.on, html:not(#_b) body .cs-avchip.on, html:not(#_b) body .cs-3d-btn {
-  background: #1F8A8A !important; background-image: none !important; border-color: #0F5257 !important; color: #fff !important;
+  background: #0F6E6E !important; background-image: none !important; border-color: #094545 !important; color: #fff !important;
 }
 html:not(#_b) body .cs-avcard-act.wear * , html:not(#_b) body .cs-mode-btn.on *, html:not(#_b) body .cs-avchip.on * { color: #fff !important; }
 html:not(#_b) body i.help { border-color: #C99A3B !important; }
@@ -473,12 +473,12 @@ html:not(#_b) body i.help { border-color: #C99A3B !important; }
 html:not(#_b) body .ls-tab.on, html:not(#_b) body .ls-kbtn.on { border-color: #C99A3B !important; }
 html:not(#_b) body .ls-g { background: rgba(31,138,138,.14) !important; color: #0F5257 !important; }
 /* Teacher Hub, Lesson Plans and Archived tabs */
-html:not(#_b) body .tines-tab-btn.is-active { background: #1F8A8A !important; background-image: none !important; border-color: #0F5257 !important; color: #fff !important; }
+html:not(#_b) body .tines-tab-btn.is-active { background: #0F6E6E !important; background-image: none !important; border-color: #094545 !important; color: #fff !important; }
 html:not(#_b) body .classroom-nav-tab-btn.is-active { color: #0F5257 !important; border-color: #C99A3B !important; }
 /* School settings: browser blue checkboxes */
-html:not(#_b) body input[type="checkbox"], html:not(#_b) body input[type="radio"], html:not(#_b) body input[type="range"] { accent-color: #1F8A8A; }
+html:not(#_b) body input[type="checkbox"], html:not(#_b) body input[type="radio"], html:not(#_b) body input[type="range"] { accent-color: #0F6E6E; }
 /* the last row of a page is never hidden behind the Dock */
-html:not(#_b) body.eaa-sheet .app-main { padding-bottom: 40px !important; }
+html:not(#_b) body.eaa-sheet .app-main { padding-bottom: 120px !important; }
 
 /* ════════ Class Board in the Lantern look (29 Nov, from the teacher's screenshots) ════════ */
 /* Grid mode: golden-hour sky instead of purple (Scene mode keeps its painted scene) */
@@ -490,7 +490,7 @@ html:not(#_b) body .cb-tabs button { background: rgba(255, 248, 232, .85) !impor
 html:not(#_b) body .cb-tabs button.on, html:not(#_b) body .cb-tabs button[aria-pressed="true"] { background: #F4B860 !important; border-color: #A87A22 !important; }
 /* Points for: one teal for the chosen reason and amount (no green + sky blue) */
 html:not(#_b) body .cb-why button.on, html:not(#_b) body .cb-why button.amt.on {
-  background: #1F8A8A !important; background-image: none !important; color: #fff !important; border-color: #0F5257 !important;
+  background: #0F6E6E !important; background-image: none !important; color: #fff !important; border-color: #094545 !important;
 }
 /* Board tool bar: lighter, one line, and no buttons the Dock already has
    (Game Maker, Sleepy Mio, Bathroom, Karaoke → Board & Book · Shop → Dock) */
@@ -503,18 +503,18 @@ html:not(#_b) body.eaa-shell .cb-dock {
   left: 50% !important; transform: translateX(-50%) !important; width: max-content !important; max-width: calc(100vw - 24px) !important; overflow-x: auto !important; scrollbar-width: none;
 }
 html:not(#_b) body.eaa-shell .cb-dock button { padding: 6px 10px !important; font-size: .8rem !important; border-radius: 10px !important; }
-html:not(#_b) body.eaa-shell .cb-dock button.p { background: #1F8A8A !important; border-color: #0F5257 !important; color: #fff !important; }
+html:not(#_b) body.eaa-shell .cb-dock button.p { background: #0F6E6E !important; border-color: #094545 !important; color: #fff !important; }
 
 /* Class Board windows (class goal, pickers, settings): parchment instead of purple */
 html:not(#_b) body .cb-gm { background: rgba(15, 82, 87, .5) !important; color: #3B2A1A !important; }
 html:not(#_b) body .cb-gm > div { background: #FFF8E8 !important; border: 4px solid #C99A3B !important; box-shadow: 0 24px 60px rgba(59,42,26,.45) !important; color: #3B2A1A !important; }
 html:not(#_b) body .cb-gm h2 { color: #3B2A1A !important; font-family: Fraunces, Georgia, serif !important; }
 html:not(#_b) body .cb-gm p { color: #5A4330 !important; opacity: 1 !important; }
-html:not(#_b) body .cb-win2 .prize { background: #F4B860 !important; color: #3B2A1A !important; border: 2px solid #A87A22 !important; }
+html:not(#_b) body .cb-win2 .prize { background: #F4B860 !important; color: #2B1D12 !important; border: 2px solid #A87A22 !important; }
 html:not(#_b) body .cb-win2 .todo { background: #FBEFD6 !important; border: 2px solid #DCC596 !important; color: #3B2A1A !important; }
 html:not(#_b) body .cb-gm button { background: #FFF8E8 !important; color: #3B2A1A !important; border: 2px solid #C99A3B !important; border-bottom-width: 4px !important; }
 html:not(#_b) body .cb-gm .opts button.on,
-html:not(#_b) body .cb-gm .row button:last-child { background: #1F8A8A !important; color: #fff !important; border-color: #0F5257 !important; }
+html:not(#_b) body .cb-gm .row button:last-child { background: #0F6E6E !important; color: #fff !important; border-color: #094545 !important; }
 html:not(#_b) body .cb-gm input { background: #FBEFD6 !important; color: #3B2A1A !important; border: 2px solid #C99A3B !important; }
 html:not(#_b) body .cb-gm input::placeholder { color: #7A5E42 !important; }
 
@@ -790,19 +790,19 @@ html:not(#_b) body input[placeholder*="Search games"] {
   min-width: min(360px, 100%) !important;
 }
 html:not(#_b) body .ls-goto-games {
-  background: #1F8A8A !important;
+  background: #0F6E6E !important;
   background-image: none !important;
   color: #FFFFFF !important;
-  border: 2px solid #0F5257 !important;
-  border-bottom: 4px solid #0B3E42 !important;
+  border: 2px solid #094545 !important;
+  border-bottom: 4px solid #073636 !important;
   box-shadow: 0 4px 12px rgba(15, 82, 87, .22) !important;
 }
 html:not(#_b) body .ls-tab.on,
 html:not(#_b) body .ls-subtab.on,
 html:not(#_b) body .ls-filter-chip.on {
-  background: #1F8A8A !important;
+  background: #0F6E6E !important;
   color: #FFFFFF !important;
-  border-color: #0F5257 !important;
+  border-color: #094545 !important;
 }
 
 
@@ -999,9 +999,9 @@ html:not(#_b) body .cm-cat:not(.on):not(.active) {
 html:not(#_b) body .ls-kinds button.on,
 html:not(#_b) body .ls-kinds button.active,
 html:not(#_b) body .ls-kinds .ls-k.on {
-  background: #1F8A8A !important;
+  background: #0F6E6E !important;
   color: #FFFFFF !important;
-  border-color: #0F5257 !important;
+  border-color: #094545 !important;
   font-weight: 800 !important;
 }
 
@@ -1151,7 +1151,7 @@ html:not(#_b) body .cb-tabs .cb-cls-pills button {
 }
 html:not(#_b) body .cb-tabs .cb-cls-pills button.on {
   background: #F4B860 !important;
-  color: #3B2A1A !important;
+  color: #2B1D12 !important;
   border-color: #A87A22 !important;
   border-bottom-color: #8A5A1E !important;
 }
@@ -1227,15 +1227,15 @@ html:not(#_b) body .cb-win .cb-vs-tag {
 }
 html:not(#_b) body .cb-win button,
 html:not(#_b) body .cb-grp button {
-  background: #1F8A8A !important;
+  background: #0F6E6E !important;
   color: #FFFFFF !important;
-  border: 2px solid #0F5257 !important;
-  border-bottom: 5px solid #0B3E42 !important;
+  border: 2px solid #094545 !important;
+  border-bottom: 5px solid #073636 !important;
 }
 html:not(#_b) body .cb-win button.b10,
 html:not(#_b) body .cb-grp button.cb-gnum.on {
   background: #F4B860 !important;
-  color: #3B2A1A !important;
+  color: #2B1D12 !important;
   border-color: #A87A22 !important;
   border-bottom-color: #8A5A1E !important;
 }
@@ -1289,14 +1289,14 @@ html:not(#_b) body #cb-root .cb-why button {
   font-weight: 800 !important;
 }
 html:not(#_b) body #cb-root .cb-why button.on {
-  background: #1F8A8A !important;
+  background: #0F6E6E !important;
   color: #FFFFFF !important;
-  border-color: #0F5257 !important;
-  border-bottom-color: #09363A !important;
+  border-color: #094545 !important;
+  border-bottom-color: #073636 !important;
 }
 html:not(#_b) body #cb-root .cb-why button.amt.on {
   background: #F4B860 !important;
-  color: #3B2A1A !important;
+  color: #2B1D12 !important;
   border-color: #A87A22 !important;
   border-bottom-color: #8A5A1E !important;
 }
@@ -1365,24 +1365,42 @@ html:not(#_b) body.eaa-sheet.eaa-v-board #app-view-container > .cb {
   box-shadow: none !important;
 }
 
-/* Keep pupil action dots (✓ and ⋯) stacked down the far-left edge so ⋯ NEVER covers a pupil's face on narrow cards/phones */
+/* Keep pupil action dots (✓ and ⋯) stacked down the far-left edge with accessible >=38px (>=44px mobile) touch targets */
 html:not(#_b) body #cb-root .cb-st .cb-att {
-  left: 5px !important;
-  top: 5px !important;
-  height: 24px !important;
-  padding: 0 7px !important;
-  font-size: .74rem !important;
+  left: 4px !important;
+  top: 4px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  height: 38px !important;
+  padding: 0 9px !important;
+  font-size: .78rem !important;
 }
 html:not(#_b) body #cb-root .cb-st .cb-mn {
-  left: 5px !important;
-  top: 33px !important;
-  width: 24px !important;
-  height: 24px !important;
-  font-size: .85rem !important;
-  background: rgba(59, 42, 26, .48) !important;
+  left: 4px !important;
+  top: 44px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  width: 38px !important;
+  height: 38px !important;
+  font-size: .9rem !important;
+  background: rgba(59, 42, 26, .62) !important;
 }
 html:not(#_b) body #cb-root .cb-st.off .cb-mn {
-  left: 5px !important;
+  left: 4px !important;
+}
+@media (max-width: 760px) {
+  html:not(#_b) body #cb-root .cb-st .cb-att {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    height: 44px !important;
+  }
+  html:not(#_b) body #cb-root .cb-st .cb-mn {
+    top: 50px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+  }
 }
 
 /* 1366x768 Laptop Class Board fit: keep Class tabs + Quick Team pills on 1 sleek row so Row 1 +10 buttons sit clear above .cb-dock */
@@ -1479,13 +1497,13 @@ html:not(#_b) body #cb-root .cb-st.off .cb-mn {
 }
 
 /* ════════ UI Audit Polish Fixes (5 Dec 2026) ════════ */
-/* 1. Store Teacher tab: unify primary .cs-3d-btn to Lantern sea-teal (#1F8A8A) and keep .ghost readable */
+/* 1. Store Teacher tab: unify primary .cs-3d-btn to accessible Lantern sea-teal (#0F6E6E) and keep .ghost readable */
 html:not(#_b) body .cs-avcard-act.wear,
 html:not(#_b) body .cs-3d-btn:not(.ghost):not(.ok):not(.gold):not(.danger) {
-  background: #1F8A8A !important;
+  background: #0F6E6E !important;
   background-image: none !important;
-  border: 2px solid #0F5257 !important;
-  border-bottom: 5px solid #0F5257 !important;
+  border: 2px solid #094545 !important;
+  border-bottom: 5px solid #094545 !important;
   color: #ffffff !important;
 }
 html:not(#_b) body .cs-glass-card label.cs-3d-btn,
@@ -1676,8 +1694,8 @@ html:not(#_b) body.eaa-sheet.eaa-v-board .cb-trophy-lbl {
   color: #5A4330 !important;
 }
 html:not(#_b) body.eaa-sheet.eaa-v-board .cb-team-month-pill {
-  background: #1F8A8A !important;
-  border: 2px solid #0F5257 !important;
+  background: #0F6E6E !important;
+  border: 2px solid #094545 !important;
   box-shadow: 0 4px 10px rgba(15, 82, 87, .28) !important;
 }
 html:not(#_b) body.eaa-sheet.eaa-v-board .cb-team-month-val,
@@ -1716,8 +1734,8 @@ html:not(#_b) body .cc-chips button {
   padding: 4px 11px !important;
 }
 html:not(#_b) body .cc-chips button.on {
-  background: #1F8A8A !important;
-  border-color: #0F5257 !important;
+  background: #0F6E6E !important;
+  border-color: #094545 !important;
   color: #ffffff !important;
 }
 
@@ -1744,12 +1762,12 @@ html:not(#_b) body .cs-3d-btn.ghost * {
   color: #3B2A1A !important;
 }
 
-/* 2. Teacher Hub sub-tab CTA buttons: Lantern sea-teal + crisp white text (replaces old electric purple) */
+/* 2. Teacher Hub sub-tab CTA buttons: accessible Lantern sea-teal + crisp white text */
 html:not(#_b) body .tines-bento-cta {
-  background: #1F8A8A !important;
+  background: #0F6E6E !important;
   background-image: none !important;
-  border: 2px solid #0F5257 !important;
-  border-bottom: 5px solid #0F5257 !important;
+  border: 2px solid #094545 !important;
+  border-bottom: 5px solid #094545 !important;
   color: #ffffff !important;
   border-radius: 14px !important;
   font-weight: 800 !important;
@@ -1799,10 +1817,10 @@ html:not(#_b) body #app-view-container[data-view="archived"] .btn-sm-secondary {
   padding: 5px 11px !important;
 }
 html:not(#_b) body #app-view-container[data-view="archived"] .btn-primary-action {
-  background: #1F8A8A !important;
+  background: #0F6E6E !important;
   background-image: none !important;
-  border: 2px solid #0F5257 !important;
-  border-bottom: 4px solid #0F5257 !important;
+  border: 2px solid #094545 !important;
+  border-bottom: 4px solid #094545 !important;
   color: #ffffff !important;
   border-radius: 12px !important;
   font-weight: 800 !important;
@@ -1863,7 +1881,7 @@ html:not(#_b) body .cal-b:not(.ok):not(.on) {
 }
 html:not(#_b) body .cal-b.on {
   background: #F4B860 !important;
-  color: #3B2A1A !important;
+  color: #2B1D12 !important;
   border: 2px solid #A87A22 !important;
   border-bottom: 4px solid #8A5A1E !important;
 }
@@ -2051,4 +2069,28 @@ html:not(#_b) body .modal-overlay {
 .cb-tm, .cb-goal, .timer-display, .xp-pill, .xp-badge, .score-val,
 [id*="timer"], [class*="timer"], [class*="score"], [class*="xp-"] {
   font-variant-numeric: tabular-nums;
+}
+
+/* Safe bottom clearance so floating Dock never occludes bottom cards/buttons in scrollable sheet bodies */
+html:not(#_b) body.eaa-sheet .app-layout .app-main,
+html:not(#_b) body.eaa-sheet #app-view-container {
+  padding-bottom: 120px !important;
+}
+html:not(#_b) body.eaa-sheet.eaa-v-board .app-layout .app-main,
+html:not(#_b) body.eaa-sheet.eaa-v-board #app-view-container {
+  padding-bottom: 0 !important;
+}
+
+/* Accessible Focus Ring & Reduced Motion Support */
+:focus-visible {
+  outline: 3px solid #0F6E6E !important;
+  outline-offset: 2px !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

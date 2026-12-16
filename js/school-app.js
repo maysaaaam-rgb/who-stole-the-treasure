@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ENGLISH ADVENTURE ACADEMY — MASTER APPLICATION CONTROLLER & ROUTER
  * Version 3.0 (Full CRUD & Relational Management)
  * Connects directly to window.schoolStore
@@ -7,6 +7,13 @@
 (function(root) {
   'use strict';
 
+  function escapeHtml(s) {
+    if (s === null || s === undefined) return '';
+    return String(s).replace(/[&<>"']/g, function(ch) {
+      return ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '"' ? '&quot;' : '&#39;';
+    });
+  }
+  if (typeof window !== 'undefined') window.escapeHtml = escapeHtml;
 
   // Toast Notification System
   function showNotification(message, type = 'success', opts) {
@@ -21,7 +28,7 @@
       toast.style.cssText = 'position:fixed; bottom:24px; right:24px; z-index:99999; background:#0f172a; color:#fff; padding:12px 20px; border-radius:10px; font-weight:700; font-size:0.9rem; box-shadow:0 10px 25px rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.15); transition:all 0.3s ease; display:flex; align-items:center; gap:8px; opacity:0; pointer-events:none; transform:translateY(10px);';
       document.body.appendChild(toast);
     }
-    toast.innerHTML = (type === 'error' ? '⚠️ ' : '✓ ') + message;
+    toast.innerHTML = (type === 'error' ? '⚠️ ' : '✓ ') + escapeHtml(message);
     if (opts && opts.actionLabel && typeof opts.onAction === 'function') {
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'toast-action-btn'; btn.textContent = opts.actionLabel;
@@ -113,6 +120,8 @@
 
   // Confirmation modal state
   let pendingActionCallback = null;
+  let randomPickerInterval = null;
+  let toolkitRandomInterval = null;
 
   // =========================================================================
   // 1. INITIALIZATION & GLOBAL EVENT LISTENERS
@@ -142,20 +151,30 @@
     });
     handleHashRouting();
 
-    // Subscribe to store updates for reactive re-renders (coalesced once per animation frame)
+    // Subscribe to store updates for reactive re-renders (throttled + rAF coalesced)
     let _storeRenderRaf = 0;
+    let _storeRenderTimer = 0;
+    let _storeLastRender = 0;
+    const _flushStoreRender = () => {
+      _storeRenderRaf = 0;
+      _storeRenderTimer = 0;
+      _storeLastRender = Date.now();
+      renderNavigation();
+      updateHeaderBadges();
+      renderCurrentView();
+      const profModal = document.getElementById('modal-student-profile');
+      if (profModal && profModal.classList.contains('is-open') && currentProfileStudentId) {
+        openStudentDetail(currentProfileStudentId, studentProfileActiveTab);
+      }
+    };
     store.subscribe(() => {
-      if (_storeRenderRaf) return;
-      _storeRenderRaf = requestAnimationFrame(() => {
-        _storeRenderRaf = 0;
-        renderNavigation();
-        updateHeaderBadges();
-        renderCurrentView();
-        const profModal = document.getElementById('modal-student-profile');
-        if (profModal && profModal.classList.contains('is-open') && currentProfileStudentId) {
-          openStudentDetail(currentProfileStudentId, studentProfileActiveTab);
-        }
-      });
+      if (_storeRenderRaf || _storeRenderTimer) return;
+      const elapsed = Date.now() - _storeLastRender;
+      const delay = elapsed >= 120 ? 0 : (120 - elapsed);
+      _storeRenderTimer = setTimeout(() => {
+        _storeRenderTimer = 0;
+        if (!_storeRenderRaf) _storeRenderRaf = requestAnimationFrame(_flushStoreRender);
+      }, delay);
     });
 
     // Cloud First: Guarantee DATABASE -> APPLICATION STATE -> UI on page load
@@ -778,7 +797,7 @@
     const classes = store.getClasses();
     const activeClass = store.getActiveClass();
     classSelect.innerHTML = classes.map(c => 
-      '<option value="' + c.id + '" ' + (c.id === activeClass.id ? 'selected' : '') + '>' + c.name + '</option>'
+      '<option value="' + escapeHtml(c.id) + '" ' + (c.id === activeClass.id ? 'selected' : '') + '>' + escapeHtml(c.name) + '</option>'
     ).join('');
   }
 
@@ -1088,10 +1107,6 @@
     renderCurrentView();
   };
 
-  window.toggleLibraryManageMode = function() {
-    isLibraryManageMode = !isLibraryManageMode;
-    renderCurrentView();
-  };
 
   window.switchLibraryCatalogTab = function(tab) {
     libraryActiveCatalogTab = tab;
@@ -1313,7 +1328,6 @@
     speciesByColor: { orange: 'emberwing', blue: 'aquafind', green: 'florasprout', purple: 'astralight', gold: 'sparktail', yellow: 'sparktail', pink: 'florasprout', white: 'frostfluff', teal: 'breezefin', brown: 'terrashell' }
   };
   window.MONSTER_ART = MONSTER_ART;
-  window.getIllustratedMonsterUrl = function (baseColor, mState) { return getIllustratedMonsterUrl(baseColor, mState); };
   function getIllustratedMonsterUrl(baseColor, mState) {
     if (window.EAA_ILLUSTRATED_MONSTERS !== true) return '';   // the drawn monsters are in use for now
     const color = String(baseColor || 'blue').toLowerCase().replace(/^body-/, '');
@@ -1324,6 +1338,7 @@
     if (['egg', 'cracking', 'baby', 'growing', 'adventurer', 'advanced', 'ultimate'].indexOf(stage) === -1) stage = 'baby';
     return MONSTER_ART.base + species + '_' + stage + '.webp';
   }
+  window.getIllustratedMonsterUrl = getIllustratedMonsterUrl;
 
   // Card hero picture: the dressed-up illustrated monster when the student wears items the art supports, otherwise the plain picture.
   function heroMonsterHtml(src, name, profile, state, cls) {
@@ -1456,11 +1471,11 @@
       '<div class="student-card relative isolate rounded-2xl bg-white ' + elementClass + ' ' + archetypeClass + '" style="position:relative; isolation:isolate;" data-student-id="' + studentId + '" data-archetype="' + archetype + '">' +
         // Clean card header layout
         '<div class="card-header-clean card-header-flex student-card-header-clean card-overlay-top">' +
-          '<div class="companion-tag char-role-badge" onclick="event.stopPropagation(); openCharacterIconPicker(\'' + studentId + '\')" title="Click to change companion">' +
+          '<button type="button" class="companion-tag char-role-badge" onclick="event.stopPropagation(); openCharacterIconPicker(\'' + studentId + '\')" title="Click to change companion" style="border:none;">' +
             '<span class="role-icon">' + roleIcon + '</span>' +
             '<span class="role-title">' + roleName + '</span>' +
             '<span class="role-edit">✎</span>' +
-          '</div>' +
+          '</button>' +
           '<div class="card-pills-cluster card-pills-right">' +
             (archivedVal > 0 ? '<span class="pill-arch-box arch-pill" title="Saved Term 1 XP: ' + archivedVal + '">🗄️ ' + archivedVal + ' saved</span>' : '') +
             (streak > 0 ? '<span class="pill-streak-box streak-pill" title="Daily streak: ' + streak + ' days">🔥 ' + streak + ' day' + (streak === 1 ? '' : 's') + '</span>' : '') +
@@ -1481,7 +1496,7 @@
         '</div>' +
 
         // Monster Stage Platform with idleBob & Pedestal Disc
-        '<div class="monster-stage ' + elementClass + ' pb-2" style="padding-bottom:8px;" onclick="event.stopPropagation(); window.openMonsterCreator(\'' + studentId + '\')" title="Click to customize monster">' +
+        '<div class="monster-stage ' + elementClass + ' pb-2" style="padding-bottom:8px;" role="button" tabindex="0" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();this.click();}" onclick="event.stopPropagation(); window.openMonsterCreator(\'' + studentId + '\')" title="Click to customize monster">' +
           '<button type="button" class="monster-stage-edit-badge" onclick="event.stopPropagation(); window.openMonsterCreator(\'' + studentId + '\')" title="Customize Monster">✏️</button>' +
           avatarMarkup +
           '<span class="stage-level-badge relative z-0 px-3 py-1 text-xs font-bold rounded-full bg-slate-900 text-white">' + evolutionBadge + '</span>' +
@@ -1491,7 +1506,7 @@
         '<div class="student-card-content">' +
           '<div class="student-name-row" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
             '<div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">' + studentMiniAvatarHtml(s, 36) + '<h3 class="student-name line-clamp-2 min-h-[2.5rem] break-words" style="margin:0;">' + studentName + '</h3></div>' +
-            '<div class="student-xp-pill-clickable xp-clickable-badge" onclick="window.openDirectXPEdit(\'' + studentId + '\', event)" title="Click to edit XP">⭐ <span class="xp-num">' + ((typeof s.xp === 'number' && !isNaN(s.xp)) ? s.xp : 0) + ' XP</span> ✎</div>' +
+            '<button type="button" class="student-xp-pill-clickable xp-clickable-badge" onclick="window.openDirectXPEdit(\'' + studentId + '\', event)" title="Click to edit XP" style="border:none;">⭐ <span class="xp-num">' + ((typeof s.xp === 'number' && !isNaN(s.xp)) ? s.xp : 0) + ' XP</span> ✎</button>' +
           '</div>' +
           '<div class="evolution-progress-rail" style="margin:8px 0 6px 0;">' +
             '<div style="display:flex; justify-content:space-between; align-items:center; font-size:0.72rem; color:#64748b; margin-bottom:3px; font-weight:600;">' +
@@ -1599,6 +1614,59 @@
     }
   };
 
+  const _modalFocusStack = [];
+  let _modalTrapBound = false;
+  function _getModalFocusable(modal) {
+    if (!modal) return [];
+    return Array.from(modal.querySelectorAll(
+      'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter(el => el.offsetParent !== null || el.getClientRects().length > 0);
+  }
+  function _ensureModalTrapListener() {
+    if (_modalTrapBound || typeof document === 'undefined') return;
+    _modalTrapBound = true;
+    document.addEventListener('keydown', function(e) {
+      if (e.key !== 'Tab') return;
+      const openModals = document.querySelectorAll('.modal-overlay.is-open');
+      if (!openModals.length) return;
+      const topModal = openModals[openModals.length - 1];
+      const focusables = _getModalFocusable(topModal);
+      if (!focusables.length) {
+        e.preventDefault();
+        if (topModal.focus) topModal.focus();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !topModal.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last || !topModal.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+  }
+  function _clearModalTimers(modalId) {
+    if (!modalId || modalId === 'modal-random-student') {
+      if (randomPickerInterval) { clearInterval(randomPickerInterval); randomPickerInterval = null; }
+    }
+    if (!modalId || modalId === 'modal-classroom-toolkit') {
+      if (toolkitRandomInterval) { clearInterval(toolkitRandomInterval); toolkitRandomInterval = null; }
+      if (toolkitTimerInterval) { clearInterval(toolkitTimerInterval); toolkitTimerInterval = null; isToolkitTimerRunning = false; }
+    }
+    if (!modalId || modalId === 'modal-student-quest') {
+      if (typeof simulatedAudioRecordingInterval !== 'undefined' && simulatedAudioRecordingInterval) {
+        clearInterval(simulatedAudioRecordingInterval);
+        simulatedAudioRecordingInterval = null;
+      }
+    }
+  }
+
   window.openModal = function(modalId) {
     if (activeCreateMenuOpen) {
       activeCreateMenuOpen = false;
@@ -1607,17 +1675,41 @@
     }
     const modal = document.getElementById(modalId);
     if (modal) {
+      _ensureModalTrapListener();
+      if (typeof document !== 'undefined' && document.activeElement && document.activeElement !== document.body && !modal.contains(document.activeElement)) {
+        _modalFocusStack.push({ modalId, trigger: document.activeElement });
+      }
       populateModalDropdowns();
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      if (!modal.hasAttribute('tabindex')) modal.setAttribute('tabindex', '-1');
       modal.classList.add('is-open');
       document.body.classList.add('modal-open');
       document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => {
+        const focusables = _getModalFocusable(modal);
+        const target = focusables[0] || modal;
+        if (target && typeof target.focus === 'function') {
+          try { target.focus({ preventScroll: true }); } catch (_) { target.focus(); }
+        }
+      });
     }
   };
 
   window.closeModal = function(modalId) {
     if (modalId) {
+      _clearModalTimers(modalId);
       const el = document.getElementById(modalId);
       if (el) el.classList.remove('is-open');
+      for (let i = _modalFocusStack.length - 1; i >= 0; i--) {
+        if (_modalFocusStack[i].modalId === modalId) {
+          const rec = _modalFocusStack.splice(i, 1)[0];
+          if (rec && rec.trigger && rec.trigger.isConnected && typeof rec.trigger.focus === 'function') {
+            try { rec.trigger.focus({ preventScroll: true }); } catch (_) { rec.trigger.focus(); }
+          }
+          break;
+        }
+      }
     } else {
       window.closeAllModals();
     }
@@ -1629,9 +1721,15 @@
   };
 
   window.closeAllModals = function() {
+    _clearModalTimers(null);
     document.querySelectorAll('.modal-overlay.is-open').forEach(m => m.classList.remove('is-open'));
     document.body.classList.remove('modal-open');
     document.body.style.overflow = '';
+    const last = _modalFocusStack.pop();
+    _modalFocusStack.length = 0;
+    if (last && last.trigger && last.trigger.isConnected && typeof last.trigger.focus === 'function') {
+      try { last.trigger.focus({ preventScroll: true }); } catch (_) { last.trigger.focus(); }
+    }
   };
 
   // Reusable Confirmation Dialog
@@ -1672,19 +1770,19 @@
     ['new-stud-class', 'new-asg-class', 'new-hw-class', 'story-post-class'].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
-        el.innerHTML = classes.map(c => '<option value="' + c.id + '">' + c.name + '</option>').join('');
+        el.innerHTML = classes.map(c => '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>').join('');
       }
     });
 
     const gameSelect = document.getElementById('new-asg-game');
     if (gameSelect) {
-      gameSelect.innerHTML = resources.map(r => '<option value="' + r.id + '">' + r.title + (r.level ? ' (' + r.level + ')' : (r.targetLevel ? ' (' + r.targetLevel + ')' : '')) + '</option>').join('');
+      gameSelect.innerHTML = resources.map(r => '<option value="' + escapeHtml(r.id) + '">' + escapeHtml(r.title) + (r.level ? ' (' + escapeHtml(r.level) + ')' : (r.targetLevel ? ' (' + escapeHtml(r.targetLevel) + ')' : '')) + '</option>').join('');
     }
 
     ['xp-student-select', 'rubric-student-select', 'alice-grader-student-select'].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
-        el.innerHTML = students.map(s => '<option value="' + s.id + '">' + s.firstName + ' ' + s.lastName + (s.grade ? ' (' + s.grade + ')' : '') + '</option>').join('');
+        el.innerHTML = students.map(s => '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.firstName) + ' ' + escapeHtml(s.lastName) + (s.grade ? ' (' + escapeHtml(s.grade) + ')' : '') + '</option>').join('');
       }
     });
   }
@@ -2352,21 +2450,6 @@
     window.switchView('homework');
   };
 
-  window.handleArchiveHomework = function(hwId) {
-    const h = store.getHomeworkItem(hwId);
-    if (!h) return;
-    window.confirmAction({
-      title: 'Archive ' + h.title + '?',
-      message: 'This homework task will be archived.',
-      confirmText: 'Archive Homework',
-      isDanger: true,
-      onConfirm: () => {
-        store.archiveHomework(hwId);
-        renderCurrentView();
-      }
-    });
-  };
-
   // Quizzes CRUD
   window.handleCreateQuiz = function(e) {
     e.preventDefault();
@@ -2871,7 +2954,7 @@
         return '' +
           ((typeof renderStudentThemeBadge === 'function') ? renderStudentThemeBadge(student) : '') +
           '<div class="kpi-grid" style="margin-bottom:16px;">' +
-            '<div class="kpi-card" style="cursor:pointer;" onclick="openEditStudentXPModal(\'' + student.id + '\')" title="Click to Edit / Adjust Total XP">' +
+            '<div class="kpi-card" style="cursor:pointer;" role="button" tabindex="0" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();this.click();}" onclick="openEditStudentXPModal(\'' + student.id + '\')" title="Click to Edit / Adjust Total XP">' +
               '<span class="kpi-label" style="display:flex; justify-content:space-between; align-items:center;">Active XP <button type="button" class="btn-sm-secondary" onclick="event.stopPropagation(); openEditStudentXPModal(\'' + student.id + '\')" style="font-size:0.65rem; padding:1px 5px; font-weight:700;">✏️ Edit</button></span>' +
               '<span class="kpi-val">⭐ ' + (Number(student.xp) || 0) + ' XP</span>' +
               '<span class="kpi-sub">Cold Storage: 🗄️ ' + (student.archivedXP || student.archived_xp || 0) + ' ARCH</span>' +
@@ -2963,7 +3046,7 @@
             (() => {
               const tallies = store.getStudentClassroomSkillsTally ? store.getStudentClassroomSkillsTally(student.id) : [];
               if (tallies.length === 0) {
-                return '<p style="font-size:0.82rem; color:var(--text-muted); margin:0;">No classroom feedback skills awarded yet.</p>';
+                return '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;"><p style="font-size:0.82rem; color:var(--text-muted); margin:0;">No classroom feedback skills awarded yet.</p><button type="button" class="btn-sm-secondary" onclick="openGiveFeedbackModal(\'student\', \'' + student.id + '\')">+ Award First Skill</button></div>';
               }
               return '<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:10px;">' +
                 tallies.map(t => '' +
@@ -3023,7 +3106,7 @@
             '<h4 style="font-weight:800;">Assigned Missions</h4>' +
             '<button class="btn-sm-secondary" onclick="openAssignModal()">+ Assign New Mission</button>' +
           '</div>' +
-          (assignments.length === 0 ? '<p style="color:var(--text-muted); font-size:0.84rem;">No active assignments for this student.</p>' :
+          (assignments.length === 0 ? '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; background:var(--bg-canvas); border-radius:var(--radius-md); border:1px dashed var(--border-light);"><p style="color:var(--text-muted); font-size:0.84rem; margin:0;">No active assignments for this student.</p><button type="button" class="btn-sm-secondary" onclick="openAssignModal()">+ Assign Mission</button></div>' :
             '<div style="display:flex; flex-direction:column; gap:8px;">' +
               assignments.map(a => {
                 const res = store.getResource(a.activityId);
@@ -3198,7 +3281,7 @@
               '<h4 style="font-weight:800; font-size:1rem; margin:0;">Rubric Evaluations (' + assessments.length + ')</h4>' +
               '<button class="btn-primary-action" onclick="document.getElementById(\'rubric-student-select\').value=\'' + student.id + '\'; openModal(\'modal-assessment-rubric\');">+ New Assessment</button>' +
             '</div>' +
-            (assessments.length === 0 ? '<p style="color:var(--text-muted); font-size:0.84rem;">No formal rubric assessments recorded yet.</p>' :
+            (assessments.length === 0 ? '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; background:var(--bg-canvas); border-radius:var(--radius-md); border:1px dashed var(--border-light);"><p style="color:var(--text-muted); font-size:0.84rem; margin:0;">No formal rubric assessments recorded yet.</p><button type="button" class="btn-sm-secondary" onclick="document.getElementById(\'rubric-student-select\').value=\'' + student.id + '\'; openModal(\'modal-assessment-rubric\');">+ Record First Assessment</button></div>' :
               '<div style="display:flex; flex-direction:column; gap:10px;">' +
                 assessments.map(ass => '' +
                   '<div style="background:var(--bg-canvas); border:1px solid var(--border-light); border-radius:var(--radius-md); padding:12px 16px;">' +
@@ -3294,10 +3377,10 @@
 
             '<!-- Top XP Quick Metrics & Controls -->' +
             '<div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin-bottom:14px;">' +
-              '<div style="background:var(--bg-canvas); border:1px solid var(--border-light); border-radius:var(--radius-md); padding:10px; text-align:center; cursor:pointer;" onclick="openEditStudentXPModal(\'' + student.id + '\')" title="Click to Edit / Adjust Total XP">' +
+              '<button type="button" style="background:var(--bg-canvas); border:1px solid var(--border-light); border-radius:var(--radius-md); padding:10px; text-align:center; cursor:pointer; font:inherit; color:inherit;" onclick="openEditStudentXPModal(\'' + student.id + '\')" title="Click to Edit / Adjust Total XP">' +
                 '<div style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">TOTAL ACTIVE XP</div>' +
                 '<div style="font-size:1.2rem; font-weight:900; color:var(--color-primary); margin-top:2px;">⭐ ' + currentLifetimeXP.toLocaleString('en-US') + '</div>' +
-              '</div>' +
+              '</button>' +
               '<div style="background:var(--bg-canvas); border:1px solid var(--border-light); border-radius:var(--radius-md); padding:10px; text-align:center;">' +
                 '<div style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">PAST 7 DAYS</div>' +
                 '<div style="font-size:1.2rem; font-weight:900; color:#059669; margin-top:2px;">+' + xpReport.xpThisWeek.toLocaleString('en-US') + '</div>' +
@@ -3337,7 +3420,7 @@
             '</div></div>' +
             '<button class="btn-primary-action" onclick="openStudentRedeemRewardModal(\'' + student.id + '\')">🎁 Redeem New Reward</button>' +
           '</div>' +
-          (studentRewards.length === 0 ? '<p style="color:var(--text-muted); font-size:0.84rem; padding:20px; text-align:center; background:var(--bg-canvas); border-radius:var(--radius-md);">No classroom rewards redeemed yet.</p>' :
+          (studentRewards.length === 0 ? '<div style="color:var(--text-muted); font-size:0.84rem; padding:20px; text-align:center; background:var(--bg-canvas); border-radius:var(--radius-md);"><p style="margin:0 0 10px 0;">No classroom rewards redeemed yet.</p><button type="button" class="btn-sm-secondary" onclick="openStudentRedeemRewardModal(\'' + student.id + '\')">🎁 Redeem First Reward</button></div>' :
             '<div style="display:flex; flex-direction:column; gap:8px;">' +
               studentRewards.map(rw => '' +
                 '<div style="background:var(--bg-canvas); border:1px solid var(--border-light); border-radius:var(--radius-md); padding:10px 14px; display:flex; justify-content:space-between; align-items:center;">' +
@@ -3641,18 +3724,18 @@
               const roleName = s.aliceCharacter ? s.aliceCharacter.replace('_', ' ') : (badge && badge.role ? badge.role : 'Explorer');
 
               return '' +
-                '<div class="student-directory-card student-card relative isolate rounded-2xl bg-white ' + elementClass + ' ' + archetypeClass + (isSelected ? ' is-selected' : '') + '" style="position:relative; isolation:isolate;" data-student-id="' + s.id + '" data-archetype="' + archetype + '" onclick="if (isMultiSelectMode) { toggleSelectStudent(\'' + s.id + '\', event); } else { openStudentDetail(\'' + (s.studentIdNumber || s.id) + '\'); }">' +
+                '<div class="student-directory-card student-card relative isolate rounded-2xl bg-white ' + elementClass + ' ' + archetypeClass + (isSelected ? ' is-selected' : '') + '" style="position:relative; isolation:isolate;" data-student-id="' + s.id + '" data-archetype="' + archetype + '" role="button" tabindex="0" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();this.click();}" onclick="if (isMultiSelectMode) { toggleSelectStudent(\'' + s.id + '\', event); } else { openStudentDetail(\'' + (s.studentIdNumber || s.id) + '\'); }">' +
                   // Clean Card Header Layout
                   '<div class="card-header-clean card-header-flex student-card-header-clean card-overlay-top">' +
                     '<div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">' +
                       (isMultiSelectMode ?
                         '<input type="checkbox" class="student-card-checkbox" ' + (isSelected ? 'checked' : '') + ' onclick="event.stopPropagation(); toggleSelectStudent(\'' + s.id + '\', event);" style="margin-right:2px;" />' : ''
                       ) +
-                      '<div class="companion-tag char-role-badge" onclick="event.stopPropagation(); openCharacterIconPicker(\'' + s.id + '\')" title="Click to change companion">' +
+                      '<button type="button" class="companion-tag char-role-badge" onclick="event.stopPropagation(); openCharacterIconPicker(\'' + s.id + '\')" title="Click to change companion" style="border:none;">' +
                         '<span class="role-icon">' + roleIcon + '</span>' +
                         '<span class="role-title">' + roleName + '</span>' +
                         '<span class="role-edit">✎</span>' +
-                      '</div>' +
+                      '</button>' +
                     '</div>' +
                     '<div class="card-pills-cluster card-pills-right">' +
                       (archivedVal > 0 ? '<span class="pill-arch-box arch-pill" title="Saved Term 1 XP: ' + archivedVal + '">🗄️ ' + archivedVal + ' saved</span>' : '') +
@@ -3674,7 +3757,7 @@
                   '</div>' +
 
                   // Full Bleed Top 55-60% Monster Stage Platform with idleBob physics & pedestal disc
-                  '<div class="monster-stage ' + elementClass + ' pb-2" style="padding-bottom:8px;" onclick="event.stopPropagation(); window.openMonsterCreator(\'' + s.id + '\')" title="Level ' + mState.currentLevel + ' ' + mState.stageName + ' — Click to customize monster">' +
+                  '<div class="monster-stage ' + elementClass + ' pb-2" style="padding-bottom:8px;" role="button" tabindex="0" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();this.click();}" onclick="event.stopPropagation(); window.openMonsterCreator(\'' + s.id + '\')" title="Level ' + mState.currentLevel + ' ' + mState.stageName + ' — Click to customize monster">' +
                     '<button type="button" class="monster-stage-edit-badge" onclick="event.stopPropagation(); window.openMonsterCreator(\'' + s.id + '\')" title="Customize Monster">✏️</button>' +
                     avatarMarkup +
                     '<span class="stage-level-badge relative z-0 px-3 py-1 text-xs font-bold rounded-full bg-slate-900 text-white">Lvl ' + mState.currentLevel + ' • ' + (mState.stageName || 'Growing').replace(/^Level \d+\s*[-•]\s*/i, '') + '</span>' +
@@ -3684,7 +3767,7 @@
                   '<div class="student-card-content">' +
                     '<div class="student-name-row" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
                       '<div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">' + studentMiniAvatarHtml(s, 36) + '<h3 class="student-name line-clamp-2 min-h-[2.5rem] break-words" style="margin:0; min-height:2.5rem;">' + s.firstName + ' ' + (s.lastName || '') + '</h3></div>' +
-                      '<div class="student-xp-pill-clickable xp-clickable-badge" onclick="window.openDirectXPEdit(\'' + s.id + '\', event)" title="Click to edit points">⭐ <span class="xp-num">' + ((typeof s.xp === 'number' && !isNaN(s.xp)) ? s.xp : 0) + ' XP</span> ✎</div>' +
+                      '<button type="button" class="student-xp-pill-clickable xp-clickable-badge" onclick="window.openDirectXPEdit(\'' + s.id + '\', event)" title="Click to edit points" style="border:none;">⭐ <span class="xp-num">' + ((typeof s.xp === 'number' && !isNaN(s.xp)) ? s.xp : 0) + ' XP</span> ✎</button>' +
                     '</div>' +
                     '<div class="evolution-progress-rail" style="margin:8px 0 6px 0;">' +
                       '<div style="display:flex; justify-content:space-between; align-items:center; font-size:0.72rem; color:#64748b; margin-bottom:3px; font-weight:600;">' +
@@ -4014,12 +4097,12 @@
     const safeStudents = Array.isArray(students) ? students : [];
     if (safeStudents.length === 0) {
       return '' +
-        '<div class="card-add-student" onclick="openStudentModal()" style="padding:48px 20px; min-height:260px; margin-bottom:24px; text-align:center; cursor:pointer;">' +
+        '<button type="button" class="card-add-student" onclick="openStudentModal()" style="padding:48px 20px; min-height:260px; margin-bottom:24px; text-align:center; cursor:pointer; width:100%; font:inherit;">' +
           '<div class="card-add-student-icon" style="font-size:36px; margin-bottom:8px;">🎓</div>' +
           '<h3 style="font-size:1.2rem; font-weight:800; margin-bottom:6px; color:var(--text-primary);">No students enrolled in this class</h3>' +
           '<p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:14px;">Add your first student or enroll learners from the Unenrolled list to begin tracking learning adventure.</p>' +
-          '<button type="button" class="btn-primary-action">+ Add Student</button>' +
-        '</div>';
+          '<span class="btn-primary-action" style="display:inline-block;">+ Add Student</span>' +
+        '</button>';
     }
 
     const cardsHtml = students.map(s => {
@@ -4070,18 +4153,18 @@
         '</div>';
 
       return '' +
-        '<div class="classroom-student-card student-card relative isolate rounded-2xl bg-white ' + elementClass + ' ' + archetypeClass + (isSelected ? ' is-selected' : '') + '" style="position:relative; isolation:isolate;" data-student-id="' + s.id + '" data-archetype="' + archetype + '" onclick="handleStudentCardClick(\'' + s.id + '\', event)">' +
+        '<div class="classroom-student-card student-card relative isolate rounded-2xl bg-white ' + elementClass + ' ' + archetypeClass + (isSelected ? ' is-selected' : '') + '" style="position:relative; isolation:isolate;" data-student-id="' + s.id + '" data-archetype="' + archetype + '" role="button" tabindex="0" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();this.click();}" onclick="handleStudentCardClick(\'' + s.id + '\', event)">' +
           // Clean Card Header Layout
           '<div class="card-header-clean card-header-flex student-card-header-clean card-overlay-top">' +
             '<div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">' +
               (isMultiSelectMode ?
                 '<input type="checkbox" class="student-card-checkbox" ' + (isSelected ? 'checked' : '') + ' onclick="event.stopPropagation(); toggleSelectStudent(\'' + s.id + '\', event);" style="margin-right:2px;" />' : ''
               ) +
-              '<div class="companion-tag char-role-badge" onclick="event.stopPropagation(); openCharacterIconPicker(\'' + s.id + '\')" title="Click to change companion">' +
+              '<button type="button" class="companion-tag char-role-badge" onclick="event.stopPropagation(); openCharacterIconPicker(\'' + s.id + '\')" title="Click to change companion" style="border:none;">' +
                 '<span class="role-icon">' + roleIcon + '</span>' +
                 '<span class="role-title">' + roleName + '</span>' +
                 '<span class="role-edit">✎</span>' +
-              '</div>' +
+              '</button>' +
             '</div>' +
             '<div class="card-pills-cluster card-pills-right">' +
               (archivedVal > 0 ? '<span class="pill-arch-box arch-pill" title="Saved Term 1 XP: ' + archivedVal + '">🗄️ ' + archivedVal + ' saved</span>' : '') +
@@ -4103,7 +4186,7 @@
           '</div>' +
 
           // Full Bleed Top 55-60% Monster Stage Platform with idleBob physics & pedestal disc
-          '<div class="monster-stage ' + elementClass + ' pb-2" style="padding-bottom:8px;" onclick="event.stopPropagation(); window.openMonsterCreator(\'' + s.id + '\')" title="Level ' + monsterState.currentLevel + ' ' + monsterState.stageName + ' — Click to customize monster">' +
+          '<div class="monster-stage ' + elementClass + ' pb-2" style="padding-bottom:8px;" role="button" tabindex="0" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();this.click();}" onclick="event.stopPropagation(); window.openMonsterCreator(\'' + s.id + '\')" title="Level ' + monsterState.currentLevel + ' ' + monsterState.stageName + ' — Click to customize monster">' +
             '<button type="button" class="monster-stage-edit-badge" onclick="event.stopPropagation(); window.openMonsterCreator(\'' + s.id + '\')" title="Customize Monster">✏️</button>' +
             avatarMarkup +
             '<span class="stage-level-badge relative z-0 px-3 py-1 text-xs font-bold rounded-full bg-slate-900 text-white">Lvl ' + monsterState.currentLevel + ' • ' + (monsterState.stageName || 'Growing').replace(/^Level \d+\s*[-•]\s*/i, '') + '</span>' +
@@ -4113,7 +4196,7 @@
           '<div class="student-card-content">' +
             '<div class="student-name-row" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
               '<div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">' + studentMiniAvatarHtml(s, 36) + '<h3 class="student-name line-clamp-2 min-h-[2.5rem] break-words" style="margin:0; min-height:2.5rem;">' + s.firstName.toUpperCase() + (s.lastName ? ' ' + s.lastName.toUpperCase() : '') + '</h3></div>' +
-              '<div class="student-xp-pill-clickable xp-clickable-badge" onclick="window.openDirectXPEdit(\'' + s.id + '\', event)" title="Click to edit points">⭐ <span class="xp-num">' + ((typeof s.xp === 'number' && !isNaN(s.xp)) ? s.xp : 0) + ' XP</span> ✎</div>' +
+              '<button type="button" class="student-xp-pill-clickable xp-clickable-badge" onclick="window.openDirectXPEdit(\'' + s.id + '\', event)" title="Click to edit points" style="border:none;">⭐ <span class="xp-num">' + ((typeof s.xp === 'number' && !isNaN(s.xp)) ? s.xp : 0) + ' XP</span> ✎</button>' +
             '</div>' +
             '<div class="evolution-progress-rail" style="margin:8px 0 6px 0;">' +
               '<div style="display:flex; justify-content:space-between; align-items:center; font-size:0.72rem; color:#64748b; margin-bottom:3px; font-weight:600;">' +
@@ -4137,11 +4220,11 @@
 
     // Append + Add Student card at the end
     const addCardHtml = '' +
-      '<div class="card-add-student" onclick="openStudentModal()" title="Add a new student to ' + cls.name + '">' +
+      '<button type="button" class="card-add-student" onclick="openStudentModal()" title="Add a new student to ' + cls.name + '" style="font:inherit;">' +
         '<div class="card-add-student-icon">+</div>' +
         '<div style="font-weight:800; font-size:1rem;">Add Student</div>' +
         '<div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">Enroll new learner</div>' +
-      '</div>';
+      '</button>';
 
     return '<div class="classroom-students-grid">' + cardsHtml + addCardHtml + '</div>';
   }
@@ -4150,12 +4233,12 @@
   function renderClassroomGroupsGrid(cls, groups, students) {
     if (groups.length === 0) {
       return '' +
-        '<div class="card-add-student" onclick="openCreateGroupModal()" style="padding:48px 20px; min-height:240px; margin-bottom:24px;">' +
+        '<button type="button" class="card-add-student" onclick="openCreateGroupModal()" style="padding:48px 20px; min-height:240px; margin-bottom:24px; width:100%; font:inherit;">' +
           '<div class="card-add-student-icon">👥</div>' +
           '<h3 style="font-size:1.2rem; font-weight:800; margin-bottom:6px; color:var(--text-primary);">No groups yet</h3>' +
           '<p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:14px;">Create teams and tables to organize classroom challenges.</p>' +
-          '<button class="btn-primary-action">+ Create Group</button>' +
-        '</div>';
+          '<span class="btn-primary-action" style="display:inline-block;">+ Create Group</span>' +
+        '</button>';
     }
 
     const THEMES_LOOKUP = {
@@ -4327,11 +4410,11 @@
             '<img src="' + th.bgImg + '" alt="" style="width:100%; height:100%; object-fit:cover; filter:brightness(0.65) saturate(1.25);">' +
             '<div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(6,9,17,0.1) 0%, rgba(10,16,30,0.92) 100%);"></div>' +
             '<div style="position:absolute; top:10px; right:14px; display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; z-index:2;">' +
-              '<div onclick="if(window.ClassBoard&&ClassBoard.resetMonthRace)ClassBoard.resetMonthRace();" title="Monthly team race points (starts at 0). Click to reset all teams to 0 for a new month." style="display:inline-flex; align-items:center; gap:6px; background:rgba(6,78,59,0.92); border:2px solid #34d399; padding:5px 14px; border-radius:99px; box-shadow:0 4px 14px rgba(0,0,0,0.4), 0 0 14px rgba(52,211,153,0.35); backdrop-filter:blur(8px); cursor:pointer;">' +
+              '<button type="button" onclick="if(window.ClassBoard&&ClassBoard.resetMonthRace)ClassBoard.resetMonthRace();" title="Monthly team race points (starts at 0). Click to reset all teams to 0 for a new month." style="display:inline-flex; align-items:center; gap:6px; background:rgba(6,78,59,0.92); border:2px solid #34d399; padding:5px 14px; border-radius:99px; box-shadow:0 4px 14px rgba(0,0,0,0.4), 0 0 14px rgba(52,211,153,0.35); backdrop-filter:blur(8px); cursor:pointer; font:inherit;">' +
                 '<span style="font-size:1.1rem;">🔥</span>' +
                 '<b style="font-size:1.25rem; font-weight:900; color:#6ee7b7; text-shadow:0 0 10px rgba(52,211,153,0.5);">' + teamMonthlyXP.toLocaleString('en-US') + '</b>' +
                 '<small style="font-size:0.72rem; font-weight:800; color:#d1fae5; letter-spacing:0.06em;">THIS MONTH</small>' +
-              '</div>' +
+              '</button>' +
               '<div title="All-time combined Team XP" style="display:inline-flex; align-items:center; gap:8px; background:rgba(15,23,42,0.85); border:1.5px solid ' + th.accent + '; padding:5px 14px; border-radius:99px; box-shadow:0 4px 14px rgba(0,0,0,0.4); backdrop-filter:blur(8px);">' +
                 '<span style="font-size:1.15rem;">🏆</span>' +
                 '<b style="font-size:1.25rem; font-weight:900; color:#fbbf24; text-shadow:0 0 10px rgba(251,191,36,0.5);">' + teamTotalXP.toLocaleString('en-US') + '</b>' +
@@ -4371,7 +4454,7 @@
               const mAv = (window.MilestoneCeremony && window.MilestoneCeremony.pictureOf) ? window.MilestoneCeremony.pictureOf(m) : '';
               const avBubble = mAv ? '<img src="' + mAv + '" alt="" style="position:absolute; right:6px; top:6px; width:34px; height:34px; border-radius:50%; object-fit:contain; background:#fff7d6; border:2px solid #fbbf24; box-shadow:0 3px 8px rgba(0,0,0,0.4); z-index:3;">' : '';
               return '' +
-                '<div style="background:rgba(255,255,255,0.06); border:1.5px solid rgba(255,255,255,0.14); border-radius:18px; padding:10px 8px; text-align:center; cursor:pointer; position:relative; transition:transform 0.18s ease, background 0.18s;" onmouseover="this.style.transform=\'translateY(-3px)\'; this.style.background=\'rgba(255,255,255,0.12)\';" onmouseout="this.style.transform=\'none\'; this.style.background=\'rgba(255,255,255,0.06)\';" onclick="openStudentDetail(\'' + m.id + '\')" title="Open ' + m.firstName + '\'s profile">' +
+                '<div style="background:rgba(255,255,255,0.06); border:1.5px solid rgba(255,255,255,0.14); border-radius:18px; padding:10px 8px; text-align:center; cursor:pointer; position:relative; transition:transform 0.18s ease, background 0.18s;" onmouseover="this.style.transform=\'translateY(-3px)\'; this.style.background=\'rgba(255,255,255,0.12)\';" onmouseout="this.style.transform=\'none\'; this.style.background=\'rgba(255,255,255,0.06)\';" role="button" tabindex="0" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();this.click();}" onclick="openStudentDetail(\'' + m.id + '\')" title="Open ' + m.firstName + '\'s profile">' +
                   avBubble +
                   '<div style="height:76px; display:flex; align-items:center; justify-content:center; margin-top:2px;">' +
                     window.renderStudentMonsterAvatar(m.id, { size: 68, animated: true }) +
@@ -4388,11 +4471,11 @@
     }).join('');
 
     const addGroupCard = '' +
-      '<div class="card-add-student" onclick="openCreateGroupModal()" title="Create a new classroom team" style="min-height:140px; margin-top:4px; border-radius:22px;">' +
+      '<button type="button" class="card-add-student" onclick="openCreateGroupModal()" title="Create a new classroom team" style="min-height:140px; margin-top:4px; border-radius:22px; width:100%; font:inherit;">' +
         '<div class="card-add-student-icon">+</div>' +
         '<div style="font-weight:800; font-size:1.05rem;">Create Group</div>' +
         '<div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">Organize students into teams</div>' +
-      '</div>';
+      '</button>';
 
     return '<div class="classroom-groups-grid" style="display:flex; flex-direction:column; gap:16px;">' + groupsHtml + addGroupCard + '</div>';
   }
@@ -4536,7 +4619,7 @@
             const skills = store.getStudentSkills(s.id);
             const avg = calculateStudentProgressPct(s.id);
             return '' +
-              '<div style="background:var(--bg-card-secondary); border:1px solid var(--border-subtle); border-radius:12px; padding:14px; cursor:pointer;" onclick="openStudentDetail(\'' + s.id + '\', \'progress\')">' +
+              '<button type="button" style="background:var(--bg-card-secondary); border:1px solid var(--border-subtle); border-radius:12px; padding:14px; cursor:pointer; text-align:left; font:inherit; color:inherit; width:100%;" onclick="openStudentDetail(\'' + s.id + '\', \'progress\')">' +
                 '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
                   '<div style="font-weight:800; font-size:0.95rem; display:flex; align-items:center; gap:8px;">' + window.renderMonsterAvatar(s.id, { size: 28, animated: false }) + ' <span>' + s.firstName + ' ' + s.lastName + '</span></div>' +
                   '<span class="badge-cefr badge-cefr-' + (s.overallCefr || 'A1').toLowerCase().replace('+', '-plus') + '">' + (s.overallCefr || 'A1') + ' (' + avg + '%)</span>' +
@@ -4546,7 +4629,7 @@
                   '<div style="display:flex; justify-content:space-between;"><span>Listening:</span><strong>' + skills.listening.score + '% (' + skills.listening.cefr + ')</strong></div>' +
                   '<div style="display:flex; justify-content:space-between;"><span>Vocabulary:</span><strong>' + skills.vocabulary.score + '% (' + skills.vocabulary.cefr + ')</strong></div>' +
                 '</div>' +
-              '</div>';
+              '</button>';
           }).join('') +
         '</div>' +
       '</div>';
@@ -4796,10 +4879,9 @@
             '<p style="font-size:0.88rem; color:var(--text-muted); margin-top:4px;">Grade 3 (Global Readings 2) and Grade 4 (Global Readings 3) literacy syllabi, 4-week structured unit timelines, authentic textbook scans, and interactive lesson attachments.</p>' +
           '</div>' +
           '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
-            '<button type="button" class="btn-sm-secondary" onclick="openScopeAndSequenceModal(\'' + (activeBook ? activeBook.id : '') + '\')">🗺️ Scope &amp; Sequence</button>' +
-            '<button type="button" class="btn-sm-secondary" onclick="openCurriculumAIModal()" style="background:linear-gradient(135deg, #1e293b, #334155); color:#ffffff; border:1px solid #475569;">🤖 Curriculum AI</button>' +
+            '<button type="button" class="btn-sm-secondary" onclick="openScopeAndSequenceModal(\'' + escapeHtml(activeBook ? activeBook.id : '') + '\')">🗺️ Scope &amp; Sequence</button>' +
             '<button type="button" class="btn-sm-secondary" onclick="openAddBookModal()">📖 + Add Book</button>' +
-            '<button type="button" class="btn-primary-action" onclick="openAddUnitModal(\'' + (activeBook ? activeBook.id : '') + '\')">📑 + Add Unit</button>' +
+            '<button type="button" class="btn-primary-action" onclick="openAddUnitModal(\'' + escapeHtml(activeBook ? activeBook.id : '') + '\')">📑 + Add Unit</button>' +
           '</div>' +
         '</div>' +
 
@@ -4821,7 +4903,7 @@
               const coverImg = b.cover || (b.id === 'book-global-readings-3' ? 'assets/books/global-readings-3/cover.jpg' : 'assets/books/global-readings-2/page_01.jpg');
 
               return '' +
-                '<div class="curriculum-book-card" onclick="switchCurriculumBook(\'' + b.id + '\')" style="background:var(--bg-surface); border:' + (isSelected ? '2px solid var(--color-primary)' : '1px solid var(--border-light)') + '; border-radius:16px; padding:16px 18px; display:flex; gap:16px; align-items:center; cursor:pointer; box-shadow:' + (isSelected ? '0 8px 24px rgba(37,99,235,0.14)' : 'var(--shadow-xs)') + '; transition:all 0.2s ease; position:relative;">' +
+                '<button type="button" class="curriculum-book-card" onclick="switchCurriculumBook(\'' + b.id + '\')" style="background:var(--bg-surface); border:' + (isSelected ? '2px solid var(--color-primary)' : '1px solid var(--border-light)') + '; border-radius:16px; padding:16px 18px; display:flex; gap:16px; align-items:center; cursor:pointer; box-shadow:' + (isSelected ? '0 8px 24px rgba(37,99,235,0.14)' : 'var(--shadow-xs)') + '; transition:all 0.2s ease; position:relative; text-align:left; font:inherit; color:inherit; width:100%;">' +
                   (isSelected ? '<span style="position:absolute; top:-10px; right:14px; background:var(--color-primary); color:#ffffff; font-size:0.68rem; font-weight:800; padding:2px 10px; border-radius:10px; box-shadow:var(--shadow-xs); letter-spacing:0.4px;">ACTIVE SYLLABUS</span>' : '') +
                   
                   // Book Cover Thumbnail
@@ -4844,7 +4926,7 @@
                       '<span>📄 <strong>' + (b.totalPages || 23) + '</strong> Scans</span>' +
                     '</div>' +
                   '</div>' +
-                '</div>';
+                '</button>';
             }).join('') +
           '</div>' +
         '</div>' +
@@ -4876,11 +4958,8 @@
               '<button type="button" class="btn-primary-action" onclick="openTextbookViewer(1, \'' + activeBook.id + '\')" style="padding:10px 18px; font-size:0.88rem; font-weight:800; display:inline-flex; align-items:center; gap:8px; box-shadow:var(--shadow-sm);">' +
                 '<span>📖</span> <span>Open Textbook Viewer</span>' +
               '</button>' +
-              '<button type="button" class="btn-sm-secondary" onclick="openScopeAndSequenceModal(\'' + activeBook.id + '\')" style="padding:10px 16px; font-size:0.88rem; font-weight:800; display:inline-flex; align-items:center; gap:6px; background:var(--bg-surface); border:1px solid var(--border-medium); color:var(--text-main);">' +
+              '<button type="button" class="btn-sm-secondary" onclick="openScopeAndSequenceModal(\'' + escapeHtml(activeBook.id) + '\')" style="padding:10px 16px; font-size:0.88rem; font-weight:800; display:inline-flex; align-items:center; gap:6px; background:var(--bg-surface); border:1px solid var(--border-medium); color:var(--text-main);">' +
                 '<span>🗺️</span> <span>Scope &amp; Sequence</span>' +
-              '</button>' +
-              '<button type="button" class="btn-sm-secondary" onclick="openCurriculumAIModal()" style="padding:10px 16px; font-size:0.88rem; font-weight:800; display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg, #1e293b, #334155); color:#ffffff; border:1px solid #475569;">' +
-                '<span>🤖</span> <span>Curriculum AI</span>' +
               '</button>' +
               '<a href="' + (activeBook.pdfUrl || (isGR3 ? 'assets/books/global-readings-3/Global-Readings-3.pdf' : 'assets/books/global-readings-2/Global-Readings-2.pdf')) + '" target="_blank" class="btn-sm-secondary" style="padding:10px 16px; font-size:0.88rem; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">' +
                 '<span>📥</span> <span>Open PDF</span>' +
@@ -6738,7 +6817,7 @@
     const type = qData ? qData.type : 'multiple_choice';
 
     row.innerHTML = 
-      '<input type="text" class="filter-select ws-q-text" style="flex:2;" placeholder="Question text..." value="' + text + '" required />' +
+      '<input type="text" class="filter-select ws-q-text" style="flex:2;" placeholder="Question text..." value="' + escapeHtml(text) + '" required />' +
       '<select class="filter-select ws-q-type" style="flex:1;">' +
         '<option value="multiple_choice" ' + (type === 'multiple_choice' ? 'selected' : '') + '>Multiple Choice</option>' +
         '<option value="fill_blank" ' + (type === 'fill_blank' ? 'selected' : '') + '>Fill Blank</option>' +
@@ -7039,41 +7118,6 @@
           '</div>' +
         '</div>' +
 
-        // Featured Alice in Wonderland Reference Poster Showcase Banner
-        '<div style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #064e3b 100%); border: 2px solid #38bdf8; border-radius: 18px; padding: 18px 20px; margin-bottom: 20px; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.25); display: flex; gap: 18px; align-items: center; flex-wrap: wrap;">' +
-          '<div style="position: relative; width: 130px; height: 130px; flex-shrink: 0; border-radius: 14px; overflow: hidden; border: 2.5px solid #fbbf24; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.4);" onclick="openModal(\'modal-alice-poster\')">' +
-            '<img src="assets/homework/alice-xp-challenges-poster.jpg" alt="Alice XP Challenges" style="width:100%; height:100%; object-fit: cover;" />' +
-            '<div style="position: absolute; inset:0; background: rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: #fff;">🔍</div>' +
-          '</div>' +
-          '<div style="flex: 1; min-width: 260px;">' +
-            '<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">' +
-              '<span style="background: #fbbf24; color: #78350f; font-size: 0.72rem; font-weight: 900; padding: 2px 9px; border-radius: 999px;">FEATURED XP POSTER</span>' +
-              '<span style="background: rgba(56,189,248,0.25); color: #38bdf8; font-size: 0.72rem; font-weight: 800; padding: 2px 9px; border-radius: 999px;">13 DISCRETE HOMEWORK TASKS</span>' +
-            '</div>' +
-            '<h2 style="font-size: 1.35rem; font-weight: 900; margin: 0 0 4px 0; color: #fff; line-height: 1.2;">Alice in Wonderland: XP Challenges</h2>' +
-            '<p style="font-size: 0.86rem; color: #cbd5e1; margin: 0 0 12px 0; line-height: 1.35;">' +
-              '&ldquo;Same Story. Different Challenges. Brighter Learners!&rdquo; Pick Level 1 (+10&ndash;20 XP), Level 2 (+40&ndash;50 XP), Level 3 (+80&ndash;200 XP), or Base Check-In (+10 XP).' +
-            '</p>' +
-            '<div style="display: flex; gap: 8px; flex-wrap: wrap;">' +
-              '<button type="button" onclick="window.open(\'alice-homework/index.html\', \'_blank\')" class="btn-primary-action" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 900; font-size: 0.82rem; padding: 7px 15px; border-radius: 8px; border:none; box-shadow:0 3px 10px rgba(16,185,129,0.4); display:inline-flex; align-items:center; gap:6px; cursor:pointer;">' +
-                '🍄 Launch Alice XP Quest Slides & Grading' +
-              '</button>' +
-              '<button type="button" class="btn-primary-action" onclick="openAliceQuestGraderModal()" style="background: linear-gradient(135deg, #a855f7, #6366f1); color: #fff; font-weight: 900; font-size: 0.82rem; padding: 7px 14px; border-radius: 8px; border:none; box-shadow:0 3px 10px rgba(168,85,247,0.4);">' +
-                '🎯 Single-Student Grader' +
-              '</button>' +
-              '<button type="button" class="btn-sm-secondary" onclick="openModal(\'modal-alice-poster\')" style="background: #38bdf8; color: #0f172a; font-weight: 900; font-size: 0.82rem; padding: 7px 14px; border-radius: 8px; border-color:#38bdf8;">' +
-                '🖼️ View High-Res Poster' +
-              '</button>' +
-              '<button type="button" class="btn-sm-secondary" onclick="openHomeworkGradingModal(\'hw-alice-vocab10\')" style="background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.25); font-weight: 800; font-size: 0.82rem; padding: 7px 14px;">' +
-                '👥 Whole-Class Roster View' +
-              '</button>' +
-              '<button type="button" class="btn-sm-secondary" onclick="openModal(\'modal-give-xp\')" style="background: rgba(245,158,11,0.2); color: #fbbf24; border-color: #f59e0b; font-weight: 800; font-size: 0.82rem; padding: 7px 14px;">' +
-                '⭐ Award XP to Student' +
-              '</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-
         // Filter Tabs
         '<div class="hw-filter-tabs">' +
           '<button type="button" class="hw-tab-btn ' + (hwFilterTab === 'all' ? 'is-active' : '') + '" onclick="hwFilterTab=\'all\'; renderCurrentView();">All (' + countAll + ')</button>' +
@@ -7115,18 +7159,18 @@
               return '' +
                 '<div class="hw-quest-card">' +
                   '<div class="hw-quest-card-thumb-wrap">' +
-                    '<img src="' + thumb + '" alt="' + (h.title || 'Quest') + '" onerror="this.src=\'assets/homework/thumb-animals.png\'" />' +
+                    '<img src="' + escapeHtml(thumb) + '" alt="' + escapeHtml(h.title || 'Quest') + '" onerror="this.src=\'assets/homework/thumb-animals.png\'" />' +
                     (isDraft ? '<div style="position:absolute; top:10px; right:10px; background:#475569; color:#fff; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:10px;">DRAFT</div>' : '') +
                   '</div>' +
                   '<div class="hw-quest-card-body">' +
                     '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
-                      '<span class="hw-tag-badge ' + tagClass + '">' + (h.subject || 'Vocabulary') + '</span>' +
-                      '<span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">' + cls.name + '</span>' +
+                      '<span class="hw-tag-badge ' + tagClass + '">' + escapeHtml(h.subject || 'Vocabulary') + '</span>' +
+                      '<span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">' + escapeHtml(cls.name) + '</span>' +
                     '</div>' +
 
-                    '<h3 style="font-size:1.15rem; font-weight:900; margin:0 0 6px 0; color:var(--text-main); line-height:1.25;">' + h.title + '</h3>' +
+                    '<h3 style="font-size:1.15rem; font-weight:900; margin:0 0 6px 0; color:var(--text-main); line-height:1.25;">' + escapeHtml(h.title) + '</h3>' +
                     '<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px; font-weight:600;">' +
-                      'Due: ' + (h.dueDate || 'Friday, Nov 15') +
+                      'Due: ' + escapeHtml(h.dueDate || 'Friday, Nov 15') +
                     '</div>' +
 
                     // Progress Bar & Stats
@@ -7198,7 +7242,7 @@
     const classes = store.getClasses();
     const activeClass = store.getActiveClass();
     if (classEl) {
-      classEl.innerHTML = classes.map(c => '<option value="' + c.id + '" ' + (activeClass && activeClass.id === c.id ? 'selected' : '') + '>' + c.name + '</option>').join('');
+      classEl.innerHTML = classes.map(c => '<option value="' + escapeHtml(c.id) + '" ' + (activeClass && activeClass.id === c.id ? 'selected' : '') + '>' + escapeHtml(c.name) + '</option>').join('');
     }
 
     currentEditingHwResources = [
@@ -7247,7 +7291,7 @@
 
     const classes = store.getClasses();
     if (classEl) {
-      classEl.innerHTML = classes.map(c => '<option value="' + c.id + '" ' + (hw.classId === c.id ? 'selected' : '') + '>' + c.name + '</option>').join('');
+      classEl.innerHTML = classes.map(c => '<option value="' + escapeHtml(c.id) + '" ' + (hw.classId === c.id ? 'selected' : '') + '>' + escapeHtml(c.name) + '</option>').join('');
     }
 
     currentEditingHwResources = Array.isArray(hw.resources) ? JSON.parse(JSON.stringify(hw.resources)) : [];
@@ -7273,7 +7317,7 @@
     }
     container.innerHTML = currentEditingHwResources.map((r, idx) => 
       '<div style="background:var(--bg-card); border:1px solid var(--border-light); border-radius:12px; padding:4px 10px; font-size:0.75rem; font-weight:800; display:flex; align-items:center; gap:6px;">' +
-        '<span>' + (r.title || 'Resource') + '</span>' +
+        '<span>' + escapeHtml(r.title || 'Resource') + '</span>' +
         '<button type="button" onclick="removeAttachedResource(' + idx + ')" style="background:none; border:none; color:var(--color-danger); cursor:pointer; font-weight:900; font-size:0.8rem;" title="Remove">✕</button>' +
       '</div>'
     ).join('');
@@ -7338,7 +7382,7 @@
         previewStepsList.innerHTML = lines.map(line => 
           '<div style="display:flex; align-items:flex-start; gap:8px;">' +
             '<span style="color:#38bdf8;">✓</span>' +
-            '<span>' + line + '</span>' +
+            '<span>' + escapeHtml(line) + '</span>' +
           '</div>'
         ).join('');
       } else {
@@ -7350,7 +7394,7 @@
       if (currentEditingHwResources.length) {
         previewResources.innerHTML = currentEditingHwResources.map(r => 
           '<div style="background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.3); border-radius:8px; padding:6px 10px; font-size:0.75rem; font-weight:800; color:#38bdf8;">' +
-            r.title +
+            escapeHtml(r.title) +
           '</div>'
         ).join('');
       } else {
@@ -7410,10 +7454,22 @@
   };
 
   window.handleArchiveHomework = function(hwId) {
-    if (confirm('Archive this homework quest? It can be restored anytime in Archived Items.')) {
+    const h = store.getHomeworkItem ? store.getHomeworkItem(hwId) : null;
+    const doArchive = () => {
       store.archiveHomework(hwId);
       showNotification('Homework quest archived.');
       renderCurrentView();
+    };
+    if (typeof window.confirmAction === 'function') {
+      window.confirmAction({
+        title: 'Archive ' + (h ? h.title : 'Homework Quest') + '?',
+        message: 'It can be restored anytime in Archived Items.',
+        confirmText: 'Archive Homework',
+        isDanger: true,
+        onConfirm: doArchive
+      });
+    } else if (confirm('Archive this homework quest? It can be restored anytime in Archived Items.')) {
+      doArchive();
     }
   };
 
@@ -7436,7 +7492,7 @@
     const picker = document.getElementById('student-quest-picker');
     if (picker) {
       picker.innerHTML = students.map(s => 
-        '<option value="' + s.id + '" ' + (s.id === selStudentId ? 'selected' : '') + '>' + s.firstName + ' ' + s.lastName + ' (Level ' + (store.calculateMonsterState(s.id).currentLevel) + ')</option>'
+        '<option value="' + escapeHtml(s.id) + '" ' + (s.id === selStudentId ? 'selected' : '') + '>' + escapeHtml(s.firstName) + ' ' + escapeHtml(s.lastName) + ' (Level ' + (store.calculateMonsterState(s.id).currentLevel) + ')</option>'
       ).join('');
     }
 
@@ -7481,13 +7537,12 @@
         let actionBtn = '';
         if (i === 0) actionBtn = '<button type="button" class="btn-sm-secondary" onclick="window.openModal(\'modal-worksheet-preview\')" style="font-size:0.75rem; font-weight:800; color:#3b82f6; border-color:#3b82f6;">📄 Open Worksheet</button>';
         if (i === 1) actionBtn = '<button type="button" class="btn-sm-secondary" onclick="window.openModal(\'modal-game-preview\')" style="font-size:0.75rem; font-weight:800; color:#059669; border-color:#059669;">🎮 Open Game</button>';
-        if (i === 2) actionBtn = '<button type="button" class="btn-sm-secondary" onclick="toggleSimulatedAudioRecording()" style="font-size:0.75rem; font-weight:800; color:#ef4444; border-color:#ef4444;">🎙️ Record Voice</button>';
 
         return '' +
           '<div class="quest-checklist-item ' + (isStepDone ? 'is-done' : '') + '" id="quest-item-' + i + '">' +
             '<input type="checkbox" class="quest-checklist-check" ' + (isStepDone ? 'checked' : '') + ' onchange="handleQuestChecklistChange(' + i + ', this.checked)" />' +
             '<div style="flex:1;">' +
-              '<div style="font-weight:800; font-size:0.88rem; color:var(--text-main); line-height:1.3;">' + st + '</div>' +
+              '<div style="font-weight:800; font-size:0.88rem; color:var(--text-main); line-height:1.3;">' + escapeHtml(st) + '</div>' +
             '</div>' +
             (actionBtn ? '<div>' + actionBtn + '</div>' : '') +
           '</div>';
@@ -7497,7 +7552,7 @@
           '<input type="checkbox" id="quest-check-optional" class="quest-checklist-check" ' + (sub.optionalDone ? 'checked' : '') + ' onchange="handleQuestChecklistChange(\'opt\', this.checked)" />' +
           '<div style="flex:1;">' +
             '<div style="font-weight:900; font-size:0.88rem; color:#b45309;">🌟 OPTIONAL CHALLENGE (+5 Bonus XP)</div>' +
-            '<div style="font-size:0.8rem; color:var(--text-secondary); margin-top:2px;">' + (hw.optionalChallengeDesc || 'Draw your favorite animal or record a fun bonus fact!') + '</div>' +
+            '<div style="font-size:0.8rem; color:var(--text-secondary); margin-top:2px;">' + escapeHtml(hw.optionalChallengeDesc || 'Draw your favorite animal or record a fun bonus fact!') + '</div>' +
           '</div>' +
         '</div>' : ''
       );
@@ -7505,14 +7560,6 @@
 
     const notesEl = document.getElementById('student-quest-notes');
     if (notesEl) notesEl.value = sub.notes || '';
-
-    // Audio status reset
-    const recStatus = document.getElementById('audio-recording-status');
-    const recBtn = document.getElementById('btn-audio-record');
-    const playBtn = document.getElementById('btn-audio-playback');
-    if (recStatus) recStatus.textContent = 'Ready';
-    if (recBtn) recBtn.innerHTML = '🔴 Start Recording';
-    if (playBtn) playBtn.disabled = true;
 
     window.openModal('modal-student-quest');
   };
@@ -7545,55 +7592,6 @@
       if (isChecked) row.classList.add('is-done');
       else row.classList.remove('is-done');
     }
-  };
-
-  window.toggleSimulatedAudioRecording = function() {
-    const statusEl = document.getElementById('audio-recording-status');
-    const recordBtn = document.getElementById('btn-audio-record');
-    const playBtn = document.getElementById('btn-audio-playback');
-
-    if (!simulatedAudioRecordingInterval) {
-      // Start recording
-      simulatedAudioSeconds = 0;
-      if (recordBtn) recordBtn.innerHTML = '⏹️ Stop Recording (0:00)';
-      if (statusEl) {
-        statusEl.textContent = 'Recording Audio...';
-        statusEl.style.color = '#ef4444';
-      }
-      simulatedAudioRecordingInterval = setInterval(() => {
-        simulatedAudioSeconds++;
-        const s = simulatedAudioSeconds < 10 ? '0' + simulatedAudioSeconds : simulatedAudioSeconds;
-        if (recordBtn) recordBtn.innerHTML = '⏹️ Stop Recording (0:' + s + ')';
-        if (simulatedAudioSeconds >= 14) {
-          window.toggleSimulatedAudioRecording();
-        }
-      }, 1000);
-    } else {
-      // Stop recording
-      clearInterval(simulatedAudioRecordingInterval);
-      simulatedAudioRecordingInterval = null;
-      simulatedAudioRecorded = true;
-      if (recordBtn) recordBtn.innerHTML = '🔴 Re-Record';
-      if (statusEl) {
-        statusEl.textContent = 'Audio Captured (0:' + (simulatedAudioSeconds < 10 ? '0' : '') + simulatedAudioSeconds + ')';
-        statusEl.style.color = '#059669';
-      }
-      if (playBtn) {
-        playBtn.disabled = false;
-        playBtn.innerHTML = '▶️ Listen to Recording (0:' + (simulatedAudioSeconds < 10 ? '0' : '') + simulatedAudioSeconds + ')';
-      }
-      showNotification('Voice note recorded successfully! 🎙️');
-      // Mark step 2 as checked
-      const step3Check = document.querySelector('#quest-item-2 .quest-checklist-check');
-      if (step3Check) {
-        step3Check.checked = true;
-        handleQuestChecklistChange(2, true);
-      }
-    }
-  };
-
-  window.playSimulatedAudioPlayback = function() {
-    showNotification('Playing student voice recording... 🔊');
   };
 
   window.handleSaveStudentQuestProgress = function() {
@@ -7793,226 +7791,7 @@
     }
   };
 
-  // =========================================================================
-  // ALICE IN WONDERLAND XP QUEST SINGLE-STUDENT GRADER CONTROLLER
-  // =========================================================================
-  window.openAliceQuestGraderModal = function(preselectedStudentId = null) {
-    const studentSelect = document.getElementById('alice-grader-student-select');
-    const activeClass = store.getActiveClass();
-    const students = store.getStudentsByClass ? store.getStudentsByClass(activeClass.id) : (store.getStudents() || []);
-
-    if (studentSelect) {
-      studentSelect.innerHTML = students.map(s => 
-        '<option value="' + s.id + '">' + s.firstName + ' ' + s.lastName + ' · Level ' + (s.monsterLevel || s.level || 1) + ' (' + (s.xp || 0) + ' XP)</option>'
-      ).join('');
-      if (preselectedStudentId) {
-        studentSelect.value = preselectedStudentId;
-      }
-    }
-
-    const currentStudentId = (studentSelect && studentSelect.value) ? studentSelect.value : (students[0] ? students[0].id : null);
-    window.handleAliceGraderStudentChange(currentStudentId);
-    window.renderAliceGraderChallenges();
-
-    // Reset notes & totals
-    const evInput = document.getElementById('alice-grader-evidence');
-    if (evInput) evInput.value = '';
-    window.clearAliceGraderSelection();
-
-    window.openModal('modal-alice-quest-grader');
-  };
-
-  window.handleAliceGraderStudentChange = function(studentId) {
-    const preview = document.getElementById('alice-grader-student-preview');
-    if (!preview || !studentId) return;
-
-    const student = store.getStudent(studentId);
-    if (!student) return;
-
-    const mState = store.calculateMonsterState(studentId);
-    preview.innerHTML = 
-      '<div style="flex-shrink:0;">' +
-        window.renderMonsterStageBadge(studentId, { size: 40, animated: false }) +
-      '</div>' +
-      '<div>' +
-        '<div style="font-weight:900; font-size:0.88rem; color:var(--text-main);">' + student.firstName + ' ' + student.lastName + '</div>' +
-        '<div style="font-size:0.75rem; color:#2563eb; font-weight:800;">Level ' + mState.currentLevel + ' · ' + mState.stageName + '</div>' +
-        '<div style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">' + (student.xp || 0) + ' Total XP</div>' +
-      '</div>';
-  };
-
-  window.renderAliceGraderChallenges = function() {
-    const container = document.getElementById('alice-grader-challenges-grid');
-    if (!container) return;
-
-    const assignments = window.ALICE_HOMEWORK_ASSIGNMENTS || [];
-
-    const levels = [
-      {
-        level: 1,
-        title: "Level 1: Get Started!",
-        subtitle: "Build your vocabulary and understanding.",
-        bannerText: "Small steps lead to big adventures!",
-        borderColor: "#10b981",
-        headerBg: "linear-gradient(90deg, rgba(16,185,129,0.15) 0%, rgba(16,185,129,0.02) 100%)",
-        tagBg: "rgba(16,185,129,0.2)",
-        tagColor: "#059669",
-        tasks: assignments.filter(t => t.level === 1)
-      },
-      {
-        level: 2,
-        title: "Level 2: Go Deeper!",
-        subtitle: "Show your thinking and use your English.",
-        bannerText: "Curious minds go further!",
-        borderColor: "#0284c7",
-        headerBg: "linear-gradient(90deg, rgba(2,132,199,0.15) 0%, rgba(2,132,199,0.02) 100%)",
-        tagBg: "rgba(2,132,199,0.2)",
-        tagColor: "#0284c7",
-        tasks: assignments.filter(t => t.level === 2)
-      },
-      {
-        level: 3,
-        title: "Level 3: Big Challenge! 👑",
-        subtitle: "Show your full understanding and creativity.",
-        bannerText: "Think deeper. Speak braver. Earn bigger!",
-        borderColor: "#a855f7",
-        headerBg: "linear-gradient(90deg, rgba(168,85,247,0.15) 0%, rgba(168,85,247,0.02) 100%)",
-        tagBg: "rgba(168,85,247,0.2)",
-        tagColor: "#9333ea",
-        tasks: assignments.filter(t => t.level === 3)
-      },
-      {
-        level: 0,
-        title: "Base Participation",
-        subtitle: "Daily Reading Habit Check-In",
-        bannerText: "No Challenge? That's okay! You'll still get 10 XP for being here!",
-        borderColor: "#64748b",
-        headerBg: "linear-gradient(90deg, rgba(100,116,139,0.15) 0%, rgba(100,116,139,0.02) 100%)",
-        tagBg: "rgba(100,116,139,0.2)",
-        tagColor: "#475569",
-        tasks: assignments.filter(t => t.level === 0)
-      }
-    ];
-
-    container.innerHTML = levels.map(lvl => {
-      return '' +
-        '<div style="background:var(--bg-card); border:1.5px solid ' + lvl.borderColor + '; border-radius:14px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.04);">' +
-          '<div style="background:' + lvl.headerBg + '; padding:10px 16px; border-bottom:1px solid ' + lvl.borderColor + '; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
-            '<div>' +
-              '<h3 style="font-size:0.95rem; font-weight:900; margin:0; color:var(--text-main);">' + lvl.title + '</h3>' +
-              '<p style="font-size:0.75rem; color:var(--text-muted); margin:1px 0 0 0; font-weight:600;">' + lvl.subtitle + '</p>' +
-            '</div>' +
-            '<span style="background:' + lvl.tagBg + '; color:' + lvl.tagColor + '; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:999px;">' + lvl.bannerText + '</span>' +
-          '</div>' +
-          '<div style="padding:12px; display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:10px;">' +
-            lvl.tasks.map(t => {
-              return '' +
-                '<label style="display:flex; align-items:flex-start; gap:10px; background:var(--bg-canvas); border:1px solid var(--border-subtle); border-radius:10px; padding:10px 12px; cursor:pointer; transition:all 0.15s ease;" class="alice-challenge-card" id="alice-card-' + t.id + '">' +
-                  '<input type="checkbox" class="alice-challenge-checkbox" value="' + t.id + '" data-code="' + t.code + '" data-xp="' + t.xp + '" data-level="' + t.level + '" onchange="updateAliceGraderTotals()" style="width:18px; height:18px; margin-top:2px; accent-color:' + lvl.borderColor + '; flex-shrink:0;" />' +
-                  '<div style="flex:1; min-width:0;">' +
-                    '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">' +
-                      '<span style="font-size:0.75rem; font-weight:800; color:' + lvl.tagColor + '; background:' + lvl.tagBg + '; padding:1px 6px; border-radius:6px;">' + t.code + '</span>' +
-                      '<span style="font-size:0.8rem; font-weight:900; color:#059669; background:rgba(16,185,129,0.12); padding:1px 8px; border-radius:999px;">+' + t.xp + ' XP</span>' +
-                    '</div>' +
-                    '<div style="font-size:0.84rem; font-weight:800; color:var(--text-main); line-height:1.25; margin-bottom:3px;">' + t.icon + ' ' + t.title + '</div>' +
-                    '<div style="font-size:0.74rem; color:var(--text-muted); line-height:1.3;">' + t.instructions + '</div>' +
-                  '</div>' +
-                '</label>';
-            }).join('') +
-          '</div>' +
-        '</div>';
-    }).join('');
-  };
-
-  window.updateAliceGraderTotals = function() {
-    const checkboxes = document.querySelectorAll('.alice-challenge-checkbox:checked');
-    let totalXP = 0;
-    let count = checkboxes.length;
-
-    checkboxes.forEach(cb => {
-      totalXP += parseInt(cb.dataset.xp, 10) || 0;
-      const card = document.getElementById('alice-card-' + cb.value);
-      if (card) {
-        card.style.borderColor = '#a855f7';
-        card.style.background = 'rgba(168,85,247,0.06)';
-      }
-    });
-
-    document.querySelectorAll('.alice-challenge-checkbox:not(:checked)').forEach(cb => {
-      const card = document.getElementById('alice-card-' + cb.value);
-      if (card) {
-        card.style.borderColor = 'var(--border-subtle)';
-        card.style.background = 'var(--bg-canvas)';
-      }
-    });
-
-    const badge = document.getElementById('alice-grader-summary-badge');
-    const submitBtn = document.getElementById('btn-alice-grader-submit');
-
-    if (badge) {
-      badge.textContent = count + ' Challenge' + (count === 1 ? '' : 's') + ' Selected · +' + totalXP + ' XP';
-      badge.style.color = count > 0 ? '#10b981' : '#64748b';
-      badge.style.background = count > 0 ? 'rgba(16,185,129,0.12)' : 'rgba(100,116,139,0.1)';
-      badge.style.borderColor = count > 0 ? 'rgba(16,185,129,0.3)' : 'rgba(100,116,139,0.2)';
-    }
-
-    if (submitBtn) {
-      submitBtn.textContent = '🚀 Award Quest XP (+' + totalXP + ' XP)';
-      submitBtn.disabled = count === 0;
-      submitBtn.style.opacity = count === 0 ? '0.5' : '1';
-      submitBtn.style.cursor = count === 0 ? 'not-allowed' : 'pointer';
-    }
-  };
-
-  window.selectAliceGraderLevel = function(level) {
-    document.querySelectorAll('.alice-challenge-checkbox[data-level="' + level + '"]').forEach(cb => {
-      cb.checked = true;
-    });
-    window.updateAliceGraderTotals();
-  };
-
-  window.clearAliceGraderSelection = function() {
-    document.querySelectorAll('.alice-challenge-checkbox').forEach(cb => {
-      cb.checked = false;
-    });
-    window.updateAliceGraderTotals();
-  };
-
-  window.handleSubmitAliceQuestGrader = function() {
-    const studentSelect = document.getElementById('alice-grader-student-select');
-    const studentId = studentSelect ? studentSelect.value : null;
-    if (!studentId) {
-      alert('Please select a student.');
-      return;
-    }
-
-    const checkboxes = document.querySelectorAll('.alice-challenge-checkbox:checked');
-    if (checkboxes.length === 0) {
-      alert('Please select at least one completed challenge.');
-      return;
-    }
-
-    const taskIds = Array.from(checkboxes).map(cb => cb.value);
-    const evidence = document.getElementById('alice-grader-evidence')?.value.trim() || '';
-
-    // Call unified multi-task award helper
-    const awardResult = window.awardMultipleAliceTasks ? 
-      window.awardMultipleAliceTasks(studentId, taskIds, evidence) : null;
-
-    window.closeModal('modal-alice-quest-grader');
-
-    if (awardResult && awardResult.result) {
-      const res = awardResult.result;
-      if (res.evolutionEvent && typeof window.openMonsterLevelUpModal === 'function') {
-        window.openMonsterLevelUpModal(studentId, res.evolutionEvent.prevLevel, res.evolutionEvent.newLevel);
-      }
-    }
-
-    // Refresh UI
-    if (typeof window.renderCurrentView === 'function') {
-      window.renderCurrentView();
-    }
-  };
+  // [Extracted to js/legacy-alice-grader.js — Alice in Wonderland retired 2 Nov 2026]
 
   // =========================================================================
   // QUIZZES & QUESTION BUILDER VIEW (Complete CRUD)
@@ -8275,11 +8054,12 @@
   }
 
   // Friendly empty state used when a list has nothing to show yet
-  function emptyStateHTML(icon, title, text) {
+  function emptyStateHTML(icon, title, text, ctaHtml = '') {
     return '<div class="empty-state-box">' +
       '<div class="empty-state-icon">' + icon + '</div>' +
-      '<div class="empty-state-title">' + title + '</div>' +
-      '<div class="empty-state-text">' + text + '</div>' +
+      '<div class="empty-state-title">' + escapeHtml(title) + '</div>' +
+      '<div class="empty-state-text">' + escapeHtml(text) + '</div>' +
+      (ctaHtml ? '<div class="empty-state-cta" style="margin-top:12px;">' + ctaHtml + '</div>' : '') +
     '</div>';
   }
 
@@ -8288,7 +8068,7 @@
       '<div style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:14px; overflow:hidden; box-shadow:var(--shadow-sm);">' +
         '<div style="padding:16px 20px; border-bottom:1px solid var(--border-subtle); font-weight:800; font-size:1.05rem;">Recent Multi-Skill Evaluations</div>' +
         '<div style="display:flex; flex-direction:column;">' +
-          (assessments.length === 0 ? emptyStateHTML('🎯', 'No evaluations yet', 'Use “+ Record Assessment” (top right) to score a student on speaking, listening, reading or writing.') : '') +
+          (assessments.length === 0 ? emptyStateHTML('🎯', 'No evaluations yet', 'Record your first four-skill or rubric score to start tracking pupil growth.', '<button type="button" class="btn-primary-action" onclick="openQuickAssessmentModal()">+ Record Assessment</button>') : '') +
           assessments.map(ass => {
             const s = store.getStudent(ass.studentId) || { firstName: 'Student', lastName: '' };
             return '' +
@@ -9060,27 +8840,6 @@
     window.openModal('modal-xp-skill-editor');
   };
 
-  window.handleSaveXPSkill = function(e) {
-    e.preventDefault();
-    const id = document.getElementById('xp-skill-id-val')?.value;
-    const name = document.getElementById('xp-skill-name-val')?.value.trim();
-    const icon = document.getElementById('xp-skill-icon-val')?.value.trim() || '⭐';
-    const points = parseInt(document.getElementById('xp-skill-points-val')?.value, 10) || 10;
-    const category = document.getElementById('xp-skill-category-val')?.value || 'positive';
-    const description = document.getElementById('xp-skill-desc-val')?.value.trim() || '';
-
-    if (id && store.updateXPSkill) {
-      store.updateXPSkill(id, { name, icon, points, category, description });
-      showNotification('XP Skill updated!');
-    } else if (store.addXPSkill) {
-      store.addXPSkill({ name, icon, points, category, description });
-      showNotification('New XP Skill created!');
-    }
-
-    window.closeModal('modal-xp-skill-editor');
-    renderCurrentView();
-  };
-
   window.handleToggleArchiveXPSkill = function(id) {
     if (store.archiveXPSkill) {
       store.archiveXPSkill(id);
@@ -9215,6 +8974,49 @@
       renderAttendanceTableForClass(cls, students) + '</div>';
   }
 
+  function renderQuickStartBannerHTML() {
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('eaa_quickstart_dismissed_v1') === '1') return '';
+    } catch (_) {}
+    const cls = (store && store.getActiveClass) ? store.getActiveClass() : null;
+    const clsId = cls ? cls.id : 'class-3a';
+    const clsName = cls ? cls.name : 'Class';
+    return '' +
+      '<section class="eaa-quickstart-strip" aria-label="Teacher Quick Start" style="background:#FAF6EE; border:1.5px solid #C99A3B; border-radius:18px; padding:16px 20px; margin-bottom:18px; box-shadow:0 4px 14px rgba(59,42,26,0.06); color:#3B2A1A;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px;">' +
+          '<div style="display:flex; align-items:center; gap:10px;">' +
+            '<span style="font-size:1.25rem;">🧭</span>' +
+            '<div>' +
+              '<strong style="font-size:1rem; font-weight:900; color:#3B2A1A;">Teacher Quick Start (3 Steps)</strong>' +
+              '<span style="font-size:0.8rem; color:#6b5239; margin-left:8px;">Active class: ' + escapeHtml(clsName) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" onclick="window.dismissTeacherQuickStart()" aria-label="Dismiss quick start" style="background:#FFFFFF; border:1px solid #E4D6BA; color:#3B2A1A; border-radius:10px; padding:5px 12px; font-size:0.78rem; font-weight:800; cursor:pointer;">✕ Dismiss</button>' +
+        '</div>' +
+        '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">' +
+          '<button type="button" onclick="switchView(\'classes\')" style="background:#FFFFFF; border:1px solid #E4D6BA; border-bottom:4px solid #D9C49B; border-radius:14px; padding:12px 14px; text-align:left; cursor:pointer; display:flex; align-items:center; gap:10px; color:#3B2A1A;">' +
+            '<span style="width:28px; height:28px; border-radius:9px; background:#FEF3C7; color:#92400E; font-weight:900; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">1</span>' +
+            '<span><strong style="display:block; font-size:0.88rem;">Pick Your Class</strong><small style="color:#6b5239; font-size:0.75rem;">Switch 3A, 3B, 4A, or 4B</small></span>' +
+          '</button>' +
+          '<button type="button" onclick="navigateTo(\'games\')" style="background:#FFFFFF; border:1px solid #E4D6BA; border-bottom:4px solid #D9C49B; border-radius:14px; padding:12px 14px; text-align:left; cursor:pointer; display:flex; align-items:center; gap:10px; color:#3B2A1A;">' +
+            '<span style="width:28px; height:28px; border-radius:9px; background:#E0F2FE; color:#0369A1; font-weight:900; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">2</span>' +
+            '<span><strong style="display:block; font-size:0.88rem;">Launch Lesson or Game</strong><small style="color:#6b5239; font-size:0.75rem;">Open smartboard unit &amp; arcade</small></span>' +
+          '</button>' +
+          '<button type="button" onclick="openGiveXPSkillsModal(\'class\', \'' + escapeHtml(clsId) + '\')" style="background:#FFFFFF; border:1px solid #E4D6BA; border-bottom:4px solid #156B6B; border-radius:14px; padding:12px 14px; text-align:left; cursor:pointer; display:flex; align-items:center; gap:10px; color:#3B2A1A;">' +
+            '<span style="width:28px; height:28px; border-radius:9px; background:#D1FAE5; color:#065F46; font-weight:900; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">3</span>' +
+            '<span><strong style="display:block; font-size:0.88rem;">Award Class XP</strong><small style="color:#6b5239; font-size:0.75rem;">Charge the shared Lantern</small></span>' +
+          '</button>' +
+        '</div>' +
+      '</section>';
+  }
+
+  window.dismissTeacherQuickStart = function() {
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.setItem('eaa_quickstart_dismissed_v1', '1');
+    } catch (_) {}
+    document.querySelectorAll('.eaa-quickstart-strip').forEach(el => el.remove());
+  };
+
   function renderTeacherDashboard(container) {
     const cls = store.getActiveClass();
     const students = store.getStudentsByClass(cls.id);
@@ -9229,13 +9031,14 @@
     } else if (currentHour >= 18 || currentHour < 5) {
       timeGreeting = 'Good evening';
     }
-    const teacherDisplayName = (store.getSchoolSettings && store.getSchoolSettings().teacherName) || 'Mr. Maysam';
+    const teacherDisplayName = (store.getSchoolSettings && store.getSchoolSettings().teacherName) || 'Teacher';
 
     container.innerHTML = 
+      renderQuickStartBannerHTML() +
       '<div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; flex-wrap:wrap; gap:16px;">' +
         '<div>' +
-          '<h1 style="font-size:1.65rem; font-weight:800; color:var(--text-main);">' + timeGreeting + ', ' + teacherDisplayName + ' 👋</h1>' +
-          '<p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">Here is your live classroom command summary for ' + cls.name + '.</p>' +
+          '<h1 style="font-size:1.65rem; font-weight:800; color:var(--text-main);">' + timeGreeting + ', ' + escapeHtml(teacherDisplayName) + ' 👋</h1>' +
+          '<p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">Here is your live classroom command summary for ' + escapeHtml(cls.name) + '.</p>' +
         '</div>' +
         '<div style="display:flex; gap:8px;">' +
           '<button class="btn-3d btn-3d-primary" onclick="openClass(\'' + cls.id + '\', \'classroom\')">🏫 Open Classroom Hub</button>' +
@@ -9285,8 +9088,8 @@
             '<span class="stats-hud-label">Proficiency Target</span>' +
             '<div class="stats-hud-icon icon-indigo">🎯</div>' +
           '</div>' +
-          '<div class="stats-hud-number" style="color:var(--color-primary);">' + (cls.cefrTarget || 'A2') + ' Level</div>' +
-          '<div class="stats-hud-micro-badge badge-indigo">CEFR Target</div>' +
+          '<div class="stats-hud-number" style="color:var(--color-primary);">CEFR ' + escapeHtml(cls.cefrTarget || 'A1') + '</div>' +
+          '<div class="stats-hud-micro-badge badge-indigo">Young Learners A1</div>' +
         '</div>' +
       '</div>' +
 
@@ -9349,7 +9152,7 @@
         '<p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">Two-way parent messages and student progress check-ins.</p>' +
       '</div>' +
       '<div style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:16px; padding:20px; box-shadow:var(--shadow-sm);">' +
-        (threads.length === 0 ? emptyStateHTML('💬', 'No family messages yet', 'Use “+ Create → Family Message” to start a conversation with a parent.') : '') +
+        (threads.length === 0 ? emptyStateHTML('💬', 'No family messages yet', 'Start a conversation with a parent to share class updates or celebrate a win.', '<button type="button" class="btn-primary-action" onclick="openNewMessageThreadModal()">+ New Family Message</button>') : '') +
         threads.map(t => {
           const msgs = t.messages || t.threads || [];
           const lastMsg = msgs[msgs.length - 1] || {};
@@ -9357,21 +9160,21 @@
           return '' +
             '<div style="border-bottom:1px solid var(--border-subtle); padding-bottom:14px; margin-bottom:14px;">' +
               '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
-                '<span style="font-weight:800; font-size:1rem;">' + t.studentName + ' Family</span>' +
-                '<span style="font-size:0.78rem; color:var(--text-muted);">' + lastTime + '</span>' +
+                '<span style="font-weight:800; font-size:1rem;">' + escapeHtml(t.studentName) + ' Family</span>' +
+                '<span style="font-size:0.78rem; color:var(--text-muted);">' + escapeHtml(lastTime) + '</span>' +
               '</div>' +
               '<div style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">' +
                 msgs.map(m => {
                   const isTeacher = (m.sender === 'teacher' || m.from === 'teacher');
                   return '' +
                     '<div style="padding:8px 12px; border-radius:8px; font-size:0.84rem; background:' + (isTeacher ? 'rgba(79,70,229,0.08)' : 'var(--bg-card-secondary)') + ';">' +
-                      '<strong>' + (isTeacher ? 'Mr. Maysam' : 'Parent') + ':</strong> ' + m.text +
+                      '<strong>' + (isTeacher ? 'Teacher' : 'Parent') + ':</strong> ' + escapeHtml(m.text) +
                     '</div>';
                 }).join('') +
               '</div>' +
               '<div style="display:flex; gap:8px;">' +
-                '<input type="text" id="parent-reply-input-' + t.id + '" class="filter-select" style="flex:1;" placeholder="Type reply to ' + t.studentName + '\'s family..." />' +
-                '<button class="btn-primary-action" onclick="handleSendParentMessage(\'' + t.id + '\', \'parent-reply-input-' + t.id + '\')">Send</button>' +
+                '<input type="text" id="parent-reply-input-' + escapeHtml(t.id) + '" class="filter-select" style="flex:1;" placeholder="Type reply to ' + escapeHtml(t.studentName) + '\'s family..." />' +
+                '<button class="btn-primary-action" onclick="handleSendParentMessage(\'' + escapeHtml(t.id) + '\', \'parent-reply-input-' + escapeHtml(t.id) + '\')">Send</button>' +
               '</div>' +
             '</div>';
         }).join('') +
@@ -9394,7 +9197,7 @@
         students.map(s => {
           const items = store.getStudentPortfolio(s.id);
           return '' +
-            '<div style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:14px; padding:18px; box-shadow:var(--shadow-sm); cursor:pointer;" onclick="openStudentDetail(\'' + s.id + '\', \'portfolio\')">' +
+            '<button type="button" style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:14px; padding:18px; box-shadow:var(--shadow-sm); cursor:pointer; text-align:left; font:inherit; color:inherit; width:100%;" onclick="openStudentDetail(\'' + s.id + '\', \'portfolio\')">' +
               '<div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">' +
                 '<div style="width:40px; height:40px; display:flex; align-items:center; justify-content:center;">' + window.renderMonsterAvatar(s.id, { size: 38, animated: true }) + '</div>' +
                 '<div>' +
@@ -9406,7 +9209,7 @@
                 items.slice(0, 3).map(it => '<span style="background:var(--bg-card-secondary); border:1px solid var(--border-subtle); border-radius:6px; padding:3px 8px; font-size:0.75rem;">' + it.preview + ' ' + it.category + '</span>').join('') +
               '</div>' +
               '<div style="margin-top:12px; font-size:0.78rem; color:var(--color-primary); font-weight:700;">Open Portfolio →</div>' +
-            '</div>';
+            '</button>';
         }).join('') +
       '</div>';
   }
@@ -10130,7 +9933,13 @@
     }
 
     try {
-      if (window.PlatformViews && window.PlatformViews[currentView] && store.getRole() !== 'student' && store.getRole() !== 'parent') window.PlatformViews[currentView](container);
+      if (window.PlatformViews && window.PlatformViews[currentView] && store.getRole() !== 'student' && store.getRole() !== 'parent') {
+        window.PlatformViews[currentView](container);
+        if (currentView === 'today' && store.getRole() === 'teacher' && container && !container.querySelector('.eaa-quickstart-strip')) {
+          const qs = renderQuickStartBannerHTML();
+          if (qs) container.insertAdjacentHTML('afterbegin', qs);
+        }
+      }
       else switch (currentView) {
         case 'dashboard': renderTeacherDashboard(container); break;
         case 'classes': renderClassesView(container); break;
@@ -10194,7 +10003,7 @@
           '</div>' +
           '<details style="margin-top:20px; text-align:left; font-size:0.75rem; color:var(--text-muted); background:var(--bg-canvas); padding:10px 14px; border-radius:8px; border:1px solid var(--border-light);">' +
             '<summary style="cursor:pointer; font-weight:700;">Technical Diagnostics</summary>' +
-            '<pre style="white-space:pre-wrap; margin-top:6px; color:#dc2626;">' + (viewErr && viewErr.stack ? viewErr.stack : String(viewErr)) + '</pre>' +
+            '<pre style="white-space:pre-wrap; margin-top:6px; color:#dc2626;">' + escapeHtml(viewErr && viewErr.stack ? viewErr.stack : String(viewErr)) + '</pre>' +
           '</details>' +
         '</div>';
     }
@@ -10312,9 +10121,9 @@ window.switchClassroomSubTab = function(subTab) {
 
     container.innerHTML = students.map(s => '' +
       '<label style="display:flex; align-items:center; gap:8px; padding:4px 6px; border-radius:6px; cursor:pointer; font-size:0.84rem;">' +
-        '<input type="checkbox" name="quick-points-student" value="' + s.id + '" ' + (targetSet.size === 0 || targetSet.has(s.id) ? 'checked' : '') + ' />' +
+        '<input type="checkbox" name="quick-points-student" value="' + escapeHtml(s.id) + '" ' + (targetSet.size === 0 || targetSet.has(s.id) ? 'checked' : '') + ' />' +
         '<span style="width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center;">' + window.renderMonsterAvatar(s.id, { size: 24, animated: false }) + '</span>' +
-        '<strong>' + s.firstName + ' ' + s.lastName + '</strong>' +
+        '<strong>' + escapeHtml(s.firstName) + ' ' + escapeHtml(s.lastName) + '</strong>' +
         '<span style="font-size:0.76rem; color:var(--text-muted); margin-left:auto;">⭐ ' + store.getStudentTotalXP(s.id).toLocaleString('en-US') + ' XP</span>' +
       '</label>'
     ).join('');
@@ -10560,13 +10369,15 @@ window.switchClassroomSubTab = function(subTab) {
 
     let count = 0;
     const emojis = ['👧', '👦', '🧒', '🦸', '🦊', '🐼', '🚀', '⭐'];
-    const interval = setInterval(() => {
+    if (randomPickerInterval) clearInterval(randomPickerInterval);
+    randomPickerInterval = setInterval(() => {
       const rnd = students[Math.floor(Math.random() * students.length)];
       if (avatarEl) avatarEl.innerHTML = window.renderMonsterAvatar(rnd.id, { size: 64, animated: false });
       if (nameEl) nameEl.textContent = rnd.firstName.toUpperCase();
       count++;
       if (count > 10) {
-        clearInterval(interval);
+        clearInterval(randomPickerInterval);
+        randomPickerInterval = null;
         const finalStudent = students[Math.floor(Math.random() * students.length)];
         lastPickedStudentId = finalStudent.id;
         if (excludeCheckbox && excludeCheckbox.checked) {
@@ -10599,6 +10410,12 @@ window.switchClassroomSubTab = function(subTab) {
     if (!timer) return;
     const shouldShow = forceState !== null ? forceState : (timer.style.display === 'none' || !timer.style.display);
     timer.style.display = shouldShow ? 'block' : 'none';
+    if (!shouldShow && timerIsRunning) {
+      timerIsRunning = false;
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      const startBtn = document.getElementById('btn-timer-start');
+      if (startBtn) startBtn.textContent = '▶ Resume';
+    }
   };
 
   window.setTimerMinutes = function(mins) {
@@ -10635,12 +10452,14 @@ window.switchClassroomSubTab = function(subTab) {
       // Start
       timerIsRunning = true;
       if (startBtn) startBtn.textContent = '⏸ Pause';
+      if (timerInterval) clearInterval(timerInterval);
       timerInterval = setInterval(() => {
         if (timerRemainingSeconds > 0) {
           timerRemainingSeconds--;
           window.updateTimerDisplay();
         } else {
           clearInterval(timerInterval);
+          timerInterval = null;
           timerIsRunning = false;
           if (startBtn) startBtn.textContent = '▶ Start';
           window.playTimerChime();
@@ -11502,15 +11321,13 @@ window.switchClassroomSubTab = function(subTab) {
   // =========================================================================
   // DYNAMIC REPORT GENERATOR HANDLERS
   // =========================================================================
-  window.openReportGeneratorModal = function(studentId = null) {
-  };
   window.openReportGenerator = function(studentId = null) { window.openReportGeneratorModal(studentId); };
   window.openReportGeneratorModal = function(studentId = null) {
     const select = document.getElementById('report-gen-student');
     if (select) {
       select.innerHTML = store.getStudents().map(s => 
-        '<option value="' + s.id + '" ' + (studentId === s.id ? 'selected' : '') + '>' +
-          s.firstName + ' ' + s.lastName + ' (' + (s.overallCefr || 'A1') + ')' +
+        '<option value="' + escapeHtml(s.id) + '" ' + (studentId === s.id ? 'selected' : '') + '>' +
+          escapeHtml(s.firstName) + ' ' + escapeHtml(s.lastName) + ' (' + escapeHtml(s.overallCefr || 'A1') + ')' +
         '</option>'
       ).join('');
     }
@@ -12021,34 +11838,6 @@ window.switchClassroomSubTab = function(subTab) {
     window.openModal('modal-create-assignment');
   };
 
-  window.openEditHomeworkModal = function(hwId) {
-    const h = store.getHomeworkItem(hwId);
-    if (!h) return;
-    populateModalDropdowns();
-    const editIdInput = document.getElementById('edit-hw-id');
-    const titleInput = document.getElementById('new-hw-title');
-    const typeSelect = document.getElementById('new-hw-type');
-    const classSelect = document.getElementById('new-hw-class');
-    const dateInput = document.getElementById('new-hw-date');
-    const descInput = document.getElementById('new-hw-desc');
-    const modalTitle = document.getElementById('hw-modal-title');
-
-    if (editIdInput) editIdInput.value = h.id;
-    if (titleInput) titleInput.value = h.title;
-    if (typeSelect) typeSelect.value = h.type || 'Worksheet';
-    if (classSelect) classSelect.value = h.classId;
-    if (dateInput) dateInput.value = h.dueDate;
-    if (descInput) descInput.value = h.description || '';
-    if (modalTitle) modalTitle.textContent = '✏️ Edit Homework Task';
-
-    window.openModal('modal-homework-editor');
-  };
-
-  window.handleDuplicateHomework = function(hwId) {
-    store.duplicateHomework(hwId);
-    renderCurrentView();
-  };
-
   window.openEditQuizModal = function(quizId) {
     const q = store.getQuiz(quizId);
     if (!q) return;
@@ -12081,50 +11870,6 @@ window.switchClassroomSubTab = function(subTab) {
         renderCurrentView();
       }
     });
-  };
-
-  window.openEditBadgeModal = function(badgeId) {
-    const b = store.getBadge(badgeId);
-    if (!b) return;
-    const title = document.getElementById('gamification-modal-title');
-    const idInput = document.getElementById('edit-game-reward-id');
-    const typeSelect = document.getElementById('edit-game-reward-type');
-    const nameInput = document.getElementById('reward-name');
-    const iconInput = document.getElementById('reward-icon');
-    const reqInput = document.getElementById('reward-requirement');
-    const catInput = document.getElementById('reward-category');
-
-    if (title) title.textContent = '✏️ Edit Badge';
-    if (idInput) idInput.value = b.id;
-    if (typeSelect) typeSelect.value = 'badge';
-    if (nameInput) nameInput.value = b.name;
-    if (iconInput) iconInput.value = b.icon || '🏅';
-    if (reqInput) reqInput.value = b.description || '';
-    if (catInput) catInput.value = b.category || 'General';
-
-    window.openModal('modal-gamification-editor');
-  };
-
-  window.openEditAchievementModal = function(achId) {
-    const a = store.getAchievement(achId);
-    if (!a) return;
-    const title = document.getElementById('gamification-modal-title');
-    const idInput = document.getElementById('edit-game-reward-id');
-    const typeSelect = document.getElementById('edit-game-reward-type');
-    const nameInput = document.getElementById('reward-name');
-    const iconInput = document.getElementById('reward-icon');
-    const reqInput = document.getElementById('reward-requirement');
-    const catInput = document.getElementById('reward-category');
-
-    if (title) title.textContent = '✏️ Edit Achievement';
-    if (idInput) idInput.value = a.id;
-    if (typeSelect) typeSelect.value = 'achievement';
-    if (nameInput) nameInput.value = a.title || a.name;
-    if (iconInput) iconInput.value = a.icon || '🏆';
-    if (reqInput) reqInput.value = a.description || '';
-    if (catInput) catInput.value = a.category || 'Milestones';
-
-    window.openModal('modal-gamification-editor');
   };
 
   window.openEditBookModal = function(bookId) {
@@ -12216,7 +11961,7 @@ window.switchClassroomSubTab = function(subTab) {
 
     // Populate classSelect
     if (classSelect) {
-      classSelect.innerHTML = store.getClasses().map(c => '<option value="' + c.id + '">' + c.name + '</option>').join('');
+      classSelect.innerHTML = store.getClasses().map(c => '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>').join('');
     }
 
     if (eventId) {
@@ -12616,7 +12361,7 @@ window.switchClassroomSubTab = function(subTab) {
           const sName = ((s.firstName || '') + ' ' + (s.lastName || '')).trim().toUpperCase() || 'STUDENT';
           const sXP = (store && store.getStudentTotalXP && s.id) ? store.getStudentTotalXP(s.id) : 0;
           return '' +
-            '<div class="classroom-student-card" onclick="openStudentDetail(\'' + s.id + '\')">' +
+            '<div class="classroom-student-card" role="button" tabindex="0" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();this.click();}" onclick="openStudentDetail(\'' + s.id + '\')">' +
               '<div class="student-avatar-frame monster-avatar-box">' + 
                 window.renderMonsterStageBadge(s.id, { size: 76, animated: true }) + 
               '</div>' +
@@ -12664,7 +12409,7 @@ window.switchClassroomSubTab = function(subTab) {
             const xp = store.getStudentTotalXP(s.id);
             const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : ('#' + (idx + 1));
             return '' +
-              '<div style="display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:var(--radius-md); background:var(--bg-canvas); border:1px solid var(--border-light); cursor:pointer;" onclick="openStudentDetail(\'' + s.id + '\')">' +
+              '<button type="button" style="display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:var(--radius-md); background:var(--bg-canvas); border:1px solid var(--border-light); cursor:pointer; text-align:left; font:inherit; color:inherit; width:100%;" onclick="openStudentDetail(\'' + s.id + '\')">' +
                 '<span style="font-size:1.25rem; font-weight:900; width:36px; text-align:center;">' + medal + '</span>' +
                 '<div style="width:48px; height:48px; border-radius:50%; background:var(--color-primary-soft); display:flex; align-items:center; justify-content:center; overflow:hidden;">' +
                   window.renderMonsterAvatar(s.id, { size: 44, animated: true }) +
@@ -12677,7 +12422,7 @@ window.switchClassroomSubTab = function(subTab) {
                 '<div style="text-align:right; font-weight:900; font-size:1.1rem; color:var(--color-primary); min-width:90px;">' +
                   '⭐ ' + xp.toLocaleString('en-US') + ' XP' +
                 '</div>' +
-              '</div>';
+              '</button>';
           }).join('') +
         '</div>' +
       '</div>';
@@ -13571,7 +13316,7 @@ window.switchClassroomSubTab = function(subTab) {
       const isSelected = selectedFeedbackSkillIds.has(sk.id);
 
       return '' +
-        '<div class="xp-skill-card ' + (isPos ? 'is-positive' : 'is-needs-work') + ' ' + (isSelected ? 'is-selected' : '') + '" onclick="toggleSelectFeedbackSkill(\'' + sk.id + '\')" style="cursor:pointer; background:var(--bg-card); border:2px solid ' + (isSelected ? '#3b82f6' : 'var(--border-light)') + '; border-radius:14px; padding:16px 12px; text-align:center; transition:all 0.15s ease; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:6px; min-height:130px; position:relative;">' +
+        '<div class="xp-skill-card ' + (isPos ? 'is-positive' : 'is-needs-work') + ' ' + (isSelected ? 'is-selected' : '') + '" role="button" tabindex="0" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();this.click();}" onclick="toggleSelectFeedbackSkill(\'' + sk.id + '\')" style="cursor:pointer; background:var(--bg-card); border:2px solid ' + (isSelected ? '#3b82f6' : 'var(--border-light)') + '; border-radius:14px; padding:16px 12px; text-align:center; transition:all 0.15s ease; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:6px; min-height:130px; position:relative;">' +
           '<span class="skill-check-badge">' + (isSelected ? '✓' : '') + '</span>' +
           '<div style="font-size:38px; line-height:1; margin-bottom:2px;">' + (sk.icon || '⭐') + '</div>' +
           '<div style="font-size:0.92rem; font-weight:800; color:var(--text-main); line-height:1.2;">' + sk.name + '</div>' +
@@ -13588,11 +13333,11 @@ window.switchClassroomSubTab = function(subTab) {
 
     // Append + Add skills card
     html += '' +
-      '<div class="xp-skill-card add-skill-card" onclick="openXPSkillEditor()" style="cursor:pointer; border-radius:14px; padding:16px 12px; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:130px;">' +
+      '<button type="button" class="xp-skill-card add-skill-card" onclick="openXPSkillEditor()" style="cursor:pointer; border-radius:14px; padding:16px 12px; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:130px; width:100%; font:inherit; background:var(--bg-card); border:2px dashed var(--border-light);">' +
         '<div style="font-size:34px; color:var(--color-primary);">➕</div>' +
         '<div style="font-size:0.92rem; font-weight:800; color:var(--color-primary);">+ Add skills</div>' +
         '<span style="font-size:0.72rem; color:var(--text-muted);">Create new</span>' +
-      '</div>';
+      '</button>';
 
     container.innerHTML = html;
   };
@@ -13792,6 +13537,7 @@ window.switchClassroomSubTab = function(subTab) {
     window.closeModal('modal-xp-skill-editor');
     window.renderXPSkillsCardsGrid();
     if (window.renderManageSkillsList) window.renderManageSkillsList();
+    if (currentView === 'gamification') renderCurrentView();
   };
 
   window.openManageXPSkillsModal = function() {
@@ -14044,11 +13790,6 @@ window.switchClassroomSubTab = function(subTab) {
     window.renderMonsterCreatorItems();
     window.updateMonsterCreatorPreview();
     window.openModal('modal-avatar-selector');
-  };
-
-  // Legacy alias
-  window.openAvatarSelector = function(studentId) {
-    window.openMonsterCreator(studentId);
   };
 
   window.renderMonsterCreatorNav = function() {
@@ -14699,7 +14440,7 @@ window.switchClassroomSubTab = function(subTab) {
       if (countSummaryEl) countSummaryEl.textContent = '(' + activeLayers.length + ')';
 
       summaryEl.innerHTML = activeLayers.map(l => '' +
-        '<div class="monster-equipped-row" onclick="navigateToEquippedFeature(\'' + l.tab + '\', \'' + l.sub + '\')" title="Jump to ' + l.label + ' in customizer">' +
+        '<div class="monster-equipped-row" role="button" tabindex="0" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();this.click();}" onclick="navigateToEquippedFeature(\'' + l.tab + '\', \'' + l.sub + '\')" title="Jump to ' + l.label + ' in customizer">' +
           '<div class="monster-equipped-row-left">' +
             '<span class="monster-equipped-row-icon">' + l.icon + '</span>' +
             '<div>' +
@@ -15053,7 +14794,7 @@ window.switchClassroomSubTab = function(subTab) {
   window.adjustToolkitTimer = function(secs) {
     toolkitTimerRemaining += secs;
     toolkitTimerTotal = Math.max(toolkitTimerTotal, toolkitTimerRemaining);
-    updateTimerDisplay();
+    updateToolkitTimerDisplay();
   };
 
   window.startToolkitTimer = function() {
@@ -15066,9 +14807,10 @@ window.switchClassroomSubTab = function(subTab) {
     toolkitTimerInterval = setInterval(() => {
       if (toolkitTimerRemaining > 0) {
         toolkitTimerRemaining--;
-        updateTimerDisplay();
+        updateToolkitTimerDisplay();
       } else {
         clearInterval(toolkitTimerInterval);
+        toolkitTimerInterval = null;
         isToolkitTimerRunning = false;
         playClassroomChime();
         showNotification('⏰ Time is up!');
@@ -15093,7 +14835,7 @@ window.switchClassroomSubTab = function(subTab) {
     if (container && activeToolkitTool === 'timer') container.innerHTML = renderToolkitTimerView();
   };
 
-  function updateTimerDisplay() {
+  function updateToolkitTimerDisplay() {
     const el = document.getElementById('toolkit-timer-digits');
     if (!el) return;
     const mins = Math.floor(toolkitTimerRemaining / 60);
@@ -15147,16 +14889,18 @@ window.switchClassroomSubTab = function(subTab) {
 
     let shuffles = 0;
     const maxShuffles = 18;
-    const interval = setInterval(() => {
+    if (toolkitRandomInterval) clearInterval(toolkitRandomInterval);
+    toolkitRandomInterval = setInterval(() => {
       const rand = students[Math.floor(Math.random() * students.length)];
       spotlight.innerHTML = 
         '<div style="width:72px; height:72px; margin:0 auto; animation:bounce 0.15s ease;">' + window.renderStudentMonsterAvatar(rand.id, { size: 72, animated: false }) + '</div>' +
-        '<h2 style="font-size:1.6rem; font-weight:900; color:var(--text-main); margin-top:6px;">' + rand.firstName.toUpperCase() + '</h2>' +
-        '<p style="font-size:0.84rem; color:var(--text-muted);">' + rand.grade + '</p>';
+        '<h2 style="font-size:1.6rem; font-weight:900; color:var(--text-main); margin-top:6px;">' + escapeHtml(rand.firstName.toUpperCase()) + '</h2>' +
+        '<p style="font-size:0.84rem; color:var(--text-muted);">' + escapeHtml(rand.grade) + '</p>';
       shuffles++;
 
       if (shuffles >= maxShuffles) {
-        clearInterval(interval);
+        clearInterval(toolkitRandomInterval);
+        toolkitRandomInterval = null;
         const finalWinner = students[Math.floor(Math.random() * students.length)];
         const mState = store.calculateMonsterState(finalWinner.id);
         spotlight.innerHTML = 
@@ -15539,17 +15283,12 @@ window.switchClassroomSubTab = function(subTab) {
     if (!s) return;
 
     const rewards = store.getRewards ? store.getRewards() : [];
-    const currentXP = store.getStudentTotalXP(studentId);
-
-    const selectHtml = rewards.map(r => 
-      '<option value="' + r.id + '" ' + (currentXP < r.cost ? 'disabled' : '') + '>' +
-        r.icon + ' ' + r.title + ' (' + r.cost + ' XP)' + (currentXP < r.cost ? ' - Insufficient XP' : '') +
-      '</option>'
-    ).join('');
+    const getCoinBalance = (id) => (window.ClassroomStore && typeof window.ClassroomStore.balance === 'function') ? window.ClassroomStore.balance(id) : 0;
+    const currentCoins = getCoinBalance(studentId);
 
     const chosenRewardId = prompt(
-      'Redeem Reward for ' + s.firstName + ' (Balance: ⭐ ' + currentXP + ' XP):\n\n' +
-      rewards.map((r, i) => (i + 1) + '. ' + r.icon + ' ' + r.title + ' [' + r.cost + ' XP]').join('\n') +
+      'Redeem Reward for ' + s.firstName + ' (Coin Balance: 🪙 ' + currentCoins + ' Coins — XP is never deducted):\n\n' +
+      rewards.map((r, i) => (i + 1) + '. ' + r.icon + ' ' + r.title + ' [' + r.cost + ' Coins]').join('\n') +
       '\n\nEnter Reward number (1–' + rewards.length + '):'
     );
 
@@ -15559,7 +15298,8 @@ window.switchClassroomSubTab = function(subTab) {
       const selectedReward = rewards[idx];
       const res = store.redeemReward(studentId, selectedReward.id);
       if (res.success) {
-        showNotification('🎁 Successfully redeemed "' + selectedReward.title + '" for ' + s.firstName + '! New Balance: ⭐ ' + res.newTotalXP + ' XP');
+        const remCoins = (res.newCoinBalance !== undefined) ? res.newCoinBalance : getCoinBalance(studentId);
+        showNotification('🎁 Successfully redeemed "' + selectedReward.title + '" for ' + s.firstName + '! Remaining Coins: 🪙 ' + remCoins);
         renderCurrentView();
         if (currentProfileStudentId === studentId) {
           window.openStudentDetail(studentId, 'rewards');
@@ -15576,15 +15316,16 @@ window.switchClassroomSubTab = function(subTab) {
 
     const cls = store.getClass(selectedClassDetailId) || store.getActiveClass();
     const students = store.getStudentsByClass(cls.id);
+    const getCoinBalance = (id) => (window.ClassroomStore && typeof window.ClassroomStore.balance === 'function') ? window.ClassroomStore.balance(id) : 0;
 
-    const eligible = students.filter(s => store.getStudentTotalXP(s.id) >= r.cost);
+    const eligible = students.filter(s => getCoinBalance(s.id) >= r.cost);
     if (!eligible.length) {
-      alert('No students in ' + cls.name + ' currently have enough XP (' + r.cost + ' XP required) for this reward.');
+      alert('No students in ' + cls.name + ' currently have enough Coins (' + r.cost + ' Coins required) for this reward.');
       return;
     }
 
-    const promptText = 'Select student to redeem "' + r.title + '" (' + r.cost + ' XP):\n\n' +
-      eligible.map((s, i) => (i + 1) + '. ' + s.firstName + ' ' + s.lastName + ' (⭐ ' + store.getStudentTotalXP(s.id) + ' XP)').join('\n') +
+    const promptText = 'Select student to redeem "' + r.title + '" (' + r.cost + ' Coins):\n\n' +
+      eligible.map((s, i) => (i + 1) + '. ' + s.firstName + ' ' + s.lastName + ' (🪙 ' + getCoinBalance(s.id) + ' Coins)').join('\n') +
       '\n\nEnter student number:';
 
     const chosen = prompt(promptText);
@@ -15594,8 +15335,11 @@ window.switchClassroomSubTab = function(subTab) {
       const stud = eligible[idx];
       const res = store.redeemReward(stud.id, r.id);
       if (res.success) {
-        showNotification('🎁 Redeemed "' + r.title + '" for ' + stud.firstName + '! Remaining: ⭐ ' + res.newTotalXP + ' XP');
+        const remCoins = (res.newCoinBalance !== undefined) ? res.newCoinBalance : getCoinBalance(stud.id);
+        showNotification('🎁 Redeemed "' + r.title + '" for ' + stud.firstName + '! Remaining Coins: 🪙 ' + remCoins);
         renderCurrentView();
+      } else {
+        alert(res.error || 'Failed to redeem reward.');
       }
     }
   };
@@ -16508,22 +16252,6 @@ window.switchClassroomSubTab = function(subTab) {
     }
   }
 
-  })(typeof window !== 'undefined' ? window : global);
-
-  // Global store reference for controllers declared outside the main closure
-  const store = (typeof window !== 'undefined' && window.schoolStore) ? window.schoolStore : null;
-
-  let currentAttachingLessonId = null;
-  let curriculumActiveScopeBookId = 'book-global-readings-2';
-  let aiCurriculumConversation = (typeof window !== 'undefined' && window.aiCurriculumConversation) ? window.aiCurriculumConversation : [
-    {
-      role: 'assistant',
-      time: 'Just now',
-      text: 'Hello! I am your AI Curriculum & Teaching Assistant, directly grounded in the Global Readings 2 (Grade 3) and Global Readings 3 (Grade 4) authentic syllabi, 4-week teaching structures, game library, and student progress records. How can I assist your lesson planning today?'
-    }
-  ];
-  if (typeof window !== 'undefined') window.aiCurriculumConversation = aiCurriculumConversation;
-
   // =========================================================================
   // FULLSCREEN MONSTER SHOWCASE CONTROLLER
   // =========================================================================
@@ -16538,14 +16266,14 @@ window.switchClassroomSubTab = function(subTab) {
     if (!container) return;
 
     const renderFn = window.MonsterRenderer ? window.MonsterRenderer.renderMonsterSVG : window.renderMonsterSVG;
-    const monsterSvg = renderFn({
+    const monsterSvg = typeof renderFn === 'function' ? renderFn({
       tier: monsterState.tier || 1,
       color: profile.furColor || '#8b5cf6',
       accessories: profile.equipment || {},
       size: 340,
       interactive: true,
       emotion: 'happy'
-    });
+    }) : '';
 
     const equippedList = Object.entries(profile.equipment || {})
       .filter(([k, v]) => v)
@@ -16557,13 +16285,13 @@ window.switchClassroomSubTab = function(subTab) {
           monsterSvg +
         '</div>' +
         '<div>' +
-          '<h2 style="font-size:1.8rem; font-weight:900; margin:0; color:#ffffff;">' + student.name + '\'s ' + (monsterState.title || 'Monster Companion') + '</h2>' +
-          '<p style="color:#94a3b8; font-size:0.9rem; margin:4px 0 0 0;">Level ' + monsterState.level + ' · ' + (monsterState.badge || 'Explorer') + ' · ' + totalXP.toLocaleString('en-US') + ' Total XP</p>' +
+          '<h2 style="font-size:1.8rem; font-weight:900; margin:0; color:#ffffff;">' + escapeHtml(student.name || ((student.firstName || '') + ' ' + (student.lastName || '')).trim()) + '\'s ' + escapeHtml(monsterState.title || 'Monster Companion') + '</h2>' +
+          '<p style="color:#94a3b8; font-size:0.9rem; margin:4px 0 0 0;">Level ' + monsterState.level + ' · ' + escapeHtml(monsterState.badge || 'Explorer') + ' · ' + totalXP.toLocaleString('en-US') + ' Total XP</p>' +
         '</div>' +
 
         (equippedList.length > 0 ? 
           '<div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center; max-width:540px;">' +
-            equippedList.map(item => '<span style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15); padding:4px 10px; border-radius:12px; font-size:0.75rem; color:#e2e8f0;">✨ ' + item + '</span>').join('') +
+            equippedList.map(item => '<span style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15); padding:4px 10px; border-radius:12px; font-size:0.75rem; color:#e2e8f0;">✨ ' + escapeHtml(item) + '</span>').join('') +
           '</div>' : ''
         ) +
 
@@ -16709,26 +16437,26 @@ window.switchClassroomSubTab = function(subTab) {
     });
 
     if (filtered.length === 0) {
-      listEl.innerHTML = '<div style="padding:24px; text-align:center; color:var(--text-muted);">No matching games found for "' + query + '".</div>';
+      listEl.innerHTML = '<div style="padding:24px; text-align:center; color:var(--text-muted);">No matching games found for "' + escapeHtml(query) + '".</div>';
       return;
     }
 
     listEl.innerHTML = filtered.map(g => '' +
       '<div style="background:var(--bg-surface); border:1px solid var(--border-light); border-radius:12px; padding:12px 16px; display:flex; gap:14px; align-items:center; justify-content:space-between; box-shadow:var(--shadow-xs);">' +
         '<div style="display:flex; gap:12px; align-items:center; min-width:0; flex:1;">' +
-          '<div style="font-size:1.8rem; flex-shrink:0; width:44px; height:44px; border-radius:10px; background:var(--bg-muted); display:flex; align-items:center; justify-content:center;">' + (g.icon || '🎮') + '</div>' +
+          '<div style="font-size:1.8rem; flex-shrink:0; width:44px; height:44px; border-radius:10px; background:var(--bg-muted); display:flex; align-items:center; justify-content:center;">' + escapeHtml(g.icon || '🎮') + '</div>' +
           '<div style="min-width:0; flex:1;">' +
             '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
-              '<span style="font-weight:800; font-size:0.92rem; color:var(--text-main);">' + g.title + '</span>' +
-              (g.category ? '<span class="badge" style="background:var(--bg-muted); font-size:0.7rem; padding:1px 6px; border-radius:6px;">' + g.category + '</span>' : '') +
-              (g.duration ? '<span class="badge" style="background:rgba(16,185,129,0.12); color:#059669; font-size:0.7rem; padding:1px 6px; border-radius:6px;">⏱️ ' + g.duration + '</span>' : '') +
+              '<span style="font-weight:800; font-size:0.92rem; color:var(--text-main);">' + escapeHtml(g.title) + '</span>' +
+              (g.category ? '<span class="badge" style="background:var(--bg-muted); font-size:0.7rem; padding:1px 6px; border-radius:6px;">' + escapeHtml(g.category) + '</span>' : '') +
+              (g.duration ? '<span class="badge" style="background:rgba(16,185,129,0.12); color:#059669; font-size:0.7rem; padding:1px 6px; border-radius:6px;">⏱️ ' + escapeHtml(g.duration) + '</span>' : '') +
             '</div>' +
-            '<div style="font-size:0.76rem; color:var(--text-secondary); margin-top:2px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">' + (g.description || 'Interactive ESL practice game.') + '</div>' +
+            '<div style="font-size:0.76rem; color:var(--text-secondary); margin-top:2px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">' + escapeHtml(g.description || 'Interactive ESL practice game.') + '</div>' +
           '</div>' +
         '</div>' +
         '<div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">' +
-          (g.route ? '<a href="' + g.route + '" target="_blank" class="btn-sm-secondary" style="padding:5px 10px; font-size:0.76rem; text-decoration:none;">▶ Play</a>' : '') +
-          '<button type="button" class="btn-primary-action" onclick="handleConfirmAttachGame(\'' + (g.route || '') + '\', \'' + (g.title || '').replace(/'/g, "\\'") + '\')" style="padding:5px 14px; font-size:0.78rem; font-weight:800;">Attach</button>' +
+          (g.route ? '<a href="' + escapeHtml(g.route) + '" target="_blank" class="btn-sm-secondary" style="padding:5px 10px; font-size:0.76rem; text-decoration:none;">▶ Play</a>' : '') +
+          '<button type="button" class="btn-primary-action" onclick="handleConfirmAttachGame(\'' + escapeHtml(g.route || '') + '\', \'' + escapeHtml((g.title || '').replace(/'/g, "\\'")) + '\')" style="padding:5px 14px; font-size:0.78rem; font-weight:800;">Attach</button>' +
         '</div>' +
       '</div>'
     ).join('');
@@ -16776,13 +16504,13 @@ window.switchClassroomSubTab = function(subTab) {
           '<span style="font-size:1.6rem; flex-shrink:0;">📄</span>' +
           '<div style="min-width:0;">' +
             '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
-              '<span style="font-weight:800; font-size:0.88rem; color:var(--text-main);">' + ws.title + '</span>' +
-              (ws.level ? '<span class="badge" style="background:var(--bg-muted); font-size:0.7rem; padding:1px 6px; border-radius:6px;">' + ws.level + '</span>' : '') +
+              '<span style="font-weight:800; font-size:0.88rem; color:var(--text-main);">' + escapeHtml(ws.title) + '</span>' +
+              (ws.level ? '<span class="badge" style="background:var(--bg-muted); font-size:0.7rem; padding:1px 6px; border-radius:6px;">' + escapeHtml(ws.level) + '</span>' : '') +
             '</div>' +
-            '<div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">' + (ws.desc || ws.description || 'Printable classroom exercise') + '</div>' +
+            '<div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">' + escapeHtml(ws.desc || ws.description || 'Printable classroom exercise') + '</div>' +
           '</div>' +
         '</div>' +
-        '<button type="button" class="btn-primary-action" onclick="handleConfirmAttachWorksheet(\'' + ws.id + '\', \'' + (ws.title || '').replace(/'/g, "\\'") + '\')" style="padding:4px 12px; font-size:0.76rem; font-weight:800; flex-shrink:0;">Attach</button>' +
+        '<button type="button" class="btn-primary-action" onclick="handleConfirmAttachWorksheet(\'' + escapeHtml(ws.id) + '\', \'' + escapeHtml((ws.title || '').replace(/'/g, "\\'")) + '\')" style="padding:4px 12px; font-size:0.76rem; font-weight:800; flex-shrink:0;">Attach</button>' +
       '</div>'
     ).join('');
 
@@ -16832,279 +16560,7 @@ window.switchClassroomSubTab = function(subTab) {
     if (window.showToast) window.showToast('Configure assignment for: ' + lesson.title);
   };
 
-  // =========================================================================
-  // CURRICULUM AI TEACHER ASSISTANT
-  // =========================================================================
-  window.openCurriculumAIModal = function() {
-    window.renderAIChatConversation();
-    window.openModal('modal-curriculum-ai');
-  };
-
-  window.renderAIChatConversation = function() {
-    const convoEl = document.getElementById('ai-chat-conversation');
-    if (!convoEl) return;
-
-    convoEl.innerHTML = aiCurriculumConversation.map(msg => {
-      const isUser = msg.role === 'user';
-      return '' +
-        '<div style="display:flex; gap:12px; align-items:flex-start; justify-content:' + (isUser ? 'flex-end' : 'flex-start') + ';">' +
-          (!isUser ? '<div style="width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg, #3b82f6, #1d4ed8); color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0;">🤖</div>' : '') +
-          '<div style="max-width:85%; background:' + (isUser ? 'var(--color-primary)' : 'var(--bg-surface)') + '; color:' + (isUser ? '#ffffff' : 'var(--text-main)') + '; border:1px solid ' + (isUser ? 'var(--color-primary)' : 'var(--border-light)') + '; border-radius:14px; padding:12px 16px; box-shadow:var(--shadow-xs); line-height:1.45; font-size:0.86rem;">' +
-            '<div style="font-size:0.7rem; color:' + (isUser ? 'rgba(255,255,255,0.7)' : 'var(--text-muted)') + '; margin-bottom:4px; font-weight:700;">' + (isUser ? 'You' : 'Assistant') + ' • ' + (msg.time || 'Just now') + '</div>' +
-            '<div>' + msg.text + '</div>' +
-          '</div>' +
-          (isUser ? '<div style="width:34px; height:34px; border-radius:10px; background:var(--bg-muted); color:var(--text-main); display:flex; align-items:center; justify-content:center; font-size:0.9rem; font-weight:800; flex-shrink:0;">SJ</div>' : '') +
-        '</div>';
-    }).join('');
-
-    convoEl.scrollTop = convoEl.scrollHeight;
-  };
-
-  window.handleSendCurriculumAI = function() {
-    const input = document.getElementById('ai-chat-input');
-    if (!input) return;
-    const query = input.value.trim();
-    if (!query) return;
-    input.value = '';
-    window.askCurriculumAI(query);
-  };
-
-  window.askCurriculumAI = function(query) {
-    if (!query) return;
-    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    aiCurriculumConversation.push({
-      role: 'user',
-      time: nowStr,
-      text: query
-    });
-    window.renderAIChatConversation();
-
-    // Grounded intelligence lookup
-    setTimeout(() => {
-      const response = resolveCurriculumAIResponse(query);
-      aiCurriculumConversation.push({
-        role: 'assistant',
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        text: response
-      });
-      window.renderAIChatConversation();
-    }, 200);
-  };
-
-  function resolveCurriculumAIResponse(query) {
-    const q = (query || '').toLowerCase().trim();
-    
-    // Determine Target Book context
-    let targetBookId = window.curriculumActiveBookId || 'book-global-readings-2';
-    if (q.includes('global readings 3') || q.includes('gr3') || q.includes('grade 4') || q.includes('level 3')) {
-      targetBookId = 'book-global-readings-3';
-    } else if (q.includes('global readings 2') || q.includes('gr2') || q.includes('grade 3') || q.includes('level 2')) {
-      targetBookId = 'book-global-readings-2';
-    }
-
-    const isGR3 = targetBookId === 'book-global-readings-3';
-    const bookTitle = isGR3 ? 'Global Readings 3 (Grade 4 · Level 3)' : 'Global Readings 2 (Grade 3 · Level 2)';
-    const units = (store && store.getUnits) ? store.getUnits(targetBookId) : [];
-    const lessons = (store && store.getLessons) ? store.getLessons() : [];
-
-    // 1. Check for specific Unit query (e.g. "Unit 1", "Show me Unit 1 of Global Readings 3")
-    const unitMatch = q.match(/unit\s*(\d+)/i);
-    if (unitMatch) {
-      const uNum = parseInt(unitMatch[1], 10);
-      const unit = units.find(u => u.number === uNum);
-      if (unit) {
-        const uLessons = lessons.filter(l => l.unitId === unit.id);
-        const startPage = unit.pages ? parseInt(unit.pages.split('–')[0], 10) : 1;
-        return '' +
-          '<div style="margin-bottom:8px;"><strong>📖 ' + unit.title + '</strong> (' + bookTitle + ')</div>' +
-          '<div style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:8px;">Scanned Pages: <strong>pp. ' + (unit.pages || 'N/A') + '</strong></div>' +
-          '<div style="display:flex; flex-direction:column; gap:4px; font-size:0.82rem;">' +
-            '<div><strong>Reading 1:</strong> ' + (unit.reading1 || 'N/A') + '</div>' +
-            '<div><strong>Reading 2:</strong> ' + (unit.reading2 || 'N/A') + '</div>' +
-            '<div><strong>Reading Skill:</strong> ' + (unit.readingSkill || 'N/A') + '</div>' +
-            '<div><strong>Content Area:</strong> ' + (unit.contentArea || 'N/A') + '</div>' +
-            '<div><strong>SEL Focus:</strong> ' + (unit.selFocus || 'N/A') + '</div>' +
-            '<div><strong>Key Concept:</strong> <em>"' + (unit.keyConcept || 'N/A') + '"</em></div>' +
-            (unit.targetVocab ? '<div><strong>Vocabulary:</strong> ' + unit.targetVocab.slice(0, 10).join(', ') + '...</div>' : '') +
-          '</div>' +
-          '<div style="margin-top:10px; padding:8px 10px; background:var(--bg-muted); border-radius:8px; font-size:0.8rem;">' +
-            '<strong>4-Week Modular Roadmap:</strong><br/>' +
-            (unit.weeks || []).map(w => '• <strong>Week ' + w.weekNumber + ':</strong> ' + w.title).join('<br/>') +
-          '</div>' +
-          '<div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">' +
-            '<button type="button" class="btn-primary-action" onclick="closeModal(\'modal-curriculum-ai\'); openTextbookViewer(' + startPage + ', \'' + targetBookId + '\')" style="padding:4px 10px; font-size:0.75rem;">📖 Open Scans (p. ' + startPage + ')</button>' +
-            '<button type="button" class="btn-sm-secondary" onclick="closeModal(\'modal-curriculum-ai\'); switchCurriculumBook(\'' + targetBookId + '\')" style="padding:4px 10px; font-size:0.75rem;">📑 Open Unit in Planner</button>' +
-          '</div>';
-      }
-    }
-
-    // 2. Check for "What am I teaching in Week X?"
-    const weekMatch = q.match(/week\s*(\d+)/i);
-    if (weekMatch || q.includes('teaching in week')) {
-      const wNum = weekMatch ? parseInt(weekMatch[1], 10) : 2;
-      const activeUnit = units[1] || units[0];
-      const weekInfo = (activeUnit && activeUnit.weeks) ? activeUnit.weeks.find(w => w.weekNumber === wNum) : null;
-      const weekLessons = activeUnit ? lessons.filter(l => l.unitId === activeUnit.id && l.weekNumber === wNum) : [];
-
-      return '' +
-        '<div style="margin-bottom:8px;"><strong>🗓️ Week ' + wNum + ' Syllabus Breakdown: ' + (activeUnit ? activeUnit.title : 'Active Unit') + '</strong></div>' +
-        '<div style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:8px;">' +
-          'Focus: <strong>' + (weekInfo ? weekInfo.title : 'Core Instruction') + '</strong> — ' + (weekInfo ? weekInfo.focus : 'Literacy practice') +
-        '</div>' +
-        '<div style="font-size:0.82rem;">' +
-          (weekLessons.length > 0 ? 
-            '<strong>Scheduled Lessons:</strong><br/>' + weekLessons.map(l => '• <strong>' + l.title + '</strong> (p. ' + (l.sourcePages || 'N/A') + '): ' + (l.objective || '')).join('<br/>') :
-            '• Core reading comprehension and vocabulary application from the textbook.'
-          ) +
-        '</div>' +
-        '<div style="display:flex; gap:8px; margin-top:10px;">' +
-          '<button type="button" class="btn-primary-action" onclick="closeModal(\'modal-curriculum-ai\'); openTextbookViewer(' + (activeUnit && activeUnit.pages ? activeUnit.pages.split('–')[0] : 1) + ', \'' + targetBookId + '\')" style="padding:4px 10px; font-size:0.75rem;">📖 View Lesson Scans</button>' +
-          '<button type="button" class="btn-sm-secondary" onclick="askCurriculumAI(\'Find games for this lesson\')" style="padding:4px 10px; font-size:0.75rem;">🎮 Find Aligned Games</button>' +
-        '</div>';
-    }
-
-    // 3. Check for Game recommendations ("Find games for this lesson")
-    if (q.includes('find games') || q.includes('game') || q.includes('games for this lesson')) {
-      const games = (store && store.getResources) ? store.getResources() : [];
-      const topGames = games.slice(0, 4);
-      return '' +
-        '<div style="margin-bottom:8px;"><strong>🎮 Recommended Interactive Games from Library (17 Available)</strong></div>' +
-        '<div style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:8px;">Directly align with reading themes, vocabulary acquisition, and speaking practice:</div>' +
-        '<div style="display:flex; flex-direction:column; gap:6px;">' +
-          topGames.map(g => '' +
-            '<div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-muted); padding:6px 10px; border-radius:8px; font-size:0.8rem;">' +
-              '<div><strong>' + (g.icon || '🎮') + ' ' + g.title + '</strong> (' + (g.category || 'Game') + ')</div>' +
-              '<div style="display:flex; gap:6px;">' +
-                (g.route ? '<a href="' + g.route + '" target="_blank" class="btn-sm-secondary" style="padding:2px 8px; font-size:0.72rem; text-decoration:none;">▶ Play</a>' : '') +
-              '</div>' +
-            '</div>'
-          ).join('') +
-        '</div>' +
-        '<div style="margin-top:10px;">' +
-          '<button type="button" class="btn-primary-action" onclick="closeModal(\'modal-curriculum-ai\'); openAttachGameModal(\'' + (lessons[0] ? lessons[0].id : '') + '\')" style="padding:4px 12px; font-size:0.75rem;">🎮 Connect Game to Active Lesson</button>' +
-        '</div>';
-    }
-
-    // 4. Check for Worksheet generation ("Create a worksheet for this reading")
-    if (q.includes('create a worksheet') || q.includes('worksheet') || q.includes('printable')) {
-      const u = units[1] || units[0];
-      return '' +
-        '<div style="margin-bottom:8px;"><strong>📄 Authentic Worksheet Generation &amp; Alignment</strong></div>' +
-        '<div style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:8px;">' +
-          'A printable graphic organizer has been mapped for <strong>' + (u ? u.title : 'Current Unit') + '</strong>.' +
-        '</div>' +
-        '<div style="background:var(--bg-muted); padding:10px; border-radius:8px; font-size:0.8rem; line-height:1.4;">' +
-          '• <strong>Title:</strong> Great Inventors &amp; Sequencing Graphic Organizer<br/>' +
-          '• <strong>Focus:</strong> Chronological ordering (First, Second, Third, Last) &amp; problem-solution diagram.<br/>' +
-          '• <strong>Aligned Scans:</strong> pp. 16–17' +
-        '</div>' +
-        '<div style="display:flex; gap:8px; margin-top:10px;">' +
-          '<button type="button" class="btn-primary-action" onclick="closeModal(\'modal-curriculum-ai\'); openAttachWorksheetModal(\'' + (lessons[0] ? lessons[0].id : '') + '\')" style="padding:4px 12px; font-size:0.75rem;">📄 Attach Printable Worksheet</button>' +
-          '<button type="button" class="btn-sm-secondary" onclick="closeModal(\'modal-curriculum-ai\'); openWorksheetEditor()" style="padding:4px 12px; font-size:0.75rem;">✏️ Custom Worksheet Builder</button>' +
-        '</div>';
-    }
-
-    // 5A. Check for Teamwork feedback query
-    if (q.includes('teamwork')) {
-      const activeCls = store.getActiveClass();
-      const students = store.getStudentsByClass(activeCls.id);
-      const txs = store.state.xpTransactions || [];
-      const studentMap = {};
-      students.forEach(s => { studentMap[s.id] = { student: s, count: 0 }; });
-
-      txs.forEach(t => {
-        if (t.status !== 'voided' && t.reason && t.reason.toLowerCase().includes('teamwork') && studentMap[t.studentId]) {
-          studentMap[t.studentId].count++;
-        }
-      });
-
-      const sorted = Object.values(studentMap).sort((a, b) => b.count - a.count);
-      const topTeam = sorted.filter(item => item.count > 0);
-
-      return '' +
-        '<div style="margin-bottom:8px;"><strong>🤝 Teamwork Feedback Leadership: ' + activeCls.name + '</strong></div>' +
-        '<div style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:8px;">Analysis of real classroom behavior awards:</div>' +
-        '<div style="display:flex; flex-direction:column; gap:6px; font-size:0.82rem;">' +
-          (topTeam.length > 0 ? 
-            topTeam.slice(0, 5).map((item, idx) => '<div>' + (idx + 1) + '. <strong>' + item.student.firstName + ' ' + item.student.lastName + '</strong> — 🤝 ' + item.count + 'x Teamwork award' + (item.count > 1 ? 's' : '') + '</div>').join('') :
-            '<div>No teamwork feedback records awarded yet for this class cohort. Use <strong>⭐ Give Feedback</strong> during group tasks to recognize collaboration!</div>'
-          ) +
-        '</div>' +
-        '<div style="margin-top:10px;">' +
-          '<button type="button" class="btn-primary-action" onclick="closeModal(\'modal-curriculum-ai\'); openGiveFeedbackModal(\'class\');" style="padding:4px 12px; font-size:0.75rem;">⭐ Award Teamwork to Class</button>' +
-        '</div>';
-    }
-
-    // 5B. Check for Participation / Encouragement query
-    if (q.includes('participation') || q.includes('participat') || q.includes('encouragement')) {
-      const activeCls = store.getActiveClass();
-      const students = store.getStudentsByClass(activeCls.id);
-      const txs = store.state.xpTransactions || [];
-      const studentMap = {};
-      students.forEach(s => { studentMap[s.id] = { student: s, partCount: 0, totalXP: store.getStudentTotalXP(s.id) }; });
-
-      txs.forEach(t => {
-        if (t.status !== 'voided' && t.reason && t.reason.toLowerCase().includes('participat') && studentMap[t.studentId]) {
-          studentMap[t.studentId].partCount++;
-        }
-      });
-
-      const lowPart = Object.values(studentMap).filter(item => item.partCount === 0).slice(0, 5);
-
-      return '' +
-        '<div style="margin-bottom:8px;"><strong>💡 Participation &amp; Engagement Insight: ' + activeCls.name + '</strong></div>' +
-        '<div style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:8px;">Students who may benefit from structured turn-taking or gentle question prompts:</div>' +
-        '<div style="display:flex; flex-direction:column; gap:6px; font-size:0.82rem;">' +
-          (lowPart.length > 0 ?
-            lowPart.map(item => '<div>• <strong>' + item.student.firstName + ' ' + item.student.lastName + '</strong> (ID: ' + (item.student.studentIdNumber || 'N/A') + ') — Current: ⭐ ' + item.totalXP + ' XP</div>').join('') :
-            '<div>All students in ' + activeCls.name + ' have received active participation recognition!</div>'
-          ) +
-        '</div>' +
-        '<div style="margin-top:10px; display:flex; gap:8px;">' +
-          '<button type="button" class="btn-primary-action" onclick="closeModal(\'modal-curriculum-ai\'); openRandomStudentModal();" style="padding:4px 12px; font-size:0.75rem;">🎲 Pick Random Student</button>' +
-          '<button type="button" class="btn-sm-secondary" onclick="closeModal(\'modal-curriculum-ai\'); openGiveFeedbackModal(\'class\');" style="padding:4px 12px; font-size:0.75rem;">⭐ Give Feedback</button>' +
-        '</div>';
-    }
-
-    // 5C. Check for General Student Progress & Mastery
-    if (q.includes('which students') || q.includes('completed') || q.includes('need more practice') || q.includes('student') || q.includes('engagement')) {
-      const activeCls = store.getActiveClass();
-      const students = store.getStudentsByClass(activeCls.id);
-      const topStudents = students.slice().sort((a, b) => store.getStudentTotalXP(b.id) - store.getStudentTotalXP(a.id)).slice(0, 3);
-      const totalEnrolled = students.length;
-
-      return '' +
-        '<div style="margin-bottom:8px;"><strong>📊 Student Roster Progress: ' + activeCls.name + ' (' + totalEnrolled + ' Students)</strong></div>' +
-        '<div style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:8px;">Derived directly from persistent classroom records and Unit 1 curriculum tasks:</div>' +
-        '<div style="display:flex; flex-direction:column; gap:6px; font-size:0.82rem;">' +
-          '<div>⭐ <strong>Top XP Achievers:</strong> ' + topStudents.map(s => s.firstName + ' ' + s.lastName + ' (' + store.getStudentTotalXP(s.id).toLocaleString('en-US') + ' XP)').join(', ') + '</div>' +
-          '<div>📚 <strong>Active Curriculum:</strong> ' + (activeCls.grade === 'Grade 4' ? 'Global Readings 3' : 'Global Readings 2') + ' · Unit 1</div>' +
-          '<div>🧑‍🤝‍🧑 <strong>Enrolled Learners:</strong> ' + totalEnrolled + ' authentic students (Emine / Batuhan / İlknur / Embiye rosters)</div>' +
-        '</div>' +
-        '<div style="margin-top:10px;">' +
-          '<button type="button" class="btn-primary-action" onclick="closeModal(\'modal-curriculum-ai\'); switchView(\'progress-check\')" style="padding:4px 12px; font-size:0.75rem;">📈 Open Progress Check Gradebook</button>' +
-        '</div>';
-    }
-
-    // Default search or general inquiry
-    const searchRes = (store && store.searchCurriculum) ? store.searchCurriculum(q) : { units: [], lessons: [] };
-    if (searchRes.units.length > 0 || searchRes.lessons.length > 0) {
-      return '' +
-        '<div style="margin-bottom:8px;"><strong>🔍 Search Results for "' + query + '":</strong></div>' +
-        (searchRes.units.length > 0 ? 
-          '<div style="font-size:0.82rem; margin-bottom:6px;"><strong>Matching Units:</strong><br/>' + searchRes.units.map(u => '• ' + u.title + ' (p. ' + u.pages + ')').join('<br/>') + '</div>' : ''
-        ) +
-        (searchRes.lessons.length > 0 ?
-          '<div style="font-size:0.82rem;"><strong>Matching Lessons:</strong><br/>' + searchRes.lessons.slice(0, 4).map(l => '• ' + l.title + ' (p. ' + l.sourcePages + ')').join('<br/>') + '</div>' : ''
-        );
-    }
-
-    return '' +
-      '<div>I searched the Global Readings 2 &amp; 3 anthologies for <em>"' + query + '"</em>.</div>' +
-      '<div style="font-size:0.82rem; color:var(--text-secondary); margin-top:6px;">' +
-        'You can ask me about specific units (e.g. <em>"Show me Unit 1 of Global Readings 3"</em>), teaching plans (<em>"What am I teaching in Week 2?"</em>), or finding games and worksheets.' +
-      '</div>';
-  }
+  // [Extracted to js/legacy-curriculum-ai.js]
 
   // Global Aliases for Universal XP Adjustment & Modal Accessibility
   window.openAddXPModal = function(studentId) {
@@ -17239,3 +16695,4 @@ window.switchClassroomSubTab = function(subTab) {
         '</div>';
     }
   };
+})(typeof window !== 'undefined' ? window : global);

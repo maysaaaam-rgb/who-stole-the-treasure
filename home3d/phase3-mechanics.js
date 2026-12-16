@@ -49,7 +49,9 @@
     var def = {
       pickedIds: [],
       restTentIds: [],
-      pads: { 'pad-1': 15, 'pad-2': 10, 'pad-3': 5 },
+      pads: IS_DEMO ? { 'pad-1': 15, 'pad-2': 10, 'pad-3': 5 } : { 'pad-1': 0, 'pad-2': 0, 'pad-3': 0 },
+      voucherSpentPts: 0,
+      padSpentPts: 0,
       thursdayShip: new Date().getDay() === 4,
       gratitudeWeek: weekStamp(),
       gratitudeSentBy: [],
@@ -67,6 +69,8 @@
         st.gratitudeSentBy = [];
       }
       st.pads = Object.assign({ 'pad-1': 0, 'pad-2': 0, 'pad-3': 0 }, st.pads || {});
+      st.voucherSpentPts = Number(st.voucherSpentPts) || 0;
+      st.padSpentPts = Number(st.padSpentPts) || 0;
       return st;
     } catch (e) { return def; }
   }
@@ -101,6 +105,39 @@
   }
   function isTeacherUnlocked() {
     return !!(root.ClassroomHub && typeof root.ClassroomHub.isTeacherUnlocked === 'function' && root.ClassroomHub.isTeacherUnlocked());
+  }
+  function getLiveStore() {
+    try {
+      if (root.schoolStore && root.schoolStore.state) return root.schoolStore;
+      if (root.parent && root.parent !== root && root.parent.schoolStore && root.parent.schoolStore.state) return root.parent.schoolStore;
+      if (root.ClassroomStore && root.ClassroomStore.state) return root.ClassroomStore;
+      if (root.parent && root.parent !== root && root.parent.ClassroomStore && root.parent.ClassroomStore.state) return root.parent.ClassroomStore;
+    } catch (e) {}
+    return null;
+  }
+  function getRealStoreBalance() {
+    var store = getLiveStore();
+    if (!store || !store.state) {
+      return { connected: false, unlocked: isTeacherUnlocked(), earned: 0, spent: 0, available: 0 };
+    }
+    var st = store.state;
+    var activeClsId = '';
+    try {
+      var prefs = JSON.parse(localStorage.getItem('eaa_games_prefs') || '{}') || {};
+      activeClsId = prefs.classId || '';
+    } catch (e2) {}
+    var students = Array.isArray(st.students) ? st.students : [];
+    var scoped = activeClsId ? students.filter(function (s) { return s && s.classId === activeClsId; }) : students;
+    if (!scoped.length) scoped = students;
+    var earned = 0;
+    scoped.forEach(function (s) {
+      if (!s) return;
+      var pts = s.coins != null ? Number(s.coins) : Number(s.xp);
+      if (pts > 0) earned += pts;
+    });
+    var spent = (Number(state.voucherSpentPts) || 0) + (Number(state.padSpentPts) || 0);
+    var available = Math.max(0, Math.floor(earned - spent));
+    return { connected: true, unlocked: isTeacherUnlocked(), earned: Math.floor(earned), spent: Math.floor(spent), available: available };
   }
   function chime(kind) {
     if (HOST && HOST.playShortChime) HOST.playShortChime(kind || 'preset');
@@ -726,24 +763,46 @@
     tabsBar.appendChild(fullStoreBtn);
     bodyEl.appendChild(tabsBar);
 
+    var bal = getRealStoreBalance();
+    var canSpend = bal.connected && bal.unlocked;
+    if (activeShopTab === 'vouchers' || activeShopTab === 'ship' || activeShopTab === 'pads') {
+      var balBanner = document.createElement('div');
+      balBanner.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:16px;background:#FFF8E8;border:2px solid #C99A3B;color:#3B2A1A;margin-bottom:12px;font-weight:800;font-size:0.9rem';
+      balBanner.innerHTML = canSpend
+        ? ('<span>🪙 Class Store Balance: <b>' + bal.available + ' pts</b> (from ' + bal.earned + ' earned − ' + bal.spent + ' redeemed)</span>' +
+           '<span style="color:#0F6E6E">Backed by Class Board</span>')
+        : ('<span>🔒 ' + (!bal.connected ? 'Connect Class Board / Pupil Store to redeem real points' : 'Teacher sign-in required to redeem class points') + '</span>' +
+           '<span style="color:#5C4A38">Balance: ' + bal.available + ' pts</span>');
+      bodyEl.appendChild(balBanner);
+    }
+
     if (activeShopTab === 'vouchers') {
       var g = document.createElement('div');
       g.className = 'h3-shop-grid';
       VOUCHERS.forEach(function (v) {
+        var affordable = canSpend && bal.available >= v.cost;
         var c = document.createElement('div');
         c.className = 'h3-shop-card';
         c.style.setProperty('--cc', v.c);
         c.style.setProperty('--cd', v.d);
+        if (!affordable) c.style.opacity = '0.68';
+        var btnLbl = !canSpend
+          ? '🔒 Sign in to Class Board'
+          : (affordable ? ('🎟️ Claim Pass (' + v.cost + ' pts)') : ('Need ' + (v.cost - bal.available) + ' more pts'));
         c.innerHTML =
           '<div class="h3-shop-ico">' + v.ico + '</div>' +
           '<b>' + esc(v.name) + '</b>' +
           '<p>' + esc(v.desc) + '</p>' +
-          '<button type="button" class="h3-shop-act' + (v.dark ? ' dark-txt' : '') + '">🎟️ Claim Pass (' + v.cost + ' 🪙)</button>';
+          '<button type="button" class="h3-shop-act' + (v.dark ? ' dark-txt' : '') + '"' + (affordable ? '' : ' disabled') + '>' + btnLbl + '</button>';
         c.querySelector('button').onclick = function () {
-          state.vouchersClaimed.push({ id: v.id, name: v.name, ts: Date.now() });
+          var live = getRealStoreBalance();
+          if (!live.connected || !live.unlocked || live.available < v.cost) return;
+          state.voucherSpentPts = (Number(state.voucherSpentPts) || 0) + v.cost;
+          state.vouchersClaimed.push({ id: v.id, name: v.name, cost: v.cost, ts: Date.now() });
           saveState();
           chime('reward');
-          if (K && K.ui && K.ui.toast) K.ui.toast('🎟️ ' + v.name + ' voucher pass issued!', 2.6, v.c);
+          if (K && K.ui && K.ui.toast) K.ui.toast('🎟️ ' + v.name + ' voucher pass issued (' + v.cost + ' pts)!', 2.6, v.c);
+          renderShopBody();
         };
         g.appendChild(c);
       });
@@ -768,22 +827,29 @@
       var sg = document.createElement('div');
       sg.className = 'h3-shop-grid';
       THURSDAY_DROPS.forEach(function (item) {
+        var affordable = state.thursdayShip && canSpend && bal.available >= item.cost;
         var card = document.createElement('div');
         card.className = 'h3-shop-card';
         card.style.setProperty('--cc', item.c);
         card.style.setProperty('--cd', item.d);
-        card.style.opacity = state.thursdayShip ? '1' : '0.55';
+        card.style.opacity = affordable ? '1' : '0.62';
+        var dropLbl = !state.thursdayShip
+          ? '🔒 Opens Thursday'
+          : (!canSpend ? '🔒 Sign in to Class Board' : (affordable ? ('✨ Claim Thursday Drop (' + item.cost + ' pts)') : ('Need ' + (item.cost - bal.available) + ' more pts')));
         card.innerHTML =
           '<div class="h3-shop-ico">' + item.ico + '</div>' +
           '<b>' + esc(item.name) + '</b>' +
           '<p>' + esc(item.desc) + '</p>' +
-          '<button type="button" class="h3-shop-act' + (item.dark ? ' dark-txt' : '') + '"' + (state.thursdayShip ? '' : ' disabled') + '>' +
-            (state.thursdayShip ? ('✨ Claim Thursday Drop (' + item.cost + ' 🪙)') : '🔒 Opens Thursday') +
-          '</button>';
+          '<button type="button" class="h3-shop-act' + (item.dark ? ' dark-txt' : '') + '"' + (affordable ? '' : ' disabled') + '>' + dropLbl + '</button>';
         card.querySelector('button').onclick = function () {
-          if (!state.thursdayShip) return;
+          var live = getRealStoreBalance();
+          if (!state.thursdayShip || !live.connected || !live.unlocked || live.available < item.cost) return;
+          state.voucherSpentPts = (Number(state.voucherSpentPts) || 0) + item.cost;
+          state.vouchersClaimed.push({ id: item.id, name: item.name, cost: item.cost, ts: Date.now() });
+          saveState();
           chime('reward');
-          if (K && K.ui && K.ui.toast) K.ui.toast('⛵ Claimed Thursday Treasure: ' + item.name + '!', 2.6, item.c);
+          if (K && K.ui && K.ui.toast) K.ui.toast('⛵ Claimed Thursday Treasure: ' + item.name + ' (' + item.cost + ' pts)!', 2.6, item.c);
+          renderShopBody();
         };
         sg.appendChild(card);
       });
@@ -800,22 +866,27 @@
         var pts = Number(state.pads[pm.id]) || 0;
         var pct = Math.min(100, Math.round((pts / 50) * 100));
         var stLbl = pct >= 100 ? '🏆 Built!' : (pct >= 50 ? '🔨 Halfway Built' : '🧱 Foundation');
+        var canBuild = pct < 100 && canSpend && bal.available >= 5;
         var card = document.createElement('div');
         card.className = 'h3-shop-card';
         card.style.setProperty('--cc', pm.c);
         card.style.setProperty('--cd', pm.d);
         if (focusPadId === pm.id) card.style.boxShadow = '0 0 0 4px #ffb320';
+        var padBtnLbl = pct >= 100
+          ? '🎉 Landmark Complete!'
+          : (!canSpend ? '🔒 Sign in to Class Board' : (bal.available >= 5 ? '🏗️ Contribute +5 Pts' : 'Need 5 Class Pts'));
         card.innerHTML =
           '<div class="h3-shop-ico">' + pm.ico + '</div>' +
           '<b>' + esc(pm.name) + '</b>' +
           '<p>' + stLbl + ' · ' + pts + ' / 50 pts</p>' +
           '<div class="h3-pad-bar"><i style="width:' + pct + '%;background:' + pm.c + '"></i></div>' +
-          '<button type="button" class="h3-shop-act' + (pm.dark ? ' dark-txt' : '') + '">' +
-            (pct >= 100 ? '🎉 Landmark Complete!' : '🏗️ Contribute +5 Voluntary Pts') +
-          '</button>';
+          '<button type="button" class="h3-shop-act' + (pm.dark ? ' dark-txt' : '') + '"' + (canBuild ? '' : ' disabled') + '>' + padBtnLbl + '</button>';
         card.querySelector('button').onclick = function () {
-          if (pts >= 50) return;
-          state.pads[pm.id] = Math.min(50, pts + 5);
+          var live = getRealStoreBalance();
+          if (pts >= 50 || !live.connected || !live.unlocked || live.available < 5) return;
+          var addPts = Math.min(5, 50 - pts);
+          state.pads[pm.id] = pts + addPts;
+          state.padSpentPts = (Number(state.padSpentPts) || 0) + addPts;
           saveState();
           rebuild3DPads();
           chime('reward');
@@ -824,7 +895,7 @@
             K.fx.confetti(new T3.Vector3(padObj.x, padObj.y + 2.4, padObj.z), 42);
           }
           if (K && K.ui && K.ui.toast) {
-            K.ui.toast('🏗️ +5 pts added to ' + pm.name + ' (' + state.pads[pm.id] + '/50)!', 2.4, pm.c);
+            K.ui.toast('🏗️ +' + addPts + ' pts added to ' + pm.name + ' (' + state.pads[pm.id] + '/50)!', 2.4, pm.c);
           }
           renderShopBody(pm.id);
         };

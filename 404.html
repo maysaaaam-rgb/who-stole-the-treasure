@@ -136,8 +136,7 @@
 
   <script>
     (function() {
-      const pathname = window.location.pathname.toLowerCase();
-      const href = window.location.href.toLowerCase();
+      const rawPath = window.location.pathname || '/';
       const statusEl = document.getElementById('redirect-msg');
 
       // Determine Base Path (supports localhost or GitHub Pages repo /who-stole-the-treasure/)
@@ -150,321 +149,185 @@
       document.getElementById('btn-worksheet').href = basePrefix + 'detectives/worksheet.html';
       if (document.getElementById('btn-island')) document.getElementById('btn-island').href = basePrefix + 'island/index.html?demo=1';
 
-      let targetUrl = null;
-      let targetName = '';
+      // Normalize path relative to repo root, stripping trailing slashes & .html/index.html for clean matching
+      let relPath = rawPath.toLowerCase();
+      if (relPath.startsWith('/who-stole-the-treasure/')) {
+        relPath = relPath.slice('/who-stole-the-treasure/'.length);
+      } else if (relPath === '/who-stole-the-treasure') {
+        relPath = '';
+      }
+      relPath = relPath.replace(/^\/+|\/+$/g, '');
+      const relNoExt = relPath.replace(/\/index\.html$/, '').replace(/\.html$/, '');
+      const segments = relNoExt ? relNoExt.split('/') : [];
 
-      if (pathname.includes('portfolio-pack') || pathname.endsWith('/portfolio') || pathname.endsWith('/portfolio/')) {
-        targetUrl = basePrefix + 'portfolio-pack/index.html';
-        targetName = '📚 40-Day Printable Portfolio Pack';
-      } else if (pathname.includes('study-home') || pathname.endsWith('/study') || pathname.endsWith('/homework-hub')) {
-        targetUrl = basePrefix + 'study-home/index.html';
-        targetName = '📱 Home Study Hub · 40-Day Mission';
-      } else if (pathname.includes('game-maker') || pathname.includes('gamemaker') || pathname.endsWith('/games') || pathname.endsWith('/games/') || pathname.includes('all-games')) {
-        targetUrl = basePrefix + 'game-maker/index.html';
-        targetName = '🎮 All Games & Game Maker';
-      } else if (pathname.includes('treasure-planet') || pathname.includes('island/planet') || pathname.endsWith('/planet') || pathname.endsWith('/planet.html')) {
-        targetUrl = basePrefix + 'island/planet.html';
-        targetName = '🌍 Treasure Island · 3D Tiny-Planet Quest';
-      } else if (pathname.includes('race3d') || pathname.includes('sprint-race-3d')) {
-        targetUrl = basePrefix + 'games/race3d/index.html';
-        targetName = '🏁 3D Sprint Race · Adventure Park';
-      } else if (pathname.includes('cannon3d') || pathname.includes('monster-cannon-3d')) {
-        targetUrl = basePrefix + 'games/cannon3d/index.html';
-        targetName = '🎯 3D Monster Cannon · Adventure Park';
-      } else if (pathname.includes('penalty3d') || pathname.includes('penalty-shootout-3d')) {
-        targetUrl = basePrefix + 'games/penalty3d/index.html';
-        targetName = '⚽ 3D Penalty Shootout · Adventure Park';
-      } else if (pathname.includes('keep-or-give-3d') || pathname.includes('keepgive')) {
-        targetUrl = basePrefix + 'games/bomb3d/index.html?mode=keepgive';
-        targetName = '🎁 3D Keep or Give · Bluff Show';
-      } else if (pathname.includes('bomb3d') || pathname.includes('bomb-or-bonus-3d')) {
-        targetUrl = basePrefix + 'games/bomb3d/index.html';
-        targetName = '💣 3D Bomb or Bonus · Mystery Chests';
-      } else if (pathname.includes('tug3d') || pathname.includes('tug-of-war-3d')) {
-        targetUrl = basePrefix + 'games/tug3d/index.html';
-        targetName = '🪢 3D Tug of War · Class Pull';
-      } else if (pathname.includes('bowling3d') || pathname.includes('bowling-3d')) {
-        targetUrl = basePrefix + 'games/bowling3d/index.html';
-        targetName = '🎳 3D Monster Bowling · Park Alley';
-      } else if (pathname.includes('board3d') || pathname.includes('board-game-3d')) {
-        targetUrl = basePrefix + 'games/board3d/index.html';
-        targetName = '🎲 3D Park Board Game · 24-Tile Trail';
-      } else if (pathname.includes('fling3d') || pathname.includes('alley-fling') || pathname.includes('cat-vs-dog-3d')) {
-        targetUrl = basePrefix + 'games/fling3d/index.html';
-        targetName = '🐱 3D Cat vs Dog · Alley Fling';
-      } else if (pathname.includes('quiz-briefing') || pathname.includes('briefing') || pathname.includes('master-quest') || pathname.includes('pre-quiz')) {
-        targetUrl = basePrefix + 'quiz-briefing/index.html';
-        targetName = 'Unit 1 Master Quest: Briefing & Timer HUD';
-      } else if (pathname.includes('wonderland-story') || pathname.includes('we-are-the-story') || pathname.includes('lesson3') || pathname.includes('lesson-3')) {
-        targetUrl = basePrefix + 'wonderland-story/index.html';
-        targetName = 'We Are the Wonderland Story (Lesson 3)';
-      } else if (pathname.includes('time-machine') || pathname.includes('lesson2') || pathname.includes('lesson-2')) {
-        targetUrl = basePrefix + 'wonderland-time-machine/index.html';
-        targetName = 'The Wonderland Time Machine (Lesson 2)';
-      } else if (pathname.includes('wonderland') || pathname.includes('welcome-to-wonderland')) {
-        targetUrl = basePrefix + 'wonderland/index.html';
-        targetName = 'Welcome to Wonderland';
-      } else if (pathname.includes('detectives') || pathname.includes('yesterday') || (pathname.includes('detective') && !pathname.includes('sound') && !pathname.includes('wildlife'))) {
-        targetUrl = basePrefix + 'detectives/index.html';
-        targetName = 'The Mystery of Yesterday';
-      } else if (pathname.includes('city-mouse') || pathname.includes('mouse')) {
-        targetUrl = basePrefix + 'city-mouse/index.html';
-        targetName = 'City Mouse Adventure';
-      } else if (pathname.includes('nh') || pathname.includes('neighbourhood')) {
-        targetUrl = basePrefix + 'neighbourhood/index.html';
-        targetName = 'Neighbourhood Heroes';
-      } else if (pathname.includes('firefighter')) {
-        targetUrl = basePrefix + 'firefighter/index.html';
-        targetName = 'Firefighter Academy';
-      } else if (pathname.includes('harvest-feast') || pathname.includes('story-settings') || pathname.includes('harvest-feasts') || pathname.includes('chuseok') || pathname.includes('harvest-festival') || pathname.includes('korea-harvest')) {
-        targetUrl = basePrefix + 'harvest-feast/index.html';
-        targetName = '🌾 Story Settings & The Chuseok Harvest Feast';
-      } else if (pathname.includes('forest-adaptation') || pathname.includes('nature-armor') || pathname.includes('author-purpose') || pathname.includes('authors-purpose')) {
-        targetUrl = basePrefix + 'forest-adaptation/index.html';
-        targetName = "🌲 Nature's Armor & The Detective's Lens";
-      } else if (pathname.includes('forest-safari') || pathname.includes('two-forests') || pathname.includes('pet-safari') || pathname.includes('deciduous') || pathname.includes('coniferous')) {
-        targetUrl = basePrefix + 'forest-safari/index.html';
-        targetName = '🌲 Forest Ranger Pet Safari: Two Different Forests';
-      } else if (pathname.includes('creature-cafe') || pathname.includes('mythical-cafe') || pathname.includes('likes-dislikes')) {
-        targetUrl = basePrefix + 'creature-cafe/index.html';
-        targetName = '🧁 Creature Café: Mythical Likes & Dislikes';
-      } else if (pathname.includes('monster-evolution') || pathname.includes('creature-evolution') || pathname.includes('evolution-lab')) {
-        targetUrl = basePrefix + 'monster-evolution/index.html';
-        targetName = '🐉 Monster Evolution: Elemental Growth Cycles';
-      } else if (pathname.includes('monster')) {
-        targetUrl = basePrefix + 'monster-day/index.html';
-        targetName = 'Monster Day';
-      } else if (pathname.includes('brain-hackers') || pathname.includes('brain-hacker') || pathname.includes('mission-unlock')) {
-        targetUrl = basePrefix + 'brain-hackers/index.html';
-        targetName = 'The Brain Hackers: Mission Unlock';
-      } else if (pathname.includes('brain-explorers') || pathname.includes('brain-explorer') || pathname.includes('learning-brain')) {
-        targetUrl = basePrefix + 'brain-explorers/index.html';
-        targetName = 'Learning and Your Brain';
-      } else if (pathname.includes('adventure-engine') || pathname.includes('adventure-academy-engine') || pathname.includes('eco-rover')) {
-        targetUrl = basePrefix + 'adventure-engine/index.html';
-        targetName = 'Adventure Academy Engine: Eco-Rover Expedition';
-      } else if (pathname.includes('freeze-game') || pathname.includes('freeze') || pathname.includes('energy-freeze')) {
-        targetUrl = basePrefix + 'freeze-game/index.html';
-        targetName = 'The 20% Energy Freeze Game';
-      } else if (pathname.includes('good-ideas') || pathname.includes('ideas-lab') || pathname.includes('odyssey')) {
-        targetUrl = basePrefix + 'good-ideas-lab/index.html';
-        targetName = "The Inventor's Odyssey: My Good Ideas Lab";
-      } else if (pathname.includes('young-inventor') || pathname.includes('small-inventor')) {
-        targetUrl = basePrefix + 'young-inventor/index.html';
-        targetName = 'Young Inventor Academy';
-      } else if (pathname.includes('inventor-forge') || pathname.includes('forge')) {
-        targetUrl = basePrefix + 'inventor-forge/index.html';
-        targetName = "Inventor's Forge: The RPG Invention Lab";
-      } else if (pathname.includes('clara') || pathname.includes('inventor')) {
-        targetUrl = basePrefix + 'inventor-lab/index.html';
-        targetName = 'Inventor Lab';
-      } else if (pathname.includes('tea-party-cards') || pathname.includes('tea-party') || pathname.includes('trading-cards') || pathname.includes('character-cards') || pathname.includes('alice')) {
-        targetUrl = basePrefix + 'tea-party-cards/index.html';
-        targetName = '☕ Alice in Wonderland: Mad Tea Party Trading Cards';
-      } else if (pathname.includes('nasa') || pathname.includes('planet')) {
-        targetUrl = basePrefix + 'nasa-mission/index.html';
-        targetName = 'NASA Mission: Find a New Planet';
-      } else if (pathname.includes('baamboozle') || pathname.includes('bamboozle')) {
-        targetUrl = basePrefix + 'bamboozle/index.html';
-        targetName = 'Bamboozle: Mystery Cards';
-      } else if (pathname.includes('cat-meme-posters') || pathname.includes('cat-memes') || pathname.includes('grammar-posters')) {
-        targetUrl = basePrefix + 'cat-meme-posters/index.html';
-        targetName = '🐱 Cat Meme Grammar Posters (4× A4 Wall Set)';
-      } else if (pathname.includes('meme') || pathname.includes('imperative') || pathname.includes('rules')) {
-        targetUrl = basePrefix + 'meme-rules/index.html';
-        targetName = 'Classroom Meme Rules: Imperatives in Action';
-      } else if (pathname.includes('biome') || pathname.includes('crafter') || pathname.includes('minecraft') || pathname.includes('survival')) {
-        targetUrl = basePrefix + 'biome-crafter/index.html';
-        targetName = '⛏️ Biome Crafter: The Night Survival (70-Min Master Arc)';
-      } else if (pathname.includes('twin-gates') || pathname.includes('twin-door') || pathname.includes('sky-castle') || pathname.includes('magic-door') || pathname.includes('crystal-citadel') || pathname.includes('citadel')) {
-        targetUrl = basePrefix + 'twin-gates/index.html';
-        targetName = '🚪 Mystery of the Twin Gates: Escape the Sky Castle';
-      } else if (pathname.includes('ninja') || pathname.includes('can-you') || pathname.includes('trials')) {
-        targetUrl = basePrefix + 'ninja-trials/index.html';
-        targetName = '🥋 Ninja Trials: Body, Brain & Sonic Challenges (Hard Mode)';
-      } else if (pathname.includes('wind-and-sun') || pathname.includes('wind-sun') || pathname.includes('the-wind') || pathname.includes('jacket-contest') || pathname.includes('weather-powers')) {
-        targetUrl = basePrefix + 'wind-and-sun/index.html';
-        targetName = '☀️ The Wind and the Sun: Weather Powers & The Jacket Contest';
-      } else if (pathname.includes('smart-farm') || pathname.includes('farm')) {
-        targetUrl = basePrefix + 'smart-farm/index.html';
-        targetName = 'The Smart Farm: Young Inventors Mission';
-      } else if (pathname.includes('dino-expedition') || pathname.includes('expedition') || pathname.includes('prehistoric-habitats')) {
-        targetUrl = basePrefix + 'dino-expedition/index.html';
-        targetName = '🦖 Dino Expedition: Prehistoric Habitats';
-      } else if (pathname.includes('dino-dig') || pathname.includes('past-tense')) {
-        targetUrl = basePrefix + 'dino-dig/index.html';
-        targetName = '🦕 Dino Dig: Prehistoric Past Tense Lab';
-      } else if (pathname.includes('dino-arena') || pathname.includes('dino-clash') || pathname.includes('dino') || pathname.includes('dinosaur') || pathname.includes('fossil')) {
-        targetUrl = basePrefix + 'dino-arena/index.html';
-        targetName = '🦖 Dino Arena: Cretaceous Adaptations & Clash';
-      } else if (pathname.includes('solar') || pathname.includes('planet') || pathname.includes('space-explorer')) {
-        targetUrl = basePrefix + 'solar-system/index.html';
-        targetName = '🪐 Solar System Explorer: Planetary Comparatives Lab';
-      } else if (pathname.includes('cat-vs-dog/standalone')) {
-        targetUrl = basePrefix + 'cat-vs-dog/standalone.html';
-        targetName = '🐱 Cat vs. Dog: Standalone Offline Edition';
-      } else if (pathname.includes('cat-vs-dog') || pathname.includes('cat-dog') || pathname.includes('catapult') || pathname.includes('fleabag') || pathname.includes('mutt')) {
-        targetUrl = basePrefix + 'cat-vs-dog/index.html';
-        targetName = '🐱 Cat vs. Dog: Fleabag vs Mutt';
-      } else if (pathname.includes('review-g3-time-book') || pathname.includes('time-book') || pathname.includes('help-jannah') || pathname.includes('jannah')) {
-        targetUrl = basePrefix + 'review-g3-time-book/index.html';
-        targetName = '📖 The Time Book – Help Jannah! (Grade 3 Unit 5)';
-      } else if (pathname.includes('review-g3-time-capsule') || pathname.includes('time-capsule')) {
-        targetUrl = basePrefix + 'review-g3-time-capsule/index.html';
-        targetName = '🚀 Time Capsule Mission (Grade 3 Unit 5)';
-      } else if (pathname.includes('review-g4-sound-detectives') || pathname.includes('sound-detectives') || pathname.includes('make-some-noise') || pathname.includes('beethoven')) {
-        targetUrl = basePrefix + 'review-g4-sound-detectives/index.html';
-        targetName = '🦊 Sound Detectives: Grade 4 Unit 5 Revision';
-      } else if (pathname.includes('sound-detective') || pathname.includes('sound-arcade') || pathname.includes('sound') || pathname.includes('household')) {
-        targetUrl = basePrefix + 'sound-detective/index.html';
-        targetName = 'Sound Detective: Household Sound Arcade';
-      } else if (pathname.includes('wildlife-detective') || pathname.includes('capybara') || pathname.includes('tiktok-nature') || pathname.includes('wildlife')) {
-        targetUrl = basePrefix + 'wildlife-detective/index.html';
-        targetName = 'Wildlife Detective: TikTok vs. Nature';
-      } else if (pathname.includes('fantasy-creatures') || pathname.includes('fantasy') || pathname.includes('mythical') || pathname.includes('unicorn') || pathname.includes('griffin')) {
-        targetUrl = basePrefix + 'fantasy-creatures/index.html';
-        targetName = '🐉 Fantasy Creatures & Magical Habitats';
-      } else if (pathname.includes('quiz-4skills') || pathname.includes('money-quiz')) {
-        targetUrl = basePrefix + 'unit3-money-mission/quiz-4skills.html';
-        targetName = '🪙 Unit 3 4-Skills Paper Game Quiz: How Much Is It?';
-      } else if (pathname.includes('unit3-g3-quiz') || pathname.includes('it-keeps-changing-quiz')) {
-        targetUrl = basePrefix + 'unit3-g3-quiz/index.html';
-        targetName = '📄 Unit 3 Paper Quiz: It Keeps Changing';
-      } else if (pathname.includes('lingo-g3-u3-review') || pathname.includes('monster-cast-review')) {
-        targetUrl = basePrefix + 'lingo-g3-u3-review/index.html';
-        targetName = '🐲 It Keeps Changing: Monster Cast Journey Review';
-      } else if (pathname.includes('unit3-arctic-homework') || pathname.includes('arctic-rescue') || pathname.includes('arctic-homework')) {
-        targetUrl = basePrefix + 'unit3-arctic-homework/index.html';
-        targetName = '🏔️ Unit 3 Homework: The Arctic Rescue';
-      } else if (pathname.includes('unit3-money-mission') || pathname.includes('money-mission') || pathname.includes('how-much-is-it')) {
-        targetUrl = basePrefix + 'unit3-money-mission/index.html';
-        targetName = '🚀 Unit 3 Smartboard Revision Mission: How Much Is It?';
-      } else if (pathname.includes('ocean-cleaners') || pathname.includes('ocean') || pathname.includes('skimmer') || pathname.includes('reef-rover')) {
-        targetUrl = basePrefix + 'ocean-cleaners/index.html';
-        targetName = '🌊 Eco-Engineers: Ocean Cleaners & Reef Rescue';
-      } else if (pathname.includes('halloween-pet-shop') || pathname.includes('pet-shop')) {
-        targetUrl = basePrefix + 'halloween-pet-shop/index.html';
-      } else if (pathname.includes('unit4-g3-angry-mountain') || pathname.includes('angry-mountain')) {
-        targetUrl = basePrefix + 'unit4-g3-angry-mountain/index.html';
-        targetName = '🌋 Unit 4 Lesson 3: The Angry Mountain (pp. 65–69)';
-      } else if (pathname.includes('voice-actor-showdown') || pathname.includes('voice-actor')) {
-        targetUrl = basePrefix + 'voice-actor-showdown/index.html';
-        targetName = '🎙️ Voice Actor Showdown · Smartboard Dubbing Arena';
-      } else if (pathname.includes('portfolio-pack/smartboard') || pathname.includes('mystery-smartboard')) {
-        targetUrl = basePrefix + 'portfolio-pack/smartboard.html';
-        targetName = '🕵️ Season 2 Anime Mystery Smartboard Lesson (3A · 3B · 4A · 4B)';
-      } else if (pathname.includes('portfolio-pack') || pathname.includes('mystery-booklet')) {
-        targetUrl = basePrefix + 'portfolio-pack/index.html';
-        targetName = '📖 Folded A5 Anime Mystery Storybooks (Grade 3 & Grade 4)';
-      } else if (pathname.includes('season2-storybook-theater') || pathname.includes('storybook-theater') || pathname.includes('golden-time-capsule')) {
-        targetUrl = basePrefix + 'season2-storybook-theater/index.html';
-        targetName = '📖 The Golden Time Capsule · Living Storybook Theater';
-      } else if (pathname.includes('season2-makeup3-stories') || pathname.includes('makeup3-stories') || pathname.includes('makeup-3') || pathname.includes('full-sentences-story')) {
-        targetUrl = basePrefix + 'season2-makeup3-stories/index.html';
-        targetName = '✍️ Season 2 Make-Up Mission 3 · 3-Point Q&A & 3-Finger Picture Story 3D';
-      } else if (pathname.includes('season2-makeup2-sentences') || pathname.includes('makeup2-sentences') || pathname.includes('makeup-2') || pathname.includes('sentence-grammar-rescue')) {
-        targetUrl = basePrefix + 'season2-makeup2-sentences/index.html';
-        targetName = '🧩 Season 2 Make-Up Mission 2 · 4-Chunk Sentence Builders & Grammar Rescue 3D';
-      } else if (pathname.includes('season2-makeup1-words') || pathname.includes('makeup1-words') || pathname.includes('makeup-1') || pathname.includes('picture-spelling-rescue')) {
-        targetUrl = basePrefix + 'season2-makeup1-words/index.html';
-        targetName = '🔤 Season 2 Make-Up Mission 1 · Picture & Missing-Letter Rescue 3D';
-      } else if (pathname.includes('season2-lesson1-rescue') || pathname.includes('lantern-rescue')) {
-        targetUrl = basePrefix + 'season2-lesson1-rescue/index.html';
-        targetName = '🏝️ Season 2 Lesson 1 · Lantern Rescue 3D';
-      } else if (pathname.includes('season2-lesson2-adventure') || pathname.includes('unit5-adventure')) {
-        targetUrl = basePrefix + 'season2-lesson2-adventure/index.html';
-        targetName = '📖 Season 2 Lesson 2 · Unit 5 Adventure 3D';
-      } else if (pathname.includes('floor-homework') || pathname.includes('lantern-floor-homework')) {
-        targetUrl = basePrefix + 'season2/floor-homework.html';
-        targetName = '🏆 Lantern Floor · Tournament Prep & Category Picker';
-      } else if (pathname.includes('floor-study-sheet')) {
-        targetUrl = basePrefix + 'season2/floor-study-sheet.html';
-        targetName = '🖨️ Lantern Floor · Printable Picture Study Sheet';
-      } else if (pathname.includes('lantern-floor') || pathname.includes('season2/floor')) {
-        targetUrl = basePrefix + 'season2/floor.html';
-        targetName = '🏆 Lantern Floor · Season 2 Class Duel';
-      } else if (pathname.includes('missing-light') || pathname.includes('season2/mystery')) {
-        targetUrl = basePrefix + 'season2/mystery.html';
-        targetName = '🔦 The Missing Light · 4-Class Weekly Mystery';
-      } else if (pathname.includes('lantern-show') || pathname.includes('season2/show')) {
-        targetUrl = basePrefix + 'season2/show.html';
-        targetName = '🎤 The Lantern Show · Weekly TV Studio';
-      } else if (pathname.includes('lantern-festival') || pathname.includes('season2/launch')) {
-        targetUrl = basePrefix + 'season2/launch.html';
-        targetName = '🏮 Lantern Festival · Season 2 Launch Show';
-      } else if (pathname.includes('exam-report')) {
-        targetUrl = basePrefix + 'exam-report/index.html';
-        targetName = '📊 Season Exam Report Viewer';
-      } else if (pathname.includes('unit4-g3-phonics-think') || pathname.includes('phonics-think')) {
-        targetUrl = basePrefix + 'unit4-g3-phonics-think/index.html';
-        targetName = '🔤 Unit 4 Lesson 4: Phonics (-nd) & Think Together (pp. 70–71)';
-      } else if (pathname.includes('build-the-bridge') || pathname.includes('word-bridge')) {
-        targetUrl = basePrefix + 'build-the-bridge/index.html';
-        targetName = '🌉 Build the Bridge 3D (Full-Sentence Speaking Game)';
-      } else if (pathname.includes('courtside-to-curtain') || pathname.includes('courtside') || pathname.includes('curtain-call') || pathname.includes('festival-adventure')) {
-        targetUrl = basePrefix + 'courtside-to-curtain/index.html';
-        targetName = '🎭 Courtside to Curtain Call: The Festival Adventure';
-      } else if (pathname.includes('island/classic') || pathname.includes('classic.html') || pathname.includes('island/world') || pathname.includes('world.html')) {
-        targetUrl = basePrefix + 'island/classic.html';
-        targetName = '🏝️ Practice Island: 2D Light Mode';
-      } else if (pathname.includes('treasure3d') || pathname.includes('treasure-island') || pathname.includes('island') || pathname.includes('practice-island')) {
-        targetUrl = basePrefix + 'island/index.html';
-        targetName = '🏝️ Treasure Island 3D: Open-World Practice Island';
-      } else if (pathname.includes('passport') || pathname.includes('my-passport')) {
-        targetUrl = basePrefix + 'passport/index.html';
-        targetName = '🛂 My Passport: Student Booklets & Class Gallery';
-      } else if (pathname.includes('pharaoh-living-book') || pathname.includes('pharaoh') || pathname.includes('living-book')) {
-        targetUrl = basePrefix + 'pharaoh-living-book.html';
-        targetName = '👑 The Pharaoh\'s Kingdom: 3D Living Pop-Up Book';
-      } else if (pathname.includes('school-subjects-challenge') || pathname.includes('subjects-challenge')) {
-        targetUrl = basePrefix + 'school-subjects-challenge/index.html';
-        targetName = '🔬 Mystery Subject Lab: Group Challenge';
-      } else if (pathname.includes('classroom-instructions-challenge') || pathname.includes('instructions-challenge')) {
-        targetUrl = basePrefix + 'classroom-instructions-challenge/index.html';
-        targetName = '📢 Classroom Instructions Challenge';
-      } else if (pathname.includes('magic-book') || pathname.includes('magicbook')) {
-        targetUrl = basePrefix + 'magic-book/index.html';
-      } else if (pathname.includes('speaking-quiz')) {
-        targetUrl = basePrefix + 'speaking-quiz/index.html';
-      } else if (pathname.includes('foley-studio') || pathname.includes('foley')) {
-        targetUrl = basePrefix + 'foley-studio/index.html';
-        targetName = '📖 The Magic Book: Unit 5 Interactive Storybook';
-      } else if (pathname.includes('smart-board') || pathname.includes('smartboard')) {
-        targetUrl = basePrefix + 'smart-board/index.html';
-        targetName = '🪄 Smart Board (AI)';
-      } else if (pathname.includes('site-map') || pathname.includes('sitemap') || pathname.includes('atlas')) {
-        targetUrl = basePrefix + 'site-map/index.html';
-        targetName = '🗺️ Adventure Academy Site Map & Architecture Atlas';
-      } else if (pathname.includes('/games/pickers')) {
-        targetUrl = basePrefix + 'games/pickers/index.html';
-        targetName = '🎲 Student Pickers';
-      } else if (pathname.includes('/games/live')) {
-        targetUrl = basePrefix + 'games/live/index.html';
-        targetName = '📡 Live & Special Games';
-      } else if (pathname.includes('/games/words')) {
-        targetUrl = basePrefix + 'games/words/index.html';
-        targetName = '🔤 Word Arcade Games';
-      } else if (pathname.includes('/games/scene')) {
-        targetUrl = basePrefix + 'games/scene/index.html';
-        targetName = '🗺️ Tap the Scene Games';
-      } else if (pathname.includes('/games/prize')) {
-        targetUrl = basePrefix + 'games/prize/index.html';
-        targetName = '🏆 Team Prize Games';
-      } else if (pathname.includes('time-train') || pathname.includes('/games/past')) {
-        targetUrl = basePrefix + 'games/past/index.html';
-        targetName = '🚂 Time Train: Past Simple Journey';
-      } else if (pathname.includes('games-collection') || pathname.includes('/games/reveal') || pathname.endsWith('/games') || pathname.endsWith('/games/')) {
-        targetUrl = basePrefix + 'games/index.html';
-        targetName = '✦ Games Collection';
-      } else if (pathname.includes('library')) {
-        targetUrl = basePrefix + 'index.html#library';
-        targetName = 'ESL Academy Library';
+      // Exact & longest-prefix route table (order-independent: longest matching key wins)
+      const ROUTES = [
+        // Portfolio & Study Hub
+        { keys: ['portfolio-pack/smartboard', 'mystery-smartboard'], target: 'portfolio-pack/smartboard.html', name: '🕵️ Season 2 Anime Mystery Smartboard Lesson (3A · 3B · 4A · 4B)' },
+        { keys: ['portfolio-pack', 'portfolio', 'mystery-booklet'], target: 'portfolio-pack/index.html', name: '📖 Folded A5 Anime Mystery Storybooks (Grade 3 & Grade 4)' },
+        { keys: ['study-home', 'study', 'homework-hub'], target: 'study-home/index.html', name: '📱 Home Study Hub · 40-Day Mission' },
+
+        // Game Maker & Games Collection (must stay distinct from /games/* sub-routes)
+        { keys: ['game-maker', 'gamemaker', 'all-games'], target: 'game-maker/index.html', name: '🎮 All Games & Game Maker' },
+        { keys: ['games/pickers'], target: 'games/pickers/index.html', name: '🎲 Student Pickers' },
+        { keys: ['games/live'], target: 'games/live/index.html', name: '📡 Live & Special Games' },
+        { keys: ['games/words'], target: 'games/words/index.html', name: '🔤 Word Arcade Games' },
+        { keys: ['games/scene'], target: 'games/scene/index.html', name: '🗺️ Tap the Scene Games' },
+        { keys: ['games/prize'], target: 'games/prize/index.html', name: '🏆 Team Prize Games' },
+        { keys: ['games/past', 'time-train'], target: 'games/past/index.html', name: '🚂 Time Train: Past Simple Journey' },
+        { keys: ['games/reveal', 'games-collection', 'games'], target: 'games/index.html', name: '✦ Games Collection' },
+
+        // 3D Arcade Games
+        { keys: ['race3d', 'sprint-race-3d'], target: 'games/race3d/index.html', name: '🏁 3D Sprint Race · Adventure Park' },
+        { keys: ['cannon3d', 'monster-cannon-3d'], target: 'games/cannon3d/index.html', name: '🎯 3D Monster Cannon · Adventure Park' },
+        { keys: ['penalty3d', 'penalty-shootout-3d'], target: 'games/penalty3d/index.html', name: '⚽ 3D Penalty Shootout · Adventure Park' },
+        { keys: ['keep-or-give-3d', 'keepgive'], target: 'games/bomb3d/index.html?mode=keepgive', name: '🎁 3D Keep or Give · Bluff Show' },
+        { keys: ['bomb3d', 'bomb-or-bonus-3d'], target: 'games/bomb3d/index.html', name: '💣 3D Bomb or Bonus · Mystery Chests' },
+        { keys: ['tug3d', 'tug-of-war-3d'], target: 'games/tug3d/index.html', name: '🪢 3D Tug of War · Class Pull' },
+        { keys: ['bowling3d', 'bowling-3d'], target: 'games/bowling3d/index.html', name: '🎳 3D Monster Bowling · Park Alley' },
+        { keys: ['board3d', 'board-game-3d'], target: 'games/board3d/index.html', name: '🎲 3D Park Board Game · 24-Tile Trail' },
+        { keys: ['fling3d', 'alley-fling', 'cat-vs-dog-3d'], target: 'games/fling3d/index.html', name: '🐱 3D Cat vs Dog · Alley Fling' },
+
+        // Islands & Passport
+        { keys: ['island/planet', 'treasure-planet', 'planet'], target: 'island/planet.html', name: '🌍 Treasure Island · 3D Tiny-Planet Quest' },
+        { keys: ['island/classic', 'island/world', 'classic', 'world'], target: 'island/classic.html', name: '🏝️ Practice Island: 2D Light Mode' },
+        { keys: ['island', 'treasure3d', 'treasure-island', 'practice-island'], target: 'island/index.html', name: '🏝️ Treasure Island 3D: Open-World Practice Island' },
+        { keys: ['passport', 'my-passport'], target: 'passport/index.html', name: '🛂 My Passport: Student Booklets & Class Gallery' },
+
+        // Season 2 Lessons & Hubs
+        { keys: ['season2-storybook-theater', 'storybook-theater', 'golden-time-capsule'], target: 'season2-storybook-theater/index.html', name: '📖 The Golden Time Capsule · Living Storybook Theater' },
+        { keys: ['season2-makeup3-stories', 'makeup3-stories', 'makeup-3', 'full-sentences-story'], target: 'season2-makeup3-stories/index.html', name: '✍️ Season 2 Make-Up Mission 3 · 3-Point Q&A & 3-Finger Picture Story 3D' },
+        { keys: ['season2-makeup2-sentences', 'makeup2-sentences', 'makeup-2', 'sentence-grammar-rescue'], target: 'season2-makeup2-sentences/index.html', name: '🧩 Season 2 Make-Up Mission 2 · 4-Chunk Sentence Builders & Grammar Rescue 3D' },
+        { keys: ['season2-makeup1-words', 'makeup1-words', 'makeup-1', 'picture-spelling-rescue'], target: 'season2-makeup1-words/index.html', name: '🔤 Season 2 Make-Up Mission 1 · Picture & Missing-Letter Rescue 3D' },
+        { keys: ['season2-lesson1-rescue', 'lantern-rescue'], target: 'season2-lesson1-rescue/index.html', name: '🏝️ Season 2 Lesson 1 · Lantern Rescue 3D' },
+        { keys: ['season2-lesson2-adventure', 'unit5-adventure'], target: 'season2-lesson2-adventure/index.html', name: '📖 Season 2 Lesson 2 · Unit 5 Adventure 3D' },
+        { keys: ['season2/floor-homework', 'floor-homework', 'lantern-floor-homework'], target: 'season2/floor-homework.html', name: '🏆 Lantern Floor · Tournament Prep & Category Picker' },
+        { keys: ['season2/floor-study-sheet', 'floor-study-sheet'], target: 'season2/floor-study-sheet.html', name: '🖨️ Lantern Floor · Printable Picture Study Sheet' },
+        { keys: ['season2/floor', 'lantern-floor'], target: 'season2/floor.html', name: '🏆 Lantern Floor · Season 2 Class Duel' },
+        { keys: ['season2/mystery', 'missing-light'], target: 'season2/mystery.html', name: '🔦 The Missing Light · 4-Class Weekly Mystery' },
+        { keys: ['season2/show', 'lantern-show'], target: 'season2/show.html', name: '🎤 The Lantern Show · Weekly TV Studio' },
+        { keys: ['season2/launch', 'lantern-festival'], target: 'season2/launch.html', name: '🏮 Lantern Festival · Season 2 Launch Show' },
+
+        // Wonderland & Core Lessons
+        { keys: ['quiz-briefing', 'briefing', 'master-quest', 'pre-quiz'], target: 'quiz-briefing/index.html', name: 'Unit 1 Master Quest: Briefing & Timer HUD' },
+        { keys: ['wonderland-story', 'we-are-the-story', 'lesson3', 'lesson-3'], target: 'wonderland-story/index.html', name: 'We Are the Wonderland Story (Lesson 3)' },
+        { keys: ['wonderland-time-machine', 'time-machine', 'lesson2', 'lesson-2'], target: 'wonderland-time-machine/index.html', name: 'The Wonderland Time Machine (Lesson 2)' },
+        { keys: ['wonderland', 'welcome-to-wonderland'], target: 'wonderland/index.html', name: 'Welcome to Wonderland' },
+
+        // Detectives & Sound/Wildlife Variants (distinct keys prevent shadowing)
+        { keys: ['review-g4-sound-detectives', 'sound-detectives', 'make-some-noise', 'beethoven'], target: 'review-g4-sound-detectives/index.html', name: '🦊 Sound Detectives: Grade 4 Unit 5 Revision' },
+        { keys: ['sound-detective', 'sound-arcade', 'household'], target: 'sound-detective/index.html', name: 'Sound Detective: Household Sound Arcade' },
+        { keys: ['wildlife-detective', 'capybara', 'tiktok-nature', 'wildlife'], target: 'wildlife-detective/index.html', name: 'Wildlife Detective: TikTok vs. Nature' },
+        { keys: ['detectives', 'detective', 'yesterday'], target: 'detectives/index.html', name: 'The Mystery of Yesterday' },
+
+        // Curriculum Modules
+        { keys: ['city-mouse', 'mouse'], target: 'city-mouse/index.html', name: 'City Mouse Adventure' },
+        { keys: ['neighbourhood', 'nh'], target: 'neighbourhood/index.html', name: 'Neighbourhood Heroes' },
+        { keys: ['firefighter'], target: 'firefighter/index.html', name: 'Firefighter Academy' },
+        { keys: ['harvest-feast', 'story-settings', 'harvest-feasts', 'chuseok', 'harvest-festival', 'korea-harvest'], target: 'harvest-feast/index.html', name: '🌾 Story Settings & The Chuseok Harvest Feast' },
+        { keys: ['forest-adaptation', 'nature-armor', 'author-purpose', 'authors-purpose'], target: 'forest-adaptation/index.html', name: "🌲 Nature's Armor & The Detective's Lens" },
+        { keys: ['forest-safari', 'two-forests', 'pet-safari', 'deciduous', 'coniferous'], target: 'forest-safari/index.html', name: '🌲 Forest Ranger Pet Safari: Two Different Forests' },
+        { keys: ['creature-cafe', 'mythical-cafe', 'likes-dislikes'], target: 'creature-cafe/index.html', name: '🧁 Creature Café: Mythical Likes & Dislikes' },
+        { keys: ['monster-evolution', 'creature-evolution', 'evolution-lab'], target: 'monster-evolution/index.html', name: '🐉 Monster Evolution: Elemental Growth Cycles' },
+        { keys: ['monster-day', 'monster'], target: 'monster-day/index.html', name: 'Monster Day' },
+        { keys: ['brain-hackers', 'brain-hacker', 'mission-unlock'], target: 'brain-hackers/index.html', name: 'The Brain Hackers: Mission Unlock' },
+        { keys: ['brain-explorers', 'brain-explorer', 'learning-brain'], target: 'brain-explorers/index.html', name: 'Learning and Your Brain' },
+        { keys: ['adventure-engine', 'adventure-academy-engine', 'eco-rover'], target: 'adventure-engine/index.html', name: 'Adventure Academy Engine: Eco-Rover Expedition' },
+        { keys: ['freeze-game', 'freeze', 'energy-freeze'], target: 'freeze-game/index.html', name: 'The 20% Energy Freeze Game' },
+        { keys: ['good-ideas-lab', 'good-ideas', 'ideas-lab', 'odyssey'], target: 'good-ideas-lab/index.html', name: "The Inventor's Odyssey: My Good Ideas Lab" },
+        { keys: ['young-inventor', 'small-inventor'], target: 'young-inventor/index.html', name: 'Young Inventor Academy' },
+        { keys: ['inventor-forge', 'forge'], target: 'inventor-forge/index.html', name: "Inventor's Forge: The RPG Invention Lab" },
+        { keys: ['inventor-lab', 'clara', 'inventor'], target: 'inventor-lab/index.html', name: 'Inventor Lab' },
+        { keys: ['tea-party-cards', 'tea-party', 'trading-cards', 'character-cards', 'alice'], target: 'tea-party-cards/index.html', name: '☕ Alice in Wonderland: Mad Tea Party Trading Cards' },
+        { keys: ['nasa-mission', 'nasa'], target: 'nasa-mission/index.html', name: 'NASA Mission: Find a New Planet' },
+        { keys: ['solar-system', 'solar', 'space-explorer'], target: 'solar-system/index.html', name: '🪐 Solar System Explorer: Planetary Comparatives Lab' },
+        { keys: ['bamboozle', 'bamboozle'], target: 'bamboozle/index.html', name: 'Bamboozle: Mystery Cards' },
+        { keys: ['cat-meme-posters', 'cat-memes', 'grammar-posters'], target: 'cat-meme-posters/index.html', name: '🐱 Cat Meme Grammar Posters (4× A4 Wall Set)' },
+        { keys: ['meme-rules', 'meme', 'imperative', 'rules'], target: 'meme-rules/index.html', name: 'Classroom Meme Rules: Imperatives in Action' },
+        { keys: ['biome-crafter', 'biome', 'crafter', 'minecraft', 'survival'], target: 'biome-crafter/index.html', name: '⛏️ Biome Crafter: The Night Survival (70-Min Master Arc)' },
+        { keys: ['twin-gates', 'twin-door', 'sky-castle', 'magic-door', 'crystal-citadel', 'citadel'], target: 'twin-gates/index.html', name: '🚪 Mystery of the Twin Gates: Escape the Sky Castle' },
+        { keys: ['ninja-trials', 'ninja', 'can-you', 'trials'], target: 'ninja-trials/index.html', name: '🥋 Ninja Trials: Body, Brain & Sonic Challenges (Hard Mode)' },
+        { keys: ['wind-and-sun', 'wind-sun', 'the-wind', 'jacket-contest', 'weather-powers'], target: 'wind-and-sun/index.html', name: '☀️ The Wind and the Sun: Weather Powers & The Jacket Contest' },
+        { keys: ['smart-farm', 'farm'], target: 'smart-farm/index.html', name: 'The Smart Farm: Young Inventors Mission' },
+        { keys: ['dino-expedition', 'expedition', 'prehistoric-habitats'], target: 'dino-expedition/index.html', name: '🦖 Dino Expedition: Prehistoric Habitats' },
+        { keys: ['dino-dig', 'past-tense'], target: 'dino-dig/index.html', name: '🦕 Dino Dig: Prehistoric Past Tense Lab' },
+        { keys: ['dino-arena', 'dino-clash', 'dino', 'dinosaur', 'fossil'], target: 'dino-arena/index.html', name: '🦖 Dino Arena: Cretaceous Adaptations & Clash' },
+        { keys: ['cat-vs-dog/standalone'], target: 'cat-vs-dog/standalone.html', name: '🐱 Cat vs. Dog: Standalone Offline Edition' },
+        { keys: ['cat-vs-dog', 'cat-dog', 'catapult', 'fleabag', 'mutt'], target: 'cat-vs-dog/index.html', name: '🐱 Cat vs. Dog: Fleabag vs Mutt' },
+        { keys: ['review-g3-time-book', 'time-book', 'help-jannah', 'jannah'], target: 'review-g3-time-book/index.html', name: '📖 The Time Book – Help Jannah! (Grade 3 Unit 5)' },
+        { keys: ['review-g3-time-capsule', 'time-capsule'], target: 'review-g3-time-capsule/index.html', name: '🚀 Time Capsule Mission (Grade 3 Unit 5)' },
+        { keys: ['fantasy-creatures', 'fantasy', 'mythical', 'unicorn', 'griffin'], target: 'fantasy-creatures/index.html', name: '🐉 Fantasy Creatures & Magical Habitats' },
+        { keys: ['unit3-money-mission/quiz-4skills', 'quiz-4skills', 'money-quiz'], target: 'unit3-money-mission/quiz-4skills.html', name: '🪙 Unit 3 4-Skills Paper Game Quiz: How Much Is It?' },
+        { keys: ['unit3-g3-quiz', 'it-keeps-changing-quiz'], target: 'unit3-g3-quiz/index.html', name: '📄 Unit 3 Paper Quiz: It Keeps Changing' },
+        { keys: ['lingo-g3-u3-review', 'monster-cast-review'], target: 'lingo-g3-u3-review/index.html', name: '🐲 It Keeps Changing: Monster Cast Journey Review' },
+        { keys: ['unit3-arctic-homework', 'arctic-rescue', 'arctic-homework'], target: 'unit3-arctic-homework/index.html', name: '🏔️ Unit 3 Homework: The Arctic Rescue' },
+        { keys: ['unit3-money-mission', 'money-mission', 'how-much-is-it'], target: 'unit3-money-mission/index.html', name: '🚀 Unit 3 Smartboard Revision Mission: How Much Is It?' },
+        { keys: ['ocean-cleaners', 'ocean', 'skimmer', 'reef-rover'], target: 'ocean-cleaners/index.html', name: '🌊 Eco-Engineers: Ocean Cleaners & Reef Rescue' },
+        { keys: ['halloween-pet-shop', 'pet-shop'], target: 'halloween-pet-shop/index.html', name: '🏥 Monster Pet Vet Clinic · Halloween Pet Shop' },
+        { keys: ['unit4-g3-angry-mountain', 'angry-mountain'], target: 'unit4-g3-angry-mountain/index.html', name: '🌋 Unit 4 Lesson 3: The Angry Mountain (pp. 65–69)' },
+        { keys: ['voice-actor-showdown', 'voice-actor'], target: 'voice-actor-showdown/index.html', name: '🎙️ Voice Actor Showdown · Smartboard Dubbing Arena' },
+        { keys: ['exam-report'], target: 'exam-report/index.html', name: '📊 Season Exam Report Viewer' },
+        { keys: ['unit4-g3-phonics-think', 'phonics-think'], target: 'unit4-g3-phonics-think/index.html', name: '🔤 Unit 4 Lesson 4: Phonics (-nd) & Think Together (pp. 70–71)' },
+        { keys: ['build-the-bridge', 'word-bridge'], target: 'build-the-bridge/index.html', name: '🌉 Build the Bridge 3D (Full-Sentence Speaking Game)' },
+        { keys: ['courtside-to-curtain', 'courtside', 'curtain-call', 'festival-adventure'], target: 'courtside-to-curtain/index.html', name: '🎭 Courtside to Curtain Call: The Festival Adventure' },
+        { keys: ['pharaoh-living-book', 'pharaoh', 'living-book'], target: 'pharaoh-living-book.html', name: "👑 The Pharaoh's Kingdom: 3D Living Pop-Up Book" },
+        { keys: ['school-subjects-challenge', 'subjects-challenge'], target: 'school-subjects-challenge/index.html', name: '🔬 Mystery Subject Lab: Group Challenge' },
+        { keys: ['classroom-instructions-challenge', 'instructions-challenge'], target: 'classroom-instructions-challenge/index.html', name: '📢 Classroom Instructions Challenge' },
+        { keys: ['magic-book', 'magicbook'], target: 'magic-book/index.html', name: '📖 The Magic Book: Unit 5 Interactive Storybook' },
+        { keys: ['speaking-quiz'], target: 'speaking-quiz/index.html', name: '🎤 Units 1–5 Speaking Quiz Studio' },
+        { keys: ['foley-studio', 'foley'], target: 'foley-studio/index.html', name: '🎬 Foley Sound Engineer Studio' },
+        { keys: ['smart-board', 'smartboard'], target: 'smart-board/index.html', name: '🪄 Smart Board (AI)' },
+        { keys: ['site-map', 'sitemap', 'atlas'], target: 'site-map/index.html', name: '🗺️ Adventure Academy Site Map & Architecture Atlas' },
+        { keys: ['library'], target: 'index.html#library', name: 'ESL Academy Library' }
+      ];
+
+      function resolveRoute() {
+        if (!relNoExt) return null;
+
+        // Pass 1: exact normalized path match (longest key wins)
+        let best = null;
+        let bestScore = -1;
+
+        for (const r of ROUTES) {
+          for (const rawKey of r.keys) {
+            const key = rawKey.toLowerCase().replace(/^\/+|\/+$/g, '');
+            if (relNoExt === key) {
+              const score = 10000 + key.length;
+              if (score > bestScore) { bestScore = score; best = r; }
+            } else if (relNoExt.startsWith(key + '/')) {
+              const score = 5000 + key.length;
+              if (score > bestScore) { bestScore = score; best = r; }
+            } else if (segments.indexOf(key) !== -1) {
+              const score = 2000 + key.length;
+              if (score > bestScore) { bestScore = score; best = r; }
+            } else if (key.length >= 4 && relNoExt.indexOf(key) !== -1) {
+              const score = key.length;
+              if (score > bestScore) { bestScore = score; best = r; }
+            }
+          }
+        }
+        return best;
       }
 
-      if (targetUrl) {
-        statusEl.textContent = '🚀 Heading to ' + targetName + ' in 1 second...';
+      function buildDestination(target) {
+        let dest = basePrefix + target;
+        const search = window.location.search || '';
+        const hash = window.location.hash || '';
+        if (search) {
+          dest += (dest.indexOf('?') !== -1 ? '&' + search.slice(1) : search);
+        }
+        if (hash && dest.indexOf('#') === -1) {
+          dest += hash;
+        }
+        return dest;
+      }
+
+      const match = resolveRoute();
+      if (match) {
+        const finalUrl = buildDestination(match.target);
+        statusEl.textContent = '🚀 Heading to ' + match.name + ' in 1 second...';
         setTimeout(function() {
-          window.location.replace(targetUrl);
+          window.location.replace(finalUrl);
         }, 800);
       } else {
         statusEl.textContent = 'Please choose a destination above to continue your adventure!';

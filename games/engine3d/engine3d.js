@@ -929,8 +929,31 @@
       playK3OrStudio('whoosh', 'box_tap.mp3', 0.45);
     },
 
+    playSoftFailChime: function () {
+      if (E3D.sfxMuted || (root.K3 && root.K3.CAPTURE)) return;
+      var a = getAC(); if (!a) return;
+      var t = a.currentTime + 0.01;
+      [[246.94, 0, 0.28], [220.0, 0.16, 0.36]].forEach(function (n) {
+        var g = a.createGain();
+        g.gain.setValueAtTime(0.0001, t + n[1]);
+        g.gain.linearRampToValueAtTime(0.16, t + n[1] + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + n[2]);
+        g.connect(a.destination);
+        ['sine', 'triangle'].forEach(function (tp, idx) {
+          var o = a.createOscillator(), kg = a.createGain();
+          o.type = tp; o.frequency.setValueAtTime(n[0] * (idx ? 1.003 : 1), t + n[1]);
+          kg.gain.value = idx ? 0.35 : 1;
+          o.connect(kg); kg.connect(g);
+          o.start(t + n[1]); o.stop(t + n[1] + n[2] + 0.03);
+        });
+      });
+    },
+
     shipSinkGlug: function () {
-      playK3OrStudio('splash', 'not_enough.mp3', 0.65);
+      if (root.K3 && typeof root.K3.sfx === 'function') {
+        try { root.K3.sfx('splash', 0.65); return; } catch (e) {}
+      }
+      this.waterSplash();
     },
 
     // Rich studio gameplay SFX (zero oscillator beeps)
@@ -967,7 +990,7 @@
     },
 
     buoyBoing: function () {
-      playK3OrStudio('wrong', 'not_enough.mp3', 0.65);
+      this.playSoftFailChime();
     },
 
     playCorrect: function () {
@@ -975,7 +998,7 @@
     },
 
     playWrong: function () {
-      playK3OrStudio('wrong', 'not_enough.mp3', 0.75);
+      this.playSoftFailChime();
     },
 
     playTick: function () {

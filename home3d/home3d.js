@@ -15,7 +15,9 @@
   var mat = function (c, o) { return new T3.MeshStandardMaterial(Object.assign({ color: c, roughness: .84, metalness: 0, envMapIntensity: .42 }, o || {})); };
   var R3 = K.renderer;
   var MAX_ANISO = Math.min(8, (R3.capabilities && R3.capabilities.getMaxAnisotropy) ? R3.capabilities.getMaxAnisotropy() : 4);
-  if (/[?&]fps=1/.test(location.search) && !K.CAPTURE && !K.DEMO) { try { document.body.appendChild(K.qualityButton('ibtn k3-qbtn k3-qbtn-float')); } catch (eQ) {} }   // Auto quality runs silently; pass ?fps=1 to show dev FPS/quality toggle
+  var IS_DEBUG_HUD = /[?&]debug=1/.test(location.search);
+  if (document.documentElement) document.documentElement.classList.toggle('h3-debug', IS_DEBUG_HUD);
+  if (IS_DEBUG_HUD && !K.CAPTURE && !K.DEMO) { try { document.body.appendChild(K.qualityButton('ibtn k3-qbtn k3-qbtn-float')); } catch (eQ) {} }   // Auto quality runs silently; pass ?debug=1 to show dev FPS/quality toggle
   if (T3.SRGBColorSpace) R3.outputColorSpace = T3.SRGBColorSpace;
   R3.toneMapping = T3.ACESFilmicToneMapping;
   R3.toneMappingExposure = 1.10;   // vibrant sunlit Pixar clarity with rich contrast
@@ -168,15 +170,61 @@
   ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) {
     addEventListener(ev, _wakeClassroomEco, { passive: true });
   });
-  setInterval(function () {
+  var _ecoTimer = setInterval(function () {
     if (!K.CAPTURE && !K.DEMO && (performance.now() - _lastClassroomAct > 90000)) K.ecoHalfRate = true;
   }, 5000);
+  var _pmremTex = null, _envShaderMat = null, _envSphereGeo = null, _homeDisposed = false;
   (function envLight() {   // Bright Pixar daylight wrap light: sunny azure sky, warm sunlit horizon, fresh meadow ground bounce
-    var es = new T3.Scene(), sm = new T3.ShaderMaterial({ side: T3.BackSide, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    var es = new T3.Scene();
+    _envShaderMat = new T3.ShaderMaterial({ side: T3.BackSide, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: 'varying vec3 p; void main(){ vec3 d = normalize(p); float h = d.y; float west = clamp(d.x * 0.5 + 0.5, 0.0, 1.0); vec3 hor = mix(vec3(0.68, 0.88, 1.00), vec3(1.00, 0.94, 0.80), west); vec3 topC = vec3(0.32, 0.70, 0.98); vec3 c = h > 0.0 ? mix(hor, topC, pow(h, 0.58)) : mix(vec3(0.55, 0.80, 0.45), vec3(0.24, 0.58, 0.72), pow(-h, 0.55)); gl_FragColor = vec4(c, 1.0); }' });
-    es.add(new T3.Mesh(new T3.SphereGeometry(10, 32, 16), sm));
-    var pm = new T3.PMREMGenerator(R3); scene.environment = pm.fromScene(es, .02).texture; pm.dispose();
+    _envSphereGeo = new T3.SphereGeometry(10, 32, 16);
+    es.add(new T3.Mesh(_envSphereGeo, _envShaderMat));
+    var pm = new T3.PMREMGenerator(R3);
+    var pmrt = pm.fromScene(es, .02);
+    _pmremTex = pmrt.texture;
+    scene.environment = _pmremTex;
+    pm.dispose();
   })();
+  var _sheetObs = null;
+  function syncSheetPauseState() {
+    var under = !!(document.documentElement && document.documentElement.classList.contains('eaa-under-sheet'));
+    K.paused = under || !!document.hidden;
+    if (!K.paused) {
+      _hdGov.lastTs = 0;
+      if (R3 && R3.shadowMap) R3.shadowMap.needsUpdate = true;
+    }
+  }
+  addEventListener('message', function (ev) {
+    if (ev && ev.data && ev.data.type === 'eaa:island-visibility') {
+      K.paused = !ev.data.active;
+      if (!K.paused) {
+        _hdGov.lastTs = 0;
+        if (R3 && R3.shadowMap) R3.shadowMap.needsUpdate = true;
+      }
+    }
+  });
+  if (typeof MutationObserver !== 'undefined' && document.documentElement) {
+    try {
+      _sheetObs = new MutationObserver(syncSheetPauseState);
+      _sheetObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    } catch (eMO) {}
+  }
+  function disposeHome3d() {
+    if (_homeDisposed) return;
+    _homeDisposed = true;
+    K.paused = true;
+    if (_ecoTimer) { clearInterval(_ecoTimer); _ecoTimer = 0; }
+    if (_hdRO) { try { _hdRO.disconnect(); } catch (eRO2) {} _hdRO = null; }
+    if (_sheetObs) { try { _sheetObs.disconnect(); } catch (eMO2) {} _sheetObs = null; }
+    try { if (_pmremTex && _pmremTex.dispose) _pmremTex.dispose(); } catch (eP1) {}
+    try { if (_envShaderMat && _envShaderMat.dispose) _envShaderMat.dispose(); } catch (eP2) {}
+    try { if (_envSphereGeo && _envSphereGeo.dispose) _envSphereGeo.dispose(); } catch (eP3) {}
+    scene.environment = null;
+    if (typeof K.dispose === 'function') { try { K.dispose(); } catch (eD1) {} }
+    if (R3 && typeof R3.dispose === 'function') { try { R3.dispose(); } catch (eD2) {} }
+  }
+  addEventListener('pagehide', disposeHome3d);
   function add(m, x, y, z, parent) { m.position.set(x || 0, y || 0, z || 0); m.castShadow = true; m.receiveShadow = true; (parent || scene).add(m); return m; }
   var TL = new T3.TextureLoader();
   function upgradeTexture(t) {
@@ -473,7 +521,7 @@
   (function clouds() {
     var wrap = document.createElement('div');
     wrap.className = 'h3-cloud-wrap';
-    wrap.style.cssText = 'position:fixed;top:0;left:0;right:0;height:0;overflow:visible;pointer-events:none;z-index:2;';
+    wrap.style.cssText = 'position:fixed;top:0;left:0;right:0;height:0;overflow:visible;pointer-events:none;z-index:1;';
     var cvL = document.createElement('canvas'), cvR = document.createElement('canvas');
     cvL.className = 'h3-cloud-corner left'; cvR.className = 'h3-cloud-corner right';
     cvL.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
@@ -1150,9 +1198,17 @@
     var signAt = meta.sign ? anchorOf(box, meta.sign) : V((box.min.x + box.max.x) / 2, box.max.y + 1.4, (box.min.z + box.max.z) / 2);
     return { group: group, box: box, door: door, signAt: signAt, meta: meta, ground: gy };
   }
+  var LANDMARK_SIGNPOSTS = {
+    today: 'Castle \u2192 Today',
+    board: 'Amphitheater \u2192 Class Board',
+    shop: 'Market Stall \u2192 Shop',
+    library: 'Library Tower \u2192 Library',
+    games: 'Games Island \u2192 Games'
+  };
   function addPlace(spec, loaded) {
     var u = setUp(spec, loaded);
-    var s = sign(spec.signTitle || spec.title); s.position.copy(u.signAt); scene.add(s);
+    var signLabel = LANDMARK_SIGNPOSTS[spec.id] || spec.signTitle || spec.title;
+    var s = sign(signLabel); s.position.copy(u.signAt); scene.add(s);
     // +20% expanded touch hitbox beyond visual bounds to eliminate child fat-finger misses on 65"-86" smartboards!
     var size = u.box.getSize(V());
     var hit = new T3.Mesh(
@@ -1170,6 +1226,7 @@
       box: u.box,
       door: u.door,
       sign: s,
+      isLandmarkSign: !!LANDMARK_SIGNPOSTS[spec.id],
       pin: null,
       isArcade: !!spec.isArcade,
       isTool: !!spec.isTool,
@@ -1442,8 +1499,9 @@
   K.onFrame(function (dt, t) {
     places.forEach(function (p, i) {
       p.hot = K.lerp(p.hot, p === hover ? 1 : 0, dt * 8);
-      // Names appear cleanly on hover / tap (never blocking buildings on load; add ?names=1 to keep them shown).
-      var intro = SHOW_NAMES ? 1 : 0;
+      // Key island landmarks keep crisp warm-parchment signposts visible on tablet/desktop; phones use .h3-signposts pills below.
+      var isNarrowPhone = (typeof innerWidth === 'number' && innerWidth <= 680);
+      var intro = SHOW_NAMES ? 1 : ((p.isLandmarkSign && !isNarrowPhone) ? 0.94 : 0);
       p.sign.material.opacity = Math.max(p.hot, intro);
       p.sign.position.y = p.y0 + Math.sin(t * 1.5 + i) * .15 + p.hot * .4;
       var s = 1 + p.hot * .15; p.sign.scale.set(p.sign.userData.sx * s, p.sign.userData.sy * s, 1);
@@ -2092,7 +2150,9 @@
     try {
       var bData = JSON.parse(localStorage.getItem('eaa_home3d_bridge_xp_v1') || '{}') || {};
       var today = new Date().toISOString().slice(0, 10);
-      return bData.day === today ? (Number(bData.bonus) || 0) : 0;
+      var stamp = bData.day || bData.date;
+      var val = bData.bonus != null ? bData.bonus : bData.xp;
+      return stamp === today ? (Number(val) || 0) : 0;
     } catch (e) { return 0; }
   }
   function isGameBeatenThisWeek(gameId) {
@@ -2553,6 +2613,32 @@
     hud._setHighContrast = setHighContrast;
     hud._setMuted = setMuted;
 
+    // Interactive warm-parchment Landmark Signposts so first-time users immediately see clickable destinations
+    var signpostsBar = K.el('nav', 'h3-signposts');
+    signpostsBar.setAttribute('aria-label', 'Island Landmark Signposts');
+    var signpostDefs = [
+      { id: 'today',   from: 'Castle',        to: 'Today',       svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16v-8l-4 2-4-5-4 5-4-2v8z"/><path d="M9 20v-4a3 3 0 0 1 6 0v4"/><path d="M12 4v5"/></svg>' },
+      { id: 'board',   from: 'Amphitheater',  to: 'Class Board', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 5 0 0 0 18 0"/><path d="M5 14a7 4 0 0 0 14 0"/><path d="M7 18a5 3 0 0 0 10 0"/><path d="M3 10V6h18v4"/></svg>' },
+      { id: 'shop',    from: 'Market Stall',  to: 'Shop',        svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l2-5h12l2 5"/><path d="M4 9a3 3 0 0 0 4 2 3 3 0 0 0 4-2 3 3 0 0 0 4 2 3 3 0 0 0 4-2"/><path d="M5 11v9h14v-9"/><path d="M9 20v-5h6v5"/></svg>' },
+      { id: 'library', from: 'Library Tower', to: 'Library',     svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
+      { id: 'games',   from: 'Games Island',  to: 'Games',       svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="10" rx="4"/><path d="M8 11v4M6 13h4"/><circle cx="15.5" cy="12" r="1"/><circle cx="17.5" cy="14" r="1"/></svg>' }
+    ];
+    signpostDefs.forEach(function (sp) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'h3-signpost-btn';
+      btn.setAttribute('data-landmark', sp.id);
+      btn.innerHTML = sp.svg + '<span>' + sp.from + '</span><span class="h3-signpost-arrow" aria-hidden="true">&rarr;</span><span class="h3-signpost-dest">' + sp.to + '</span>';
+      btn.onclick = function () {
+        var targetPlace = places.filter(function (x) { return x.id === sp.id; })[0];
+        if (targetPlace) { go(targetPlace, true); return; }
+        K.sfx('tap');
+        if (sp.id === 'games') switchIsland('games', false);
+      };
+      signpostsBar.appendChild(btn);
+    });
+    K.ui.add(signpostsBar);
+
     if (useLegacyBars) {
       quickEl = K.el('div', 'h3-quick');
       K.ui.add(quickEl);
@@ -2561,6 +2647,9 @@
     var tb = document.querySelector('.topbtns');
     if (tb) {
       Array.prototype.slice.call(tb.querySelectorAll('.k3-gm-topbtn')).forEach(function (b) { b.remove(); });
+      if (!IS_DEBUG_HUD) {
+        Array.prototype.slice.call(tb.querySelectorAll('.k3-qbtn')).forEach(function (b) { b.remove(); });
+      }
       var btns = tb.querySelectorAll('button');
       if (btns[0]) {
         btns[0].onclick = function () { setMuted(!K.muted); };

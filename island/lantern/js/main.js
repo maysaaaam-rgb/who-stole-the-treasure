@@ -61,8 +61,8 @@
   var progressBtn = document.getElementById('ln-progress');
   var progressTextEl = document.getElementById('ln-progress-text');
   var mapsTextEl = document.getElementById('ln-maps-text');
-  var ringsTextEl = document.getElementById('ln-rings-text');
-  var gemsTextEl = document.getElementById('ln-gems-text');
+  var homeworkBtn = document.getElementById('ln-homework-btn');
+  var gradePickEl = document.getElementById('ln-grade-pick');
   var joyEl = document.getElementById('ln-joy');
   var joyKnobEl = document.getElementById('ln-joy-knob');
   var minimapCanvas = document.getElementById('ln-minimap');
@@ -71,10 +71,7 @@
   var popupsEl = document.getElementById('ln-popups');
   var missionBarEl = document.getElementById('ln-mission-bar');
   var missionTextEl = document.getElementById('ln-mission-text');
-  var energyPillEl = document.getElementById('ln-energy-pill');
-  var energyFillEl = document.getElementById('ln-energy-fill');
   var toastEl = document.getElementById('ln-toast');
-  var flyBtn = document.getElementById('ln-fly-btn');
   var runBtn = document.getElementById('ln-run-btn');
   var jumpBtn = document.getElementById('ln-jump-btn');
   var crouchBtn = document.getElementById('ln-crouch-btn');
@@ -317,7 +314,6 @@
     cheerSfx: null,
     chestSfx: null,
     whooshSfx: null,
-    hopSfx: null,
     stepPool: [],
     stepIdx: 0,
     tapPool: [],
@@ -384,6 +380,7 @@
       } catch (e) {}
       audioState.activeVoice = null;
     }
+    try { if (root.speechSynthesis) root.speechSynthesis.cancel(); } catch (e2) {}
   }
 
   function softVeilFlash() {
@@ -488,7 +485,7 @@
 
   function playHopSfx() {
     triggerFeedback('small');
-    playSfxFile(audioState.hopSfx);
+    playTapSound();
   }
 
   // Perceptual slider-to-gain curve (audio-design Pattern 1): square 0..1 slider so travel feels natural
@@ -579,7 +576,6 @@
       audioState.cheerSfx = makeAudio('audio/sfx/cheer.mp3', false, 0.32);
       audioState.chestSfx = makeAudio('audio/sfx/chest.mp3', false, 0.42);
       audioState.whooshSfx = makeAudio('audio/sfx/whoosh.mp3', false, 0.32);
-      audioState.hopSfx = makeAudio('audio/sfx/hop.wav', false, 0.30);
       for (var i = 0; i < 3; i++) {
         audioState.stepPool.push(makeAudio('audio/sfx/step.mp3', false, 0.18));
       }
@@ -620,6 +616,23 @@
     } catch (e) {}
   }
 
+  function speakWithSynthesis(txt) {
+    if (audioState.muted || !txt || !root.speechSynthesis) return;
+    try {
+      root.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(String(txt));
+      u.lang = 'en-US';
+      u.rate = 0.88;
+      u.pitch = 1.05;
+      audioState.voicePlayCount++;
+      setVoiceDucking(true);
+      var done = function () { setVoiceDucking(false); };
+      u.onend = done;
+      u.onerror = done;
+      root.speechSynthesis.speak(u);
+    } catch (e) { setVoiceDucking(false); }
+  }
+
   function speakLine(text, forceGesture) {
     if (audioState.muted || !text) return;
     if (forceGesture) unlockAudio();
@@ -639,10 +652,12 @@
           audioState.voicePlayCount++;
           setVoiceDucking(true);
           vo.onended = function () { setVoiceDucking(false); };
-          vo.onerror = function () { setVoiceDucking(false); };
-          vo.play().catch(function () { setVoiceDucking(false); });
+          vo.onerror = function () { setVoiceDucking(false); speakWithSynthesis(text); };
+          vo.play().catch(function () { setVoiceDucking(false); speakWithSynthesis(text); });
+          return;
         } catch (e) {}
       }
+      speakWithSynthesis(text);
     };
 
     if (audioState.voiceManifest) {
@@ -833,9 +848,8 @@
         try { root.Ch1Progress.resetGrade(GRADE); } catch (e) {}
       }
       updateProgressUI(false);
-  updateMissionUI();
+      updateMissionUI();
       updateMapsUI();
-      syncFlyLockUI();
       updateMissionUI();
     });
   }
@@ -930,9 +944,13 @@
     var s2 = (root.LanternData && typeof root.LanternData.getSeason2Status === 'function')
       ? root.LanternData.getSeason2Status(TEAM)
       : null;
-    var rankTxt = s2 ? ('#' + s2.myRank) : '#1';
-    var ptsTxt = s2 && s2.mySquad ? (s2.mySquad.points + 'p') : '';
-    seasonPillBtn.innerHTML = '<span aria-hidden="true">🏆</span><span class="ln-s2-pill-lbl">S2 ' + rankTxt + '</span>' + (ptsTxt ? '<span class="ln-s2-pill-pts">' + ptsTxt + '</span>' : '');
+    if (s2 && s2.practiceMode) {
+      seasonPillBtn.innerHTML = '<span aria-hidden="true">🏕️</span><span class="ln-s2-pill-lbl">Practice</span>' + (s2.sessionPoints ? '<span class="ln-s2-pill-pts">' + s2.sessionPoints + 'p</span>' : '');
+    } else {
+      var rankTxt = s2 ? ('#' + s2.myRank) : '#1';
+      var ptsTxt = s2 && s2.mySquad ? (s2.mySquad.points + 'p') : '';
+      seasonPillBtn.innerHTML = '<span aria-hidden="true">🏆</span><span class="ln-s2-pill-lbl">S2 ' + rankTxt + '</span>' + (ptsTxt ? '<span class="ln-s2-pill-pts">' + ptsTxt + '</span>' : '');
+    }
     if (pulse) {
       seasonPillBtn.classList.remove('pop');
       void seasonPillBtn.offsetWidth;
@@ -1042,11 +1060,24 @@
         grade: GRADE,
         onTap: playTapSound,
         onLetterTap: playLetterTapSound,
-        onCorrect: function () { playLanternChime(8); },
+        onCorrect: function () {
+          playLanternChime(8);
+          if (root.LanternData && typeof root.LanternData.recordActivity === 'function') {
+            root.LanternData.recordActivity('spell');
+          }
+        },
         onSoftFail: playSoftFailChime,
         onSpeak: function (txt) { speakLine(txt, true); }
       })
     : null;
+
+  if (homeworkBtn && plaza) {
+    homeworkBtn.addEventListener('click', function () {
+      unlockAudio();
+      playTapSound();
+      plaza.open('homework');
+    });
+  }
 
   var activeContextAction = null;
   if (contextBtn) {
@@ -1058,9 +1089,7 @@
         if (res) {
           playTreasureSfx();
           var reward = res.treasure.rewardCoins || 40;
-          if (menu && typeof menu.addCoins === 'function') menu.addCoins(reward);
-          if (gameplay && typeof gameplay.addFlyEnergy === 'function') gameplay.addFlyEnergy(40);
-          if (gemsTextEl) gemsTextEl.textContent = res.dugCount + ' / ' + res.total;
+          if (menu && typeof menu.addCoins === 'function') menu.addCoins(reward, 'Treasure dig');
           var word = GRADE === 3 ? res.treasure.word3 : res.treasure.word4;
           spawnCoinPopup('+' + reward + ' 🪙 Treasure!');
           showToast('💎 Dug up ' + res.treasure.name + '! Word: "' + word + '" (+' + reward + ' 🪙)');
@@ -1503,17 +1532,15 @@
       updateSeasonPill(true);
       updateStreakUI(true);
       if (menu && typeof menu.addCoins === 'function') {
-        menu.addCoins(lanternCoins);
+        menu.addCoins(lanternCoins, 'Lantern lit');
       }
       spawnCoinPopup((streakMult > 1 ? ('🔥 x' + streakMult + ' · ') : '') + '+' + lanternCoins + ' 🪙 · +' + squadPts + ' 🏆');
-      if (gameplay && typeof gameplay.addFlyEnergy === 'function') {
-        gameplay.addFlyEnergy(60);
-      }
       if (res.litCount === 5) {
-        syncFlyLockUI();
+        if (root.LanternData && typeof root.LanternData.recordActivity === 'function') {
+          root.LanternData.recordActivity('hw-1');
+        }
         showToast('🌸 5 Lanterns Lit! Island flowers bloom & Season 2 Squad Bonus!');
       } else if (res.allLit) {
-        syncFlyLockUI();
         showToast('🦋 All 10 Lanterns Glowing! Moths circle the Lantern Tree!');
       }
       updateMissionUI();
@@ -1569,30 +1596,13 @@
     }
   }
 
-  var lastBlockedToastMs = 0;
   function openLanternDialog(lantern, bypassStoryCheck) {
     if (!lantern || lantern.lit) return;
     if (menu && menu.isOpen && menu.isOpen()) return;
-    // Story progression: Meet the Keeper first, then light Lanterns 1 -> 5 in order!
-    if (!bypassStoryCheck) {
-      var nowMs = performance.now();
-      if (!keeperGreeted) {
-        dismissedLanternIdx = lantern.index;
-        if (nowMs - lastBlockedToastMs > 3200) {
-          lastBlockedToastMs = nowMs;
-          showToast('🏮 Meet the Keeper first — follow the glowing trail!');
-        }
-        return;
-      }
-      var expected = getNextStoryLantern();
-      if (expected && lantern.index !== expected.index) {
-        dismissedLanternIdx = lantern.index;
-        if (nowMs - lastBlockedToastMs > 3200) {
-          lastBlockedToastMs = nowMs;
-          showToast('✨ Light ' + expected.name + ' (#' + (expected.index + 1) + ') first — follow the trail!');
-        }
-        return;
-      }
+    // Allow tapping any unlit lantern in any order; auto-greet Keeper on direct lantern tap if needed.
+    if (!keeperGreeted) {
+      keeperGreeted = true;
+      updateMissionUI();
     }
     dialogMode = 'lantern';
     activeLantern = lantern;
@@ -1766,7 +1776,6 @@
         walkTowardLantern(tgt.lantern);
       }
     } else if (tgt.kind === 'ring' && tgt.ring) {
-      if (!isFlyMode) setFlyMode(true);
       walker.walkTo(tgt.ring.x, tgt.ring.z, { fromTap: true });
     } else {
       openVictoryDialog();
@@ -1787,56 +1796,6 @@
       playTapSound();
       goToCurrentMission();
     });
-  }
-
-  // ---------- Fly Mode Toggle (STRICTLY unlocked only after lighting 5 lanterns!) ----------
-  var isFlyMode = false;
-  function isFlyUnlocked() {
-    return !!(quest && quest.getState().litCount >= 5);
-  }
-
-  function syncFlyLockUI() {
-    if (!flyBtn) return;
-    var unlocked = isFlyUnlocked();
-    flyBtn.classList.toggle('locked', !unlocked);
-    flyBtn.textContent = unlocked ? '🚀' : '🔒';
-    flyBtn.title = unlocked ? 'Fly! (Space / F)' : 'Light all 5 lanterns to unlock Fly Mode!';
-    if (!unlocked) {
-      flyBtn.classList.remove('flying');
-      flyBtn.setAttribute('aria-pressed', 'false');
-    }
-  }
-  syncFlyLockUI();
-
-  function setFlyMode(on) {
-    var want = !!on;
-    if (want && !isFlyUnlocked()) {
-      var lit = quest ? quest.getState().litCount : 0;
-      showToast('🔒 Light all 5 lanterns (' + lit + '/5) to unlock Fly Mode!');
-      playSoftFailChime();
-      return;
-    }
-    if (want && gameplay && gameplay.getFlyEnergy() < 12) {
-      showToast('⚡ Low Fly Energy! Answer a lantern clue or walk on sand to recharge!');
-      playSoftFailChime();
-      return;
-    }
-    isFlyMode = want;
-    if (walker && typeof walker.setFlying === 'function') {
-      walker.setFlying(isFlyMode);
-    }
-    if (chars && typeof chars.setPlayerFlying === 'function') {
-      chars.setPlayerFlying(isFlyMode);
-    }
-    if (flyBtn) {
-      flyBtn.classList.toggle('flying', isFlyMode);
-      flyBtn.setAttribute('aria-pressed', isFlyMode ? 'true' : 'false');
-    }
-    if (isFlyMode) {
-      playWhooshSfx();
-    } else {
-      playTapSound();
-    }
   }
 
   // ---------- Virtual Touch Joystick Wiring (#ln-joy) ----------
@@ -1884,32 +1843,11 @@
     joyEl.addEventListener('pointercancel', endJoy);
   }
 
-  if (flyBtn) {
-    flyBtn.addEventListener('click', function () {
-      unlockAudio();
-      setFlyMode(!isFlyMode);
-    });
-  }
-
-  function syncActionPadUI() {
-    if (runBtn && walker && typeof walker.isSprinting === 'function') {
-      var sp = walker.isSprinting();
-      runBtn.classList.toggle('active', sp);
-      runBtn.setAttribute('aria-pressed', sp ? 'true' : 'false');
-    }
-    if (crouchBtn && walker && typeof walker.isCrouching === 'function') {
-      var cr = walker.isCrouching();
-      crouchBtn.classList.toggle('active', cr);
-      crouchBtn.setAttribute('aria-pressed', cr ? 'true' : 'false');
-    }
-  }
-
   if (runBtn) {
     runBtn.addEventListener('click', function () {
       unlockAudio();
       playTapSound();
       if (!walker || typeof walker.setSprinting !== 'function') return;
-      if (isFlyMode) setFlyMode(false);
       walker.setSprinting(!walker.isSprinting());
       syncActionPadUI();
     });
@@ -1919,7 +1857,6 @@
     jumpBtn.addEventListener('click', function () {
       unlockAudio();
       if (!walker || typeof walker.triggerJump !== 'function') return;
-      if (isFlyMode) setFlyMode(false);
       if (walker.triggerJump()) {
         playTapSound();
       }
@@ -1932,18 +1869,29 @@
       unlockAudio();
       playTapSound();
       if (!walker || typeof walker.setCrouching !== 'function') return;
-      if (isFlyMode) setFlyMode(false);
       walker.setCrouching(!walker.isCrouching());
       syncActionPadUI();
     });
   }
 
   root.addEventListener('keydown', function (e) {
-    if (dialogOpen) return;
-    if (e.code === 'Space' || e.key === 'f' || e.key === 'F') {
-      e.preventDefault();
-      unlockAudio();
-      setFlyMode(!isFlyMode);
+    if (e.key === 'Escape') {
+      if (dialogOpen) {
+        closeDialog();
+        return;
+      }
+      if (plaza && plaza.isOpen && plaza.isOpen()) {
+        plaza.close();
+        return;
+      }
+      if (spelling && spelling.isOpen && spelling.isOpen()) {
+        if (typeof spelling.close === 'function') spelling.close();
+        return;
+      }
+      if (menu && menu.isOpen && menu.isOpen()) {
+        menu.close();
+        return;
+      }
     }
   });
 
@@ -2400,9 +2348,8 @@
       if (res.allLit && world && typeof world.triggerCelebrationFlash === 'function') {
         world.triggerCelebrationFlash(3.4);
       }
-      syncFlyLockUI();
       updateProgressUI(false);
-  updateMissionUI();
+      updateMissionUI();
       return res;
     },
     triggerCelebrationForTest: function () {
@@ -2442,10 +2389,6 @@
     isDialogOpen: function () {
       return dialogOpen;
     },
-    setFlying: setFlyMode,
-    isFlying: function () {
-      return isFlyMode;
-    },
     speakAgain: speakAgain
   };
   root.__LANTERN = lanternApi;
@@ -2472,8 +2415,12 @@
     }
   };
 
+  var rafId = 0;
+  var islandDisposed = false;
   function animate(now) {
-    root.requestAnimationFrame(animate);
+    rafId = 0;
+    if (islandDisposed || document.hidden) return;
+    rafId = root.requestAnimationFrame(animate);
     var rawDt = (now - lastTime) * 0.001;
     lastTime = now;
     if (rawDt <= 0) rawDt = 1 / 60;
@@ -2531,33 +2478,20 @@
       }
 
       if (gameplay && typeof gameplay.update === 'function') {
-        gameplay.update(dt, elapsed, pState, storyTarget, isFlyMode, {
-          onEnergyEmpty: function () {
-            if (isFlyMode) {
-              setFlyMode(false);
-              showToast('⚡ Out of Fly Energy! Walk on sand or answer a clue to recharge!');
-            }
-          },
+        gameplay.update(dt, elapsed, pState, storyTarget, false, {
+          onEnergyEmpty: function () {},
           onRingCollected: function (info) {
             playLanternChime();
             var bonus = info.allRings ? 75 : 15;
             if (menu && typeof menu.addCoins === 'function') {
-              menu.addCoins(bonus);
-            }
-            if (ringsTextEl) {
-              ringsTextEl.textContent = info.collected + ' / ' + info.total;
+              menu.addCoins(bonus, 'Sky ring');
             }
             showToast(info.allRings
               ? '🏆 All 6 Sky Rings! +75 🪙 Sky Ace Bonus!'
-              : '💍 Sky Ring ' + info.collected + '/' + info.total + '! +15 🪙 & +25% ⚡');
+              : '💍 Sky Ring ' + info.collected + '/' + info.total + '! +15 🪙!');
             updateMissionUI();
           }
         });
-        if (energyFillEl) {
-          var pct = Math.round(gameplay.getFlyEnergy());
-          energyFillEl.style.width = pct + '%';
-          if (energyPillEl) energyPillEl.classList.toggle('low', pct < 22);
-        }
       }
 
       if (chars && typeof chars.update === 'function') {
@@ -2726,6 +2660,22 @@
         setTimeout(function () { plaza.open(pzTab); }, 350);
       } else if (Q.get('reveal') === '1') {
         setTimeout(function () { startCinematic('intro'); }, 350);
+      } else if (!Q.get('grade') && gradePickEl) {
+        gradePickEl.hidden = false;
+        gradePickEl.setAttribute('aria-hidden', 'false');
+        var pickBtns = gradePickEl.querySelectorAll('[data-pick-grade]');
+        for (var pg = 0; pg < pickBtns.length; pg++) {
+          (function (btn) {
+            btn.addEventListener('click', function () {
+              unlockAudio();
+              playTapSound();
+              var gChoice = btn.getAttribute('data-pick-grade') === '3' ? '3' : '4';
+              var url = new URL(root.location.href);
+              url.searchParams.set('grade', gChoice);
+              root.location.href = url.toString();
+            });
+          })(pickBtns[pg]);
+        }
       } else if (Q.get('skipMenu') !== '1') {
         menu.open('play');
       }
@@ -2799,7 +2749,43 @@
     if (loadEl) loadEl.classList.add('hidden');
     renderer.render(scene, camera);
     lastTime = performance.now();
-    root.requestAnimationFrame(animate);
+    if (!document.hidden) rafId = root.requestAnimationFrame(animate);
+
+    document.addEventListener('visibilitychange', function () {
+      if (islandDisposed) return;
+      if (!document.hidden && !rafId) {
+        lastTime = performance.now();
+        rafId = root.requestAnimationFrame(animate);
+      }
+    });
+
+    function disposeLanternScene() {
+      if (islandDisposed) return;
+      islandDisposed = true;
+      if (rafId) { root.cancelAnimationFrame(rafId); rafId = 0; }
+      stopActiveVoice();
+      try { if (audioState.waves) audioState.waves.pause(); } catch (e0) {}
+      try { if (audioState.music) audioState.music.pause(); } catch (e1) {}
+      if (scene) {
+        scene.traverse(function (obj) {
+          if (obj.geometry && typeof obj.geometry.dispose === 'function') obj.geometry.dispose();
+          if (obj.material) {
+            var mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach(function (m) {
+              if (!m) return;
+              ['map', 'alphaMap', 'aoMap', 'bumpMap', 'emissiveMap', 'envMap', 'lightMap', 'metalnessMap', 'normalMap', 'roughnessMap'].forEach(function (k) {
+                if (m[k] && typeof m[k].dispose === 'function') m[k].dispose();
+              });
+              if (typeof m.dispose === 'function') m.dispose();
+            });
+          }
+        });
+      }
+      if (renderer && typeof renderer.dispose === 'function') {
+        try { renderer.dispose(); } catch (e2) {}
+      }
+    }
+    root.addEventListener('pagehide', disposeLanternScene);
   }).catch(function () {
     if (loadSub) loadSub.textContent = 'Could not load characters.';
     showWebGLFallback('characters-load-failed');

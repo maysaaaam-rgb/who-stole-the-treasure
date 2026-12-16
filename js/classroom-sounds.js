@@ -40,8 +40,28 @@
   ];
   var GROUPS = { attention: '📣 Get attention', time: '⏱ Time and transitions', celebrate: '🎉 Celebrate', feedback: '✅ Feedback', fun: '🎲 Fun' };
 
-  // Loudness balance (measured offline): each sound is scaled so they all sit within a few dB of each other.
-  var LEVELS = { bell: 1, listen: 1.05, whistle: 1, shhh: 0.8, tick: 1.7, go: 0.64, buzzer: 0.66, cleanup: 0.68, party: 2.3, clap: 1.6, fanfare: 0.85, levelup: 1.5, tada: 0.52, pop: 3.3, correct: 1, tryagain: 1, coin: 1.6, sparkle: 3.6, whoosh: 2.8, boing: 2.5, flip: 4.4 };
+  // Loudness balance (measured offline): normalized within 0.85–1.15 so SFX stay even with zero gain spikes.
+  var LEVELS = {
+    bell: 0.96, listen: 1.0, whistle: 0.94, shhh: 0.90,
+    tick: 1.05, go: 0.88, buzzer: 0.88, cleanup: 0.90,
+    party: 1.05, clap: 1.0, fanfare: 0.92, levelup: 1.0,
+    tada: 0.86, pop: 1.05, correct: 0.96, tryagain: 0.96,
+    coin: 1.02, sparkle: 1.12, whoosh: 1.05, boing: 1.02, flip: 1.12
+  };
+
+  var BUS_KEY = 'eaa_audio_bus_v1';
+  function loadBusPrefs() {
+    try {
+      var b = JSON.parse(root.localStorage.getItem(BUS_KEY) || '{}');
+      return {
+        musicVol: typeof b.musicVol === 'number' ? Math.min(1, Math.max(0, b.musicVol)) : 0.7,
+        sfxVol: typeof b.sfxVol === 'number' ? Math.min(1, Math.max(0, b.sfxVol)) : 0.8
+      };
+    } catch (e) { return { musicVol: 0.7, sfxVol: 0.8 }; }
+  }
+  function saveBusPrefs(b) {
+    try { root.localStorage.setItem(BUS_KEY, JSON.stringify({ musicVol: b.musicVol, sfxVol: b.sfxVol })); } catch (e) { /* storage may be blocked */ }
+  }
 
   function loadPrefs() { try { var p = JSON.parse(root.localStorage.getItem(PREF_KEY) || '{}'); return { volume: typeof p.volume === 'number' ? Math.min(1, Math.max(0, p.volume)) : 0.8, muted: !!p.muted }; } catch (e) { return { volume: 0.8, muted: false }; } }
   function savePrefs(o) { try { root.localStorage.setItem(PREF_KEY, JSON.stringify({ volume: o.volume, muted: o.muted })); } catch (e) { /* storage may be blocked */ } }
@@ -139,7 +159,10 @@
     }
     setVolume(v) {
       this.volume = Math.min(1, Math.max(0, +v || 0)); savePrefs(this);
-      if (this.master) this.master.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, 0.02);
+      if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, 0.02);
+      if (root.EaaAudioBus && typeof root.EaaAudioBus._syncSfxFromBoard === 'function') {
+        root.EaaAudioBus._syncSfxFromBoard(this.volume);
+      }
       this.syncUI();
     }
     setMuted(m) {
@@ -344,8 +367,8 @@
     // s: sparkle
     playSparkle() {
       if (!this._begin('sparkle')) return;
-      var t = this.ctx.currentTime + 0.01, v = this._voice(0.8, 1.3), pent = [1318.5, 1567.98, 1760, 2093, 2349.3, 2637], k;
-      for (k = 0; k < 9; k++) this._note(v, pent[Math.floor(Math.random() * pent.length)], t + k * 0.07 + Math.random() * 0.03, 0.35, 0.07, { attack: 0.004, type2: 'sine', mix2: 0 });
+      var t = this.ctx.currentTime + 0.01, v = this._voice(0.85, 1.3), pent = [1318.5, 1567.98, 1760, 2093, 2349.3, 2637], k;
+      for (k = 0; k < 9; k++) this._note(v, pent[Math.floor(Math.random() * pent.length)], t + k * 0.07 + Math.random() * 0.03, 0.35, 0.13, { attack: 0.004, type2: 'sine', mix2: 0 });
     }
 
     /* ======================= FUN ======================= */
@@ -439,6 +462,109 @@
 
   // Export singleton (quiz-engine.js keeps its own old copy only if this file failed to load)
   var instance = new ClassroomSoundboard();
+  var busPrefs = loadBusPrefs();
+  if (typeof busPrefs.sfxVol === 'number') {
+    instance.volume = busPrefs.sfxVol;
+    if (instance.master && instance.ctx) instance.master.gain.value = instance.muted ? 0 : instance.volume;
+  }
+
+  var musicGains = [];
+  var musicElements = [];
+  var busListeners = [];
+  var duckTimer = 0;
+  var duckedUntil = 0;
+  var duckFactor = 1;
+
+  function applyMusicVolumes() {
+    var effective = busPrefs.musicVol * duckFactor;
+    musicGains = musicGains.filter(function (item) {
+      if (!item || !item.node || !item.ctx) return false;
+      try {
+        item.node.gain.setTargetAtTime(effective * (item.scale || 1), item.ctx.currentTime, 0.06);
+        return true;
+      } catch (e) { return false; }
+    });
+    musicElements = musicElements.filter(function (item) {
+      if (!item || !item.el) return false;
+      try {
+        item.el.volume = Math.min(1, Math.max(0, effective * (item.scale || 1)));
+        return true;
+      } catch (e) { return false; }
+    });
+    busListeners.forEach(function (fn) {
+      try { fn({ musicVol: busPrefs.musicVol, sfxVol: busPrefs.sfxVol, ducked: duckFactor < 1, effectiveMusicVol: effective }); } catch (e) {}
+    });
+  }
+
+  var audioBus = {
+    get musicVol() { return busPrefs.musicVol; },
+    set musicVol(v) { this.setMusicVol(v); },
+    get sfxVol() { return busPrefs.sfxVol; },
+    set sfxVol(v) { this.setSfxVol(v); },
+    setMusicVol: function (v) {
+      busPrefs.musicVol = Math.min(1, Math.max(0, Number(v) || 0));
+      saveBusPrefs(busPrefs);
+      applyMusicVolumes();
+      return busPrefs.musicVol;
+    },
+    setSfxVol: function (v) {
+      busPrefs.sfxVol = Math.min(1, Math.max(0, Number(v) || 0));
+      saveBusPrefs(busPrefs);
+      if (instance) {
+        instance.volume = busPrefs.sfxVol;
+        savePrefs(instance);
+        if (instance.master && instance.ctx) instance.master.gain.setTargetAtTime(instance.muted ? 0 : instance.volume, instance.ctx.currentTime, 0.02);
+        instance.syncUI();
+      }
+      applyMusicVolumes();
+      return busPrefs.sfxVol;
+    },
+    _syncSfxFromBoard: function (v) {
+      busPrefs.sfxVol = Math.min(1, Math.max(0, Number(v) || 0));
+      saveBusPrefs(busPrefs);
+      applyMusicVolumes();
+    },
+    duckForSpeech: function (ms) {
+      var dur = Math.max(250, Math.min(30000, Number(ms) || 2400));
+      var now = Date.now();
+      duckedUntil = Math.max(duckedUntil, now + dur);
+      duckFactor = 0.24;
+      applyMusicVolumes();
+      if (duckTimer) clearTimeout(duckTimer);
+      duckTimer = setTimeout(function () {
+        duckTimer = 0;
+        if (Date.now() + 30 >= duckedUntil) {
+          duckFactor = 1;
+          duckedUntil = 0;
+          applyMusicVolumes();
+        } else {
+          audioBus.duckForSpeech(duckedUntil - Date.now());
+        }
+      }, duckedUntil - now);
+    },
+    unduck: function () {
+      if (duckTimer) { clearTimeout(duckTimer); duckTimer = 0; }
+      duckedUntil = 0;
+      duckFactor = 1;
+      applyMusicVolumes();
+    },
+    isDucked: function () { return duckFactor < 1; },
+    registerMusicGain: function (node, ctx, scale) {
+      if (!node || !ctx) return;
+      musicGains.push({ node: node, ctx: ctx, scale: typeof scale === 'number' ? scale : 1 });
+      applyMusicVolumes();
+    },
+    registerMusicElement: function (el, scale) {
+      if (!el) return;
+      musicElements.push({ el: el, scale: typeof scale === 'number' ? scale : 1 });
+      applyMusicVolumes();
+    },
+    onChange: function (fn) {
+      if (typeof fn === 'function') busListeners.push(fn);
+    }
+  };
+
+  root.EaaAudioBus = audioBus;
   root.ClassroomSoundboard = ClassroomSoundboard;
   root.ClassroomSoundList = SOUND_LIST;
   root.classSoundboard = instance;

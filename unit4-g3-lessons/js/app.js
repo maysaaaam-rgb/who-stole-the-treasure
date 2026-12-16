@@ -54,8 +54,7 @@
     var box = $('teams'); box.innerHTML = '';
     D.teams.forEach(function (t, i) {
       box.appendChild(h('div', { class: 'tm', style: '--c:' + t.c, id: 'tm' + i }, [
-        h('button', { type: 'button', class: 'tm-main', onclick: function () { addPoint(i, 1); } }, [h('span', { text: t.e + ' ' + t.n }), h('b', { text: String(state.scores[i]) })]),
-        h('button', { type: 'button', class: 'tm-minus', text: '−', title: 'take a point away', onclick: function () { addPoint(i, -1); } })
+        h('button', { type: 'button', class: 'tm-main', onclick: function () { addPoint(i, 1); } }, [h('span', { text: t.e + ' ' + t.n }), h('b', { text: String(state.scores[i]) })])
       ]));
     });
   }

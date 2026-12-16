@@ -9,9 +9,9 @@
 
 | Mode ID | Title | Source File & Line | Launch Query | Gameplay Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| `tower` | 🏗️ **Tower Stack** | [mode-tower.js:L21](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-tower.js#L21) (374L) | `?game=tower` | Answer a question, then time the fast-swinging crane to stack blocks! Overhangs get sliced off permanently — hit a Perfect Drop to widen your tower! |
-| `baseball` | ⚾ **Baseball** | [mode-baseball.js:L38](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-baseball.js#L38) (437L) | `?game=baseball` | Answer to step up to the plate, read the pitch type (Fastball, Curveball, Changeup), and time the fast swing bar — late or early swings Foul off or Strike Out! |
-| `jigsaw` | 🧩 **Jigsaw Race** | [mode-jigsaw.js:L72](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-jigsaw.js#L72) (472L) | `?game=jigsaw` | Two teams race side-by-side to answer questions and snap 12 jigsaw pieces into place! |
+| `tower` | 🏗️ **Tower Stack** | [mode-tower.js:L21](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-tower.js#L21) (378L) | `?game=tower` | Answer a question, then time the fast-swinging crane to stack blocks! Overhangs get sliced off permanently — hit a Perfect Drop to widen your tower! |
+| `baseball` | ⚾ **Baseball** | [mode-baseball.js:L38](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-baseball.js#L38) (440L) | `?game=baseball` | Answer to step up to the plate, read the pitch type (Fastball, Curveball, Changeup), and time the fast swing bar — late or early swings Foul off or Strike Out! |
+| `jigsaw` | 🧩 **Jigsaw Race** | [mode-jigsaw.js:L72](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-jigsaw.js#L72) (508L) | `?game=jigsaw` | Up to 4 teams race side-by-side to answer questions and snap 12 jigsaw pieces into place! |
 
 ---
 
@@ -19,34 +19,32 @@
 
 | File | Size | Lines | Cache `?v=` |
 | :--- | :---: | :---: | :---: |
-| [app.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/app.js) | 67.6 KB | 973 | `20261207p` |
-| [audio.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/audio.js) | 15.8 KB | 185 | `20261121b` |
+| [app.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/app.js) | 66.5 KB | 964 | `20261207p` |
+| [audio.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/audio.js) | 17.1 KB | 218 | `20261121b` |
 | [bank.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/bank.js) | 8.8 KB | 253 | `2` |
-| [core.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/core.js) | 37.2 KB | 615 | `18` |
-| [data.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/data.js) | 16.4 KB | 145 | `8` |
+| [core.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/core.js) | 38.7 KB | 651 | `18` |
+| [data.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/data.js) | 15.8 KB | 143 | `8` |
 | [juice.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/juice.js) | 13.2 KB | 223 | `5` |
-| [mode-baseball.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-baseball.js) | 17.3 KB | 437 | `8` |
-| [mode-jigsaw.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-jigsaw.js) | 17.8 KB | 472 | `8` |
-| [mode-tower.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-tower.js) | 14.8 KB | 374 | `8` |
+| [mode-baseball.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-baseball.js) | 17.5 KB | 440 | `8` |
+| [mode-jigsaw.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-jigsaw.js) | 19.8 KB | 508 | `8` |
+| [mode-tower.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-tower.js) | 15 KB | 378 | `8` |
 | [monsters.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/monsters.js) | 6.8 KB | 161 | `9` |
 | [revision.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/revision.js) | 19.7 KB | 249 | `6` |
-| [sets-speaking.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-speaking.js) | 27.4 KB | 349 | `4` |
-| [sets-unit4.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit4.js) | 9.2 KB | 162 | `2` |
-| [sets-unit5.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit5.js) | 29.8 KB | 395 | `20261208m3` |
+| [sets-speaking.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-speaking.js) | 27.7 KB | 349 | `4` |
+| [sets-unit4.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit4.js) | 9.1 KB | 162 | `2` |
+| [sets-unit5.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit5.js) | 29.7 KB | 395 | `20261208m3` |
 | [sets-units14.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-units14.js) | 7 KB | 121 | `2` |
 | [teacher-tools.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/teacher-tools.js) | 10.5 KB | 153 | `2` |
 
 ---
 
-## 3. All 99 Built-In Question & Speaking Sets (`GM.sets`)
+## 3. All 97 Built-In Question & Speaking Sets (`GM.sets`)
 
 | Set ID | Grade | Questions | Title |
 | :--- | :---: | :---: | :--- |
 | `mona-g3` | `3` | **40** | G3 · Unit 4 · Where Is She? (Mona Lisa) |
 | `angry-g3` | `3` | **28** | G3 · Unit 4 · The Angry Mountain |
 | `show-g4` | `4` | **29** | G4 · Unit 4 · Late for the Show |
-| `moon-g3` | `3` | **14** | G3 · Unit 2 · Chuseok Moon Song |
-| `halloween` | `All` | **20** | Special · Halloween Words & Verbs |
 | `u4-g3` | `3` | **91** | Unit 4 · Grade 3 (What Happened? · Full Unit) |
 | `u4-g4` | `4` | **55** | Unit 4 · Grade 4 (We Can Do It! · Full Unit) |
 | `u4-g3-listen` | `3` | **5** | G3 U4 · Listening |
@@ -67,10 +65,10 @@
 | `g4-u5-foley` | `4` | **11** | G4 Unit 5 • Reading 1: The Art of Sound (Foley) |
 | `g4-u5-beethoven` | `4` | **14** | G4 Unit 5 • Beethoven's 9th & Spelling (ou) |
 | `g4-u5-mega` | `4` | **40** | G4 Unit 5 • Make Some Noise (All 40 Qs) |
-| `s2-g3-rescue` | `3` | **12** | G3 Season 2 • Ancient Egypt Exam Recovery |
-| `s2-g4-rescue` | `4` | **12** | G4 Season 2 • Wonderland Exam Recovery |
-| `s2-g3-makeup1` | `3` | **12** | G3 Make-Up 1 • Picture & Missing-Letter Rescue |
-| `s2-g4-makeup1` | `4` | **12** | G4 Make-Up 1 • Picture & Missing-Letter Rescue |
+| `s2-g3-rescue` | `3` | **12** | G3 Season 2 • Ancient Egypt Word Rescue |
+| `s2-g4-rescue` | `4` | **12** | G4 Season 2 • Wonderland Word Rescue |
+| `s2-g3-makeup1` | `3` | **12** | G3 Make-Up 1 • Picture & Word Rescue |
+| `s2-g4-makeup1` | `4` | **12** | G4 Make-Up 1 • Picture & Word Rescue |
 | `s2-g3-makeup2` | `3` | **12** | G3 Make-Up 2 • Past Tense & 4-Chunk Sentence Order |
 | `s2-g4-makeup2` | `4` | **12** | G4 Make-Up 2 • Past Tense, "so" vs "but" & Sentence Order |
 | `s2-g3-makeup3` | `3` | **12** | G3 Make-Up 3 • 3-Point Answers & Missing Painting Story |

@@ -594,8 +594,9 @@ function scanCurriculumAndFolders(gitInfo) {
     ctx.self = ctx.window;
     vm.createContext(ctx);
     vm.runInContext(readText('js/timetable.js'), ctx, { timeout: 1500 });
-    if (ctx.window.Timetable && typeof ctx.window.Timetable.catalog === 'function') {
-      timetableCatalog = ctx.window.Timetable.catalog() || [];
+    if (ctx.window.Timetable) {
+      const cat = ctx.window.Timetable.catalog;
+      timetableCatalog = typeof cat === 'function' ? (cat() || []) : (Array.isArray(cat) ? cat : []);
     }
   } catch (e) {
     timetableCatalog = [];
@@ -860,7 +861,7 @@ function scanAvatarsAndCloud(jsModules) {
 // ---------------------------------------------------------------------------
 // 8. "Where Do I Edit X?" Task Cheat-Sheet
 // ---------------------------------------------------------------------------
-function buildQuickTasks() {
+function buildQuickTasks(gmModeCount) {
   return [
     { task: 'Change sidebar / 7-place navigation or Class Mode rail', file: 'js/platform-nav.js', lines: 'L11–L92', symbol: 'PLACES, MORE, PlatformNav.go()' },
     { task: 'Add or edit a main platform view (`switchView`)', file: 'js/school-app.js', lines: 'L1046 & L10109–L10168', symbol: 'window.switchView, renderCurrentView()' },
@@ -874,7 +875,7 @@ function buildQuickTasks() {
     { task: 'Edit Mystery Box rewards, probabilities & opening animation', file: 'js/mystery-box-v2.js', lines: 'L1–end', symbol: 'window.MysteryBoxV2' },
     { task: 'Edit Student Roster, XP Ledger, Coins, Classes or Level Unlocks', file: 'js/school-store.js', lines: 'L1–end', symbol: 'window.schoolStore (SchoolPlatformStore)' },
     { task: 'Edit Teacher Hub (Command Center: XP, logs, bulk actions)', file: 'js/command-center.js', lines: 'L1–end', symbol: 'window.renderCommandCenterView' },
-    { task: 'Add or tweak a Game Maker arcade mode (22 modes)', file: 'game-maker/js/mode-*.js', lines: 'See 04-game-maker.md', symbol: 'GM.modes.<id>' },
+    { task: `Add or tweak a Game Maker arcade mode (${gmModeCount || 3} modes)`, file: 'game-maker/js/mode-*.js', lines: 'See 04-game-maker.md', symbol: 'GM.modes.<id>' },
     { task: 'Edit 3D Penalty Shootout stadium, physics or Pixar 3D players', file: 'game-maker/js/mode-penalty.js', lines: 'L1–L960', symbol: 'GM.modes.penalty, makeCharacterRig()' },
     { task: 'Add a new vocabulary / speaking question bank to Game Maker', file: 'game-maker/js/sets-unit5.js', lines: 'L1–end', symbol: 'GM.sets.push(...)' },
     { task: 'Edit Practice Island home world, chapters or harbour shop', file: 'island/js/app.js', lines: 'L1–end', symbol: 'island/index.html & island/world.html' },
@@ -948,9 +949,9 @@ flowchart TB
   Nav --> Plan["📅 Plan (calendar-view.js + timetable.js)"]
   Nav --> More["⚙️ More / Teacher Hub (command-center.js)"]
 
-  Lib --> GM["🎮 Game Maker 2.0 (22 Modes + 75 Sets + 3D Penalty)"]
-  Lib --> Lessons["📚 120 Curriculum Lessons & Worksheets"]
-  More --> Island["🏝️ Practice Island (island/index.html + world.html)"]
+  Lib --> GM["🎮 Game Maker 2.0 (${data.gameMaker.modes.length} Modes + ${data.gameMaker.sets.length} Sets)"]
+  Lib --> Lessons["📚 ${data.curriculum.gamesData.length} Curriculum Modules & Worksheets"]
+  More --> Island["🏝️ Lantern Island (island/lantern.html)"]
   More --> Passport["🛂 My Passport & Home View"]
 
   Store["🗄️ schoolStore (js/school-store.js)"] <--> Board
@@ -994,18 +995,16 @@ ${(schoolStore?.sections || []).map((s) => `| ${mdLink('js/school-store.js', `L$
 
 function generateDoc01(data) {
   const standalonePages = [
-    { path: 'index.html', role: 'Main School Platform SPA Host (Teacher, Student, Parent, Class Mode)' },
-    { path: 'directory.html', role: 'Students Directory & Monster Companions Grid' },
+    { path: 'index.html', role: 'Main School Platform SPA Host (Class Island, Teacher Hub, Class Mode)' },
+    { path: 'island/lantern.html', role: 'Lantern Island Pupil Homework World (Grade 3 & Grade 4)' },
     { path: 'site-map/index.html', role: 'Interactive Visual Site Map & Developer Explorer (Read-Only)' },
-    { path: 'game-maker/index.html', role: 'Game Maker 2.0 Arcade Host (22 Modes + 75 Question Sets)' },
-    { path: 'island/index.html', role: 'Practice Island Student Home App (Chapters, Harbour, Shop)' },
-    { path: 'island/world.html', role: 'Practice Island 2D Walking World' },
-    { path: 'island/teacher.html', role: 'Practice Island Teacher Live Progress Wall' },
+    { path: 'game-maker/index.html', role: `Game Maker 2.0 Arcade Host (${data.gameMaker.modes.length} Modes + ${data.gameMaker.sets.length} Question Sets)` },
+    { path: 'island/index.html', role: 'Island Entry & Legacy Redirect' },
+    { path: 'island/teacher.html', role: 'Island Teacher Live Progress Wall' },
     { path: 'passport/index.html', role: 'My Passport Student Booklets & Class Gallery' },
-    { path: 'home-view/index.html', role: 'Parent & Student Home Overview Portal' },
+    { path: 'home-view/index.html', role: 'Family & Student Home Study Hub' },
     { path: 'smart-board/index.html', role: 'AI Classroom Smart Board' },
     { path: 'magic-book/index.html', role: 'The Magic Book Interactive Unit 5 Textbook Reader' },
-    { path: 'monster-studio/index.html', role: 'Standalone Monster Studio Preview Host' },
     { path: 'pharaoh-living-book.html', role: 'The Pharaoh\'s Kingdom 3D Living Pop-Up Book (Grade 3 Egypt)' },
     { path: '404.html', role: 'GitHub Pages Deep-Link Router & Detective Navigation Hub' }
   ];
@@ -1378,7 +1377,7 @@ function main() {
   const gameMaker = scanGameMaker();
   const curriculum = scanCurriculumAndFolders(git);
   const cloud = scanAvatarsAndCloud(jsModules);
-  const quickTasks = buildQuickTasks();
+  const quickTasks = buildQuickTasks(gameMaker.modes.length);
 
   const bundle = {
     generatedAt: new Date().toISOString(),

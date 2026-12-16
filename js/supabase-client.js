@@ -25,6 +25,20 @@
   const URL_STORAGE_KEY = 'eaa_supabase_url_v1';
   const KEY_STORAGE_KEY = 'eaa_supabase_key_v1';
 
+  function _escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function canWriteTeacherCloud() {
+    if (root.__eaa_offline_emergency === true) return false;
+    if (root.TeacherAuth && typeof root.TeacherAuth.canSyncCloud === 'function') {
+      return root.TeacherAuth.canSyncCloud();
+    }
+    return true;
+  }
+
   class AdventureSupabaseService {
     constructor() {
       this.client = null;
@@ -322,11 +336,7 @@
     // 1. STUDENTS CRUD (Full student roster & attributes in PostgreSQL)
     // =========================================================================
     _canWriteTeacherCloud() {
-      if (root.__eaa_offline_emergency === true) return false;
-      if (root.TeacherAuth && typeof root.TeacherAuth.canSyncCloud === 'function') {
-        return root.TeacherAuth.canSyncCloud();
-      }
-      return true;
+      return canWriteTeacherCloud();
     }
 
     async saveStudent(student) {
@@ -625,20 +635,49 @@
       return { success: true, transaction: row };
     }
 
-    async getXPTransactions(studentId = null, limit = 500) {
+    async getXPTransactions(studentId = null, limit = null) {
       const client = this._ensureClient();
-      // Bounded recent ledger fetch (default 500 newest rows) to prevent unbounded egress.
-      // Authoritative student XP totals live on public.students.xp; older local ledger rows are preserved on merge.
-      let query = client
-        .from('xp_transactions')
-        .select('*')
-        .order('timestamp', { ascending: false })
-        .order('id', { ascending: true })
-        .limit(limit);
-      if (studentId) query = query.eq('student_id', String(studentId));
-      const { data, error } = await query;
-      if (error) throw new Error('Supabase getXPTransactions error: ' + error.message);
-      return data || [];
+      // Paginated fetch in 500-row chunks so >500 ledger rows are never silently truncated.
+      const pageSize = 500;
+      const maxRows = (typeof limit === 'number' && limit > 0) ? limit : 20000;
+      const all = [];
+      for (let offset = 0; offset < maxRows; offset += pageSize) {
+        const end = Math.min(offset + pageSize - 1, maxRows - 1);
+        let query = client
+          .from('xp_transactions')
+          .select('*')
+          .order('timestamp', { ascending: false })
+          .order('id', { ascending: true })
+          .range(offset, end);
+        if (studentId) query = query.eq('student_id', String(studentId));
+        const { data, error } = await query;
+        if (error) throw new Error('Supabase getXPTransactions error: ' + error.message);
+        const batch = data || [];
+        all.push(...batch);
+        if (batch.length < (end - offset + 1)) break;
+      }
+      return all;
+    }
+
+    async getAttendanceRecords(limit = null) {
+      const client = this._ensureClient();
+      const pageSize = 1000;
+      const maxRows = (typeof limit === 'number' && limit > 0) ? limit : 20000;
+      const all = [];
+      for (let offset = 0; offset < maxRows; offset += pageSize) {
+        const end = Math.min(offset + pageSize - 1, maxRows - 1);
+        const { data, error } = await client
+          .from('attendance_records')
+          .select('*')
+          .order('date', { ascending: false })
+          .order('id', { ascending: true })
+          .range(offset, end);
+        if (error) throw new Error('Supabase getAttendanceRecords error: ' + error.message);
+        const batch = data || [];
+        all.push(...batch);
+        if (batch.length < (end - offset + 1)) break;
+      }
+      return all;
     }
 
     async deleteXPTransaction(txId) {
@@ -1113,7 +1152,7 @@
           this.getTeacherNotes(),
           this.getAssessments(),
           this.getXPTransactions(),
-          this._ensureClient().from('attendance_records').select('*').order('date', { ascending: false }).limit(1000).then(r => r.data || []),
+          this.getAttendanceRecords().catch(() => []),
           this.getResources(false).catch(() => [])
         ]);
 
@@ -1533,6 +1572,13 @@
     const syncStatusEl = document.getElementById('supabase-sync-status') || document.getElementById('global-sync-text') || (typeof document !== 'undefined' && document.querySelector('.cloud-status'));
     const syncIconEl = document.getElementById('global-sync-icon');
     const syncBtn = document.getElementById('global-cloud-sync-btn');
+
+    if (!canWriteTeacherCloud()) {
+      if (syncStatusEl) syncStatusEl.innerText = "⏸️ Cloud Paused";
+      if (syncIconEl) syncIconEl.innerText = "🛡️";
+      return { success: false, paused: true, error: 'Cloud writes paused until teacher is verified online' };
+    }
+
     if (syncStatusEl) syncStatusEl.innerText = "⏳ Syncing...";
     if (syncIconEl) syncIconEl.innerText = "⏳";
     if (syncBtn) {
@@ -1603,6 +1649,10 @@
 
   async function forcePushToSupabase(studentsList) {
     const syncStatusEl = document.getElementById('supabase-sync-status') || document.getElementById('global-sync-text');
+    if (!canWriteTeacherCloud()) {
+      if (syncStatusEl) syncStatusEl.innerText = "⏸️ Cloud Paused";
+      return { success: false, paused: true, error: 'Cloud writes paused until teacher is verified online' };
+    }
     if (syncStatusEl) syncStatusEl.innerText = "⏳ Pushing...";
 
     const client = root.supabaseClient || (root.AdventureSupabase && root.AdventureSupabase.client);
@@ -1673,6 +1723,11 @@
 
   async function safeSyncStudentToSupabase(student) {
     if (!student) return;
+    if (!canWriteTeacherCloud()) {
+      const syncStatusEl = document.getElementById('supabase-sync-status') || document.getElementById('global-sync-text') || (typeof document !== 'undefined' && document.querySelector('.cloud-status'));
+      if (syncStatusEl) syncStatusEl.innerText = "⏸️ Cloud Paused";
+      return { success: false, paused: true };
+    }
 
     const syncStatusEl = document.getElementById('supabase-sync-status') || document.getElementById('global-sync-text') || (typeof document !== 'undefined' && document.querySelector('.cloud-status'));
     const syncIconEl = document.getElementById('global-sync-icon');
@@ -1720,6 +1775,11 @@
     const statusEl = document.getElementById('supabase-sync-status') || document.getElementById('global-sync-text') || (typeof document !== 'undefined' && document.querySelector('.cloud-status'));
     const syncIconEl = document.getElementById('global-sync-icon');
     const syncBtn = document.getElementById('global-cloud-sync-btn');
+    if (!canWriteTeacherCloud()) {
+      if (statusEl) statusEl.innerHTML = `<span style="color:#b45309;">⏸️ Cloud Paused</span>`;
+      if (syncIconEl) syncIconEl.innerText = "🛡️";
+      return { success: false, paused: true };
+    }
     if (statusEl) statusEl.innerHTML = `<span style="color:#38bdf8;">⏳ Syncing...</span>`;
     if (syncIconEl) syncIconEl.innerText = "⏳";
 
@@ -1748,7 +1808,7 @@
     } catch (err) {
       console.warn("Supabase background sync failed, running in Local-First mode:", err.message);
       // Do NOT throw error — update status gracefully, NEVER overwrite local state
-      if (statusEl) statusEl.innerHTML = `<span style="color:#f59e0b;" title="${err.message}">🟡 Saved Locally</span>`;
+      if (statusEl) statusEl.innerHTML = `<span style="color:#f59e0b;" title="${_escHtml(err && err.message || '')}">🟡 Saved Locally</span>`;
       if (syncIconEl) syncIconEl.innerText = "💾";
       if (syncBtn) {
         syncBtn.style.background = '#fef9c3';
@@ -1805,26 +1865,66 @@
   //   no mark                                  any other save: never lowers the cloud's XP
   // The mark is kept by pupil id (not on the pupil object, which the app replaces when it refreshes from the cloud),
   // is never saved anywhere, and ends after 30 seconds.
+  // Keyed by student id -> array of unique intent entries so rapid awards before sync completes never overwrite each other.
   const _xpIntents = {};
+  let _xpIntentSeq = 0;
   function markXpIntent(student, intent) {
-    if (!student || typeof student !== 'object' || student.id == null) return;
-    _xpIntents[String(student.id)] = Object.assign({ at: Date.now() }, intent);
+    if (!student || typeof student !== 'object' || student.id == null || !intent) return;
+    const k = String(student.id);
+    const now = Date.now();
+    const list = (_xpIntents[k] || []).filter(e => (now - e.at) < 30000);
+    const id = 'xpi-' + now + '-' + (++_xpIntentSeq);
+    if (intent.absolute) {
+      _xpIntents[k] = [{ id, at: now, absolute: true, delta: 0 }];
+    } else {
+      list.push({ id, at: now, absolute: false, delta: Number(intent.delta) || 0, target: undefined });
+      _xpIntents[k] = list;
+    }
+  }
+  function _pruneXpIntents(k) {
+    const now = Date.now();
+    const list = (_xpIntents[k] || []).filter(e => (now - e.at) < 30000);
+    if (!list.length) {
+      delete _xpIntents[k];
+      return [];
+    }
+    _xpIntents[k] = list;
+    return list;
   }
   function _xpIntentOf(s) {
     if (!s || s.id == null) return null;
-    const k = String(s.id), i = _xpIntents[k];
-    if (i && (Date.now() - i.at) >= 30000) { delete _xpIntents[k]; return null; }
-    return i || null;
+    const list = _pruneXpIntents(String(s.id));
+    if (!list.length) return null;
+    const abs = list.find(e => e.absolute);
+    if (abs) return abs;
+    const totalDelta = list.reduce((sum, e) => sum + (Number(e.delta) || 0), 0);
+    return {
+      absolute: false,
+      delta: totalDelta,
+      at: list[list.length - 1].at,
+      entries: list
+    };
   }
   function _resolveXp(student, local, cloud) {
     local = Math.max(0, Number(local) || 0); cloud = Math.max(0, Number(cloud) || 0);
     const intent = _xpIntentOf(student);
     if (!intent) return Math.max(local, cloud);                      // a plain save never lowers the cloud
     if (intent.absolute) return local;                               // typed by the teacher
-    if (typeof intent.target === 'number') return intent.delta >= 0 ? Math.max(intent.target, cloud) : intent.target;   // same award, saved a second time: do not add it twice
-    const viaCloud = Math.max(0, cloud + (Number(intent.delta) || 0));
-    const t = intent.delta >= 0 ? Math.max(local, viaCloud) : viaCloud;
-    intent.target = t;
+    const list = intent.entries || [];
+    const unresolved = list.filter(e => typeof e.target !== 'number');
+    let lastResolved = 0;
+    list.forEach(e => {
+      if (typeof e.target === 'number' && e.target > lastResolved) lastResolved = e.target;
+    });
+    if (!unresolved.length) {
+      // Same award(s), saved a second time: do not add again
+      return intent.delta >= 0 ? Math.max(lastResolved, cloud) : lastResolved;
+    }
+    const pendingDelta = unresolved.reduce((sum, e) => sum + (Number(e.delta) || 0), 0);
+    const base = Math.max(cloud, lastResolved);
+    const viaCloud = Math.max(0, base + pendingDelta);
+    const t = pendingDelta >= 0 ? Math.max(local, viaCloud) : viaCloud;
+    unresolved.forEach(e => { e.target = t; });
     return t;
   }
   // When the cloud's number was ahead, bring this device's copy up to it, so it stops being the stale one.

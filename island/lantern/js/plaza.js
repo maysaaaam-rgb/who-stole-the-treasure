@@ -97,18 +97,23 @@
         var h = list[i];
         html += '<button type="button" class="ln-hw-note' + (h.done ? ' done' : '') + '" data-hw="' + h.id + '">' +
           '<span class="ln-hw-tick">' + (h.done ? '✅' : '⬜') + '</span>' +
-          '<span class="ln-hw-copy"><strong>' + h.title + '</strong><small>' + h.due + '</small></span>' +
+          '<span class="ln-hw-copy"><strong>' + h.title + '</strong><small>' + h.due + (h.done ? ' · Ready to claim!' : ' · Complete on island') + '</small></span>' +
           '</button>';
       }
-      html += '</div>';
+      html += '</div><p class="ln-wall-msg" id="ln-hw-msg" hidden></p>';
       body.innerHTML = html;
       var notes = body.querySelectorAll('[data-hw]');
       for (var j = 0; j < notes.length; j++) {
         (function (btn) {
           btn.addEventListener('click', function () {
             if (opts.onTap) opts.onTap();
-            data.markHomeworkDone(btn.getAttribute('data-hw'));
+            var res = data.markHomeworkDone(btn.getAttribute('data-hw'));
             renderHomework(body);
+            var msg = body.querySelector('#ln-hw-msg');
+            if (msg && res && !res.ok && res.message) {
+              msg.textContent = '💡 ' + res.message;
+              msg.hidden = false;
+            }
           });
         })(notes[j]);
       }
@@ -143,7 +148,7 @@
           '  <p class="ln-wall-msg" id="ln-wall-msg" hidden></p>',
           '</div>',
           '<div class="ln-wall-notes">',
-          posts.map(function (p, idx) {
+          (posts.length ? posts.map(function (p, idx) {
             return '<div class="ln-wall-card team-' + p.team + '">' +
               '<p class="ln-wall-text">"' + p.text + '"</p>' +
               '<div class="ln-wall-foot"><span>' + p.author + '</span>' +
@@ -152,7 +157,7 @@
               '<button type="button" class="ln-react-btn" data-ri="' + idx + '" data-rk="clap">👏 ' + p.reactions.clap + '</button>' +
               '<button type="button" class="ln-react-btn" data-ri="' + idx + '" data-rk="heart">❤️ ' + p.reactions.heart + '</button>' +
               '</div></div></div>';
-          }).join(''),
+          }).join('') : '<div class="ln-wall-card"><p class="ln-wall-text">No class wall sentences approved yet — build and post yours above!</p></div>'),
           '</div>'
         ].join('');
         body.innerHTML = html;
@@ -224,32 +229,40 @@
               '<div class="ln-sb-track"><div class="ln-sb-fill team-' + t.team + '" style="width:' + pct + '%"></div></div></div></div>';
           }).join('');
         } else if (subTab === 'classes') {
-          var sortedClasses = sb.classes.slice().sort(function (a, b) { return b.points - a.points; });
-          var maxC = Math.max.apply(null, sortedClasses.map(function (c) { return c.points; })) || 200;
-          rowsHtml = sortedClasses.map(function (c, i) {
-            var pct = Math.round((c.points / maxC) * 100);
-            return '<div class="ln-sb-row"><span class="ln-sb-rank">' + (medals[i] || '⭐') + '</span>' +
-              '<div class="ln-sb-bar-wrap"><div class="ln-sb-label"><strong>' + c.name + '</strong><span>' + c.points + ' pts</span></div>' +
-              '<div class="ln-sb-track"><div class="ln-sb-fill" style="width:' + pct + '%"></div></div></div></div>';
-          }).join('');
+          if (!sb.classes || !sb.classes.length) {
+            rowsHtml = '<div class="ln-wall-card"><p class="ln-wall-text">🏕️ Practice Mode — open Lantern Island from the Class Board to view live class standings.</p></div>';
+          } else {
+            var sortedClasses = sb.classes.slice().sort(function (a, b) { return b.points - a.points; });
+            var maxC = Math.max.apply(null, sortedClasses.map(function (c) { return c.points; })) || 200;
+            rowsHtml = sortedClasses.map(function (c, i) {
+              var pct = Math.round((c.points / maxC) * 100);
+              return '<div class="ln-sb-row"><span class="ln-sb-rank">' + (medals[i] || '⭐') + '</span>' +
+                '<div class="ln-sb-bar-wrap"><div class="ln-sb-label"><strong>' + c.name + '</strong><span>' + c.points + ' pts</span></div>' +
+                '<div class="ln-sb-track"><div class="ln-sb-fill" style="width:' + pct + '%"></div></div></div></div>';
+            }).join('');
+          }
         } else if (subTab === 'pupils') {
-          rowsHtml = sb.topPupils.map(function (p, i) {
-            return '<div class="ln-sb-row"><span class="ln-sb-rank">' + (medals[i] || '⭐') + '</span>' +
-              '<span class="ln-sb-ava">' + p.avatar + '</span>' +
-              '<strong>' + p.name + '</strong><span class="ln-sb-pts">' + p.points + ' pts</span></div>';
-          }).join('') + '<div class="ln-sb-me">✨ Your place: <strong>#' + sb.myPlace.place + '</strong> (' + sb.myPlace.points + ' pts)</div>';
+          if (!sb.topPupils || !sb.topPupils.length) {
+            rowsHtml = '<div class="ln-wall-card"><p class="ln-wall-text">🏕️ Practice Mode — session points earned today: <strong>' + (sb.myPlace ? sb.myPlace.points : 0) + ' pts</strong>.</p></div>';
+          } else {
+            rowsHtml = sb.topPupils.map(function (p, i) {
+              return '<div class="ln-sb-row"><span class="ln-sb-rank">' + (medals[i] || '⭐') + '</span>' +
+                '<span class="ln-sb-ava">' + p.avatar + '</span>' +
+                '<strong>' + p.name + '</strong><span class="ln-sb-pts">' + p.points + ' pts</span></div>';
+            }).join('') + '<div class="ln-sb-me">✨ Your place: <strong>#' + sb.myPlace.place + '</strong> (' + sb.myPlace.points + ' pts)</div>';
+          }
         } else {
-          rowsHtml = sb.mostImproved.map(function (m, i) {
+          rowsHtml = (sb.mostImproved && sb.mostImproved.length) ? sb.mostImproved.map(function (m, i) {
             return '<div class="ln-sb-row"><span class="ln-sb-rank">' + (medals[i] || '🌟') + '</span>' +
               '<strong>' + m.name + '</strong><span class="ln-sb-pts">' + m.gain + '</span></div>';
-          }).join('');
+          }).join('') : '<div class="ln-wall-card"><p class="ln-wall-text">Keep lighting lanterns and practicing spelling to climb the board!</p></div>';
         }
 
         var bannerHtml = s2 ? [
           '<div class="ln-s2-banner">',
           '  <div class="ln-s2-banner-top">',
-          '    <span class="ln-s2-title">🏆 ' + s2.name + '</span>',
-          '    <span class="ln-s2-week">Week ' + s2.weekNum + ' / ' + s2.totalWeeks + '</span>',
+          '    <span class="ln-s2-title">' + (s2.practiceMode ? '🏕️ Practice Mode' : ('🏆 ' + s2.name)) + '</span>',
+          '    <span class="ln-s2-week">' + (s2.practiceMode ? 'Solo Session' : ('Week ' + s2.weekNum + ' / ' + s2.totalWeeks)) + '</span>',
           '  </div>',
           '  <div class="ln-s2-goal-row">',
           '    <span>Weekly Lantern Goal: <strong>' + s2.weeklyEarned + ' / ' + s2.weeklyGoal + ' pts</strong></span>',

@@ -15,7 +15,7 @@ window.EAA_MYSTERY_BOOKS = {
     shortTitle: 'Pharaoh Tuti and the Runaway Scarab',
     vocabWords: [
       { word: 'SCARAB',  hint: 'The golden clockwork beetle with secret gears', img: 'assets/g3-ch1-p3.jpg' },
-      { word: 'SEAL',    hint: 'The red lotus wax lock snapped on Tuti’s box',  img: 'assets/g3-ch1-p2.jpg' },
+      { word: 'SEAL',    hint: 'The red wax lock broke on Tuti’s box',      img: 'assets/g3-ch1-p2.jpg' },
       { word: 'SHADOW',  hint: 'The hooded figure who turned the star-key',     img: 'assets/g3-ch1-p4.jpg' },
       { word: 'KEYHOLE', hint: 'Hidden star lock with a left-hand scratch',     img: 'assets/g3-ch2-p10.jpg' },
       { word: 'LOTUS',   hint: 'The golden royal flower that woke the crystal', img: 'assets/g3-ch3-p16.jpg' },
@@ -43,7 +43,7 @@ window.EAA_MYSTERY_BOOKS = {
       titleSub: 'and the Runaway Scarab',
       backEyebrow: 'An Ancient Egypt Anime Mystery',
       backLead: 'A broken royal seal.<br />A shadow in the mist.<br />One liar across four classes!',
-      backBlurb: '6:00 AM. The Great Festival Lantern goes dark — and Pharaoh Tuti’s locked Golden Scarab box is cracked open with a snapped wax seal! Someone on the royal boat turned its secret key in the dark. Catch the runaway scarab and unmask the shadow before sunset!',
+      backBlurb: '6:00 AM. The Great Festival Lantern goes dark — and Pharaoh Tuti’s locked Golden Scarab box is cracked open with a broken wax seal! Someone on the royal boat turned its secret key in the dark. Catch the runaway scarab and unmask the shadow before sunset!',
       backTeaser: 'Five suspects. Three hidden clues. Can your class catch the liar?',
       ruleA: 'This is the <strong>Class 3A Sun Edition</strong>. Half of the clues are hidden in <strong>Class 3B</strong> and <strong>Grade 4</strong> — interview them in English to crack the Royal Cipher!',
       ruleB: 'This is the <strong>Class 3B Moon Edition</strong>. Half of the clues are hidden in <strong>Class 3A</strong> and <strong>Grade 4</strong> — interview them in English to crack the Royal Cipher!',
@@ -394,7 +394,7 @@ window.EAA_MYSTERY_BOOKS = {
       titleSub: 'The Mirror Portal Mystery!',
       backEyebrow: 'A Time-Portal Anime Whodunit',
       backLead: 'Time froze at 6:00.<br />Cameras erased.<br />One secret hacker across four classes!',
-      backBlurb: 'Wonderland freezes mid-second like a glitched video game — and someone hacks the Golden Lotus Mirror into twilight 2027! Someone in Alice’s own crew erased the security cameras and left three tiny clues behind. Unmask the hacker before the portal seals forever!',
+      backBlurb: 'Wonderland freezes like a paused video game — and someone hacks the Golden Lotus Mirror into twilight 2027! Someone in Alice’s own crew erased the security cameras and left three tiny clues behind. Unmask the hacker before the portal seals forever!',
       backTeaser: 'Five suspects. Deleted cameras. Can your class decode the truth?',
       ruleA: 'This is the <strong>Class 4A Sun Edition</strong>. Half of the clues are hidden in <strong>Class 4B</strong> and <strong>Grade 3</strong> — interview them in English to decode the 2027 Cipher!',
       ruleB: 'This is the <strong>Class 4B Moon Edition</strong>. Half of the clues are hidden in <strong>Class 4A</strong> and <strong>Grade 3</strong> — interview them in English to decode the 2027 Cipher!',
@@ -430,7 +430,7 @@ window.EAA_MYSTERY_BOOKS = {
           {
             num: 3, wide: false, fitW: true, bg: '#817f7b', img: 'assets/g4-ch1-p3.jpg',
             bubbles: [
-              { role: 'ruby', name: 'Judge Ruby', text: '“MY CROWN! It’s glitching like a ghost hologram!”', say: "My crown! It's glitching like a ghost hologram!", pitch: 1.06, tail: 'tail-dl', style: 'top: 4px; left: 5px; max-width: 49%;' },
+              { role: 'ruby', name: 'Judge Ruby', text: '“MY CROWN! It’s blinking like a ghost!”', say: "My crown! It's blinking like a ghost!", pitch: 1.06, tail: 'tail-dl', style: 'top: 4px; left: 5px; max-width: 49%;' },
               { role: 'maya', name: 'Maya Hare', text: '“LOOK! A dark shadow just slipped out the glass doors!”', say: 'Look! A dark shadow just slipped out the glass doors!', pitch: 1.14, tail: 'tail-dr', style: 'top: 4px; right: 5px; max-width: 47%;' }
             ]
           }
@@ -563,7 +563,7 @@ window.EAA_MYSTERY_BOOKS = {
           {
             num: 14, wide: false, fitW: true, bg: '#8e7a6b', img: 'assets/g4-ch3-p14.jpg',
             bubbles: [
-              { role: 'ruby', name: 'Judge Ruby', text: '“WHAT?! It’s a HUMAN thumbprint biometric scanner!”', say: "What?! It's a human thumbprint biometric scanner!", pitch: 1.07, tail: 'tail-dl', style: 'top: 4px; left: 5px; max-width: 48%;' },
+              { role: 'ruby', name: 'Judge Ruby', text: '“WHAT?! It needs a HUMAN thumbprint!”', say: 'What?! It needs a human thumbprint!', pitch: 1.07, tail: 'tail-dl', style: 'top: 4px; left: 5px; max-width: 48%;' },
               { role: 'chesh', name: 'Chesh Cat', text: '“Fuzzy cat beans, detective — zero thumbprints!”', say: 'Fuzzy cat beans, detective — zero thumbprints!', pitch: 1.02, tail: 'tail-dr', style: 'top: 4px; right: 5px; max-width: 48%;' }
             ]
           },
@@ -600,9 +600,9 @@ window.EAA_MYSTERY_BOOKS = {
           }
         ],
         clueA: {
-          html: '<strong>4A CLUE #3:</strong> Biometric lock = <strong>HUMAN thumbprint</strong> (<strong>Chesh cleared!</strong>)',
+          html: '<strong>4A CLUE #3:</strong> Vault lock = <strong>HUMAN thumbprint</strong> (<strong>Chesh cleared!</strong>)',
           ask: 'Ask Grade 3: “What golden bug unlocks your Sun Crystal?”',
-          say: 'Clue 3 for Class 4 A. The biometric lock needed a human thumbprint, clearing Chesh! Now ask Grade 3: What golden insect unlocks the Sun Crystal in your Egypt book?'
+          say: 'Clue 3 for Class 4 A. The vault lock needed a human thumbprint, clearing Chesh! Now ask Grade 3: What golden insect unlocks the Sun Crystal in your Egypt book?'
         },
         clueB: {
           html: '<strong>4B CLUE #3:</strong> An Egyptian <strong>Golden Scarab</strong> links 2027 to Grade 3!',
@@ -626,7 +626,7 @@ window.EAA_MYSTERY_BOOKS = {
             narrator: { text: 'Ten seconds left! Sparks crackled as the Lotus Mirror turned dark…', pitch: 0.95 },
             bubbles: [
               { role: 'ruby', name: 'Judge Ruby', text: '“FIVE… FOUR… ALICE, PLUG IT IN NOW!!”', say: 'Five... four... Alice, plug it in now!!', pitch: 1.07, tail: 'tail-dl', style: 'top: 41px; left: 8px; max-width: 38%;' },
-              { role: 'alice', name: 'Alice', text: '“Got it! Everybody brace for the shockwave!”', say: 'Got it! Everybody brace for the shockwave!', pitch: 1.12, tail: 'tail-dl', style: 'top: 6px; right: 8px; max-width: 42%;' }
+              { role: 'alice', name: 'Alice', text: '“Got it! Hold on tight, everyone!”', say: 'Got it! Hold on tight, everyone!', pitch: 1.12, tail: 'tail-dl', style: 'top: 6px; right: 8px; max-width: 42%;' }
             ]
           },
           {
@@ -651,7 +651,7 @@ window.EAA_MYSTERY_BOOKS = {
             num: 22, wide: false, fitW: true, bg: '#80807c', img: 'assets/g4-ch4-p22.jpg',
             bubbles: [
               { role: 'dash', name: 'Dash Rabbit', text: '“Whew! Ice-cold carrot juice for my nerves!”', say: 'Whew! Ice-cold carrot juice for my nerves!', pitch: 1.16, tail: 'tail-dl', style: 'top: 4px; left: 5px; max-width: 47%;' },
-              { role: 'bot', name: 'Boba Bot', text: '“BEEP-VICTORY! Portal stabilized at one hundred percent!”', say: 'Beep victory! Portal stabilized at one hundred percent!', pitch: 1.22, tail: 'tail-dl', style: 'top: 4px; right: 5px; max-width: 49%;' }
+              { role: 'bot', name: 'Boba Bot', text: '“BEEP-VICTORY! The portal is safe and open!”', say: 'Beep victory! The portal is safe and open!', pitch: 1.22, tail: 'tail-dl', style: 'top: 4px; right: 5px; max-width: 49%;' }
             ]
           },
           {

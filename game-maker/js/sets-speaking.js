@@ -131,86 +131,86 @@
 
   var G3_CHOICE = [
     /* Unit 1 — What Does It Do? */
-    spkChoice(1, '🗣️ Your toys are everywhere! What do you say?', 'My room is messy! Let’s tidy it!', 'The moon is full tonight!', 'I bartered two coins!', '🧸'),
-    spkChoice(1, '🗣️ You drop a wooden block in water. What do you say?', 'Look! Wood can float on water!', 'Heavy stones can fly!', 'Please arrest the painting!', '🪵'),
-    spkChoice(1, '🗣️ You build a smart new machine. What do you say?', 'I invented a helpful machine!', 'The volcano erupted yesterday!', 'There is a pineapple on Mars!', '💡'),
-    spkChoice(1, '🗣️ Your friend tests a paper bridge. What do you ask?', 'Is the bridge strong enough?', 'Who stole the gold disc?', 'How many goats are in space?', '🌉'),
-    spkChoice(1, '🗣️ You drop a heavy rock in a tub. What do you say?', 'The heavy stone sinks fast!', 'The rock floats like a cloud!', 'I am wearing ancient pajamas!', '🪨'),
-    spkChoice(1, '🗣️ Your invention fails the first time. What do you say?', 'Let’s try again and fix it!', 'I will hide under my coat!', 'Wake up, we are in Cairo!', '🔧'),
+    spkChoice(1, '🗣️ Your toys are everywhere! What do you say?', 'My room is messy! Let’s tidy it!', 'My room is clean and ready!', 'Let’s put more toys on the floor!', '🧸'),
+    spkChoice(1, '🗣️ You drop a wooden block in water. What do you say?', 'Look! Wood can float on water!', 'Look! Wood sinks to the bottom!', 'Wood is too heavy to stay up!', '🪵'),
+    spkChoice(1, '🗣️ You build a smart new machine. What do you say?', 'I invented a helpful machine!', 'I lost my notebook at home!', 'Let’s go to sleep right now!', '💡'),
+    spkChoice(1, '🗣️ Your friend tests a paper bridge. What do you ask?', 'Is the bridge strong enough?', 'Is the pencil sharp enough?', 'Can you open the window?', '🌉'),
+    spkChoice(1, '🗣️ You drop a heavy rock in a tub. What do you say?', 'The heavy stone sinks fast!', 'The heavy stone floats on top!', 'The water is very warm today!', '🪨'),
+    spkChoice(1, '🗣️ Your invention fails the first time. What do you say?', 'Let’s try again and fix it!', 'Let’s throw it in the bin!', 'Let’s eat lunch right now!', '🔧'),
 
     /* Unit 2 — Thank You! */
-    spkChoice(2, '🗣️ Your friend helps you carry books. What do you say?', 'Thank you! I am very thankful!', 'Stop her! Who is that girl?', 'Heavy stones sink in water!', '🙏'),
-    spkChoice(2, '🗣️ You look up at the harvest sky. What do you say?', 'Look at the big full moon!', 'Tap your credit card here!', 'The bridge is very flat!', '🌕'),
-    spkChoice(2, '🗣️ You see ONE pineapple on the table. What do you say?', 'There is a pineapple on the table!', 'There are a pineapple here!', 'It were five dollars!', '🍍'),
-    spkChoice(2, '🗣️ You want to play with friends in the yard. What do you ask?', 'Can we play outside together?', 'Did the volcano float?', 'Where is the chariot driver?', '🌳'),
-    spkChoice(2, '🗣️ You invite a friend to the Chuseok circle dance. What do you say?', 'Hold hands and walk in a circle!', 'Hide the painting under your coat!', 'Put the stone in a time capsule!', '🌕'),
-    spkChoice(2, '🗣️ You see three sweet rice cakes. What do you say?', 'There are three rice cakes!', 'There is three rice cakes!', 'They bartered a volcano!', '🍡'),
+    spkChoice(2, '🗣️ Your friend helps you carry books. What do you say?', 'Thank you! I am very thankful!', 'No, please drop those books!', 'I do not like reading today!', '🙏'),
+    spkChoice(2, '🗣️ You look up at the harvest sky. What do you say?', 'Look at the big full moon!', 'Look at the grey rainy cloud!', 'Close the curtains right now!', '🌕'),
+    spkChoice(2, '🗣️ You see ONE pineapple on the table. What do you say?', 'There is a pineapple on the table!', 'There are a pineapple on the table!', 'There is two pineapples here!', '🍍'),
+    spkChoice(2, '🗣️ You want to play with friends in the yard. What do you ask?', 'Can we play outside together?', 'Do you want to sit quietly inside?', 'Should we finish our homework first?', '🌳'),
+    spkChoice(2, '🗣️ You invite a friend to the Chuseok circle dance. What do you say?', 'Hold hands and walk in a circle!', 'Sit on the chair and stay still!', 'Walk straight to the school bus!', '🌕'),
+    spkChoice(2, '🗣️ You see three sweet rice cakes. What do you say?', 'There are three rice cakes!', 'There is three rice cakes!', 'There are one rice cake!', '🍡'),
 
     /* Unit 3 — How Much Is It? */
-    spkChoice(3, '🗣️ You want to know the price of a toy. What do you ask?', 'How much is this toy, please?', 'How old is the full moon?', 'Where did the bridge sink?', '🧾'),
-    spkChoice(3, '🗣️ Two farmers swap a goat for grain. What do you say?', 'They bartered a goat for grain!', 'They rowed a rescue ship!', 'They invented a gold disc!', '🐐'),
-    spkChoice(3, '🗣️ You explain why coins are different from bills. What do you say?', 'Coins are metal and bills are paper!', 'Coins are wood and float away!', 'Paper bills are heavy stones!', '🪙'),
-    spkChoice(3, '🗣️ You are the cashier at the shop. What do you say?', 'That is five dollars, please!', 'The volcano went BOOM!', 'Look at the ancient pharaoh!', '💳'),
-    spkChoice(3, '🗣️ You keep your allowance for a big bike. What do you say?', 'I am saving my money smartly!', 'I am tidying the full moon!', 'I am rowing to Cairo!', '🐷'),
-    spkChoice(3, '🗣️ Your friend asks how people pay today. What do you say?', 'We can pay with coins, bills, or a card!', 'We only trade dinosaurs today!', 'We put pineapples in the ground!', '💵'),
+    spkChoice(3, '🗣️ You want to know the price of a toy. What do you ask?', 'How much is this toy, please?', 'What colour is your schoolbag?', 'Where is the nearest bus stop?', '🧾'),
+    spkChoice(3, '🗣️ Two farmers swap a goat for grain. What do you say?', 'They bartered a goat for grain!', 'They paid with a credit card!', 'They put coins in a bank!', '🐐'),
+    spkChoice(3, '🗣️ You explain why coins are different from bills. What do you say?', 'Coins are metal and bills are paper!', 'Coins are paper and bills are wood!', 'Coins and bills are both plastic!', '🪙'),
+    spkChoice(3, '🗣️ You are the cashier at the shop. What do you say?', 'That is five dollars, please!', 'Where did you buy your shoes?', 'Please sit down at your desk!', '💳'),
+    spkChoice(3, '🗣️ You keep your allowance for a big bike. What do you say?', 'I am saving my money smartly!', 'I am spending all my coins now!', 'I forgot my wallet at school!', '🐷'),
+    spkChoice(3, '🗣️ Your friend asks how people pay today. What do you say?', 'We can pay with coins, bills, or a card!', 'We only trade shells and stones!', 'Everything in the shop is free!', '💵'),
 
     /* Unit 4 — What Happened? */
-    spkChoice(4, '🗣️ The museum guard sees an empty wall! What does he ask?', 'What happened? Who stole the painting?', 'How much is this pineapple?', 'Can we dance in a circle?', '🖼️'),
-    spkChoice(4, '🗣️ You tell a friend how the thief escaped. What do you say?', 'He hid the painting under his coat!', 'He floated across the bridge!', 'He bartered it for a goat!', '🧥'),
-    spkChoice(4, '🗣️ The police catch the art thief at last. What do you say?', 'The police found it and arrested him!', 'The cashier saved five dollars!', 'The wood floated in the tub!', '👮'),
-    spkChoice(4, '🗣️ You hear loud thunder from the mountain. What do you say?', 'Watch out! The volcano is erupting!', 'Look! There is a sweet rice cake!', 'Let’s tidy my messy room!', '🌋'),
-    spkChoice(4, '🗣️ You help your family escape the ash. What do you say?', 'Get in the boat and row fast!', 'Tap the credit card slowly!', 'Walk tall in the moon circle!', '⛵'),
-    spkChoice(4, '🗣️ You reach the big rescue ship at sunrise. What do you say?', 'Hurray! We are safe at last!', 'My room is still very messy!', 'Coins are made of metal!', '🚢'),
+    spkChoice(4, '🗣️ The museum guard sees an empty wall! What does he ask?', 'What happened? Who stole the painting?', 'How much is a museum ticket?', 'When does the art class start?', '🖼️'),
+    spkChoice(4, '🗣️ You tell a friend how the thief escaped. What do you say?', 'He hid the painting under his coat!', 'He hung the painting back up!', 'He gave the painting to the guard!', '🧥'),
+    spkChoice(4, '🗣️ The police catch the art thief at last. What do you say?', 'The police found it and arrested him!', 'The thief bought a new painting!', 'The museum closed for winter!', '👮'),
+    spkChoice(4, '🗣️ You hear loud thunder from the mountain. What do you say?', 'Watch out! The volcano is erupting!', 'Look! It is snowing on the beach!', 'Come and swim in the warm sea!', '🌋'),
+    spkChoice(4, '🗣️ You help your family escape the ash. What do you say?', 'Get in the boat and row fast!', 'Climb back up the dark mountain!', 'Wait on the beach until dark!', '⛵'),
+    spkChoice(4, '🗣️ You reach the big rescue ship at sunrise. What do you say?', 'Hurray! We are safe at last!', 'Oh no, we missed the bus!', 'Let’s go back to the island!', '🚢'),
 
     /* Unit 5 — Let's Go Back */
-    spkChoice(5, '🗣️ You tell your class what Jannah did yesterday. What do you say?', 'Yesterday, Jannah opened the Time Book!', 'Yesterday, Jannah opens a boat!', 'Tomorrow, Jannah was a cashier!', '📖'),
-    spkChoice(5, '🗣️ The old woman tries Jannah’s red glasses. What does she say?', 'Oh, thank you! Now I can see!', 'Watch out! The volcano is here!', 'That costs ten paper bills!', '👓'),
-    spkChoice(5, '🗣️ You see the king of ancient Egypt riding by. What do you say?', 'Look! The pharaoh rode in a chariot!', 'Look! The rabbit chased a camel!', 'Look! The bridge is made of coins!', '👑'),
-    spkChoice(5, '🗣️ You explain a time capsule to a friend. What do you say?', 'We save objects in a box for the future!', 'We steal paintings from a museum!', 'We trade goats for pineapples!', '📦'),
-    spkChoice(5, '🗣️ Your teacher asks about Voyager 1 and 2. What do you say?', 'The spacecraft went into space in 1977!', 'The spacecraft sank in a river!', 'The spacecraft bartered metal coins!', '🚀'),
-    spkChoice(5, '🗣️ You explain what the Golden Record does. What do you say?', 'It says hello in 55 languages from Earth!', 'It tidies Jannah’s messy room!', 'It makes the moon full every night!', '💿')
+    spkChoice(5, '🗣️ You tell your class what Jannah did yesterday. What do you say?', 'Yesterday, Jannah opened the Time Book!', 'Yesterday, Jannah opens a time book!', 'Tomorrow, Jannah was at school!', '📖'),
+    spkChoice(5, '🗣️ The old woman tries Jannah’s red glasses. What does she say?', 'Oh, thank you! Now I can see!', 'Oh no, I still cannot hear!', 'Please take your shoes back!', '👓'),
+    spkChoice(5, '🗣️ You see the king of ancient Egypt riding by. What do you say?', 'Look! The pharaoh rode in a chariot!', 'Look! The pharaoh drove a blue bus!', 'Look! The pharaoh sailed a spaceship!', '👑'),
+    spkChoice(5, '🗣️ You explain a time capsule to a friend. What do you say?', 'We save objects in a box for the future!', 'We eat snacks inside a quiet library!', 'We draw pictures on the whiteboard!', '📦'),
+    spkChoice(5, '🗣️ Your teacher asks about Voyager 1 and 2. What do you say?', 'The spacecraft went into space in 1977!', 'The spacecraft sailed across the river!', 'The spacecraft stayed in a museum!', '🚀'),
+    spkChoice(5, '🗣️ You explain what the Golden Record does. What do you say?', 'It says hello in 55 languages from Earth!', 'It tells the time in every classroom!', 'It plays loud drums at a concert!', '💿')
   ];
 
   var G4_CHOICE = [
     /* Unit 1 — I Love Reading! */
-    spkChoice(1, '🗣️ You tell a friend what Alice saw first. What do you say?', 'Alice chased the White Rabbit!', 'Alice drove an electric car!', 'Alice shook metal keys onstage!', '🐇'),
-    spkChoice(1, '🗣️ A hungry wolf walks near a rabbit. What do you say?', 'The rabbit freezes to stay safe!', 'The rabbit conducts an orchestra!', 'The rabbit shoots a three-pointer!', '🐰'),
-    spkChoice(1, '🗣️ You describe monarch butterflies in autumn. What do you say?', 'Monarch butterflies fly south to stay warm!', 'Monarch butterflies live on thin ice!', 'Monarch butterflies get stuck in traffic!', '🦋'),
-    spkChoice(1, '🗣️ Your teacher asks what “visualize” means. What do you say?', 'I make a picture of the story in my head!', 'I bang two coconut shells together!', 'I honk a loud horn in traffic!', '💭'),
-    spkChoice(1, '🗣️ Your friend asks why reading is good. What do you say?', 'Reading helps my brain grow stronger!', 'Reading makes old cars smoky!', 'Reading melts the Arctic ice!', '📖'),
-    spkChoice(1, '🗣️ You describe Alice falling into Wonderland. What do you say?', 'She fell down a very deep hole!', 'She performed on a train platform!', 'She ate high leaves like a giraffe!', '🕳️'),
+    spkChoice(1, '🗣️ You tell a friend what Alice saw first. What do you say?', 'Alice chased the White Rabbit!', 'Alice cooked dinner at home!', 'Alice boarded the morning train!', '🐇'),
+    spkChoice(1, '🗣️ A hungry wolf walks near a rabbit. What do you say?', 'The rabbit freezes to stay safe!', 'The rabbit waves loudly at the wolf!', 'The rabbit starts singing a song!', '🐰'),
+    spkChoice(1, '🗣️ You describe monarch butterflies in autumn. What do you say?', 'Monarch butterflies fly south to stay warm!', 'Monarch butterflies sleep under the ice!', 'Monarch butterflies walk across the desert!', '🦋'),
+    spkChoice(1, '🗣️ Your teacher asks what “visualize” means. What do you say?', 'I make a picture of the story in my head!', 'I close my book and stop reading!', 'I write the title in big letters!', '💭'),
+    spkChoice(1, '🗣️ Your friend asks why reading is good. What do you say?', 'Reading helps my brain grow stronger!', 'Reading makes me forget new words!', 'Reading is only for rainy Sundays!', '📖'),
+    spkChoice(1, '🗣️ You describe Alice falling into Wonderland. What do you say?', 'She fell down a very deep hole!', 'She climbed up a tall pine tree!', 'She waited on the bus platform!', '🕳️'),
 
     /* Unit 2 — What Lives Here? */
-    spkChoice(2, '🗣️ Your classmate asks where camels live. What do you say?', 'Camels live in hot, dry deserts!', 'Camels swim in icy Arctic oceans!', 'Camels work inside sound studios!', '🐪'),
-    spkChoice(2, '🗣️ You explain why giraffes have long necks. What do you say?', 'They reach high leaves on tall trees!', 'They hide under train platforms!', 'They carry thick drums onstage!', '🦒'),
-    spkChoice(2, '🗣️ You explain how polar animals survive winter. What do you say?', 'Thick fur keeps them warm in snow!', 'Plastic swords keep them quiet!', 'Traffic lights keep them calm!', '🐻'),
-    spkChoice(2, '🗣️ You describe a pine tree in the forest. What do you say?', 'Pine trees have sharp needles and cones!', 'Pine trees have wheels and horns!', 'Pine trees wear a red scarf!', '🌲'),
-    spkChoice(2, '🗣️ You find a hurt baby bird. What do you say?', 'Let’s take it to a kind vet!', 'Let’s make thunder with metal!', 'Let’s shoot a basketball now!', '🩺'),
-    spkChoice(2, '🗣️ The healed bird is strong again. What do you say?', 'Fly back home to the forest!', 'Wait on the subway platform!', 'Freeze like a rabbit in a hole!', '🦉'),
+    spkChoice(2, '🗣️ Your classmate asks where camels live. What do you say?', 'Camels live in hot, dry deserts!', 'Camels live on icy Arctic seas!', 'Camels live inside deep oceans!', '🐪'),
+    spkChoice(2, '🗣️ You explain why giraffes have long necks. What do you say?', 'They reach high leaves on tall trees!', 'They hide under rocks in winter!', 'They swim fast across wide rivers!', '🦒'),
+    spkChoice(2, '🗣️ You explain how polar animals survive winter. What do you say?', 'Thick fur keeps them warm in snow!', 'Short ears keep them cool in summer!', 'Long wings help them fly south!', '🐻'),
+    spkChoice(2, '🗣️ You describe a pine tree in the forest. What do you say?', 'Pine trees have sharp needles and cones!', 'Pine trees lose every leaf in autumn!', 'Pine trees grow only in dry deserts!', '🌲'),
+    spkChoice(2, '🗣️ You find a hurt baby bird. What do you say?', 'Let’s take it to a kind vet!', 'Let’s leave it outside in the rain!', 'Let’s chase it across the yard!', '🩺'),
+    spkChoice(2, '🗣️ The healed bird is strong again. What do you say?', 'Fly back home to the forest!', 'Stay inside the cage forever!', 'Walk slowly down the street!', '🦉'),
 
     /* Unit 3 — It Keeps Changing! */
-    spkChoice(3, '🗣️ You warn a friend walking on Arctic sea ice. What do you say?', 'Be careful! The ice is getting thin!', 'Be careful! The lettuce is crunchy!', 'Be careful! The rabbit is late!', '🧊'),
-    spkChoice(3, '🗣️ You compare a grown polar bear to its cub. What do you say?', 'He is twice as big as before!', 'He has to record two voices!', 'He is stuck in city traffic!', '🐻‍❄️'),
-    spkChoice(3, '🗣️ You describe what polar bears can do in water. What do you say?', 'Polar bears are strong swimmers!', 'Polar bears are famous composers!', 'Polar bears live in dry deserts!', '🌊'),
-    spkChoice(3, '🗣️ You explain the problem with old gas cars. What do you say?', 'Old cars are noisy and make dirty smoke!', 'Old cars grow sharp pine needles!', 'Old cars hum with the audience!', '💨'),
-    spkChoice(3, '🗣️ You recommend an electric car. What do you say?', 'Electric cars are quiet and clean!', 'Electric cars eat high tree leaves!', 'Electric cars bang coconut shells!', '🔋'),
-    spkChoice(3, '🗣️ You tell your class how you help the planet. What do you say?', 'I ride my bike to keep the air clean!', 'I throw flowers at the traffic!', 'I chase white rabbits in the desert!', '🚲'),
+    spkChoice(3, '🗣️ You warn a friend walking on Arctic sea ice. What do you say?', 'Be careful! The ice is getting thin!', 'Jump up and down on the water!', 'Wear your summer shorts outside!', '🧊'),
+    spkChoice(3, '🗣️ You compare a grown polar bear to its cub. What do you say?', 'He is twice as big as before!', 'He is much smaller than his cub!', 'He is as tiny as a baby bird!', '🐻‍❄️'),
+    spkChoice(3, '🗣️ You describe what polar bears can do in water. What do you say?', 'Polar bears are strong swimmers!', 'Polar bears cannot go near water!', 'Polar bears only live in forests!', '🌊'),
+    spkChoice(3, '🗣️ You explain the problem with old gas cars. What do you say?', 'Old cars are noisy and make dirty smoke!', 'Old cars are quiet and super clean!', 'Old cars run only on solar light!', '💨'),
+    spkChoice(3, '🗣️ You recommend an electric car. What do you say?', 'Electric cars are quiet and clean!', 'Electric cars make thick black smoke!', 'Electric cars need lots of gas!', '🔋'),
+    spkChoice(3, '🗣️ You tell your class how you help the planet. What do you say?', 'I ride my bike to keep the air clean!', 'I leave all the lights on at night!', 'I throw plastic bottles in the park!', '🚲'),
 
     /* Unit 4 — We Can Do It! */
-    spkChoice(4, '🗣️ Your bus stops on a crowded road. What do you say?', 'Oh no! We are stuck in traffic!', 'Oh no! The sea ice is melting!', 'Oh no! The camel ate my scarf!', '🚗'),
-    spkChoice(4, '🗣️ Your teammate feels nervous before the play. What do you say?', 'Take a deep breath and stay calm!', 'Bang a book to sound like a punch!', 'Swim across the freezing ocean!', '😌'),
-    spkChoice(4, '🗣️ You think of a smart way to solve a problem. What do you say?', 'Wait! I have a great idea!', 'Wait! Giraffes have long necks!', 'Wait! Rabbits freeze in holes!', '💡'),
-    spkChoice(4, '🗣️ The audience is waiting on the platform. What do you say?', 'Let’s perform our show right here!', 'Let’s drive a smoky old car!', 'Let’s dig up a pine cone!', '🎭'),
-    spkChoice(4, '🗣️ Your teammate scores a winning basket. What do you say?', 'Amazing shot! Great teamwork!', 'The desert is very hot today!', 'Beethoven took ten years!', '🏀'),
-    spkChoice(4, '🗣️ Your team wins by working together. What do you say?', 'We can do it when we work as a team!', 'Alice fell down a deep hole!', 'Old chairs make a loud squeak!', '🤝'),
+    spkChoice(4, '🗣️ Your bus stops on a crowded road. What do you say?', 'Oh no! We are stuck in traffic!', 'Great! The road is completely empty!', 'Look! We arrived an hour early!', '🚗'),
+    spkChoice(4, '🗣️ Your teammate feels nervous before the play. What do you say?', 'Take a deep breath and stay calm!', 'Panic and run off the stage now!', 'Forget your lines and sit down!', '😌'),
+    spkChoice(4, '🗣️ You think of a smart way to solve a problem. What do you say?', 'Wait! I have a great idea!', 'Oh no, nothing can help us!', 'Let’s give up and go home!', '💡'),
+    spkChoice(4, '🗣️ The audience is waiting on the platform. What do you say?', 'Let’s perform our show right here!', 'Let’s cancel the play right now!', 'Let’s hide behind the train!', '🎭'),
+    spkChoice(4, '🗣️ Your teammate scores a winning basket. What do you say?', 'Amazing shot! Great teamwork!', 'Too bad! Better luck next year!', 'Why did you pass the ball?', '🏀'),
+    spkChoice(4, '🗣️ Your team wins by working together. What do you say?', 'We can do it when we work as a team!', 'I won the match all by myself!', 'Nobody helped me on the court!', '🤝'),
 
     /* Unit 5 — Make Some Noise */
-    spkChoice(5, '🗣️ The red recording light turns on in the studio. What do you say?', 'Shh! We have to be quiet now!', 'Hurry! Ride your bicycle faster!', 'Look! The camel has a big hump!', '🎬'),
-    spkChoice(5, '🗣️ You explain how Foley artists make horse sounds. What do you say?', 'They bang two coconut shells together!', 'They freeze like a little rabbit!', 'They stretch their necks for leaves!', '🥥'),
-    spkChoice(5, '🗣️ Your friend asks how to make a knight marching sound. What do you say?', 'Shake metal keys to sound like armor!', 'Ride an electric car on the ice!', 'Shoot a three-pointer in the gym!', '🛡️'),
-    spkChoice(5, '🗣️ You describe Beethoven conducting with a simile. What do you say?', 'He lifts his arms high like an eagle!', 'He is stuck in heavy bus traffic!', 'He lives in a hot, dry desert!', '🦅'),
-    spkChoice(5, '🗣️ Why did a singer gently turn Beethoven around?', 'Because he was deaf and couldn’t hear the cheers!', 'Because he forgot his bicycle helmet!', 'Because he chased the White Rabbit!', '🎼'),
-    spkChoice(5, '🗣️ You describe the end of Beethoven’s 9th Symphony. What do you say?', 'The audience stood up, clapped, and threw flowers!', 'The polar bear swam across the ice!', 'The vet helped a baby bird fly!', '👏')
+    spkChoice(5, '🗣️ The red recording light turns on in the studio. What do you say?', 'Shh! We have to be quiet now!', 'Shout as loudly as you can now!', 'Bang the door while we record!', '🎬'),
+    spkChoice(5, '🗣️ You explain how Foley artists make horse sounds. What do you say?', 'They bang two coconut shells together!', 'They blow into a plastic bottle!', 'They ring a small school bell!', '🥥'),
+    spkChoice(5, '🗣️ Your friend asks how to make a knight marching sound. What do you say?', 'Shake metal keys to sound like armor!', 'Tap a soft pillow on the table!', 'Whisper softly into the mic!', '🛡️'),
+    spkChoice(5, '🗣️ You describe Beethoven conducting with a simile. What do you say?', 'He lifts his arms high like an eagle!', 'He sits quietly in the back row!', 'He hides his hands in his coat!', '🦅'),
+    spkChoice(5, '🗣️ Why did a singer gently turn Beethoven around?', 'Because he was deaf and couldn’t hear the cheers!', 'Because he wanted to leave the stage early!', 'Because he forgot where the piano was!', '🎼'),
+    spkChoice(5, '🗣️ You describe the end of Beethoven’s 9th Symphony. What do you say?', 'The audience stood up, clapped, and threw flowers!', 'Everyone fell asleep during the song!', 'The orchestra packed up and walked out!', '👏')
   ];
 
   GM.sets = GM.sets || [];

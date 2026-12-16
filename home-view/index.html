@@ -2,13 +2,219 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Adventure Island · English Adventure Academy</title>
-  <meta http-equiv="refresh" content="0; url=../index.html#home">
-  <style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:linear-gradient(180deg,#78c4ff 0%,#c8eaff 55%,#fff8ec 100%);color:#2b1d40}a{color:#2d76d4;font-weight:800}</style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Adventure Academy · Home Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-sky-top: #78c4ff;
+      --bg-sky-mid: #c8eaff;
+      --bg-cream: #fff8ec;
+      --parchment: #FAF6EE;
+      --card: #FFFFFF;
+      --ink: #3B2A1A;
+      --muted: #5C4A38;
+      --gold: #C99A3B;
+      --sun: #F4B860;
+      --teal: #1F8A8A;
+      --teal-deep: #0F5257;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-sky-mid) 50%, var(--bg-cream) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px 36px;
+    }
+    .hub-shell {
+      width: min(980px, 100%);
+      background: var(--parchment);
+      border: 3px solid var(--gold);
+      border-radius: 28px;
+      padding: 28px 24px 26px;
+      box-shadow: 0 22px 50px -14px rgba(59, 42, 26, 0.25);
+    }
+    .hub-head {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .hub-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: #FFF5DB;
+      border: 1.5px solid var(--gold);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #6B4416;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+    .hub-sub {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 780px) {
+      .hub-grid { grid-template-columns: 1fr; }
+    }
+    .hub-card {
+      background: var(--card);
+      border: 2.5px solid #E4D6BA;
+      border-bottom: 6px solid var(--gold);
+      border-radius: 22px;
+      padding: 22px 18px;
+      text-decoration: none;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.16s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.16s ease;
+    }
+    .hub-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--teal);
+    }
+    .hub-card:active {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+    .hub-card:focus-visible, .teacher-link:focus-visible {
+      outline: 3px solid var(--teal);
+      outline-offset: 3px;
+    }
+    .hub-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      background: #FFF5DB;
+      border: 2px solid var(--gold);
+    }
+    .hub-card.g3 .hub-icon { background: #FFF2D8; border-color: #C99A3B; }
+    .hub-card.g4 .hub-icon { background: #E3F6F5; border-color: #1F8A8A; }
+    .hub-card.pass .hub-icon { background: #FDE9EF; border-color: #D46A8E; }
+    .hub-card h2 {
+      margin: 2px 0 0;
+      font-size: 1.28rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .hub-card p {
+      margin: 0;
+      font-size: 0.94rem;
+      line-height: 1.45;
+      color: var(--muted);
+      font-weight: 700;
+      flex: 1;
+    }
+    .hub-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 6px;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: 0.98rem;
+      color: #FFFFFF;
+      background: var(--teal);
+      border-bottom: 4px solid var(--teal-deep);
+    }
+    .hub-card.g3 .hub-cta { background: #C9821E; border-bottom-color: #8A530B; }
+    .hub-card.pass .hub-cta { background: #B8336A; border-bottom-color: #7D1B45; }
+    .hub-foot {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1.5px solid #E4D6BA;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .teacher-link {
+      color: var(--teal-deep);
+      font-weight: 800;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #E4D6BA;
+      background: #FFFFFF;
+    }
+    .teacher-link:hover {
+      border-color: var(--teal);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hub-card { transition: none; }
+    }
+  </style>
 </head>
 <body>
-  <p>Opening 3D Adventure Island… <a href="../index.html#home">Open now</a></p>
-  <script>location.replace('../index.html#home');</script>
+  <main class="hub-shell">
+    <header class="hub-head">
+      <div class="hub-pill">🏮 English Adventure Academy · Home Study</div>
+      <h1>Where Are You Exploring Today?</h1>
+      <p class="hub-sub">Pick your island or open your English Passport to practice at home.</p>
+    </header>
+
+    <section class="hub-grid" aria-label="Student Destinations">
+      <a class="hub-card g3" href="../island/lantern.html?grade=3">
+        <div class="hub-icon" aria-hidden="true">🏺</div>
+        <h2>Grade 3 · Lantern Island</h2>
+        <p>Explore Ancient Egypt, practice Unit 1–5 words, listen to voices, and light the Great Lantern.</p>
+        <span class="hub-cta">Open Grade 3 Island →</span>
+      </a>
+
+      <a class="hub-card g4" href="../island/lantern.html?grade=4">
+        <div class="hub-icon" aria-hidden="true">🌲</div>
+        <h2>Grade 4 · Lantern Island</h2>
+        <p>Step into Wonderland &amp; Sound Studio quests, practice reading and speaking, and earn stars.</p>
+        <span class="hub-cta">Open Grade 4 Island →</span>
+      </a>
+
+      <a class="hub-card pass" href="../passport/index.html">
+        <div class="hub-icon" aria-hidden="true">🛂</div>
+        <h2>My Passport</h2>
+        <p>View your Adventure Passport booklet, check your class gallery, and review your learning journey.</p>
+        <span class="hub-cta">Open My Passport →</span>
+      </a>
+    </section>
+
+    <footer class="hub-foot">
+      <span>Grades 3 &amp; 4 · CEFR A1 Practice Hub</span>
+      <a class="teacher-link" href="../index.html#today">Teacher Sign-In →</a>
+    </footer>
+  </main>
 </body>
 </html>

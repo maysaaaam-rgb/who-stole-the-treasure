@@ -678,7 +678,7 @@ const GAMES_REGISTRY = [
   },
   {
     "id": "money-l1-g3",
-    "title": "💰 How Much Is It?: Unit 3 Lesson 1 (Grade 4)",
+    "title": "💰 How Much Is It?: Unit 3 Lesson 1 (Grade 3)",
     "description": "A 35-minute teacher-led smartboard lesson for Unit 3, not a quiz. Pupils look at two money jars, walk to BUY or GO, act out the two farmers who cannot agree on a price, run the Class Shop with \"How much is it? It’s … dollars.\", make jar labels, and play the team game Super Shopper (stay under your budget). Book pages 40-41.",
     "type": "lesson",
     "category": "Literature & Stories",
@@ -687,11 +687,9 @@ const GAMES_REGISTRY = [
     "cefrLevel": "A1",
     "age": "Ages 8–9",
     "ageGroup": "8-9",
-    "grade": "Grade 4",
+    "grade": "Grade 3",
     "grades": [
-      "Grade 4",
-      "Class 3A",
-      "Class 3B"
+      "Grade 3"
     ],
     "duration": 35,
     "durationText": "35 min",
@@ -705,9 +703,11 @@ const GAMES_REGISTRY = [
     ],
     "topic": "Unit 3: How Much Is It? (money)",
     "topics": [
-      "Unit 2: Thank You (Grade 4)"
+      "Unit 3: How Much Is It? (Grade 3)",
+      "Money & Saving",
+      "Prices & Shopping"
     ],
-    "languageFocus": "I am thankful for my…; There is / There are; weave, cloth, contest, feast, harvest, ancestors",
+    "languageFocus": "How much is it? It’s … dollars. / You can buy … / You can go … / That’s expensive!",
     "activityMode": "Whole class, one smartboard + mini whiteboards",
     "interactionType": "Teacher-led smartboard lesson",
     "difficulty": "Teach and practise",
@@ -735,7 +735,7 @@ const GAMES_REGISTRY = [
     "supportsAssignment": true,
     "supportsProgress": true,
     "featured": true,
-    "categoryGroup": "Unit 3 Lessons (Grade 4)",
+    "categoryGroup": "Unit 3 Lessons (Grade 3)",
     "vocabulary": {
       "core": [
         "money",
@@ -782,7 +782,7 @@ const GAMES_REGISTRY = [
   },
   {
     "id": "changing-l1-g4",
-    "title": "🧊 It Keeps Changing: Unit 3 Lesson 1 (Grade 3)",
+    "title": "🧊 It Keeps Changing: Unit 3 Lesson 1 (Grade 4)",
     "description": "A 35-minute teacher-led smartboard lesson for Unit 3, not a quiz. The pink river (See, Think, Wonder), good and bad changes in nature, comparing the Arctic with our town, a visit to the Arctic where the ice bar melts, and the team game Arctic Memory (match a picture to its word). Book pages 40-41.",
     "type": "lesson",
     "category": "Phonics & Language Quests",
@@ -791,9 +791,9 @@ const GAMES_REGISTRY = [
     "cefrLevel": "A1+",
     "age": "Ages 9–10",
     "ageGroup": "9-10",
-    "grade": "Grade 3",
+    "grade": "Grade 4",
     "grades": [
-      "Grade 3"
+      "Grade 4"
     ],
     "duration": 35,
     "durationText": "35 min",
@@ -807,9 +807,11 @@ const GAMES_REGISTRY = [
     ],
     "topic": "Unit 3: It Keeps Changing (climate change)",
     "topics": [
-      "Unit 2: What Lives Here? (Grade 3)"
+      "Unit 3: It Keeps Changing (Grade 4)",
+      "Climate Change",
+      "Arctic Habitat"
     ],
-    "languageFocus": "so they can…; instead of…; headings; author’s purpose",
+    "languageFocus": "I see / I think / I wonder; In the Arctic there is …, but where I live there is …; Good and bad changes with because",
     "activityMode": "Whole class, one smartboard + mini whiteboards",
     "interactionType": "Teacher-led lesson with movement, pair talk and team points",
     "difficulty": "Teach and practise",
@@ -838,7 +840,7 @@ const GAMES_REGISTRY = [
     "supportsAssignment": true,
     "supportsProgress": true,
     "featured": true,
-    "categoryGroup": "Unit 3 Lessons (Grade 3)",
+    "categoryGroup": "Unit 3 Lessons (Grade 4)",
     "vocabulary": {
       "core": [
         "change",
@@ -4354,8 +4356,8 @@ const GAMES_REGISTRY = [
   },
   {
     "id": "gamemaker-g3",
-    "title": "🎮 Game Maker · 28 Smartboard Games (Grade 3)",
-    "subtitle": "3D Adventure Park, EasyPeasy Shows & Unit 1–5 Packs",
+    "title": "🎮 Game Maker · Smartboard Arcade (Grade 3)",
+    "subtitle": "Unit 1–5 Question Packs · Interactive Team Game Modes",
     "type": "game",
     "track": "English",
     "unit": 5,
@@ -4369,7 +4371,7 @@ const GAMES_REGISTRY = [
     "duration": "15-30 min",
     "PlayableURL": "game-maker/index.html?grade=3",
     "route": "game-maker/index.html?class=class-3a&set=g3-u5-mega",
-    "description": "Pick any unit and play 9 smartboard team game modes (Board, Bamboozle, Jeopardy, Wheel, Millionaire, Word Guess, Memory, Odd One Out, Bingo).",
+    "description": "Pick any Unit 1–5 question pack and play smartboard team game modes (Tower, Baseball, Jigsaw) with live team scoring and audio.",
     "grammarTarget": "Units 1–3 Vocabulary & Grammar Review",
     "clilTopic": "Classroom Team Game Show",
     "tags": [
@@ -4388,8 +4390,8 @@ const GAMES_REGISTRY = [
   },
   {
     "id": "gamemaker-g4",
-    "title": "🎮 Game Maker · 28 Smartboard Games (Grade 4)",
-    "subtitle": "3D Adventure Park, EasyPeasy Shows & Unit 1–5 Packs",
+    "title": "🎮 Game Maker · Smartboard Arcade (Grade 4)",
+    "subtitle": "Unit 1–5 Question Packs · Interactive Team Game Modes",
     "type": "game",
     "track": "English",
     "unit": 5,
@@ -4403,7 +4405,7 @@ const GAMES_REGISTRY = [
     "duration": "15-30 min",
     "PlayableURL": "game-maker/index.html?grade=4",
     "route": "game-maker/index.html?class=class-4a&set=g4-u5-mega",
-    "description": "Pick any unit and play 9 smartboard team game modes (Board, Bamboozle, Jeopardy, Wheel, Millionaire, Word Guess, Memory, Odd One Out, Bingo).",
+    "description": "Pick any Unit 1–5 question pack and play smartboard team game modes (Tower, Baseball, Jigsaw) with live team scoring and audio.",
     "grammarTarget": "Units 1–3 Vocabulary & Grammar Review",
     "clilTopic": "Classroom Team Game Show",
     "tags": [
@@ -4966,8 +4968,7 @@ const GAMES_REGISTRY = [
     "teacherGuide": true,
     "supportsAssignment": true,
     "supportsProgress": true,
-    "featured": true,
-    "thumbnailSvg": "\n      <svg viewBox=\"0 0 200 140\" width=\"100%\" height=\"100%\" xmlns=\"http://www.w3.org/2000/svg\">\n        <defs>\n          <linearGradient id=\"simonCardBg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n            <stop offset=\"0%\" stop-color=\"#064e3b\"/>\n            <stop offset=\"100%\" stop-color=\"#022c22\"/>\n          </linearGradient>\n        </defs>\n        <rect width=\"200\" height=\"140\" fill=\"url(#simonCardBg)\"/>\n        <rect x=\"20\" y=\"20\" width=\"160\" height=\"100\" rx=\"14\" fill=\"#042f2e\" stroke=\"#10b981\" stroke-width=\"2.5\"/>\n        <circle cx=\"100\" cy=\"55\" r=\"22\" fill=\"#10b981\" opacity=\"0.25\"/>\n        <text x=\"100\" y=\"62\" font-size=\"28\" text-anchor=\"middle\">🗣️</text>\n        <rect x=\"35\" y=\"86\" width=\"130\" height=\"22\" rx=\"11\" fill=\"#059669\"/>\n        <text x=\"100\" y=\"101\" font-family=\"sans-serif\" font-weight=\"900\" font-size=\"11\" fill=\"#ffffff\" text-anchor=\"middle\" letter-spacing=\"0.5\">SIMON SAYS 🏆</text>\n      </svg>",
+    "featured": false,
     "categoryGroup": "Review Games",
     "vocabulary": {
       "core": [
@@ -5072,8 +5073,7 @@ const GAMES_REGISTRY = [
     "teacherGuide": true,
     "supportsAssignment": true,
     "supportsProgress": true,
-    "featured": true,
-    "thumbnailSvg": "\n      <svg viewBox=\"0 0 200 140\" width=\"100%\" height=\"100%\" xmlns=\"http://www.w3.org/2000/svg\">\n        <defs>\n          <linearGradient id=\"simonCardBg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n            <stop offset=\"0%\" stop-color=\"#064e3b\"/>\n            <stop offset=\"100%\" stop-color=\"#022c22\"/>\n          </linearGradient>\n        </defs>\n        <rect width=\"200\" height=\"140\" fill=\"url(#simonCardBg)\"/>\n        <rect x=\"20\" y=\"20\" width=\"160\" height=\"100\" rx=\"14\" fill=\"#042f2e\" stroke=\"#10b981\" stroke-width=\"2.5\"/>\n        <circle cx=\"100\" cy=\"55\" r=\"22\" fill=\"#10b981\" opacity=\"0.25\"/>\n        <text x=\"100\" y=\"62\" font-size=\"28\" text-anchor=\"middle\">🗣️</text>\n        <rect x=\"35\" y=\"86\" width=\"130\" height=\"22\" rx=\"11\" fill=\"#059669\"/>\n        <text x=\"100\" y=\"101\" font-family=\"sans-serif\" font-weight=\"900\" font-size=\"11\" fill=\"#ffffff\" text-anchor=\"middle\" letter-spacing=\"0.5\">SIMON SAYS 🏆</text>\n      </svg>",
+    "featured": false,
     "categoryGroup": "Review Games",
     "vocabulary": {
       "core": [
@@ -5178,8 +5178,7 @@ const GAMES_REGISTRY = [
     "teacherGuide": true,
     "supportsAssignment": true,
     "supportsProgress": true,
-    "featured": true,
-    "thumbnailSvg": "\n      <svg viewBox=\"0 0 200 140\" width=\"100%\" height=\"100%\" xmlns=\"http://www.w3.org/2000/svg\">\n        <defs>\n          <linearGradient id=\"simonCardBg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n            <stop offset=\"0%\" stop-color=\"#064e3b\"/>\n            <stop offset=\"100%\" stop-color=\"#022c22\"/>\n          </linearGradient>\n        </defs>\n        <rect width=\"200\" height=\"140\" fill=\"url(#simonCardBg)\"/>\n        <rect x=\"20\" y=\"20\" width=\"160\" height=\"100\" rx=\"14\" fill=\"#042f2e\" stroke=\"#10b981\" stroke-width=\"2.5\"/>\n        <circle cx=\"100\" cy=\"55\" r=\"22\" fill=\"#10b981\" opacity=\"0.25\"/>\n        <text x=\"100\" y=\"62\" font-size=\"28\" text-anchor=\"middle\">🗣️</text>\n        <rect x=\"35\" y=\"86\" width=\"130\" height=\"22\" rx=\"11\" fill=\"#059669\"/>\n        <text x=\"100\" y=\"101\" font-family=\"sans-serif\" font-weight=\"900\" font-size=\"11\" fill=\"#ffffff\" text-anchor=\"middle\" letter-spacing=\"0.5\">SIMON SAYS 🏆</text>\n      </svg>",
+    "featured": false,
     "categoryGroup": "Review Games",
     "vocabulary": {
       "core": [
@@ -5283,8 +5282,7 @@ const GAMES_REGISTRY = [
     "teacherGuide": true,
     "supportsAssignment": true,
     "supportsProgress": true,
-    "featured": true,
-    "thumbnailSvg": "\n      <svg viewBox=\"0 0 200 140\" width=\"100%\" height=\"100%\" xmlns=\"http://www.w3.org/2000/svg\">\n        <defs>\n          <linearGradient id=\"simonCardBg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n            <stop offset=\"0%\" stop-color=\"#064e3b\"/>\n            <stop offset=\"100%\" stop-color=\"#022c22\"/>\n          </linearGradient>\n        </defs>\n        <rect width=\"200\" height=\"140\" fill=\"url(#simonCardBg)\"/>\n        <rect x=\"20\" y=\"20\" width=\"160\" height=\"100\" rx=\"14\" fill=\"#042f2e\" stroke=\"#10b981\" stroke-width=\"2.5\"/>\n        <circle cx=\"100\" cy=\"55\" r=\"22\" fill=\"#10b981\" opacity=\"0.25\"/>\n        <text x=\"100\" y=\"62\" font-size=\"28\" text-anchor=\"middle\">🗣️</text>\n        <rect x=\"35\" y=\"86\" width=\"130\" height=\"22\" rx=\"11\" fill=\"#059669\"/>\n        <text x=\"100\" y=\"101\" font-family=\"sans-serif\" font-weight=\"900\" font-size=\"11\" fill=\"#ffffff\" text-anchor=\"middle\" letter-spacing=\"0.5\">SIMON SAYS 🏆</text>\n      </svg>",
+    "featured": false,
     "categoryGroup": "Review Games",
     "vocabulary": {
       "core": [
@@ -5799,120 +5797,6 @@ const GAMES_REGISTRY = [
     "sectionOrder": 68
   },
   {
-    "id": "alley-fling-u3",
-    "title": "🐱🐶 Alley Fling: Cats vs Dogs (Unit 3, Grades 3 and 4)",
-    "description": "A whole-class aim-and-throw game on the smartboard. Teams earn each throw by answering Unit 3 English questions (listening, words, sentence builder, spelling, speaking, grammar, reading). Then a pupil pulls back and lets go like a slingshot. Choose rock, fish, yarn, bone or ball, and watch the wind. Team Battle, Friendly Co-op against the Bin Boss, Quick Quiz and Practice, with a skill report and words to practise at the end.",
-    "type": "game",
-    "category": "Phonics & Language Quests",
-    "categoryLabel": "🎲 Team Quiz Games",
-    "level": "A1",
-    "cefrLevel": "A1",
-    "age": "Ages 8–9",
-    "ageGroup": "8-9",
-    "grade": "Grade 4",
-    "grades": [
-      "Grade 4",
-      "Grade 3"
-    ],
-    "duration": 25,
-    "durationText": "15–25 min",
-    "estimatedMinutes": 25,
-    "xp": 30,
-    "skills": [
-      "Listening",
-      "Vocabulary",
-      "Sentence building",
-      "Spelling",
-      "Speaking",
-      "Grammar",
-      "Reading"
-    ],
-    "topic": "Unit 3 review (Grade 4: How Much Is It?; Grade 3: It Keeps Changing)",
-    "topics": [
-      "Unit 3 review (money; the Arctic poem and Clean Cars)"
-    ],
-    "languageFocus": "Unit 3 vocabulary, sentences and grammar",
-    "activityMode": "Two teams, whole class",
-    "interactionType": "Team quiz game on the smartboard",
-    "difficulty": "Mixed (review)",
-    "tags": [
-      "game",
-      "teams",
-      "smartboard",
-      "review",
-      "speaking",
-      "spelling",
-      "Game",
-      "Unit 3"
-    ],
-    "learningObjectives": [
-      "Recall Unit 3 words and sentence patterns",
-      "Practise all skills: listening, speaking, reading and writing",
-      "Cooperate in teams and take turns"
-    ],
-    "teacherInstructions": "Open on the smartboard. Choose the grade, mode and arena. The class is split into Cats and Dogs. You can tap a name to move a pupil, press the cross if someone is absent, or press \"I pick the teams\". Each turn a pupil answers a question; for Speak It, you tap Good English or Try Again. Then the pupil touches the scene, pulls back and lets go to throw. Wrong answers only mean a second try. At the end, review the skill report and the words to practise.",
-    "studentInstructions": "Answer the question, then pull back and let go to throw!",
-    "route": "unit2-throw/index.html?unit=3",
-    "worksheet": null,
-    "worksheetRoute": null,
-    "teacherGuide": true,
-    "supportsAssignment": true,
-    "supportsProgress": true,
-    "featured": false,
-    "thumbnailSvg": "\n      <svg viewBox=\"0 0 200 140\" width=\"100%\" height=\"100%\" xmlns=\"http://www.w3.org/2000/svg\">\n        <defs>\n          <linearGradient id=\"simonCardBg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n            <stop offset=\"0%\" stop-color=\"#064e3b\"/>\n            <stop offset=\"100%\" stop-color=\"#022c22\"/>\n          </linearGradient>\n        </defs>\n        <rect width=\"200\" height=\"140\" fill=\"url(#simonCardBg)\"/>\n        <rect x=\"20\" y=\"20\" width=\"160\" height=\"100\" rx=\"14\" fill=\"#042f2e\" stroke=\"#10b981\" stroke-width=\"2.5\"/>\n        <circle cx=\"100\" cy=\"55\" r=\"22\" fill=\"#10b981\" opacity=\"0.25\"/>\n        <text x=\"100\" y=\"62\" font-size=\"28\" text-anchor=\"middle\">🗣️</text>\n        <rect x=\"35\" y=\"86\" width=\"130\" height=\"22\" rx=\"11\" fill=\"#059669\"/>\n        <text x=\"100\" y=\"101\" font-family=\"sans-serif\" font-weight=\"900\" font-size=\"11\" fill=\"#ffffff\" text-anchor=\"middle\" letter-spacing=\"0.5\">SIMON SAYS 🏆</text>\n      </svg>",
-    "categoryGroup": "Review Games",
-    "vocabulary": {
-      "core": [
-        "bartered",
-        "coin",
-        "bill",
-        "credit card",
-        "gasoline",
-        "energy",
-        "electricity",
-        "solar"
-      ],
-      "supporting": [
-        "metal",
-        "plastic",
-        "cashier",
-        "store",
-        "oil",
-        "biofuel",
-        "wheels",
-        "climate"
-      ],
-      "phonics": [
-        "ar (park, card, car, hard, farm)",
-        "-ng (sing, long, spring, young, fishing, morning)"
-      ]
-    },
-    "grammar": {
-      "focusPattern": "Past simple; easier than; because / but; was / is melting",
-      "formula": "Paige put the money in her pocket. Coins are easier to carry than goats.",
-      "formulas": [
-        "Past simple: Paige walked through the park. She saw a bill.",
-        "easier than: Paper money is easier to carry than coins.",
-        "but: They are clean, but they are expensive.",
-        "because: I like the solar car because it is quiet."
-      ]
-    },
-    "clilDomain": "Unit 3 (money; climate change and clean cars)",
-    "clilTheme": "Unit 3 (money; climate change and clean cars)",
-    "status": "archived",
-    "trackId": "track-3",
-    "trackTitle": "🗣️ Language Mechanics & Communication Quests",
-    "thumbnailIcon": "🕹️",
-    "formula": "Paige put the money in her pocket. Coins are easier to carry than goats.",
-    "url": "unit2-throw/index.html?unit=3",
-    "worksheetUrl": null,
-    "unit": 3,
-    "track": "English",
-    "gameKind": "arcade",
-    "gameOrder": 24,
-    "sectionOrder": 69
-  },
-  {
     "id": "arcade-g3-u2",
     "title": "🕹️ Unit 2 Arcade: Memory, Sentences, Letters & Wheel (Grade 3)",
     "description": "Four whole-class smartboard mini games for Unit 2: Memory Match (picture and word), Sentence Relay (put the words in order), Hangman (guess the letters and save the balloons), and the Speaking Wheel (spin a word and say a sentence). Three levels, a Champions Cup that plays all four, a second try is always allowed, and funny reaction stickers pop up.",
@@ -5967,8 +5851,7 @@ const GAMES_REGISTRY = [
     "teacherGuide": true,
     "supportsAssignment": true,
     "supportsProgress": true,
-    "featured": true,
-    "thumbnailSvg": "\n      <svg viewBox=\"0 0 200 140\" width=\"100%\" height=\"100%\" xmlns=\"http://www.w3.org/2000/svg\">\n        <defs>\n          <linearGradient id=\"simonCardBg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n            <stop offset=\"0%\" stop-color=\"#064e3b\"/>\n            <stop offset=\"100%\" stop-color=\"#022c22\"/>\n          </linearGradient>\n        </defs>\n        <rect width=\"200\" height=\"140\" fill=\"url(#simonCardBg)\"/>\n        <rect x=\"20\" y=\"20\" width=\"160\" height=\"100\" rx=\"14\" fill=\"#042f2e\" stroke=\"#10b981\" stroke-width=\"2.5\"/>\n        <circle cx=\"100\" cy=\"55\" r=\"22\" fill=\"#10b981\" opacity=\"0.25\"/>\n        <text x=\"100\" y=\"62\" font-size=\"28\" text-anchor=\"middle\">🗣️</text>\n        <rect x=\"35\" y=\"86\" width=\"130\" height=\"22\" rx=\"11\" fill=\"#059669\"/>\n        <text x=\"100\" y=\"101\" font-family=\"sans-serif\" font-weight=\"900\" font-size=\"11\" fill=\"#ffffff\" text-anchor=\"middle\" letter-spacing=\"0.5\">SIMON SAYS 🏆</text>\n      </svg>",
+    "featured": false,
     "categoryGroup": "Review Games",
     "vocabulary": {
       "core": [
@@ -6070,8 +5953,7 @@ const GAMES_REGISTRY = [
     "teacherGuide": true,
     "supportsAssignment": true,
     "supportsProgress": true,
-    "featured": true,
-    "thumbnailSvg": "\n      <svg viewBox=\"0 0 200 140\" width=\"100%\" height=\"100%\" xmlns=\"http://www.w3.org/2000/svg\">\n        <defs>\n          <linearGradient id=\"simonCardBg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n            <stop offset=\"0%\" stop-color=\"#064e3b\"/>\n            <stop offset=\"100%\" stop-color=\"#022c22\"/>\n          </linearGradient>\n        </defs>\n        <rect width=\"200\" height=\"140\" fill=\"url(#simonCardBg)\"/>\n        <rect x=\"20\" y=\"20\" width=\"160\" height=\"100\" rx=\"14\" fill=\"#042f2e\" stroke=\"#10b981\" stroke-width=\"2.5\"/>\n        <circle cx=\"100\" cy=\"55\" r=\"22\" fill=\"#10b981\" opacity=\"0.25\"/>\n        <text x=\"100\" y=\"62\" font-size=\"28\" text-anchor=\"middle\">🗣️</text>\n        <rect x=\"35\" y=\"86\" width=\"130\" height=\"22\" rx=\"11\" fill=\"#059669\"/>\n        <text x=\"100\" y=\"101\" font-family=\"sans-serif\" font-weight=\"900\" font-size=\"11\" fill=\"#ffffff\" text-anchor=\"middle\" letter-spacing=\"0.5\">SIMON SAYS 🏆</text>\n      </svg>",
+    "featured": false,
     "categoryGroup": "Review Games",
     "vocabulary": {
       "core": [
@@ -6173,8 +6055,7 @@ const GAMES_REGISTRY = [
     "teacherGuide": true,
     "supportsAssignment": true,
     "supportsProgress": true,
-    "featured": true,
-    "thumbnailSvg": "\n      <svg viewBox=\"0 0 200 140\" width=\"100%\" height=\"100%\" xmlns=\"http://www.w3.org/2000/svg\">\n        <defs>\n          <linearGradient id=\"simonCardBg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n            <stop offset=\"0%\" stop-color=\"#064e3b\"/>\n            <stop offset=\"100%\" stop-color=\"#022c22\"/>\n          </linearGradient>\n        </defs>\n        <rect width=\"200\" height=\"140\" fill=\"url(#simonCardBg)\"/>\n        <rect x=\"20\" y=\"20\" width=\"160\" height=\"100\" rx=\"14\" fill=\"#042f2e\" stroke=\"#10b981\" stroke-width=\"2.5\"/>\n        <circle cx=\"100\" cy=\"55\" r=\"22\" fill=\"#10b981\" opacity=\"0.25\"/>\n        <text x=\"100\" y=\"62\" font-size=\"28\" text-anchor=\"middle\">🗣️</text>\n        <rect x=\"35\" y=\"86\" width=\"130\" height=\"22\" rx=\"11\" fill=\"#059669\"/>\n        <text x=\"100\" y=\"101\" font-family=\"sans-serif\" font-weight=\"900\" font-size=\"11\" fill=\"#ffffff\" text-anchor=\"middle\" letter-spacing=\"0.5\">SIMON SAYS 🏆</text>\n      </svg>",
+    "featured": false,
     "categoryGroup": "Review Games",
     "vocabulary": {
       "core": [
@@ -6276,8 +6157,7 @@ const GAMES_REGISTRY = [
     "teacherGuide": true,
     "supportsAssignment": true,
     "supportsProgress": true,
-    "featured": true,
-    "thumbnailSvg": "\n      <svg viewBox=\"0 0 200 140\" width=\"100%\" height=\"100%\" xmlns=\"http://www.w3.org/2000/svg\">\n        <defs>\n          <linearGradient id=\"simonCardBg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n            <stop offset=\"0%\" stop-color=\"#064e3b\"/>\n            <stop offset=\"100%\" stop-color=\"#022c22\"/>\n          </linearGradient>\n        </defs>\n        <rect width=\"200\" height=\"140\" fill=\"url(#simonCardBg)\"/>\n        <rect x=\"20\" y=\"20\" width=\"160\" height=\"100\" rx=\"14\" fill=\"#042f2e\" stroke=\"#10b981\" stroke-width=\"2.5\"/>\n        <circle cx=\"100\" cy=\"55\" r=\"22\" fill=\"#10b981\" opacity=\"0.25\"/>\n        <text x=\"100\" y=\"62\" font-size=\"28\" text-anchor=\"middle\">🗣️</text>\n        <rect x=\"35\" y=\"86\" width=\"130\" height=\"22\" rx=\"11\" fill=\"#059669\"/>\n        <text x=\"100\" y=\"101\" font-family=\"sans-serif\" font-weight=\"900\" font-size=\"11\" fill=\"#ffffff\" text-anchor=\"middle\" letter-spacing=\"0.5\">SIMON SAYS 🏆</text>\n      </svg>",
+    "featured": false,
     "categoryGroup": "Review Games",
     "vocabulary": {
       "core": [
@@ -6384,8 +6264,7 @@ const GAMES_REGISTRY = [
     "teacherGuide": true,
     "supportsAssignment": true,
     "supportsProgress": true,
-    "featured": true,
-    "thumbnailSvg": "\n      <svg viewBox=\"0 0 200 140\" width=\"100%\" height=\"100%\" xmlns=\"http://www.w3.org/2000/svg\">\n        <defs>\n          <linearGradient id=\"simonCardBg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n            <stop offset=\"0%\" stop-color=\"#064e3b\"/>\n            <stop offset=\"100%\" stop-color=\"#022c22\"/>\n          </linearGradient>\n        </defs>\n        <rect width=\"200\" height=\"140\" fill=\"url(#simonCardBg)\"/>\n        <rect x=\"20\" y=\"20\" width=\"160\" height=\"100\" rx=\"14\" fill=\"#042f2e\" stroke=\"#10b981\" stroke-width=\"2.5\"/>\n        <circle cx=\"100\" cy=\"55\" r=\"22\" fill=\"#10b981\" opacity=\"0.25\"/>\n        <text x=\"100\" y=\"62\" font-size=\"28\" text-anchor=\"middle\">🗣️</text>\n        <rect x=\"35\" y=\"86\" width=\"130\" height=\"22\" rx=\"11\" fill=\"#059669\"/>\n        <text x=\"100\" y=\"101\" font-family=\"sans-serif\" font-weight=\"900\" font-size=\"11\" fill=\"#ffffff\" text-anchor=\"middle\" letter-spacing=\"0.5\">SIMON SAYS 🏆</text>\n      </svg>",
+    "featured": false,
     "categoryGroup": "Review Games",
     "vocabulary": {
       "core": [
@@ -8705,8 +8584,7 @@ const GAMES_REGISTRY = [
     "teacherGuide": true,
     "supportsAssignment": true,
     "supportsProgress": true,
-    "featured": true,
-    "thumbnailSvg": "\n      <svg viewBox=\"0 0 200 140\" width=\"100%\" height=\"100%\" xmlns=\"http://www.w3.org/2000/svg\">\n        <defs>\n          <linearGradient id=\"simonCardBg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n            <stop offset=\"0%\" stop-color=\"#064e3b\"/>\n            <stop offset=\"100%\" stop-color=\"#022c22\"/>\n          </linearGradient>\n        </defs>\n        <rect width=\"200\" height=\"140\" fill=\"url(#simonCardBg)\"/>\n        <rect x=\"20\" y=\"20\" width=\"160\" height=\"100\" rx=\"14\" fill=\"#042f2e\" stroke=\"#10b981\" stroke-width=\"2.5\"/>\n        <circle cx=\"100\" cy=\"55\" r=\"22\" fill=\"#10b981\" opacity=\"0.25\"/>\n        <text x=\"100\" y=\"62\" font-size=\"28\" text-anchor=\"middle\">🗣️</text>\n        <rect x=\"35\" y=\"86\" width=\"130\" height=\"22\" rx=\"11\" fill=\"#059669\"/>\n        <text x=\"100\" y=\"101\" font-family=\"sans-serif\" font-weight=\"900\" font-size=\"11\" fill=\"#ffffff\" text-anchor=\"middle\" letter-spacing=\"0.5\">SIMON SAYS 🏆</text>\n      </svg>",
+    "featured": false,
     "categoryGroup": "Review Games",
     "vocabulary": {
       "core": [
@@ -8808,8 +8686,7 @@ const GAMES_REGISTRY = [
     "teacherGuide": true,
     "supportsAssignment": true,
     "supportsProgress": true,
-    "featured": true,
-    "thumbnailSvg": "\n      <svg viewBox=\"0 0 200 140\" width=\"100%\" height=\"100%\" xmlns=\"http://www.w3.org/2000/svg\">\n        <defs>\n          <linearGradient id=\"simonCardBg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n            <stop offset=\"0%\" stop-color=\"#064e3b\"/>\n            <stop offset=\"100%\" stop-color=\"#022c22\"/>\n          </linearGradient>\n        </defs>\n        <rect width=\"200\" height=\"140\" fill=\"url(#simonCardBg)\"/>\n        <rect x=\"20\" y=\"20\" width=\"160\" height=\"100\" rx=\"14\" fill=\"#042f2e\" stroke=\"#10b981\" stroke-width=\"2.5\"/>\n        <circle cx=\"100\" cy=\"55\" r=\"22\" fill=\"#10b981\" opacity=\"0.25\"/>\n        <text x=\"100\" y=\"62\" font-size=\"28\" text-anchor=\"middle\">🗣️</text>\n        <rect x=\"35\" y=\"86\" width=\"130\" height=\"22\" rx=\"11\" fill=\"#059669\"/>\n        <text x=\"100\" y=\"101\" font-family=\"sans-serif\" font-weight=\"900\" font-size=\"11\" fill=\"#ffffff\" text-anchor=\"middle\" letter-spacing=\"0.5\">SIMON SAYS 🏆</text>\n      </svg>",
+    "featured": false,
     "categoryGroup": "Review Games",
     "vocabulary": {
       "core": [
@@ -9048,9 +8925,9 @@ const GAMES_REGISTRY = [
     "route": "cat-meme-posters/index.html",
     "url": "cat-meme-posters/index.html",
     "path": "cat-meme-posters/index.html",
-    "worksheet": "cat-meme-posters/cat-meme-grammar-posters.pdf",
-    "worksheetUrl": "cat-meme-posters/cat-meme-grammar-posters.pdf",
-    "worksheetRoute": "cat-meme-posters/cat-meme-grammar-posters.pdf",
+    "worksheet": "cat-meme-posters/worksheet.html",
+    "worksheetUrl": "cat-meme-posters/worksheet.html",
+    "worksheetRoute": "cat-meme-posters/worksheet.html",
     "teacherGuide": true,
     "supportsAssignment": true,
     "supportsProgress": true,
@@ -9318,118 +9195,6 @@ const GAMES_REGISTRY = [
     "track": "Worksheets",
     "lessonOrder": 99,
     "sectionOrder": 115
-  },
-  {
-    "id": "practice-island-world",
-    "aliases": [
-      "island-world",
-      "island/world",
-      "world.html"
-    ],
-    "title": "🏝️ Practice Island: 2D Walking World",
-    "description": "Walk with your monster across the 4 island zones in real time: explore the beach, forest, meadow, and volcano, push crates, gather materials, and discover secrets.",
-    "type": "game",
-    "category": "Practice Island & Home Learning",
-    "categoryLabel": "🏝️ Practice Island",
-    "level": "A1",
-    "cefrLevel": "A1",
-    "age": "Ages 8–10",
-    "ageGroup": "8-10",
-    "grade": "Grades 3 & 4",
-    "grades": [
-      "Grade 3",
-      "Grade 4"
-    ],
-    "difficulty": "Grades 3–4 (A1)",
-    "tags": [
-      "island",
-      "world",
-      "rpg",
-      "practice",
-      "exploration"
-    ],
-    "status": "active",
-    "trackId": "track-island",
-    "trackTitle": "🏝️ Practice Island",
-    "thumbnailIcon": "🌍",
-    "url": "island/classic.html?demo=1",
-    "worksheetUrl": null,
-    "unit": 0,
-    "track": "Practice Island",
-    "lessonOrder": 2,
-    "sectionOrder": 117,
-    "route": "island/classic.html?demo=1",
-    "gameKind": "quest",
-    "gameOrder": 15,
-    "thumbnail": "island/art/bg_plaza.webp",
-    "thumbnailUrl": "island/art/bg_plaza.webp"
-  },
-  {
-    "id": "practice-island",
-    "aliases": [
-      "island",
-      "treasure3d",
-      "treasure-island-3d",
-      "practice-island-home",
-      "island-practice"
-    ],
-    "title": "🏝️ Treasure Island 3D · Open-World Practice Island",
-    "description": "Explore 5 sunlit 3D island zones + Shipwreck Island with your 3D avatar and pet companion! Wade in shallow bays, fix Cook's broken creek bridge, row across the lagoon, scan with the 3D spyglass, light the dark waterfall cave with your lantern, and unearth the buried treasure!",
-    "type": "game",
-    "category": "Practice Island & Home Learning",
-    "categoryLabel": "🏝️ Practice Island",
-    "level": "A1",
-    "cefrLevel": "A1",
-    "age": "Ages 8–10",
-    "ageGroup": "8-10",
-    "grade": "Grades 3 & 4",
-    "grades": [
-      "Grade 3",
-      "Grade 4"
-    ],
-    "duration": 15,
-    "durationText": "15 min",
-    "estimatedMinutes": 15,
-    "xp": 100,
-    "skills": [
-      "Vocabulary",
-      "Grammar",
-      "Listening",
-      "Speaking"
-    ],
-    "topic": "Daily English Practice & Mascot Quests",
-    "topics": [
-      "Home Practice",
-      "Vocabulary",
-      "Grammar",
-      "Speaking"
-    ],
-    "languageFocus": "Target vocabulary and grammar patterns practiced daily through 4 interactive zones with zero penalty soft-fail design.",
-    "activityMode": "Individual Student Home Practice & Smartboard Demo",
-    "interactionType": "Interactive Map, Word Tap, Match Drag, Build Tiles & Voice Say",
-    "difficulty": "Grades 3–4 (A1)",
-    "tags": [
-      "island",
-      "practice",
-      "home",
-      "quests",
-      "monsters"
-    ],
-    "status": "active",
-    "trackId": "track-island",
-    "trackTitle": "🏝️ Practice Island",
-    "thumbnailIcon": "🏝️",
-    "url": "island/index.html?demo=1",
-    "worksheetUrl": null,
-    "unit": 0,
-    "track": "Games",
-    "lessonOrder": 90,
-    "sectionOrder": 90,
-    "route": "island/index.html?demo=1",
-    "gameKind": "quest",
-    "gameOrder": 14,
-    "thumbnail": "island/art/bg_island.webp",
-    "thumbnailUrl": "island/art/bg_island.webp"
   },
   {
     "id": "print-all-about-me",
@@ -10118,37 +9883,6 @@ const GAMES_REGISTRY = [
     "track": "English",
     "lessonOrder": 4,
     "sectionOrder": 1
-  },
-  {
-    "id": "treasure-planet-3d",
-    "type": "game",
-    "gameKind": "quest",
-    "gameOrder": 4,
-    "title": "🌍 Treasure Island · 3D Tiny-Planet Quest",
-    "subtitle": "Cozy 3D Spherical Island · 8 Stages · Quests & Chests",
-    "description": "Walk around a living 3D spherical Treasure Island with swaying palms, animated shore-foam waves, NPC quests, and 8 curriculum stages.",
-    "grades": [
-      3,
-      4
-    ],
-    "grade": "Grades 3 & 4",
-    "unit": 5,
-    "route": "island/planet.html?demo=1",
-    "url": "island/planet.html?demo=1",
-    "thumbnailIcon": "🌍",
-    "thumbnail": "games/posters/planet3d.webp",
-    "thumbnailUrl": "games/posters/planet3d.webp",
-    "categoryLabel": "3D Tiny-Planet Quest",
-    "featured": true,
-    "status": "active",
-    "tags": [
-      "3D",
-      "Treasure Island",
-      "Quest",
-      "Grade 3",
-      "Grade 4",
-      "Unit 5"
-    ]
   },
   {
     "id": "sprint-race-3d",

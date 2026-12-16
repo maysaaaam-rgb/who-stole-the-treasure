@@ -19,15 +19,15 @@
   css.textContent =
     '.eaa-no-monsters .cb-pet-badge,.eaa-no-monsters .cb-st-av-bubble.cb-pet-badge{display:none!important}' +
     '.eaa-nm-ovl{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;' +
-      'background:radial-gradient(circle at 50% 30%,rgba(13,21,39,.92) 0%,rgba(6,9,17,.96) 100%)}' +
-    '.eaa-nm-card{width:min(420px,100%);text-align:center;color:#e5edff;background:rgba(15,23,42,.86);backdrop-filter:blur(14px);' +
-      'border:2px solid #f59e0b;border-radius:24px;padding:22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.55)}' +
-    '.eaa-nm-card img{width:220px;height:300px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}' +
+      'background:rgba(15,82,87,.58);backdrop-filter:blur(6px)}' +
+    '.eaa-nm-card{width:min(420px,100%);text-align:center;color:#3B2A1A;background:#FAF6EE;' +
+      'border:2px solid #C99A3B;border-radius:24px;padding:24px 20px;box-shadow:0 20px 50px rgba(59,42,26,.28)}' +
+    '.eaa-nm-card img{width:220px;height:300px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(59,42,26,.22))}' +
     '@media (prefers-reduced-motion:no-preference){.eaa-nm-card img{animation:eaaNmBob 2.6s ease-in-out infinite}}' +
     '@keyframes eaaNmBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}' +
-    '.eaa-nm-lvl{font-size:2.2rem;font-weight:900;color:#fde047;margin:6px 0 2px}' +
+    '.eaa-nm-lvl{font-size:2.1rem;font-weight:900;color:#1F8A8A;margin:6px 0 2px}' +
     '.eaa-nm-btn{margin-top:14px;padding:11px 22px;border-radius:14px;font-weight:900;font-size:1rem;cursor:pointer;color:#fff;' +
-      'background:#10b981;border:0;border-bottom:5px solid #047857;transition:transform .15s cubic-bezier(.175,.885,.32,1.275)}' +
+      'background:#1F8A8A;border:0;border-bottom:5px solid #0F5257;transition:transform .15s cubic-bezier(.175,.885,.32,1.275)}' +
     '.eaa-nm-btn:active{transform:translateY(4px);border-bottom-width:1px}';
   (document.head || document.documentElement).appendChild(css);
 
@@ -63,24 +63,85 @@
     var lvl = (stage && (stage.level || stage.currentLevel)) || '';
     var o = document.createElement('div');
     o.className = 'eaa-nm-ovl';
+    o.setAttribute('role', 'dialog');
+    o.setAttribute('aria-modal', 'true');
     o.innerHTML = '<div class="eaa-nm-card"><img src="' + esc(pic(s.id)) + '" alt="">' +
       '<div class="eaa-nm-lvl">🎉 Level ' + esc(lvl) + '!</div>' +
-      '<div style="font-size:1.15rem;font-weight:800;">Well done, ' + esc(s.firstName || s.name || 'explorer') + '!</div>' +
-      '<div style="font-size:.9rem;color:#cbd5e1;margin-top:6px;">New avatar items can open up in the shop.</div>' +
+      '<div style="font-size:1.15rem;font-weight:800;color:#3B2A1A;">Well done, ' + esc(s.firstName || s.name || 'explorer') + '!</div>' +
+      '<div style="font-size:.9rem;color:#6E5840;margin-top:6px;">New avatar items can open up in the shop.</div>' +
       '<button type="button" class="eaa-nm-btn">⭐ Great!</button></div>';
     o.addEventListener('click', function (e) { if (e.target === o || (e.target && e.target.classList.contains('eaa-nm-btn'))) o.remove(); });
     document.body.appendChild(o);
     try { if (root.classSoundboard && root.classSoundboard.playFanfare) root.classSoundboard.playFanfare(); } catch (e) { /* sound is optional */ }
   }
 
+  function safeRenderAvatar(opts) {
+    opts = opts || {};
+    var sid = opts.studentId || (opts.student && opts.student.id) || '';
+    var n = px(opts.size);
+    if (sid) { var u = pic(sid); if (u) return '<img src="' + esc(u) + '" alt="" style="width:' + n + 'px;height:' + n + 'px;object-fit:contain;">'; }
+    return star(n);
+  }
+  safeRenderAvatar.__eaaNm = true;
+
+  function ensureStubs() {
+    if (!root.MonsterRenderer) {
+      root.MonsterRenderer = {
+        renderMonsterSVG: safeRenderAvatar,
+        renderMonsterLiveStage: safeRenderAvatar,
+        renderMonsterItemThumbnail: function () { return ''; },
+        getMonsterStageImage: function () { return STAR_URL; },
+        renderMonsterEvolutionStagesBanner: function () { return ''; },
+        getBadgeColors: function () { return { bg: '#FFF8E8', border: '#C99A3B', text: '#3B2A1A' }; },
+        getStageInfo: function (lvl) { return { level: Number(lvl) || 1, name: 'Explorer', stageKey: 'baby' }; },
+        playOnImage: function () { return false; },
+        play: function () { return { done: Promise.resolve() }; }
+      };
+      root.MonsterRenderer.__eaaNmStub = true;
+    }
+    if (!root.renderMonsterSVG) root.renderMonsterSVG = root.MonsterRenderer.renderMonsterSVG;
+    if (!root.renderMonsterLiveStage) root.renderMonsterLiveStage = root.MonsterRenderer.renderMonsterLiveStage;
+    if (!root.renderMonsterItemThumbnail) root.renderMonsterItemThumbnail = root.MonsterRenderer.renderMonsterItemThumbnail;
+    if (!root.MonsterCloset) {
+      root.MonsterCloset = {
+        open: function (sid) {
+          if (root.ClassroomStore && root.ClassroomStore.ui && root.ClassroomStore.ui.openStudio) root.ClassroomStore.ui.openStudio({ pick: sid || null, mode: 'avatar' });
+          else if (root.switchView) root.switchView('store-pupil');
+        }
+      };
+      root.MonsterCloset.open.__eaaNm = true;
+    }
+    if (!root.renderMonsterCloset) {
+      root.renderMonsterCloset = function () { if (root.switchView) root.switchView('store-pupil'); };
+    }
+    if (!root.MonsterDressUp) {
+      var storePic = function (id) {
+        return (id && /^(acc|body|clothing|creature|cs)-/.test(id)) ? ('assets/store/items/' + id + '.webp') : '';
+      };
+      root.MonsterDressUp = {
+        hasArt: function () { return false; },
+        isArtOnly: function () { return false; },
+        supportedItem: function () { return false; },
+        render: function () { return ''; },
+        itemPicture: storePic,
+        storePicture: storePic,
+        itemArt: function () { return ''; },
+        lists: null
+      };
+    }
+  }
+
   function install() {
+    ensureStubs();
     var done = true;
     var R = root.MonsterRenderer;
-    if (R) {
+    if (R && !R.__eaaNmStub) {
       if (R.renderMonsterSVG && !R.renderMonsterSVG.__eaaNm) R.renderMonsterSVG = wrapRender(R.renderMonsterSVG);
       if (R.getMonsterStageImage && !R.getMonsterStageImage.__eaaNm) { R.getMonsterStageImage = function () { return STAR_URL; }; R.getMonsterStageImage.__eaaNm = true; }
       if (R.renderMonsterEvolutionStagesBanner && !R.renderMonsterEvolutionStagesBanner.__eaaNm) { R.renderMonsterEvolutionStagesBanner = function () { return ''; }; R.renderMonsterEvolutionStagesBanner.__eaaNm = true; }
-    } else done = false;
+    } else if (!R) {
+      done = false;
+    }
     if (root.renderMonsterSVG && !root.renderMonsterSVG.__eaaNm) root.renderMonsterSVG = wrapRender(root.renderMonsterSVG);
     var G = root.GamificationMilestones;
     if (G && G.triggerEvolutionCeremony && !G.triggerEvolutionCeremony.__eaaNm) {

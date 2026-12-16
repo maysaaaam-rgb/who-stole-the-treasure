@@ -90,17 +90,9 @@
       var touch = (navigator.maxTouchPoints > 0) || ('ontouchstart' in root);
       var bigScreen = Math.max(screen.width || 0, innerWidth || 0) >= 1900;
       if (touch && bigScreen && !K.MOBILE) isSmartboard = true;
-      var probe = document.createElement('canvas');
-      var gl = probe.getContext('webgl') || probe.getContext('experimental-webgl');
-      if (gl) {
-        var dbg = gl.getExtension('WEBGL_debug_renderer_info');
-        rendererName = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : String(gl.getParameter(gl.RENDERER) || '');
-        if (/Intel.*(UHD|HD Graphics|Iris)|Mali|Adreno|PowerVR|VideoCore|Vivante|SwiftShader|llvmpipe|Microsoft Basic|Vega [3678]/i.test(rendererName)) {
-          isLow = true;
-        }
-        var lose = gl.getExtension('WEBGL_lose_context');
-        if (lose) lose.loseContext();
-      }
+      var mem = Number(navigator.deviceMemory) || 0;
+      var cores = Number(navigator.hardwareConcurrency) || 0;
+      if ((mem > 0 && mem <= 4) || (cores > 0 && cores <= 4)) isLow = true;
     } catch (e) {}
     if (Q.get('board') === '1' || Q.get('q') === 'low') { isSmartboard = true; isLow = true; }
     if (Q.get('q') === 'ultra') { isSmartboard = false; isLow = false; }
@@ -109,6 +101,7 @@
   K.SMARTBOARD = K.GPU_INFO.smartboard;
   K.LOW_GPU = K.GPU_INFO.low;
   K._dynScale = 1.0;
+  K._intervals = [];
 
   /* 24 Nov 2026: picture setting kept on this device (button "Auto / Sharp / Fast" in every 3D game and on the island).
      Auto = the automatic budget below. Sharp = full screen resolution, smooth edges, no automatic lowering. Fast = lighter picture for slow boards. */
@@ -118,12 +111,17 @@
   K.qualityButton = function (cls) {
     var LBL = { auto: 'Auto', sharp: 'Sharp', fast: 'Fast' }, NEXT = { auto: 'sharp', sharp: 'fast', fast: 'auto' };
     var b = K.el('button', cls || 'ibtn k3-qbtn', '');
+    var wasConnected = false;
     function paint() {
+      if (wasConnected && !b.isConnected) { clearInterval(tid); return; }
+      if (b.isConnected) wasConnected = true;
       var fps = K.perf && K.perf.fps ? K.perf.fps : 0;
       b.innerHTML = '<b>' + LBL[K.qualityPref] + '</b>' + (fps ? '<small>' + fps + ' fps</small>' : '');
       b.title = 'Picture: ' + LBL[K.qualityPref] + '. Tap for ' + LBL[NEXT[K.qualityPref]] + '. (Sharp = clearest picture; Fast = smoother on slow boards.) Saved on this device.';
     }
-    paint(); setInterval(paint, 2000);
+    paint();
+    var tid = setInterval(paint, 2000);
+    K._intervals.push(tid);
     b.onclick = function () { K.setQualityPref(NEXT[K.qualityPref]); };
     return b;
   };
@@ -140,6 +138,18 @@
       stencil: false,
       preserveDrawingBuffer: K.CAPTURE
     });
+    try {
+      var glCtx = r.getContext && r.getContext();
+      if (glCtx) {
+        var dbg = glCtx.getExtension('WEBGL_debug_renderer_info');
+        var rName = dbg ? String(glCtx.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : String(glCtx.getParameter(glCtx.RENDERER) || '');
+        K.GPU_INFO.name = rName;
+        if (/Intel.*(UHD|HD Graphics|Iris)|Mali|Adreno|PowerVR|VideoCore|Vivante|SwiftShader|llvmpipe|Microsoft Basic|Vega [3678]/i.test(rName)) {
+          K.GPU_INFO.low = true;
+          K.LOW_GPU = true;
+        }
+      }
+    } catch (eGpu) {}
     r.shadowMap.enabled = true;
     r.shadowMap.type = K.MOBILE ? T3.PCFShadowMap : T3.PCFSoftShadowMap;
     if (K.LOW_GPU && !K.CAPTURE) {
@@ -250,10 +260,14 @@
         cols[i * 3] = tmp.r; cols[i * 3 + 1] = tmp.g; cols[i * 3 + 2] = tmp.b;
       }
       domeGeo.setAttribute('color', new T3.BufferAttribute(cols, 3));
-      envScene.add(new T3.Mesh(domeGeo, new T3.MeshBasicMaterial({ vertexColors: true, side: T3.BackSide })));
+      var envMat = new T3.MeshBasicMaterial({ vertexColors: true, side: T3.BackSide });
+      envScene.add(new T3.Mesh(domeGeo, envMat));
+      if (K._pmremRT) { try { K._pmremRT.dispose(); } catch (e0) {} }
       var rt = pmrem.fromScene(envScene, 0.04);
+      K._pmremRT = rt;
       K.scene.environment = rt.texture;
       if ('environmentIntensity' in K.scene) K.scene.environmentIntensity = 0.55;
+      envMat.dispose();
       domeGeo.dispose();
       pmrem.dispose();
     } catch (e) {}
@@ -348,11 +362,15 @@
   var _highFpsWindows = 0, _shadowTick = 0, _shadowStride = 2;
   function _isBackgroundCovered() {
     if (document.hidden) return true;
+    if (document.documentElement && document.documentElement.classList.contains('platform-locked')) return true;
     try {
       if (root.frameElement && root.parent && root.parent !== root) {
         if (root.frameElement.offsetParent === null) return true;
+        var pd = root.parent.document;
+        if (pd && pd.documentElement && pd.documentElement.classList.contains('platform-locked')) return true;
+        var gx = pd && pd.getElementById('eaa-gx');
+        if (gx && gx.classList.contains('on')) return true;
         if (root.frameElement.id === 'pn-home3d-frame') {
-          var pd = root.parent.document;
           if (pd.body && pd.body.classList.contains('eaa-sheet')) return true;   /* a page covers the island: stop drawing */
           var gm = pd.getElementById('game-maker-modal');
           if (gm && !gm.classList.contains('hidden') && gm.style.display !== 'none') return true;
@@ -459,18 +477,115 @@
       ready: true, K: K
     };
     if (K.CAPTURE) { frame(1 / 30); return; }
-    var last = 0, ecoTick = 0, bgCheckTick = 0, bgCovered = false;
-    (function loop(ts) {
-      requestAnimationFrame(loop);
+    var last = 0, ecoTick = 0, bgCheckTick = 0, bgCovered = false, rafId = 0, coverWatch = 0, disposed = false;
+
+    function startCoverWatch() {
+      if (coverWatch || disposed) return;
+      coverWatch = setInterval(function () {
+        if (disposed) { clearInterval(coverWatch); coverWatch = 0; return; }
+        if (!_isBackgroundCovered()) {
+          clearInterval(coverWatch); coverWatch = 0;
+          bgCovered = false;
+          last = 0;
+          if (!rafId) rafId = requestAnimationFrame(loop);
+        }
+      }, 400);
+      K._intervals.push(coverWatch);
+    }
+
+    function loop(ts) {
+      rafId = 0;
+      if (disposed) return;
       if (((++bgCheckTick) & 15) === 1) bgCovered = _isBackgroundCovered();
-      if (bgCovered) { last = ts; return; }
+      if (bgCovered) {
+        last = ts;
+        startCoverWatch();
+        return;
+      }
+      rafId = requestAnimationFrame(loop);
       if (K.ecoHalfRate && ((++ecoTick) & 1)) { return; }
       var dt = last ? Math.min(0.1, (ts - last) / 1000) : 1 / 60;
       last = ts;
       if (!K.paused) {
         try { frame(dt); } catch (err) { console.error('[K3 frame]', err); }
       }
-    })(0);
+    }
+
+    function onVis() {
+      if (disposed) return;
+      if (!_isBackgroundCovered()) {
+        bgCovered = false;
+        if (coverWatch) { clearInterval(coverWatch); coverWatch = 0; }
+        last = 0;
+        if (!rafId) rafId = requestAnimationFrame(loop);
+      }
+    }
+    document.addEventListener('visibilitychange', onVis);
+
+    K.dispose = function () {
+      if (disposed) return;
+      disposed = true;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      if (coverWatch) { clearInterval(coverWatch); coverWatch = 0; }
+      document.removeEventListener('visibilitychange', onVis);
+      (K._intervals || []).forEach(function (tid) { try { clearInterval(tid); } catch (e) {} });
+      K._intervals = [];
+      if (K._resizeHooks) {
+        removeEventListener('resize', K._resizeHooks.resize);
+        removeEventListener('orientationchange', K._resizeHooks.orient);
+        document.removeEventListener('fullscreenchange', K._resizeHooks.fs);
+        document.removeEventListener('webkitfullscreenchange', K._resizeHooks.fs);
+        if (root.visualViewport && root.visualViewport.removeEventListener) {
+          root.visualViewport.removeEventListener('resize', K._resizeHooks.resize);
+        }
+        K._resizeHooks = null;
+      }
+      try {
+        Object.keys(loops).forEach(function (lk) {
+          if (loops[lk] && loops[lk].src && loops[lk].src.stop) loops[lk].src.stop();
+        });
+        loops = {};
+      } catch (eL) {}
+      if (K.scene) {
+        K.scene.traverse(function (obj) {
+          if (obj.geometry && typeof obj.geometry.dispose === 'function') obj.geometry.dispose();
+          if (obj.material) {
+            var mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach(function (m) {
+              if (!m) return;
+              ['map', 'alphaMap', 'aoMap', 'bumpMap', 'emissiveMap', 'envMap', 'lightMap', 'metalnessMap', 'normalMap', 'roughnessMap'].forEach(function (k) {
+                if (m[k] && typeof m[k].dispose === 'function') m[k].dispose();
+              });
+              if (typeof m.dispose === 'function') m.dispose();
+            });
+          }
+        });
+      }
+      if (K._pmremRT) { try { K._pmremRT.dispose(); } catch (eP) {} K._pmremRT = null; }
+      if (K._post) {
+        try {
+          if (K._post.sceneRT) K._post.sceneRT.dispose();
+          if (K._post.b1) K._post.b1.dispose();
+          if (K._post.b2) K._post.b2.dispose();
+          if (K._post.quad && K._post.quad.geometry) K._post.quad.geometry.dispose();
+          if (K._post.thresh) K._post.thresh.dispose();
+          if (K._post.blur) K._post.blur.dispose();
+          if (K._post.comp) K._post.comp.dispose();
+        } catch (ePost) {}
+        K._post = null;
+      }
+      if (K.renderer && typeof K.renderer.dispose === 'function') {
+        try { K.renderer.dispose(); } catch (eR) {}
+      }
+    };
+    addEventListener('pagehide', K.dispose);
+
+    if (_isBackgroundCovered()) {
+      bgCovered = true;
+      startCoverWatch();
+    } else {
+      rafId = requestAnimationFrame(loop);
+    }
   };
 
   /* ---------- materials / textures / pictures ---------- */
@@ -505,12 +620,32 @@
     click: '../../assets/store/sounds/box_tap.mp3',
     pop: '../../assets/store/sounds/box_tap.mp3',
     correct: '../board3d/sfx/correct.mp3',
-    wrong: '../../assets/store/sounds/not_enough.mp3',
     win: '../../assets/store/sounds/box_open_epic.mp3',
     star: '../../assets/store/sounds/coin_give.mp3',
     bullseye: '../../assets/store/sounds/coin_give.mp3',
     coin: '../../assets/store/sounds/coin_give.mp3'
   };
+  function playSoftFailChime(vol) {
+    if (K.muted || K.CAPTURE) return;
+    var a = K.audio(); if (!a) return;
+    try {
+      var t = a.currentTime + 0.01, gainBase = Math.min(0.25, 0.16 * (vol == null ? 1 : vol));
+      [[246.94, 0, 0.28], [220.0, 0.16, 0.36]].forEach(function (n) {
+        var g = a.createGain();
+        g.gain.setValueAtTime(0.0001, t + n[1]);
+        g.gain.linearRampToValueAtTime(gainBase, t + n[1] + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + n[2]);
+        g.connect(a.destination);
+        ['sine', 'triangle'].forEach(function (tp, idx) {
+          var o = a.createOscillator(), kg = a.createGain();
+          o.type = tp; o.frequency.setValueAtTime(n[0] * (idx ? 1.003 : 1), t + n[1]);
+          kg.gain.value = idx ? 0.35 : 1;
+          o.connect(kg); kg.connect(g);
+          o.start(t + n[1]); o.stop(t + n[1] + n[2] + 0.03);
+        });
+      });
+    } catch (e) {}
+  }
   K.muted = false;
   K.audio = function () {
     if (!AC) { try { AC = new (root.AudioContext || root.webkitAudioContext)(); } catch (e) {} }
@@ -525,6 +660,7 @@
     if (!name) return ['../../assets/store/sounds/box_tap.mp3'];
     if (_sfxResolved[name]) return [_sfxResolved[name]];
     if (name === 'music' || name === 'crowd') return ['sfx/' + name + '.mp3'];
+    if (name === 'wrong') return ['sfx/wrong.mp3'];
     var fallback = _SFX_FALLBACK[name] || '../../assets/store/sounds/box_tap.mp3';
     if (_SHARED_ONLY_UNLESS_DECLARED[name] && !_declaredLocal[name]) {
       return [fallback];
@@ -596,6 +732,10 @@
         s.start();
         return;
       } catch (e) {}
+    }
+    if (name === 'wrong') {
+      playSoftFailChime(gainVal);
+      return;
     }
     /* Not decoded yet: play real studio .mp3 via HTMLAudio pool immediately & cache buffer for next time */
     playHtmlAudio(sfxUrls(name), Math.min(1, gainVal * 0.9));

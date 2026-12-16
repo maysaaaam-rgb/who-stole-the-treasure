@@ -73,8 +73,8 @@
     id: 'jigsaw',
     name: 'Jigsaw Race',
     e: '🧩',
-    desc: 'Two teams race side-by-side to answer questions and snap 12 jigsaw pieces into place!',
-    teams: 2,
+    desc: 'Up to 4 teams race side-by-side to answer questions and snap 12 jigsaw pieces into place!',
+    teams: null,
     fields: [
       {
         key: 'pic',
@@ -105,8 +105,9 @@
       wrap.appendChild(split);
       ctx.root.appendChild(wrap);
 
-      // Build state for the 2 competing lanes (if >2 teams exist, first 2 race side-by-side)
-      var numLanes = Math.min(2, T.length);
+      // Build state for up to 4 competing team lanes
+      var numLanes = Math.min(4, Math.max(1, T.length));
+      if (numLanes > 2) split.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
       var lanes = [];
       for (var i = 0; i < numLanes; i++) {
         var order = [];
@@ -122,6 +123,9 @@
           activePiece: null,
           misses: 0,
           isSteal: false,
+          lockedUntil: 0,
+          lockTimer: null,
+          spokenFor: null,
           item: ctx.nextItem(),
           el: null
         });
@@ -369,6 +373,7 @@
 
       function onAnswerOption(lane, chosenText) {
         if (ended || lane.phase !== 'question') return;
+        if (lane.lockedUntil && Date.now() < lane.lockedUntil) return;
         var correct = String(chosenText) === String(lane.item.a);
         if (A()) A().play('card_turn');
 
@@ -379,6 +384,7 @@
           }
           var count = lane.isSteal ? 2 : 1;
           lane.isSteal = false;
+          lane.lockedUntil = 0;
           lane.toPlace = Math.min(count, TOTAL - lane.placedCount);
           lane.activePiece = lane.unplaced.pop();
           lane.misses = 0;
@@ -387,17 +393,29 @@
         } else {
           if (A()) A().play('answer_soft');
           U().wobble(lane.el);
+          if (GM.sessionMissed && lane.item && lane.item.q && !GM.sessionMissed.some(function (x) { return x.q === lane.item.q; })) {
+            GM.sessionMissed.push(lane.item);
+          }
           lane.isSteal = false;
+          lane.lockedUntil = Date.now() + 1500;
+          if (lane.lockTimer) clearTimeout(lane.lockTimer);
           lane.item = ctx.nextItem();
           renderLane(lane);
+          lane.lockTimer = setTimeout(function () {
+            lane.lockTimer = null;
+            lane.lockedUntil = 0;
+            if (!ended && lane.phase === 'question') renderLane(lane);
+          }, 1520);
 
-          // Other team gets a STEAL question worth 2 pieces!
-          var otherIdx = lane.idx === 0 ? 1 : 0;
-          var other = lanes[otherIdx];
-          if (other && other.phase === 'question' && !other.isSteal) {
-            other.isSteal = true;
-            U().floatText('⚡ STEAL (2 Pieces)!', other.el, 'good');
-            renderLane(other);
+          // Next team gets a STEAL question worth 2 pieces!
+          if (lanes.length > 1) {
+            var otherIdx = (lane.idx + 1) % lanes.length;
+            var other = lanes[otherIdx];
+            if (other && other.phase === 'question' && !other.isSteal) {
+              other.isSteal = true;
+              U().floatText('⚡ STEAL (2 Pieces)!', other.el, 'good');
+              renderLane(other);
+            }
           }
         }
       }
@@ -422,16 +440,34 @@
         var qbox = U().h('div', { class: 'gm-jig-qbox' });
 
         if (lane.phase === 'question') {
+          var isLocked = !!(lane.lockedUntil && Date.now() < lane.lockedUntil);
           if (lane.isSteal) {
             qbox.appendChild(U().h('span', { class: 'gm-jig-steal-tag' }, ['⚡ STEAL — Worth 2 Pieces!']));
           }
-          qbox.appendChild(U().h('div', { class: 'gm-jig-q' }, [U().qText(lane.item)]));
+          if (lane.item && lane.item.pic) {
+            qbox.appendChild(U().h('div', { class: 'gm-jig-pic', style: 'text-align:center;margin-bottom:6px;', html: U().pic(lane.item.pic) }));
+          }
+          var qRow = U().h('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;' }, [
+            U().h('div', { class: 'gm-jig-q', style: 'margin:0;flex:1;' }, [U().qText(lane.item)]),
+            U().btn('🔊', 'gm-btn round sm ghost', function () {
+              if (A() && lane.item) A().speak(lane.item.speak || lane.item.pass || lane.item.q);
+            })
+          ]);
+          qbox.appendChild(qRow);
+          if (lane.item && lane.item.speak && /^Listen\./i.test(lane.item.q || '') && lane.spokenFor !== lane.item) {
+            lane.spokenFor = lane.item;
+            try { if (A()) A().speak(lane.item.speak); } catch (eSp) {}
+          }
+          if (isLocked) {
+            qbox.appendChild(U().h('div', { class: 'gm-jig-hint', style: 'color:#b45309;font-weight:800;margin-bottom:6px;' }, ['⏳ Wait a moment before tapping again…']));
+          }
           var optsWrap = U().h('div', { class: 'gm-jig-opts' });
           var opts = U().shuffle([lane.item.a].concat((lane.item.w || []).slice(0, 2)));
           opts.forEach(function (opt) {
             var b = U().h('button', {
               class: 'gm-jig-opt', 'data-ok': String(opt) === String(lane.item.a) ? '1' : '0',
               type: 'button',
+              disabled: isLocked,
               onclick: function () { onAnswerOption(lane, opt); }
             }, [String(opt)]);
             optsWrap.appendChild(b);

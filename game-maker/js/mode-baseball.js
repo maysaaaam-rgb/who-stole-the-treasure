@@ -343,8 +343,12 @@
         renderHud();
       }
 
-      function tickNeedle() {
+      var lastFrameTs = performance.now();
+      function tickNeedle(now) {
         if (phase === 'ended') return;
+        now = now || performance.now();
+        var dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTs) / 1000)) * 60;
+        lastFrameTs = now;
         if (phase === 'swing' || phase === 'ask') {
           var baseSpd = phase === 'swing' ? (curPitch.spd * speedMul) : 0.032;
           if (phase === 'swing' && curPitch.id === 'curve') {
@@ -354,7 +358,7 @@
             /* Changeup hesitates then darts! */
             baseSpd *= (0.75 + Math.abs(Math.sin(needleT * 1.5)) * 0.7);
           }
-          needleT += baseSpd;
+          needleT += baseSpd * dt;
           needlePct = 50 + Math.sin(needleT) * 48;
           needleEl.style.left = needlePct + '%';
         }
@@ -368,7 +372,6 @@
         fxCtx.strokeStyle = '#fde68a'; fxCtx.lineWidth = 2.5; fxCtx.stroke();
 
         var bx = moundX, by = moundY, bScale = 0.85, batRot = -0.45;
-        var now = performance.now();
         if (phase === 'swing') {
           var pPitch = ((now % 760) / 760);
           var curveOffset = curPitch.id === 'curve' ? Math.sin(pPitch * Math.PI) * 34 : 0;
@@ -412,7 +415,7 @@
         }
         for (var si = hitAnim.sparks.length - 1; si >= 0; si--) {
           var sp = hitAnim.sparks[si];
-          sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.16; sp.life -= 0.026;
+          sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 0.16 * dt; sp.life -= 0.026 * dt;
           if (sp.life <= 0) { hitAnim.sparks.splice(si, 1); continue; }
           fxCtx.save();
           fxCtx.globalAlpha = Math.max(0, sp.life);

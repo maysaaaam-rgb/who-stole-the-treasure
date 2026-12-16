@@ -11,32 +11,62 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function jsq(s) { return esc(String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }
 
-  /* Unified Adventure Park Map (6 clean places matching docs/STYLE_GUIDE.md — zero overlapping hubs) */
+  /* Crisp 1.8px stroke geometric inline SVGs matching the warm Lantern palette */
+  function svgIcon(name, sz) {
+    var s = sz || 42;
+    var base = '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="#0F5257" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+    var paths = {
+      doccam: '<path d="M4 7h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><path d="m17 10 5-3v10l-5-3"/><circle cx="9.5" cy="12" r="2.5" stroke="#C99A3B"/>',
+      hwmod: '<path d="M4 19h16"/><rect x="6" y="11" width="3" height="5" rx="1"/><rect x="10.5" y="7" width="3" height="9" rx="1" stroke="#C99A3B"/><rect x="15" y="4" width="3" height="12" rx="1"/>',
+      online: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="#1F8A8A" stroke="none"/>',
+      mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3m-4 0h8" stroke="#C99A3B"/>',
+      bathroom: '<circle cx="9" cy="6" r="2"/><path d="M7 10h4l1 5h-2v5H8v-5H6l1-5Z"/><circle cx="16.5" cy="6" r="2" stroke="#C99A3B"/><path d="M14.5 10h4l1 5h-2v5h-2v-5h-2l1-5Z" stroke="#C99A3B"/>',
+      calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4" stroke="#C99A3B"/><circle cx="8.5" cy="14.5" r="1"/><circle cx="12" cy="14.5" r="1"/><circle cx="15.5" cy="14.5" r="1"/>',
+      plans: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2" stroke="#C99A3B"/><path d="M9 10h6M9 14h6M9 18h4"/>',
+      lantern: '<path d="M9 4h6l1 3H8l1-3Z" stroke="#C99A3B"/><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M12 10v5M9 18l-1 3h8l-1-3"/>',
+      settings: '<circle cx="12" cy="12" r="3" stroke="#C99A3B"/><path d="M12 3v2m0 14v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M3 12h2m14 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>',
+      archived: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 13h4" stroke="#C99A3B"/>',
+      backups: '<path d="M5 4h11l3 3v13H5V4Z"/><rect x="8" y="4" width="7" height="5" stroke="#C99A3B"/><rect x="8" y="13" width="8" height="7"/>',
+      layout: '<circle cx="12" cy="12" r="9"/><polygon points="15,9 13,13 9,15 11,11" stroke="#C99A3B"/>',
+      library: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2.5V5.5Z" stroke="#C99A3B"/>',
+      teacher: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/><path d="M16 4h4v4" stroke="#C99A3B"/>',
+      coin: '<circle cx="12" cy="12" r="8" stroke="#C99A3B"/><path d="M12 8v8M9.5 10.5C9.5 9.4 10.6 8.5 12 8.5s2.5.9 2.5 2-.8 1.5-2.5 1.8-2.5.9-2.5 2.2 1.1 2 2.5 2 2.5-.9 2.5-2"/>',
+      trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v5M8 20h8" stroke="#C99A3B"/>',
+      mystery: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.3-4.3" stroke="#C99A3B"/><path d="M11 8v3"/>',
+      box: '<path d="M4 8l8-4 8 4-8 4-8-4Z"/><path d="M4 8v8l8 4 8-4V8M12 12v8" stroke="#C99A3B"/>',
+      star: '<polygon points="12,3 14.8,8.7 21,9.6 16.5,14 17.6,20.2 12,17.3 6.4,20.2 7.5,14 3,9.6 9.2,8.7" stroke="#C99A3B"/>',
+      planning: '<path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m12.5 7.5 4 4" stroke="#C99A3B"/>'
+    };
+    return base + (paths[name] || paths.planning) + '</svg>';
+  }
+
+  /* Unified Adventure Park Map (7 clean places matching the Dock in js/island-shell.js) */
   var PLACES = [
     { id: 'home', icon: '🏝️', label: 'Island', tip: 'The Class Island: your classroom home', views: ['home'] },
+    { id: 'givexp', icon: '⭐', label: 'Give XP', tip: 'Award XP, attendance, timer and fair picker on Class Board', views: ['board', 'classview'] },
     { id: 'today', icon: '🏰', label: 'Today', tip: "Today's lessons and the Week Plan", views: ['today', 'dashboard', 'calendar'] },
     { id: 'games', icon: '🎮', label: 'Games', tip: 'The Games shelf', views: ['shelf'] },
-    { id: 'tools', icon: '🪄', label: 'Board & Book', tip: 'Class Board, Smart Board, Magic Book, timer, picker, groups', views: ['tools', 'board', 'classview'] },
-    { id: 'shop', icon: '🛍️', label: 'Shop', tip: 'Pupil avatars, outfits, mystery boxes and prizes', views: ['store-pupil', 'closet', 'rewards', 'monster'] },
-    { id: 'more', icon: '☰', label: 'More', tip: 'Planning, Teacher Hub, Library, settings and backups', views: ['more', 'library', 'curriculum', 'command', 'store-teacher', 'settings', 'archived', 'lesson-archive'] }
+    { id: 'tools', icon: '🪄', label: 'Board & Book', tip: 'Smart Board, Magic Book, timer, picker, groups', views: ['tools'] },
+    { id: 'shop', icon: '🛍️', label: 'Shop', tip: 'Pupil avatars, outfits, mystery boxes and prizes', views: ['store-pupil', 'store', 'closet', 'rewards', 'monster'] },
+    { id: 'more', icon: '☰', label: 'More', tip: 'Planning, Teacher Hub, Library, settings and backups', views: ['more', 'command', 'library', 'curriculum', 'lesson-archive', 'settings', 'archived', 'students', 'attendance', 'classes', 'homework', 'reports', 'store-teacher'] }
   ];
   /* More, in two groups: planning (laptop at home) and settings */
   var MORE = [
-    { g: 'plan', v: 'calendar', icon: '📅', label: 'Week Plan', tip: 'Timetable and school calendar' },
-    { g: 'plan', v: 'library', icon: '📖', label: 'Library & Lessons', tip: 'All lessons, worksheets and games by unit' },
-    { g: 'plan', v: 'plans', icon: '📋', label: 'Lesson Plans', tip: 'Word and PDF lesson plans' },
-    { g: 'plan', v: 'command', icon: '🧑‍🏫', label: 'Teacher Hub', tip: 'Pupils, XP history, homework, logs' },
-    { g: 'plan', v: 'store-teacher', icon: '🪙', label: 'Store settings', tip: 'Prices, sales, coins, who bought what' },
-    { g: 'plan', v: 'floor', icon: '🏆', label: 'Lantern Floor', tip: 'Season 2 picture-word duels: find the Class Champion' },
-    { g: 'plan', v: 'hwmod', icon: '📊', label: 'Homework Monitor', tip: 'Live read-only 4-class Lantern Floor Homework leaderboard' },
-    { g: 'plan', v: 'mystery', icon: '🔦', label: 'The Missing Light', tip: 'Season 2 4-class weekly mystery board & clues' },
-    { g: 'plan', v: 'show', icon: '🎤', label: 'The Lantern Show', tip: 'Weekly TV show: weather, jokes & Star Chair' },
-    { g: 'plan', v: 'lesson-archive', icon: '📦', label: 'Old lessons', tip: 'Units 1–4 archive' },
-    { g: 'set', v: 'settings', icon: '⚙️', label: 'School settings', tip: 'Classes, school, devices' },
-    { g: 'set', v: 'archived', icon: '🗄️', label: 'Archived & restore', tip: 'Restore classes, pupils and files' },
-    { g: 'set', v: 'season', icon: '🌟', label: 'Seasons', tip: 'Start Season 2, Launch Show & Season 1 Certificates' },
-    { g: 'set', v: 'backups', icon: '💾', label: 'Backups', tip: 'Daily XP and coins backup' },
-    { g: 'set', v: 'layout', icon: '🧭', label: 'Old layout', tip: 'Switch this device between the island layout and the old sidebar' }
+    { g: 'plan', v: 'calendar', icon: svgIcon('calendar', 22), label: 'Week Plan', tip: 'Timetable and school calendar' },
+    { g: 'plan', v: 'library', icon: svgIcon('library', 22), label: 'Library & Lessons', tip: 'All lessons, worksheets and games by unit' },
+    { g: 'plan', v: 'plans', icon: svgIcon('plans', 22), label: 'Lesson Plans', tip: 'Word and PDF lesson plans' },
+    { g: 'plan', v: 'command', icon: svgIcon('teacher', 22), label: 'Teacher Hub', tip: 'Pupils, XP history, homework, logs' },
+    { g: 'plan', v: 'store-teacher', icon: svgIcon('coin', 22), label: 'Store settings', tip: 'Prices, sales, coins, who bought what' },
+    { g: 'plan', v: 'floor', icon: svgIcon('trophy', 22), label: 'Lantern Floor', tip: 'Season 2 picture-word duels: find the Class Champion' },
+    { g: 'plan', v: 'hwmod', icon: svgIcon('hwmod', 22), label: 'Homework Monitor', tip: 'Live read-only 4-class Lantern Floor Homework leaderboard' },
+    { g: 'plan', v: 'mystery', icon: svgIcon('mystery', 22), label: 'The Missing Light', tip: 'Season 2 4-class weekly mystery board & clues' },
+    { g: 'plan', v: 'show', icon: svgIcon('mic', 22), label: 'The Lantern Show', tip: 'Weekly TV show: weather, jokes & Star Chair' },
+    { g: 'plan', v: 'lesson-archive', icon: svgIcon('box', 22), label: 'Old lessons', tip: 'Units 1–4 archive' },
+    { g: 'set', v: 'settings', icon: svgIcon('settings', 22), label: 'School settings', tip: 'Classes, school, devices' },
+    { g: 'set', v: 'archived', icon: svgIcon('archived', 22), label: 'Archived & restore', tip: 'Restore classes, pupils and files' },
+    { g: 'set', v: 'season', icon: svgIcon('star', 22), label: 'Seasons', tip: 'Start Season 2, Launch Show & Season 1 Certificates' },
+    { g: 'set', v: 'backups', icon: svgIcon('backups', 22), label: 'Backups', tip: 'Daily XP and coins backup' },
+    { g: 'set', v: 'layout', icon: svgIcon('layout', 22), label: 'Old layout', tip: 'Switch this device between the island layout and the old sidebar' }
   ];
   function placeOf(view) {
     for (var i = 0; i < PLACES.length; i++) if (PLACES[i].views.indexOf(view) >= 0) return PLACES[i].id;
@@ -132,7 +162,7 @@
         return;
       case 'island':      /* retired worlds (Harbour Story Quest, Treasure Planet 3D) now open Lantern Island */
       case 'planet3d':
-      case 'lantern': openUrl('island/lantern.html', 'lantern'); return;
+      case 'lantern': openUrl('island/lantern.html?grade=' + activeGrade(), 'lantern'); return;
       case 'layout':
         if (root.IslandShell && root.IslandShell.setLayout) {
           var oldL = root.IslandShell.layout() === 'classic';
@@ -200,8 +230,8 @@
     return html;
   }
   /* the picture rail used in Class Mode */
-  var RAIL_ART = { home: 'm_home', today: 'h_calendar', games: 'm_games', board: 'm_scoreboard', shop: 'r_chest', library: 'm_lesson', tools: 'm_pick', calendar: 'h_week_path', more: 'm_teacher_key' };
-  var RAIL_C = { home: '#2fc58a', today: '#9b7bff', games: '#ff5fa2', board: '#ff5fa2', shop: '#ffb320', library: '#4f9dff', tools: '#ec4899', calendar: '#f59e0b', more: '#64748b' };
+  var RAIL_ART = { home: 'm_home', givexp: 'm_scoreboard', today: 'h_calendar', games: 'm_games', board: 'm_scoreboard', shop: 'r_chest', library: 'm_lesson', tools: 'm_pick', calendar: 'h_week_path', more: 'm_teacher_key' };
+  var RAIL_C = { home: '#2fc58a', givexp: '#ffb320', today: '#9b7bff', games: '#ff5fa2', board: '#ff5fa2', shop: '#ffb320', library: '#4f9dff', tools: '#ec4899', calendar: '#f59e0b', more: '#64748b' };
   function railHtml(view) {
     var cur = placeOf(view);
     return '<nav class="cm-rail" aria-label="Class menu">' + PLACES.map(function (p) {
@@ -406,7 +436,9 @@
   }
   root.EAAShortTitle = function (t) { return splitTitle(t).main; };
   function tile(art, label, small, onclick) {
-    var pic = /\.webp$/.test(art) ? '<img src="' + (art.indexOf('/') >= 0 ? art : ART + art) + '" alt="" loading="lazy" decoding="async" draggable="false">' : '<span class="e">' + art + '</span>';
+    var pic = /\.webp$/.test(art)
+      ? '<img src="' + (art.indexOf('/') >= 0 ? art : ART + art) + '" alt="" loading="lazy" decoding="async" draggable="false">'
+      : (/^<svg/i.test(String(art || '').trim()) ? '<span class="e pn-svg-ic" style="display:inline-flex;align-items:center;justify-content:center">' + art + '</span>' : '<span class="e">' + art + '</span>');
     return '<button type="button" class="pn-tile" onclick="' + onclick + '"><span class="art">' + pic + '</span><span class="cap"><b>' + esc(label) + '</b>' + (small ? '<small>' + esc(small) + '</small>' : '') + '</span></button>';
   }
 
@@ -473,8 +505,10 @@
     var C = root.CalendarView, L = C && C.linksOf ? C.linksOf(e) : [], out = [], seen = {}, g = gradeOf(e), pg = firstPage(e);
     var RANK = { p: 0, v: 1, s2: 1.5 };
     function add(cls, label, onclick) {
-      if (seen[label]) return;
+      var seenKey = String(label || '').replace(/^[^\w]+/u, '').trim().toLowerCase();
+      if (seen[label] || (seenKey && seen['k:' + seenKey])) return;
       seen[label] = 1;
+      if (seenKey) seen['k:' + seenKey] = 1;
       out.push({
         cls: cls,
         label: label,
@@ -792,7 +826,7 @@
       '<div class="pn-tiles">' +
         tile('platform-art/dock/tools/class-board.webp', 'Class Board', 'Teams, points, timer and picker', "switchView('board')") +
         tile('platform-art/dock/tools/smart-board.webp', 'Smart Board', 'Neat writing, word cards, pictures', "PlatformNav.go('smartboard')") +
-        tile('📷', 'Document Camera', 'Live desk visualizer: freeze, zoom & draw', "PlatformNav.go('doccam')") +
+        tile(svgIcon('doccam', 52), 'Document Camera', 'Live desk visualizer: freeze, zoom & draw', "PlatformNav.go('doccam')") +
         tile('platform-art/dock/tools/magic-book.webp', 'Magic Book, Grade 3', "Unit 5: Let's Go Back", "PlatformNav.go('book',3)") +
         tile('platform-art/dock/tools/magic-book.webp', 'Magic Book, Grade 4', 'Unit 5: Make Some Noise', "PlatformNav.go('book',4)") +
         tile('platform-art/dock/tools/game-maker.webp', 'Game Maker', 'Turn any unit into a team game', "PlatformNav.go('gm')") +
@@ -809,13 +843,27 @@
 
   /* ---------------------------------------------------------------- More */
   var MORE_ART = { calendar: 'week-plan', library: 'library', plans: 'lesson-plans', command: 'teacher-hub', 'store-teacher': 'store-settings', floor: 'season2/art/r_floor_trophy.webp', mystery: 'season2/art/o_great_lantern.webp', show: 'season2/art/o_star_chair.webp', season: 'season2/art/r_season2_emblem.webp', lantern: 'lantern-island', 'lesson-archive': 'old-lessons', settings: 'school-settings', archived: 'archived', backups: 'backups', layout: 'old-layout' };
+  var MORE_SVG = { calendar: 'calendar', library: 'library', plans: 'plans', command: 'teacher', 'store-teacher': 'coin', floor: 'trophy', hwmod: 'hwmod', mystery: 'mystery', show: 'mic', 'lesson-archive': 'box', settings: 'settings', archived: 'archived', season: 'star', backups: 'backups', layout: 'layout', lantern: 'lantern' };
   function renderMore(c) {
-    var grp = function (g) { return MORE.filter(function (m) { return m.g === g; }).map(function (m) { var a = MORE_ART[m.v]; var pic = !a ? m.icon : (a.indexOf('/') >= 0 ? a : 'platform-art/dock/more/' + a + '.webp'); return tile(pic, m.label, m.tip, "PlatformNav.go('" + m.v + "')"); }).join(''); };
+    var showLegacy = /(?:^|[?&])legacy=1(?:&|$)/.test(location.search || '');
+    var grp = function (g) {
+      return MORE.filter(function (m) {
+        if (m.g !== g) return false;
+        if (m.v === 'layout' && !showLegacy) return false;
+        return true;
+      }).map(function (m) {
+        var a = MORE_ART[m.v];
+        var pic = a
+          ? (a.indexOf('/') >= 0 ? a : 'platform-art/dock/more/' + a + '.webp')
+          : svgIcon(MORE_SVG[m.v] || 'planning', 48);
+        return tile(pic, m.label, m.tip, "PlatformNav.go('" + m.v + "')");
+      }).join('');
+    };
     var lay = (root.IslandShell && root.IslandShell.layout) ? root.IslandShell.layout() : 'island';
     c.innerHTML = CSS + '<div class="pn"><h1>More</h1><div class="sub">Planning at home, and settings. Everything for the lesson is in the Dock at the bottom.</div>' +
-      '<h2 class="pn-sec">📝 Planning</h2><div class="pn-tiles sm">' + grp('plan') + '</div>' +
-      '<h2 class="pn-sec">⚙️ Settings</h2><div class="pn-tiles sm">' + grp('set') + '</div>' +
-      '<div class="sub" style="margin-top:10px">This device uses the ' + (lay === 'classic' ? '<b>old layout</b> (sidebar).' : '<b>island layout</b> (Dock at the bottom).') + '</div></div>';
+      '<h2 class="pn-sec" style="display:flex;align-items:center;gap:8px">' + svgIcon('planning', 22) + '<span>Planning</span></h2><div class="pn-tiles sm">' + grp('plan') + '</div>' +
+      '<h2 class="pn-sec" style="display:flex;align-items:center;gap:8px">' + svgIcon('settings', 22) + '<span>Settings</span></h2><div class="pn-tiles sm">' + grp('set') + '</div>' +
+      (showLegacy || lay === 'classic' ? '<div class="sub" style="margin-top:10px">This device uses the ' + (lay === 'classic' ? '<b>old layout</b> (sidebar).' : '<b>island layout</b> (Dock at the bottom).') + '</div>' : '') + '</div>';
   }
 
   /* ---------------------------------------------------------------- Old lessons */
@@ -838,8 +886,8 @@
   var SETS = [['g3-u5-vocab', "Unit 5 words · Let's Go Back (Grade 3)"], ['g3-u5-timebook', 'The Time Book (Grade 3)'], ['g3-u5-capsules', 'Time capsules (Grade 3)'], ['g3-u5-mega', 'Unit 5 mega mix (Grade 3)'],
     ['g4-u5-vocab', 'Unit 5 words · Make Some Noise (Grade 4)'], ['g4-u5-foley', 'Foley sound studio (Grade 4)'], ['g4-u5-beethoven', 'Beethoven & the concert hall (Grade 4)'], ['g4-u5-mega', 'Unit 5 mega mix (Grade 4)'],
     ['smart-g3', 'Smart mix (Grade 3)'], ['smart-g4', 'Smart mix (Grade 4)'], ['u14-g3', 'Units 1–4 (Grade 3)'], ['u14-g4', 'Units 1–4 (Grade 4)']];
-  var TOOLS = [['🪄', 'Smart Board', 'smartboard'], ['📷', 'Document Camera (Visualizer)', 'doccam'], ['📙', 'Magic Book Grade 3', 'book', 3], ['📘', 'Magic Book Grade 4', 'book', 4], ['🎮', 'Game Maker', 'gm'], ['⏱️', 'Timer', 'timer'], ['🎲', 'Pick a pupil', 'pick'], ['👥', 'Groups', 'groups'],
-    ['😴', 'Sleepy Mio', 'sleepy'], ['🎤', 'Karaoke', 'karaoke'], ['🚻', 'Bathroom pass', 'bathroom'], ['🛍️', 'Pupil shop', 'store-pupil'], ['🏆', 'Class Podium', 'rewards'], ['📺', 'Class Board', 'board'], ['⭐', 'Give XP', 'givexp'], ['🏮', 'Lantern Island (teacher preview)', 'lantern']];
+  var TOOLS = [['🪄', 'Smart Board', 'smartboard'], [svgIcon('doccam', 22), 'Document Camera (Visualizer)', 'doccam'], ['📙', 'Magic Book Grade 3', 'book', 3], ['📘', 'Magic Book Grade 4', 'book', 4], ['🎮', 'Game Maker', 'gm'], ['⏱️', 'Timer', 'timer'], ['🎲', 'Pick a pupil', 'pick'], ['👥', 'Groups', 'groups'],
+    ['😴', 'Sleepy Mio', 'sleepy'], [svgIcon('mic', 22), 'Karaoke', 'karaoke'], [svgIcon('bathroom', 22), 'Bathroom pass', 'bathroom'], ['🛍️', 'Pupil shop', 'store-pupil'], ['🏆', 'Class Podium', 'rewards'], ['📺', 'Class Board', 'board'], ['⭐', 'Give XP', 'givexp'], [svgIcon('lantern', 22), 'Lantern Island (teacher preview)', 'lantern']];
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i'); }
   function index() {
     var out = [];

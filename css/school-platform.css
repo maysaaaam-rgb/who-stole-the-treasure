@@ -2,7 +2,7 @@
    ENGLISH ADVENTURE ACADEMY — DIGITAL ESL SCHOOL PLATFORM
    Unified Stylesheet: Professional Teacher SaaS & Playful Student Adventure
    ========================================================================== */
-@import url('style.css');
+/* Unified Stylesheet (style.css already loaded in index.html) */
 
 :root {
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -3450,15 +3450,17 @@ body.modal-open .student-card {
   position: absolute;
   top: 18px;
   right: 18px;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: var(--radius-pill);
   background: var(--bg-muted);
   color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 16px;
   cursor: pointer;
   transition: var(--transition);
 }
@@ -9853,11 +9855,18 @@ h1, h2, .hero-panel-title, .stats-hud-number {
   font-optical-sizing: auto;
   letter-spacing: -0.02em;
 }
+:focus-visible {
+  outline: 3px solid #1F8A8A;
+  outline-offset: 2px;
+}
 @media (prefers-reduced-motion: reduce) {
   .pedestal-disk, #preview-pedestal, .eaa-monster-artwork-anim, .evolution-sparkle-ray, .roster-monster-sprite {
     animation: none !important;
   }
   *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }

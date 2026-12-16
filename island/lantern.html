@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#ff9e64">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%232b1d40'/%3E%3Ccircle cx='32' cy='34' r='22' fill='%23ffb320' opacity='0.28'/%3E%3Cpath d='M24 18h16l3 6H21l3-6z' fill='%23d98d0b'/%3E%3Crect x='22' y='24' width='20' height='22' rx='6' fill='%23ffe07a' stroke='%23d98d0b' stroke-width='3'/%3E%3Crect x='20' y='46' width='24' height='6' rx='3' fill='%23d98d0b'/%3E%3Ccircle cx='32' cy='35' r='5' fill='%23fff8d6'/%3E%3C/svg%3E">
@@ -35,6 +35,7 @@
       <span class="ln-stat-sep" aria-hidden="true">·</span>
       <span class="ln-stat-item" title="Map Pieces"><span aria-hidden="true">🗺️</span><span id="ln-maps-text">0 / 5</span></span>
     </button>
+    <button type="button" id="ln-homework-btn" class="ln-pill-btn ln-hw-pill" aria-label="Open Today's Homework" title="Today's Homework">📋 Today's Homework</button>
   </div>
 
   <!-- Top-Center Story Mission Banner (Click to follow glowing trail!) -->
@@ -122,6 +123,19 @@
       <h1 class="ln-fallback-title">Lantern Island</h1>
       <p class="ln-fallback-text">This device could not open the 3D dusk beach right now. Let's go back to the island map!</p>
       <a class="ln-btn ln-btn-green ln-fallback-link" id="ln-fallback-link" href="../index.html#home">← Island</a>
+    </div>
+  </div>
+
+  <!-- Friendly Grade 3 / Grade 4 Quick-Pick Modal (shown when ?grade= is omitted) -->
+  <div id="ln-grade-pick" class="ln-grade-pick" role="dialog" aria-modal="true" aria-label="Choose Your Grade" aria-hidden="true" hidden>
+    <div class="ln-grade-pick-card">
+      <img class="ln-logo-img ln-logo-menu" src="lantern/art/logo-lantern-island.webp" alt="Lantern Island" decoding="async">
+      <h2 class="ln-grade-pick-title">Welcome to Lantern Island!</h2>
+      <p class="ln-grade-pick-sub">Pick your class adventure to start exploring:</p>
+      <div class="ln-grade-pick-btns">
+        <button type="button" class="ln-btn ln-btn-yellow ln-grade-pick-btn" data-pick-grade="3">🏺 Grade 3 · Let's Go Back</button>
+        <button type="button" class="ln-btn ln-btn-green ln-grade-pick-btn" data-pick-grade="4">🎧 Grade 4 · Make Some Noise</button>
+      </div>
     </div>
   </div>
 

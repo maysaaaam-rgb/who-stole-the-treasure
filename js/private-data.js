@@ -30,7 +30,9 @@
   }
 
   async function decrypt(keyB64) {
-    if (!root.crypto || !root.crypto.subtle) throw new Error('Secure browser context needed (https).');
+    if (!root.crypto || !root.crypto.subtle) {
+      throw new Error('Secure browser context needed (HTTPS or localhost) for Web Crypto.');
+    }
     var all = b64ToBytes(ENCRYPTED_BUNDLE);
     var key = await root.crypto.subtle.importKey('raw', b64ToBytes(keyB64), { name: 'AES-GCM' }, false, ['decrypt']);
     var plain = await root.crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(0, 12) }, key, all.slice(12));
@@ -40,6 +42,15 @@
   /* Fetch the key (teacher session only) and decrypt. Safe to call many times; resolves true when the data is available. */
   function load(opts) {
     if (DATA) return Promise.resolve(true);
+    if (!root.crypto || !root.crypto.subtle) {
+      if (!root.__eaaPrivateCryptoWarned) {
+        root.__eaaPrivateCryptoWarned = true;
+        if (root.console && console.warn) {
+          console.warn('[EAAPrivate] Web Crypto API (crypto.subtle) is unavailable on non-HTTPS origins; private pupil notes stay hidden.');
+        }
+      }
+      return Promise.resolve(false);
+    }
     if (loading) return loading;
     var client = (opts && opts.client) || getClient();
     if (!client) return Promise.resolve(false);

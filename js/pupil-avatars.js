@@ -390,6 +390,9 @@
     rerender();
   }
   function lockMode() {
+    var st = store();
+    var csLock = st && st.state && st.state.classroomStore && st.state.classroomStore.config && st.state.classroomStore.config.lockMode;
+    if (csLock === 'free' || csLock === 'earned') return csLock;
     return (data.settings && data.settings.lockMode === 'free') ? 'free' : 'earned';
   }
   function rerender() {
@@ -987,21 +990,21 @@
     return lvl;
   }
   function itemLockInfo(studentId, itemId) {
-    if ((ui.tab === 'wardrobe' && !studentId) || lockMode() !== 'earned') return { locked: false, label: '' };
+    if ((ui.tab === 'wardrobe' && !studentId && !inClassMode()) || lockMode() !== 'earned') return { locked: false, label: '' };
     if (!itemId || itemId === 'none' || FREE_STARTER_ITEMS[itemId]) return { locked: false, label: '' };
-    if (studentOwnsItem(studentId, itemId)) return { locked: false, label: '' };
+    if (studentId && studentOwnsItem(studentId, itemId)) return { locked: false, label: '' };
     var pObj = petById(itemId);
     if (pObj) {
       return { locked: true, label: '🪙 Shop' };
     }
-    // Levels (12 Nov 2026): Everyday items open at level 2, Cool at 3, Epic at 5, Legendary at 6.
-    // Mythic items are shop / box only. Anything locked can also be bought early in the Shop.
     var req = LEVEL_BY_RARITY[rarityOf(itemId)];
     if (!req) return { locked: true, label: '🪙 Shop' };
     if (slotOf(itemId) === 'aura') req = Math.max(req, (root.PupilRanks && root.PupilRanks.EFFECT_LEVEL) || 4);   // character effects open at rank 4
     var lvl = pupilLevel(studentId);
-    if (lvl >= req) return { locked: false, label: '' };
-    return { locked: true, label: '🔒 Lv ' + req };
+    if (lvl < req) return { locked: true, label: '🔒 Lv ' + req };
+    // When ClassroomStore is active in earned mode, reaching the rank unlocks items to buy in the Shop rather than granting free wear.
+    if (root.ClassroomStore && root.ClassroomStore.avatar) return { locked: true, label: '🪙 Shop' };
+    return { locked: false, label: '' };
   }
 
   // ---------- seamless skin-tone matching & 3D neck integration ----------
@@ -2944,7 +2947,7 @@
       var items = st && st.getMonsterItems ? (st.getMonsterItems() || []) : [];
       for (var i = 0; i < items.length; i++) if (ids.indexOf(items[i].id) >= 0 && items[i].rarity) return items[i].rarity;
     } catch (e) { /* use the rule below */ }
-    if (String(id).indexOf('cs-my-') === 0) return 'legendary';
+    if (String(id).indexOf('cs-my-') === 0) return 'mythic';
     if (String(id).indexOf('cs-') === 0) return 'epic';
     var sl = slotOf(id);
     if (sl === 'legs' || sl === 'shoes' || sl === 'glasses' || sl === 'wig') return 'common';
@@ -3225,7 +3228,7 @@
     ensureCss();
     ui.isOpen = true;
     ui.tab = (opts && opts.tab) || 'make';
-    if (ui.tab === 'review' && inClassMode()) ui.tab = 'make';
+    if ((ui.tab === 'review' || ui.tab === 'wardrobe') && inClassMode()) ui.tab = 'make';
     ui.pose = 'smile';
     ui.pick = (opts && opts.pick) || null;
     ui.choice = ui.pick ? choiceForStudent(ui.pick) : { skin: 'auto', tee: TEES[6], stance: '', wear: {} };
@@ -3620,10 +3623,17 @@
     },
     _toggleLockMode: function () {
       if (!data.settings) data.settings = { lockMode: 'earned' };
-      data.settings.lockMode = (lockMode() === 'earned') ? 'free' : 'earned';
+      var nextMode = (lockMode() === 'earned') ? 'free' : 'earned';
+      data.settings.lockMode = nextMode;
       data.settings.at = nowIso();
+      var st = store();
+      if (st && st.state && st.state.classroomStore && st.state.classroomStore.config) {
+        st.state.classroomStore.config.lockMode = nextMode;
+        st.state.classroomStore.config.updatedAt = Date.now();
+        try { if (st.saveState) st.saveState(); } catch (e) {}
+      }
       save().catch(function () {});
-      toast(data.settings.lockMode === 'earned' ? '🪙 Earned Mode ON: special items unlock by Avatar Level & Shop.' : '🔓 Free Dress-Up ON: all items are open to everyone.');
+      toast(nextMode === 'earned' ? '🪙 Earned Mode ON: items require Avatar Level & Shop purchase.' : '🔓 Free Dress-Up ON: all items are open to everyone.');
       draw();
       if (on()) rerender();
     },
