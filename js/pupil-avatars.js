@@ -16,7 +16,7 @@
   var BUCKET = 'pupil-avatars';
   var LOOK_KEY = 'eaa_board_look';
   var BASE = (root.EAA_AVATAR_BASE || 'assets/avatars/');   // Practice Island loads this file from island/ and sets '../assets/avatars/'
-  var ASSET_V = '?v=32';
+  var ASSET_V = '?v=34';
   function withVer(u) { return !u ? '' : (u.indexOf('?') >= 0 || /^data:/i.test(u) ? u : (u + ASSET_V)); }
   var IS_LOCAL_DEV = (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || ''));
   var TONES = [
@@ -60,15 +60,18 @@
       'cs-ninja-gi', 'clothing-adv-jacket', 'clothing-scholar', 'clothing-royal-robe',
       'clothing-royal', 'clothing-magic-robe', 'clothing-dragon-armor', 'cs-hanbok',
       'cs-space-suit', 'cs-trench', 'cs-apron', 'cs-hero-suit',
-      'cs-wiz-robe', 'cs-knight-armor', 'cs-scarf', 'cs-mummy-wrap', 'cs-skeleton-hoodie'
+      'cs-wiz-robe', 'cs-knight-armor', 'cs-scarf', 'cs-mummy-wrap', 'cs-skeleton-hoodie',
+      'cs-my-lantern-robe', 'cs-my-pharaoh-robe', 'cs-leg-wonder-tunic'
     ]},
     { key: 'legs', label: '👖 Bottoms & Skirts', items: [
       'av-legs-skirt', 'av-legs-jeans', 'av-legs-shorts', 'av-legs-denim-shorts', 'av-legs-tutu',
-      'av-legs-joggers', 'av-legs-cargo', 'av-legs-black', 'av-legs-rainbow'
+      'av-legs-joggers', 'av-legs-cargo', 'av-legs-black', 'av-legs-rainbow',
+      'av-legs-explorer', 'av-legs-starlight'
     ]},
     { key: 'shoes', label: '👟 Shoes & Boots', items: [
       'av-shoes-red', 'av-shoes-boots', 'av-shoes-wellies', 'av-shoes-football',
-      'av-shoes-sparkle', 'av-shoes-gold', 'av-shoes-light', 'av-shoes-slippers'
+      'av-shoes-sparkle', 'av-shoes-gold', 'av-shoes-light', 'av-shoes-slippers',
+      'av-shoes-explorer', 'av-shoes-starlight', 'av-shoes-royal'
     ]},
     { key: 'hat', label: '🎩 Hats & Helmets', items: [
       'hat-crown', 'hat-wizard', 'cs-chef-hat', 'cs-pirate-hat', 'cs-beanie',
@@ -76,7 +79,8 @@
       'cs-gat', 'cs-night-cap', 'cs-detective-cap', 'hat-explorer', 'hat-headband',
       'cs-space-helmet', 'cs-ranger-hat', 'cs-headband', 'cs-wiz-hat', 'cs-knight-helm',
       'cs-robot-antenna', 'cs-rock-bandana', 'cs-big-crown', 'cs-witch-hat', 'cs-vamp-hair',
-      'cs-pumpkin-cap', 'cs-my-rainbow-crown'
+      'cs-pumpkin-cap', 'cs-my-rainbow-crown',
+      'cs-my-lantern-crown', 'cs-my-pharaoh-crown', 'cs-leg-heart-crown'
     ]},
     { key: 'wig', label: '💇 Fun Wigs', items: [
       'av-wig-rainbow', 'av-wig-blue-spikes', 'av-wig-pink-bob'
@@ -88,23 +92,55 @@
     { key: 'backpack', label: '🎒 Backpacks & Wings', items: [
       'bp-adv-bag', 'bp-explorer', 'bp-mini-wings', 'bp-book', 'clothing-cape',
       'cs-jetpack', 'cs-leaf-cape', 'cs-hero-cape', 'cs-robot-pack', 'cs-scuba-tank',
-      'cs-fairy-wings', 'cs-witch-cape', 'cs-vamp-cape', 'cs-my-phoenix-wings', 'cs-my-galaxy-cape'
+      'cs-fairy-wings', 'cs-witch-cape', 'cs-vamp-cape', 'cs-my-phoenix-wings', 'cs-my-galaxy-cape',
+      'cs-my-firefly-wings', 'cs-my-scarab-wings'
     ]},
     { key: 'neck', label: '🏅 Necklaces & Medals', items: [
-      'neck-star', 'neck-badge', 'neck-medal', 'neck-pendant', 'cs-medal'
+      'neck-star', 'neck-badge', 'neck-medal', 'neck-pendant', 'cs-medal',
+      'neck-explorer', 'neck-pharaoh-collar'
     ]},
     { key: 'aura', label: '✨ Auras', items: [
       'aura-sparkle', 'aura-star', 'aura-blossom', 'aura-flame', 'aura-ice', 'cs-aura-hearts', 'cs-bubbles', 'cs-snowflakes',
       'cs-pumpkin-aura', 'cs-ghost-aura', 'aura-rainbow', 'aura-lightning', 'cs-aura-fire', 'cs-lantern',
-      'aura-cosmic', 'aura-dragon', 'aura-royal', 'cs-my-aurora'
+      'aura-cosmic', 'aura-dragon', 'aura-royal', 'cs-my-aurora',
+      'cs-my-lantern-aura'
     ]},
     { key: 'accessory', label: '🪄 Held & Buddies', items: [
       'cs-teddy', 'acc-compass', 'acc-wand', 'acc-book', 'cs-magnifier',
       'acc-confetti', 'acc-companion', 'accessory-crown', 'acc-trophy', 'acc-microphone',
       'acc-floating-stars', 'cs-ladle', 'cs-parrot', 'cs-wiz-staff', 'cs-knight-shield',
-      'cs-guitar', 'cs-witch-broom', 'cs-vamp-bat', 'cs-spider-friend', 'cs-my-comet'
+      'cs-guitar', 'cs-witch-broom', 'cs-vamp-bat', 'cs-spider-friend', 'cs-my-comet',
+      'cs-my-lantern-staff', 'cs-my-scarab-staff', 'cs-leg-pocket-watch'
     ]}
   ];
+
+  // Original Milestone 2 Storybook Sets (Lantern Island, Grade 3 Ancient Egypt, Grade 4 Wonderland, High-Tier Gear)
+  var AVATAR_SETS = [
+    { id: 'lantern-guardian', name: 'Lantern Guardian', theme: 'Lantern Island', tier: 'mythic', reqLevel: 9, title: 'Lantern Guardian', badge: 'Mythic Set', accent: '#1F8A8A', items: ['cs-my-lantern-robe', 'cs-my-lantern-crown', 'cs-my-firefly-wings', 'cs-my-lantern-staff', 'cs-my-lantern-aura', 'pet-lantern-fox'] },
+    { id: 'sun-pharaoh', name: 'Sun Pharaoh', theme: 'Grade 3 Ancient Egypt', tier: 'mythic', reqLevel: 9, title: 'Sun Pharaoh', badge: 'Mythic Set', accent: '#D97706', items: ['cs-my-pharaoh-robe', 'cs-my-pharaoh-crown', 'cs-my-scarab-wings', 'cs-my-scarab-staff'] },
+    { id: 'wonderland-royal', name: 'Wonderland Royal', theme: 'Grade 4 Wonderland', tier: 'legendary', reqLevel: 7, title: 'Wonderland Champion', badge: 'Legend Set', accent: '#E11D48', items: ['cs-leg-wonder-tunic', 'cs-leg-heart-crown', 'cs-leg-pocket-watch', 'av-shoes-royal'] },
+    { id: 'sky-explorer', name: 'Sky Explorer', theme: 'High-Tier Gear', tier: 'rare', reqLevel: 3, title: 'Sky Explorer', badge: 'Explorer & Adventurer', accent: '#0F766E', items: ['av-legs-explorer', 'av-shoes-explorer', 'neck-explorer', 'av-legs-starlight', 'av-shoes-starlight', 'neck-pharaoh-collar'] }
+  ];
+  var NEW_ITEM_IDS = {};
+  var SET_BY_ITEM = {};
+  AVATAR_SETS.forEach(function (set) {
+    (set.items || []).forEach(function (itemId) {
+      NEW_ITEM_IDS[itemId] = true;
+      SET_BY_ITEM[itemId] = set;
+    });
+  });
+
+  // Explicit rarities checked FIRST in rarityOf(id) before prefix/slot fallbacks
+  var EXPLICIT_RARITY = {
+    'cs-my-lantern-robe': 'mythic', 'cs-my-lantern-crown': 'mythic', 'cs-my-firefly-wings': 'mythic',
+    'cs-my-lantern-staff': 'mythic', 'cs-my-lantern-aura': 'mythic', 'pet-lantern-fox': 'mythic',
+    'cs-my-pharaoh-robe': 'mythic', 'cs-my-pharaoh-crown': 'mythic', 'cs-my-scarab-wings': 'mythic',
+    'cs-my-scarab-staff': 'mythic',
+    'cs-leg-wonder-tunic': 'legendary', 'cs-leg-heart-crown': 'legendary',
+    'cs-leg-pocket-watch': 'legendary', 'av-shoes-royal': 'legendary',
+    'av-legs-starlight': 'epic', 'av-shoes-starlight': 'epic', 'neck-pharaoh-collar': 'epic',
+    'av-legs-explorer': 'rare', 'av-shoes-explorer': 'rare', 'neck-explorer': 'rare'
+  };
 
   // Smart hair-tucking sets so wigs, helmets, and fitted hats never clash with big hair
   var WIG_LIKE = {
@@ -123,6 +159,7 @@
   };
   var CROWN_PERCHED_HATS = {
     'hat-crown': 1, 'cs-big-crown': 1, 'cs-my-rainbow-crown': 1,
+    'cs-my-lantern-crown': 1, 'cs-leg-heart-crown': 1,
     'hat-bow': 1, 'hat-flower': 1, 'hat-star-clip': 1,
     'cs-robot-antenna': 1, 'hat-wizard': 1
   };
@@ -134,24 +171,27 @@
     'cs-trench': 1, 'clothing-adv-jacket': 1, 'clothing-travel-coat': 1, 'clothing-vest': 1
   };
   var CHEST_SHADOW_ITEMS = {
-    'neck-star': 1, 'neck-badge': 1, 'neck-medal': 1, 'neck-pendant': 1, 'cs-medal': 1, 'accessory-crown': 1
+    'neck-star': 1, 'neck-badge': 1, 'neck-medal': 1, 'neck-pendant': 1, 'cs-medal': 1, 'accessory-crown': 1,
+    'neck-explorer': 1, 'neck-pharaoh-collar': 1
   };
   var FULL_BODY_SUITS = {
     'clothing-space': 1, 'clothing-hero': 1, 'clothing-knight-armor': 1, 'cs-pyjamas': 1,
     'cs-ninja-gi': 1, 'clothing-robe': 1, 'clothing-royal': 1, 'clothing-magic-robe': 1,
     'clothing-dragon-armor': 1, 'cs-hanbok': 1, 'cs-space-suit': 1, 'cs-hero-suit': 1,
-    'cs-wiz-robe': 1, 'cs-knight-armor': 1, 'cs-mummy-wrap': 1, 'cs-skeleton-hoodie': 1
+    'cs-wiz-robe': 1, 'cs-knight-armor': 1, 'cs-mummy-wrap': 1, 'cs-skeleton-hoodie': 1,
+    'cs-my-lantern-robe': 1, 'cs-my-pharaoh-robe': 1
   };
   var DRAPED_ROBES = {
     'clothing-royal-robe': 1, 'clothing-robe': 1, 'clothing-magic-robe': 1, 'cs-wiz-robe': 1, 'clothing-hero': 1,
-    'clothing-winter': 1, 'clothing-space': 1, 'clothing-scholar': 1, 'cs-hanbok': 1
+    'clothing-winter': 1, 'clothing-space': 1, 'clothing-scholar': 1, 'cs-hanbok': 1,
+    'cs-my-lantern-robe': 1, 'cs-my-pharaoh-robe': 1
   };
   var TORSO_ONLY_TOPS = {
     'clothing-scarf': 1, 'clothing-vest': 1, 'cs-scarf': 1, 'clothing-royal-robe': 1
   };
   // Tops that intentionally leave the pupil's T-shirt visible underneath (vests, scarves, aprons, open jackets)
   var OPEN_FRONT_TOPS = {
-    'clothing-scarf': 1, 'cs-scarf': 1, 'clothing-vest': 1, 'clothing-royal-robe': 1,
+    'clothing-scarf': 1, 'cs-scarf': 1, 'clothing-vest': 1,
     'clothing-school-jacket': 1, 'clothing-travel-coat': 1, 'clothing-scholar': 1, 'cs-apron': 1
   };
   var GLOVED_SUITS = {
@@ -168,18 +208,26 @@
     'cs-mummy-wrap': 1, 'clothing-dragon-armor': 1
   };
   var WAVE_LEFT_BAKED_HAND = {
-    'clothing-winter': 1, 'clothing-robe': 1, 'clothing-space': 1, 'clothing-hero': 1,
+    'clothing-robe': 1, 'clothing-space': 1, 'clothing-hero': 1,
     'clothing-knight-armor': 1, 'clothing-magic-robe': 1, 'cs-hero-suit': 1,
-    'cs-knight-armor': 1, 'cs-mummy-wrap': 1, 'clothing-dragon-armor': 1
+    'cs-mummy-wrap': 1
   };
   var WAVE_LEFT_STAND_BARE = {
-    'cs-wiz-robe': 1, 'clothing-travel-coat': 1, 'clothing-adv-jacket': 1, 'cs-trench': 1
+    'cs-wiz-robe': 1, 'clothing-travel-coat': 1, 'clothing-adv-jacket': 1, 'cs-trench': 1, 'clothing-winter': 1
+  };
+  // Outfits whose arm fabric is tan/cream/warm-toned and has no baked skin on sleeves (skip arm skin-grading)
+  var NO_ARM_SKIN_GRADE = {
+    'cs-trench': 1, 'clothing-travel-coat': 1, 'clothing-adv-jacket': 1, 'clothing-winter': 1,
+    'cs-hanbok': 1, 'clothing-vest': 1, 'clothing-scholar': 1, 'cs-apron': 1,
+    'cs-knight-armor': 1, 'clothing-knight-armor': 1, 'clothing-royal': 1, 'clothing-royal-robe': 1,
+    'cs-my-lantern-robe': 1, 'cs-my-pharaoh-robe': 1, 'cs-leg-wonder-tunic': 1
   };
   var RIGHT_HAND_PROPS = {
     'cs-teddy': 1, 'acc-compass': 1, 'acc-wand': 1, 'acc-book': 1, 'cs-magnifier': 1,
-    'acc-trophy': 1, 'acc-microphone': 1, 'cs-ladle': 1, 'cs-wiz-staff': 1, 'cs-knight-shield': 1, 'cs-witch-broom': 1
+    'acc-trophy': 1, 'acc-microphone': 1, 'cs-ladle': 1, 'cs-wiz-staff': 1, 'cs-knight-shield': 1, 'cs-witch-broom': 1,
+    'cs-my-lantern-staff': 1, 'cs-my-scarab-staff': 1, 'cs-leg-pocket-watch': 1
   };
-  var STAFF_PROPS = { 'cs-wiz-staff': 1, 'cs-witch-broom': 1 };
+  var STAFF_PROPS = { 'cs-wiz-staff': 1, 'cs-witch-broom': 1, 'cs-my-lantern-staff': 1, 'cs-my-scarab-staff': 1 };
   var ARM_CUTOUT_ARMORS = { 'cs-knight-armor': 1, 'clothing-knight-armor': 1, 'clothing-dragon-armor': 1 };
   var UPRIGHT_PROPS = { 'acc-trophy': 1, 'acc-book': 1, 'cs-teddy': 1, 'cs-knight-shield': 1 };
   var FREE_STARTER_ITEMS = {
@@ -200,7 +248,8 @@
   var HAND_HELD_PROPS = {
     'cs-teddy': 1, 'acc-compass': 1, 'acc-wand': 1, 'acc-book': 1, 'cs-magnifier': 1,
     'acc-trophy': 1, 'acc-microphone': 1, 'cs-ladle': 1, 'cs-wiz-staff': 1, 'cs-knight-shield': 1,
-    'cs-witch-broom': 1, 'cs-guitar': 1
+    'cs-witch-broom': 1, 'cs-guitar': 1,
+    'cs-my-lantern-staff': 1, 'cs-my-scarab-staff': 1, 'cs-leg-pocket-watch': 1
   };
   var SHOULDER_COMPANIONS = {
     'acc-companion': 1, 'cs-parrot': 1, 'cs-vamp-bat': 1, 'cs-spider-friend': 1, 'cs-my-comet': 1, 'acc-floating-stars': 1
@@ -210,7 +259,8 @@
   };
   var STAND_CUTOUT_BACK_ITEMS = {
     'cs-fairy-wings': 1, 'cs-my-phoenix-wings': 1, 'clothing-cape': 1,
-    'cs-vamp-cape': 1, 'cs-hero-cape': 1, 'cs-witch-cape': 1, 'cs-leaf-cape': 1, 'cs-my-galaxy-cape': 1
+    'cs-vamp-cape': 1, 'cs-hero-cape': 1, 'cs-witch-cape': 1, 'cs-leaf-cape': 1, 'cs-my-galaxy-cape': 1,
+    'cs-my-firefly-wings': 1, 'cs-my-scarab-wings': 1
   };
   // Monster Studio -> Avatar Wear 1:1 equivalents so pupils' monster wings show up on their avatars
   var MONSTER_TO_AVATAR_EQUIV = {
@@ -322,7 +372,19 @@
     'cs-bubbles': 'Bubble Aura', 'cs-snowflakes': 'Snowflake Aura', 'cs-pumpkin-aura': 'Pumpkin Glow',
     'cs-ghost-aura': 'Friendly Ghost Glow', 'aura-rainbow': 'Rainbow Aura', 'aura-lightning': 'Lightning Aura',
     'cs-aura-fire': 'Blaze Aura', 'cs-lantern': 'Lantern Glow', 'aura-cosmic': 'Cosmic Aura',
-    'aura-dragon': 'Dragon Aura', 'aura-royal': 'Royal Aura', 'cs-my-aurora': 'Aurora Borealis'
+    'aura-dragon': 'Dragon Aura', 'aura-royal': 'Royal Aura', 'cs-my-aurora': 'Aurora Borealis',
+    'cs-my-lantern-robe': 'Lantern Guardian Robe', 'cs-my-pharaoh-robe': 'Sun Pharaoh Robe',
+    'cs-leg-wonder-tunic': 'Wonderland Knight Tunic',
+    'av-legs-explorer': 'Sky Explorer Trousers', 'av-legs-starlight': 'Starlight Trousers',
+    'av-shoes-explorer': 'Sky Explorer Boots', 'av-shoes-starlight': 'Starlight Boots',
+    'av-shoes-royal': 'Wonderland Royal Boots',
+    'cs-my-lantern-crown': 'Lantern Crown', 'cs-my-pharaoh-crown': 'Sun Pharaoh Headdress',
+    'cs-leg-heart-crown': 'Wonderland Heart Crown',
+    'cs-my-firefly-wings': 'Firefly Lantern Wings', 'cs-my-scarab-wings': 'Golden Scarab Wings',
+    'neck-explorer': 'Explorer Compass Amulet', 'neck-pharaoh-collar': 'Sun Pharaoh Medallion',
+    'cs-my-lantern-aura': 'Lantern Sanctuary Aura',
+    'cs-my-lantern-staff': 'Lantern Guardian Staff', 'cs-my-scarab-staff': 'Sun Pharaoh Staff',
+    'cs-leg-pocket-watch': 'Wonderland Pocket Watch'
   };
   function prettyName(id) {
     if (ITEM_NAMES[id]) return ITEM_NAMES[id];
@@ -717,7 +779,7 @@
   }
 
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p3';
+  var PIC_CACHE_VER = 'p5';
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -1360,7 +1422,7 @@
     var full = g.getImageData(0, 36, BODY_W, 450), fp = full.data;
     var pkR = targetRgb[0] / 200.0, pkG = targetRgb[1] / 160.0, pkB = targetRgb[2] / 133.0;
     var hasVneck = !!VNECK_TOPS[topId];
-    var hasBareHands = (topId !== 'cs-mummy-wrap' && topId !== 'cs-knight-armor');
+    var hasBareHands = !NO_ARM_SKIN_GRADE[topId] && (topId !== 'cs-mummy-wrap' && topId !== 'cs-knight-armor');
     var anyChanged = false;
 
     for (var py = 0; py < 450; py++) {
@@ -1529,6 +1591,7 @@
 
   function pedestalAccent(choice, studentId, eff) {
     var aura = String((eff && eff.aura) || '').toLowerCase();
+    if (aura === 'cs-my-lantern-aura') return { hex: '#1F8A8A', rim: '#0F5257', glow: 'rgba(244, 184, 96, 0.42)', soft: 'rgba(31, 138, 138, 0.22)' };
     if (aura === 'aura-ice' || aura === 'cs-bubbles' || aura === 'cs-snowflakes') return PEDESTAL_ACCENTS[0];
     if (aura === 'aura-sparkle' || aura === 'aura-rainbow') return PEDESTAL_ACCENTS[1];
     if (aura === 'aura-lightning' || aura === 'aura-star' || aura === 'aura-flame' || aura === 'cs-pumpkin-aura') return PEDESTAL_ACCENTS[2];
@@ -1730,54 +1793,625 @@
     }
   }
 
+  // Per-item fit overrides so crowns, clips, visors, backpacks, and held props sit naturally on every avatar
+  var HEAD_WEAR_FIT = {
+    'hat-crown':           { scale: 1.32, dx: -0.112, dy: 0.066, pivotY: 0.28 },
+    'cs-big-crown':        { scale: 1.16, dx: 0.000,  dy: 0.024, pivotY: 0.32 },
+    'cs-my-rainbow-crown': { scale: 1.24, dx: 0.000,  dy: 0.028, pivotY: 0.32 },
+    'cs-my-lantern-crown': { scale: 1.16, dx: 0.000,  dy: 0.052, pivotY: 0.32 },
+    'cs-my-pharaoh-crown': { scale: 1.08, dx: 0.000,  dy: 0.068, pivotY: 0.44 },
+    'cs-leg-heart-crown':  { scale: 1.14, dx: 0.000,  dy: 0.056, pivotY: 0.32 },
+    'hat-flower':          { scale: 1.48, dx: -0.055, dy: 0.008, pivotY: 0.36 },
+    'hat-star-clip':       { scale: 1.54, dx: -0.055, dy: 0.005, pivotY: 0.38 },
+    'hat-bow':             { scale: 1.24, dx: 0.000,  dy: 0.036, pivotY: 0.30 },
+    'hat-wizard':          { scale: 1.14, dx: 0.000,  dy: 0.016, pivotY: 0.32 },
+    'cs-robot-antenna':    { scale: 1.15, dx: 0.000,  dy: 0.032, pivotY: 0.36 }
+  };
+  var EYE_LINE_TARGET = {
+    'cs-robot-visor':  0.468,
+    'glasses-goggles': 0.506,
+    'cs-rock-shades':  0.518,
+    'cs-hero-mask':    0.538,
+    'cs-binoculars':   0.546,
+    'glasses-round':   0.550
+  };
+  var BACKPACK_FIT = {
+    'bp-mini-wings':       { sx: 1.38, sy: 1.36, dy: -116 },
+    'cs-my-firefly-wings': { sx: 1.08, sy: 1.08, dy: -16 },
+    'cs-my-scarab-wings':  { sx: 1.12, sy: 1.12, dy: -18 },
+    'bp-adv-bag':    { sx: 1.26, sy: 1.14, dy: -10, strap: { main: '#8a562a', hi: '#b47842', edge: '#563315', buckle: '#f5c542', chest: false } },
+    'bp-explorer':   { sx: 1.30, sy: 1.15, dy: -12, strap: { main: '#8f7b53', hi: '#b6a174', edge: '#5a4b2e', buckle: '#d9b56a', chest: true } },
+    'bp-book':       { sx: 1.24, sy: 1.14, dy: -14, strap: { main: '#3d4588', hi: '#616bc0', edge: '#232856', buckle: '#facc15', chest: false } },
+    'cs-jetpack':    { sx: 1.20, sy: 1.12, dy: -16, strap: { main: '#c83434', hi: '#ee5c5c', edge: '#7a1919', buckle: '#cbd5e1', chest: true } },
+    'cs-robot-pack': { sx: 1.22, sy: 1.12, dy: -12, strap: { main: '#4f5d73', hi: '#7d8fa8', edge: '#2a3342', buckle: '#38bdf8', chest: true } },
+    'cs-scuba-tank': { sx: 1.24, sy: 1.12, dy: -12, strap: { main: '#2a3140', hi: '#4d576d', edge: '#151922', buckle: '#facc15', chest: true } }
+  };
+
+  function drawBackpackStraps(bc, bid, bodyRefCanvas) {
+    var cfg = BACKPACK_FIT[bid];
+    if (!cfg || !cfg.strap) return;
+    var st = cfg.strap;
+    var sc = document.createElement('canvas'); sc.width = BODY_W; sc.height = BODY_H;
+    var sg = sc.getContext('2d');
+
+    function strokeStrap(side) {
+      var xTop = side < 0 ? 196 : 316;
+      var xMid = side < 0 ? 186 : 326;
+      var xBot = side < 0 ? 176 : 336;
+      sg.save();
+      sg.lineCap = 'round';
+      // Soft contact shadow onto shirt
+      sg.strokeStyle = 'rgba(43, 29, 64, 0.24)';
+      sg.lineWidth = 22;
+      sg.beginPath();
+      sg.moveTo(xTop + side * 2, 114);
+      sg.quadraticCurveTo(xMid + side * 2, 206, xBot + side * 2, 298);
+      sg.stroke();
+      // Outer dark rim
+      sg.strokeStyle = st.edge;
+      sg.lineWidth = 19;
+      sg.beginPath();
+      sg.moveTo(xTop, 112);
+      sg.quadraticCurveTo(xMid, 204, xBot, 294);
+      sg.stroke();
+      // Main strap colour
+      sg.strokeStyle = st.main;
+      sg.lineWidth = 14;
+      sg.beginPath();
+      sg.moveTo(xTop, 112);
+      sg.quadraticCurveTo(xMid, 204, xBot, 294);
+      sg.stroke();
+      // 3D top specular highlight
+      sg.strokeStyle = st.hi;
+      sg.lineWidth = 4;
+      sg.beginPath();
+      sg.moveTo(xTop - side * 2, 114);
+      sg.quadraticCurveTo(xMid - side * 2, 204, xBot - side * 2, 288);
+      sg.stroke();
+      // Buckle hardware
+      var bx = side < 0 ? 185 : 327, by = 220;
+      sg.fillStyle = st.edge;
+      sg.fillRect(bx - 10, by - 7, 20, 15);
+      sg.fillStyle = st.buckle;
+      sg.fillRect(bx - 8, by - 5, 16, 11);
+      sg.fillStyle = st.main;
+      sg.fillRect(bx - 4, by - 2, 8, 5);
+      sg.restore();
+    }
+
+    strokeStrap(-1);
+    strokeStrap(1);
+
+    if (st.chest) {
+      sg.save();
+      sg.strokeStyle = 'rgba(43, 29, 64, 0.22)';
+      sg.lineWidth = 13;
+      sg.beginPath(); sg.moveTo(188, 222); sg.quadraticCurveTo(256, 232, 324, 222); sg.stroke();
+      sg.strokeStyle = st.edge;
+      sg.lineWidth = 10;
+      sg.beginPath(); sg.moveTo(188, 220); sg.quadraticCurveTo(256, 229, 324, 220); sg.stroke();
+      sg.strokeStyle = st.main;
+      sg.lineWidth = 7;
+      sg.beginPath(); sg.moveTo(188, 220); sg.quadraticCurveTo(256, 229, 324, 220); sg.stroke();
+      // Center chest clip
+      sg.fillStyle = st.edge; sg.beginPath(); sg.roundRect ? sg.roundRect(243, 213, 26, 20, 5) : sg.rect(243, 213, 26, 20); sg.fill();
+      sg.fillStyle = st.buckle; sg.beginPath(); sg.roundRect ? sg.roundRect(246, 216, 20, 14, 4) : sg.rect(246, 216, 20, 14); sg.fill();
+      sg.restore();
+    }
+
+    // Clip straps strictly inside the torso silhouette so nothing overhangs off narrow shoulders
+    sg.save();
+    sg.globalCompositeOperation = 'destination-in';
+    sg.beginPath();
+    sg.rect(162, 102, 188, 212);
+    sg.clip();
+    sg.drawImage(bodyRefCanvas, 0, 0, BODY_W, BODY_H);
+    sg.restore();
+
+    bc.drawImage(sc, 0, 0);
+  }
+
+  // Per-item fine grip shifts (in 512x768 space) so every held prop sits firmly in the pupil's hand in stand, wave, and cheer
+  var HELD_PROP_FIT = {
+    'cs-teddy':         { stand: [-12, -32], wave: [38, -48],  cheer: [20, -338] },
+    'acc-compass':      { stand: [4, -40],   wave: [34, -30],  cheer: [14, -304] },
+    'acc-wand':         { stand: [24, 26],   wave: [10, 32],   cheer: [40, -252] },
+    'acc-book':         { stand: [8, 4],     wave: [26, 8],    cheer: [20, -278] },
+    'cs-magnifier':     { stand: [22, 22],   wave: [14, 28],   cheer: [36, -262] },
+    'acc-trophy':       { stand: [6, 12],    wave: [26, 18],   cheer: [16, -270] },
+    'acc-microphone':   { stand: [14, 14],   wave: [22, 20],   cheer: [26, -280] },
+    'cs-ladle':         { stand: [-10, 4],   wave: [38, 12],   cheer: [8, -262]  },
+    'cs-wiz-staff':        { stand: [-6, 0],    wave: [34, 6],    cheer: [16, -185] },
+    'cs-knight-shield':    { stand: [-4, 10],   wave: [34, 16],   cheer: [12, -252] },
+    'cs-witch-broom':      { stand: [-6, 0],    wave: [34, 6],    cheer: [14, -185] },
+    'cs-my-lantern-staff': { stand: [-14, -4],  wave: [42, 8],    cheer: [8, -225]  },
+    'cs-my-scarab-staff':  { stand: [-12, 0],   wave: [44, 8],    cheer: [6, -238]  },
+    'cs-leg-pocket-watch': { stand: [4, -10],   wave: [30, -6],   cheer: [12, -264] }
+  };
+
   function drawHeldProp(cc, graded, tid, pose, padTop, isGirl) {
-    var pCan = document.createElement('canvas'); pCan.width = BODY_W; pCan.height = BODY_H;
+    var pTop = 260;
+    var pCan = document.createElement('canvas'); pCan.width = BODY_W; pCan.height = BODY_H + pTop;
     var pg = pCan.getContext('2d');
     var gripX = 256, gripY = 260;
+    var fit = HELD_PROP_FIT[tid];
+    pg.save();
+    pg.translate(0, pTop);
     if (RIGHT_HAND_PROPS[tid]) {
       if (pose === 'wave') {
+        var wOff = (fit && fit.wave) || [26, 4];
         pg.save();
+        pg.translate(wOff[0], wOff[1]);
         pg.translate(BODY_W, 0);
         pg.scale(-1, 1);
         pg.drawImage(graded, 0, 0, BODY_W, BODY_H);
         pg.restore();
-        gripX = 128; gripY = 355;
+        gripX = 118; gripY = 420;
       } else if (pose === 'cheer') {
+        var cOff = (fit && fit.cheer) || (STAFF_PROPS[tid] ? [16, -185] : [14, -268]);
         pg.save();
-        if (STAFF_PROPS[tid]) {
-          pg.translate(16, -185);
-        } else if (tid === 'cs-teddy') {
-          pg.translate(18, -326);
-        } else {
-          pg.translate(tid === 'cs-ladle' ? 2 : 10, tid === 'cs-ladle' ? -246 : -258);
-        }
+        pg.translate(cOff[0], cOff[1]);
         pg.drawImage(graded, 0, 0, BODY_W, BODY_H);
         pg.restore();
-        gripX = 394; gripY = 98;
+        gripX = 446; gripY = 94;
       } else {
-        if (tid === 'cs-teddy') {
-          pg.save();
-          pg.translate(-14, -14);
-          pg.drawImage(graded, 0, 0, BODY_W, BODY_H);
-          pg.restore();
-        } else {
-          pg.drawImage(graded, 0, 0, BODY_W, BODY_H);
-        }
-        gripX = 384; gripY = 355;
+        var sOff = (fit && fit.stand) || [0, 0];
+        pg.save();
+        pg.translate(sOff[0], sOff[1]);
+        pg.drawImage(graded, 0, 0, BODY_W, BODY_H);
+        pg.restore();
+        gripX = 430; gripY = 414;
       }
     } else {
       pg.drawImage(graded, 0, 0, BODY_W, BODY_H);
     }
+    pg.restore();
     var sxAtGrip = profileScaleX(gripY, isGirl, pose);
     var dstGripX = BODY_W * 0.5 + (gripX - BODY_W * 0.5) * sxAtGrip;
     var dstGripY = padTop + gripY * BODY_VSCALE;
     cc.drawImage(
       pCan,
       Math.round(dstGripX - gripX * BODY_VSCALE),
-      Math.round(dstGripY - gripY * BODY_VSCALE),
+      Math.round(dstGripY - (gripY + pTop) * BODY_VSCALE),
       Math.round(BODY_W * BODY_VSCALE),
-      BODY_DRAW_H
+      Math.round((BODY_H + pTop) * BODY_VSCALE)
     );
+  }
+
+  // Rarity-scaled bespoke auras: Common = soft halo, Rare = themed halo + signature particles,
+  // Epic = full-body radiant aura, Legendary = full-body + pedestal energy ring, Mythic = Aurora Borealis spectacle!
+  var AURA_THEME = {
+    'aura-sparkle':    { c1: '#ffe680', c2: '#ffd166', c3: '#fff6cc', kind: 'sparkle' },
+    'aura-star':       { c1: '#ffd24c', c2: '#ff9f1c', c3: '#fff3b0', kind: 'star' },
+    'aura-blossom':    { c1: '#ff9ec7', c2: '#ff5fa2', c3: '#ffe0ee', kind: 'petal' },
+    'aura-flame':      { c1: '#ff922b', c2: '#ff4d24', c3: '#ffe066', kind: 'ember' },
+    'aura-ice':        { c1: '#74d7ff', c2: '#38bdf8', c3: '#e0f7ff', kind: 'shard' },
+    'cs-aura-hearts':  { c1: '#ff7eb6', c2: '#f43f5e', c3: '#ffd6e8', kind: 'heart' },
+    'cs-bubbles':      { c1: '#7dd3fc', c2: '#38bdf8', c3: '#e0f2fe', kind: 'bubble' },
+    'cs-snowflakes':   { c1: '#93e5ff', c2: '#38bdf8', c3: '#ffffff', kind: 'snowflake' },
+    'cs-pumpkin-aura': { c1: '#ff8a1e', c2: '#d9480f', c3: '#ffd43b', kind: 'pumpkin' },
+    'cs-ghost-aura':   { c1: '#7ef3d4', c2: '#6366f1', c3: '#d8fff4', kind: 'ghost' },
+    'aura-rainbow':    { c1: '#ff6b9d', c2: '#4f9dff', c3: '#ffe066', kind: 'rainbow' },
+    'aura-lightning':  { c1: '#60efff', c2: '#2563eb', c3: '#fef08a', kind: 'lightning' },
+    'cs-aura-fire':    { c1: '#ff7b00', c2: '#e11d48', c3: '#fef08a', kind: 'blaze' },
+    'cs-lantern':      { c1: '#ffb703', c2: '#fb8500', c3: '#fff3b0', kind: 'lantern' },
+    'aura-cosmic':        { c1: '#a855f7', c2: '#3b82f6', c3: '#f0abfc', kind: 'cosmic' },
+    'aura-dragon':        { c1: '#10b981', c2: '#f59e0b', c3: '#a7f3d0', kind: 'dragon' },
+    'aura-royal':         { c1: '#9333ea', c2: '#f59e0b', c3: '#fde68a', kind: 'royal' },
+    'cs-my-aurora':       { c1: '#2ef2c4', c2: '#7c3aed', c3: '#f472b6', kind: 'aurora' },
+    'cs-my-lantern-aura': { c1: '#f4b860', c2: '#1f8a8a', c3: '#fff5d6', kind: 'lantern-sanctuary' }
+  };
+
+  function drawFourPointStar(ctx, x, y, r, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha == null ? 0.92 : alpha;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.quadraticCurveTo(x + r * 0.16, y - r * 0.16, x + r, y);
+    ctx.quadraticCurveTo(x + r * 0.16, y + r * 0.16, x, y + r);
+    ctx.quadraticCurveTo(x - r * 0.16, y + r * 0.16, x - r, y);
+    ctx.quadraticCurveTo(x - r * 0.16, y - r * 0.16, x, y - r);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSnowflakeMotif(ctx, x, y, r, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.8, r * 0.18);
+    ctx.lineCap = 'round';
+    for (var i = 0; i < 3; i++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(r * 0.55, -r * 0.25); ctx.lineTo(r * 0.8, 0); ctx.lineTo(r * 0.55, r * 0.25);
+      ctx.moveTo(-r * 0.55, -r * 0.25); ctx.lineTo(-r * 0.8, 0); ctx.lineTo(-r * 0.55, r * 0.25);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawAvatarAuraBack(ctx, auraId, auraIm, cx, padTop, rarity) {
+    if (!auraId) return;
+    var th = AURA_THEME[auraId] || { c1: '#ffd24c', c2: '#ff9f1c', c3: '#fff3b0', kind: 'sparkle' };
+    var headCy = padTop + Math.round(62 * BODY_VSCALE);
+    var bodyCy = padTop + Math.round(355 * BODY_VSCALE);
+    var pedCy  = padTop + Math.round(738 * BODY_VSCALE);
+    var tier = rarity === 'mythic' ? 5 : (rarity === 'legendary' ? 4 : (rarity === 'epic' ? 3 : (rarity === 'rare' ? 2 : 1)));
+
+    ctx.save();
+
+    // 1. Base aura artwork (scaled modestly for common/rare, larger for epic+; replaced by custom ribbons for Aurora Borealis & distinct overrides)
+    if (auraIm && auraIm.width && th.kind !== 'aurora' && th.kind !== 'lantern-sanctuary' && th.kind !== 'ghost' && th.kind !== 'lantern' && th.kind !== 'pumpkin') {
+      var aS = tier >= 4 ? 520 : (tier === 3 ? 495 : (tier === 2 ? 450 : 390));
+      ctx.save();
+      ctx.globalAlpha = tier === 1 ? 0.62 : (tier === 2 ? 0.82 : 0.90);
+      ctx.drawImage(auraIm, Math.round(cx - aS / 2), Math.round(padTop + 115 * BODY_VSCALE - aS / 2), aS, aS);
+      ctx.restore();
+    }
+
+    // 2. Full-body luminous energy envelope for Epic / Legendary / Mythic (and distinct tinted halo for Rare)
+    if (tier >= 3) {
+      ctx.save();
+      ctx.translate(cx, bodyCy - 20);
+      ctx.scale(0.68, 1.32);
+      var envR = tier === 5 ? 360 : (tier === 4 ? 335 : 300);
+      var envG = ctx.createRadialGradient(0, 0, 48, 0, 0, envR);
+      envG.addColorStop(0, th.c1 + (tier === 5 ? '99' : (tier === 4 ? '7a' : '5c')));
+      envG.addColorStop(0.52, th.c2 + (tier === 5 ? '58' : (tier === 4 ? '44' : '30')));
+      envG.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = envG;
+      ctx.beginPath(); ctx.arc(0, 0, envR, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (tier === 2 && (th.kind === 'ghost' || th.kind === 'pumpkin' || th.kind === 'snowflake')) {
+      ctx.save();
+      var rG = ctx.createRadialGradient(cx, headCy + 45, 36, cx, headCy + 45, 225);
+      rG.addColorStop(0, th.c1 + '99');
+      rG.addColorStop(0.58, th.c2 + '4c');
+      rG.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = rG;
+      ctx.beginPath(); ctx.arc(cx, headCy + 45, 225, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // 3. Bespoke thematic visuals so EVERY aura has unmistakable identity & rarity progression!
+    if (th.kind === 'aurora') {
+      // MYTHIC: Sweeping multi-ribbon Northern Lights curtains from pedestal to above crown!
+      var ribbons = [
+        { x0: -210, x1: 210, yOff: -120, amp: 52, colA: 'rgba(46, 242, 196, 0.78)', colB: 'rgba(56, 189, 248, 0.56)', w: 72 },
+        { x0: -195, x1: 205, yOff: 40,   amp: -48, colA: 'rgba(139, 92, 246, 0.72)', colB: 'rgba(244, 114, 182, 0.56)', w: 66 },
+        { x0: -220, x1: 190, yOff: 210,  amp: 44, colA: 'rgba(52, 211, 153, 0.68)', colB: 'rgba(96, 165, 250, 0.50)', w: 60 }
+      ];
+      ribbons.forEach(function (rb) {
+        ctx.save();
+        var gr = ctx.createLinearGradient(cx + rb.x0, bodyCy + rb.yOff - 80, cx + rb.x1, bodyCy + rb.yOff + 80);
+        gr.addColorStop(0, 'rgba(46, 242, 196, 0)');
+        gr.addColorStop(0.22, rb.colA);
+        gr.addColorStop(0.65, rb.colB);
+        gr.addColorStop(1, 'rgba(244, 114, 182, 0)');
+        ctx.strokeStyle = gr;
+        ctx.lineWidth = rb.w;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx + rb.x0, bodyCy + rb.yOff + rb.amp);
+        ctx.bezierCurveTo(cx - 75, bodyCy + rb.yOff - rb.amp * 1.4, cx + 75, bodyCy + rb.yOff + rb.amp * 1.3, cx + rb.x1, bodyCy + rb.yOff - rb.amp * 0.6);
+        ctx.stroke();
+        ctx.restore();
+      });
+      // Vertical aurora light-curtain pillars
+      for (var ap = -3; ap <= 3; ap++) {
+        var px = cx + ap * 54;
+        var pg = ctx.createLinearGradient(px, padTop - 120, px, pedCy - 10);
+        pg.addColorStop(0, 'rgba(46, 242, 196, 0)');
+        pg.addColorStop(0.28, ap % 2 === 0 ? 'rgba(46, 242, 196, 0.34)' : 'rgba(168, 85, 247, 0.30)');
+        pg.addColorStop(0.68, ap % 2 === 0 ? 'rgba(96, 165, 250, 0.24)' : 'rgba(244, 114, 182, 0.22)');
+        pg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = pg;
+        ctx.fillRect(px - 18, padTop - 120, 36, pedCy - padTop + 110);
+      }
+      // Radiant prismatic crown halo behind head
+      var crG = ctx.createRadialGradient(cx, headCy, 18, cx, headCy, 190);
+      crG.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+      crG.addColorStop(0.35, 'rgba(46, 242, 196, 0.52)');
+      crG.addColorStop(0.7, 'rgba(168, 85, 247, 0.30)');
+      crG.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = crG;
+      ctx.beginPath(); ctx.arc(cx, headCy, 190, 0, Math.PI * 2); ctx.fill();
+    } else if (th.kind === 'lantern-sanctuary') {
+      // MYTHIC: Lantern Sanctuary Aura — warm golden-teal sanctuary halo, sweeping light ribbons, floating storybook lanterns & fireflies!
+      var lsRibbons = [
+        { x0: -215, x1: 215, yOff: -135, amp: 46, colA: 'rgba(244, 184, 96, 0.74)', colB: 'rgba(31, 138, 138, 0.58)', w: 68 },
+        { x0: -195, x1: 210, yOff: 55,   amp: -42, colA: 'rgba(31, 138, 138, 0.66)', colB: 'rgba(255, 224, 130, 0.56)', w: 62 },
+        { x0: -210, x1: 195, yOff: 220,  amp: 36, colA: 'rgba(244, 184, 96, 0.62)', colB: 'rgba(45, 212, 191, 0.46)', w: 54 }
+      ];
+      lsRibbons.forEach(function (rb) {
+        ctx.save();
+        var gr = ctx.createLinearGradient(cx + rb.x0, bodyCy + rb.yOff - 70, cx + rb.x1, bodyCy + rb.yOff + 70);
+        gr.addColorStop(0, 'rgba(31, 138, 138, 0)');
+        gr.addColorStop(0.24, rb.colA);
+        gr.addColorStop(0.66, rb.colB);
+        gr.addColorStop(1, 'rgba(244, 184, 96, 0)');
+        ctx.strokeStyle = gr;
+        ctx.lineWidth = rb.w;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx + rb.x0, bodyCy + rb.yOff + rb.amp);
+        ctx.bezierCurveTo(cx - 72, bodyCy + rb.yOff - rb.amp * 1.35, cx + 72, bodyCy + rb.yOff + rb.amp * 1.25, cx + rb.x1, bodyCy + rb.yOff - rb.amp * 0.55);
+        ctx.stroke();
+        ctx.restore();
+      });
+      // Warm golden-teal sanctuary halo behind head & shoulders
+      var shG = ctx.createRadialGradient(cx, headCy + 20, 22, cx, headCy + 20, 215);
+      shG.addColorStop(0, 'rgba(255, 248, 220, 0.84)');
+      shG.addColorStop(0.36, 'rgba(244, 184, 96, 0.56)');
+      shG.addColorStop(0.70, 'rgba(31, 138, 138, 0.34)');
+      shG.addColorStop(1, 'rgba(31, 138, 138, 0)');
+      ctx.fillStyle = shG;
+      ctx.beginPath(); ctx.arc(cx, headCy + 20, 215, 0, Math.PI * 2); ctx.fill();
+      // Orbiting storybook brass lanterns framing the avatar
+      var orbLanterns = [
+        [-186, -215, 1.05], [186, -195, 0.96], [-206, 15, 0.92], [202, 52, 1.02], [-172, 225, 0.88], [178, 240, 0.90]
+      ];
+      orbLanterns.forEach(function (ol) {
+        var lx = cx + ol[0], ly = bodyCy + ol[1], sc = ol[2];
+        var halo = ctx.createRadialGradient(lx, ly, 3, lx, ly, 42 * sc);
+        halo.addColorStop(0, 'rgba(255, 250, 220, 0.96)');
+        halo.addColorStop(0.38, 'rgba(244, 184, 96, 0.70)');
+        halo.addColorStop(0.72, 'rgba(31, 138, 138, 0.28)');
+        halo.addColorStop(1, 'rgba(31, 138, 138, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(lx, ly, 42 * sc, 0, Math.PI * 2); ctx.fill();
+        // Storybook mini lantern silhouette (brass cap + warm glass body + teal base)
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.scale(sc, sc);
+        ctx.fillStyle = '#0F5257';
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-9, -12, 18, 22, 6) : ctx.rect(-9, -12, 18, 22); ctx.fill();
+        var glassG = ctx.createRadialGradient(0, -1, 1, 0, 0, 10);
+        glassG.addColorStop(0, '#FFFDF2');
+        glassG.addColorStop(0.55, '#FFD166');
+        glassG.addColorStop(1, '#E8963B');
+        ctx.fillStyle = glassG;
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-7, -9, 14, 16, 4) : ctx.rect(-7, -9, 14, 16); ctx.fill();
+        ctx.fillStyle = '#C99A3B';
+        ctx.fillRect(-11, -13, 22, 4);
+        ctx.fillRect(-9, 8, 18, 3.5);
+        ctx.strokeStyle = '#F4B860';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, -14, 4.5, Math.PI, 0); ctx.stroke();
+        ctx.restore();
+      });
+      // Soft firefly sparks drifting around the sanctuary
+      var fireflies = [[-132, -295, 7], [136, -310, 6], [-212, -110, 6], [216, -86, 7], [-192, 135, 5], [198, 152, 6], [0, -345, 7]];
+      fireflies.forEach(function (ff) {
+        var fx = cx + ff[0], fy = bodyCy + ff[1], fr = ff[2];
+        var fg = ctx.createRadialGradient(fx, fy, 1, fx, fy, fr * 2.8);
+        fg.addColorStop(0, 'rgba(255, 252, 230, 0.98)');
+        fg.addColorStop(0.45, 'rgba(244, 184, 96, 0.72)');
+        fg.addColorStop(1, 'rgba(45, 212, 191, 0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.arc(fx, fy, fr * 2.8, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (th.kind === 'royal') {
+      // LEGENDARY: Cathedral golden sunrays radiating behind whole figure
+      ctx.save();
+      ctx.translate(cx, headCy + 70);
+      for (var ri = 0; ri < 12; ri++) {
+        ctx.rotate((Math.PI * 2) / 12);
+        var rayG = ctx.createLinearGradient(0, 0, 0, -290);
+        rayG.addColorStop(0, 'rgba(253, 224, 71, 0.56)');
+        rayG.addColorStop(0.55, 'rgba(168, 85, 247, 0.26)');
+        rayG.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = rayG;
+        ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-26, -290); ctx.lineTo(26, -290); ctx.lineTo(12, 0); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    } else if (th.kind === 'dragon') {
+      // LEGENDARY: Twin emerald & molten gold swirling dragon-energy wisps rising from feet to shoulders
+      [-1, 1].forEach(function (side) {
+        ctx.save();
+        var dg = ctx.createLinearGradient(cx, pedCy, cx + side * 190, headCy);
+        dg.addColorStop(0, 'rgba(245, 158, 11, 0.72)');
+        dg.addColorStop(0.5, 'rgba(16, 185, 129, 0.76)');
+        dg.addColorStop(1, 'rgba(167, 243, 208, 0)');
+        ctx.strokeStyle = dg;
+        ctx.lineWidth = 28;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx + side * 90, pedCy - 18);
+        ctx.bezierCurveTo(cx + side * 230, pedCy - 190, cx + side * 125, bodyCy - 90, cx + side * 195, headCy - 35);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.65)';
+        ctx.lineWidth = 8;
+        ctx.stroke();
+        ctx.restore();
+      });
+    } else if (th.kind === 'cosmic') {
+      // LEGENDARY: Tilted glowing galaxy orbit rings + starfield
+      ctx.save();
+      ctx.translate(cx, bodyCy - 35);
+      [-0.28, 0.24].forEach(function (ang, idx) {
+        ctx.save();
+        ctx.rotate(ang);
+        ctx.strokeStyle = idx === 0 ? 'rgba(240, 171, 252, 0.72)' : 'rgba(96, 165, 250, 0.64)';
+        ctx.lineWidth = idx === 0 ? 7 : 5;
+        ctx.beginPath(); ctx.ellipse(0, 0, 215, 72, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      });
+      ctx.restore();
+    } else if (th.kind === 'lantern') {
+      // EPIC: Warm storybook golden lantern glow + floating glowing lantern fireflies!
+      var lPts = [[-170, -140, 13], [176, -110, 11], [-192, 40, 10], [186, 85, 14], [-155, 210, 11], [164, 235, 10], [0, -210, 12]];
+      lPts.forEach(function (pt) {
+        var lx = cx + pt[0], ly = bodyCy + pt[1], lr = pt[2];
+        var lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, lr * 2.6);
+        lg.addColorStop(0, 'rgba(255, 251, 210, 0.96)');
+        lg.addColorStop(0.45, 'rgba(255, 183, 3, 0.72)');
+        lg.addColorStop(1, 'rgba(251, 133, 0, 0)');
+        ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.arc(lx, ly, lr * 2.6, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (th.kind === 'rainbow') {
+      // EPIC: Full-body sweeping rainbow double arch behind the whole character!
+      var rCols = ['#ff5fa2', '#ff922b', '#ffd43b', '#2fc58a', '#4f9dff', '#9b7bff'];
+      rCols.forEach(function (col, ci) {
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = 0.62;
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.arc(cx, bodyCy + 115, 224 - ci * 12, Math.PI * 1.04, Math.PI * 1.96);
+        ctx.stroke();
+        ctx.restore();
+      });
+    } else if (th.kind === 'lightning') {
+      // EPIC: Organic glowing electric energy arcs + bright plasma spark nodes
+      var bolts = [
+        [[-158, 250], [-182, 165], [-152, 112], [-194, 18], [-164, -55], [-186, -138]],
+        [[154, 240],  [186, 152],  [158, 86],   [198, -12], [168, -78],  [184, -150]]
+      ];
+      bolts.forEach(function (pts) {
+        ctx.save();
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 18;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        pts.forEach(function (p, i) { if (i === 0) ctx.moveTo(cx + p[0], bodyCy + p[1]); else ctx.lineTo(cx + p[0], bodyCy + p[1]); });
+        ctx.stroke();
+        ctx.shadowBlur = 8;
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#fefce8';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.restore();
+      });
+      [[-194, 18, 12], [198, -12, 13], [-182, 165, 10], [186, 152, 10]].forEach(function (sp) {
+        drawFourPointStar(ctx, cx + sp[0], bodyCy + sp[1], sp[2], '#fef9c3', 0.94);
+      });
+    } else if (th.kind === 'blaze') {
+      // EPIC: Soft painterly rising flame plumes & glowing hot embers (zero hard vector wedges!)
+      var plumes = [
+        [-145, 225, 76, 125], [148, 220, 76, 125],
+        [-168, 95,  64, 115], [166, 85,  64, 115],
+        [-154, -40, 56, 95],  [158, -50, 56, 95]
+      ];
+      plumes.forEach(function (pl) {
+        ctx.save();
+        ctx.translate(cx + pl[0], bodyCy + pl[1]);
+        ctx.scale(1, pl[3] / pl[2]);
+        var fg = ctx.createRadialGradient(0, 12, 6, 0, 0, pl[2]);
+        fg.addColorStop(0, 'rgba(254, 240, 138, 0.78)');
+        fg.addColorStop(0.38, 'rgba(255, 123, 0, 0.58)');
+        fg.addColorStop(0.74, 'rgba(225, 29, 72, 0.28)');
+        fg.addColorStop(1, 'rgba(225, 29, 72, 0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.arc(0, 0, pl[2], 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+      var embers = [[-178, 145, 9], [184, 130, 8], [-192, -15, 7], [188, -28, 9], [-148, -155, 8], [156, -142, 7], [-132, 265, 8], [138, 255, 8]];
+      embers.forEach(function (em) {
+        var ex = cx + em[0], ey = bodyCy + em[1], er = em[2];
+        var eg = ctx.createRadialGradient(ex, ey, 1, ex, ey, er * 2.2);
+        eg.addColorStop(0, 'rgba(255, 251, 210, 0.98)');
+        eg.addColorStop(0.5, 'rgba(255, 140, 0, 0.72)');
+        eg.addColorStop(1, 'rgba(225, 29, 72, 0)');
+        ctx.fillStyle = eg;
+        ctx.beginPath(); ctx.arc(ex, ey, er * 2.2, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (th.kind === 'snowflake') {
+      // RARE: Crisp geometric snowflakes framing head & shoulders (distinct from Frost Aura!)
+      var sfPts = [[-160, -22, 16], [164, -36, 18], [-182, 92, 13], [178, 86, 14], [-115, -130, 12], [118, -125, 13]];
+      sfPts.forEach(function (p) { drawSnowflakeMotif(ctx, cx + p[0], headCy + 40 + p[1], p[2], '#ffffff'); });
+    } else if (th.kind === 'ghost') {
+      // RARE: Friendly spectral mint-violet glowing wisps (distinct from Sparkle!)
+      var gPts = [[-158, -18, 26], [164, -42, 24], [-178, 108, 20], [172, 95, 22], [0, -148, 22]];
+      gPts.forEach(function (p) {
+        var gx = cx + p[0], gy = headCy + 45 + p[1], gr = p[2];
+        var gg = ctx.createRadialGradient(gx, gy, 3, gx, gy, gr);
+        gg.addColorStop(0, 'rgba(232, 255, 248, 0.92)');
+        gg.addColorStop(0.55, 'rgba(126, 243, 212, 0.55)');
+        gg.addColorStop(1, 'rgba(99, 102, 241, 0)');
+        ctx.fillStyle = gg;
+        ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (th.kind === 'pumpkin') {
+      // RARE: Autumn jack-o-lantern embers & golden sparks (distinct from Flame!)
+      var pPts = [[-155, -24, 15], [162, -16, 14], [-178, 90, 12], [176, 82, 13], [-125, -122, 11], [128, -118, 12]];
+      pPts.forEach(function (p) {
+        var px = cx + p[0], py = headCy + 45 + p[1];
+        drawFourPointStar(ctx, px, py, p[2], '#ffd43b', 0.94);
+        drawFourPointStar(ctx, px, py, p[2] * 0.55, '#fff9db', 0.98);
+      });
+    }
+
+    // 4. Legendary & Mythic glowing pedestal energy ring on the floor!
+    if (tier >= 4) {
+      ctx.save();
+      var innerRingColor = th.kind === 'lantern-sanctuary' ? '#1F8A8A' : (tier === 5 ? '#2ef2c4' : th.c1);
+      var outerRingColor = th.kind === 'lantern-sanctuary' ? '#F4B860' : '#c084fc';
+      ctx.strokeStyle = innerRingColor;
+      ctx.globalAlpha = tier === 5 ? 0.86 : 0.65;
+      ctx.lineWidth = tier === 5 ? 7 : 5;
+      ctx.beginPath();
+      ctx.ellipse(cx, pedCy + 6, 178, 34, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      if (tier === 5) {
+        ctx.strokeStyle = outerRingColor;
+        ctx.globalAlpha = th.kind === 'lantern-sanctuary' ? 0.80 : 0.60;
+        ctx.lineWidth = th.kind === 'lantern-sanctuary' ? 5 : 4;
+        ctx.beginPath();
+        ctx.ellipse(cx, pedCy + 8, 200, 41, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // Foreground sparkle motes for Legendary & Mythic auras so high-tier auras visibly wrap around the avatar
+  function drawAvatarAuraFront(ctx, auraId, cx, padTop, rarity) {
+    if (!auraId) return;
+    var tier = rarity === 'mythic' ? 5 : (rarity === 'legendary' ? 4 : 0);
+    if (tier < 4) return;
+    var th = AURA_THEME[auraId] || { c1: '#ffd24c', c3: '#ffffff' };
+    var bodyCy = padTop + Math.round(355 * BODY_VSCALE);
+    var stars;
+    if (th.kind === 'lantern-sanctuary') {
+      stars = [
+        [-190, -270, 18, '#fff8dc'], [158, -320, 17, '#f4b860'], [-204, -30, 16, '#2dd4bf'], [204, 18, 18, '#ffd166'],
+        [-174, 168, 16, '#f4b860'], [182, 182, 17, '#2dd4bf'], [-118, -342, 14, '#ffd166'], [102, -356, 14, '#fff8dc'],
+        [-152, 286, 15, '#2dd4bf'], [158, 278, 16, '#f4b860']
+      ];
+      // Warm firefly glow halos in the foreground
+      [[-198, -120, 10], [194, -102, 11], [-164, 245, 9], [170, 232, 10]].forEach(function (ff) {
+        var fx = cx + ff[0], fy = bodyCy + ff[1], fr = ff[2];
+        var fg = ctx.createRadialGradient(fx, fy, 1, fx, fy, fr * 2.4);
+        fg.addColorStop(0, 'rgba(255, 252, 232, 0.96)');
+        fg.addColorStop(0.5, 'rgba(244, 184, 96, 0.62)');
+        fg.addColorStop(1, 'rgba(31, 138, 138, 0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.arc(fx, fy, fr * 2.4, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (tier === 5) {
+      stars = [[-188, -280, 19, '#ffffff'], [152, -328, 17, '#2ef2c4'], [-204, -35, 16, '#f472b6'], [205, 22, 18, '#fde68a'],
+         [-176, 165, 17, '#38bdf8'], [178, 185, 16, '#c084fc'], [-124, -342, 14, '#fde68a'], [96, -358, 14, '#ffffff'],
+         [-152, 290, 15, '#2ef2c4'], [156, 282, 16, '#f472b6']];
+    } else {
+      stars = [[-174, -278, 15, th.c3], [148, -322, 14, th.c1], [-188, 35, 13, th.c3], [186, 65, 14, th.c1], [-152, 225, 13, th.c3], [156, 215, 14, th.c1]];
+    }
+    stars.forEach(function (st) {
+      drawFourPointStar(ctx, cx + st[0], bodyCy + st[1], st[2], st[3], 0.95);
+    });
   }
 
   function compose(choice, headImg, eq, poseKind, studentId) {
@@ -1956,13 +2590,21 @@
 
         backIms.forEach(function (im, idx) {
           if (!im) return;
-          if (L.back[idx] === 'cs-fairy-wings') {
+          var bid = L.back[idx];
+          if (bid === 'cs-fairy-wings') {
             bc.save();
             bc.beginPath();
             bc.rect(0, 0, BODY_W, 395);
             bc.clip();
             bc.drawImage(im, 0, 0, BODY_W, BODY_H);
             bc.restore();
+          } else if (BACKPACK_FIT[bid]) {
+            var bf = BACKPACK_FIT[bid];
+            var bw = Math.round(BODY_W * (bf.sx || 1));
+            var bh2 = Math.round(BODY_H * (bf.sy || 1));
+            var bx = Math.round((BODY_W - bw) / 2);
+            var by = Math.round((BODY_H - bh2) * 0.28 + (bf.dy || 0));
+            bc.drawImage(im, bx, by, bw, bh2);
           } else {
             bc.drawImage(im, 0, 0, BODY_W, BODY_H);
           }
@@ -2035,16 +2677,20 @@
           bc.drawImage(graded, 0, 0, BODY_W, BODY_H);
         });
 
-        // Stamp cape front collar clasps over the T-shirt/chest neckline so gold clasps sit in front
+        // Stamp cape front collar clasps AND wearable backpack shoulder straps over the shirt neckline/shoulders
         backIms.forEach(function (im, idx) {
           var bid = L.back[idx];
-          if (!im || !CAPE_CLASP_ITEMS[bid]) return;
-          bc.save();
-          bc.beginPath();
-          bc.rect(152, 0, 208, 168);
-          bc.clip();
-          bc.drawImage(im, 0, 0, BODY_W, BODY_H);
-          bc.restore();
+          if (!im) return;
+          if (CAPE_CLASP_ITEMS[bid]) {
+            bc.save();
+            bc.beginPath();
+            bc.rect(152, 0, 208, 168);
+            bc.clip();
+            bc.drawImage(im, 0, 0, BODY_W, BODY_H);
+            bc.restore();
+          } else if (BACKPACK_FIT[bid] && BACKPACK_FIT[bid].strap) {
+            drawBackpackStraps(bc, bid, bodyLayer);
+          }
         });
 
         drawShapedBody(cc, bodyComp, PAD, isGirl, pose);
@@ -2079,7 +2725,8 @@
           } else if (hid === 'cs-pirate-patch') {
             dy = Math.round(Math.max(-14, Math.min(18, (eyeNorm - 0.505) * hSize)));
           } else if (EYE_ALIGNED_WEAR[hid]) {
-            dy = Math.round(Math.max(-18, Math.min(14, (eyeNorm - 0.550) * hSize)));
+            var eyeTarget = EYE_LINE_TARGET[hid] || 0.550;
+            dy = Math.round(Math.max(-18, Math.min(34, (eyeNorm - eyeTarget) * hSize)));
           } else if (hid === 'cs-knight-helm') {
             dy = Math.round(Math.max(-14, Math.min(12, (eyeNorm - 0.548) * hSize)));
           } else if (hid === 'cs-ninja-mask') {
@@ -2088,19 +2735,30 @@
             dy = Math.round(Math.max(-14, Math.min(26, (topNorm - 0.205) * hSize * 0.85)));
           } else if (FOREHEAD_BANDS[hid]) {
             dy = Math.round(Math.max(-12, Math.min(12, (eyeNorm - 0.532) * hSize * 0.8)));
-            if (hid === 'hat-headband') dy += Math.round(0.084 * hSize);
-            else if (hid === 'cs-headband') dy += Math.round(0.056 * hSize);
+            if (hid === 'hat-headband') dy += Math.round(0.044 * hSize);
+            else if (hid === 'cs-headband') dy += Math.round(0.036 * hSize);
           }
+          var hFit = HEAD_WEAR_FIT[hid];
           cc.save();
           cc.shadowColor = 'rgba(43, 29, 64, 0.18)';
           cc.shadowBlur = 4;
           cc.shadowOffsetY = 2;
-          cc.drawImage(im, hx, hy + dy, hSize, hSize);
+          if (hFit) {
+            var scH = hFit.scale || 1;
+            var pivX2 = hx + hSize * 0.5;
+            var pivY2 = hy + dy + hSize * (hFit.pivotY || 0.30);
+            var drawW = hSize * scH;
+            var drawX = pivX2 - drawW * 0.5 + Math.round((hFit.dx || 0) * hSize);
+            var drawY = pivY2 - drawW * (hFit.pivotY || 0.30) + Math.round((hFit.dy || 0) * hSize);
+            cc.drawImage(im, Math.round(drawX), Math.round(drawY), Math.round(drawW), Math.round(drawW));
+          } else {
+            cc.drawImage(im, hx, hy + dy, hSize, hSize);
+          }
           cc.restore();
         });
         cc.restore();
 
-        // 4a. Draw shoulder & floating companions over the shoulder/head perimeter so hair never swallows parrots or sprites
+        // 4a. Draw shoulder & floating companions over the shoulder/head perimeter so hair & waving hand never collide
         shoulderComps.forEach(function (sc) {
           cc.save();
           cc.shadowColor = 'rgba(43, 29, 64, 0.20)';
@@ -2108,7 +2766,18 @@
           cc.shadowOffsetY = 2;
           var xShift = (sc.tid === 'cs-parrot' || sc.tid === 'acc-companion') ? 26 : (sc.tid === 'cs-spider-friend' ? -26 : 0);
           var yShift = (sc.tid === 'cs-parrot' || sc.tid === 'acc-companion') ? 10 : 0;
-          if (pose === 'cheer' && (sc.tid === 'cs-vamp-bat' || sc.tid === 'cs-spider-friend' || sc.tid === 'cs-my-comet')) {
+          if (pose === 'wave') {
+            if (sc.tid === 'cs-parrot' || sc.tid === 'acc-companion') {
+              // Mirror shoulder buddy to viewer-left shoulder when waving so fingers never cover it!
+              cc.translate(BODY_W, 0);
+              cc.scale(-1, 1);
+              xShift = 28;
+              yShift = 10;
+            } else if (sc.tid === 'cs-vamp-bat' || sc.tid === 'cs-my-comet') {
+              xShift -= 26;
+              yShift -= 38;
+            }
+          } else if (pose === 'cheer' && (sc.tid === 'cs-vamp-bat' || sc.tid === 'cs-spider-friend' || sc.tid === 'cs-my-comet')) {
             xShift += 16;
             yShift -= 28;
           }
@@ -2116,12 +2785,10 @@
           cc.restore();
         });
 
-        // 4b. Aura: a glow ring behind the head and chest
-        if (auraIm && auraIm.width) {
-          var aS = 480;
-          ctx.save(); ctx.globalAlpha = 0.95;
-          ctx.drawImage(auraIm, Math.round(BODY_W / 2 - aS / 2), Math.round(PAD + 120 * BODY_VSCALE - aS / 2), aS, aS);
-          ctx.restore();
+        // 4b. Rarity-scaled bespoke Aura behind the avatar
+        var auraRarity = mergedEq.aura ? rarityOf(mergedEq.aura) : '';
+        if (mergedEq.aura) {
+          drawAvatarAuraBack(ctx, mergedEq.aura, auraIm, BODY_W / 2, PAD, auraRarity);
         }
         // 5. Draw glowing 3D cyber-glass arcade pedestal disc underneath the character
         drawArcadePedestal(ctx, BODY_W / 2, PAD + Math.round(744 * BODY_VSCALE), pedestalAccent(choice, studentId, mergedEq));
@@ -2189,6 +2856,7 @@
           ctx.restore();
         }
         if (confettiIm) ctx.drawImage(confettiIm, 0, PAD, BODY_W, BODY_DRAW_H);
+        if (mergedEq.aura) drawAvatarAuraFront(ctx, mergedEq.aura, BODY_W / 2, PAD, auraRarity);
 
         return c.toDataURL('image/webp', 0.9);
       });
@@ -2954,6 +3622,7 @@
   }
   function slotOf(id) { return petById(id) ? 'pet' : (SLOT_BY_ITEM[id] || ''); }
   function rarityOf(id) {
+    if (EXPLICIT_RARITY[id]) return EXPLICIT_RARITY[id];
     if (String(id).indexOf('cs-my-') === 0) return 'mythic';
     var st = store(), ids = [id].concat(AVATAR_TO_MONSTER_EQUIV[id] || []);
     var p = petById(id); if (p && p.rarity) return p.rarity;
@@ -2966,12 +3635,14 @@
     if (sl === 'legs' || sl === 'shoes' || sl === 'glasses' || sl === 'wig') return 'common';
     return 'rare';
   }
+  function setForItem(id) { return SET_BY_ITEM[id] || null; }
   function itemInfo(id) {
     var sl = slotOf(id); if (!sl) return null;
     var pic = sl === 'pet' ? withVer(petImageUrl(id, 'stand')) : sl === 'aura' ? auraUrl(id) : (BASE + 'wear/' + id + '.webp' + ASSET_V);
     var nm = '';
     if (sl === 'aura' && !ITEM_NAMES[id]) { try { var mi = (store() && store().getMonsterItems ? store().getMonsterItems() : []).filter(function (x) { return x.id === id; })[0]; nm = mi && mi.name; } catch (e) { nm = ''; } }
-    return { id: id, name: nm || prettyName(id), slot: sl, rarity: rarityOf(id), pic: pic, free: !!FREE_STARTER_ITEMS[id] };
+    var set = SET_BY_ITEM[id] || null;
+    return { id: id, name: nm || prettyName(id), slot: sl, rarity: rarityOf(id), pic: pic, free: !!FREE_STARTER_ITEMS[id], isNew: !!NEW_ITEM_IDS[id], setId: set ? set.id : '' };
   }
   function lookOf(id) {
     var base = data.approved[id] || data.pending[id] || defaultChoice(id);
@@ -3020,7 +3691,13 @@
   }
   function previewLook(id, opts) {
     opts = opts || {};
-    var c = lookOf(id);
+    var isDemoId = (id === 'demo-boy' || id === 'demo-girl');
+    var demoHead = opts.demoHead || (isDemoId ? (id === 'demo-girl' ? 'girl' : 'boy') : '');
+    var c = isDemoId ? { skin: 'auto', tee: demoHead === 'girl' ? '#ec4899' : '#14b8a6', stance: 'stand', gender: demoHead, wear: {} } : lookOf(id);
+    if (opts.stance) c.stance = opts.stance;
+    if (opts.gender) c.gender = opts.gender;
+    if (opts.tee) c.tee = opts.tee;
+    if (opts.wear) c.wear = Object.assign({}, opts.wear);
     if (opts.itemId) {
       var sl = slotOf(opts.itemId);
       if (sl) c.wear[sl] = opts.itemId;
@@ -3028,10 +3705,34 @@
     if (opts.clearSlot) {
       c.wear[opts.clearSlot] = 'none';
     }
-    var headP = heads[id] ? Promise.resolve(heads[id]) : fetchHead(id).then(function (im) { if (im) heads[id] = im; return im || defaultHeadFor(id); });
+    var headP = demoHead
+      ? loadImg(BASE + (demoHead === 'girl' ? 'head_demo_girl.webp' : 'head_demo.webp') + ASSET_V)
+      : (heads[id] ? Promise.resolve(heads[id]) : fetchHead(id).then(function (im) { if (im) heads[id] = im; return im || defaultHeadFor(id); }));
     return fetchWear().then(function () { return headP; }).then(function (h) {
-      return composeForPose(id, c, h, equippedOf(id), opts.emotion || 'smile');
+      return composeForPose(demoHead ? null : id, c, h, demoHead ? {} : equippedOf(id), opts.emotion || 'smile');
     });
+  }
+  /** Render the pupil wearing ALL pieces of one of the AVATAR_SETS (nothing saved). Resolves to a data URL. */
+  function previewSet(studentId, setId, opts) {
+    opts = opts || {};
+    var set = null;
+    for (var i = 0; i < AVATAR_SETS.length; i++) {
+      if (AVATAR_SETS[i].id === setId) { set = AVATAR_SETS[i]; break; }
+    }
+    if (!set) return previewLook(studentId, opts);
+    var wear = {
+      clothing: 'none', legs: 'none', shoes: 'none', hat: 'none', wig: 'none',
+      glasses: 'none', backpack: 'none', neck: 'none', aura: 'none', accessory: 'none', pet: 'none'
+    };
+    var items = (set.items || []).slice();
+    if (opts.variant === 'starlight') items.reverse();
+    for (var j = 0; j < items.length; j++) {
+      var itId = items[j];
+      var sl = slotOf(itId);
+      if (sl && wear[sl] === 'none') wear[sl] = itId;
+    }
+    var mergedOpts = Object.assign({ stance: 'stand' }, opts, { wear: wear });
+    return previewLook(studentId, mergedOpts);
   }
   /** The pupil wearing one more item (nothing saved). Resolves to a picture address. */
   function previewWith(id, itemId) {
@@ -3584,7 +4285,9 @@
     genderForName: function (name) { var parts = String(name || '').trim().split(/\s+/); for (var i = 0; i < parts.length; i++) { var fn = foldToken(parts[i]); if (GIRL_NAMES[fn]) return 'girl'; if (BOY_NAMES[fn]) return 'boy'; } return ''; },
     pupilLevel: pupilLevel,
     tones: TONES, tees: TEES, stances: STANCES, toneBg: toneBg,
-    lookOf: lookOf, styleOf: styleOf, setStyle: setStyle, previewLook: previewLook,
+    lookOf: lookOf, styleOf: styleOf, setStyle: setStyle, previewLook: previewLook, previewSet: previewSet,
+    SETS: AVATAR_SETS, NEW_ITEM_IDS: NEW_ITEM_IDS, setForItem: setForItem,
+    isNewItem: function (id) { return !!NEW_ITEM_IDS[id]; },
     surpriseMe: surpriseMe, resetLook: resetLook,
     hasHead: function (id) { return !!(id && (heads[id] || headB64[id] || BUILTIN_HEADS.indexOf(id) >= 0)); },
     pendingIds: function () { return Object.keys(data.pending || {}); },

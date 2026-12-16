@@ -2095,7 +2095,7 @@ html:not(#_b) body.eaa-sheet.eaa-v-board #app-view-container {
   }
 }
 
-/* === STORYBOOK LANTERN BAZAAR SHOP === */
+/* === STORYBOOK LANTERN BAZAAR SHOP (M3 SHOP ROOM) === */
 @keyframes bzSway {
   0% { transform: rotate(-3.2deg) translateY(0); }
   100% { transform: rotate(3.2deg) translateY(2px); }
@@ -2109,6 +2109,19 @@ html:not(#_b) body.eaa-sheet.eaa-v-board #app-view-container {
   0%, 100% { opacity: 0.72; }
   50% { opacity: 1; }
 }
+@keyframes bzMythicSheen {
+  0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+  18% { opacity: 0.55; }
+  50% { opacity: 0.8; }
+  82% { opacity: 0.55; }
+  100% { transform: translateX(240%) skewX(-18deg); opacity: 0; }
+}
+
+/* Allow sticky Mirror Stand inside .app-layout scroll container (strictly Bazaar only) */
+html:not(#_b) body.eaa-sheet .app-main:has(.cs-studio.cs-bazaar),
+html:not(#_b) body.eaa-sheet #app-view-container:has(.cs-studio.cs-bazaar) {
+  overflow: visible !important;
+}
 
 html:not(#_b) body .cs-studio.cs-bazaar {
   --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -2117,29 +2130,31 @@ html:not(#_b) body .cs-studio.cs-bazaar {
   --bz-muted: #6E563E;
   --bz-cream: #FFF8E8;
   --bz-ivory: #FFFDF8;
-  --bz-parchment: #F5E6C8;
+  --bz-parchment: #FAF6EE;
+  --bz-parchment2: #F5E6C8;
   --bz-gold: #C99A3B;
   --bz-gold-bright: #F4B860;
   --bz-wood: #8B5A2B;
   --bz-wood-dark: #6E421B;
   --bz-wood-deep: #4E2D10;
   --bz-terracotta: #C85A32;
-  --bz-teal: #157474;
+  --bz-teal: #1F8A8A;
+  --bz-teal-mid: #157474;
   --bz-teal-dark: #0F5257;
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
-  max-width: 1380px !important;
+  max-width: 1420px !important;
   width: 100%;
   margin: 0 auto;
-  padding: 6px 14px 130px !important;
+  padding: 4px 14px 136px !important;
   color: var(--bz-ink) !important;
   box-sizing: border-box;
-  overflow-x: clip;
+  overflow: visible !important;
 }
 @media (min-width: 1600px) {
   html:not(#_b) body .cs-studio.cs-bazaar {
-    max-width: 1520px !important;
+    max-width: 1560px !important;
   }
 }
 
@@ -2151,22 +2166,22 @@ html:not(#_b) body .cs-studio.cs-bazaar :is(button, input, select, a, [tabindex]
 /* 1. Bazaar Awning Header & Carved-Wood Rail */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-awning {
   position: relative;
-  border-radius: 24px;
+  border-radius: 22px;
   border: 2.5px solid var(--bz-gold);
   border-bottom: 5px solid var(--bz-wood);
   background: linear-gradient(180deg, #FFFDF8 0%, #FAF0DC 100%);
   box-shadow: 0 12px 26px -16px rgba(59, 42, 26, 0.34);
   overflow: hidden;
-  margin-bottom: 10px;
-  padding: 0 16px 11px;
+  margin-bottom: 7px;
+  padding: 0 14px 9px;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-awning::before {
   content: "";
   display: block;
-  margin: 0 -16px 0;
-  height: 30px;
+  margin: 0 -14px 0;
+  height: 24px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='30' viewBox='0 0 68 30' preserveAspectRatio='none'%3E%3Cpath d='M0,0 H34 V17 A17,12 0 0,1 0,17 Z' fill='%23C85A32'/%3E%3Cpath d='M34,0 H68 V17 A17,12 0 0,1 34,17 Z' fill='%23FFF8E8'/%3E%3Cpath d='M0,17 A17,12 0 0,0 34,17 A17,12 0 0,0 68,17' fill='none' stroke='%23C99A3B' stroke-width='2.4'/%3E%3C/svg%3E");
-  background-size: 68px 30px;
+  background-size: 62px 24px;
   background-repeat: repeat-x;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-awning::after {
@@ -2180,23 +2195,23 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern-row {
   justify-content: space-between;
   gap: 12px;
   padding: 0 14px;
-  margin: -4px 0 -8px;
+  margin: -4px 0 -10px;
   pointer-events: none;
-  min-height: 28px;
+  min-height: 22px;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 36px;
+  width: 24px;
+  height: 30px;
   transform-origin: top center;
   animation: bzSway 3.8s ease-in-out infinite alternate;
   filter: drop-shadow(0 4px 8px rgba(201, 154, 59, 0.35));
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern svg {
-  width: 26px;
-  height: 36px;
+  width: 22px;
+  height: 30px;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern:nth-child(2n) {
   animation-duration: 4.5s;
@@ -2212,11 +2227,11 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-awning-head {
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  margin: 0 0 8px;
+  margin: 0 0 6px;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .cs-studio-title,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-title {
-  font: 800 clamp(1.22rem, 1.85vw, 1.65rem)/1.1 Fraunces, Georgia, serif !important;
+  font: 800 clamp(1.24rem, 1.9vw, 1.68rem)/1.1 Fraunces, Georgia, serif !important;
   color: var(--bz-ink) !important;
   margin: 0;
   display: flex;
@@ -2224,10 +2239,10 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-title {
   gap: 8px;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-subtitle {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--bz-ink2);
-  margin: 1px 0 0;
+  margin: 2px 0 0;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail {
   display: flex;
@@ -2235,17 +2250,17 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail {
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  padding: 7px 10px;
-  border-radius: 16px;
+  padding: 5px 9px;
+  border-radius: 15px;
   background: linear-gradient(180deg, var(--bz-wood) 0%, var(--bz-wood-dark) 100%);
   border: 2px solid var(--bz-gold);
-  border-bottom: 5px solid var(--bz-wood-deep);
+  border-bottom: 4px solid var(--bz-wood-deep);
   box-shadow: inset 0 1px 0 rgba(255, 248, 232, 0.25), 0 6px 14px -8px rgba(59, 42, 26, 0.45);
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .cs-mode-pills {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .cs-mode-btn,
@@ -2254,15 +2269,15 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .bz-mode-btn {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 40px;
-  padding: 6px 13px;
-  border-radius: 12px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 11px;
   background: var(--bz-cream) !important;
   border: 2px solid #E4D6BA !important;
-  border-bottom: 5px solid var(--bz-gold) !important;
+  border-bottom: 4px solid var(--bz-gold) !important;
   color: var(--bz-ink) !important;
   font-weight: 800;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   cursor: pointer;
   transition: transform 0.14s var(--spring), background-color 0.14s ease;
 }
@@ -2273,7 +2288,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .bz-mode-btn:hover {
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .cs-mode-btn.on,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .bz-mode-btn.on {
-  background: linear-gradient(180deg, #1A8282 0%, var(--bz-teal) 100%) !important;
+  background: linear-gradient(180deg, #1F8A8A 0%, var(--bz-teal-mid) 100%) !important;
   border-color: var(--bz-gold-bright) !important;
   border-bottom: 5px solid #0B3F43 !important;
   color: #FFFFFF !important;
@@ -2289,20 +2304,27 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .bz-mode-btn:active {
 }
 
 /* 2. Pupil Selector Medallion Strip */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-pstrip-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  margin-bottom: 6px;
+}
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pstrip-bar {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pstrip {
   display: flex;
   align-items: stretch;
-  gap: 8px;
+  gap: 7px;
   overflow-x: auto;
   overflow-y: visible;
-  padding: 6px 4px 8px;
-  margin-bottom: 8px;
+  padding: 3px 4px 5px;
+  margin-bottom: 6px;
   background: transparent !important;
   border: 0 !important;
   scrollbar-width: thin;
@@ -2339,7 +2361,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip:active {
   border-bottom-width: 1px !important;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip.on {
-  background: linear-gradient(180deg, #1A8282 0%, var(--bz-teal) 100%) !important;
+  background: linear-gradient(180deg, #1F8A8A 0%, var(--bz-teal-mid) 100%) !important;
   border-color: var(--bz-gold-bright) !important;
   border-bottom: 5px solid #0B3F43 !important;
   color: #FFFFFF !important;
@@ -2421,7 +2443,397 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip.on .cs-pmark {
   color: #2B1D12 !important;
 }
 
-/* 3. Split-Stage Studio */
+/* =========================================================================
+   3. REAL STORYBOOK LANTERN SHOP ROOM SHELL (.bz-room)
+   Warm cedar canopy + softly veiled lantern shop interior backdrop
+   ========================================================================= */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-room {
+  position: relative;
+  border-radius: 26px;
+  border: 2.5px solid var(--bz-gold);
+  border-bottom: 7px solid var(--bz-wood-dark);
+  padding: 15px 16px 20px;
+  background:
+    linear-gradient(180deg,
+      rgba(72, 41, 14, 0.34) 0px,
+      rgba(250, 240, 218, 0.54) 120px,
+      rgba(250, 246, 238, 0.9) 280px,
+      rgba(248, 241, 226, 0.97) 100%),
+    url('../assets/store/shop_counter.webp') center top / cover no-repeat,
+    var(--bz-parchment);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 245, 214, 0.65),
+    0 20px 40px -22px rgba(59, 42, 26, 0.44);
+  overflow: visible !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-room::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 9px;
+  border-radius: 24px 24px 0 0;
+  background: linear-gradient(180deg, #6E421B 0%, #9E6732 55%, #C99A3B 100%);
+  box-shadow: 0 3px 10px rgba(59, 42, 26, 0.28);
+  pointer-events: none;
+  z-index: 1;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-room > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* =========================================================================
+   4. "NEW ARRIVALS" ILLUMINATED BOUTIQUE SHOWCASE WINDOW (.bz-arrivals)
+   ========================================================================= */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals {
+  position: relative;
+  border-radius: 20px;
+  padding: 10px 14px 12px;
+  margin-bottom: 12px;
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(255, 236, 179, 0.5) 0%, transparent 58%),
+    linear-gradient(155deg, rgba(255, 253, 248, 0.93) 0%, rgba(252, 241, 217, 0.91) 55%, rgba(246, 233, 204, 0.93) 100%);
+  border: 2.5px solid var(--bz-gold);
+  border-bottom: 5px solid var(--bz-wood);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 12px 24px -16px rgba(59, 42, 26, 0.34);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1.5px solid rgba(201, 154, 59, 0.35);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #D8673C 0%, #B94822 100%);
+  border: 1.5px solid #FFE2A8;
+  color: #FFFFFF !important;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  box-shadow: 0 3px 8px -3px rgba(185, 72, 34, 0.45);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-h2 {
+  margin: 0;
+  font: 800 clamp(1.08rem, 1.55vw, 1.35rem)/1.15 Fraunces, Georgia, serif;
+  color: var(--bz-ink);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 2px 2px 4px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-tab {
+  --set-c: #1F8A8A;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #FFFDF8;
+  border: 2px solid color-mix(in srgb, var(--set-c) 38%, #E4D6BA);
+  border-bottom: 4px solid color-mix(in srgb, var(--set-c) 72%, #3B2A1A);
+  color: var(--bz-ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.14s var(--spring), background-color 0.14s ease, border-color 0.14s ease;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-tab:hover {
+  transform: translateY(-1px);
+  background: #FFFFFF;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-tab.on {
+  background: var(--set-c);
+  border-color: var(--set-c);
+  border-bottom-color: color-mix(in srgb, var(--set-c) 64%, #000000);
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--set-c) 55%, transparent);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-tab.on * {
+  color: #FFFFFF !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-tab:active {
+  transform: translateY(3px);
+  border-bottom-width: 1px;
+}
+
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-body {
+  display: grid;
+  grid-template-columns: 166px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-stage {
+  position: relative;
+  height: 158px;
+  border-radius: 90px 90px 16px 16px;
+  border: 3.5px solid var(--bz-gold);
+  background:
+    radial-gradient(circle at 50% 24%, rgba(255, 250, 224, 0.98) 0%, rgba(255, 232, 173, 0.45) 48%, transparent 74%),
+    linear-gradient(180deg, #FFFDF7 0%, #FDF2D6 74%, #D9A76A 75%, #B3793B 100%);
+  box-shadow:
+    inset 0 0 0 2.5px #FFF6DD,
+    inset 0 14px 28px rgba(244, 184, 96, 0.28),
+    0 10px 20px -12px rgba(59, 42, 26, 0.34);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8px;
+  overflow: hidden;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-stage::before {
+  content: "";
+  position: absolute;
+  top: -10%;
+  left: 10%;
+  width: 44%;
+  height: 120%;
+  background: linear-gradient(110deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.08) 60%, transparent 100%);
+  transform: rotate(12deg);
+  pointer-events: none;
+  z-index: 3;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-stage::after {
+  content: "";
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 112px;
+  height: 15px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(78, 45, 16, 0.34) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 1;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-mannequin {
+  position: relative;
+  z-index: 2;
+  max-height: 146px;
+  max-width: 92%;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(59, 42, 26, 0.26));
+  transition: transform 0.22s var(--spring), opacity 0.2s ease;
+}
+@media (max-width: 1440px) and (min-width: 821px) {
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-body {
+    grid-template-columns: 146px minmax(0, 1fr);
+    gap: 12px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-stage {
+    height: 136px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-mannequin {
+    max-height: 126px;
+  }
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-stage:hover .bz-arrivals-mannequin {
+  transform: translateY(-3px) scale(1.03);
+}
+
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  text-align: left;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-badge {
+  --set-c: #1F8A8A;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--set-c) 16%, #FFFDF8);
+  border: 1.5px solid var(--set-c);
+  color: color-mix(in srgb, var(--set-c) 82%, #2B1D12);
+  font-size: 0.72rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #FFF8E8;
+  border: 1.5px solid #DFC48E;
+  color: var(--bz-ink2);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-title {
+  margin: 0;
+  font: 800 clamp(1.12rem, 1.7vw, 1.44rem)/1.12 Fraunces, Georgia, serif;
+  color: var(--bz-ink);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--bz-ink2);
+  font-variant-numeric: tabular-nums;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-progress-bar {
+  width: 100%;
+  max-width: 360px;
+  height: 8px;
+  border-radius: 999px;
+  background: #EAD8B4;
+  border: 1.5px solid var(--bz-gold);
+  overflow: hidden;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-progress-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F4B860 0%, #1F8A8A 100%);
+  transition: width 0.35s ease;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-piece-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1.5px solid #DEC79A;
+  border-bottom: 3px solid var(--bz-gold);
+  color: var(--bz-ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s var(--spring), border-color 0.14s ease, background-color 0.14s ease;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-piece-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--bz-teal);
+  background: #FFFDF8;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-piece-chip:active {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-piece-chip.is-owned {
+  background: #E3F5EE;
+  border-color: #46B38B;
+  border-bottom-color: #157A54;
+  color: #0E563B;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-piece-chip.on {
+  background: #FFF0C4;
+  border-color: #C99A3B;
+  color: #2B1D12;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-try-set {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #FFE29B 0%, #F4B860 100%) !important;
+  border: 2px solid #C99A3B !important;
+  border-bottom: 5px solid #8A5A1E !important;
+  color: #2B1D12 !important;
+  font-size: 0.92rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 18px -8px rgba(138, 90, 30, 0.5);
+  transition: transform 0.14s var(--spring), filter 0.14s ease;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-try-set:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-try-set:active {
+  transform: translateY(4px);
+  border-bottom-width: 1px !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-jump-shelf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #FFFDF8 0%, #E6F4F2 100%) !important;
+  border: 2px solid var(--bz-teal) !important;
+  border-bottom: 5px solid var(--bz-teal-dark) !important;
+  color: var(--bz-teal-dark) !important;
+  font-size: 0.88rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.14s var(--spring), background-color 0.14s ease;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-jump-shelf:hover {
+  transform: translateY(-1px);
+  background: #FFFFFF !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-jump-shelf:active {
+  transform: translateY(4px);
+  border-bottom-width: 1px !important;
+}
+
+/* =========================================================================
+   5. 2-COLUMN SHOP LAYOUT (.bz-room-grid & .bz-split) + BOUTIQUE MIRROR STAND
+   ========================================================================= */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-room-grid,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-split {
   display: grid;
   grid-template-columns: 1fr;
@@ -2429,35 +2841,53 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-split {
   align-items: start;
 }
 @media (min-width: 960px) {
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-room-grid,
   html:not(#_b) body .cs-studio.cs-bazaar .bz-split {
-    grid-template-columns: minmax(330px, 390px) minmax(0, 1fr);
+    grid-template-columns: minmax(318px, 348px) minmax(0, 1fr);
     gap: 20px;
     align-items: start;
   }
 }
+@media (min-width: 1440px) {
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-room-grid,
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-split {
+    grid-template-columns: 356px minmax(0, 1fr);
+    gap: 22px;
+  }
+}
+
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-stand,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-stage {
-  background: linear-gradient(180deg, #FFFDF8 0%, #FAF0DC 100%) !important;
+  background: linear-gradient(180deg, #FFFDF8 0%, #F9EDD5 100%) !important;
   border: 2.5px solid var(--bz-gold) !important;
   border-bottom: 6px solid var(--bz-wood) !important;
-  border-radius: 22px;
-  padding: 12px;
+  border-radius: 24px;
+  padding: 13px;
   text-align: center;
   color: var(--bz-ink) !important;
-  box-shadow: 0 14px 28px -14px rgba(59, 42, 26, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 16px 30px -16px rgba(59, 42, 26, 0.36);
 }
 @media (min-width: 960px) {
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-stand,
   html:not(#_b) body .cs-studio.cs-bazaar .bz-stage {
     position: sticky;
     top: 10px;
+    align-self: start;
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
 }
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-hd,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-hd {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 8px;
+  margin-bottom: 9px;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-nm {
   font: 800 1.2rem/1.12 Fraunces, Georgia, serif;
@@ -2484,51 +2914,104 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-coin-pouch img {
   object-fit: contain;
 }
 
-/* Spotlight Arch */
+/* Warm Arched Golden-Wood Boutique Mirror Frame (Zero Dark Neon Blue!) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch {
   position: relative;
-  height: 256px;
-  border-radius: 20px 20px 14px 14px;
-  border: 2.5px solid var(--bz-gold);
+  height: 228px;
+  border-radius: 126px 126px 18px 18px;
+  border: 4px solid var(--bz-gold);
   overflow: hidden;
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  padding-bottom: 8px;
   background:
-    radial-gradient(circle at 50% 34%, rgba(255, 245, 212, 0.92) 0%, rgba(244, 184, 96, 0.28) 46%, rgba(110, 66, 27, 0.16) 100%),
-    url('../assets/store/shop_stage.webp') center bottom / cover no-repeat,
-    #FAF6EE !important;
-  box-shadow: inset 0 0 28px rgba(110, 66, 27, 0.2);
+    radial-gradient(circle at 50% 28%, rgba(255, 253, 240, 0.98) 0%, rgba(255, 236, 186, 0.56) 44%, rgba(244, 184, 96, 0.16) 72%, transparent 86%),
+    linear-gradient(180deg,
+      #FFFDF6 0%,
+      #FFF5DC 56%,
+      #FCE9C0 77%,
+      #DFB074 78%,
+      #C48B4B 90%,
+      #A46D34 100%) !important;
+  box-shadow:
+    inset 0 0 0 3px #FFF6DE,
+    inset 0 22px 40px rgba(244, 184, 96, 0.24),
+    0 10px 22px -12px rgba(78, 45, 16, 0.36);
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch img {
-  position: relative;
-  z-index: 2;
-  max-height: 242px;
-  max-width: 96%;
-  object-fit: contain;
-  filter: drop-shadow(0 10px 18px rgba(59, 42, 26, 0.28));
-  transition: opacity 0.18s ease, transform 0.2s var(--spring);
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame::before,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch::before {
+  content: "";
+  position: absolute;
+  top: -12%;
+  left: 8%;
+  width: 40%;
+  height: 120%;
+  background: linear-gradient(112deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 55%, transparent 100%);
+  transform: rotate(10deg);
+  pointer-events: none;
+  z-index: 3;
 }
-@media (max-width: 1440px) {
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch {
-    height: 215px;
-  }
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch img {
-    max-height: 204px;
-  }
-}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame::after,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch::after {
   content: "";
   position: absolute;
   bottom: 8px;
   left: 50%;
-  width: 170px;
-  height: 22px;
+  width: 164px;
+  height: 20px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(59, 42, 26, 0.26) 0%, transparent 72%);
+  background: radial-gradient(ellipse, rgba(78, 45, 16, 0.32) 0%, transparent 72%);
   pointer-events: none;
   z-index: 1;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame img,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch img {
+  position: relative;
+  z-index: 2;
+  max-height: 210px;
+  max-width: 96%;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 16px rgba(59, 42, 26, 0.26));
+  transition: opacity 0.18s ease, transform 0.2s var(--spring);
+}
+@media (max-width: 1440px) and (min-width: 960px) {
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame,
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch {
+    height: 200px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame img,
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch img {
+    max-height: 184px;
+  }
+}
+
+/* Set Title Ribbon inside Mirror Frame */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-ribbon {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 88%;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #0F5257 0%, #1F8A8A 100%);
+  border: 2px solid #F4B860;
+  color: #FFFDF8 !important;
+  font-size: 0.74rem;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 5px 12px -4px rgba(15, 82, 87, 0.52);
+  pointer-events: none;
 }
 
 /* Floating Sparkle Burst Container */
@@ -2553,10 +3036,197 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-burst.is-active .bz-spark {
   animation: bzSparkBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Mirror Pose Pills & Reset Look */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-poses,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-stand .cs-ctrl-row,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-pose-pill,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-stand .cs-pose-btn,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-pose-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 11px;
+  background: var(--bz-cream) !important;
+  border: 2px solid #DCC596 !important;
+  border-bottom: 4px solid var(--bz-gold) !important;
+  color: var(--bz-ink) !important;
+  font-weight: 800;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: transform 0.14s var(--spring), background-color 0.14s ease;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-pose-pill.on,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-stand .cs-pose-btn.on,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-pose-btn.on {
+  background: var(--bz-teal-mid) !important;
+  border-color: var(--bz-teal-mid) !important;
+  border-bottom-color: var(--bz-teal-dark) !important;
+  color: #FFFFFF !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-stand .cs-pose-btn.id-girl.on,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-pose-btn.id-girl.on {
+  background: #C42469 !important;
+  border-color: #C42469 !important;
+  border-bottom-color: #8F154A !important;
+  color: #FFFFFF !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-stand .cs-pose-btn.id-boy.on,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-pose-btn.id-boy.on {
+  background: #1D6FD8 !important;
+  border-color: #1D6FD8 !important;
+  border-bottom-color: #11478E !important;
+  color: #FFFFFF !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-pose-pill:active,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-stand .cs-pose-btn:active,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-pose-btn:active {
+  transform: translateY(3px);
+  border-bottom-width: 1px !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 11px;
+  background: #FFF1E6 !important;
+  border: 2px solid #E4A27E !important;
+  border-bottom: 4px solid #C85A32 !important;
+  color: #7D2E14 !important;
+  font-weight: 900;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: transform 0.14s var(--spring), background-color 0.14s ease;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-reset-btn:hover {
+  background: #FFE5D3 !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-reset-btn:active {
+  transform: translateY(3px);
+  border-bottom-width: 1px !important;
+}
+
+/* Barnaby the Owl Merchant Bar (.bz-owl-bar) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 9px 10px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, #FFFDF8 0%, #F7EAD0 100%);
+  border: 2px solid var(--bz-gold);
+  border-bottom: 4px solid var(--bz-wood);
+  text-align: left;
+  box-shadow: 0 8px 18px -12px rgba(59, 42, 26, 0.32);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bar--buy {
+  background: linear-gradient(155deg, #F3FBF9 0%, #DDF2EE 100%);
+  border-color: var(--bz-teal);
+  border-bottom-color: var(--bz-teal-dark);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bar--locked {
+  background: linear-gradient(155deg, #FFFDF5 0%, #FCEAC4 100%);
+  border-color: #D49B34;
+  border-bottom-color: #8A5A1E;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bar--short {
+  background: linear-gradient(155deg, #FFFDF8 0%, #F5E7CE 100%);
+  border-color: #CFA865;
+  border-bottom-color: #8B5A2B;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-avatar {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #FFF7DC 0%, #F4D28A 70%, #C99A3B 100%);
+  border: 2.5px solid var(--bz-gold);
+  box-shadow: inset 0 0 0 2px #FFFDF8, 0 5px 12px -5px rgba(59, 42, 26, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bubble {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 11px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1.5px solid #E4D2AE;
+  box-shadow: 0 4px 10px -6px rgba(59, 42, 26, 0.22);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bubble::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  background: #FFFFFF;
+  border-left: 1.5px solid #E4D2AE;
+  border-bottom: 1.5px solid #E4D2AE;
+  transform: translateY(-50%) rotate(45deg);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-name {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8A5A1E;
+  margin-bottom: 2px;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-text {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.32;
+  color: var(--bz-ink);
+}
+
+/* Live Try-On Ribbon */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-trybar {
+  margin-top: 9px;
+  padding: 9px 10px;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #E6F4F1 0%, #D3ECE7 100%);
+  border: 2px solid var(--bz-teal);
+  border-bottom: 4px solid var(--bz-teal-dark);
+  color: var(--bz-teal-dark);
+  text-align: center;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-trybar .cs-avbar-name {
+  color: var(--bz-teal-dark) !important;
+  font-weight: 900;
+  font-size: 0.94rem;
+}
+
 /* Level & XP Banner */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-rank-card {
-  margin-top: 8px;
-  padding: 8px 10px;
+  margin-top: 9px;
+  padding: 9px 11px;
   border-radius: 15px;
   background: linear-gradient(180deg, #FFFDF8 0%, #F7EAD0 100%);
   border: 2px solid var(--bz-gold);
@@ -2581,74 +3251,19 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-rank-bar i {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #F4B860 0%, #157474 100%);
+  background: linear-gradient(90deg, #F4B860 0%, #1F8A8A 100%);
   transition: width 0.35s ease;
 }
 
-/* Live Try-On Ribbon */
-html:not(#_b) body .cs-studio.cs-bazaar .bz-trybar {
-  margin-top: 8px;
-  padding: 9px 10px;
-  border-radius: 15px;
-  background: linear-gradient(180deg, #E6F4F1 0%, #D3ECE7 100%);
-  border: 2px solid var(--bz-teal);
-  border-bottom: 4px solid var(--bz-teal-dark);
-  color: var(--bz-teal-dark);
-  text-align: center;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-trybar .cs-avbar-name {
-  color: var(--bz-teal-dark) !important;
-  font-weight: 900;
-  font-size: 0.94rem;
-}
-
-/* Pose / Identity / Wearing Chips inside Stage */
-html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-ctrl-row {
-  margin-top: 6px;
-  gap: 5px;
-}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-stand .cs-wearing-box,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-wearing-box {
-  margin-top: 7px;
-  padding-top: 6px;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-pose-btn {
-  min-height: 36px;
-  padding: 5px 10px;
-  border-radius: 11px;
-  background: var(--bz-cream) !important;
-  border: 2px solid #DCC596 !important;
-  border-bottom: 4px solid var(--bz-gold) !important;
-  color: var(--bz-ink) !important;
-  font-weight: 800;
-  font-size: 0.78rem;
-  transition: transform 0.14s var(--spring), background-color 0.14s ease;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-pose-btn.on {
-  background: var(--bz-teal) !important;
-  border-color: var(--bz-teal) !important;
-  border-bottom-color: var(--bz-teal-dark) !important;
-  color: #FFFFFF !important;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-pose-btn.id-girl.on {
-  background: #C42469 !important;
-  border-color: #C42469 !important;
-  border-bottom-color: #8F154A !important;
-  color: #FFFFFF !important;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-pose-btn.id-boy.on {
-  background: #1D6FD8 !important;
-  border-color: #1D6FD8 !important;
-  border-bottom-color: #11478E !important;
-  color: #FFFFFF !important;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-pose-btn:active {
-  transform: translateY(4px);
-  border-bottom-width: 1px !important;
+  margin-top: 8px;
+  padding-top: 7px;
 }
 
-/* 4. Exclusive Level-Up Showcase Card */
+/* Exclusive Level-Up Showcase Card */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-next-card {
-  margin-top: 8px;
+  margin-top: 9px;
   padding: 10px 12px;
   border-radius: 16px;
   background: linear-gradient(160deg, #FFFDF6 0%, #FCEBC8 100%);
@@ -2692,7 +3307,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-next-bar > span {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #F4B860 0%, #C85A32 52%, #157474 100%);
+  background: linear-gradient(90deg, #F4B860 0%, #C85A32 52%, #1F8A8A 100%);
   transition: width 0.4s ease;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-next-previews {
@@ -2742,38 +3357,131 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-next-tile b {
   overflow: hidden;
 }
 
-/* 5. Right Bazaar Shelf Pane: 5-Tier Stall Tabs, Categories & Toolbar */
+/* =========================================================================
+   6. RIGHT WALL PANE: SET COLLECTION STRIP, SINGLE-ROW BARS & TOOLBAR
+   ========================================================================= */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-pane {
   min-width: 0;
 }
+
+/* Set Collection Progress Strip (.bz-sets-strip) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-sets-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+@media (min-width: 1120px) {
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-sets-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+  }
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill {
+  --set-c: #1F8A8A;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 11px;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF4E6 100%);
+  border: 2px solid color-mix(in srgb, var(--set-c) 36%, #E4D6BA);
+  border-bottom: 4px solid color-mix(in srgb, var(--set-c) 72%, #3B2A1A);
+  color: var(--bz-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s var(--spring), border-color 0.14s ease, box-shadow 0.14s ease;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill:hover {
+  transform: translateY(-2px);
+  border-color: var(--set-c);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill:active {
+  transform: translateY(3px);
+  border-bottom-width: 1px;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill.on {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--set-c) 14%, #FFFFFF) 0%, color-mix(in srgb, var(--set-c) 24%, #FFFDF8) 100%);
+  border-color: var(--set-c);
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--set-c) 34%, transparent);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill.is-complete {
+  background: linear-gradient(180deg, #FFFDF2 0%, #FCE8B0 100%);
+  border-color: var(--bz-gold);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill-name {
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: var(--bz-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill-cnt {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--set-c) 16%, #FFF8E8);
+  color: color-mix(in srgb, var(--set-c) 82%, #2B1D12);
+  font-size: 0.72rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: #EADCC0;
+  overflow: hidden;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--set-c);
+  transition: width 0.35s ease;
+}
+
+/* Single-Row Non-Wrapping Tier Jump Bar (.bz-tiers) — ZERO awkward 2nd-line wrap or 1920 clipping! */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-tiers {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 10px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 5px;
+  padding: 2px 2px 5px;
+  margin-bottom: 6px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-tier-tab {
   --tc: #157474;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 40px;
-  padding: 6px 10px;
-  border-radius: 13px;
-  background: #FFF8E8;
+  gap: 4px;
+  min-height: 36px;
+  padding: 5px 8px;
+  border-radius: 12px;
+  background: #FFFDF8;
   border: 2px solid color-mix(in srgb, var(--tc) 42%, #E4D6BA);
-  border-bottom: 5px solid color-mix(in srgb, var(--tc) 78%, #3B2A1A);
+  border-bottom: 4px solid color-mix(in srgb, var(--tc) 78%, #3B2A1A);
   color: var(--bz-ink);
   font-weight: 800;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   white-space: nowrap;
   cursor: pointer;
   transition: transform 0.14s var(--spring), background-color 0.14s ease, border-color 0.14s ease;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-tier-tab:hover {
   transform: translateY(-1px);
-  background: #FFFDF8;
+  background: #FFFFFF;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-tier-tab:active {
   transform: translateY(4px);
@@ -2802,10 +3510,10 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-tier-cnt {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 22px;
-  padding: 2px 7px;
+  min-width: 19px;
+  padding: 1px 6px;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 900;
   background: rgba(59, 42, 26, 0.1);
   color: inherit;
@@ -2816,33 +3524,46 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-tier-tab.on .bz-tier-cnt {
   color: #FFFFFF;
 }
 
+/* Single-Row Non-Wrapping Category Filter Strip (.bz-cats) — "Board Flair" NEVER wraps! */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-cats {
   display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-bottom: 12px;
+  align-items: center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  padding: 2px 2px 7px;
+  margin-bottom: 10px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-cats .cs-avchip,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-cats .bz-cat-chip {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 40px;
-  padding: 7px 12px;
+  min-height: 38px;
+  padding: 6px 12px;
   border-radius: 12px;
-  background: var(--bz-cream) !important;
+  background: var(--bz-ivory) !important;
   border: 2px solid #DCC596 !important;
   border-bottom: 4px solid var(--bz-gold) !important;
   color: var(--bz-ink) !important;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 800;
+  white-space: nowrap;
   cursor: pointer;
-  transition: transform 0.14s var(--spring);
+  transition: transform 0.14s var(--spring), background-color 0.14s ease;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-cats .cs-avchip:hover,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-cats .bz-cat-chip:hover {
+  transform: translateY(-1px);
+  background: #FFFFFF !important;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-cats .cs-avchip.on,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-cats .bz-cat-chip.on {
-  background: var(--bz-teal) !important;
-  border-color: var(--bz-teal) !important;
+  background: var(--bz-teal-mid) !important;
+  border-color: var(--bz-teal-mid) !important;
   border-bottom-color: var(--bz-teal-dark) !important;
   color: #FFFFFF !important;
 }
@@ -2858,18 +3579,18 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-toolbar {
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  padding: 10px 12px;
+  padding: 9px 12px;
   margin-bottom: 14px;
   border-radius: 16px;
-  background: var(--bz-cream);
+  background: rgba(255, 253, 248, 0.92);
   border: 2px solid #E4D6BA;
 }
 html:not(#_b) body .cs-studio.cs-bazaar input.bz-search,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-search input {
   flex: 1 1 200px;
   min-width: 160px;
-  min-height: 42px;
-  padding: 8px 14px;
+  min-height: 40px;
+  padding: 7px 12px;
   border-radius: 12px;
   border: 2px solid #DCC596;
   background: #FFFFFF;
@@ -2883,7 +3604,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-search:not(input) {
   align-items: center;
   gap: 8px;
   flex: 1 1 210px;
-  min-height: 42px;
+  min-height: 40px;
   padding: 0 12px;
   border-radius: 12px;
   border: 2px solid #DCC596;
@@ -2893,7 +3614,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-search:not(input) {
 html:not(#_b) body .cs-studio.cs-bazaar .bz-search:not(input) input {
   border: 0;
   padding: 6px 0;
-  min-height: 38px;
+  min-height: 36px;
   outline: none;
   background: transparent;
 }
@@ -2902,7 +3623,547 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-search input::placeholder {
   color: var(--bz-muted);
 }
 
-/* 6. Spacious 3-Column Wooden Bazaar Shelf */
+/* =========================================================================
+   7. WALL DISPLAY SHELVES BY TIER (.bz-shelves-wall & .bz-shelf)
+   Physically distinct wall cabinets with 3D plank ledge (::after)
+   ========================================================================= */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelves-wall {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf {
+  --sh-hd-bg: linear-gradient(180deg, #A36B36 0%, #835022 100%);
+  --sh-hd-ink: #FFFDF8;
+  --sh-border: #C99A3B;
+  --sh-back: linear-gradient(180deg, #FFFDF8 0%, #FAF1DF 100%);
+  --sh-plank: linear-gradient(180deg, #B67B3F 0%, #835022 65%, #5C3513 100%);
+  --sh-plank-top: #E6BC6E;
+  position: relative;
+  border-radius: 22px 22px 14px 14px;
+  border: 2.5px solid var(--sh-border);
+  background: var(--sh-back);
+  padding: 0 0 28px;
+  box-shadow:
+    inset 0 10px 24px rgba(59, 42, 26, 0.06),
+    0 14px 26px -16px rgba(59, 42, 26, 0.34);
+  overflow: hidden;
+  scroll-margin-top: 16px;
+}
+/* Physical 3D Wooden / Metallic Shelf Plank Ledge at bottom of every shelf */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16px;
+  background: var(--sh-plank);
+  border-top: 2px solid var(--sh-plank-top);
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.24),
+    0 -4px 10px rgba(59, 42, 26, 0.14);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Shelf Header Bar */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-hd {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 11px 16px;
+  background: var(--sh-hd-bg);
+  color: var(--sh-hd-ink);
+  border-bottom: 2.5px solid rgba(255, 232, 173, 0.45);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-ico {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: rgba(255, 253, 248, 0.2);
+  border: 1.5px solid rgba(255, 238, 190, 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFDF8;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-title {
+  margin: 0;
+  font: 800 1.08rem/1.15 Fraunces, Georgia, serif;
+  color: var(--sh-hd-ink);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-sub {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: rgba(255, 250, 238, 0.88);
+  margin-top: 1px;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  background: rgba(255, 253, 248, 0.94);
+  color: var(--bz-teal-dark);
+  border: 1.5px solid rgba(255, 232, 173, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-badge.is-open {
+  background: #E4F7F0;
+  color: #0E5D40;
+  border-color: #7AD4B4;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-badge.is-locked {
+  background: #FFF3D1;
+  color: #6E421B;
+  border-color: #E2AE4B;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  background: rgba(0, 0, 0, 0.22);
+  color: #FFFDF8;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tier 1: Starter (Lv 1) — Warm Honey-Oak Wood */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--starter {
+  --sh-hd-bg: linear-gradient(180deg, #A46B35 0%, #835022 100%);
+  --sh-border: #C99A3B;
+  --sh-back: linear-gradient(180deg, #FFFDF8 0%, #FAF2E0 100%);
+  --sh-plank: linear-gradient(180deg, #BA7E42 0%, #875325 65%, #5C3513 100%);
+  --sh-plank-top: #E6BC6E;
+}
+
+/* Tier 2: Explorer (Lv 3) — Sea-Teal Lantern Shelf with Brass Trim */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--explorer {
+  --sh-hd-bg: linear-gradient(180deg, #1F8A8A 0%, #0F5257 100%);
+  --sh-border: #1F8A8A;
+  --sh-back: linear-gradient(180deg, #F5FCFA 0%, #E7F6F3 100%);
+  --sh-plank: linear-gradient(180deg, #279494 0%, #126166 65%, #0A3E42 100%);
+  --sh-plank-top: #F0C46B;
+}
+
+/* Tier 3: Adventurer (Lv 5) — Royal Plum-Velvet Showcase with Warm Gold Piping */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--adventurer {
+  --sh-hd-bg: linear-gradient(180deg, #73399B 0%, #4E226E 100%);
+  --sh-border: #8B52B5;
+  --sh-back: linear-gradient(180deg, #FCF8FF 0%, #F3E9FC 100%);
+  --sh-plank: linear-gradient(180deg, #7A439E 0%, #4E226E 65%, #321249 100%);
+  --sh-plank-top: #F4B860;
+}
+
+/* Tier 4: Legend (Lv 7) — Gilded Gold Trophy Display Case */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--legend {
+  --sh-hd-bg: linear-gradient(135deg, #9A6212 0%, #CE8E22 48%, #E5B248 100%);
+  --sh-border: #D49A2A;
+  --sh-back:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 232, 160, 0.55) 0%, transparent 62%),
+    linear-gradient(180deg, #FFFDF4 0%, #FDF2D1 100%);
+  --sh-plank: linear-gradient(180deg, #E8B852 0%, #B87B1A 65%, #7A4E0B 100%);
+  --sh-plank-top: #FFF0B3;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 240, 179, 0.65),
+    0 16px 30px -14px rgba(168, 114, 24, 0.4);
+}
+
+/* Tier 5: Mythic Vault (Lv 9) — Prismatic Aurora Glass Vault with Composite Shimmer */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--mythic {
+  --sh-hd-bg: linear-gradient(125deg, #135A6B 0%, #4E308E 52%, #B87B1E 100%);
+  --sh-border: #7C5CE6;
+  --sh-back:
+    radial-gradient(circle at 14% 12%, rgba(45, 212, 191, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 86% 14%, rgba(244, 184, 96, 0.22) 0%, transparent 48%),
+    linear-gradient(160deg, #F7F4FF 0%, #EEFDFC 50%, #FFFBEB 100%);
+  --sh-plank: linear-gradient(90deg, #17787E 0%, #6A44B8 50%, #C99A3B 100%);
+  --sh-plank-top: #FFF3C4;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.8),
+    0 18px 34px -14px rgba(78, 48, 142, 0.36);
+}
+/* Composite-only (transform + opacity) Aurora Shimmer Sweep across Mythic Vault */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--mythic::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 45%,
+    rgba(255, 242, 196, 0.55) 55%,
+    transparent 100%);
+  pointer-events: none;
+  z-index: 4;
+  animation: bzMythicSheen 6.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Locked Shelf Glass Case State (.bz-shelf--locked) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--locked {
+  background-image:
+    linear-gradient(125deg,
+      rgba(255, 255, 255, 0.46) 0%,
+      rgba(218, 240, 244, 0.16) 44%,
+      rgba(255, 255, 255, 0.38) 54%,
+      rgba(218, 240, 244, 0.12) 100%),
+    var(--sh-back);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-lock-ribbon {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 16px;
+  background: linear-gradient(90deg, #FFF3D0 0%, #FCE6B1 50%, #FFF3D0 100%);
+  border-bottom: 1.5px solid #DFB15B;
+  color: #5E360E;
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+
+/* Shelf Goods Grid inside each Wall Shelf */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  padding: 14px 14px 4px;
+}
+@media (min-width: 1120px) {
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    padding: 16px 16px 6px;
+  }
+}
+
+/* =========================================================================
+   8. SHOP GOODS CARDS (.bz-goods-card) — REAL GOODS ON A SHELF
+   65% artwork height, hanging brass price tag, crisp tactile action pill
+   ========================================================================= */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 36px 11px 11px;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--rc, #C99A3B) 14%, transparent) 0%, transparent 72%),
+    #FFFFFF !important;
+  border: 2px solid #E6D8BC !important;
+  border-bottom: 5px solid #C99A3B !important;
+  color: var(--bz-ink) !important;
+  text-align: center;
+  box-shadow: 0 10px 20px -14px rgba(59, 42, 26, 0.32);
+  cursor: pointer;
+  pointer-events: auto !important;
+  opacity: 1 !important;
+  transition: transform 0.16s var(--spring), border-color 0.16s ease, box-shadow 0.16s ease;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--rc, var(--bz-gold)) !important;
+  box-shadow: 0 14px 26px -14px rgba(59, 42, 26, 0.38);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card.is-trying,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card.sel {
+  border-color: var(--bz-gold) !important;
+  box-shadow: 0 0 0 3px var(--bz-gold-bright), 0 14px 26px -10px rgba(139, 90, 43, 0.42) !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card.is-wearing {
+  border-color: var(--bz-teal) !important;
+  box-shadow: 0 0 0 2.5px rgba(31, 138, 138, 0.35), 0 10px 20px -12px rgba(15, 82, 87, 0.3);
+}
+
+/* Higher-Tier Legend & Mythic Goods Card Special Glow */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card--legend {
+  background:
+    radial-gradient(circle at 50% 34%, rgba(244, 184, 96, 0.26) 0%, transparent 72%),
+    linear-gradient(180deg, #FFFFFF 0%, #FFF8E3 100%) !important;
+  border-color: #D8A236 !important;
+  border-bottom-color: #9E6814 !important;
+  box-shadow: 0 10px 24px -12px rgba(184, 123, 26, 0.4);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card--mythic {
+  background:
+    radial-gradient(circle at 50% 32%, rgba(124, 92, 230, 0.16) 0%, rgba(31, 138, 138, 0.12) 45%, transparent 74%),
+    linear-gradient(180deg, #FFFFFF 0%, #F7F5FF 65%, #FFFBF0 100%) !important;
+  border-color: #8462E8 !important;
+  border-bottom-color: #4E308E !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 240, 190, 0.8),
+    0 12px 26px -12px rgba(92, 62, 184, 0.38);
+}
+
+/* Locked Goods Cards stay bright, readable & interactive behind glass */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card.is-locked {
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+/* Top-Left NEW & SET Corner Ribbons */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-ribbons {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 54%;
+  flex-wrap: wrap;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-ribbon-new {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #E2693D 0%, #C14720 100%);
+  color: #FFFFFF !important;
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  box-shadow: 0 3px 6px -2px rgba(193, 71, 32, 0.45);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-ribbon-set {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: #FFF3D1;
+  border: 1.5px solid #D8A236;
+  color: #6B4212 !important;
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* Top-Right Hanging Brass/Parchment Price Tag (.bz-price-tag) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-price-tag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px 3px 13px;
+  border-radius: 8px 10px 10px 8px;
+  background: linear-gradient(180deg, #FFFDF5 0%, #F7E5BC 100%);
+  border: 1.5px solid #C99A3B;
+  color: #4E2D10 !important;
+  font-size: 0.75rem;
+  font-weight: 900;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 7px -3px rgba(78, 45, 16, 0.28);
+  white-space: nowrap;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-price-tag::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #C99A3B;
+  transform: translateY(-50%);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-price-tag img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-price-tag.is-owned {
+  background: linear-gradient(180deg, #E8F8F2 0%, #D0F0E4 100%);
+  border-color: #47B48C;
+  color: #0E583D !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-price-tag.is-owned::before {
+  background: #157A54;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-price-tag.is-wearing {
+  background: linear-gradient(180deg, #1F8A8A 0%, #0F5257 100%);
+  border-color: #F4B860;
+  color: #FFFFFF !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-price-tag.is-wearing::before {
+  background: #F4B860;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-price-tag.is-locked {
+  background: linear-gradient(180deg, #FFF5DB 0%, #F5DFA9 100%);
+  border-color: #C99A3B;
+  color: #6E421B !important;
+}
+
+/* Generous Goods Artwork Stage (~65% card height) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-art {
+  border: 0;
+  background: transparent !important;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-halo {
+  position: relative;
+  width: 100%;
+  min-height: 136px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px 12px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--rc, #F4B860) 20%, #FFFDF8) 0%, #FAF3E5 82%);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-halo::after {
+  content: "";
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 64%;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(78, 45, 16, 0.2) 0%, transparent 72%);
+  pointer-events: none;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-art img {
+  position: relative;
+  z-index: 1;
+  width: 114px;
+  height: 114px;
+  object-fit: contain;
+  filter: drop-shadow(0 7px 11px rgba(59, 42, 26, 0.24));
+  transition: transform 0.18s var(--spring);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card:hover .bz-goods-art img {
+  transform: translateY(-4px) scale(1.06);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-name {
+  font-size: 0.98rem;
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--bz-ink) !important;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Single Crisp Tactile Bottom Action Pill (.bz-goods-btn) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  font-size: 0.9rem;
+  font-weight: 900;
+  line-height: 1.15;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  border: 2px solid #DCC596;
+  border-bottom: 5px solid var(--bz-gold);
+  background: var(--bz-cream);
+  color: var(--bz-ink);
+  transition: transform 0.14s var(--spring), filter 0.14s ease, background-color 0.14s ease;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn.is-buy {
+  background: linear-gradient(180deg, #FFE199 0%, #F4B860 100%) !important;
+  border-color: #C99A3B !important;
+  border-bottom-color: #8A5A1E !important;
+  color: #2B1D12 !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn.is-wear {
+  background: linear-gradient(180deg, #229494 0%, #157474 100%) !important;
+  border-color: #157474 !important;
+  border-bottom-color: #0B464B !important;
+  color: #FFFFFF !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn.is-wearing {
+  background: linear-gradient(180deg, #1E9467 0%, #157A54 100%) !important;
+  border-color: #126948 !important;
+  border-bottom-color: #0B4730 !important;
+  color: #FFFFFF !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn.is-try {
+  background: linear-gradient(180deg, #FFF8E3 0%, #F5DFB0 100%) !important;
+  border-color: #D4A147 !important;
+  border-bottom-color: #8B5A2B !important;
+  color: #4E2D10 !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn.is-short {
+  background: #FAF2E3 !important;
+  border-color: #DFCCA6 !important;
+  border-bottom-color: #BA9B65 !important;
+  color: #5A4330 !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn:hover {
+  filter: brightness(1.03);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn:active {
+  transform: translateY(4px);
+  border-bottom-width: 1px !important;
+}
+
+/* =========================================================================
+   9. PRESERVED WARDROBE / FLAIR / CHALLENGES CARDS (.bz-grid & .bz-card)
+   ========================================================================= */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2948,8 +4209,6 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-card.sel {
   border-color: var(--bz-gold) !important;
   box-shadow: 0 0 0 3px var(--bz-gold-bright), 0 12px 24px -10px rgba(139, 90, 43, 0.4) !important;
 }
-
-/* CRITICAL: Locked cards stay clickable for previewing dream gear */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-card.is-locked {
   cursor: pointer !important;
   pointer-events: auto !important;
@@ -2960,10 +4219,9 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-card.is-locked {
     #FAF6EE !important;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-card.is-locked .bz-ledge img {
-  opacity: 0.82;
-  filter: saturate(0.8) drop-shadow(0 5px 8px rgba(59, 42, 26, 0.18));
+  opacity: 0.9;
+  filter: drop-shadow(0 5px 8px rgba(59, 42, 26, 0.18));
 }
-
 html:not(#_b) body .cs-studio.cs-bazaar .bz-card .bz-rarity,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-card .cs-rar {
   position: absolute;
@@ -3009,8 +4267,6 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-card .cs-ch-tag {
   color: #6B4212 !important;
   border: 1.5px solid #D9AE57 !important;
 }
-
-/* Carved-Wood Shelf Ledge (65% artwork focus) */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-card-pic {
   border: 0;
   background: transparent !important;
@@ -3070,8 +4326,6 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-card-title {
   color: var(--bz-ink) !important;
   margin: 0;
 }
-
-/* >=44px 5px-lip Tactile Card Buttons */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-card-act,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-card .cs-avcard-act {
   width: 100%;
@@ -3102,8 +4356,8 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-card .cs-avcard-act.buy {
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-card-act.wear,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-card .cs-avcard-act.wear {
-  background: var(--bz-teal) !important;
-  border-color: var(--bz-teal) !important;
+  background: var(--bz-teal-mid) !important;
+  border-color: var(--bz-teal-mid) !important;
   border-bottom-color: var(--bz-teal-dark) !important;
   color: #FFFFFF !important;
 }
@@ -3130,7 +4384,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-card .cs-avcard-act:active {
   border-bottom-width: 1px !important;
 }
 
-/* 7. Boxes & Prizes Bazaar Stalls */
+/* 10. Boxes & Prizes Bazaar Stalls */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pity-bar {
   padding: 13px 16px;
   border-radius: 18px;
@@ -3152,7 +4406,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-pity-track {
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pity-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #F4B860 0%, #157474 100%);
+  background: linear-gradient(90deg, #F4B860 0%, #1F8A8A 100%);
   transition: width 0.35s ease;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-box-grid {
@@ -3181,10 +4435,29 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-prize-card img {
   margin: 0 auto;
 }
 
-/* Mobile (390x844) Zero-Overflow Safeguards */
-@media (max-width: 639px) {
+/* =========================================================================
+   11. RESPONSIVE BREAKPOINTS (1366x768, Tablet & Phone 390x844)
+   Zero horizontal page scroll, >=44px mobile class/pupil tap targets
+   ========================================================================= */
+@media (max-width: 820px) {
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-body {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-stage {
+    width: min(230px, 100%);
+    height: 208px;
+    margin: 0 auto;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-mannequin {
+    max-height: 188px;
+  }
+}
+
+@media (max-width: 680px) {
   html:not(#_b) body .cs-studio.cs-bazaar {
-    padding: 4px 10px 136px !important;
+    padding: 4px 10px 144px !important;
+    overflow-x: clip !important;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-awning {
     padding: 0 10px 10px;
@@ -3192,8 +4465,24 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-prize-card img {
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-awning::before {
     margin: 0 -10px 0;
-    height: 24px;
-    background-size: 56px 24px;
+    height: 22px;
+    background-size: 54px 22px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern-row {
+    margin: -2px 0 4px;
+    min-height: 24px;
+    padding: 0 10px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern {
+    width: 20px;
+    height: 26px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern svg {
+    width: 19px;
+    height: 26px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-awning-head {
+    margin: 2px 0 8px;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern:nth-child(2),
   html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern:nth-child(4) {
@@ -3211,17 +4500,106 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-prize-card img {
   html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .cs-mode-btn,
   html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .bz-mode-btn {
     width: 100%;
+    min-height: 44px;
     padding: 7px 8px;
     font-size: 0.78rem;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail > .bz-mode-btn:last-child {
     grid-column: 1 / -1;
   }
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch {
-    height: 240px;
+
+  /* Comfortable >=44px full-width class & pupil controls on phone */
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-awning select,
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-pstrip-wrap select {
+    width: 100%;
+    min-height: 44px;
+    font-size: 0.92rem;
   }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-pstrip-wrap {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-pstrip {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    width: 100%;
+    align-items: center !important;
+    padding: 4px 2px 6px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip {
+    min-height: 46px;
+    height: auto !important;
+    align-self: center;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .cs-plegend button {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  /* Shop Room mobile spacing */
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-room {
+    padding: 14px 10px 16px;
+    border-radius: 20px;
+    overflow-x: clip !important;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals {
+    padding: 12px 12px 14px;
+    border-radius: 18px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-try-set,
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-jump-shelf {
+    width: 100%;
+    min-height: 48px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-stand,
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-stage {
+    padding: 11px;
+    border-radius: 20px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame,
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch {
+    height: 238px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame img,
   html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch img {
-    max-height: 226px;
+    max-height: 218px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-avatar {
+    flex: 0 0 54px;
+    width: 54px;
+    height: 54px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-hd {
+    padding: 10px 12px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-grid {
+    gap: 9px;
+    padding: 11px 10px 4px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card {
+    padding: 34px 8px 9px;
+    border-radius: 17px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-halo {
+    min-height: 112px;
+    padding: 4px 4px 10px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-art img {
+    width: 92px;
+    height: 92px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-name {
+    font-size: 0.88rem;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn {
+    min-height: 44px;
+    padding: 7px 6px;
+    font-size: 0.82rem;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-card {
     padding: 36px 8px 10px;
@@ -3238,7 +4616,8 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-prize-card img {
 
 @media (prefers-reduced-motion: reduce) {
   html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern,
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-burst .bz-spark {
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-burst .bz-spark,
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--mythic::before {
     animation: none !important;
   }
 }
