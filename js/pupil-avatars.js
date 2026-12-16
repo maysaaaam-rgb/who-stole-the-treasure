@@ -16,7 +16,7 @@
   var BUCKET = 'pupil-avatars';
   var LOOK_KEY = 'eaa_board_look';
   var BASE = (root.EAA_AVATAR_BASE || 'assets/avatars/');   // Practice Island loads this file from island/ and sets '../assets/avatars/'
-  var ASSET_V = '?v=34';
+  var ASSET_V = '?v=35';
   function withVer(u) { return !u ? '' : (u.indexOf('?') >= 0 || /^data:/i.test(u) ? u : (u + ASSET_V)); }
   var IS_LOCAL_DEV = (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || ''));
   var TONES = [
@@ -199,7 +199,7 @@
     'cs-hero-suit': 1, 'cs-knight-armor': 1, 'cs-mummy-wrap': 1
   };
   var SHORT_SLEEVES = {
-    'cs-apron': 1
+    'cs-apron': 1, 'clothing-dragon-armor': 1
   };
   var THREE_QUARTER_SLEEVES = {
     'clothing-travel-coat': 1, 'clothing-adv-jacket': 1, 'cs-trench': 1, 'cs-hanbok': 1
@@ -208,8 +208,8 @@
     'cs-mummy-wrap': 1, 'clothing-dragon-armor': 1
   };
   var WAVE_LEFT_BAKED_HAND = {
-    'clothing-robe': 1, 'clothing-space': 1, 'clothing-hero': 1,
-    'clothing-knight-armor': 1, 'clothing-magic-robe': 1, 'cs-hero-suit': 1,
+    'clothing-robe': 1, 'clothing-space': 1,
+    'clothing-knight-armor': 1, 'cs-hero-suit': 1,
     'cs-mummy-wrap': 1
   };
   var WAVE_LEFT_STAND_BARE = {
@@ -779,7 +779,7 @@
   }
 
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p5';
+  var PIC_CACHE_VER = 'p6';
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -1926,7 +1926,7 @@
     'cs-witch-broom':      { stand: [-6, 0],    wave: [34, 6],    cheer: [14, -185] },
     'cs-my-lantern-staff': { stand: [-14, -4],  wave: [42, 8],    cheer: [8, -225]  },
     'cs-my-scarab-staff':  { stand: [-12, 0],   wave: [44, 8],    cheer: [6, -238]  },
-    'cs-leg-pocket-watch': { stand: [4, -10],   wave: [30, -6],   cheer: [12, -264] }
+    'cs-leg-pocket-watch': { stand: [4, -10],   wave: [30, -6],   cheer: [16, -238] }
   };
 
   function drawHeldProp(cc, graded, tid, pose, padTop, isGirl) {
@@ -2389,11 +2389,11 @@
     if (th.kind === 'lantern-sanctuary') {
       stars = [
         [-190, -270, 18, '#fff8dc'], [158, -320, 17, '#f4b860'], [-204, -30, 16, '#2dd4bf'], [204, 18, 18, '#ffd166'],
-        [-174, 168, 16, '#f4b860'], [182, 182, 17, '#2dd4bf'], [-118, -342, 14, '#ffd166'], [102, -356, 14, '#fff8dc'],
-        [-152, 286, 15, '#2dd4bf'], [158, 278, 16, '#f4b860']
+        [-174, 168, 16, '#f4b860'], [196, 86, 16, '#2dd4bf'], [-118, -342, 14, '#ffd166'], [102, -356, 14, '#fff8dc'],
+        [-152, 286, 15, '#2dd4bf'], [128, 308, 15, '#f4b860']
       ];
-      // Warm firefly glow halos in the foreground
-      [[-198, -120, 10], [194, -102, 11], [-164, 245, 9], [170, 232, 10]].forEach(function (ff) {
+      // Warm firefly glow halos in the foreground (kept clear of Pet Buddy face on lower-right)
+      [[-198, -120, 10], [194, -102, 11], [-164, 245, 9], [192, 128, 10]].forEach(function (ff) {
         var fx = cx + ff[0], fy = bodyCy + ff[1], fr = ff[2];
         var fg = ctx.createRadialGradient(fx, fy, 1, fx, fy, fr * 2.4);
         fg.addColorStop(0, 'rgba(255, 252, 232, 0.96)');
@@ -2571,15 +2571,15 @@
           if (erasePosedBaseArms) {
             bg.clearRect(0, 0, 172, 392);
             bg.clearRect(BODY_W - 172, 0, 172, 392);
-            bg.clearRect(0, 392, 144, 98);
-            bg.clearRect(BODY_W - 144, 392, 144, 98);
+            bg.clearRect(0, 392, 158, 98);
+            bg.clearRect(BODY_W - 158, 392, 158, 98);
           } else if (posedSleeveTopId && ARM_CUTOUT_ARMORS[posedSleeveTopId]) {
             // Erase only the inner T-shirt sleeve near the shoulder so armor elbow cutouts show pure bare skin
             var bareForArmor = buildBareArmLayer(gradedBody, skinMask, pose + ':' + targetRgb.join(','), pose !== 'wave' || !WAVE_LEFT_BAKED_HAND[posedSleeveTopId], true, 32);
             bg.clearRect(0, 0, 172, 392);
             bg.clearRect(BODY_W - 172, 0, 172, 392);
-            bg.clearRect(0, 392, 144, 98);
-            bg.clearRect(BODY_W - 144, 392, 144, 98);
+            bg.clearRect(0, 392, 158, 98);
+            bg.clearRect(BODY_W - 158, 392, 158, 98);
             if (bareForArmor) bg.drawImage(bareForArmor, 0, 0);
           }
         }
