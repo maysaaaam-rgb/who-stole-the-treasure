@@ -3,8 +3,8 @@
    Chosen by the teacher: 10 ranks up to 5,000 XP, island names, shown on the
    Class Board cards, the Give XP page and the Shop / Studio.
    A level-up shows a celebration and gives a coin bonus (once per rank).
-   Rank unlocks in the Shop: Everyday clothes (2), Cool outfits (3),
-   Character effects / auras (4), Epic outfits (5), Legendary outfits (7).
+   5-tier Shop stall ladder: Starter (1), Explorer (3, +auras),
+   Adventurer (5), Legend (7), Mythic (9).
    XP used: the pupil's lifetime XP (active + archived), like the old monster levels.
    Exports window.PupilRanks.
    ═══════════════════════════════════════════════════════════════ */
@@ -37,10 +37,23 @@
     { level: 9, name: 'Captain', xp: 3200 },
     { level: 10, name: 'Island Legend', xp: 5000 }
   ];
-  /* What a rank opens in the Shop (pupil-avatars.js uses the same numbers) */
-  var UNLOCKS = { 2: 'Everyday clothes', 3: 'Cool outfits', 4: 'Character effects', 5: 'Epic outfits', 7: 'Legendary outfits' };
-  var ITEM_LEVEL_BY_RARITY = { common: 2, rare: 3, epic: 5, legendary: 7 };
-  var EFFECT_LEVEL = 4;
+  /* What a rank opens in the Shop (pupil-avatars.js and classroom-store.js use the same numbers) */
+  var UNLOCKS = {
+    1: 'Lv 1 Starter Stall',
+    3: 'Lv 3 Explorer Stall',
+    5: 'Lv 5 Adventurer Stall',
+    7: 'Lv 7 Legend Stall',
+    9: 'Lv 9 Mythic Stall'
+  };
+  var ITEM_LEVEL_BY_RARITY = { common: 1, rare: 3, epic: 5, legendary: 7, mythic: 9 };
+  var EFFECT_LEVEL = 3;
+  var SHOP_TIERS = [
+    { level: 1, key: 'common',    name: 'Starter',    rankName: 'Deckhand',      price: 15, color: '#1F8A8A', ink: '#0F5257', tagline: 'Ready from Day 1' },
+    { level: 3, key: 'rare',      name: 'Explorer',   rankName: 'Explorer',      price: 30, color: '#1D6FD8', ink: '#144B96', tagline: 'Cool adventure gear' },
+    { level: 5, key: 'epic',      name: 'Adventurer', rankName: 'Trailblazer',   price: 55, color: '#7C3AED', ink: '#5521B5', tagline: 'Bold hero outfits' },
+    { level: 7, key: 'legendary', name: 'Legend',     rankName: 'Navigator',     price: 85, color: '#B45309', ink: '#78350F', tagline: 'Rare royal treasures' },
+    { level: 9, key: 'mythic',    name: 'Mythic',     rankName: 'Captain',       price: 120, color: '#BE185D', ink: '#831843', tagline: 'Grand Island dreams' }
+  ];
   var COINS_PER_LEVEL = 10;   // Season 2 balance (5 Dec 2026): 10 coins per new level, no back-pay
   var SEEN_KEY = 'eaa_rank_seen_v1';
 
@@ -69,6 +82,42 @@
   function rankOf(studentId) { return rankFor(xpOf(studentId)); }
   function levelOf(studentId) { return rankOf(studentId).level; }
 
+  function tierForRarity(r) {
+    var k = String(r || 'common').toLowerCase();
+    for (var i = 0; i < SHOP_TIERS.length; i++) {
+      if (SHOP_TIERS[i].key === k) return SHOP_TIERS[i];
+    }
+    return SHOP_TIERS[0];
+  }
+
+  function tierForLevel(lvl) {
+    var n = Number(lvl) || 1;
+    var best = SHOP_TIERS[0];
+    for (var i = 0; i < SHOP_TIERS.length; i++) {
+      if (SHOP_TIERS[i].level <= n) best = SHOP_TIERS[i];
+    }
+    return best;
+  }
+
+  function nextShopTierFor(xp) {
+    xp = Math.max(0, Number(xp) || 0);
+    var r = rankFor(xp);
+    var currentLevel = r.level;
+    if (currentLevel >= 9) return null;
+    var nextTier = null;
+    for (var i = 0; i < SHOP_TIERS.length; i++) {
+      if (SHOP_TIERS[i].level > currentLevel) { nextTier = SHOP_TIERS[i]; break; }
+    }
+    if (!nextTier) return null;
+    var prevTier = tierForLevel(currentLevel);
+    var startXp = (RANKS[prevTier.level - 1] && RANKS[prevTier.level - 1].xp) || 0;
+    var targetXp = (RANKS[nextTier.level - 1] && RANKS[nextTier.level - 1].xp) || 0;
+    var xpNeeded = Math.max(0, targetXp - xp);
+    var span = Math.max(1, targetXp - startXp);
+    var pct = Math.max(0, Math.min(100, Math.round(((xp - startXp) / span) * 100)));
+    return { tier: nextTier, xpNeeded: xpNeeded, pct: pct, currentLevel: currentLevel };
+  }
+
   /* ───────── look ───────── */
   var CSS =
     '.pr-seal{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE7A8,#F4B860 55%,#C99A3B);color:#3B2A1A;font:900 13px/1 "Plus Jakarta Sans",system-ui,sans-serif;border:2px solid #A87A22;box-shadow:0 2px 0 rgba(59,42,26,.25)}' +
@@ -85,6 +134,17 @@
     '.pr-shop{display:inline-flex;align-items:center;gap:8px;background:#FFF8E8;border:2px solid #C99A3B;border-radius:14px;padding:4px 10px 4px 5px;color:#3B2A1A}' +
     '.pr-shop .pr-bar{width:110px;margin:3px 0 0}' +
     '.pr-shop small{display:block;font:700 11px/1.2 "Plus Jakarta Sans",system-ui,sans-serif;color:#7A6248}' +
+    /* Bazaar Rank Banner */
+    '.bz-rank-card{background:linear-gradient(180deg,#FFFBF2,#FFF3DA);border:2px solid #C99A3B;border-bottom:4px solid #A87A22;border-radius:16px;padding:10px 12px;color:#3B2A1A;text-align:left;font-variant-numeric:tabular-nums}' +
+    '.bz-rank-head{display:flex;align-items:center;gap:10px}' +
+    '.bz-rank-seal{width:34px;height:34px;font-size:16px}' +
+    '.bz-rank-meta{flex:1;min-width:0}' +
+    '.bz-rank-title{font:800 15px/1.15 Fraunces,Georgia,serif;color:#3B2A1A}' +
+    '.bz-rank-sub{font:700 12px/1.25 "Plus Jakarta Sans",system-ui,sans-serif;color:#5C4A38;font-variant-numeric:tabular-nums}' +
+    '.bz-rank-bar{height:10px;margin:8px 0 6px;background:rgba(59,42,26,.14)}' +
+    '.bz-rank-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font:700 12px/1.3 "Plus Jakarta Sans",system-ui,sans-serif;color:#5C4A38;font-variant-numeric:tabular-nums}' +
+    '.bz-rank-xp-num{font-weight:900;color:#2B1D12;font-variant-numeric:tabular-nums}' +
+    '.bz-rank-bonus{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:#F4B860;border:1.5px solid #A87A22;color:#2B1D12;font:800 11px/1.1 "Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}' +
     /* level-up celebration */
     '#pr-up{position:fixed;inset:0;z-index:2700;display:flex;align-items:center;justify-content:center;background:rgba(15,82,87,.45);animation:prFade .25s ease-out}' +
     '@keyframes prFade{from{opacity:0}to{opacity:1}}' +
@@ -121,6 +181,25 @@
     return '<span class="pr-shop" title="' + (r.next ? r.toNext + ' XP to ' + esc(r.next.name) : 'Top rank') + '"><span class="pr-seal">' + r.level + '</span><span><b>' + esc(r.name) + '</b>' +
       '<span class="pr-bar"><i style="width:' + r.pct + '%"></i></span>' +
       '<small>' + (r.next ? r.toNext.toLocaleString('en-US') + ' XP to ' + esc(r.next.name) + ' (+10 🪙)' : 'Top Rank · Island Legend!') + '</small></span></span>';
+  }
+  /* Warm-parchment & gold Level & XP Banner for the Lantern Bazaar left stage */
+  function bazaarRankCardHtml(studentId) {
+    var r = rankOf(studentId);
+    var tier = tierForLevel(r.level);
+    var xpText = r.next
+      ? '<span class="bz-rank-xp-num">' + r.toNext.toLocaleString('en-US') + ' XP</span> to <b>' + esc(r.next.name) + '</b> <span class="bz-rank-bonus">+' + COINS_PER_LEVEL + ' coins</span>'
+      : '<b>Island Legend · All Stalls Open!</b>';
+    return '<div class="bz-rank-card" style="--tc:' + esc(tier.color) + ';--ti:' + esc(tier.ink) + '">' +
+      '<div class="bz-rank-head">' +
+        '<span class="pr-seal bz-rank-seal" aria-label="Level ' + r.level + '">' + r.level + '</span>' +
+        '<div class="bz-rank-meta">' +
+          '<div class="bz-rank-title">' + esc(r.name) + '</div>' +
+          '<div class="bz-rank-sub">Lv ' + r.level + ' · ' + esc(tier.name) + ' Stall · <span class="bz-rank-tot">' + r.xp.toLocaleString('en-US') + ' XP</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="bz-rank-bar pr-bar" role="progressbar" aria-valuenow="' + r.pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="' + r.pct + '% to next level"><i style="width:' + r.pct + '%"></i></div>' +
+      '<div class="bz-rank-foot">' + xpText + '</div>' +
+    '</div>';
   }
 
   /* ───────── Class Board cards ───────── */
@@ -303,9 +382,12 @@
   }
 
   root.PupilRanks = {
-    RANKS: RANKS, UNLOCKS: UNLOCKS, ITEM_LEVEL_BY_RARITY: ITEM_LEVEL_BY_RARITY, EFFECT_LEVEL: EFFECT_LEVEL, COINS_PER_LEVEL: COINS_PER_LEVEL,
+    RANKS: RANKS, UNLOCKS: UNLOCKS, SHOP_TIERS: SHOP_TIERS,
+    ITEM_LEVEL_BY_RARITY: ITEM_LEVEL_BY_RARITY, EFFECT_LEVEL: EFFECT_LEVEL, COINS_PER_LEVEL: COINS_PER_LEVEL,
     rankFor: rankFor, rankOf: rankOf, levelOf: levelOf, xpOf: xpOf,
-    cardHtml: cardHtml, shopHtml: shopHtml, refreshBoard: decorateBoard, checkLevelUp: checkLevelUp, celebrate: celebrate
+    tierForRarity: tierForRarity, tierForLevel: tierForLevel, nextShopTierFor: nextShopTierFor,
+    cardHtml: cardHtml, shopHtml: shopHtml, bazaarRankCardHtml: bazaarRankCardHtml,
+    refreshBoard: decorateBoard, checkLevelUp: checkLevelUp, celebrate: celebrate
   };
   boot();
 })(window);

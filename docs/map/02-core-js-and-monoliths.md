@@ -12,7 +12,7 @@
 | [class-mode.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode.css) | 30.5 KB | 408 | Yes (#5, `?v=20261216audit1`) |
 | [eaa-theme.css](file:///C:/Users/maysa/Desktop/DV/css/eaa-theme.css) | 5.3 KB | 104 | Yes (#2, `?v=20261216audit1`) |
 | [glass-theme.css](file:///C:/Users/maysa/Desktop/DV/css/glass-theme.css) | 9.6 KB | 101 | Module / Legacy |
-| [lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | 125.5 KB | 2097 | Yes (#8, `?v=20261216audit1`) |
+| [lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | 158.9 KB | 3198 | Yes (#8, `?v=20261216shop1`) |
 | [school-platform.css](file:///C:/Users/maysa/Desktop/DV/css/school-platform.css) | 239.6 KB | 9883 | Yes (#1, `?v=20261216audit1`) |
 | [style.css](file:///C:/Users/maysa/Desktop/DV/css/style.css) | 34 KB | 1205 | Yes (#3, `?v=20261216audit1`) |
 | [styles.css](file:///C:/Users/maysa/Desktop/DV/css/styles.css) | 48.2 KB | 2346 | Module / Legacy |
@@ -33,7 +33,7 @@
 | [data.js](file:///C:/Users/maysa/Desktop/DV/js/data.js) | 36.4 KB | 965 | Standalone | — | Game Data for "Who Stole the Treasure?" & "Detective Preparation" |
 | [doc-camera.js](file:///C:/Users/maysa/Desktop/DV/js/doc-camera.js) | 67.9 KB | 1391 | Standalone | `DocCamera` | ═══════════════════════════════════════════════════════════════════════════ |
 | [games-points-bridge.js](file:///C:/Users/maysa/Desktop/DV/js/games-points-bridge.js) | 7.6 KB | 212 | #61 (`v=20261216audit1`) | `GamesPointsBridge` | ENGLISH ADVENTURE ACADEMY — GAMES COLLECTION XP BRIDGE (js/games-points-bridge.js) |
-| [pupil-ranks.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-ranks.js) | 18.9 KB | 312 | #19 (`v=20261216audit1`) | `EAAPupilName`, `PupilRanks` | ═══════════════════════════════════════════════════════════════ |
+| [pupil-ranks.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-ranks.js) | 23.8 KB | 394 | #19 (`v=20261216shop1`) | `EAAPupilName`, `PupilRanks` | ═══════════════════════════════════════════════════════════════ |
 | [season.js](file:///C:/Users/maysa/Desktop/DV/js/season.js) | 20.5 KB | 314 | #20 (`v=20261216audit1`) | `EAASeason` | ═══════════════════════════════════════════════════════════════ |
 | [season1-report.js](file:///C:/Users/maysa/Desktop/DV/js/season1-report.js) | 19.6 KB | 227 | #53 (`v=20261216audit1`) | `Season1Report` | ═══════════════════════════════════════════════════════════════ |
 | [sound-engine.js](file:///C:/Users/maysa/Desktop/DV/js/sound-engine.js) | 17 KB | 537 | Standalone | `AcademySoundEngine`, `academyAudio` | Adventure Academy - Global Sound System (Harmonic Web Audio Engine) |
@@ -91,7 +91,7 @@
 | File | Size | Lines | In `index.html` | `window.*` Exports | Summary |
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | [classroom-cosmetics.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-cosmetics.js) | 13.2 KB | 141 | #17 (`v=20261216audit1`) | `ClassroomCosmetics` | Classroom Store extras: the catalog and the sounds. |
-| [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | 214.5 KB | 2773 | #21 (`v=20261216audit1`) | `boxTierInfo`, `EAA_ILLUSTRATED_MONSTERS`, `renderBoxTierCardsHtml`, `ClassroomStore` | Classroom Store: coins, buying monster items and mystery boxes, and classroom privileges. |
+| [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | 233.5 KB | 3114 | #21 (`v=20261216shop1`) | `boxTierInfo`, `EAA_ILLUSTRATED_MONSTERS`, `renderBoxTierCardsHtml`, `ClassroomStore` | Classroom Store: coins, buying monster items and mystery boxes, and classroom privileges. |
 | [evolution-levels.js](file:///C:/Users/maysa/Desktop/DV/js/evolution-levels.js) | 0.8 KB | 12 | #9 (`v=20261216audit1`) | `EAA_EVOLUTION_XP`, `EAA_RANK_NAMES`, `EAA_NEAR_EVOLVE_XP` | The XP needed for each of the 10 pupil ranks / progression tiers, in ONE place. |
 | [monster-anchors.js](file:///C:/Users/maysa/Desktop/DV/js/monster-anchors.js) | 17.3 KB | 7 | Standalone | `MONSTER_ANCHORS`, `MONSTER_ITEM_BOX` | Generated: positions of the head, eyes, neck, body and paw on every illustrated monster (1024px space), |
 | [monster-closet.js](file:///C:/Users/maysa/Desktop/DV/js/monster-closet.js) | 18.5 KB | 191 | Standalone | `EAA_ILLUSTRATED_MONSTERS`, `MonsterCloset`, `renderMonsterCloset` | Monster Closet: pick a pupil, try things on the 3D monster, save. |
@@ -106,7 +106,7 @@
 | [mystery-box-modal.js](file:///C:/Users/maysa/Desktop/DV/js/mystery-box-modal.js) | 46.4 KB | 995 | #41 (`v=20261216audit1`) | `MysteryBoxModal`, `TradingCabinet`, `openMysteryBoxModal`, `openTradingCabinet` | ENGLISH ADVENTURE ACADEMY — MYSTERY BOX UNBOXING & TRADING ENGINE |
 | [mystery-box-v2.js](file:///C:/Users/maysa/Desktop/DV/js/mystery-box-v2.js) | 21 KB | 223 | #42 (`v=20261216audit1`) | `MysteryBoxArt` | Mystery box opening, version 2 (9 Nov 2026). Replaces the drawn chest and the "energy surge" texts. |
 | [no-monsters.js](file:///C:/Users/maysa/Desktop/DV/js/no-monsters.js) | 10.3 KB | 180 | #18 (`v=20261216audit1`) | `EAA_HIDE_MONSTERS`, `MonsterRenderer`, `renderMonsterSVG`, `renderMonsterLiveStage` | Monsters hidden (11 Nov 2026). |
-| [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) | 199.7 KB | 3941 | #31 (`v=20261216audit1`) | `PupilAvatars` | Pupil avatars (v2) |
+| [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) | 200 KB | 3954 | #31 (`v=20261216shop1`) | `PupilAvatars` | Pupil avatars (v2) |
 | [pupil-card.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-card.js) | 17.9 KB | 156 | #56 (`v=20261216audit1`) | `PupilCard` | Pupil trading card, laid out like a real Yu-Gi-Oh monster card: a name banner with an attribute orb, level stars, the monster picture in a framed art box |
 | [pupil-profile.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-profile.js) | 19.9 KB | 173 | #55 (`v=20261216audit1`) | `PupilProfile` | Pupil profile: one dark page for the teacher (no tabs). Top: who, status + reason, quick actions. Then the numbers that matter (XP, quiz, homework, |
 | [sleepy-monster.js](file:///C:/Users/maysa/Desktop/DV/js/sleepy-monster.js) | 33.8 KB | 633 | Standalone | `SleepyMonster`, `openSleepyMonster` | Sleepy Monster: a full-screen noise game for the class. |
@@ -444,17 +444,17 @@
 
 ---
 
-### 📦 [js/pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) — 3941 lines (199.7 KB)
+### 📦 [js/pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) — 3954 lines (200 KB)
 
 #### Section Banners (3)
 | Lines | Section Title |
 | :---: | :--- |
-| [L719–L2265](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L719-L2265) | picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- |
-| [L2266–L2935](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L2266-L2935) | Game Maker & 3D Stadium Avatar Bridge ---------- |
-| [L2936–L3941](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L2936-L3941) | for the shop & unified studio: item facts, try-on, style and wearing ---------- |
+| [L719–L2278](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L719-L2278) | picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- |
+| [L2279–L2948](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L2279-L2948) | Game Maker & 3D Stadium Avatar Bridge ---------- |
+| [L2949–L3954](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L2949-L3954) | for the shop & unified studio: item facts, try-on, style and wearing ---------- |
 
 
-#### Key Functions & Methods (showing 60 of 144)
+#### Key Functions & Methods (showing 60 of 147)
 | Line | Function / Method |
 | :---: | :--- |
 | [L20](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L20) | `withVer` |
@@ -510,21 +510,21 @@
 | [L899](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L899) | `avatarEquipFromMonster` |
 | [L921](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L921) | `effectiveWear` |
 | [L940](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L940) | `studentOwnsItem` |
-| [L981](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L981) | `pupilLevel` |
-| [L992](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L992) | `itemLockInfo` |
-| [L1011](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L1011) | `medianOf` |
-| [L1017](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L1017) | `analyzeHead` |
-| [L1025](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L1025) | `samplePatch` |
-| [L1189](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L1189) | `getGradedBody` |
-| [L1252](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L1252) | `getGradedLeg` |
+| [L982](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L982) | `levelMap` |
+| [L985](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L985) | `effectMinLevel` |
+| [L988](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L988) | `reqLevelForItem` |
+| [L996](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L996) | `pupilLevel` |
+| [L1007](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L1007) | `itemLockInfo` |
+| [L1024](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L1024) | `medianOf` |
+| [L1030](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L1030) | `analyzeHead` |
 
 ---
 
-### 📦 [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) — 2773 lines (214.5 KB)
+### 📦 [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) — 3114 lines (233.5 KB)
 
 
 
-#### Key Functions & Methods (showing 60 of 167)
+#### Key Functions & Methods (showing 60 of 178)
 | Line | Function / Method |
 | :---: | :--- |
 | [L51](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L51) | `window.boxTierInfo` |
