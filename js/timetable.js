@@ -138,15 +138,7 @@
     { id: 'g4-captain', icon: '🐧', title: 'Unit 3 Week 4 · Captain Quiet’s Space Mission (Classroom Rules)', route: 'week4-g4-captain-quiet/index.html', g: 4, unit: 3, kind: 'lesson', order: 5, added: '2026-10-09' },
     { id: 'u3-money-quiz-4skills', icon: '🪙', title: 'Unit 3 4-Skills Paper Game Quiz: How Much Is It? (25 Min • 2 Pages)', route: 'unit3-money-mission/quiz-4skills.html', g: 4, unit: 3, kind: 'quiz', order: 10, added: '2026-10-14' },
 
-    // =========================================================================
-    // UNIT 2 — GRADE 3 (Chuseok Moon Feast & First Harvest)
-    // =========================================================================
-    { id: 'g3-moon', icon: '🌕', title: 'Unit 2 Lesson 1 · Chuseok Moon Feast', route: 'unit2-g3-lessons/index.html?lesson=1', g: 3, unit: 2, kind: 'lesson', order: 1, added: '2026-10-05' },
-    { id: 'g3-harvest', icon: '🌱', title: 'Unit 2 Lesson 2 · First Harvest', route: 'unit2-g3-lessons/index.html?lesson=2', g: 3, unit: 2, kind: 'lesson', order: 2, added: '2026-10-05' },
-    { id: 'g3-arcade', icon: '🎮', title: 'Unit 2 Lesson 3 · Chuseok Games Arcade Day', route: 'unit2-g3-lessons/index.html?lesson=3', g: 3, unit: 2, kind: 'lesson', order: 3, added: '2026-10-05' },
-    { id: 'g3-cook1', icon: '🍡', title: 'Unit 2 Week 2 L1 · Chuseok Treats Kitchen', route: 'unit2-g3-cooking/index.html?lesson=1', g: 3, unit: 2, kind: 'lesson', order: 4, added: '2026-10-07' },
-    { id: 'g3-cook2', icon: '📺', title: 'Unit 2 Week 2 L2 · Junior Chef Show', route: 'unit2-g3-cooking/index.html?lesson=2', g: 3, unit: 2, kind: 'lesson', order: 5, added: '2026-10-07' },
-    { id: 'g3-show', icon: '🎬', title: 'Unit 2 Speaking Show · Cooking Show Presentations', route: 'unit2-g3-cooking/show.html', g: 3, unit: 2, kind: 'lesson', order: 6, added: '2026-10-07' },
+    // UNIT 2 — GRADE 3 (Mr Bean Video Lesson)
     { id: 'watch-bean-g3', icon: '🎬', title: 'Unit 2 Video Lesson · Mr Bean: Super Trolley (Watch & Answer)', route: 'watch-answer/index.html', g: 3, unit: 2, kind: 'lesson', order: 7, added: '2026-10-07' },
 
     // =========================================================================
@@ -179,8 +171,8 @@
     // =========================================================================
     // SMARTBOARD GAMES (Kept in CATALOG for Timetable lookup, filtered out of Lessons)
     // =========================================================================
-    { id: 'gamemaker-g3', icon: '🎮', title: 'Game Maker (Grade 3): Tile Board, Plink-oh, Pumpkin Hunt & Class Monsters', route: 'game-maker/index.html', g: 3, unit: 0, kind: 'game', order: 1, added: '2026-10-20' },
-    { id: 'gamemaker-g4', icon: '🎮', title: 'Game Maker (Grade 4): Tile Board, Plink-oh, Pumpkin Hunt & Class Monsters', route: 'game-maker/index.html', g: 4, unit: 0, kind: 'game', order: 2, added: '2026-10-20' },
+    { id: 'gamemaker-g3', icon: '🎮', title: 'Game Maker (Grade 3): Tile Board, Plink-oh & Class Monsters', route: 'game-maker/index.html', g: 3, unit: 0, kind: 'game', order: 1, added: '2026-10-20' },
+    { id: 'gamemaker-g4', icon: '🎮', title: 'Game Maker (Grade 4): Tile Board, Plink-oh & Class Monsters', route: 'game-maker/index.html', g: 4, unit: 0, kind: 'game', order: 2, added: '2026-10-20' },
     { id: 'rev-u14-g3', icon: '🔁', title: 'Units 1–4 Revision Game (Grade 3): Mixed Games in Game Maker', route: 'game-maker/index.html?set=u14-g3&game=cannon', g: 3, unit: 4, kind: 'game', order: 3, added: '2026-10-24' },
     { id: 'rev-u14-g4', icon: '🔁', title: 'Units 1–4 Revision Game (Grade 4): Smart Mix in Game Maker', route: 'game-maker/index.html?set=smart-g4&game=cannon', g: 4, unit: 4, kind: 'game', order: 4, added: '2026-10-24' },
     { id: 'u3-money-mission', icon: '🚀', title: 'Unit 3 Smartboard Game: How Much Is It? (Among Us + 2P Tug-of-War)', route: 'unit3-money-mission/index.html', g: 0, unit: 3, kind: 'game', order: 5, added: '2026-10-13' },
@@ -200,18 +192,6 @@
   function gradeOf(cls) { return /4/.test((cls && cls.name) || '') ? 4 : (/3/.test((cls && cls.name) || '') ? 3 : 0); }
   function sortEntries(a) { return a.slice().sort(function (x, y) { return String(x.t || '').localeCompare(String(y.t || '')); }); }
 
-  var SHIP_DAYS = { '2026-11-30': 'mon', '2026-12-01': 'tue', '2026-12-02': 'wed', '2026-12-03': 'thu', '2026-12-04': 'fri' };
-  var SHIP_SLOTS = {
-    'class-4b': ['mon 09:45', 'tue 09:00', 'tue 09:45', 'wed 12:45', 'wed 13:30', 'fri 14:15', 'fri 15:20'],
-    'class-4a': ['mon 10:30', 'mon 11:15', 'tue 15:20', 'wed 14:15', 'wed 15:20', 'thu 16:05', 'thu 16:55'],
-    'class-3a': ['mon 13:30', 'mon 14:15', 'tue 10:30', 'tue 11:15', 'thu 09:45', 'fri 10:30', 'fri 11:15'],
-    'class-3b': ['mon 16:05', 'wed 10:30', 'wed 11:15', 'thu 10:30', 'thu 11:15', 'fri 09:00', 'fri 09:45']
-  };
-  var SHIP_TITLES = [
-    'Exam Map + Units 1 and 2', 'Units 3 and 4', 'Unit 5 + MEB book', 'The Vault Test (practice exam)',
-    'Fix it + full sentences + speaking', 'EXAM · written + listening', 'Speaking test + treasure chest'
-  ];
-
   /** Lessons for a class today (or the next school day when it is a weekend). */
   function today(clsId) {
     try { if (root.CalendarView && root.CalendarView.ensureSeeded) root.CalendarView.ensureSeeded(); } catch (e) { /* ignore */ }
@@ -219,108 +199,6 @@
     if (wd === 6) { wd = 1; label = 'Monday'; ref.setDate(ref.getDate() + 2); }
     else if (wd === 0) { wd = 1; label = 'Monday'; ref.setDate(ref.getDate() + 1); }
     var ymdKey = ref.getFullYear() + '-' + ('0' + (ref.getMonth() + 1)).slice(-2) + '-' + ('0' + ref.getDate()).slice(-2);
-    var shipDay = SHIP_DAYS[ymdKey];
-    if (shipDay && SHIP_SLOTS[clsId]) {
-      var shipList = [];
-      SHIP_SLOTS[clsId].forEach(function (slot, idx) {
-        if (slot.indexOf(shipDay + ' ') === 0) {
-          var tm = slot.slice(4), ln = idx + 1;
-          shipList.push({
-            time: tm,
-            icon: '⚓',
-            title: 'Ship Week · Lesson ' + ln + ' of 7: ' + SHIP_TITLES[idx],
-            route: 'exam-week/index.html?class=' + encodeURIComponent(clsId) + '&day=' + shipDay + '&lesson=' + ln,
-            view: null
-          });
-        }
-      });
-      return { label: label, day: DAYS[wd], list: shipList, set: true };
-    }
-    // Tuesday 15 Dec 2026 — Upgraded 3D Games (Bomb 3D, Strike Club Bowling 3D), Smart Board, Voice Showdown & Lantern Floor!
-    if (ymdKey === '2026-12-15') {
-      var tCode = String(clsId || '').replace(/^class-/i, '').toUpperCase();
-      var tue15 = [];
-      if (tCode === '4B') {
-        tue15 = [
-          { time: '09:00', icon: '💥', title: 'L1 · Bomb or Bonus 3D + Smart Board Warm-Up (4B)', route: 'games/bomb3d/index.html?set=speak-choice-g4&teams=4', view: null },
-          { time: '09:45', icon: '🎳', title: 'L2 · Strike Club Bowling 3D + Lantern Floor (4B)', route: 'games/bowling3d/index.html?set=speak-choice-g4&teams=4', view: null },
-          { time: 'Board', icon: '🧭', title: 'Smart Board · Question Words, Timer & Writing Board', route: 'smart-board/index.html', view: null },
-          { time: 'Arena', icon: '🏆', title: 'Lantern Floor · 4B Championship Duels & XP Sync', route: 'season2/floor.html?class=4B', view: null },
-          { time: 'Bonus', icon: '🎬', title: 'Voice Actor Showdown · Viral Dubbing Game', route: 'voice-actor-showdown/index.html', view: null }
-        ];
-      } else if (tCode === '3A') {
-        tue15 = [
-          { time: '10:30', icon: '💥', title: 'L1 · Bomb or Bonus 3D + Smart Board Warm-Up (3A)', route: 'games/bomb3d/index.html?set=speak-choice-g3&teams=4', view: null },
-          { time: '11:15', icon: '🎳', title: 'L2 · Strike Club Bowling 3D + Lantern Floor (3A)', route: 'games/bowling3d/index.html?set=speak-choice-g3&teams=4', view: null },
-          { time: 'Board', icon: '🧭', title: 'Smart Board · Question Words, Timer & Writing Board', route: 'smart-board/index.html', view: null },
-          { time: 'Arena', icon: '🏆', title: 'Lantern Floor · 3A Championship Duels & XP Sync', route: 'season2/floor.html?class=3A', view: null },
-          { time: 'Bonus', icon: '🎬', title: 'Voice Actor Showdown · Viral Dubbing Game', route: 'voice-actor-showdown/index.html', view: null }
-        ];
-      } else if (tCode === '4A') {
-        tue15 = [
-          { time: '15:20', icon: '💥', title: 'L1 · Bomb or Bonus 3D + Smart Board Warm-Up (4A)', route: 'games/bomb3d/index.html?set=speak-choice-g4&teams=4', view: null },
-          { time: 'Game 2', icon: '🎳', title: 'Strike Club Bowling 3D · 4A Team Showdown', route: 'games/bowling3d/index.html?set=speak-choice-g4&teams=4', view: null },
-          { time: 'Board', icon: '🧭', title: 'Smart Board · Question Words, Timer & Writing Board', route: 'smart-board/index.html', view: null },
-          { time: 'Arena', icon: '🏆', title: 'Lantern Floor · 4A Championship Duels & XP Sync', route: 'season2/floor.html?class=4A', view: null },
-          { time: 'Bonus', icon: '🎬', title: 'Voice Actor Showdown · Viral Dubbing Game', route: 'voice-actor-showdown/index.html', view: null }
-        ];
-      }
-      return { label: label, day: DAYS[wd], list: tue15, set: true };
-    }
-    // Monday 14 Dec 2026 — Anime Mystery Booklet Launch + Voice Actor Showdown + Lantern Floor Championship!
-    if (ymdKey === '2026-12-14') {
-      var cCode = String(clsId || '').replace(/^class-/i, '').toUpperCase();
-      var gNum = /4/.test(cCode) ? 'g4' : 'g3';
-      var edLabel = (cCode === '3B' || cCode === '4B') ? (cCode + ' Moon') : (cCode + ' Sun');
-      var storyTitle = gNum === 'g4'
-        ? 'Alice in 2027: Mirror Portal Mystery (' + edLabel + ')'
-        : 'Pharaoh Tuti & the Runaway Scarab (' + edLabel + ')';
-      var mon14 = [];
-      if (cCode === '4B') {
-        mon14 = [
-          { time: '09:45', icon: '📺', title: 'Anime Mystery Launch · ' + storyTitle + ' (Ch. 1–4 Smartboard)', route: 'portfolio-pack/smartboard.html?class=4B', view: null },
-          { time: 'Print', icon: '📖', title: 'Folded A5 Booklet (4B Moon Edition · Read & Print)', route: 'portfolio-pack/index.html?book=g4&ed=4B', view: null },
-          { time: 'Bonus', icon: '🎬', title: 'Voice Actor Showdown · Smartboard Dubbing Game (6 Rounds)', route: 'voice-actor-showdown/index.html', view: null },
-          { time: 'Arena', icon: '🏆', title: 'Lantern Floor · Sync 4B Homework XP & Live Duels', route: 'season2/floor.html?class=4B', view: null }
-        ];
-      } else if (cCode === '4A') {
-        mon14 = [
-          { time: '10:30', icon: '📺', title: 'L1 · Anime Mystery Launch: ' + storyTitle + ' (Ch. 1–4 Smartboard)', route: 'portfolio-pack/smartboard.html?class=4A', view: null },
-          { time: '11:15', icon: '🎬', title: 'L2 · Voice Actor Showdown (Viral Dubbing & Duet Speaking)', route: 'voice-actor-showdown/index.html', view: null },
-          { time: 'Arena', icon: '🏆', title: 'Lantern Floor · Sync 4A Homework XP & Live Duels', route: 'season2/floor.html?class=4A', view: null },
-          { time: 'Print', icon: '📖', title: 'Folded A5 Booklet (4A Sun Edition · Read & Print)', route: 'portfolio-pack/index.html?book=g4&ed=4A', view: null }
-        ];
-      } else if (cCode === '3A') {
-        mon14 = [
-          { time: '13:30', icon: '📺', title: 'L1 · Anime Mystery Launch: ' + storyTitle + ' (Ch. 1–4 Smartboard)', route: 'portfolio-pack/smartboard.html?class=3A', view: null },
-          { time: '14:15', icon: '🎬', title: 'L2 · Voice Actor Showdown (Viral Dubbing & Duet Speaking)', route: 'voice-actor-showdown/index.html', view: null },
-          { time: 'Arena', icon: '🏆', title: 'Lantern Floor · Sync 3A Homework XP & Live Duels', route: 'season2/floor.html?class=3A', view: null },
-          { time: 'Print', icon: '📖', title: 'Folded A5 Booklet (3A Sun Edition · Read & Print)', route: 'portfolio-pack/index.html?book=g3&ed=3A', view: null }
-        ];
-      } else {
-        mon14 = [
-          { time: '16:05', icon: '📺', title: 'Anime Mystery Launch · ' + storyTitle + ' (Ch. 1–4 Smartboard)', route: 'portfolio-pack/smartboard.html?class=3B', view: null },
-          { time: 'Print', icon: '📖', title: 'Folded A5 Booklet (3B Moon Edition · Read & Print)', route: 'portfolio-pack/index.html?book=g3&ed=3B', view: null },
-          { time: 'Bonus', icon: '🎬', title: 'Voice Actor Showdown · Smartboard Dubbing Game (6 Rounds)', route: 'voice-actor-showdown/index.html', view: null },
-          { time: 'Arena', icon: '🏆', title: 'Lantern Floor · Sync 3B Homework XP & Live Duels', route: 'season2/floor.html?class=3B', view: null }
-        ];
-      }
-      return { label: label, day: DAYS[wd], list: mon14, set: true };
-    }
-    // Season 2 Opening Day (Monday 7 Dec 2026): Launch Show + 2 ready 3D lessons per grade!
-    if (ymdKey === '2026-12-07') {
-      var isG4 = /4/.test(String(clsId || ''));
-      var s2List = isG4 ? [
-        { time: 'Open', icon: '🏮', title: 'Season 2 Launch Show · The Lantern Festival (Live Walkout!)', route: 'season2/launch.html', view: null },
-        { time: 'L1',   icon: '🌲', title: 'Lesson 1 (G4 Wonderland) · Exam Recovery (Bowling 3D + Cannon 3D + Tug-of-War 3D)', route: 'season2-lesson1-rescue/index.html?grade=g4', view: null },
-        { time: 'L2',   icon: '🎬', title: 'Lesson 2 (G4 Wonderland) · Make Some Noise Studio (Penalty 3D + Race 3D + Board 3D)', route: 'season2-lesson2-adventure/index.html?grade=g4', view: null }
-      ] : [
-        { time: 'Open', icon: '🏮', title: 'Season 2 Launch Show · The Lantern Festival (Live Walkout!)', route: 'season2/launch.html', view: null },
-        { time: 'L1',   icon: '🏺', title: 'Lesson 1 (G3 Ancient Egypt) · Exam Recovery (Bowling 3D + Cannon 3D + Tug-of-War 3D)', route: 'season2-lesson1-rescue/index.html?grade=g3', view: null },
-        { time: 'L2',   icon: '📖', title: 'Lesson 2 (G3 Ancient Egypt) · The Time Book Adventure (Penalty 3D + Race 3D + Board 3D)', route: 'season2-lesson2-adventure/index.html?grade=g3', view: null }
-      ];
-      return { label: label, day: DAYS[wd], list: s2List, set: true };
-    }
     var calEvs = [];
     try {
       var allCal = (root.ClassroomStore && root.ClassroomStore.getCalendar && root.ClassroomStore.getCalendar()) || [];

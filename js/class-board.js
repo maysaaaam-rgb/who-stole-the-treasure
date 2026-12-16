@@ -36,6 +36,57 @@
     document.body.appendChild(t);
     setTimeout(function () { if (t.parentNode) t.remove(); }, 5500);
   }
+  function inlineConfirm(title, body, okLabel, onOk) {
+    var old = document.querySelector('.cb-gm'); if (old) old.remove();
+    var m = document.createElement('div'); m.className = 'cb-gm';
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = '<div style="max-width:460px">' +
+      '<h2>' + esc(title) + '</h2>' +
+      '<p style="margin:8px 0 14px;font-weight:600;line-height:1.45">' + esc(body) + '</p>' +
+      '<div class="row"><button type="button" class="g2" id="cb-cf-no">Cancel</button><button type="button" id="cb-cf-yes">' + esc(okLabel || 'Confirm') + '</button></div>' +
+    '</div>';
+    document.body.appendChild(m);
+    m.querySelector('#cb-cf-no').onclick = function () { m.remove(); };
+    m.querySelector('#cb-cf-yes').onclick = function () { m.remove(); if (onOk) onOk(); };
+    m.addEventListener('mousedown', function (e) { if (e.target === m) m.remove(); });
+  }
+  function inlineCustomAmt() {
+    var old = document.querySelector('.cb-gm'); if (old) old.remove();
+    var cur = amtNow();
+    var initVal = AMTS.indexOf(cur) < 0 ? cur : 30;
+    var m = document.createElement('div'); m.className = 'cb-gm';
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = '<div style="max-width:460px">' +
+      '<h2>⭐ Custom XP Amount</h2>' +
+      '<p style="margin:6px 0 10px">Reason: <b>' + esc(whyNow().t) + '</b> · Choose 1–' + AMT_MAX + ' XP</p>' +
+      '<div class="opts" style="margin-bottom:10px">' + [15, 25, 30, 50, 100].map(function (v) {
+        return '<button type="button" data-qamt="' + v + '"' + (v === initVal ? ' class="on"' : '') + '>+' + v + '</button>';
+      }).join('') + '</div>' +
+      '<input id="cb-camt-inp" type="number" min="1" max="' + AMT_MAX + '" value="' + initVal + '" aria-label="Custom XP amount">' +
+      '<div id="cb-camt-err" style="color:#b91c1c;font-weight:800;font-size:.86rem;min-height:20px;margin-top:6px"></div>' +
+      '<div class="row"><button type="button" class="g2" id="cb-camt-no">Cancel</button><button type="button" id="cb-camt-ok">Apply XP</button></div>' +
+    '</div>';
+    document.body.appendChild(m);
+    var inp = m.querySelector('#cb-camt-inp'), err = m.querySelector('#cb-camt-err');
+    [].forEach.call(m.querySelectorAll('[data-qamt]'), function (b) {
+      b.onclick = function () { inp.value = b.getAttribute('data-qamt'); err.textContent = ''; };
+    });
+    m.querySelector('#cb-camt-no').onclick = function () { m.remove(); };
+    function applyVal() {
+      var n = parseInt(String(inp.value || '').trim(), 10);
+      if (!(n >= 1 && n <= AMT_MAX)) {
+        err.textContent = 'Please type a number from 1 to ' + AMT_MAX + '.';
+        inp.focus();
+        return;
+      }
+      m.remove();
+      api.setAmt(n);
+    }
+    m.querySelector('#cb-camt-ok').onclick = applyVal;
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyVal(); } });
+    m.addEventListener('mousedown', function (e) { if (e.target === m) m.remove(); });
+    setTimeout(function () { inp.focus(); inp.select(); }, 20);
+  }
 
   function weekStartMs() {
     var d = new Date();
@@ -121,7 +172,7 @@
     '.cb-tm b{font-size:1.9rem;font-weight:600;display:block;line-height:1.1;font-variant-numeric:tabular-nums}.cb-tm small{font-size:.75rem;opacity:.8}' +
     '.cb-tm .cb-clock.run{background:rgba(34,197,94,.3);border-color:#4ade80}.cb-tm .cb-clock.low b{color:#fbbf24}.cb-tm .cb-clock.end{background:rgba(244,63,94,.4);border-color:#fb7185;animation:cbPulse .8s infinite}' +
     '@keyframes cbPulse{50%{transform:scale(1.05)}}' +
-    '.cb-goal{margin:16px 0 18px;background:rgba(0,0,0,.26);border-radius:20px;padding:12px 18px;display:flex;align-items:center;gap:16px;position:relative;cursor:pointer}' +
+    '.cb-goal{width:100%;border:0;text-align:left;font:inherit;color:inherit;margin:16px 0 18px;background:rgba(0,0,0,.26);border-radius:20px;padding:12px 18px;display:flex;align-items:center;gap:16px;position:relative;cursor:pointer}' +
     '.cb-goal .bar{flex:1;height:22px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}.cb-goal .bar i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#fb7185);border-radius:99px;box-shadow:0 0 18px #fbbf24;transition:width .5s}' +
     '.cb-goal b{font-size:1.1rem;font-weight:600;white-space:nowrap}' +
     
@@ -166,10 +217,11 @@
     '.cb-win .cb-vs-tag{font-size:2.2rem;font-weight:800;color:#fbbf24;text-shadow:0 4px 12px rgba(0,0,0,.5)}' +
     '.cb-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0;position:relative}.cb-tabs button{border:0;border-bottom:4px solid rgba(0,0,0,.28);background:rgba(255,255,255,.14);color:#fff;font:500 1rem Fredoka,sans-serif;padding:8px 18px;border-radius:14px;cursor:pointer}.cb-tabs button.on{background:#fbbf24;color:#4a2300;border-bottom-color:#b45309}.cb-tabs button:active{transform:translateY(3px);border-bottom-width:1px}' +
     '.cb-today{margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:relative}.cb-today .lab{font-weight:600;opacity:.8;margin-right:4px}.cb-today a,.cb-today button{text-decoration:none;color:#fff;background:rgba(34,197,94,.3);border:1px solid #4ade80;border-bottom:4px solid #15803d;border-radius:14px;padding:7px 14px;font:500 .95rem Fredoka,sans-serif;cursor:pointer}.cb-today a em{font-style:normal;color:#fde68a;margin-right:4px}.cb-today button{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);border-bottom-color:rgba(0,0,0,.28)}' +
-    '.cb-st .cb-att{position:absolute;left:8px;top:8px;height:28px;padding:0 9px;border:0;border-bottom:3px solid rgba(0,0,0,.35);border-radius:99px;background:rgba(16,185,129,.88);color:#fff;font:700 .78rem/1 Fredoka,sans-serif;cursor:pointer;z-index:2;display:inline-flex;align-items:center;justify-content:center;transition:transform .12s cubic-bezier(.175,.885,.32,1.275)}' +
+    '.cb-st .cb-att{position:absolute;left:6px;top:6px;min-width:38px;min-height:38px;height:38px;padding:0 10px;border:0;border-bottom:3px solid rgba(0,0,0,.35);border-radius:99px;background:rgba(16,185,129,.88);color:#fff;font:700 .78rem/1 Fredoka,sans-serif;cursor:pointer;z-index:6;display:inline-flex;align-items:center;justify-content:center;transition:transform .12s cubic-bezier(.175,.885,.32,1.275)}' +
     '.cb-st .cb-att:active{transform:translateY(2px);border-bottom-width:1px}' +
     '.cb-st.off .cb-att{background:rgba(244,63,94,.9);color:#fff}' +
-    '.cb-st .cb-mn{position:absolute;left:44px;top:8px;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.32);color:#fff;font:700 .95rem/1 Fredoka,sans-serif;letter-spacing:1px;cursor:pointer;z-index:2}.cb-st.off .cb-mn{left:64px}.cb-st .cb-mn:hover{background:rgba(0,0,0,.55)}' +
+    '.cb-st .cb-mn{position:absolute;left:6px;top:48px;min-width:38px;min-height:38px;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.42);color:#fff;font:700 .95rem/1 Fredoka,sans-serif;letter-spacing:1px;cursor:pointer;z-index:6;display:inline-flex;align-items:center;justify-content:center}.cb-st.off .cb-mn{left:6px}.cb-st .cb-mn:hover{background:rgba(0,0,0,.62)}' +
+    '@media(max-width:760px){.cb-st .cb-att{min-width:44px;min-height:44px;height:44px}.cb-st .cb-mn{top:54px;min-width:44px;min-height:44px;width:44px;height:44px}}' +
     '#cb-pop{position:fixed;z-index:99990;background:#1e1b4b;border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:2px;min-width:200px;box-shadow:0 18px 50px rgba(0,0,0,.6);font-family:Fredoka,system-ui,sans-serif}#cb-pop b{color:#fde68a;font-weight:600;padding:6px 10px 4px;font-size:.95rem}#cb-pop button{border:0;background:none;color:#fff;font:500 .95rem Fredoka,sans-serif;text-align:left;padding:9px 10px;border-radius:9px;cursor:pointer}#cb-pop button:hover{background:rgba(255,255,255,.14)}' +
     '.cb-grp{position:fixed;inset:0;z-index:99997;background:rgba(10,5,40,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Fredoka,system-ui,sans-serif;color:#fff}.cb-grp>div{background:linear-gradient(180deg,#5b34c8,#3b2399);border:2px solid rgba(255,255,255,.3);border-radius:28px;padding:22px 26px;max-width:1100px;width:100%;max-height:90vh;overflow:auto;text-align:center}.cb-grp h2{margin:0 0 12px;font-weight:600}.cb-gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;text-align:left}.cb-gg div.g{background:rgba(255,255,255,.14);border-radius:18px;padding:12px 16px;border-top:6px solid var(--c)}.cb-gg b{display:block;font-weight:600;margin-bottom:4px;color:#fde68a}.cb-grp .row{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}.cb-grp button{border:0;border-bottom:5px solid rgba(0,0,0,.35);border-radius:14px;background:#22c55e;color:#fff;font:600 1rem Fredoka,sans-serif;min-height:56px;padding:10px 20px;cursor:pointer;transition:transform .12s cubic-bezier(.175,.885,.32,1.275),border-bottom-width .12s}.cb-grp button:active{transform:translateY(4px);border-bottom-width:1px}.cb-grp button.g2{background:rgba(255,255,255,.2)}' +
     '.cb-gnums{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:14px 0 18px}' +
@@ -673,33 +725,40 @@
     CGP + '.cb-sb-xptag{position:relative;z-index:2;margin-left:auto;padding:3px 10px;border-radius:999px;background:rgba(15,23,42,.42);border:1px solid rgba(255,255,255,.45);color:#FEF08A;font:800 .75rem/1.1 "Plus Jakarta Sans",system-ui,sans-serif;white-space:nowrap}' +
     /* Overlapping +5 Team & +10 Team Tactile Pills */
     CGP + '.cb-sb-actions{position:relative;z-index:5;display:flex;align-items:center;gap:7px;padding:0 12px;margin:-12px 0 4px;flex:0 0 auto}' +
-    CGP + '.cb-sb-tbtn{appearance:none;border-radius:999px;padding:4px 12px;min-height:26px;font:800 .76rem/1 "Plus Jakarta Sans",system-ui,sans-serif;color:#fff;cursor:pointer;border:1.5px solid rgba(255,255,255,.85);box-shadow:0 3px 7px rgba(0,0,0,.16);transition:transform .12s,filter .14s}' +
+    CGP + '.cb-sb-tbtn{appearance:none;border-radius:999px;padding:6px 14px;min-height:38px;font:800 .8rem/1 "Plus Jakarta Sans",system-ui,sans-serif;color:#fff;cursor:pointer;border:1.5px solid rgba(255,255,255,.85);box-shadow:0 3px 7px rgba(0,0,0,.16);transition:transform .12s,filter .14s}' +
     CGP + '.cb-sb-tbtn:hover{filter:brightness(1.08);transform:translateY(-1px)}' +
     CGP + '.cb-sb-tbtn:active{transform:translateY(2px)}' +
-    CGP + '.cb-sb-tbtn.t5{background:linear-gradient(180deg,#38C18B 0%,#249A6B 100%);border-bottom:3px solid #176E4B}' +
-    CGP + '.cb-sb-tbtn.t10{background:linear-gradient(180deg,#FAA938 0%,#E08312 100%);border-bottom:3px solid #A45B05}' +
+    CGP + '.cb-sb-tbtn.t5{background:linear-gradient(180deg,#249A6B 0%,#176E4B 100%);border-bottom:3px solid #0F4D34}' +
+    CGP + '.cb-sb-tbtn.t10{background:linear-gradient(180deg,#FFE08C 0%,#F4B860 100%);color:#2B1D12;border-color:#C99A3B;border-bottom:3px solid #8A5A1E}' +
     /* 3. Clean Warm-Cream Student Cards Row (ALL 17-20 Students Visible, Zero Scroll!) */
     CGP + '.cb-camp-heroes{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:8px;padding:2px 10px 9px;flex:1 1 0!important;min-height:0!important}' +
-    CGP + '.cb-st.cb-hero-tile{background:#FFFFFF!important;border:1.5px solid #EAE0C8!important;border-radius:15px!important;box-shadow:0 3px 8px rgba(92,68,36,.06)!important;padding:5px 4px 6px!important;display:flex;flex-direction:column;align-items:center;justify-content:space-between}' +
+    CGP + '.cb-st.cb-hero-tile{background:#FFFFFF!important;border:1.5px solid #EAE0C8!important;border-radius:15px!important;box-shadow:0 3px 8px rgba(92,68,36,.06)!important;padding:5px 4px 6px!important;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative}' +
+    CGP + '.cb-card-hit{position:absolute;inset:0;z-index:1;border:0;background:transparent;padding:0;margin:0;border-radius:inherit;cursor:pointer}' +
+    CGP + '.cb-hero-pet-btn{position:absolute;right:4%;bottom:3px;z-index:7;border:0;background:transparent;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}' +
     CGP + '.cb-st.cb-hero-tile:hover{transform:translateY(-3px);border-color:#D8B46C!important;box-shadow:0 8px 16px rgba(92,68,36,.12)!important}' +
     CGP + '.cb-st.cb-hero-tile.is-dim-filter{opacity:.22;transform:scale(.95)}' +
     CGP + '.cb-st.cb-hero-tile.off{opacity:.44!important;filter:grayscale(.65)!important}' +
-    /* Always-neat top-left ✓ & ⋯ round badges + top-right warm XP badge (matching reference image!) */
-    CGP + '.cb-st.cb-hero-tile .cb-att{opacity:1!important;pointer-events:auto!important;position:absolute;left:5px;top:5px;width:20px!important;height:20px!important;min-width:20px!important;min-height:0!important;aspect-ratio:1/1;padding:0!important;border-radius:50%!important;background:#2EAD7B!important;color:#fff!important;border:0!important;font:900 .68rem/1 system-ui,sans-serif!important;box-shadow:0 2px 4px rgba(46,173,123,.3)}' +
-    CGP + '.cb-st.cb-hero-tile.off .cb-att{width:auto!important;aspect-ratio:auto;padding:0 6px!important;border-radius:99px!important;background:#E11D48!important;font-size:.6rem!important}' +
-    CGP + '.cb-st.cb-hero-tile .cb-mn{opacity:.85!important;pointer-events:auto!important;position:absolute;left:5px;top:28px;width:20px!important;height:20px!important;min-width:20px!important;min-height:0!important;aspect-ratio:1/1;padding:0!important;border-radius:50%!important;background:#D6CCB8!important;color:#fff!important;border:0!important;font:900 .72rem/1 system-ui,sans-serif!important}' +
-    CGP + '.cb-st.cb-hero-tile .cb-mn:hover{background:#9E8C70!important;opacity:1!important}' +
+    /* Always-neat top-left ✓ & ⋯ round badges + top-right warm XP badge (accessible >=38px desktop / >=44px mobile) */
+    CGP + '.cb-st.cb-hero-tile .cb-att{opacity:1!important;pointer-events:auto!important;position:absolute;left:4px;top:4px;min-width:38px!important;min-height:38px!important;width:38px!important;height:38px!important;padding:0!important;border-radius:50%!important;background:#1F8A5E!important;color:#fff!important;border:0!important;font:900 .78rem/1 system-ui,sans-serif!important;box-shadow:0 2px 4px rgba(46,173,123,.3);z-index:8}' +
+    CGP + '.cb-st.cb-hero-tile.off .cb-att{width:auto!important;min-width:44px!important;padding:0 8px!important;border-radius:99px!important;background:#E11D48!important;font-size:.68rem!important}' +
+    CGP + '.cb-st.cb-hero-tile .cb-mn{opacity:.92!important;pointer-events:auto!important;position:absolute;left:4px;top:44px;min-width:38px!important;min-height:38px!important;width:38px!important;height:38px!important;padding:0!important;border-radius:50%!important;background:#7A6248!important;color:#fff!important;border:0!important;font:900 .85rem/1 system-ui,sans-serif!important;z-index:8}' +
+    CGP + '.cb-st.cb-hero-tile .cb-mn:hover{background:#3B2A1A!important;opacity:1!important}' +
     CGP + '.cb-pt.cb-sb-score{position:absolute!important;top:5px!important;right:5px!important;z-index:5;background:#FBF0D9!important;border:1px solid #E6CCA0!important;color:#4A3214!important;border-radius:999px!important;padding:2px 8px!important;font:800 .74rem/1.1 "Plus Jakarta Sans",system-ui,sans-serif!important;box-shadow:none!important}' +
     /* Avatar + Sidekick Pet */
-    CGP + '.cb-hero-stage{position:relative;width:100%;flex:1 1 0!important;min-height:0!important;margin-top:12px;padding:0}' +
+    CGP + '.cb-hero-stage{position:relative;z-index:2;width:100%;flex:1 1 0!important;min-height:0!important;margin-top:12px;padding:0;pointer-events:none}' +
     CGP + '.cb-hero-podium{left:14%;right:14%;bottom:1px;height:12px;border-radius:50%;border:0;background:radial-gradient(ellipse at 50% 50%,rgba(120,96,60,.22) 0%,rgba(120,96,60,.06) 62%,transparent 80%);box-shadow:none}' +
     CGP + '.cb-hero-podium::before{display:none}' +
     CGP + '.cb-hero-stage img.cb-mon{top:0!important;bottom:3px!important;height:calc(100% - 3px)!important;width:92%!important;left:4%!important;right:4%!important;filter:drop-shadow(0 5px 7px rgba(59,42,26,.22));transition:transform .2s cubic-bezier(.175,.885,.32,1.275)}' +
-    CGP + '.cb-hero-pet{width:clamp(26px,2.5vw,38px);height:clamp(26px,2.5vw,38px);right:4%;bottom:3px;filter:drop-shadow(0 4px 6px rgba(59,42,26,.28))}' +
+    CGP + '.cb-hero-pet{width:clamp(26px,2.5vw,38px);height:clamp(26px,2.5vw,38px);display:block;pointer-events:auto;filter:drop-shadow(0 4px 6px rgba(59,42,26,.28))}' +
     /* Crisp Dark-Ink Student Name + Golden +10 Pill Button */
-    CGP + '.cb-st.cb-hero-tile b.n.cb-sb-name{display:block;width:98%!important;margin:2px 0 3px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;font:800 clamp(.76rem,.92vw,.98rem)/1.15 "Plus Jakarta Sans",system-ui,sans-serif!important;color:#2B1D12!important;text-align:center;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}' +
-    CGP + '.cb-sb-add{appearance:none;border-radius:999px;padding:3px 14px;min-height:23px;background:linear-gradient(180deg,#FFE08C 0%,#F5A623 100%);border:1.5px solid #D9870E;border-bottom:3px solid #B56B05;color:#3B2300;font:900 .76rem/1 "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 5px rgba(217,135,14,.25);flex:0 0 auto}' +
+    CGP + '.cb-st.cb-hero-tile b.n.cb-sb-name{position:relative;z-index:2;pointer-events:none;display:block;width:98%!important;margin:2px 0 3px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;font:800 clamp(.76rem,.92vw,.98rem)/1.15 "Plus Jakarta Sans",system-ui,sans-serif!important;color:#2B1D12!important;text-align:center;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}' +
+    CGP + '.cb-sb-add{position:relative;z-index:6;appearance:none;border-radius:999px;padding:6px 16px;min-height:38px;background:linear-gradient(180deg,#FFE08C 0%,#F5A623 100%);border:1.5px solid #D9870E;border-bottom:3px solid #B56B05;color:#2B1D12;font:900 .82rem/1 "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 5px rgba(217,135,14,.25);flex:0 0 auto}' +
     CGP + '.cb-sb-add:active{transform:translateY(2px);border-bottom-width:1px}' +
+    '.cb-today-pop{position:fixed;z-index:99991;background:#FFF8E8;border:3px solid #C99A3B;border-radius:18px;padding:12px 14px;min-width:280px;max-width:min(460px,92vw);box-shadow:0 18px 46px rgba(59,42,26,.32);color:#3B2A1A;font-family:"Plus Jakarta Sans",system-ui,sans-serif;display:flex;flex-direction:column;gap:8px}' +
+    '.cb-today-pop-hd{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:1rem;border-bottom:1.5px solid #E4D6BA;padding-bottom:6px}' +
+    '.cb-today-pop-hd button{background:#F3E2C0;border:1.5px solid #C99A3B;border-radius:9px;color:#3B2A1A;font-weight:800;min-width:34px;min-height:34px;cursor:pointer}' +
+    '.cb-today-pop .cb-today{margin:0;padding:0;background:transparent!important;border:0!important;box-shadow:none!important;display:flex;flex-wrap:wrap;gap:7px}' +
+    '.cb-today-pop .cb-today a,.cb-today-pop .cb-today button{background:#FFFFFF!important;color:#3B2A1A!important;border:2px solid #DCC596!important;border-bottom:4px solid #C99A3B!important;border-radius:12px!important;padding:7px 11px!important;font:800 .86rem/1.2 "Plus Jakarta Sans",system-ui,sans-serif!important;text-decoration:none}' +
     CGP + '.cb-st.cb-hero-tile.is-spotlight{border-color:#F59E0B!important;background:#FFFBEB!important;box-shadow:0 0 0 3px rgba(251,191,36,.45),0 10px 20px rgba(245,158,11,.25)!important}' +
     CGP + '.cb-st.cb-hero-tile.is-spotlight::before{display:none!important}' +
     /* 4. Right-Side Standalone Warm-Cream Quick-Cast Panel */
@@ -763,16 +822,16 @@
       CGP + '.cb-sb-banner{height:46px;padding:5px 10px}' + CGP + '.cb-camp-crest{width:34px;height:34px;border-radius:10px}' +
       CGP + '.cb-camp-name{font-size:.9rem}' + CGP + '.cb-sb-motto{font-size:.63rem}' +
       CGP + '.cb-sb-actions{margin:-9px 0 2px;padding:0 9px;gap:5px}' +
-      CGP + '.cb-sb-tbtn{min-height:21px;padding:2px 9px;font-size:.67rem;border-bottom-width:2px}' +
+      CGP + '.cb-sb-tbtn{min-height:38px;padding:4px 11px;font-size:.74rem;border-bottom-width:2px}' +
       CGP + '.cb-camp-heroes{gap:5px;padding:1px 7px 6px}' +
       CGP + '.cb-st.cb-hero-tile{padding:3px 3px 4px!important;border-radius:12px!important}' +
-      CGP + '.cb-st.cb-hero-tile .cb-att,' + CGP + '.cb-st.cb-hero-tile .cb-mn{width:17px;height:17px;min-width:17px;font-size:.6rem!important}' +
-      CGP + '.cb-st.cb-hero-tile .cb-mn{top:24px}' +
+      CGP + '.cb-st.cb-hero-tile .cb-att,' + CGP + '.cb-st.cb-hero-tile .cb-mn{min-width:38px!important;min-height:38px!important;width:38px!important;height:38px!important;font-size:.76rem!important}' +
+      CGP + '.cb-st.cb-hero-tile .cb-mn{top:44px}' +
       CGP + '.cb-pt.cb-sb-score{font-size:.65rem!important;padding:1px 6px!important}' +
       CGP + '.cb-hero-stage{margin-top:8px}' +
       CGP + '.cb-hero-pet{width:22px;height:22px}' +
       CGP + '.cb-sb-name{font-size:.68rem!important;margin:1px 0 2px!important}' +
-      CGP + '.cb-sb-add{min-height:19px;padding:2px 10px;font-size:.67rem;border-bottom-width:2px}' +
+      CGP + '.cb-sb-add{min-height:38px;padding:4px 12px;font-size:.74rem;border-bottom-width:2px}' +
       CGP + '.cb-quickcast{padding:7px 6px;gap:4px;border-radius:16px}' +
       CGP + '.cb-qc-btn{min-height:28px;padding:4px 7px;font-size:.72rem;border-radius:10px}' +
       CGP + '.cb-qc-amts button{padding:4px 0;font-size:.72rem}' +
@@ -795,6 +854,9 @@
       CGP + '.cb-qc-btn{width:auto!important;flex:1 1 calc(50% - 6px)!important;min-width:118px!important;justify-content:center!important}' +
       CGP + '.cb-qc-amts{width:100%!important;flex:1 1 100%!important}' +
       CGP + '.cb-more-wrap{width:100%!important}' +
+      CGP + '.cb-sb-tbtn,' + CGP + '.cb-sb-add{min-height:44px!important}' +
+      CGP + '.cb-st.cb-hero-tile .cb-att,' + CGP + '.cb-st.cb-hero-tile .cb-mn{min-width:44px!important;min-height:44px!important;width:44px!important;height:44px!important}' +
+      CGP + '.cb-st.cb-hero-tile .cb-mn{top:50px!important}' +
     '}';
 
 function ensureCss() {
@@ -1012,8 +1074,8 @@ function ensureCss() {
       return e.route ? '<a href="' + esc(e.route) + '" title="' + esc(e.title) + '">' + inner + ' ▶</a>' : (e.view ? '<a href="#" onclick="switchView(\'' + esc(e.view) + '\');return false;">' + inner + ' ▶</a>' : '<button style="cursor:default">' + inner + '</button>');
     }).join('') + (!hasRoute ? quickLesson : '') + libBtn + '<button onclick="Timetable.edit()" title="Edit Timetable">📅</button>';
   }
-  function closeMenus() { var p = document.getElementById('cb-pop'); if (p) p.remove(); var m = document.getElementById('cb-dock-more'); if (m) m.classList.remove('open'); }
-  if (typeof document !== 'undefined') document.addEventListener('click', function (e) { if (!e.target.closest || (!e.target.closest('#cb-pop') && !e.target.closest('.cb-mn') && !e.target.closest('.cb-more-wrap'))) closeMenus(); });
+  function closeMenus() { var p = document.getElementById('cb-pop'); if (p) p.remove(); var tp = document.getElementById('cb-today-pop'); if (tp) tp.remove(); var m = document.getElementById('cb-dock-more'); if (m) m.classList.remove('open'); }
+  if (typeof document !== 'undefined') document.addEventListener('click', function (e) { if (!e.target.closest || (!e.target.closest('#cb-pop') && !e.target.closest('#cb-today-pop') && !e.target.closest('#cb-cap-today') && !e.target.closest('.cb-mn') && !e.target.closest('.cb-more-wrap'))) closeMenus(); });
 
   function hatFor(cls) {
     var id = (cls && cls.id) || 'default';
@@ -1153,6 +1215,7 @@ function ensureCss() {
               }).join('') +
             '</select>' +
             '<span class="cb-cap-s2"># SEASON 2</span>' +
+            '<button type="button" class="cb-cap-stat cb-cap-today" id="cb-cap-today" onclick="ClassBoard.openTodayMenu(event)" title="Open today\'s scheduled lessons"><i>📅</i><span><b>Today</b><small>Lessons</small></span></button>' +
           '</div>' +
           '<div class="cb-cap-views" role="group" aria-label="Board View Mode">' +
             '<button type="button" onclick="ClassBoard.setView(\'scene\')" title="Island Scene View">🏝️ Scene</button>' +
@@ -1160,7 +1223,7 @@ function ensureCss() {
             '<button type="button" onclick="ClassBoard.setView(\'grid\')" title="Classic Grid View">📋 Grid</button>' +
           '</div>' +
           '<div class="cb-hud-right">' +
-            '<div class="cb-clock cb-cap-clock" id="cb-clock" onclick="ClassBoard.play()" title="Tap to start or pause timer"><span>⏱</span><b>' + fmt(timer.left) + '</b></div>' +
+            '<button type="button" class="cb-clock cb-cap-clock" id="cb-clock" onclick="ClassBoard.play()" title="Tap to start or pause timer"><span>⏱</span><b>' + fmt(timer.left) + '</b></button>' +
             '<button type="button" class="cb-cap-stat" onclick="openFastAttendanceModal && openFastAttendanceModal()" title="Roll Call / Attendance"><i>👥</i><span><b><em id="cb-here" style="font-style:normal">' + present + '</em> / ' + list.length + '</b><small>Here today</small></span></button>' +
             '<button type="button" class="cb-cap-stat cb-wk-pill" id="cb-cap-chest" onclick="ClassBoard.setGoal()" title="Weekly Class Target — click to edit or celebrate">' +
               '<i class="cb-wk-ic" id="cb-wk-ic">' + goalIcon(loadGoal(cls)) + '</i>' +
@@ -1201,7 +1264,8 @@ function ensureCss() {
             '<div class="cb-camp-heroes" style="--cols:' + maxCols + '">' +
               camp.members.map(function (s, idx) {
                 var petSrc = petImgForHero(s);
-                return '<div class="cb-st cb-hero-tile ' + (absent[s.id] ? 'off ' : '') + (root.EAASeason ? root.EAASeason.cardClass(s.id) : '') + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '" style="--i:' + idx + '" onclick="if(!event.target.closest(\'.cb-att,.cb-mn,.cb-hero-pet,.cb-dis\'))ClassBoard.award(\'' + esc(s.id) + '\')" title="Tap to award ' + esc(s.name) + '">' +
+                return '<div class="cb-st cb-hero-tile ' + (absent[s.id] ? 'off ' : '') + (root.EAASeason ? root.EAASeason.cardClass(s.id) : '') + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '" style="--i:' + idx + '">' +
+                  '<button type="button" class="cb-card-hit" aria-label="Award XP to ' + esc(s.name) + '" onclick="ClassBoard.award(\'' + esc(s.id) + '\')"></button>' +
                   (discOn() ? stageBadge(s.id) : '') +
                   '<button type="button" class="cb-att" title="Tap to mark here or away" onclick="event.stopPropagation();ClassBoard.toggleAbsent(\'' + esc(s.id) + '\')">' + (absent[s.id] ? 'Away' : '✓') + '</button>' +
                   '<button type="button" class="cb-mn" title="More options for ' + esc(s.name) + '" onclick="ClassBoard.menu(\'' + esc(s.id) + '\', event)">⋯</button>' +
@@ -1209,11 +1273,11 @@ function ensureCss() {
                   '<div class="cb-hero-stage">' +
                     '<i class="cb-hero-podium"></i>' +
                     '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + '" src="' + esc(s.img) + '" alt="' + esc(s.name) + '">' +
-                    (petSrc ? '<img class="cb-hero-pet" src="' + esc(petSrc) + '" alt="" title="Customize companion / avatar" onclick="event.stopPropagation();ClassBoard.act(\'avatar\',\'' + esc(s.id) + '\')">' : '') +
+                    (petSrc ? '<button type="button" class="cb-hero-pet-btn" title="Customize companion / avatar" onclick="event.stopPropagation();ClassBoard.act(\'avatar\',\'' + esc(s.id) + '\')"><img class="cb-hero-pet" src="' + esc(petSrc) + '" alt=""></button>' : '') +
                   '</div>' +
                   '<b class="n cb-sb-name">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' +
                   '<button type="button" class="cb-sb-add" onclick="event.stopPropagation();ClassBoard.award(\'' + esc(s.id) + '\')">+' + amt + '</button>' +
-                  (discOn() ? '<div class="cb-dis" style="width:94%;z-index:6"><button type="button" onclick="event.stopPropagation();ClassBoard.minus(\'' + esc(s.id) + '\',10)">−10</button><button type="button" class="fl" onclick="event.stopPropagation();ClassBoard.flag(\'' + esc(s.id) + '\', event)">🪜</button></div>' : '') +
+                  (discOn() ? '<div class="cb-dis" style="width:94%;z-index:6"><button type="button" onclick="event.stopPropagation();ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Behavior stage (1 to 6)">🪜 Stage</button></div>' : '') +
                 '</div>';
               }).join('') +
             '</div>' +
@@ -1243,7 +1307,8 @@ function ensureCss() {
         '<div class="cb-more-wrap">' +
           '<button type="button" class="cb-qc-btn cb-more-btn" onclick="var m=document.getElementById(\'cb-dock-more\');if(m)m.classList.toggle(\'open\')" title="All classroom tools, timer presets, soundboard &amp; roll call"><i style="font-style:normal">🧰</i><span>Tools ▾</span></button>' +
           '<div class="cb-more-menu" id="cb-dock-more">' +
-            '<button onclick="ClassBoard.setAmt(20)">⭐ Set +20 XP</button>' +
+            '<button type="button" onclick="ClassBoard.openTodayMenu(event)">📅 Today\'s Lessons</button>' +
+            '<button type="button" onclick="ClassBoard.setAmt(20)">⭐ Set +20 XP</button>' +
             '<button onclick="ClassBoard.preset(60)">⏱ 1m Timer</button>' +
             '<button onclick="ClassBoard.preset(300)">⏱ 5m Timer</button>' +
             '<button onclick="ClassBoard.awardClass()">🌟 Whole class (<span id="cb-qall-n">' + present + '</span>)</button>' +
@@ -1301,7 +1366,7 @@ function render(container) {
       '<div class="cb-tabs"><span class="cb-cls-pills">' + (S().getClasses ? S().getClasses() : []).filter(function (c) { return !c.archived; }).map(function (c) { return '<button class="' + (c.id === cls.id ? 'on' : '') + '" onclick="ClassBoard.switchClass(\'' + esc(c.id) + '\')">' + esc(c.name) + '</button>'; }).join('') + '</span>' + quickXp + '</div>' +
       '<div class="cb-today"><span class="lab">📅 Today:</span>' + todayChips(cls) + '</div>' +
       whyBar() +
-      '<div class="cb-goal" id="cb-goal" onclick="ClassBoard.setGoal()" title="Click to change the class goal"><b class="l"></b><div class="bar"><i style="width:0"></i></div><b class="r"></b></div>' +
+      '<button type="button" class="cb-goal" id="cb-goal" onclick="ClassBoard.setGoal()" title="Click to change the class goal"><b class="l"></b><div class="bar"><i style="width:0"></i></div><b class="r"></b></button>' +
       (discOn() ? stageStrip() : '') + (teamsOn ? renderTeamsView(cls, list) : ('<div class="cb-mg' + (sceneOn ? ' scene' : '') + '">' + list.map(function (s, idx) {
         var plateCss = !sceneOn && s.x && s.x.plate && s.x.plate.css ? s.x.plate.css : '';
         var stStyle = ' style="--i:' + Math.min(idx, 12) + (plateCss ? ';' + esc(plateCss) : '') + '"';
@@ -1316,7 +1381,7 @@ function render(container) {
           '<b class="n">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' + (root.EAASeason ? root.EAASeason.chipHtml(s.id) : '') +
           (s.x && s.x.title ? '<span class="cb-ti">' + esc(s.x.title.icon + ' ' + s.x.title.name) + '</span>' : '') +
           '<div class="cb-add"><button onclick="ClassBoard.award(\'' + esc(s.id) + '\')" class="cb-addb">' + addLabel() + '</button></div>' +
-          (discOn() ? '<div class="cb-dis"><button onclick="ClassBoard.minus(\'' + esc(s.id) + '\',10)" title="Take 10 XP away (Undo is offered)">−10</button><button class="fl" onclick="ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Move this pupil up one stage (1 to 6)">🪜 Stage' + (flagOf(s.id) ? ' ' + flagOf(s.id) : '') + '</button></div>' : '') + '</div>';
+          (discOn() ? '<div class="cb-dis"><button type="button" class="fl" onclick="ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Move this pupil up one stage (1 to 6)">🪜 Stage' + (flagOf(s.id) ? ' ' + flagOf(s.id) : '') + '</button></div>' : '') + '</div>';
       }).join('') + '</div>')) +
       '<div class="cb-dock"><button class="p" id="cb-play" onclick="ClassBoard.play()" title="Start or pause the timer">▶ Start</button>' +
         '<span class="cb-tm-pills cb-full-only"><button class="sm" onclick="ClassBoard.preset(60)" title="1 minute">1m</button><button class="sm" onclick="ClassBoard.preset(180)" title="3 minutes">3m</button><button class="sm" onclick="ClassBoard.preset(300)" title="5 minutes">5m</button><button class="sm" onclick="ClassBoard.preset(600)" title="10 minutes">10m</button><button class="sm" onclick="ClassBoard.reset()" title="Reset the timer">↺</button></span><span class="sep cb-full-only"></span>' +
@@ -1479,16 +1544,28 @@ function render(container) {
       show(n);
     },
     disc: function () { disc = !discOn(); try { sessionStorage.setItem('cb_disc', disc ? '1' : '0'); } catch (e) { /* ignore */ } if (root.renderCurrentView) root.renderCurrentView(); },
-    minus: function (id, n) {
-      var st = S(); if (!st.giveXP || !discOn()) return;
-      var pupil = st.getStudent && st.getStudent(id), res = st.giveXP(id, -n, 'Needs work (class board)', 'Teacher', { category: 'needs_work', icon: '⚠️' });
-      var txId = res && (res.transaction && res.transaction.id || res.id);
-      function paint() { var me = totals().filter(function (x) { return x.id === id; })[0], el = document.getElementById('cb-pt-' + id); if (me && el) el.textContent = me.xp.toLocaleString('en-US'); paintGoal(); }
-      paint();
-      var old = document.querySelector('.cb-toast'); if (old) old.remove();
-      var t = document.createElement('div'); t.className = 'cb-toast'; t.innerHTML = '<span>⚠️ ' + esc(pupil && (window.EAAPupilName ? window.EAAPupilName(pupil) : (pupil.firstName || pupil.name)) || '') + ': −' + n + ' XP</span><button>Undo</button>';
-      t.querySelector('button').onclick = function () { if (txId && st.voidXPTransaction) st.voidXPTransaction(txId, 'Undone right away'); t.remove(); paint(); };
-      document.body.appendChild(t); setTimeout(function () { t.remove(); }, 7000);
+    minus: function () {
+      showBoardToast('Zero-shame mode: XP deductions are disabled. Use Behavior Ladder stages if needed.');
+    },
+    openTodayMenu: function (ev) {
+      if (ev) ev.stopPropagation();
+      var old = document.getElementById('cb-today-pop');
+      if (old) { old.remove(); return; }
+      closeMenus();
+      var cls = viewCls || (S().getActiveClass && S().getActiveClass());
+      if (!cls) return;
+      var p = document.createElement('div');
+      p.id = 'cb-today-pop';
+      p.className = 'cb-today-pop';
+      p.innerHTML = '<div class="cb-today-pop-hd"><span>📅 Today · ' + esc(cls.name) + '</span><button type="button" aria-label="Close" onclick="var el=document.getElementById(\'cb-today-pop\');if(el)el.remove()">✕</button></div>' +
+        '<div class="cb-today">' + todayChips(cls) + '</div>';
+      document.body.appendChild(p);
+      var btn = document.getElementById('cb-cap-today') || (ev && ev.currentTarget);
+      var r = btn && btn.getBoundingClientRect ? btn.getBoundingClientRect() : { left: 16, bottom: 64 };
+      var x = Math.min(Math.max(8, r.left), Math.max(8, innerWidth - p.offsetWidth - 8));
+      var y = Math.min(r.bottom + 8, Math.max(8, innerHeight - p.offsetHeight - 16));
+      p.style.left = x + 'px';
+      p.style.top = y + 'px';
     },
     flag: function (id, ev) {
       var CC = root.CommandCenter; if (!CC || !CC.ladderPut || !discOn()) return;
@@ -1514,11 +1591,12 @@ function render(container) {
     resetMonthRace: function () {
       var st = S();
       if (!st || !st.resetMonthlyTeamRace) return;
-      if (root.confirm && !root.confirm('Start a new monthly team race? Every team\'s THIS MONTH counter will reset to 0 (Total XP stays safe).')) return;
-      st.resetMonthlyTeamRace();
-      paintTeamScores();
-      if (root.renderCurrentView) root.renderCurrentView();
-      try { if (root.classSoundboard && root.classSoundboard.playQuietChime) root.classSoundboard.playQuietChime(); } catch (e) {}
+      inlineConfirm('Start New Monthly Team Race?', 'Every team\'s THIS MONTH counter will reset to 0 (Total XP stays safe).', 'Reset Month Race', function () {
+        st.resetMonthlyTeamRace();
+        paintTeamScores();
+        if (root.renderCurrentView) root.renderCurrentView();
+        try { if (root.classSoundboard && root.classSoundboard.playQuietChime) root.classSoundboard.playQuietChime(); } catch (e) {}
+      });
     },
     awardTeam: function (groupId, n) {
       var st = S(); if (!st || !st.giveXP) return;
@@ -1579,32 +1657,33 @@ function render(container) {
       var presentList = st.getStudentsByClass(viewCls.id).filter(function (s) { return !absent[s.id]; });
       if (!presentList.length) return;
       var n = amtNow(), w = whyNow();
-      if (root.confirm && !root.confirm('Give +' + n + ' XP (' + w.t + ') to all ' + presentList.length + ' pupils here today?')) return;
-      var txIds = [], ids = [];
-      presentList.forEach(function (p) {
-        var res = st.giveXP(p.id, n, w.t + ' (whole class)', 'Teacher', { category: 'positive', icon: w.e });
-        var tx = (res && (res.transaction && res.transaction.id || res.id)) || lastTxFor(p.id);
-        if (tx) txIds.push(tx);
-        ids.push(p.id);
-        var card = document.getElementById('cb-' + p.id);
-        if (card) {
-          var b = document.createElement('div'); b.className = 'cb-burst'; b.textContent = '+' + n + ' ' + w.e; card.appendChild(b); setTimeout(function () { b.remove(); }, 1000);
-          var img = card.querySelector('.cb-mon'); if (img) { img.classList.remove('cb-bounce'); void img.offsetWidth; img.classList.add('cb-bounce'); }
-        }
+      inlineConfirm('Award Whole Class?', 'Give +' + n + ' XP (' + w.t + ') to all ' + presentList.length + ' pupils here today?', 'Give +' + n + ' XP', function () {
+        var txIds = [], ids = [];
+        presentList.forEach(function (p) {
+          var res = st.giveXP(p.id, n, w.t + ' (whole class)', 'Teacher', { category: 'positive', icon: w.e });
+          var tx = (res && (res.transaction && res.transaction.id || res.id)) || lastTxFor(p.id);
+          if (tx) txIds.push(tx);
+          ids.push(p.id);
+          var card = document.getElementById('cb-' + p.id);
+          if (card) {
+            var b = document.createElement('div'); b.className = 'cb-burst'; b.textContent = '+' + n + ' ' + w.e; card.appendChild(b); setTimeout(function () { b.remove(); }, 1000);
+            var img = card.querySelector('.cb-mon'); if (img) { img.classList.remove('cb-bounce'); void img.offsetWidth; img.classList.add('cb-bounce'); }
+          }
+        });
+        awardHist.push({ txIds: txIds, ids: ids, label: 'whole class (' + ids.length + ')', n: n });
+        paintUndoBtn();
+        try {
+          if (root.classSoundboard && root.classSoundboard.playFanfare) root.classSoundboard.playFanfare();
+          else if (root.classSoundboard && root.classSoundboard.playCoinReward) root.classSoundboard.playCoinReward();
+        } catch (e) {}
+        var list = totals();
+        list.forEach(function (s) {
+          var el = document.getElementById('cb-pt-' + s.id);
+          if (el) el.textContent = s.xp.toLocaleString('en-US');
+        });
+        paintGoal();
+        showBoardToast('🌟 +' + n + ' XP to whole class · ' + w.t, '↶ Undo', function () { api.undo(); });
       });
-      awardHist.push({ txIds: txIds, ids: ids, label: 'whole class (' + ids.length + ')', n: n });
-      paintUndoBtn();
-      try {
-        if (root.classSoundboard && root.classSoundboard.playFanfare) root.classSoundboard.playFanfare();
-        else if (root.classSoundboard && root.classSoundboard.playCoinReward) root.classSoundboard.playCoinReward();
-      } catch (e) {}
-      var list = totals();
-      list.forEach(function (s) {
-        var el = document.getElementById('cb-pt-' + s.id);
-        if (el) el.textContent = s.xp.toLocaleString('en-US');
-      });
-      paintGoal();
-      showBoardToast('🌟 +' + n + ' XP to whole class · ' + w.t, '↶ Undo', function () { api.undo(); });
     },
     undo: function () {
       var st = S();
@@ -1642,12 +1721,7 @@ function render(container) {
       [].forEach.call(document.querySelectorAll('.cb-camp-squad-amt'), function (b) { b.textContent = '+' + amtNow() + ' Squad'; });
     },
     customAmt: function () {
-      var cur = amtNow();
-      var v = prompt('How many points? (1–' + AMT_MAX + ')\nReason: ' + whyNow().t, AMTS.indexOf(cur) < 0 ? cur : 30);
-      if (v === null) return;
-      var n = parseInt(String(v).trim(), 10);
-      if (!(n >= 1 && n <= AMT_MAX)) { alert('Please type a number from 1 to ' + AMT_MAX + '.'); return; }
-      this.setAmt(n);
+      inlineCustomAmt();
     },
     award: function (id, n) {
       var st = S(); if (!st.giveXP) return;
@@ -1962,7 +2036,7 @@ function render(container) {
       if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen();
     },
     closePopups: function () {
-      ['.cb-win', '.cb-grp', '.cb-gm', '#cb-pop', '.cb-flagm'].forEach(function (sel) {
+      ['.cb-win', '.cb-grp', '.cb-gm', '#cb-pop', '#cb-today-pop', '.cb-flagm'].forEach(function (sel) {
         var el = document.querySelector(sel); if (el) el.remove();
       });
       var more = document.getElementById('cb-dock-more'); if (more) more.classList.remove('open');
@@ -1970,7 +2044,7 @@ function render(container) {
   };
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Escape') return;
-    var hit = document.querySelector('.cb-win, .cb-grp, .cb-gm, #cb-pop, .cb-flagm');
+    var hit = document.querySelector('.cb-win, .cb-grp, .cb-gm, #cb-pop, #cb-today-pop, .cb-flagm');
     if (hit) { hit.remove(); return; }
     var more = document.getElementById('cb-dock-more');
     if (more && more.classList.contains('open')) more.classList.remove('open');

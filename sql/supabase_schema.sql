@@ -1,11 +1,46 @@
 -- =============================================================================
--- ENGLISH ADVENTURE ACADEMY — PRODUCTION SUPABASE POSTGRESQL SCHEMA (v2.1)
--- Full cross-device persistence tables, migrations, RLS policies, and realtime
--- Compatible with anon publishable keys (sb_publishable_...) & authenticated roles
+-- ENGLISH ADVENTURE ACADEMY — PRODUCTION SUPABASE POSTGRESQL SCHEMA (v2.2)
+-- SCHEMA-REFERENCE SQL FOR SUPABASE SQL EDITOR (Dashboard -> SQL Editor)
+-- Full cross-device persistence tables, teacher-only RLS policies, and realtime
 -- =============================================================================
 
 -- Ensure schema usage
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+
+-- 0. CANONICAL TEACHER AUTHORIZATION HELPER & PRIVATE BUNDLE KEY TABLE
+-- Schema-reference DDL: ensures only a signed-in non-anonymous teacher account
+-- passes RLS checks (tighten further with an explicit UID/email check if public
+-- signups are ever enabled in Supabase Auth).
+CREATE OR REPLACE FUNCTION public.is_teacher()
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT auth.role() = 'authenticated'
+     AND auth.uid() IS NOT NULL
+     AND COALESCE(auth.jwt() ->> 'is_anonymous', 'false') <> 'true';
+$$;
+
+CREATE TABLE IF NOT EXISTS public.private_bundle_key (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    key TEXT NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.private_bundle_key ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "teacher select private_bundle_key" ON public.private_bundle_key;
+CREATE POLICY "teacher select private_bundle_key"
+    ON public.private_bundle_key FOR SELECT TO authenticated
+    USING (public.is_teacher());
+
+DROP POLICY IF EXISTS "teacher manage private_bundle_key" ON public.private_bundle_key;
+CREATE POLICY "teacher manage private_bundle_key"
+    ON public.private_bundle_key FOR ALL TO authenticated
+    USING (public.is_teacher())
+    WITH CHECK (public.is_teacher());
 
 -- 1. CLASSES COHORT TABLE
 CREATE TABLE IF NOT EXISTS public.classes (
@@ -183,27 +218,30 @@ BEGIN
   END LOOP;
 END $$;
 
--- Create comprehensive CRUD policies for anon and authenticated
-CREATE POLICY "Allow all access to classes" ON public.classes FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow all access to students" ON public.students FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow all access to xp_transactions" ON public.xp_transactions FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow all access to teacher_notes" ON public.teacher_notes FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow all access to assessment_results" ON public.assessment_results FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow all access to attendance_records" ON public.attendance_records FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow all access to resources" ON public.resources FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+-- Create authenticated teacher-only CRUD policies (public.is_teacher())
+CREATE POLICY "Teacher access to classes" ON public.classes FOR ALL TO authenticated USING (public.is_teacher()) WITH CHECK (public.is_teacher());
+CREATE POLICY "Teacher access to students" ON public.students FOR ALL TO authenticated USING (public.is_teacher()) WITH CHECK (public.is_teacher());
+CREATE POLICY "Teacher access to xp_transactions" ON public.xp_transactions FOR ALL TO authenticated USING (public.is_teacher()) WITH CHECK (public.is_teacher());
+CREATE POLICY "Teacher access to teacher_notes" ON public.teacher_notes FOR ALL TO authenticated USING (public.is_teacher()) WITH CHECK (public.is_teacher());
+CREATE POLICY "Teacher access to assessment_results" ON public.assessment_results FOR ALL TO authenticated USING (public.is_teacher()) WITH CHECK (public.is_teacher());
+CREATE POLICY "Teacher access to attendance_records" ON public.attendance_records FOR ALL TO authenticated USING (public.is_teacher()) WITH CHECK (public.is_teacher());
+CREATE POLICY "Teacher access to resources" ON public.resources FOR ALL TO authenticated USING (public.is_teacher()) WITH CHECK (public.is_teacher());
 
--- Explicitly grant permissions on all tables to anon, authenticated, and service_role
-GRANT ALL ON TABLE public.classes TO anon, authenticated, service_role;
-GRANT ALL ON TABLE public.students TO anon, authenticated, service_role;
-GRANT ALL ON TABLE public.xp_transactions TO anon, authenticated, service_role;
-GRANT ALL ON TABLE public.teacher_notes TO anon, authenticated, service_role;
-GRANT ALL ON TABLE public.assessment_results TO anon, authenticated, service_role;
-GRANT ALL ON TABLE public.attendance_records TO anon, authenticated, service_role;
-GRANT ALL ON TABLE public.resources TO anon, authenticated, service_role;
+-- Revoke anon direct table privileges and grant only to authenticated & service_role
+REVOKE ALL ON TABLE public.classes, public.students, public.xp_transactions, public.teacher_notes, public.assessment_results, public.attendance_records, public.resources, public.private_bundle_key FROM anon;
 
-GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated, service_role;
+GRANT ALL ON TABLE public.classes TO authenticated, service_role;
+GRANT ALL ON TABLE public.students TO authenticated, service_role;
+GRANT ALL ON TABLE public.xp_transactions TO authenticated, service_role;
+GRANT ALL ON TABLE public.teacher_notes TO authenticated, service_role;
+GRANT ALL ON TABLE public.assessment_results TO authenticated, service_role;
+GRANT ALL ON TABLE public.attendance_records TO authenticated, service_role;
+GRANT ALL ON TABLE public.resources TO authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.private_bundle_key TO authenticated, service_role;
+
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO authenticated, service_role;
 
 -- Realtime Publication for instant cross-device synchronization
 DO $$

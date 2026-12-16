@@ -26,11 +26,11 @@
   /* Grade 3 Unit 4 additional items (Listening, Words, Sounds, Sentences, Reading) */
   var G3_EXTRA = [
     /* Listening */
-    ['Listen. 🔊 “Peruggia hid the painting under his coat.”', '🖼️', '🌋', '⛵', '🔊', 'Listening', 'Peruggia hid the painting under his coat.'],
-    ['Listen. 🔊 “Hot ash and stones fell from the volcano.”', '🌋', '🏛️', '🎭', '🔊', 'Listening', 'Hot ash and stones fell from the volcano.'],
-    ['Listen. 🔊 “The family escaped in a small boat.”', '⛵', '🚓', '🚂', '🔊', 'Listening', 'The family escaped in a small boat.'],
-    ['Listen. 🔊 “At sunrise, a big ship rescued them!”', '🚢', '🐕', '🌴', '🔊', 'Listening', 'At sunrise, a big ship rescued them!'],
-    ['Listen. 🔊 “The police arrested the thief.”', '👮', '🎨', '🌅', '🔊', 'Listening', 'The police arrested the thief.'],
+    ['Listen. 🔊 Tap the matching picture! (#1)', '🖼️', '🌋', '⛵', '🔊', 'Listening', 'Peruggia hid the painting under his coat.'],
+    ['Listen. 🔊 Tap the matching picture! (#2)', '🌋', '🏛️', '🎭', '🔊', 'Listening', 'Hot ash and stones fell from the volcano.'],
+    ['Listen. 🔊 Tap the matching picture! (#3)', '⛵', '🚓', '🚂', '🔊', 'Listening', 'The family escaped in a small boat.'],
+    ['Listen. 🔊 Tap the matching picture! (#4)', '🚢', '🐕', '🌴', '🔊', 'Listening', 'At sunrise, a big ship rescued them!'],
+    ['Listen. 🔊 Tap the matching picture! (#5)', '👮', '🎨', '🌅', '🔊', 'Listening', 'The police arrested the thief.'],
     /* Words & Reading & Sounds & Sentences */
     ['What is the name of the mountain in the story?', 'Mount Tambora', 'Mount Mona', 'Mount Louvre', '🌋', 'Reading'],
     ['The loud noises from the mountain sounded like ____.', 'thunder', 'music', 'rain', '⛈️', 'Words'],
@@ -59,11 +59,11 @@
   /* Grade 4 Unit 4 additional items (Listening, Words, Sounds, Sentences, Reading) */
   var G4_EXTRA = [
     /* Listening */
-    ['Listen. 🔊 “Harry’s car was stuck in heavy traffic.”', '🚗', '🚢', '🏀', '🔊', 'Listening', 'Harry’s car was stuck in heavy traffic.'],
-    ['Listen. 🔊 “The friends waited on the train platform.”', '🚉', '🏝️', '🏛️', '🔊', 'Listening', 'The friends waited on the train platform.'],
-    ['Listen. 🔊 “We performed our play and everyone clapped!”', '🎭', '🌋', '🛒', '🔊', 'Listening', 'We performed our play and everyone clapped!'],
-    ['Listen. 🔊 “Chelsea Gray scored a three-point basket!”', '🏀', '⚽', '🎾', '🔊', 'Listening', 'Chelsea Gray scored a three-point basket!'],
-    ['Listen. 🔊 “Great teamwork! You won the championship!”', '🏆', '⏰', '🌧️', '🔊', 'Listening', 'Great teamwork! You won the championship!'],
+    ['Listen. 🔊 Tap the matching picture! (#1)', '🚗', '🚢', '🏀', '🔊', 'Listening', 'Harry’s car was stuck in heavy traffic.'],
+    ['Listen. 🔊 Tap the matching picture! (#2)', '🚉', '🏝️', '🏛️', '🔊', 'Listening', 'The friends waited on the train platform.'],
+    ['Listen. 🔊 Tap the matching picture! (#3)', '🎭', '🌋', '🛒', '🔊', 'Listening', 'We performed our play and everyone clapped!'],
+    ['Listen. 🔊 Tap the matching picture! (#4)', '🏀', '⚽', '🎾', '🔊', 'Listening', 'Chelsea Gray scored a three-point basket!'],
+    ['Listen. 🔊 Tap the matching picture! (#5)', '🏆', '⏰', '🌧️', '🔊', 'Listening', 'Great teamwork! You won the championship!'],
     /* Words, Sounds, Sentences, Reading */
     ['How many basketball teams are in the WNBA league?', 'twelve', 'five', 'two', '🏀', 'Reading'],
     ['How many players from one team are on the court at a time?', 'five', 'ten', 'two', '🏟️', 'Reading'],

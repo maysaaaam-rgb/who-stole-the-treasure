@@ -21,6 +21,7 @@ window.LESSON1_DATA = {
     g3: {
       label: 'Grade 3 (3A · 3B)',
       worldName: 'Ancient Egypt Lantern Quest',
+      bookRef: 'Book pp. 72–75',
       videoSrc: '../season2/video/mystery-intro.mp4',
       videoPoster: '../season2/video/mystery-intro.webp',
       youtubeId: 'g7kK989HiRQ',
@@ -40,11 +41,11 @@ window.LESSON1_DATA = {
         { q: 'WHAT HAPPENED?', clue: 'What happened yesterday?', answer: 'A past action', clip: 'qw_happened', options: ['A past action', 'A place', 'A person', 'A number'] }
       ],
       words: [
-        { word: 'VALUABLE', img: 'art/g3_valuable.jpg', hint: 'Worth a lot of gold — very special!', clip: 'w_valuable', examTag: '3B B2: 0/15 right' },
-        { word: 'THANKFUL', img: 'art/g3_thankful.jpg', hint: 'Feeling happy and saying thank you.', clip: 'w_thankful', examTag: '3B A2: 2/15 right' },
-        { word: 'MUSEUM',   img: 'art/g3_museum.jpg',   hint: 'A place where we see old treasures and art.', clip: 'w_museum', examTag: '3B B1: 0 exact' },
-        { word: 'FEAST',    img: 'art/g3_feast.jpg',    hint: 'A big, happy meal with family and friends.', clip: 'w_feast', examTag: '3B B1: 1 exact' },
-        { word: 'TURKISH',  img: 'art/g3_turkiye.jpg',  hint: 'I am from Türkiye. I am _______.', clip: 'w_turkiye', examTag: 'Core Sentence' }
+        { word: 'VALUABLE', img: 'art/g3_valuable.jpg', hint: 'Worth a lot of gold — very special!', clip: 'w_valuable' },
+        { word: 'THANKFUL', img: 'art/g3_thankful.jpg', hint: 'Feeling happy and saying thank you.', clip: 'w_thankful' },
+        { word: 'MUSEUM',   img: 'art/g3_museum.jpg',   hint: 'A place where we see old treasures and art.', clip: 'w_museum' },
+        { word: 'FEAST',    img: 'art/g3_feast.jpg',    hint: 'A big, happy meal with family and friends.', clip: 'w_feast' },
+        { word: 'TURKISH',  img: 'art/g3_turkiye.jpg',  hint: 'I am from Türkiye. I am _______.', clip: 'w_turkiye' }
       ],
       cannonRounds: [
         { prompt: 'Yesterday I _____ to the museum.', answer: 'went', choices: ['went', 'go', 'going'] },
@@ -74,6 +75,7 @@ window.LESSON1_DATA = {
     g4: {
       label: 'Grade 4 (4A · 4B)',
       worldName: 'Wonderland Lantern Rescue',
+      bookRef: 'Book pp. 72–75',
       videoSrc: '../season2/video/launch-intro.mp4',
       videoPoster: '../season2/video/launch-intro.webp',
       youtubeId: 'g7kK989HiRQ',
@@ -83,7 +85,7 @@ window.LESSON1_DATA = {
       storyBeats: [
         { title: '1. The Secret Forest', text: 'Yesterday the team walked under a tall EVERGREEN tree and promised to PROTECT nature.', tpr: 'TPR: Stretch arms high like a tall evergreen tree!' },
         { title: '2. Magic in the Garden', text: 'A tiny seed GREW into a giant golden flower while a playful puppy CHASED a blue butterfly!', tpr: 'TPR: Squat low and grow tall slowly, then run in place!' },
-        { title: '3. The Sunny Court', text: 'At the end of the quest, they scored a swish through the BASKETBALL HOOP! (Not "pota" — English only!)', tpr: 'TPR: Jump and shoot an imaginary basketball!' }
+        { title: '3. The Sunny Court', text: 'At the end of the quest, they scored a swish through the BASKETBALL HOOP!', tpr: 'TPR: Jump and shoot an imaginary basketball!' }
       ],
       qwItems: [
         { q: 'WHO?', clue: 'Who chased the butterfly?', answer: 'A person / animal', clip: 'qw_who', options: ['A person / animal', 'A place', 'A time', 'A past action'] },
@@ -93,11 +95,11 @@ window.LESSON1_DATA = {
         { q: 'WHAT?', clue: 'What did she throw the ball into?', answer: 'A thing', clip: 'qw_what', options: ['A time', 'A person', 'A thing', 'A place'] }
       ],
       words: [
-        { word: 'PROTECT',   img: 'art/g4_protect.jpg',   hint: 'To keep nature, animals, and people safe.', clip: 'w_protect', examTag: '4A B2: 3/17 right' },
-        { word: 'EVERGREEN', img: 'art/g4_evergreen.jpg', hint: 'A tree that stays green all year round.', clip: 'w_evergreen', examTag: '4A B1: 1 pupil' },
-        { word: 'GREW',      img: 'art/g4_grew.jpg',      hint: 'Past tense of GROW (grow → ______).', clip: 'w_grew', examTag: '4A A2: 2/17 exact' },
-        { word: 'CHASED',    img: 'art/g4_chased.jpg',    hint: 'Past tense of CHASE — ran after something!', clip: 'w_chased', examTag: '4A A2: 7/17 exact' },
-        { word: 'HOOP',      img: 'art/g4_hoop.jpg',      hint: 'The ring and net on a basketball court!', clip: 'w_hoop', examTag: '4B B1: Turkish used' }
+        { word: 'PROTECT',   img: 'art/g4_protect.jpg',   hint: 'To keep nature, animals, and people safe.', clip: 'w_protect' },
+        { word: 'EVERGREEN', img: 'art/g4_evergreen.jpg', hint: 'A tree that stays green all year round.', clip: 'w_evergreen' },
+        { word: 'GREW',      img: 'art/g4_grew.jpg',      hint: 'Past tense of GROW (grow → ______).', clip: 'w_grew' },
+        { word: 'CHASED',    img: 'art/g4_chased.jpg',    hint: 'Past tense of CHASE — ran after something!', clip: 'w_chased' },
+        { word: 'HOOP',      img: 'art/g4_hoop.jpg',      hint: 'The ring and net on a basketball court!', clip: 'w_hoop' }
       ],
       cannonRounds: [
         { prompt: 'Past tense of GROW: The seed _____ tall!', answer: 'grew', choices: ['grew', 'growed', 'grow'] },

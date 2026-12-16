@@ -938,7 +938,7 @@
       topbtns.appendChild(domTopBtn);
     }
 
-    // 2. Tools Tray (Tool 1 UFO Picker + GO Tools 2-9 populated by tools-pack.js)
+    // 2. Tools Tray (Tool 1 UFO Picker + GO Tools)
     domTray = document.createElement('div');
     domTray.className = 'it-tray hidden';
     domTray.innerHTML =

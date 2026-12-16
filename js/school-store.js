@@ -2156,41 +2156,39 @@
   // Single Source of Truth: Evaluated strictly from student.xp
   // =========================================================================
 
-  // XP for each level comes from js/evolution-levels.js (one list for the whole platform); the same numbers are kept here as a fallback.
-  const XPL = (typeof window !== 'undefined' && Array.isArray(window.EAA_EVOLUTION_XP) && window.EAA_EVOLUTION_XP.length === 7) ? window.EAA_EVOLUTION_XP : [0, 30, 200, 500, 1000, 2000, 3500];
+  // XP for each level comes from js/evolution-levels.js, unified with PupilRanks (10 ranks: 0..5000 XP).
+  const XPL = (typeof window !== 'undefined' && Array.isArray(window.EAA_EVOLUTION_XP) && window.EAA_EVOLUTION_XP.length >= 10)
+    ? window.EAA_EVOLUTION_XP
+    : [0, 100, 250, 450, 700, 1000, 1500, 2200, 3200, 5000];
   const EVOLUTION_TIERS = [
-    { level: 1, name: "Level 1 • Mystery Egg", minXP: XPL[0], maxXP: XPL[1] - 1, isEgg: true, spriteType: "egg" },
-    { level: 2, name: "Level 2 • Cracking Egg", minXP: XPL[1], maxXP: XPL[2] - 1, isEgg: true, spriteType: "cracking_egg" },
-    { level: 3, name: "Level 3 • Baby Monster", minXP: XPL[2], maxXP: XPL[3] - 1, isEgg: false, spriteType: "baby" },
-    { level: 4, name: "Level 4 • Growing Monster", minXP: XPL[3], maxXP: XPL[4] - 1, isEgg: false, spriteType: "growing" },
-    { level: 5, name: "Level 5 • Adventurer Monster", minXP: XPL[4], maxXP: XPL[5] - 1, isEgg: false, spriteType: "adventurer" },
-    { level: 6, name: "Level 6 • Advanced Monster", minXP: XPL[5], maxXP: XPL[6] - 1, isEgg: false, spriteType: "advanced" },
-    { level: 7, name: "Level 7 • Ultimate Monster", minXP: XPL[6], maxXP: Infinity, isEgg: false, spriteType: "ultimate" }
+    { level: 1, name: "Level 1 • Deckhand", minXP: XPL[0], maxXP: XPL[1] - 1, isEgg: true, spriteType: "egg" },
+    { level: 2, name: "Level 2 • Beachcomber", minXP: XPL[1], maxXP: XPL[2] - 1, isEgg: true, spriteType: "cracking_egg" },
+    { level: 3, name: "Level 3 • Explorer", minXP: XPL[2], maxXP: XPL[3] - 1, isEgg: false, spriteType: "baby" },
+    { level: 4, name: "Level 4 • Map Reader", minXP: XPL[3], maxXP: XPL[4] - 1, isEgg: false, spriteType: "growing" },
+    { level: 5, name: "Level 5 • Trailblazer", minXP: XPL[4], maxXP: XPL[5] - 1, isEgg: false, spriteType: "adventurer" },
+    { level: 6, name: "Level 6 • Lantern Keeper", minXP: XPL[5], maxXP: XPL[6] - 1, isEgg: false, spriteType: "adventurer" },
+    { level: 7, name: "Level 7 • Navigator", minXP: XPL[6], maxXP: XPL[7] - 1, isEgg: false, spriteType: "advanced" },
+    { level: 8, name: "Level 8 • First Mate", minXP: XPL[7], maxXP: XPL[8] - 1, isEgg: false, spriteType: "advanced" },
+    { level: 9, name: "Level 9 • Captain", minXP: XPL[8], maxXP: XPL[9] - 1, isEgg: false, spriteType: "ultimate" },
+    { level: 10, name: "Level 10 • Island Legend", minXP: XPL[9], maxXP: Infinity, isEgg: false, spriteType: "ultimate" }
   ];
 
   // 1. Strict Stage Thresholds using Lifetime Cumulative XP (Active + Archived)
-  const EVOLUTION_THRESHOLDS = [
-    { level: 7, name: "Level 7 • Ultimate Monster", minXP: XPL[6], isEgg: false },
-    { level: 6, name: "Level 6 • Advanced Monster", minXP: XPL[5], isEgg: false },
-    { level: 5, name: "Level 5 • Adventurer Monster", minXP: XPL[4], isEgg: false },
-    { level: 4, name: "Level 4 • Growing Monster", minXP: XPL[3], isEgg: false },
-    { level: 3, name: "Level 3 • Baby Monster", minXP: XPL[2], isEgg: false },
-    { level: 2, name: "Level 2 • Cracking Egg", minXP: XPL[1], isEgg: true },
-    { level: 1, name: "Level 1 • Mystery Egg", minXP: 0, isEgg: true }
-  ];
+  const EVOLUTION_THRESHOLDS = EVOLUTION_TIERS.slice().reverse();
 
   function getStudentStage(student) {
-    if (!student) return { level: 1, stageName: "Level 1 • Mystery Egg", levelName: "Level 1 • Mystery Egg", isEgg: true, lifetimeXP: 0, activeXP: 0, archivedXP: 0, progressPct: 0, xpToNext: 30, spriteType: "egg" };
+    if (!student) return { level: 1, stageName: "Level 1 • Deckhand", levelName: "Level 1 • Deckhand", isEgg: true, lifetimeXP: 0, activeXP: 0, archivedXP: 0, progressPct: 0, xpToNext: XPL[1], spriteType: "egg" };
     const s = (typeof student === 'object') ? student : { xp: Number(student) || 0 };
     const activeXP = (typeof s.xp === 'number' && !isNaN(s.xp)) ? s.xp : 0;
     const archivedXP = Number(s.archivedXP ?? s.archived_xp ?? 0);
     const lifetimeXP = activeXP + archivedXP;
 
     let calculatedLevel = 1;
-    let stageName = "Level 1 • Mystery Egg";
+    let stageName = "Level 1 • Deckhand";
     let isEgg = true;
     let minXP = 0;
-    let nextThreshold = 30;
+    let nextThreshold = XPL[1];
+    let spriteType = "egg";
 
     for (let i = 0; i < EVOLUTION_THRESHOLDS.length; i++) {
       const t = EVOLUTION_THRESHOLDS[i];
@@ -2199,21 +2197,21 @@
         stageName = t.name;
         isEgg = t.isEgg;
         minXP = t.minXP;
+        spriteType = t.spriteType;
         const prevTier = EVOLUTION_THRESHOLDS[i - 1];
         nextThreshold = prevTier ? prevTier.minXP : Infinity;
         break;
       }
     }
 
-    // Level derives purely from XP (Term 2 reset cancelled — no stale level floors)
     const finalLevel = calculatedLevel;
+    const maxLevel = EVOLUTION_TIERS.length;
 
-    const progressPct = finalLevel >= 7 || nextThreshold === Infinity
+    const progressPct = finalLevel >= maxLevel || nextThreshold === Infinity
       ? 100
       : Math.min(100, Math.max(0, Math.round(((lifetimeXP - minXP) / (nextThreshold - minXP)) * 100)));
 
-    const xpToNext = (finalLevel >= 7 || nextThreshold === Infinity) ? 0 : Math.max(0, nextThreshold - lifetimeXP);
-    const spriteType = isEgg ? (finalLevel === 1 ? 'egg' : 'cracking_egg') : (finalLevel === 3 ? 'baby' : finalLevel === 4 ? 'growing' : finalLevel === 5 ? 'adventurer' : finalLevel === 6 ? 'advanced' : 'ultimate');
+    const xpToNext = (finalLevel >= maxLevel || nextThreshold === Infinity) ? 0 : Math.max(0, nextThreshold - lifetimeXP);
 
     return {
       level: finalLevel,
@@ -2365,9 +2363,10 @@ function mergeDuplicateStudents(a, b) {
     student.progress = stage.progressPct;
     student.remainingXP = stage.xpToNext;
     student.xpToNext = stage.xpToNext;
-    student.crackProgress = stage.level >= 3 ? 100 : (stage.level === 2 ? Math.min(100, Math.round(((stage.lifetimeXP - XPL[1]) / (XPL[2] - XPL[1])) * 100)) : Math.min(95, Math.round((stage.lifetimeXP / 30) * 100)));
+    student.crackProgress = stage.level >= 3 ? 100 : (stage.level === 2 ? Math.min(100, Math.round(((stage.lifetimeXP - XPL[1]) / Math.max(1, XPL[2] - XPL[1])) * 100)) : Math.min(95, Math.round((stage.lifetimeXP / Math.max(1, XPL[1])) * 100)));
     const nextTier = EVOLUTION_THRESHOLDS.find(t => t.level === stage.level + 1);
-    student.nextThreshold = stage.level >= 7 ? XPL[6] : (nextTier ? nextTier.minXP : XPL[6]);
+    const maxXpVal = XPL[XPL.length - 1];
+    student.nextThreshold = stage.level >= EVOLUTION_TIERS.length ? maxXpVal : (nextTier ? nextTier.minXP : maxXpVal);
 
     if (stage.isEgg) {
       student.equippedMonster = stage.level === 1 ? 'Mystery Egg' : 'Cracking Egg';
@@ -2410,7 +2409,7 @@ function mergeDuplicateStudents(a, b) {
 
   function recalculateAllStudents() {
     if (typeof localStorage === 'undefined') return;
-    const storageKeys = ['adventure_students', 'students', 'aa_roster_grade_4b', 'aa_roster_grade_4a', 'eaa_cadet_roster_v2'];
+    const storageKeys = ['adventure_students'];
     
     storageKeys.forEach(key => {
       const raw = localStorage.getItem(key);
@@ -2593,22 +2592,6 @@ function mergeDuplicateStudents(a, b) {
 
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('adventure_students', JSON.stringify(students));
-      ['students', 'aa_roster_grade_4b', 'aa_roster_grade_4a', 'eaa_cadet_roster_v2'].forEach(k => {
-        try {
-          const raw = localStorage.getItem(k);
-          if (raw) {
-            const arr = JSON.parse(raw);
-            if (Array.isArray(arr)) {
-              const idx = arr.findIndex(s => String(s.id) === String(studentId) || String(s.studentIdNumber) === String(studentId));
-              if (idx !== -1) {
-                arr[idx].xp = newXP;
-                arr[idx].totalXP = newXP;
-                localStorage.setItem(k, JSON.stringify(arr));
-              }
-            }
-          }
-        } catch (e) {}
-      });
     }
 
     if (typeof window !== 'undefined') {
@@ -2822,730 +2805,58 @@ function mergeDuplicateStudents(a, b) {
     {
       id: 'lvl-7',
       level: 7,
-      name: 'Ultimate Monster',
-      stageKey: 'ultimate',
+      name: 'Navigator',
+      stageKey: 'advanced',
       xpRequired: XPL[6],
-      description: 'The legendary sovereign form crowned in celestial gold with cosmic wings.',
-      subtitle: 'A true hero!',
-      image: 'assets/monsters/art/emberwing_ultimate.webp',
+      description: 'Charting new islands with confidence and strong sentence-building power.',
+      subtitle: 'Charting the high seas!',
+      image: 'assets/monsters/art/emberwing_advanced.webp',
       unlockedItems: ['hat-crown', 'wings-celestial', 'tail-flame', 'aura-cosmic', 'bg-castle'],
       rewardXP: 1000,
+      status: 'active'
+    },
+    {
+      id: 'lvl-8',
+      level: 8,
+      name: 'First Mate',
+      stageKey: 'advanced',
+      xpRequired: XPL[7],
+      description: 'Trusted co-captain leading team quests and full-sentence storytelling.',
+      subtitle: 'Leading the crew!',
+      image: 'assets/monsters/art/emberwing_advanced.webp',
+      unlockedItems: [],
+      rewardXP: 0,
+      status: 'active'
+    },
+    {
+      id: 'lvl-9',
+      level: 9,
+      name: 'Captain',
+      stageKey: 'ultimate',
+      xpRequired: XPL[8],
+      description: 'Master adventurer commanding Lantern Island quests.',
+      subtitle: 'Master of the seas!',
+      image: 'assets/monsters/art/emberwing_ultimate.webp',
+      unlockedItems: [],
+      rewardXP: 0,
+      status: 'active'
+    },
+    {
+      id: 'lvl-10',
+      level: 10,
+      name: 'Island Legend',
+      stageKey: 'ultimate',
+      xpRequired: XPL[9],
+      description: 'The highest honor of English Adventure Academy.',
+      subtitle: 'A true Island Legend!',
+      image: 'assets/monsters/art/emberwing_ultimate.webp',
+      unlockedItems: [],
+      rewardXP: 0,
       status: 'active'
     }
   ];
 
   const DEFAULT_HOMEWORK_QUESTS = [
-    {
-      id: 'hw-space-cadet',
-      title: '🚀 Space Cadet Mission: Blueprint & Report Card',
-      description: 'Design your space vehicle, select mission tech, build mission sentences, and present your Show & Tell report card!',
-      subject: 'English / Science CLIL',
-      skill: 'CLIL & Writing',
-      cefrLevel: 'A2',
-      classId: 'class-3a',
-      className: 'Grade 3A',
-      studentIds: 'all',
-      dueDate: 'Oct 10, 2026',
-      estimatedTime: '30 minutes',
-      xpReward: 50,
-      optionalChallenge: true,
-      optionalChallengeXp: 15,
-      optionalChallengeDesc: 'Record your oral Show & Tell speech and complete the blueprint drawing!',
-      resources: [
-        { id: 'res-ws-space-cadet', type: 'worksheet', title: 'Space Cadet Mission Interactive Worksheet', url: 'space-cadet/index.html' },
-        { id: 'res-poster-space-cadet', type: 'poster', title: 'Space Cadet Mission Poster', url: 'assets/homework/space-cadet-mission-poster.jpg' }
-      ],
-      instructions: [
-        '1. Fill out your Cadet Profile and choose your mission goal',
-        '2. Choose your ship\'s technology and build your mission sentences',
-        '3. Draw and label your vehicle blueprint on the engineering canvas',
-        '4. Complete the Mission Report Card and record your Show & Tell speech',
-        '5. Submit your mission log to earn +50 XP'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/space-cadet-mission-poster.jpg',
-      poster: 'assets/homework/space-cadet-mission-poster.jpg',
-      companionImage: 'assets/homework/space-cadet-mission-poster.jpg',
-      submittedCount: 9,
-      archived: false,
-      submissions: {
-        'student-3a-224': { status: 'COMPLETED', attempted: 10, correct: 10, score: 100, completedDate: 'Sep 22, 2026', optionalDone: true, xpAwarded: 65, xpTxId: 'tx-hw-space-224' },
-        'student-3a-229': { status: 'COMPLETED', attempted: 10, correct: 9, score: 90, completedDate: 'Sep 22, 2026', optionalDone: true, xpAwarded: 65, xpTxId: 'tx-hw-space-229' },
-        'student-3a-354': { status: 'COMPLETED', attempted: 10, correct: 10, score: 100, completedDate: 'Sep 22, 2026', optionalDone: true, xpAwarded: 65, xpTxId: 'tx-hw-space-354' },
-        'student-3a-203': { status: 'COMPLETED', attempted: 10, correct: 9, score: 90, completedDate: 'Sep 22, 2026', optionalDone: false, xpAwarded: 50, xpTxId: 'tx-hw-space-203' }
-      }
-    },
-    {
-      id: 'hw-animals',
-      title: 'Vocabulary Quest: Animals',
-      description: 'Learn and use 10 animal words. Complete the worksheet and play the mini-game. Try the extra challenge for more XP!',
-      subject: 'Vocabulary',
-      skill: 'Vocabulary',
-      cefrLevel: 'A1',
-      classId: 'class-3a',
-      className: 'Grade 3A',
-      studentIds: 'all',
-      dueDate: 'Sep 22, 2026',
-      estimatedTime: '20 minutes',
-      xpReward: 20,
-      optionalChallenge: true,
-      optionalChallengeXp: 5,
-      optionalChallengeDesc: 'Make a short video saying the animal words!',
-      resources: [
-        { id: 'res-ws-animals', type: 'worksheet', title: 'Animal Explorers Cutout Worksheet', url: 'clara-inventor/worksheet.html' },
-        { id: 'res-vid-animals', type: 'video', title: 'Wild Animals & Habitats Video', url: 'https://youtube.com' },
-        { id: 'res-game-animals', type: 'game', title: 'Jungle Vocabulary Expedition', url: 'expedition' }
-      ],
-      instructions: [
-        '1. Watch the video',
-        '2. Learn the animal words',
-        '3. Complete the worksheet',
-        '4. Play the mini-game',
-        '5. Submit your work'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/thumb-animals.png',
-      companionImage: 'assets/homework/rabbit-adventurer.png',
-      submittedCount: 12,
-      archived: false,
-      submissions: {
-        'student-3a-224': { status: 'COMPLETED', attempted: 10, correct: 10, score: 100, completedDate: 'Sep 21, 2026', optionalDone: true, xpAwarded: 25, xpTxId: 'tx-hw-animals-224' },
-        'student-3a-229': { status: 'COMPLETED', attempted: 10, correct: 9, score: 90, completedDate: 'Sep 21, 2026', optionalDone: false, xpAwarded: 20, xpTxId: 'tx-hw-animals-229' },
-        'student-3a-354': { status: 'COMPLETED', attempted: 10, correct: 10, score: 100, completedDate: 'Sep 21, 2026', optionalDone: true, xpAwarded: 25, xpTxId: 'tx-hw-animals-354' },
-        'student-3a-203': { status: 'COMPLETED', attempted: 10, correct: 8, score: 80, completedDate: 'Sep 22, 2026', optionalDone: false, xpAwarded: 20, xpTxId: 'tx-hw-animals-203' },
-        'student-3a-227': { status: 'COMPLETED', attempted: 10, correct: 10, score: 100, completedDate: 'Sep 22, 2026', optionalDone: true, xpAwarded: 25, xpTxId: 'tx-hw-animals-227' },
-        'student-3a-206': { status: 'COMPLETED', attempted: 10, correct: 9, score: 90, completedDate: 'Sep 22, 2026', optionalDone: false, xpAwarded: 20, xpTxId: 'tx-hw-animals-206' },
-        'student-3a-220': { status: 'COMPLETED', attempted: 10, correct: 10, score: 100, completedDate: 'Sep 22, 2026', optionalDone: true, xpAwarded: 25, xpTxId: 'tx-hw-animals-220' },
-        'student-3a-209': { status: 'COMPLETED', attempted: 10, correct: 9, score: 90, completedDate: 'Sep 22, 2026', optionalDone: false, xpAwarded: 20, xpTxId: 'tx-hw-animals-209' },
-        'student-3a-208': { status: 'COMPLETED', attempted: 10, correct: 10, score: 100, completedDate: 'Sep 22, 2026', optionalDone: true, xpAwarded: 25, xpTxId: 'tx-hw-animals-208' },
-        'student-3a-355': { status: 'COMPLETED', attempted: 10, correct: 8, score: 80, completedDate: 'Sep 22, 2026', optionalDone: false, xpAwarded: 20, xpTxId: 'tx-hw-animals-355' },
-        'student-3a-211': { status: 'COMPLETED', attempted: 10, correct: 9, score: 90, completedDate: 'Sep 22, 2026', optionalDone: false, xpAwarded: 20, xpTxId: 'tx-hw-animals-211' },
-        'student-3a-321': { status: 'COMPLETED', attempted: 10, correct: 10, score: 100, completedDate: 'Sep 22, 2026', optionalDone: true, xpAwarded: 25, xpTxId: 'tx-hw-animals-321' }
-      }
-    },
-    {
-      id: 'hw-phonics',
-      title: 'Phonics Adventure: Long vs Short Vowels',
-      description: 'Listen, match and write the words. Try the challenge!',
-      subject: 'Phonics',
-      skill: 'Phonics',
-      cefrLevel: 'A1',
-      classId: 'class-3a',
-      className: 'Grade 3A',
-      studentIds: 'all',
-      dueDate: 'Sep 25, 2026',
-      estimatedTime: '15 minutes',
-      xpReward: 15,
-      optionalChallenge: true,
-      optionalChallengeXp: 5,
-      optionalChallengeDesc: 'Find 3 words in your home with long vowel sounds!',
-      resources: [
-        { id: 'res-ws-phonics', type: 'worksheet', title: 'Phonics Vowel Drill Sheet', url: 'clara-inventor/worksheet.html' },
-        { id: 'res-aud-phonics', type: 'link', title: 'Audio Chant: A E I O U', url: '#' }
-      ],
-      instructions: [
-        '1. Listen to the vowel sounds chant',
-        '2. Match the long and short vowel pairs',
-        '3. Complete the phonics drill worksheet',
-        '4. Submit your pronunciation recording'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/thumb-phonics.png',
-      submittedCount: 8,
-      archived: false,
-      submissions: {
-        'student-3a-224': { status: 'COMPLETED', attempted: 10, correct: 10, score: 100, completedDate: 'Sep 23, 2026', optionalDone: true, xpAwarded: 20, xpTxId: 'tx-hw-phonics-224' },
-        'student-3a-229': { status: 'COMPLETED', attempted: 10, correct: 8, score: 80, completedDate: 'Sep 23, 2026', optionalDone: false, xpAwarded: 15, xpTxId: 'tx-hw-phonics-229' },
-        'student-3a-354': { status: 'COMPLETED', attempted: 10, correct: 9, score: 90, completedDate: 'Sep 24, 2026', optionalDone: false, xpAwarded: 15, xpTxId: 'tx-hw-phonics-354' },
-        'student-3a-203': { status: 'COMPLETED', attempted: 10, correct: 10, score: 100, completedDate: 'Sep 24, 2026', optionalDone: true, xpAwarded: 20, xpTxId: 'tx-hw-phonics-203' },
-        'student-3a-227': { status: 'COMPLETED', attempted: 10, correct: 9, score: 90, completedDate: 'Sep 24, 2026', optionalDone: false, xpAwarded: 15, xpTxId: 'tx-hw-phonics-227' },
-        'student-3a-206': { status: 'COMPLETED', attempted: 10, correct: 9, score: 90, completedDate: 'Sep 24, 2026', optionalDone: false, xpAwarded: 15, xpTxId: 'tx-hw-phonics-206' },
-        'student-3a-220': { status: 'COMPLETED', attempted: 10, correct: 10, score: 100, completedDate: 'Sep 25, 2026', optionalDone: true, xpAwarded: 20, xpTxId: 'tx-hw-phonics-220' },
-        'student-3a-209': { status: 'COMPLETED', attempted: 10, correct: 10, score: 100, completedDate: 'Sep 25, 2026', optionalDone: false, xpAwarded: 15, xpTxId: 'tx-hw-phonics-209' }
-      }
-    },
-    {
-      id: 'hw-self',
-      title: 'My Wonderful Self',
-      description: 'Create a short presentation about yourself. You can use pictures.',
-      subject: 'Speaking',
-      skill: 'Speaking',
-      cefrLevel: 'A1+',
-      classId: 'class-3a',
-      className: 'Grade 3A',
-      studentIds: 'all',
-      dueDate: 'Sep 29, 2026',
-      estimatedTime: '25 minutes',
-      xpReward: 25,
-      optionalChallenge: true,
-      optionalChallengeXp: 5,
-      optionalChallengeDesc: 'Record a 1-minute video introducing your favorite book or toy!',
-      resources: [
-        { id: 'res-ws-self', type: 'worksheet', title: 'All About Me Template', url: 'clara-inventor/worksheet.html' }
-      ],
-      instructions: [
-        '1. Fill out the "About Me" worksheet',
-        '2. Draw or paste 3 pictures of your favorite things',
-        '3. Practice speaking: "My name is... I like..."',
-        '4. Submit your presentation'
-      ],
-      status: 'DRAFT',
-      published: false,
-      thumbnail: 'assets/homework/thumb-self.png',
-      submittedCount: 0,
-      archived: false,
-      submissions: {}
-    },
-    {
-      id: 'hw-city',
-      title: 'The Mystery City (Optional)',
-      description: 'Solve the riddles and find the hidden places!',
-      subject: 'Mixed Skills',
-      skill: 'Critical Thinking',
-      cefrLevel: 'A1',
-      classId: 'class-3a',
-      className: 'Grade 3A',
-      studentIds: 'all',
-      dueDate: 'Oct 2, 2026',
-      estimatedTime: '30 minutes',
-      xpReward: 30,
-      optionalChallenge: true,
-      optionalChallengeXp: 5,
-      optionalChallengeDesc: 'Draw a secret map with 4 hidden treasure clues!',
-      resources: [
-        { id: 'res-game-detectives', type: 'game', title: 'The City Detectives Game', url: 'detectives' },
-        { id: 'res-ws-city', type: 'worksheet', title: 'Mystery Map Clues', url: 'detectives/worksheet.html' }
-      ],
-      instructions: [
-        '1. Read the city detective clues',
-        '2. Follow the directions on the map',
-        '3. Solve the 5 neighborhood riddles',
-        '4. Play the Detective City game'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/thumb-city.png',
-      submittedCount: 5,
-      archived: false,
-      submissions: {
-        'student-3a-224': { status: 'COMPLETED', attempted: 10, correct: 10, score: 100, completedDate: 'Sep 26, 2026', optionalDone: true, xpAwarded: 35, xpTxId: 'tx-hw-city-224' },
-        'student-3a-354': { status: 'COMPLETED', attempted: 10, correct: 10, score: 100, completedDate: 'Sep 26, 2026', optionalDone: true, xpAwarded: 35, xpTxId: 'tx-hw-city-354' },
-        'student-3a-227': { status: 'COMPLETED', attempted: 10, correct: 9, score: 90, completedDate: 'Sep 27, 2026', optionalDone: false, xpAwarded: 30, xpTxId: 'tx-hw-city-227' },
-        'student-3a-220': { status: 'COMPLETED', attempted: 10, correct: 10, score: 100, completedDate: 'Sep 27, 2026', optionalDone: true, xpAwarded: 35, xpTxId: 'tx-hw-city-220' },
-        'student-3a-208': { status: 'COMPLETED', attempted: 10, correct: 8, score: 80, completedDate: 'Sep 28, 2026', optionalDone: false, xpAwarded: 30, xpTxId: 'tx-hw-city-208' }
-      }
-    },
-    {
-      id: 'hw-reading',
-      title: 'Reading Champions',
-      description: 'Read the story and answer the questions.',
-      subject: 'Reading',
-      skill: 'Reading Comprehension',
-      cefrLevel: 'A1',
-      classId: 'class-3a',
-      className: 'Grade 3A',
-      studentIds: 'all',
-      dueDate: 'Oct 5, 2026',
-      estimatedTime: '20 minutes',
-      xpReward: 20,
-      optionalChallenge: true,
-      optionalChallengeXp: 5,
-      optionalChallengeDesc: 'Read the story aloud to a parent or friend!',
-      resources: [
-        { id: 'res-book-gr2', type: 'link', title: 'Global Readings 2 - Unit 1', url: 'assets/books/global-readings-2/Global-Readings-2.pdf' }
-      ],
-      instructions: [
-        '1. Skim the title and illustrations',
-        '2. Read the story carefully twice',
-        '3. Complete the reading comprehension questions',
-        '4. Submit your answers'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/thumb-reading.png',
-      submittedCount: 0,
-      archived: false,
-      submissions: {}
-    },
-
-    // =========================================================================
-    // 📘 Alice in Wonderland: Discrete Homework XP Tasks
-    // =========================================================================
-    // Base Participation
-    {
-      id: 'hw-alice-checkin',
-      code: 'HW-ALICE-000',
-      title: 'Alice in Wonderland: Reading Check-In',
-      description: 'Submit completed base log / reading check-in participation confirmation.',
-      subject: 'Participation',
-      skill: 'Reading Check-In',
-      category: 'Participation',
-      cefrLevel: 'A1',
-      classId: 'all',
-      className: 'All Classes',
-      studentIds: 'all',
-      dueDate: 'Ongoing',
-      estimatedTime: '5 minutes',
-      xpReward: 10,
-      tier: 'Base',
-      level: 0,
-      optionalChallenge: false,
-      resources: [
-        { id: 'res-alice-story-000', type: 'game', title: "Alice's Reading Quest", url: 'alice-quest' }
-      ],
-      instructions: [
-        '1. Log today\'s reading time in your reading passport',
-        '2. Confirm which chapter of Alice in Wonderland you completed',
-        '3. Submit for participation verification'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/alice-xp-challenges-poster.jpg',
-      companionImage: 'assets/homework/alice-xp-challenges-poster.jpg',
-      submittedCount: 0,
-      archived: false,
-      submissions: {}
-    },
-    // Tier 1: Level 1 — Get Started!
-    {
-      id: 'hw-alice-vocab10',
-      code: 'HW-ALICE-101',
-      title: 'Alice in Wonderland: Learn 10 New Words & Meanings',
-      description: 'Find, define, and practice 10 new vocabulary words from Alice in Wonderland.',
-      subject: 'Vocabulary',
-      skill: 'Vocabulary',
-      category: 'Vocabulary',
-      cefrLevel: 'A1',
-      classId: 'all',
-      className: 'All Classes',
-      studentIds: 'all',
-      dueDate: 'Ongoing',
-      estimatedTime: '15 minutes',
-      xpReward: 10,
-      tier: 'Tier 1',
-      level: 1,
-      optionalChallenge: true,
-      optionalChallengeXp: 5,
-      optionalChallengeDesc: 'Draw mini sketch icons next to each word definition!',
-      resources: [
-        { id: 'res-alice-story-101', type: 'game', title: "Alice's Reading Quest", url: 'alice-quest' }
-      ],
-      instructions: [
-        '1. Select 10 unfamiliar words from the chapter',
-        '2. Look up the meaning and write a clear definition',
-        '3. Practice pronunciation aloud'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/alice-xp-challenges-poster.jpg',
-      companionImage: 'assets/homework/alice-xp-challenges-poster.jpg',
-      submittedCount: 0,
-      archived: false,
-      submissions: {}
-    },
-    {
-      id: 'hw-alice-fav-char',
-      code: 'HW-ALICE-102',
-      title: 'Alice in Wonderland: Favorite Character + 3 Reasons',
-      description: 'Choose your favorite Wonderland character and state 3 detailed reasons why.',
-      subject: 'Speaking/Writing',
-      skill: 'Speaking & Writing',
-      category: 'Speaking/Writing',
-      cefrLevel: 'A1',
-      classId: 'all',
-      className: 'All Classes',
-      studentIds: 'all',
-      dueDate: 'Ongoing',
-      estimatedTime: '15 minutes',
-      xpReward: 15,
-      tier: 'Tier 1',
-      level: 1,
-      optionalChallenge: true,
-      optionalChallengeXp: 5,
-      optionalChallengeDesc: 'Quote a funny line spoken by your favorite character!',
-      resources: [
-        { id: 'res-alice-story-102', type: 'game', title: "Alice's Reading Quest", url: 'alice-quest' }
-      ],
-      instructions: [
-        '1. Choose a character (Alice, White Rabbit, Cheshire Cat, Mad Hatter, etc.)',
-        '2. Write or record 3 distinct reasons why they are your favorite',
-        '3. Use opinion starters: "In my opinion...", "I like them because..."'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/alice-xp-challenges-poster.jpg',
-      companionImage: 'assets/homework/alice-xp-challenges-poster.jpg',
-      submittedCount: 0,
-      archived: false,
-      submissions: {}
-    },
-    {
-      id: 'hw-alice-draw',
-      code: 'HW-ALICE-103',
-      title: 'Alice in Wonderland: Draw a Scene/Character & Explain',
-      description: 'Draw a colorful scene or character from Wonderland and provide a written or spoken explanation.',
-      subject: 'Creative',
-      skill: 'Creative Expression',
-      category: 'Creative',
-      cefrLevel: 'A1',
-      classId: 'all',
-      className: 'All Classes',
-      studentIds: 'all',
-      dueDate: 'Ongoing',
-      estimatedTime: '20 minutes',
-      xpReward: 20,
-      tier: 'Tier 1',
-      level: 1,
-      optionalChallenge: true,
-      optionalChallengeXp: 5,
-      optionalChallengeDesc: 'Add 5 descriptive labels pointing to details in your drawing!',
-      resources: [
-        { id: 'res-alice-story-103', type: 'game', title: "Alice's Reading Quest", url: 'alice-quest' }
-      ],
-      instructions: [
-        '1. Sketch a scene (e.g. falling down the rabbit hole, the tea party)',
-        '2. Add color and vibrant details',
-        '3. Write 3-4 sentences explaining what is happening in the drawing'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/alice-xp-challenges-poster.jpg',
-      companionImage: 'assets/homework/alice-xp-challenges-poster.jpg',
-      submittedCount: 0,
-      archived: false,
-      submissions: {}
-    },
-    {
-      id: 'hw-alice-comp5',
-      code: 'HW-ALICE-104',
-      title: 'Alice in Wonderland: Answer 5 Comprehension Questions',
-      description: 'Answer 5 key comprehension questions using complete English sentences.',
-      subject: 'Reading',
-      skill: 'Reading Comprehension',
-      category: 'Reading',
-      cefrLevel: 'A1',
-      classId: 'all',
-      className: 'All Classes',
-      studentIds: 'all',
-      dueDate: 'Ongoing',
-      estimatedTime: '20 minutes',
-      xpReward: 20,
-      tier: 'Tier 1',
-      level: 1,
-      optionalChallenge: true,
-      optionalChallengeXp: 5,
-      optionalChallengeDesc: 'Write 1 extra quiz question for a classmate to answer!',
-      resources: [
-        { id: 'res-alice-story-104', type: 'game', title: "Alice's Reading Quest", url: 'alice-quest' }
-      ],
-      instructions: [
-        '1. Read the 5 comprehension questions carefully',
-        '2. Locate evidence directly in the story text',
-        '3. Formulate answers using complete sentences'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/alice-xp-challenges-poster.jpg',
-      companionImage: 'assets/homework/alice-xp-challenges-poster.jpg',
-      submittedCount: 0,
-      archived: false,
-      submissions: {}
-    },
-
-    // Tier 2: Level 2 — Go Deeper!
-    {
-      id: 'hw-alice-vocab25',
-      code: 'HW-ALICE-201',
-      title: 'Alice in Wonderland: Learn 25 Words (10 Used in Sentences)',
-      description: 'Master 25 story vocabulary words and compose original sentences for at least 10 of them.',
-      subject: 'Vocabulary',
-      skill: 'Vocabulary Mastery',
-      category: 'Vocabulary',
-      cefrLevel: 'A1+',
-      classId: 'all',
-      className: 'All Classes',
-      studentIds: 'all',
-      dueDate: 'Ongoing',
-      estimatedTime: '30 minutes',
-      xpReward: 40,
-      tier: 'Tier 2',
-      level: 2,
-      optionalChallenge: true,
-      optionalChallengeXp: 10,
-      optionalChallengeDesc: 'Group your 25 words into categories: nouns, action verbs, and adjectives!',
-      resources: [
-        { id: 'res-alice-story-201', type: 'game', title: "Alice's Reading Quest", url: 'alice-quest' }
-      ],
-      instructions: [
-        '1. Compile 25 vocabulary words from the book',
-        '2. Check definitions and parts of speech',
-        '3. Write 10 original compound or complex sentences using 10 selected words'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/alice-xp-challenges-poster.jpg',
-      companionImage: 'assets/homework/alice-xp-challenges-poster.jpg',
-      submittedCount: 0,
-      archived: false,
-      submissions: {}
-    },
-    {
-      id: 'hw-alice-speech2m',
-      code: 'HW-ALICE-202',
-      title: 'Alice in Wonderland: 2-Minute Character Talk (Actions & Role)',
-      description: 'Deliver a structured 2-minute oral talk detailing a character\'s personality, choices, and role in Wonderland.',
-      subject: 'Speaking',
-      skill: 'Oral Presentation',
-      category: 'Speaking',
-      cefrLevel: 'A2',
-      classId: 'all',
-      className: 'All Classes',
-      studentIds: 'all',
-      dueDate: 'Ongoing',
-      estimatedTime: '25 minutes',
-      xpReward: 50,
-      tier: 'Tier 2',
-      level: 2,
-      optionalChallenge: true,
-      optionalChallengeXp: 10,
-      optionalChallengeDesc: 'Wear a costume piece or prop matching your character during your presentation!',
-      resources: [
-        { id: 'res-alice-story-202', type: 'game', title: "Alice's Reading Quest", url: 'alice-quest' }
-      ],
-      instructions: [
-        '1. Choose a character and brainstorm their actions, emotions, and motivation',
-        '2. Structure your talk: Introduction (30s), Key Actions (60s), Reflection (30s)',
-        '3. Present live in class or record and submit an audio/video clip'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/alice-xp-challenges-poster.jpg',
-      companionImage: 'assets/homework/alice-xp-challenges-poster.jpg',
-      submittedCount: 0,
-      archived: false,
-      submissions: {}
-    },
-    {
-      id: 'hw-alice-retell',
-      code: 'HW-ALICE-203',
-      title: 'Alice in Wonderland: Retell One Key Scene (Without Reading)',
-      description: 'Retell a key dramatic scene from memory without reading from notes, using expressive voice and time transitions.',
-      subject: 'Speaking',
-      skill: 'Story Retelling',
-      category: 'Speaking',
-      cefrLevel: 'A2',
-      classId: 'all',
-      className: 'All Classes',
-      studentIds: 'all',
-      dueDate: 'Ongoing',
-      estimatedTime: '25 minutes',
-      xpReward: 50,
-      tier: 'Tier 2',
-      level: 2,
-      optionalChallenge: true,
-      optionalChallengeXp: 10,
-      optionalChallengeDesc: 'Include 4 sound effects or vocal character changes while retelling!',
-      resources: [
-        { id: 'res-alice-story-203', type: 'game', title: "Alice's Reading Quest", url: 'alice-quest' }
-      ],
-      instructions: [
-        '1. Pick one memorable scene (e.g. Falling Down the Well, The Mad Tea-Party, Queen\'s Croquet)',
-        '2. Rehearse the events using First, Next, Then, Suddenly, and Finally',
-        '3. Retell fluently without reading from a paper'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/alice-xp-challenges-poster.jpg',
-      companionImage: 'assets/homework/alice-xp-challenges-poster.jpg',
-      submittedCount: 0,
-      archived: false,
-      submissions: {}
-    },
-    {
-      id: 'hw-alice-new-ending',
-      code: 'HW-ALICE-204',
-      title: 'Alice in Wonderland: Write an Alternate Ending (100–150 Words)',
-      description: 'Invent and write a creative alternate resolution for Alice\'s adventure in Wonderland.',
-      subject: 'Writing',
-      skill: 'Creative Writing',
-      category: 'Writing',
-      cefrLevel: 'A2',
-      classId: 'all',
-      className: 'All Classes',
-      studentIds: 'all',
-      dueDate: 'Ongoing',
-      estimatedTime: '30 minutes',
-      xpReward: 50,
-      tier: 'Tier 2',
-      level: 2,
-      optionalChallenge: true,
-      optionalChallengeXp: 10,
-      optionalChallengeDesc: 'Include a surprise twist involving the Cheshire Cat\'s grin!',
-      resources: [
-        { id: 'res-alice-story-204', type: 'game', title: "Alice's Reading Quest", url: 'alice-quest' }
-      ],
-      instructions: [
-        '1. Imagine: What if Alice did not wake up by the river bank yet?',
-        '2. Draft a 100–150 word new ending with descriptive adjectives and past tense verbs',
-        '3. Proofread for punctuation and spelling before submitting'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/alice-xp-challenges-poster.jpg',
-      companionImage: 'assets/homework/alice-xp-challenges-poster.jpg',
-      submittedCount: 0,
-      archived: false,
-      submissions: {}
-    },
-
-    // Tier 3: Level 3 — Big Challenge!
-    {
-      id: 'hw-alice-char-compare',
-      code: 'HW-ALICE-301',
-      title: 'Alice in Wonderland: Compare Two Characters in Detail',
-      description: 'Write an analytical comparison between two contrasting characters in Wonderland.',
-      subject: 'Critical Thinking',
-      skill: 'Comparative Analysis',
-      category: 'Critical Thinking',
-      cefrLevel: 'A2+',
-      classId: 'all',
-      className: 'All Classes',
-      studentIds: 'all',
-      dueDate: 'Ongoing',
-      estimatedTime: '35 minutes',
-      xpReward: 80,
-      tier: 'Tier 3',
-      level: 3,
-      optionalChallenge: true,
-      optionalChallengeXp: 15,
-      optionalChallengeDesc: 'Create a Venn diagram illustrating their shared traits and differences!',
-      resources: [
-        { id: 'res-alice-story-301', type: 'game', title: "Alice's Reading Quest", url: 'alice-quest' }
-      ],
-      instructions: [
-        '1. Choose two contrasting characters (e.g. Alice vs. Queen of Hearts, or Mad Hatter vs. White Rabbit)',
-        '2. Compare their personalities, behavior, and how they react to rules',
-        '3. Write 2 structured paragraphs using connectors of contrast (however, whereas, on the other hand)'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/alice-xp-challenges-poster.jpg',
-      companionImage: 'assets/homework/alice-xp-challenges-poster.jpg',
-      submittedCount: 0,
-      archived: false,
-      submissions: {}
-    },
-    {
-      id: 'hw-alice-journey',
-      code: 'HW-ALICE-302',
-      title: 'Alice in Wonderland: Explain Alice’s Journey & Character Arc',
-      description: 'Explain how Alice transforms from a confused outsider into a courageous, independent thinker.',
-      subject: 'Critical Thinking',
-      skill: 'Character Development',
-      category: 'Critical Thinking',
-      cefrLevel: 'A2+',
-      classId: 'all',
-      className: 'All Classes',
-      studentIds: 'all',
-      dueDate: 'Ongoing',
-      estimatedTime: '40 minutes',
-      xpReward: 80,
-      tier: 'Tier 3',
-      level: 3,
-      optionalChallenge: true,
-      optionalChallengeXp: 15,
-      optionalChallengeDesc: 'Highlight the exact moment in the trial where Alice stands up for herself!',
-      resources: [
-        { id: 'res-alice-story-302', type: 'game', title: "Alice's Reading Quest", url: 'alice-quest' }
-      ],
-      instructions: [
-        '1. Analyze Alice at the beginning: bored, impulsive, confused by Wonderland rules',
-        '2. Identify turning points: standing her ground at the tea party and confronting the Queen',
-        '3. Conclude with a reflection on how challenges help learners grow in real life'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/alice-xp-challenges-poster.jpg',
-      companionImage: 'assets/homework/alice-xp-challenges-poster.jpg',
-      submittedCount: 0,
-      archived: false,
-      submissions: {}
-    },
-    {
-      id: 'hw-alice-act-out',
-      code: 'HW-ALICE-303',
-      title: 'Alice in Wonderland: Act Out a Scene (Partner/Group Video)',
-      description: 'Collaborate with a partner or group to rehearse, record, and submit a dramatic scene reenactment.',
-      subject: 'Speaking/Drama',
-      skill: 'Dramatic Performance',
-      category: 'Speaking/Drama',
-      cefrLevel: 'A2+',
-      classId: 'all',
-      className: 'All Classes',
-      studentIds: 'all',
-      dueDate: 'Ongoing',
-      estimatedTime: '45 minutes',
-      xpReward: 100,
-      tier: 'Tier 3',
-      level: 3,
-      optionalChallenge: true,
-      optionalChallengeXp: 20,
-      optionalChallengeDesc: 'Design hand-drawn props and include background music in your video!',
-      resources: [
-        { id: 'res-alice-story-303', type: 'game', title: "Alice's Reading Quest", url: 'alice-quest' }
-      ],
-      instructions: [
-        '1. Select a dramatic scene with dialogue (e.g. Advice from a Caterpillar, The Tea Party, The Trial)',
-        '2. Assign roles and memorize your speaking lines',
-        '3. Rehearse with gestures and facial expressions, then record or present live'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/alice-xp-challenges-poster.jpg',
-      companionImage: 'assets/homework/alice-xp-challenges-poster.jpg',
-      submittedCount: 0,
-      archived: false,
-      submissions: {}
-    },
-    {
-      id: 'hw-alice-full-summary',
-      code: 'HW-ALICE-304',
-      title: 'Alice in Wonderland: Full Story Spoken Summary (5–7 Minutes)',
-      description: 'Deliver an extensive 5–7 minute comprehensive spoken summary of the entire Alice in Wonderland adventure.',
-      subject: 'Speaking/Mastery',
-      skill: 'Advanced Spoken Fluency',
-      category: 'Speaking/Mastery',
-      cefrLevel: 'B1',
-      classId: 'all',
-      className: 'All Classes',
-      studentIds: 'all',
-      dueDate: 'Ongoing',
-      estimatedTime: '50 minutes',
-      xpReward: 200,
-      tier: 'Tier 3',
-      level: 3,
-      optionalChallenge: true,
-      optionalChallengeXp: 25,
-      optionalChallengeDesc: 'Use a storyboard timeline with chapter illustrations during your oral delivery!',
-      resources: [
-        { id: 'res-alice-story-304', type: 'game', title: "Alice's Reading Quest", url: 'alice-quest' }
-      ],
-      instructions: [
-        '1. Prepare an outline covering Exposition, Rising Action, Climax, and Resolution',
-        '2. Use advanced sequence transitions and academic vocabulary',
-        '3. Deliver smoothly for 5 to 7 minutes with minimal pause and strong vocal clarity'
-      ],
-      status: 'ACTIVE',
-      published: true,
-      thumbnail: 'assets/homework/alice-xp-challenges-poster.jpg',
-      companionImage: 'assets/homework/alice-xp-challenges-poster.jpg',
-      submittedCount: 0,
-      archived: false,
-      submissions: {}
-    },
     {
       id: 'hw-alice-tea-party-w1',
       syncSubmissions: true,
@@ -3657,7 +2968,14 @@ function mergeDuplicateStudents(a, b) {
   ];
   // Old sample homework and assignments the teacher removed on 14 Oct 2026 (backup: _tmp/backups/old-homework-assignments-2026-10-14.json).
   // They are left out of the built-in list and removed from saved data when the platform loads, so they do not come back.
-  const RETIRED_WORK_IDS = ['hw-animals', 'hw-phonics', 'hw-self', 'hw-city', 'hw-reading', 'hw-space-cadet', 'asg-3a-1', 'asg-3b-1', 'asg-4a-1', 'asg-4b-1'];
+  const RETIRED_WORK_IDS = [
+    'hw-animals', 'hw-phonics', 'hw-self', 'hw-city', 'hw-reading', 'hw-space-cadet',
+    'asg-3a-1', 'asg-3b-1', 'asg-4a-1', 'asg-4b-1',
+    'hw-alice-checkin', 'hw-alice-vocab10', 'hw-alice-fav-char', 'hw-alice-draw',
+    'hw-alice-comp5', 'hw-alice-vocab25', 'hw-alice-speech2m', 'hw-alice-retell',
+    'hw-alice-new-ending', 'hw-alice-char-compare', 'hw-alice-journey',
+    'hw-alice-act-out', 'hw-alice-full-summary'
+  ];
   for (let i = DEFAULT_HOMEWORK_QUESTS.length - 1; i >= 0; i--) if (RETIRED_WORK_IDS.indexOf(DEFAULT_HOMEWORK_QUESTS[i].id) !== -1) DEFAULT_HOMEWORK_QUESTS.splice(i, 1);
 
   const DEFAULT_MONSTER_ITEMS = [
@@ -7373,7 +6691,7 @@ function mergeDuplicateStudents(a, b) {
           teacher: 'Mr. Maysam',
           primaryBookId: 'book-global-readings-3',
           academicYear: '2026–2027',
-          cefrTarget: 'A2',
+          cefrTarget: 'A1',
           room: 'Room 4A',
           schedule: 'Tue, Thu · 09:00 – 09:40',
           description: 'Grade 4 cohort exploring Global Readings 3 Unit 1.',
@@ -7386,7 +6704,7 @@ function mergeDuplicateStudents(a, b) {
           teacher: 'Mr. Maysam',
           primaryBookId: 'book-global-readings-3',
           academicYear: '2026–2027',
-          cefrTarget: 'A2',
+          cefrTarget: 'A1',
           room: 'Room 4B',
           schedule: 'Tue, Thu · 10:00 – 10:40',
           description: 'Grade 4 cohort exploring Global Readings 3 Unit 1.',
@@ -10436,7 +9754,19 @@ function mergeDuplicateStudents(a, b) {
       }
       this.syncAllStudentLevels();
       this.listeners = [];
-      try { this.saveState(); } catch (e) {}
+      this._saveTimer = null;
+      this._saveDirty = false;
+      try { this.saveState(true); } catch (e) {}
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        const flush = () => this.flushSaveState();
+        window.addEventListener('pagehide', flush);
+        window.addEventListener('beforeunload', flush);
+        if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') flush();
+          });
+        }
+      }
       this._pushRestoredRosterToCloud();
     }
 
@@ -11255,15 +10585,40 @@ function mergeDuplicateStudents(a, b) {
       } catch (e) { /* never block a save */ }
     }
 
-    saveState() {
+    saveState(immediate = false) {
       if (typeof localStorage === 'undefined') {
         this.notify();
         return;
       }
+      this._saveDirty = true;
+      if (immediate === true || typeof setTimeout === 'undefined') {
+        this.flushSaveState();
+      } else {
+        if (this._saveTimer) clearTimeout(this._saveTimer);
+        this._saveTimer = setTimeout(() => {
+          this._saveTimer = null;
+          this._performSaveState();
+        }, 250);
+      }
+      this.notify();
+    }
 
+    flushSaveState() {
+      if (this._saveTimer) {
+        clearTimeout(this._saveTimer);
+        this._saveTimer = null;
+      }
+      if (this._saveDirty) {
+        this._performSaveState();
+      }
+    }
+
+    _performSaveState() {
+      if (typeof localStorage === 'undefined') return;
+      this._saveDirty = false;
       this._slimGeneratedAvatars();
       try {
-        // Speed: the same unchanged data is often saved several times while the page starts; skip identical writes.
+        // Speed: skip identical writes; persist only canonical STORAGE_KEY + adventure_students.
         const fullJson = JSON.stringify(this.state);
         if (localStorage.getItem(STORAGE_KEY) !== fullJson) localStorage.setItem(STORAGE_KEY, fullJson);
         if (this.state && Array.isArray(this.state.students)) {
@@ -11286,14 +10641,9 @@ function mergeDuplicateStudents(a, b) {
         if (isQuota) {
           console.warn('MasterSchoolStore: QuotaExceededError encountered. Applying defensive quota protection...');
           try {
-            // 1. Purge stale historical keys from localStorage
             this._purgeStaleStorageKeys();
-
-            // 2. Sanitize and strip heavy ephemeral state properties
             const sanitizedState = this._sanitizeStateForStorage(this.state);
             this.state = sanitizedState;
-
-            // 3. Re-attempt setItem call with sanitized state
             localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitizedState));
             if (Array.isArray(sanitizedState.students)) {
               try {
@@ -11308,7 +10658,6 @@ function mergeDuplicateStudents(a, b) {
           console.warn('MasterSchoolStore: Failed to save state to localStorage', e);
         }
       }
-      this.notify();
     }
 
     getStorageKey() {
@@ -11700,24 +11049,6 @@ function mergeDuplicateStudents(a, b) {
       if (s) {
         s.level = newLevel;
         evaluateMonsterStage(s);
-        try {
-          if (typeof localStorage !== 'undefined' && this.state.students) {
-            localStorage.setItem('adventure_students', JSON.stringify(this.state.students));
-            ['students', 'aa_roster_grade_4b', 'aa_roster_grade_4a', 'eaa_cadet_roster_v2'].forEach(k => {
-              const raw = localStorage.getItem(k);
-              if (raw) {
-                const arr = JSON.parse(raw);
-                if (Array.isArray(arr)) {
-                  const idx = arr.findIndex(x => String(x.id) === String(s.id) || String(x.studentIdNumber) === String(s.studentIdNumber));
-                  if (idx !== -1) {
-                    arr[idx] = Object.assign({}, arr[idx], s);
-                    localStorage.setItem(k, JSON.stringify(arr));
-                  }
-                }
-              }
-            });
-          }
-        } catch (e) {}
       }
       if (typeof window !== 'undefined' && window.AdventureAcademy) {
         window.AdventureAcademy.students = this.state.students;
@@ -11904,25 +11235,6 @@ function mergeDuplicateStudents(a, b) {
       this.recordManualXPEdit(s.id, oldXP, parsedXP, reason);
 
       this.saveState();
-
-      if (typeof localStorage !== 'undefined') {
-        localStorage.setItem('adventure_students', JSON.stringify(this.state.students));
-        ['students', 'aa_roster_grade_4b', 'aa_roster_grade_4a', 'eaa_cadet_roster_v2'].forEach(k => {
-          try {
-            const raw = localStorage.getItem(k);
-            if (raw) {
-              const arr = JSON.parse(raw);
-              if (Array.isArray(arr)) {
-                const idx = arr.findIndex(x => String(x.id) === String(s.id) || String(x.studentIdNumber) === String(s.studentIdNumber));
-                if (idx !== -1) {
-                  arr[idx] = Object.assign({}, arr[idx], s);
-                  localStorage.setItem(k, JSON.stringify(arr));
-                }
-              }
-            }
-          } catch (e) {}
-        });
-      }
 
       if (typeof window !== 'undefined' && window.AdventureAcademy) {
         window.AdventureAcademy.students = this.state.students;
@@ -12359,12 +11671,6 @@ function mergeDuplicateStudents(a, b) {
       if (id === 'gr3-book') id = 'book-global-readings-3';
       return (this.state.curriculum && this.state.curriculum.books) ?
         this.state.curriculum.books.find(b => b.id === id) : null;
-    }
-
-    getUnit(id) {
-      if (!id) return null;
-      return (this.state.curriculum && this.state.curriculum.units) ?
-        this.state.curriculum.units.find(u => u.id === id) : null;
     }
 
     addClass(data) {
@@ -13242,18 +12548,6 @@ function mergeDuplicateStudents(a, b) {
     }
 
     // Homework CRUD
-    getHomework(classId = null, includeArchived = false) {
-      return this.state.homework.filter(h => {
-        const matchClass = !classId || h.classId === classId;
-        const matchArchived = includeArchived || !h.archived;
-        return matchClass && matchArchived;
-      });
-    }
-
-    getHomeworkItem(id) {
-      return this.state.homework.find(h => h.id === id);
-    }
-
     getHomework(classId = null, filterStatus = null) {
       if (!this.state.homework) this.state.homework = JSON.parse(JSON.stringify(DEFAULT_HOMEWORK_QUESTS));
       if (this.state.homework.some(h => h && RETIRED_WORK_IDS.indexOf(h.id) !== -1)) {
@@ -14121,9 +13415,9 @@ function mergeDuplicateStudents(a, b) {
       if (currentDisplayedLevel >= 3) {
         eggCrackPct = 100;
       } else if (currentDisplayedLevel === 2) {
-        eggCrackPct = Math.min(100, Math.max(30, Math.round(((totalXP - 30) / (200 - 30)) * 100)));
+        eggCrackPct = Math.min(100, Math.max(30, Math.round(((totalXP - XPL[1]) / Math.max(1, XPL[2] - XPL[1])) * 100)));
       } else {
-        eggCrackPct = Math.min(95, Math.round((totalXP / 30) * 100));
+        eggCrackPct = Math.min(95, Math.round((totalXP / Math.max(1, XPL[1])) * 100));
       }
 
       const currentLevelObj = {
@@ -15422,26 +14716,6 @@ function mergeDuplicateStudents(a, b) {
       return this.state.students.filter(s => !s.archived && !s.classId);
     }
 
-    updateStudentAvatar(studentId, avatarObj) {
-      const s = this.getStudent(studentId);
-      if (s) {
-        s.avatar = Object.assign({}, s.avatar || {}, avatarObj);
-        this.saveState();
-        this.notify('students', s);
-
-        if (typeof window !== 'undefined' && window.AdventureSupabase && window.AdventureSupabase.isConfigured) {
-          window.AdventureSupabase.saveStudent(s).catch(err => {
-            console.error('[SchoolStore] Supabase saveStudent (avatar) error:', err);
-          });
-        } else if (typeof window !== 'undefined' && window.SchoolCloudSync) {
-          window.SchoolCloudSync.saveStudent(s).catch(() => {});
-        }
-
-        return true;
-      }
-      return false;
-    }
-
     // =========================================================================
     // ENHANCED ENTITY EDITS (Assessments, Portfolios, Books, Objectives, Groups)
     // =========================================================================
@@ -15452,17 +14726,6 @@ function mergeDuplicateStudents(a, b) {
         this.saveState();
         this.notify('assessments', ass);
         return ass;
-      }
-      return null;
-    }
-
-    updateXPTransaction(id, updates) {
-      const tx = this.state.xpTransactions.find(t => t.id === id);
-      if (tx) {
-        Object.assign(tx, updates);
-        this.saveState();
-        this.notify('xp', tx);
-        return tx;
       }
       return null;
     }
@@ -15709,23 +14972,36 @@ function mergeDuplicateStudents(a, b) {
       const reward = this.getReward(rewardId);
       if (!reward) return { success: false, error: 'Reward not found' };
 
-      const currentXP = this.getStudentTotalXP(studentId);
-      if (currentXP < reward.cost) {
-        return { success: false, error: `Insufficient XP: Needs ${reward.cost} XP, but has ${currentXP} XP` };
+      // Coins in ClassroomStore are the sole spend currency; XP is never deducted for rewards.
+      const cs = (typeof window !== 'undefined') ? window.ClassroomStore : null;
+      if (!cs || typeof cs.balance !== 'function' || typeof cs.grant !== 'function') {
+        return { success: false, error: 'Classroom Store coins unavailable — XP cannot be deducted for rewards.' };
+      }
+
+      const cost = Math.max(0, parseInt(reward.cost, 10) || 0);
+      const coinBalance = cs.balance(studentId);
+      if (coinBalance < cost) {
+        return { success: false, error: `Insufficient Coins: Needs ${cost} coins, but has ${coinBalance} coins (XP is never deducted).` };
+      }
+
+      const spendRes = cost > 0 ? cs.grant(studentId, -cost, 'Redeemed: ' + reward.title) : { success: true, balance: coinBalance };
+      if (spendRes && spendRes.success === false) {
+        return { success: false, error: spendRes.error || 'Could not spend coins for reward.' };
       }
 
       const tx = {
-        id: 'xp-redeem-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
+        id: 'reward-redeem-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
         studentId,
-        amount: -reward.cost,
-        reason: 'Redeemed: ' + reward.title,
+        amount: 0,
+        coinCost: cost,
+        reason: `Redeemed (${cost} coins): ${reward.title}`,
         category: 'redeemed',
         skillId: reward.id,
         icon: reward.icon || '🎁',
         date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
         timestamp: new Date().toISOString(),
         createdBy: teacherName,
-        source: 'Teacher',
+        source: 'ClassroomStore',
         status: 'active'
       };
 
@@ -15733,7 +15009,15 @@ function mergeDuplicateStudents(a, b) {
       this.state.xpTransactions.push(tx);
       this.saveState();
       this.notify('xp', this.state.xpTransactions);
-      return { success: true, transaction: tx, student, reward, newTotalXP: this.getStudentTotalXP(studentId) };
+      return {
+        success: true,
+        transaction: tx,
+        student,
+        reward,
+        coinCost: cost,
+        newCoinBalance: cs.balance(studentId),
+        newTotalXP: this.getStudentTotalXP(studentId)
+      };
     }
 
     // =========================================================================
@@ -16362,24 +15646,24 @@ function mergeDuplicateStudents(a, b) {
 
       const gameMapping = {
         "listening": [
-          { resourceId: "firefighter", title: "Fire Station Adventure (Listening Station)", type: "game", reason: "Listening for emergency orders and instructions" },
-          { resourceId: "monster-day", title: "Monster Day (Audio Listening)", type: "game", reason: "Listen and build body features" }
+          { resourceId: "foley-studio", title: "Foley Sound Engineer Studio (Unit 5)", type: "game", reason: "Listening & sound-detective comprehension" },
+          { resourceId: "season2-lesson1-rescue", title: "Season 2 Lesson 1: Lantern Rescue 3D", type: "game", reason: "Guided listening & audio story prompts" }
         ],
         "speaking": [
-          { resourceId: "restaurant", title: "At the Restaurant (Guided Roleplay)", type: "game", reason: "Speaking practice with polite ordering frames" },
-          { resourceId: "monster-day", title: "Build Your Own Monster", type: "game", reason: "Speaking sentences describing body parts" }
+          { resourceId: "season2-lantern-show", title: "The Lantern Show: Weekly TV Studio", type: "game", reason: "Full-sentence speaking practice on stage" },
+          { resourceId: "season2-makeup3-stories", title: "Season 2 Make-Up 3: 3-Point Q&A & Story 3D", type: "game", reason: "3-point full-sentence speaking & retelling" }
         ],
         "grammar": [
-          { resourceId: "neighbourhood", title: "My Neighbourhood (Prepositions & Present Simple)", type: "game", reason: "Sentence structures and prepositions" },
-          { resourceId: "advice", title: "The Crazy Advice Academy", type: "game", reason: "Modal verbs and sentence construction" }
+          { resourceId: "season2-makeup2-sentences", title: "Season 2 Make-Up 2: 4-Chunk Sentence Builders 3D", type: "game", reason: "Sentence word order & grammar patterns" },
+          { resourceId: "season2-lesson2-adventure", title: "Season 2 Lesson 2: Unit 5 Adventure 3D", type: "game", reason: "Unit 5 grammar & question-word fluency" }
         ],
         "reading": [
-          { resourceId: "city-mouse", title: "City Mouse & Country Mouse", type: "game", reason: "Passage reading comprehension and story sequence" },
-          { resourceId: "wizard-of-oz", title: "The Wizard of Oz Story Quest", type: "game", reason: "Reading narrative clues" }
+          { resourceId: "magic-book", title: "The Magic Book: Unit 5 Interactive Storybook", type: "game", reason: "Interactive storybook reading & comprehension" },
+          { resourceId: "season2-storybook-theater", title: "The Golden Time Capsule: Living Storybook Theater", type: "game", reason: "Guided narrative reading & story sequence" }
         ],
         "vocabulary": [
-          { resourceId: "monster-day", title: "Monster Vocabulary Explorer", type: "game", reason: "Body parts, colors, and everyday nouns" },
-          { resourceId: "restaurant", title: "Food & Drink Vocabulary", type: "game", reason: "Food items, prices, and meals" }
+          { resourceId: "season2-makeup1-words", title: "Season 2 Make-Up 1: Picture & Spelling Rescue 3D", type: "game", reason: "Core Unit 5 picture vocabulary & spelling" },
+          { resourceId: "season2-lantern-floor", title: "Lantern Floor: Season 2 Class Duel", type: "game", reason: "Fast vocabulary recall & category drills" }
         ]
       };
 

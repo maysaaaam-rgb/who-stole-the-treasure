@@ -35,17 +35,16 @@
     mysteryOpenedThisWeek: false,
     chDone: { 1: CH1_FORCE_DONE, 2: false },
     hwAwarded: {},
+    hwCompleted: {},
+    spellingSolved: 0,
+    sessionPoints: 0,
+    bestStreak: 0,
     homework: [
       { id: 'hw-1', title: 'Light 5 Lanterns on Lantern Island', due: 'This Week', done: false },
       { id: 'hw-2', title: 'Meet Captain Billy & Silver on the Loop', due: 'This Week', done: false },
       { id: 'hw-3', title: 'Spell 3 Unit 5 Words with Letter Tiles', due: 'Friday', done: false }
     ],
-    wallPosts: [
-      { id: 'wp-1', author: 'Pupil 104', team: 'pink',   text: 'Today I lit a knight lantern!',  reactions: { star: 4, clap: 3, heart: 5 } },
-      { id: 'wp-2', author: 'Pupil 218', team: 'blue',   text: 'I like the studio sound words!', reactions: { star: 3, clap: 2, heart: 4 } },
-      { id: 'wp-3', author: 'Pupil 305', team: 'yellow', text: 'I can spell pharaoh and earth!', reactions: { star: 5, clap: 4, heart: 3 } },
-      { id: 'wp-4', author: 'Pupil 412', team: 'green',  text: 'My favourite word is eagle!',    reactions: { star: 2, clap: 5, heart: 4 } }
-    ]
+    wallPosts: []
   };
 
   /* Hydrate persisted state from localStorage */
@@ -59,6 +58,8 @@
         if (typeof raw.mysteryOpenedThisWeek === 'boolean') state.mysteryOpenedThisWeek = raw.mysteryOpenedThisWeek;
         if (raw.chDone && typeof raw.chDone === 'object') Object.assign(state.chDone, raw.chDone);
         if (raw.hwAwarded && typeof raw.hwAwarded === 'object') state.hwAwarded = raw.hwAwarded;
+        if (raw.hwCompleted && typeof raw.hwCompleted === 'object') state.hwCompleted = raw.hwCompleted;
+        if (typeof raw.spellingSolved === 'number') state.spellingSolved = raw.spellingSolved;
         if (Array.isArray(raw.doneHw)) {
           state.homework.forEach(function (h) { if (raw.doneHw.indexOf(h.id) >= 0) h.done = true; });
         }
@@ -76,6 +77,8 @@
         mysteryOpenedThisWeek: state.mysteryOpenedThisWeek,
         chDone: state.chDone,
         hwAwarded: state.hwAwarded,
+        hwCompleted: state.hwCompleted,
+        spellingSolved: state.spellingSolved,
         doneHw: state.homework.filter(function (h) { return h.done; }).map(function (h) { return h.id; })
       }));
     } catch (e) {}
@@ -92,43 +95,106 @@
     { id: 'prize-pencil',  name: 'Adventure Pencil',    cat: 'realprize', price: 110, icon: '✏️', img: '../assets/store/items/cs-star-badge.webp',     slot: 'prize', realPrize: true, note: 'Your teacher will give this!' }
   ];
 
-  var SCOREBOARD_DATA = {
-    season: {
-      name: 'Season 2 · Lantern Cup',
-      weekNum: 4,
-      totalWeeks: 8,
-      weeklyGoal: 120,
-      weeklyEarned: 86,
-      sessionPoints: 0,
-      bestStreak: 0
-    },
-    teams: [
-      { name: 'Pink Squad · Emberwing',    shortName: 'Pink',   team: 'pink',   icon: '🔥', points: 86 },
-      { name: 'Yellow Squad · Sparktail',  shortName: 'Yellow', team: 'yellow', icon: '⚡', points: 82 },
-      { name: 'Blue Squad · Aquafind',     shortName: 'Blue',   team: 'blue',   icon: '💧', points: 78 },
-      { name: 'Green Squad · Florasprout', shortName: 'Green',  team: 'green',  icon: '🌿', points: 75 }
-    ],
-    classes: GRADE === 3
-      ? [{ name: 'Class 3A', points: 168 }, { name: 'Class 3B', points: 162 }]
-      : [{ name: 'Class 4A', points: 174 }, { name: 'Class 4B', points: 169 }],
-    topPupils: [
-      { name: 'Pupil 104', team: 'pink',   avatar: '🧑‍🚀', points: 15 },
-      { name: 'Pupil 218', team: 'blue',   avatar: '🧭',   points: 14 },
-      { name: 'Pupil 305', team: 'yellow', avatar: '🏮',   points: 13 },
-      { name: 'Pupil 412', team: 'green',  avatar: '🌟',   points: 12 },
-      { name: 'Pupil 127', team: 'pink',   avatar: '🗺️',   points: 11 }
-    ],
-    mostImproved: [
-      { name: 'Pupil 305', team: 'yellow', gain: '+9 this week' },
-      { name: 'Pupil 412', team: 'green',  gain: '+8 this week' },
-      { name: 'Pupil 104', team: 'pink',   gain: '+7 this week' }
-    ],
-    myPlace: { name: 'You', place: 3, points: 13 }
-  };
+  var SQUAD_META = [
+    { name: 'Pink Squad · Emberwing',    shortName: 'Pink',   team: 'pink',   icon: '🔥' },
+    { name: 'Blue Squad · Aquafind',     shortName: 'Blue',   team: 'blue',   icon: '💧' },
+    { name: 'Yellow Squad · Sparktail',  shortName: 'Yellow', team: 'yellow', icon: '⚡' },
+    { name: 'Green Squad · Florasprout', shortName: 'Green',  team: 'green',  icon: '🌿' }
+  ];
+
+  function buildLiveScoreboard() {
+    var st = hostStore(), w = hostWin();
+    if (!st || typeof st.getActiveClass !== 'function') return null;
+    try {
+      var cls = st.getActiveClass();
+      if (!cls) return null;
+      var kids = (st.getStudentsByClass ? st.getStudentsByClass(cls.id) : []).filter(function (s) { return s && !s.archived; });
+      var groups = (st.getGroups ? st.getGroups(cls.id) : []) || [];
+      var teamKeyMap = { pink: 0, blue: 1, yellow: 2, green: 3 };
+      var teamTotals = [0, 0, 0, 0];
+      var studentTeam = {};
+      groups.forEach(function (grp, gi) {
+        var tk = String(grp && (grp.color || grp.id || grp.name || '')).toLowerCase();
+        var tIdx = teamKeyMap[tk] != null ? teamKeyMap[tk] : (gi % 4);
+        if (st.getGroupTotalXP) {
+          teamTotals[tIdx] += Number(st.getGroupTotalXP(grp.id)) || 0;
+        }
+        (grp.studentIds || []).forEach(function (sid) { studentTeam[sid] = ['pink', 'blue', 'yellow', 'green'][tIdx]; });
+      });
+      var scored = kids.map(function (s, idx) {
+        var m = st.calculateMonsterState ? st.calculateMonsterState(s.id) : {};
+        var pts = (w.EAASeason && w.EAASeason.boardXP) ? w.EAASeason.boardXP(s, m) : (Number(m.totalXP != null ? m.totalXP : s.xp) || 0);
+        var tm = studentTeam[s.id] || ['pink', 'blue', 'yellow', 'green'][idx % 4];
+        if (!groups.length && teamKeyMap[tm] != null) teamTotals[teamKeyMap[tm]] += pts;
+        return { id: s.id, name: firstNameOnly(s, w), team: tm, avatar: '🏮', points: pts };
+      }).sort(function (a, b) { return b.points - a.points; });
+
+      var teams = SQUAD_META.map(function (meta, idx) {
+        return Object.assign({}, meta, { points: teamTotals[idx] || 0 });
+      });
+      var allClasses = (st.getClasses ? st.getClasses() : []).filter(function (c) { return c && !c.archived; });
+      var classes = allClasses.map(function (c) {
+        var cKids = (st.getStudentsByClass ? st.getStudentsByClass(c.id) : []).filter(function (s) { return s && !s.archived; });
+        var cSum = cKids.reduce(function (acc, s) {
+          var m = st.calculateMonsterState ? st.calculateMonsterState(s.id) : {};
+          return acc + ((w.EAASeason && w.EAASeason.boardXP) ? w.EAASeason.boardXP(s, m) : (Number(m.totalXP != null ? m.totalXP : s.xp) || 0));
+        }, 0);
+        return { name: c.name || c.id, points: cSum };
+      });
+      var meIdx = STUDENT_ID ? scored.findIndex(function (x) { return x.id === STUDENT_ID; }) : -1;
+      var myEntry = meIdx >= 0 ? scored[meIdx] : null;
+      var weeklyTotal = teamTotals.reduce(function (a, b) { return a + b; }, 0);
+      return {
+        practiceMode: false,
+        classId: cls.id,
+        season: {
+          name: 'Season 2 · Lantern Cup',
+          weekNum: 4,
+          totalWeeks: 8,
+          weeklyGoal: Math.max(120, weeklyTotal + 40),
+          weeklyEarned: weeklyTotal,
+          sessionPoints: state.sessionPoints,
+          bestStreak: state.bestStreak
+        },
+        teams: teams,
+        classes: classes,
+        topPupils: scored.slice(0, 5),
+        mostImproved: [],
+        myPlace: { name: 'You', place: meIdx >= 0 ? (meIdx + 1) : 1, points: myEntry ? myEntry.points : state.sessionPoints }
+      };
+    } catch (e) { return null; }
+  }
+
+  function getScoreboard(classId) {
+    var live = buildLiveScoreboard();
+    if (live) return live;
+    var emptyTeams = SQUAD_META.map(function (meta) {
+      return Object.assign({}, meta, { points: meta.team === String(Q.get('team') || 'yellow').toLowerCase() ? state.sessionPoints : 0 });
+    });
+    return {
+      practiceMode: true,
+      classId: classId || ('grade-' + GRADE),
+      season: {
+        name: 'Practice Mode',
+        weekNum: 1,
+        totalWeeks: 1,
+        weeklyGoal: 120,
+        weeklyEarned: state.sessionPoints,
+        sessionPoints: state.sessionPoints,
+        bestStreak: state.bestStreak
+      },
+      teams: emptyTeams,
+      classes: [],
+      topPupils: [],
+      mostImproved: [],
+      myPlace: { name: 'You', place: 1, points: state.sessionPoints }
+    };
+  }
 
   function getSeason2Status(myTeam) {
     var teamKey = String(myTeam || Q.get('team') || 'yellow').toLowerCase();
-    var sorted = SCOREBOARD_DATA.teams.slice().sort(function (a, b) { return b.points - a.points; });
+    var sb = getScoreboard();
+    var sorted = sb.teams.slice().sort(function (a, b) { return b.points - a.points; });
     var myRank = 1;
     var mySquad = sorted[0];
     for (var i = 0; i < sorted.length; i++) {
@@ -138,16 +204,17 @@
         break;
       }
     }
-    var s = SCOREBOARD_DATA.season;
+    var s = sb.season;
     return {
+      practiceMode: !!sb.practiceMode,
       name: s.name,
       weekNum: s.weekNum,
       totalWeeks: s.totalWeeks,
       weeklyGoal: s.weeklyGoal,
       weeklyEarned: s.weeklyEarned,
       weeklyPct: Math.min(100, Math.round((s.weeklyEarned / Math.max(1, s.weeklyGoal)) * 100)),
-      sessionPoints: s.sessionPoints,
-      bestStreak: s.bestStreak,
+      sessionPoints: state.sessionPoints,
+      bestStreak: state.bestStreak,
       myTeam: teamKey,
       myRank: myRank,
       mySquad: mySquad,
@@ -159,23 +226,11 @@
   function addSeasonPoints(pts, myTeam, streak) {
     var add = Math.max(0, Number(pts) || 0);
     if (!add) return getSeason2Status(myTeam);
-    var teamKey = String(myTeam || Q.get('team') || 'yellow').toLowerCase();
-    for (var i = 0; i < SCOREBOARD_DATA.teams.length; i++) {
-      if (SCOREBOARD_DATA.teams[i].team === teamKey) {
-        SCOREBOARD_DATA.teams[i].points += add;
-        break;
-      }
+    state.sessionPoints += add;
+    if (streak && streak > state.bestStreak) {
+      state.bestStreak = streak;
     }
-    if (SCOREBOARD_DATA.classes.length) {
-      SCOREBOARD_DATA.classes[0].points += add;
-    }
-    SCOREBOARD_DATA.myPlace.points += add;
-    SCOREBOARD_DATA.season.weeklyEarned += add;
-    SCOREBOARD_DATA.season.sessionPoints += add;
-    if (streak && streak > SCOREBOARD_DATA.season.bestStreak) {
-      SCOREBOARD_DATA.season.bestStreak = streak;
-    }
-    return getSeason2Status(teamKey);
+    return getSeason2Status(myTeam);
   }
 
   function getCoins() {
@@ -190,6 +245,21 @@
     return state.coins;
   }
 
+  function addCoins(amount, reason) {
+    var add = Math.round(Number(amount) || 0);
+    if (!add) return getCoins();
+    var st = hostStore(), w = hostWin();
+    if (st && STUDENT_ID && w && w.ClassroomStore && typeof w.ClassroomStore.grant === 'function') {
+      try {
+        w.ClassroomStore.grant(STUDENT_ID, add, reason || 'Lantern Island Adventure');
+        return getCoins();
+      } catch (e) {}
+    }
+    state.coins = Math.max(0, state.coins + add);
+    persist();
+    return state.coins;
+  }
+
   function getShop() {
     return SHOP_CATALOG.map(function (it) {
       return Object.assign({}, it, {
@@ -199,29 +269,40 @@
     });
   }
 
-  function buyItem(id) {
-    var item = SHOP_CATALOG.find(function (x) { return x.id === id; });
+  function buyItem(id, customItem) {
+    var item = SHOP_CATALOG.find(function (x) { return x.id === id; }) || (customItem && customItem.id === id ? customItem : null);
     if (!item) return { ok: false, reason: 'not-found' };
     if (item.weeklyLimit && state.mysteryOpenedThisWeek) return { ok: false, reason: 'weekly-limit' };
     if (state.owned.indexOf(id) >= 0 && !item.realPrize && !item.weeklyLimit) return { ok: true, alreadyOwned: true, coins: getCoins() };
+    var price = Math.max(0, Number(item.price) || 0);
     var curCoins = getCoins();
-    if (curCoins < item.price) return { ok: false, reason: 'not-enough-coins', coins: curCoins };
-    state.coins = Math.max(0, curCoins - item.price);
+    if (curCoins < price) return { ok: false, reason: 'not-enough-coins', coins: curCoins };
+    var st = hostStore(), w = hostWin();
+    if (price > 0 && st && STUDENT_ID && w && w.ClassroomStore && typeof w.ClassroomStore.grant === 'function') {
+      var res = w.ClassroomStore.grant(STUDENT_ID, -price, 'Lantern Island Shop: ' + item.name);
+      if (!res || !res.success) return { ok: false, reason: 'not-enough-coins', coins: getCoins() };
+    } else {
+      state.coins = Math.max(0, curCoins - price);
+    }
     if (item.weeklyLimit) state.mysteryOpenedThisWeek = true;
     if (state.owned.indexOf(id) < 0) state.owned.push(id);
+    if (item.slot && item.slot !== 'prize' && item.slot !== 'mystery') {
+      state.equipped[item.slot] = id;
+    }
     persist();
-    return { ok: true, item: item, coins: state.coins };
+    return { ok: true, item: item, coins: getCoins() };
   }
 
   function getOwnedItems() {
     return state.owned.slice();
   }
 
-  function equipItem(id) {
+  function equipItem(id, slotOverride) {
     var item = SHOP_CATALOG.find(function (x) { return x.id === id; });
-    if (!item || state.owned.indexOf(id) < 0) return { ok: false };
-    if (item.slot && item.slot !== 'prize' && item.slot !== 'mystery') {
-      state.equipped[item.slot] = id;
+    var slot = slotOverride || (item && item.slot);
+    if (!slot || state.owned.indexOf(id) < 0) return { ok: false };
+    if (slot !== 'prize' && slot !== 'mystery') {
+      state.equipped[slot] = state.equipped[slot] === id ? '' : id;
       persist();
     }
     return { ok: true, equipped: Object.assign({}, state.equipped) };
@@ -232,40 +313,48 @@
     return String(full).trim().split(/\s+/)[0] || 'Explorer';
   }
 
-  function getScoreboard(classId) {
-    var st = hostStore(), w = hostWin();
-    if (st && typeof st.getActiveClass === 'function') {
-      try {
-        var cls = st.getActiveClass();
-        if (cls) {
-          var kids = (st.getStudentsByClass(cls.id) || []).filter(function (s) { return s && !s.archived; });
-          if (kids.length) {
-            var scored = kids.map(function (s, idx) {
-              var m = st.calculateMonsterState ? st.calculateMonsterState(s.id) : {};
-              var pts = (w.EAASeason && w.EAASeason.boardXP) ? w.EAASeason.boardXP(s, m) : (Number(m.totalXP != null ? m.totalXP : s.xp) || 0);
-              return { name: firstNameOnly(s, w), team: ['pink', 'blue', 'yellow', 'green'][idx % 4], avatar: '🏮', points: pts };
-            }).sort(function (a, b) { return b.points - a.points; });
-            return Object.assign({}, SCOREBOARD_DATA, {
-              classId: cls.id,
-              topPupils: scored.slice(0, 5)
-            });
-          }
-        }
-      } catch (e) {}
+  function isHomeworkCompleted(id) {
+    if (state.hwCompleted[id]) return true;
+    if (id === 'hw-1') {
+      var qs = (root.__LANTERN && typeof root.__LANTERN.getQuestState === 'function') ? root.__LANTERN.getQuestState() : null;
+      return !!(qs && qs.litCount >= 5);
     }
-    return Object.assign({ classId: classId || ('grade-' + GRADE) }, SCOREBOARD_DATA);
+    if (id === 'hw-2') {
+      var cnt = (root.Ch1Progress && typeof root.Ch1Progress.getStampCount === 'function') ? root.Ch1Progress.getStampCount(GRADE) : 0;
+      return cnt >= 2;
+    }
+    if (id === 'hw-3') {
+      var cnt3 = (root.Ch1Progress && typeof root.Ch1Progress.getStampCount === 'function') ? root.Ch1Progress.getStampCount(GRADE) : 0;
+      return state.spellingSolved >= 3 || cnt3 >= 3;
+    }
+    return false;
+  }
+
+  function recordActivity(kind) {
+    if (kind === 'spell') state.spellingSolved = (state.spellingSolved || 0) + 1;
+    if (kind === 'hw-1' || kind === 'hw-2' || kind === 'hw-3') state.hwCompleted[kind] = 1;
+    state.homework.forEach(function (h) {
+      if (isHomeworkCompleted(h.id)) h.done = true;
+    });
+    persist();
   }
 
   function getHomework() {
-    return state.homework.map(function (h) { return Object.assign({}, h); });
+    return state.homework.map(function (h) {
+      var completed = h.done || isHomeworkCompleted(h.id);
+      return Object.assign({}, h, { done: completed, ready: completed });
+    });
   }
 
   function markHomeworkDone(id) {
     for (var i = 0; i < state.homework.length; i++) {
       if (state.homework[i].id === id) {
-        state.homework[i].done = !state.homework[i].done;
+        if (!isHomeworkCompleted(id)) {
+          return { ok: false, incomplete: true, message: 'Complete this adventure on Lantern Island first!' };
+        }
+        state.homework[i].done = true;
         var st = hostStore();
-        if (state.homework[i].done && !state.hwAwarded[id] && st && STUDENT_ID && typeof st.giveXP === 'function') {
+        if (!state.hwAwarded[id] && st && STUDENT_ID && typeof st.giveXP === 'function') {
           try {
             st.giveXP(STUDENT_ID, 10, 'homework', 'Lantern Island', { category: 'positive', icon: '🏮' });
             state.hwAwarded[id] = 1;
@@ -311,6 +400,7 @@
 
   root.LanternData = {
     getCoins: getCoins,
+    addCoins: addCoins,
     getShop: getShop,
     buyItem: buyItem,
     getOwnedItems: getOwnedItems,
@@ -318,6 +408,7 @@
     getScoreboard: getScoreboard,
     getHomework: getHomework,
     markHomeworkDone: markHomeworkDone,
+    recordActivity: recordActivity,
     getWallPosts: getWallPosts,
     postSentence: postSentence,
     isChapterDone: isChapterDone,

@@ -71,12 +71,16 @@ DO $$ BEGIN
     DROP POLICY IF EXISTS "Allow anon all student_inventory" ON public.student_inventory;
     DROP POLICY IF EXISTS "Allow anon all mystery_boxes" ON public.mystery_boxes;
     DROP POLICY IF EXISTS "Allow anon all trades" ON public.trades;
+    DROP POLICY IF EXISTS "Teacher all catalog_items" ON public.catalog_items;
+    DROP POLICY IF EXISTS "Teacher all student_inventory" ON public.student_inventory;
+    DROP POLICY IF EXISTS "Teacher all mystery_boxes" ON public.mystery_boxes;
+    DROP POLICY IF EXISTS "Teacher all trades" ON public.trades;
 EXCEPTION WHEN OTHERS THEN NULL; END $$;
 
-CREATE POLICY "Allow anon all catalog_items" ON public.catalog_items FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow anon all student_inventory" ON public.student_inventory FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow anon all mystery_boxes" ON public.mystery_boxes FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Allow anon all trades" ON public.trades FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Teacher all catalog_items" ON public.catalog_items FOR ALL TO authenticated USING (public.is_teacher()) WITH CHECK (public.is_teacher());
+CREATE POLICY "Teacher all student_inventory" ON public.student_inventory FOR ALL TO authenticated USING (public.is_teacher()) WITH CHECK (public.is_teacher());
+CREATE POLICY "Teacher all mystery_boxes" ON public.mystery_boxes FOR ALL TO authenticated USING (public.is_teacher()) WITH CHECK (public.is_teacher());
+CREATE POLICY "Teacher all trades" ON public.trades FOR ALL TO authenticated USING (public.is_teacher()) WITH CHECK (public.is_teacher());
 
 -- =============================================================================
 -- 5. STORED PROCEDURE: open_mystery_box(box_id, student_id)

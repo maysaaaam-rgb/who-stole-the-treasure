@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
 
-  var STORAGE_KEY = 'eaa_lantern_profile_v1';
+  var STORAGE_KEY = 'eaa_lantern_prefs_v2';
 
   // Strictly the 4 real platform teams (Pink, Blue, Yellow, Green) — no invented names
   var TEAMS = [
@@ -86,21 +86,17 @@
 
   function loadProfile(defaults) {
     var base = {
-      coins: 120,
       isGirl: !!defaults.isGirl,
       team: defaults.team || 'yellow',
-      owned: [],
       equipped: { hat: null, backpack: null, pet: null, aura: null }
     };
     try {
-      var raw = root.localStorage && root.localStorage.getItem(STORAGE_KEY);
+      var raw = root.localStorage && (root.localStorage.getItem(STORAGE_KEY) || root.localStorage.getItem('eaa_lantern_profile_v1'));
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
-          if (typeof parsed.coins === 'number' && Number.isFinite(parsed.coins)) base.coins = parsed.coins;
           if (typeof parsed.isGirl === 'boolean') base.isGirl = parsed.isGirl;
           if (typeof parsed.team === 'string') base.team = parsed.team;
-          if (Array.isArray(parsed.owned)) base.owned = parsed.owned.slice();
           if (parsed.equipped && typeof parsed.equipped === 'object') {
             base.equipped = {
               hat: parsed.equipped.hat || null,
@@ -111,6 +107,9 @@
           }
         }
       }
+      if (root.localStorage && root.localStorage.getItem('eaa_lantern_profile_v1')) {
+        root.localStorage.removeItem('eaa_lantern_profile_v1');
+      }
     } catch (e) {}
     return base;
   }
@@ -118,9 +117,27 @@
   function saveProfile(profile) {
     try {
       if (root.localStorage) {
-        root.localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+        root.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          isGirl: profile.isGirl,
+          team: profile.team,
+          equipped: profile.equipped
+        }));
       }
     } catch (e) {}
+  }
+
+  function getWalletCoins() {
+    if (root.LanternData && typeof root.LanternData.getCoins === 'function') {
+      return root.LanternData.getCoins();
+    }
+    return 0;
+  }
+
+  function getOwnedList() {
+    if (root.LanternData && typeof root.LanternData.getOwnedItems === 'function') {
+      return root.LanternData.getOwnedItems();
+    }
+    return [];
   }
 
   function createMenu(opts) {
@@ -227,7 +244,7 @@
     }
 
     function syncCoinsUI() {
-      var val = String(profile.coins);
+      var val = String(getWalletCoins());
       if (coinsTextEl) coinsTextEl.textContent = val;
       if (menuCoinsEl) menuCoinsEl.textContent = val;
     }
@@ -312,11 +329,13 @@
     function renderShop() {
       if (!shopGridEl) return;
       shopGridEl.innerHTML = '';
+      var ownedList = getOwnedList();
+      var walletCoins = getWalletCoins();
       for (var i = 0; i < SHOP_ITEMS.length; i++) {
         (function (item) {
-          var owned = profile.owned.indexOf(item.id) !== -1;
+          var owned = ownedList.indexOf(item.id) !== -1;
           var equipped = profile.equipped[item.slot] === item.id;
-          var canAfford = profile.coins >= item.price;
+          var canAfford = walletCoins >= item.price;
 
           var card = document.createElement('div');
           card.className = 'ln-shop-card' + (equipped ? ' equipped' : '');
@@ -337,9 +356,10 @@
           if (actBtn) {
             actBtn.addEventListener('click', function () {
               if (!owned) {
-                if (profile.coins < item.price) return;
-                profile.coins -= item.price;
-                profile.owned.push(item.id);
+                if (root.LanternData && typeof root.LanternData.buyItem === 'function') {
+                  var res = root.LanternData.buyItem(item.id, item);
+                  if (!res || !res.ok) return;
+                }
                 profile.equipped[item.slot] = item.id;
                 if (opts.onBuySound) opts.onBuySound();
               } else if (equipped) {
@@ -387,13 +407,14 @@
       document.body.classList.remove('ln-menu-open');
     }
 
-    function addCoins(amount) {
-      if (!amount || amount <= 0) return profile.coins;
-      profile.coins += amount;
-      saveProfile(profile);
+    function addCoins(amount, reason) {
+      if (!amount || amount <= 0) return getWalletCoins();
+      if (root.LanternData && typeof root.LanternData.addCoins === 'function') {
+        root.LanternData.addCoins(amount, reason);
+      }
       syncCoinsUI();
       if (isOpen) renderShop();
-      return profile.coins;
+      return getWalletCoins();
     }
 
     // Wire buttons & tabs

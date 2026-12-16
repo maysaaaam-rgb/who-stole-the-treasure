@@ -1606,12 +1606,11 @@
               });
             } else {
               K.sfx('wrong');
-              K.ui.toast('Oops! Team ' + other.team.name + ' gets a half-step pull!', 1.6, other.team.c);
-              pull(other, sd, SMALL, false, false);
+              K.ui.toast('Phew! Team ' + sd.team.name + ' catches their breath! (No pull)', 1.5, sd.team.c);
+              sd.crew.kids.forEach(function (ch) { if (!ch.inMud) { ch.tugMode = 'pant'; ch.tugModeT = 0; } });
               refreshMeter(MAX_Q - asked);
               turnSide = 1 - turnSide;
-              var oppWin = Math.abs(clamp(pos, -WIN, WIN)) >= WIN - 1e-6;
-              K.after(oppWin ? 1.95 : 2.15, turn);
+              K.after(1.75, turn);
             }
           }
         });
@@ -1620,17 +1619,17 @@
     if (!opts.noAutoTurn) K.after(1.4, turn);
   }
 
-  // Random Rope Luck Twist (~30% of turns): Lightning Surge (+40%), Mud Slip (-35%), or Comeback Boost (+50% when trailing)
+  // Random Rope Luck Twist (~25% of turns): capped to +-15% so timing bar dominates
   function rollRopeLuckTwist(sd) {
-    if (Math.random() >= 0.30) return null;
+    if (Math.random() >= 0.25) return null;
     var isTrailing = (sd.s * pos) < -0.05;
     if (isTrailing && Math.random() < 0.55) {
-      return { id: 'comeback', mult: 1.50, label: '🔥 Comeback Boost! (+50% pull!)', color: '#ff5fa2' };
+      return { id: 'comeback', mult: 1.15, label: '🔥 Comeback Boost! (+15% pull!)', color: '#ff5fa2' };
     }
     if (Math.random() < 0.52) {
-      return { id: 'lightning', mult: 1.40, label: '⚡ Lightning Surge (+40% pull!)', color: '#4f9dff' };
+      return { id: 'lightning', mult: 1.12, label: '⚡ Lightning Surge (+12% pull!)', color: '#4f9dff' };
     }
-    return { id: 'slip', mult: 0.65, label: '🍌 Mud Slip! (-35% pull!)', color: '#d98218' };
+    return { id: 'slip', mult: 0.88, label: '🍌 Mud Slip! (-12% pull!)', color: '#d98218' };
   }
 
   function showRopeLuckBadge(luck, dur) {

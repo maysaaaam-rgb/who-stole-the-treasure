@@ -577,8 +577,8 @@
       '<div class="eaa-lock-shell">' +
         '<div class="eaa-lock-badge-row">' + pillHtml + '</div>' +
         bodyHtml +
-        '<div style="margin-top:14px;padding-top:11px;border-top:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.78rem;color:#64748b;flex-wrap:wrap;">' +
-          '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;"></span>Teacher: <strong style="color:#cbd5e1;">Mr. Maysam</strong></span>' +
+        '<div style="margin-top:14px;padding-top:11px;border-top:1px solid rgba(201,154,59,0.28);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.78rem;color:#6E5A46;flex-wrap:wrap;">' +
+          '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:#1F8A8A;display:inline-block;"></span><strong style="color:#3B2A1A;">Teacher Portal</strong></span>' +
           '<button type="button" class="eaa-mini-link" id="eaa-lock-refresh-btn" title="Clear cached files and load latest version">🔄 Refresh Build</button>' +
         '</div>' +
       '</div>';
@@ -974,6 +974,28 @@
       var payload = await decryptPairingPayload(code, claim.salt, claim.iv, claim.ciphertext);
       if (!payload || !payload.access_token) throw new Error('Invalid pairing payload');
 
+      // Check JWT expiry upfront so expired smartboard tokens prompt a clean re-pair without a strike
+      var tokenExpired = false;
+      try {
+        var jwtParts = String(payload.access_token).split('.');
+        if (jwtParts.length === 3) {
+          var b64 = jwtParts[1].replace(/-/g, '+').replace(/_/g, '/');
+          var jwtBody = JSON.parse(atob(b64));
+          if (jwtBody && typeof jwtBody.exp === 'number' && (jwtBody.exp * 1000) <= (Date.now() + 5000)) {
+            tokenExpired = true;
+          }
+        }
+      } catch (e) {}
+
+      if (tokenExpired) {
+        state.busy = false;
+        state.otpDigits = '';
+        state.step = 'phonecode';
+        renderLockUI('Smartboard pairing token expired — tap 📱 Code on your phone to generate a fresh 6-digit code and re-pair.', 'warn');
+        focusActiveInput();
+        return;
+      }
+
       // Smartboard unlocks strictly in ephemeral mode (no refresh_token shared!)
       var sesOut = await c.auth.setSession({
         access_token: payload.access_token,
@@ -984,8 +1006,16 @@
       state.otpDigits = '';
 
       if (sesOut.error || !(sesOut.data && sesOut.data.session)) {
-        recordFailedAttempt();
-        renderLockUI('Phone session expired. Open your phone and tap 🔄 Generate Fresh Code.', 'err');
+        var errMsg = (sesOut.error && sesOut.error.message) ? String(sesOut.error.message).toLowerCase() : '';
+        var isExpiredErr = /expir|invalid.*token|jwt|session/.test(errMsg);
+        if (!isExpiredErr) recordFailedAttempt();
+        state.step = 'phonecode';
+        scrubSessionSupabaseTokens();
+        renderLockUI(
+          'Smartboard token expired or invalid. Open your phone, tap 🔄 Generate Fresh Code, and enter the new 6 digits to re-pair.',
+          isExpiredErr ? 'warn' : 'err'
+        );
+        focusActiveInput();
         return;
       }
 

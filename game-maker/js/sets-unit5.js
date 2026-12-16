@@ -180,9 +180,9 @@
     },
     {
       id: 's2-g3-rescue',
-      title: 'G3 Season 2 • Ancient Egypt Exam Recovery',
-      grade: 3, unit: 5, icon: '🏺', tag: 'Season 2 • Exam Recovery',
-      desc: 'Missed December exam words & Question Words for 3A & 3B (valuable, thankful, museum, feast, Turkish, past tense).',
+      title: 'G3 Season 2 • Ancient Egypt Word Rescue',
+      grade: 3, unit: 5, icon: '🏺', tag: 'Season 2 • Word Rescue',
+      desc: 'Unit 5 key words & Question Words for Grade 3 (valuable, thankful, museum, feast, Turkish, past tense).',
       questions: [
         q('Yesterday I ____ to the sunny museum.', 'went', 'go', 'going', '🏛️'),
         q('The golden pharaoh crown was very ____.', 'valuable', 'sleepy', 'quiet', '👑'),
@@ -195,18 +195,18 @@
         q('"WHEN did we have the feast?" — WHEN asks about a ____.', 'time', 'thing', 'place', '⏰'),
         q('"WHAT HAPPENED yesterday?" asks about a ____.', 'past action', 'place', 'color', '⚡'),
         q('Yesterday I ____ a valuable painting in the museum.', 'saw', 'see', 'seeing', '👀'),
-        q('Spell it right: A very special, worth-a-lot-of-gold crown is ____.', 'valuable', 'valuble', 'valubal', '✨')
+        q('A golden crown worth a lot of money is very ____.', 'valuable', 'tiny', 'ordinary', '✨')
       ]
     },
     {
       id: 's2-g4-rescue',
-      title: 'G4 Season 2 • Wonderland Exam Recovery',
-      grade: 4, unit: 5, icon: '🌲', tag: 'Season 2 • Exam Recovery',
-      desc: 'Missed December exam words & Question Words for 4A & 4B (protect, evergreen, grew, chased, hoop, past tense).',
+      title: 'G4 Season 2 • Wonderland Word Rescue',
+      grade: 4, unit: 5, icon: '🌲', tag: 'Season 2 • Word Rescue',
+      desc: 'Unit 5 key words & Question Words for Grade 4 (protect, evergreen, grew, chased, hoop, past tense).',
       questions: [
         q('We must ____ our forest, rivers, and animals.', 'protect', 'chased', 'hoop', '🌍'),
         q('An ____ tree stays green even in winter.', 'evergreen', 'sleepy', 'broken', '🌲'),
-        q('Past tense of GROW: Yesterday the tiny seed ____ tall!', 'grew', 'growed', 'growing', '🌻'),
+        q('Past tense of GROW: Yesterday the tiny seed ____ tall!', 'grew', 'grow', 'growing', '🌻'),
         q('Past tense of CHASE: The playful puppy ____ a blue butterfly.', 'chased', 'chase', 'chasing', '🐶'),
         q('She threw the orange ball right through the basketball ____!', 'hoop', 'seed', 'book', '🏀'),
         q('"WHO chased the butterfly?" — WHO asks about a ____.', 'person or animal', 'place', 'time', '🐾'),
@@ -214,15 +214,15 @@
         q('"WHAT HAPPENED to the seed?" asks about a ____.', 'past action', 'place', 'number', '⚡'),
         q('"WHEN did we visit the park?" — WHEN asks about a ____.', 'time', 'thing', 'place', '⏰'),
         q('Yesterday I ____ to the sunny park and saw a tall tree.', 'went', 'go', 'going', '🌳'),
-        q('Spell it right: To keep nature and animals safe is to ____.', 'protect', 'proteck', 'protec', '🛡️'),
-        q('Spell it right: A tree that stays green all year is ____.', 'evergreen', 'evrgreen', 'evergren', '🍃')
+        q('To keep nature, forests, and animals safe is to ____ them.', 'protect', 'forget', 'drop', '🛡️'),
+        q('A pine tree stays green all year because it is ____.', 'evergreen', 'sleepy', 'broken', '🍃')
       ]
     },
     {
       id: 's2-g3-makeup1',
-      title: 'G3 Make-Up 1 • Picture & Missing-Letter Rescue',
-      grade: 3, unit: 5, icon: '🪞', tag: 'Season 2 • Exam Make-Up 1',
-      desc: 'Grade 3 exam B1 pictures & B2 missing-vowel words (mirror, problem, harvest, classmate, memory, market, coins, time capsule).',
+      title: 'G3 Make-Up 1 • Picture & Word Rescue',
+      grade: 3, unit: 5, icon: '🪞', tag: 'Season 2 • Make-Up 1',
+      desc: 'Grade 3 picture & spelling practice (mirror, problem, harvest, classmate, memory, market, coins, time capsule).',
       questions: [
         q('You look in a ____ to see your own face.', 'mirror', 'museum', 'mountain', '🪞'),
         q('Missing letters (pr _ bl _ m): Inventors solve a ____.', 'problem', 'present', 'picture', '💡'),
@@ -232,17 +232,17 @@
         q('Mum buys fresh apples at the ____.', 'market', 'mirror', 'music', '🍎'),
         q('Lucy paid for the apples with shiny ____.', 'coins', 'clouds', 'chairs', '🪙'),
         q('People bury a ____ in the ground for the future.', 'time capsule', 'toy car', 'tea cup', '📦'),
-        q('Spell it right: pr _ bl _ m → ____.', 'problem', 'problim', 'prablem', '🔤'),
-        q('Spell it right: h _ rv _ st → ____.', 'harvest', 'harvist', 'hervest', '🔤'),
-        q('Spell it right: cl _ ssm _ te → ____.', 'classmate', 'clasmate', 'classmete', '🔤'),
-        q('Spell it right: m _ m _ ry → ____.', 'memory', 'memery', 'mamory', '🔤')
+        q('Inventors work together to solve a hard ____.', 'problem', 'present', 'pencil', '🔤'),
+        q('In autumn, farmers pick apples at the ____.', 'harvest', 'holiday', 'museum', '🔤'),
+        q('A friend who sits in your class is your ____.', 'classmate', 'teacher', 'pilot', '🔤'),
+        q('A happy family photo keeps a special ____.', 'memory', 'morning', 'mirror', '🔤')
       ]
     },
     {
       id: 's2-g4-makeup1',
-      title: 'G4 Make-Up 1 • Picture & Missing-Letter Rescue',
-      grade: 4, unit: 5, icon: '⚡', tag: 'Season 2 • Exam Make-Up 1',
-      desc: 'Grade 4 exam A2/B1/B2 words & spelling (shelves, swallow, electric, survive, clean, sleepy, noise, rhythm, Germany, German).',
+      title: 'G4 Make-Up 1 • Picture & Word Rescue',
+      grade: 4, unit: 5, icon: '⚡', tag: 'Season 2 • Make-Up 1',
+      desc: 'Grade 4 picture & spelling practice (shelves, swallow, electric, survive, clean, sleepy, noise, rhythm, Germany, German).',
       questions: [
         q('In the library, the books sit neatly on the ____.', 'shelves', 'swallows', 'seasons', '📚'),
         q('A ____ is a fast bird that flies south before winter.', 'swallow', 'squirrel', 'snowman', '🕊️'),
@@ -254,15 +254,15 @@
         q('Missing letters (rh _ thm): Clap your hands to the music ____!', 'rhythm', 'river', 'rabbit', '🎵'),
         q('Missing letters (G _ rm _ ny): Berlin is in ____.', 'Germany', 'Garden', 'Grandma', '🇩🇪'),
         q('I’m from Germany. I’m ____.', 'German', 'Germany', 'Japanese', '🌍'),
-        q('Spell it right: rh _ thm → ____.', 'rhythm', 'rythm', 'rhythim', '🔤'),
-        q('Spell it right: sl _ _ py & n _ _ se → ____.', 'sleepy and noise', 'sleapy and noyse', 'slippy and nose', '🔤')
+        q('Clap your hands to the music ____!', 'rhythm', 'river', 'rocket', '🔤'),
+        q('Alice felt ____ in the quiet garden, then heard a loud ____!', 'sleepy and noise', 'happy and nose', 'hungry and voice', '🔤')
       ]
     },
     {
       id: 's2-g3-makeup2',
       title: 'G3 Make-Up 2 • Past Tense & 4-Chunk Sentence Order',
-      grade: 3, unit: 5, icon: '🧩', tag: 'Season 2 • Exam Make-Up 2',
-      desc: 'Grade 3 exam Part C grammar & Part D1 sentence order (went, stole, was missing, faster than, Thank you for).',
+      grade: 3, unit: 5, icon: '🧩', tag: 'Season 2 • Make-Up 2',
+      desc: 'Grade 3 past tense & 4-chunk sentence order (went, stole, was missing, faster than, Thank you for).',
       questions: [
         q('Last week we ____ to the market.', 'went', 'go', 'goes', '🛒'),
         q('Yesterday the thief ____ the money!', 'stole', 'steal', 'steals', '🕵️'),
@@ -281,8 +281,8 @@
     {
       id: 's2-g4-makeup2',
       title: 'G4 Make-Up 2 • Past Tense, "so" vs "but" & Sentence Order',
-      grade: 4, unit: 5, icon: '🔗', tag: 'Season 2 • Exam Make-Up 2',
-      desc: 'Grade 4 exam Part C grammar & Part D1 sentence order (was sleepy, cold so water changed, louder/bigger than, fell down).',
+      grade: 4, unit: 5, icon: '🔗', tag: 'Season 2 • Make-Up 2',
+      desc: 'Grade 4 past tense, "so" vs "but" & sentence order (was sleepy, cold so water changed, louder/bigger than, fell down).',
       questions: [
         q('Yesterday Alice ____ very sleepy under the tree.', 'was', 'is', 'are', '😴'),
         q('It was very cold, ____ the water changed to ice.', 'so', 'but', 'or', '🧊'),
@@ -301,8 +301,8 @@
     {
       id: 's2-g3-makeup3',
       title: 'G3 Make-Up 3 • 3-Point Answers & Missing Painting Story',
-      grade: 3, unit: 5, icon: '✍️', tag: 'Season 2 • Exam Make-Up 3',
-      desc: 'Grade 3 exam Part D2 full-sentence Q&A & Part F 3-sentence picture story.',
+      grade: 3, unit: 5, icon: '✍️', tag: 'Season 2 • Make-Up 3',
+      desc: 'Grade 3 full-sentence Q&A & 3-sentence picture story.',
       questions: [
         q('3-Point Answer: "What did you see yesterday?"', 'Yesterday I saw a valuable painting.', 'Painting.', 'Yes, I did.', '🖼️'),
         q('3-Point Answer: "What is your favourite subject?"', 'My favourite subject is Music.', 'Music.', 'At school.', '🎵'),
@@ -311,7 +311,7 @@
         q('Picture Story Line 1 — "What is it?"', 'It is a valuable painting.', 'In the museum.', 'Eight years old.', '1️⃣'),
         q('Picture Story Line 2 — "Where was it?"', 'It was in the museum.', 'It is a apple.', 'My favourite subject.', '2️⃣'),
         q('Picture Story Line 3 — "What happened to it?"', 'Yesterday it was missing!', 'Blue and gold.', 'On my desk.', '3️⃣'),
-        q('How many points does a FULL sentence earn on Part D2?', '3 points!', '1 point', '0 points', '⭐'),
+        q('3-Point Answer: "Who is your favourite hero?"', 'My favourite hero is my teacher.', 'Teacher.', 'At school.', '⭐'),
         q('3-Point Answer: "Where did Lucy go on Saturday?"', 'She went to the market and the museum.', 'Market.', 'Coins.', '🏛️'),
         q('3-Point Answer: "When is your birthday?"', 'My birthday is in summer.', 'Summer.', 'Cake.', '🎂'),
         q('3-Point Answer: "Where are you from?"', 'I am from Türkiye. I am Turkish.', 'Türkiye.', 'Yes.', '🇹🇷'),
@@ -321,8 +321,8 @@
     {
       id: 's2-g4-makeup3',
       title: 'G4 Make-Up 3 • 3-Point Answers & Basketball Court Story',
-      grade: 4, unit: 5, icon: '🏀', tag: 'Season 2 • Exam Make-Up 3',
-      desc: 'Grade 4 exam Part D2 full-sentence Q&A & Part F 3-sentence picture story.',
+      grade: 4, unit: 5, icon: '🏀', tag: 'Season 2 • Make-Up 3',
+      desc: 'Grade 4 full-sentence Q&A & 3-sentence picture story.',
       questions: [
         q('3-Point Answer: "What does a coach do?"', 'A coach helps and teaches the team.', 'Basketball.', 'At the court.', '🏀'),
         q('3-Point Answer: "What happened to the ice?"', 'The ice melted and changed to water.', 'Winter.', 'Very cold.', '🧊'),
@@ -331,11 +331,11 @@
         q('Picture Story Line 1 — "What is it?"', 'It is a sunny basketball court.', 'Running fast.', 'In winter.', '1️⃣'),
         q('Picture Story Line 2 — "Who is playing?"', 'Two teams are playing basketball.', 'A loud drum.', 'Germany.', '2️⃣'),
         q('Picture Story Line 3 — "What can they do?"', 'They can run fast and score in the hoop!', 'Shelves in the library.', 'Very sleepy.', '3️⃣'),
-        q('How many points does a FULL sentence earn on Part D2?', '3 points!', '1 point', '0 points', '⭐'),
+        q('3-Point Answer: "What can an electric car do?"', 'An electric car can drive quietly.', 'Drive.', 'In winter.', '🚗'),
         q('3-Point Answer: "What instrument does Kenji play?"', 'Kenji plays a loud drum in a band.', 'Drum.', 'Japan.', '🥁'),
         q('3-Point Answer: "Why do bears hibernate in winter?"', 'They hibernate so they can survive the winter.', 'Winter.', 'Forest.', '🐻'),
         q('3-Point Answer: "Where do Foley artists work?"', 'Foley artists work in a quiet sound studio.', 'Studio.', 'Loud.', '🎙️'),
-        q('Before you finish writing, check: Capital letter, spaces, and ____!', 'full stop ( . )', 'no capital', 'Turkish word', '✅')
+        q('Before you finish writing, check: Capital letter, spaces, and ____!', 'full stop ( . )', 'no capital', 'missing end mark', '✅')
       ]
     },
     {
@@ -355,7 +355,7 @@
         q('What did Pharaoh Tuti use to light the Great Festival Lantern?', 'He used the glowing Sun Crystal.', 'A flashlight.', 'Cold water.', '✨'),
         q('Question Word Check: "____ opened the golden box?" asks for a person!', 'Who', 'Where', 'When', '🕵️'),
         q('Question Word Check: "____ did the scarab fly?" asks for a place!', 'Where', 'Who', 'How old', '🗺️'),
-        q('How do we ask Class 3B or Grade 4 for a clue in the hallway?', 'Excuse me! What is your clue?', 'Give paper!', 'Turkish word.', '💬')
+        q('How do we ask Class 3B or Grade 4 for a clue in the hallway?', 'Excuse me! What is your clue?', 'Give paper!', 'Clue!', '💬')
       ]
     },
     {

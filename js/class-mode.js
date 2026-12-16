@@ -340,13 +340,17 @@
     });
   }
 
-  function spotlightHtml(gr) {
-    if (shelf.q || shelf.curate) return '';
-    var ids = gr === 4
+  function featuredIdsForGrade(gr) {
+    return gr === 4
       ? ['gamemaker-g4', 'penalty-shootout-3d', 'bomb-or-bonus-3d']
       : gr === 3
       ? ['gamemaker-g3', 'monster-cannon-3d', 'sprint-race-3d']
       : ['gamemaker-g3', 'monster-cannon-3d', 'tug-of-war-3d'];
+  }
+
+  function spotlightHtml(gr) {
+    if (shelf.q || shelf.curate) return '';
+    var ids = featuredIdsForGrade(gr);
     var all = root.GAMES_DATA || [], picks = [];
     ids.forEach(function (id) {
       var found = all.filter(function (g) { return g && g.id === id; })[0];
@@ -371,6 +375,10 @@
 
   function shelfHtml(embedded) {
     var gr = shelf.grade == null ? (activeGrade() || 0) : shelf.grade, list = shelfList();
+    var spotHtml = spotlightHtml(gr);
+    var gridList = spotHtml
+      ? list.filter(function (g) { return featuredIdsForGrade(gr).indexOf(g && g.id) < 0; })
+      : list;
     function chip(label, active, fn) { return '<button type="button" class="cm-chip' + (active ? ' on' : '') + '" onclick="' + fn + '">' + label + '</button>'; }
     return '<div class="cm-shelf">' +
       (embedded ? '' : '<div class="cm-shelf-hd"><div><h1>🎮 Smartboard Games Shelf</h1><small>' + list.length + ' smartboard games ready to play</small></div></div>') +
@@ -386,8 +394,8 @@
       (embedded ? '' : chip('📖 All Lessons & Plans →', false, "if(window.switchView)window.switchView('library')")) +
       chip('⚙️ Manage shelf', shelf.curate, "ClassMode.curate()") + '</div>' + curateBar() +
       '<div class="cm-search"><input id="cm-q" type="search" placeholder="Search games (Race, Bomb, Bowling, Simon Says…)" value="' + esc(shelf.q) + '" oninput="ClassMode.shelf(\'q\',this.value)"></div>' +
-      spotlightHtml(gr) +
-      '<div class="cm-cards">' + (list.length ? list.map(function (g, i) {
+      spotHtml +
+      '<div class="cm-cards">' + (gridList.length ? gridList.map(function (g, i) {
         var c = colorFor(g, i);
         var LC3 = root.LibraryCurate, star = LC3 && LC3.isStar(g.id), hid = LC3 && LC3.isHidden(g.id);
         var cleanTtl = String(g.title || '').replace(/^[^\w(]+/u, '');

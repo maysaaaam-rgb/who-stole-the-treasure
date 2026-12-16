@@ -74,3 +74,12 @@ season2/local-vo/
 /tea-party-cards/output/*.pdf
 /cat-meme-posters/cat-meme-grammar-posters.pdf
 /egypt-project/*.pdf
+
+# Local dev / QA reference screenshots (kept on PC, never pushed)
+/home3d/art/check/
+/home3d/art/m*-*.png
+/home3d/shots/
+/home3d/tools/shots/
+/home3d/quiet/shots/
+/games/*/shots/
+/island/*/shots/

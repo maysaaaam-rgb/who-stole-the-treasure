@@ -8,9 +8,9 @@
   var GM = root.GM = root.GM || {}, U = GM.u, h = U.h, btn = U.btn, A = GM.audio, KEY = 'eaa_gm_v2', CKEY = 'eaa_gm_sets_v1';
   var SOON = [];
   var TIMERS = [[0, 'Off'], [10, '10 s'], [20, '20 s'], [30, '30 s'], [45, '45 s']];
-  /* Unified Platform Games Hub (25 Best-in-Class Vetted Games — Zero Duplicates! Smartboard, Tablet & Phone Ready):
-     Unites all 8 Flagship 3D Adventure Park games, 11 best 2D Mystery/Words/Grammar/Skill games,
-     2 Live Speaking Warmups, and the 4 sharpest tactile Game Maker skill modes (Alley Fling, Tower Stack, Baseball, Jigsaw Race). */
+  /* Unified Platform Games Hub (28 Best-in-Class Vetted Games — Zero Duplicates! Smartboard, Tablet & Phone Ready):
+     Unites 9 Flagship 3D Adventure Park games, 12 2D Mystery/Words/Grammar/Action games,
+     4 Live Speaking games, and the 3 sharpest tactile Game Maker skill modes (Tower Stack, Baseball, Jigsaw Race). */
   var EXT_GAMES = [
     { id: 'ext-tug3d',     cat: 'park3d', phone: true, badge: '🪢 3D MEADOW',      k3d: true, mins: '10–15 min', teams: '2–4 Teams', sub3: '3D Rope Pull · Mud Puddle · Remember First & Speaking', name: 'Tug of War 3D', desc: 'Two teams pull opposite ends of the rope over a bubbling 3D mud puddle! Right answers yank rivals into the mud!', poster: '../games/posters/tug3d.jpg?v=20261207p', url: '../games/tug3d/', previewUrl: '../games/tug3d/?demo=1&preview=1', steps: ['1. Revise with Remember First flashcards', '2. Answer right to yank the rope toward your side', '3. Pull the ribbon over your line to win!'] },
     { id: 'ext-penalty3d', cat: 'park3d', phone: true, badge: '⚽ 3D STADIUM',     k3d: true, mins: '8–12 min',  teams: '2–4 Teams', sub3: '3D Football Pitch · Hold & Pull Slingshot Stick · Beat the Keeper', name: 'Penalty Shootout 3D', desc: 'Answer right, then hold & pull back the slingshot stick into the green sweet-spot and release to bend it past the keeper!', poster: '../games/posters/penalty3d.jpg?v=20261207p', url: '../games/penalty3d/', previewUrl: '../games/penalty3d/?demo=1&preview=1', steps: ['1. Answer right to earn your penalty kick', '2. Hold & pull back the slingshot stick to aim & power', '3. Release in the green sweet-spot to beat the keeper!'] },
@@ -471,7 +471,7 @@
     }
 
     /* =========================================================================
-       UNIFIED 47-GAME ARCADE SHELF (Phone, Tablet & Smartboard)
+       UNIFIED 28-GAME ARCADE SHELF (Phone, Tablet & Smartboard)
        ========================================================================= */
     var gPanel = h('div', { class: 'gm-games-panel' });
     var activeCat = GAME_CATS.filter(function (c) { return c[0] === S.gameCat; })[0] || GAME_CATS[0];
@@ -850,15 +850,6 @@
     }
     var themes = Object.keys(GM.themes).filter(function (k) { return (GM.halloweenOn || k !== 'halloween') && (!GM.themes[k].art || U.hasArt(GM.themes[k].art)); });
     if (themes.length > 1) right.appendChild(seg('Theme', themes.map(function (k) { return [k, GM.themes[k].e + ' ' + GM.themes[k].name]; }), S.theme, function (v) { S.theme = v; S.teams = []; save(); render(); }));
-    if (S.modeId === 'board' && S.cfg.play !== 'quiz') {
-      var det = h('details', { class: 'gm-pudet' }, [h('summary', { text: '⚡ Power-ups (' + GM.powerups.filter(function (p) { return (S.cfg.pu || {})[p.id] !== false && (S.cfg.play !== 'jr' || p.jr); }).length + ' on) · tap to change' })]), list = h('div', { class: 'gm-pulist' });
-      GM.powerups.forEach(function (p) {
-        var on = (S.cfg.pu || {})[p.id] !== false, jrOff = S.cfg.play === 'jr' && !p.jr;
-        var b = h('button', { type: 'button', class: 'gm-pu' + (on && !jrOff ? ' on' : '') + (jrOff ? ' off' : '') }, [U.art('pu_' + p.id, p.e, 'gm-puimg'), h('b', { text: p.n }), h('small', { text: p.d })]);
-        b.addEventListener('click', function () { if (jrOff) return; A.play('tap'); S.cfg.pu = S.cfg.pu || {}; S.cfg.pu[p.id] = !on; save(); var o = det.open; render(); var d2 = document.querySelector('.gm-pudet'); if (d2 && o) d2.open = true; }); list.appendChild(b);
-      });
-      det.appendChild(list); right.appendChild(det);
-    }
     card.appendChild(left); card.appendChild(right);
     var wrap = h('div', { class: 'gm-setupwrap' }, [card, h('div', { class: 'gm-setup-go' }, [btn('◀ Back', 'ghost', function () { S.screen = 'home'; render(); }), btn('▶  PLAY', 'huge green', startGame)])]);
     return wrap;

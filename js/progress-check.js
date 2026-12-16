@@ -806,10 +806,13 @@
       { name: "Confidence", desc: "Willingness to speak and engage", max: 4 }
     ];
 
-    // Check existing speaking score if any
+    // Check existing speaking score if any & load isolated per-student rubric array
     const existingInput = document.getElementById('inp-speak-' + studentId);
     const existingVal = existingInput ? parseFloat(existingInput.value) : 0;
-    const defaultCriterionScore = existingVal > 0 ? Math.round(existingVal * 2 / 5) : 3;
+    const defaultCriterionScore = existingVal > 0 ? Math.min(4, Math.max(0, Math.round(existingVal * 2 / 5))) : 3;
+    const studentScores = getStudentRubricScores(activeRubricCheckId, studentId, defaultCriterionScore);
+    const initRawTotal = studentScores.reduce((a, b) => a + b, 0);
+    const initScaled = Math.round((initRawTotal / 2) * 10) / 10;
 
     let modal = document.getElementById('modal-speaking-rubric');
     if (!modal) {
@@ -836,33 +839,35 @@
             'ℹ️ Score each of the 5 criteria from 0 to 4. Total Raw (out of 20) ÷ 2 = Final Speaking Score (/10).' +
           '</div>' +
 
-          criteria.map((crit, idx) => '' +
+          criteria.map((crit, idx) => {
+            const cScore = studentScores[idx] !== undefined ? studentScores[idx] : defaultCriterionScore;
+            return '' +
             '<div style="background:#fafafa; border:1px solid var(--border-light); border-radius:12px; padding:14px 16px; margin-bottom:12px;">' +
               '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
                 '<strong style="color:var(--text-main); font-size:0.92rem;">' + (idx + 1) + '. ' + crit.name + '</strong>' +
-                '<span id="crit-val-badge-' + idx + '" style="font-weight:900; font-size:0.85rem; color:#4f46e5; background:#e0e7ff; padding:2px 8px; border-radius:10px;">' + defaultCriterionScore + ' / 4</span>' +
+                '<span id="crit-val-badge-' + idx + '" style="font-weight:900; font-size:0.85rem; color:#4f46e5; background:#e0e7ff; padding:2px 8px; border-radius:10px;">' + cScore + ' / 4</span>' +
               '</div>' +
               '<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">' + crit.desc + '</div>' +
               '<div style="display:flex; gap:8px;">' +
                 [0, 1, 2, 3, 4].map(pt => '' +
-                  '<button type="button" id="crit-btn-' + idx + '-' + pt + '" onclick="selectRubricPoint(' + idx + ', ' + pt + ')" style="flex:1; padding:8px 0; border-radius:8px; font-weight:800; font-size:0.86rem; cursor:pointer; transition:all 0.15s ease; border:' + (pt === defaultCriterionScore ? '2px solid #4f46e5; background:#4f46e5; color:#fff;' : '1.5px solid #cbd5e1; background:#fff; color:#475569;') + '">' +
+                  '<button type="button" id="crit-btn-' + idx + '-' + pt + '" onclick="selectRubricPoint(' + idx + ', ' + pt + ')" style="flex:1; padding:8px 0; border-radius:8px; font-weight:800; font-size:0.86rem; cursor:pointer; transition:all 0.15s ease; border:' + (pt === cScore ? '2px solid #4f46e5; background:#4f46e5; color:#fff;' : '1.5px solid #cbd5e1; background:#fff; color:#475569;') + '">' +
                     pt +
                   '</button>'
                 ).join('') +
               '</div>' +
-            '</div>'
-          ).join('') +
+            '</div>';
+          }).join('') +
 
           // Score Summary & Manual Override Box
           '<div style="background:#f8fafc; border:2px dashed #cbd5e1; border-radius:14px; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; margin-top:18px;">' +
             '<div>' +
               '<div style="font-size:0.78rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Calculated Score:</div>' +
-              '<div style="font-size:1.3rem; font-weight:900; color:var(--text-main);"><span id="rubric-raw-total">' + (defaultCriterionScore * 5) + '</span> / 20 raw &rarr; <span id="rubric-scaled-score" style="color:#4f46e5;">' + (defaultCriterionScore * 5 / 2) + '</span> / 10</div>' +
+              '<div style="font-size:1.3rem; font-weight:900; color:var(--text-main);"><span id="rubric-raw-total">' + initRawTotal + '</span> / 20 raw &rarr; <span id="rubric-scaled-score" style="color:#4f46e5;">' + initScaled + '</span> / 10</div>' +
             '</div>' +
 
             '<div style="display:flex; align-items:center; gap:8px;">' +
               '<label style="font-size:0.8rem; font-weight:800; color:var(--text-main);">Teacher Override (/10):</label>' +
-              '<input type="number" min="0" max="10" step="0.5" id="rubric-override-input" value="' + (defaultCriterionScore * 5 / 2) + '" style="width:60px; padding:6px; font-weight:900; text-align:center; font-size:0.95rem; border-radius:8px; border:2px solid #4f46e5;">' +
+              '<input type="number" min="0" max="10" step="0.5" id="rubric-override-input" value="' + initScaled + '" style="width:60px; padding:6px; font-weight:900; text-align:center; font-size:0.95rem; border-radius:8px; border:2px solid #4f46e5;">' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -877,9 +882,18 @@
     window.openModal('modal-speaking-rubric');
   };
 
-  // Rubric Point Selection Helper
-  const rubricScores = [3, 3, 3, 3, 3];
+  // Rubric Point Selection Helper (strictly isolated per check + student)
+  const rubricScoresByStudent = {};
+  function getStudentRubricScores(checkId, studentId, fallbackScore) {
+    const key = (checkId || 'default') + '::' + (studentId || 'none');
+    if (!Array.isArray(rubricScoresByStudent[key])) {
+      const f = (typeof fallbackScore === 'number' && !isNaN(fallbackScore)) ? fallbackScore : 3;
+      rubricScoresByStudent[key] = [f, f, f, f, f];
+    }
+    return rubricScoresByStudent[key];
+  }
   window.selectRubricPoint = function(critIdx, pt) {
+    const rubricScores = getStudentRubricScores(activeRubricCheckId, activeRubricStudentId, 3);
     rubricScores[critIdx] = pt;
 
     // Update buttons
@@ -1022,7 +1036,7 @@
             '</div>' +
             '<div style="text-align:right; font-size:0.82rem; font-weight:800;">' +
               '<div style="background:#0f172a; color:#fff; padding:4px 10px; border-radius:6px; display:inline-block; margin-bottom:4px;">CEFR Target: ' + cefrTarget + '</div>' +
-              '<div>Time: 45 Minutes</div>' +
+              '<div>Time: 35 Minutes</div>' +
             '</div>' +
           '</div>' +
 
@@ -1287,7 +1301,7 @@
             '</div>' +
             '<div style="text-align:right; font-size:0.82rem; font-weight:800;">' +
               '<div style="background:#4f46e5; color:#fff; padding:4px 10px; border-radius:6px; display:inline-block; margin-bottom:4px;">CEFR Target: ' + cefrTarget + '</div>' +
-              '<div>Time: 45 Mins</div>' +
+              '<div>Time: 35 Minutes</div>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -1336,9 +1350,9 @@
             '<div style="font-size:0.84rem; line-height:1.6; display:flex; flex-direction:column; gap:8px;">' +
               '<div><strong style="color:#1e40af;">Part A — Teacher Spoken Prompts:</strong>' +
                 '<ul style="margin:4px 0 0 16px; padding:0;">' +
-                  '<li><strong>1.</strong> <em>"Number 1: Look at the bags. Listen and circle: The red bag is on the desk."</em> &rarr; <strong>Key: a red bag</strong> (1.5 pts)</li>' +
-                  '<li><strong>2.</strong> <em>"Number 2: Look at the pictures. Listen and circle: The girl is reading her favorite book."</em> &rarr; <strong>Key: b girl reading</strong> (1.5 pts)</li>' +
-                  '<li><strong>3.</strong> <em>"Number 3: Look at the school objects. Listen and circle: I have got a yellow pencil."</em> &rarr; <strong>Key: c pencil</strong> (1.5 pts)</li>' +
+                  '<li><strong>1.</strong> <em>"Number 1: Look at the bags. Listen and circle: The red bag is on the desk."</em> &rarr; <strong>Key: a) red bag</strong> (1.5 pts)</li>' +
+                  '<li><strong>2.</strong> <em>"Number 2: Look at the pictures. Listen and circle: The girl is reading her favorite book."</em> &rarr; <strong>Key: a) girl reading</strong> (1.5 pts)</li>' +
+                  '<li><strong>3.</strong> <em>"Number 3: Look at the school objects. Listen and circle: I have got a yellow pencil."</em> &rarr; <strong>Key: a) pencil</strong> (1.5 pts)</li>' +
                 '</ul>' +
               '</div>' +
               '<div><strong style="color:#1e40af;">Part B — Spoken Classroom Directions:</strong>' +
@@ -1353,18 +1367,16 @@
             '<div style="font-size:0.84rem; line-height:1.6; display:flex; flex-direction:column; gap:8px;">' +
               '<div><strong style="color:#1e40af;">Part A — Teacher Spoken Prompts:</strong>' +
                 '<ul style="margin:4px 0 0 16px; padding:0;">' +
-                  '<li><strong>1.</strong> <em>"Number 1: The boy is riding his new blue bicycle to school."</em> &rarr; <strong>Key: a bicycle</strong> (1.5 pts)</li>' +
-                  '<li><strong>2.</strong> <em>"Number 2: Look at the chair. There is a sleeping cat on the chair."</em> &rarr; <strong>Key: b cat on chair</strong> (1.5 pts)</li>' +
-                  '<li><strong>3.</strong> <em>"Number 3: Maya uses a camera to take photos of nature."</em> &rarr; <strong>Key: c camera</strong> (1.5 pts)</li>' +
+                  '<li><strong>1.</strong> <em>"Number 1: Look at the bags. Listen and circle: Maya puts her notebook inside the blue bag."</em> &rarr; <strong>Key: b) blue bag</strong> (1.5 pts)</li>' +
+                  '<li><strong>2.</strong> <em>"Number 2: Look at the activity pictures. Listen and circle: After school, the boy is playing with his robot."</em> &rarr; <strong>Key: b) boy playing</strong> (1.5 pts)</li>' +
+                  '<li><strong>3.</strong> <em>"Number 3: Look at the tools. Listen and circle: Sara uses a camera to take a photo of her project."</em> &rarr; <strong>Key: b) camera</strong> (1.5 pts)</li>' +
                 '</ul>' +
               '</div>' +
-              '<div><strong style="color:#1e40af;">Part B — Multi-Step Directions:</strong>' +
+              '<div><strong style="color:#1e40af;">Part B — Classroom Scene Directions:</strong>' +
                 '<ul style="margin:4px 0 0 16px; padding:0;">' +
-                  '<li><strong>4.</strong> <em>"Draw a book on the table."</em> (1.1 pts)</li>' +
-                  '<li><strong>5.</strong> <em>"Find the dog. Circle the dog."</em> (1.1 pts)</li>' +
-                  '<li><strong>6.</strong> <em>"Draw a pen under the chair."</em> (1.1 pts)</li>' +
-                  '<li><strong>7.</strong> <em>"Draw a star next to the window."</em> (1.1 pts)</li>' +
-                  '<li><strong>8.</strong> <em>"Look at the three balls on the floor. Circle the biggest ball."</em> (1.1 pts)</li>' +
+                  '<li><strong>4.</strong> <em>"Look at the wooden chair. Draw a star inside the target area above the wooden chair."</em> &rarr; <strong>Key: Star drawn above wooden chair</strong> (1.5 pts)</li>' +
+                  '<li><strong>5.</strong> <em>"Look at the classroom table. Circle the book and underline the pencil on the classroom table."</em> &rarr; <strong>Key: Book circled &amp; pencil underlined on classroom table</strong> (2 pts)</li>' +
+                  '<li><strong>6.</strong> <em>"Find the school backpack. Draw a check mark next to the school backpack."</em> &rarr; <strong>Key: Check mark next to school backpack</strong> (2 pts)</li>' +
                 '</ul>' +
               '</div>' +
             '</div>'

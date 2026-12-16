@@ -26,17 +26,60 @@
      -------------------------------------------------------------------------- */
   const ArcadeAudio = {
     ctx: null,
+    master: null,
+    comp: null,
+    musicBus: null,
+    musicElements: [],
     muted: false,
+    _duckTimer: 0,
     ensure() {
       if (this.muted) return null;
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) this.ctx = new AC();
+        if (AC) {
+          this.ctx = new AC();
+          this.master = this.ctx.createGain();
+          this.master.gain.value = 0.9;
+          this.comp = this.ctx.createDynamicsCompressor();
+          this.comp.threshold.value = -14;
+          this.comp.knee.value = 20;
+          this.comp.ratio.value = 8;
+          this.comp.attack.value = 0.003;
+          this.comp.release.value = 0.2;
+          this.master.connect(this.comp);
+          this.comp.connect(this.ctx.destination);
+          this.musicBus = this.ctx.createGain();
+          this.musicBus.gain.value = 1;
+          this.musicBus.connect(this.master);
+        }
       }
       if (this.ctx && this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
       }
       return this.ctx;
+    },
+    registerMusic(target) {
+      if (!target) return;
+      if (typeof HTMLMediaElement !== 'undefined' && target instanceof HTMLMediaElement) {
+        this.musicElements.push({ el: target, baseVol: typeof target.volume === 'number' ? target.volume : 0.25 });
+      } else if (target && typeof target.connect === 'function' && this.musicBus) {
+        try { target.connect(this.musicBus); } catch (e) {}
+      }
+    },
+    duckMusic(on, ms) {
+      const ctx = this.ctx;
+      if (this.musicBus && ctx) {
+        try { this.musicBus.gain.setTargetAtTime(on ? 0.22 : 1, ctx.currentTime, 0.06); } catch (e) {}
+      }
+      this.musicElements.forEach(item => {
+        if (!item || !item.el) return;
+        try { item.el.volume = on ? Math.max(0.03, item.baseVol * 0.24) : item.baseVol; } catch (e) {}
+      });
+      if (on && window.EaaAudioBus && typeof window.EaaAudioBus.duckForSpeech === 'function') {
+        try { window.EaaAudioBus.duckForSpeech(ms || 2400); } catch (e) {}
+      } else if (!on && window.EaaAudioBus && typeof window.EaaAudioBus.unduck === 'function') {
+        try { window.EaaAudioBus.unduck(); } catch (e) {}
+      }
     },
     _tone(freq, startOffset, dur, gainPeak, type1, type2) {
       const ctx = this.ensure();
@@ -46,7 +89,7 @@
       g.gain.setValueAtTime(0.0001, t0);
       g.gain.linearRampToValueAtTime(gainPeak, t0 + 0.018);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      g.connect(ctx.destination);
+      g.connect(this.master || ctx.destination);
 
       const o1 = ctx.createOscillator();
       o1.type = type1 || 'triangle';
@@ -90,10 +133,21 @@
       if (this.muted || !('speechSynthesis' in window) || !text) return;
       try {
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(String(text));
+        if (this._duckTimer) { clearTimeout(this._duckTimer); this._duckTimer = 0; }
+        const clean = String(text);
+        const estMs = Math.max(1200, Math.min(8000, clean.length * 85));
+        this.duckMusic(true, estMs);
+        const u = new SpeechSynthesisUtterance(clean);
         u.lang = 'en-US';
         u.rate = 0.88;
         u.pitch = 1.05;
+        const done = () => {
+          if (this._duckTimer) { clearTimeout(this._duckTimer); this._duckTimer = 0; }
+          this.duckMusic(false);
+        };
+        u.onend = done;
+        u.onerror = done;
+        this._duckTimer = setTimeout(done, estMs + 800);
         window.speechSynthesis.speak(u);
       } catch (e) {}
     }
@@ -244,13 +298,56 @@
       if (x != null && y != null) {
         ArcadeFX.floatXP(x, y, '+' + pts + ' ' + t.name + '!');
       }
-      // Bridge to parent lesson / platform if embedded
+      // Route completions to eaa_games_points_inbox and unified bridge XP schema
       try {
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type: 'eaa-arcade2d-xp', game: gameId, team: t.id, points: pts }, '*');
+        const prefs = JSON.parse(localStorage.getItem('eaa_games_prefs') || '{}') || {};
+        const classId = params.get('classId') || params.get('class') || prefs.classId || null;
+        const paramSid = params.get('studentId') || params.get('sid') || null;
+        const store = window.schoolStore || (window.parent && window.parent !== window && window.parent.schoolStore) || null;
+        const targetIds = [];
+        if (paramSid) {
+          targetIds.push(paramSid);
+        } else if (store) {
+          if (classId && typeof store.getGroups === 'function') {
+            const groups = store.getGroups(classId) || [];
+            const match = groups.find(g => g && (String(g.id).toLowerCase() === t.id || String(g.name || '').toLowerCase() === t.name.toLowerCase()));
+            if (match && Array.isArray(match.studentIds)) {
+              match.studentIds.forEach(id => { if (id) targetIds.push(id); });
+            }
+          }
+          if (!targetIds.length && typeof store.getActiveStudent === 'function') {
+            const active = store.getActiveStudent();
+            if (active && active.id) targetIds.push(active.id);
+          }
         }
+        if (targetIds.length) {
+          const inboxKey = 'eaa_games_points_inbox';
+          let inbox = JSON.parse(localStorage.getItem(inboxKey) || '[]');
+          if (!Array.isArray(inbox)) inbox = [];
+          const now = Date.now();
+          targetIds.forEach(sid => {
+            inbox.push({
+              id: 'a2d_' + now + '_' + sid + '_' + Math.random().toString(36).slice(2, 6),
+              studentId: sid,
+              amount: pts,
+              reason: (gameId || 'Arcade 2D') + ' (' + t.name + ')',
+              gameTitle: gameId || 'Arcade 2D',
+              icon: '🎮',
+              classId: classId,
+              ts: now
+            });
+          });
+          localStorage.setItem(inboxKey, JSON.stringify(inbox.slice(-200)));
+          const bridge = window.EaaGamesPointsBridge || (window.parent && window.parent !== window && window.parent.EaaGamesPointsBridge);
+          if (bridge && typeof bridge.drain === 'function') bridge.drain();
+        }
+        const bKey = 'eaa_home3d_bridge_xp_v1';
+        const bObj = JSON.parse(localStorage.getItem(bKey) || '{}') || {};
+        const td = new Date().toISOString().slice(0, 10);
+        const prevBonus = (bObj.day === td) ? (Number(bObj.bonus) || 0) : 0;
+        localStorage.setItem(bKey, JSON.stringify({ day: td, bonus: prevBonus + Math.min(20, Math.max(5, pts)) }));
         if (window.AdventureAcademy && typeof window.AdventureAcademy.awardXP === 'function') {
-          window.AdventureAcademy.awardXP(pts);
+          window.AdventureAcademy.awardXP({ studentId: targetIds[0] || null, amount: pts, type: 'arcade2d', reason: (gameId || 'Arcade 2D') + ' (' + t.name + ')', team: t.id });
         }
       } catch (e) {}
     }

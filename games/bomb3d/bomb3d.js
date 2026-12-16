@@ -1,7 +1,7 @@
 /* Bomb or Bonus 3D — English Adventure Academy (TV Game-Show Studio Edition)
    Plays on a sunlit TV Game-Show pavilion stage at the Funfair in Adventure Park (games/world).
    Answer right, pick a mystery chest (1..N), choose Keep It or Gift It, then sizzle & reveal:
-   +20 Gold Coins, +30 Mega Treasure, x2 Double Bonus, Bomb Shield, Steal +15, or Silly Confetti Bomb (-10, min 0).
+   +20 Gold Coins, +30 Mega Treasure, x2 Double Bonus, Bomb Shield, Steal +15, or Silly Confetti Bomb (+5 Boing Consolation).
    Options: ?mode=keepgive|instant  ?teams=2..4  ?boxes=8|12|16  ?set=<id>  ?noworld  ?demo=1  ?capture=1  ?howto=1 */
 (function () {
   'use strict';
@@ -54,7 +54,7 @@
     double: { icon: '⭐', short: '×2',   title: '⭐ ×2 DOUBLE BONUS!',     sub: 'Super score boost!',                 say: 'Double bonus! Super star boost!',        color: '#38bdf8', cls: 'is-double', pts: 0  },
     shield: { icon: '🛡️', short: '🛡️',  title: '🛡️ BOMB SHIELD!',         sub: 'Blocks the next Silly Bomb!',        say: 'Bomb shield! You are safe from the next bomb!', color: '#10b981', cls: 'is-shield', pts: 0  },
     steal:  { icon: '🎁', short: '+15',  title: '🎁 STEAL +15!',           sub: 'Playful treasure borrow!',           say: 'Steal fifteen points!',                  color: '#8b5cf6', cls: 'is-steal',  pts: 0  },
-    bomb:   { icon: '💥', short: '💥',   title: '💥 SILLY CONFETTI BOMB!', sub: 'Boing! Silly poof cloud!',           say: 'Boing! A silly confetti bomb!',          color: '#ff5f6d', cls: 'is-bomb',   pts: -10 }
+    bomb:   { icon: '💥', short: '+5',   title: '💥 SILLY CONFETTI BOMB!', sub: 'Boing! Silly poof cloud (+5 Consolation)!', say: 'Boing! A silly confetti bomb! Plus five consolation points!', color: '#ff5f6d', cls: 'is-bomb',   pts: 5 }
   };
 
   function makeDeck(count) {
@@ -1613,15 +1613,14 @@
       return;
     }
 
-    // Zero-shame Silly Confetti Bomb (-10, clamped at 0 minimum!)
+    // Zero-shame Silly Confetti Bomb (+5 Boing Consolation — right answers never lose points!)
     var bm = bombProto ? bombProto.clone(true) : new T3.Mesh(new T3.SphereGeometry(0.45, 22, 14), K.mat(0x3a3a48));
     if (bombProto) K.fitModel(bm, 1.0);
     else bm.position.y = 0.45;
     bm.position.copy(b.holder.position).add(V(0, 0.2, 0));
     scene.add(bm);
 
-    var lost = Math.min(10, owner.score);
-    owner.score = Math.max(0, owner.score - 10);
+    owner.score += 5;
 
     K.after(0.28, function () {
       scene.remove(bm);
@@ -1641,10 +1640,10 @@
       showCallout(
         'is-bomb',
         '💥 SILLY CONFETTI BOMB!',
-        lost > 0 ? ('Boing! Team ' + K.esc(owner.name) + ' −' + lost + ' pts (min 0)') : ('Boing! Safe at 0 pts — keep smiling!'),
+        'Boing! Team ' + K.esc(owner.name) + ' gets +5 Boing Consolation!',
         2.3
       );
-      K.say(lost > 0 ? ('Boing! Silly confetti bomb! Minus ' + lost + '!') : 'Boing! Silly confetti bomb! Zero points lost!');
+      K.say('Boing! Silly confetti bomb! Plus five consolation points!');
 
       ch.setState('dizzy');
       var stars = K.dizzyStars(ch.holder, ch.height + 0.32);

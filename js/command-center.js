@@ -77,30 +77,120 @@
     return { days: days, last: last, prev: prev, since: since, sSince: sSince, sLast: sLast, sPrev: sPrev, status: status, arctic: arctic, nw: nw };
   }
 
-  /* ---- homework of the last two weeks. Tea Party and Chuseok cooking come straight from the Google Sheets (read only, checked every time the page opens);
-     (The Arctic Rescue game was taken out of this list on 15 Oct 2026: the teacher does not want it in the Command Center.) */
-  var HW = [];   // the Tea Party and Chuseok cooking rows are gone (themes retired 2 Nov 2026)
+  /* ---- active homework from schoolStore + localStorage (eaa_floor_*, eaa_study_home_v1) ---- */
+  function readJsonStorage(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (e) { return null; }
+  }
+  function floorRecordsMap() {
+    var byId = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf('eaa_floor_') !== 0 || k === 'eaa_floor_pushed_sig_v3') continue;
+        var val = readJsonStorage(k);
+        if (!val) continue;
+        if (val.studentId) byId[val.studentId] = val;
+        else if (typeof val === 'object') {
+          Object.keys(val).forEach(function (subK) {
+            var item = val[subK];
+            if (item && typeof item === 'object' && (item.studentId || /^student-/.test(subK))) {
+              byId[item.studentId || subK] = item;
+            }
+          });
+        }
+      }
+    } catch (e) { /* storage unavailable */ }
+    return byId;
+  }
+  function studyHomeMap() {
+    return readJsonStorage('eaa_study_home_v1') || {};
+  }
+  function hwTxForStudent(studentId) {
+    var count = 0, xp = 0;
+    txOf(studentId).forEach(function (t) {
+      var amt = Number(t.amount != null ? t.amount : (t.points != null ? t.points : t.xp)) || 0;
+      if (amt <= 0) return;
+      var src = String(t.source || '') + ' ' + String(t.reason || '');
+      if (t.source === 'Homework' || /homework|lantern floor|study home/i.test(src)) {
+        count++; xp += amt;
+      }
+    });
+    return { count: count, xp: xp };
+  }
   var sheetLoading = false, sheet = { data: null, error: '' }, classGrade = 0, classQuiet = 0;   // classQuiet: days since ANY pupil of the class got XP (only when that is 7 or more)
   function gradeOfClass(cls) { var m = /([34])/.exec((cls && cls.name) || ''); return m ? Number(m[1]) : 0; }
-  function hwList() { return HW.filter(function (h) { return !h.grade || h.grade === classGrade; }); }
+  function hwList() {
+    var st = S(), cls = st && st.getActiveClass ? st.getActiveClass() : null, cid = cls ? cls.id : null;
+    var out = [];
+    try {
+      var list = (st && st.getHomework) ? st.getHomework(cid, 'ACTIVE') : ((st && st.state && st.state.homework) || []);
+      (list || []).forEach(function (h) {
+        if (!h || h.archived || String(h.status || '').toUpperCase() === 'ARCHIVED') return;
+        if (cid && h.classId && h.classId !== 'all' && h.classId !== cid) return;
+        var shortLbl = String(h.title || 'Homework').replace(/^[^\w]+/, '').slice(0, 18);
+        out.push({
+          id: h.id,
+          label: shortLbl || 'Homework',
+          title: h.title || 'Homework Quest',
+          due: h.dueDate || '',
+          kind: 'store',
+          submissions: h.submissions || {},
+          steps: (h.instructions && h.instructions.length) || 5
+        });
+      });
+    } catch (e) { /* optional */ }
+    out.push({ id: 'eaa_floor_hw', label: 'Floor HW', title: 'Lantern Floor Homework', due: '', kind: 'floor' });
+    if (readJsonStorage('eaa_study_home_v1')) {
+      out.push({ id: 'eaa_study_home', label: 'Study Hub', title: 'Home Study Hub', due: '', kind: 'study' });
+    }
+    return out;
+  }
   /** One pupil, one homework: { k: done | part | open | none | wait, txt (short, for the table), say (full words) } */
-  /* Pupils who sent the homework on the school's k12 site (attachment + update date, checked by the teacher on 16 Oct 2026) and not through the Google Sheet. Keyed by school number. */
-  var K12_DONE = { cook: { '224': 'k12', '205': 'k12', '352': 'k12', '201': 'teacher' }, tea2: { '345': 'k12' } };   // 201: her parent sent the work another way (WhatsApp); the teacher counted it on 16 Oct 2026
-  var TEACHER_PART = { cook: { '217': 1 } };   // marked "partially did" by the teacher (16 Oct 2026): one pupil opened the page and tried
   function hwState(r, h) {
-    var mnum = /(\d+)$/.exec(String(r.id)); if (mnum && K12_DONE[h.id] && K12_DONE[h.id][mnum[1]]) return { k: 'done', txt: '✓', say: (K12_DONE[h.id][mnum[1]] === 'teacher' ? 'counted as done by the teacher' : 'sent on the k12 site (counted as done)') };
-    if (mnum && TEACHER_PART[h.id] && TEACHER_PART[h.id][mnum[1]] && !(K12_DONE[h.id] && K12_DONE[h.id][mnum[1]])) return { k: 'part', txt: '½', say: 'partly done (marked by the teacher)' };
+    if (h.kind === 'store') {
+      var sub = h.submissions && h.submissions[r.id];
+      if (!sub) return { k: 'none', txt: '–', say: 'not started' };
+      var status = String(sub.status || '').toUpperCase();
+      if (status === 'COMPLETED' || (sub.score != null && Number(sub.score) >= 80)) {
+        return { k: 'done', txt: '✓', say: sub.notes || 'completed' };
+      }
+      if (Number(sub.attempted) > 0) {
+        return { k: 'part', txt: sub.attempted + '/' + (h.steps || 5), say: sub.attempted + ' steps done' };
+      }
+      return { k: 'open', txt: '👀', say: 'opened' };
+    }
+    if (h.kind === 'floor') {
+      var fmap = floorRecordsMap(), recF = fmap[r.id], htx = hwTxForStudent(r.id);
+      if (recF && (Number(recF.trainingXp) > 0 || Number(recF.bestDuelScore) > 0 || recF.warmDone || (recF.knownWords && Object.keys(recF.knownWords).length > 0))) {
+        var pts = (Number(recF.trainingXp) || 0) + (Number(recF.bestDuelScore) || 0);
+        return { k: 'done', txt: pts ? ('+' + pts) : '✓', say: 'practised on Lantern Floor' + (pts ? ' (' + pts + ' pts)' : '') };
+      }
+      if (htx.count > 0) {
+        return { k: 'done', txt: '+' + htx.xp, say: htx.count + ' homework XP awards (+' + htx.xp + ' XP)' };
+      }
+      return { k: 'none', txt: '–', say: 'not recorded yet' };
+    }
+    if (h.kind === 'study') {
+      var smap = studyHomeMap(), srec = smap[r.id] || (smap.students && smap.students[r.id]);
+      if (!srec) return { k: 'none', txt: '–', say: 'not started' };
+      if (srec.completed || srec.done || Number(srec.xp) > 0) return { k: 'done', txt: '✓', say: 'practised in Study Hub' };
+      return { k: 'part', txt: '½', say: 'started Study Hub' };
+    }
     if (h.kind === 'xp') {
       var a = r.a.arctic;
-      return a.n ? { k: 'part', txt: '+' + a.xp, say: 'played the game: ' + a.n + ' awards, ' + a.xp + ' XP' } : { k: 'none', txt: '–', say: 'has not played yet' };
+      return a.n ? { k: 'part', txt: '+' + a.xp, say: 'played: ' + a.n + ' awards, ' + a.xp + ' XP' } : { k: 'none', txt: '–', say: 'has not played yet' };
     }
-    if (!sheet.data) return { k: 'wait', txt: sheet.error ? '?' : '…', say: sheet.error ? 'the Google Sheet could not be read' : 'reading the Google Sheet' };
+    if (!sheet.data) return { k: 'wait', txt: sheet.error ? '?' : '…', say: sheet.error ? 'offline' : 'loading' };
     var v = (sheet.data.pupils[r.id] || {})[h.id];
     if (!v) return { k: 'none', txt: '–', say: 'not started' };
     if (v.finished) return { k: 'done', txt: '✓', say: 'finished' };
-    // opened the link AND did something (a step or a recording) counts as done: some pupils had technical trouble and could not finish
-    if (v.steps > 0) return { k: 'done', txt: v.steps + '/' + h.steps, say: v.steps + ' of ' + h.steps + ' steps done (counted as done)' };
-    if (v.rec) return { k: 'done', txt: '🎤', say: 'sent a recording (counted as done)' };
+    if (v.steps > 0) return { k: 'done', txt: v.steps + '/' + h.steps, say: v.steps + ' of ' + h.steps + ' steps done' };
+    if (v.rec) return { k: 'done', txt: '🎤', say: 'sent a recording' };
     return { k: 'open', txt: '👀', say: 'opened the page, not started' };
   }
   function recOf(r, h) { var v = sheet.data && (sheet.data.pupils[r.id] || {})[h.id]; return v && v.rec ? v.rec : null; }
@@ -271,102 +361,103 @@
       if (localStorage.getItem('eaa_xp_rescue_hidden_v2')) return '';
       var plan = reconPlan(cls);
       if (plan.off.length < 1) return '';
-      return '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#2e2410;border:1px solid #6b4e12;color:#fde68a;border-radius:12px;padding:12px 16px;margin-bottom:14px"><span>⚠️ <b>' + plan.off.length + (plan.off.length === 1 ? ' student</b> has <b>' : ' students</b> have <b>') + 'less XP than their own award history shows</b> (it can be lost when two devices save at the same moment).</span><button class="cc-plus" style="margin-left:auto;padding:7px 14px" onclick="CommandCenter.restoreXp()">Review &amp; restore lost XP</button></div>';
+      return '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#FFF1C9;border:2px solid #C99A3B;color:#3B2A1A;border-radius:14px;padding:12px 16px;margin-bottom:14px"><span>⚠️ <b>' + plan.off.length + (plan.off.length === 1 ? ' student</b> has <b>' : ' students</b> have <b>') + 'less XP than their own award history shows</b> (it can be lost when two devices save at the same moment).</span><button type="button" class="cc-plus" style="margin-left:auto;padding:7px 14px" onclick="CommandCenter.restoreXp()">Review &amp; restore lost XP</button></div>';
     } catch (e) { return ''; }
   }
 
   var CSS = '' +
-    '.cc{--bg:#0a0b0f;--p:#0d0e13;--l:#1d2029;--t:#e6e8ee;--m:#8b93a7;color:var(--t);font-family:Inter,system-ui,sans-serif;font-size:13px;max-width:1240px;margin:0 auto;padding:6px 0 80px}' +
-    '.cc *{box-sizing:border-box}.cc h1{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0}.cc .cc-sub{color:var(--m);margin:2px 0 0}' +
+    '.cc{--bg:#FAF6EE;--p:#FFFFFF;--l:#E4D6BA;--t:#3B2A1A;--m:#5C4A38;color:var(--t);font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:13px;max-width:1240px;margin:0 auto;padding:6px 0 120px}' +
+    '.cc *{box-sizing:border-box}.cc h1{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0;color:#3B2A1A}.cc .cc-sub{color:var(--m);margin:2px 0 0}' +
     '.cc-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}' +
-    '.cc-cmd{margin-left:auto;display:flex;align-items:center;gap:10px;background:#14161d;border:1px solid #262a36;color:var(--m);border-radius:10px;padding:8px 12px;min-width:250px;cursor:pointer;font:inherit}' +
-    '.cc-cmd kbd,.cc-pal kbd{margin-left:auto;font:600 10px Inter,system-ui,sans-serif;border:1px solid #2c3140;border-radius:4px;padding:1px 6px;color:var(--m)}' +
-    '.cc-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--l);border-radius:12px;background:var(--p);margin-bottom:16px;overflow:hidden}' +
-    '.cc-kp div{padding:14px 16px;border-right:1px solid var(--l)}.cc-kp div:last-child{border:0}.cc-kp small{color:var(--m);font-weight:600}' +
-    '.cc-kp b{display:flex;align-items:baseline;gap:8px;font-size:26px;font-weight:700;margin-top:4px;letter-spacing:-.02em}.cc-kp em{font:600 11px Inter,system-ui,sans-serif;font-style:normal;color:var(--m)}' +
+    '.cc-cmd{margin-left:auto;display:flex;align-items:center;gap:10px;background:#FFFFFF;border:1.5px solid #E4D6BA;border-bottom:4px solid #C99A3B;color:var(--m);border-radius:12px;padding:8px 12px;min-width:250px;cursor:pointer;font:inherit}' +
+    '.cc-cmd kbd,.cc-pal kbd{margin-left:auto;font:700 10px "Plus Jakarta Sans",system-ui,sans-serif;border:1px solid #E4D6BA;background:#FAF6EE;border-radius:4px;padding:1px 6px;color:var(--m)}' +
+    '.cc-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1.5px solid var(--l);border-radius:14px;background:var(--p);margin-bottom:16px;overflow:hidden}' +
+    '.cc-kp div{padding:14px 16px;border-right:1px solid var(--l);background:#FFFFFF}.cc-kp div:last-child{border:0}.cc-kp small{color:var(--m);font-weight:700}' +
+    '.cc-kp b{display:flex;align-items:baseline;gap:8px;font-size:26px;font-weight:800;margin-top:4px;letter-spacing:-.02em;color:#3B2A1A}.cc-kp em{font:600 11px "Plus Jakarta Sans",system-ui,sans-serif;font-style:normal;color:var(--m)}' +
     '.cc-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:16px}' +
-    '.cc-pn{border:1px solid var(--l);border-radius:12px;background:var(--p);overflow:hidden;min-width:0}' +
-    '.cc-pn>h3{font-size:12px;font-weight:700;color:#aab1c3;padding:12px 14px;border-bottom:1px solid var(--l);display:flex;align-items:center;gap:8px;margin:0;flex-wrap:wrap}' +
-    '.cc-chips{display:flex;gap:4px;margin-left:auto}.cc-chips button{border:1px solid #262a36;background:transparent;color:var(--m);border-radius:99px;padding:3px 10px;font:600 11px Inter,system-ui,sans-serif;cursor:pointer}' +
-    '.cc-chips button.on{background:#232850;border-color:#4b52c4;color:#fff}' +
-    '.cc-find{background:#14161d;border:1px solid #262a36;border-radius:8px;color:var(--t);padding:5px 9px;font:500 12px Inter,system-ui,sans-serif;width:150px}' +
+    '.cc-pn{border:1.5px solid var(--l);border-bottom:4px solid #C99A3B;border-radius:16px;background:var(--p);overflow:hidden;min-width:0}' +
+    '.cc-pn>h3{font-size:13px;font-weight:800;color:#3B2A1A;background:#FAF6EE;padding:12px 14px;border-bottom:1.5px solid var(--l);display:flex;align-items:center;gap:8px;margin:0;flex-wrap:wrap}' +
+    '.cc-chips{display:flex;gap:4px;margin-left:auto}.cc-chips button{border:1.5px solid #E4D6BA;background:#FFFFFF;color:#3B2A1A;border-radius:99px;padding:4px 11px;font:700 11px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}' +
+    '.cc-chips button.on{background:#0F6E6E;border-color:#094545;color:#fff}' +
+    '.cc-find{background:#FFFFFF;border:1.5px solid #E4D6BA;border-radius:10px;color:var(--t);padding:5px 10px;font:600 12px "Plus Jakarta Sans",system-ui,sans-serif;width:160px}' +
     '.cc-wrap{overflow-x:auto}.cc table{width:100%;border-collapse:collapse;min-width:560px}' +
-    '.cc th{text-align:left;font-size:11px;color:#7c8498;font-weight:600;padding:8px 14px;border-bottom:1px solid var(--l);cursor:pointer;white-space:nowrap;user-select:none}' +
-    '.cc th:hover{color:#fff}.cc td{padding:8px 14px;border-bottom:1px solid #14161d;vertical-align:middle}.cc tbody tr{cursor:pointer}.cc tbody tr:hover td{background:#12141b}' +
-    '.cc-nm{display:flex;align-items:center;gap:10px;font-weight:600}.cc-nm img{width:32px;height:32px;object-fit:contain;background:#171a23;border-radius:8px;flex:none}' +
-    '.cc-lv{color:var(--m)}.cc-bar{height:4px;background:#1d2029;border-radius:9px;margin-top:5px;width:90px;overflow:hidden}.cc-bar i{display:block;height:100%;background:#818cf8}' +
-    '.cc-t{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}' +
-    '.cc-t1{background:#10291f;color:#34d399}.cc-t2{background:#2e2410;color:#fbbf24}.cc-t3{background:#2f1519;color:#f87171}' +
-    '.cc-plus{border:1px solid #262a36;background:#14161d;color:#cbd2e1;border-radius:7px;padding:3px 8px;font:700 11px Inter,system-ui,sans-serif;cursor:pointer}.cc-plus:hover{background:#232850;border-color:#4b52c4}' +
-    '.cc-feed{padding:4px 14px 10px}.cc-feed-i{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--l);color:#aab1c3}.cc-feed-i:last-child{border:0}' +
-    '.cc-feed-i i{font-style:normal;width:22px;text-align:center;flex:none}.cc-feed-i b{color:var(--t)}.cc-feed-i small{display:block;color:#6b7387;margin-top:1px}' +
+    '.cc th{text-align:left;font-size:11px;color:#5C4A38;background:#FAF6EE;font-weight:800;padding:8px 14px;border-bottom:1.5px solid var(--l);white-space:nowrap;user-select:none}' +
+    '.cc th button.cc-sort{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px}' +
+    '.cc th button.cc-sort:hover{color:#0F6E6E}.cc td{padding:8px 14px;border-bottom:1px solid #EFE6D5;vertical-align:middle;color:#3B2A1A}.cc tbody tr:hover td{background:#FFF8E8}' +
+    '.cc-nm{display:flex;align-items:center;gap:10px;font-weight:700}.cc-nm-btn{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%}.cc-nm-btn:hover b,.cc-nm-btn:hover span{color:#0F6E6E}.cc-nm img{width:32px;height:32px;object-fit:contain;background:#FAF6EE;border:1px solid #E4D6BA;border-radius:8px;flex:none}' +
+    '.cc-lv{color:var(--m)}.cc-bar{height:4px;background:#E4D6BA;border-radius:9px;margin-top:5px;width:90px;overflow:hidden}.cc-bar i{display:block;height:100%;background:#1F8A8A}' +
+    '.cc-t{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800;white-space:nowrap}' +
+    '.cc-t1{background:#D9F7EA;color:#065F46}.cc-t2{background:#FFF1C9;color:#8A5A1E}.cc-t3{background:#FFE4EC;color:#9F1239}' +
+    '.cc-plus{border:1.5px solid #E4D6BA;border-bottom:3px solid #C99A3B;background:#FFF8E8;color:#3B2A1A;border-radius:8px;padding:4px 9px;font:800 11px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}.cc-plus:hover{background:#FFF1C9;border-color:#C99A3B}' +
+    '.cc-feed{padding:4px 14px 10px}.cc-feed-i{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--l);color:#5C4A38}.cc-feed-i:last-child{border:0}' +
+    '.cc-feed-i i{font-style:normal;width:22px;text-align:center;flex:none}.cc-feed-i b{color:var(--t)}.cc-feed-i small{display:block;color:#5C4A38;margin-top:1px}' +
     '.cc-empty{padding:26px;text-align:center;color:var(--m)}' +
-    '.cc-links{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.cc-links button{background:#14161d;border:1px solid #262a36;color:#cbd2e1;border-radius:10px;padding:8px 13px;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}.cc-links button:hover{background:#1a1d27;color:#fff}' +
-    '.cc-ovl{position:fixed;inset:0;background:rgba(5,6,10,.65);backdrop-filter:blur(4px);z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding-top:14vh}' +
-    '.cc-pal{width:min(560px,92vw);background:#0f1117;border:1px solid #2a2f3d;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#e6e8ee}' +
-    '.cc-pal input{width:100%;background:transparent;border:0;border-bottom:1px solid #1d2029;padding:16px 18px;color:#fff;font:500 15px Inter,system-ui,sans-serif;outline:none}' +
-    '.cc-pal ul{list-style:none;margin:0;padding:6px;max-height:340px;overflow:auto}.cc-pal li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;color:#aab1c3;font-weight:500}' +
-    '.cc-pal li.on{background:#1a1d2e;color:#fff}.cc-pal li small{margin-left:auto;color:#6b7387}' +
-    '.cc td,.cc th,.cc table,.cc tbody tr{color:var(--t);background:transparent}.cc th{color:#7c8498}.cc button,.cc input{font-family:Inter,system-ui,sans-serif}.cc-lv{color:#8b93a7!important}' +
-    '.cc-t0{background:#1d2450;color:#a5b4fc}.cc-t4{background:#1b1e2a;color:#9aa3b8}.cc-dim{color:#7c8498;font-size:12px}.cc-why{color:#7c8498;font-size:11px;margin-top:3px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.cc-links{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.cc-links button{background:#FFF8E8;border:1.5px solid #E4D6BA;border-bottom:3px solid #C99A3B;color:#3B2A1A;border-radius:10px;padding:8px 13px;font:700 12px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}.cc-links button:hover{background:#FFF1C9;color:#2B1D12}' +
+    '.cc-ovl{position:fixed;inset:0;background:rgba(59,42,26,.45);backdrop-filter:blur(4px);z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding-top:14vh}' +
+    '.cc-pal{width:min(560px,92vw);background:#FFF8E8;border:3px solid #C99A3B;border-radius:18px;box-shadow:0 24px 64px rgba(59,42,26,.35);overflow:hidden;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#3B2A1A}' +
+    '.cc-pal input{width:100%;background:#FFFFFF;border:0;border-bottom:1.5px solid #E4D6BA;padding:16px 18px;color:#3B2A1A;font:600 15px "Plus Jakarta Sans",system-ui,sans-serif;outline:none}' +
+    '.cc-pal ul{list-style:none;margin:0;padding:6px;max-height:340px;overflow:auto}.cc-pal li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;color:#3B2A1A;font-weight:600}' +
+    '.cc-pal li.on{background:#FFF1C9;color:#2B1D12}.cc-pal li small{margin-left:auto;color:#5C4A38}' +
+    '.cc td,.cc th,.cc table,.cc tbody tr{color:var(--t);background:transparent}.cc th{color:#5C4A38}.cc button,.cc input{font-family:"Plus Jakarta Sans",system-ui,sans-serif}.cc-lv{color:#5C4A38!important}' +
+    '.cc-t0{background:#E3F1EE;color:#0F5257}.cc-t4{background:#FAF6EE;color:#5C4A38}.cc-dim{color:#5C4A38;font-size:12px}.cc-why{color:#5C4A38;font-size:11px;margin-top:3px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.cc-nm{min-width:170px}.cc td,.cc th{padding-left:9px!important;padding-right:9px!important}.cc-grid{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)!important}.cc-lvl{white-space:nowrap}.cc-why{max-width:120px}' +
-    '.cc-lvl{display:flex;align-items:center;gap:6px;font-weight:500;font-size:11px;color:#7c8498;margin-top:3px}.cc-lvl .cc-bar{display:inline-block;margin:0;width:60px}.cc-bar i{display:block}' +
-    '.cc-flag{margin-left:6px;color:#fbbf24;font-size:12px;cursor:help}.cc-nm span{min-width:0}' +
-    '.cc-sk{display:flex;align-items:flex-end;gap:3px;height:30px}.cc-sk span{width:14px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}.cc-sk span i{display:block;width:10px;border-radius:3px 3px 0 0;margin-bottom:12px}.cc-sk span b{position:absolute;bottom:0;font-size:9px;color:#7c8498}.cc-sk em{font-style:normal;font-weight:700;font-size:11px;color:#cbd2e1;margin-left:4px;align-self:center}' +
+    '.cc-lvl{display:flex;align-items:center;gap:6px;font-weight:600;font-size:11px;color:#5C4A38;margin-top:3px}.cc-lvl .cc-bar{display:inline-block;margin:0;width:60px}.cc-bar i{display:block}' +
+    '.cc-flag{margin-left:6px;color:#8A5A1E;font-size:12px;cursor:help}.cc-nm span{min-width:0}' +
+    '.cc-sk{display:flex;align-items:flex-end;gap:3px;height:30px}.cc-sk span{width:14px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}.cc-sk span i{display:block;width:10px;border-radius:3px 3px 0 0;margin-bottom:12px}.cc-sk span b{position:absolute;bottom:0;font-size:9px;color:#5C4A38}.cc-sk em{font-style:normal;font-weight:700;font-size:11px;color:#3B2A1A;margin-left:4px;align-self:center}' +
     '.cc-kp5{grid-template-columns:repeat(5,minmax(0,1fr))}' +
-    '.cc-cs{padding:10px 14px 4px;display:flex;flex-direction:column;gap:8px}.cc-mini{white-space:nowrap}.cc-csr{display:grid;grid-template-columns:76px 1fr 34px auto;align-items:center;gap:8px}.cc-csr .l{color:#cbd2e1;font-weight:600}.cc-csr.weak .l{color:#f87171}' +
-    '.cc-csr .b,.cc-hp .b,.cc-dsk .b{height:8px;background:#1d2029;border-radius:9px;overflow:hidden}.cc-csr .b i,.cc-hp .b i,.cc-dsk .b i{display:block;height:100%;border-radius:9px}.cc-hp .b i{background:#818cf8}' +
-    '.cc-mini{border:1px solid #4b2a2a;background:#2f1519;color:#fca5a5;border-radius:99px;padding:2px 8px;font:700 10px Inter,system-ui,sans-serif;cursor:pointer;text-align:center}.cc-mini.ok{border-color:#1f3d31;background:#10291f;color:#34d399;cursor:default}' +
-    '.cc-tip{margin:6px 14px 10px;background:#161a2e;border:1px solid #2a3057;border-radius:10px;padding:9px 11px;color:#c7cdf5;line-height:1.45}' +
+    '.cc-cs{padding:10px 14px 4px;display:flex;flex-direction:column;gap:8px}.cc-mini{white-space:nowrap}.cc-csr{display:grid;grid-template-columns:76px 1fr 34px auto;align-items:center;gap:8px}.cc-csr .l{color:#3B2A1A;font-weight:600}.cc-csr.weak .l{color:#9F1239}' +
+    '.cc-csr .b,.cc-hp .b,.cc-dsk .b{height:8px;background:#E4D6BA;border-radius:9px;overflow:hidden}.cc-csr .b i,.cc-hp .b i,.cc-dsk .b i{display:block;height:100%;border-radius:9px}.cc-hp .b i{background:#1F8A8A}' +
+    '.cc-mini{border:1.5px solid #E4D6BA;background:#FFF8E8;color:#3B2A1A;border-radius:99px;padding:3px 10px;font:700 10.5px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;text-align:center}.cc-mini.ok{border-color:#88CEAF;background:#D9F7EA;color:#065F46;cursor:default}' +
+    '.cc-tip{margin:6px 14px 10px;background:#FFF8E8;border:1.5px solid #E4D6BA;border-radius:10px;padding:9px 11px;color:#3B2A1A;line-height:1.45}' +
     '.cc-hp{padding:12px 14px 8px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}.cc-hp .b{grid-column:1/-1}' +
-    '.cc-dc{padding:10px 14px;display:flex;flex-direction:column;gap:8px;color:#cbd2e1;line-height:1.45}' +
-    '.cc-dr{justify-content:flex-end;align-items:stretch;padding:0}.cc-drp{width:min(440px,96vw);height:100%;overflow:auto;background:#0f1117;border-left:1px solid #2a2f3d;padding:18px;font-family:Inter,system-ui,sans-serif;color:#e6e8ee;font-size:13px;animation:ccIn .2s ease-out}' +
+    '.cc-dc{padding:10px 14px;display:flex;flex-direction:column;gap:8px;color:#3B2A1A;line-height:1.45}' +
+    '.cc-dr{justify-content:flex-end;align-items:stretch;padding:0}.cc-drp{width:min(440px,96vw);height:100%;overflow:auto;background:#FFF8E8;border-left:2px solid #C99A3B;padding:18px;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#3B2A1A;font-size:13px;animation:ccIn .2s ease-out}' +
     '@keyframes ccIn{from{transform:translateX(30px);opacity:0}}' +
-    '.cc-drh{display:flex;align-items:center;gap:12px}.cc-drh img{width:58px;height:58px;object-fit:contain;background:#171a23;border-radius:12px}.cc-drh h2{margin:0;font-size:18px}.cc-x{margin-left:auto;background:none;border:0;color:#8b93a7;font-size:18px;cursor:pointer}' +
-    '.cc-drs{margin:12px 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cc-drp h4{margin:16px 0 8px;font-size:12px;color:#aab1c3;text-transform:uppercase;letter-spacing:.06em}' +
+    '.cc-drh{display:flex;align-items:center;gap:12px}.cc-drh img{width:58px;height:58px;object-fit:contain;background:#FFFFFF;border:1.5px solid #E4D6BA;border-radius:12px}.cc-drh h2{margin:0;font-size:18px;color:#3B2A1A}.cc-x{margin-left:auto;background:#F3E2C0;border:1.5px solid #C99A3B;border-radius:10px;min-width:36px;min-height:36px;color:#3B2A1A;font-size:16px;font-weight:800;cursor:pointer}' +
+    '.cc-drs{margin:12px 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cc-drp h4{margin:16px 0 8px;font-size:12px;color:#5C4A38;text-transform:uppercase;letter-spacing:.06em}' +
     '.cc-dsk{display:grid;grid-template-columns:80px 1fr 44px;gap:8px;align-items:center;margin-bottom:7px}' +
-    '.cc-drg{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px}.cc-dbars{gap:2px}.cc-drg div{background:#14161d;border:1px solid #1d2029;border-radius:9px;padding:8px}.cc-drg small{color:#7c8498;display:block}.cc-drg b{font-size:14px}' +
-    '.cc-tips{margin:0;padding-left:18px;line-height:1.5;color:#cbd2e1}.cc-warn{background:#2e2410;color:#fde68a;border-radius:9px;padding:8px 10px;margin-top:8px}' +
-    '.cc-dra{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.cc-dra .cc-plus{padding:7px 11px}.cc-plus.pri{background:#232850;border-color:#4b52c4;color:#fff}' +
+    '.cc-drg{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px}.cc-dbars{gap:2px}.cc-drg div{background:#FFFFFF;border:1.5px solid #E4D6BA;border-radius:9px;padding:8px}.cc-drg small{color:#5C4A38;display:block}.cc-drg b{font-size:14px;color:#3B2A1A}' +
+    '.cc-tips{margin:0;padding-left:18px;line-height:1.5;color:#3B2A1A}.cc-warn{background:#FFF1C9;border:1.5px solid #C99A3B;color:#5C3A06;border-radius:9px;padding:8px 10px;margin-top:8px}' +
+    '.cc-dra{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.cc-dra .cc-plus{padding:7px 11px}.cc-plus.pri{background:#0F6E6E;border-color:#094545;color:#fff}' +
     '@media(max-width:1100px){.cc-grid{grid-template-columns:minmax(0,1fr)}.cc-kp5{grid-template-columns:repeat(3,minmax(0,1fr))}}' +
     '@media(max-width:900px){.cc-grid{grid-template-columns:minmax(0,1fr)}.cc-kp{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-kp div:nth-child(2){border-right:0}.cc-kp div:nth-child(-n+2){border-bottom:1px solid var(--l)}.cc-cmd{min-width:0;flex:1}}';
-  /* XP-per-day table, homework columns and the lower panels (added when the English Progress Check "skills" and old "home practice" were removed) */
+  /* XP-per-day table, homework columns and the lower panels */
   var CSS2 = '' +
     '.cc table{min-width:0}.cc-rng{margin-left:auto}.cc-rng+.cc-chips{margin-left:8px!important}' +
     '.cc th.cc-d,.cc td.cc-d{text-align:center;padding-left:2px!important;padding-right:2px!important;width:36px;min-width:34px}' +
-    '.cc th.cc-d small{display:block;font-weight:500;color:#5b6377;margin-top:1px}.cc th.cc-d.today{color:#a5b4fc}.cc th.cc-d.today small{color:#a5b4fc}.cc th.cc-d.we,.cc td.cc-d.we{opacity:.7}' +
-    '.cc-xp{display:inline-block;min-width:30px;padding:3px 0;border-radius:7px;font-weight:700;font-size:12px;color:#fff}.cc-dot{color:#2c3140}' +
-    '.cc td.cc-tt{font-weight:700;color:#a5b4fc;white-space:nowrap}' +
+    '.cc th.cc-d small{display:block;font-weight:600;color:#5C4A38;margin-top:1px}.cc th.cc-d.today{color:#0F6E6E}.cc th.cc-d.today small{color:#0F6E6E}.cc th.cc-d.we,.cc td.cc-d.we{opacity:.75}' +
+    '.cc-xp{display:inline-block;min-width:30px;padding:3px 0;border-radius:7px;font-weight:800;font-size:12px;color:#fff}.cc-dot{color:#C9B99B}' +
+    '.cc td.cc-tt{font-weight:800;color:#0F6E6E;white-space:nowrap}' +
     '.cc th.cc-hh{text-align:center;font-size:10.5px;line-height:1.15;max-width:64px;white-space:normal}.cc td.cc-h{text-align:center;white-space:nowrap}' +
-    '.cc-hw{display:inline-block;min-width:34px;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}' +
-    '.cc-sks{display:inline-flex;gap:3px}.cc-sk{font-style:normal;font-weight:800;font-size:11px;width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}.cc-sk-a2{background:#1d2450;color:#a5b4fc}.cc-sk-a1p{background:#10291f;color:#34d399}.cc-sk-a1{background:#2e2410;color:#fbbf24}.cc-sk-p{background:#2a1b22;color:#f9a8d4}.cc-sk-n{background:#14161d;color:#5b6377}' +
-    '.cc-hw-ok{background:#10291f;color:#34d399}.cc-hw-mid{background:#2e2410;color:#fbbf24}.cc-hw-no{background:#14161d;color:#5b6377}.cc-hw-wait{color:#5b6377}' +
-    '.cc tfoot td{border-top:1px solid #2a2f3d;font-weight:700;background:#0f1117!important;cursor:default;color:#cbd2e1}.cc tfoot td.cc-d{text-align:center;font-size:12px}' +
+    '.cc-hw{display:inline-block;min-width:34px;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:800;white-space:nowrap}' +
+    '.cc-sks{display:inline-flex;gap:3px}.cc-sk{font-style:normal;font-weight:800;font-size:11px;width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}.cc-sk-a2{background:#E3F1EE;color:#0F5257}.cc-sk-a1p{background:#D9F7EA;color:#065F46}.cc-sk-a1{background:#FFF1C9;color:#8A5A1E}.cc-sk-p{background:#FFE4EC;color:#9F1239}.cc-sk-n{background:#FAF6EE;color:#5C4A38}' +
+    '.cc-hw-ok{background:#D9F7EA;color:#065F46}.cc-hw-mid{background:#FFF1C9;color:#8A5A1E}.cc-hw-no{background:#FAF6EE;color:#5C4A38}.cc-hw-wait{color:#5C4A38}' +
+    '.cc tfoot td{border-top:2px solid #E4D6BA;font-weight:800;background:#FAF6EE!important;cursor:default;color:#3B2A1A}.cc tfoot td.cc-d{text-align:center;font-size:12px}' +
     '.cc-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}' +
-    '.cc-hwi{padding:12px 14px;border-bottom:1px dashed var(--l);line-height:1.45;color:#cbd2e1}.cc-hwi:last-child{border:0}.cc-hwi .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.cc-hwi .t b{color:#e6e8ee}' +
-    '.cc-hwi .b{height:8px;background:#1d2029;border-radius:9px;overflow:hidden;margin:7px 0}.cc-hwi .b i{display:block;height:100%;background:#818cf8;border-radius:9px}' +
+    '.cc-hwi{padding:12px 14px;border-bottom:1px dashed var(--l);line-height:1.45;color:#5C4A38}.cc-hwi:last-child{border:0}.cc-hwi .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.cc-hwi .t b{color:#3B2A1A}' +
+    '.cc-hwi .b{height:8px;background:#FAF6EE;border:1px solid #E4D6BA;border-radius:9px;overflow:hidden;margin:7px 0}.cc-hwi .b i{display:block;height:100%;background:#1F8A8A;border-radius:9px}' +
     '.cc-bars{display:flex;align-items:flex-end;gap:5px;height:190px;padding:20px 14px 6px}.cc-bars>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;min-width:0}' +
-    '.cc-bars b{font-size:10px;color:#aab1c3;font-weight:700;height:14px}.cc-bars i{display:block;width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#818cf8,#4f46e5)}.cc-bars i.we{opacity:.55}' +
-    '.cc-bars small,.cc-dbars small{font-size:9.5px;color:#6b7387;text-align:center;line-height:1.15;height:22px}.cc-bars small.today,.cc-dbars small.today{color:#a5b4fc;font-weight:700}' +
+    '.cc-bars b{font-size:10px;color:#5C4A38;font-weight:800;height:14px}.cc-bars i{display:block;width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#1F8A8A,#0F5257)}.cc-bars i.we{opacity:.55}' +
+    '.cc-bars small,.cc-dbars small{font-size:9.5px;color:#5C4A38;text-align:center;line-height:1.15;height:22px}.cc-bars small.today,.cc-dbars small.today{color:#0F6E6E;font-weight:800}' +
     '.cc-dbars{display:flex;align-items:flex-end;gap:3px;height:120px}.cc-dbars>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;min-width:0}' +
-    '.cc-dbars b{font-size:9px;color:#aab1c3;height:12px}.cc-dbars i{display:block;width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#818cf8,#4f46e5)}.cc-dbars i.we{opacity:.55}' +
+    '.cc-dbars b{font-size:9px;color:#5C4A38;height:12px}.cc-dbars i{display:block;width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#1F8A8A,#0F5257)}.cc-dbars i.we{opacity:.55}' +
     '.cc-dhw{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--l)}.cc-dhw:last-child{border:0}.cc-dhw b.cc-hw{white-space:normal;text-align:right}' +
     '.cc-t14 th.cc-d,.cc-t14 td.cc-d{width:29px;min-width:27px}.cc-t14 .cc-xp{min-width:25px;font-size:10.5px;padding:3px 0;border-radius:6px}.cc-t14 .cc-why{display:none}.cc-t14 .cc-nm{min-width:0;gap:7px}.cc-t14 .cc-nm img{width:26px;height:26px}' +
     '.cc-t14 .cc-lvl .cc-bar{width:36px}.cc-t14 td,.cc-t14 th{padding-left:6px!important;padding-right:6px!important}.cc-t14 th.cc-d,.cc-t14 td.cc-d{padding-left:1px!important;padding-right:1px!important}.cc-t14 .cc-hw{min-width:0;padding:3px 6px}.cc-t14 .cc-plus{padding:3px 5px}' +
-    '.cc td.cc-pz,.cc th.cc-pz{background:repeating-linear-gradient(135deg,#12141b,#12141b 3px,#1b1f2c 3px,#1b1f2c 6px)!important}.cc-bars i.pz{background:repeating-linear-gradient(135deg,#232838,#232838 3px,#2e3448 3px,#2e3448 6px);opacity:.9}' +
+    '.cc td.cc-pz,.cc th.cc-pz{background:repeating-linear-gradient(135deg,#FAF6EE,#FAF6EE 3px,#EFE6D5 3px,#EFE6D5 6px)!important}.cc-bars i.pz{background:repeating-linear-gradient(135deg,#E4D6BA,#E4D6BA 3px,#F3E2C0 3px,#F3E2C0 6px);opacity:.9}' +
     '.cc-t30 th.cc-d,.cc-t30 td.cc-d{width:21px;min-width:19px;padding-left:0!important;padding-right:0!important}.cc-t30 .cc-xp{min-width:19px;font-size:9px;padding:3px 0;border-radius:5px}.cc-t30 th.cc-d{font-size:9px}.cc-t30 .cc-why{display:none}.cc-t30 .cc-nm{min-width:0;gap:6px}.cc-t30 .cc-nm img{width:24px;height:24px}' +
     '.cc-t30 .cc-lvl{display:none}.cc-t30 td,.cc-t30 th{padding-left:5px!important;padding-right:5px!important}.cc-t30 .cc-hw{min-width:0;padding:3px 5px}.cc-t30 .cc-plus{padding:3px 4px;font-size:10px}.cc-bars30{gap:2px}.cc-bars30 b{font-size:8px}.cc-bars30 small{font-size:8px}' +
-    '.cc-nwb{color:#fbbf24!important}.cc-nwb sup{font-size:8px;margin-left:1px}.cc-mini.on{background:#4f46e5;color:#fff}.cc-nwl{display:grid;gap:6px}.cc-nwr{background:#14161d;border:1px solid #2a2f3d;color:#e6e8ee;border-radius:9px;padding:9px 12px;text-align:left;cursor:pointer;font-size:13px}.cc-nwr:hover{background:#1d2030;border-color:#f59e0b}' +
-    '.cc-links button{border-bottom:3px solid #07080c;transition:transform .12s cubic-bezier(.175,.885,.32,1.275),background-color .15s,border-color .15s}.cc-links button:active{transform:translateY(2px);border-bottom-width:1px}' +
-    '.cc-links button.cc-btn-hero{background:linear-gradient(180deg,#6366f1,#4338ca);border-color:#818cf8;border-bottom:3px solid #312e81;color:#fff;font-weight:700;box-shadow:0 6px 18px -4px rgba(99,102,241,.45)}' +
-    '.cc-links button.cc-btn-hero:hover{background:linear-gradient(180deg,#818cf8,#4f46e5)}' +
-    '.cc-kp5>div:nth-child(1){border-top:3px solid #10b981}.cc-kp5>div:nth-child(1) small{color:#34d399}' +
-    '.cc-kp5>div:nth-child(2){border-top:3px solid #38bdf8}.cc-kp5>div:nth-child(2) small{color:#7dd3fc}' +
-    '.cc-kp5>div:nth-child(3){border-top:3px solid #f59e0b}.cc-kp5>div:nth-child(3) small{color:#fbbf24}' +
-    '.cc-kp5>div:nth-child(4){border-top:3px solid #a855f7}.cc-kp5>div:nth-child(4) small{color:#c084fc}' +
-    '.cc-kp5>div:nth-child(5){border-top:3px solid #f43f5e}.cc-kp5>div:nth-child(5) small{color:#fda4af}' +
+    '.cc-nwb{color:#8A5A1E!important}.cc-nwb sup{font-size:8px;margin-left:1px}.cc-mini.on{background:#0F6E6E;color:#fff;border-color:#094545}.cc-nwl{display:grid;gap:6px}.cc-nwr{background:#FFFFFF;border:1.5px solid #E4D6BA;color:#3B2A1A;border-radius:10px;padding:9px 12px;text-align:left;cursor:pointer;font-size:13px}.cc-nwr:hover{background:#FFF1C9;border-color:#C99A3B}' +
+    '.cc-links button{border-bottom:3px solid #C99A3B;transition:transform .12s cubic-bezier(.175,.885,.32,1.275),background-color .15s,border-color .15s}.cc-links button:active{transform:translateY(2px);border-bottom-width:1px}' +
+    '.cc-links button.cc-btn-hero{background:#0F6E6E;border-color:#094545;border-bottom:3px solid #073636;color:#fff;font-weight:800;box-shadow:0 6px 18px -4px rgba(15,82,87,.35)}' +
+    '.cc-links button.cc-btn-hero:hover{background:#1F8A8A}' +
+    '.cc-kp5>div:nth-child(1){border-top:4px solid #0F6E6E}.cc-kp5>div:nth-child(1) small{color:#0F6E6E}' +
+    '.cc-kp5>div:nth-child(2){border-top:4px solid #1D6FD8}.cc-kp5>div:nth-child(2) small{color:#1D6FD8}' +
+    '.cc-kp5>div:nth-child(3){border-top:4px solid #C99A3B}.cc-kp5>div:nth-child(3) small{color:#8A5A1E}' +
+    '.cc-kp5>div:nth-child(4){border-top:4px solid #1F8A8A}.cc-kp5>div:nth-child(4) small{color:#0F5257}' +
+    '.cc-kp5>div:nth-child(5){border-top:4px solid #C42469}.cc-kp5>div:nth-child(5) small{color:#C42469}' +
     '@media(max-width:1100px){.cc-grid3{grid-template-columns:minmax(0,1fr)}}' +
-    '@media(max-width:768px){.cc-top{gap:8px;margin-bottom:10px;flex-wrap:wrap}.cc h1{color:#f8fafc!important;font-size:1.3rem}.cc-cmd,.cc-search,.cc-q{width:100%!important;flex:1 1 100%!important;max-width:none!important;margin-left:0!important}.cc-sub{font-size:.78rem}.cc-links{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;width:100%;padding-bottom:4px;gap:6px}.cc-links::-webkit-scrollbar{display:none}.cc-links button{flex:0 0 auto;white-space:nowrap;padding:7px 11px;font-size:.78rem;border-radius:10px}.cc-tabs{margin-bottom:8px;gap:5px}.cc-tab{padding:5px 11px;font-size:.78rem}.cc-kp5{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.cc-kp5>div:last-child{grid-column:1/-1}.cc-kp div{padding:10px 12px}.cc-kp b{font-size:1.22rem}.cc table th:first-child,.cc table td:first-child{position:sticky;left:0;z-index:2;background:#0f172a;box-shadow:2px 0 6px rgba(0,0,0,.35);max-width:138px}html.class-mode .cc table th:first-child,html.class-mode .cc table td:first-child{background:#fff}}';
+    '@media(max-width:768px){.cc-top{gap:8px;margin-bottom:10px;flex-wrap:wrap}.cc h1{color:#3B2A1A!important;font-size:1.3rem}.cc-cmd,.cc-search,.cc-q{width:100%!important;flex:1 1 100%!important;max-width:none!important;margin-left:0!important}.cc-sub{font-size:.78rem}.cc-links{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;width:100%;padding-bottom:4px;gap:6px}.cc-links::-webkit-scrollbar{display:none}.cc-links button{flex:0 0 auto;white-space:nowrap;padding:7px 11px;font-size:.78rem;border-radius:10px}.cc-tabs{margin-bottom:8px;gap:5px}.cc-tab{padding:5px 11px;font-size:.78rem}.cc-kp5{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.cc-kp5>div:last-child{grid-column:1/-1}.cc-kp div{padding:10px 12px}.cc-kp b{font-size:1.22rem}.cc table th:first-child,.cc table td:first-child{position:sticky;left:0;z-index:2;background:#FAF6EE;box-shadow:2px 0 6px rgba(59,42,26,.14);max-width:138px}html.class-mode .cc table th:first-child,html.class-mode .cc table td:first-child{background:#FFF8E8}}';
 
   function ensureCss() {
     if (document.getElementById('cc-css')) return;
@@ -384,8 +475,8 @@
   function xpCell(v, d) {
     if (!v && d.paused) return '<td class="cc-d cc-pz" title="' + esc(d.wd + ' ' + d.n + ' ' + d.mon + ': ' + d.paused) + '"><span class="cc-dot">·</span></td>';
     if (!v) return '<td class="cc-d' + (d.weekend ? ' we' : '') + '"><span class="cc-dot">·</span></td>';
-    var a = Math.min(0.85, 0.2 + v / 80 * 0.65);
-    return '<td class="cc-d"><span class="cc-xp" style="background:rgba(99,102,241,' + a.toFixed(2) + ')" title="' + v + ' XP on ' + d.wd + ' ' + d.n + ' ' + d.mon + '">' + v + '</span></td>';
+    var a = Math.min(0.9, 0.22 + v / 80 * 0.68);
+    return '<td class="cc-d"><span class="cc-xp" style="background:rgba(15,110,110,' + a.toFixed(2) + ')" title="' + v + ' XP on ' + d.wd + ' ' + d.n + ' ' + d.mon + '">' + v + '</span></td>';
   }
   function hwCell(r, h) {
     var s = hwState(r, h), cl = { done: 'ok', part: 'mid', open: 'mid', none: 'no', wait: 'wait' }[s.k], rec = recOf(r, h);
@@ -406,23 +497,23 @@
       return sortDir * (x - y) || a.name.localeCompare(b.name);
     });
     if (!rows.length) return '<div class="cc-empty">No students match.</div>';
-    function th(k, label, tip) { return '<th onclick="CommandCenter.sort(\'' + k + '\')"' + (tip ? ' title="' + tip + '"' : '') + '>' + label + (sortKey === k ? (sortDir < 0 ? ' ↓' : ' ↑') : '') + '</th>'; }
+    function th(k, label, tip) { return '<th><button type="button" class="cc-sort" onclick="CommandCenter.sort(\'' + k + '\')"' + (tip ? ' title="' + tip + '"' : '') + '>' + label + (sortKey === k ? (sortDir < 0 ? ' ↓' : ' ↑') : '') + '</button></th>'; }
     var head = '<tr>' + th('name', 'Student') + th('xp', 'XP', 'All the XP the pupil has') +
       labels.map(function (d) { return '<th class="cc-d' + (d.today ? ' today' : '') + (d.weekend ? ' we' : '') + (d.paused ? ' cc-pz' : '') + '" style="cursor:default" title="' + d.wd + ' ' + d.n + ' ' + d.mon + '">' + d.wd.slice(0, 3) + '<small>' + d.n + '</small></th>'; }).join('') +
       th('week', 'Total', 'XP earned in these ' + RANGE + ' days') +
       hws.map(function (h) { return '<th class="cc-hh" style="cursor:default" title="' + esc(h.title + (h.due ? ' · due ' + h.due : '')) + '">' + esc(h.label) + '</th>'; }).join('') +
-      '<th class="cc-hh" style="cursor:default" title="Latest paper quiz (percent). Weak = ' + QUIZ_GAP + ' points or more under the class average (' + quizAvg + '%).">Quiz</th><th class="cc-hh" style="cursor:default" title="Listening, Reading, Writing, Speaking from the paper quiz. Colour = level: purple A2, green A1+, amber A1, pink Pre-A1, grey = not marked yet.">Skills</th>' + th('status', 'Status') + '<th style="cursor:default"></th></tr>';
+      '<th class="cc-hh" style="cursor:default" title="Latest paper quiz (percent). Weak = ' + QUIZ_GAP + ' points or more under the class average (' + quizAvg + '%).">Quiz</th><th class="cc-hh" style="cursor:default" title="Listening, Reading, Writing, Speaking from the paper quiz.">Skills</th>' + th('status', 'Status') + '<th style="cursor:default"></th></tr>';
     var body = rows.map(function (r) {
       var s = STATUS[r.d.status];
       var flag = (r.mism && Math.abs(r.mism.diff) >= 50 ? '<span class="cc-flag" title="XP shown (' + r.mism.shown + ') is lower than the award history (' + r.mism.target + ')">⚠</span>' : '') + (r.dup ? '<span class="cc-flag" title="This name exists ' + r.dup.length + ' times: ' + esc(r.dup.join(', ')) + '">⧉</span>' : '');
       var t = tot(r);
-      return '<tr onclick="CommandCenter.open(\'' + esc(r.id) + '\')"><td><div class="cc-nm">' + (r.img ? '<img src="' + esc(r.img) + '" alt="" loading="lazy">' : '') + '<span>' + esc(r.name) + flag + '<small class="cc-lvl">Lvl ' + r.level + '<span class="cc-bar"><i style="width:' + Math.max(2, Math.min(100, r.pct)) + '%"></i></span></small></span></div></td>' +
+      return '<tr><td><button type="button" class="cc-nm-btn" onclick="CommandCenter.open(\'' + esc(r.id) + '\')">' + (r.img ? '<img src="' + esc(r.img) + '" alt="" loading="lazy">' : '') + '<span>' + esc(r.name) + flag + '<small class="cc-lvl">Lvl ' + r.level + '<span class="cc-bar"><i style="width:' + Math.max(2, Math.min(100, r.pct)) + '%"></i></span></small></span></button></td>' +
         '<td>' + r.xp.toLocaleString('en-US') + '</td>' + r.a.days.slice(NDAYS - RANGE).map(function (v, i) { return xpCell(v, labels[i]); }).join('') +
         '<td class="cc-tt">' + (t ? '+' + t : '<span class="cc-dim">0</span>') + '</td>' + hws.map(function (h) { return hwCell(r, h); }).join('') +
         '<td class="cc-h">' + (r.q ? '<span class="cc-hw cc-hw-' + (r.qWeak ? 'no' : r.q.pct >= 70 ? 'ok' : 'mid') + '" title="' + esc((r.q.title || 'Unit 3 quiz') + ' ' + r.q.text) + '">' + r.q.pct + '%</span>' : '<span class="cc-dim">–</span>') + '</td>' +
         '<td class="cc-h">' + skillChips(r.sk) + '</td>' +
         '<td><span class="cc-t ' + s[1] + '" title="' + esc(r.d.why.join(' · ')) + '">' + s[0] + '</span><div class="cc-why">' + esc(r.d.why[0]) + '</div></td>' +
-        '<td onclick="event.stopPropagation()"><button class="cc-plus" onclick="CommandCenter.award(\'' + esc(r.id) + '\',5)">+5</button> <button class="cc-plus" onclick="CommandCenter.award(\'' + esc(r.id) + '\',10)">+10</button> <button class="cc-plus" title="Open parent report" onclick="ParentReport && ParentReport.openForStudent(\'' + esc(r.id) + '\')">🧾</button> <button class="cc-plus cc-nwb" title="Private steps for discipline (quiet word, reset, note). The old XP way is inside." onclick="CommandCenter.ladder(\'' + esc(r.id) + '\')">⚠' + (r.a.nw && r.a.nw.n ? '<sup>' + r.a.nw.n + '</sup>' : '') + '</button></td></tr>';
+        '<td><button type="button" class="cc-plus" onclick="CommandCenter.award(\'' + esc(r.id) + '\',5)">+5</button> <button type="button" class="cc-plus" onclick="CommandCenter.award(\'' + esc(r.id) + '\',10)">+10</button> <button type="button" class="cc-plus" title="Open parent report" onclick="ParentReport && ParentReport.openForStudent(\'' + esc(r.id) + '\')">🧾</button> <button type="button" class="cc-plus cc-nwb" title="Private steps for discipline (quiet word, reset, note)." onclick="CommandCenter.ladder(\'' + esc(r.id) + '\')">⚠' + (r.a.nw && r.a.nw.n ? '<sup>' + r.a.nw.n + '</sup>' : '') + '</button></td></tr>';
     }).join('');
     var foot = '<tr><td>Class total</td><td>' + sum(rows.map(function (r) { return r.xp; })).toLocaleString('en-US') + '</td>' +
       labels.map(function (d, i) { var v = sum(rows.map(function (r) { return r.a.days[NDAYS - RANGE + i]; })); return '<td class="cc-d">' + (v || '<span class="cc-dot">·</span>') + '</td>'; }).join('') +
@@ -440,13 +531,13 @@
     return note + hws.map(function (h) {
       var groups = { done: [], part: [], open: [], none: [], wait: [] }, rec = 0;
       current.forEach(function (r) { groups[hwState(r, h).k].push(r); if (recOf(r, h)) rec++; });
-      var isXp = h.kind === 'xp', did = isXp ? groups.part.length : groups.done.length;
+      var isXp = h.kind === 'xp', isLocal = h.kind !== 'sheet', did = isXp ? groups.part.length : groups.done.length;
       var line = isXp ? '<b>' + did + ' of ' + n + '</b> played'
-        : '<b>' + did + ' of ' + n + '</b> did it (finished, or opened and did something)' + (groups.open.length ? ' · ' + groups.open.length + ' opened only' : '') + (rec ? ' · 🎤 ' + rec + ' sent a recording' : '');
+        : '<b>' + did + ' of ' + n + '</b> did it' + (groups.part.length && !isXp ? ' · ' + groups.part.length + ' in progress' : '') + (groups.open.length ? ' · ' + groups.open.length + ' opened only' : '') + (rec ? ' · 🎤 ' + rec + ' sent a recording' : '');
       var todo = isXp ? groups.none : groups.none.concat(groups.open);
       return '<div class="cc-hwi"><div class="t"><b>' + esc(h.title) + '</b>' + (h.due ? '<span class="cc-dim">due ' + esc(h.due) + '</span>' : '') + '</div>' +
         '<div class="b"><i style="width:' + Math.round(did / (n || 1) * 100) + '%"></i></div><div>' + line + '</div>' +
-        (sheet.data || isXp ? (todo.length ? '<div class="cc-dim" style="margin-top:4px">' + (isXp ? 'Not yet: ' : 'Not started: ') + esc(todo.map(function (r) { return r.first; }).join(', ')) + '</div>' : '<div class="cc-dim" style="margin-top:4px">Everyone has started 🎉</div>') : '') + '</div>';
+        (sheet.data || isLocal ? (todo.length ? '<div class="cc-dim" style="margin-top:4px">' + (isXp ? 'Not yet: ' : 'Not started: ') + esc(todo.map(function (r) { return r.first; }).join(', ')) + '</div>' : '<div class="cc-dim" style="margin-top:4px">Everyone has started 🎉</div>') : '') + '</div>';
     }).join('');
   }
   /** Class XP for each of the last 14 days (bars). */
@@ -521,9 +612,9 @@
     var active = current.filter(function (r) { return r.a.last > 0; }).length;
     var wk = sum(current.map(function (r) { return r.a.last; })), pv = sum(current.map(function (r) { return r.a.prev; }));
     var helpN = current.filter(function (r) { return r.d.status === 'help'; }).length, slowN = current.filter(function (r) { return r.d.status === 'slow'; }).length, starN = current.filter(function (r) { return r.d.status === 'star'; }).length;
-    var sheetHw = hwList().filter(function (h) { return h.kind === 'sheet'; }), latest = sheetHw[sheetHw.length - 1], hwTxt = latest ? '–<em>reading the sheet…</em>' : '–<em>no homework sheet</em>';
-    if (latest && sheet.data) hwTxt = current.filter(function (r) { return hwState(r, latest).k === 'done'; }).length + '<em>of ' + current.length + ' · ' + esc(latest.label) + '</em>';
-    else if (latest && sheet.error) hwTxt = '–<em>sheet offline</em>';
+    var activeHw = hws.filter(function (h) { return h.kind === 'store' || h.kind === 'floor' || h.kind === 'study'; });
+    var latest = activeHw[0], hwTxt = '–<em>no homework active</em>';
+    if (latest) hwTxt = current.filter(function (r) { var k = hwState(r, latest).k; return k === 'done' || k === 'part'; }).length + '<em>of ' + current.length + ' · ' + esc(latest.label) + '</em>';
     return '<div><small>Attendance</small><b>' + (attRecs.length ? att + '%' : '–') + '<em>' + (attRecs.length ? 'all days' : 'no roll call yet') + '</em></b></div>' +
       '<div><small>Active this week</small><b>' + active + '<em>of ' + current.length + '</em></b></div>' +
       '<div><small>XP this week</small><b>+' + wk.toLocaleString('en-US') + '<em>' + (pv ? 'week before +' + pv.toLocaleString('en-US') : 'last 7 days') + '</em></b></div>' +
@@ -590,7 +681,7 @@
     var st = S(), cls = st.getActiveClass(), now = new Date();
     current = rowsFor(cls);
     var hour = now.getHours(), greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-    var who = (st.getSchoolSettings && st.getSchoolSettings().teacherName) || 'Mr. Maysam';
+    var who = (st.getSchoolSettings && st.getSchoolSettings().teacherName) || 'Teacher';
     function chip(k, label) { return '<button class="' + (filterKey === k ? 'on' : '') + '" onclick="CommandCenter.filter(\'' + k + '\')">' + label + '</button>'; }
     function rng(n) { return '<button class="' + (RANGE === n ? 'on' : '') + '" onclick="CommandCenter.range(' + n + ')">' + n + ' days</button>'; }
     function htab(id, label) { return '<button type="button" class="tines-tab-btn ' + (hubTab === id ? 'is-active' : '') + '" onclick="CommandCenter.setHubTab(\'' + id + '\')">' + label + '</button>'; }
@@ -675,10 +766,11 @@
     if (avgSk[3].none) steps.push('Speaking is not marked yet: do the speaking check.');
     if (!steps.length) steps.push('Keep going: the class is on track.');
     var d = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    var who = (st.getSchoolSettings && st.getSchoolSettings().teacherName) || 'Teacher';
     var ovl = document.getElementById('cc-cr'); if (ovl) ovl.remove();
     ovl = document.createElement('div'); ovl.id = 'cc-cr';
     ovl.innerHTML = '<div class="cr-bar"><button type="button" onclick="window.print()">🖨️ Print (A4 landscape)</button><button type="button" class="g" onclick="document.getElementById(\'cc-cr\').remove()">Close ✕</button></div>' +
-      '<div class="cr-page"><h1>Class report · ' + esc(cls.name) + '</h1><div class="cr-sub">' + esc(d) + ' · English · Mr. Maysam' + (qTitle ? ' · latest paper quiz: ' + esc(qTitle) : '') + '</div>' +
+      '<div class="cr-page"><h1>Class report · ' + esc(cls.name) + '</h1><div class="cr-sub">' + esc(d) + ' · English · ' + esc(who) + (qTitle ? ' · latest paper quiz: ' + esc(qTitle) : '') + '</div>' +
       '<div class="cr-sum"><div>Pupils<b>' + n + '</b></div><div>Average XP<b>' + avgXp.toLocaleString('en-US') + '</b></div><div>XP this week<b>+' + weekTot.toLocaleString('en-US') + '</b></div><div>Quiz average<b>' + (withQ.length ? quizAvg + '%' : '–') + '</b></div><div title="L listening, R reading, W writing, S speaking">Skills: L · R · W · S<b style="font-size:11pt">' + skBox + '</b></div><div>Needs help · Watch<b>' + help.length + ' · ' + watch.length + '</b></div></div>' +
       '<table><tr><th class="l">Pupil</th><th>XP</th><th>This week</th><th>Quiz</th><th>Listening</th><th>Reading</th><th>Writing</th><th>Speaking</th><th class="l">Status</th><th class="l">Note</th></tr>' + body + '</table>' +
       '<div class="cr-two"><div class="cr-box"><b class="h">Needs attention</b>' + attn + '</div><div class="cr-box"><b class="h">Next steps</b>' + steps.map(function (x) { return '<div>• ' + x + '</div>'; }).join('') + '</div></div>' +
@@ -754,7 +846,7 @@
         var week = log.filter(function (x) { return Date.now() - x.t < 7 * 864e5; }).length, nx = top < 6 ? stageOf(top + 1) : null, cur = top ? stageOf(top) : null;
         function badge(x) { return '<span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:' + x.c + ';color:' + x.ink + ';font-weight:900;margin-right:8px;flex:none;box-shadow:0 0 0 2px #fff3">' + x.s + '</span>'; }
         ovl.innerHTML = '<div class="cc-pal" style="padding:16px;max-width:480px"><div style="font-weight:800;font-size:15px;margin-bottom:2px">🪜 Stages: ' + esc((window.EAAPupilName ? window.EAAPupilName(pupil) : (pupil.firstName || pupil.name))) + '</div>' +
-          '<div style="margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:' + (cur ? cur.c : '#1e293b') + ';color:' + (cur ? cur.ink : '#e2e8f0') + ';font-weight:800;font-size:15px">' + (cur ? 'Today: stage ' + cur.s + ' of 6 · ' + esc(cur.short) : 'Today: no stage yet') + '</div>' +
+          '<div style="margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:' + (cur ? cur.c : '#FAF6EE') + ';color:' + (cur ? cur.ink : '#3B2A1A') + ';border:1.5px solid #E4D6BA;font-weight:800;font-size:15px">' + (cur ? 'Today: stage ' + cur.s + ' of 6 · ' + esc(cur.short) : 'Today: no stage yet') + '</div>' +
           (nx ? '<button class="cc-nwr" data-s="' + nx.s + '" style="width:100%;text-align:left;display:flex;align-items:center;border:2px solid ' + nx.c + ';margin-bottom:10px;font-size:14px">' + badge(nx) + '<span>➜ Next: stage ' + nx.s + ' · ' + esc(nx.t) + '<div class="cc-dim" style="font-weight:500;margin-top:2px">' + esc(nx.tip) + '</div></span></button>' : '<div class="cc-dim" style="margin-bottom:10px"><b>All 6 stages used today.</b> Talk to the class teacher and the school.</div>') +
           '<div class="cc-dim" style="margin-bottom:6px">All stages in order (the stage goes up one at a time; you can jump for safety). Nothing is shown to the class unless Discipline is On on the Class Board. The log stays on this computer. <b>This week: ' + week + ' stages.</b>' + (week >= 3 ? ' <b style="color:#f87171">3 or more this week: message home.</b>' : '') + '</div>' +
           '<div class="cc-nwl" style="grid-template-columns:1fr">' + STAGES.map(function (x) { var done = top >= x.s; return '<button class="cc-nwr" data-s="' + x.s + '" style="text-align:left;display:flex;align-items:center;padding:7px 10px;' + (done ? 'opacity:.55;' : '') + '">' + badge(x) + '<span>' + x.icon + ' ' + esc(x.t) + (done ? ' ✓' : '') + '</span></button>'; }).join('') + '</div>' +
@@ -783,7 +875,7 @@
         '<div class="cc-dim" style="margin-bottom:10px">Pick the reason. It takes XP away and shows in the discipline count (last 2 weeks).</div>' +
         '<div style="display:flex;gap:6px;margin-bottom:10px"><button class="cc-mini" data-a="1">−1 XP</button><button class="cc-mini on" data-a="5">−5 XP</button><button class="cc-mini" data-a="10">−10 XP</button></div>' +
         '<div class="cc-nwl">' + reasons.map(function (x, i) { return '<button class="cc-nwr" data-i="' + i + '">' + esc(x.icon) + ' ' + esc(x.name) + '</button>'; }).join('') + '</div>' +
-        '<input class="cc-nwi" placeholder="Or type your own reason and press Enter" style="width:100%;margin-top:10px;background:#0b0d13;border:1px solid #2a2f3d;color:#e6e8ee;border-radius:8px;padding:8px"></div>';
+        '<input class="cc-nwi" placeholder="Or type your own reason and press Enter" style="width:100%;margin-top:10px;background:#FFFFFF;border:1.5px solid #E4D6BA;color:#3B2A1A;border-radius:8px;padding:8px"></div>';
       document.body.appendChild(ovl);
       function give(reason, skillId) {
         var res = st.giveXP(id, -amt, reason, 'Teacher', { category: 'needs_work', skillId: skillId || null, icon: '⚠️' });
@@ -839,10 +931,10 @@
     var names = {}; st.getStudentsByClass(cls.id).forEach(function (s) { names[s.id] = (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName)); });
     ovl.innerHTML = '<div class="cc-pal" style="width:min(640px,94vw);padding:20px;max-height:86vh;overflow:auto">' +
       '<h2 style="font-size:18px;margin:0 0 6px">Restore lost XP · ' + esc(cls.name) + '</h2>' +
-      '<p style="color:#8b93a7;margin:0 0 12px">These pupils have <b>less XP than their own award history shows</b>. This can happen when two devices save at the same moment. Pressing the button <b>raises</b> each one to the balance in their history. It never lowers anyone. A backup of today\'s numbers is saved first.</p>' +
-      '<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#7c8498;text-align:left"><th style="padding:5px 8px">Student</th><th>Shown now</th><th>Will become</th><th>Change</th></tr>' +
-      plan.rows.filter(function (r) { return r.diff > 0; }).map(function (r) { return '<tr style="border-top:1px solid #1d2029"><td style="padding:6px 8px">' + esc(r.name) + '</td><td>' + r.shown + '</td><td><b>' + r.target + '</b></td><td style="color:' + (r.diff > 0 ? '#34d399' : r.diff < 0 ? '#f87171' : '#8b93a7') + '">' + (r.diff > 0 ? '+' : '') + r.diff + '</td></tr>'; }).join('') + '</table>' +
-      '<div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end"><button class="cc-plus" id="cc-r-no" style="padding:9px 16px">Not now</button><button class="cc-plus" id="cc-r-hide" style="padding:9px 16px">Don\'t ask again</button><button id="cc-r-go" style="background:#4f46e5;color:#fff;border:0;border-radius:8px;padding:9px 18px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer">Restore these totals</button></div></div>';
+      '<p style="color:#5C4A38;margin:0 0 12px">These pupils have <b>less XP than their own award history shows</b>. This can happen when two devices save at the same moment. Pressing the button <b>raises</b> each one to the balance in their history. It never lowers anyone. A backup of today\'s numbers is saved first.</p>' +
+      '<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#5C4A38;text-align:left"><th style="padding:5px 8px">Student</th><th>Shown now</th><th>Will become</th><th>Change</th></tr>' +
+      plan.rows.filter(function (r) { return r.diff > 0; }).map(function (r) { return '<tr style="border-top:1px solid #E4D6BA"><td style="padding:6px 8px">' + esc(r.name) + '</td><td>' + r.shown + '</td><td><b>' + r.target + '</b></td><td style="color:' + (r.diff > 0 ? '#065F46' : r.diff < 0 ? '#9F1239' : '#5C4A38') + '">' + (r.diff > 0 ? '+' : '') + r.diff + '</td></tr>'; }).join('') + '</table>' +
+      '<div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end"><button class="cc-plus" id="cc-r-no" style="padding:9px 16px">Not now</button><button class="cc-plus" id="cc-r-hide" style="padding:9px 16px">Don\'t ask again</button><button id="cc-r-go" style="background:#0F6E6E;color:#fff;border:0;border-radius:8px;padding:9px 18px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer">Restore these totals</button></div></div>';
     document.body.appendChild(ovl);
     ovl.querySelector('#cc-r-no').onclick = function () { ovl.remove(); };
     ovl.querySelector('#cc-r-hide').onclick = function () { try { localStorage.setItem('eaa_xp_rescue_hidden_v2', '1'); } catch (e) { /* ignore */ } ovl.remove(); if (root.renderCurrentView) root.renderCurrentView(); };
@@ -1029,7 +1121,7 @@
   function recInfo(s) {
     var l = txOf(s.id).filter(function (t) { return t.status !== 'voided'; }), last = l.length ? String(l.map(function (t) { return t.timestamp; }).sort().pop()).slice(0, 10) : 'never';
     var cls = S().getClass ? S().getClass(s.classId) : null;
-    return '<div class="cc-dim" style="line-height:1.55"><b style="color:#e6e8ee;font-size:1rem">' + esc((s.firstName || '') + ' ' + (s.lastName || '')) + '</b><br>id ' + esc(s.id) + '<br>class ' + esc(cls ? cls.name : s.classId) + ' · school no. ' + esc(s.studentIdNumber || '–') + '<br>' + (s.archived ? '<span style="color:#fbbf24">archived (hidden)</span>' : 'active') + '<br><b style="color:#e6e8ee">' + (Number(s.xp) || 0) + ' XP</b> · ' + l.length + ' awards · last ' + esc(last) + '<br>' + esc(s.grade || '') + ', age ' + esc(s.age || '–') + '</div>';
+    return '<div class="cc-dim" style="line-height:1.55"><b style="color:#3B2A1A;font-size:1rem">' + esc((s.firstName || '') + ' ' + (s.lastName || '')) + '</b><br>id ' + esc(s.id) + '<br>class ' + esc(cls ? cls.name : s.classId) + ' · school no. ' + esc(s.studentIdNumber || '–') + '<br>' + (s.archived ? '<span style="color:#8A5A1E">archived (hidden)</span>' : 'active') + '<br><b style="color:#3B2A1A">' + (Number(s.xp) || 0) + ' XP</b> · ' + l.length + ' awards · last ' + esc(last) + '<br>' + esc(s.grade || '') + ', age ' + esc(s.age || '–') + '</div>';
   }
   function mergeModal() {
     ensureCss(); var old = document.getElementById('cc-merge'); if (old) old.remove();

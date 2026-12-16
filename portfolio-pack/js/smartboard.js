@@ -52,7 +52,18 @@
 
   let suspectState = {}; // key -> { checks: ['?','?','?'], status: 'open'|'cleared'|'prime' }
   let showWordBank = true;
-  let writingAwarded = false;
+  const writingAwardedByClass = {};
+
+  function shuffleArray(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
 
   let lanternCharge = 15;
   let timerSec = 35 * 60;
@@ -218,11 +229,76 @@
     });
   }
 
+  function queueClassWritingInbox(amount, reason) {
+    let queuedCount = 0;
+    try {
+      const store = (window.parent && window.parent !== window && window.parent.schoolStore)
+        || (window.opener && window.opener !== window && window.opener.schoolStore)
+        || window.schoolStore
+        || null;
+      let classes = [];
+      let studentsByClass = {};
+
+      if (store && typeof store.getClasses === 'function' && typeof store.getStudentsByClass === 'function') {
+        classes = (store.getClasses() || []).filter(c => c && !c.archived);
+        classes.forEach(c => { studentsByClass[c.id] = store.getStudentsByClass(c.id) || []; });
+      } else {
+        const raw = JSON.parse(localStorage.getItem('eaa_master_school_v6') || '{}') || {};
+        classes = (Array.isArray(raw.classes) ? raw.classes : []).filter(c => c && !c.archived);
+        const allSt = Array.isArray(raw.students) ? raw.students : [];
+        classes.forEach(c => {
+          studentsByClass[c.id] = allSt.filter(s => s && !s.archived && (s.classId === c.id || s.class_id === c.id));
+        });
+      }
+
+      const clsNeedle = String(activeClass || '').toUpperCase();
+      const targetClasses = classes.filter(c => {
+        const label = String(c.name || c.id || '').toUpperCase();
+        return clsNeedle && label.indexOf(clsNeedle) >= 0;
+      });
+
+      const stamp = Date.now().toString(36);
+      const inbox = JSON.parse(localStorage.getItem('eaa_games_points_inbox') || '[]') || [];
+      const seen = {};
+      inbox.forEach(e => { if (e && e.id) seen[e.id] = 1; });
+
+      targetClasses.forEach(c => {
+        (studentsByClass[c.id] || []).forEach(stu => {
+          if (!stu || !stu.id) return;
+          const id = `portfolio_writing_${activeClass}_${stamp}_${stu.id}`;
+          if (seen[id]) return;
+          seen[id] = 1;
+          inbox.push({
+            id,
+            studentId: stu.id,
+            classId: c.id,
+            amount,
+            reason,
+            gameTitle: 'Anime Mystery Smartboard',
+            icon: '✏️',
+            ts: Date.now()
+          });
+          queuedCount++;
+        });
+      });
+
+      if (queuedCount > 0) {
+        localStorage.setItem('eaa_games_points_inbox', JSON.stringify(inbox));
+        if (typeof BroadcastChannel !== 'undefined') {
+          const bc = new BroadcastChannel('eaa_games_xp');
+          bc.postMessage({ type: 'XP_QUEUED', count: queuedCount });
+          bc.close();
+        }
+      }
+    } catch (_) {}
+    return queuedCount;
+  }
+
   /* ---------------- BEAT 1: QUESTION WORDS SPRINT (2 MIN) ---------------- */
   function renderQuestionBeat(book) {
     const list = book.questionSprint;
     const item = list[qwIdx % list.length];
-    const opts = [item.ans].concat(item.wrong).sort();
+    const opts = shuffleArray([item.ans].concat(item.wrong));
 
     stageEl.innerHTML = `
       <section class="stage-card">
@@ -687,9 +763,9 @@
                 </div>
               </div>` : ''}
 
-            <button type="button" class="btn3d green" id="btnAwardWriting" style="width:100%;min-height:54px;font-size:1.05rem;">
+            <button type="button" class="btn3d green" id="btnAwardWriting" style="width:100%;min-height:54px;font-size:1.05rem;" ${writingAwardedByClass[activeClass] ? 'disabled' : ''}>
               <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-              <span>${writingAwarded ? 'Writing XP Awarded (+15 XP All Teams!)' : 'Award Writing XP (+15 XP All 4 Teams & Full Lantern!)'}</span>
+              <span>${writingAwardedByClass[activeClass] ? `Writing XP Awarded (+15 XP · Class ${activeClass}!)` : 'Award Writing XP (+15 XP All 4 Teams & Full Lantern!)'}</span>
             </button>
           </div>
         </div>
@@ -705,8 +781,18 @@
     });
 
     document.getElementById('btnAwardWriting').addEventListener('click', () => {
-      writingAwarded = true;
+      if (writingAwardedByClass[activeClass]) return;
+      writingAwardedByClass[activeClass] = true;
+      const reason = `Anime Mystery Exit Writing (${activeClass})`;
       TEAMS.forEach((_, idx) => { TEAMS[idx].pts += 15; });
+      const queuedCount = queueClassWritingInbox(15, reason);
+      try {
+        const detail = { className: activeClass, allTeams: true, amount: 15, skill: 'writing', reason, queuedCount };
+        window.dispatchEvent(new CustomEvent('eaa:award-xp', { detail }));
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'eaa:award-xp', ...detail }, '*');
+        }
+      } catch (_) {}
       renderTeams();
       chargeLantern(100);
       playFanfare();

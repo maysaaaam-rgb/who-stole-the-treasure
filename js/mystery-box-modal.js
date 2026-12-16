@@ -818,20 +818,25 @@
 
               <!-- Submit Action Button -->
               <button type="button" class="btn-3d btn-3d-primary" onclick="window.TradingCabinet.submitTrade()" style="width:100%; font-size:0.92rem; padding:10px; justify-content:center;">
-                ✨ Save and Accept Trade ✨
+                📨 Send Trade Offer
               </button>
 
               <!-- Recent Trade History -->
               ${activeTrades.length > 0 ? `
                 <div style="margin-top:16px; border-top:1px solid rgba(255,255,255,0.08); padding-top:12px;">
                   <div style="font-size:0.75rem; font-weight:800; color:#cbd5e1; margin-bottom:6px;">Recent Trade Proposals (${activeTrades.length})</div>
-                  <div style="display:flex; flex-direction:column; gap:6px; max-height:100px; overflow-y:auto;">
-                    ${activeTrades.slice(0, 3).map(tr => `
-                      <div style="font-size:0.75rem; background:rgba(0,0,0,0.3); border-radius:6px; padding:6px 10px; display:flex; justify-content:space-between; align-items:center;">
-                        <span>Status: <strong style="color:${tr.status === 'accepted' ? '#10b981' : '#f59e0b'}; text-transform:uppercase;">${tr.status}</strong> (${tr.message || 'Friendly gift'})</span>
+                  <div style="display:flex; flex-direction:column; gap:6px; max-height:110px; overflow-y:auto;">
+                    ${activeTrades.slice(0, 4).map(tr => `
+                      <div style="font-size:0.75rem; background:rgba(0,0,0,0.3); border-radius:6px; padding:6px 10px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <span>Status: <strong style="color:${tr.status === 'accepted' ? '#10b981' : tr.status === 'rejected' || tr.status === 'cancelled' ? '#fb7185' : '#f59e0b'}; text-transform:uppercase;">${tr.status}</strong> (${tr.message || 'Friendly offer'})</span>
                         ${tr.status === 'pending' && tr.receiverId === currentStudent.id ? `
-                          <button type="button" class="btn-sm-secondary" onclick="window.TradingCabinet.acceptTrade('${tr.id}')" style="font-size:0.7rem; padding:2px 6px;">Accept ✓</button>
-                        ` : ''}
+                          <span style="display:inline-flex; gap:4px;">
+                            <button type="button" class="btn-sm-secondary" onclick="window.TradingCabinet.acceptTrade('${tr.id}')" style="font-size:0.7rem; padding:2px 6px;">Accept ✓</button>
+                            <button type="button" class="btn-sm-secondary" onclick="window.TradingCabinet.declineTrade('${tr.id}')" style="font-size:0.7rem; padding:2px 6px;">Decline ✕</button>
+                          </span>
+                        ` : (tr.status === 'pending' && tr.senderId === currentStudent.id ? `
+                          <button type="button" class="btn-sm-secondary" onclick="window.TradingCabinet.cancelTrade('${tr.id}')" style="font-size:0.7rem; padding:2px 6px;">Cancel</button>
+                        ` : '')}
                       </div>
                     `).join('')}
                   </div>
@@ -893,15 +898,17 @@
 
     submitTrade() {
       if (!this.selectedMyItemId) {
-        alert('Please choose an item from your backpack to trade or gift.');
+        if (window.showNotification) window.showNotification('Please choose an item from your backpack to offer.', 'warning');
         return;
       }
       if (!this.isConfirmedLocked) {
-        alert('Please toggle the "Double-Confirmation Lock" switch to confirm this trade.');
+        if (window.showNotification) window.showNotification('Please toggle the "Double-Confirmation Lock" switch first.', 'warning');
         return;
       }
 
       const store = window.store || window.schoolStore;
+      if (!store || typeof store.createTrade !== 'function') return;
+      const partner = store.getStudent ? store.getStudent(this.partnerStudentId) : null;
       const trade = store.createTrade({
         senderId: this.selectedStudentId,
         receiverId: this.partnerStudentId,
@@ -910,25 +917,46 @@
         message: this.peerNote
       });
 
-      // Auto-accept if friendly gift or both verified
-      store.acceptTrade(trade.id);
-
       if (window.showNotification) {
-        window.showNotification('🎉 Trade accepted and completed! Items have been transferred.', 'success');
+        const who = partner ? (partner.firstName || 'your classmate') : 'your classmate';
+        window.showNotification(`📨 Trade offer sent! Waiting for ${who} to accept.`, 'info');
       }
 
       this.selectedMyItemId = null;
       this.selectedPartnerItemId = null;
       this.isConfirmedLocked = false;
       this._renderCabinetModal();
+      return trade;
     }
 
     acceptTrade(tradeId) {
       const store = window.store || window.schoolStore;
-      store.acceptTrade(tradeId);
-      if (window.showNotification) {
+      if (!store || typeof store.acceptTrade !== 'function') return false;
+      const trades = store.getTrades ? store.getTrades() : [];
+      const tr = trades.find(t => t.id === tradeId);
+      if (!tr || tr.status !== 'pending' || tr.receiverId !== this.selectedStudentId) {
+        if (window.showNotification) window.showNotification('Only the receiving pupil can accept this offer.', 'warning');
+        return false;
+      }
+      const ok = store.acceptTrade(tradeId);
+      if (ok && window.showNotification) {
         window.showNotification('✓ Trade accepted and completed!', 'success');
       }
+      this._renderCabinetModal();
+      return ok;
+    }
+
+    declineTrade(tradeId) {
+      const store = window.store || window.schoolStore;
+      if (store && typeof store.rejectTrade === 'function') store.rejectTrade(tradeId);
+      if (window.showNotification) window.showNotification('Trade offer declined.', 'info');
+      this._renderCabinetModal();
+    }
+
+    cancelTrade(tradeId) {
+      const store = window.store || window.schoolStore;
+      if (store && typeof store.cancelTrade === 'function') store.cancelTrade(tradeId);
+      if (window.showNotification) window.showNotification('Trade offer cancelled.', 'info');
       this._renderCabinetModal();
     }
 

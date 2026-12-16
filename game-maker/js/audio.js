@@ -4,13 +4,20 @@
 (function (root) {
   'use strict';
   var GM = root.GM = root.GM || {};
-  var ctx = null, master = null, muted = false, files = {}, bufs = {}, noiseBuf = null, pegStep = 0, music = null;
+  var ctx = null, master = null, comp = null, musicBus = null, muted = false, files = {}, bufs = {}, noiseBuf = null, pegStep = 0, music = null, duckTimer = 0;
   var N = { C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G4: 392, E4: 329.63, C4: 261.63, B3: 246.94, A3: 220 };
 
   function ensure() {
     if (ctx) { if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) { /* ignore */ } } return ctx; }
     var AC = root.AudioContext || root.webkitAudioContext; if (!AC) return null;
-    try { ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); } catch (e) { ctx = null; }
+    try {
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 0.9;
+      comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.knee.value = 20; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.2;
+      master.connect(comp); comp.connect(ctx.destination);
+      musicBus = ctx.createGain(); musicBus.gain.value = 1; musicBus.connect(master);
+    } catch (e) { ctx = null; }
     return ctx;
   }
   function noise() { if (!noiseBuf) { var n = ctx.sampleRate * 1, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0), i; for (i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; noiseBuf = b; } return noiseBuf; }
@@ -145,19 +152,45 @@
       if (SYN[name]) SYN[name](arg);
     } catch (e) { /* never break the game for a sound */ }
   }
+  function duckMusic(on, ms) {
+    if (musicBus && ctx) {
+      try { musicBus.gain.setTargetAtTime(on ? 0.22 : 1, ctx.currentTime, 0.06); } catch (e) {}
+    }
+    if (on && root.EaaAudioBus && typeof root.EaaAudioBus.duckForSpeech === 'function') {
+      try { root.EaaAudioBus.duckForSpeech(ms || 2500); } catch (e2) {}
+    } else if (!on && root.EaaAudioBus && typeof root.EaaAudioBus.unduck === 'function') {
+      try { root.EaaAudioBus.unduck(); } catch (e3) {}
+    }
+  }
   function speak(text) {
     if (muted || !root.speechSynthesis || !text) return;
-    try { root.speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(String(text).replace(/_{2,}/g, 'blank')); u.lang = 'en-US'; u.rate = 0.88; u.pitch = 1.05; root.speechSynthesis.speak(u); } catch (e) { /* ignore */ }
+    try {
+      root.speechSynthesis.cancel();
+      if (duckTimer) { clearTimeout(duckTimer); duckTimer = 0; }
+      var clean = String(text).replace(/_{2,}/g, 'blank');
+      var estMs = Math.max(1200, Math.min(8000, clean.length * 85));
+      duckMusic(true, estMs);
+      var u = new SpeechSynthesisUtterance(clean); u.lang = 'en-US'; u.rate = 0.88; u.pitch = 1.05;
+      var done = function () {
+        if (duckTimer) { clearTimeout(duckTimer); duckTimer = 0; }
+        duckMusic(false);
+      };
+      u.onend = done;
+      u.onerror = done;
+      duckTimer = setTimeout(done, estMs + 800);
+      root.speechSynthesis.speak(u);
+    } catch (e) { /* ignore */ }
   }
   /* quiet background music: a recorded loop if present, otherwise a soft synthesized pad that follows the theme */
   function musicStart(theme) {
     musicStop(); if (muted || !musicOn || !ensure()) return;
     var mId = (GM.state && GM.state.modeId) || '';
     var name = theme === 'halloween' ? 'halloween_loop' : ((mId === 'snakes' || mId === 'boardgame') && files.music_jungle ? 'music_jungle' : ((mId === 'whack' || mId === 'hunt' || mId === 'fling') && files.music_garden ? 'music_garden' : 'classic_loop'));
-    if (files[name] && bufs[name]) { var s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = bufs[name]; s.loop = true; g.gain.value = 0.25; s.connect(g); g.connect(master); s.start(); music = { stop: function () { try { s.stop(); } catch (e) { /* done */ } } }; return; }
+    var dest = musicBus || master;
+    if (files[name] && bufs[name]) { var s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = bufs[name]; s.loop = true; g.gain.value = 0.25; s.connect(g); g.connect(dest); s.start(); music = { stop: function () { try { s.stop(); } catch (e) { /* done */ } } }; return; }
     if (files[name] && bufs[name] === undefined) playFile(name, 0);   // start loading for next time
     var chords = theme === 'halloween' ? [[220, 261.63, 329.63], [196, 246.94, 293.66], [174.61, 220, 261.63], [196, 246.94, 293.66]] : [[261.63, 329.63, 392], [220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66]];
-    var i = 0, alive = true, bus = ctx.createGain(); bus.gain.value = 0.35; bus.connect(master);
+    var i = 0, alive = true, bus = ctx.createGain(); bus.gain.value = 0.35; bus.connect(dest);
     function step() { if (!alive) return; var t = ctx.currentTime + 0.02; chords[i++ % chords.length].forEach(function (f, k) { tone(f, t + k * 0.02, 2.6, { v: 0.05, a: 0.6, type2: 'sine', out: bus }); }); music.timer = setTimeout(step, 2400); }
     music = { timer: null, stop: function () { alive = false; clearTimeout(music && music.timer); } }; step();
   }

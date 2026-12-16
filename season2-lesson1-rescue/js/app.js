@@ -30,7 +30,12 @@
     hoSec: 60,
     hoTimer: null,
     hoRevealed: false,
-    wordBankOn: true
+    hoMode: 'scramble',
+    spellIdx: 0,
+    spellProg: [],
+    spellTiles: [],
+    wordBankOn: true,
+    pulseSent: {}
   };
 
   const $ = (id) => document.getElementById(id);
@@ -148,17 +153,42 @@
     else if (blk.id === 'exit') renderExit(host);
   }
 
+  function completeBlock(blkId, lanternDelta) {
+    if (!blkId) return false;
+    if (state.completed[blkId]) return false;
+    state.completed[blkId] = true;
+    if (lanternDelta) addLantern(lanternDelta);
+    renderStepRail();
+    return true;
+  }
+
   /* REAL COMMERCIAL 3D PHYSICS GAME EMBED (Bowling3D / Cannon3D / Tug3D) */
   function renderReal3DGame(host, blk) {
     const url = `${blk.gamePath}?teams=4&rounds=2&board=1&set=${encodeURIComponent(setId())}`;
-    state.completed[blk.id] = true;
-    addLantern(14);
-    renderStepRail();
+    const isDone = !!state.completed[blk.id];
     host.innerHTML = `
       <div class="real-game-frame-wrap">
+        <div style="position:absolute;top:12px;right:12px;z-index:12;display:flex;gap:8px;align-items:center;">
+          <button type="button" class="ui-btn ui-btn-sm ${isDone ? 'ui-btn-teal' : 'ui-btn-gold'}" id="btn-mark-3d-done" ${isDone ? 'disabled' : ''}>
+            ${isDone ? '✓ Round Done' : '✓ Mark Round Done'}
+          </button>
+        </div>
         <iframe class="real-game-iframe" src="${url}" title="${blk.label}" allow="autoplay; fullscreen"></iframe>
       </div>
     `;
+    const markBtn = $('btn-mark-3d-done');
+    if (markBtn) {
+      markBtn.onclick = () => {
+        if (completeBlock(blk.id, 14)) {
+          A.playSuccess();
+          showToast(`${blk.title} Marked Done!`);
+          markBtn.textContent = '✓ Round Done';
+          markBtn.classList.remove('ui-btn-gold');
+          markBtn.classList.add('ui-btn-teal');
+          markBtn.disabled = true;
+        }
+      };
+    }
   }
 
   /* BLOCK 1: Question Words Sprint (2 min) */
@@ -173,7 +203,7 @@
         </div>
         <div style="display:flex;gap:8px;align-items:center">
           <button class="ui-btn ui-btn-teal ui-btn-sm" id="qw-hear">Listen</button>
-          <span class="badge-pill">2 min · Fixes Exam D2</span>
+          <span class="badge-pill">2 min · Warm-Up</span>
         </div>
       </div>
       <div class="qw-grid">
@@ -249,11 +279,104 @@
     });
   }
 
-  /* BLOCK 5: Physical Book Check + Mini-Whiteboard Scramble + Pixar Word Cards (5 min) */
+  function initSpellTiles() {
+    const words = g().words || [];
+    const item = words[state.spellIdx % words.length];
+    if (!item) return;
+    state.spellProg = [];
+    state.spellTiles = item.word.split('').map((ch, idx) => ({ ch, idx, used: false }));
+    for (let i = state.spellTiles.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = state.spellTiles[i];
+      state.spellTiles[i] = state.spellTiles[j];
+      state.spellTiles[j] = tmp;
+    }
+    if (state.spellTiles.length > 1 && state.spellTiles.map((t) => t.ch).join('') === item.word) {
+      state.spellTiles.reverse();
+    }
+  }
+
+  /* BLOCK 5: Physical Book Check + Mini-Whiteboard Scramble + Word Spelling Tiles (5 min) */
   function renderHandsOn(host) {
     const list = g().handsOn;
     const item = list[state.hoIdx];
-    const words = g().words;
+    const words = g().words || [];
+    const bookRef = g().bookRef || 'Book pp. 72–75';
+    const isSpell = state.hoMode === 'spell';
+
+    if (isSpell) {
+      const wItem = words[state.spellIdx % words.length] || words[0];
+      if (!state.spellTiles.length) initSpellTiles();
+      const slotsHtml = wItem.word.split('').map((_, idx) => {
+        const ch = state.spellProg[idx] || '';
+        return `<div class="letter-slot ${ch ? 'filled' : ''}">${ch}</div>`;
+      }).join('');
+      const tilesHtml = state.spellTiles.map((t, i) => `
+        <button type="button" class="letter-tile ${t.used ? 'used' : ''}" data-tidx="${i}">${t.ch}</button>
+      `).join('');
+
+      host.innerHTML = `
+        <div class="stage-head">
+          <div>
+            <h2 class="stage-title">Word Tiles &amp; Spelling Rescue</h2>
+            <p class="stage-sub">Word ${(state.spellIdx % words.length) + 1} of ${words.length} · Listen, read the clue, and tap the golden letter tiles!</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="badge-pill">${bookRef}</span>
+            <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" id="ho-mode-scramble">Sentence Scramble</button>
+            <button type="button" class="ui-btn ui-btn-teal ui-btn-sm" id="sp-hear">Listen</button>
+            <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" id="sp-next">Next Word →</button>
+          </div>
+        </div>
+        <div class="spell-layout">
+          <div class="art-frame">
+            <img src="${wItem.img}" alt="${wItem.word}">
+            <div class="art-caption">${wItem.hint}</div>
+          </div>
+          <div>
+            <div class="slots-row">${slotsHtml}</div>
+            <div class="tiles-row">${tilesHtml}</div>
+            <div style="display:flex;justify-content:center;gap:8px;margin-top:16px">
+              <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" id="sp-reset">Reset Letters</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      $('ho-mode-scramble').onclick = () => { state.hoMode = 'scramble'; renderHandsOn(host); };
+      $('sp-hear').onclick = () => A.speakClip(wItem.clip, wItem.word + '. ' + wItem.hint);
+      $('sp-reset').onclick = () => { initSpellTiles(); renderHandsOn(host); };
+      $('sp-next').onclick = () => {
+        state.spellIdx = (state.spellIdx + 1) % words.length;
+        initSpellTiles();
+        renderHandsOn(host);
+      };
+      host.querySelectorAll('[data-tidx]').forEach((btn) => {
+        btn.onclick = () => {
+          const tidx = Number(btn.dataset.tidx);
+          const tile = state.spellTiles[tidx];
+          const targetChar = wItem.word[state.spellProg.length];
+          if (tile && !tile.used && tile.ch === targetChar) {
+            tile.used = true;
+            state.spellProg.push(tile.ch);
+            if (state.spellProg.length === wItem.word.length) {
+              A.playFanfare();
+              completeBlock('handson', 6);
+              A.speakClip(wItem.clip, wItem.word);
+              showToast(`${wItem.word}!`);
+            } else {
+              A.playTap();
+            }
+            renderHandsOn(host);
+          } else {
+            btn.classList.remove('wobble'); void btn.offsetWidth; btn.classList.add('wobble');
+            A.playSoftFail();
+          }
+        };
+      });
+      return;
+    }
+
     host.innerHTML = `
       <div class="stage-head">
         <div>
@@ -261,7 +384,8 @@
           <p class="stage-sub">Round ${state.hoIdx + 1} of ${list.length} · Write in order with capital letter + full stop, then act it out!</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <span class="badge-pill">Book p. ___</span>
+          <span class="badge-pill">${bookRef}</span>
+          <button type="button" class="ui-btn ui-btn-gold ui-btn-sm" id="ho-mode-spell">Word Tiles</button>
           <button class="ui-btn ui-btn-coral ui-btn-sm" id="ho-timer">${state.hoSec}s Timer</button>
           <button class="ui-btn ui-btn-teal ui-btn-sm" id="ho-rev">Reveal</button>
           <button class="ui-btn ui-btn-ghost ui-btn-sm" id="ho-next">${state.hoIdx < list.length - 1 ? 'Next' : 'Tug-of-War 3D →'}</button>
@@ -271,14 +395,15 @@
       <div class="reveal-box ${state.hoRevealed ? 'show' : ''}" id="ho-answer">${item.answer}</div>
       <div class="tpr-banner"><b>TPR Move:</b> ${item.tpr}</div>
       <div class="mini-gallery">
-        ${words.map((w) => `
-          <button class="mini-word-card" data-clip="${w.clip}" data-word="${w.word}">
+        ${words.map((w, idx) => `
+          <button class="mini-word-card" data-clip="${w.clip}" data-word="${w.word}" data-widx="${idx}" title="${w.hint}">
             <img src="${w.img}" alt="${w.word}">
             <span>${w.word}</span>
           </button>
         `).join('')}
       </div>
     `;
+    $('ho-mode-spell').onclick = () => { state.hoMode = 'spell'; initSpellTiles(); renderHandsOn(host); };
     $('ho-timer').onclick = () => {
       if (state.hoTimer) { clearInterval(state.hoTimer); state.hoTimer = null; return; }
       state.hoSec = 60;
@@ -288,32 +413,122 @@
         if (state.hoSec <= 0) { clearInterval(state.hoTimer); state.hoTimer = null; A.playBell(); }
       }, 1000);
     };
-    $('ho-rev').onclick = () => { state.hoRevealed = true; state.completed.handson = true; A.playSuccess(); addLantern(6); renderStepRail(); $('ho-answer').classList.add('show'); };
+    $('ho-rev').onclick = () => { state.hoRevealed = true; completeBlock('handson', 6); A.playSuccess(); $('ho-answer').classList.add('show'); };
     $('ho-next').onclick = () => {
       if (state.hoTimer) { clearInterval(state.hoTimer); state.hoTimer = null; }
       if (state.hoIdx < list.length - 1) { state.hoIdx++; state.hoSec = 60; state.hoRevealed = false; renderHandsOn(host); }
-      else { state.completed.handson = true; renderStepRail(); goStep(5); }
+      else { completeBlock('handson', 0); goStep(5); }
     };
     host.querySelectorAll('.mini-word-card').forEach((b) => {
       b.onclick = () => A.speakClip(b.dataset.clip, b.dataset.word);
     });
   }
 
-  /* BLOCK 7: 5-Minute Exit Sentence + Quiet Word Bank + Writing XP + Exit Slip */
+  function sendExitRosterPulse(amount) {
+    const gradeNum = state.grade === 'g4' ? 4 : 3;
+    const pts = Number(amount) || 10;
+    const reason = `Season 2 Lesson 1 Exit Roster Pulse (Grade ${gradeNum})`;
+    let queuedCount = 0;
+
+    try {
+      const store = (window.parent && window.parent !== window && window.parent.schoolStore)
+        || (window.opener && window.opener !== window && window.opener.schoolStore)
+        || window.schoolStore
+        || null;
+      let classes = [];
+      let studentsByClass = {};
+
+      if (store && typeof store.getClasses === 'function' && typeof store.getStudentsByClass === 'function') {
+        classes = (store.getClasses() || []).filter((c) => c && !c.archived);
+        classes.forEach((c) => { studentsByClass[c.id] = store.getStudentsByClass(c.id) || []; });
+      } else {
+        const raw = JSON.parse(localStorage.getItem('eaa_master_school_v6') || '{}') || {};
+        classes = (Array.isArray(raw.classes) ? raw.classes : []).filter((c) => c && !c.archived);
+        const allSt = Array.isArray(raw.students) ? raw.students : [];
+        classes.forEach((c) => {
+          studentsByClass[c.id] = allSt.filter((s) => s && !s.archived && (s.classId === c.id || s.class_id === c.id));
+        });
+      }
+
+      const targetClasses = classes.filter((c) => {
+        const nm = String(c.name || c.id || '');
+        return gradeNum === 4 ? /4/.test(nm) : /3/.test(nm);
+      });
+
+      const stamp = Date.now().toString(36);
+      const inbox = JSON.parse(localStorage.getItem('eaa_games_points_inbox') || '[]') || [];
+      const seen = {};
+      inbox.forEach((e) => { if (e && e.id) seen[e.id] = 1; });
+
+      targetClasses.forEach((c) => {
+        (studentsByClass[c.id] || []).forEach((stu) => {
+          if (!stu || !stu.id) return;
+          const id = `s2l1_exit_${state.grade}_${stamp}_${stu.id}`;
+          if (seen[id]) return;
+          seen[id] = 1;
+          inbox.push({
+            id,
+            studentId: stu.id,
+            classId: c.id,
+            amount: pts,
+            reason,
+            gameTitle: 'Lantern Rescue Lesson 1',
+            icon: '✏️',
+            ts: Date.now()
+          });
+          queuedCount++;
+        });
+      });
+
+      if (queuedCount > 0) {
+        localStorage.setItem('eaa_games_points_inbox', JSON.stringify(inbox));
+        if (typeof BroadcastChannel !== 'undefined') {
+          const bc = new BroadcastChannel('eaa_games_xp');
+          bc.postMessage({ type: 'XP_QUEUED', count: queuedCount });
+          bc.close();
+        }
+      }
+    } catch (_) {}
+
+    try {
+      const detail = { grade: gradeNum, amount: pts, skill: 'writing', reason, queuedCount };
+      window.dispatchEvent(new CustomEvent('eaa:award-xp', { detail }));
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'eaa:award-xp', ...detail }, '*');
+      }
+    } catch (_) {}
+
+    return queuedCount;
+  }
+
+  /* BLOCK 7: 5-Minute Exit Sentence + Speaking Echo + Writing XP + Roster Pulse */
   function renderExit(host) {
     const ex = g().exit;
+    const spk = g().speaking || [];
+    const pulsed = !!state.pulseSent[state.grade];
     host.innerHTML = `
       <div class="stage-head">
         <div>
-          <h2 class="stage-title">5-Minute Exit Sentence</h2>
-          <p class="stage-sub">Write 1 complete sentence in your notebook or Exit Slip to earn Writing XP.</p>
+          <h2 class="stage-title">5-Minute Exit Sentence &amp; Speaking Check</h2>
+          <p class="stage-sub">Echo the 3 sentences together, then write 1 complete sentence to earn Writing XP.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="ui-btn ui-btn-ghost ui-btn-sm" id="ex-wb">${state.wordBankOn ? 'Hide Word Bank' : 'Show Word Bank'}</button>
           <button class="ui-btn ui-btn-coral ui-btn-sm" id="ex-xp">Award Writing XP</button>
+          <button class="ui-btn ${pulsed ? 'ui-btn-teal' : 'ui-btn-gold'} ui-btn-sm" id="ex-pulse" ${pulsed ? 'disabled' : ''}>${pulsed ? '✓ Roster Pulse Sent' : '📡 Exit Roster Pulse (+10 XP)'}</button>
           <a class="ui-btn ui-btn-teal ui-btn-sm" href="printable-exit-slip.html?grade=${state.grade}" target="_blank">Printable Exit Slip</a>
         </div>
       </div>
+      ${spk.length ? `
+        <div class="karaoke-list" style="margin:0 0 12px">
+          ${spk.map((s, idx) => `
+            <div class="karaoke-line" style="padding:10px 14px;font-size:18px">
+              <span>${idx + 1}. ${s.text}</span>
+              <button type="button" class="ui-btn ui-btn-teal ui-btn-sm" data-spk-idx="${idx}">🔊 Echo</button>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
       <div class="exit-board">
         <div style="font-size:13px;font-weight:800;letter-spacing:0.06em;color:#6C5844;text-transform:uppercase">Starter on the Board</div>
         <div class="exit-starter">${ex.starter}</div>
@@ -335,8 +550,24 @@
       ['pink', 'blue', 'yellow', 'green'].forEach((t) => addTeamPts(t, 10));
       showToast('+10 Writing XP Awarded!');
     };
+    $('ex-pulse').onclick = () => {
+      if (state.pulseSent[state.grade]) return;
+      state.pulseSent[state.grade] = true;
+      const n = sendExitRosterPulse(10);
+      A.playFanfare();
+      addLantern(100);
+      ['pink', 'blue', 'yellow', 'green'].forEach((t) => addTeamPts(t, 10));
+      showToast(n ? `✓ Sent +10 XP Pulse to ${n} pupils!` : '✓ Exit Roster Pulse Sent!');
+      renderExit(host);
+    };
+    host.querySelectorAll('[data-spk-idx]').forEach((b) => {
+      b.onclick = () => {
+        const line = spk[Number(b.dataset.spkIdx)];
+        if (line) A.speakClip(line.clip, line.text);
+      };
+    });
     host.querySelectorAll('[data-wb]').forEach((b) => { b.onclick = () => A.speakClip(null, b.dataset.wb); });
-    state.completed.exit = true; renderStepRail();
+    completeBlock('exit', 0);
   }
 
   function renderGuideDrawer(blk) {
@@ -376,9 +607,39 @@
       btn.onclick = () => {
         state.grade = btn.dataset.grade;
         state.qwIdx = 0; state.storyBeat = 0; state.hoIdx = 0;
+        state.spellIdx = 0; state.spellProg = []; state.spellTiles = [];
         renderHeader();
         goStep(state.stepIdx);
       };
+    });
+    window.addEventListener('message', (ev) => {
+      if (!ev || !ev.data || typeof ev.data !== 'object') return;
+      if (ev.data.type === 'eaa:game-complete' || ev.data.type === 'eaa:round-complete' || ev.data.type === 'eaa:award-xp') {
+        const blk = BLOCKS[state.stepIdx];
+        if (blk && blk.type === 'game3d' && completeBlock(blk.id, 14)) {
+          const markBtn = $('btn-mark-3d-done');
+          if (markBtn) {
+            markBtn.textContent = '✓ Round Done';
+            markBtn.classList.remove('ui-btn-gold');
+            markBtn.classList.add('ui-btn-teal');
+            markBtn.disabled = true;
+          }
+          showToast(`${blk.title} Complete!`);
+        }
+      }
+    });
+    window.addEventListener('storage', (ev) => {
+      if (!ev || ev.key !== 'eaa_games_points_inbox') return;
+      const blk = BLOCKS[state.stepIdx];
+      if (blk && blk.type === 'game3d' && completeBlock(blk.id, 14)) {
+        const markBtn = $('btn-mark-3d-done');
+        if (markBtn) {
+          markBtn.textContent = '✓ Round Done';
+          markBtn.classList.remove('ui-btn-gold');
+          markBtn.classList.add('ui-btn-teal');
+          markBtn.disabled = true;
+        }
+      }
     });
     $('btn-music').onclick = () => { const on = A.toggleMusic(); $('btn-music').classList.toggle('is-on', on); };
     let lessonSecs = 35 * 60, lessonInt = null;

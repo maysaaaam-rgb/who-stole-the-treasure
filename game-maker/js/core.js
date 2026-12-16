@@ -436,10 +436,46 @@
       var bKey = 'eaa_home3d_bridge_xp_v1';
       var bObj = JSON.parse(localStorage.getItem(bKey) || '{}') || {};
       var td = new Date().toISOString().slice(0, 10);
-      if (bObj.date !== td) bObj = { date: td, xp: 0 };
-      bObj.xp = (Number(bObj.xp) || 0) + Math.min(40, Math.max(15, teams.length * 12));
-      localStorage.setItem(bKey, JSON.stringify(bObj));
+      var prevBonus = (bObj.day === td) ? (Number(bObj.bonus) || 0) : 0;
+      var addBonus = Math.min(40, Math.max(15, teams.length * 12));
+      localStorage.setItem(bKey, JSON.stringify({ day: td, bonus: prevBonus + addBonus }));
     } catch (eB) {}
+    try {
+      var inboxKey = 'eaa_games_points_inbox';
+      var inbox = JSON.parse(localStorage.getItem(inboxKey) || '[]');
+      if (!Array.isArray(inbox)) inbox = [];
+      var clsId = (GM.state && GM.state.classId) || null;
+      var mId = (GM.state && GM.state.modeId) || 'arcade';
+      var mObj = (GM.modes && GM.modes[mId]) || {};
+      var gTitle = mObj.name || 'Game Maker';
+      var topScore = order.length ? order[0].t.score : 0;
+      var stamp = Date.now();
+      var addedInbox = 0;
+      teams.forEach(function (t) {
+        if (!t || !Array.isArray(t.roster) || !t.roster.length) return;
+        var xpAmt = (!hide && topScore > 0 && t.score === topScore) ? 15 : 10;
+        t.roster.forEach(function (stu) {
+          if (!stu || !stu.id) return;
+          inbox.push({
+            id: 'gm_' + stamp + '_' + stu.id + '_' + Math.random().toString(36).slice(2, 6),
+            studentId: stu.id,
+            amount: xpAmt,
+            reason: gTitle + ' Podium',
+            gameTitle: gTitle,
+            icon: mObj.e || '🏆',
+            classId: clsId,
+            ts: stamp
+          });
+          addedInbox++;
+        });
+      });
+      if (addedInbox > 0) {
+        localStorage.setItem(inboxKey, JSON.stringify(inbox.slice(-200)));
+        if (root.EaaGamesPointsBridge && typeof root.EaaGamesPointsBridge.drain === 'function') {
+          root.EaaGamesPointsBridge.drain();
+        }
+      }
+    } catch (eIn) {}
     A().play('fanfare'); confetti(40); setTimeout(function () { confetti(30); }, 900); setTimeout(function () { fx('sparkle_burst', pod, 2); }, 300);
   }
 

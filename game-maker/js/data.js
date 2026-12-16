@@ -102,12 +102,10 @@
   GM.sets = [
     { id: 'mona-g3', title: 'G3 · Unit 4 · Where Is She? (Mona Lisa)', sub: 'Past Simple & Museum Story', grade: 3, unit: 4, skill: '', e: '🖼️', items: rows(MONA).map(function (it, i) { it.unit = 4; it.skill = i < 20 ? 'Sentences' : (i < 34 ? 'Words' : 'Reading'); return it; }) },
     { id: 'angry-g3', title: 'G3 · Unit 4 · The Angry Mountain', sub: 'Volcano Story, Cause & Effect, -nd Blend', grade: 3, unit: 4, skill: '', e: '🌋', items: rows(ANGRY).map(function (it, i) { it.unit = 4; it.skill = i < 5 ? 'Words' : (i >= 17 && i <= 22 ? 'Sounds' : 'Reading'); return it; }) },
-    { id: 'show-g4', title: 'G4 · Unit 4 · Late for the Show', sub: 'Twelfth Night, Sequence & Teamwork', grade: 4, unit: 4, skill: '', e: '🎭', items: rows(SHOW).map(function (it, i) { it.unit = 4; it.skill = i < 5 ? 'Words' : (i >= 10 && i <= 14 ? 'Sentences' : 'Reading'); return it; }) },
-    { id: 'moon-g3', title: 'G3 · Unit 2 · Chuseok Moon Song', sub: 'Opposites & Action Circle Song', grade: 3, unit: 2, skill: '', e: '🌕', items: rows(MOON).map(function (it) { it.unit = 2; it.skill = 'Words'; return it; }) },
-    { id: 'halloween', title: 'Special · Halloween Words & Verbs', sub: 'Spooky Fun for All Grades', grade: 0, unit: 0, skill: '', e: '🎃', items: rows(HAL).map(function (it) { it.unit = 0; it.skill = 'Words'; return it; }) }
+    { id: 'show-g4', title: 'G4 · Unit 4 · Late for the Show', sub: 'Twelfth Night, Sequence & Teamwork', grade: 4, unit: 4, skill: '', e: '🎭', items: rows(SHOW).map(function (it, i) { it.unit = 4; it.skill = i < 5 ? 'Words' : (i >= 10 && i <= 14 ? 'Sentences' : 'Reading'); return it; }) }
   ];
 
-  var HAL_ON = (function () { try { if (/[?&]halloween=1/.test(root.location.search) || localStorage.getItem('eaa_preview_halloween')) return true; } catch (e) { /* ignore */ } var d = new Date(), ymd = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); return ymd >= 20261026 && ymd <= 20261101; })();
+  var HAL_ON = (function () { try { if (/[?&]halloween=1/.test(root.location.search)) return true; } catch (e) { /* ignore */ } return false; })();
   GM.halloweenOn = HAL_ON;
   GM.themes = {
     classic: { id: 'classic', name: 'Classic', e: '⭐', tile: '#3b82f6', accent: '#f59e0b', music: 'classic_loop' },

@@ -226,16 +226,17 @@
 
   function goToIsland() {
     var ses = state.session;
+    var st = (ses && ses.student) || {};
+    var g = Number(st.grade) || (/3/.test(String(st.className || '')) || st.id === 'demo-p3' ? 3 : 4);
     if (ses && ses.isDemo) {
-      var curId = ses.student && ses.student.id;
-      var islDemo = 'demo-g3';
-      if (curId === 'demo-p4') islDemo = 'demo-g4';
+      var curId = st.id;
+      var islDemo = 'demo-g' + g;
       if (curId === 'demo-p5') islDemo = 'demo-star';
-      window.location.href = '../island/index.html?demo=' + (islDemo === 'demo-star' ? 'star' : (islDemo === 'demo-g4' ? 'g4' : '1'));
+      window.location.href = '../island/lantern.html?grade=' + g + '&demo=' + (islDemo === 'demo-star' ? 'star' : (g === 4 ? 'g4' : '1'));
     } else if (ses && ses.code) {
-      window.location.href = '../island/index.html?p=' + encodeURIComponent(ses.code);
+      window.location.href = '../island/lantern.html?grade=' + g + '&p=' + encodeURIComponent(ses.code);
     } else {
-      window.location.href = '../island/index.html';
+      window.location.href = '../island/lantern.html?grade=' + g;
     }
   }
 

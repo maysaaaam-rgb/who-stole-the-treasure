@@ -267,8 +267,12 @@
         g.restore();
       }
 
-      function loop() {
+      var lastFrameTs = performance.now();
+      function loop(now) {
         if (phase === 'ended') return;
+        now = now || performance.now();
+        var dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTs) / 1000)) * 60;
+        lastFrameTs = now;
         var W = canvas.width;
         var H = canvas.height;
         g.clearRect(0, 0, W, H);
@@ -281,7 +285,7 @@
         g.fillStyle = 'rgba(15, 23, 42, 0.55)';
         g.fillRect(0, baseLineY + camOffsetY, W, 40);
 
-        if (topSquash > 0) topSquash = Math.max(0, topSquash - 0.08);
+        if (topSquash > 0) topSquash = Math.max(0, topSquash - 0.08 * dt);
         for (var i = 0; i < stack.length; i++) {
           var b = stack[i];
           var by = baseLineY - i * blockH + camOffsetY;
@@ -295,13 +299,13 @@
         var targetLandY = baseLineY - stack.length * blockH + camOffsetY;
         if (phase === 'drop' || phase === 'ask') {
           var heightSpd = (0.045 + Math.min(10, stack.length) * 0.0055) * speedMul;
-          craneT += heightSpd;
+          craneT += heightSpd * dt;
           var swingRange = 215 + Math.min(45, stack.length * 4);
           activeBlock.x = 350 + Math.sin(craneT) * swingRange + Math.sin(craneT * 2.3) * 18;
           activeBlock.y = 82;
         } else if (phase === 'falling') {
-          activeBlock.y += activeBlock.vy;
-          activeBlock.vy += 0.95;
+          activeBlock.y += activeBlock.vy * dt;
+          activeBlock.vy += 0.95 * dt;
           if (activeBlock.y >= targetLandY) {
             activeBlock.y = targetLandY;
             onBlockLanded();
@@ -336,7 +340,7 @@
         }
         for (var di = towDust.length - 1; di >= 0; di--) {
           var pt = towDust[di];
-          pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.18; pt.life -= 0.03;
+          pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 0.18 * dt; pt.life -= 0.03 * dt;
           if (pt.life <= 0) { towDust.splice(di, 1); continue; }
           g.save();
           g.globalAlpha = Math.max(0, pt.life);
@@ -351,8 +355,8 @@
 
         for (var k = slicedPieces.length - 1; k >= 0; k--) {
           var sp = slicedPieces[k];
-          sp.y += sp.vy;
-          sp.vy += 0.7;
+          sp.y += sp.vy * dt;
+          sp.vy += 0.7 * dt;
           drawRoundedBlock(sp.x + 100, sp.y, sp.w, blockH, sp.color);
           if (sp.y > H + 60) slicedPieces.splice(k, 1);
         }
