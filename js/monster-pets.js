@@ -404,7 +404,28 @@
     "status": "active"
   },
   {
+    "id": "pet-lantern-fox",
+    "name": "Lantern Fox",
+    "category": "pet",
+    "subCategory": "pets",
+    "icon": "🦊",
+    "rarity": "mythic",
+    "price": 120,
+    "unlockLevel": 9,
+    "unlockType": "store",
+    "unlockRequirement": {
+      "level": 9,
+      "label": "Opens at Lv 9 in the Mythic Vault"
+    },
+    "description": "An original glowing golden-and-teal Lantern Island fox spirit who lights the way for Mythic Legends!",
+    "imageSrc": "assets/monsters/pets/pet-lantern-fox.png?v=20261216m2",
+    "status": "active",
+    "setId": "lantern-guardian",
+    "isNew": true
+  },
+  {
     "id": "pet-hero-sonic",
+    "notForSale": true,
     "name": "Turbo Dash Hedgehog",
     "category": "pet",
     "subCategory": "pets",
@@ -430,6 +451,7 @@
   },
   {
     "id": "pet-hero-shadow",
+    "notForSale": true,
     "name": "Night-Bolt Hedgehog",
     "category": "pet",
     "subCategory": "pets",
@@ -455,6 +477,7 @@
   },
   {
     "id": "pet-hero-mario",
+    "notForSale": true,
     "name": "Star-Cap Jumper",
     "category": "pet",
     "subCategory": "pets",
@@ -480,6 +503,7 @@
   },
   {
     "id": "pet-hero-yoshi",
+    "notForSale": true,
     "name": "Emerald Dino Pal",
     "category": "pet",
     "subCategory": "pets",
@@ -505,6 +529,7 @@
   },
   {
     "id": "pet-hero-rumi",
+    "notForSale": true,
     "name": "Nova Star Idol",
     "category": "pet",
     "subCategory": "pets",
@@ -530,6 +555,7 @@
   },
   {
     "id": "pet-hero-mira",
+    "notForSale": true,
     "name": "Coral Star Idol",
     "category": "pet",
     "subCategory": "pets",
@@ -555,6 +581,7 @@
   },
   {
     "id": "pet-hero-zoey",
+    "notForSale": true,
     "name": "Skye Star Idol",
     "category": "pet",
     "subCategory": "pets",
@@ -580,6 +607,7 @@
   },
   {
     "id": "pet-hero-stitch",
+    "notForSale": true,
     "name": "Cosmic Teal Koala",
     "category": "pet",
     "subCategory": "pets",
@@ -605,6 +633,7 @@
   },
   {
     "id": "pet-hero-cinnamoroll",
+    "notForSale": true,
     "name": "Cloud-Ears Sky Pup",
     "category": "pet",
     "subCategory": "pets",
@@ -630,6 +659,7 @@
   },
   {
     "id": "pet-hero-kuromi",
+    "notForSale": true,
     "name": "Star-Jester Bunny",
     "category": "pet",
     "subCategory": "pets",
@@ -655,6 +685,7 @@
   },
   {
     "id": "pet-hero-dogman",
+    "notForSale": true,
     "name": "Ranger Hound Pup",
     "category": "pet",
     "subCategory": "pets",
@@ -680,6 +711,7 @@
   },
   {
     "id": "pet-hero-creeper",
+    "notForSale": true,
     "name": "Moss-Block Buddy",
     "category": "pet",
     "subCategory": "pets",
@@ -705,6 +737,7 @@
   },
   {
     "id": "pet-hero-pikachu",
+    "notForSale": true,
     "name": "Volt-Tail Mouse",
     "category": "pet",
     "subCategory": "pets",
@@ -730,6 +763,7 @@
   },
   {
     "id": "pet-hero-charizard",
+    "notForSale": true,
     "name": "Star-Flame Dragon",
     "category": "pet",
     "subCategory": "pets",
@@ -755,6 +789,7 @@
   },
   {
     "id": "pet-hero-miles",
+    "notForSale": true,
     "name": "Neon Star-Web Hero",
     "category": "pet",
     "subCategory": "pets",
@@ -780,6 +815,7 @@
   },
   {
     "id": "pet-hero-peter",
+    "notForSale": true,
     "name": "Crimson Star-Web Hero",
     "category": "pet",
     "subCategory": "pets",
@@ -805,6 +841,7 @@
   },
   {
     "id": "pet-hero-spongebob",
+    "notForSale": true,
     "name": "Sunny Waffle Chef",
     "category": "pet",
     "subCategory": "pets",
@@ -830,6 +867,7 @@
   },
   {
     "id": "pet-hero-pomni",
+    "notForSale": true,
     "name": "Carnival Star Jester",
     "category": "pet",
     "subCategory": "pets",
@@ -855,6 +893,7 @@
   },
   {
     "id": "pet-hero-golden-freddy",
+    "notForSale": true,
     "name": "Golden Stage Bear",
     "category": "pet",
     "subCategory": "pets",
