@@ -976,8 +976,23 @@
   }
 
   // ---------- Teacher Earned-Mode vs Free Dress-Up lock helper ----------
-  // Ranks (29 Nov 2026, js/pupil-ranks.js): 10 island ranks. Everyday 2, Cool 3, effects/auras 4, Epic 5, Legendary 7.
-  var LEVEL_BY_RARITY = (root.PupilRanks && root.PupilRanks.ITEM_LEVEL_BY_RARITY) || { common: 2, rare: 3, epic: 5, legendary: 7 };
+  // 5-tier Shop ladder (js/pupil-ranks.js): Starter 1, Explorer 3 (+auras), Adventurer 5, Legend 7, Mythic 9.
+  var DEFAULT_LEVEL_BY_RARITY = { common: 1, rare: 3, epic: 5, legendary: 7, mythic: 9 };
+  var DEFAULT_EFFECT_LEVEL = 3;
+  function levelMap() {
+    return (root.PupilRanks && root.PupilRanks.ITEM_LEVEL_BY_RARITY) || DEFAULT_LEVEL_BY_RARITY;
+  }
+  function effectMinLevel() {
+    return (root.PupilRanks && root.PupilRanks.EFFECT_LEVEL) || DEFAULT_EFFECT_LEVEL;
+  }
+  function reqLevelForItem(itemId) {
+    if (!itemId || itemId === 'none' || FREE_STARTER_ITEMS[itemId]) return 1;
+    var map = levelMap();
+    var rar = rarityOf(itemId);
+    var req = map[rar] || (rar === 'mythic' ? 9 : 1);
+    if (slotOf(itemId) === 'aura') req = Math.max(req, effectMinLevel());
+    return req;
+  }
   function pupilLevel(studentId) {
     if (root.PupilRanks && studentId) { try { return root.PupilRanks.levelOf(studentId); } catch (eR) { /* old rule below */ } }
     var st = store(), lvl = 1;
@@ -994,14 +1009,12 @@
     if (!itemId || itemId === 'none' || FREE_STARTER_ITEMS[itemId]) return { locked: false, label: '' };
     if (studentId && studentOwnsItem(studentId, itemId)) return { locked: false, label: '' };
     var pObj = petById(itemId);
+    var req = reqLevelForItem(itemId);
+    var lvl = pupilLevel(studentId);
+    if (lvl < req) return { locked: true, label: '🔒 Lv ' + req };
     if (pObj) {
       return { locked: true, label: '🪙 Shop' };
     }
-    var req = LEVEL_BY_RARITY[rarityOf(itemId)];
-    if (!req) return { locked: true, label: '🪙 Shop' };
-    if (slotOf(itemId) === 'aura') req = Math.max(req, (root.PupilRanks && root.PupilRanks.EFFECT_LEVEL) || 4);   // character effects open at rank 4
-    var lvl = pupilLevel(studentId);
-    if (lvl < req) return { locked: true, label: '🔒 Lv ' + req };
     // When ClassroomStore is active in earned mode, reaching the rank unlocks items to buy in the Shop rather than granting free wear.
     if (root.ClassroomStore && root.ClassroomStore.avatar) return { locked: true, label: '🪙 Shop' };
     return { locked: false, label: '' };
@@ -2941,13 +2954,13 @@
   }
   function slotOf(id) { return petById(id) ? 'pet' : (SLOT_BY_ITEM[id] || ''); }
   function rarityOf(id) {
+    if (String(id).indexOf('cs-my-') === 0) return 'mythic';
     var st = store(), ids = [id].concat(AVATAR_TO_MONSTER_EQUIV[id] || []);
     var p = petById(id); if (p && p.rarity) return p.rarity;
     try {
       var items = st && st.getMonsterItems ? (st.getMonsterItems() || []) : [];
       for (var i = 0; i < items.length; i++) if (ids.indexOf(items[i].id) >= 0 && items[i].rarity) return items[i].rarity;
     } catch (e) { /* use the rule below */ }
-    if (String(id).indexOf('cs-my-') === 0) return 'mythic';
     if (String(id).indexOf('cs-') === 0) return 'epic';
     var sl = slotOf(id);
     if (sl === 'legs' || sl === 'shoes' || sl === 'glasses' || sl === 'wig') return 'common';
@@ -3580,7 +3593,7 @@
     itemInfo: itemInfo, storeItemIds: allStoreItemIds, previewWith: previewWith,
     wearItem: wearItem, wearingOf: wearingOf, monstersHidden: monstersHidden,
     // lock check for the shop (ignores which tab the dress-up window was last on)
-    levelFor: function (id) { return LEVEL_BY_RARITY[rarityOf(id)] || 0; },
+    levelFor: function (id) { return reqLevelForItem(id); },
     lockFor: function (sid, id) { var t = ui.tab; ui.tab = 'make'; try { return itemLockInfo(sid, id); } finally { ui.tab = t; } },
     // test helper: draw one pupil in a chosen stance without saving anything
     _debugCompose: function (id, stance, itemId) {
