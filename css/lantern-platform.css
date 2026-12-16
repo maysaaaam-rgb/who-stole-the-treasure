@@ -359,6 +359,7 @@ body:has(#app-view-container[data-view="home"]) .classroom-unified-dock {
   html:not(#_b) body .app-header #cm-toggle { padding: 5px 8px !important; min-height: 34px !important; font-size: 0.76rem !important; }
   html:not(#_b) body .app-header .cm-classes { padding: 2px !important; gap: 3px !important; }
   html:not(#_b) body .app-header .cm-classes .cm-cls { padding: 4px 7px !important; min-height: 30px !important; min-width: 32px !important; font-size: 0.74rem !important; }
+  html:not(#_b) body .app-header #header-class-select { min-width: 102px !important; max-width: 126px !important; padding: 5px 22px 5px 8px !important; }
 
   /* Class Board floating dock: single-row horizontal scroll pill above mobile tabbar in BOTH Teacher & Class Modes */
   html:not(.class-mode):not(#_b) body .cb-dock,
@@ -2095,7 +2096,7 @@ html:not(#_b) body.eaa-sheet.eaa-v-board #app-view-container {
   }
 }
 
-/* === STORYBOOK LANTERN BAZAAR SHOP (M3 SHOP ROOM) === */
+/* === KID-FIRST STORYBOOK LANTERN TOY BOUTIQUE === */
 @keyframes bzSway {
   0% { transform: rotate(-3.2deg) translateY(0); }
   100% { transform: rotate(3.2deg) translateY(2px); }
@@ -2104,6 +2105,21 @@ html:not(#_b) body.eaa-sheet.eaa-v-board #app-view-container {
   0% { transform: translate(-50%, -50%) scale(0.4) rotate(0deg); opacity: 1; }
   65% { opacity: 1; }
   100% { transform: translate(calc(-50% + var(--bx, 0px)), calc(-50% + var(--by, -48px))) scale(1.15) rotate(160deg); opacity: 0; }
+}
+@keyframes bzMirrorPop {
+  0% { transform: scale(0.92) translateY(6px); }
+  42% { transform: scale(1.07, 0.95) translateY(-5px); }
+  72% { transform: scale(0.97, 1.03) translateY(0); }
+  100% { transform: scale(1) translateY(0); }
+}
+@keyframes bzSparkleRing {
+  0% { transform: translate(-50%, -50%) scale(0.42); opacity: 0.95; }
+  65% { opacity: 0.55; }
+  100% { transform: translate(-50%, -50%) scale(1.48); opacity: 0; }
+}
+@keyframes bzBuyPulse {
+  0%, 100% { opacity: 0.16; transform: scale(1); }
+  50% { opacity: 0.58; transform: scale(1.02); }
 }
 @keyframes bzPulseGlow {
   0%, 100% { opacity: 0.72; }
@@ -2144,7 +2160,7 @@ html:not(#_b) body .cs-studio.cs-bazaar {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
-  max-width: 1420px !important;
+  max-width: 1440px !important;
   width: 100%;
   margin: 0 auto;
   padding: 4px 14px 136px !important;
@@ -2154,7 +2170,7 @@ html:not(#_b) body .cs-studio.cs-bazaar {
 }
 @media (min-width: 1600px) {
   html:not(#_b) body .cs-studio.cs-bazaar {
-    max-width: 1560px !important;
+    max-width: 1580px !important;
   }
 }
 
@@ -2162,64 +2178,163 @@ html:not(#_b) body .cs-studio.cs-bazaar :is(button, input, select, a, [tabindex]
   outline: 3px solid #1F8A8A !important;
   outline-offset: 2px !important;
 }
+html:not(#_b) body .cs-studio.cs-bazaar .bz-ico {
+  flex: 0 0 auto;
+}
 
-/* 1. Bazaar Awning Header & Carved-Wood Rail */
+/* =========================================================================
+   1. SLIM 1-ROW SHOP AWNING (.bz-awning ~60-64px tall on desktop)
+   ========================================================================= */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-awning {
   position: relative;
-  border-radius: 22px;
+  border-radius: 20px;
   border: 2.5px solid var(--bz-gold);
   border-bottom: 5px solid var(--bz-wood);
   background: linear-gradient(180deg, #FFFDF8 0%, #FAF0DC 100%);
-  box-shadow: 0 12px 26px -16px rgba(59, 42, 26, 0.34);
+  box-shadow: 0 10px 22px -14px rgba(59, 42, 26, 0.34);
   overflow: hidden;
-  margin-bottom: 7px;
-  padding: 0 14px 9px;
+  margin-bottom: 6px;
+  padding: 0 14px 7px;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-awning::before {
   content: "";
   display: block;
-  margin: 0 -14px 0;
-  height: 24px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='30' viewBox='0 0 68 30' preserveAspectRatio='none'%3E%3Cpath d='M0,0 H34 V17 A17,12 0 0,1 0,17 Z' fill='%23C85A32'/%3E%3Cpath d='M34,0 H68 V17 A17,12 0 0,1 34,17 Z' fill='%23FFF8E8'/%3E%3Cpath d='M0,17 A17,12 0 0,0 34,17 A17,12 0 0,0 68,17' fill='none' stroke='%23C99A3B' stroke-width='2.4'/%3E%3C/svg%3E");
-  background-size: 62px 24px;
+  margin: 0 -14px 5px;
+  height: 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='14' viewBox='0 0 56 14' preserveAspectRatio='none'%3E%3Cpath d='M0,0 H28 V7 A14,7 0 0,1 0,7 Z' fill='%23C85A32'/%3E%3Cpath d='M28,0 H56 V7 A14,7 0 0,1 28,7 Z' fill='%23FFF8E8'/%3E%3Cpath d='M0,7 A14,7 0 0,0 28,7 A14,7 0 0,0 56,7' fill='none' stroke='%23C99A3B' stroke-width='1.8'/%3E%3C/svg%3E");
+  background-size: 52px 12px;
   background-repeat: repeat-x;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-awning::after {
   content: none;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern-row {
-  position: relative;
-  z-index: 2;
+
+/* Single-Row Compact Awning Bar */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-awning-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 0 14px;
-  margin: -4px 0 -10px;
-  pointer-events: none;
-  min-height: 22px;
+  gap: 10px;
+  min-height: 44px;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern {
+html:not(#_b) body .cs-studio.cs-bazaar .bz-awning-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .cs-studio-title,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-title {
+  font: 800 clamp(1.08rem, 1.55vw, 1.42rem)/1.1 Fraunces, Georgia, serif !important;
+  color: var(--bz-ink) !important;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-subtitle {
+  display: none;
+}
+
+/* 3 Big Joyful Kid Mode Tabs in Center (.bz-mode-tabs) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mode-tabs {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 30px;
-  transform-origin: top center;
-  animation: bzSway 3.8s ease-in-out infinite alternate;
-  filter: drop-shadow(0 4px 8px rgba(201, 154, 59, 0.35));
+  gap: 7px;
+  padding: 4px 6px;
+  border-radius: 15px;
+  background: linear-gradient(180deg, var(--bz-wood) 0%, var(--bz-wood-dark) 100%);
+  border: 2px solid var(--bz-gold);
+  border-bottom: 3px solid var(--bz-wood-deep);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 232, 0.25);
+  flex: 0 0 auto;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern svg {
-  width: 22px;
-  height: 30px;
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 16px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #FFFDF8 0%, #FAF0D8 100%) !important;
+  border: 2px solid #E4D6BA !important;
+  border-bottom: 4px solid var(--bz-gold) !important;
+  color: var(--bz-ink) !important;
+  font-weight: 900;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.14s var(--spring), background-color 0.14s ease;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern:nth-child(2n) {
-  animation-duration: 4.5s;
-  animation-delay: -1.4s;
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mode-tab:hover {
+  background: #FFFFFF !important;
+  transform: translateY(-1px);
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern:nth-child(3n) {
-  animation-duration: 3.4s;
-  animation-delay: -2.2s;
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mode-tab.on {
+  background: linear-gradient(180deg, #219B9B 0%, var(--bz-teal-mid) 100%) !important;
+  border-color: var(--bz-gold-bright) !important;
+  border-bottom: 5px solid #0B3F43 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 5px 12px -5px rgba(15, 82, 87, 0.55);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mode-tab.on * {
+  color: #FFFFFF !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mode-tab:active {
+  transform: translateY(3px);
+  border-bottom-width: 1px !important;
+}
+
+/* Quiet Tucked Teacher / Podium Icon-Pills on Right (.bz-awning-utils) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-awning-utils {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-util-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 10px;
+  border-radius: 11px;
+  background: rgba(255, 253, 248, 0.92) !important;
+  border: 1.5px solid #DEC89C !important;
+  border-bottom: 3px solid #C5A05A !important;
+  color: var(--bz-ink2) !important;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.14s var(--spring), background-color 0.14s ease, border-color 0.14s ease;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-util-btn:hover {
+  background: #FFFFFF !important;
+  border-color: var(--bz-gold) !important;
+  color: var(--bz-ink) !important;
+  transform: translateY(-1px);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-util-btn.on {
+  background: linear-gradient(180deg, #FFE49E 0%, #F4B860 100%) !important;
+  border-color: #B98324 !important;
+  border-bottom-color: #7D5211 !important;
+  color: #2B1D12 !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-util-btn:active {
+  transform: translateY(2px);
+  border-bottom-width: 1px !important;
+}
+
+/* Backwards-compatible Awning & Wood Rail fallback rules */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern-row {
+  display: none;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-awning-head {
   display: flex;
@@ -2228,21 +2343,6 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-awning-head {
   gap: 10px;
   flex-wrap: wrap;
   margin: 0 0 6px;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .cs-studio-title,
-html:not(#_b) body .cs-studio.cs-bazaar .bz-title {
-  font: 800 clamp(1.24rem, 1.9vw, 1.68rem)/1.1 Fraunces, Georgia, serif !important;
-  color: var(--bz-ink) !important;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-subtitle {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--bz-ink2);
-  margin: 2px 0 0;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail {
   display: flex;
@@ -2255,7 +2355,6 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail {
   background: linear-gradient(180deg, var(--bz-wood) 0%, var(--bz-wood-dark) 100%);
   border: 2px solid var(--bz-gold);
   border-bottom: 4px solid var(--bz-wood-deep);
-  box-shadow: inset 0 1px 0 rgba(255, 248, 232, 0.25), 0 6px 14px -8px rgba(59, 42, 26, 0.45);
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .cs-mode-pills {
   display: flex;
@@ -2281,11 +2380,6 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .bz-mode-btn {
   cursor: pointer;
   transition: transform 0.14s var(--spring), background-color 0.14s ease;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .cs-mode-btn:hover,
-html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .bz-mode-btn:hover {
-  background: #FFFDF8 !important;
-  transform: translateY(-1px);
-}
 html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .cs-mode-btn.on,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .bz-mode-btn.on {
   background: linear-gradient(180deg, #1F8A8A 0%, var(--bz-teal-mid) 100%) !important;
@@ -2293,62 +2387,61 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .bz-mode-btn.on {
   border-bottom: 5px solid #0B3F43 !important;
   color: #FFFFFF !important;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .cs-mode-btn.on *,
-html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .bz-mode-btn.on * {
-  color: #FFFFFF !important;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .cs-mode-btn:active,
-html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail .bz-mode-btn:active {
-  transform: translateY(4px);
-  border-bottom-width: 1px !important;
-}
 
-/* 2. Pupil Selector Medallion Strip */
+/* =========================================================================
+   2. SLIM 1-ROW PUPIL STRIP (.bz-pstrip-wrap)
+   ========================================================================= */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pstrip-wrap {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 5px 10px;
+  flex-wrap: nowrap;
+  gap: 8px;
   margin-bottom: 6px;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pstrip-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 6px;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pstrip {
   display: flex;
-  align-items: stretch;
-  gap: 7px;
+  align-items: center;
+  flex-wrap: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 6px;
   overflow-x: auto;
   overflow-y: visible;
-  padding: 3px 4px 5px;
-  margin-bottom: 6px;
+  padding: 2px 2px 4px;
+  margin-bottom: 0;
   background: transparent !important;
   border: 0 !important;
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .cs-plegend {
-  margin: 0 0 8px;
+  flex: 0 0 auto;
+  margin: 0;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip {
   position: relative;
-  flex: 0 0 auto;
+  flex: 0 0 auto !important;
   min-height: 44px;
-  min-width: 118px;
+  height: auto;
+  min-width: 112px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 10px 5px 8px;
-  border-radius: 14px;
+  gap: 7px;
+  padding: 4px 10px 4px 7px;
+  border-radius: 13px;
   background: linear-gradient(180deg, #FFFDF8 0%, #F5E6C8 100%) !important;
   border: 2px solid var(--bz-gold) !important;
   border-bottom: 4px solid var(--bz-wood) !important;
   color: var(--bz-ink) !important;
   font-weight: 800;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
+  white-space: nowrap;
   cursor: pointer;
   transition: transform 0.14s var(--spring), border-color 0.14s ease;
 }
@@ -2357,7 +2450,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip:hover {
   border-color: #A87A22 !important;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip:active {
-  transform: translateY(4px);
+  transform: translateY(3px);
   border-bottom-width: 1px !important;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip.on {
@@ -2365,13 +2458,13 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip.on {
   border-color: var(--bz-gold-bright) !important;
   border-bottom: 5px solid #0B3F43 !important;
   color: #FFFFFF !important;
-  box-shadow: 0 6px 16px -6px rgba(15, 82, 87, 0.45);
+  box-shadow: 0 5px 14px -6px rgba(15, 82, 87, 0.45);
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip-crest,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-lvl-crest {
   flex: 0 0 auto;
-  min-width: 32px;
-  height: 32px;
+  min-width: 30px;
+  height: 30px;
   padding: 0 5px;
   border-radius: 999px;
   display: inline-flex;
@@ -2381,7 +2474,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-lvl-crest {
   border: 2px solid #8A5A1E;
   color: #2B1D12 !important;
   font-weight: 900;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -2389,14 +2482,14 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip-info {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
   text-align: left;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip-info b,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip b {
   font-weight: 900;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   line-height: 1.1;
   white-space: nowrap;
   color: inherit !important;
@@ -2405,7 +2498,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip-coins {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 900;
   color: #7A4B12 !important;
   font-variant-numeric: tabular-nums;
@@ -2414,8 +2507,8 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip.on .bz-pchip-coins {
   color: #FFE7A8 !important;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip-coins img {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   object-fit: contain;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip-dot,
@@ -2427,8 +2520,8 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip .cs-pmark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
   border-radius: 999px;
   background: #FFF8E8;
   border: 1.5px solid var(--bz-gold);
@@ -2444,26 +2537,25 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip.on .cs-pmark {
 }
 
 /* =========================================================================
-   3. REAL STORYBOOK LANTERN SHOP ROOM SHELL (.bz-room)
-   Warm cedar canopy + softly veiled lantern shop interior backdrop
+   3. STORYBOOK TOY BOUTIQUE ROOM SHELL (.bz-room)
    ========================================================================= */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-room {
   position: relative;
-  border-radius: 26px;
+  border-radius: 24px;
   border: 2.5px solid var(--bz-gold);
-  border-bottom: 7px solid var(--bz-wood-dark);
-  padding: 15px 16px 20px;
+  border-bottom: 6px solid var(--bz-wood-dark);
+  padding: 12px 14px 18px;
   background:
     linear-gradient(180deg,
-      rgba(72, 41, 14, 0.34) 0px,
-      rgba(250, 240, 218, 0.54) 120px,
-      rgba(250, 246, 238, 0.9) 280px,
+      rgba(72, 41, 14, 0.24) 0px,
+      rgba(250, 240, 218, 0.62) 100px,
+      rgba(250, 246, 238, 0.92) 240px,
       rgba(248, 241, 226, 0.97) 100%),
     url('../assets/store/shop_counter.webp') center top / cover no-repeat,
     var(--bz-parchment);
   box-shadow:
     inset 0 2px 0 rgba(255, 245, 214, 0.65),
-    0 20px 40px -22px rgba(59, 42, 26, 0.44);
+    0 18px 36px -20px rgba(59, 42, 26, 0.42);
   overflow: visible !important;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-room::before {
@@ -2472,10 +2564,10 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-room::before {
   top: 0;
   left: 0;
   right: 0;
-  height: 9px;
-  border-radius: 24px 24px 0 0;
+  height: 7px;
+  border-radius: 22px 22px 0 0;
   background: linear-gradient(180deg, #6E421B 0%, #9E6732 55%, #C99A3B 100%);
-  box-shadow: 0 3px 10px rgba(59, 42, 26, 0.28);
+  box-shadow: 0 2px 8px rgba(59, 42, 26, 0.24);
   pointer-events: none;
   z-index: 1;
 }
@@ -2485,374 +2577,28 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-room > * {
 }
 
 /* =========================================================================
-   4. "NEW ARRIVALS" ILLUMINATED BOUTIQUE SHOWCASE WINDOW (.bz-arrivals)
-   ========================================================================= */
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals {
-  position: relative;
-  border-radius: 20px;
-  padding: 10px 14px 12px;
-  margin-bottom: 12px;
-  background:
-    radial-gradient(ellipse at 18% 0%, rgba(255, 236, 179, 0.5) 0%, transparent 58%),
-    linear-gradient(155deg, rgba(255, 253, 248, 0.93) 0%, rgba(252, 241, 217, 0.91) 55%, rgba(246, 233, 204, 0.93) 100%);
-  border: 2.5px solid var(--bz-gold);
-  border-bottom: 5px solid var(--bz-wood);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 12px 24px -16px rgba(59, 42, 26, 0.34);
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-  padding-bottom: 7px;
-  border-bottom: 1.5px solid rgba(201, 154, 59, 0.35);
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-heading {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #D8673C 0%, #B94822 100%);
-  border: 1.5px solid #FFE2A8;
-  color: #FFFFFF !important;
-  font-size: 0.72rem;
-  font-weight: 900;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  box-shadow: 0 3px 8px -3px rgba(185, 72, 34, 0.45);
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-h2 {
-  margin: 0;
-  font: 800 clamp(1.08rem, 1.55vw, 1.35rem)/1.15 Fraunces, Georgia, serif;
-  color: var(--bz-ink);
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-tabs {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  padding: 2px 2px 4px;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
-  max-width: 100%;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-tab {
-  --set-c: #1F8A8A;
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 6px 12px;
-  border-radius: 12px;
-  background: #FFFDF8;
-  border: 2px solid color-mix(in srgb, var(--set-c) 38%, #E4D6BA);
-  border-bottom: 4px solid color-mix(in srgb, var(--set-c) 72%, #3B2A1A);
-  color: var(--bz-ink);
-  font-size: 0.8rem;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: transform 0.14s var(--spring), background-color 0.14s ease, border-color 0.14s ease;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-tab:hover {
-  transform: translateY(-1px);
-  background: #FFFFFF;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-tab.on {
-  background: var(--set-c);
-  border-color: var(--set-c);
-  border-bottom-color: color-mix(in srgb, var(--set-c) 64%, #000000);
-  color: #FFFFFF !important;
-  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--set-c) 55%, transparent);
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-tab.on * {
-  color: #FFFFFF !important;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-tab:active {
-  transform: translateY(3px);
-  border-bottom-width: 1px;
-}
-
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-body {
-  display: grid;
-  grid-template-columns: 166px minmax(0, 1fr);
-  gap: 14px;
-  align-items: center;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-stage {
-  position: relative;
-  height: 158px;
-  border-radius: 90px 90px 16px 16px;
-  border: 3.5px solid var(--bz-gold);
-  background:
-    radial-gradient(circle at 50% 24%, rgba(255, 250, 224, 0.98) 0%, rgba(255, 232, 173, 0.45) 48%, transparent 74%),
-    linear-gradient(180deg, #FFFDF7 0%, #FDF2D6 74%, #D9A76A 75%, #B3793B 100%);
-  box-shadow:
-    inset 0 0 0 2.5px #FFF6DD,
-    inset 0 14px 28px rgba(244, 184, 96, 0.28),
-    0 10px 20px -12px rgba(59, 42, 26, 0.34);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 8px;
-  overflow: hidden;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-stage::before {
-  content: "";
-  position: absolute;
-  top: -10%;
-  left: 10%;
-  width: 44%;
-  height: 120%;
-  background: linear-gradient(110deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.08) 60%, transparent 100%);
-  transform: rotate(12deg);
-  pointer-events: none;
-  z-index: 3;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-stage::after {
-  content: "";
-  position: absolute;
-  bottom: 8px;
-  left: 50%;
-  width: 112px;
-  height: 15px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(78, 45, 16, 0.34) 0%, transparent 72%);
-  pointer-events: none;
-  z-index: 1;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-mannequin {
-  position: relative;
-  z-index: 2;
-  max-height: 146px;
-  max-width: 92%;
-  width: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 6px 12px rgba(59, 42, 26, 0.26));
-  transition: transform 0.22s var(--spring), opacity 0.2s ease;
-}
-@media (max-width: 1440px) and (min-width: 821px) {
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-body {
-    grid-template-columns: 146px minmax(0, 1fr);
-    gap: 12px;
-  }
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-stage {
-    height: 136px;
-  }
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-mannequin {
-    max-height: 126px;
-  }
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-stage:hover .bz-arrivals-mannequin {
-  transform: translateY(-3px) scale(1.03);
-}
-
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-info {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-  text-align: left;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-badges {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-set-badge {
-  --set-c: #1F8A8A;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--set-c) 16%, #FFFDF8);
-  border: 1.5px solid var(--set-c);
-  color: color-mix(in srgb, var(--set-c) 82%, #2B1D12);
-  font-size: 0.72rem;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-set-theme {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: #FFF8E8;
-  border: 1.5px solid #DFC48E;
-  color: var(--bz-ink2);
-  font-size: 0.72rem;
-  font-weight: 800;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-title {
-  margin: 0;
-  font: 800 clamp(1.12rem, 1.7vw, 1.44rem)/1.12 Fraunces, Georgia, serif;
-  color: var(--bz-ink);
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-progress {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--bz-ink2);
-  font-variant-numeric: tabular-nums;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-progress-bar {
-  width: 100%;
-  max-width: 360px;
-  height: 8px;
-  border-radius: 999px;
-  background: #EAD8B4;
-  border: 1.5px solid var(--bz-gold);
-  overflow: hidden;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-progress-bar > i {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #F4B860 0%, #1F8A8A 100%);
-  transition: width 0.35s ease;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-pieces {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-piece-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 28px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #FFFFFF;
-  border: 1.5px solid #DEC79A;
-  border-bottom: 3px solid var(--bz-gold);
-  color: var(--bz-ink);
-  font-size: 0.72rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform 0.14s var(--spring), border-color 0.14s ease, background-color 0.14s ease;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-piece-chip:hover {
-  transform: translateY(-1px);
-  border-color: var(--bz-teal);
-  background: #FFFDF8;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-piece-chip:active {
-  transform: translateY(2px);
-  border-bottom-width: 1px;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-piece-chip.is-owned {
-  background: #E3F5EE;
-  border-color: #46B38B;
-  border-bottom-color: #157A54;
-  color: #0E563B;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-piece-chip.on {
-  background: #FFF0C4;
-  border-color: #C99A3B;
-  color: #2B1D12;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 2px;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-try-set {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 8px 18px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #FFE29B 0%, #F4B860 100%) !important;
-  border: 2px solid #C99A3B !important;
-  border-bottom: 5px solid #8A5A1E !important;
-  color: #2B1D12 !important;
-  font-size: 0.92rem;
-  font-weight: 900;
-  cursor: pointer;
-  box-shadow: 0 8px 18px -8px rgba(138, 90, 30, 0.5);
-  transition: transform 0.14s var(--spring), filter 0.14s ease;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-try-set:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.04);
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-try-set:active {
-  transform: translateY(4px);
-  border-bottom-width: 1px !important;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-jump-shelf {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 8px 16px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #FFFDF8 0%, #E6F4F2 100%) !important;
-  border: 2px solid var(--bz-teal) !important;
-  border-bottom: 5px solid var(--bz-teal-dark) !important;
-  color: var(--bz-teal-dark) !important;
-  font-size: 0.88rem;
-  font-weight: 900;
-  cursor: pointer;
-  transition: transform 0.14s var(--spring), background-color 0.14s ease;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-jump-shelf:hover {
-  transform: translateY(-1px);
-  background: #FFFFFF !important;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-jump-shelf:active {
-  transform: translateY(4px);
-  border-bottom-width: 1px !important;
-}
-
-/* =========================================================================
-   5. 2-COLUMN SHOP LAYOUT (.bz-room-grid & .bz-split) + BOUTIQUE MIRROR STAND
+   4. IMMEDIATE 2-COLUMN TOY BOUTIQUE (.bz-room-grid) + LIVING MIRROR STAND
    ========================================================================= */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-room-grid,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-split {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 18px;
+  gap: 16px;
   align-items: start;
 }
 @media (min-width: 960px) {
   html:not(#_b) body .cs-studio.cs-bazaar .bz-room-grid,
   html:not(#_b) body .cs-studio.cs-bazaar .bz-split {
-    grid-template-columns: minmax(318px, 348px) minmax(0, 1fr);
-    gap: 20px;
+    grid-template-columns: 326px minmax(0, 1fr);
+    gap: 18px;
     align-items: start;
   }
 }
 @media (min-width: 1440px) {
   html:not(#_b) body .cs-studio.cs-bazaar .bz-room-grid,
   html:not(#_b) body .cs-studio.cs-bazaar .bz-split {
-    grid-template-columns: 356px minmax(0, 1fr);
-    gap: 22px;
+    grid-template-columns: 344px minmax(0, 1fr);
+    gap: 20px;
   }
 }
 
@@ -2861,13 +2607,13 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-stage {
   background: linear-gradient(180deg, #FFFDF8 0%, #F9EDD5 100%) !important;
   border: 2.5px solid var(--bz-gold) !important;
   border-bottom: 6px solid var(--bz-wood) !important;
-  border-radius: 24px;
-  padding: 13px;
+  border-radius: 22px;
+  padding: 11px 12px 12px;
   text-align: center;
   color: var(--bz-ink) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 16px 30px -16px rgba(59, 42, 26, 0.36);
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 14px 28px -14px rgba(59, 42, 26, 0.36);
 }
 @media (min-width: 960px) {
   html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-stand,
@@ -2875,7 +2621,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-stage {
     position: sticky;
     top: 10px;
     align-self: start;
-    max-height: calc(100vh - 150px);
+    max-height: calc(100vh - 134px);
     overflow-y: auto;
     scrollbar-width: thin;
   }
@@ -2887,58 +2633,58 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-hd {
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 9px;
+  margin-bottom: 8px;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-nm {
-  font: 800 1.2rem/1.12 Fraunces, Georgia, serif;
+  font: 800 1.15rem/1.12 Fraunces, Georgia, serif;
   color: var(--bz-ink);
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-coin-pouch {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 4px 12px 4px 8px;
+  gap: 5px;
+  min-height: 34px;
+  padding: 3px 11px 3px 7px;
   border-radius: 999px;
   background: linear-gradient(180deg, #FFF3C9 0%, #F4B860 100%);
   border: 2px solid #A87A22;
   border-bottom: 4px solid #7C5613;
   color: #2B1D12;
   font-weight: 900;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-variant-numeric: tabular-nums;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-coin-pouch img {
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
   object-fit: contain;
 }
 
-/* Warm Arched Golden-Wood Boutique Mirror Frame (Zero Dark Neon Blue!) */
+/* Bigger, Warmer Arched Golden-Wood Mirror Frame (~270px on 1920, ~225px on 1366) */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch {
   position: relative;
-  height: 228px;
-  border-radius: 126px 126px 18px 18px;
+  height: 268px;
+  border-radius: 138px 138px 18px 18px;
   border: 4px solid var(--bz-gold);
   overflow: hidden;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: 8px;
+  padding-bottom: 9px;
   background:
-    radial-gradient(circle at 50% 28%, rgba(255, 253, 240, 0.98) 0%, rgba(255, 236, 186, 0.56) 44%, rgba(244, 184, 96, 0.16) 72%, transparent 86%),
+    radial-gradient(circle at 50% 30%, rgba(255, 253, 240, 0.98) 0%, rgba(255, 236, 186, 0.62) 44%, rgba(244, 184, 96, 0.18) 72%, transparent 86%),
     linear-gradient(180deg,
       #FFFDF6 0%,
-      #FFF5DC 56%,
-      #FCE9C0 77%,
+      #FFF4D8 56%,
+      #FCE7B8 77%,
       #DFB074 78%,
       #C48B4B 90%,
       #A46D34 100%) !important;
   box-shadow:
     inset 0 0 0 3px #FFF6DE,
-    inset 0 22px 40px rgba(244, 184, 96, 0.24),
-    0 10px 22px -12px rgba(78, 45, 16, 0.36);
+    inset 0 22px 42px rgba(244, 184, 96, 0.28),
+    0 12px 24px -12px rgba(78, 45, 16, 0.36);
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame::before,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch::before {
@@ -2948,7 +2694,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch::before {
   left: 8%;
   width: 40%;
   height: 120%;
-  background: linear-gradient(112deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 55%, transparent 100%);
+  background: linear-gradient(112deg, rgba(255, 255, 255, 0.54) 0%, rgba(255, 255, 255, 0.1) 55%, transparent 100%);
   transform: rotate(10deg);
   pointer-events: none;
   z-index: 3;
@@ -2957,9 +2703,9 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame::after,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch::after {
   content: "";
   position: absolute;
-  bottom: 8px;
+  bottom: 9px;
   left: 50%;
-  width: 164px;
+  width: 172px;
   height: 20px;
   transform: translateX(-50%);
   border-radius: 50%;
@@ -2971,21 +2717,45 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame img,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch img {
   position: relative;
   z-index: 2;
-  max-height: 210px;
+  max-height: 248px;
   max-width: 96%;
   width: auto;
   object-fit: contain;
+  transform-origin: center bottom;
   filter: drop-shadow(0 10px 16px rgba(59, 42, 26, 0.26));
   transition: opacity 0.18s ease, transform 0.2s var(--spring);
 }
+/* Celebratory Pop-Bounce & Sparkle Ring (Composite-Only transform + opacity) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame.is-popping img {
+  animation: bzMirrorPop 0.46s var(--spring) both;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-sparkle-ring {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  border: 4px solid #F4B860;
+  box-shadow: inset 0 0 18px rgba(255, 232, 154, 0.8), 0 0 18px rgba(31, 138, 138, 0.45);
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.42);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame.is-popping .bz-sparkle-ring,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-sparkle-ring.is-active {
+  animation: bzSparkleRing 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @media (max-width: 1440px) and (min-width: 960px) {
   html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame,
   html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch {
-    height: 200px;
+    height: 222px;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame img,
   html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch img {
-    max-height: 184px;
+    max-height: 204px;
   }
 }
 
@@ -2998,14 +2768,14 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-set-ribbon {
   z-index: 4;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   max-width: 88%;
   padding: 4px 12px;
   border-radius: 999px;
   background: linear-gradient(180deg, #0F5257 0%, #1F8A8A 100%);
   border: 2px solid #F4B860;
   color: #FFFDF8 !important;
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 900;
   white-space: nowrap;
   overflow: hidden;
@@ -3033,10 +2803,11 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-burst .bz-spark {
   opacity: 0;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-burst.is-active .bz-spark {
-  animation: bzSparkBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: bzSparkBurst 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Mirror Pose Pills & Reset Look */
+/* Playful Mirror Action Bar (.bz-mirror-actions: Stand / Wave / Cheer + Surprise Me! + Reset) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-actions,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-poses,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-stand .cs-ctrl-row,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-ctrl-row {
@@ -3044,7 +2815,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-ctrl-row {
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
   margin-top: 8px;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pose-pill,
@@ -3053,16 +2824,16 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-pose-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
   min-height: 36px;
-  padding: 5px 11px;
+  padding: 5px 10px;
   border-radius: 11px;
   background: var(--bz-cream) !important;
   border: 2px solid #DCC596 !important;
   border-bottom: 4px solid var(--bz-gold) !important;
   color: var(--bz-ink) !important;
   font-weight: 800;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   cursor: pointer;
   transition: transform 0.14s var(--spring), background-color 0.14s ease;
 }
@@ -3094,68 +2865,109 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-pose-btn:active {
   transform: translateY(3px);
   border-bottom-width: 1px !important;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-reset-btn {
+
+/* Golden "Surprise Me!" Playful Dice/Sparkle Button */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-surprise {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
+  min-height: 38px;
+  padding: 5px 12px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #FFE48A 0%, #F4B860 100%) !important;
+  border: 2px solid #C48B22 !important;
+  border-bottom: 5px solid #8A5A1E !important;
+  color: #2B1D12 !important;
+  font-weight: 900;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 14px -6px rgba(138, 90, 30, 0.5);
+  transition: transform 0.14s var(--spring), filter 0.14s ease;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-surprise:hover {
+  transform: translateY(-2px) scale(1.03);
+  filter: brightness(1.04);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-surprise:active {
+  transform: translateY(4px);
+  border-bottom-width: 1px !important;
+}
+
+/* Subtle Reset Icon Button */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-reset-icon,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   min-height: 36px;
-  padding: 5px 11px;
+  min-width: 36px;
+  padding: 5px 9px;
   border-radius: 11px;
   background: #FFF1E6 !important;
   border: 2px solid #E4A27E !important;
   border-bottom: 4px solid #C85A32 !important;
   color: #7D2E14 !important;
   font-weight: 900;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   cursor: pointer;
   transition: transform 0.14s var(--spring), background-color 0.14s ease;
 }
+html:not(#_b) body .cs-studio.cs-bazaar .bz-reset-icon:hover,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-reset-btn:hover {
   background: #FFE5D3 !important;
 }
+html:not(#_b) body .cs-studio.cs-bazaar .bz-reset-icon:active,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-reset-btn:active {
   transform: translateY(3px);
   border-bottom-width: 1px !important;
 }
 
-/* Barnaby the Owl Merchant Bar (.bz-owl-bar) */
+/* Barnaby the Owl Merchant Speech Bubble (.bz-owl-bar) */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 10px;
-  padding: 9px 10px;
-  border-radius: 18px;
+  gap: 9px;
+  margin-top: 8px;
+  padding: 7px 9px;
+  border-radius: 16px;
   background: linear-gradient(155deg, #FFFDF8 0%, #F7EAD0 100%);
   border: 2px solid var(--bz-gold);
   border-bottom: 4px solid var(--bz-wood);
   text-align: left;
-  box-shadow: 0 8px 18px -12px rgba(59, 42, 26, 0.32);
+  box-shadow: 0 7px 16px -10px rgba(59, 42, 26, 0.3);
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bar--buy {
-  background: linear-gradient(155deg, #F3FBF9 0%, #DDF2EE 100%);
-  border-color: var(--bz-teal);
-  border-bottom-color: var(--bz-teal-dark);
+  background: linear-gradient(155deg, #F0FCF6 0%, #D5F5E6 100%);
+  border-color: #26A66B;
+  border-bottom-color: #136B42;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bar--fun {
+  background: linear-gradient(155deg, #FFFDF2 0%, #FDE8B0 100%);
+  border-color: #D89A24;
+  border-bottom-color: #8A5A1E;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bar--locked {
   background: linear-gradient(155deg, #FFFDF5 0%, #FCEAC4 100%);
   border-color: #D49B34;
   border-bottom-color: #8A5A1E;
 }
+html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bar--saving,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bar--short {
   background: linear-gradient(155deg, #FFFDF8 0%, #F5E7CE 100%);
   border-color: #CFA865;
   border-bottom-color: #8B5A2B;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-avatar {
-  flex: 0 0 64px;
-  width: 64px;
-  height: 64px;
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   background: radial-gradient(circle at 38% 30%, #FFF7DC 0%, #F4D28A 70%, #C99A3B 100%);
   border: 2.5px solid var(--bz-gold);
-  box-shadow: inset 0 0 0 2px #FFFDF8, 0 5px 12px -5px rgba(59, 42, 26, 0.35);
+  box-shadow: inset 0 0 0 2px #FFFDF8, 0 4px 10px -4px rgba(59, 42, 26, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3171,8 +2983,8 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bubble {
   position: relative;
   flex: 1 1 auto;
   min-width: 0;
-  padding: 8px 11px;
-  border-radius: 14px;
+  padding: 7px 10px;
+  border-radius: 13px;
   background: #FFFFFF;
   border: 1.5px solid #E4D2AE;
   box-shadow: 0 4px 10px -6px rgba(59, 42, 26, 0.22);
@@ -3180,10 +2992,10 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bubble {
 html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bubble::before {
   content: "";
   position: absolute;
-  left: -7px;
+  left: -6px;
   top: 50%;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   background: #FFFFFF;
   border-left: 1.5px solid #E4D2AE;
   border-bottom: 1.5px solid #E4D2AE;
@@ -3191,26 +3003,66 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bubble::before {
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-name {
   display: block;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 900;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #8A5A1E;
-  margin-bottom: 2px;
+  margin-bottom: 1px;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-text {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 800;
-  line-height: 1.32;
+  line-height: 1.28;
   color: var(--bz-ink);
 }
 
-/* Live Try-On Ribbon */
+/* Tiny 1-Line Level + Coin Progress Bar (.bz-mini-rank) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mini-rank {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #FFFDF8 0%, #F7EAD0 100%);
+  border: 2px solid #DFC289;
+  border-bottom: 3px solid var(--bz-wood);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mini-rank-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: var(--bz-ink);
+  white-space: nowrap;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mini-rank-top span:last-child {
+  color: var(--bz-teal-dark);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mini-rank-bar {
+  height: 7px;
+  margin-top: 5px;
+  border-radius: 999px;
+  background: #E8D7B6;
+  border: 1px solid #C99A3B;
+  overflow: hidden;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-mini-rank-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F4B860 0%, #1F8A8A 100%);
+  transition: width 0.35s ease;
+}
+
+/* Live Try-On Quick Action Ribbon (compact) */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-trybar {
-  margin-top: 9px;
-  padding: 9px 10px;
-  border-radius: 15px;
+  margin-top: 7px;
+  padding: 7px 9px;
+  border-radius: 13px;
   background: linear-gradient(180deg, #E6F4F1 0%, #D3ECE7 100%);
   border: 2px solid var(--bz-teal);
   border-bottom: 4px solid var(--bz-teal-dark);
@@ -3220,12 +3072,12 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-trybar {
 html:not(#_b) body .cs-studio.cs-bazaar .bz-trybar .cs-avbar-name {
   color: var(--bz-teal-dark) !important;
   font-weight: 900;
-  font-size: 0.94rem;
+  font-size: 0.88rem;
 }
 
-/* Level & XP Banner */
+/* Preserved Wardrobe Rank Card & Wearing Box */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-rank-card {
-  margin-top: 9px;
+  margin-top: 8px;
   padding: 9px 11px;
   border-radius: 15px;
   background: linear-gradient(180deg, #FFFDF8 0%, #F7EAD0 100%);
@@ -3254,277 +3106,392 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-rank-bar i {
   background: linear-gradient(90deg, #F4B860 0%, #1F8A8A 100%);
   transition: width 0.35s ease;
 }
-
 html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-stand .cs-wearing-box,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-stage .cs-wearing-box {
   margin-top: 8px;
   padding-top: 7px;
 }
 
-/* Exclusive Level-Up Showcase Card */
-html:not(#_b) body .cs-studio.cs-bazaar .bz-next-card {
-  margin-top: 9px;
-  padding: 10px 12px;
-  border-radius: 16px;
-  background: linear-gradient(160deg, #FFFDF6 0%, #FCEBC8 100%);
-  border: 2.5px solid var(--bz-gold);
-  border-bottom: 5px solid var(--bz-wood);
-  text-align: left;
-  color: var(--bz-ink);
-  box-shadow: 0 8px 18px -10px rgba(139, 90, 43, 0.3);
+/* =========================================================================
+   5. RIGHT PANE: BIG KID AISLES, COMPACT LEVEL PILLS & 4-CARD DREAM SETS
+   ========================================================================= */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-pane {
+  min-width: 0;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-next-hd {
+
+/* ROW 1 — Big Visual Kid Aisle Tabs (.bz-aisles) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-aisles {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 7px;
+  padding: 2px 2px 6px;
+  margin-bottom: 5px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-aisles::-webkit-scrollbar {
+  display: none;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-aisle-tab {
+  --ac: #1F8A8A;
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 7px 13px;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF3E3 100%) !important;
+  border: 2px solid color-mix(in srgb, var(--ac) 36%, #E4D6BA) !important;
+  border-bottom: 5px solid color-mix(in srgb, var(--ac) 74%, #3B2A1A) !important;
+  color: var(--bz-ink) !important;
+  font-size: 0.86rem;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 5px 12px -8px rgba(59, 42, 26, 0.3);
+  transition: transform 0.14s var(--spring), background-color 0.14s ease, border-color 0.14s ease;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-aisle-tab svg {
+  flex: 0 0 auto;
+  color: var(--ac);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-aisle-tab:hover {
+  transform: translateY(-2px);
+  background: #FFFFFF !important;
+  border-color: var(--ac) !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-aisle-tab.on {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 88%, #FFFFFF) 0%, var(--ac) 100%) !important;
+  border-color: var(--ac) !important;
+  border-bottom: 5px solid color-mix(in srgb, var(--ac) 62%, #000000) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 7px 16px -6px color-mix(in srgb, var(--ac) 58%, transparent);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-aisle-tab.on *,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-aisle-tab.on svg {
+  color: #FFFFFF !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-aisle-tab:active {
+  transform: translateY(4px);
+  border-bottom-width: 1px !important;
+}
+@media (max-width: 1440px) and (min-width: 960px) {
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-aisle-tab {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    gap: 5px;
+  }
+}
+
+/* ROW 2 — Simple 6-Pill Level Filter Bar (.bz-level-bar) + Optional Outfits Sub-Pills (.bz-sub-pills) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-filter-strip {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
+  margin-bottom: 9px;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-level-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  padding: 2px 2px 4px;
+  margin-bottom: 9px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-filter-strip .bz-level-bar {
+  margin-bottom: 0;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-level-bar::-webkit-scrollbar {
+  display: none;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-lvl-pill {
+  --tc: #157474;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #FFFDF8 !important;
+  border: 2px solid color-mix(in srgb, var(--tc) 42%, #E4D6BA) !important;
+  border-bottom: 3px solid color-mix(in srgb, var(--tc) 78%, #3B2A1A) !important;
+  color: var(--bz-ink) !important;
+  font-size: 0.78rem;
   font-weight: 900;
-  font-size: 0.86rem;
-  color: var(--bz-ink);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.14s var(--spring), background-color 0.14s ease, border-color 0.14s ease;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-next-xp {
-  font-size: 0.74rem;
-  font-weight: 900;
-  color: var(--bz-teal-dark);
-  background: #E3F1EE;
-  border: 1.5px solid #9AD0C8;
+html:not(#_b) body .cs-studio.cs-bazaar .bz-lvl-pill:hover {
+  transform: translateY(-1px);
+  background: #FFFFFF !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-lvl-pill.on {
+  background: var(--tc) !important;
+  border-color: var(--tc) !important;
+  border-bottom-color: color-mix(in srgb, var(--tc) 64%, #000000) !important;
+  color: #FFFFFF !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-lvl-pill.on * {
+  color: #FFFFFF !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-lvl-pill.is-locked {
+  background: #FAF0D8 !important;
+  color: var(--bz-ink2) !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-lvl-pill.is-locked.on {
+  background: var(--tc) !important;
+  color: #FFFFFF !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-lvl-pill:active {
+  transform: translateY(2px);
+  border-bottom-width: 1px !important;
+}
+
+/* Optional Outfits Sub-Pills (All / Tops / Bottoms / Shoes) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-sub-pills {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 5px;
+  padding: 2px 2px 4px;
+  margin-bottom: 9px;
+  scrollbar-width: none;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-filter-strip .bz-sub-pills {
+  margin-bottom: 0;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-sub-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 11px;
   border-radius: 999px;
-  padding: 2px 8px;
-  font-variant-numeric: tabular-nums;
+  background: #FFF8E8 !important;
+  border: 1.5px solid #DCC596 !important;
+  border-bottom: 3px solid var(--bz-gold) !important;
+  color: var(--bz-ink) !important;
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.14s var(--spring), background-color 0.14s ease;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-next-bar {
-  position: relative;
-  height: 9px;
-  margin: 6px 0 8px;
-  border-radius: 999px;
-  background: #EAD8B4;
-  border: 1.5px solid var(--bz-gold);
-  overflow: hidden;
+html:not(#_b) body .cs-studio.cs-bazaar .bz-sub-pill.on {
+  background: #0F5257 !important;
+  border-color: #0F5257 !important;
+  border-bottom-color: #083336 !important;
+  color: #FFFFFF !important;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-next-bar > i,
-html:not(#_b) body .cs-studio.cs-bazaar .bz-next-bar > span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #F4B860 0%, #C85A32 52%, #1F8A8A 100%);
-  transition: width 0.4s ease;
+html:not(#_b) body .cs-studio.cs-bazaar .bz-sub-pill:active {
+  transform: translateY(2px);
+  border-bottom-width: 1px !important;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-next-previews {
+
+/* Compact 4-Card Dream Sets Strip (.bz-sets-row — ~142px tall on All!) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-sets-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 12px;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-next-tile {
+@media (min-width: 1260px) {
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-sets-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-card {
+  --set-c: #1F8A8A;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  min-height: 70px;
-  padding: 6px;
-  border-radius: 12px;
-  background: #FFFFFF;
-  border: 2px solid #E4D6BA;
-  border-bottom: 4px solid var(--bz-gold);
-  color: var(--bz-ink);
-  cursor: pointer;
-  text-align: center;
-  transition: transform 0.14s var(--spring), border-color 0.14s ease;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 8px 9px 9px;
+  border-radius: 17px;
+  background:
+    radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--set-c) 14%, transparent) 0%, transparent 65%),
+    linear-gradient(180deg, #FFFFFF 0%, #FAF3E3 100%) !important;
+  border: 2px solid color-mix(in srgb, var(--set-c) 42%, #E4D6BA) !important;
+  border-bottom: 5px solid color-mix(in srgb, var(--set-c) 76%, #3B2A1A) !important;
+  color: var(--bz-ink) !important;
+  box-shadow: 0 8px 18px -12px rgba(59, 42, 26, 0.32);
+  transition: transform 0.16s var(--spring), border-color 0.16s ease, box-shadow 0.16s ease;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-next-tile:hover {
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-card:hover {
   transform: translateY(-2px);
-  border-color: var(--bz-teal);
+  border-color: var(--set-c) !important;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-next-tile:active {
-  transform: translateY(3px);
-  border-bottom-width: 1px;
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-card.is-trying {
+  border-color: var(--set-c) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--set-c) 36%, transparent), 0 12px 22px -10px rgba(59, 42, 26, 0.36);
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-next-tile img {
-  width: 40px;
-  height: 40px;
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-card.is-complete {
+  background: linear-gradient(180deg, #FFFDF2 0%, #FDEAB5 100%) !important;
+  border-color: var(--bz-gold) !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-thumb {
+  flex: 0 0 58px;
+  width: 58px;
+  height: 70px;
+  border-radius: 34px 34px 11px 11px;
+  border: 2px solid color-mix(in srgb, var(--set-c) 55%, var(--bz-gold));
+  background:
+    radial-gradient(circle at 50% 30%, #FFFDF5 0%, #FCEAC0 75%),
+    #FFF8E8;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 3px;
+  overflow: hidden;
+  cursor: pointer;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-thumb img {
+  max-height: 64px;
+  max-width: 94%;
+  width: auto;
   object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(59, 42, 26, 0.22));
+  transition: transform 0.18s var(--spring);
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-next-tile span,
-html:not(#_b) body .cs-studio.cs-bazaar .bz-next-tile b {
-  font-size: 0.72rem;
-  font-weight: 800;
-  line-height: 1.15;
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-card:hover .bz-set-thumb img {
+  transform: scale(1.06) translateY(-2px);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-name {
+  margin: 0;
+  font: 800 0.88rem/1.15 Fraunces, Georgia, serif;
   color: var(--bz-ink);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-
-/* =========================================================================
-   6. RIGHT WALL PANE: SET COLLECTION STRIP, SINGLE-ROW BARS & TOOLBAR
-   ========================================================================= */
-html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-pane {
-  min-width: 0;
-}
-
-/* Set Collection Progress Strip (.bz-sets-strip) */
-html:not(#_b) body .cs-studio.cs-bazaar .bz-sets-strip {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 12px;
-}
-@media (min-width: 1120px) {
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-sets-strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 9px;
-  }
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill {
-  --set-c: #1F8A8A;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 9px 11px;
-  border-radius: 15px;
-  background: linear-gradient(180deg, #FFFFFF 0%, #FAF4E6 100%);
-  border: 2px solid color-mix(in srgb, var(--set-c) 36%, #E4D6BA);
-  border-bottom: 4px solid color-mix(in srgb, var(--set-c) 72%, #3B2A1A);
-  color: var(--bz-ink);
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.14s var(--spring), border-color 0.14s ease, box-shadow 0.14s ease;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill:hover {
-  transform: translateY(-2px);
-  border-color: var(--set-c);
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill:active {
-  transform: translateY(3px);
-  border-bottom-width: 1px;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill.on {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--set-c) 14%, #FFFFFF) 0%, color-mix(in srgb, var(--set-c) 24%, #FFFDF8) 100%);
-  border-color: var(--set-c);
-  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--set-c) 34%, transparent);
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill.is-complete {
-  background: linear-gradient(180deg, #FFFDF2 0%, #FCE8B0 100%);
-  border-color: var(--bz-gold);
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill-hd {
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  min-width: 0;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill-name {
-  font-size: 0.8rem;
+  gap: 4px;
+  font-size: 0.7rem;
   font-weight: 900;
-  color: var(--bz-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill-cnt {
-  flex: 0 0 auto;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--set-c) 16%, #FFF8E8);
   color: color-mix(in srgb, var(--set-c) 82%, #2B1D12);
-  font-size: 0.72rem;
-  font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill-bar {
-  height: 7px;
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-bar {
+  height: 6px;
   border-radius: 999px;
   background: #EADCC0;
   overflow: hidden;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-set-pill-bar > i {
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-bar > i {
   display: block;
   height: 100%;
   border-radius: 999px;
   background: var(--set-c);
   transition: width 0.35s ease;
 }
-
-/* Single-Row Non-Wrapping Tier Jump Bar (.bz-tiers) — ZERO awkward 2nd-line wrap or 1920 clipping! */
-html:not(#_b) body .cs-studio.cs-bazaar .bz-tiers {
-  display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  gap: 5px;
-  padding: 2px 2px 5px;
-  margin-bottom: 6px;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-tier-tab {
-  --tc: #157474;
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-try-btn {
+  width: 100%;
   min-height: 36px;
-  padding: 5px 8px;
-  border-radius: 12px;
-  background: #FFFDF8;
-  border: 2px solid color-mix(in srgb, var(--tc) 42%, #E4D6BA);
-  border-bottom: 4px solid color-mix(in srgb, var(--tc) 78%, #3B2A1A);
-  color: var(--bz-ink);
-  font-weight: 800;
-  font-size: 0.75rem;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: transform 0.14s var(--spring), background-color 0.14s ease, border-color 0.14s ease;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-tier-tab:hover {
-  transform: translateY(-1px);
-  background: #FFFFFF;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-tier-tab:active {
-  transform: translateY(4px);
-  border-bottom-width: 1px;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-tier-tab.on {
-  background: var(--tc);
-  border-color: var(--tc);
-  border-bottom: 5px solid color-mix(in srgb, var(--tc) 68%, #000000);
-  color: #FFFFFF;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-tier-tab.on * {
-  color: #FFFFFF;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-tier-tab.is-locked {
-  cursor: pointer;
-  pointer-events: auto;
-  background: #F4E9D2;
-  color: var(--bz-ink2);
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-tier-tab.is-locked.on {
-  background: var(--tc);
-  color: #FFFFFF;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-tier-cnt {
+  padding: 5px 10px;
+  border-radius: 11px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 19px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  font-size: 0.68rem;
+  gap: 5px;
+  background: linear-gradient(180deg, #FFE296 0%, #F4B860 100%) !important;
+  border: 2px solid #C99A3B !important;
+  border-bottom: 4px solid #8A5A1E !important;
+  color: #2B1D12 !important;
+  font-size: 0.8rem;
   font-weight: 900;
-  background: rgba(59, 42, 26, 0.1);
-  color: inherit;
-  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform 0.14s var(--spring), filter 0.14s ease;
 }
-html:not(#_b) body .cs-studio.cs-bazaar .bz-tier-tab.on .bz-tier-cnt {
-  background: rgba(255, 255, 255, 0.24);
-  color: #FFFFFF;
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-try-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-try-btn.is-trying {
+  background: linear-gradient(180deg, #1F8A8A 0%, #0F5257 100%) !important;
+  border-color: #0F5257 !important;
+  border-bottom-color: #083437 !important;
+  color: #FFFFFF !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-try-btn:active {
+  transform: translateY(3px);
+  border-bottom-width: 1px !important;
 }
 
-/* Single-Row Non-Wrapping Category Filter Strip (.bz-cats) — "Board Flair" NEVER wraps! */
+/* Sets Aisle Full Showcase Section (.bz-set-showcase) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-showcase {
+  --set-c: #1F8A8A;
+  border-radius: 22px;
+  border: 2.5px solid color-mix(in srgb, var(--set-c) 55%, var(--bz-gold));
+  border-bottom: 6px solid color-mix(in srgb, var(--set-c) 72%, #3B2A1A);
+  background: linear-gradient(180deg, #FFFDF8 0%, #FAF2E0 100%);
+  padding: 12px 14px 14px;
+  margin-bottom: 16px;
+  box-shadow: 0 12px 24px -16px rgba(59, 42, 26, 0.34);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-showcase-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1.5px solid rgba(201, 154, 59, 0.32);
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-showcase-hd .bz-set-thumb {
+  flex: 0 0 74px;
+  width: 74px;
+  height: 88px;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-showcase-hd .bz-set-thumb img {
+  max-height: 80px;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-showcase-hd .bz-set-name {
+  font-size: 1.12rem;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-showcase-hd .bz-set-bar {
+  max-width: 280px;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-set-showcase-hd .bz-set-try-btn {
+  width: auto;
+  min-height: 42px;
+  padding: 7px 16px;
+  font-size: 0.88rem;
+}
+
+/* Preserved Category Chips (used by Wardrobe / My Closet) */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-cats {
   display: flex;
   align-items: center;
@@ -3573,64 +3540,14 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-cats .bz-cat-chip:active {
   border-bottom-width: 1px !important;
 }
 
-html:not(#_b) body .cs-studio.cs-bazaar .bz-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 9px 12px;
-  margin-bottom: 14px;
-  border-radius: 16px;
-  background: rgba(255, 253, 248, 0.92);
-  border: 2px solid #E4D6BA;
-}
-html:not(#_b) body .cs-studio.cs-bazaar input.bz-search,
-html:not(#_b) body .cs-studio.cs-bazaar .bz-search input {
-  flex: 1 1 200px;
-  min-width: 160px;
-  min-height: 40px;
-  padding: 7px 12px;
-  border-radius: 12px;
-  border: 2px solid #DCC596;
-  background: #FFFFFF;
-  color: var(--bz-ink);
-  font-family: inherit;
-  font-size: 0.88rem;
-  font-weight: 700;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-search:not(input) {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1 1 210px;
-  min-height: 40px;
-  padding: 0 12px;
-  border-radius: 12px;
-  border: 2px solid #DCC596;
-  background: #FFFFFF;
-  color: var(--bz-ink);
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-search:not(input) input {
-  border: 0;
-  padding: 6px 0;
-  min-height: 36px;
-  outline: none;
-  background: transparent;
-}
-html:not(#_b) body .cs-studio.cs-bazaar input.bz-search::placeholder,
-html:not(#_b) body .cs-studio.cs-bazaar .bz-search input::placeholder {
-  color: var(--bz-muted);
-}
-
 /* =========================================================================
-   7. WALL DISPLAY SHELVES BY TIER (.bz-shelves-wall & .bz-shelf)
-   Physically distinct wall cabinets with 3D plank ledge (::after)
+   6. WALL DISPLAY SHELVES BY TIER (.bz-shelves-wall & .bz-shelf)
+   Tighter ~42px header, 5 distinct cabinet materials + 3D plank ledge (::after)
    ========================================================================= */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelves-wall {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
 }
 
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf {
@@ -3641,15 +3558,15 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf {
   --sh-plank: linear-gradient(180deg, #B67B3F 0%, #835022 65%, #5C3513 100%);
   --sh-plank-top: #E6BC6E;
   position: relative;
-  border-radius: 22px 22px 14px 14px;
+  border-radius: 20px 20px 14px 14px;
   border: 2.5px solid var(--sh-border);
   background: var(--sh-back);
-  padding: 0 0 28px;
+  padding: 0 0 24px;
   box-shadow:
-    inset 0 10px 24px rgba(59, 42, 26, 0.06),
-    0 14px 26px -16px rgba(59, 42, 26, 0.34);
+    inset 0 10px 22px rgba(59, 42, 26, 0.05),
+    0 12px 24px -16px rgba(59, 42, 26, 0.34);
   overflow: hidden;
-  scroll-margin-top: 16px;
+  scroll-margin-top: 14px;
 }
 /* Physical 3D Wooden / Metallic Shelf Plank Ledge at bottom of every shelf */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf::after {
@@ -3658,7 +3575,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf::after {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 16px;
+  height: 15px;
   background: var(--sh-plank);
   border-top: 2px solid var(--sh-plank-top);
   box-shadow:
@@ -3668,31 +3585,32 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf::after {
   z-index: 3;
 }
 
-/* Shelf Header Bar */
+/* Tighter, Cleaner Shelf Header (~42px) */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-hd {
   position: relative;
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  padding: 11px 16px;
+  min-height: 42px;
+  padding: 6px 14px;
   background: var(--sh-hd-bg);
   color: var(--sh-hd-ink);
-  border-bottom: 2.5px solid rgba(255, 232, 173, 0.45);
+  border-bottom: 2px solid rgba(255, 232, 173, 0.45);
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-title-wrap {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-ico {
   flex: 0 0 auto;
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
   background: rgba(255, 253, 248, 0.2);
   border: 1.5px solid rgba(255, 238, 190, 0.55);
   display: inline-flex;
@@ -3702,11 +3620,11 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-ico {
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-title {
   margin: 0;
-  font: 800 1.08rem/1.15 Fraunces, Georgia, serif;
+  font: 800 1rem/1.15 Fraunces, Georgia, serif;
   color: var(--sh-hd-ink);
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-sub {
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: rgba(255, 250, 238, 0.88);
   margin-top: 1px;
@@ -3714,16 +3632,16 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-sub {
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-meta {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
+  gap: 4px;
+  padding: 3px 9px;
   border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 900;
   background: rgba(255, 253, 248, 0.94);
   color: var(--bz-teal-dark);
@@ -3743,9 +3661,9 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-badge.is-locked {
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-count {
   display: inline-flex;
   align-items: center;
-  padding: 4px 9px;
+  padding: 3px 8px;
   border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 900;
   background: rgba(0, 0, 0, 0.22);
   color: #FFFDF8;
@@ -3760,7 +3678,6 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--starter {
   --sh-plank: linear-gradient(180deg, #BA7E42 0%, #875325 65%, #5C3513 100%);
   --sh-plank-top: #E6BC6E;
 }
-
 /* Tier 2: Explorer (Lv 3) — Sea-Teal Lantern Shelf with Brass Trim */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--explorer {
   --sh-hd-bg: linear-gradient(180deg, #1F8A8A 0%, #0F5257 100%);
@@ -3769,7 +3686,6 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--explorer {
   --sh-plank: linear-gradient(180deg, #279494 0%, #126166 65%, #0A3E42 100%);
   --sh-plank-top: #F0C46B;
 }
-
 /* Tier 3: Adventurer (Lv 5) — Royal Plum-Velvet Showcase with Warm Gold Piping */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--adventurer {
   --sh-hd-bg: linear-gradient(180deg, #73399B 0%, #4E226E 100%);
@@ -3778,7 +3694,6 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--adventurer {
   --sh-plank: linear-gradient(180deg, #7A439E 0%, #4E226E 65%, #321249 100%);
   --sh-plank-top: #F4B860;
 }
-
 /* Tier 4: Legend (Lv 7) — Gilded Gold Trophy Display Case */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--legend {
   --sh-hd-bg: linear-gradient(135deg, #9A6212 0%, #CE8E22 48%, #E5B248 100%);
@@ -3790,10 +3705,9 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--legend {
   --sh-plank-top: #FFF0B3;
   box-shadow:
     inset 0 0 0 1px rgba(255, 240, 179, 0.65),
-    0 16px 30px -14px rgba(168, 114, 24, 0.4);
+    0 14px 28px -14px rgba(168, 114, 24, 0.4);
 }
-
-/* Tier 5: Mythic Vault (Lv 9) — Prismatic Aurora Glass Vault with Composite Shimmer */
+/* Tier 5: Mythic Vault (Lv 9) — Prismatic Aurora Glass Vault */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--mythic {
   --sh-hd-bg: linear-gradient(125deg, #135A6B 0%, #4E308E 52%, #B87B1E 100%);
   --sh-border: #7C5CE6;
@@ -3805,9 +3719,8 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--mythic {
   --sh-plank-top: #FFF3C4;
   box-shadow:
     inset 0 0 0 1.5px rgba(255, 255, 255, 0.8),
-    0 18px 34px -14px rgba(78, 48, 142, 0.36);
+    0 16px 32px -14px rgba(78, 48, 142, 0.36);
 }
-/* Composite-only (transform + opacity) Aurora Shimmer Sweep across Mythic Vault */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--mythic::before {
   content: "";
   position: absolute;
@@ -3825,15 +3738,13 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--mythic::before {
   animation: bzMythicSheen 6.2s ease-in-out infinite;
   will-change: transform, opacity;
 }
-
-/* Locked Shelf Glass Case State (.bz-shelf--locked) */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--locked {
   background-image:
     linear-gradient(125deg,
-      rgba(255, 255, 255, 0.46) 0%,
-      rgba(218, 240, 244, 0.16) 44%,
-      rgba(255, 255, 255, 0.38) 54%,
-      rgba(218, 240, 244, 0.12) 100%),
+      rgba(255, 255, 255, 0.44) 0%,
+      rgba(218, 240, 244, 0.14) 44%,
+      rgba(255, 255, 255, 0.36) 54%,
+      rgba(218, 240, 244, 0.1) 100%),
     var(--sh-back);
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-lock-ribbon {
@@ -3842,36 +3753,43 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-lock-ribbon {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 8px;
+  gap: 7px;
   flex-wrap: wrap;
-  padding: 7px 16px;
+  padding: 5px 14px;
   background: linear-gradient(90deg, #FFF3D0 0%, #FCE6B1 50%, #FFF3D0 100%);
   border-bottom: 1.5px solid #DFB15B;
   color: #5E360E;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 900;
 }
 
-/* Shelf Goods Grid inside each Wall Shelf */
+/* Shelf Goods Grid */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-grid {
   position: relative;
   z-index: 2;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 11px;
-  padding: 14px 14px 4px;
+  gap: 10px;
+  padding: 12px 12px 4px;
 }
 @media (min-width: 1120px) {
   html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    padding: 16px 16px 6px;
+    gap: 12px;
+    padding: 13px 14px 4px;
+  }
+}
+@media (min-width: 1520px) {
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+    padding: 14px 15px 5px;
   }
 }
 
 /* =========================================================================
-   8. SHOP GOODS CARDS (.bz-goods-card) — REAL GOODS ON A SHELF
-   65% artwork height, hanging brass price tag, crisp tactile action pill
+   7. BIG, SIMPLE KID GOODS CARDS (.bz-goods-card)
+   ~70% artwork focus, hanging coin tag, 1 unmistakable bottom action button
    ========================================================================= */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card {
   position: relative;
@@ -3879,9 +3797,9 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card {
   flex-direction: column;
   align-items: stretch;
   justify-content: space-between;
-  gap: 8px;
-  padding: 36px 11px 11px;
-  border-radius: 20px;
+  gap: 7px;
+  padding: 32px 10px 10px;
+  border-radius: 19px;
   background:
     radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--rc, #C99A3B) 14%, transparent) 0%, transparent 72%),
     #FFFFFF !important;
@@ -3889,7 +3807,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card {
   border-bottom: 5px solid #C99A3B !important;
   color: var(--bz-ink) !important;
   text-align: center;
-  box-shadow: 0 10px 20px -14px rgba(59, 42, 26, 0.32);
+  box-shadow: 0 9px 18px -12px rgba(59, 42, 26, 0.32);
   cursor: pointer;
   pointer-events: auto !important;
   opacity: 1 !important;
@@ -3898,26 +3816,24 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card {
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card:hover {
   transform: translateY(-3px);
   border-color: var(--rc, var(--bz-gold)) !important;
-  box-shadow: 0 14px 26px -14px rgba(59, 42, 26, 0.38);
+  box-shadow: 0 14px 24px -12px rgba(59, 42, 26, 0.38);
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card.is-trying,
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card.sel {
   border-color: var(--bz-gold) !important;
-  box-shadow: 0 0 0 3px var(--bz-gold-bright), 0 14px 26px -10px rgba(139, 90, 43, 0.42) !important;
+  box-shadow: 0 0 0 3px var(--bz-gold-bright), 0 14px 24px -10px rgba(139, 90, 43, 0.44) !important;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card.is-wearing {
   border-color: var(--bz-teal) !important;
   box-shadow: 0 0 0 2.5px rgba(31, 138, 138, 0.35), 0 10px 20px -12px rgba(15, 82, 87, 0.3);
 }
-
-/* Higher-Tier Legend & Mythic Goods Card Special Glow */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card--legend {
   background:
     radial-gradient(circle at 50% 34%, rgba(244, 184, 96, 0.26) 0%, transparent 72%),
     linear-gradient(180deg, #FFFFFF 0%, #FFF8E3 100%) !important;
   border-color: #D8A236 !important;
   border-bottom-color: #9E6814 !important;
-  box-shadow: 0 10px 24px -12px rgba(184, 123, 26, 0.4);
+  box-shadow: 0 10px 22px -12px rgba(184, 123, 26, 0.4);
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card--mythic {
   background:
@@ -3927,10 +3843,8 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card--mythic {
   border-bottom-color: #4E308E !important;
   box-shadow:
     inset 0 0 0 1px rgba(255, 240, 190, 0.8),
-    0 12px 26px -12px rgba(92, 62, 184, 0.38);
+    0 12px 24px -12px rgba(92, 62, 184, 0.38);
 }
-
-/* Locked Goods Cards stay bright, readable & interactive behind glass */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card.is-locked {
   cursor: pointer !important;
   pointer-events: auto !important;
@@ -3938,11 +3852,11 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card.is-locked {
   filter: none !important;
 }
 
-/* Top-Left NEW & SET Corner Ribbons */
+/* Top-Left NEW & SET Badges */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-ribbons {
   position: absolute;
-  top: 8px;
-  left: 8px;
+  top: 7px;
+  left: 7px;
   z-index: 2;
   display: flex;
   align-items: center;
@@ -3957,7 +3871,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-ribbon-new {
   border-radius: 7px;
   background: linear-gradient(180deg, #E2693D 0%, #C14720 100%);
   color: #FFFFFF !important;
-  font-size: 0.65rem;
+  font-size: 0.64rem;
   font-weight: 900;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -3971,27 +3885,27 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-ribbon-set {
   background: #FFF3D1;
   border: 1.5px solid #D8A236;
   color: #6B4212 !important;
-  font-size: 0.65rem;
+  font-size: 0.64rem;
   font-weight: 900;
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 
-/* Top-Right Hanging Brass/Parchment Price Tag (.bz-price-tag) */
+/* Top-Right Hanging Coin Price Tag (.bz-price-tag) */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-price-tag {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 7px;
+  right: 7px;
   z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 9px 3px 13px;
+  padding: 3px 8px 3px 12px;
   border-radius: 8px 10px 10px 8px;
   background: linear-gradient(180deg, #FFFDF5 0%, #F7E5BC 100%);
   border: 1.5px solid #C99A3B;
   color: #4E2D10 !important;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 900;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
@@ -4001,7 +3915,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-price-tag {
 html:not(#_b) body .cs-studio.cs-bazaar .bz-price-tag::before {
   content: "";
   position: absolute;
-  left: 5px;
+  left: 4px;
   top: 50%;
   width: 5px;
   height: 5px;
@@ -4036,7 +3950,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-price-tag.is-locked {
   color: #6E421B !important;
 }
 
-/* Generous Goods Artwork Stage (~65% card height) */
+/* Generous Goods Artwork Stage (~70% card visual focus) */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-art {
   border: 0;
   background: transparent !important;
@@ -4045,7 +3959,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-art {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   cursor: pointer;
   color: inherit;
   font: inherit;
@@ -4053,21 +3967,21 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-art {
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-halo {
   position: relative;
   width: 100%;
-  min-height: 136px;
+  min-height: 126px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 8px 12px;
-  border-radius: 16px;
-  background: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--rc, #F4B860) 20%, #FFFDF8) 0%, #FAF3E5 82%);
+  padding: 6px 6px 10px;
+  border-radius: 15px;
+  background: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--rc, #F4B860) 22%, #FFFDF8) 0%, #FAF3E5 82%);
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-halo::after {
   content: "";
   position: absolute;
-  bottom: 8px;
+  bottom: 7px;
   left: 50%;
-  width: 64%;
-  height: 12px;
+  width: 62%;
+  height: 11px;
   transform: translateX(-50%);
   border-radius: 50%;
   background: radial-gradient(ellipse, rgba(78, 45, 16, 0.2) 0%, transparent 72%);
@@ -4076,19 +3990,19 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-halo::after {
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-art img {
   position: relative;
   z-index: 1;
-  width: 114px;
-  height: 114px;
+  width: 108px;
+  height: 108px;
   object-fit: contain;
   filter: drop-shadow(0 7px 11px rgba(59, 42, 26, 0.24));
   transition: transform 0.18s var(--spring);
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card:hover .bz-goods-art img {
-  transform: translateY(-4px) scale(1.06);
+  transform: translateY(-4px) scale(1.07);
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-name {
-  font-size: 0.98rem;
+  font-size: 0.95rem;
   font-weight: 900;
-  line-height: 1.2;
+  line-height: 1.18;
   color: var(--bz-ink) !important;
   margin: 0;
   display: -webkit-box;
@@ -4097,20 +4011,22 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-name {
   overflow: hidden;
 }
 
-/* Single Crisp Tactile Bottom Action Pill (.bz-goods-btn) */
+/* One Crystal-Clear Bottom Action Button (.bz-goods-btn) */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   min-height: 44px;
-  padding: 8px 10px;
+  padding: 7px 10px;
   border-radius: 13px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 900;
   line-height: 1.15;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   font-variant-numeric: tabular-nums;
   border: 2px solid #DCC596;
   border-bottom: 5px solid var(--bz-gold);
@@ -4118,40 +4034,93 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn {
   color: var(--bz-ink);
   transition: transform 0.14s var(--spring), filter 0.14s ease, background-color 0.14s ease;
 }
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn > *:not(.bz-save-fill) {
+  position: relative;
+  z-index: 2;
+}
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn img {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   object-fit: contain;
 }
+
+/* BUY NOW (Affordable right now! Juicy emerald + golden glow pulse) */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn.is-buy {
-  background: linear-gradient(180deg, #FFE199 0%, #F4B860 100%) !important;
-  border-color: #C99A3B !important;
-  border-bottom-color: #8A5A1E !important;
-  color: #2B1D12 !important;
+  background: linear-gradient(180deg, #27BD73 0%, #159454 100%) !important;
+  border-color: #FFE082 !important;
+  border-bottom-color: #0B5E34 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px -6px rgba(21, 148, 84, 0.58);
 }
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn.is-buy::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 240, 175, 0.55) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 1;
+  animation: bzBuyPulse 2.2s ease-in-out infinite;
+}
+
+/* SAVING COINS (Visual coin-fill progress bar!) */
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn.is-saving,
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn.is-short {
+  background: #FAF0DA !important;
+  border-color: #DFC389 !important;
+  border-bottom-color: #B98E45 !important;
+  color: #3B2A1A !important;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn.is-saving::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--pct, 0%);
+  background: linear-gradient(90deg, #FDE293 0%, #F4B860 100%);
+  pointer-events: none;
+  z-index: 1;
+  transition: width 0.35s ease;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-save-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(90deg, #FDE293 0%, #F4B860 100%);
+  pointer-events: none;
+  z-index: 1;
+  transition: width 0.35s ease;
+}
+html:not(#_b) body .cs-studio.cs-bazaar .bz-save-lbl {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* WEAR (Owned, sky-blue 1-tap equip) */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn.is-wear {
-  background: linear-gradient(180deg, #229494 0%, #157474 100%) !important;
-  border-color: #157474 !important;
-  border-bottom-color: #0B464B !important;
+  background: linear-gradient(180deg, #3A9BF7 0%, #1E76D4 100%) !important;
+  border-color: #1D72CE !important;
+  border-bottom-color: #0F4A8C !important;
   color: #FFFFFF !important;
 }
+/* ON ME (Wearing right now, teal) */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn.is-wearing {
-  background: linear-gradient(180deg, #1E9467 0%, #157A54 100%) !important;
-  border-color: #126948 !important;
-  border-bottom-color: #0B4730 !important;
+  background: linear-gradient(180deg, #1F8A8A 0%, #0F6368 100%) !important;
+  border-color: #0E5A5F !important;
+  border-bottom-color: #083B3E !important;
   color: #FFFFFF !important;
 }
+/* LOCKED HIGHER LEVEL (Frosted gold Try!) */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn.is-try {
   background: linear-gradient(180deg, #FFF8E3 0%, #F5DFB0 100%) !important;
   border-color: #D4A147 !important;
   border-bottom-color: #8B5A2B !important;
   color: #4E2D10 !important;
-}
-html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn.is-short {
-  background: #FAF2E3 !important;
-  border-color: #DFCCA6 !important;
-  border-bottom-color: #BA9B65 !important;
-  color: #5A4330 !important;
 }
 html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn:hover {
   filter: brightness(1.03);
@@ -4162,7 +4131,7 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn:active {
 }
 
 /* =========================================================================
-   9. PRESERVED WARDROBE / FLAIR / CHALLENGES CARDS (.bz-grid & .bz-card)
+   8. PRESERVED WARDROBE / FLAIR / CHALLENGES CARDS (.bz-grid & .bz-card)
    ========================================================================= */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-grid {
   display: grid;
@@ -4384,7 +4353,9 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-card .cs-avcard-act:active {
   border-bottom-width: 1px !important;
 }
 
-/* 10. Boxes & Prizes Bazaar Stalls */
+/* =========================================================================
+   9. BOXES & PRIZES BAZAAR STALLS
+   ========================================================================= */
 html:not(#_b) body .cs-studio.cs-bazaar .bz-pity-bar {
   padding: 13px 16px;
   border-radius: 18px;
@@ -4436,21 +4407,152 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-prize-card img {
 }
 
 /* =========================================================================
-   11. RESPONSIVE BREAKPOINTS (1366x768, Tablet & Phone 390x844)
-   Zero horizontal page scroll, >=44px mobile class/pupil tap targets
+   10. RESPONSIVE BREAKPOINTS (1366x768 Laptop, Tablet & Phone 390x844)
+   Zero horizontal page overflow, clean fold on 1366x768, >=44px tap targets
    ========================================================================= */
-@media (max-width: 820px) {
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-body {
-    grid-template-columns: 1fr;
-    gap: 14px;
+@media (max-width: 1440px) and (min-width: 960px), (max-height: 820px) and (min-width: 960px) {
+  html:not(#_b) body .cs-studio.cs-bazaar {
+    padding-top: 2px !important;
   }
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-stage {
-    width: min(230px, 100%);
-    height: 208px;
-    margin: 0 auto;
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-awning {
+    padding: 0 12px 5px;
+    margin-bottom: 5px;
   }
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-mannequin {
-    max-height: 188px;
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-awning::before {
+    margin: 0 -12px 4px;
+    height: 9px;
+    background-size: 46px 9px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-awning-row {
+    min-height: 38px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mode-tabs {
+    padding: 3px 5px;
+    gap: 5px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mode-tab {
+    min-height: 34px;
+    padding: 4px 13px;
+    font-size: 0.82rem;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-pstrip-wrap {
+    margin-bottom: 4px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip {
+    min-height: 38px;
+    padding: 3px 9px 3px 6px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip-crest {
+    min-width: 27px;
+    height: 27px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-room {
+    padding: 9px 12px 14px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-stand,
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-stage {
+    padding: 8px 10px 9px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-hd,
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-hd {
+    margin-bottom: 5px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame,
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch {
+    height: 184px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame img,
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch img {
+    max-height: 170px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-actions {
+    margin-top: 6px;
+    gap: 4px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-pose-pill,
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-reset-icon {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 0.74rem;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-surprise {
+    min-height: 34px;
+    padding: 4px 10px;
+    font-size: 0.76rem;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bar {
+    margin-top: 6px;
+    padding: 6px 8px;
+    gap: 8px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-avatar {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-bubble {
+    padding: 5px 8px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-text {
+    font-size: 0.78rem;
+    line-height: 1.24;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mini-rank {
+    margin-top: 6px;
+    padding: 5px 9px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-aisles {
+    margin-bottom: 4px;
+    padding-bottom: 4px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-aisle-tab {
+    min-height: 40px;
+    padding: 5px 10px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-level-bar {
+    margin-bottom: 7px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-lvl-pill {
+    min-height: 30px;
+    padding: 3px 10px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-sets-row {
+    margin-bottom: 9px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-set-card {
+    padding: 7px 8px;
+    gap: 5px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-set-thumb {
+    flex: 0 0 50px;
+    width: 50px;
+    height: 60px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-set-thumb img {
+    max-height: 54px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-set-try-btn {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 0.76rem;
+  }
+}
+
+@media (max-width: 959px) {
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-awning-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mode-tabs {
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mode-tab {
+    width: 100%;
+    padding: 6px 8px;
+    font-size: 0.82rem;
   }
 }
 
@@ -4460,33 +4562,27 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-prize-card img {
     overflow-x: clip !important;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-awning {
-    padding: 0 10px 10px;
-    border-radius: 20px;
+    padding: 0 10px 8px;
+    border-radius: 18px;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-awning::before {
-    margin: 0 -10px 0;
-    height: 22px;
-    background-size: 54px 22px;
+    margin: 0 -10px 5px;
+    height: 10px;
+    background-size: 46px 10px;
   }
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern-row {
-    margin: -2px 0 4px;
-    min-height: 24px;
-    padding: 0 10px;
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-title {
+    font-size: 1.02rem !important;
   }
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern {
-    width: 20px;
-    height: 26px;
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mode-tab {
+    min-height: 44px;
+    font-size: 0.78rem;
+    gap: 4px;
+    padding: 6px 6px;
   }
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern svg {
-    width: 19px;
-    height: 26px;
-  }
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-awning-head {
-    margin: 2px 0 8px;
-  }
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern:nth-child(2),
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern:nth-child(4) {
-    display: none;
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-util-btn {
+    min-height: 36px;
+    padding: 4px 8px;
+    font-size: 0.74rem;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail {
     display: grid;
@@ -4504,102 +4600,112 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-prize-card img {
     padding: 7px 8px;
     font-size: 0.78rem;
   }
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-wood-rail > .bz-mode-btn:last-child {
-    grid-column: 1 / -1;
-  }
 
-  /* Comfortable >=44px full-width class & pupil controls on phone */
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-awning select,
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-pstrip-wrap select {
-    width: 100%;
-    min-height: 44px;
-    font-size: 0.92rem;
-  }
+  /* Compact horizontal Pupil Strip on phone — chips NEVER stretch */
   html:not(#_b) body .cs-studio.cs-bazaar .bz-pstrip-wrap {
     flex-direction: column;
     align-items: stretch;
+    gap: 5px;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-pstrip {
     flex: 0 0 auto !important;
     height: auto !important;
     width: 100%;
     align-items: center !important;
-    padding: 4px 2px 6px;
+    padding: 2px 2px 4px;
+    scrollbar-width: none !important;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-pstrip::-webkit-scrollbar {
+    display: none;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-pchip {
-    min-height: 46px;
+    flex: 0 0 auto !important;
+    min-height: 44px;
     height: auto !important;
     align-self: center;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .cs-plegend button {
     width: 100%;
-    min-height: 44px;
+    min-height: 40px;
     justify-content: center;
   }
 
   /* Shop Room mobile spacing */
   html:not(#_b) body .cs-studio.cs-bazaar .bz-room {
-    padding: 14px 10px 16px;
-    border-radius: 20px;
-    overflow-x: clip !important;
-  }
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals {
-    padding: 12px 12px 14px;
+    padding: 11px 10px 14px;
     border-radius: 18px;
-  }
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-arrivals-actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-try-set,
-  html:not(#_b) body .cs-studio.cs-bazaar .bz-btn-jump-shelf {
-    width: 100%;
-    min-height: 48px;
+    overflow-x: clip !important;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-stand,
   html:not(#_b) body .cs-studio.cs-bazaar .bz-stage {
-    padding: 11px;
-    border-radius: 20px;
+    padding: 10px;
+    border-radius: 18px;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame,
   html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch {
-    height: 238px;
+    height: 232px;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame img,
   html:not(#_b) body .cs-studio.cs-bazaar .bz-stage-arch img {
-    max-height: 218px;
+    max-height: 214px;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-owl-avatar {
-    flex: 0 0 54px;
-    width: 54px;
-    height: 54px;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+  }
+
+  /* Horizontal snap carousel for Dream Sets on phone */
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-sets-row {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 9px;
+    padding-bottom: 4px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-sets-row::-webkit-scrollbar {
+    display: none;
+  }
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-sets-row .bz-set-card {
+    flex: 0 0 222px;
+    scroll-snap-align: start;
+  }
+
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-aisle-tab {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-hd {
-    padding: 10px 12px;
+    padding: 7px 11px;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf-grid {
     gap: 9px;
-    padding: 11px 10px 4px;
+    padding: 10px 9px 4px;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-card {
-    padding: 34px 8px 9px;
-    border-radius: 17px;
+    padding: 30px 8px 9px;
+    border-radius: 16px;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-halo {
-    min-height: 112px;
-    padding: 4px 4px 10px;
+    min-height: 108px;
+    padding: 4px 4px 8px;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-art img {
-    width: 92px;
-    height: 92px;
+    width: 90px;
+    height: 90px;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-name {
-    font-size: 0.88rem;
+    font-size: 0.86rem;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn {
     min-height: 44px;
     padding: 7px 6px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
   }
   html:not(#_b) body .cs-studio.cs-bazaar .bz-card {
     padding: 36px 8px 10px;
@@ -4614,9 +4720,27 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-prize-card img {
   }
 }
 
+/* Island Shell Top Bar mobile dropdown fix: keep "Grade 3A" completely unclipped at 390px */
+@media (max-width: 480px) {
+  html:not(#_b) body #eaa-top {
+    padding: 6px 5px !important;
+    gap: 4px !important;
+  }
+  html:not(#_b) body #eaa-top select {
+    min-width: 108px !important;
+    max-width: 124px !important;
+    padding: 7px 6px 7px 10px !important;
+    font-size: 13.5px !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html:not(#_b) body .cs-studio.cs-bazaar .bz-lantern,
   html:not(#_b) body .cs-studio.cs-bazaar .bz-burst .bz-spark,
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame.is-popping img,
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-mirror-frame.is-popping .bz-sparkle-ring,
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-sparkle-ring.is-active,
+  html:not(#_b) body .cs-studio.cs-bazaar .bz-goods-btn.is-buy::after,
   html:not(#_b) body .cs-studio.cs-bazaar .bz-shelf--mythic::before {
     animation: none !important;
   }
