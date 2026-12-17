@@ -124,13 +124,13 @@
 | `.github/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `.gitignore` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
 | `.nojekyll` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
-| `404.html` | HTML Entry Page | ✅ | — | — | **LIVE** | Tracked & safe |
+| `404.html` | HTML Entry Page | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `adventure-engine/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `advice/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `AGENTS.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
 | `all-about-me/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `ARCHITECTURE_STANDARDS.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
-| `assets/` | Folder | ✅ | — | — | **MODIFIED** | Shared 3D packs, avatars (`student-*`), icons & audio |
+| `assets/` | Folder | ✅ | — | — | **LIVE** | Shared 3D packs, avatars (`student-*`), icons & audio |
 | `audit-report/` | Folder | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `bamboozle/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `biome-crafter/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -148,7 +148,7 @@
 | `classroom-instructions-challenge/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `courtside-to-curtain/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `creature-cafe/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `css/` | Platform Infrastructure | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `css/` | Platform Infrastructure | ✅ | — | — | **LIVE** | Tracked & safe |
 | `detectives/` | Lesson / Game Module | ✅ | — | ✅ | **LIVE** | Tracked & safe |
 | `dino-arena/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `dino-dig/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -242,7 +242,7 @@
 | `site-map/` | Platform Infrastructure | ✅ | — | — | **LIVE** | Tracked & safe |
 | `skills-lock.json` | Root File | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `small-inventor/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
-| `smart-board/` | Core App / World | ✅ | ✅ | — | **LIVE** | Tracked & safe |
+| `smart-board/` | Core App / World | ✅ | ✅ | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `smart-farm/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `solar-system/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `sound-detective/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |

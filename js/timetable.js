@@ -10,6 +10,7 @@
     // =========================================================================
     // FLAGSHIP 3D SMARTBOARD GAMES & SMART BOARD (Upgraded Dec 2026)
     // =========================================================================
+    { id: 'motion-arena', icon: '🖐️', title: 'Lantern Motion Arena · 4-Mode Webcam Hand-Slice, Catch & Body Pose Arcade', route: 'games/motion-arena/index.html', g: 0, unit: 5, kind: 'game', order: 0, added: '2026-12-17' },
     { id: 'smart-board', icon: '🧭', title: 'Smart Board · Live Whiteboard, Timer, Question Words & Speaking Tools', route: 'smart-board/index.html', g: 0, unit: 0, kind: 'lesson', order: 0, added: '2026-12-15' },
     { id: 'bomb3d', icon: '💥', title: 'Bomb or Bonus 3D · Pirate Island Risk-Reward Team Showdown', route: 'games/bomb3d/index.html', g: 0, unit: 5, kind: 'game', order: 0, added: '2026-12-15' },
     { id: 'bowling3d', icon: '🎳', title: 'Strike Club Bowling 3D · 4-Team Alley Physics & Speaking Showdown', route: 'games/bowling3d/index.html', g: 0, unit: 5, kind: 'game', order: 0, added: '2026-12-15' },

@@ -5,6 +5,8 @@
   root.SMART_COMMANDS = [
     { name: 'sketch', aliases: ['speed-sketch', 'quickdraw', 'pictionary'], icon: '🎨', label: 'Speed sketch', arg: '', ai: 'maybe',
       desc: 'Fast 30-second drawing game! Live AI Robot guessing or Class Pictionary with 4 Monster Teams. /sketch or /sketch cat, pyramid' },
+    { name: 'tierlist', aliases: ['tier', 'rank', 'debate'], icon: '📊', label: 'Tier list', arg: '', ai: false,
+      desc: 'S-Tier to C-Tier visual ranking debate! Forces full "because" English sentences with 4 Monster Teams. /tierlist or /tierlist pizza, cake, apple' },
     { name: 'draw', aliases: ['picture', 'pic', 'd'], icon: '🖼️', label: 'Draw', arg: 'bird', ai: 'maybe',
       desc: 'Shows a picture. Our own library first (free, instant), the AI draws anything else.' },
     { name: 'word', aliases: ['w', 'card'], icon: '🔤', label: 'Word card', arg: 'elephant', ai: true,
@@ -50,7 +52,7 @@
   ];
 
   // The chips above the command bar (most used first)
-  root.SMART_QUICK = ['sketch', 'draw', 'challenge', 'race', 'words', 'listen', 'word', 'sentences', 'quiz', 'story', 'tr', 'check', 'spell', 'timer', 'pick', 'help'];
+  root.SMART_QUICK = ['sketch', 'tierlist', 'draw', 'challenge', 'race', 'words', 'listen', 'word', 'sentences', 'quiz', 'story', 'tr', 'check', 'spell', 'timer', 'pick', 'help'];
 
   root.SMART_INK = {
     dark: ['ink', '#fde047', '#38bdf8', '#f472b6', '#4ade80', '#fb923c', '#f87171'],

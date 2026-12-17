@@ -16,7 +16,7 @@
 | **Platform JS Modules (`js/*.js`)** | **80** (65 in `index.html`) | [02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md) |
 | **Platform Stylesheets (`css/*.css`)** | **10** (8 in `index.html`) | [01-platform-screens-and-dom.md](file:///C:/Users/maysa/Desktop/DV/docs/map/01-platform-screens-and-dom.md) |
 | **Game Maker 2.0 Arcade Modes** | **3 modes** + **97 question sets** | [04-game-maker.md](file:///C:/Users/maysa/Desktop/DV/docs/map/04-game-maker.md) |
-| **Registered `GAMES_DATA` Modules** | **141** | [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) |
+| **Registered `GAMES_DATA` Modules** | **142** | [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) |
 | **Printable Lesson Plans (Word/PDF)** | **80 lessons** | [05-lessons-island-and-curriculum.md](file:///C:/Users/maysa/Desktop/DV/docs/map/05-lessons-island-and-curriculum.md) |
 | **Supabase Cloud Tables / Storage Keys** | **17 tables** / **31 keys** | [06-cloud-storage-and-privacy.md](file:///C:/Users/maysa/Desktop/DV/docs/map/06-cloud-storage-and-privacy.md) |
 
@@ -47,7 +47,7 @@ flowchart TB
   Nav --> More["⚙️ More / Teacher Hub (command-center.js)"]
 
   Lib --> GM["🎮 Game Maker 2.0 (3 Modes + 97 Sets)"]
-  Lib --> Lessons["📚 141 Curriculum Modules & Worksheets"]
+  Lib --> Lessons["📚 142 Curriculum Modules & Worksheets"]
   More --> Island["🏝️ Lantern Island (island/lantern.html)"]
   More --> Passport["🛂 My Passport & Home View"]
 
