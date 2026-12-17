@@ -3,7 +3,9 @@
   'use strict';
 
   root.SMART_COMMANDS = [
-    { name: 'draw', aliases: ['picture', 'pic', 'd'], icon: '🎨', label: 'Draw', arg: 'bird', ai: 'maybe',
+    { name: 'sketch', aliases: ['speed-sketch', 'quickdraw', 'pictionary'], icon: '🎨', label: 'Speed sketch', arg: '', ai: 'maybe',
+      desc: 'Fast 30-second drawing game! Live AI Robot guessing or Class Pictionary with 4 Monster Teams. /sketch or /sketch cat, pyramid' },
+    { name: 'draw', aliases: ['picture', 'pic', 'd'], icon: '🖼️', label: 'Draw', arg: 'bird', ai: 'maybe',
       desc: 'Shows a picture. Our own library first (free, instant), the AI draws anything else.' },
     { name: 'word', aliases: ['w', 'card'], icon: '🔤', label: 'Word card', arg: 'elephant', ai: true,
       desc: 'Word card: picture, syllables, an easy sentence and the Turkish meaning.' },
@@ -48,7 +50,7 @@
   ];
 
   // The chips above the command bar (most used first)
-  root.SMART_QUICK = ['draw', 'challenge', 'race', 'words', 'listen', 'word', 'sentences', 'quiz', 'story', 'tr', 'check', 'spell', 'timer', 'pick', 'help'];
+  root.SMART_QUICK = ['sketch', 'draw', 'challenge', 'race', 'words', 'listen', 'word', 'sentences', 'quiz', 'story', 'tr', 'check', 'spell', 'timer', 'pick', 'help'];
 
   root.SMART_INK = {
     dark: ['ink', '#fde047', '#38bdf8', '#f472b6', '#4ade80', '#fb923c', '#f87171'],
