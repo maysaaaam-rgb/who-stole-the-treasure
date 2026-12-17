@@ -17,10 +17,11 @@
 
 ---
 
-## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 128 items)
+## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 129 items)
 
 | Catalog ID | Grade | Added | Route | Title |
 | :--- | :---: | :---: | :--- | :--- |
+| `motion-arena` | All | `2026-12-17` | `games/motion-arena/index.html` | 🖐️ Lantern Motion Arena · 4-Mode Webcam Hand-Slice, Catch & Body Pose Arcade |
 | `smart-board` | All | `2026-12-15` | `smart-board/index.html` | 🧭 Smart Board · Live Whiteboard, Timer, Question Words & Speaking Tools |
 | `bomb3d` | All | `2026-12-15` | `games/bomb3d/index.html` | 💥 Bomb or Bonus 3D · Pirate Island Risk-Reward Team Showdown |
 | `bowling3d` | All | `2026-12-15` | `games/bowling3d/index.html` | 🎳 Strike Club Bowling 3D · 4-Team Alley Physics & Speaking Showdown |
@@ -152,9 +153,9 @@
 
 ---
 
-## 3. Registered `GAMES_DATA` Modules (141 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
+## 3. Registered `GAMES_DATA` Modules (142 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
 
-### Grade 3 Modules (93)
+### Grade 3 Modules (94)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
 | `pharaoh-living-book` | 👑 👑 The Pharaoh's Kingdom • 3D Living Pop-Up Book (Lessons 1–8) | `pharaoh-living-book.html` | — | ✅ Present | — |
@@ -244,6 +245,7 @@
 | `season2-makeup1-words` | 🔦 🔦 Make-Up 1: Lantern Treasure Vault (Picture & Missing-Letter Rescue) | `season2-makeup1-words/index.html` | 🖨️ Yes | ✅ Present | — |
 | `season2-makeup2-sentences` | 🚂 🚂 Make-Up 2: Express Sentence Train & Sky Bridge | `season2-makeup2-sentences/index.html` | 🖨️ Yes | ✅ Present | — |
 | `season2-makeup3-stories` | 🎭 🎭 Make-Up 3: Lantern Mystery Theatre & Detective Board | `season2-makeup3-stories/index.html` | 🖨️ Yes | ✅ Present | — |
+| `lantern-motion-arena` | 🖐️ 🖐️ Lantern Motion Arena · 4-Mode Camera & Body AR Arcade | `games/motion-arena/index.html` | — | ✅ Present | — |
 | `arcade2d-lantern-catch` | 🏮 🏮 Lantern Word Catcher (2D Arcade) | `games/arcade2d/lantern-catch.html` | — | ✅ Present | — |
 | `arcade2d-bridge-builder` | 🌉 🌉 Sky Bridge Builder (2D Arcade) | `games/arcade2d/bridge-builder.html` | — | ✅ Present | — |
 | `arcade2d-clue-spinner` | 🔍 🔍 Detective Clue Spinner (2D Arcade) | `games/arcade2d/clue-spinner.html` | — | ✅ Present | — |

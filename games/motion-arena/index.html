@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Lantern Motion Arena · Camera &amp; Body AR Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/arena.css?v=20261217ma2">
+</head>
+<body>
+  <!-- Hidden camera feed sampled locally by MediaPipe WebGL (zero upload/recording) -->
+  <video id="maVideo" class="ma-hidden-video" playsinline muted></video>
+
+  <div id="maApp" class="ma-app"></div>
+  <div id="maToast" class="ma-toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="../../smart-board/js/art-index.js?v=1"></script>
+  <script src="js/audio.js?v=20261217ma2"></script>
+  <script src="js/decks.js?v=20261217ma2"></script>
+  <script src="js/vision.js?v=20261217ma2"></script>
+  <script src="js/arena.js?v=20261217ma2"></script>
+</body>
+</html>
