@@ -23,18 +23,23 @@
   const { $, esc, toast, AU, AI, HANDLERS } = SB;
 
   const PIN_STORAGE_KEY = 'smartboard.pin';
-  const DECISIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/decisions';
-  const DECISIONS_MODEL = 'gemini-decision-1';
-  const FLASH_MODELS = ['gemini-3.5-flash', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
+  const FLASH_MODELS = [
+    'gemini-3.5-flash-lite',
+    'gemini-flash-lite-latest',
+    'gemini-3.6-flash',
+    'gemini-flash-latest',
+    'gemini-3.5-flash'
+  ];
 
   const INK_HEX = '#0f172a';
   const PAPER_HEX = '#fffdf9';
   const SNAPSHOT_PX = 384;
   const THUMB_W = 480;
   const THUMB_H = 320;
-  const MIN_INK_PX = 42;
-  const LIVE_DEBOUNCE_MS = 700;
-  const CELEBRATE_MS = 2300;
+  const MIN_INK_PX = 36;
+  const LIVE_DEBOUNCE_MS = 1400;
+  const MIN_API_GAP_MS = 950;
+  const CELEBRATE_MS = 4500;
 
   const TEAMS = [
     { id: 'ember', name: 'Emberwing',   color: '#ff5fa2', dark: '#c93474', soft: '#ffe4f0', img: '../assets/monsters/art/emberwing_growing_cheer.webp' },
@@ -203,7 +208,9 @@
   }
   function hasAnyLiveAI() {
     const p = getStoredPin();
-    return !!(isGeminiKey(p) || (p && p.length >= 4));
+    if (isGeminiKey(p)) return true;
+    if (AI && AI.mode === 'supabase' && p && p.length >= 4) return true;
+    return false;
   }
 
   function slugId(raw) {
@@ -354,9 +361,45 @@
   }
 
   /* ------------------------------------------------------------------
-     2. 3-TIER LIVE AI JUDGE (Decisions API -> Gemini Flash -> Edge Fn)
+     2. FAST, RESILIENT LIVE AI JUDGE (Gemini 3.5/3.6 Flash Vision -> Edge)
      ------------------------------------------------------------------ */
-  let decisionsEndpointBlocked = false;
+  let cachedFlashModel = '';
+  const deadFlashModels = new Set();
+  const noThinkingModels = new Set();
+
+  function fetchWithTimeout(url, options, timeoutMs) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    let timer = 0;
+    if (ctrl) {
+      timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, timeoutMs || 12000);
+    }
+    const opts = ctrl ? Object.assign({}, options, { signal: ctrl.signal }) : options;
+    return fetch(url, opts).finally(() => { if (timer) clearTimeout(timer); });
+  }
+
+  function extractJsonObject(rawText) {
+    const cleaned = String(rawText || '').trim()
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/```\s*$/, '')
+      .trim();
+    try { return JSON.parse(cleaned); } catch (e) { /* try substring */ }
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start >= 0 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+    throw new Error('Malformed JSON response');
+  }
+
+  function normalizeGuessKey(rawKey, optionSet, targetId) {
+    const k = slugId(rawKey);
+    if (!k) return '';
+    if (k === targetId || optionSet.has(k)) return k;
+    if (k.endsWith('es') && optionSet.has(k.slice(0, -2))) return k.slice(0, -2);
+    if (k.endsWith('s') && optionSet.has(k.slice(0, -1))) return k.slice(0, -1);
+    if (k.includes(targetId) || (targetId.length >= 4 && targetId.includes(k))) return targetId;
+    return k;
+  }
 
   function buildBlindPool(targetWord) {
     const set = new Set([targetWord.id]);
@@ -368,112 +411,116 @@
     return Array.from(set).sort();
   }
 
-  async function evaluateViaDecisions(apiKey, base64Png, optionIds, targetWord, winThreshold) {
-    const criteria = {
-      unfinished_lines: 'Just one or two starting strokes, bare shapes, or incomplete sketch',
-      random_scribble: 'Messy scribble or unrecognizable blob'
-    };
-    optionIds.forEach((k) => { criteria[k] = ''; });
-
-    const r = await fetch(DECISIONS_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({
-        model: DECISIONS_MODEL,
-        input: [
-          { type: 'text', text: 'Live quick-draw sketchpad snapshot:' },
-          { type: 'image', mime_type: 'image/png', data: base64Png, resolution: 'low' }
-        ],
-        questions: {
-          sketch_guess: {
-            type: 'choice',
-            instructions: 'Look closely at this black-ink line drawing on a white sketchpad. Which exact item from the options is drawn? Choose unfinished_lines if only one or two starting strokes exist, or random_scribble if chaotic scribbling.',
-            criteria
-          },
-          written_words_cheat: {
-            type: 'noul',
-            instructions: 'Did the player write readable alphabet letters or words spelling out an item instead of drawing a picture?',
-            criteria: {
-              true_description: 'Contains readable written alphabet letters or a spelled-out word naming an item',
-              false_description: 'Pure line drawing with no spelled-out words'
-            }
-          }
-        }
-      }),
-      signal: AbortSignal.timeout ? AbortSignal.timeout(7500) : undefined
+  function orderedFlashModels() {
+    const list = [];
+    if (cachedFlashModel && !deadFlashModels.has(cachedFlashModel)) list.push(cachedFlashModel);
+    FLASH_MODELS.forEach((m) => {
+      if (!deadFlashModels.has(m) && !list.includes(m)) list.push(m);
     });
-    if (!r.ok) {
-      const err = new Error('Decisions HTTP ' + r.status);
-      err.status = r.status;
-      throw err;
+    return list.length ? list : FLASH_MODELS.slice();
+  }
+
+  async function callFlashVisionOnce(apiKey, model, base64Png, prompt, useThinking) {
+    const genCfg = { responseMimeType: 'application/json' };
+    if (useThinking && /^gemini-3\./i.test(model) && !noThinkingModels.has(model)) {
+      genCfg.thinkingConfig = { thinkingLevel: 'MINIMAL' };
     }
-    const j = await r.json();
-    const probs = (j && j.answers && j.answers.sketch_guess && j.answers.sketch_guess.probabilities) || {};
-    const cheatProb = clamp01((j && j.answers && j.answers.written_words_cheat && j.answers.written_words_cheat.noul) || 0);
-    return scoreProbabilities(probs, cheatProb >= 0.6, optionIds, targetWord, winThreshold, 'decisions');
+    const r = await fetchWithTimeout(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({
+          contents: [{
+            role: 'user',
+            parts: [
+              { inlineData: { mimeType: 'image/png', data: base64Png } },
+              { text: prompt }
+            ]
+          }],
+          generationConfig: genCfg
+        })
+      },
+      12000
+    );
+    return r;
   }
 
   async function evaluateViaGeminiFlash(apiKey, base64Png, optionIds, targetWord, winThreshold) {
-    // Give Flash a compact shuffled blind candidate list of 36 nouns (never naming which one is target!)
+    // Compact shuffled blind candidate list of 36 nouns (never naming which one is target!)
     const subset = new Set([targetWord.id]);
     (targetWord.sim || []).forEach((s) => subset.add(slugId(s)));
     const shuf = shuffle(optionIds);
     for (let i = 0; i < shuf.length && subset.size < 36; i++) subset.add(shuf[i]);
     const blindList = Array.from(subset).sort();
+    const optionSet = new Set(blindList);
 
     const prompt =
-      'You are judging a child\'s live 30-second classroom quick-draw sketch on a white board. ' +
+      'You judge a child\'s 30-second classroom quick-draw line sketch on a white board. ' +
       'Allowed labels: ' + blindList.join(', ') + ', unfinished_lines, random_scribble. ' +
-      'Return ONLY JSON {"guesses":[{"id":"exact_label_from_list","prob":0.0}],"writtenWords":false} ' +
-      'with your top 4 guesses whose probabilities sum to <= 1.0. ' +
-      'Set writtenWords=true ONLY if the child wrote readable alphabet letters/words spelling the object instead of drawing. ' +
-      'Be encouraging to simple kid line drawings (stick legs, simple circles/triangles count once recognizable!).';
+      'Return ONLY valid JSON {"guesses":[{"id":"exact_label_from_list","prob":0.55}],"writtenWords":false} ' +
+      'with your top 4 guesses as decimals 0.0 to 1.0 summing to <= 1.0. ' +
+      'Set writtenWords=true ONLY if the child wrote readable alphabet letters or words spelling the object instead of drawing. ' +
+      'Be encouraging to simple kid drawings (stick shapes, circles, triangles count once recognizable).';
 
+    const models = orderedFlashModels();
     let lastErr = null;
-    for (let m = 0; m < FLASH_MODELS.length; m++) {
-      const model = FLASH_MODELS[m];
+    for (let m = 0; m < models.length; m++) {
+      const model = models[m];
       try {
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-          body: JSON.stringify({
-            contents: [{
-              role: 'user',
-              parts: [
-                { inlineData: { mimeType: 'image/png', data: base64Png } },
-                { text: prompt }
-              ]
-            }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
-          }),
-          signal: AbortSignal.timeout ? AbortSignal.timeout(7500) : undefined
-        });
+        let r = await callFlashVisionOnce(apiKey, model, base64Png, prompt, true);
+        // If this model rejected thinkingConfig with 400, retry once without thinkingConfig
+        if (r.status === 400 && !noThinkingModels.has(model)) {
+          noThinkingModels.add(model);
+          r = await callFlashVisionOnce(apiKey, model, base64Png, prompt, false);
+        }
         if (!r.ok) {
-          lastErr = new Error('Flash HTTP ' + r.status);
-          if ([404, 429, 500, 503].includes(r.status)) continue;
-          throw lastErr;
+          const err = new Error('Flash HTTP ' + r.status);
+          err.status = r.status;
+          lastErr = err;
+          if (r.status === 401 || r.status === 403) {
+            err.code = 'BAD_KEY';
+            throw err;
+          }
+          if (r.status === 404) {
+            deadFlashModels.add(model);
+            if (cachedFlashModel === model) cachedFlashModel = '';
+            continue;
+          }
+          if (r.status === 429) {
+            err.code = 'RATE_LIMIT';
+            continue;
+          }
+          if (r.status === 400 || r.status === 500 || r.status === 503) continue;
+          throw err;
         }
         const j = await r.json();
         const parts = (j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
-        const raw = parts.filter((p) => p && typeof p.text === 'string' && !p.thought).map((p) => p.text).join('').trim()
-          .replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
-        const parsed = JSON.parse(raw);
+        const raw = parts.filter((p) => p && typeof p.text === 'string' && !p.thought).map((p) => p.text).join('').trim();
+        const parsed = extractJsonObject(raw);
         const probs = {};
         (parsed.guesses || []).forEach((g) => {
-          if (g && g.id) probs[slugId(g.id)] = clamp01(Number(g.prob) || 0);
+          if (!g || !g.id) return;
+          const k = normalizeGuessKey(g.id, optionSet, targetWord.id);
+          let p = Number(g.prob);
+          if (!Number.isFinite(p)) p = 0;
+          if (p > 1 && p <= 100) p = p / 100;
+          if (k) probs[k] = Math.max(probs[k] || 0, clamp01(p));
         });
+        cachedFlashModel = model;
         return scoreProbabilities(probs, !!parsed.writtenWords, optionIds, targetWord, winThreshold, model);
       } catch (e) {
         lastErr = e;
+        if (e && e.code === 'BAD_KEY') throw e;
       }
     }
     throw lastErr || new Error('Gemini vision unavailable');
   }
 
   async function evaluateViaSmartBoardEdge(base64Png, optionIds, targetWord, winThreshold) {
-    // Uses the existing Smart Board AI.call('neat') Edge Function when a teacher PIN is active!
-    const res = await AI.call('neat', { image: base64Png, hintWords: [] }, 8000);
-    if (!res) throw new Error('No AI response');
+    // Uses the existing Smart Board AI.call('neat') Edge Function when a verified Supabase PIN is active
+    const res = await AI.call('neat', { image: base64Png, hintWords: [] }, 10000);
+    if (!res || res.busy) throw new Error('Edge AI busy');
     const isCheat = res.kind === 'text' && String(res.read || '').replace(/[^a-zA-Z]/g, '').length >= 2;
     const rawGuess = slugId(res.drawingGuess || res.corrected || res.read || '');
     const probs = {};
@@ -519,19 +566,9 @@
   async function evaluateLiveSketch(base64Png, optionIds, targetWord, winThreshold) {
     const pin = getStoredPin();
     if (isGeminiKey(pin)) {
-      if (!decisionsEndpointBlocked) {
-        try {
-          return await evaluateViaDecisions(pin, base64Png, optionIds, targetWord, winThreshold);
-        } catch (err) {
-          // CORS block (TypeError) or 404/403 on Decisions beta -> remember & seamlessly use Gemini Flash!
-          if (!err.status || err.status === 404 || err.status === 403 || err.status === 400) {
-            decisionsEndpointBlocked = true;
-          }
-        }
-      }
       return evaluateViaGeminiFlash(pin, base64Png, optionIds, targetWord, winThreshold);
     }
-    if (pin && pin.length >= 4) {
+    if (AI && AI.mode === 'supabase' && pin && pin.length >= 4) {
       return evaluateViaSmartBoardEdge(base64Png, optionIds, targetWord, winThreshold);
     }
     const noKeyErr = new Error('NO_KEY');
@@ -580,6 +617,10 @@
     inFlight: false,
     pendingSnap: null,
     lastLiveEvalPerf: 0,
+    lastApiStartPerf: 0,
+    lastSnapInkPx: 0,
+    rateLimitUntil: 0,
+    retryTimer: 0,
     liveEval: null,
     bestGuess: null,
     isReading: false,
@@ -587,6 +628,8 @@
     apiNotice: '',
     peeking: false
   };
+  let canvasResizeObs = null;
+  let winEndStrokeHandler = null;
 
   function activeTeamIdx() {
     return G.teamMode === 'teams' ? (G.roundIdx % TEAMS.length) : -1;
@@ -685,6 +728,13 @@
   function stopLoops() {
     if (G.rafId) { cancelAnimationFrame(G.rafId); G.rafId = 0; }
     if (G.advanceTimer) { clearTimeout(G.advanceTimer); G.advanceTimer = 0; }
+    if (G.retryTimer) { clearTimeout(G.retryTimer); G.retryTimer = 0; }
+    if (canvasResizeObs) { try { canvasResizeObs.disconnect(); } catch (e) {} canvasResizeObs = null; }
+    if (winEndStrokeHandler) {
+      root.removeEventListener('pointerup', winEndStrokeHandler);
+      root.removeEventListener('pointercancel', winEndStrokeHandler);
+      winEndStrokeHandler = null;
+    }
     G.roundToken += 1;
     G.pendingSnap = null;
     G.inFlight = false;
@@ -721,9 +771,11 @@
     G.bestGuess = null;
     G.latencyMs = null;
     G.apiNotice = '';
+    G.lastSnapInkPx = 0;
+    G.lastApiStartPerf = 0;
     G.peeking = false;
     G.inkColor = INK_HEX;
-    const word = G.deck[G.roundIdx];
+    const word = G.deck[G.roundIdx] || wordEntry('cat');
     G.optionIds = buildBlindPool(word);
     render();
     requestAnimationFrame(() => {
@@ -787,24 +839,43 @@
     return idx >= 0 ? url.slice(idx + 1) : '';
   }
 
-  function queueAiEvaluation() {
+  function queueAiEvaluation(forceNow) {
     if (G.judgeMode !== 'ai' || G.phase !== 'playing') return;
     const all = G.activeStroke ? G.strokes.concat([G.activeStroke]) : G.strokes;
-    if (totalInkLengthPx(all, G.canvasW, G.canvasH) < MIN_INK_PX) return;
+    const inkPx = totalInkLengthPx(all, G.canvasW, G.canvasH);
+    if (inkPx < MIN_INK_PX) return;
+    if (!forceNow && Math.abs(inkPx - G.lastSnapInkPx) < 18 && G.liveEval) return;
     const b64 = captureBlindBase64();
     if (!b64) return;
-    G.pendingSnap = { b64, token: G.roundToken, word: G.deck[G.roundIdx] };
+    G.lastSnapInkPx = inkPx;
+    G.pendingSnap = { b64, token: G.roundToken, word: G.deck[G.roundIdx] || wordEntry('cat'), force: !!forceNow };
     pumpAiQueue();
   }
 
   async function pumpAiQueue() {
     if (G.inFlight || !G.pendingSnap) return;
+    const now = performance.now();
+    const waitRate = G.rateLimitUntil - now;
+    const waitGap = G.pendingSnap.force ? 0 : (G.lastApiStartPerf + MIN_API_GAP_MS - now);
+    const delayMs = Math.max(waitRate, waitGap);
+    if (delayMs > 40) {
+      if (!G.retryTimer) {
+        G.retryTimer = setTimeout(() => {
+          G.retryTimer = 0;
+          pumpAiQueue();
+        }, Math.min(3500, Math.ceil(delayMs)));
+      }
+      updateJudgePanelDom();
+      return;
+    }
+
     const job = G.pendingSnap;
     G.pendingSnap = null;
     if (job.token !== G.roundToken || G.phase !== 'playing') return;
 
     G.inFlight = true;
     G.isReading = true;
+    G.lastApiStartPerf = performance.now();
     updateJudgePanelDom();
     const t0 = performance.now();
     const spec = TIERS[G.tierId] || TIERS.medium;
@@ -814,6 +885,7 @@
       if (job.token !== G.roundToken || G.phase !== 'playing') return;
       G.latencyMs = Math.round(performance.now() - t0);
       G.apiNotice = '';
+      G.rateLimitUntil = 0;
       const wasCheat = !!(G.liveEval && G.liveEval.isWrittenWordsCheat);
       G.liveEval = ev;
 
@@ -833,8 +905,13 @@
       if (job.token !== G.roundToken || G.phase !== 'playing') return;
       if (err && err.code === 'NO_KEY') {
         G.apiNotice = 'NO_KEY';
+      } else if (err && err.code === 'BAD_KEY') {
+        G.apiNotice = '🔑 Gemini key was refused (401/403) — check your key in ⚙️ Lobby or switch to Class Guess!';
+      } else if (err && (err.code === 'RATE_LIMIT' || err.status === 429)) {
+        G.rateLimitUntil = performance.now() + 3000;
+        G.apiNotice = '⏳ Robot cooling down (3s) — keep drawing or tap "🔍 Guess"!';
       } else {
-        G.apiNotice = 'AI busy — keep drawing or tap "✓ Count It!" below!';
+        G.apiNotice = '⏳ Robot took a breath — keep drawing or tap "🔍 Guess"!';
       }
       updateJudgePanelDom();
     } finally {
@@ -913,7 +990,7 @@
     requestAnimationFrame(() => bindAndPaintCanvas());
     G.advanceTimer = setTimeout(() => {
       nextRoundOrPodium();
-    }, CELEBRATE_MS + 900);
+    }, CELEBRATE_MS);
   }
 
   function nextRoundOrPodium() {
@@ -1056,10 +1133,36 @@
     if (canvas._ssBound) return;
     canvas._ssBound = true;
 
+    if (typeof ResizeObserver === 'function' && canvas.parentElement) {
+      if (canvasResizeObs) { try { canvasResizeObs.disconnect(); } catch (e) {} }
+      canvasResizeObs = new ResizeObserver(() => {
+        if (G.open && G.screen === 'stage') repaintStageCanvas();
+      });
+      canvasResizeObs.observe(canvas.parentElement);
+    }
+
+    const commitActiveStroke = (triggerAi) => {
+      const done = G.activeStroke;
+      G.activeStroke = null;
+      G.activePointerId = null;
+      if (!done || !done.points.length || G.phase !== 'playing') return;
+      G.strokes.push(done);
+      repaintStageCanvas();
+      syncCanvasToolButtons();
+      if (triggerAi) {
+        G.lastLiveEvalPerf = performance.now();
+        queueAiEvaluation(false);
+      }
+    };
+
     canvas.addEventListener('pointerdown', (e) => {
       if (G.phase !== 'playing') return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       e.preventDefault();
+      // If a previous touch/palm left a dangling stroke, commit it cleanly so drawing NEVER freezes!
+      if (G.activeStroke && G.activeStroke.points.length) {
+        commitActiveStroke(false);
+      }
       try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
       startClockIfNeeded();
       const pt = readPoint(canvas, e, null);
@@ -1081,25 +1184,25 @@
       const now = performance.now();
       if (now - G.lastLiveEvalPerf >= LIVE_DEBOUNCE_MS) {
         G.lastLiveEvalPerf = now;
-        queueAiEvaluation();
+        queueAiEvaluation(false);
       }
     });
 
     const endStroke = (e) => {
       if (G.activePointerId !== e.pointerId) return;
       try { if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId); } catch (err) {}
-      const done = G.activeStroke;
-      G.activeStroke = null;
-      G.activePointerId = null;
-      if (!done || !done.points.length || G.phase !== 'playing') return;
-      G.strokes.push(done);
-      repaintStageCanvas();
-      syncCanvasToolButtons();
-      G.lastLiveEvalPerf = performance.now();
-      queueAiEvaluation();
+      commitActiveStroke(true);
     };
     canvas.addEventListener('pointerup', endStroke);
     canvas.addEventListener('pointercancel', endStroke);
+
+    if (winEndStrokeHandler) {
+      root.removeEventListener('pointerup', winEndStrokeHandler);
+      root.removeEventListener('pointercancel', winEndStrokeHandler);
+    }
+    winEndStrokeHandler = endStroke;
+    root.addEventListener('pointerup', winEndStrokeHandler);
+    root.addEventListener('pointercancel', winEndStrokeHandler);
   }
 
   function syncCanvasToolButtons() {
@@ -1127,10 +1230,9 @@
         <button type="button" class="ss-switch-class-btn" id="ssBtnQuickClass">👥 Switch to Class Guess</button>
       </div>`;
     }
-    if (G.apiNotice) {
-      return `<div class="ss-ai-notice">${esc(G.apiNotice)}</div>`;
-    }
+    const noticeBanner = G.apiNotice ? `<div class="ss-ai-notice ss-compact">${esc(G.apiNotice)}</div>` : '';
     if (!ev) {
+      if (G.apiNotice) return noticeBanner;
       return `<div class="ss-ai-empty">
         <div class="ss-ai-bot">🤖</div>
         <p>Start drawing! I will try to guess your picture in real time.</p>
@@ -1138,7 +1240,7 @@
       </div>`;
     }
     if (ev.isWrittenWordsCheat) {
-      return `<div class="ss-ai-cheat">
+      return `${noticeBanner}<div class="ss-ai-cheat">
         <div class="ss-cheat-ico">🔤</div>
         <div>
           <b>No letters or words!</b>
@@ -1161,7 +1263,7 @@
     }).join('');
 
     const tPct = Math.round(clamp01(ev.targetProbability) * 100);
-    return `<div class="ss-hunches-list">${bars}</div>
+    return `${noticeBanner}<div class="ss-hunches-list">${bars}</div>
       <div class="ss-target-meter">
         <div class="ss-tm-top">
           <span>🎯 Target Match</span>
@@ -1372,8 +1474,9 @@
             <small id="ssAiLatency">Watching</small>
           </div>
           <div class="ss-jp-body" id="ssAiLiveBody">${renderAiHunchesHtml()}</div>
-          <div class="ss-jp-foot">
-            <button type="button" class="ss-grace-btn" id="ssBtnGraceWin" ${G.phase !== 'playing' ? 'disabled' : ''} title="Teacher override: award the win for a good drawing!">✓ Teacher: Count It!</button>
+          <div class="ss-jp-foot ss-jp-foot-row">
+            <button type="button" class="ss-ctrl-btn ss-guess-now-btn" id="ssBtnGuessNow" ${G.phase !== 'playing' || !hasAnyLiveAI() ? 'disabled' : ''} title="Ask the AI Robot to check the sketch right now">🔍 Guess</button>
+            <button type="button" class="ss-grace-btn" id="ssBtnGraceWin" ${G.phase !== 'playing' ? 'disabled' : ''} title="Teacher override: award the win for a good drawing!">✓ Count It!</button>
           </div>
         </aside>`
       : `<aside class="ss-judge-panel ss-class-panel">
@@ -1572,7 +1675,10 @@
         if (!val) return;
         if (AI && typeof AI.setPin === 'function') AI.setPin(val);
         else { try { root.localStorage.setItem(PIN_STORAGE_KEY, val); } catch (e) {} }
-        decisionsEndpointBlocked = false;
+        cachedFlashModel = '';
+        deadFlashModels.clear();
+        noThinkingModels.clear();
+        G.rateLimitUntil = 0;
         AU.sparkle();
         toast('🤖 Gemini key connected on this computer!');
         render();
@@ -1654,6 +1760,12 @@
       });
 
       on('#ssBtnSkip', 'click', () => finishRound('skipped'));
+      on('#ssBtnGuessNow', 'click', () => {
+        G.rateLimitUntil = 0;
+        G.apiNotice = '';
+        AU.pop();
+        queueAiEvaluation(true);
+      });
       on('#ssBtnGraceWin', 'click', () => finishRound('won', { by: 'Teacher Star', prob: 1 }));
       on('#ssBtnClassGuessed', 'click', () => finishRound('won', { by: 'Whole Class', prob: 1 }));
       on('#ssBtnQuickClass', 'click', () => {
@@ -1669,6 +1781,7 @@
       }));
 
       on('#ssBtnSaySentence', 'click', () => {
+        if (G.advanceTimer) { clearTimeout(G.advanceTimer); G.advanceTimer = 0; }
         const w = G.deck[G.roundIdx];
         if (w) AU.speak(w.sentence, { rate: 0.84 });
       });
@@ -1712,15 +1825,31 @@
     }
   }, true);
 
-  /* Wire into Smart Board commands & topbar button */
+  /* Wire into Smart Board commands & topbar button (bulletproof against load-order races!) */
   HANDLERS.sketch = function (arg) {
     openStudio(arg);
   };
 
-  SB.onStart = SB.onStart || [];
-  SB.onStart.push(() => {
+  function wireSketchTopBtn() {
     const topBtn = $('#btnSketch');
-    if (topBtn) topBtn.addEventListener('click', () => openStudio(''));
+    if (!topBtn || topBtn._ssWired) return;
+    topBtn._ssWired = true;
+    topBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openStudio('');
+    });
+  }
+  wireSketchTopBtn();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireSketchTopBtn);
+  SB.onStart = SB.onStart || [];
+  SB.onStart.push(wireSketchTopBtn);
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('#btnSketch') : null;
+    if (btn && !btn._ssWired) {
+      wireSketchTopBtn();
+      openStudio('');
+    }
   });
 
   root.SpeedSketch = { open: openStudio, close: closeStudio, state: () => G };

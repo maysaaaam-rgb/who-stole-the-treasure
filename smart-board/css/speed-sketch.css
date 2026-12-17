@@ -912,6 +912,11 @@
   font-weight: 700;
   color: #78350f;
 }
+.ss-ai-notice.ss-compact {
+  padding: 7px 10px;
+  font-size: 0.84rem;
+  border-radius: 12px;
+}
 .ss-ai-nokey {
   background: #f8fbff;
   border: 3px solid #cfe6ff;
@@ -948,7 +953,22 @@
   padding: 6px 12px;
 }
 
+.ss-jp-foot-row {
+  display: flex;
+  gap: 8px;
+}
+.ss-guess-now-btn {
+  flex: 0 0 auto;
+  min-height: 52px;
+  padding: 6px 13px;
+  background: #eef8ff;
+  border-color: #7dd3fc;
+  border-bottom-color: #0284c7;
+  color: #0c4a6e;
+  font-size: 0.98rem;
+}
 .ss-grace-btn {
+  flex: 1;
   width: 100%;
   min-height: 52px;
   border-radius: 16px;
@@ -956,7 +976,7 @@
   border-bottom: 5px solid #169363;
   background: #dcfce7;
   color: #14532d;
-  font-size: 1.06rem;
+  font-size: 1.04rem;
   font-weight: 900;
 }
 
