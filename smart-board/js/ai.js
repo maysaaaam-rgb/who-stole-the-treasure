@@ -25,8 +25,8 @@
   }
   // Google AI Studio keys: the older AIza… keys and the newer AQ.… keys. The key is typed on the board and kept only on that device.
   function isGeminiKey(k) { return /^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_.-]{20,})$/.test(String(k || '').trim()); }
-  // Tried in order: when one model is busy or retired, the next one answers (checked 8 Nov 2026)
-  const GEMINI_MODELS = ['gemini-3.5-flash', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
+  // Tried in order: fastest current Gemini Flash models first; when one is busy or retired, the next one answers
+  const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-3.5-flash'];
   // Said before every request: the class is 8–10-year-old beginners
   const SAFE_RULES = 'You help an English teacher on a classroom smartboard in Turkey. The pupils are 8 to 10 years old, ' +
     'beginners (CEFR A1). Use short, simple, friendly English. Everything must be safe for young children: nothing scary, ' +
@@ -1570,7 +1570,7 @@
     const body = JSON.stringify({
       systemInstruction: { parts: [{ text: SAFE_RULES }] },
       contents: [{ role: 'user', parts }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.3 }
+      generationConfig: { responseMimeType: 'application/json' }
     });
     const started = Date.now(), budget = timeoutMs || 15000;
     let lastErr = null;
