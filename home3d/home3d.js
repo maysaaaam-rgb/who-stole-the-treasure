@@ -1198,16 +1198,9 @@
     var signAt = meta.sign ? anchorOf(box, meta.sign) : V((box.min.x + box.max.x) / 2, box.max.y + 1.4, (box.min.z + box.max.z) / 2);
     return { group: group, box: box, door: door, signAt: signAt, meta: meta, ground: gy };
   }
-  var LANDMARK_SIGNPOSTS = {
-    today: 'Castle \u2192 Today',
-    board: 'Amphitheater \u2192 Class Board',
-    shop: 'Market Stall \u2192 Shop',
-    library: 'Library Tower \u2192 Library',
-    games: 'Games Island \u2192 Games'
-  };
   function addPlace(spec, loaded) {
     var u = setUp(spec, loaded);
-    var signLabel = LANDMARK_SIGNPOSTS[spec.id] || spec.signTitle || spec.title;
+    var signLabel = spec.signTitle || spec.title;
     var s = sign(signLabel); s.position.copy(u.signAt); scene.add(s);
     // +20% expanded touch hitbox beyond visual bounds to eliminate child fat-finger misses on 65"-86" smartboards!
     var size = u.box.getSize(V());
@@ -1226,7 +1219,6 @@
       box: u.box,
       door: u.door,
       sign: s,
-      isLandmarkSign: !!LANDMARK_SIGNPOSTS[spec.id],
       pin: null,
       isArcade: !!spec.isArcade,
       isTool: !!spec.isTool,
@@ -1499,9 +1491,8 @@
   K.onFrame(function (dt, t) {
     places.forEach(function (p, i) {
       p.hot = K.lerp(p.hot, p === hover ? 1 : 0, dt * 8);
-      // Key island landmarks keep crisp warm-parchment signposts visible on tablet/desktop; phones use .h3-signposts pills below.
-      var isNarrowPhone = (typeof innerWidth === 'number' && innerWidth <= 680);
-      var intro = SHOW_NAMES ? 1 : ((p.isLandmarkSign && !isNarrowPhone) ? 0.94 : 0);
+      // Keep the 3D island completely clean of floating labels: show building names ONLY on hover (or if teacher toggles Names).
+      var intro = SHOW_NAMES ? 1 : 0;
       p.sign.material.opacity = Math.max(p.hot, intro);
       p.sign.position.y = p.y0 + Math.sin(t * 1.5 + i) * .15 + p.hot * .4;
       var s = 1 + p.hot * .15; p.sign.scale.set(p.sign.userData.sx * s, p.sign.userData.sy * s, 1);
@@ -2612,32 +2603,6 @@
     hud._setFocusMode = setFocusMode;
     hud._setHighContrast = setHighContrast;
     hud._setMuted = setMuted;
-
-    // Interactive warm-parchment Landmark Signposts so first-time users immediately see clickable destinations
-    var signpostsBar = K.el('nav', 'h3-signposts');
-    signpostsBar.setAttribute('aria-label', 'Island Landmark Signposts');
-    var signpostDefs = [
-      { id: 'today',   from: 'Castle',        to: 'Today',       svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16v-8l-4 2-4-5-4 5-4-2v8z"/><path d="M9 20v-4a3 3 0 0 1 6 0v4"/><path d="M12 4v5"/></svg>' },
-      { id: 'board',   from: 'Amphitheater',  to: 'Class Board', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 5 0 0 0 18 0"/><path d="M5 14a7 4 0 0 0 14 0"/><path d="M7 18a5 3 0 0 0 10 0"/><path d="M3 10V6h18v4"/></svg>' },
-      { id: 'shop',    from: 'Market Stall',  to: 'Shop',        svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l2-5h12l2 5"/><path d="M4 9a3 3 0 0 0 4 2 3 3 0 0 0 4-2 3 3 0 0 0 4 2 3 3 0 0 0 4-2"/><path d="M5 11v9h14v-9"/><path d="M9 20v-5h6v5"/></svg>' },
-      { id: 'library', from: 'Library Tower', to: 'Library',     svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
-      { id: 'games',   from: 'Games Island',  to: 'Games',       svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="10" rx="4"/><path d="M8 11v4M6 13h4"/><circle cx="15.5" cy="12" r="1"/><circle cx="17.5" cy="14" r="1"/></svg>' }
-    ];
-    signpostDefs.forEach(function (sp) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'h3-signpost-btn';
-      btn.setAttribute('data-landmark', sp.id);
-      btn.innerHTML = sp.svg + '<span>' + sp.from + '</span><span class="h3-signpost-arrow" aria-hidden="true">&rarr;</span><span class="h3-signpost-dest">' + sp.to + '</span>';
-      btn.onclick = function () {
-        var targetPlace = places.filter(function (x) { return x.id === sp.id; })[0];
-        if (targetPlace) { go(targetPlace, true); return; }
-        K.sfx('tap');
-        if (sp.id === 'games') switchIsland('games', false);
-      };
-      signpostsBar.appendChild(btn);
-    });
-    K.ui.add(signpostsBar);
 
     if (useLegacyBars) {
       quickEl = K.el('div', 'h3-quick');
