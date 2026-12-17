@@ -50,7 +50,7 @@
     const d = o.data;
     body.className += ' card words-card';
     body.innerHTML = `<div class="card-head"><span>📚</span><span>Lesson words</span><span class="src"></span></div><div class="word-chips"></div>
-      <div class="card-foot"><button type="button" class="ctrl-btn go-ch">✍️ Challenge</button><button type="button" class="ctrl-btn go-race">🏁 Race</button><button type="button" class="ctrl-btn go-quiz">❓ Quiz</button></div>`;
+      <div class="card-foot"><button type="button" class="ctrl-btn go-sk">🎨 Sketch</button><button type="button" class="ctrl-btn go-ch">✍️ Challenge</button><button type="button" class="ctrl-btn go-race">🏁 Race</button><button type="button" class="ctrl-btn go-quiz">❓ Quiz</button></div>`;
     body.querySelector('.src').textContent = d.title || '';
     const box = body.querySelector('.word-chips');
     (d.words || []).forEach((w) => {
@@ -60,6 +60,7 @@
       box.appendChild(c);
     });
     const list = (d.words || []).join(', ');
+    body.querySelector('.go-sk').addEventListener('click', (e) => { e.stopPropagation(); if (HANDLERS.sketch) HANDLERS.sketch(list); });
     body.querySelector('.go-ch').addEventListener('click', (e) => { e.stopPropagation(); HANDLERS.challenge(list); });
     body.querySelector('.go-race').addEventListener('click', (e) => { e.stopPropagation(); HANDLERS.race(list); });
     body.querySelector('.go-quiz').addEventListener('click', (e) => { e.stopPropagation(); HANDLERS.quiz('these words: ' + list); });
