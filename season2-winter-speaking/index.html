@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Winter Speaking Adventure Show · Season 2 · English Adventure Academy</title>
+  <link rel="icon" href="../favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/lesson.css?v=20261218u3">
+</head>
+<body class="winter-show grade-g3">
+  <!-- Sunlit Winter Storybook Backdrop + GPU Snowfall -->
+  <div class="stage-backdrop" id="stage-backdrop" aria-hidden="true"></div>
+  <div class="stage-scrim" aria-hidden="true"></div>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Pinned Floating Top HUD (Paul Fey Glass Pills · Zero Emoji Chrome) -->
+  <header class="hud-top">
+    <div class="hud-pill hud-left">
+      <div class="grade-switch" role="group" aria-label="Select Grade">
+        <button class="grade-btn active" data-grade="g3" id="btn-grade-g3">G3 Winter Market</button>
+        <button class="grade-btn" data-grade="g4" id="btn-grade-g4">G4 Snow Mystery</button>
+      </div>
+      <div class="hud-divider"></div>
+      <nav class="step-rail" id="step-rail" aria-label="7 Lesson Blocks"></nav>
+    </div>
+
+    <div class="hud-pill hud-right">
+      <div class="lantern-meter-wrap" title="4-Class Shared Lantern Energy">
+        <svg class="ic ic-gold" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2v2M5 10a7 7 0 1 1 14 0c0 2.5-1.4 4.2-2.5 5.4-.5.6-.8 1.2-.8 2H8.3c0-.8-.3-1.4-.8-2C6.4 14.2 5 12.5 5 10Z"/></svg>
+        <div class="lantern-bar"><div class="lantern-fill" id="lantern-fill"></div></div>
+        <span class="lantern-pct" id="lantern-pct">14%</span>
+      </div>
+      <div class="hud-divider"></div>
+      <button class="icon-btn timer-btn" id="btn-timer" title="Start / Pause 60-min Timer">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>
+        <span id="timer-label">60:00</span>
+      </button>
+      <div class="hud-divider"></div>
+      <div class="tool-group" role="group" aria-label="Classroom Soundboard & Tools">
+        <button class="icon-btn" id="btn-pick-team" title="Spin Active Monster Team (Key: T)" aria-label="Pick Team">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-replay-intro" title="Replay Veo Opening Curtain" aria-label="Replay Intro">
+          <svg class="ic" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+        </button>
+        <button class="icon-btn" id="sfx-bell" title="Attention Bell" aria-label="Attention Bell">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        </button>
+        <button class="icon-btn" id="sfx-clap" title="Class Applause" aria-label="Class Applause">
+          <svg class="ic" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+        </button>
+        <button class="icon-btn" id="sfx-fanfare" title="Victory Fanfare" aria-label="Victory Fanfare">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-music" title="Toggle Background Music" aria-label="Toggle Background Music">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-snow" title="Toggle Snowfall" aria-label="Toggle Snowfall">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-full" title="Fullscreen Smartboard" aria-label="Fullscreen">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </button>
+      </div>
+      <button class="ui-btn ui-btn-teal ui-btn-sm" id="btn-guide">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span>Guide</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 4-Team Monster Scoreboard Bar -->
+  <section class="team-strip" id="team-strip" aria-label="4-Team Monster Scoreboard"></section>
+
+  <!-- Main 100dvh Locked Stage -->
+  <main class="stage-wrap" id="stage-wrap">
+    <article class="stage-card" id="stage-card" aria-live="polite"></article>
+  </main>
+
+  <!-- Floating Bottom Navigation Bar -->
+  <footer class="hud-bottom">
+    <button class="ui-btn ui-btn-ivory" id="btn-prev">
+      <svg class="ic" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+      <span>Back</span>
+    </button>
+    <div class="hud-pill bottom-meta">
+      <span class="step-badge" id="step-badge">Block 1 / 7</span>
+      <span class="step-title-mini" id="step-title-mini">Question Words Sprint</span>
+      <span class="step-mins-pill" id="step-mins-pill">4 min</span>
+    </div>
+    <button class="ui-btn ui-btn-gold" id="btn-next">
+      <span>Next Block</span>
+      <svg class="ic" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </footer>
+
+  <!-- Slide-Out Pro Teacher Guide Drawer (Zero Printing Needed) -->
+  <aside class="guide-drawer" id="guide-drawer" aria-hidden="true">
+    <div class="guide-header">
+      <div>
+        <span class="guide-kicker" id="guide-kicker">Pro Teacher Guide · 60-Min Speaking Show</span>
+        <h2 class="guide-title" id="guide-title">Teacher Script & Differentiation</h2>
+      </div>
+      <button class="icon-btn" id="btn-guide-close" aria-label="Close Teacher Guide">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="guide-body" id="guide-body"></div>
+  </aside>
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+  <!-- Toast Banner -->
+  <div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- 15-Second Season 2 Veo Video Opening Curtain (Offline Pixar Poster Fallback) -->
+  <div class="intro-curtain" id="intro-curtain" aria-hidden="true">
+    <div class="curtain-card">
+      <div class="curtain-video-wrap">
+        <video id="curtain-video" playsinline preload="metadata"></video>
+        <div class="curtain-badge" id="curtain-badge">Season 2 · 60-Min Speaking Show</div>
+      </div>
+      <div class="curtain-footer">
+        <div>
+          <h1 class="curtain-title" id="curtain-title">Winter Market &amp; Café Adventure</h1>
+          <p class="curtain-sub" id="curtain-sub">Speak in full 3-point sentences to charge the Great Lantern!</p>
+        </div>
+        <div class="action-row">
+          <button class="ui-btn ui-btn-teal" id="btn-curtain-play">Play Veo Intro</button>
+          <button class="ui-btn ui-btn-gold ui-btn-lg" id="btn-curtain-start">Start the Show!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js?v=20261218u3"></script>
+  <script src="js/data-g3.js?v=20261218u3"></script>
+  <script src="js/data-g4.js?v=20261218u3"></script>
+  <script src="js/app.js?v=20261218u3"></script>
+</body>
+</html>
