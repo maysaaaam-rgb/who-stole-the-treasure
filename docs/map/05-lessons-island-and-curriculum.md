@@ -17,10 +17,12 @@
 
 ---
 
-## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 129 items)
+## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 131 items)
 
 | Catalog ID | Grade | Added | Route | Title |
 | :--- | :---: | :---: | :--- | :--- |
+| `s2-g3-winter-speaking` | Grade 3 | `2026-12-18` | `season2-winter-speaking/index.html?grade=g3` | ☕ Winter Market & Café Adventure (Grade 3 · 60-Min Speaking Show: Pair Spinner, Charades, 3D Cannon & Spot 5) |
+| `s2-g4-winter-speaking` | Grade 4 | `2026-12-18` | `season2-winter-speaking/index.html?grade=g4` | ❄️ My Dream Winter Weekend & Snow Mystery (Grade 4 · 60-Min Speaking Show: Mingle Interview, Mystery, 3D Bowling & Scenes) |
 | `motion-arena` | All | `2026-12-17` | `games/motion-arena/index.html` | 🖐️ Lantern Motion Arena · 4-Mode Webcam Hand-Slice, Catch & Body Pose Arcade |
 | `smart-board` | All | `2026-12-15` | `smart-board/index.html` | 🧭 Smart Board · Live Whiteboard, Timer, Question Words & Speaking Tools |
 | `bomb3d` | All | `2026-12-15` | `games/bomb3d/index.html` | 💥 Bomb or Bonus 3D · Pirate Island Risk-Reward Team Showdown |
@@ -153,11 +155,12 @@
 
 ---
 
-## 3. Registered `GAMES_DATA` Modules (142 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
+## 3. Registered `GAMES_DATA` Modules (144 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
 
-### Grade 3 Modules (94)
+### Grade 3 Modules (95)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
+| `s2-g3-winter-speaking` | ☕ ☕ Winter Market & Café Adventure • 60-Min Speaking Show (Grade 3) | `season2-winter-speaking/index.html?grade=g3` | — | ✅ Present | — |
 | `pharaoh-living-book` | 👑 👑 The Pharaoh's Kingdom • 3D Living Pop-Up Book (Lessons 1–8) | `pharaoh-living-book.html` | — | ✅ Present | — |
 | `unit4-g3-case1` | 🕵️ 🕵️ Unit 4 · Case File 1: What Happened? & Who Stole the Mona Lisa? (Grade 3) | `unit4-g3-lessons/index.html?lesson=1` | 🖨️ Yes | ✅ Present | — |
 | `unit4-g3-case2` | 🗞️ 🗞️ Unit 4 · Case File 2: The Real Art Thief — Vincenzo Peruggia (Grade 3) | `unit4-g3-lessons/index.html?lesson=2` | 🖨️ Yes | ✅ Present | — |
@@ -253,9 +256,10 @@
 | `s2-g3-anime-mystery` | 🪲 🕵️ Pharaoh Tuti & the Runaway Scarab · Anime Mystery & Smartboard (3A / 3B) | `portfolio-pack/smartboard.html?class=3A` | 🖨️ Yes | ✅ Present | — |
 | `voice-actor-showdown` | 🎙️ 🎙️ Voice Actor Showdown · Viral Video Dubbing Arena (G3 & G4) | `voice-actor-showdown/index.html` | — | ✅ Present | — |
 
-### Grade 4 Modules (48)
+### Grade 4 Modules (49)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
+| `s2-g4-winter-speaking` | ❄️ ❄️ My Dream Winter Weekend & Snow Mystery • 60-Min Speaking Show (Grade 4) | `season2-winter-speaking/index.html?grade=g4` | — | ✅ Present | — |
 | `unit4-g4-team-players` | 🏀 🏀 Unit 4 · Team Players: Dream Team League Match Day 1 (Grade 4) | `unit4-g4-lessons/index.html` | 🖨️ Yes | ✅ Present | — |
 | `rev-g4-teamwork` | 📘 🏀 Grade 4 Unit 4 Review 1: Teamwork | `review-g4-teamwork/index.html` | — | ✅ Present | — |
 | `rev-g4-show` | 📘 🎭 Grade 4 Unit 4 Review 2: Late for the Show | `review-g4-show/index.html` | — | ✅ Present | — |

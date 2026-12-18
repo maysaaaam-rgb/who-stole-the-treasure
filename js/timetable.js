@@ -10,6 +10,8 @@
     // =========================================================================
     // FLAGSHIP 3D SMARTBOARD GAMES & SMART BOARD (Upgraded Dec 2026)
     // =========================================================================
+    { id: 's2-g3-winter-speaking', icon: '☕', title: 'Winter Market & Café Adventure (Grade 3 · 60-Min Speaking Show: Pair Spinner, Charades, 3D Cannon & Spot 5)', route: 'season2-winter-speaking/index.html?grade=g3', g: 3, unit: 5, kind: 'lesson', order: 0, added: '2026-12-18' },
+    { id: 's2-g4-winter-speaking', icon: '❄️', title: 'My Dream Winter Weekend & Snow Mystery (Grade 4 · 60-Min Speaking Show: Mingle Interview, Mystery, 3D Bowling & Scenes)', route: 'season2-winter-speaking/index.html?grade=g4', g: 4, unit: 5, kind: 'lesson', order: 0, added: '2026-12-18' },
     { id: 'motion-arena', icon: '🖐️', title: 'Lantern Motion Arena · 4-Mode Webcam Hand-Slice, Catch & Body Pose Arcade', route: 'games/motion-arena/index.html', g: 0, unit: 5, kind: 'game', order: 0, added: '2026-12-17' },
     { id: 'smart-board', icon: '🧭', title: 'Smart Board · Live Whiteboard, Timer, Question Words & Speaking Tools', route: 'smart-board/index.html', g: 0, unit: 0, kind: 'lesson', order: 0, added: '2026-12-15' },
     { id: 'bomb3d', icon: '💥', title: 'Bomb or Bonus 3D · Pirate Island Risk-Reward Team Showdown', route: 'games/bomb3d/index.html', g: 0, unit: 5, kind: 'game', order: 0, added: '2026-12-15' },

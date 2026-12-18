@@ -377,6 +377,54 @@
         q('Question Word Check: "____ did Alice and Dash race?" asks for a place!', 'Where', 'Who', 'When', '🛴'),
         q('How do we ask Class 4B or Grade 3 for a clue in English?', 'Excuse me! What is your mystery clue?', 'Show me!', 'One word.', '💬')
       ]
+    },
+    {
+      id: 's2-g3-winter-market',
+      title: 'G3 Speaking (HARD) • Winter Market & Café Adventure',
+      grade: 3, unit: 5, icon: '☕', tag: 'Season 2 • Hard Winter Speaking',
+      desc: 'Tricky café ordering, How much vs How many, grammar traps, and 2-part comparison sentences.',
+      questions: [
+        q('Which sentence is 100% polite and grammatically correct?', 'Excuse me, could I have two cups of hot chocolate, please?', 'Excuse me, I want buy two hot chocolate.', 'Give me two hot chocolate please now.', '☕'),
+        q('Pick the correct question for a PRICE:', 'How much are these warm wool mittens?', 'How many are these warm wool mittens?', 'How old are these warm wool mittens?', '🧤'),
+        q('Pick the correct question for a NUMBER of cookies:', 'How many cinnamon cookies would you like?', 'How much cinnamon cookies would you like?', 'Where cinnamon cookies would you like?', '🍪'),
+        q('Complete the sentence: "I want ___ a red scarf because it is freezing."', 'to buy', 'buying', 'buy', '🧣'),
+        q('Spot the error! Which sentence is CORRECT?', 'The pumpkin soup smells delicious and tastes warm.', 'The pumpkin soup smell delicious and taste warm.', 'The pumpkin soup smelling delicious.', '🍲'),
+        q('Shopkeeper: "Sorry, hot chocolate is sold out!" Best reply:', 'No problem! Could I have warm pumpkin soup instead?', 'No! Hot chocolate!', 'Sold out is yes.', '💬'),
+        q('Which Question Word fits? "____ scarf do you like better — the red one or the green one?"', 'Which', 'Who', 'When', '❓'),
+        q('Complete the comparison: "In Picture A the sled is blue, ___ in Picture B it is yellow."', 'whereas', 'because', 'when', '🛷'),
+        q('You only have 5 coins, and the cake is 8 coins. What do you say?', 'That is too expensive for me. Do you have something cheaper?', 'I have 5 coins, cake is 8, bye.', 'Give me 8 coins please.', '🪙'),
+        q('Which sentence uses "because" correctly?', 'We wear thick mittens because our fingers get freezing outside.', 'We wear thick mittens because cold.', 'Because we wear thick mittens.', '❄️'),
+        q('Choose the correct past-tense sentence:', 'Yesterday we rode our wooden sled down the snowy hill.', 'Yesterday we ride our wooden sled down the snowy hill.', 'Yesterday we riding our wooden sled.', '⛰️'),
+        q('Shopkeeper: "Anything else for your table?" Best polite reply:', 'Yes, please! Could we also have two glasses of warm apple tea?', 'Table is four.', 'Yes, anything else.', '🍵'),
+        q('Which Question Word fits? "____ is sitting on the wooden barrel?"', 'What', 'When', 'How much', '🐱'),
+        q('Find the correct plural sentence:', 'There are three glowing golden lanterns above the wooden stall.', 'There is three glowing golden lantern above the stall.', 'There are three glowing golden lantern.', '🏮'),
+        q('What does "bargain" mean at a winter market?', 'To politely ask for a slightly lower price.', 'To run away with a scarf.', 'To sleep inside the café.', '🛍️'),
+        q('Before finishing your 2-sentence Exit challenge, check:', 'Capital letters, finger spaces, "because", and full stops.', 'Only one word and no period.', 'Two words with no spaces.', '✅')
+      ]
+    },
+    {
+      id: 's2-g4-winter-mystery',
+      title: 'G4 Speaking (HARD) • Dream Winter Weekend & Snow Mystery',
+      grade: 4, unit: 5, icon: '❄️', tag: 'Season 2 • Hard Winter Speaking',
+      desc: 'Logic deduction, past-tense storytelling, interview reporting, and complex A1+/A2 speaking.',
+      questions: [
+        q('Report your buddy’s interview answer with CORRECT 3rd-person grammar:', 'My buddy wants to go skiing on Saturday because it is exciting.', 'My buddy want to go skiing on Saturday because exciting.', 'My buddy wanting go skiing Saturday.', '🎿'),
+        q('Pick the right Question Word: "____ red wool mitten was found beside the pedestal?"', 'Whose', 'Who', 'Which time', '🧤'),
+        q('Pick the right Question Word: "____ did the suspect stay inside the lobby?" (Answer: About 5 minutes)', 'How long', 'How many', 'Whose', '⏱️'),
+        q('Combine two ideas smoothly: "It started snowing heavily, ___ we played board games inside."', 'so', 'because', 'who', '🎲'),
+        q('Which past-tense mystery sentence is 100% correct?', 'Someone opened the frosted window and left snowy bootprints.', 'Someone open the frosted window and leave snowy bootprints.', 'Someone was open the window and lefting prints.', '👣'),
+        q('Logic Check: If Owl Librarian had 3 witnesses at 4:15 PM, what does that prove?', 'Owl Librarian has a solid alibi and could not be in the lobby.', 'Owl Librarian definitely took the snow globe.', 'Owl Librarian forgot their glasses.', '🦉'),
+        q('Logic Check: Only a lodge staff member with a brass key could unlock the glass case. Who is cleared?', 'Any guest who does not carry a brass lodge key.', 'Everyone who wears a winter scarf.', 'Anyone who likes hot cocoa.', '🔑'),
+        q('Choose the best follow-up question after "I want to visit my grandma":', 'That sounds lovely! What will you do together there?', 'Grandma.', 'When is your dog?', '🗣️'),
+        q('Which sentence correctly uses "before" or "after"?', 'After we finish ice skating, we will drink hot cocoa by the fire.', 'After we finished ice skating, we drinking cocoa yesterday.', 'Before hot cocoa, skating.', '⛸️'),
+        q('Spot the grammar trap! Which sentence is CORRECT?', 'Neither Chef Fox nor Bear Baker had pine needles on their boots.', 'Neither Chef Fox or Bear Baker have pine needles.', 'Chef Fox no had pine needles.', '🌲'),
+        q('How do you explain a mystery deduction politely in a group?', 'Based on Clue 3 and Clue 5, I think Penguin Skier borrowed the globe.', 'Penguin did it, shut up.', 'Because clue.', '🕵️'),
+        q('Choose the correct irregular past tense pair:', 'freeze → froze · hide → hid · take → took', 'freeze → freezed · hide → hided · take → taked', 'freeze → frozed · hide → hiddened · take → tooked', '⚡'),
+        q('In a 3-Finger Story, what MUST Finger 3 ("What happened") include?', 'Clear past-tense action verbs explaining the main event.', 'Only a list of colors and numbers.', 'Just the character’s name.', '🖐️'),
+        q('Improv Twist: The lodge lights suddenly go out! Best English reaction:', 'Don’t panic! Let’s light the golden lanterns and check the hallway!', 'Lights off, finish.', 'I am dark.', '🏮'),
+        q('Which sentence is a complete 3-sentence mini-paragraph starter?', 'First, we packed our warm suitcase. Then we rode up the snowy mountain.', 'Suitcase. Mountain.', 'First packed then mountain.', '✍️'),
+        q('Why is a 1-word answer like "Skiing." never enough for Grade 4?', 'Full sentences show grammar, time, reason, and real communication.', 'Because skiing is too cold.', 'Because one word is too long.', '🏆')
+      ]
     }
   ];
 
