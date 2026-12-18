@@ -19,7 +19,7 @@
 | [smart-board/index.html](file:///C:/Users/maysa/Desktop/DV/smart-board/index.html) | 13.5 KB (207L) | AI Classroom Smart Board |
 | [magic-book/index.html](file:///C:/Users/maysa/Desktop/DV/magic-book/index.html) | 4.3 KB (95L) | The Magic Book Interactive Unit 5 Textbook Reader |
 | [pharaoh-living-book.html](file:///C:/Users/maysa/Desktop/DV/pharaoh-living-book.html) | 116.8 KB (2680L) | The Pharaoh's Kingdom 3D Living Pop-Up Book (Grade 3 Egypt) |
-| [404.html](file:///C:/Users/maysa/Desktop/DV/404.html) | 23.6 KB (341L) | GitHub Pages Deep-Link Router & Detective Navigation Hub |
+| [404.html](file:///C:/Users/maysa/Desktop/DV/404.html) | 23.8 KB (342L) | GitHub Pages Deep-Link Router & Detective Navigation Hub |
 
 ---
 
@@ -197,7 +197,7 @@
 
 | # | Script | `?v=` | Index Line |
 | :---: | :--- | :---: | :---: |
-| 1 | [js/games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) | `20261218ws1` | [L4036](file:///C:/Users/maysa/Desktop/DV/index.html#L4036) |
+| 1 | [js/games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) | `20261218sl1` | [L4036](file:///C:/Users/maysa/Desktop/DV/index.html#L4036) |
 | 2 | [js/offline.js](file:///C:/Users/maysa/Desktop/DV/js/offline.js) | `20261216audit1` | [L4039](file:///C:/Users/maysa/Desktop/DV/index.html#L4039) |
 | 3 | `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2` | `—` | [L4040](file:///C:/Users/maysa/Desktop/DV/index.html#L4040) |
 | 4 | [js/supabase-config.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-config.js) | `20261216audit1` | [L4041](file:///C:/Users/maysa/Desktop/DV/index.html#L4041) |
@@ -219,7 +219,7 @@
 | 20 | [js/season.js](file:///C:/Users/maysa/Desktop/DV/js/season.js) | `20261216audit1` | [L4063](file:///C:/Users/maysa/Desktop/DV/index.html#L4063) |
 | 21 | [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | `20261216shop4` | [L4064](file:///C:/Users/maysa/Desktop/DV/index.html#L4064) |
 | 22 | [js/retired-themes.js](file:///C:/Users/maysa/Desktop/DV/js/retired-themes.js) | `20261216audit1` | [L4065](file:///C:/Users/maysa/Desktop/DV/index.html#L4065) |
-| 23 | [js/timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) | `20261218ws1` | [L4066](file:///C:/Users/maysa/Desktop/DV/index.html#L4066) |
+| 23 | [js/timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) | `20261218sl1` | [L4066](file:///C:/Users/maysa/Desktop/DV/index.html#L4066) |
 | 24 | [js/unit2-content.js](file:///C:/Users/maysa/Desktop/DV/js/unit2-content.js) | `20261216audit1` | [L4067](file:///C:/Users/maysa/Desktop/DV/index.html#L4067) |
 | 25 | [js/calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) | `20261216audit1` | [L4068](file:///C:/Users/maysa/Desktop/DV/index.html#L4068) |
 | 26 | [js/revision-board.js](file:///C:/Users/maysa/Desktop/DV/js/revision-board.js) | `20261216audit1` | [L4069](file:///C:/Users/maysa/Desktop/DV/index.html#L4069) |
