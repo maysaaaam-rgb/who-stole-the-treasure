@@ -731,7 +731,10 @@
             '<span class="td-date-txt' + (tries || finished ? ' away' : '') + '">' + dateLine + '</span>' +
           '</div>' +
         '</div>' +
-        '<button type="button" class="pn-wkbtn" onclick="PlatformNav.go(\'calendar\')"><img src="platform-art/dock/more/week-plan.webp" alt="" decoding="async" draggable="false"><span>Week Plan</span></button>' +
+        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+          '<button type="button" class="pn-wkbtn" onclick="var el=document.getElementById(\'td-buzz-section\');if(el)el.scrollIntoView({behavior:\'smooth\',block:\'start\'});"><span>Kids Daily Buzz</span></button>' +
+          '<button type="button" class="pn-wkbtn" onclick="PlatformNav.go(\'calendar\')"><img src="platform-art/dock/more/week-plan.webp" alt="" decoding="async" draggable="false"><span>Week Plan</span></button>' +
+        '</div>' +
       '</div>';
 
     if (timed.length) {
@@ -790,6 +793,10 @@
         '<div><h2 class="td-h2">No lessons on the calendar yet</h2><p class="td-desc">The timetable has no lessons for the next three weeks. Open Week Plan to add classes.</p></div>' +
         '<button type="button" class="td-start" onclick="PlatformNav.go(\'calendar\')">📅 Open Week Plan</button>' +
       '</div>';
+    }
+
+    if (root.TodayTrends && typeof root.TodayTrends.renderHtml === 'function') {
+      html += root.TodayTrends.renderHtml();
     }
 
     var gNow = activeGrade();
