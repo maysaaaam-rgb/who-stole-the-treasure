@@ -17,10 +17,11 @@
 
 ---
 
-## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 131 items)
+## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 132 items)
 
 | Catalog ID | Grade | Added | Route | Title |
 | :--- | :---: | :---: | :--- | :--- |
+| `slingshot2d` | All | `2026-12-18` | `games/slingshot2d/index.html` | 🏹 Monster Slingshot 2D · Lantern Towers (Flagship 2D Physics, 4 Monster Powers, 5 Fortresses & 99 Sets) |
 | `s2-g3-winter-speaking` | Grade 3 | `2026-12-18` | `season2-winter-speaking/index.html?grade=g3` | ☕ Winter Market & Café Adventure (Grade 3 · 60-Min Speaking Show: Pair Spinner, Charades, 3D Cannon & Spot 5) |
 | `s2-g4-winter-speaking` | Grade 4 | `2026-12-18` | `season2-winter-speaking/index.html?grade=g4` | ❄️ My Dream Winter Weekend & Snow Mystery (Grade 4 · 60-Min Speaking Show: Mingle Interview, Mystery, 3D Bowling & Scenes) |
 | `motion-arena` | All | `2026-12-17` | `games/motion-arena/index.html` | 🖐️ Lantern Motion Arena · 4-Mode Webcam Hand-Slice, Catch & Body Pose Arcade |
@@ -155,7 +156,7 @@
 
 ---
 
-## 3. Registered `GAMES_DATA` Modules (144 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
+## 3. Registered `GAMES_DATA` Modules (145 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
 
 ### Grade 3 Modules (95)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
@@ -309,10 +310,10 @@
 | `courtside-to-curtain` | 🎭 🎭 Courtside to Curtain Call 3D: The Festival Adventure | `courtside-to-curtain/index.html` | 🖨️ Yes | ✅ Present | — |
 | `s2-g4-anime-mystery` | 🪞 🪞 Alice in 2027: Mirror Portal Mystery · Anime Booklet & Smartboard (4A / 4B) | `portfolio-pack/smartboard.html?class=4A` | 🖨️ Yes | ✅ Present | — |
 
-### Shared / Multi-Grade Modules (0)
+### Shared / Multi-Grade Modules (1)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-
+| `slingshot2d` | 🏹 🏹 Monster Slingshot 2D: Lantern Towers • Flagship Physics Arcade | `games/slingshot2d/index.html` | — | ✅ Present | — |
 
 ---
 
