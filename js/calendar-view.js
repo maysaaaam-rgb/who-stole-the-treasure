@@ -983,8 +983,51 @@
       store().setCalendarFlag('seedDec15OutdoorPlan');
     } catch (e) { /* the calendar still works */ }
   }
+  /* 19 Dec 2026: Seed Mon 21 Dec – Wed 23 Dec 2026 with Hard Winter Speaking Shows (G3/G4), Flagship Lantern Slingshot Pro (4-Fortress Race) & Motion Arena across 4B, 4A, 3A, 3B (Thu 24 / Fri 25 Dec Outdoor Speaking #2 preserved). */
+  function weekDec21to23WinterAndSlingshotOnce() {
+    try {
+      if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seedDec21WinterSlingshot')) return;
+      var list = customEvents().filter(function (e) {
+        return !/^seedDec21WinterSlingshot-/.test(String(e && e.id || ''));
+      });
+      var W21 = [
+        ['2026-12-21', '', '', 'task', '❄️ Week of 21–25 Dec: Hard Winter Speaking Shows (G3/G4) + 🏹 Lantern Slingshot Pro (4-Team Fortress Race) + 🌿 Outdoor Clue Hunt (Thu/Fri)', 'Every class runs their 60-min Hard Mode Winter Speaking Show (season2-winter-speaking/index.html) and battles in Lantern Slingshot Pro (games/slingshot2d/index.html) with Full-Body Pupil Avatars & Shop Gear!'],
+
+        /* Monday 21 Dec 2026 — Real K12 Schedule (4B: 09:45 · 4A: 10:30, 11:15 · 3A: 13:30, 14:15 · 3B: 16:05) */
+        ['2026-12-21', '09:45', 'class-4b', 'speaking', '❄️ My Dream Winter Weekend & Snow Mystery (G4 Hard Mode · 4B)', '60-min Hard Speaking Show in season2-winter-speaking/index.html?grade=g4: 2-min Question Words, Mingle Interview, Hard Spot-7 Detective, Suspect Logic Trap, 3D Bowling & Exit Sentence. Finish with 🏹 Lantern Slingshot Pro (games/slingshot2d/index.html?set=s2-g4-winter-mystery)!'],
+        ['2026-12-21', '10:30', 'class-4a', 'speaking', '❄️ L1 · My Dream Winter Weekend & Snow Mystery (G4 Hard Mode · 4A)', '60-min Hard Speaking Show in season2-winter-speaking/index.html?grade=g4: Question Words sprint, Mingle Interview, Hard Spot-7 Snow Lodge, Suspect Logic Mystery, 3D Bowling & 5-min Exit Sentence.'],
+        ['2026-12-21', '11:15', 'class-4a', 'unit5', '🏹 L2 · Lantern Slingshot Pro (4-Fortress Race) + 🖐️ Motion Arena (4A)', 'Play Flagship Lantern Slingshot Pro (games/slingshot2d/index.html?set=s2-g4-winter-mystery) with 4 Independent Team Fortresses, Full-Body Pupil Avatars & Shop Gear, plus 🖐️ Lantern Motion Arena (games/motion-arena/index.html)!'],
+        ['2026-12-21', '13:30', 'class-3a', 'speaking', '☕ L1 · Winter Market & Café Adventure (G3 Hard Mode · 3A)', '60-min Hard Speaking Show in season2-winter-speaking/index.html?grade=g3: Question Words sprint, Pair Spinner Café Role-Play, Hard Spot-7 Winter Market, Charades, 3D Cannon & 5-min Exit Sentence.'],
+        ['2026-12-21', '14:15', 'class-3a', 'unit5', '🏹 L2 · Lantern Slingshot Pro (4-Fortress Race) + 🖐️ Motion Arena (3A)', 'Play Flagship Lantern Slingshot Pro (games/slingshot2d/index.html?set=s2-g3-winter-market) with 4 Independent Team Fortresses, Full-Body Pupil Avatars & Shop Gear, plus 🖐️ Lantern Motion Arena (games/motion-arena/index.html)!'],
+        ['2026-12-21', '16:05', 'class-3b', 'speaking', '☕ Winter Market & Café Adventure (G3 Hard Mode · 3B)', '60-min Hard Speaking Show in season2-winter-speaking/index.html?grade=g3: Question Words sprint, Café Ordering Role-Play, Hard Spot-7 Winter Market, Charades & Exit Sentence. Bonus round in 🏹 Lantern Slingshot Pro (games/slingshot2d/index.html?set=s2-g3-winter-market)!'],
+
+        /* Tuesday 22 Dec 2026 — Real K12 Schedule (4B: 09:00, 09:45 · 3A: 10:30, 11:15 · 4A: 15:20) */
+        ['2026-12-22', '09:00', 'class-4b', 'speaking', '❄️ Winter Mystery Part 2 · Hard Spot-7 & Suspect Trial (4B)', 'Complete the Snow Globe Mystery & Hard Spot-7 rounds in season2-winter-speaking/index.html?grade=g4 with full 3-point sentences & Author Star Chair!'],
+        ['2026-12-22', '09:45', 'class-4b', 'unit5', '🏹 Lantern Slingshot Pro (4-Fortress Race) + 🖐️ Motion Arena (4B)', 'Battle across 4 Independent Team Fortresses in games/slingshot2d/index.html?set=s2-g4-winter-mystery, plus 🖐️ Lantern Motion Arena (games/motion-arena/index.html)!'],
+        ['2026-12-22', '10:30', 'class-3a', 'speaking', '☕ Winter Market Part 2 · Live Café Showdown & Spot-7 (3A)', 'Run live café ordering dialogues & Hard Spot-7 Detective in season2-winter-speaking/index.html?grade=g3 + 5-min Exit Sentence!'],
+        ['2026-12-22', '11:15', 'class-3a', 'unit5', '🏹 Lantern Slingshot Pro + 🏆 Lantern Floor Championship (3A)', '4-Fortress Slingshot Race (games/slingshot2d/index.html?set=s2-g3-winter-market) and Lantern Floor timed duels (season2/floor.html?class=3A)!'],
+        ['2026-12-22', '15:20', 'class-4a', 'speaking', '❄️ Winter Mystery Finale + 🏹 Lantern Slingshot Pro (4A)', 'Wrap up Snow Mystery speaking challenges in season2-winter-speaking/index.html?grade=g4 and crown the 4A Fortress Champion in games/slingshot2d/index.html?set=s2-g4-winter-mystery!'],
+
+        /* Wednesday 23 Dec 2026 — Real K12 Schedule (3B: 10:30, 11:15 · 4B: 12:45, 13:30 · 4A: 14:15, 15:20) */
+        ['2026-12-23', '10:30', 'class-3b', 'speaking', '☕ Winter Market Part 2 · Live Café Showdown & Spot-7 (3B)', 'Finish Winter Market speaking rounds & Hard Spot-7 Detective in season2-winter-speaking/index.html?grade=g3!'],
+        ['2026-12-23', '11:15', 'class-3b', 'unit5', '🏹 Lantern Slingshot Pro (4-Fortress Race) + 🖐️ Motion Arena (3B)', '4-Team Fortress Race in games/slingshot2d/index.html?set=s2-g3-winter-market + 🖐️ Lantern Motion Arena (games/motion-arena/index.html)!'],
+        ['2026-12-23', '12:45', 'class-4b', 'speaking', '🎬 Voice Actor Showdown + ❄️ Winter Speaking Review (4B)', 'Dubbing speaking rounds in voice-actor-showdown/index.html + 5-min Exit Sentence from season2-winter-speaking/index.html?grade=g4.'],
+        ['2026-12-23', '13:30', 'class-4b', 'unit5', '🏹 Lantern Slingshot Pro Finals + 🏆 Lantern Floor (4B)', 'Crown the 4B Slingshot Fortress Champion (games/slingshot2d/index.html?set=s2-g4-winter-mystery) + Lantern Floor duels (season2/floor.html?class=4B)!'],
+        ['2026-12-23', '14:15', 'class-4a', 'speaking', '🎬 Voice Actor Showdown + 🖐️ Motion Arena (4A)', 'Speaking dubbing rounds (voice-actor-showdown/index.html) + full-body English challenges in games/motion-arena/index.html!'],
+        ['2026-12-23', '15:20', 'class-4a', 'unit5', '🏹 Lantern Slingshot Pro Finals + 🏆 Lantern Floor (4A)', '4A Slingshot Championship (games/slingshot2d/index.html?set=s2-g4-winter-mystery) + Lantern Floor (season2/floor.html?class=4A)!']
+      ];
+      list = list.filter(function (e) {
+        return !W21.some(function (r) { return e && e.date === r[0] && (e.time || '') === r[1] && (e.classId || '') === r[2]; });
+      });
+      W21.forEach(function (r, idx) {
+        list.push({ id: 'seedDec21WinterSlingshot-' + idx, date: r[0], time: r[1], classId: r[2], type: r[3], title: r[4], note: r[5] });
+      });
+      saveEvents(list);
+      store().setCalendarFlag('seedDec21WinterSlingshot');
+    } catch (e) { /* the calendar still works */ }
+  }
   function ensureSeeded() {
-    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce();
+    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce();
   }
   function lessonsOn(date, classId) {
     var wd = date.getDay(); if (wd < 1 || wd > 5) return [];
@@ -1035,7 +1078,7 @@
       '<div class="cal-top"><button class="cal-b g" onclick="CalendarView.step(-1)">◀</button><b style="font-size:1.15rem;min-width:170px;text-align:center;color:#3B2A1A;font-family:\'Fraunces\',Georgia,serif">' + label + '</b><button class="cal-b g" onclick="CalendarView.step(1)">▶</button>' +
       '<button class="cal-b g" onclick="CalendarView.today()">Today</button>' +
       '<button class="cal-b ' + (st.mode === 'month' ? 'on' : 'g') + '" onclick="CalendarView.mode(\'month\')">Month</button><button class="cal-b ' + (st.mode === 'week' ? 'on' : 'g') + '" onclick="CalendarView.mode(\'week\')">Week</button>' +
-      '<span style="flex:1"></span><a class="cal-b g" style="text-decoration:none" href="smart-board/index.html" target="_blank" rel="noopener">🧭 Smart Board</a><a class="cal-b g" style="text-decoration:none" href="games/bomb3d/index.html" target="_blank" rel="noopener">💥 Bomb 3D</a><a class="cal-b g" style="text-decoration:none" href="games/bowling3d/index.html" target="_blank" rel="noopener">🎳 Bowling 3D</a><a class="cal-b g" style="text-decoration:none" href="voice-actor-showdown/index.html" target="_blank" rel="noopener">🎬 Voice Showdown</a><a class="cal-b g" style="text-decoration:none" href="season2/floor.html" target="_blank" rel="noopener">🏆 Lantern Floor</a><button class="cal-b ok" onclick="CalendarView.edit(\'\')">+ Add event</button></div>' +
+      '<span style="flex:1"></span><a class="cal-b g" style="text-decoration:none" href="season2-winter-speaking/index.html" target="_blank" rel="noopener">❄️ Winter Speaking</a><a class="cal-b g" style="text-decoration:none" href="games/slingshot2d/index.html" target="_blank" rel="noopener">🏹 Slingshot Pro</a><a class="cal-b g" style="text-decoration:none" href="smart-board/index.html" target="_blank" rel="noopener">🧭 Smart Board</a><a class="cal-b g" style="text-decoration:none" href="games/bomb3d/index.html" target="_blank" rel="noopener">💥 Bomb 3D</a><a class="cal-b g" style="text-decoration:none" href="games/bowling3d/index.html" target="_blank" rel="noopener">🎳 Bowling 3D</a><a class="cal-b g" style="text-decoration:none" href="season2/floor.html" target="_blank" rel="noopener">🏆 Lantern Floor</a><button class="cal-b ok" onclick="CalendarView.edit(\'\')">+ Add event</button></div>' +
       '<div class="cal-top" style="margin-top:0"><button class="cal-b ' + (st.cls === 'all' ? 'on' : 'g') + '" onclick="CalendarView.cls(\'all\')">All classes</button>' +
       cl.map(function (c) { return '<button class="cal-b ' + (st.cls === c.id ? 'on' : 'g') + '" onclick="CalendarView.cls(\'' + esc(c.id) + '\')">' + esc(shortName(c.id)) + '</button>'; }).join('') + '</div>' +
       '<div class="cal-legend">' + Object.keys(TYPES).filter(function (k) { return k !== 'alice' && k !== 'chuseok'; }).map(function (k) { return '<span><i style="background:' + TYPES[k][2] + '"></i>' + TYPES[k][1] + '</span>'; }).join('') + '</div>';
@@ -1068,7 +1111,10 @@
       if (/^lesson-plans\//.test(u) && !/\.(pdf|docx|html)$/.test(u)) u += '.pdf';
       if (!/\.(html|pdf)/.test(u) && !/\/$/.test(u)) u += '/';
       if (!/\//.test(u) || seen[u]) continue; seen[u] = 1;
-      var lab = /^portfolio-pack\/smartboard\.html/i.test(u) ? '📺 Smartboard Lesson'
+      var lab = /^season2-winter-speaking\//i.test(u) ? '❄️ Winter Speaking Show'
+        : /^games\/slingshot2d\//i.test(u) ? '🏹 Lantern Slingshot Pro'
+        : /^games\/motion-arena\//i.test(u) ? '🖐️ Motion Arena'
+        : /^portfolio-pack\/smartboard\.html/i.test(u) ? '📺 Smartboard Lesson'
         : /^portfolio-pack\/index\.html/i.test(u) ? '📖 Print A5 Booklet'
         : /^smart-board\//i.test(u) ? '🧭 Smart Board'
         : /^games\/bomb3d\//i.test(u) ? '💥 Bomb or Bonus 3D'
@@ -1104,8 +1150,8 @@
     if (/\bvoice(?:\s+actor)?\s+showdown\b/i.test(txt) && !hasPrefix('voice-actor-showdown/')) add('🎬 Voice Showdown', 'voice-actor-showdown/index.html');
     out.sort(function (a, b) {
       var rank = function (x) {
-        return (x === '▶ Open lesson' || x === '📺 Smartboard Lesson' || x === '🧭 Smart Board') ? 0
-          : (x === '💥 Bomb or Bonus 3D' || x === '🎳 Strike Club Bowling 3D' || x === '🎬 Voice Showdown' || x === '🏆 Lantern Floor' || x === '🕹️ 2D Arcade') ? 1
+        return (x === '▶ Open lesson' || x === '❄️ Winter Speaking Show' || x === '📺 Smartboard Lesson' || x === '🧭 Smart Board') ? 0
+          : (x === '🏹 Lantern Slingshot Pro' || x === '🖐️ Motion Arena' || x === '💥 Bomb or Bonus 3D' || x === '🎳 Strike Club Bowling 3D' || x === '🎬 Voice Showdown' || x === '🏆 Lantern Floor' || x === '🕹️ 2D Arcade') ? 1
           : (x === '🎮 3D Game' || x === '🏴‍☠️ Cannon 3D' || x === '🎲 Board Game 3D' || x === '🎮 Game' || x === '🌉 Bridge 3D') ? 2
           : (x === '🕵️ Mystery Booklet PDF' || x === '🕵️ Mystery Booklet HTML') ? 3
           : (x === '🖨️ Exit Slip' || x === '🖨️ Worksheet' || x === '🖨️ Print' || x === '🖨️ Open' || x === '📖 Print A5 Booklet') ? 4

@@ -571,6 +571,10 @@
   }
   function sceneFor(e) {
     var ttl = String(e.title || ''), txt = ttl + ' ' + (e.note || ''), g = gradeOf(e);
+    if (/Winter Market|Winter Weekend|Winter Mystery|Winter Speaking|season2-winter-speaking/i.test(txt)) {
+      return { src: (g === 4 || /Weekend|Snow Mystery|grade=g4/i.test(txt)) ? 'season2-winter-speaking/art/g4_hero_weekend.webp' : 'season2-winter-speaking/art/g3_hero_market.webp', cover: true };
+    }
+    if (/Slingshot|Fortress Race|games\/slingshot2d/i.test(ttl)) return { src: 'games/slingshot2d/art/bg_valley.webp', cover: true };
     if (/Launch Show|Lantern Festival/i.test(ttl)) return { src: 'season2/art/bg_great_lantern.webp', cover: true };
     if (/Make-Up Mission 1|season2-makeup1-words/i.test(txt)) return { src: g === 4 ? 'magic-book/art/bg_g4_stage.webp' : 'magic-book/art/bg_g3_egypt_street.webp', cover: true };
     if (/Make-Up Mission 2|season2-makeup2-sentences/i.test(txt)) return { src: g === 4 ? 'magic-book/art/bg_g4_studio.webp' : 'magic-book/art/bg_g3_garden_dig.webp', cover: true };
@@ -593,6 +597,8 @@
   function unitPagesOf(e, idx, total) {
     var txt = (e.title || '') + ' ' + (e.note || '');
     if (e._ship) return { val: 'Lesson ' + e._ship.lesson + ' of 7', lbl: 'Ship Week' };
+    if (/Winter Market|Winter Weekend|Winter Mystery|season2-winter-speaking/i.test(txt)) return { val: 'Hard Mode · 60 min', lbl: 'Speaking Show' };
+    if (/Slingshot|Fortress Race|games\/slingshot2d/i.test(txt)) return { val: '4-Fortress Race', lbl: '2D Physics' };
     if (/Make-Up Mission (\d)/i.test(txt)) return { val: 'Mission ' + RegExp.$1 + ' of 3', lbl: 'Exam Make-Up' };
     if (/MEB Government Book/i.test(txt)) return { val: 'MEB + 5m Write', lbl: 'Book & Writing' };
     if (/Season 2|Launch Show/i.test(txt)) return { val: 'Season 2 · Launch Day', lbl: 'Event' };
@@ -786,12 +792,15 @@
       '</div>';
     }
 
+    var gNow = activeGrade();
     html += '<h2 class="pn-sec">Quick Open</h2><div class="pn-tiles sm">' +
+      tile('games/slingshot2d/art/prop_slingshot.webp', 'Lantern Slingshot Pro', '4-Fortress Race & Pupil Avatars', "PlatformNav.go('url','games/slingshot2d/index.html')") +
+      tile(gNow === 4 ? 'season2-winter-speaking/art/g4_hero_weekend.webp' : 'season2-winter-speaking/art/g3_hero_market.webp', 'Winter Speaking Show', 'Grade ' + gNow + ' · 60-min Hard Mode', "PlatformNav.go('url','season2-winter-speaking/index.html?grade=g" + gNow + "')") +
       tile('platform-art/dock/island.webp', 'Class Island', 'Castle, theatre, market, games', "PlatformNav.go('home')") +
       tile('platform-art/dock/tools/class-board.webp', 'Class Board', 'Points, timer, shop', "PlatformNav.go('board')") +
       tile('platform-art/dock/more/library.webp', 'Library', 'Lessons and games', "PlatformNav.go('library')") +
       tile('platform-art/dock/tools/smart-board.webp', 'Smart Board', 'Write, cards, pictures', "PlatformNav.go('smartboard')") +
-      tile('platform-art/dock/tools/magic-book.webp', 'Magic Book', 'Grade ' + activeGrade() + ', Unit 5', "PlatformNav.go('book')") +
+      tile('platform-art/dock/tools/magic-book.webp', 'Magic Book', 'Grade ' + gNow + ', Unit 5', "PlatformNav.go('book')") +
       tile('platform-art/dock/tools/game-maker.webp', 'Game Maker', 'A game from any words', "PlatformNav.go('gm')") +
       '</div></div>';
     c.innerHTML = html;
