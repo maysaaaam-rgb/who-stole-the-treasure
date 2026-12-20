@@ -90,8 +90,10 @@
         route: 'games/unit1-studio/index.html?grade=3'
       },
       extraGames: [
-        { title: 'Good Ideas Lab', route: 'good-ideas-lab/index.html' },
-        { title: 'Lantern Floor Duels', route: 'season2/floor.html' }
+        { title: 'Unit 1 Camera AR', route: 'games/motion-arena/index.html?unit=g3-u1' },
+        { title: 'Cannon 3D (Unit 1)', route: 'games/cannon3d/index.html?set=u1-g3-pro' },
+        { title: 'Bowling 3D (Unit 1)', route: 'games/bowling3d/index.html?set=u1-g3-pro' },
+        { title: 'Newspaper HW', route: 'lesson-plans/Unit1-Grade3-Kids-Newspaper.html' }
       ]
     },
 
@@ -501,8 +503,10 @@
         route: 'games/unit1-studio/index.html?grade=4'
       },
       extraGames: [
-        { title: 'The Day Your Brain Quit', route: 'brain/index.html' },
-        { title: 'Lantern Floor Duels', route: 'season2/floor.html' }
+        { title: 'Unit 1 Camera AR', route: 'games/motion-arena/index.html?unit=g4-u1' },
+        { title: 'Bowling 3D (Unit 1)', route: 'games/bowling3d/index.html?set=u1-g4-pro' },
+        { title: 'Cannon 3D (Unit 1)', route: 'games/cannon3d/index.html?set=u1-g4-pro' },
+        { title: 'Newspaper HW', route: 'lesson-plans/Unit1-Grade4-Kids-Newspaper.html' }
       ]
     },
 

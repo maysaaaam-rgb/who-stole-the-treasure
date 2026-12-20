@@ -20,9 +20,14 @@
   'use strict';
 
   var ROUTE_RULES = [
-    { re: /^games\/unit1-studio\//i, label: 'Play Unit 1 Pixar Studio', rank: 0 },
-    { re: /^studio\/index\.html/i, label: '35-Min Interactive Show', rank: 0 },
-    { re: /^studio\/home\.html/i, label: 'Home Read-Along Link', rank: 2 },
+    { re: /^games\/unit1-studio\//i, label: '🎬 Unit 1 Video, Song & Games', rank: 0 },
+    { re: /^studio\/index\.html/i, label: '📺 35-Min Show', rank: 0 },
+    { re: /^games\/motion-arena\//i, label: '🎥 Unit 1 Camera AR', rank: 1 },
+    { re: /^games\/cannon3d\//i, label: '🏴‍☠️ Cannon 3D (Unit 1)', rank: 1 },
+    { re: /^games\/bowling3d\//i, label: '🎳 Bowling 3D (Unit 1)', rank: 1 },
+    { re: /^games\/bomb3d\//i, label: '💥 Bomb 3D (Unit 1)', rank: 1 },
+    { re: /Kids-Newspaper/i, label: '📰 Newspaper HW', rank: 2 },
+    { re: /^studio\/home\.html/i, label: '🏠 Home Link', rank: 2 },
     { re: /^season2-winter-speaking\//i, label: '❄️ Winter Speaking Show', rank: 0 },
     { re: /^portfolio-pack\/smartboard\.html/i, label: '📺 Smartboard Lesson', rank: 0 },
     { re: /^smart-board\//i, label: '🧭 Smart Board', rank: 0 },

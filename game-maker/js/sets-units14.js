@@ -96,7 +96,70 @@
     }
   };
 
+  /* Dedicated Tomorrow Unit 1 Pro Packs (18 rich questions each — Grade 3 & Grade 4) for Cannon 3D, Bowling 3D & Bomb 3D! */
+  var U1_G3_PRO = [
+    ['What does Clara draw FIRST before building her machine?', 'a blueprint plan', 'a mud bucket', 'a pillow', '📐', 'Reading'],
+    ['Clara builds a clever ___ to tidy her messy room.', 'machine', 'mountain', 'museum', '🤖', 'Words'],
+    ['What does "INVENT" mean?', 'make something brand new', 'go to sleep', 'hide your socks', '💡', 'Words'],
+    ['Which part helps Clara\'s robot sweep the floor clean?', 'a soft broom', 'giant bubbles', 'heavy mud', '🧹', 'Reading'],
+    ['Which round parts help heavy machines roll easily?', 'wheels', 'pillows', 'mirrors', '🛞', 'Words'],
+    ['Which shiny glass part reflects light and helps you see behind?', 'a mirror', 'a broom', 'a sock', '🪞', 'Words'],
+    ['My bedroom is so clean and neat! Everything is in place. It is ___.', 'tidy', 'messy', 'sleepy', '✨', 'Words'],
+    ['Her first try threw a pillow! Clara fixed it to ___ her invention.', 'improve', 'quit', 'hide', '🔧', 'Reading'],
+    ['Which sequence order is correct?', 'First → Next → Then → Last', 'Last → First → Next', 'Next → Last → First', '🎬', 'Reading'],
+    ['Which word starts with the cl- blend?', 'clever', 'broom', 'mud', '👏', 'Phonics'],
+    ['Which word ALSO starts with the cl- blend?', 'clean', 'wheel', 'plan', '🧼', 'Phonics'],
+    ['Pick the cl- blend word: "Look at the big white ___ in the sky!"', 'cloud', 'sock', 'box', '☁️', 'Phonics'],
+    ['Pick the cl- blend word: "Check the ___ to see the time!"', 'clock', 'broom', 'mirror', '⏰', 'Phonics'],
+    ['Where do real inventors get good ideas in "My Good Ideas Book"?', 'from nature & everyday problems', 'from throwing pillows', 'from never testing', '🌿', 'Reading'],
+    ['It didn\'t work on try #1! What does a smart inventor do?', 'test it and try again', 'throw it away forever', 'take a nap', '💪', 'Reading'],
+    ['What is a PROBLEM?', 'something difficult you want to fix', 'a shiny gold trophy', 'a clean tidy bed', '❓', 'Words'],
+    ['Complete the 3-point sentence: "First, Clara ___ a clever plan."', 'draws', 'eating', 'mud', '✏️', 'Sentences'],
+    ['Complete the 3-point sentence: "The robot sweeps socks ___ the floor."', 'off', 'because', 'clever', '🤖', 'Sentences']
+  ];
+
+  var U1_G4_PRO = [
+    ['Why did the sleepy Brain want to QUIT at the start of the story?', 'It felt tired and wanted to nap.', 'It won a trophy.', 'It drank tea.', '🧠', 'Reading'],
+    ['When you read a story, you paint a movie in your mind. That means you ___.', 'visualize', 'freeze', 'yawn', '🔭', 'Words'],
+    ['What are the different working zones inside your brain called?', 'lobes', 'wheels', 'pillows', '⚡', 'Words'],
+    ['What wakes up your brain lobes and makes pathways faster?', 'reading exciting books', 'taking a nap all day', 'throwing a mallet', '📖', 'Reading'],
+    ['WHO did Alice chase down the deep rabbit hole?', 'a busy White Rabbit', 'a polar bear', 'Clara\'s robot', '🐇', 'Reading'],
+    ['WHAT lined the walls of the deep rabbit hole?', 'wooden book shelves', 'soap bubbles', 'bowling pins', '📚', 'Reading'],
+    ['WHAT tiny shiny object unlocks Alice\'s hidden Wonderland door?', 'a tiny golden key', 'a fluffy pillow', 'a toy mallet', '🗝️', 'Reading'],
+    ['WHAT glowing bottle was sitting on the glass table in Wonderland?', 'a "DRINK ME" potion', 'a mud bucket', 'a broom', '🧪', 'Words'],
+    ['Reading gives your brain great exercise — a real brain ___!', 'workout', 'nap', 'mistake', '💪', 'Words'],
+    ['Which skill means looking fast at Titles, Headings & Pictures first?', 'skimming', 'sleeping', 'shouting', '👀', 'Reading'],
+    ['Which word ends with -er (a person who reads)?', 'reader', 'sleepy', 'potion', '📖', 'Phonics'],
+    ['Which word ends with -er (a person who thinks)?', 'thinker', 'rabbit', 'shelf', '💭', 'Phonics'],
+    ['Which word ends with -er (a person who writes stories)?', 'writer', 'wonderland', 'door', '✍️', 'Phonics'],
+    ['Which word ends with -er (means quicker)?', 'faster', 'lobes', 'key', '🚀', 'Phonics'],
+    ['What is the past tense of CHASE? "Alice ___ the White Rabbit."', 'chased', 'chase', 'chasing', '🏃‍♀️', 'Sentences'],
+    ['Pick the right Question Word: "___ did Alice fall? — Down a rabbit hole."', 'Where', 'Who', 'When', '🕳️', 'Sentences'],
+    ['Pick the right Question Word: "___ is reading important? — It grows your brain!"', 'Why', 'Where', 'Who', '❓', 'Sentences'],
+    ['Complete the 3-point sentence: "Reading is important ___ it grows my imagination."', 'because', 'sleepy', 'key', '🌟', 'Sentences']
+  ];
+
   GM.sets = GM.sets || [];
+  GM.sets.unshift({
+    id: 'u1-g4-pro',
+    title: 'Unit 1 Pro · Grade 4: Brain Hub & Wonderland (18 Qs)',
+    sub: 'Alice in Wonderland + Learning & Your Brain + -er + Skimming',
+    grade: 4,
+    unit: 1,
+    skill: 'Reading & Words',
+    e: '🗝️',
+    items: rows(U1_G4_PRO, 4, 1)
+  });
+  GM.sets.unshift({
+    id: 'u1-g3-pro',
+    title: 'Unit 1 Pro · Grade 3: Clara\'s Robot Workshop (18 Qs)',
+    sub: 'After-School Inventor + Good Ideas Book + cl- Blend + Sequence',
+    grade: 3,
+    unit: 1,
+    skill: 'Reading & Words',
+    e: '🤖',
+    items: rows(U1_G3_PRO, 3, 1)
+  });
   GM.sets.push({
     id: 'u14-g3',
     title: 'Units 1–4 Mix · Grade 3 (All 4 Units)',

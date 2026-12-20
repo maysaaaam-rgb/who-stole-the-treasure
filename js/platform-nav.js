@@ -726,6 +726,9 @@
             '<div class="td-u1-acts">' +
               '<a class="td-u1-btn main" href="games/unit1-studio/index.html?grade=3">Video, Song &amp; 3 Games</a>' +
               '<a class="td-u1-btn" href="studio/index.html?unit=g3-u1">35-Min Show</a>' +
+              '<a class="td-u1-btn" href="games/motion-arena/index.html?unit=g3-u1">Camera AR</a>' +
+              '<a class="td-u1-btn" href="games/cannon3d/index.html?set=u1-g3-pro">Cannon 3D</a>' +
+              '<a class="td-u1-btn" href="games/bowling3d/index.html?set=u1-g3-pro">Bowling 3D</a>' +
               '<a class="td-u1-btn" href="lesson-plans/Unit1-Grade3-Kids-Newspaper.html" target="_blank" rel="noopener">Newspaper HW</a>' +
               '<a class="td-u1-btn" href="studio/home.html?unit=g3-u1">Home Link</a>' +
             '</div>' +
@@ -739,6 +742,9 @@
             '<div class="td-u1-acts">' +
               '<a class="td-u1-btn main" href="games/unit1-studio/index.html?grade=4">Video, Song &amp; 3 Games</a>' +
               '<a class="td-u1-btn" href="studio/index.html?unit=g4-u1">35-Min Show</a>' +
+              '<a class="td-u1-btn" href="games/motion-arena/index.html?unit=g4-u1">Camera AR</a>' +
+              '<a class="td-u1-btn" href="games/bowling3d/index.html?set=u1-g4-pro">Bowling 3D</a>' +
+              '<a class="td-u1-btn" href="games/cannon3d/index.html?set=u1-g4-pro">Cannon 3D</a>' +
               '<a class="td-u1-btn" href="lesson-plans/Unit1-Grade4-Kids-Newspaper.html" target="_blank" rel="noopener">Newspaper HW</a>' +
               '<a class="td-u1-btn" href="studio/home.html?unit=g4-u1">Home Link</a>' +
             '</div>' +
