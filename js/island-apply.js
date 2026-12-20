@@ -133,28 +133,39 @@
     } catch (e) {}
 
     try {
-      /* 2. Read class-island-sync and all rows whose id starts with island- */
-      var syncRes = await sb.from('classes').select('id,description,updated_at').eq('id', 'class-island-sync').maybeSingle();
-      var syncStamp = syncRes && syncRes.data ? syncRes.data.updated_at : null;   /* used to make sure nobody changed the row before we save */
-      if (syncRes && syncRes.error) {
-        return { ok: false, error: syncRes.error };
+      /* 2. Read class-island-sync and all rows whose id starts with island- via CloudDocument */
+      var docs = root.cloudDocuments;
+      var syncStamp = null;
+      var syncDoc = null;
+      var rows = [];
+      if (docs && typeof docs.loadWithMeta === 'function' && typeof docs.listByPrefix === 'function') {
+        var syncMeta = await docs.loadWithMeta('class-island-sync');
+        syncStamp = syncMeta ? syncMeta.updatedAt : null;
+        syncDoc = (syncMeta && syncMeta.data) || null;
+        var prefRows = await docs.listByPrefix('island-');
+        rows = (prefRows || []).map(function (r) { return { id: r.id, description: r.raw }; });
+      } else {
+        var syncRes = await sb.from('classes').select('id,description,updated_at').eq('id', 'class-island-sync').maybeSingle();
+        syncStamp = syncRes && syncRes.data ? syncRes.data.updated_at : null;
+        if (syncRes && syncRes.error) return { ok: false, error: syncRes.error };
+        syncDoc = parseJsonSafe(syncRes && syncRes.data && syncRes.data.description, null);
+        var rowsRes = await sb.from('classes').select('id,description').like('id', 'island-%');
+        if (rowsRes && rowsRes.error) return { ok: false, error: rowsRes.error };
+        rows = (rowsRes && Array.isArray(rowsRes.data)) ? rowsRes.data : [];
       }
-      var syncDoc = parseJsonSafe(syncRes && syncRes.data && syncRes.data.description, null) || {
-        codes: {},
-        star: {},
-        cap: 30,
-        starCap: 45,
-        applied: {},
-        lookApplied: {}
-      };
+      if (!syncDoc) {
+        syncDoc = {
+          codes: {},
+          star: {},
+          cap: 30,
+          starCap: 45,
+          applied: {},
+          lookApplied: {}
+        };
+      }
       if (!syncDoc.applied || typeof syncDoc.applied !== 'object') syncDoc.applied = {};
       if (!syncDoc.lookApplied || typeof syncDoc.lookApplied !== 'object') syncDoc.lookApplied = {};
 
-      var rowsRes = await sb.from('classes').select('id,description').like('id', 'island-%');
-      if (rowsRes && rowsRes.error) {
-        return { ok: false, error: rowsRes.error };
-      }
-      var rows = (rowsRes && Array.isArray(rowsRes.data)) ? rowsRes.data : [];
       if (!rows.length) {
         return { ok: true, appliedCount: 0, totalXP: 0, looksCount: 0 };
       }
@@ -241,14 +252,24 @@
          If it changed, nothing is awarded now and the next run starts again from the new row: XP can never be added twice. */
       var nowIso = new Date().toISOString();
       syncDoc.updatedAt = nowIso;
-      var row = { description: JSON.stringify(syncDoc), updated_at: nowIso };
-      var upRes = syncStamp
-        ? await sb.from('classes').update(row).eq('id', 'class-island-sync').eq('updated_at', syncStamp).select('id')
-        : await sb.from('classes').insert(Object.assign({ id: 'class-island-sync', name: 'Island Sync', grade: 'System', teacher: 'System', archived: true }, row)).select('id');
+      var savedOk = false;
+      var saveErr = null;
+      if (docs && typeof docs.compareAndSave === 'function') {
+        var casRes = await docs.compareAndSave('class-island-sync', syncDoc, syncStamp, { name: 'Island Sync' });
+        savedOk = !!(casRes && casRes.saved);
+        saveErr = (casRes && casRes.error) || null;
+      } else {
+        var row = { description: JSON.stringify(syncDoc), updated_at: nowIso };
+        var upRes = syncStamp
+          ? await sb.from('classes').update(row).eq('id', 'class-island-sync').eq('updated_at', syncStamp).select('id')
+          : await sb.from('classes').insert(Object.assign({ id: 'class-island-sync', name: 'Island Sync', grade: 'System', teacher: 'System', archived: true }, row)).select('id');
+        savedOk = !!(upRes && !upRes.error && Array.isArray(upRes.data) && upRes.data.length);
+        saveErr = (upRes && upRes.error) || null;
+      }
 
-      if (!upRes || upRes.error || !Array.isArray(upRes.data) || !upRes.data.length) {
-        console.warn('[Island] class-island-sync changed or could not be saved; awarding nothing and will retry next time.', upRes && upRes.error);
-        return { ok: false, reason: 'changed_meanwhile', error: (upRes && upRes.error) || null };
+      if (!savedOk) {
+        console.warn('[Island] class-island-sync changed or could not be saved; awarding nothing and will retry next time.', saveErr);
+        return { ok: false, reason: 'changed_meanwhile', error: saveErr };
       }
 
       /* Only after class-island-sync save succeeds: award XP once per pupil & apply valid looks */

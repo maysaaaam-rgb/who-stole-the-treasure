@@ -19,30 +19,17 @@
   var ASSET_V = '?v=35';
   function withVer(u) { return !u ? '' : (u.indexOf('?') >= 0 || /^data:/i.test(u) ? u : (u + ASSET_V)); }
   var IS_LOCAL_DEV = (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || ''));
-  var TONES = [
-    { id: 'auto', label: 'Match Face ✨' },
-    { id: 'light', label: 'Light' }, { id: 'medium', label: 'Medium' },
-    { id: 'tan', label: 'Tan' }, { id: 'dark', label: 'Dark' }
-  ];
-  var TONE_PRESET_RGB = {
-    light: [225, 169, 142],
-    medium: [208, 142, 102],
-    tan: [182, 118, 76],
-    dark: [132, 80, 54]
-  };
-  var STANCES = [
-    { id: 'stand', label: '🧍 Stand' },
-    { id: 'wave',  label: '👋 Wave' },
-    { id: 'cheer', label: '🎉 Cheer' }
-  ];
-  var TEES = ['#ffffff', '#ef4444', '#f59e0b', '#facc15', '#22c55e', '#14b8a6', '#3b82f6', '#8b5cf6', '#ec4899', '#1f2937'];
+  var CAT = root.PupilAvatarsCatalog || {};
+  var TONES = CAT.TONES;
+  var TONE_PRESET_RGB = CAT.TONE_PRESET_RGB;
+  var STANCES = CAT.STANCES;
+  var TEES = CAT.TEES;
 
   // Frame: body art is 512x768, rendered at 8–10yo kid proportions (compact vertical stature + balanced head-to-body ratio).
   var BODY_W = 512, BODY_H = 768, BODY_DRAW_H = 716;
   var BODY_VSCALE = BODY_DRAW_H / BODY_H;
   var HEAD = 332;          // balanced Pixar kid head size with gentle normalization
-  // Per-pupil head size fix for face pictures that were drawn bigger in their frame (teacher request, 25 Nov 2026).
-  var HEAD_SIZE_FIX = { 'student-3a-207': 0.88, 'student-4a-314': 0.88 };
+  var HEAD_SIZE_FIX = CAT.HEAD_SIZE_FIX;
   function headFix(id) { return HEAD_SIZE_FIX[String(id || '')] || 1; }
   var CHIN = 0.78;         // nominal chin anchor (refined per head in analyzeHead)
   var NECK_Y = 93;         // chin landing point in 512x768 body space (short, natural kid neck)
@@ -51,240 +38,46 @@
   var PAD_BOTTOM = 34;     // room below sneakers for the Sunny Adventure-Park 3D toy pedestal disc
   var OUT_SCALE = 0.75;    // final picture is 384 wide
 
-  // Complete catalog of all cutout wearable layers grouped by slot
-  var CATALOG = [
-    { key: 'clothing', label: '👕 Tops & Outfits', items: [
-      'clothing-hoodie', 'clothing-school-jacket', 'clothing-winter', 'clothing-robe',
-      'clothing-space', 'clothing-hero', 'clothing-knight-armor', 'cs-sport-shirt',
-      'clothing-scarf', 'clothing-vest', 'clothing-travel-coat', 'cs-pyjamas',
-      'cs-ninja-gi', 'clothing-adv-jacket', 'clothing-scholar', 'clothing-royal-robe',
-      'clothing-royal', 'clothing-magic-robe', 'clothing-dragon-armor', 'cs-hanbok',
-      'cs-space-suit', 'cs-trench', 'cs-apron', 'cs-hero-suit',
-      'cs-wiz-robe', 'cs-knight-armor', 'cs-scarf', 'cs-mummy-wrap', 'cs-skeleton-hoodie',
-      'cs-my-lantern-robe', 'cs-my-pharaoh-robe', 'cs-leg-wonder-tunic'
-    ]},
-    { key: 'legs', label: '👖 Bottoms & Skirts', items: [
-      'av-legs-skirt', 'av-legs-jeans', 'av-legs-shorts', 'av-legs-denim-shorts', 'av-legs-tutu',
-      'av-legs-joggers', 'av-legs-cargo', 'av-legs-black', 'av-legs-rainbow',
-      'av-legs-explorer', 'av-legs-starlight'
-    ]},
-    { key: 'shoes', label: '👟 Shoes & Boots', items: [
-      'av-shoes-red', 'av-shoes-boots', 'av-shoes-wellies', 'av-shoes-football',
-      'av-shoes-sparkle', 'av-shoes-gold', 'av-shoes-light', 'av-shoes-slippers',
-      'av-shoes-explorer', 'av-shoes-starlight', 'av-shoes-royal'
-    ]},
-    { key: 'hat', label: '🎩 Hats & Helmets', items: [
-      'hat-crown', 'hat-wizard', 'cs-chef-hat', 'cs-pirate-hat', 'cs-beanie',
-      'hat-flower', 'hat-star-clip', 'hat-bow', 'hat-scholar', 'cs-ninja-band',
-      'cs-gat', 'cs-night-cap', 'cs-detective-cap', 'hat-explorer', 'hat-headband',
-      'cs-space-helmet', 'cs-ranger-hat', 'cs-headband', 'cs-wiz-hat', 'cs-knight-helm',
-      'cs-robot-antenna', 'cs-rock-bandana', 'cs-big-crown', 'cs-witch-hat', 'cs-vamp-hair',
-      'cs-pumpkin-cap', 'cs-my-rainbow-crown',
-      'cs-my-lantern-crown', 'cs-my-pharaoh-crown', 'cs-leg-heart-crown'
-    ]},
-    { key: 'wig', label: '💇 Fun Wigs', items: [
-      'av-wig-rainbow', 'av-wig-blue-spikes', 'av-wig-pink-bob'
-    ]},
-    { key: 'glasses', label: '🕶️ Glasses & Masks', items: [
-      'glasses-round', 'glasses-goggles', 'cs-ninja-mask', 'cs-binoculars',
-      'cs-hero-mask', 'cs-pirate-patch', 'cs-robot-visor', 'cs-diver-mask', 'cs-rock-shades'
-    ]},
-    { key: 'backpack', label: '🎒 Backpacks & Wings', items: [
-      'bp-adv-bag', 'bp-explorer', 'bp-mini-wings', 'bp-book', 'clothing-cape',
-      'cs-jetpack', 'cs-leaf-cape', 'cs-hero-cape', 'cs-robot-pack', 'cs-scuba-tank',
-      'cs-fairy-wings', 'cs-witch-cape', 'cs-vamp-cape', 'cs-my-phoenix-wings', 'cs-my-galaxy-cape',
-      'cs-my-firefly-wings', 'cs-my-scarab-wings'
-    ]},
-    { key: 'neck', label: '🏅 Necklaces & Medals', items: [
-      'neck-star', 'neck-badge', 'neck-medal', 'neck-pendant', 'cs-medal',
-      'neck-explorer', 'neck-pharaoh-collar'
-    ]},
-    { key: 'aura', label: '✨ Auras', items: [
-      'aura-sparkle', 'aura-star', 'aura-blossom', 'aura-flame', 'aura-ice', 'cs-aura-hearts', 'cs-bubbles', 'cs-snowflakes',
-      'cs-pumpkin-aura', 'cs-ghost-aura', 'aura-rainbow', 'aura-lightning', 'cs-aura-fire', 'cs-lantern',
-      'aura-cosmic', 'aura-dragon', 'aura-royal', 'cs-my-aurora',
-      'cs-my-lantern-aura'
-    ]},
-    { key: 'accessory', label: '🪄 Held & Buddies', items: [
-      'cs-teddy', 'acc-compass', 'acc-wand', 'acc-book', 'cs-magnifier',
-      'acc-confetti', 'acc-companion', 'accessory-crown', 'acc-trophy', 'acc-microphone',
-      'acc-floating-stars', 'cs-ladle', 'cs-parrot', 'cs-wiz-staff', 'cs-knight-shield',
-      'cs-guitar', 'cs-witch-broom', 'cs-vamp-bat', 'cs-spider-friend', 'cs-my-comet',
-      'cs-my-lantern-staff', 'cs-my-scarab-staff', 'cs-leg-pocket-watch'
-    ]}
-  ];
-
-  // Original Milestone 2 Storybook Sets (Lantern Island, Grade 3 Ancient Egypt, Grade 4 Wonderland, High-Tier Gear)
-  var AVATAR_SETS = [
-    { id: 'lantern-guardian', name: 'Lantern Guardian', theme: 'Lantern Island', tier: 'mythic', reqLevel: 9, title: 'Lantern Guardian', badge: 'Mythic Set', accent: '#1F8A8A', items: ['cs-my-lantern-robe', 'cs-my-lantern-crown', 'cs-my-firefly-wings', 'cs-my-lantern-staff', 'cs-my-lantern-aura', 'pet-lantern-fox'] },
-    { id: 'sun-pharaoh', name: 'Sun Pharaoh', theme: 'Grade 3 Ancient Egypt', tier: 'mythic', reqLevel: 9, title: 'Sun Pharaoh', badge: 'Mythic Set', accent: '#D97706', items: ['cs-my-pharaoh-robe', 'cs-my-pharaoh-crown', 'cs-my-scarab-wings', 'cs-my-scarab-staff'] },
-    { id: 'wonderland-royal', name: 'Wonderland Royal', theme: 'Grade 4 Wonderland', tier: 'legendary', reqLevel: 7, title: 'Wonderland Champion', badge: 'Legend Set', accent: '#E11D48', items: ['cs-leg-wonder-tunic', 'cs-leg-heart-crown', 'cs-leg-pocket-watch', 'av-shoes-royal'] },
-    { id: 'sky-explorer', name: 'Sky Explorer', theme: 'High-Tier Gear', tier: 'rare', reqLevel: 3, title: 'Sky Explorer', badge: 'Explorer & Adventurer', accent: '#0F766E', items: ['av-legs-explorer', 'av-shoes-explorer', 'neck-explorer', 'av-legs-starlight', 'av-shoes-starlight', 'neck-pharaoh-collar'] }
-  ];
-  var NEW_ITEM_IDS = {};
-  var SET_BY_ITEM = {};
-  AVATAR_SETS.forEach(function (set) {
-    (set.items || []).forEach(function (itemId) {
-      NEW_ITEM_IDS[itemId] = true;
-      SET_BY_ITEM[itemId] = set;
-    });
-  });
-
-  // Explicit rarities checked FIRST in rarityOf(id) before prefix/slot fallbacks
-  var EXPLICIT_RARITY = {
-    'cs-my-lantern-robe': 'mythic', 'cs-my-lantern-crown': 'mythic', 'cs-my-firefly-wings': 'mythic',
-    'cs-my-lantern-staff': 'mythic', 'cs-my-lantern-aura': 'mythic', 'pet-lantern-fox': 'mythic',
-    'cs-my-pharaoh-robe': 'mythic', 'cs-my-pharaoh-crown': 'mythic', 'cs-my-scarab-wings': 'mythic',
-    'cs-my-scarab-staff': 'mythic',
-    'cs-leg-wonder-tunic': 'legendary', 'cs-leg-heart-crown': 'legendary',
-    'cs-leg-pocket-watch': 'legendary', 'av-shoes-royal': 'legendary',
-    'av-legs-starlight': 'epic', 'av-shoes-starlight': 'epic', 'neck-pharaoh-collar': 'epic',
-    'av-legs-explorer': 'rare', 'av-shoes-explorer': 'rare', 'neck-explorer': 'rare'
-  };
-
-  // Smart hair-tucking sets so wigs, helmets, and fitted hats never clash with big hair
-  var WIG_LIKE = {
-    'av-wig-rainbow': 1, 'av-wig-blue-spikes': 1, 'av-wig-pink-bob': 1, 'cs-vamp-hair': 1
-  };
-  var FITTED_HATS = {
-    'cs-beanie': 1, 'cs-pumpkin-cap': 1, 'cs-night-cap': 1, 'cs-detective-cap': 1,
-    'cs-chef-hat': 1, 'hat-scholar': 1, 'cs-pirate-hat': 1,
-    'cs-wiz-hat': 1, 'cs-witch-hat': 1, 'hat-explorer': 1, 'cs-ranger-hat': 1
-  };
-  // Head wearables anchored dynamically to each pupil's detected eye line, forehead, or hair crown top
-  var EYE_ALIGNED_WEAR = {
-    'glasses-round': 1, 'glasses-goggles': 1, 'cs-binoculars': 1,
-    'cs-hero-mask': 1, 'cs-pirate-patch': 1, 'cs-robot-visor': 1,
-    'cs-diver-mask': 1, 'cs-rock-shades': 1
-  };
-  var CROWN_PERCHED_HATS = {
-    'hat-crown': 1, 'cs-big-crown': 1, 'cs-my-rainbow-crown': 1,
-    'cs-my-lantern-crown': 1, 'cs-leg-heart-crown': 1,
-    'hat-bow': 1, 'hat-flower': 1, 'hat-star-clip': 1,
-    'cs-robot-antenna': 1, 'hat-wizard': 1
-  };
-  var FOREHEAD_BANDS = {
-    'hat-headband': 1, 'cs-headband': 1, 'cs-ninja-band': 1, 'cs-rock-bandana': 1
-  };
-  var VNECK_TOPS = {
-    'cs-hanbok': 1, 'cs-ninja-gi': 1, 'cs-wiz-robe': 1, 'cs-pyjamas': 1,
-    'cs-trench': 1, 'clothing-adv-jacket': 1, 'clothing-travel-coat': 1, 'clothing-vest': 1
-  };
-  var CHEST_SHADOW_ITEMS = {
-    'neck-star': 1, 'neck-badge': 1, 'neck-medal': 1, 'neck-pendant': 1, 'cs-medal': 1, 'accessory-crown': 1,
-    'neck-explorer': 1, 'neck-pharaoh-collar': 1
-  };
-  var FULL_BODY_SUITS = {
-    'clothing-space': 1, 'clothing-hero': 1, 'clothing-knight-armor': 1, 'cs-pyjamas': 1,
-    'cs-ninja-gi': 1, 'clothing-robe': 1, 'clothing-royal': 1, 'clothing-magic-robe': 1,
-    'clothing-dragon-armor': 1, 'cs-hanbok': 1, 'cs-space-suit': 1, 'cs-hero-suit': 1,
-    'cs-wiz-robe': 1, 'cs-knight-armor': 1, 'cs-mummy-wrap': 1, 'cs-skeleton-hoodie': 1,
-    'cs-my-lantern-robe': 1, 'cs-my-pharaoh-robe': 1
-  };
-  var DRAPED_ROBES = {
-    'clothing-royal-robe': 1, 'clothing-robe': 1, 'clothing-magic-robe': 1, 'cs-wiz-robe': 1, 'clothing-hero': 1,
-    'clothing-winter': 1, 'clothing-space': 1, 'clothing-scholar': 1, 'cs-hanbok': 1,
-    'cs-my-lantern-robe': 1, 'cs-my-pharaoh-robe': 1
-  };
-  var TORSO_ONLY_TOPS = {
-    'clothing-scarf': 1, 'clothing-vest': 1, 'cs-scarf': 1, 'clothing-royal-robe': 1
-  };
-  // Tops that intentionally leave the pupil's T-shirt visible underneath (vests, scarves, aprons, open jackets)
-  var OPEN_FRONT_TOPS = {
-    'clothing-scarf': 1, 'cs-scarf': 1, 'clothing-vest': 1,
-    'clothing-school-jacket': 1, 'clothing-travel-coat': 1, 'clothing-scholar': 1, 'cs-apron': 1
-  };
-  var GLOVED_SUITS = {
-    'clothing-space': 1, 'clothing-hero': 1,
-    'cs-hero-suit': 1, 'cs-knight-armor': 1, 'cs-mummy-wrap': 1
-  };
-  var SHORT_SLEEVES = {
-    'cs-apron': 1, 'clothing-dragon-armor': 1
-  };
-  var THREE_QUARTER_SLEEVES = {
-    'clothing-travel-coat': 1, 'clothing-adv-jacket': 1, 'cs-trench': 1, 'cs-hanbok': 1
-  };
-  var POSED_FULL_HANDS = {
-    'cs-mummy-wrap': 1, 'clothing-dragon-armor': 1
-  };
-  var WAVE_LEFT_BAKED_HAND = {
-    'clothing-robe': 1, 'clothing-space': 1,
-    'clothing-knight-armor': 1, 'cs-hero-suit': 1,
-    'cs-mummy-wrap': 1
-  };
-  var WAVE_LEFT_STAND_BARE = {
-    'cs-wiz-robe': 1, 'clothing-travel-coat': 1, 'clothing-adv-jacket': 1, 'cs-trench': 1, 'clothing-winter': 1
-  };
-  // Outfits whose arm fabric is tan/cream/warm-toned and has no baked skin on sleeves (skip arm skin-grading)
-  var NO_ARM_SKIN_GRADE = {
-    'cs-trench': 1, 'clothing-travel-coat': 1, 'clothing-adv-jacket': 1, 'clothing-winter': 1,
-    'cs-hanbok': 1, 'clothing-vest': 1, 'clothing-scholar': 1, 'cs-apron': 1,
-    'cs-knight-armor': 1, 'clothing-knight-armor': 1, 'clothing-royal': 1, 'clothing-royal-robe': 1,
-    'cs-my-lantern-robe': 1, 'cs-my-pharaoh-robe': 1, 'cs-leg-wonder-tunic': 1
-  };
-  var RIGHT_HAND_PROPS = {
-    'cs-teddy': 1, 'acc-compass': 1, 'acc-wand': 1, 'acc-book': 1, 'cs-magnifier': 1,
-    'acc-trophy': 1, 'acc-microphone': 1, 'cs-ladle': 1, 'cs-wiz-staff': 1, 'cs-knight-shield': 1, 'cs-witch-broom': 1,
-    'cs-my-lantern-staff': 1, 'cs-my-scarab-staff': 1, 'cs-leg-pocket-watch': 1
-  };
-  var STAFF_PROPS = { 'cs-wiz-staff': 1, 'cs-witch-broom': 1, 'cs-my-lantern-staff': 1, 'cs-my-scarab-staff': 1 };
-  var ARM_CUTOUT_ARMORS = { 'cs-knight-armor': 1, 'clothing-knight-armor': 1, 'clothing-dragon-armor': 1 };
-  var UPRIGHT_PROPS = { 'acc-trophy': 1, 'acc-book': 1, 'cs-teddy': 1, 'cs-knight-shield': 1 };
-  var FREE_STARTER_ITEMS = {
-    'clothing-hoodie': 1, 'clothing-school-jacket': 1, 'cs-sport-shirt': 1, 'clothing-scarf': 1,
-    'av-legs-jeans': 1, 'av-legs-shorts': 1, 'av-legs-denim-shorts': 1, 'av-legs-skirt': 1, 'av-legs-joggers': 1,
-    'av-shoes-red': 1, 'av-shoes-boots': 1, 'hat-star-clip': 1, 'hat-bow': 1, 'hat-headband': 1,
-    'glasses-round': 1, 'bp-adv-bag': 1
-  };
-
-  var SLOT_BY_ITEM = {};
-  var POSED_TOPS = {};
-  CATALOG.forEach(function (cat) {
-    cat.items.forEach(function (id) {
-      SLOT_BY_ITEM[id] = cat.key;
-      if (cat.key === 'clothing') POSED_TOPS[id] = 1;
-    });
-  });
-  var HAND_HELD_PROPS = {
-    'cs-teddy': 1, 'acc-compass': 1, 'acc-wand': 1, 'acc-book': 1, 'cs-magnifier': 1,
-    'acc-trophy': 1, 'acc-microphone': 1, 'cs-ladle': 1, 'cs-wiz-staff': 1, 'cs-knight-shield': 1,
-    'cs-witch-broom': 1, 'cs-guitar': 1,
-    'cs-my-lantern-staff': 1, 'cs-my-scarab-staff': 1, 'cs-leg-pocket-watch': 1
-  };
-  var SHOULDER_COMPANIONS = {
-    'acc-companion': 1, 'cs-parrot': 1, 'cs-vamp-bat': 1, 'cs-spider-friend': 1, 'cs-my-comet': 1, 'acc-floating-stars': 1
-  };
-  var CAPE_CLASP_ITEMS = {
-    'clothing-cape': 1, 'cs-vamp-cape': 1, 'cs-hero-cape': 1, 'cs-witch-cape': 1, 'cs-leaf-cape': 1, 'cs-my-galaxy-cape': 1
-  };
-  var STAND_CUTOUT_BACK_ITEMS = {
-    'cs-fairy-wings': 1, 'cs-my-phoenix-wings': 1, 'clothing-cape': 1,
-    'cs-vamp-cape': 1, 'cs-hero-cape': 1, 'cs-witch-cape': 1, 'cs-leaf-cape': 1, 'cs-my-galaxy-cape': 1,
-    'cs-my-firefly-wings': 1, 'cs-my-scarab-wings': 1
-  };
-  // Monster Studio -> Avatar Wear 1:1 equivalents so pupils' monster wings show up on their avatars
-  var MONSTER_TO_AVATAR_EQUIV = {
-    'wings-starter':   'bp-mini-wings',
-    'wings-fairy':     'cs-fairy-wings',
-    'wings-bat':       'cs-vamp-cape',
-    'wings-dragon':    'cs-my-phoenix-wings',
-    'wings-celestial': 'cs-my-phoenix-wings'
-  };
-  var AVATAR_TO_MONSTER_EQUIV = {
-    'bp-mini-wings':       ['wings-starter'],
-    'cs-fairy-wings':      ['wings-fairy'],
-    'cs-vamp-cape':        ['wings-bat'],
-    'cs-my-phoenix-wings': ['wings-dragon', 'wings-celestial']
-  };
-
-  // Aura pictures (some monster auras had no clean picture: they use the closest glow)
-  var AURA_ART = {
-    'cs-snowflakes': 'aura-ice', 'cs-aura-fire': 'aura-flame', 'cs-my-aurora': 'aura-cosmic', 'cs-lantern': 'aura-star',
-    'cs-pumpkin-aura': 'aura-flame', 'cs-ghost-aura': 'aura-sparkle'
-  };
+  // Static wearable catalog & fitting tables live in js/pupil-avatars-catalog.js
+  var CATALOG = CAT.CATALOG;
+  var AVATAR_SETS = CAT.AVATAR_SETS;
+  var NEW_ITEM_IDS = CAT.NEW_ITEM_IDS;
+  var SET_BY_ITEM = CAT.SET_BY_ITEM;
+  var EXPLICIT_RARITY = CAT.EXPLICIT_RARITY;
+  var WIG_LIKE = CAT.WIG_LIKE;
+  var FITTED_HATS = CAT.FITTED_HATS;
+  var EYE_ALIGNED_WEAR = CAT.EYE_ALIGNED_WEAR;
+  var CROWN_PERCHED_HATS = CAT.CROWN_PERCHED_HATS;
+  var FOREHEAD_BANDS = CAT.FOREHEAD_BANDS;
+  var VNECK_TOPS = CAT.VNECK_TOPS;
+  var CHEST_SHADOW_ITEMS = CAT.CHEST_SHADOW_ITEMS;
+  var FULL_BODY_SUITS = CAT.FULL_BODY_SUITS;
+  var DRAPED_ROBES = CAT.DRAPED_ROBES;
+  var TORSO_ONLY_TOPS = CAT.TORSO_ONLY_TOPS;
+  var OPEN_FRONT_TOPS = CAT.OPEN_FRONT_TOPS;
+  var GLOVED_SUITS = CAT.GLOVED_SUITS;
+  var SHORT_SLEEVES = CAT.SHORT_SLEEVES;
+  var THREE_QUARTER_SLEEVES = CAT.THREE_QUARTER_SLEEVES;
+  var POSED_FULL_HANDS = CAT.POSED_FULL_HANDS;
+  var WAVE_LEFT_BAKED_HAND = CAT.WAVE_LEFT_BAKED_HAND;
+  var WAVE_LEFT_STAND_BARE = CAT.WAVE_LEFT_STAND_BARE;
+  var NO_ARM_SKIN_GRADE = CAT.NO_ARM_SKIN_GRADE;
+  var RIGHT_HAND_PROPS = CAT.RIGHT_HAND_PROPS;
+  var STAFF_PROPS = CAT.STAFF_PROPS;
+  var ARM_CUTOUT_ARMORS = CAT.ARM_CUTOUT_ARMORS;
+  var UPRIGHT_PROPS = CAT.UPRIGHT_PROPS;
+  var FREE_STARTER_ITEMS = CAT.FREE_STARTER_ITEMS;
+  var SLOT_BY_ITEM = CAT.SLOT_BY_ITEM;
+  var POSED_TOPS = CAT.POSED_TOPS;
+  var HAND_HELD_PROPS = CAT.HAND_HELD_PROPS;
+  var SHOULDER_COMPANIONS = CAT.SHOULDER_COMPANIONS;
+  var CAPE_CLASP_ITEMS = CAT.CAPE_CLASP_ITEMS;
+  var STAND_CUTOUT_BACK_ITEMS = CAT.STAND_CUTOUT_BACK_ITEMS;
+  var MONSTER_TO_AVATAR_EQUIV = CAT.MONSTER_TO_AVATAR_EQUIV;
+  var AVATAR_TO_MONSTER_EQUIV = CAT.AVATAR_TO_MONSTER_EQUIV;
+  var AURA_ART = CAT.AURA_ART;
   function auraUrl(id) { return id ? (BASE + 'aura/' + (AURA_ART[id] || id) + '.webp' + ASSET_V) : ''; }
-  // Buddies that are not in the pet list: the Sky Dragon creature that 16 pupils bought walks next to their avatar
-  var EXTRA_PETS = {};   // the Sky Dragon creature was refunded to the pupils who bought it (12 Nov 2026)
+  var EXTRA_PETS = {};
   function petById(id) {
     if (!id || id === 'none') return null;
     if (EXTRA_PETS[id]) return EXTRA_PETS[id];
@@ -324,99 +117,16 @@
       items: visiblePets.map(function (p) { return p.id; })
     }]);
   }
-
   function allItemCount() {
     return pickerCategories(null).reduce(function (n, c) { return n + (c.items ? c.items.length : 0); }, 0);
   }
-  // Class Mode = the smartboard in front of the pupils: the teacher's approval tab is hidden there.
   function inClassMode() {
     try { return !!(root.ClassMode && root.ClassMode.on && root.ClassMode.on()); } catch (e) { return false; }
   }
-  var ITEM_NAMES = {
-    'clothing-hoodie': 'Zip Hoodie', 'clothing-school-jacket': 'School Jacket', 'clothing-winter': 'Winter Puffer',
-    'clothing-robe': 'Star Robe', 'clothing-space': 'Astronaut Suit', 'clothing-hero': 'Superhero Suit',
-    'clothing-knight-armor': 'Knight Armor', 'cs-sport-shirt': 'Sport Jersey', 'clothing-scarf': 'Cozy Scarf',
-    'clothing-vest': 'Explorer Vest', 'clothing-travel-coat': 'Travel Coat', 'cs-pyjamas': 'Star Pyjamas',
-    'cs-ninja-gi': 'Ninja Suit', 'clothing-adv-jacket': 'Safari Jacket', 'clothing-scholar': 'Scholar Jacket',
-    'clothing-royal-robe': 'Royal Mantle', 'clothing-royal': 'Royal Tunic', 'clothing-magic-robe': 'Mystic Robe',
-    'clothing-dragon-armor': 'Dragon Armor', 'cs-hanbok': 'Royal Hanbok', 'cs-space-suit': 'Galaxy Suit',
-    'cs-trench': 'Detective Trench', 'cs-apron': 'Chef Apron', 'cs-hero-suit': 'Mega Hero Suit',
-    'cs-wiz-robe': 'Wizard Robe', 'cs-knight-armor': 'Silver Armor', 'cs-scarf': 'Striped Scarf',
-    'cs-mummy-wrap': 'Mummy Wrap', 'cs-skeleton-hoodie': 'Skeleton Hoodie',
-    'av-legs-skirt': 'Pleated Skirt', 'av-legs-jeans': 'Classic Jeans', 'av-legs-shorts': 'Sport Shorts',
-    'av-legs-denim-shorts': 'Denim Shorts', 'av-legs-tutu': 'Ballet Tutu', 'av-legs-joggers': 'Cozy Joggers',
-    'av-legs-cargo': 'Cargo Trousers', 'av-legs-black': 'Black Jeans', 'av-legs-rainbow': 'Rainbow Leggings',
-    'av-shoes-red': 'Red Sneakers', 'av-shoes-boots': 'Adventure Boots', 'av-shoes-wellies': 'Rain Wellies',
-    'av-shoes-football': 'Football Boots', 'av-shoes-sparkle': 'Sparkle Shoes', 'av-shoes-gold': 'Golden Sneakers',
-    'av-shoes-light': 'Light-Up Sneakers', 'av-shoes-slippers': 'Bunny Slippers',
-    'hat-crown': 'Gold Crown', 'hat-wizard': 'Star Wizard Hat', 'hat-flower': 'Flower Crown',
-    'hat-star-clip': 'Star Hair Clip', 'hat-bow': 'Ribbon Bow', 'hat-scholar': 'Graduation Cap',
-    'cs-gat': 'Korean Hat', 'hat-explorer': 'Safari Hat', 'hat-headband': 'Sport Headband',
-    'cs-wiz-hat': 'Wizard Hat', 'cs-knight-helm': 'Knight Helmet', 'cs-vamp-hair': 'Vampire Hair',
-    'cs-big-crown': 'Grand Crown', 'cs-my-rainbow-crown': 'Rainbow Crown',
-    'av-wig-rainbow': 'Rainbow Wig', 'av-wig-blue-spikes': 'Blue Spikes Wig', 'av-wig-pink-bob': 'Pink Bob Wig',
-    'glasses-round': 'Round Glasses', 'glasses-goggles': 'Inventor Goggles',
-    'bp-adv-bag': 'Adventure Bag', 'bp-explorer': 'Explorer Pack', 'bp-mini-wings': 'Mini Wings',
-    'bp-book': 'Book Pack', 'clothing-cape': 'Royal Cape', 'cs-vamp-cape': 'Vampire Cape',
-    'cs-my-phoenix-wings': 'Phoenix Wings', 'cs-my-galaxy-cape': 'Galaxy Cape',
-    'neck-star': 'Star Necklace', 'neck-badge': 'Hero Badge', 'neck-medal': 'Gold Medal',
-    'neck-pendant': 'Gem Pendant', 'cs-medal': 'Champion Medal',
-    'cs-teddy': 'Teddy Bear', 'acc-compass': 'Golden Compass', 'acc-wand': 'Star Wand',
-    'acc-book': 'Spell Book', 'cs-magnifier': 'Magnifying Glass', 'acc-confetti': 'Party Confetti',
-    'acc-companion': 'Star Sprite', 'accessory-crown': 'Crown Necklace', 'acc-trophy': 'Gold Trophy',
-    'acc-microphone': 'Pop Microphone', 'acc-floating-stars': 'Floating Stars', 'cs-ladle': 'Chef Ladle',
-    'cs-parrot': 'Pirate Parrot', 'cs-wiz-staff': 'Wizard Staff', 'cs-knight-shield': 'Knight Shield',
-    'cs-vamp-bat': 'Bat Buddy', 'cs-my-comet': 'Comet Orb',
-    'aura-sparkle': 'Sparkle Aura', 'aura-star': 'Starlight Aura', 'aura-blossom': 'Blossom Aura',
-    'aura-flame': 'Flame Aura', 'aura-ice': 'Frost Aura', 'cs-aura-hearts': 'Heart Aura',
-    'cs-bubbles': 'Bubble Aura', 'cs-snowflakes': 'Snowflake Aura', 'cs-pumpkin-aura': 'Pumpkin Glow',
-    'cs-ghost-aura': 'Friendly Ghost Glow', 'aura-rainbow': 'Rainbow Aura', 'aura-lightning': 'Lightning Aura',
-    'cs-aura-fire': 'Blaze Aura', 'cs-lantern': 'Lantern Glow', 'aura-cosmic': 'Cosmic Aura',
-    'aura-dragon': 'Dragon Aura', 'aura-royal': 'Royal Aura', 'cs-my-aurora': 'Aurora Borealis',
-    'cs-my-lantern-robe': 'Lantern Guardian Robe', 'cs-my-pharaoh-robe': 'Sun Pharaoh Robe',
-    'cs-leg-wonder-tunic': 'Wonderland Knight Tunic',
-    'av-legs-explorer': 'Sky Explorer Trousers', 'av-legs-starlight': 'Starlight Trousers',
-    'av-shoes-explorer': 'Sky Explorer Boots', 'av-shoes-starlight': 'Starlight Boots',
-    'av-shoes-royal': 'Wonderland Royal Boots',
-    'cs-my-lantern-crown': 'Lantern Crown', 'cs-my-pharaoh-crown': 'Sun Pharaoh Headdress',
-    'cs-leg-heart-crown': 'Wonderland Heart Crown',
-    'cs-my-firefly-wings': 'Firefly Lantern Wings', 'cs-my-scarab-wings': 'Golden Scarab Wings',
-    'neck-explorer': 'Explorer Compass Amulet', 'neck-pharaoh-collar': 'Sun Pharaoh Medallion',
-    'cs-my-lantern-aura': 'Lantern Sanctuary Aura',
-    'cs-my-lantern-staff': 'Lantern Guardian Staff', 'cs-my-scarab-staff': 'Sun Pharaoh Staff',
-    'cs-leg-pocket-watch': 'Wonderland Pocket Watch'
-  };
-  function prettyName(id) {
-    if (ITEM_NAMES[id]) return ITEM_NAMES[id];
-    var p = petById(id);
-    if (p && p.name) return p.name;
-    return String(id || '')
-      .replace(/^(clothing-|av-legs-|av-shoes-|av-wig-|hat-|glasses-|bp-|neck-|acc-|accessory-|cs-my-|cs-|pet-crew-|pet-hal-|pet-hero-|pet-)/, '')
-      .replace(/-/g, ' ')
-      .replace(/\b\w/g, function (c) { return c.toUpperCase(); });
-  }
-
-  var BUILTIN_HEADS = [
-    'student-3a-206', 'student-3a-209', 'student-3a-211', 'student-3a-219', 'student-3a-224', 'student-3a-229', 'student-3a-354',
-    'student-3b-220', 'student-3b-352', 'student-3b-353',
-    'student-4b-208', 'student-4b-306', 'student-4b-322', 'student-4b-338'
-  ];
-  var BUILTIN_EMOTIONS = {
-    'student-3a-206-laugh': 1, 'student-3a-206-wink': 1,
-    'student-3a-209-laugh': 1, 'student-3a-209-wink': 1,
-    'student-3a-211-laugh': 1, 'student-3a-211-wink': 1,
-    'student-3a-219-laugh': 1, 'student-3a-219-wink': 1,
-    'student-3a-224-laugh': 1, 'student-3a-224-wink': 1,
-    'student-3a-229-laugh': 1, 'student-3a-229-wink': 1,
-    'student-3a-354-laugh': 1, 'student-3a-354-wink': 1,
-    'student-3b-220-laugh': 1, 'student-3b-220-wink': 1,
-    'student-3b-352-laugh': 1, 'student-3b-352-wink': 1,
-    'student-3b-353-laugh': 1, 'student-3b-353-wink': 1,
-    'student-4b-208-laugh': 1, 'student-4b-208-wink': 1,
-    'student-4b-306-laugh': 1, 'student-4b-306-wink': 1,
-    'student-4b-322-laugh': 1, 'student-4b-322-wink': 1,
-    'student-4b-338-laugh': 1, 'student-4b-338-wink': 1
-  };
+  var ITEM_NAMES = CAT.ITEM_NAMES;
+  function prettyName(id) { return CAT.prettyName ? CAT.prettyName(id, petById) : String(id || ''); }
+  var BUILTIN_HEADS = CAT.BUILTIN_HEADS;
+  var BUILTIN_EMOTIONS = CAT.BUILTIN_EMOTIONS;
 
   var data = { approved: {}, pending: {}, removed: {}, settings: { lockMode: 'earned' } };
   var headB64 = {};        // stem -> data:image/webp;base64,... (teacher-locked cloud sync)
@@ -570,7 +280,17 @@
   // split the first time the teacher saves.
   var HEAD_ROW_PREFIX = 'class-pupil-avatar-head-';
   var legacyHeadsInRow = false;
+  function docs() {
+    var d = root.cloudDocuments;
+    if (!d || typeof d.load !== 'function') return null;
+    if (typeof d.isAvailable === 'function' && !d.isAvailable()) return null;
+    return d;
+  }
   function readSyncRow() {
+    var d = docs();
+    if (d) {
+      return d.load(SYNC_ROW_ID).catch(function () { return null; });
+    }
     var sb = client(); if (!sb) return Promise.resolve(null);
     return sb.from('classes').select('description').eq('id', SYNC_ROW_ID).maybeSingle().then(function (r) {
       if (r.error || !r.data || !r.data.description) return null;
@@ -581,28 +301,47 @@
     return { id: id, name: name, grade: 'System', teacher: 'System', archived: true, description: description };
   }
   function writeHeadRows(stems) {
-    var sb = client(); if (!sb) return Promise.resolve();
-    var rows = stems.filter(function (st) { return headB64[st]; }).map(function (st) {
-      return hiddenRow(HEAD_ROW_PREFIX + st, 'Pupil Avatar Face', headB64[st]);
+    var d = docs();
+    var sb = client();
+    if (!d && !sb) return Promise.resolve();
+    var entries = stems.filter(function (st) { return headB64[st]; }).map(function (st) {
+      return { id: HEAD_ROW_PREFIX + st, name: 'Pupil Avatar Face', raw: headB64[st] };
     });
     var chain = Promise.resolve();
-    for (var i = 0; i < rows.length; i += 8) {
+    for (var i = 0; i < entries.length; i += 8) {
       (function (part) {
         chain = chain.then(function () {
-          return sb.from('classes').upsert(part, { onConflict: 'id' }).then(function (r) {
+          if (d && typeof d.saveRawBatch === 'function') {
+            return d.saveRawBatch(part).then(function (r) {
+              if (!r || !r.saved) throw new Error((r && r.error) || 'face save failed');
+            });
+          }
+          var rows = part.map(function (e) { return hiddenRow(e.id, e.name, e.raw); });
+          return sb.from('classes').upsert(rows, { onConflict: 'id' }).then(function (r) {
             if (r.error) throw new Error(r.error.message || 'face save failed');
           });
         });
-      })(rows.slice(i, i + 8));
+      })(entries.slice(i, i + 8));
     }
     return chain;
   }
   function readHeadRows(stems) {
-    var sb = client(); if (!sb || !stems.length) return Promise.resolve();
+    var d = docs();
+    var sb = client();
+    if ((!d && !sb) || !stems.length) return Promise.resolve();
     var parts = [];
     for (var i = 0; i < stems.length; i += 30) parts.push(stems.slice(i, i + 30));
     return Promise.all(parts.map(function (part) {
-      return sb.from('classes').select('id,description').in('id', part.map(function (st) { return HEAD_ROW_PREFIX + st; })).then(function (r) {
+      var ids = part.map(function (st) { return HEAD_ROW_PREFIX + st; });
+      if (d && typeof d.loadRawBatch === 'function') {
+        return d.loadRawBatch(ids).then(function (map) {
+          Object.keys(map || {}).forEach(function (rowId) {
+            var val = map[rowId];
+            if (val && String(val).indexOf('data:image') === 0) headB64[rowId.slice(HEAD_ROW_PREFIX.length)] = val;
+          });
+        }).catch(function () { /* faces fall back to the built-in pictures */ });
+      }
+      return sb.from('classes').select('id,description').in('id', ids).then(function (r) {
         (r.data || []).forEach(function (row) {
           if (row && row.description && String(row.description).indexOf('data:image') === 0) headB64[row.id.slice(HEAD_ROW_PREFIX.length)] = row.description;
         });
@@ -637,14 +376,20 @@
     if (!studentId) return Promise.resolve(null);
     var id = String(studentId).toLowerCase();
     if (head3dMem[id]) return head3dMem[id];
+    var d = docs();
     var sb = client();
-    if (!sb) {
+    if (!d && !sb) {
       head3dMem[id] = fetchLocal3dHead(id);
       return head3dMem[id];
     }
-    head3dMem[id] = sb.from('classes').select('description').eq('id', HEAD3D_ROW_PREFIX + id).maybeSingle().then(function (r) {
-      if (!r.error && r.data && r.data.description) {
-        var buf = decodeDataUrlToArrayBuffer(r.data.description);
+    var readPromise = (d && typeof d.loadRaw === 'function')
+      ? d.loadRaw(HEAD3D_ROW_PREFIX + id)
+      : sb.from('classes').select('description').eq('id', HEAD3D_ROW_PREFIX + id).maybeSingle().then(function (r) {
+          return (!r.error && r.data && r.data.description) ? r.data.description : null;
+        });
+    head3dMem[id] = readPromise.then(function (raw) {
+      if (raw) {
+        var buf = decodeDataUrlToArrayBuffer(raw);
         if (buf) return buf;
       }
       return fetchLocal3dHead(id);
@@ -652,9 +397,10 @@
     return head3dMem[id];
   }
   function preloadHeads3d(ids) {
+    var d = docs();
     var sb = client();
     if (!Array.isArray(ids) || !ids.length) return Promise.resolve({});
-    if (!sb) {
+    if (!d && !sb) {
       if (!IS_LOCAL_DEV) return Promise.resolve({});
       return Promise.all(ids.map(function (x) { return getHead3d(x); }));
     }
@@ -671,16 +417,22 @@
       head3dMem[id] = new Promise(function (res) { resolvers[id] = res; });
     });
     return Promise.all(parts.map(function (part) {
-      return sb.from('classes').select('id,description').in('id', part.map(function (id) { return HEAD3D_ROW_PREFIX + id; })).then(function (r) {
+      var rowIds = part.map(function (id) { return HEAD3D_ROW_PREFIX + id; });
+      var fetchMap = (d && typeof d.loadRawBatch === 'function')
+        ? d.loadRawBatch(rowIds)
+        : sb.from('classes').select('id,description').in('id', rowIds).then(function (r) {
+            var m = {};
+            (r.data || []).forEach(function (row) { if (row && row.id && row.description) m[row.id] = row.description; });
+            return m;
+          });
+      return fetchMap.then(function (map) {
         var found = {};
-        (r.data || []).forEach(function (row) {
-          if (row && row.id && row.description) {
-            var sid = row.id.slice(HEAD3D_ROW_PREFIX.length);
-            var buf = decodeDataUrlToArrayBuffer(row.description);
-            if (buf) {
-              found[sid] = buf;
-              if (resolvers[sid]) resolvers[sid](buf);
-            }
+        Object.keys(map || {}).forEach(function (rowId) {
+          var sid = rowId.slice(HEAD3D_ROW_PREFIX.length);
+          var buf = decodeDataUrlToArrayBuffer(map[rowId]);
+          if (buf) {
+            found[sid] = buf;
+            if (resolvers[sid]) resolvers[sid](buf);
           }
         });
         return Promise.all(part.map(function (sid) {
@@ -700,7 +452,9 @@
   }
   function writeSyncRow() {
     saveLocal();
-    var sb = client(); if (!sb) return Promise.resolve();
+    var d = docs();
+    var sb = client();
+    if (!d && !sb) return Promise.resolve();
     // 1. a one-time move of the faces out of the old big row (only after this succeeds is the big row shrunk)
     var move = legacyHeadsInRow ? writeHeadRows(Object.keys(headB64)).then(function () { legacyHeadsInRow = false; }) : Promise.resolve();
     return move.then(function () {
@@ -713,9 +467,13 @@
       data.approved = merged.approved; data.pending = merged.pending; data.removed = merged.removed; data.settings = merged.settings;
       if (IS_LOCAL_DEV) seedBuiltinDefaults();
       saveLocal();
-      return sb.from('classes').upsert(hiddenRow(SYNC_ROW_ID, 'Pupil Avatars (Teacher Private Sync)', JSON.stringify({
-        v: 3, at: nowIso(), approved: cleanApprovedForSave(data.approved), pending: data.pending, removed: data.removed, settings: data.settings
-      })), { onConflict: 'id' }).then(function (r) {
+      var payload = { v: 3, at: nowIso(), approved: cleanApprovedForSave(data.approved), pending: data.pending, removed: data.removed, settings: data.settings };
+      if (d && typeof d.save === 'function') {
+        return d.save(SYNC_ROW_ID, payload, { name: 'Pupil Avatars (Teacher Private Sync)' }).then(function (r) {
+          if (!r || !r.saved) throw new Error((r && r.error) || 'sync save failed');
+        });
+      }
+      return sb.from('classes').upsert(hiddenRow(SYNC_ROW_ID, 'Pupil Avatars (Teacher Private Sync)', JSON.stringify(payload)), { onConflict: 'id' }).then(function (r) {
         if (r.error) throw new Error(r.error.message || 'sync save failed');
       });
     });
@@ -4566,12 +4324,17 @@
               var sid = m[1].toLowerCase();
               return Promise.all([fileToDataUrl(f), f.arrayBuffer()]).then(function (pair) {
                 head3dMem[sid] = Promise.resolve(pair[1]);
-                return hiddenRow(HEAD3D_ROW_PREFIX + sid, 'Pupil 3D Head', pair[0]);
+                return { id: HEAD3D_ROW_PREFIX + sid, name: 'Pupil 3D Head', raw: pair[0] };
               });
-            })).then(function (rows) {
-              return sb.from('classes').upsert(rows, { onConflict: 'id' }).then(function (r) {
-                if (r.error) throw new Error(r.error.message || '3D head save failed');
-                done += rows.length;
+            })).then(function (entries) {
+              var d = docs();
+              var p = (d && typeof d.saveRawBatch === 'function')
+                ? d.saveRawBatch(entries).then(function (r) { if (!r || !r.saved) throw new Error((r && r.error) || '3D head save failed'); })
+                : sb.from('classes').upsert(entries.map(function (e) { return hiddenRow(e.id, e.name, e.raw); }), { onConflict: 'id' }).then(function (r) {
+                    if (r.error) throw new Error(r.error.message || '3D head save failed');
+                  });
+              return p.then(function () {
+                done += entries.length;
                 toast('Uploaded ' + done + ' / ' + valid.length + ' private 3D heads…');
               });
             }).catch(function (err) {
@@ -4643,16 +4406,20 @@
             fetchAsDataUrl(prefix + '_tmp/pupil-heads-3d/glb/' + t.id + '.glb' + ASSET_V, 'model/gltf-binary')
           ]).then(function (pair) { return { t: t, h2d: pair[0], h3d: pair[1] }; });
         })).then(function (items) {
-          var rows = [];
+          var entries = [];
           items.forEach(function (it) {
-            if (it.h2d) { headB64[it.t.id] = it.h2d; rows.push(hiddenRow(HEAD_ROW_PREFIX + it.t.id, 'Pupil Avatar Face', it.h2d)); }
-            if (it.h3d) { rows.push(hiddenRow(HEAD3D_ROW_PREFIX + it.t.id, 'Pupil 3D Head', it.h3d)); }
+            if (it.h2d) { headB64[it.t.id] = it.h2d; entries.push({ id: HEAD_ROW_PREFIX + it.t.id, name: 'Pupil Avatar Face', raw: it.h2d }); }
+            if (it.h3d) { entries.push({ id: HEAD3D_ROW_PREFIX + it.t.id, name: 'Pupil 3D Head', raw: it.h3d }); }
             if (it.h2d) {
               data.approved[it.t.id] = { skin: 'auto', tee: it.t.tee, gender: it.t.gender, wear: {}, head: true, at: nowIso() };
             }
           });
-          if (!rows.length) return;
-          return sb.from('classes').upsert(rows, { onConflict: 'id' }).then(function () { return writeSyncRow(); });
+          if (!entries.length) return;
+          var d = docs();
+          var upP = (d && typeof d.saveRawBatch === 'function')
+            ? d.saveRawBatch(entries)
+            : sb.from('classes').upsert(entries.map(function (e) { return hiddenRow(e.id, e.name, e.raw); }), { onConflict: 'id' });
+          return upP.then(function () { return writeSyncRow(); });
         });
       }).catch(function () {});
     }).catch(function () {});

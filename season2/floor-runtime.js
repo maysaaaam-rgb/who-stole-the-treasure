@@ -519,7 +519,8 @@
           .then(function (ok1) { return loadScriptOnce('../js/pupil-ranks.js?v=20261220m3').then(function (ok2) { return ok1 && ok2; }); })
           .then(function (okPrev) { return loadScriptOnce('../js/monster-pets.js?v=20261216shop3').then(function (ok) { return okPrev && ok; }); })
           .then(function (okPrev) { return loadScriptOnce('../js/monster-outfits.js?v=3').then(function (ok) { return okPrev && ok; }); })
-          .then(function (okPrev) { return loadScriptOnce('../js/pupil-avatars.js?v=20261220_1257').then(function (ok) { return okPrev && ok; }); })
+          .then(function (okPrev) { return loadScriptOnce('../js/pupil-avatars-catalog.js?v=20261220m7').then(function (ok) { return okPrev && ok; }); })
+          .then(function (okPrev) { return loadScriptOnce('../js/pupil-avatars.js?v=20261220m7').then(function (ok) { return okPrev && ok; }); })
           .then(function (allOk) {
             if (!allOk) _avatarCorePromise = null;
             return allOk;

@@ -868,8 +868,22 @@
     }
 
     async _saveResourceToSharedCohort(row) {
-      const client = this._ensureClient();
       const SYNC_ID = 'class-cloud-library-sync';
+      const docs = (typeof window !== 'undefined' && window.cloudDocuments) || null;
+      if (docs && typeof docs.mergeAndSave === 'function') {
+        const res = await docs.mergeAndSave(SYNC_ID, (remote) => {
+          const list = Array.isArray(remote) ? remote.slice() : [];
+          const idx = list.findIndex(r => r.id === row.id);
+          if (idx !== -1) list[idx] = row;
+          else list.unshift(row);
+          return list;
+        }, { name: 'Cloud Library Shared Store' });
+        if (!res || !res.saved) {
+          throw new Error('Fallback cloud cohort save failed: ' + ((res && res.error) || 'paused'));
+        }
+        return { success: true };
+      }
+      const client = this._ensureClient();
       let existingResources = [];
       try {
         const { data } = await client.from('classes').select('description').eq('id', SYNC_ID).maybeSingle();
@@ -940,12 +954,18 @@
     }
 
     async _getResourcesFromSharedCohort(includeArchived = false) {
-      const client = this._ensureClient();
       const SYNC_ID = 'class-cloud-library-sync';
+      const docs = (typeof window !== 'undefined' && window.cloudDocuments) || null;
       try {
-        const { data, error } = await client.from('classes').select('description').eq('id', SYNC_ID).maybeSingle();
-        if (error || !data || !data.description) return [];
-        const items = JSON.parse(data.description);
+        let items = null;
+        if (docs && typeof docs.load === 'function') {
+          items = await docs.load(SYNC_ID);
+        } else {
+          const client = this._ensureClient();
+          const { data, error } = await client.from('classes').select('description').eq('id', SYNC_ID).maybeSingle();
+          if (error || !data || !data.description) return [];
+          items = JSON.parse(data.description);
+        }
         if (!Array.isArray(items)) return [];
         return includeArchived ? items : items.filter(r => !r.archived);
       } catch (e) {
@@ -965,20 +985,28 @@
       // Also update fallback cohort if present
       try {
         const SYNC_ID = 'class-cloud-library-sync';
-        const { data } = await client.from('classes').select('description').eq('id', SYNC_ID).maybeSingle();
-        if (data && data.description) {
-          let items = JSON.parse(data.description);
-          if (Array.isArray(items)) {
-            items = items.filter(r => r.id !== String(id));
-            await client.from('classes').upsert({
-              id: SYNC_ID,
-              name: 'Cloud Library Shared Store',
-              grade: 'System',
-              teacher: 'System',
-              description: JSON.stringify(items),
-              archived: true,
-              updated_at: new Date().toISOString()
-            }, { onConflict: 'id' });
+        const docs = (typeof window !== 'undefined' && window.cloudDocuments) || null;
+        if (docs && typeof docs.mergeAndSave === 'function') {
+          await docs.mergeAndSave(SYNC_ID, (remote) => {
+            if (!Array.isArray(remote)) return false;
+            return remote.filter(r => r.id !== String(id));
+          }, { name: 'Cloud Library Shared Store' });
+        } else {
+          const { data } = await client.from('classes').select('description').eq('id', SYNC_ID).maybeSingle();
+          if (data && data.description) {
+            let items = JSON.parse(data.description);
+            if (Array.isArray(items)) {
+              items = items.filter(r => r.id !== String(id));
+              await client.from('classes').upsert({
+                id: SYNC_ID,
+                name: 'Cloud Library Shared Store',
+                grade: 'System',
+                teacher: 'System',
+                description: JSON.stringify(items),
+                archived: true,
+                updated_at: new Date().toISOString()
+              }, { onConflict: 'id' });
+            }
           }
         }
       } catch (e) {}
@@ -1027,20 +1055,29 @@
       const SYNC_ID = 'class-cloud-library-sync';
 
       // 1. Save atomic batch to shared cloud cohort
-      const syncRow = {
-        id: SYNC_ID,
-        name: 'Cloud Library Shared Store',
-        grade: 'System',
-        teacher: 'System',
-        description: JSON.stringify(allMerged),
-        archived: true,
-        updated_at: timestamp
-      };
+      const docs = (typeof window !== 'undefined' && window.cloudDocuments) || null;
+      if (docs && typeof docs.save === 'function') {
+        const batchRes = await docs.save(SYNC_ID, allMerged, { name: 'Cloud Library Shared Store' });
+        if (!batchRes || !batchRes.saved) {
+          console.error('[AdventureSupabase] Batch cloud sync failed:', batchRes && batchRes.error);
+          return { success: false, error: (batchRes && batchRes.error) || 'paused' };
+        }
+      } else {
+        const syncRow = {
+          id: SYNC_ID,
+          name: 'Cloud Library Shared Store',
+          grade: 'System',
+          teacher: 'System',
+          description: JSON.stringify(allMerged),
+          archived: true,
+          updated_at: timestamp
+        };
 
-      const { error: batchError } = await client.from('classes').upsert(syncRow, { onConflict: 'id' });
-      if (batchError) {
-        console.error('[AdventureSupabase] Batch cloud sync failed:', batchError);
-        return { success: false, error: batchError.message };
+        const { error: batchError } = await client.from('classes').upsert(syncRow, { onConflict: 'id' });
+        if (batchError) {
+          console.error('[AdventureSupabase] Batch cloud sync failed:', batchError);
+          return { success: false, error: batchError.message };
+        }
       }
 
       // 2. Best-effort push to public.resources table if available
