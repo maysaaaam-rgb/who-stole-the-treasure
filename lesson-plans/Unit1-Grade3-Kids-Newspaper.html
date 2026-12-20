@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Invention Gazette · Grade 3 Unit 1 Kids Newspaper Homework</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800;9..144,900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 18px;
+      background: #E8DFC8; color: #1F1812;
+      font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+    }
+    .print-bar {
+      max-width: 210mm; margin: 0 auto 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: #FFFFFF; border: 2px solid #C99A3B; border-radius: 16px; padding: 10px 16px;
+    }
+    .print-btn {
+      background: #1F8A8A; color: #FFFFFF; border: 2px solid #0F5257; border-bottom: 5px solid #083438;
+      border-radius: 12px; padding: 9px 18px; font: 900 0.96rem inherit; cursor: pointer; text-decoration: none;
+    }
+    .sheet {
+      width: 210mm; min-height: 277mm; margin: 0 auto 18px;
+      background: #FFFDF7; border: 3px solid #2B1D12; padding: 9mm 10mm;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.16);
+      display: flex; flex-direction: column; gap: 8px;
+      page-break-after: always; break-after: page;
+    }
+    .sheet:last-of-type { page-break-after: auto; break-after: auto; }
+
+    /* Newspaper Masthead */
+    .masthead { border-top: 4px double #1F1812; border-bottom: 4px double #1F1812; padding: 6px 0 5px; text-align: center; }
+    .mast-top { display: flex; justify-content: space-between; font-size: 9.5pt; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: #6B5335; border-bottom: 1.5px solid #C9B794; padding-bottom: 3px; margin-bottom: 4px; }
+    .mast-title { margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 27pt; line-height: 1; letter-spacing: 0.02em; color: #1F1812; }
+    .mast-sub { font-size: 10pt; font-weight: 900; color: #0F5257; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .reporter-strip {
+      display: grid; grid-template-columns: 1.5fr 0.8fr 0.7fr; gap: 8px;
+      background: #FFF4D4; border: 2px solid #C99A3B; border-radius: 10px; padding: 6px 10px;
+      font-size: 10pt; font-weight: 900;
+    }
+    .blank-line { display: inline-block; border-bottom: 2px dotted #3B2A1A; min-width: 90px; }
+
+    /* Columns & Newspaper Boxes */
+    .news-grid { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 10px; }
+    .box { border: 2px solid #2B1D12; border-radius: 12px; padding: 8px 10px; background: #FFFFFF; }
+    .box.cream { background: #FFF9EA; border-color: #C99A3B; }
+    .box.blue  { background: #F0F9FF; border-color: #0284C7; }
+    .box-tag {
+      display: inline-block; background: #1F1812; color: #FFFFFF;
+      font-size: 8.5pt; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 2px 8px; border-radius: 6px; margin-bottom: 4px;
+    }
+    .box-tag.teal { background: #1F8A8A; }
+    .box-tag.pink { background: #DB2777; }
+    .box-tag.gold { background: #B45309; }
+    h2.hl { margin: 2px 0 5px; font-family: 'Fraunces', Georgia, serif; font-size: 15.5pt; line-height: 1.12; color: #1F1812; }
+    .hero-pic { width: 100%; height: 48mm; object-fit: cover; border-radius: 8px; border: 2px solid #2B1D12; display: block; margin-bottom: 5px; }
+    .scoop { font-size: 10pt; line-height: 1.38; margin: 0 0 6px; font-weight: 700; }
+    .q-list { margin: 0; padding-left: 16px; font-size: 9.6pt; font-weight: 800; line-height: 1.45; }
+    .q-list li { margin-bottom: 3px; }
+
+    /* Paper Game 1: cl- Blend Robot Maze */
+    .maze-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 6px; }
+    .mz {
+      border: 2px solid #94A3B8; border-radius: 8px; padding: 6px 2px; text-align: center;
+      font-size: 9.5pt; font-weight: 900; background: #FFFFFF;
+    }
+    .mz.start { background: #DCFCE7; border-color: #16A34A; color: #166534; }
+    .mz.goal  { background: #FEF3C7; border-color: #D97706; color: #92400E; }
+
+    /* Paper Game 2: Picture Match */
+    .match-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
+    .m-card { text-align: center; border: 2px solid #E4D6BA; border-radius: 10px; padding: 5px; background: #FFFDF8; }
+    .m-card img { width: 100%; height: 26mm; object-fit: cover; border-radius: 7px; display: block; }
+    .m-card b { display: block; margin-top: 3px; font-size: 9.5pt; text-transform: uppercase; }
+    .clue-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 7px; }
+    .c-pill { border: 2px dashed #1F8A8A; border-radius: 10px; padding: 5px 6px; font-size: 8.8pt; font-weight: 800; text-align: center; background: #F0FDFA; }
+
+    /* Page 2: Word Search + Secret Code + Blueprint Drawing Box */
+    .p2-top { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 10px; }
+    .ws-table { width: 100%; border-collapse: collapse; margin-top: 5px; table-layout: fixed; }
+    .ws-table td {
+      border: 1.5px solid #3B2A1A; text-align: center; height: 8.2mm;
+      font-size: 11pt; font-weight: 900; background: #FFFFFF;
+    }
+    .word-bank { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .wb-chip { border: 1.5px solid #2B1D12; border-radius: 999px; padding: 2px 9px; font-size: 9pt; font-weight: 900; background: #FFF4D4; }
+
+    .cipher-key { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 5px 0 8px; }
+    .ck { border: 1.5px solid #C99A3B; border-radius: 7px; text-align: center; padding: 3px; font-size: 9.5pt; font-weight: 900; background: #FFFFFF; }
+    .code-line { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin: 7px 0; }
+    .code-slot { display: inline-flex; flex-direction: column; align-items: center; width: 28px; }
+    .code-slot span { font-size: 13pt; line-height: 1; }
+    .code-slot b { display: block; width: 24px; height: 22px; border-bottom: 2.5px solid #1F1812; margin-top: 2px; }
+
+    /* Giant Blueprint Drawing Box */
+    .bp-box {
+      flex: 1; display: flex; flex-direction: column; gap: 6px;
+      border: 3px solid #0284C7; border-radius: 14px; padding: 9px 11px;
+      background-color: #F0F9FF;
+      background-image: linear-gradient(rgba(14,165,233,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(14,165,233,0.14) 1px, transparent 1px);
+      background-size: 8mm 8mm;
+    }
+    .draw-canvas { flex: 1; min-height: 66mm; background: rgba(255,255,255,0.78); border: 2.5px dashed #0284C7; border-radius: 10px; padding: 6px 10px; font-size: 9.5pt; font-weight: 800; color: #0369A1; }
+    .write-lines { display: flex; flex-direction: column; gap: 6px; font-size: 10.5pt; font-weight: 900; }
+    .w-row { display: flex; align-items: baseline; gap: 6px; }
+    .w-row span.line { flex: 1; border-bottom: 2px dotted #1F1812; height: 16px; }
+
+    .home-footer {
+      display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 8px;
+      border-top: 3px double #1F1812; padding-top: 6px; font-size: 9.2pt; font-weight: 800;
+    }
+    .parent-box { border: 2px solid #188B5D; border-radius: 10px; padding: 5px 8px; background: #ECFDF5; text-align: center; }
+
+    @media print {
+      body { background: #FFFFFF; padding: 0; }
+      .print-bar { display: none !important; }
+      .sheet { width: auto; min-height: auto; margin: 0; border: 2px solid #2B1D12; box-shadow: none; padding: 5mm 6mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <div><strong>Grade 3 · Unit 1 Kids Newspaper Homework</strong> — 2-Page A4 Printable Edition</div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="print-btn" onclick="window.print()">Print / Save A4 PDF</button>
+      <a class="print-btn" style="background:#FFF4D4;color:#2B1D12;border-color:#C99A3B" href="../index.html#today">Back to Today</a>
+    </div>
+  </div>
+
+  <!-- PAGE 1: FRONT PAGE SCOOP + ROBOT MAZE + PICTURE MATCH -->
+  <section class="sheet">
+    <header class="masthead">
+      <div class="mast-top">
+        <span>Vol. 1 · Unit 1 Special</span>
+        <span>English Adventure Academy</span>
+        <span>Price: 1 Big Smile!</span>
+      </div>
+      <h1 class="mast-title">THE INVENTION GAZETTE</h1>
+      <div class="mast-sub">Grade 3 Edition · What Does It Do? · Clara's Robot Workshop</div>
+    </header>
+
+    <div class="reporter-strip">
+      <div>Junior Reporter: <span class="blank-line" style="min-width:140px"></span></div>
+      <div>Class: ☐ 3A &nbsp; ☐ 3B</div>
+      <div>Date: <span class="blank-line" style="min-width:60px"></span></div>
+    </div>
+
+    <div class="news-grid">
+      <article class="box">
+        <span class="box-tag pink">Breaking News Scoop!</span>
+        <h2 class="hl">CLARA'S CLEANING ROBOT GOES WILD IN BEDROOM!</h2>
+        <img class="hero-pic" src="../games/unit1-studio/art/u1_g3_glitch.webp" alt="Clara's robot spinning in her messy room">
+        <p class="scoop">
+          Yesterday afternoon, young inventor <strong>Clara</strong> looked at her messy bedroom. Socks and books were everywhere!
+          <strong>First</strong>, she drew a clever <strong>plan</strong>. <strong>Next</strong>, she added rolling <strong>wheels</strong> and a soft <strong>broom</strong>.
+          Uh-oh — her first test threw a pillow in the air! Clara smiled, fixed the mistake, and <strong>improved</strong> her machine until the whole room sparkled clean!
+        </p>
+        <ol class="q-list">
+          <li>What did Clara draw <strong>FIRST</strong>? &nbsp; ☐ A mud bucket &nbsp; ☐ A blueprint plan</li>
+          <li>What did her robot throw by accident? &nbsp; ☐ A pillow &nbsp; ☐ A mirror</li>
+          <li>Circle TRUE or FALSE: Good inventors give up after 1 mistake. &nbsp; <strong>TRUE / FALSE</strong></li>
+        </ol>
+      </article>
+
+      <aside class="box cream">
+        <span class="box-tag teal">Paper Game 1 · cl- Maze</span>
+        <h2 class="hl" style="font-size:13pt">HELP THE ROBOT FIND THE GOLDEN GEAR!</h2>
+        <p style="margin:0 0 4px;font-size:9.2pt;font-weight:800">Color ONLY the <strong>cl-</strong> words (like <em>clean</em>) to make a connected path from START to FINISH!</p>
+        <div class="maze-grid">
+          <div class="mz start">START<br>clean</div>
+          <div class="mz">clever</div>
+          <div class="mz">mud</div>
+          <div class="mz">sock</div>
+          <div class="mz">frog</div>
+
+          <div class="mz">box</div>
+          <div class="mz">clock</div>
+          <div class="mz">clap</div>
+          <div class="mz">hat</div>
+          <div class="mz">pen</div>
+
+          <div class="mz">cat</div>
+          <div class="mz">sun</div>
+          <div class="mz">class</div>
+          <div class="mz">cloud</div>
+          <div class="mz">dog</div>
+
+          <div class="mz">cup</div>
+          <div class="mz">bed</div>
+          <div class="mz">bag</div>
+          <div class="mz">climb</div>
+          <div class="mz goal">FINISH!<br>GEAR ★</div>
+        </div>
+        <div style="margin-top:8px;padding:6px 8px;border:1.5px dashed #B45309;border-radius:8px;background:#FFFFFF;font-size:9pt;font-weight:800">
+          <strong>Bonus Voice Mission:</strong> Say all 7 <strong>cl-</strong> words on your path out loud! Clap once on every word!
+        </div>
+      </aside>
+    </div>
+
+    <div class="box">
+      <span class="box-tag gold">Paper Game 2 · Crazy Wire Match!</span>
+      <div style="font-size:9.8pt;font-weight:800;margin-bottom:2px">Draw colorful lines from each <strong>Pixar Robot Part</strong> down to the job it does!</div>
+      <div class="match-row">
+        <div class="m-card"><img src="../games/unit1-studio/art/part_plan.webp" alt="Plan"><b>1. PLAN</b></div>
+        <div class="m-card"><img src="../games/unit1-studio/art/part_wheels.webp" alt="Wheels"><b>2. WHEELS</b></div>
+        <div class="m-card"><img src="../games/unit1-studio/art/part_broom.webp" alt="Broom"><b>3. BROOM</b></div>
+        <div class="m-card"><img src="../games/unit1-studio/art/part_mirror.webp" alt="Mirror"><b>4. MIRROR</b></div>
+      </div>
+      <div class="clue-row">
+        <div class="c-pill">A. Sweeps dust &amp; socks to make the floor tidy!</div>
+        <div class="c-pill">B. Shiny glass that reflects light &amp; sees behind!</div>
+        <div class="c-pill">C. Drawings &amp; steps BEFORE you build!</div>
+        <div class="c-pill">D. Round rolling parts that move heavy loads!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 2: WORD SEARCH + SECRET CODE + MY INVENTION BLUEPRINT -->
+  <section class="sheet">
+    <header class="masthead" style="padding:4px 0">
+      <div class="mast-top" style="border:0;margin:0;padding:0">
+        <span>Page 2 · Puzzle &amp; Inventor Lab</span>
+        <span>THE INVENTION GAZETTE · GRADE 3</span>
+        <span>Unit 1 Homework</span>
+      </div>
+    </header>
+
+    <div class="p2-top">
+      <div class="box">
+        <span class="box-tag teal">Paper Game 3 · Word Search</span>
+        <div style="font-size:9.2pt;font-weight:800">Find &amp; circle all <strong>6 hidden words</strong> (across → or down ↓):</div>
+        <table class="ws-table" aria-label="Unit 1 Word Search">
+          <tr><td>I</td><td>N</td><td>V</td><td>E</td><td>N</td><td>T</td><td>B</td><td>K</td></tr>
+          <tr><td>P</td><td>L</td><td>A</td><td>N</td><td>Q</td><td>I</td><td>R</td><td>M</td></tr>
+          <tr><td>W</td><td>H</td><td>E</td><td>E</td><td>L</td><td>S</td><td>O</td><td>I</td></tr>
+          <tr><td>Z</td><td>C</td><td>R</td><td>T</td><td>A</td><td>D</td><td>O</td><td>R</td></tr>
+          <tr><td>T</td><td>I</td><td>D</td><td>Y</td><td>P</td><td>U</td><td>M</td><td>R</td></tr>
+          <tr><td>X</td><td>M</td><td>I</td><td>R</td><td>R</td><td>O</td><td>R</td><td>O</td></tr>
+          <tr><td>C</td><td>L</td><td>E</td><td>V</td><td>E</td><td>R</td><td>S</td><td>R</td></tr>
+          <tr><td>F</td><td>G</td><td>H</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td></tr>
+        </table>
+        <div class="word-bank">
+          <span class="wb-chip">☐ INVENT</span>
+          <span class="wb-chip">☐ PLAN</span>
+          <span class="wb-chip">☐ WHEELS</span>
+          <span class="wb-chip">☐ BROOM</span>
+          <span class="wb-chip">☐ TIDY</span>
+          <span class="wb-chip">☐ MIRROR</span>
+        </div>
+      </div>
+
+      <div class="box cream">
+        <span class="box-tag pink">Paper Game 4 · Secret Robot Code!</span>
+        <div style="font-size:9.2pt;font-weight:800">Use the Inventor Key to crack the robot's 3 secret words!</div>
+        <div class="cipher-key">
+          <div class="ck">1 = I</div><div class="ck">2 = N</div><div class="ck">3 = V</div><div class="ck">4 = E</div><div class="ck">5 = T</div>
+          <div class="ck">6 = C</div><div class="ck">7 = L</div><div class="ck">8 = R</div><div class="ck">9 = A</div><div class="ck">0 = P</div>
+        </div>
+        <div style="font-size:9.2pt;font-weight:900;color:#9F1239;margin-top:4px">SECRET WORD 1:</div>
+        <div class="code-line">
+          <div class="code-slot"><span>1</span><b></b></div>
+          <div class="code-slot"><span>2</span><b></b></div>
+          <div class="code-slot"><span>3</span><b></b></div>
+          <div class="code-slot"><span>4</span><b></b></div>
+          <div class="code-slot"><span>2</span><b></b></div>
+          <div class="code-slot"><span>5</span><b></b></div>
+        </div>
+        <div style="font-size:9.2pt;font-weight:900;color:#0F5257;margin-top:6px">SECRET WORD 2:</div>
+        <div class="code-line">
+          <div class="code-slot"><span>6</span><b></b></div>
+          <div class="code-slot"><span>7</span><b></b></div>
+          <div class="code-slot"><span>4</span><b></b></div>
+          <div class="code-slot"><span>3</span><b></b></div>
+          <div class="code-slot"><span>4</span><b></b></div>
+          <div class="code-slot"><span>8</span><b></b></div>
+        </div>
+        <div style="font-size:9.2pt;font-weight:900;color:#92400E;margin-top:6px">SECRET WORD 3:</div>
+        <div class="code-line">
+          <div class="code-slot"><span>0</span><b></b></div>
+          <div class="code-slot"><span>7</span><b></b></div>
+          <div class="code-slot"><span>9</span><b></b></div>
+          <div class="code-slot"><span>2</span><b></b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bp-box">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="box-tag" style="background:#0369A1;margin:0">Paper Activity 5 · Design Your Own Crazy Invention!</span>
+        <span style="font-size:9pt;font-weight:900;color:#0369A1">Use pencils, colors &amp; arrows!</span>
+      </div>
+      <div class="draw-canvas">
+        DRAW YOUR DREAM MACHINE HERE! (Label 2 parts: wheels, broom, mirror, wings, buttons...)
+      </div>
+      <div class="write-lines">
+        <div class="w-row"><span>1. My invention is a</span><span class="line"></span><span>.</span></div>
+        <div class="w-row"><span>2. First, it</span><span class="line"></span><span>.</span></div>
+        <div class="w-row"><span>3. Next, it helps people</span><span class="line"></span><span>!</span></div>
+      </div>
+    </div>
+
+    <footer class="home-footer">
+      <div>
+        <strong>HOME VOICE MISSION (3 MINUTES):</strong> Read your Front Page story &amp; your invention sentences aloud to a parent, sibling, or favorite toy!<br>
+        <strong>Digital Read-Along Bonus:</strong> Open <code>studio/home.html?unit=g3-u1</code> on a phone or tablet to hear Clara's story &amp; play at home!
+      </div>
+      <div class="parent-box">
+        <div style="font-size:8.5pt;color:#065F46;text-transform:uppercase">Parent Star Stamp ★</div>
+        <div style="margin-top:14px;border-bottom:1.5px solid #188B5D"></div>
+        <div style="font-size:8pt;color:#065F46;margin-top:2px">Signed · +20 Home XP!</div>
+      </div>
+    </footer>
+  </section>
+</body>
+</html>

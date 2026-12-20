@@ -120,6 +120,10 @@
     slapRound: 1,
     slapWinner: -1,      // -1 open, 0 left team won, 1 right team won
     slapWobble: '',
+    slapHideWords: false,
+    slapOrderL: [0, 1, 2, 3],
+    slapOrderR: [2, 0, 3, 1],
+    activeComicPanel: 0,
     fabReveal: [false, false, false, false],
     fabDone: [false, false, false, false],
     bossModal: false,
@@ -127,6 +131,8 @@
     bossA: '',
     bossReveal: false,
     starChair: false,
+    videoModal: false,
+    songPlaying: false,
     xpAwarded: false,
     comicTier: 2,
     comicPanels: [
@@ -254,35 +260,40 @@
 
   function magnetsFor(u) {
     var voc = (u && u.vocab) || [];
+    /* Pick 3 distinct visual object cards so every Polaroid has crisp Pixar art (zero broken grammar!) */
+    var picks = voc.filter(function (v) { return v && v.img; });
+    if (picks.length < 3) picks = voc;
+    var indices = picks.length >= 5 ? [2, 1, 4] : [0, 1, 2];
     var coords = [[24, 34], [56, 46], [80, 30]];
     return [0, 1, 2].map(function (i) {
-      var v = voc[i] || { w: ['ideas', 'clues', 'stories'][i], clue: '' };
-      return { idx: i, x: coords[i][0], y: coords[i][1], word: v.w, mp3: v.mp3 || '' };
+      var v = picks[indices[i]] || voc[i] || { w: ['ideas', 'clues', 'stories'][i], clue: '' };
+      return { idx: i, x: coords[i][0], y: coords[i][1], word: v.w, mp3: v.mp3 || '', img: vocabArtFor(v, u) };
     });
   }
 
-  function fillStem(raw, word, found) {
-    var safe = esc(raw || '');
-    if (!found || !word) return safe;
-    return safe.replace(/___+/, '<span class="stw-pin-chip">' + esc(word) + '</span>');
+  function shuffleFour(seed) {
+    var arr = [0, 1, 2, 3];
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = (Math.floor(Math.random() * (i + 1)) + seed) % (i + 1);
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
   }
 
   function renderStage1(u) {
-    var stw = u.seeThinkWonder || {};
     var mags = magnetsFor(u);
     var foundCount = state.magFound.filter(Boolean).length;
-    var stems = [
-      { tag: '1 · SEE (Spotlight Magnet 1)', text: fillStem(stw.seeStem || 'I see ___ .', mags[0].word, state.magFound[0]) },
-      { tag: '2 · THINK (Spotlight Magnet 2)', text: fillStem(stw.thinkStem || 'I think ___ .', mags[1].word, state.magFound[1]) },
-      { tag: '3 · WONDER (Spotlight Magnet 3)', text: fillStem(stw.wonderStem || 'I wonder ___ ?', mags[2].word, state.magFound[2]) }
-    ];
+    var allDone = foundCount >= 3;
     return '<section class="sh-card">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
-        '<div><span style="font-size:.82rem;font-weight:900;color:var(--teal-dark);text-transform:uppercase">Interactive Spotlight · Move Flashlight &amp; Tap the 3 Hidden Magnets!</span>' +
+        '<div><span style="font-size:.82rem;font-weight:900;color:var(--teal-dark);text-transform:uppercase">Lantern Spotlight · Find 3 Hidden Pixar Clues!</span>' +
         '<h1 style="margin:2px 0 0;font-size:clamp(1.25rem,2vw,1.7rem);font-weight:900">' + esc(u.title) + ' — ' + esc(u.theme) + '</h1></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          (u.mediaPack ? '<button type="button" class="st-btn sm teal" id="sh-watch-vid">' + ICO.play + '<span>Video Hook</span></button>' : '') +
+          (u.mediaPack ? '<button type="button" class="st-btn sm ' + (state.songPlaying ? 'green' : 'gold') + '" id="sh-play-song">' + ICO.vol + '<span>' + (state.songPlaying ? 'Stop Song' : 'Unit Song') + '</span></button>' : '') +
+          (u.mediaPack ? '<a class="st-btn sm" href="../' + esc(u.mediaPack.newspaperUrl) + '" target="_blank" rel="noopener">Newspaper HW</a>' : '') +
           '<button type="button" class="st-btn sm ' + (state.flashlightOn ? 'pink' : 'teal') + '" id="sh-flash-btn">' + (state.flashlightOn ? 'Flashlight: ON' : 'Lights: FULL ON') + '</button>' +
-          '<button type="button" class="st-btn sm gold tabular" id="sh-pair-btn">' + ICO.clock + '<span>Pair Talk: <b id="sh-pair-val">' + state.pairSec + 's</b></span></button>' +
+          '<button type="button" class="st-btn sm gold tabular" id="sh-pair-btn">' + ICO.clock + '<span>Talk: <b id="sh-pair-val">' + state.pairSec + 's</b></span></button>' +
           '<button type="button" class="st-btn sm teal" id="sh-say-bq">' + ICO.vol + '<span>Big Question</span></button>' +
         '</div>' +
       '</div>' +
@@ -294,17 +305,30 @@
           mags.map(function (m) {
             var isF = state.magFound[m.idx];
             return '<button type="button" class="stw-mag' + (isF ? ' found' : '') + '" style="left:' + m.x + '%;top:' + m.y + '%" data-mag="' + m.idx + '">' +
-              (isF ? ('✓ ' + esc(m.word.toUpperCase())) : ((m.idx + 1) + ' · ?')) +
+              (isF ? ('✓ ' + esc(m.word.toUpperCase())) : ('★ ' + (m.idx + 1))) +
             '</button>';
           }).join('') +
-          '<div class="stw-bq"><small>Unit Big Question · ' + foundCount + ' / 3 Magnets Found</small><h2>' + esc(u.bigQuestion) + '</h2></div>' +
+          '<div class="stw-bq"><small>Big Question · ' + foundCount + ' / 3 Clues Collected</small><h2>' + esc(u.bigQuestion) + '</h2></div>' +
         '</div>' +
-        '<div class="stw-col">' +
-          '<div style="background:#FFF8E8;border:2px solid #E4D6BA;border-radius:16px;padding:10px 14px;font-weight:800;font-size:.94rem;color:var(--muted)">Move your finger over the scene to shine the lantern, then tap glowing magnets to fill the sentences!</div>' +
-          stems.map(function (s, idx) {
-            return '<div class="stw-stem' + (state.stwIdx === idx ? ' on' : '') + '" data-stw="' + idx + '">' +
-              '<span>' + esc(s.tag) + '</span><b>' + s.text + '</b></div>';
-          }).join('') +
+        '<div class="stw-board">' +
+          '<div class="stw-board-hd"><span>Pixar Detective Board</span><span>' + foundCount + ' / 3 Found</span></div>' +
+          '<div class="stw-polaroids">' +
+            mags.map(function (m, idx) {
+              var unlocked = state.magFound[idx];
+              return '<button type="button" class="stw-pol' + (unlocked ? ' unlocked' : '') + '" data-pol="' + idx + '">' +
+                '<div class="stw-pol-pic">' + (unlocked ? '<img src="' + esc(m.img) + '" alt="' + esc(m.word) + '">' : '?') + '</div>' +
+                '<div class="stw-pol-meta">' +
+                  '<span class="stw-pol-tag">Clue ' + (idx + 1) + (unlocked ? ' · Unlocked!' : ' · Hidden') + '</span>' +
+                  (unlocked
+                    ? '<span class="stw-pol-word">' + esc(m.word) + '</span><span class="stw-pol-hear">Tap to hear word</span>'
+                    : '<span class="stw-pol-locked">Shine lantern &amp; tap ★ ' + (idx + 1) + '</span>') +
+                '</div>' +
+              '</button>';
+            }).join('') +
+          '</div>' +
+          (allDone
+            ? '<div class="stw-speak-banner"><span>All 3 Pixar Clues Found! Talk with your partner!</span></div>'
+            : '') +
         '</div>' +
       '</div>' +
     '</section>';
@@ -376,20 +400,23 @@
       var tL = TEAMS[state.slapTeams[0]], tR = TEAMS[state.slapTeams[1]];
       var wonL = state.slapWinner === 0, wonR = state.slapWinner === 1;
       function sideHtml(sideIdx, tm, won) {
+        var order = sideIdx === 0 ? state.slapOrderL : state.slapOrderR;
         return '<div class="slap-side" style="--t-col:' + tm.color + ';--t-dark:' + tm.dark + ';--t-tint:' + tm.tint + '">' +
           '<div class="slap-head">' +
             '<div class="slap-head-l"><img src="' + (won ? tm.cheer : tm.img) + '" alt=""><b>' + esc(tm.name) + '</b></div>' +
             '<span class="tabular" style="font-weight:900;color:' + tm.dark + '">' + state.scores[state.slapTeams[sideIdx]] + ' XP</span>' +
           '</div>' +
           '<div class="slap-grid">' +
-            deck.map(function (v, vi) {
+            order.map(function (vi) {
+              var v = deck[vi];
+              if (!v) return '';
               var isRight = target && v.w === target.w;
               var cls = 'slap-card';
               if (state.slapWinner === sideIdx && isRight) cls += ' win';
               if (state.slapWobble === (sideIdx + ':' + vi)) cls += ' wobble';
               return '<button type="button" class="' + cls + '" data-slap="' + sideIdx + ':' + vi + '">' +
                 '<div class="vp-art"><img src="' + esc(vocabArtFor(v, u)) + '" alt="' + esc(v.w) + '"></div>' +
-                '<div class="vp-lbl">' + esc(v.w) + '</div>' +
+                (state.slapHideWords ? '' : '<div class="vp-lbl">' + esc(v.w) + '</div>') +
               '</button>';
             }).join('') +
           '</div>' +
@@ -401,7 +428,8 @@
             '<button type="button" class="st-btn sm" id="sh-mode-story">← Back to Story Drag</button>' +
             '<b style="font-size:1.1rem">Hear &amp; Slap the Picture! · Round ' + state.slapRound + '</b>' +
           '</div>' +
-          '<div style="display:flex;gap:8px">' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+            '<button type="button" class="st-btn sm ' + (state.slapHideWords ? 'teal' : '') + '" id="sh-slap-words">' + (state.slapHideWords ? 'Words: HIDDEN' : 'Hide Words (Pro Ears)') + '</button>' +
             '<button type="button" class="st-btn sm" id="sh-slap-pair">Swap Teams (' + esc(tL.name) + ' vs ' + esc(tR.name) + ')</button>' +
           '</div>' +
         '</div>' +
@@ -463,8 +491,8 @@
             vocab.map(function (v, vi) {
               var lit = (state.activeVocab && state.activeVocab.w === v.w) || (isSolved && target.v.w === v.w);
               var wob = state.wobbleVidx === vi;
-              return '<button type="button" class="vocab-pic' + (lit ? ' lit' : '') + (wob ? ' wobble' : '') + '" draggable="true" data-vidx="' + vi + '">' +
-                '<div class="vp-art"><img src="' + esc(vocabArtFor(v, u)) + '" alt="' + esc(v.w) + '"></div>' +
+              return '<button type="button" class="vocab-pic' + (lit ? ' lit' : '') + (wob ? ' wobble' : '') + '" data-vidx="' + vi + '">' +
+                '<div class="vp-art"><img src="' + esc(vocabArtFor(v, u)) + '" alt="' + esc(v.w) + '" draggable="false"></div>' +
                 '<div class="vp-lbl">' + esc(v.w) + '</div>' +
               '</button>';
             }).join('') +
@@ -544,6 +572,12 @@
           '<button type="button" class="st-btn sm ' + (state.xpAwarded ? 'green' : 'teal') + '" id="sh-award-xp">' + (state.xpAwarded ? 'Writing XP Sent to Class Board!' : 'Award +15 Writing XP to Class') + '</button>' +
         '</div>' +
       '</div>' +
+      '<div class="comic-stickers">' +
+        '<b style="font-size:.82rem;color:#8A5A1E;text-transform:uppercase">Tap a Sticker Word:</b>' +
+        (u.vocab || []).slice(0, 6).map(function (v) {
+          return '<button type="button" class="comic-stk" data-stk-word="' + esc(v.w) + '"><img src="' + esc(vocabArtFor(v, u)) + '" alt=""><span>' + esc(v.w) + '</span></button>';
+        }).join('') +
+      '</div>' +
       '<div class="comic-panels">' +
         state.comicPanels.map(function (p, i) {
           var t = TEAMS[p.team] || TEAMS[0];
@@ -576,7 +610,28 @@
     else stageEl.innerHTML = renderStage5(u);
 
     /* Wire stage interactions */
-    /* Wire Stage 1 Flashlight + Magnets */
+    /* Wire Stage 1 Video Hook & Sing-Along Song + Flashlight + Polaroids */
+    var watchVid = document.getElementById('sh-watch-vid');
+    if (watchVid && u.mediaPack) watchVid.addEventListener('click', function () {
+      if (state._songEl) { try { state._songEl.pause(); } catch (e) {} state.songPlaying = false; }
+      state.videoModal = true;
+      renderModal();
+    });
+    var playSong = document.getElementById('sh-play-song');
+    if (playSong && u.mediaPack) playSong.addEventListener('click', function () {
+      if (state.songPlaying && state._songEl) {
+        try { state._songEl.pause(); state._songEl.currentTime = 0; } catch (e) {}
+        state.songPlaying = false;
+        renderStage();
+        return;
+      }
+      state._songEl = new Audio('../' + u.mediaPack.songMp3);
+      state._songEl.volume = 0.9;
+      state.songPlaying = true;
+      state._songEl.play().catch(function () {});
+      state._songEl.onended = function () { state.songPlaying = false; renderStage(); };
+      renderStage();
+    });
     var flashBtn = document.getElementById('sh-flash-btn');
     if (flashBtn) flashBtn.addEventListener('click', function () {
       state.flashlightOn = !state.flashlightOn;
@@ -622,21 +677,33 @@
     var bqBtn = document.getElementById('sh-say-bq');
     if (bqBtn) bqBtn.addEventListener('click', function () { speak(u.bigQuestion); });
 
-    [].forEach.call(stageEl.querySelectorAll('[data-stw]'), function (el) {
+    [].forEach.call(stageEl.querySelectorAll('[data-pol]'), function (el) {
       el.addEventListener('click', function () {
-        state.stwIdx = Number(el.getAttribute('data-stw'));
-        audio.play(SFX.tap, 0.45);
-        renderStage();
+        var idx = Number(el.getAttribute('data-pol'));
+        var mags = magnetsFor(u);
+        var m = mags[idx];
+        if (state.magFound[idx] && m) {
+          audio.play(SFX.sparkle, 0.65);
+          speak(m.word, m.mp3);
+        }
       });
     });
 
-    /* Wire Stage 2: Drag/Tap to Story Blank + Hear & Slap Race */
+    /* Wire Stage 2: Touch-Finger Drag/Tap to Story Blank + Hear & Slap Race */
     var mSlap = document.getElementById('sh-mode-slap');
     if (mSlap) mSlap.addEventListener('click', function () {
       state.stage2Mode = 'slap';
       state.slapWinner = -1;
       state.slapWobble = '';
+      state.slapOrderL = shuffleFour(1);
+      state.slapOrderR = shuffleFour(3);
       audio.play(SFX.bell, 0.75);
+      renderStage();
+    });
+    var slapWords = document.getElementById('sh-slap-words');
+    if (slapWords) slapWords.addEventListener('click', function () {
+      state.slapHideWords = !state.slapHideWords;
+      audio.play(SFX.tap, 0.5);
       renderStage();
     });
     var mStory = document.getElementById('sh-mode-story');
@@ -667,6 +734,8 @@
       state.slapRound++;
       state.slapWinner = -1;
       state.slapWobble = '';
+      state.slapOrderL = shuffleFour(state.slapRound);
+      state.slapOrderR = shuffleFour(state.slapRound + 2);
       audio.play(SFX.tap, 0.5);
       renderStage();
       var nxt = deck[state.slapTargetIdx];
@@ -749,14 +818,54 @@
       var sc = (u.dialogicScenes || [])[state.sceneIdx];
       if (sc) speak(sc.text);
     });
+    /* Real Pointer Touch-Finger Dragging + 1-Tap Fly fallback for Smartboards! */
     [].forEach.call(stageEl.querySelectorAll('[data-vidx]'), function (b) {
       var vi = Number(b.getAttribute('data-vidx'));
-      b.addEventListener('dragstart', function (e) {
-        if (e.dataTransfer) e.dataTransfer.setData('text/plain', String(vi));
-      });
-      b.addEventListener('click', function () {
-        if (!allowTap()) return;
-        trySnapVocab(vi, b);
+      var voc = (u.vocab || []).slice(0, 6);
+      var v = voc[vi];
+      b.addEventListener('pointerdown', function (ev) {
+        if (!v) return;
+        var sx = ev.clientX, sy = ev.clientY, dragging = false, ghost = null;
+        var dropBox = document.getElementById('sh-story-drop');
+        if (b.setPointerCapture) { try { b.setPointerCapture(ev.pointerId); } catch (e) {} }
+        var onMove = function (mv) {
+          var dx = mv.clientX - sx, dy = mv.clientY - sy;
+          if (!dragging && Math.hypot(dx, dy) > 10) {
+            dragging = true;
+            ghost = document.createElement('div');
+            ghost.className = 'sh-drag-ghost';
+            ghost.innerHTML = '<img src="' + esc(vocabArtFor(v, u)) + '" alt=""><span>' + esc(v.w) + '</span>';
+            document.body.appendChild(ghost);
+          }
+          if (dragging && ghost) {
+            ghost.style.left = mv.clientX + 'px';
+            ghost.style.top  = mv.clientY + 'px';
+            if (dropBox) {
+              var r = dropBox.getBoundingClientRect();
+              var over = mv.clientX >= r.left && mv.clientX <= r.right && mv.clientY >= r.top && mv.clientY <= r.bottom;
+              dropBox.classList.toggle('drop-hot', over);
+            }
+          }
+        };
+        var onUp = function (up) {
+          b.removeEventListener('pointermove', onMove);
+          b.removeEventListener('pointerup', onUp);
+          b.removeEventListener('pointercancel', onUp);
+          if (dropBox) dropBox.classList.remove('drop-hot');
+          if (ghost) { ghost.remove(); ghost = null; }
+          if (!allowTap()) return;
+          if (dragging && dropBox) {
+            var r = dropBox.getBoundingClientRect();
+            if (up.clientX >= r.left && up.clientX <= r.right && up.clientY >= r.top && up.clientY <= r.bottom) {
+              trySnapVocab(vi, null);
+            }
+          } else {
+            trySnapVocab(vi, b);
+          }
+        };
+        b.addEventListener('pointermove', onMove);
+        b.addEventListener('pointerup', onUp);
+        b.addEventListener('pointercancel', onUp);
       });
     });
     [].forEach.call(stageEl.querySelectorAll('[data-say]'), function (b) {
@@ -799,8 +908,24 @@
       });
     });
     [].forEach.call(stageEl.querySelectorAll('[data-cp-text]'), function (ta) {
+      ta.addEventListener('focus', function () {
+        state.activeComicPanel = Number(ta.getAttribute('data-cp-text')) || 0;
+      });
       ta.addEventListener('input', function () {
         state.comicPanels[Number(ta.getAttribute('data-cp-text'))].text = ta.value;
+      });
+    });
+    [].forEach.call(stageEl.querySelectorAll('[data-stk-word]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var word = btn.getAttribute('data-stk-word') || '';
+        var pIdx = state.activeComicPanel || 0;
+        var p = state.comicPanels[pIdx];
+        if (!p) return;
+        if (/___+/.test(p.text)) p.text = p.text.replace(/___+/, word);
+        else p.text = (p.text + ' ' + word).trim();
+        audio.play(SFX.sparkle, 0.65);
+        speak(word);
+        renderStage();
       });
     });
     var scBtn = document.getElementById('sh-star-chair');
@@ -874,7 +999,20 @@
 
   function renderModal() {
     var mr = document.getElementById('sh-modal-root');
-    if (!state.bossModal && !state.starChair) { mr.innerHTML = ''; return; }
+    if (!state.bossModal && !state.starChair && !state.videoModal) { mr.innerHTML = ''; return; }
+    if (state.videoModal && state.unit && state.unit.mediaPack) {
+      mr.innerHTML = '<div class="sh-modal-bg"><div class="sh-modal" style="width:min(920px,100%)">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+          '<h2 style="margin:0;font-weight:900">' + esc(state.unit.title) + ' · Pixar Video Hook</h2>' +
+          '<button type="button" class="st-btn sm" id="vid-close">Close</button>' +
+        '</div>' +
+        '<video controls autoplay playsinline style="width:100%;border-radius:18px;border:3px solid var(--gold);background:#0F172A">' +
+          '<source src="../' + esc(state.unit.mediaPack.videoMp4) + '" type="video/mp4">' +
+        '</video>' +
+      '</div></div>';
+      document.getElementById('vid-close').addEventListener('click', function () { state.videoModal = false; renderModal(); });
+      return;
+    }
     if (state.bossModal) {
       mr.innerHTML = '<div class="sh-modal-bg"><div class="sh-modal">' +
         '<h2 style="margin:0;font-weight:900">KitCollab · Kid-Made Boss Question</h2>' +
@@ -901,7 +1039,13 @@
           '<h2 style="margin:0;font-weight:900">Author\'s Star Chair · ' + esc(state.unit.title) + '</h2>' +
           '<button type="button" class="st-btn sm" id="sc-close">Close</button>' +
         '</div>' +
-        '<div class="comic-panels">' +
+        '<div class="comic-stickers">' +
+        '<b style="font-size:.82rem;color:#8A5A1E;text-transform:uppercase">Tap a Sticker Word:</b>' +
+        (u.vocab || []).slice(0, 6).map(function (v) {
+          return '<button type="button" class="comic-stk" data-stk-word="' + esc(v.w) + '"><img src="' + esc(vocabArtFor(v, u)) + '" alt=""><span>' + esc(v.w) + '</span></button>';
+        }).join('') +
+      '</div>' +
+      '<div class="comic-panels">' +
           state.comicPanels.map(function (p, i) {
             var t = TEAMS[p.team] || TEAMS[0];
             return '<div class="comic-panel"><span class="cp-num">Panel ' + (i + 1) + '</span>' +

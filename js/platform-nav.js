@@ -544,7 +544,7 @@
       var clsArg = e.classId ? ",'" + jsq(e.classId) + "'" : '';
       var info = (root.CatalogIndex && root.CatalogIndex.describeRoute) ? root.CatalogIndex.describeRoute(u) : null;
       if (info && info.isSeason2) { add(idx === 0 ? 'p' : 's2', info.label, "PlatformNav.go('url','" + jsq(u) + "'" + clsArg + ')'); return; }
-      add(l[0] === '▶ Open lesson' ? 'p' : '', esc(l[0]), "PlatformNav.go('url','" + jsq(u) + "'" + clsArg + ')');
+      add((idx === 0 || l[0] === '▶ Open lesson') ? 'p' : '', esc(l[0]), "PlatformNav.go('url','" + jsq(u) + "'" + clsArg + ')');
     });
     if (hasBook && g) add('v', '📖 Magic Book' + (pg ? ' p. ' + pg : ''), "PlatformNav.openBook(" + g + ',' + (pg || 0) + ')');
     add('', '🪄 Smart Board', "PlatformNav.go('smartboard')");
@@ -724,8 +724,12 @@
             '<h3>What Does It Do? · Clara\'s Pixar Workshop</h3>' +
             '<p>Sequence &amp; cl- blend · Fix the messy room glitches, test Clara\'s robot &amp; invent!</p>' +
             '<div class="td-u1-acts">' +
-              '<a class="td-u1-btn main" href="games/unit1-studio/index.html?grade=3">Play Pixar Studio</a>' +
+              '<a class="td-u1-btn main" href="games/unit1-studio/index.html?grade=3">Video, Song &amp; 3 Games</a>' +
               '<a class="td-u1-btn" href="studio/index.html?unit=g3-u1">35-Min Show</a>' +
+              '<a class="td-u1-btn" href="games/motion-arena/index.html?unit=g3-u1">Camera AR</a>' +
+              '<a class="td-u1-btn" href="games/cannon3d/index.html?set=u1-g3-pro">Cannon 3D</a>' +
+              '<a class="td-u1-btn" href="games/bowling3d/index.html?set=u1-g3-pro">Bowling 3D</a>' +
+              '<a class="td-u1-btn" href="lesson-plans/Unit1-Grade3-Kids-Newspaper.html" target="_blank" rel="noopener">Newspaper HW</a>' +
               '<a class="td-u1-btn" href="studio/home.html?unit=g3-u1">Home Link</a>' +
             '</div>' +
           '</div>' +
@@ -736,8 +740,12 @@
             '<h3>How Do We Think? · Brain &amp; Wonderland</h3>' +
             '<p>Main Idea &amp; -ed · Wake the sleeping Brain Hub &amp; unlock Alice\'s golden door!</p>' +
             '<div class="td-u1-acts">' +
-              '<a class="td-u1-btn main" href="games/unit1-studio/index.html?grade=4">Play Pixar Studio</a>' +
+              '<a class="td-u1-btn main" href="games/unit1-studio/index.html?grade=4">Video, Song &amp; 3 Games</a>' +
               '<a class="td-u1-btn" href="studio/index.html?unit=g4-u1">35-Min Show</a>' +
+              '<a class="td-u1-btn" href="games/motion-arena/index.html?unit=g4-u1">Camera AR</a>' +
+              '<a class="td-u1-btn" href="games/bowling3d/index.html?set=u1-g4-pro">Bowling 3D</a>' +
+              '<a class="td-u1-btn" href="games/cannon3d/index.html?set=u1-g4-pro">Cannon 3D</a>' +
+              '<a class="td-u1-btn" href="lesson-plans/Unit1-Grade4-Kids-Newspaper.html" target="_blank" rel="noopener">Newspaper HW</a>' +
               '<a class="td-u1-btn" href="studio/home.html?unit=g4-u1">Home Link</a>' +
             '</div>' +
           '</div>' +
@@ -809,7 +817,7 @@
     var gNow = activeGrade();
     html += '<h2 class="pn-sec">Quick Open</h2><div class="pn-tiles sm">' +
       tile('games/slingshot2d/art/prop_slingshot.webp', 'Lantern Slingshot Pro', '4-Fortress Race & Pupil Avatars', "PlatformNav.go('url','games/slingshot2d/index.html')") +
-      tile(gNow === 4 ? 'season2-winter-speaking/art/g4_hero_weekend.webp' : 'season2-winter-speaking/art/g3_hero_market.webp', 'Winter Speaking Show', 'Grade ' + gNow + ' · 60-min Hard Mode', "PlatformNav.go('url','season2-winter-speaking/index.html?grade=g" + gNow + "')") +
+      tile(gNow === 4 ? 'games/unit1-studio/art/u1_g4_wonderland_door.webp' : 'games/unit1-studio/art/u1_g3_story_plan.webp', 'Unit 1 Pixar Studio', 'Grade ' + gNow + ' · Story + 3 Interactive Games', "PlatformNav.go('url','games/unit1-studio/index.html?grade=" + gNow + "')") +
       tile('platform-art/dock/island.webp', 'Class Island', 'Castle, theatre, market, games', "PlatformNav.go('home')") +
       tile('platform-art/dock/tools/class-board.webp', 'Class Board', 'Points, timer, shop', "PlatformNav.go('board')") +
       tile('platform-art/dock/more/library.webp', 'Library', 'Lessons and games', "PlatformNav.go('library')") +

@@ -1916,5 +1916,24 @@
     }
   };
 
+  /* Support direct launch from Today / Calendar: ?unit=g3-u1 or ?unit=g4-u1 (+ optional &mode=slice|sort|tilt|pose) */
+  (function applyUrlParams() {
+    try {
+      const q = new URLSearchParams(root.location.search || '');
+      const u = String(q.get('unit') || '').toLowerCase();
+      const m = String(q.get('mode') || '').toLowerCase();
+      if (u === 'g3-u1' || u === 'u1-g3' || u === '3') {
+        G.sliceDeckId = 'u1_g3';
+        G.sortPackId  = 'u1_g3_sort';
+        G.tiltDeckId  = 'u1_g3_tilt';
+      } else if (u === 'g4-u1' || u === 'u1-g4' || u === '4') {
+        G.sliceDeckId = 'u1_g4';
+        G.sortPackId  = 'u1_g4_sort';
+        G.tiltDeckId  = 'u1_g4_tilt';
+      }
+      if (['slice', 'sort', 'tilt', 'pose'].includes(m)) G.mode = m;
+    } catch (e) {}
+  })();
+
   renderLobby();
 })(window);

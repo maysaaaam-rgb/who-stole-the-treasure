@@ -20,6 +20,14 @@
   'use strict';
 
   var ROUTE_RULES = [
+    { re: /^games\/unit1-studio\//i, label: '🎬 Unit 1 Video, Song & Games', rank: 0 },
+    { re: /^studio\/index\.html/i, label: '📺 35-Min Show', rank: 0 },
+    { re: /^games\/motion-arena\//i, label: '🎥 Unit 1 Camera AR', rank: 1 },
+    { re: /^games\/cannon3d\//i, label: '🏴‍☠️ Cannon 3D (Unit 1)', rank: 1 },
+    { re: /^games\/bowling3d\//i, label: '🎳 Bowling 3D (Unit 1)', rank: 1 },
+    { re: /^games\/bomb3d\//i, label: '💥 Bomb 3D (Unit 1)', rank: 1 },
+    { re: /Kids-Newspaper/i, label: '📰 Newspaper HW', rank: 2 },
+    { re: /^studio\/home\.html/i, label: '🏠 Home Link', rank: 2 },
     { re: /^season2-winter-speaking\//i, label: '❄️ Winter Speaking Show', rank: 0 },
     { re: /^portfolio-pack\/smartboard\.html/i, label: '📺 Smartboard Lesson', rank: 0 },
     { re: /^smart-board\//i, label: '🧭 Smart Board', rank: 0 },
@@ -182,6 +190,9 @@
     var txt = ttl + ' ' + (ev.note || '') + ' ' + (Array.isArray(ev.catalogIds) ? ev.catalogIds.join(' ') : '');
     var g = Number(grade) || (/class-4/i.test(ev.classId || '') ? 4 : 3);
 
+    if (/unit1-studio|g3-u1|g4-u1|Clara['’]?s Robot|Awake Your Brain|Alice['’]?s Door|Unit 1 Review/i.test(txt)) {
+      return { src: (g === 4 || /g4-u1|grade=4|Brain|Alice/i.test(txt)) ? 'games/unit1-studio/art/u1_g4_wonderland_door.webp' : 'games/unit1-studio/art/u1_g3_story_plan.webp', cover: true };
+    }
     if (/Winter Market|Winter Weekend|Winter Mystery|Winter Speaking|season2-winter-speaking/i.test(txt)) {
       return { src: (g === 4 || /Weekend|Snow Mystery|grade=g4/i.test(txt)) ? 'season2-winter-speaking/art/g4_hero_weekend.webp' : 'season2-winter-speaking/art/g3_hero_market.webp', cover: true };
     }
@@ -210,6 +221,7 @@
     var ev = e || {};
     var txt = (ev.title || '') + ' ' + (ev.note || '') + ' ' + (Array.isArray(ev.catalogIds) ? ev.catalogIds.join(' ') : '');
     if (ev._ship) return { val: 'Lesson ' + ev._ship.lesson + ' of 7', lbl: 'Ship Week' };
+    if (/unit1-studio|g3-u1|g4-u1|Unit 1 Review/i.test(txt)) return { val: 'Unit 1 · Pixar Review', lbl: 'Living Studio' };
     if (/Winter Market|Winter Weekend|Winter Mystery|season2-winter-speaking/i.test(txt)) return { val: 'Hard Mode · 60 min', lbl: 'Speaking Show' };
     if (/Slingshot|Fortress Race|slingshot2d/i.test(txt)) return { val: '4-Fortress Race', lbl: '2D Physics' };
     var mm = /Make-Up Mission (\d)/i.exec(txt);

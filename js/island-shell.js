@@ -72,7 +72,7 @@
   var mode = 'classic';       // 'island' | 'sheet' | 'classic'
   var curView = '';
   var sheetFull = (function () {
-    try { return localStorage.getItem('eaa_sheet_full') !== '0'; } catch (e) { return true; }
+    try { return localStorage.getItem('eaa_sheet_full_v2') !== '0'; } catch (e) { return true; }
   })();                       // true = clean Full-Width page (old look); false = optional 3D Split window
   var layer = null, frame = null, topBar = null, dock = null, stageBadge = null;
 
@@ -400,7 +400,7 @@
 
   function setSheetFull(full) {
     sheetFull = !!full;
-    try { localStorage.setItem('eaa_sheet_full', sheetFull ? '1' : '0'); } catch (e) {}
+    try { localStorage.setItem('eaa_sheet_full_v2', sheetFull ? '1' : '0'); } catch (e) {}
     if (document.body) document.body.classList.toggle('eaa-sheet-full', sheetFull);
     paintChrome();
     sync3DStage(false);

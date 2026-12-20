@@ -6,7 +6,8 @@ description: Complete project memory, classroom context, safety rules, and daily
 # English Adventure Academy — Complete Project Memory & Routine
 
 ## 1. Classroom Context & Teacher Preferences
-- **Classes**: Grades 3 and 4 (`3A`, `3B`, `4A`, `4B`), Turkish pupils (ages 8–10, level A1/A1+), 35-minute lessons, ONE classroom smartboard, 4 teams.
+- **MANDATORY LIVING BRAIN:** Always read **`PLATFORM_BRAIN.md`** at the repo root first — it holds the teacher's exact K12 weekly timetable (Mon–Fri single vs. double blocks), banned voices (`NO en-US-AnaNeural` squeaky kid TTS — use **`en-US-AvaMultilingualNeural`** & **`en-US-AndrewMultilingualNeural`** at natural `+0Hz` pitch!), the 8-Part Pro Unit Blueprint (Video, Song, Voices, Zero-Worksheet Show, Multi-Round Touch-Drag Game, 3D Games, Camera AR, Printable A4 Kids Newspaper HW), and the Lessons-Learned Log.
+- **Classes**: Grades 3 and 4 (`3A`, `3B`, `4A`, `4B`), Turkish pupils (ages 8–10, level A1/A1+), 35–40 minute lessons, ONE classroom smartboard, 4 teams.
 - **No Turkish on Screens**: Keep all lesson screens, games, worksheets, and notes 100% English-only.
 - **Pupil Privacy & Sensitivity (`feedback-pupil-sensitive-info.md`)**:
   - A few pupils in 3B and 4B have attention or autism-related needs.

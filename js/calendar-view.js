@@ -1026,8 +1026,34 @@
       store().setCalendarFlag('seedDec21WinterSlingshot');
     } catch (e) { /* the calendar still works */ }
   }
+  function weekDec21Unit1ReviewOnce() {
+    if (!store() || !store().hasCalendarFlag || store().hasCalendarFlag('seedDec21Unit1ReviewV3')) return;
+    try {
+      var list = customEvents().filter(function (e) {
+        return !/^seedDec21Unit1Review-/.test(String(e && e.id || '')) &&
+               !(e && e.date === '2026-12-21' && /^seedDec21WinterSlingshot-/.test(String(e.id || '')));
+      });
+      var U1 = [
+        ['2026-12-21', '', '', 'task', 'Monday 21 Dec · 6 Lessons (Unit 1 Complete Pack): 4B (1) · 4A (2) · 3A (2) · 3B (1) — Video, Song, Camera AR, 3D Games & Kids Newspaper HW!', 'Print lesson-plans/Unit1-Grade3-Kids-Newspaper.html & lesson-plans/Unit1-Grade4-Kids-Newspaper.html before class! Every slot below has 1-tap buttons for Video/Song, Show, Camera AR & 3D Games.'],
+        ['2026-12-21', '09:45', 'class-4b', 'lesson', 'L1 (1-Lesson Pack) · Unit 1 Brain, Camera AR & Bowling 3D (4B)', '1) Video + Song + Build: games/unit1-studio/index.html?grade=4 · 2) Spotlight/Slap: studio/index.html?unit=g4-u1 · 3) Camera AR: games/motion-arena/index.html?unit=g4-u1 · 4) 3D Finale: games/bowling3d/index.html?set=u1-g4-pro · 5) HW: lesson-plans/Unit1-Grade4-Kids-Newspaper.html'],
+        ['2026-12-21', '10:30', 'class-4a', 'lesson', 'L1 of 2 · Unit 1 Video, Song, Show & Camera AR (4A)', 'First 40m: 1) Video + Song + Round 1 Build (games/unit1-studio/index.html?grade=4) · 2) Polaroid Spotlight & Hear-Slap (studio/index.html?unit=g4-u1) · 3) Stand-Up Camera AR (games/motion-arena/index.html?unit=g4-u1)!'],
+        ['2026-12-21', '11:15', 'class-4a', 'lesson', 'L2 of 2 · Filmstrip, Bowling 3D, Bomb 3D & Newspaper HW (4A)', 'Second 40m: 1) Round 2 Filmstrip + Round 3 Blueprint (games/unit1-studio/index.html?grade=4&lesson=2) · 2) Unit 1 3D Games (games/bowling3d/index.html?set=u1-g4-pro & games/bomb3d/index.html?set=u1-g4-pro) · 3) Hand out Newspaper HW (lesson-plans/Unit1-Grade4-Kids-Newspaper.html) & Home Link (studio/home.html?unit=g4-u1)!'],
+        ['2026-12-21', '13:30', 'class-3a', 'lesson', 'L1 of 2 · Unit 1 Video, Song, Show & Camera AR (3A)', 'First 40m: 1) Video + Song + Round 1 Robot Build (games/unit1-studio/index.html?grade=3) · 2) Polaroid Spotlight & Hear-Slap (studio/index.html?unit=g3-u1) · 3) Stand-Up Camera AR (games/motion-arena/index.html?unit=g3-u1)!'],
+        ['2026-12-21', '14:15', 'class-3a', 'lesson', 'L2 of 2 · Filmstrip, Cannon 3D, Bomb 3D & Newspaper HW (3A)', 'Second 40m: 1) Round 2 Filmstrip + Round 3 Good Ideas Blueprint (games/unit1-studio/index.html?grade=3&lesson=2) · 2) Unit 1 3D Games (games/cannon3d/index.html?set=u1-g3-pro & games/bomb3d/index.html?set=u1-g3-pro) · 3) Hand out Newspaper HW (lesson-plans/Unit1-Grade3-Kids-Newspaper.html) & Home Link (studio/home.html?unit=g3-u1)!'],
+        ['2026-12-21', '16:05', 'class-3b', 'lesson', 'L1 (1-Lesson Pack) · Unit 1 Clara, Camera AR & Cannon 3D (3B)', '1) Video + Song + Build: games/unit1-studio/index.html?grade=3 · 2) Spotlight/Slap: studio/index.html?unit=g3-u1 · 3) Camera AR: games/motion-arena/index.html?unit=g3-u1 · 4) 3D Finale: games/cannon3d/index.html?set=u1-g3-pro · 5) HW: lesson-plans/Unit1-Grade3-Kids-Newspaper.html']
+      ];
+      list = list.filter(function (e) {
+        return !U1.some(function (r) { return e && e.date === r[0] && (e.time || '') === r[1] && (e.classId || '') === r[2]; });
+      });
+      U1.forEach(function (r, idx) {
+        list.push({ id: 'seedDec21Unit1Review-' + idx, date: r[0], time: r[1], classId: r[2], type: r[3], title: r[4], note: r[5] });
+      });
+      saveEvents(list);
+      store().setCalendarFlag('seedDec21Unit1ReviewV3');
+    } catch (e) { /* the calendar still works */ }
+  }
   function ensureSeeded() {
-    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce();
+    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce();
   }
   function lessonsOn(date, classId) {
     var wd = date.getDay(); if (wd < 1 || wd > 5) return [];

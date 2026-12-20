@@ -13,9 +13,11 @@
   ];
 
   const BACKDROPS = {
-    lantern:    { name: 'Lantern Colosseum', img: '../../season2/art/bg_lantern_colosseum.webp', tint: 'rgba(18, 42, 74, 0.22)' },
-    egypt:      { name: 'Ancient Egypt',     img: '../../assets/egypt-book/bg_egypt_menu.webp',  tint: 'rgba(42, 22, 6, 0.18)' },
-    wonderland: { name: 'Wonderland Studio', img: '../../season2/art/bg_floor_arena.webp',       tint: 'rgba(34, 18, 66, 0.22)' }
+    lantern:       { name: 'Lantern Colosseum',      img: '../../season2/art/bg_lantern_colosseum.webp', tint: 'rgba(18, 42, 74, 0.22)' },
+    egypt:         { name: 'Ancient Egypt',          img: '../../assets/egypt-book/bg_egypt_menu.webp',  tint: 'rgba(42, 22, 6, 0.18)' },
+    wonderland:    { name: 'Wonderland Studio',      img: '../../season2/art/bg_floor_arena.webp',       tint: 'rgba(34, 18, 66, 0.22)' },
+    u1_workshop:   { name: 'Clara\'s Pixar Workshop',img: '../unit1-studio/art/u1_g3_story_plan.webp',   tint: 'rgba(20, 32, 54, 0.24)' },
+    u1_wonderland: { name: 'Wonderland Brain Door',  img: '../unit1-studio/art/u1_g4_wonderland_door.webp', tint: 'rgba(30, 18, 56, 0.22)' }
   };
 
   /* Verified local Pixar-3D .webp paths from SMART_ART_INDEX & repo assets */
@@ -64,7 +66,26 @@
     cake:      '../../assets/alice-cut/props/prop_cake_plate.webp',
     library:   '../../week4-g3-daphne/art/p_library.webp',
     gym:       '../../week4-g3-daphne/art/p_gym.webp',
-    music:     '../../week4-g3-daphne/art/p_music_room.webp'
+    music:     '../../week4-g3-daphne/art/p_music_room.webp',
+    /* Unit 1 Pixar-3D Workshop & Wonderland Brain Renders */
+    u1_plan:    '../unit1-studio/art/part_plan.webp',
+    u1_wheels:  '../unit1-studio/art/part_wheels.webp',
+    u1_broom:   '../unit1-studio/art/part_broom.webp',
+    u1_mirror:  '../unit1-studio/art/part_mirror.webp',
+    u1_bubbles: '../unit1-studio/art/part_bubbles.webp',
+    u1_mud:     '../unit1-studio/art/part_mud.webp',
+    u1_clara:   '../unit1-studio/art/u1_g3_story_plan.webp',
+    u1_tidy:    '../unit1-studio/art/u1_g3_tidy.webp',
+    u1_messy:   '../unit1-studio/art/u1_g3_messy.webp',
+    u1_glitch:  '../unit1-studio/art/u1_g3_glitch.webp',
+    u1_vision:  '../unit1-studio/art/part_vision.webp',
+    u1_memory:  '../unit1-studio/art/part_memory.webp',
+    u1_key:     '../unit1-studio/art/part_key.webp',
+    u1_potion:  '../unit1-studio/art/part_potion.webp',
+    u1_sleep:   '../unit1-studio/art/part_sleep.webp',
+    u1_hammer:  '../unit1-studio/art/part_hammer.webp',
+    u1_brain:   '../unit1-studio/art/u1_g4_brain_awake.webp',
+    u1_door:    '../unit1-studio/art/u1_g4_wonderland_door.webp'
   };
 
   function resolveArt(id) {
@@ -76,6 +97,40 @@
 
   /* Mode 1 (Hand-Slice Frenzy) Vocabulary & Question Words Decks */
   const SLICE_DECKS = [
+    {
+      id: 'u1_g3',
+      icon: '🤖',
+      name: 'G3 Unit 1 · Clara\'s Workshop',
+      sub: 'Inventions, Sequence & cl-',
+      backdrop: 'u1_workshop',
+      words: [
+        { id: 'u1_plan',   label: 'Plan',    emoji: '📐', sentence: 'First, Clara draws a clever plan.' },
+        { id: 'u1_wheels', label: 'Wheels',  emoji: '🛞', sentence: 'Next, she snaps on rolling wheels.' },
+        { id: 'u1_broom',  label: 'Broom',   emoji: '🧹', sentence: 'Then, she adds a soft broom to sweep.' },
+        { id: 'u1_mirror', label: 'Mirror',  emoji: '🪞', sentence: 'The shiny mirror reflects bright light.' },
+        { id: 'u1_clara',  label: 'Invent',  emoji: '💡', sentence: 'Clara loves to invent clever machines!' },
+        { id: 'u1_tidy',   label: 'Tidy',    emoji: '✨', sentence: 'Last, her bedroom sparkles clean and tidy!' },
+        { id: 'u1_messy',  label: 'Problem', emoji: '🧦', sentence: 'A messy room is a problem we can solve!' },
+        { id: 'u1_glitch', label: 'Improve', emoji: '🔧', sentence: 'Smart inventors test and improve their plan!' }
+      ]
+    },
+    {
+      id: 'u1_g4',
+      icon: '🗝️',
+      name: 'G4 Unit 1 · Brain & Wonderland',
+      sub: 'Reading, Brain Lobes & -er',
+      backdrop: 'u1_wonderland',
+      words: [
+        { id: 'u1_vision', label: 'Visualize', emoji: '🔭', sentence: 'When I read, I visualize a movie in my mind!' },
+        { id: 'u1_memory', label: 'Memory',    emoji: '📖', sentence: 'My memory stores every story and new word.' },
+        { id: 'u1_key',    label: 'Gold Key',  emoji: '🗝️', sentence: 'Alice finds the tiny golden key!' },
+        { id: 'u1_potion', label: 'Potion',    emoji: '🧪', sentence: 'A glowing potion sits on the glass table.' },
+        { id: 'u1_brain',  label: 'Brain Lobes',emoji: '🧠', sentence: 'Reading gives your brain lobes a workout!' },
+        { id: 'u1_door',   label: 'Wonderland',emoji: '🚪', sentence: 'The golden door opens into Wonderland!' },
+        { id: 'u1_sleep',  label: 'Sleepy',    emoji: '😴', sentence: 'Sleepy Alice woke up when she saw the rabbit!' },
+        { id: 'alice',     label: 'Reader',    emoji: '👧', sentence: 'Every book makes you a faster reader and thinker!' }
+      ]
+    },
     {
       id: 'animals',
       icon: '🐾',
@@ -156,6 +211,48 @@
   /* Mode 2 (Magic Catch & Sort) Two-Portal Classification Packs */
   const SORT_PACKS = [
     {
+      id: 'u1_g3_sort',
+      icon: '🤖',
+      name: 'G3 Unit 1 · Real Robot Parts vs. Silly Mess!',
+      sub: 'Left: Robot Parts · Right: Silly Mess',
+      backdrop: 'u1_workshop',
+      left:  { id: 'left',  label: 'ROBOT PARTS', emoji: '🤖', color: '#2fc58a', dark: '#15803d', sentenceFrame: 'helps build Clara\'s robot!' },
+      right: { id: 'right', label: 'SILLY MESS',  emoji: '🫧', color: '#ff5fa2', dark: '#be185d', sentenceFrame: 'makes a silly mess!' },
+      items: [
+        { id: 'u1_plan',    label: 'Plan',    emoji: '📐', side: 'left' },
+        { id: 'u1_wheels',  label: 'Wheels',  emoji: '🛞', side: 'left' },
+        { id: 'u1_broom',   label: 'Broom',   emoji: '🧹', side: 'left' },
+        { id: 'u1_mirror',  label: 'Mirror',  emoji: '🪞', side: 'left' },
+        { id: 'u1_clara',   label: 'Invent',  emoji: '💡', side: 'left' },
+        { id: 'u1_tidy',    label: 'Tidy',    emoji: '✨', side: 'left' },
+        { id: 'u1_bubbles', label: 'Bubbles', emoji: '🫧', side: 'right' },
+        { id: 'u1_mud',     label: 'Mud',     emoji: '🪣', side: 'right' },
+        { id: 'u1_messy',   label: 'Messy',   emoji: '🧦', side: 'right' },
+        { id: 'u1_sleep',   label: 'Pillow',  emoji: '🛏️', side: 'right' }
+      ]
+    },
+    {
+      id: 'u1_g4_sort',
+      icon: '🧠',
+      name: 'G4 Unit 1 · Brain Powers vs. Sleepy Traps!',
+      sub: 'Left: Wake Your Brain · Right: Sleepy Traps',
+      backdrop: 'u1_wonderland',
+      left:  { id: 'left',  label: 'BRAIN POWER', emoji: '✨', color: '#4f9dff', dark: '#1d4ed8', sentenceFrame: 'wakes up your brain!' },
+      right: { id: 'right', label: 'SLEEPY TRAP', emoji: '💤', color: '#ffb320', dark: '#b45309', sentenceFrame: 'makes the brain sleepy!' },
+      items: [
+        { id: 'u1_vision',  label: 'Visualize', emoji: '🔭', side: 'left' },
+        { id: 'u1_memory',  label: 'Memory',    emoji: '📖', side: 'left' },
+        { id: 'u1_key',     label: 'Gold Key',  emoji: '🗝️', side: 'left' },
+        { id: 'u1_potion',  label: 'Potion',    emoji: '🧪', side: 'left' },
+        { id: 'u1_brain',   label: 'Lobes',     emoji: '🧠', side: 'left' },
+        { id: 'u1_door',    label: 'Wonderland',emoji: '🚪', side: 'left' },
+        { id: 'u1_sleep',   label: 'Pillow',    emoji: '😴', side: 'right' },
+        { id: 'u1_hammer',  label: 'Toy Mallet',emoji: '🔨', side: 'right' },
+        { id: 'u1_mud',     label: 'Mud',       emoji: '🪣', side: 'right' },
+        { id: 'u1_bubbles', label: 'Bubbles',   emoji: '🫧', side: 'right' }
+      ]
+    },
+    {
       id: 'animals_vs_things',
       icon: '🐾',
       name: 'Animals vs. Magic Objects',
@@ -228,6 +325,36 @@
 
   /* Mode 3 (Body Tilt & Jump) Visual Binary Gate Questions */
   const TILT_DECKS = [
+    {
+      id: 'u1_g3_tilt',
+      icon: '🤖',
+      name: 'G3 Unit 1 · Clara\'s Workshop Gates',
+      sub: 'Lean Left or Right! Sequence & cl-',
+      backdrop: 'u1_workshop',
+      questions: [
+        { q: 'What does Clara draw FIRST?',           left: { id: 'u1_plan', label: 'Blueprint Plan', emoji: '📐' },   right: { id: 'u1_mud', label: 'Mud Bucket', emoji: '🪣' },    ans: 'left',  sentence: 'First, Clara draws a clever blueprint plan!' },
+        { q: 'Which part sweeps socks off the floor?',left: { id: 'u1_bubbles', label: 'Bubbles', emoji: '🫧' },       right: { id: 'u1_broom', label: 'Soft Broom', emoji: '🧹' },  ans: 'right', sentence: 'A soft broom sweeps socks off the floor!' },
+        { q: 'Which parts help heavy machines roll?', left: { id: 'u1_wheels', label: 'Rolling Wheels', emoji: '🛞' }, right: { id: 'u1_sleep', label: 'Pillow', emoji: '🛏️' },      ans: 'left',  sentence: 'Rolling wheels help heavy machines move!' },
+        { q: 'Which shiny glass reflects light?',     left: { id: 'u1_mud', label: 'Mud', emoji: '🪣' },               right: { id: 'u1_mirror', label: 'Mirror', emoji: '🪞' },     ans: 'right', sentence: 'A shiny mirror reflects bright light!' },
+        { q: 'Which word starts with the cl- blend?', left: { id: 'u1_tidy', label: 'CLEAN!', emoji: '✨' },           right: { id: 'u1_broom', label: 'BROOM', emoji: '🧹' },       ans: 'left',  sentence: 'Clean starts with the cl- blend!' },
+        { q: 'What happens LAST in Clara\'s story?',  left: { id: 'u1_messy', label: 'Messy Room', emoji: '🧦' },      right: { id: 'u1_tidy', label: 'Tidy Room!', emoji: '✨' },   ans: 'right', sentence: 'Last, Clara\'s room sparkles clean and tidy!' }
+      ]
+    },
+    {
+      id: 'u1_g4_tilt',
+      icon: '🗝️',
+      name: 'G4 Unit 1 · Brain & Wonderland Gates',
+      sub: 'Lean Left or Right! Brain & -er',
+      backdrop: 'u1_wonderland',
+      questions: [
+        { q: 'What helps you VISUALIZE stories?',     left: { id: 'u1_vision', label: 'Vision Telescope', emoji: '🔭' }, right: { id: 'u1_sleep', label: 'Sleepy Pillow', emoji: '😴' }, ans: 'left',  sentence: 'Vision helps you visualize stories in your mind!' },
+        { q: 'What unlocks Alice\'s tiny door?',      left: { id: 'u1_hammer', label: 'Toy Mallet', emoji: '🔨' },       right: { id: 'u1_key', label: 'Golden Key', emoji: '🗝️' },      ans: 'right', sentence: 'The tiny golden key unlocks Wonderland!' },
+        { q: 'What wakes up your brain lobes?',       left: { id: 'u1_memory', label: 'Reading Books', emoji: '📖' },    right: { id: 'u1_sleep', label: 'Taking a Nap', emoji: '💤' },  ans: 'left',  sentence: 'Reading books gives your brain a workout!' },
+        { q: 'What glowing bottle did Alice find?',   left: { id: 'u1_mud', label: 'Mud Bucket', emoji: '🪣' },          right: { id: 'u1_potion', label: 'DRINK ME Potion', emoji: '🧪' }, ans: 'right', sentence: 'Alice found a glowing DRINK ME potion!' },
+        { q: 'Which word ends with -er?',             left: { id: 'alice', label: 'READER!', emoji: '👧' },              right: { id: 'u1_sleep', label: 'SLEEPY', emoji: '😴' },        ans: 'left',  sentence: 'Reader ends with -er!' },
+        { q: 'WHO did Alice chase down the hole?',    left: { id: 'u1_broom', label: 'A Broom', emoji: '🧹' },           right: { id: 'rabbit', label: 'White Rabbit', emoji: '🐰' },    ans: 'right', sentence: 'Alice chased the White Rabbit down the hole!' }
+      ]
+    },
     {
       id: 'tilt_mix',
       icon: '🤸',
