@@ -1027,7 +1027,7 @@
     } catch (e) { /* the calendar still works */ }
   }
   function weekDec21Unit1ReviewOnce() {
-    if (!store() || !store().hasCalendarFlag || store().hasCalendarFlag('seedDec21Unit1ReviewV3')) return;
+    if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seedDec21Unit1ReviewV3')) return;
     try {
       var list = customEvents().filter(function (e) {
         return !/^seedDec21Unit1Review-/.test(String(e && e.id || '')) &&
