@@ -42,12 +42,24 @@
 
   var SFX = {
     tap: '../game-maker/audio/ui_tap.mp3',
+    whoosh: '../game-maker/audio/whoosh_soft.mp3',
+    land: '../game-maker/audio/block_land.mp3',
     right: '../game-maker/audio/answer_right.mp3',
+    soft: '../game-maker/audio/answer_soft.mp3',
     sparkle: '../game-maker/audio/sparkle.mp3',
     cheer: '../game-maker/audio/cheer_kids.mp3',
     fanfare: '../game-maker/audio/win_fanfare.mp3',
     bell: '../magic-book/extras/sounds/g4_bell.mp3'
   };
+
+  /* 280ms Smartboard Palm-Brush Debounce */
+  var lastTapTs = 0;
+  function allowTap() {
+    var now = Date.now();
+    if (now - lastTapTs < 280) return false;
+    lastTapTs = now;
+    return true;
+  }
 
   var audio = root.EAAGameHost && root.EAAGameHost.createAudioPool
     ? root.EAAGameHost.createAudioPool({ maxChannels: 6 })
@@ -95,9 +107,19 @@
     pairSec: 30,
     pairOn: false,
     stwIdx: 0,
+    flashlightOn: true,
+    magFound: [false, false, false],
     sceneIdx: 0,
     crowdOpen: false,
     activeVocab: null,
+    storySolved: {},
+    wobbleVidx: -1,
+    stage2Mode: 'story', // 'story' | 'slap'
+    slapTeams: [0, 1],
+    slapTargetIdx: 0,
+    slapRound: 1,
+    slapWinner: -1,      // -1 open, 0 left team won, 1 right team won
+    slapWobble: '',
     fabReveal: [false, false, false, false],
     fabDone: [false, false, false, false],
     bossModal: false,
@@ -122,7 +144,16 @@
     state.sceneIdx = 0;
     state.crowdOpen = false;
     state.activeVocab = null;
+    state.storySolved = {};
+    state.wobbleVidx = -1;
+    state.stage2Mode = 'story';
+    state.slapTargetIdx = 0;
+    state.slapRound = 1;
+    state.slapWinner = -1;
+    state.slapWobble = '';
     state.stwIdx = 0;
+    state.flashlightOn = true;
+    state.magFound = [false, false, false];
     state.fabReveal = [false, false, false, false];
     state.fabDone = [false, false, false, false];
     state.xpAwarded = false;
@@ -221,32 +252,58 @@
     }
   }
 
+  function magnetsFor(u) {
+    var voc = (u && u.vocab) || [];
+    var coords = [[24, 34], [56, 46], [80, 30]];
+    return [0, 1, 2].map(function (i) {
+      var v = voc[i] || { w: ['ideas', 'clues', 'stories'][i], clue: '' };
+      return { idx: i, x: coords[i][0], y: coords[i][1], word: v.w, mp3: v.mp3 || '' };
+    });
+  }
+
+  function fillStem(raw, word, found) {
+    var safe = esc(raw || '');
+    if (!found || !word) return safe;
+    return safe.replace(/___+/, '<span class="stw-pin-chip">' + esc(word) + '</span>');
+  }
+
   function renderStage1(u) {
     var stw = u.seeThinkWonder || {};
+    var mags = magnetsFor(u);
+    var foundCount = state.magFound.filter(Boolean).length;
     var stems = [
-      { tag: '1 · SEE (Look Closely)', text: stw.seeStem || 'I see ___ .' },
-      { tag: '2 · THINK (Your Idea)', text: stw.thinkStem || 'I think ___ .' },
-      { tag: '3 · WONDER (Ask a Question)', text: stw.wonderStem || 'I wonder ___ ?' }
+      { tag: '1 · SEE (Spotlight Magnet 1)', text: fillStem(stw.seeStem || 'I see ___ .', mags[0].word, state.magFound[0]) },
+      { tag: '2 · THINK (Spotlight Magnet 2)', text: fillStem(stw.thinkStem || 'I think ___ .', mags[1].word, state.magFound[1]) },
+      { tag: '3 · WONDER (Spotlight Magnet 3)', text: fillStem(stw.wonderStem || 'I wonder ___ ?', mags[2].word, state.magFound[2]) }
     ];
     return '<section class="sh-card">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
-        '<div><span style="font-size:.82rem;font-weight:900;color:var(--teal-dark);text-transform:uppercase">Grade ' + u.grade + ' · Unit ' + u.unit + ' (' + esc(u.pages) + ') · Harvard Visible Thinking</span>' +
+        '<div><span style="font-size:.82rem;font-weight:900;color:var(--teal-dark);text-transform:uppercase">Interactive Spotlight · Move Flashlight &amp; Tap the 3 Hidden Magnets!</span>' +
         '<h1 style="margin:2px 0 0;font-size:clamp(1.25rem,2vw,1.7rem);font-weight:900">' + esc(u.title) + ' — ' + esc(u.theme) + '</h1></div>' +
-        '<div style="display:flex;gap:8px">' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button type="button" class="st-btn sm ' + (state.flashlightOn ? 'pink' : 'teal') + '" id="sh-flash-btn">' + (state.flashlightOn ? 'Flashlight: ON' : 'Lights: FULL ON') + '</button>' +
           '<button type="button" class="st-btn sm gold tabular" id="sh-pair-btn">' + ICO.clock + '<span>Pair Talk: <b id="sh-pair-val">' + state.pairSec + 's</b></span></button>' +
-          '<button type="button" class="st-btn sm teal" id="sh-say-bq">' + ICO.vol + '<span>Hear Big Question</span></button>' +
+          '<button type="button" class="st-btn sm teal" id="sh-say-bq">' + ICO.vol + '<span>Big Question</span></button>' +
         '</div>' +
       '</div>' +
       '<div class="stw-grid">' +
-        '<div class="stw-art">' +
+        '<div class="stw-art" id="stw-art">' +
           '<img src="../' + esc(u.cover) + '" alt="' + esc(u.title) + '">' +
-          '<div class="stw-bq"><small>Unit Big Question</small><h2>' + esc(u.bigQuestion) + '</h2></div>' +
+          '<div class="stw-lantern-veil' + (state.flashlightOn ? '' : ' off') + '" id="stw-veil"></div>' +
+          '<div class="stw-lens-ring' + (state.flashlightOn ? '' : ' off') + '" id="stw-lens"></div>' +
+          mags.map(function (m) {
+            var isF = state.magFound[m.idx];
+            return '<button type="button" class="stw-mag' + (isF ? ' found' : '') + '" style="left:' + m.x + '%;top:' + m.y + '%" data-mag="' + m.idx + '">' +
+              (isF ? ('✓ ' + esc(m.word.toUpperCase())) : ((m.idx + 1) + ' · ?')) +
+            '</button>';
+          }).join('') +
+          '<div class="stw-bq"><small>Unit Big Question · ' + foundCount + ' / 3 Magnets Found</small><h2>' + esc(u.bigQuestion) + '</h2></div>' +
         '</div>' +
         '<div class="stw-col">' +
-          '<div style="background:#FFF8E8;border:2px solid #E4D6BA;border-radius:16px;padding:10px 14px;font-weight:800;font-size:.96rem;color:var(--muted)">' + esc(stw.prompt) + '</div>' +
+          '<div style="background:#FFF8E8;border:2px solid #E4D6BA;border-radius:16px;padding:10px 14px;font-weight:800;font-size:.94rem;color:var(--muted)">Move your finger over the scene to shine the lantern, then tap glowing magnets to fill the sentences!</div>' +
           stems.map(function (s, idx) {
             return '<div class="stw-stem' + (state.stwIdx === idx ? ' on' : '') + '" data-stw="' + idx + '">' +
-              '<span>' + esc(s.tag) + '</span><b>' + esc(s.text) + '</b></div>';
+              '<span>' + esc(s.tag) + '</span><b>' + s.text + '</b></div>';
           }).join('') +
         '</div>' +
       '</div>' +
@@ -258,34 +315,139 @@
     return '../' + (u && u.cover ? u.cover : 'studio/art/journey_banner.webp');
   }
 
+  function targetVocabForScene(u, sIdx) {
+    var voc = (u.vocab || []).slice(0, 6);
+    var sc = (u.dialogicScenes || [])[sIdx] || { text: '' };
+    var low = String(sc.text || '').toLowerCase();
+    for (var i = 0; i < voc.length; i++) {
+      var rx = new RegExp('\\b' + voc[i].w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+      if (rx.test(low)) return { v: voc[i], idx: i, inText: true };
+    }
+    var fallbackIdx = sIdx % Math.max(1, voc.length);
+    return { v: voc[fallbackIdx] || { w: 'clever', clue: '' }, idx: fallbackIdx, inText: false };
+  }
+
+  function buildStoryCaptionHtml(sc, target, solved) {
+    var txt = esc(sc.text || '');
+    var word = target && target.v ? target.v.w : '';
+    var blankHtml = '<span class="story-blank' + (solved ? ' solved' : '') + '">' + (solved ? esc(word.toUpperCase()) : 'DROP PICTURE') + '</span>';
+    if (word && target.inText) {
+      var rx = new RegExp('\\b' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+      return txt.replace(rx, blankHtml);
+    }
+    return txt + ' ' + blankHtml;
+  }
+
+  function flyVocabCard(cardEl, imgSrc, onArrive) {
+    var box = document.getElementById('sh-story-drop');
+    if (!cardEl || !box) { onArrive(); return; }
+    var r1 = cardEl.getBoundingClientRect();
+    var r2 = box.getBoundingClientRect();
+    var sp = document.createElement('div');
+    sp.className = 'sh-fly';
+    sp.innerHTML = '<img src="' + esc(imgSrc) + '" alt="">';
+    sp.style.left = (r1.left + r1.width / 2 - 54) + 'px';
+    sp.style.top  = (r1.top + r1.height / 2 - 54) + 'px';
+    document.body.appendChild(sp);
+    audio.play(SFX.whoosh, 0.7);
+    requestAnimationFrame(function () {
+      sp.style.left = (r2.left + r2.width * 0.5 - 54) + 'px';
+      sp.style.top  = (r2.top + r2.height * 0.5 - 54) + 'px';
+      sp.style.transform = 'scale(1.16) rotate(10deg)';
+    });
+    setTimeout(function () {
+      sp.style.opacity = '0';
+      sp.style.transform = 'scale(0.35)';
+      onArrive();
+      setTimeout(function () { sp.remove(); }, 200);
+    }, 430);
+  }
+
   function renderStage2(u) {
     var scenes = u.dialogicScenes || [];
     var sc = scenes[state.sceneIdx] || scenes[0] || { title: u.title, text: '', crowd: '' };
     var sceneImg = '../' + (sc.img || u.cover);
     var vocab = (u.vocab || []).slice(0, 6);
     var ph = u.phonics || { label: '', words: [] };
-    var clueLine = state.activeVocab
-      ? ('<b>' + esc(state.activeVocab.w.toUpperCase()) + ':</b> ' + esc(state.activeVocab.clue))
-      : 'Tap any Pixar picture card to hear the word &amp; see its clue!';
+
+    if (state.stage2Mode === 'slap') {
+      var deck = vocab.slice(0, 4);
+      var target = deck[state.slapTargetIdx % deck.length] || deck[0];
+      var tL = TEAMS[state.slapTeams[0]], tR = TEAMS[state.slapTeams[1]];
+      var wonL = state.slapWinner === 0, wonR = state.slapWinner === 1;
+      function sideHtml(sideIdx, tm, won) {
+        return '<div class="slap-side" style="--t-col:' + tm.color + ';--t-dark:' + tm.dark + ';--t-tint:' + tm.tint + '">' +
+          '<div class="slap-head">' +
+            '<div class="slap-head-l"><img src="' + (won ? tm.cheer : tm.img) + '" alt=""><b>' + esc(tm.name) + '</b></div>' +
+            '<span class="tabular" style="font-weight:900;color:' + tm.dark + '">' + state.scores[state.slapTeams[sideIdx]] + ' XP</span>' +
+          '</div>' +
+          '<div class="slap-grid">' +
+            deck.map(function (v, vi) {
+              var isRight = target && v.w === target.w;
+              var cls = 'slap-card';
+              if (state.slapWinner === sideIdx && isRight) cls += ' win';
+              if (state.slapWobble === (sideIdx + ':' + vi)) cls += ' wobble';
+              return '<button type="button" class="' + cls + '" data-slap="' + sideIdx + ':' + vi + '">' +
+                '<div class="vp-art"><img src="' + esc(vocabArtFor(v, u)) + '" alt="' + esc(v.w) + '"></div>' +
+                '<div class="vp-lbl">' + esc(v.w) + '</div>' +
+              '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>';
+      }
+      return '<section class="sh-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
+          '<div style="display:flex;gap:8px;align-items:center">' +
+            '<button type="button" class="st-btn sm" id="sh-mode-story">← Back to Story Drag</button>' +
+            '<b style="font-size:1.1rem">Hear &amp; Slap the Picture! · Round ' + state.slapRound + '</b>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px">' +
+            '<button type="button" class="st-btn sm" id="sh-slap-pair">Swap Teams (' + esc(tL.name) + ' vs ' + esc(tR.name) + ')</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="slap-arena">' +
+          sideHtml(0, tL, wonL) +
+          '<div class="slap-mid">' +
+            '<span style="font-size:.78rem;font-weight:900;color:var(--teal-dark);text-transform:uppercase">Listen &amp; Slap!</span>' +
+            '<button type="button" class="slap-play" id="sh-slap-hear">' + ICO.vol + '<span>HEAR WORD</span></button>' +
+            (state.slapWinner >= 0
+              ? '<b style="color:#065F46;font-size:1rem">' + esc(TEAMS[state.slapTeams[state.slapWinner]].name) + ' +15 XP!</b>' +
+                '<button type="button" class="st-btn sm green" id="sh-slap-next" style="width:100%">Next Word →</button>'
+              : '<small style="font-weight:800;color:var(--muted)">2 kids stand at the board &amp; slap the matching picture first!</small>') +
+          '</div>' +
+          sideHtml(1, tR, wonR) +
+        '</div>' +
+      '</section>';
+    }
+
+    var target = targetVocabForScene(u, state.sceneIdx);
+    var isSolved = !!state.storySolved[state.sceneIdx];
+    var clueLine = isSolved
+      ? ('✓ Awesome! "' + esc(target.v.w.toUpperCase()) + '" snapped into the story! (+15 XP)')
+      : (state.activeVocab
+          ? ('<b>' + esc(state.activeVocab.w.toUpperCase()) + ':</b> ' + esc(state.activeVocab.clue))
+          : 'Drag or tap the matching Pixar picture card into the glowing story blank!');
 
     return '<section class="sh-card">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
         '<div class="scene-tabs">' +
           scenes.map(function (s, i) {
-            return '<button type="button" class="st-btn sm' + (i === state.sceneIdx ? ' teal' : '') + '" data-scene="' + i + '">' + esc(s.title) + '</button>';
+            var ok = state.storySolved[i] ? '✓ ' : '';
+            return '<button type="button" class="st-btn sm' + (i === state.sceneIdx ? ' teal' : '') + '" data-scene="' + i + '">' + ok + esc(s.title) + '</button>';
           }).join('') +
         '</div>' +
         '<div style="display:flex;gap:8px;align-items:center">' +
+          '<button type="button" class="st-btn sm pink" id="sh-mode-slap">' + ICO.cheer + '<span>Hear &amp; Slap Race!</span></button>' +
           '<button type="button" class="st-btn sm gold" id="sh-read-scene">' + ICO.vol + '<span>Hear Story</span></button>' +
-          '<button type="button" class="st-btn sm ' + (state.crowdOpen ? 'teal' : 'pink') + '" id="sh-toggle-crowd">' + (state.crowdOpen ? 'Hide Question' : 'Ask the Class!') + '</button>' +
+          '<button type="button" class="st-btn sm ' + (state.crowdOpen ? 'teal' : '') + '" id="sh-toggle-crowd">' + (state.crowdOpen ? 'Hide Q' : 'Ask Class!') + '</button>' +
         '</div>' +
       '</div>' +
       '<div class="story-grid">' +
         '<div class="story-left">' +
-          '<div class="story-theater">' +
+          '<div class="story-theater" id="sh-story-drop">' +
             '<img class="bg" src="' + esc(sceneImg) + '" alt="' + esc(sc.title) + '">' +
             '<div class="story-caption">' +
-              '<p class="story-text">' + esc(sc.text) + '</p>' +
+              '<p class="story-text">' + buildStoryCaptionHtml(sc, target, isSolved) + '</p>' +
               (state.crowdOpen ? '<div class="crowd-box">' + esc(sc.crowd) + '</div>' : '') +
             '</div>' +
           '</div>' +
@@ -299,8 +461,9 @@
         '<div class="story-right">' +
           '<div class="vocab-pic-grid">' +
             vocab.map(function (v, vi) {
-              var lit = state.activeVocab && state.activeVocab.w === v.w;
-              return '<button type="button" class="vocab-pic' + (lit ? ' lit' : '') + '" data-vidx="' + vi + '">' +
+              var lit = (state.activeVocab && state.activeVocab.w === v.w) || (isSolved && target.v.w === v.w);
+              var wob = state.wobbleVidx === vi;
+              return '<button type="button" class="vocab-pic' + (lit ? ' lit' : '') + (wob ? ' wobble' : '') + '" draggable="true" data-vidx="' + vi + '">' +
                 '<div class="vp-art"><img src="' + esc(vocabArtFor(v, u)) + '" alt="' + esc(v.w) + '"></div>' +
                 '<div class="vp-lbl">' + esc(v.w) + '</div>' +
               '</button>';
@@ -413,6 +576,43 @@
     else stageEl.innerHTML = renderStage5(u);
 
     /* Wire stage interactions */
+    /* Wire Stage 1 Flashlight + Magnets */
+    var flashBtn = document.getElementById('sh-flash-btn');
+    if (flashBtn) flashBtn.addEventListener('click', function () {
+      state.flashlightOn = !state.flashlightOn;
+      audio.play(SFX.tap, 0.45);
+      renderStage();
+    });
+    var stwArt = document.getElementById('stw-art');
+    if (stwArt) {
+      var moveBeam = function (ev) {
+        var r = stwArt.getBoundingClientRect();
+        var x = Math.max(0, Math.min(100, ((ev.clientX - r.left) / r.width) * 100));
+        var y = Math.max(0, Math.min(100, ((ev.clientY - r.top) / r.height) * 100));
+        stwArt.style.setProperty('--fx', x.toFixed(1) + '%');
+        stwArt.style.setProperty('--fy', y.toFixed(1) + '%');
+      };
+      stwArt.addEventListener('pointermove', moveBeam);
+      stwArt.addEventListener('pointerdown', moveBeam);
+    }
+    [].forEach.call(stageEl.querySelectorAll('[data-mag]'), function (btn) {
+      btn.addEventListener('click', function () {
+        if (!allowTap()) return;
+        var idx = Number(btn.getAttribute('data-mag'));
+        var mags = magnetsFor(u);
+        var m = mags[idx];
+        state.stwIdx = idx;
+        if (!state.magFound[idx]) {
+          state.magFound[idx] = true;
+          addTeamPoints(state.activeTeam, 10);
+          if (state.magFound.every(Boolean)) state.flashlightOn = false;
+        }
+        audio.play(SFX.sparkle, 0.72);
+        if (m) speak(m.word, m.mp3);
+        renderStage();
+      });
+    });
+
     var pairBtn = document.getElementById('sh-pair-btn');
     if (pairBtn) pairBtn.addEventListener('click', function () {
       if (state.pairSec === 0) state.pairSec = 30;
@@ -430,10 +630,110 @@
       });
     });
 
+    /* Wire Stage 2: Drag/Tap to Story Blank + Hear & Slap Race */
+    var mSlap = document.getElementById('sh-mode-slap');
+    if (mSlap) mSlap.addEventListener('click', function () {
+      state.stage2Mode = 'slap';
+      state.slapWinner = -1;
+      state.slapWobble = '';
+      audio.play(SFX.bell, 0.75);
+      renderStage();
+    });
+    var mStory = document.getElementById('sh-mode-story');
+    if (mStory) mStory.addEventListener('click', function () {
+      state.stage2Mode = 'story';
+      audio.play(SFX.tap, 0.5);
+      renderStage();
+    });
+    var slapPair = document.getElementById('sh-slap-pair');
+    if (slapPair) slapPair.addEventListener('click', function () {
+      var pairs = [[0, 1], [2, 3], [0, 2], [1, 3]];
+      var cur = pairs.findIndex(function (p) { return p[0] === state.slapTeams[0] && p[1] === state.slapTeams[1]; });
+      state.slapTeams = pairs[(cur + 1) % pairs.length];
+      state.slapWinner = -1;
+      audio.play(SFX.tap, 0.5);
+      renderStage();
+    });
+    var slapHear = document.getElementById('sh-slap-hear');
+    if (slapHear) slapHear.addEventListener('click', function () {
+      var deck = (u.vocab || []).slice(0, 4);
+      var t = deck[state.slapTargetIdx % deck.length];
+      if (t) speak(t.w, t.mp3);
+    });
+    var slapNext = document.getElementById('sh-slap-next');
+    if (slapNext) slapNext.addEventListener('click', function () {
+      var deck = (u.vocab || []).slice(0, 4);
+      state.slapTargetIdx = (state.slapTargetIdx + 1) % Math.max(1, deck.length);
+      state.slapRound++;
+      state.slapWinner = -1;
+      state.slapWobble = '';
+      audio.play(SFX.tap, 0.5);
+      renderStage();
+      var nxt = deck[state.slapTargetIdx];
+      if (nxt) setTimeout(function () { speak(nxt.w, nxt.mp3); }, 250);
+    });
+    [].forEach.call(stageEl.querySelectorAll('[data-slap]'), function (btn) {
+      btn.addEventListener('click', function () {
+        if (!allowTap() || state.slapWinner >= 0) return;
+        var parts = btn.getAttribute('data-slap').split(':');
+        var sideIdx = Number(parts[0]), vIdx = Number(parts[1]);
+        var deck = (u.vocab || []).slice(0, 4);
+        var target = deck[state.slapTargetIdx % deck.length];
+        if (deck[vIdx] && target && deck[vIdx].w === target.w) {
+          state.slapWinner = sideIdx;
+          state.slapWobble = '';
+          addTeamPoints(state.slapTeams[sideIdx], 15);
+          audio.play(SFX.cheer, 0.85);
+          renderStage();
+        } else {
+          state.slapWobble = sideIdx + ':' + vIdx;
+          audio.play(SFX.soft, 0.7);
+          renderStage();
+        }
+      });
+    });
+
+    function trySnapVocab(vIdx, cardEl) {
+      var voc = (u.vocab || []).slice(0, 6);
+      var v = voc[vIdx];
+      if (!v) return;
+      state.activeVocab = v;
+      speak(v.w, v.mp3);
+      var target = targetVocabForScene(u, state.sceneIdx);
+      if (!state.storySolved[state.sceneIdx] && target && target.v && target.v.w === v.w) {
+        flyVocabCard(cardEl, vocabArtFor(v, u), function () {
+          state.storySolved[state.sceneIdx] = true;
+          state.wobbleVidx = -1;
+          addTeamPoints(state.activeTeam, 15);
+          audio.play(SFX.land, 0.75);
+          audio.play(SFX.sparkle, 0.72);
+          renderStage();
+        });
+      } else {
+        state.wobbleVidx = state.storySolved[state.sceneIdx] ? -1 : vIdx;
+        if (!state.storySolved[state.sceneIdx]) audio.play(SFX.soft, 0.65);
+        else audio.play(SFX.sparkle, 0.55);
+        renderStage();
+      }
+    }
+
+    var storyDrop = document.getElementById('sh-story-drop');
+    if (storyDrop) {
+      storyDrop.addEventListener('dragover', function (e) { e.preventDefault(); storyDrop.classList.add('drop-hot'); });
+      storyDrop.addEventListener('dragleave', function () { storyDrop.classList.remove('drop-hot'); });
+      storyDrop.addEventListener('drop', function (e) {
+        e.preventDefault();
+        storyDrop.classList.remove('drop-hot');
+        var vi = Number(e.dataTransfer && e.dataTransfer.getData('text/plain'));
+        if (!isNaN(vi) && allowTap()) trySnapVocab(vi, null);
+      });
+    }
+
     [].forEach.call(stageEl.querySelectorAll('[data-scene]'), function (b) {
       b.addEventListener('click', function () {
         state.sceneIdx = Number(b.getAttribute('data-scene'));
         state.crowdOpen = false;
+        state.wobbleVidx = -1;
         audio.play(SFX.tap, 0.45);
         renderStage();
       });
@@ -450,13 +750,13 @@
       if (sc) speak(sc.text);
     });
     [].forEach.call(stageEl.querySelectorAll('[data-vidx]'), function (b) {
+      var vi = Number(b.getAttribute('data-vidx'));
+      b.addEventListener('dragstart', function (e) {
+        if (e.dataTransfer) e.dataTransfer.setData('text/plain', String(vi));
+      });
       b.addEventListener('click', function () {
-        var v = (u.vocab || [])[Number(b.getAttribute('data-vidx'))];
-        if (!v) return;
-        state.activeVocab = v;
-        audio.play(SFX.sparkle, 0.6);
-        speak(v.w, v.mp3);
-        renderStage();
+        if (!allowTap()) return;
+        trySnapVocab(vi, b);
       });
     });
     [].forEach.call(stageEl.querySelectorAll('[data-say]'), function (b) {
