@@ -1166,7 +1166,7 @@
 
   /* ---------------------------------------------------------------- Board & Book */
   function renderTools(c) {
-    c.innerHTML = CSS + '<div class="pn"><h1>Board &amp; Book</h1><div class="sub">The Class Board, the Smart Board, the Magic Book and every classroom tool.</div>' +
+    c.innerHTML = CSS + '<div class="pn"><div class="pn-np-hero"><div class="pn-np-eyebrow">ENGLISH ADVENTURE ACADEMY ★</div><h1>Board &amp; Book</h1><div class="sub">The Class Board, the Smart Board, the Magic Book and every classroom tool.</div></div>' +
       '<div class="pn-tiles">' +
         tile('platform-art/dock/tools/class-board.webp', 'Class Board', 'Teams, points, timer and picker', "switchView('board')") +
         tile('platform-art/dock/tools/smart-board.webp', 'Smart Board', 'Neat writing, word cards, pictures', "PlatformNav.go('smartboard')") +
@@ -1204,7 +1204,7 @@
       }).join('');
     };
     var lay = (root.IslandShell && root.IslandShell.layout) ? root.IslandShell.layout() : 'island';
-    c.innerHTML = CSS + '<div class="pn"><h1>More</h1><div class="sub">Planning at home, and settings. Everything for the lesson is in the Dock at the bottom.</div>' +
+    c.innerHTML = CSS + '<div class="pn"><div class="pn-np-hero"><div class="pn-np-eyebrow">ENGLISH ADVENTURE ACADEMY ★</div><h1>More &amp; Teacher Hub</h1><div class="sub">Planning at home, curriculum library, and settings. Everything for the lesson is in the Dock at the bottom.</div></div>' +
       '<h2 class="pn-sec" style="display:flex;align-items:center;gap:8px">' + svgIcon('planning', 22) + '<span>Planning</span></h2><div class="pn-tiles sm">' + grp('plan') + '</div>' +
       '<h2 class="pn-sec" style="display:flex;align-items:center;gap:8px">' + svgIcon('settings', 22) + '<span>Settings</span></h2><div class="pn-tiles sm">' + grp('set') + '</div>' +
       (showLegacy || lay === 'classic' ? '<div class="sub" style="margin-top:10px">This device uses the ' + (lay === 'classic' ? '<b>old layout</b> (sidebar).' : '<b>island layout</b> (Dock at the bottom).') + '</div>' : '') + '</div>';

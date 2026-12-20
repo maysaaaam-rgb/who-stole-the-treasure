@@ -1716,6 +1716,7 @@
   ];
   var AV_STATE_ORDER = { have: 0, level: 1, shop: 2 };
   var av3DMode = false;
+  var avShapeMode = 'full';   // 'full' (Teams/Scene/Podium) or 'half' (Class Board Grid close-up)
   var av3DCrownDemo = false;
   var av3DStageInst = null;
   var av3DStageKey = '';
@@ -2099,9 +2100,13 @@
       ? PR.rankOf(s.id)
       : { level: pLvl, name: rankNameForLevel(pLvl), xp: pXp, pct: 0, toNext: 100, next: { level: pLvl + 1, name: rankNameForLevel(pLvl + 1) } };
 
-    // Left Hero Controls: Compact Stand · Wave · Cheer · 3D pills + Surprise Me! / Reset
+    // Left Hero Controls: Compact Stand · Wave · Cheer · 3D + Full/Half Shape Switcher
     var stanceDefs = [{ id: 'stand', label: 'Stand', ico: 'stand' }, { id: 'wave', label: 'Wave', ico: 'wave' }, { id: 'cheer', label: 'Cheer', ico: 'cheer' }];
     var hasActiveTry = !!(avTryId || avTrySetId || avTrySurprise);
+    var heroShapeRow = '<div class="bz-np-shapes" role="group" aria-label="Avatar Shape">' +
+      '<button type="button" class="bz-np-shape-btn' + (avShapeMode !== 'half' ? ' on' : '') + '" onclick="ClassroomStore.ui.avSetShape(\'full\')" title="Full Body (Teams &amp; Podium)">Full Body</button>' +
+      '<button type="button" class="bz-np-shape-btn' + (avShapeMode === 'half' ? ' on' : '') + '" onclick="ClassroomStore.ui.avSetShape(\'half\')" title="Half Body (Class Grid)">Half Body</button>' +
+    '</div>';
     var heroPosesRow = '<div class="bz-np-poses">' +
       stanceDefs.map(function (sp) {
         return '<button type="button" class="bz-np-pose-btn' + (st.stance === sp.id ? ' on' : '') + '" onclick="ClassroomStore.ui.avSetStyle(\'stance\',\'' + sp.id + '\')">' + BZ_ICO.svg(sp.ico, 13) + '<span>' + sp.label + '</span></button>';
@@ -2279,29 +2284,42 @@
         '</div>'
       : '<img id="cs-av-preview" src="' + esc(P.pictureFor(s.id)) + '" alt="' + firstName(s) + '"><i></i>';
 
+    // Active or previewed Aura for dramatic full-stage Shop preview
+    var activeAuraId = (tryX && tryX.slot === 'aura') ? tryX.id : ((wearing && wearing.aura && wearing.aura !== 'none') ? wearing.aura : '');
+    var AURA_SHOP_KIND = {
+      'aura-sparkle': 'sparkle', 'aura-star': 'star', 'aura-blossom': 'blossom', 'aura-flame': 'flame',
+      'cs-aura-fire': 'blaze', 'aura-ice': 'ice', 'cs-snowflakes': 'snowflake', 'cs-aura-hearts': 'hearts',
+      'cs-bubbles': 'bubbles', 'cs-pumpkin-aura': 'pumpkin', 'cs-ghost-aura': 'ghost', 'aura-rainbow': 'rainbow',
+      'aura-lightning': 'lightning', 'cs-lantern': 'lantern', 'cs-my-lantern-aura': 'lantern',
+      'aura-cosmic': 'cosmic', 'aura-dragon': 'dragon', 'aura-royal': 'royal', 'cs-my-aurora': 'aurora'
+    };
+    var shopAuraKind = activeAuraId ? (AURA_SHOP_KIND[activeAuraId] || 'sparkle') : '';
+    var shopAuraBack = shopAuraKind ? '<div class="cb-np-aura aura-k-' + esc(shopAuraKind) + '" aria-hidden="true"><span class="cb-np-aura-core"></span><span class="cb-np-aura-rays"></span></div>' : '';
+    var shopAuraFg = shopAuraKind ? '<div class="cb-np-aura-fg aura-k-' + esc(shopAuraKind) + '" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>' : '';
+
     var heroStageHtml = '<aside class="bz-np-left">' +
       '<div class="bz-np-hero">' +
-        '<div class="bz-np-hero-top">' +
-          '<div class="bz-np-hero-id">' +
-            '<div class="bz-np-hero-name">' + firstName(s) + '</div>' +
-            '<div class="bz-np-hero-sub">Level ' + rInfo.level + ' · ' + esc(rInfo.name) + '</div>' +
+        '<div class="bz-np-hero-card">' +
+          '<div class="bz-np-hero-top">' +
+            '<div class="bz-np-hero-id">' +
+              '<div class="bz-np-hero-name">' + firstName(s) + ' <span class="bz-np-hero-medal" aria-hidden="true">🏅</span></div>' +
+              '<div class="bz-np-hero-sub">Level ' + rInfo.level + ' · ' + esc(rInfo.name) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="bz-np-stats bz-np-currencies">' +
+            '<span class="bz-np-stat bz-np-currency is-gold" title="Gold Balance">' + coinImg(16) + '<strong>' + bal + '</strong><small>Gold</small></span>' +
+            '<span class="bz-np-stat bz-np-currency is-xp" title="Total XP">' + BZ_ICO.svg('star', 15) + '<strong>' + (rInfo.xp || 0).toLocaleString('en-US') + '</strong><small>XP</small></span>' +
+            '<span class="bz-np-stat bz-np-currency is-owned" title="Owned Gear">' + BZ_ICO.svg('sparkle', 15) + '<strong>' + ownedItems.length + '</strong><small>Owned</small></span>' +
           '</div>' +
         '</div>' +
-        '<div class="bz-np-stats bz-np-currencies">' +
-          '<span class="bz-np-stat bz-np-currency is-gold" title="Gold Balance">' + coinImg(15) + '<span>' + bal + ' Gold</span></span>' +
-          '<span class="bz-np-stat bz-np-currency is-xp" title="Total XP">' + BZ_ICO.svg('star', 14) + '<span>' + (rInfo.xp || 0).toLocaleString('en-US') + ' XP</span></span>' +
-          '<span class="bz-np-stat bz-np-currency is-owned" title="Owned Gear">' + BZ_ICO.svg('sparkle', 14) + '<span>' + ownedItems.length + ' Owned</span></span>' +
-        '</div>' +
-        '<div class="bz-np-stage bz-np-avatar-frame' + (bzPopActive ? ' is-popping' : '') + '">' +
-          '<div class="bz-np-sparkle-acc" aria-hidden="true">' +
-            '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="top:14px;left:16px;"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>' +
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="top:24px;right:20px;"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>' +
-            '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="bottom:28px;left:22px;"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>' +
-          '</div>' +
+        '<div class="bz-np-stage bz-np-avatar-frame is-shape-' + (avShapeMode === 'half' ? 'half' : 'full') + (shopAuraKind ? (' has-aura aura-k-' + esc(shopAuraKind)) : '') + (bzPopActive ? ' is-popping' : '') + '">' +
+          shopAuraBack +
           activeSetRibbon + stageInner +
+          shopAuraFg +
           '<div class="bz-sparkle-ring" aria-hidden="true"></div>' +
           '<div id="bz-burst" class="bz-burst' + (bzBurstActive ? ' is-active' : '') + '" aria-hidden="true">' + burstSparksHtml() + '</div>' +
         '</div>' +
+        heroShapeRow +
         heroPosesRow +
         heroActionBtns +
         tryBar +
@@ -2553,7 +2571,8 @@
         : '<div class="cs-glass-card" style="text-align:center;padding:26px;">No items match this filter yet!' +
             '<div style="margin-top:10px;"><button type="button" class="cs-3d-btn" onclick="ClassroomStore.ui.shopLevel(0)">Show All Levels</button></div></div>';
 
-      rightBody = aislesBarHtml + filterRowHtml + compactSetsHtml + wallContent;
+      rightBody = aislesBarHtml + filterRowHtml + compactSetsHtml + wallContent +
+        '<div class="bz-np-weekly-banner">✨ NEW PETS &amp; ITEMS ADDED WEEKLY! ⭐</div>';
     }
 
     if (needSetThumbs) {
@@ -3127,6 +3146,7 @@
       });
     },
     avToggle3D: function () { av3DMode = !av3DMode; studioModeHold = true; rerender(); },
+    avSetShape: function (sh) { avShapeMode = (sh === 'half') ? 'half' : 'full'; av3DMode = false; studioModeHold = true; rerender(); },
     avToggle3DCrown: function () { av3DCrownDemo = !av3DCrownDemo; studioModeHold = true; rerender(); },
     avTry: function (id) {
       avTrySetId = '';
@@ -3619,15 +3639,24 @@
     ];
 
     var headerTitle = studioMode === 'teacher' ? 'TEACHER DESK'
-      : studioMode === 'closet' ? 'AVATAR CLOSET'
+      : studioMode === 'closet' ? 'MY HERO CLOSET'
       : studioMode === 'prizes' ? 'MYSTERY BOXES'
-      : 'ADVENTURE SHOP';
+      : 'MY HERO & SHOP';
+    var headerSub = studioMode === 'teacher' ? 'Manage gold rewards, shop shelves & pupil requests'
+      : studioMode === 'closet' ? 'Mix outfits, poses & full/half hero previews!'
+      : studioMode === 'prizes' ? 'Open mystery boxes for rare gear & pets!'
+      : 'Customize your hero & unlock cool gear!';
 
     var topBar = '<div class="bz-np-topbar">' +
       '<div class="bz-np-topbar-row">' +
         '<div class="bz-np-brand">' +
-          '<h1 class="bz-np-title">' + headerTitle + '</h1>' +
-          (cls && !isStudentRole ? '<span class="bz-np-class-pill">' + esc(cls.name || cls.id) + '</span>' : '') +
+          '<div class="bz-np-brand-copy">' +
+            '<div class="bz-np-eyebrow">ENGLISH ADVENTURE ACADEMY ★</div>' +
+            '<div class="bz-np-title-row"><h1 class="bz-np-title">' + headerTitle + '</h1>' +
+              (cls && !isStudentRole ? '<span class="bz-np-class-pill">' + esc(cls.name || cls.id) + '</span>' : '') +
+            '</div>' +
+            '<div class="bz-np-subline">' + headerSub + '</div>' +
+          '</div>' +
         '</div>' +
         '<div class="bz-np-mode-tabs" role="tablist" aria-label="Shop Sections">' +
           kidModes.map(function (m) {

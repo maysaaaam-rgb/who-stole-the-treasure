@@ -16,7 +16,7 @@
   var BUCKET = 'pupil-avatars';
   var LOOK_KEY = 'eaa_board_look';
   var BASE = (root.EAA_AVATAR_BASE || 'assets/avatars/');   // Practice Island loads this file from island/ and sets '../assets/avatars/'
-  var ASSET_V = '?v=38';
+  var ASSET_V = '?v=39';
   function withVer(u) { return !u ? '' : (u.indexOf('?') >= 0 || /^data:/i.test(u) ? u : (u + ASSET_V)); }
   var IS_LOCAL_DEV = (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || ''));
   var FALLBACK_TONES = [{ id: 'auto', name: 'Match face', bg: '#f4c7a6' }, { id: 'light', name: 'Light', bg: '#f6d2b8' }, { id: 'medium', name: 'Medium', bg: '#e3b289' }, { id: 'tan', name: 'Tan', bg: '#c6895a' }, { id: 'dark', name: 'Dark', bg: '#8a5534' }];
@@ -108,13 +108,13 @@
     return catalogLoadPromise;
   }
 
-  // Frame: body art is 512x768, rendered at 8–10yo kid proportions (compact vertical stature + balanced head-to-body ratio).
-  var BODY_W = 512, BODY_H = 768, BODY_DRAW_H = 716;
+  // Frame: body art is 512x768, rendered at true 8–10yo Pixar kid proportions (expressive head + compact kid stature).
+  var BODY_W = 512, BODY_H = 768, BODY_DRAW_H = 668;
   var BODY_VSCALE = BODY_DRAW_H / BODY_H;
-  var HEAD = 348;          // adorable Pixar kid head size with gentle normalization
+  var HEAD = 372;          // adorable Pixar 8yo head size (balanced for BOTH half-body Grid & full-body Teams!)
   function headFix(id) { return HEAD_SIZE_FIX[String(id || '')] || 1; }
   var CHIN = 0.78;         // nominal chin anchor (refined per head in analyzeHead)
-  var NECK_Y = 98;         // chin landing point in 512x768 body space (snug, natural Pixar kid neck)
+  var NECK_Y = 104;        // snug, natural Pixar kid neck join in 512x768 body space
   var NECK_DRAW_Y = Math.round(NECK_Y * BODY_VSCALE);
   var PAD = Math.ceil(HEAD * 1.12 * 0.83 - NECK_DRAW_Y) + 20; // headroom for normalized heads + tall hats + outline
   var PAD_BOTTOM = 34;     // room below sneakers for the Sunny Adventure-Park 3D toy pedestal disc
@@ -578,7 +578,7 @@
   }
 
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p8';
+  var PIC_CACHE_VER = 'p9';
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -3402,19 +3402,13 @@
           soft: 'rgba(' + rig.kitRgb[0] + ',' + rig.kitRgb[1] + ',' + rig.kitRgb[2] + ',0.15)'
         });
 
-        var sil = document.createElement('canvas'); sil.width = W; sil.height = H;
-        var sg = sil.getContext('2d'); sg.drawImage(charC, 0, 0);
-        var silData = sg.getImageData(0, 0, W, H), spx = silData.data;
-        for (var si2 = 0, sn2 = W * H; si2 < sn2; si2++) {
-          var sa2 = spx[si2 * 4 + 3];
-          spx[si2 * 4] = 255; spx[si2 * 4 + 1] = 255; spx[si2 * 4 + 2] = 255;
-          spx[si2 * 4 + 3] = sa2 > 48 ? 255 : 0;
-        }
-        sg.putImageData(silData, 0, 0);
-        for (var aIdx = 0; aIdx < 16; aIdx++) {
-          var ang = (aIdx / 16) * Math.PI * 2;
-          ctx.drawImage(sil, Math.cos(ang) * 5.0, Math.sin(ang) * 5.0);
-        }
+        // Clean 3D studio finish (zero thick white cardboard cutout border)
+        ctx.save();
+        ctx.shadowColor = 'rgba(26, 20, 48, 0.20)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 5;
+        ctx.drawImage(charC, 0, 0);
+        ctx.restore();
         ctx.drawImage(charC, 0, 0);
         var dataUrl = outC.toDataURL('image/png');
         if (dataUrl) { composedDemo[cKey] = dataUrl; scheduleRerender(); }
