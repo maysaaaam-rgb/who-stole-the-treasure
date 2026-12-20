@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Unit 1 Pixar Living Studio · Grade 3 &amp; Grade 4 | English Adventure Academy</title>
+  <title>Unit 1 Pixar Living Adventure · Story &amp; Build Game | English Adventure Academy</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
@@ -23,6 +23,7 @@
       font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
       color: var(--ink);
       background: linear-gradient(180deg, #9AD8FF 0%, #DFF4FF 45%, #FFF8EA 100%);
+      user-select: none;
     }
     body { display: grid; grid-template-rows: auto 1fr auto; }
     .tabular { font-variant-numeric: tabular-nums; }
@@ -34,126 +35,160 @@
       border: 2px solid var(--border); border-bottom: 5px solid var(--gold);
       background: #FFFFFF; color: var(--ink);
       transition: transform 0.14s var(--spring), opacity 0.14s ease;
-      user-select: none;
     }
     .btn:hover { transform: translateY(-2px); }
     .btn:active { transform: translateY(3px); border-bottom-width: 2px; }
     .btn.teal { background: var(--teal); color: #FFF; border-color: var(--teal-d); border-bottom-color: #083438; }
     .btn.purple { background: #9333EA; color: #FFF; border-color: #6B21A8; border-bottom-color: #4C1D95; }
+    .btn.pink { background: #FF5FA2; color: #FFF; border-color: #C23372; border-bottom-color: #931F52; }
     .btn.gold { background: #FFB320; color: #2B1D12; border-color: #C97F06; border-bottom-color: #945B00; }
     .btn.green { background: #2FC58A; color: #FFF; border-color: #188B5D; border-bottom-color: #0F6240; }
-    .btn.sm { min-height: 38px; padding: 6px 11px; font-size: 0.84rem; border-radius: 12px; border-bottom-width: 4px; }
+    .btn.sm { min-height: 36px; padding: 5px 11px; font-size: 0.84rem; border-radius: 12px; border-bottom-width: 4px; }
 
+    /* Top HUD */
     .u1-hud {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 8px 14px; background: rgba(255, 255, 255, 0.95); border-bottom: 3px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 14px; background: rgba(255, 255, 255, 0.95); border-bottom: 3px solid var(--border);
     }
-    .u1-grp { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .u1-grp { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
+    /* Main Viewport */
     .u1-stage { min-height: 0; padding: 10px 14px; display: flex; flex-direction: column; overflow: hidden; }
-    .u1-shell {
-      flex: 1; min-height: 0; display: grid; grid-template-columns: 1.42fr 1fr; gap: 16px;
-      background: #FFFFFF; border: 2.5px solid var(--border); border-bottom: 6px solid var(--teal-d);
-      border-radius: 26px; padding: 14px; box-shadow: 0 12px 32px rgba(43, 29, 64, 0.1); overflow: hidden;
-    }
 
-    /* Living Pixar-3D Stage with Breathing Motion, Camera Zoom & Interactive Clue Hotspots */
-    .u1-viewport {
-      position: relative; min-height: 0; border-radius: 22px; overflow: hidden;
-      border: 3px solid var(--gold); background: #1B2436;
-      box-shadow: 0 10px 26px rgba(43, 29, 64, 0.16);
+    /* ACT 1: FULL-SCREEN PIXAR CARTOON STORY MOVIE */
+    .story-cinema {
+      position: relative; flex: 1; min-height: 0; border-radius: 26px; overflow: hidden;
+      border: 3.5px solid var(--gold); background: #141C2E;
+      box-shadow: 0 16px 38px rgba(43, 29, 64, 0.18);
     }
-    .u1-scene-img {
+    .story-cinema img.bg {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
-      animation: u1Breathe 11s ease-in-out infinite;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+      animation: kenBurns 11s ease-in-out infinite alternate;
     }
-    .u1-scene-img.zoom-win { transform: scale(1.06); }
-    .u1-scene-img.curious-shake { animation: u1Curious 0.55s ease; }
-    @keyframes u1Breathe {
-      0%, 100% { transform: scale(1.00); }
-      50% { transform: scale(1.028); }
+    @keyframes kenBurns {
+      0%   { transform: scale(1.0) translate(0, 0); }
+      100% { transform: scale(1.07) translate(-1.2%, -0.8%); }
     }
-    @keyframes u1Curious {
-      0%, 100% { transform: translateX(0) rotate(0deg); }
-      25% { transform: translateX(-8px) rotate(-0.8deg); }
-      65% { transform: translateX(8px) rotate(0.8deg); }
+    .story-top {
+      position: absolute; top: 14px; left: 16px; right: 16px; z-index: 6;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    #u1-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+    .story-dots { display: flex; gap: 7px; background: rgba(255,255,255,0.9); padding: 6px 12px; border-radius: 999px; border: 2px solid var(--gold); }
+    .story-dot { width: 12px; height: 12px; border-radius: 999px; background: #E4D6BA; transition: transform 0.2s var(--spring); }
+    .story-dot.on { background: #FF5FA2; transform: scale(1.25); }
+    .story-bar {
+      position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 6;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      background: rgba(255, 253, 246, 0.94); border: 3px solid var(--gold); border-bottom: 6px solid #A8741E;
+      border-radius: 22px; padding: 14px 20px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+    }
+    .story-line { margin: 0; font-size: clamp(1.32rem, 2.3vw, 2rem); font-weight: 900; color: var(--ink); line-height: 1.18; }
+    .story-sub  { display: block; font-size: 0.82rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: var(--teal-d); margin-bottom: 3px; }
 
-    /* Interactive Glowing Visual Hotspots on the Real Pixar Scene */
-    .u1-spot {
-      position: absolute; z-index: 5; transform: translate(-50%, -50%);
-      min-width: 58px; min-height: 58px; padding: 8px 14px;
-      border-radius: 999px; border: 3px solid #FFFFFF; border-bottom: 5px solid #C97F06;
-      background: rgba(255, 179, 32, 0.95); color: #2B1D12;
-      font: 900 0.92rem inherit; cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
-      animation: u1Pulse 2.2s ease-in-out infinite;
+    /* ACT 2: TRUE VISUAL DRAG & FLY BUILD GAME (ZERO WORKSHEET TEXT!) */
+    .build-shell {
+      flex: 1; min-height: 0; display: grid; grid-template-columns: 1.52fr 1fr; gap: 14px;
+      background: #FFFFFF; border: 2.5px solid var(--border); border-bottom: 6px solid var(--teal-d);
+      border-radius: 26px; padding: 12px 14px; box-shadow: 0 12px 32px rgba(43, 29, 64, 0.1); overflow: hidden;
+    }
+    .world-box {
+      position: relative; min-height: 0; border-radius: 22px; overflow: hidden;
+      border: 3px solid var(--gold); background: #141C2E;
+      transition: box-shadow 0.25s ease;
+    }
+    .world-box.drop-hot { box-shadow: 0 0 0 6px #2FC58A, 0 14px 36px rgba(47,197,138,0.45); }
+    .world-img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+      animation: kenBurns 12s ease-in-out infinite alternate;
+      transition: transform 0.45s var(--spring);
+    }
+    .world-img.bounce { animation: u1Pop 0.55s var(--spring); }
+    .world-img.wiggle { animation: u1Shake 0.55s ease; }
+    @keyframes u1Pop   { 0%{transform:scale(1)} 40%{transform:scale(1.07)} 100%{transform:scale(1.02)} }
+    @keyframes u1Shake { 0%,100%{transform:translateX(0) rotate(0)} 25%{transform:translateX(-10px) rotate(-1.2deg)} 70%{transform:translateX(10px) rotate(1.2deg)} }
+
+    #vfx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+
+    /* Built Parts Belt across bottom of Pixar Scene */
+    .belt {
+      position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 7;
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255, 253, 246, 0.92); border: 2.5px solid var(--gold);
+      border-radius: 18px; padding: 8px 12px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+    }
+    .belt-slot {
+      width: 60px; height: 60px; border-radius: 14px; flex: none;
+      border: 2.5px dashed var(--teal); background: #EEF8F6;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      font-weight: 900; font-size: 1.1rem; color: var(--teal-d);
+      transition: transform 0.25s var(--spring);
+    }
+    .belt-slot.filled { border-style: solid; border-color: #2FC58A; background: #DCFCE7; transform: scale(1.05); }
+    .belt-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .belt-chant { flex: 1; min-width: 0; }
+    .belt-chant small { display: block; font-size: 0.72rem; font-weight: 900; text-transform: uppercase; color: var(--teal-d); }
+    .belt-chant b { display: block; font-size: clamp(1rem, 1.55vw, 1.32rem); line-height: 1.2; color: var(--ink); }
+
+    /* Drop Target Pulsing Ring (appears cleanly when dragging over the Pixar Scene — never blocks character faces!) */
+    .drop-ring {
+      position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%) scale(0.85); z-index: 5;
+      width: 148px; height: 148px; border-radius: 999px;
+      border: 4px dashed #2FC58A;
+      background: radial-gradient(circle, rgba(47,197,138,0.34) 0%, rgba(47,197,138,0) 72%);
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      color: #FFFFFF; font-weight: 900; font-size: 1rem; text-shadow: 0 2px 8px rgba(0,0,0,0.75);
+      pointer-events: none; opacity: 0; transition: opacity 0.18s ease, transform 0.2s var(--spring);
+    }
+    .world-box.drop-hot .drop-ring { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+
+    /* Right Side: Pure Pixar Picture Card Tray (80% Real Picture + 1-2 Big Words!) */
+    .tray-col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    .tray-banner {
+      background: #FFF4D4; border: 2.5px solid #E4C068; border-radius: 16px;
+      padding: 9px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .tray-banner b { font-size: clamp(1rem, 1.45vw, 1.24rem); font-weight: 900; color: var(--ink); }
+    .tray-grid {
+      flex: 1; min-height: 0;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .pic-card {
+      position: relative; display: flex; flex-direction: column; overflow: hidden;
+      border-radius: 18px; border: 3px solid var(--border); border-bottom: 6px solid var(--gold);
+      background: #FFFDF8; cursor: grab; padding: 0;
       transition: transform 0.16s var(--spring), opacity 0.2s ease;
     }
-    .u1-spot:hover { transform: translate(-50%, -50%) scale(1.07); }
-    .u1-spot.locked {
-      background: #2FC58A; color: #FFFFFF; border-bottom-color: #146E4B;
-      animation: none; cursor: default;
+    .pic-card:hover { transform: translateY(-3px) scale(1.02); border-color: #FFB320; }
+    .pic-card:active { cursor: grabbing; transform: scale(0.96); }
+    .pic-card.used { opacity: 0.42; pointer-events: none; border-color: #2FC58A; border-bottom-color: #188B5D; }
+    .pic-card .pic-art { flex: 1; min-height: 0; width: 100%; overflow: hidden; background: #FFF8EA; }
+    .pic-card .pic-art img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+    .pic-card .pic-lbl {
+      padding: 5px 8px; text-align: center; background: #FFFFFF;
+      font-size: clamp(0.96rem, 1.35vw, 1.18rem); font-weight: 900; letter-spacing: 0.02em;
+      color: var(--ink); border-top: 2px solid #F0E4CC;
     }
-    .u1-spot.active {
-      background: #FF5FA2; color: #FFFFFF; border-bottom-color: #9A1E55;
-      transform: translate(-50%, -50%) scale(1.1);
-    }
-    @keyframes u1Pulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 179, 32, 0.72), 0 8px 20px rgba(0, 0, 0, 0.28); }
-      60% { box-shadow: 0 0 0 14px rgba(255, 179, 32, 0), 0 8px 20px rgba(0, 0, 0, 0.28); }
-    }
-
-    .u1-pill-top {
-      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 6;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .u1-badge {
-      background: rgba(255, 255, 255, 0.94); border: 2px solid var(--gold);
-      border-radius: 999px; padding: 5px 14px; font-weight: 900; font-size: 0.88rem;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    }
-    .u1-reveal-banner {
-      position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 6;
-      background: rgba(255, 253, 248, 0.96); border: 2.5px solid #2FC58A;
-      border-bottom: 5px solid #188B5D; border-radius: 18px; padding: 11px 16px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.26);
-    }
-    .u1-reveal-banner small { display: block; font-size: 0.76rem; font-weight: 900; text-transform: uppercase; color: #0F5257; }
-    .u1-reveal-banner b { display: block; font-size: clamp(1.06rem, 1.75vw, 1.48rem); line-height: 1.25; color: var(--ink); }
-
-    /* Right Interactive Control Panel (Action-First — Minimal Text!) */
-    .u1-panel { display: flex; flex-direction: column; gap: 10px; min-height: 0; justify-content: space-between; }
-    .u1-prompt {
-      background: #FFF9EA; border: 2.5px solid #E4C068; border-left: 7px solid #FFB320;
-      border-radius: 18px; padding: 12px 15px;
-    }
-    .u1-prompt small { display: block; font-size: 0.76rem; font-weight: 900; text-transform: uppercase; color: var(--teal-d); }
-    .u1-prompt h2 { margin: 3px 0 0; font-size: clamp(1.08rem, 1.7vw, 1.42rem); line-height: 1.25; font-weight: 900; }
-
-    .u1-choices { display: flex; flex-direction: column; gap: 9px; flex: 1; justify-content: center; }
-    .u1-opt {
-      width: 100%; min-height: 62px; justify-content: flex-start; text-align: left;
-      padding: 12px 16px; font-size: clamp(0.96rem, 1.38vw, 1.18rem); border-radius: 16px;
-      border: 2.5px solid var(--border); border-bottom: 5px solid var(--teal);
-      background: #FFFFFF; color: var(--ink);
-    }
-    .u1-opt.locked { background: #DCFCE7; border-color: #2FC58A; border-bottom-color: #188B5D; color: #065F46; cursor: default; }
-    .u1-toast {
-      min-height: 46px; display: flex; align-items: center;
-      background: #E3F5F2; border: 2px solid #86CFC5; border-radius: 14px;
-      padding: 8px 12px; font-weight: 800; font-size: 0.92rem; color: var(--teal-d);
+    .pic-card .pic-tag {
+      position: absolute; top: 6px; right: 6px; background: #2FC58A; color: #FFFFFF;
+      border-radius: 999px; padding: 2px 8px; font-size: 0.72rem; font-weight: 900;
     }
 
-    /* Bottom 4-Team Monster Scoreboard (Preserved on Instant Replay!) */
+    /* Flying Object Sprite Animation Layer */
+    .fly-sprite {
+      position: fixed; z-index: 99; width: 112px; height: 112px; border-radius: 22px;
+      overflow: hidden; border: 4px solid #FFB320; box-shadow: 0 16px 36px rgba(0,0,0,0.35);
+      pointer-events: none; transition: left 0.48s cubic-bezier(0.22, 1, 0.36, 1), top 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s var(--spring), opacity 0.25s ease;
+    }
+    .fly-sprite img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Bottom 4-Team Monster Scoreboard */
     .u1-dock {
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
-      padding: 8px 14px; background: rgba(255, 255, 255, 0.96); border-top: 3px solid var(--border);
+      padding: 7px 14px; background: rgba(255, 255, 255, 0.96); border-top: 3px solid var(--border);
     }
     .u1-team {
-      display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+      display: flex; align-items: center; gap: 8px; padding: 5px 10px;
       border-radius: 15px; border: 2.5px solid var(--tc); border-bottom: 5px solid var(--td);
       background: #FFFFFF; cursor: pointer;
     }
@@ -164,8 +199,9 @@
 
     @media (max-width: 960px) {
       html, body { height: auto; min-height: 100dvh; overflow: auto; }
-      .u1-shell { grid-template-columns: 1fr; }
-      .u1-viewport { min-height: 300px; }
+      .build-shell { grid-template-columns: 1fr; }
+      .world-box { min-height: 290px; }
+      .tray-grid { grid-template-rows: auto; min-height: 340px; }
       .u1-dock { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
@@ -177,6 +213,6 @@
 
   <script src="../../js/game-xp-inbox.js?v=20261220m1"></script>
   <script src="../../js/eaa-game-host.js?v=20261220m1"></script>
-  <script src="app.js?v=20261220u1"></script>
+  <script src="app.js?v=20261220u3"></script>
 </body>
 </html>
