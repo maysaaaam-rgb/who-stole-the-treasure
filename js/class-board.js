@@ -1364,7 +1364,7 @@ function ensureCss() {
       if (s) s.innerHTML = heroSelectSubText();
       if (a) {
         a.style.display = '';
-        a.src = 'assets/ui/hero-teacher-star.webp';
+        a.src = 'assets/ui/hero-teacher-star.webp?v=20261220np3';
       }
     }, 3200);
   }
@@ -1649,7 +1649,7 @@ function ensureCss() {
             '</div>' +
           '</div>' +
         '</div>' +
-        '<img class="cb-np-hero-art" id="cb-np-hero-art" src="assets/ui/hero-teacher-star.webp" onerror="this.style.display=\'none\'" alt="">' +
+        '<img class="cb-np-hero-art" id="cb-np-hero-art" src="assets/ui/hero-teacher-star.webp?v=20261220np3" onerror="this.style.display=\'none\'" alt="">' +
       '</section>';
 
     var cardsHtml = list.map(function (s, idx) {
