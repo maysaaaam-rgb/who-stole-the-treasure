@@ -71,7 +71,9 @@
 
   var mode = 'classic';       // 'island' | 'sheet' | 'classic'
   var curView = '';
-  var sheetFull = false;      // false = Live 3D Split-Stage on wide screens; true = Full-Width Sheet
+  var sheetFull = (function () {
+    try { return localStorage.getItem('eaa_sheet_full') !== '0'; } catch (e) { return true; }
+  })();                       // true = clean Full-Width page (old look); false = optional 3D Split window
   var layer = null, frame = null, topBar = null, dock = null, stageBadge = null;
 
   function S() { return root.schoolStore; }
@@ -101,7 +103,8 @@
     'body.eaa-shell .app-header,body.eaa-shell .app-sidebar,body.eaa-shell .mobile-tabbar,body.eaa-shell #eaa-mobile-tabbar,body.eaa-shell .eaa-mobile-tabbar,body.eaa-shell .cm-rail,body.eaa-shell #eaa-mobile-drawer-scrim,body.eaa-shell .classroom-unified-dock{display:none!important}' +
     'html body.eaa-sheet .app-layout,html:not(#_b) body.eaa-sheet .app-layout{position:fixed!important;top:66px!important;left:34vw!important;right:1.5vw!important;bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;z-index:10;display:block!important;margin:0!important;min-height:0!important;height:auto!important;border-radius:26px;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#C99A3B transparent;background:rgba(255,248,232,.94)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:3px solid var(--ln-gold);box-shadow:0 18px 46px -12px rgba(15,82,87,.38),inset 0 1px 0 rgba(255,255,255,.72);transition:left .26s cubic-bezier(.22,1,.36,1),right .26s cubic-bezier(.22,1,.36,1)}' +
     '@media (min-width:1120px) and (max-width:1599px){html body.eaa-sheet:not(.eaa-sheet-full) .app-layout,html:not(#_b) body.eaa-sheet:not(.eaa-sheet-full) .app-layout{left:27.5vw!important;right:1.2vw!important}#eaa-3d-badge{max-width:calc(26.5vw - 20px)}}' +
-    'html body.eaa-sheet.eaa-sheet-full .app-layout,html:not(#_b) body.eaa-sheet.eaa-sheet-full .app-layout{left:2vw!important;right:2vw!important;background:var(--ln-paper2)!important;backdrop-filter:none;-webkit-backdrop-filter:none}' +
+    'html body.eaa-sheet.eaa-sheet-full .app-layout,html:not(#_b) body.eaa-sheet.eaa-sheet-full .app-layout{top:62px!important;left:0!important;right:0!important;bottom:0!important;border-radius:0!important;border:0!important;box-shadow:none!important;background:var(--ln-paper2)!important;backdrop-filter:none;-webkit-backdrop-filter:none}' +
+    'html:not(#_b) body.eaa-sheet.eaa-sheet-full .app-main{padding:18px 28px 110px!important}' +
     '@media (max-width:1119px){body.eaa-sheet #eaa-island-layer{z-index:-1;pointer-events:none}body.eaa-sheet #eaa-island-layer::after{opacity:1}html body.eaa-sheet .app-layout,html:not(#_b) body.eaa-sheet .app-layout{left:2vw!important;right:2vw!important;background:var(--ln-paper2)!important;backdrop-filter:none;-webkit-backdrop-filter:none}#eaa-3d-badge{display:none!important}[data-top="stage-toggle"]{display:none!important}}' +
     /* Class Board renders its own full-screen classroom canvas: hide floating 3D badge so zero pupil cards are covered */
     'body.eaa-v-board #eaa-3d-badge{display:none!important}' +
@@ -397,6 +400,7 @@
 
   function setSheetFull(full) {
     sheetFull = !!full;
+    try { localStorage.setItem('eaa_sheet_full', sheetFull ? '1' : '0'); } catch (e) {}
     if (document.body) document.body.classList.toggle('eaa-sheet-full', sheetFull);
     paintChrome();
     sync3DStage(false);
