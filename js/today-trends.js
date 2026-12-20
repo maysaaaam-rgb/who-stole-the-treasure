@@ -142,8 +142,9 @@
         { w: 'energy', def: 'power to move, dance, and shine' }
       ],
       ask: 'Which letter move was the funniest? -> "My favourite move was..."',
-      url: 'https://www.youtube.com/results?search_query=KIDZ+BOP+HOT+TO+GO+clean+dance+along',
-      btn: 'Watch on YouTube'
+      localVideo: 'season2/video/tv-intro.mp4',
+      ytId: 'xaRNvJLWT0E',
+      playLabel: 'Play Video Here'
     },
     {
       id: 'song-freeze-dance',
@@ -151,7 +152,7 @@
       badge: 'Brain Break · 3 min',
       grade: 'G3–G4',
       img: 'season2-winter-speaking/art/g4_hero_weekend.webp',
-      title: 'Coach Corey Martin — Winter Freeze Dance Challenge',
+      title: 'Winter Freeze Dance Challenge · Classroom Movement Break',
       hook: 'Follow the beat, jump over snowy obstacles, and FREEZE like a statue when the music stops! Zero chaos, 100% smiles.',
       story: [
         'Watch the screen carefully — jump, duck, and dance to the beat!',
@@ -164,8 +165,9 @@
         { w: 'statue',  def: 'a figure that stands completely still' }
       ],
       ask: 'What pose did you freeze in? -> "I froze like a..."',
-      url: 'https://www.youtube.com/results?search_query=Coach+Corey+Martin+winter+freeze+dance+brain+break',
-      btn: 'Watch on YouTube'
+      localVideo: 'season2/video/walkout-tunnel.mp4',
+      ytId: '2UcZWXvgMZE',
+      playLabel: 'Play Video Here'
     },
     {
       id: 'song-dynamite',
@@ -173,8 +175,8 @@
       badge: 'Sing-Along · 3 min',
       grade: 'G3–G4',
       img: 'season2/art/bg_tv_studio.webp',
-      title: 'Clean Classroom Pop: Dynamite & Can’t Stop the Feeling!',
-      hook: 'Bright, clean lyric sing-alongs so students read and sing real English lines aloud together during free time.',
+      title: 'Clean Classroom Pop: Can’t Stop the Feeling! Sing-Along',
+      hook: 'Bright, clean lyric sing-alongs so students read and sing real English lines aloud together directly on the smartboard.',
       story: [
         'Turn the smartboard into a mini concert stage! Follow the English lyrics on screen and spot action verbs as you sing.',
         'Bonus round: Pause the song and ask teams to shout ONE English word they heard three times!'
@@ -186,21 +188,22 @@
         { w: 'stage',   def: 'the platform where singers perform' }
       ],
       ask: 'Which English word did you sing loudest? -> "I sang the word..."',
-      url: 'https://www.youtube.com/results?search_query=KIDZ+BOP+Dynamite+Cant+Stop+the+Feeling+lyrics+clean',
-      btn: 'Watch on YouTube'
+      localVideo: 'season2/video/launch-intro.mp4',
+      ytId: 'ru0K8uYEZWw',
+      playLabel: 'Play Video Here'
     },
 
-    /* ---- KID-SAFE TIKTOK & SHORT VIRAL CLIPS ---- */
+    /* ---- KID-SAFE SHORT CLIPS & DRIVE CINEMA ---- */
     {
       id: 'tt-science-wow',
       cat: 'tiktok',
-      badge: 'TikTok · 1 min',
+      badge: 'Short Clip · 1 min',
       grade: 'G3–G4',
       img: 'assets/buzz/cover_robots.webp',
-      title: 'TikTok Kids Science: 30-Second Ice & Colour Magic Tricks',
-      hook: 'Short jaw-dropping visual science clips kids love — pause right before the ending and ask the class to predict in English!',
+      title: '30-Second Classroom Science: Pause & Predict Magic!',
+      hook: 'Play right here on the smartboard — hit PAUSE halfway through and ask the class to predict what happens next in English!',
       story: [
-        'Play any 30-second clean kids science clip and hit PAUSE halfway through!',
+        'Play the clip directly inside the Buzz Cinema below and hit PAUSE halfway through!',
         'Ask teams: "What will happen next?" Students answer: "I think it will bubble / freeze / turn blue!" Then press PLAY to see who was right!'
       ],
       vocab: [
@@ -210,19 +213,20 @@
         { w: 'bubble',     def: 'tiny round pockets of air rising up' }
       ],
       ask: 'What happened in the clip? -> "First it bubbled, then it changed colour!"',
-      url: 'https://www.tiktok.com/search?q=cool%20science%20experiments%20for%20kids%20english',
-      btn: 'Browse TikTok'
+      localVideo: 'season2/video/mystery-intro.mp4',
+      ytId: '4MHn9Q5NtdY',
+      playLabel: 'Play Video Here'
     },
     {
       id: 'tt-english-riddles',
       cat: 'tiktok',
-      badge: 'TikTok · 2 min',
+      badge: 'Riddle Clip · 2 min',
       grade: 'G3–G4',
       img: 'season2-winter-speaking/art/g3_hero_market.webp',
-      title: 'TikTok School Trend: 5-Second English Picture & Word Riddles',
-      hook: 'Fast countdown riddle shorts where students race the 5-second clock to shout the English answer in a full 3-point sentence!',
+      title: '5-Second English Picture & Brain Riddles (Live Cinema)',
+      hook: 'Fast countdown riddle video directly inside Buzz — teams race the clock to shout a full 3-point English sentence!',
       story: [
-        'Watch a 5-second visual riddle clip together on the smartboard.',
+        'Watch the riddle clip together right inside the Buzz Cinema player.',
         'Before the timer hits zero, teams raise their hands and answer in a FULL sentence — never a 1-word answer!'
       ],
       vocab: [
@@ -232,20 +236,21 @@
         { w: 'solve',   def: 'to find the right answer' }
       ],
       ask: 'Can you beat the clock? -> "I think the answer is... because..."',
-      url: 'https://www.tiktok.com/search?q=english%20riddles%20for%20kids%20easy',
-      btn: 'Browse TikTok'
+      localVideo: 'season2/video/tv-intro.mp4',
+      ytId: '6lK0m_fH23U',
+      playLabel: 'Play Video Here'
     },
     {
       id: 'tt-animal-dubbing',
       cat: 'tiktok',
-      badge: 'TikTok + Game · 3 min',
+      badge: 'Dubbing Clip · 3 min',
       grade: 'G3–G4',
       img: 'season2/art/bg_tv_studio.webp',
-      title: 'Funny Talking Animals Clips -> Live Class Voice Dubbing!',
-      hook: 'Mute a clean funny animal clip on TikTok and let pairs invent hilarious English voices — or jump straight into our Voice Actor Showdown!',
+      title: 'Funny Talking Animals -> Live Smartboard Voice Dubbing!',
+      hook: 'Mute the inline video clip right here and let pairs invent hilarious English voices — or jump into Voice Actor Showdown!',
       story: [
-        'Step 1: Open a funny clean pet/animal clip and press MUTE.',
-        'Step 2: Two students become the live voice actors on the smartboard! Or launch our built-in Voice Actor Showdown with live mic recording!'
+        'Step 1: Play the inline animal clip below and press MUTE.',
+        'Step 2: Two students become the live voice actors on the smartboard! Or launch our built-in Voice Actor Showdown!'
       ],
       vocab: [
         { w: 'dubbing',   def: 'recording your own funny voice over a video' },
@@ -254,8 +259,9 @@
         { w: 'character', def: 'a person or animal in a story' }
       ],
       ask: 'What is the animal saying? -> "Hey! Give me my snack right now!"',
-      url: 'https://www.tiktok.com/search?q=funny%20animals%20for%20kids%20clean',
-      btn: 'Browse TikTok',
+      localVideo: 'season2/video/launch-intro.mp4',
+      ytId: 'EQ1HKCYJM5U',
+      playLabel: 'Play Video Here',
       localRoute: 'voice-actor-showdown/index.html',
       localBtn: 'Voice Showdown'
     },
@@ -433,13 +439,40 @@
     try { if (root.speechSynthesis) root.speechSynthesis.cancel(); } catch (e) {}
   }
 
+  var CUSTOM_KEY = 'eaa_buzz_custom_v1';
+  function loadCustomItems() {
+    try {
+      var raw = localStorage.getItem(CUSTOM_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveCustomItems(arr) {
+    try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(arr || [])); } catch (e) {}
+  }
+  function allItems() {
+    return loadCustomItems().concat(ITEMS);
+  }
+  function parseVideoLink(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return null;
+    var dm = /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,})/.exec(s) || /[?&]id=([a-zA-Z0-9_-]{10,})/.exec(s);
+    if (dm) return { driveId: dm[1] };
+    var ym = /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/.exec(s);
+    if (ym) return { ytId: ym[1] };
+    if (/^[a-zA-Z0-9_-]{20,}$/.test(s)) return { driveId: s };
+    if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return { ytId: s };
+    return null;
+  }
+
   function featuredList() {
-    return ITEMS.filter(function (x) { return x.featured; });
+    return allItems().filter(function (x) { return x.featured; });
   }
 
   function findItem(id) {
-    for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i];
-    return ITEMS[0];
+    var list = allItems();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return list[0];
   }
 
   function reactState(id) {
@@ -591,24 +624,27 @@
     '</div>';
   }
 
-  /* ---- Magazine Cards Shelf ---- */
+  /* ---- Magazine Cards Shelf (Direct In-Platform Cinema & Reader — Zero External Bounce) ---- */
   function renderCardsHtml(cat) {
-    var list = cat === 'all' ? ITEMS : ITEMS.filter(function (x) { return x.cat === cat; });
+    var src = allItems();
+    var list = cat === 'all' ? src : src.filter(function (x) { return x.cat === cat; });
     return list.map(function (it) {
       var wordsHtml = (it.vocab || []).map(function (v) {
         return '<button type="button" class="mg-chip-w" onclick="TodayTrends.defineWord(\'' + esc(v.w) + '\',\'' + esc(v.def) + '\')" title="' + esc(v.def) + '">' + esc(v.w) + '</button>';
       }).join('');
-      var acts = '<button type="button" class="mg-cbtn" onclick="TodayTrends.openReader(\'' + esc(it.id) + '\')">Big Screen</button>' +
+      var hasVid = !!(it.driveId || it.ytId || it.localVideo);
+      var acts = '<button type="button" class="mg-cbtn ' + (hasVid ? 'gold' : 'teal') + '" onclick="TodayTrends.openReader(\'' + esc(it.id) + '\')">' +
+        (hasVid ? esc(it.playLabel || 'Play Video Here') : 'Read Page Here') + '</button>' +
         '<button type="button" class="mg-cbtn" onclick="TodayTrends.speak(\'' + esc(it.id) + '\')">Listen</button>';
-      if (it.url) {
-        acts += '<a class="mg-cbtn gold" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.btn || 'Open') + '</a>';
-      }
       if (it.localRoute) {
-        acts += '<a class="mg-cbtn teal" href="' + esc(it.localRoute) + '" target="_blank" rel="noopener">' + esc(it.localBtn || 'Launch') + '</a>';
+        acts += '<a class="mg-cbtn teal" href="' + esc(it.localRoute) + '">' + esc(it.localBtn || 'Launch') + '</a>';
+      }
+      if (it.isCustom) {
+        acts += '<button type="button" class="mg-cbtn" onclick="TodayTrends.removeDriveVideo(\'' + esc(it.id) + '\')">Remove</button>';
       }
       return '<article class="mg-card mg-cat-' + esc(it.cat) + '">' +
-        '<div class="mg-card-img">' +
-          '<img src="' + esc(it.img) + '" alt="' + esc(it.title) + '" loading="lazy" decoding="async">' +
+        '<div class="mg-card-img" style="cursor:pointer" onclick="TodayTrends.openReader(\'' + esc(it.id) + '\')">' +
+          '<img src="' + esc(it.img || 'season2/art/bg_tv_studio.webp') + '" alt="' + esc(it.title) + '" loading="lazy" decoding="async">' +
           '<span class="mg-card-badge">' + iconSvg(it.cat) + '<span>' + esc(it.badge) + '</span></span>' +
           '<span class="mg-card-grade">' + esc(it.grade) + '</span>' +
         '</div>' +
@@ -623,8 +659,21 @@
     }).join('');
   }
 
-  /* ---- Full-Screen 4-Meter Smartboard Magazine Reader Modal ---- */
-  function openReader(id) {
+  function renderCinemaHtml(it, mode) {
+    if (mode === 'drive' && it.driveId) {
+      return '<div class="mg-cinema-box"><iframe src="https://drive.google.com/file/d/' + encodeURIComponent(it.driveId) + '/preview" allow="autoplay; fullscreen" allowfullscreen title="' + esc(it.title) + '"></iframe></div>';
+    }
+    if (mode === 'yt' && it.ytId) {
+      return '<div class="mg-cinema-box"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(it.ytId) + '?rel=0&modestbranding=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen title="' + esc(it.title) + '"></iframe></div>';
+    }
+    if (mode === 'local' && it.localVideo) {
+      return '<div class="mg-cinema-box"><video id="mg-local-vid" controls playsinline poster="' + esc(it.img || '') + '" src="' + esc(it.localVideo) + '"></video></div>';
+    }
+    return '<div class="mg-modal-hero"><img src="' + esc(it.img || 'season2/art/bg_tv_studio.webp') + '" alt="' + esc(it.title) + '"></div>';
+  }
+
+  /* ---- Full-Screen 4-Meter Smartboard Cinema & Interactive Magazine Modal ---- */
+  function openReader(id, forcedMode) {
     var it = findItem(id);
     if (!it) return;
     state.readerId = id;
@@ -632,12 +681,24 @@
     var old = document.getElementById('mg-reader-modal');
     if (old) old.remove();
 
+    var hasVid = !!(it.driveId || it.ytId || it.localVideo);
+    var mode = forcedMode || (it.driveId ? 'drive' : (it.ytId ? 'yt' : (it.localVideo ? 'local' : 'image')));
     var rx = reactState(it.id);
     var paras = (it.story || [it.hook]).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
     var vocab = (it.vocab || []).map(function (v) {
       return '<button type="button" class="mg-vocab lg" onclick="TodayTrends.defineWord(\'' + esc(v.w) + '\',\'' + esc(v.def) + '\')">' +
         iconSvg('vol') + '<span>' + esc(v.w) + '</span><em>' + esc(v.def) + '</em></button>';
     }).join('');
+
+    var sourceSwitch = '';
+    if (hasVid) {
+      sourceSwitch = '<div class="mg-src-bar">' +
+        (it.driveId ? '<button type="button" class="mg-cbtn' + (mode === 'drive' ? ' teal' : '') + '" onclick="TodayTrends.openReader(\'' + esc(it.id) + '\',\'drive\')">Google Drive Player</button>' : '') +
+        (it.ytId ? '<button type="button" class="mg-cbtn' + (mode === 'yt' ? ' teal' : '') + '" onclick="TodayTrends.openReader(\'' + esc(it.id) + '\',\'yt\')">Direct Video Player</button>' : '') +
+        (it.localVideo ? '<button type="button" class="mg-cbtn' + (mode === 'local' ? ' teal' : '') + '" onclick="TodayTrends.openReader(\'' + esc(it.id) + '\',\'local\')">Offline Classroom Clip</button>' : '') +
+        '<label class="mg-cbtn gold" style="cursor:pointer">Play MP4 From Flash Disk<input type="file" accept="video/*,.mp4,.webm" style="display:none" onchange="TodayTrends.loadLocalVideo(this)"></label>' +
+      '</div>';
+    }
 
     var wrap = document.createElement('div');
     wrap.id = 'mg-reader-modal';
@@ -648,7 +709,8 @@
           '<span class="mg-pill-cat">' + iconSvg(it.cat) + '<span>LANTERN KIDS DAILY · ' + esc(it.badge) + '</span></span>' +
           '<button type="button" class="mg-close-btn" onclick="TodayTrends.closeReader()">Close ✕</button>' +
         '</div>' +
-        '<div class="mg-modal-hero"><img src="' + esc(it.img) + '" alt="' + esc(it.title) + '"></div>' +
+        '<div id="mg-cinema-slot">' + renderCinemaHtml(it, mode) + '</div>' +
+        sourceSwitch +
         '<h2 class="mg-modal-title">' + esc(it.title) + '</h2>' +
         '<div class="mg-modal-story">' + paras + '</div>' +
         '<div class="mg-modal-vocab-grid">' + vocab + '</div>' +
@@ -658,14 +720,92 @@
           '<button type="button" class="mg-btn mg-btn-ivory" onclick="TodayTrends.stopSpeak()">Stop Voice</button>' +
           '<button type="button" class="mg-rx dark" onclick="TodayTrends.react(\'' + esc(it.id) + '\',\'woah\')">Woah <b id="mg-mrx-woah">' + rx.woah + '</b></button>' +
           '<button type="button" class="mg-rx dark" onclick="TodayTrends.react(\'' + esc(it.id) + '\',\'mind\')">Mind Blown <b id="mg-mrx-mind">' + rx.mind + '</b></button>' +
-          (it.url ? '<a class="mg-btn mg-btn-teal" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + iconSvg('ext') + '<span>' + esc(it.btn) + '</span></a>' : '') +
-          (it.localRoute ? '<a class="mg-btn mg-btn-teal" href="' + esc(it.localRoute) + '" target="_blank" rel="noopener">' + esc(it.localBtn) + '</a>' : '') +
+          (it.localRoute ? '<a class="mg-btn mg-btn-teal" href="' + esc(it.localRoute) + '">' + esc(it.localBtn) + '</a>' : '') +
         '</div>' +
       '</div>';
 
     wrap.addEventListener('mousedown', function (ev) { if (ev.target === wrap) closeReader(); });
     document.body.appendChild(wrap);
     document.addEventListener('keydown', onModalEsc);
+  }
+
+  function loadLocalVideo(input) {
+    if (!input || !input.files || !input.files[0]) return;
+    var url = URL.createObjectURL(input.files[0]);
+    var slot = document.getElementById('mg-cinema-slot');
+    if (slot) {
+      slot.innerHTML = '<div class="mg-cinema-box"><video controls autoplay playsinline src="' + url + '"></video></div>';
+    }
+  }
+
+  function openDriveModal() {
+    var old = document.getElementById('mg-reader-modal');
+    if (old) old.remove();
+    var wrap = document.createElement('div');
+    wrap.id = 'mg-reader-modal';
+    wrap.className = 'mg-modal-back';
+    wrap.innerHTML =
+      '<div class="mg-modal-sheet" style="width:min(640px,95vw)" role="dialog" aria-modal="true" aria-label="Connect Google Drive Video">' +
+        '<div class="mg-modal-top">' +
+          '<span class="mg-pill-cat">' + iconSvg('tiktok') + '<span>CONNECT GOOGLE DRIVE OR YOUTUBE CLIP</span></span>' +
+          '<button type="button" class="mg-close-btn" onclick="TodayTrends.closeReader()">Close ✕</button>' +
+        '</div>' +
+        '<p style="margin:0;font-weight:700;color:#5C4A38">Save any TikTok, science clip, or song video to your Google Drive (set sharing to "Anyone with link"), then paste the link here to play it <b>directly inside The Buzz</b> without ever leaving the platform!</p>' +
+        '<input id="mg-drv-title" style="padding:11px 14px;border-radius:13px;border:2px solid #E4D6BA;font:800 1rem inherit" placeholder="Clip Title (e.g. Cool Ice Science Trick)">' +
+        '<input id="mg-drv-link" style="padding:11px 14px;border-radius:13px;border:2px solid #E4D6BA;font:800 1rem inherit" placeholder="Paste Google Drive link or YouTube URL...">' +
+        '<input id="mg-drv-ask" style="padding:11px 14px;border-radius:13px;border:2px solid #E4D6BA;font:800 1rem inherit" placeholder="Ask the Class prompt (e.g. What happened first?)">' +
+        '<div id="mg-drv-err" style="color:#C23372;font-weight:900;font-size:.9rem"></div>' +
+        '<div style="display:flex;gap:8px;justify-content:flex-end">' +
+          '<button type="button" class="mg-btn mg-btn-ivory" onclick="TodayTrends.closeReader()">Cancel</button>' +
+          '<button type="button" class="mg-btn mg-btn-teal" onclick="TodayTrends.saveDriveVideo()">Save &amp; Play Inside Buzz</button>' +
+        '</div>' +
+      '</div>';
+    wrap.addEventListener('mousedown', function (ev) { if (ev.target === wrap) closeReader(); });
+    document.body.appendChild(wrap);
+  }
+
+  function saveDriveVideo() {
+    var titleEl = document.getElementById('mg-drv-title');
+    var linkEl = document.getElementById('mg-drv-link');
+    var askEl = document.getElementById('mg-drv-ask');
+    var errEl = document.getElementById('mg-drv-err');
+    var parsed = parseVideoLink(linkEl && linkEl.value);
+    if (!parsed) {
+      if (errEl) errEl.textContent = 'Please paste a valid Google Drive share link or YouTube URL.';
+      return;
+    }
+    var item = {
+      id: 'drv-' + Date.now(),
+      isCustom: true,
+      cat: 'tiktok',
+      badge: parsed.driveId ? 'My Drive Video' : 'Direct Video',
+      grade: 'G3–G4',
+      img: 'season2/art/bg_tv_studio.webp',
+      title: (titleEl && titleEl.value.trim()) || 'Classroom Drive Clip',
+      hook: 'Saved directly to Lantern Kids Daily — plays right on the smartboard with zero external tabs!',
+      story: ['Watch together inside the Buzz Cinema screen, pause midway, and ask teams to predict in full English sentences!'],
+      vocab: [
+        { w: 'predict', def: 'guess what happens next' },
+        { w: 'describe', def: 'tell what you see clearly' }
+      ],
+      ask: (askEl && askEl.value.trim()) || 'What did you notice in the video? -> "I noticed that..."',
+      driveId: parsed.driveId || '',
+      ytId: parsed.ytId || '',
+      playLabel: 'Play Video Here'
+    };
+    var list = loadCustomItems();
+    list.unshift(item);
+    saveCustomItems(list);
+    var grid = document.getElementById('tb-grid');
+    if (grid) grid.innerHTML = renderCardsHtml(state.cat);
+    openReader(item.id);
+  }
+
+  function removeDriveVideo(id) {
+    var list = loadCustomItems().filter(function (x) { return x.id !== id; });
+    saveCustomItems(list);
+    var grid = document.getElementById('tb-grid');
+    if (grid) grid.innerHTML = renderCardsHtml(state.cat);
   }
 
   function onModalEsc(ev) { if (ev.key === 'Escape') closeReader(); }
@@ -801,6 +941,9 @@
       '.mg-modal-top{display:flex;align-items:center;justify-content:space-between;gap:10px}' +
       '.mg-close-btn{font:900 14px inherit;padding:7px 15px;border-radius:999px;background:#FFFFFF;border:2px solid #E4D6BA;border-bottom:4px solid #C9B48F;color:#3B2A1A;cursor:pointer}' +
       '.mg-modal-hero{border-radius:18px;overflow:hidden;max-height:310px}.mg-modal-hero img{width:100%;height:100%;object-fit:cover;display:block}' +
+      '.mg-cinema-box{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#1A1424;border:2.5px solid #C99A3B;box-shadow:0 10px 26px rgba(0,0,0,.22)}' +
+      '.mg-cinema-box iframe,.mg-cinema-box video{width:100%;height:100%;border:0;display:block;object-fit:cover}' +
+      '.mg-src-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}' +
       '.mg-modal-title{margin:0;font-size:clamp(1.45rem,2.6vw,2.1rem);font-weight:900;line-height:1.18}' +
       '.mg-modal-story p{margin:0 0 10px;font-size:clamp(1.02rem,1.4vw,1.2rem);font-weight:700;line-height:1.55;color:#473422}' +
       '.mg-modal-vocab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}' +
@@ -827,6 +970,7 @@
             '<h2 class="mg-h2">Lantern Kids Daily</h2>' +
           '</div>' +
           '<div class="mg-mast-r">' +
+            '<button type="button" class="mg-btn mg-btn-teal" style="min-height:34px;padding:5px 12px;font-size:12px" onclick="TodayTrends.openDriveModal()">+ Connect Drive / Video</button>' +
             '<span class="mg-issue">' + esc(ISSUE) + ' · ' + esc(UPDATED) + '</span>' +
             '<span class="mg-stars-pill" title="Earned from quizzes, word taps & breaks">' + iconSvg('star') + '<span>Buzz Stars:</span> <b id="mag-stars-num">' + state.stars + '</b></span>' +
           '</div>' +
@@ -1011,6 +1155,11 @@
     resetTimer: resetTimer,
     openReader: openReader,
     closeReader: closeReader,
+    openDriveModal: openDriveModal,
+    saveDriveVideo: saveDriveVideo,
+    removeDriveVideo: removeDriveVideo,
+    loadLocalVideo: loadLocalVideo,
+    parseVideoLink: parseVideoLink,
     speak: speakItem,
     stopSpeak: stopSpeak
   };

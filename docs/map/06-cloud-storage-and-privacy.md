@@ -103,7 +103,7 @@
 | `eaa:avatars-ready` | [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) |
 | `eaa:party-bonus` | [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) |
 | `eaa:private-loaded` | [private-data.js](file:///C:/Users/maysa/Desktop/DV/js/private-data.js) |
-| `eaa:ready` | [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js), [library-shelf.js](file:///C:/Users/maysa/Desktop/DV/js/library-shelf.js) |
+| `eaa:ready` | [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js), [journey-library.js](file:///C:/Users/maysa/Desktop/DV/js/journey-library.js), [library-shelf.js](file:///C:/Users/maysa/Desktop/DV/js/library-shelf.js) |
 | `eaa:season` | [season.js](file:///C:/Users/maysa/Desktop/DV/js/season.js) |
 | `eaa:store-ready` | [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) |
 | `eaa:teacher-unlocked` | [games-points-bridge.js](file:///C:/Users/maysa/Desktop/DV/js/games-points-bridge.js), [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js), [teacher-auth.js](file:///C:/Users/maysa/Desktop/DV/js/teacher-auth.js) |
@@ -111,7 +111,7 @@
 
 ---
 
-## 5. Complete Root Directory & Git Safety Classification (196 entries)
+## 5. Complete Root Directory & Git Safety Classification (197 entries)
 
 > **Why `git add -A` is forbidden:** Entries marked `MISSING LOCALLY (GIT DELETED)` exist on the live published site (`main` / `gh-pages`) but were cleaned from this local disk. Running `git add -A` would delete them from the live school website!
 
@@ -124,10 +124,10 @@
 | `.github/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `.gitignore` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
 | `.nojekyll` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
-| `404.html` | HTML Entry Page | ✅ | — | — | **LIVE** | Tracked & safe |
+| `404.html` | HTML Entry Page | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `adventure-engine/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `advice/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
-| `AGENTS.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
+| `AGENTS.md` | Documentation / Rule | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `all-about-me/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `ARCHITECTURE_STANDARDS.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
 | `assets/` | Folder | ✅ | — | — | **LIVE** | Shared 3D packs, avatars (`student-*`), icons & audio |
@@ -176,13 +176,13 @@
 | `home-view/` | Core App / World | ✅ | — | — | **LIVE** | Tracked & safe |
 | `home3d/` | Lesson / Game Module | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `hq2.out` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
-| `index.html` | HTML Entry Page | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `index.html` | HTML Entry Page | ✅ | — | — | **LIVE** | Tracked & safe |
 | `inventor-forge/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `inventor-lab/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `inventors-odyssey/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `island/` | Core App / World | ✅ | — | ✅ | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `island-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
-| `js/` | Platform Infrastructure | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
+| `js/` | Platform Infrastructure | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `karaoke-stage/` | Core App / World | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `kenney-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `lesson-plans/` | Folder | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
@@ -230,7 +230,7 @@
 | `robots/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `school-subjects-challenge/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `scratch/` | Folder | ✅ | — | — | **LIVE** | Tracked & safe |
-| `season2/` | Lesson / Game Module | ✅ | ✅ | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `season2/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `season2-lesson1-rescue/` | Lesson / Game Module | ✅ | ✅ | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `season2-lesson2-adventure/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `season2-makeup1-words/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -256,6 +256,7 @@
 | `src/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `store-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `story/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
+| `studio/` | Lesson / Game Module | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `study-home/` | Lesson / Game Module | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `supabase/` | Platform Infrastructure | ✅ | — | — | **LIVE** | Tracked & safe |
 | `sw.js` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
@@ -263,7 +264,7 @@
 | `tea-party-cards/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `teams/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `telephone-pictionary/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `tests/` | Folder | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
+| `tests/` | Folder | ✅ | — | — | **LIVE** | Tracked & safe |
 | `time-machine/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `tools/` | Platform Infrastructure | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `twin-gates/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |

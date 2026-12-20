@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Units 1–5 Real Game Lab | English Adventure Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --border: #E4D6BA;
+      --gold: #C99A3B;
+      --teal: #1F8A8A;
+      --teal-d: #0F5257;
+      --ink: #2B1D40;
+      --muted: #5C4A38;
+      --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100dvh; overflow: hidden;
+      font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #D9F1FF 0%, #FFF9EE 52%, #F5E8CE 100%);
+    }
+    body { display: grid; grid-template-rows: auto 1fr auto; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; padding: 8px 14px; border-radius: 14px;
+      font: 900 0.92rem/1.1 inherit; cursor: pointer; text-decoration: none;
+      border: 2px solid var(--border); border-bottom: 5px solid var(--gold);
+      background: #FFFFFF; color: var(--ink);
+      transition: transform 0.14s var(--spring), opacity 0.14s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(3px); border-bottom-width: 2px; }
+    .btn.teal { background: var(--teal); color: #FFF; border-color: var(--teal-d); border-bottom-color: #083438; }
+    .btn.pink { background: #FF5FA2; color: #FFF; border-color: #C23372; border-bottom-color: #931F52; }
+    .btn.gold { background: #FFB320; color: #2B1D12; border-color: #C97F06; border-bottom-color: #945B00; }
+    .btn.green { background: #2FC58A; color: #FFF; border-color: #188B5D; border-bottom-color: #0F6240; }
+    .btn.sm { min-height: 38px; padding: 6px 11px; font-size: 0.84rem; border-radius: 12px; border-bottom-width: 4px; }
+
+    .ul-hud {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 14px; background: rgba(255, 255, 255, 0.95); border-bottom: 3px solid var(--border);
+    }
+    .ul-sel {
+      height: 38px; padding: 0 12px; border-radius: 12px;
+      border: 2px solid var(--border); border-bottom: 4px solid var(--gold);
+      background: #FFF4D4; color: var(--ink); font: 900 0.88rem inherit; cursor: pointer;
+    }
+    .ul-stage { min-height: 0; padding: 12px 16px; display: flex; flex-direction: column; overflow: hidden; }
+    .ul-shell {
+      flex: 1; min-height: 0; display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px;
+      background: #FFFFFF; border: 2.5px solid var(--border); border-bottom: 6px solid var(--teal-d);
+      border-radius: 26px; padding: 16px; box-shadow: 0 12px 30px rgba(43, 29, 64, 0.08); overflow: hidden;
+    }
+    .ul-visual {
+      position: relative; border-radius: 20px; overflow: hidden;
+      border: 3px solid var(--border); background: #D9F1FF;
+      display: flex; flex-direction: column; justify-content: flex-end; min-height: 0;
+    }
+    .ul-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.92; }
+    .ul-bench {
+      position: relative; z-index: 2; margin: 14px;
+      background: rgba(255, 255, 255, 0.94); border: 2.5px solid var(--gold);
+      border-radius: 18px; padding: 12px 14px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+    }
+    .ul-slots { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .ul-slot {
+      flex: 1; min-width: 110px; min-height: 48px; border-radius: 12px;
+      border: 2px dashed var(--teal); background: #F0FAF8;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      padding: 6px 8px; font-weight: 900; font-size: 0.88rem; color: var(--teal-d);
+    }
+    .ul-slot.filled { border-style: solid; background: #DCFCE7; border-color: #2FC58A; color: #065F46; }
+
+    .ul-right { display: flex; flex-direction: column; gap: 10px; min-height: 0; justify-content: space-between; }
+    .ul-mission {
+      background: #FFF9EA; border: 2.5px solid #E4C068; border-left: 7px solid var(--teal);
+      border-radius: 18px; padding: 12px 15px;
+    }
+    .ul-mission small { display: block; font-size: 0.78rem; font-weight: 900; text-transform: uppercase; color: var(--teal-d); }
+    .ul-mission h2 { margin: 3px 0 0; font-size: clamp(1.06rem, 1.65vw, 1.44rem); line-height: 1.28; font-weight: 900; }
+    .ul-tray { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; flex: 1; align-content: center; }
+    .ul-part {
+      min-height: 62px; padding: 10px 12px; border-radius: 16px;
+      border: 2.5px solid var(--border); border-bottom: 5px solid var(--teal);
+      background: #FFFFFF; color: var(--ink); font: 900 0.94rem/1.2 inherit;
+      text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      transition: transform 0.14s var(--spring);
+    }
+    .ul-part:active { transform: translateY(3px); border-bottom-width: 2px; }
+    .ul-part.in { background: #DCFCE7; border-color: #2FC58A; border-bottom-color: #188B5D; color: #065F46; }
+    .ul-part.wobble { animation: ulWob 0.35s ease; background: #FFF4D4; border-color: #FFB320; }
+    .ul-toast {
+      min-height: 44px; display: flex; align-items: center;
+      background: #E3F5F2; border: 2px solid #86CFC5; border-radius: 14px;
+      padding: 8px 12px; font-weight: 800; font-size: 0.9rem; color: var(--teal-d);
+    }
+
+    .ul-dock {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+      padding: 8px 14px; background: rgba(255, 255, 255, 0.95); border-top: 3px solid var(--border);
+    }
+    .ul-team {
+      display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+      border-radius: 15px; border: 2.5px solid var(--tc); border-bottom: 5px solid var(--td);
+      background: #FFFFFF; cursor: pointer;
+    }
+    .ul-team.on { background: var(--tb); transform: translateY(-2px); }
+    .ul-team img { width: 38px; height: 38px; object-fit: contain; }
+    .ul-team b { display: block; font-size: 0.84rem; }
+    .ul-team span { font-size: 0.98rem; font-weight: 900; color: var(--td); }
+
+    @keyframes ulWob { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    @media (max-width: 960px) {
+      html, body { height: auto; min-height: 100dvh; overflow: auto; }
+      .ul-shell { grid-template-columns: 1fr; }
+      .ul-visual { min-height: 230px; }
+      .ul-dock { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="ul-hud" id="ul-hud"></header>
+  <main class="ul-stage" id="ul-stage"></main>
+  <footer class="ul-dock" id="ul-dock"></footer>
+
+  <script src="../../js/game-xp-inbox.js?v=20261220m1"></script>
+  <script src="../../js/eaa-game-host.js?v=20261220m1"></script>
+  <script src="app.js?v=20261220s2"></script>
+</body>
+</html>

@@ -13,10 +13,10 @@
 | **Top-Level Navigation Places** | **7** | [platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L11-L28) |
 | **Dynamic `switchView()` Views** | **43** | [school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L10109-L10168) |
 | **Reusable Modals in `index.html`** | **65** | [index.html](file:///C:/Users/maysa/Desktop/DV/index.html#L480-L4390) |
-| **Platform JS Modules (`js/*.js`)** | **92** (71 in `index.html`) | [02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md) |
+| **Platform JS Modules (`js/*.js`)** | **93** (73 in `index.html`) | [02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md) |
 | **Platform Stylesheets (`css/*.css`)** | **10** (8 in `index.html`) | [01-platform-screens-and-dom.md](file:///C:/Users/maysa/Desktop/DV/docs/map/01-platform-screens-and-dom.md) |
-| **Game Maker 2.0 Arcade Modes** | **3 modes** + **99 question sets** | [04-game-maker.md](file:///C:/Users/maysa/Desktop/DV/docs/map/04-game-maker.md) |
-| **Registered `GAMES_DATA` Modules** | **145** | [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) |
+| **Game Maker 2.0 Arcade Modes** | **3 modes** + **101 question sets** | [04-game-maker.md](file:///C:/Users/maysa/Desktop/DV/docs/map/04-game-maker.md) |
+| **Registered `GAMES_DATA` Modules** | **149** | [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) |
 | **Printable Lesson Plans (Word/PDF)** | **80 lessons** | [05-lessons-island-and-curriculum.md](file:///C:/Users/maysa/Desktop/DV/docs/map/05-lessons-island-and-curriculum.md) |
 | **Supabase Cloud Tables / Storage Keys** | **17 tables** / **31 keys** | [06-cloud-storage-and-privacy.md](file:///C:/Users/maysa/Desktop/DV/docs/map/06-cloud-storage-and-privacy.md) |
 
@@ -25,9 +25,9 @@
 ## 📂 2. Modular Deep-Dive Map Index (`docs/map/`)
 
 1. **[01-platform-screens-and-dom.md](file:///C:/Users/maysa/Desktop/DV/docs/map/01-platform-screens-and-dom.md)** — Entry HTML pages, 7-place sidebar/rail, all 43 `switchView` routes, all 65 modals, toolkit tabs, and exact CSS/JS load order.
-2. **[02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md)** — All 92 `js/*.js` & 10 `css/*.css` files, plus full line-range chapters inside `school-app.js` (16028 lines) and `school-store.js` (17017 lines).
+2. **[02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md)** — All 93 `js/*.js` & 10 `css/*.css` files, plus full line-range chapters inside `school-app.js` (16027 lines) and `school-store.js` (17017 lines).
 3. **[03-avatars-monsters-and-store.md](file:///C:/Users/maysa/Desktop/DV/docs/map/03-avatars-monsters-and-store.md)** — `PupilAvatars` (2D + 3D extruded rig), Unified `ClassroomStore`, `MonsterRenderer` 8-layer stage, Mystery Boxes, and `assets/avatars/` layout.
-4. **[04-game-maker.md](file:///C:/Users/maysa/Desktop/DV/docs/map/04-game-maker.md)** — All 3 Game Maker arcade modes (including 3D Penalty Shootout), 99 question sets, engine & audio architecture.
+4. **[04-game-maker.md](file:///C:/Users/maysa/Desktop/DV/docs/map/04-game-maker.md)** — All 3 Game Maker arcade modes (including 3D Penalty Shootout), 101 question sets, engine & audio architecture.
 5. **[05-lessons-island-and-curriculum.md](file:///C:/Users/maysa/Desktop/DV/docs/map/05-lessons-island-and-curriculum.md)** — All Grade 3 & Grade 4 lessons, `GAMES_DATA`, `Timetable` catalog, `lesson-plans/`, `island/`, `passport/`, `home-view/`, and `404.html` routes.
 6. **[06-cloud-storage-and-privacy.md](file:///C:/Users/maysa/Desktop/DV/docs/map/06-cloud-storage-and-privacy.md)** — Supabase tables & SQL schemas, `localStorage` keys, `EAAPrivate` encrypted pupil data, `eaa:*` events, and full **120+ Root Folder Git & Privacy Audit**.
 
@@ -46,8 +46,8 @@ flowchart TB
   Nav --> Plan["📅 Plan (calendar-view.js + timetable.js)"]
   Nav --> More["⚙️ More / Teacher Hub (command-center.js)"]
 
-  Lib --> GM["🎮 Game Maker 2.0 (3 Modes + 99 Sets)"]
-  Lib --> Lessons["📚 145 Curriculum Modules & Worksheets"]
+  Lib --> GM["🎮 Game Maker 2.0 (3 Modes + 101 Sets)"]
+  Lib --> Lessons["📚 149 Curriculum Modules & Worksheets"]
   More --> Island["🏝️ Lantern Island (island/lantern.html)"]
   More --> Passport["🛂 My Passport & Home View"]
 
@@ -89,7 +89,7 @@ flowchart TB
 
 ## 🏛️ 5. Giant Monolith Quick-Jump (`school-app.js` & `school-store.js`)
 
-### A. [school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js) (16028 lines · 984.9 KB)
+### A. [school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js) (16027 lines · 984.9 KB)
 | Line Range | Chapter / Section |
 | :---: | :--- |
 | [L127–L411](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L127-L411) | 1. INITIALIZATION & GLOBAL EVENT LISTENERS |
@@ -138,10 +138,10 @@ flowchart TB
 | [L12306–L12678](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12306-L12678) | CLASSROOM STUDENT MANAGEMENT & ADVANCED TEACHER TOOLKIT ENGINE |
 | [L12679–L14765](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12679-L14765) | DEDICATED "EDIT STUDENT XP" MODAL CONTROLLER (INTERACTIVE 3D ARTIFACT) |
 | [L14766–L14950](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L14766-L14950) | ORIGINAL TEXTBOOK VIEWER CONTROLLER (GLOBAL READINGS 2) |
-| [L14951–L15583](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L14951-L15583) | MONSTER EVOLUTION & COMPANION SYSTEM CONTROLLERS |
-| [L15584–L15635](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15584-L15635) | FULLSCREEN MONSTER SHOWCASE CONTROLLER |
-| [L15636–L15730](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15636-L15730) | SCOPE & SEQUENCE MODAL CONTROLLER |
-| [L15731–L16028](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15731-L16028) | LESSON ATTACHMENT MODALS (Games, Worksheets, Assignments) |
+| [L14951–L15582](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L14951-L15582) | MONSTER EVOLUTION & COMPANION SYSTEM CONTROLLERS |
+| [L15583–L15634](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15583-L15634) | FULLSCREEN MONSTER SHOWCASE CONTROLLER |
+| [L15635–L15729](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15635-L15729) | SCOPE & SEQUENCE MODAL CONTROLLER |
+| [L15730–L16027](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15730-L16027) | LESSON ATTACHMENT MODALS (Games, Worksheets, Assignments) |
 
 ### B. [school-store.js](file:///C:/Users/maysa/Desktop/DV/js/school-store.js) (17017 lines · 735.8 KB)
 | Line Range | Chapter / Section |

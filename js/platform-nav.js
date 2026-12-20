@@ -399,6 +399,19 @@
     '@media(max-width:940px){.td-sheet{grid-template-columns:minmax(0,1fr)}.td-left{border-right:0;border-bottom:2px solid var(--line)}}' +
     '@media(max-width:600px){.pn-today{padding:4px 2px 22px;font-size:16px}.td-head{margin-bottom:10px;gap:8px}.td-brand-chip{transform:none;border-radius:20px;padding:8px 12px;width:100%}.pn-today .pn-wkbtn{transform:none;min-height:48px;padding:8px 16px;font-size:.94rem;box-shadow:0 8px 20px -10px rgba(59,42,26,.28)}.td-gatefold{border-width:3px;border-radius:22px;box-shadow:0 8px 20px -10px rgba(59,42,26,.28)}.td-np{padding:10px 12px;border-bottom-width:3px;gap:8px}.td-disc{width:36px;height:36px}.td-disc img{width:22px;height:22px}.td-np-eye{font-size:.7rem}.td-np-title{font-size:.94rem;white-space:normal}.td-count{padding:4px 10px;font-size:.8rem}.td-left,.td-right{padding:12px}.td-sleeve{height:82px;transform:none}.td-track{padding:9px 10px;gap:6px 8px;border-radius:15px}.td-track.sel,.td-track:hover{transform:none}.td-cls-chip{padding:3px 7px;font-size:.82rem;gap:4px}.td-dot{width:10px;height:10px}.td-tr-name{font-size:.92rem}.td-time-pill{padding:3px 8px;font-size:.82rem}.td-mins{font-size:.72rem}.td-stats{gap:6px}.td-stat{padding:8px 9px;border-radius:14px}.td-stat-v{font-size:.88rem;white-space:normal;line-height:1.15}.td-stat-l{font-size:.66rem}.td-hero{border-width:3px;box-shadow:0 8px 20px -10px rgba(59,42,26,.28)}.td-media{height:180px;border-bottom-width:3px}.td-tray{padding:13px}.td-start{width:100%;min-height:56px;font-size:1rem}.td-btn{flex:1 1 auto;min-height:50px;padding:8px 12px;font-size:.9rem}.td-monsters{padding:10px 12px}.td-m-btn{min-height:48px;padding:3px 10px 3px 4px;font-size:.88rem}.td-m-btn img{width:34px;height:34px}.pn-today .pn-tiles.sm{grid-template-columns:1fr 1fr;gap:10px}.pn-today .pn-tile .art img{height:68px}}' +
     '@media(prefers-reduced-motion:reduce){.pn-today .td-disc,.pn-today .td-m-btn img,.pn-today .td-track.sel .td-dot{animation:none}.pn-today .td-track,.pn-today .td-start,.pn-today .td-btn,.pn-today .pn-wkbtn,.pn-today .pn-tile,.pn-today .td-sleeve,.pn-today .td-brand-chip{transition:none}}' +
+    '.td-u1-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 18px}' +
+    '.td-u1-card{display:flex;flex-direction:column;gap:10px;background:#FFFFFF;border:2px solid #E4D6BA;border-bottom:5px solid var(--uc,#147a7f);border-radius:22px;padding:12px;box-shadow:0 8px 22px rgba(43,29,64,.08)}' +
+    '.td-u1-pic{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/7.2;border:2px solid #E4D6BA;background:#DFF4FF}' +
+    '.td-u1-pic img{width:100%;height:100%;object-fit:cover;display:block}' +
+    '.td-u1-tag{position:absolute;top:8px;left:8px;background:var(--uc,#147a7f);color:#FFFFFF;font-size:.72rem;font-weight:900;padding:3px 10px;border-radius:999px;letter-spacing:.03em;text-transform:uppercase;box-shadow:0 3px 8px rgba(0,0,0,.22)}' +
+    '.td-u1-body{display:flex;flex-direction:column;gap:6px;min-width:0}' +
+    '.td-u1-body h3{margin:0;font-size:1.05rem;font-weight:900;color:#2b1d40;line-height:1.2}' +
+    '.td-u1-body p{margin:0;font-size:.84rem;font-weight:700;color:#5c4d73;line-height:1.32}' +
+    '.td-u1-acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:2px}' +
+    '.td-u1-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:38px;padding:6px 12px;border-radius:12px;font:900 .82rem inherit;text-decoration:none;cursor:pointer;border:1.5px solid #E4D6BA;border-bottom:4px solid #C99A3B;background:#FFFDF8;color:#2b1d40;transition:transform .14s cubic-bezier(.175,.885,.32,1.275)}' +
+    '.td-u1-btn:active{transform:translateY(2px);border-bottom-width:2px}' +
+    '.td-u1-btn.main{background:var(--uc,#147a7f);color:#FFFFFF;border-color:var(--ucd,#0F5257);border-bottom-color:#083438}' +
+    '@media(max-width:980px){.td-u1-strip{grid-template-columns:1fr}}' +
     '</style>';
   var SIDE_CSS = '' +
     '.pn-search-btn{display:flex;align-items:center;gap:8px;width:100%;margin:2px 0 10px;padding:9px 12px;border-radius:12px;cursor:pointer;background:var(--bg-muted,#fff8ec);border:2px solid var(--border-light,#ead9bf);border-bottom:4px solid #d1b68e;color:var(--text-main,#2b1d40);font-weight:800;font-size:.9rem;transition:transform .12s cubic-bezier(.175,.885,.32,1.275),border-color .14s}' +
@@ -699,10 +712,37 @@
           '</div>' +
         '</div>' +
         '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+          '<button type="button" class="pn-wkbtn" onclick="PlatformNav.go(\'library\')"><span>Units 1–6 Map</span></button>' +
           '<button type="button" class="pn-wkbtn" onclick="var el=document.getElementById(\'td-buzz-section\');if(el)el.scrollIntoView({behavior:\'smooth\',block:\'start\'});"><span>Kids Daily Buzz</span></button>' +
           '<button type="button" class="pn-wkbtn" onclick="PlatformNav.go(\'calendar\')"><img src="platform-art/dock/more/week-plan.webp" alt="" decoding="async" draggable="false"><span>Week Plan</span></button>' +
         '</div>' +
-      '</div>';
+      '</div>' +
+      '<section class="td-u1-strip" aria-label="Unit 1 Review Studio Launchpad">' +
+        '<article class="td-u1-card" style="--uc:#1F8A8A;--ucd:#0F5257">' +
+          '<div class="td-u1-pic"><img src="games/unit1-studio/art/u1_g3_messy.webp" alt="Grade 3 Unit 1 Clara Invention Workshop" decoding="async"><span class="td-u1-tag">Grade 3 · Unit 1</span></div>' +
+          '<div class="td-u1-body">' +
+            '<h3>What Does It Do? · Clara\'s Pixar Workshop</h3>' +
+            '<p>Sequence &amp; cl- blend · Fix the messy room glitches, test Clara\'s robot &amp; invent!</p>' +
+            '<div class="td-u1-acts">' +
+              '<a class="td-u1-btn main" href="games/unit1-studio/index.html?grade=3">Play Pixar Studio</a>' +
+              '<a class="td-u1-btn" href="studio/index.html?unit=g3-u1">35-Min Show</a>' +
+              '<a class="td-u1-btn" href="studio/home.html?unit=g3-u1">Home Link</a>' +
+            '</div>' +
+          '</div>' +
+        '</article>' +
+        '<article class="td-u1-card" style="--uc:#9333EA;--ucd:#6B21A8">' +
+          '<div class="td-u1-pic"><img src="games/unit1-studio/art/u1_g4_wonderland_door.webp" alt="Grade 4 Unit 1 Brain Observatory & Wonderland" decoding="async"><span class="td-u1-tag">Grade 4 · Unit 1</span></div>' +
+          '<div class="td-u1-body">' +
+            '<h3>How Do We Think? · Brain &amp; Wonderland</h3>' +
+            '<p>Main Idea &amp; -ed · Wake the sleeping Brain Hub &amp; unlock Alice\'s golden door!</p>' +
+            '<div class="td-u1-acts">' +
+              '<a class="td-u1-btn main" href="games/unit1-studio/index.html?grade=4">Play Pixar Studio</a>' +
+              '<a class="td-u1-btn" href="studio/index.html?unit=g4-u1">35-Min Show</a>' +
+              '<a class="td-u1-btn" href="studio/home.html?unit=g4-u1">Home Link</a>' +
+            '</div>' +
+          '</div>' +
+        '</article>' +
+      '</section>';
 
     if (timed.length) {
       var bdays = birthdaysOn(day);

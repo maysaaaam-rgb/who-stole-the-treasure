@@ -1,0 +1,541 @@
+/* ============================================================================
+   ENGLISH ADVENTURE ACADEMY — LIVING LITERACY STUDIO (studio/css/studio.css)
+   Bright Adventure-Park Smartboard (100dvh locked, 0 overflow) + Phone Home Hub
+   ============================================================================ */
+:root {
+  --sky-top: #D9F1FF;
+  --cream: #FFF9EE;
+  --parchment: #FAF4E6;
+  --card: #FFFFFF;
+  --border: #E4D6BA;
+  --gold: #C99A3B;
+  --gold-soft: #FFF4D4;
+  --teal: #1F8A8A;
+  --teal-dark: #0F5257;
+  --ink: #2B1D40;
+  --muted: #5C4A38;
+  --pink: #FF5FA2;
+  --pink-d: #C23372;
+  --blue: #4F9DFF;
+  --blue-d: #256CC7;
+  --yellow: #FFB320;
+  --yellow-d: #C97F06;
+  --green: #2FC58A;
+  --green-d: #188B5D;
+  --u-accent: #1F8A8A;
+  --u-dark: #0F5257;
+  --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--cream) 48%, var(--parchment) 100%);
+  -webkit-font-smoothing: antialiased;
+}
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Tactile 3D push-button primitive (5px darker bottom lip, explicit transitions) */
+.st-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 16px;
+  border-radius: 15px;
+  font: 900 0.94rem/1.1 inherit;
+  cursor: pointer;
+  text-decoration: none;
+  border: 2px solid var(--border);
+  border-bottom: 5px solid var(--gold);
+  background: #FFFFFF;
+  color: var(--ink);
+  transition: transform 0.14s var(--spring), opacity 0.14s ease;
+  user-select: none;
+}
+.st-btn:hover { transform: translateY(-2px); }
+.st-btn:active { transform: translateY(3px); border-bottom-width: 2px; }
+.st-btn.teal { background: var(--teal); color: #FFFFFF; border-color: var(--teal-dark); border-bottom-color: #09393D; }
+.st-btn.pink { background: var(--pink); color: #FFFFFF; border-color: var(--pink-d); border-bottom-color: #9A1E55; }
+.st-btn.gold { background: var(--yellow); color: #2B1D12; border-color: var(--yellow-d); border-bottom-color: #9E6203; }
+.st-btn.green { background: var(--green); color: #FFFFFF; border-color: var(--green-d); border-bottom-color: #106A46; }
+.st-btn.sm { min-height: 38px; padding: 6px 11px; font-size: 0.84rem; border-radius: 12px; border-bottom-width: 4px; }
+.st-btn.icon-only { width: 42px; min-height: 40px; padding: 0; }
+.st-btn.is-active { background: var(--teal); color: #FFFFFF; border-color: var(--teal-dark); border-bottom-color: #09393D; }
+
+/* ============================================================================
+   CLASSROOM SHOW — 100dvh LOCKED SMARTBOARD LAYOUT (0px vertical scroll)
+   ============================================================================ */
+body.studio-show {
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.sh-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 3px solid var(--border);
+  box-shadow: 0 4px 16px rgba(43, 29, 64, 0.07);
+  z-index: 10;
+}
+.sh-hud-left, .sh-hud-right { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.sh-select {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  border-bottom: 4px solid var(--gold);
+  background: var(--gold-soft);
+  color: var(--ink);
+  font: 900 0.9rem inherit;
+  max-width: 260px;
+  cursor: pointer;
+}
+.sh-rail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--parchment);
+  padding: 4px;
+  border-radius: 15px;
+  border: 1.5px solid var(--border);
+}
+.sh-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: 800 0.84rem inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.14s var(--spring), opacity 0.14s ease;
+}
+.sh-step b {
+  width: 22px; height: 22px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #EADEC7; color: var(--ink); font-size: 0.76rem;
+}
+.sh-step.on { background: var(--teal); color: #FFFFFF; box-shadow: 0 3px 10px rgba(15, 82, 87, 0.25); }
+.sh-step.on b { background: #FFFFFF; color: var(--teal-dark); }
+.sh-timer {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #FFF4D4; border: 2px solid #E4C068; border-bottom: 4px solid var(--gold);
+  border-radius: 12px; padding: 5px 10px; font: 900 0.92rem inherit; cursor: pointer;
+}
+
+/* Main Stage */
+.sh-stage {
+  min-height: 0;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sh-card {
+  flex: 1;
+  min-height: 0;
+  background: var(--card);
+  border: 2.5px solid var(--border);
+  border-bottom: 6px solid var(--u-dark);
+  border-radius: 26px;
+  padding: 16px 20px;
+  box-shadow: 0 12px 32px rgba(43, 29, 64, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+
+/* Stage 1: See-Think-Wonder */
+.stw-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+.stw-art {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 3px solid var(--border);
+  background: #D9F1FF;
+  min-height: 0;
+}
+.stw-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.stw-bq {
+  position: absolute;
+  left: 14px; right: 14px; bottom: 14px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid var(--gold);
+  border-radius: 18px;
+  padding: 12px 16px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+.stw-bq small { display: block; font-size: 0.76rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; color: var(--teal-dark); }
+.stw-bq h2 { margin: 2px 0 0; font-size: clamp(1.25rem, 2.2vw, 1.95rem); font-weight: 900; color: var(--ink); line-height: 1.15; }
+.stw-col { display: flex; flex-direction: column; gap: 10px; min-height: 0; justify-content: space-between; }
+.stw-stem {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  border: 2.5px solid var(--border);
+  border-bottom: 5px solid var(--border);
+  background: var(--cream);
+  cursor: pointer;
+  transition: transform 0.14s var(--spring);
+}
+.stw-stem.on { background: #FFF4D4; border-color: var(--gold); border-bottom-color: var(--yellow-d); transform: scale(1.015); }
+.stw-stem span { font-size: 0.78rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: var(--teal-dark); }
+.stw-stem b { font-size: clamp(1.1rem, 1.8vw, 1.55rem); line-height: 1.22; color: var(--ink); }
+
+/* Stage 2: Dialogic Living Story + Vocab/Phonics */
+.story-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 16px;
+}
+.story-left, .story-right { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.scene-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.story-box {
+  flex: 1;
+  min-height: 0;
+  background: linear-gradient(180deg, #FFFDF8 0%, #FFF7E6 100%);
+  border: 2.5px solid #E8D5B0;
+  border-radius: 20px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: hidden;
+}
+.story-art-strip {
+  position: relative;
+  height: clamp(115px, 21vh, 210px);
+  border-radius: 15px;
+  overflow: hidden;
+  border: 2px solid #E4D6BA;
+  flex: none;
+}
+.story-art-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.story-art-tag {
+  position: absolute; left: 10px; bottom: 10px;
+  background: rgba(255, 255, 255, 0.94); border: 1.5px solid var(--gold);
+  border-radius: 999px; padding: 4px 12px; font-size: 0.8rem; font-weight: 900; color: var(--ink);
+}
+.story-text {
+  font-size: clamp(1.24rem, 2.1vw, 1.96rem);
+  font-weight: 800;
+  line-height: 1.42;
+  color: var(--ink);
+  margin: 0;
+}
+.steal-tip {
+  display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+  background: #FFF4D4; border: 1.5px solid #E4C068; border-radius: 11px;
+  padding: 6px 12px; font-size: 0.86rem; font-weight: 900; color: #8A5A1E;
+}
+.crowd-box {
+  background: #E3F5F2;
+  border: 2px solid #86CFC5;
+  border-left: 6px solid var(--teal);
+  border-radius: 15px;
+  padding: 10px 14px;
+  font-size: clamp(0.95rem, 1.3vw, 1.18rem);
+  font-weight: 800;
+  color: var(--teal-dark);
+}
+.vocab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.vocab-chip {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 2px solid var(--border);
+  border-bottom: 4px solid var(--teal);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s var(--spring);
+}
+.vocab-chip:active { transform: translateY(2px); }
+.vocab-chip b { font-size: clamp(0.96rem, 1.3vw, 1.15rem); color: var(--teal-dark); }
+.vocab-chip small { font-size: 0.78rem; color: var(--muted); font-weight: 700; line-height: 1.2; }
+.phonics-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: #FFF4D4;
+  border: 2px solid #E4C068;
+  border-radius: 14px;
+  padding: 8px 12px;
+}
+.ph-word {
+  background: #FFFFFF;
+  border: 1.5px solid var(--gold);
+  border-bottom: 3px solid var(--yellow-d);
+  border-radius: 10px;
+  padding: 4px 10px;
+  font: 900 0.92rem inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* Stage 3: Fab Four + Kid Boss Question */
+.fab-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.fab-card {
+  border-radius: 20px;
+  padding: 14px 16px;
+  border: 3px solid var(--t-col);
+  border-bottom: 6px solid var(--t-dark);
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fab-card.done { background: #ECFDF5; }
+.fab-head { display: flex; align-items: center; gap: 10px; }
+.fab-head img { width: 48px; height: 48px; border-radius: 14px; object-fit: contain; background: var(--cream); border: 2px solid var(--t-col); }
+.fab-head h3 { margin: 0; font-size: 1.05rem; font-weight: 900; color: var(--ink); }
+.fab-head small { display: block; font-size: 0.76rem; font-weight: 800; color: var(--muted); }
+.fab-prompt { margin: 0; font-size: clamp(1rem, 1.45vw, 1.28rem); font-weight: 800; line-height: 1.32; color: var(--ink); }
+
+/* Stage 4: Real Game Launchpad */
+.game-launch {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 20px;
+  align-items: center;
+}
+.gl-art {
+  height: 100%;
+  max-height: 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 3px solid var(--gold);
+  box-shadow: 0 12px 26px rgba(43, 29, 64, 0.14);
+}
+.gl-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gl-info { display: flex; flex-direction: column; gap: 14px; }
+.gl-info h2 { margin: 0; font-size: clamp(1.5rem, 2.5vw, 2.2rem); font-weight: 900; line-height: 1.15; }
+.gl-info p { margin: 0; font-size: clamp(1rem, 1.45vw, 1.24rem); color: var(--muted); font-weight: 700; line-height: 1.4; }
+.gl-cta { min-height: 60px; font-size: 1.18rem; border-radius: 18px; }
+
+/* Stage 5: 3-Panel Avatar Comic Studio */
+.comic-panels {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.comic-panel {
+  border-radius: 20px;
+  border: 3px solid var(--ink);
+  border-bottom: 6px solid var(--ink);
+  background: linear-gradient(180deg, #EAF6FF 0%, #FFFDF8 62%);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.cp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.cp-num { background: var(--yellow); color: #2B1D12; border-radius: 999px; padding: 2px 10px; font-size: 0.76rem; font-weight: 900; }
+.cp-pick { display: flex; gap: 4px; }
+.cp-mini { width: 32px; height: 32px; border-radius: 9px; border: 2px solid var(--border); padding: 2px; background: #FFFFFF; cursor: pointer; }
+.cp-mini.on { border-color: var(--teal); background: #E3F5F2; }
+.cp-mini img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cp-hero {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cp-hero img { max-height: 130px; max-width: 100%; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(43, 29, 64, 0.16)); }
+.cp-bubble {
+  width: 100%;
+  min-height: 76px;
+  resize: none;
+  border-radius: 14px;
+  border: 2px solid var(--ink);
+  background: #FFFFFF;
+  padding: 8px 10px;
+  font: 800 0.96rem/1.3 inherit;
+  color: var(--ink);
+}
+
+/* Bottom 4-Team Monster Scoreboard Dock */
+.sh-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 3px solid var(--border);
+}
+.sh-teams { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; flex: 1; }
+.sh-team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 16px;
+  border: 2.5px solid var(--t-col);
+  border-bottom: 5px solid var(--t-dark);
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: transform 0.14s var(--spring);
+}
+.sh-team.on { background: var(--t-tint); transform: translateY(-2px); }
+.sh-team img { width: 42px; height: 42px; object-fit: contain; flex: none; }
+.sh-team-meta { flex: 1; min-width: 0; }
+.sh-team-meta b { display: block; font-size: 0.86rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh-team-meta span { font-size: 1.05rem; font-weight: 900; color: var(--t-dark); }
+.sh-pu {
+  border: 1.5px solid var(--t-col);
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: var(--t-dark);
+  font: 900 0.72rem inherit;
+  padding: 3px 6px;
+  cursor: pointer;
+}
+.sh-pu.armed { background: var(--yellow); color: #2B1D12; border-color: var(--yellow-d); }
+.sh-nav-btns { display: flex; gap: 8px; flex: none; }
+
+/* Modals (Boss Question & Star Chair) */
+.sh-modal-bg {
+  position: fixed; inset: 0;
+  background: rgba(30, 20, 44, 0.62);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; z-index: 50;
+}
+.sh-modal {
+  width: min(760px, 100%);
+  background: #FFFFFF;
+  border: 3px solid var(--gold);
+  border-bottom: 7px solid var(--yellow-d);
+  border-radius: 26px;
+  padding: 22px 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  display: flex; flex-direction: column; gap: 14px;
+}
+
+/* ============================================================================
+   HOME MISSION — PHONE-FIRST RESPONSIVE STUDIO (studio/home.html)
+   ============================================================================ */
+body.studio-home {
+  min-height: 100dvh;
+  padding-bottom: 36px;
+}
+.hm-wrap { max-width: 680px; margin: 0 auto; padding: 10px 12px 18px; display: flex; flex-direction: column; gap: 10px; }
+.hm-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: #FFFFFF; border: 2px solid var(--border); border-bottom: 5px solid var(--gold);
+  border-radius: 18px; padding: 8px 12px;
+}
+.hm-banner {
+  position: relative; border-radius: 20px; overflow: hidden;
+  border: 2.5px solid var(--border); border-bottom: 5px solid var(--u-dark);
+  aspect-ratio: 16/8.2; background: #D9F1FF;
+}
+.hm-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hm-banner-cap {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 16px 14px 12px;
+  background: linear-gradient(180deg, rgba(20, 15, 30, 0) 0%, rgba(20, 15, 30, 0.82) 100%);
+  color: #FFFFFF;
+}
+.hm-banner-cap h1 { margin: 0; font-size: 1.28rem; font-weight: 900; }
+.hm-banner-cap p { margin: 3px 0 0; font-size: 0.86rem; font-weight: 700; opacity: 0.94; }
+.hm-card {
+  background: #FFFFFF; border: 2px solid var(--border); border-bottom: 5px solid var(--gold);
+  border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+}
+.hm-card h2 { margin: 0; font-size: 1.12rem; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+.hm-karaoke {
+  display: flex; flex-wrap: wrap; gap: 7px;
+  background: #FFFBF2; border: 2px solid #EBDAB8; border-radius: 18px; padding: 14px;
+}
+.hm-word {
+  padding: 7px 11px; border-radius: 12px;
+  border: 2px solid #E4D6BA; border-bottom: 4px solid #C99A3B;
+  background: #FFFFFF; color: var(--ink);
+  font: 900 1.05rem inherit; cursor: pointer;
+  transition: transform 0.14s var(--spring);
+}
+.hm-word:active { transform: translateY(2px); }
+.hm-word.ph { border-color: #79C7BE; background: #ECFAF8; }
+.hm-word.done { background: #DCFCE7; border-color: #2FC58A; border-bottom-color: #188B5D; color: #065F46; }
+.hm-word.now { background: #FFF4D4; border-color: #FFB320; transform: scale(1.06); }
+.hm-word.tricky { background: #FFE4EC; border-color: #FF5FA2; border-bottom-color: #C23372; }
+.hm-hint {
+  background: #E3F5F2; border: 2px solid #86CFC5; border-radius: 14px;
+  padding: 10px 12px; font-size: 0.9rem; font-weight: 800; color: var(--teal-dark);
+}
+.hm-choice {
+  width: 100%; min-height: 54px; justify-content: flex-start; text-align: left;
+  padding: 12px 14px; font-size: 0.96rem;
+}
+.hm-choice.ok { background: #DCFCE7; border-color: #2FC58A; border-bottom-color: #188B5D; color: #065F46; }
+.hm-choice.soft { animation: hmWobble 0.36s ease; background: #FFF4D4; }
+@keyframes hmWobble {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+@media (max-width: 1220px) {
+  .sh-step span { display: none; }
+  .sh-select { max-width: 185px; }
+}
+@media (max-width: 960px) {
+  body.studio-show { height: auto; min-height: 100dvh; overflow: auto; }
+  .stw-grid, .story-grid, .game-launch, .comic-panels, .fab-grid, .sh-teams { grid-template-columns: 1fr; }
+  .sh-hud, .sh-dock { flex-wrap: wrap; }
+}
