@@ -17,7 +17,26 @@
 (function (root) {
   'use strict';
 
-  var FRAME_V = '20261217clean1';
+  var FRAME_V = '20261217m1';
+
+  /* Map each platform sheet view to its live 3D island landmark & camera preset */
+  var VIEW_STAGE = {
+    today:           { preset: 'castle',       badge: '🏰 Castle Courtyard',      sub: 'Drag 3D to orbit · Today’s Schedule' },
+    dashboard:       { preset: 'castle',       badge: '🏰 Castle Courtyard',      sub: 'Drag 3D to orbit · Today’s Schedule' },
+    calendar:        { preset: 'castle',       badge: '🏰 Castle Courtyard',      sub: 'Drag 3D to orbit · Weekly Plan' },
+    board:           { preset: 'amphitheater', badge: '🏛️ Class Amphitheater',    sub: 'Drag 3D to orbit · XP sparks live here!' },
+    classview:       { preset: 'amphitheater', badge: '🏛️ Class Amphitheater',    sub: 'Drag 3D to orbit · XP sparks live here!' },
+    'store-pupil':   { preset: 'shop',         badge: '🛍️ Market Stall',          sub: 'Drag 3D to orbit · Pupil Shop' },
+    store:           { preset: 'shop',         badge: '🛍️ Market Stall',          sub: 'Drag 3D to orbit · Pupil Shop' },
+    'store-teacher': { preset: 'shop',         badge: '🛍️ Market Stall',          sub: 'Drag 3D to orbit · Store Settings' },
+    closet:          { preset: 'shop',         badge: '🛍️ Market Stall',          sub: 'Drag 3D to orbit · Avatar Closet' },
+    rewards:         { preset: 'amphitheater', badge: '🏆 Class Podium',          sub: 'Drag 3D to orbit · Champions' },
+    shelf:           { preset: 'racetrack',    badge: '🎮 Games Island',          sub: 'Drag 3D to orbit · 3D & Camera Arcade' },
+    tools:           { preset: 'library',      badge: '📚 Library & Smart Board', sub: 'Drag 3D to orbit · Board & Books' },
+    library:         { preset: 'library',      badge: '📚 Library Tower',         sub: 'Drag 3D to orbit · Library & Plans' },
+    curriculum:      { preset: 'library',      badge: '📚 Library Tower',         sub: 'Drag 3D to orbit · Curriculum' }
+  };
+  var DEFAULT_STAGE = { preset: 'overview', badge: '🏝️ Class Island', sub: 'Drag 3D to orbit · Academy Overview' };
 
   /* The Dock: the only menu. `views` = which pages light the button up. */
   var DOCK = [
@@ -52,7 +71,8 @@
 
   var mode = 'classic';       // 'island' | 'sheet' | 'classic'
   var curView = '';
-  var layer = null, frame = null, topBar = null, dock = null;
+  var sheetFull = false;      // false = Live 3D Split-Stage on wide screens; true = Full-Width Sheet
+  var layer = null, frame = null, topBar = null, dock = null, stageBadge = null;
 
   function S() { return root.schoolStore; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -70,15 +90,30 @@
     '#eaa-island-layer{position:fixed;inset:0;width:100%;height:100%;height:100dvh;z-index:2000;background:linear-gradient(180deg,#BFE3DD 0%,#F7C59F 62%,#FCD6A8 100%)}' +
     '#eaa-island-layer iframe{width:100%;height:100%;border:0;display:block}' +
     '#eaa-island-layer.eaa-hidden{display:none!important;pointer-events:none}' +
-    '#eaa-island-layer::after{content:"";position:absolute;inset:0;background:rgba(15,82,87,.34);opacity:0;transition:opacity .2s;pointer-events:none}' +
-    'body.eaa-sheet #eaa-island-layer{z-index:-1;pointer-events:none}' +
-    'body.eaa-sheet #eaa-island-layer::after{opacity:1}' +
+    '#eaa-island-layer::after{content:"";position:absolute;inset:0;background:rgba(15,82,87,.34);opacity:0;transition:opacity .25s ease;pointer-events:none}' +
+    'body.eaa-sheet #eaa-island-layer{z-index:1;pointer-events:auto}' +
+    'body.eaa-sheet.eaa-sheet-full #eaa-island-layer{z-index:-1;pointer-events:none}' +
+    'body.eaa-sheet.eaa-sheet-full #eaa-island-layer::after{opacity:1}' +
     'body.eaa-sheet,body.eaa-island,html.eaa-sheet-html,html.eaa-island-html{background:transparent!important;overflow:hidden!important;height:100dvh;margin:0!important}' +
     'body.eaa-island .app-layout{display:none!important}' +
     /* one menu: the old ones are hidden while the shell is on */
     'body.eaa-shell{--cb-side-w:0px!important}' +
     'body.eaa-shell .app-header,body.eaa-shell .app-sidebar,body.eaa-shell .mobile-tabbar,body.eaa-shell #eaa-mobile-tabbar,body.eaa-shell .eaa-mobile-tabbar,body.eaa-shell .cm-rail,body.eaa-shell #eaa-mobile-drawer-scrim,body.eaa-shell .classroom-unified-dock{display:none!important}' +
-    'html body.eaa-sheet .app-layout,html:not(#_b) body.eaa-sheet .app-layout{position:fixed!important;top:62px!important;left:2vw!important;right:2vw!important;bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;z-index:10;display:block!important;margin:0!important;min-height:0!important;height:auto!important;border-radius:24px;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#C99A3B transparent;background:var(--ln-paper2)!important;border:3px solid var(--ln-gold);box-shadow:0 10px 26px -12px rgba(15,82,87,.34)}' +
+    'html body.eaa-sheet .app-layout,html:not(#_b) body.eaa-sheet .app-layout{position:fixed!important;top:66px!important;left:34vw!important;right:1.5vw!important;bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;z-index:10;display:block!important;margin:0!important;min-height:0!important;height:auto!important;border-radius:26px;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#C99A3B transparent;background:rgba(255,248,232,.94)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:3px solid var(--ln-gold);box-shadow:0 18px 46px -12px rgba(15,82,87,.38),inset 0 1px 0 rgba(255,255,255,.72);transition:left .26s cubic-bezier(.22,1,.36,1),right .26s cubic-bezier(.22,1,.36,1)}' +
+    '@media (min-width:1120px) and (max-width:1599px){html body.eaa-sheet:not(.eaa-sheet-full) .app-layout,html:not(#_b) body.eaa-sheet:not(.eaa-sheet-full) .app-layout{left:27.5vw!important;right:1.2vw!important}#eaa-3d-badge{max-width:calc(26.5vw - 20px)}}' +
+    'html body.eaa-sheet.eaa-sheet-full .app-layout,html:not(#_b) body.eaa-sheet.eaa-sheet-full .app-layout{left:2vw!important;right:2vw!important;background:var(--ln-paper2)!important;backdrop-filter:none;-webkit-backdrop-filter:none}' +
+    '@media (max-width:1119px){body.eaa-sheet #eaa-island-layer{z-index:-1;pointer-events:none}body.eaa-sheet #eaa-island-layer::after{opacity:1}html body.eaa-sheet .app-layout,html:not(#_b) body.eaa-sheet .app-layout{left:2vw!important;right:2vw!important;background:var(--ln-paper2)!important;backdrop-filter:none;-webkit-backdrop-filter:none}#eaa-3d-badge{display:none!important}[data-top="stage-toggle"]{display:none!important}}' +
+    /* Class Board renders its own full-screen classroom canvas: hide floating 3D badge so zero pupil cards are covered */
+    'body.eaa-v-board #eaa-3d-badge{display:none!important}' +
+    /* floating 3D Landmark pill in the open left 3D stage window */
+    '#eaa-3d-badge{position:fixed;left:18px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:12;display:none;align-items:center;gap:10px;padding:8px 12px 8px 14px;border-radius:18px;background:rgba(255,248,232,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:2px solid var(--ln-gold);border-bottom:4px solid var(--ln-gold);box-shadow:0 10px 24px rgba(15,82,87,.24);font-family:' + F + ';color:var(--ln-ink);max-width:calc(34vw - 24px)}' +
+    'body.eaa-sheet:not(.eaa-sheet-full) #eaa-3d-badge{display:flex}' +
+    'html.platform-locked #eaa-3d-badge{display:none!important}' +
+    '#eaa-3d-badge .eaa-3d-txt{display:flex;flex-direction:column;min-width:0;line-height:1.15}' +
+    '#eaa-3d-badge .eaa-3d-txt b{font:800 15px/1.15 ' + FT + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#eaa-3d-badge .eaa-3d-txt span{font:700 12px/1.15 ' + F + ';color:var(--ln-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#eaa-3d-badge .eaa-3d-recenter{flex:0 0 auto;width:36px;height:36px;border-radius:12px;border:2px solid var(--ln-gold);border-bottom:4px solid var(--ln-gold);background:#FFFDF7;color:var(--ln-ink);font:800 16px/1 ' + F + ';cursor:pointer;display:grid;place-items:center;transition:transform .12s cubic-bezier(.175,.885,.32,1.275)}' +
+    '#eaa-3d-badge .eaa-3d-recenter:active{transform:translateY(3px)}' +
     'body.eaa-sheet .app-layout::-webkit-scrollbar{width:8px;height:8px}body.eaa-sheet .app-layout::-webkit-scrollbar-track{background:transparent;margin:14px 0}body.eaa-sheet .app-layout::-webkit-scrollbar-thumb{background:rgba(201,154,59,.55);border-radius:99px}body.eaa-sheet .app-layout::-webkit-scrollbar-thumb:hover{background:#C99A3B}' +
     'html:not(#_b) body.eaa-sheet .app-main,html:not(#_b) body.eaa-sheet #app-view-container{background:transparent!important}'+
     'html:not(#_b) body.eaa-sheet .app-main{min-height:100%;margin:0!important;padding:18px 24px 32px!important;max-width:none!important}' +
@@ -167,13 +202,41 @@
     } catch (e) { /* ignore */ }
   }
 
-  function syncIslandPause(isActive) {
+  function isSplitStageActive() {
+    var isBoard = curView === 'board' || curView === 'classview';
+    return mode === 'sheet' && !sheetFull && !isBoard && (root.innerWidth || 1280) >= 1120;
+  }
+
+  function stageInfoFor(viewName) {
+    return VIEW_STAGE[viewName] || DEFAULT_STAGE;
+  }
+
+  function sync3DStage(instant) {
     try {
       var cw = frameWin();
+      var fd = frame && frame.contentDocument;
+      var splitOn = isSplitStageActive();
+      var live3d = (mode === 'island') || splitOn;
+      if (fd && fd.documentElement) {
+        fd.documentElement.classList.toggle('eaa-under-sheet', mode === 'sheet');
+        fd.documentElement.classList.toggle('eaa-stage-live', splitOn);
+      }
       if (!cw) return;
-      if (cw.__k3 && cw.__k3.K) cw.__k3.K.paused = !isActive;
-      cw.postMessage({ type: 'eaa:island-visibility', active: !!isActive }, '*');
+      if (mode === 'island') {
+        cw.postMessage({ type: 'eaa:stage-frame', preset: 'overview', offsetFrac: 0, live: true, instant: !!instant }, '*');
+      } else if (splitOn) {
+        var stg = stageInfoFor(curView);
+        var frac = (root.innerWidth || 1920) < 1600 ? 0.355 : 0.325;
+        cw.postMessage({ type: 'eaa:stage-frame', preset: stg.preset, offsetFrac: frac, live: true, instant: !!instant }, '*');
+      } else {
+        cw.postMessage({ type: 'eaa:stage-frame', offsetFrac: 0, live: false, instant: true }, '*');
+      }
+      if (cw.__k3 && cw.__k3.K) cw.__k3.K.paused = !live3d;
     } catch (e) { /* island optional */ }
+  }
+
+  function syncIslandPause(isActive) {
+    sync3DStage(false);
   }
 
   function optimizeViewMedia(container) {
@@ -226,10 +289,12 @@
       '<button type="button" class="eaa-btn gold" data-top="island">← Island</button>' +
       '<div class="eaa-ttl" id="eaa-top-title"></div>' +
       '<select id="eaa-top-class" title="Class" aria-label="Class"></select>' +
+      '<button type="button" class="eaa-btn ghost" data-top="stage-toggle" title="Toggle Full Width / Live 3D Split-Stage">⤢ Full Width</button>' +
       '<button type="button" class="eaa-btn icon" data-top="search" title="Search everything (Ctrl+K)" aria-label="Search">🔍</button>' +
       '<button type="button" class="eaa-btn icon eaa-hide-sm" data-top="lock" title="Lock the platform" aria-label="Lock">🔒</button>';
     document.body.appendChild(topBar);
     topBar.querySelector('[data-top="island"]').onclick = goIsland;
+    topBar.querySelector('[data-top="stage-toggle"]').onclick = function () { setSheetFull(!sheetFull); };
     topBar.querySelector('[data-top="search"]').onclick = function () { if (root.PlatformNav && root.PlatformNav.search) root.PlatformNav.search(); };
     topBar.querySelector('[data-top="lock"]').onclick = function () { if (typeof root.lockPlatformSession === 'function') root.lockPlatformSession(); };
     topBar.querySelector('#eaa-top-class').onchange = function () {
@@ -238,6 +303,14 @@
       else { try { S().setActiveClass(this.value); } catch (e) { /* ignore */ } }
       refreshIsland();
     };
+
+    stageBadge = document.createElement('div');
+    stageBadge.id = 'eaa-3d-badge';
+    stageBadge.innerHTML =
+      '<div class="eaa-3d-txt"><b id="eaa-3d-badge-ttl">🏰 Castle Courtyard</b><span id="eaa-3d-badge-sub">Drag 3D to orbit · Scroll to zoom</span></div>' +
+      '<button type="button" class="eaa-3d-recenter" id="eaa-3d-recenter" title="Re-center 3D landmark camera" aria-label="Re-center 3D camera">↺</button>';
+    document.body.appendChild(stageBadge);
+    stageBadge.querySelector('#eaa-3d-recenter').onclick = function () { sync3DStage(false); };
 
     dock = document.createElement('nav');
     dock.id = 'eaa-dock';
@@ -283,6 +356,14 @@
       var ic = TITLE_ICONS[curView];
       t.innerHTML = (ic ? '<img src="' + esc(ic) + '?v=1" alt="" draggable="false" onerror="this.remove()">' : '') + '<span>' + esc(ttl) + '</span>';
     }
+    var stg = stageInfoFor(curView);
+    var bTtl = document.getElementById('eaa-3d-badge-ttl');
+    var bSub = document.getElementById('eaa-3d-badge-sub');
+    if (bTtl) bTtl.textContent = stg.badge;
+    if (bSub) bSub.textContent = stg.sub;
+    var tog = topBar && topBar.querySelector('[data-top="stage-toggle"]');
+    if (tog) tog.textContent = sheetFull ? '🏝️ 3D Split' : '⤢ Full Width';
+    document.body.classList.toggle('eaa-sheet-full', !!sheetFull);
     var ALL_CLS_VIEWS = { today: 1, dashboard: 1, calendar: 1, shelf: 1, tools: 1, more: 1, library: 1, curriculum: 1, 'lesson-archive': 1, settings: 1, archived: 1, classes: 1, board: 1, classview: 1 };
     var sel = document.getElementById('eaa-top-class');
     if (sel) {
@@ -310,9 +391,43 @@
     document.documentElement.classList.toggle('eaa-island-html', m === 'island');
     if (m === 'island') { try { root.scrollTo(0, 0); } catch (eS) {} }
     layer.classList.toggle('eaa-hidden', m === 'classic');
-    try { var fd = frame && frame.contentDocument; if (fd && fd.documentElement) fd.documentElement.classList.toggle('eaa-under-sheet', m === 'sheet'); } catch (e) { /* island optional */ }
-    syncIslandPause(m === 'island');
+    sync3DStage(false);
     paintChrome();
+  }
+
+  function setSheetFull(full) {
+    sheetFull = !!full;
+    if (document.body) document.body.classList.toggle('eaa-sheet-full', sheetFull);
+    paintChrome();
+    sync3DStage(false);
+  }
+
+  var _lastXpBurst = 0;
+  function celebrateXP(amount) {
+    var pts = Math.max(1, Number(amount) || 10);
+    var now = Date.now();
+    if (now - _lastXpBurst < 320) return;
+    _lastXpBurst = now;
+    try {
+      var cw = frameWin();
+      if (!cw) return;
+      var stg = stageInfoFor(curView);
+      cw.postMessage({ type: 'eaa:xp-celebrate', amount: pts, preset: mode === 'island' ? 'amphitheater' : stg.preset }, '*');
+    } catch (e) { /* ignore */ }
+  }
+
+  function wrapStoreXP() {
+    var st = S();
+    if (!st || typeof st.giveXP !== 'function' || st.giveXP.__eaa3dWrapped) return;
+    var origGive = st.giveXP;
+    var wrappedGive = function (studentId, amount) {
+      var res = origGive.apply(this, arguments);
+      var n = parseInt(amount, 10) || 0;
+      if (n > 0 && res && res.success && !res.duplicate) celebrateXP(n);
+      return res;
+    };
+    wrappedGive.__eaa3dWrapped = true;
+    st.giveXP = wrappedGive;
   }
 
   /* Decide the mode from the page being shown. */
@@ -356,27 +471,26 @@
   }
   function classic() { setLayout('classic'); }
 
+  var _routerHooked = false;
   function wrapSwitchView() {
-    var orig = root.switchView;
-    if (typeof orig !== 'function' || orig.__eaaShell) return false;
-    var wrapped = function (viewName) {
-      var v = String(viewName || '');
-      if (RETIRED[v]) { v = RETIRED[v]; arguments[0] = v; }
-      var out = orig.apply(this, arguments);
-      syncMode(v);
-      if (v !== 'home') {
-        try {
-          window.scrollTo(0, 0);
-          var al = document.querySelector('.app-layout');
-          if (al) al.scrollTop = 0;
-          optimizeViewMedia(document.getElementById('app-view-container'));
-        } catch (e) { /* ignore */ }
-      }
-      return out;
-    };
-    wrapped.__eaaShell = true;
-    root.switchView = wrapped;
-    return true;
+    if (_routerHooked) return true;
+    if (root.platformRouter && typeof root.platformRouter.onNavigate === 'function') {
+      Object.keys(RETIRED).forEach(function (k) { root.platformRouter.registerAlias(k, RETIRED[k]); });
+      root.platformRouter.onNavigate(function (v) {
+        syncMode(v);
+        if (v !== 'home') {
+          try {
+            window.scrollTo(0, 0);
+            var al = document.querySelector('.app-layout');
+            if (al) al.scrollTop = 0;
+            optimizeViewMedia(document.getElementById('app-view-container'));
+          } catch (e) { /* ignore */ }
+        }
+      });
+      _routerHooked = true;
+      return true;
+    }
+    return false;
   }
 
   /* Views drawn without switchView (first load, class change, refresh) still set data-view. */
@@ -429,6 +543,8 @@
     if (!d || typeof d !== 'object') return;
     if (d.type === 'eaa:islandOverlay' && document.body) {
       document.body.classList.toggle('eaa-island-ov', !!d.open && mode === 'island');
+    } else if (d.type === 'eaa:award-xp') {
+      celebrateXP(d.xp || d.amount || 15);
     } else if (d.type === 'eaa:request-fullscreen') {
       try {
         var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -449,7 +565,11 @@
     if (root.PlatformViews) root.PlatformViews.home = renderHome;
     wrapSwitchView();
     watchView();
+    wrapStoreXP();
   }
+  root.addEventListener('resize', function () {
+    if (mode === 'sheet') sync3DStage(true);
+  });
 
   function boot() {
     addCss();
@@ -470,6 +590,8 @@
     goIsland: goIsland,
     classic: classic,
     setLayout: setLayout,
+    setSheetFull: setSheetFull,
+    celebrateXP: celebrateXP,
     layout: layout,
     mode: function () { return mode; },
     view: function () { return curView; }

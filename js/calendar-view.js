@@ -1101,80 +1101,18 @@
     }
     return '<div class="cal-wk">' + cells + '</div>';
   }
-  /* links found in an event's title or note (lessons, packs, plans, games): shown as buttons, so the calendar opens the lesson directly */
+  /* links found in an event's structured catalogIds/links or legacy title/note (single source: js/catalog-index.js) */
   function linksOf(e) {
-    var txt = (e.title || '') + ' ' + (e.note || '') + ' ' + (e.url || ''), out = [], seen = {};
-    var re = /(?:^|[\s(:,])((?:lesson-plans\/[A-Za-z0-9_.-]+)|(?:[a-z0-9][a-z0-9-]*\/[A-Za-z0-9_.\/-]*\.(?:html|pdf)(?:\?[A-Za-z0-9_=&.-]*)?)|(?:(?:quiz|review|unit|alice|revision|speaking)-[a-z0-9-]+\/?(?=[\s).,;]|$)))/g, m;
-    while ((m = re.exec(txt))) {
-      var u = m[1].replace(/[.,;]+$/, '');
-      if (/^alice-party/i.test(u)) continue;
-      if (/^lesson-plans\//.test(u) && !/\.(pdf|docx|html)$/.test(u)) u += '.pdf';
-      if (!/\.(html|pdf)/.test(u) && !/\/$/.test(u)) u += '/';
-      if (!/\//.test(u) || seen[u]) continue; seen[u] = 1;
-      var lab = /^season2-winter-speaking\//i.test(u) ? '❄️ Winter Speaking Show'
-        : /^games\/slingshot2d\//i.test(u) ? '🏹 Lantern Slingshot Pro'
-        : /^games\/motion-arena\//i.test(u) ? '🖐️ Motion Arena'
-        : /^portfolio-pack\/smartboard\.html/i.test(u) ? '📺 Smartboard Lesson'
-        : /^portfolio-pack\/index\.html/i.test(u) ? '📖 Print A5 Booklet'
-        : /^smart-board\//i.test(u) ? '🧭 Smart Board'
-        : /^games\/bomb3d\//i.test(u) ? '💥 Bomb or Bonus 3D'
-        : /^games\/bowling3d\//i.test(u) ? '🎳 Strike Club Bowling 3D'
-        : /^games\/cannon3d\//i.test(u) ? '🏴‍☠️ Cannon 3D'
-        : /^games\/board3d\//i.test(u) ? '🎲 Board Game 3D'
-        : /^season2\/floor\.html/i.test(u) ? '🏆 Lantern Floor'
-        : /^voice-actor-showdown\//i.test(u) ? '🎬 Voice Showdown'
-        : /Mystery-Booklet|Mystery-Missing-Light/i.test(u) ? (/\.pdf$/i.test(u) ? '🕵️ Mystery Booklet PDF' : '🕵️ Mystery Booklet HTML')
-        : /^lesson-plans\//.test(u) ? '📋 Plan'
-        : /exit-slip/i.test(u) ? '🖨️ Exit Slip'
-        : /\.pdf$/.test(u) ? '🖨️ Print'
-        : /^games\/arcade2d\//i.test(u) ? '🕹️ 2D Arcade'
-        : /^build-the-bridge\//i.test(u) ? '🌉 Bridge 3D'
-        : /^games\/[a-z0-9]+3d\//i.test(u) ? '🎮 3D Game'
-        : /^game-maker\//.test(u) ? '🎮 Game'
-        : /worksheet/i.test(u) ? '🖨️ Worksheet'
-        : /print|poster|paper|note|cards|sheet/.test(u) ? '🖨️ Open'
-        : '▶ Open lesson';
-      out.push([lab, u]);
+    if (root.CatalogIndex && typeof root.CatalogIndex.resolveEventLinks === 'function') {
+      return root.CatalogIndex.resolveEventLinks(e);
     }
-    /* lessons named in words, not paths */
-    var g = /class-(\d)/.exec(e.classId || ''), ck = (/class-(\w+)/.exec(e.classId || '') || [])[1];
-    function add(lab, u) { if (!seen[u]) { seen[u] = 1; out.push([lab, u]); } }
-    function hasPrefix(p) { var lp = p.toLowerCase(); return out.some(function (l) { return String(l[1] || '').toLowerCase().indexOf(lp) === 0; }); }
-    var PACK = { 'Grade4-Revision-1-Words-and-Writing-Pack.pdf': 'g4-revision-1.html', 'Grade4A-Revision-1-Reading-and-Writing-Pack.pdf': 'g4a-revision-1.html', 'Grade3-Revision-1-Words-and-Writing-Pack.pdf': 'g3-revision-1.html', 'Grade3-Revision-2-Reading-and-Writing-Pack.pdf': 'g3-revision-2.html' };
-    out.slice().forEach(function (l) { var f = l[1].replace('revision-pack/', ''); if (PACK[f]) add('▶ Open lesson', 'revision-pack/' + PACK[f]); });
-    if (g && /Remember first|Smart mix/i.test(txt)) add('🎮 Game', 'game-maker/index.html?set=smart-g' + g[1] + '&game=cannon');
-    if (/\bbomb\s+or\s+bonus\b|\bbomb\s*3d\b/i.test(txt) && !hasPrefix('games/bomb3d/')) add('💥 Bomb or Bonus 3D', 'games/bomb3d/index.html');
-    if (/\bstrike\s+club\b|\bbowling\s*3d\b/i.test(txt) && !hasPrefix('games/bowling3d/')) add('🎳 Strike Club Bowling 3D', 'games/bowling3d/index.html');
-    if (/\bsmart\s+board\b/i.test(txt) && !hasPrefix('smart-board/')) add('🧭 Smart Board', 'smart-board/index.html');
-    if (/\blantern\s+floor\b/i.test(txt) && !hasPrefix('season2/floor.html')) add('🏆 Lantern Floor', 'season2/floor.html' + (ck ? '?class=' + ck.toUpperCase() : ''));
-    if (/\bvoice(?:\s+actor)?\s+showdown\b/i.test(txt) && !hasPrefix('voice-actor-showdown/')) add('🎬 Voice Showdown', 'voice-actor-showdown/index.html');
-    out.sort(function (a, b) {
-      var rank = function (x) {
-        return (x === '▶ Open lesson' || x === '❄️ Winter Speaking Show' || x === '📺 Smartboard Lesson' || x === '🧭 Smart Board') ? 0
-          : (x === '🏹 Lantern Slingshot Pro' || x === '🖐️ Motion Arena' || x === '💥 Bomb or Bonus 3D' || x === '🎳 Strike Club Bowling 3D' || x === '🎬 Voice Showdown' || x === '🏆 Lantern Floor' || x === '🕹️ 2D Arcade') ? 1
-          : (x === '🎮 3D Game' || x === '🏴‍☠️ Cannon 3D' || x === '🎲 Board Game 3D' || x === '🎮 Game' || x === '🌉 Bridge 3D') ? 2
-          : (x === '🕵️ Mystery Booklet PDF' || x === '🕵️ Mystery Booklet HTML') ? 3
-          : (x === '🖨️ Exit Slip' || x === '🖨️ Worksheet' || x === '🖨️ Print' || x === '🖨️ Open' || x === '📖 Print A5 Booklet') ? 4
-          : 5;
-      };
-      return rank(a[0]) - rank(b[0]);
-    });
-    return out;
+    return [];
   }
   function k12TextOf(e) {
-    var t = String(e.title || '').trim();
-    var n = String(e.note || '')
-      .replace(/\s*\([^)]*\.(?:html|pdf)[^)]*\)/gi, '')
-      .replace(/\s*(?:Printables?|Plan|Game|Open|Booklet):\s*(?:[a-z0-9/._-]+\.(?:html|pdf)(?:\?[a-z0-9_=&-]+)?(?:\s*(?:and|,|\/)\s*)?)+/gi, '')
-      .replace(/\s*in\s+[a-z0-9/._-]+\.(?:html|pdf)(?:\?[a-z0-9_=&-]+)?/gi, '')
-      .replace(/\s*[a-z0-9/._-]+\.(?:html|pdf)(?:\?[a-z0-9_=&-]+)?/gi, '')
-      .replace(/\s+in\s*(?=[.,!?;]|$)/gi, '')
-      .replace(/\s*\.\s*\./g, '.')
-      .replace(/\s+([.,!?;])/g, '$1')
-      .replace(/\s{2,}/g, ' ')
-      .replace(/[\s.]+$/, '')
-      .trim();
-    return n ? (t + ': ' + n + (/[!?]$/.test(n) ? '' : '.')) : t;
+    if (root.CatalogIndex && typeof root.CatalogIndex.cleanK12Text === 'function') {
+      return root.CatalogIndex.cleanK12Text(e);
+    }
+    return String((e && e.title) || '').trim();
   }
   function linkBtns(e) {
     var L = linksOf(e);

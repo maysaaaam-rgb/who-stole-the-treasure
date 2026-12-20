@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>Monster Slingshot 2D · Lantern Towers · English Adventure Academy</title>
+  <title>Lantern Slingshot 3D Pro · English Adventure Academy</title>
   <link rel="icon" href="../../favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/slingshot.css?v=20261218v11">
+  <link rel="stylesheet" href="css/slingshot.css?v=20261219v21">
 </head>
 <body class="phase-lobby">
-  <!-- Full-Viewport 60fps 2D Physics Canvas -->
+  <!-- Full-Viewport True 2.5D Three.js 3D WebGL World + Transparent Smartboard Aim/HUD Overlay -->
+  <canvas id="scene-3d"></canvas>
   <canvas id="game-canvas"></canvas>
 
   <!-- Pinned Top Smartboard HUD (Paul Fey Glass Pills · Zero Emoji Chrome) -->
@@ -64,9 +65,9 @@
     <div class="lobby-card">
       <div class="lobby-head">
         <div>
-          <span class="kicker">Flagship 2D Matter.js Physics Arcade · English Adventure Academy</span>
-          <h1 class="lobby-title">Lantern Slingshot Pro: Animal &amp; Monster Towers</h1>
-          <p class="lobby-sub">Real rigid-body physics, Ghost Trail aim, Wind, Armored &amp; Boss Imps, plus 4 Mid-Air Powers!</p>
+          <span class="kicker">Flagship 2.5D Three.js 3D Physics Arcade · English Adventure Academy</span>
+          <h1 class="lobby-title">Lantern Slingshot 3D Pro: Castle &amp; Boss Towers</h1>
+          <p class="lobby-sub">Real 3D rigged kids &amp; GLB monsters, Shielded Boss Imps, Treasure Chests, TNT Chains &amp; 4 Mid-Air Powers!</p>
         </div>
         <div class="lobby-roster" id="lobby-roster"></div>
       </div>
@@ -150,14 +151,26 @@
 
   <!-- Official Platform Full-Body Pupil Avatar Engine (Synced with Platform Shop!) -->
   <script>window.EAA_AVATAR_BASE = '../../assets/avatars/';</script>
-  <script src="../../js/pupil-avatars.js?v=20261125b"></script>
+  <script src="../../js/pupil-progression.js?v=20261220_1257"></script>
+  <script src="../../js/pupil-avatars.js?v=20261220_1257"></script>
 
-  <!-- Vendored Offline Matter.js 0.20.0 + V11 Full-Body Avatar & Pixar Sprite-Sheet Engine -->
+  <!-- 100% Offline Vendored Three.js 0.169 + GameQualityCore Commercial Lighting & Water + Kit3D Rigged GLB Characters -->
+  <script src="../engine3d/vendor/engine3d-deps.min.js?v=20261121d"></script>
+  <script src="../kit3d/kit3d.js?v=20261208fs1"></script>
+  <script src="../engine3d/SceneAtmosphere.js?v=20261123hd"></script>
+  <script src="../engine3d/StylizedWater.js?v=20261214pixar"></script>
+
+  <!-- Shared Game XP Inbox & Universal Game Host Seam -->
+  <script src="../../js/game-xp-inbox.js?v=20261220m1"></script>
+  <script src="../../js/eaa-game-host.js?v=20261220_1257"></script>
+
+  <!-- Vendored Offline Matter.js 0.20.0 + V21 Pixar 3D Characters & Physics Engine -->
   <script src="js/matter.min.js?v=0200"></script>
-  <script src="js/audio.js?v=20261218v11"></script>
-  <script src="js/animator.js?v=20261218v11"></script>
-  <script src="js/levels.js?v=20261218v11"></script>
-  <script src="js/engine.js?v=20261218v11"></script>
-  <script src="js/app.js?v=20261218v11"></script>
+  <script src="js/audio.js?v=20261219v21"></script>
+  <script src="js/animator.js?v=20261219v21"></script>
+  <script src="js/scene3d.js?v=20261219v21"></script>
+  <script src="js/levels.js?v=20261219v21"></script>
+  <script src="js/engine.js?v=20261220m1"></script>
+  <script src="js/app.js?v=20261220m5"></script>
 </body>
 </html>

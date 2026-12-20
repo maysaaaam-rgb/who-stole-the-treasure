@@ -917,7 +917,9 @@
     const hash = window.location.hash.replace(/^#[/]*/, '').trim();
     if (hash) {
       const parts = hash.split('/');
-      let primaryView = parts[0];
+      let primaryView = (window.platformRouter && typeof window.platformRouter.resolveView === 'function')
+        ? window.platformRouter.resolveView(parts[0])
+        : parts[0];
       const validViews = [
         'home', 'shop',
         'dashboard', 'classes', 'class-detail', 'students', 'attendance',
@@ -958,11 +960,13 @@
   // =========================================================================
   window.launchGame = function(gameOrActivityId) {
     if (!gameOrActivityId) {
-      window.location.href = 'story-engine/index.html?story=alice';
+      if (typeof window.switchView === 'function') window.switchView('library');
       return;
     }
     let res = (typeof store !== 'undefined' && store.getResource) ? store.getResource(gameOrActivityId) : null;
-    if (!res && typeof GAMES_REGISTRY !== 'undefined' && Array.isArray(GAMES_REGISTRY)) {
+    if (!res && window.CatalogIndex && typeof window.CatalogIndex.findById === 'function') {
+      res = window.CatalogIndex.findById(gameOrActivityId);
+    } else if (!res && typeof GAMES_REGISTRY !== 'undefined' && Array.isArray(GAMES_REGISTRY)) {
       res = GAMES_REGISTRY.find(g => g.id === gameOrActivityId);
     }
     if (gameOrActivityId === 'simon-says-classroom' || gameOrActivityId === 'simon-says') {
@@ -1050,9 +1054,7 @@
       window.location.href = routeMap[gameOrActivityId];
       return;
     }
-    if (typeof gameOrActivityId === 'string' && gameOrActivityId.startsWith('story-engine')) {
-      window.location.href = 'story-engine/index.html?story=alice';
-    } else if (typeof window.switchView === 'function') {
+    if (typeof window.switchView === 'function') {
       window.switchView('library');
     }
   };
@@ -1068,9 +1070,7 @@
   }
 
   window.renderCurrentView = renderCurrentView;
-  window.switchView = function(viewName, updateHash = true) {
-    if (viewName === 'classview') viewName = 'board';
-    if (viewName === 'shop') viewName = 'store-pupil';
+  function performSwitchView(viewName, updateHash) {
     closeTransientPopups();
     currentView = viewName;
     if (typeof window.closeMobileSidebar === 'function') window.closeMobileSidebar();
@@ -1096,6 +1096,14 @@
       floatingToolkit.style.display = (role === 'teacher' && teacherViews.includes(currentView)) ? 'flex' : 'none';
     }
     window.scrollTo(0, 0);
+  }
+  window.switchView = function(viewName, updateHash = true) {
+    if (window.platformRouter && typeof window.platformRouter.dispatch === 'function') {
+      return window.platformRouter.dispatch(viewName, updateHash, performSwitchView);
+    }
+    if (viewName === 'classview') viewName = 'board';
+    if (viewName === 'shop') viewName = 'store-pupil';
+    return performSwitchView(viewName, updateHash);
   };
 
   // Open Dedicated Class Dashboard
@@ -9978,6 +9986,7 @@
         case 'shelf': if (window.renderGameShelf) window.renderGameShelf(container); else container.innerHTML = '<div style="padding:40px;text-align:center;">Game Shelf is not loaded.</div>'; break;
         case 'classview': if (window.renderClassBoardView) window.renderClassBoardView(container); else if (window.renderClassView) window.renderClassView(container); break;
         case 'board': if (window.renderClassBoardView) window.renderClassBoardView(container); else container.innerHTML = '<div style="padding:40px;text-align:center;">Class Board is not loaded.</div>'; break;
+        case 'store-pupil':
         case 'store': if (window.renderClassroomStoreView) window.renderClassroomStoreView(container); else container.innerHTML = '<div style="padding:40px;text-align:center;">The store is not loaded.</div>'; break;
         case 'parent-home': renderParentHomeView(container); break;
         case 'parent-progress': renderParentProgressView(container); break;

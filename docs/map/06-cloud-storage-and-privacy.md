@@ -23,7 +23,7 @@
 | `assessment_results` | [supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js), [supabase_schema.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase_schema.sql) |
 | `attendance_records` | [supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js), [supabase_schema.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase_schema.sql) |
 | `catalog_items` | [supabase-mystery-boxes.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase-mystery-boxes.sql) |
-| `classes` | [class-journey.js](file:///C:/Users/maysa/Desktop/DV/js/class-journey.js), [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js), [island-apply.js](file:///C:/Users/maysa/Desktop/DV/js/island-apply.js), [parent-report.js](file:///C:/Users/maysa/Desktop/DV/js/parent-report.js), [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js), [revision-board.js](file:///C:/Users/maysa/Desktop/DV/js/revision-board.js), [season.js](file:///C:/Users/maysa/Desktop/DV/js/season.js), [supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js), [weekly-check.js](file:///C:/Users/maysa/Desktop/DV/js/weekly-check.js), [supabase_schema.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase_schema.sql) |
+| `classes` | [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js), [cloud-document.js](file:///C:/Users/maysa/Desktop/DV/js/cloud-document.js), [island-apply.js](file:///C:/Users/maysa/Desktop/DV/js/island-apply.js), [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js), [supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js), [supabase_schema.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase_schema.sql) |
 | `island_wall` | [class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) |
 | `mystery_boxes` | [supabase-mystery-boxes.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase-mystery-boxes.sql) |
 | `private_bundle_key` | [private-data.js](file:///C:/Users/maysa/Desktop/DV/js/private-data.js), [supabase_schema.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase_schema.sql) |
@@ -111,7 +111,7 @@
 
 ---
 
-## 5. Complete Root Directory & Git Safety Classification (194 entries)
+## 5. Complete Root Directory & Git Safety Classification (196 entries)
 
 > **Why `git add -A` is forbidden:** Entries marked `MISSING LOCALLY (GIT DELETED)` exist on the live published site (`main` / `gh-pages`) but were cleaned from this local disk. Running `git add -A` would delete them from the live school website!
 
@@ -120,14 +120,14 @@
 | `_archive/` | Folder | ✅ | — | — | **LIVE** | Tracked & safe |
 | `_tmp/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `.agent/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
-| `.claude/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
+| `.claude/` | Lesson / Game Module | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `.github/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `.gitignore` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
 | `.nojekyll` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
 | `404.html` | HTML Entry Page | ✅ | — | — | **LIVE** | Tracked & safe |
 | `adventure-engine/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `advice/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
-| `AGENTS.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
+| `AGENTS.md` | Documentation / Rule | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `all-about-me/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `ARCHITECTURE_STANDARDS.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
 | `assets/` | Folder | ✅ | — | — | **LIVE** | Shared 3D packs, avatars (`student-*`), icons & audio |
@@ -167,8 +167,9 @@
 | `forest-adaptation/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `forest-safari/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `freeze-game/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `game-maker/` | Core App / World | ✅ | ✅ | — | **LIVE** | Tracked & safe |
+| `game-maker/` | Core App / World | ✅ | ✅ | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `games/` | Lesson / Game Module | ✅ | ✅ | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
+| `GLOSSARY.md` | Documentation / Rule | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `good-ideas-lab/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `halloween-pet-shop/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `harvest-feast/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
@@ -229,7 +230,7 @@
 | `robots/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `school-subjects-challenge/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `scratch/` | Folder | ✅ | — | — | **LIVE** | Tracked & safe |
-| `season2/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
+| `season2/` | Lesson / Game Module | ✅ | ✅ | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `season2-lesson1-rescue/` | Lesson / Game Module | ✅ | ✅ | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `season2-lesson2-adventure/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `season2-makeup1-words/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -262,6 +263,7 @@
 | `tea-party-cards/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `teams/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `telephone-pictionary/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
+| `tests/` | Folder | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `time-machine/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `tools/` | Platform Infrastructure | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `twin-gates/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -276,7 +278,7 @@
 | `unit2-print/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `unit2-revision/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `unit2-throw/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `unit3-arctic-homework/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
+| `unit3-arctic-homework/` | Lesson / Game Module | ✅ | ✅ | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `unit3-board-game/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `unit3-data/` | Folder | ✅ | — | — | **LIVE** | Tracked & safe |
 | `unit3-g3-arctic-words/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -284,7 +286,7 @@
 | `unit3-g3-quiz/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `unit3-g3-word-city/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `unit3-g4-lessons/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `unit3-money-mission/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
+| `unit3-money-mission/` | Lesson / Game Module | ✅ | ✅ | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `unit3-shop/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `unit3-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `unit4-g3-angry-mountain/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |

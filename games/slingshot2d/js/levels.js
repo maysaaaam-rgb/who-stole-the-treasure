@@ -9,10 +9,16 @@ window.SLING_LEVELS = [
   {
     id: 'timber-outpost',
     name: '1. Timber Outpost',
-    meta: 'Wood & Glass · Calm Sky · 3 Imps',
+    meta: 'Wood, Glass, Treasure Chest & Bouncy Mushroom · 3 Imps',
     wind: 0,
     ammo: 6,
     parShots: 3,
+    bumpers: [
+      { x: 750, y: 26, r: 34 }
+    ],
+    chests: [
+      { x: 1132, y: 26, w: 50, h: 42 }
+    ],
     blocks: [
       // Left timber bay
       { x: 960,  y: 55,  w: 24, h: 110, mat: 'wood' },
@@ -44,6 +50,9 @@ window.SLING_LEVELS = [
     parShots: 4,
     bumpers: [
       { x: 760, y: 26, r: 34 }
+    ],
+    chests: [
+      { x: 1110, y: 156, w: 50, h: 42 }
     ],
     blocks: [
       // Base frame
@@ -82,6 +91,9 @@ window.SLING_LEVELS = [
     pendulums: [
       { ax: 1140, ay: 455, len: 165, r: 30 }
     ],
+    chests: [
+      { x: 1140, y: 84, w: 50, h: 42 }
+    ],
     blocks: [
       // Left tower
       { x: 940,  y: 58,  w: 28, h: 116, mat: 'stone' },
@@ -105,7 +117,7 @@ window.SLING_LEVELS = [
     imps: [
       { x: 1000, y: 28, r: 27, tier: 'helmet' },
       { x: 1000, y: 168, r: 26, tier: 'normal' },
-      { x: 1280, y: 28, r: 27, tier: 'helmet' },
+      { x: 1280, y: 28, r: 35, tier: 'boss' },
       { x: 1280, y: 168, r: 26, tier: 'normal' }
     ]
   },
@@ -118,6 +130,10 @@ window.SLING_LEVELS = [
     parShots: 4,
     bumpers: [
       { x: 755, y: 26, r: 34 }
+    ],
+    chests: [
+      { x: 1095, y: 154, w: 50, h: 42 },
+      { x: 1335, y: 154, w: 50, h: 42 }
     ],
     blocks: [
       // Outer bunker shield
@@ -159,6 +175,10 @@ window.SLING_LEVELS = [
     ],
     pendulums: [
       { ax: 1128, ay: 485, len: 150, r: 28 }
+    ],
+    chests: [
+      { x: 980, y: 288, w: 50, h: 42 },
+      { x: 1344, y: 164, w: 50, h: 42 }
     ],
     blocks: [
       // Front stone gate

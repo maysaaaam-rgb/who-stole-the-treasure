@@ -19,7 +19,7 @@
 
 | File | Size | Lines | Cache `?v=` |
 | :--- | :---: | :---: | :---: |
-| [app.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/app.js) | 66.5 KB | 964 | `20261207p` |
+| [app.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/app.js) | 67.8 KB | 966 | `20261207p` |
 | [audio.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/audio.js) | 17.1 KB | 218 | `20261121b` |
 | [bank.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/bank.js) | 8.8 KB | 253 | `2` |
 | [core.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/core.js) | 38.7 KB | 651 | `18` |

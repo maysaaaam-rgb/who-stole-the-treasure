@@ -93,23 +93,22 @@
     return out.filter(function (x) { return x.pct < 70; }).sort(function (a, b) { return a.pct - b.pct || b.t - a.t; });
   }
 
-  /* ---- cloud copy: one private row, merged mark by mark (newest wins) ---- */
-  function client() { var A = root.AdventureSupabase; if (!A || !A.isConfigured) return null; try { return A.client || (A._ensureClient && A._ensureClient()) || null; } catch (e) { return null; } }
+  /* ---- cloud copy: one private CloudDocument row, merged mark by mark (newest wins) ---- */
+  function docs() { return root.cloudDocuments && root.cloudDocuments.isAvailable() ? root.cloudDocuments : null; }
   function merge(a, b) {
     ['marks', 'notes'].forEach(function (w) { Object.keys((b && b[w]) || {}).forEach(function (k) { var x = a[w][k], y = b[w][k]; if (y && (!x || (y.t || 0) > (x.t || 0))) a[w][k] = y; }); });
     return a;
   }
   var pushTimer = 0, cloudMsg = '';
   async function sync() {
-    var c = client(); if (!c) { cloudMsg = '💾 On this computer only'; return false; }
+    var cd = docs(); if (!cd) { cloudMsg = '💾 On this computer only'; return false; }
     try {
-      var res = await c.from('classes').select('description').eq('id', CLOUD_ID).maybeSingle();
-      if (res && res.error) throw res.error;
-      var remote = null; try { remote = res && res.data && res.data.description ? JSON.parse(res.data.description) : null; } catch (e) { remote = null; }
-      var merged = merge(load(), remote && remote.v === 1 ? remote : {});
-      try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch (e) { /* ignore */ }
-      var up = await c.from('classes').upsert({ id: CLOUD_ID, name: 'Where We Are Sync', grade: 'System', teacher: 'System', description: JSON.stringify(merged), archived: true, updated_at: new Date().toISOString() }, { onConflict: 'id' });
-      if (up && up.error) throw up.error;
+      var res = await cd.mergeAndSave(CLOUD_ID, function (remote) {
+        var merged = merge(load(), remote && remote.v === 1 ? remote : {});
+        try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch (e) { /* ignore */ }
+        return merged;
+      }, { name: 'Where We Are Sync' });
+      if (!res || !res.saved) throw new Error((res && res.error) || 'Cloud save failed');
       /* the Game Maker records too, so the hard questions from the smartboard reach this computer */
       if (root.RevisionBoard && root.RevisionBoard.sync) { try { await root.RevisionBoard.sync(); } catch (e) { /* later */ } }
       cloudMsg = '☁ Saved in the cloud'; return true;

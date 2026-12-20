@@ -214,14 +214,18 @@
 
     getStatus() {
       const creds = this.getStoredCredentials();
+      const isPaused = Boolean(root.__eaa_offline_emergency === true);
       return {
+        provider: 'Supabase PostgreSQL',
         isConfigured: this.isConfigured,
+        isPaused,
         url: creds.url,
+        endpoint: creds.url || 'Supabase Cloud Database',
         projectId: CONFIG.projectId || 'raraoopavipwypvgpuhe',
         liveStatus: this.liveStatus || (this.isConfigured ? 'connected' : 'unconfigured'),
         isSyncing: this.isSyncing,
         lastSyncTime: this.lastSyncTime,
-        lastSyncStatus: this.lastSyncStatus,
+        lastSyncStatus: isPaused ? 'paused' : this.lastSyncStatus,
         lastError: this.lastError
       };
     }
@@ -426,6 +430,7 @@
     }
 
     async getStudents() {
+      if (!this._canWriteTeacherCloud()) return [];
       const client = this._ensureClient();
       const { data, error } = await client.from('students').select('*').order('first_name', { ascending: true });
       if (error) {
@@ -763,6 +768,7 @@
     }
 
     async getClasses() {
+      if (!this._canWriteTeacherCloud()) return [];
       const client = this._ensureClient();
       const { data, error } = await client.from('classes').select('*').not('grade', 'in', '(System,Sync)').order('name', { ascending: true });   // hidden sync rows (avatars, faces, stores) are not classes and can be large
       if (error) throw new Error('Supabase getClasses error: ' + error.message);
@@ -900,6 +906,7 @@
     }
 
     async getResources(includeArchived = false) {
+      if (!this._canWriteTeacherCloud()) return [];
       if (this._resourcesTableUnavailable) {
         return this._getResourcesFromSharedCohort(includeArchived);
       }
@@ -1107,6 +1114,13 @@
         if (!this._resourcesTableUnavailable) tables.push('resources');
         tables.forEach(tableName => {
           channel.on('postgres_changes', { event: '*', schema: 'public', table: tableName }, payload => {
+            // Suppress full 7-table Realtime sync storms caused by non-cohort CloudDocument KV rows in public.classes
+            if (tableName === 'classes') {
+              const isSys = (root.CloudDocument && typeof root.CloudDocument.isSystemDocumentRow === 'function')
+                ? root.CloudDocument.isSystemDocumentRow(payload)
+                : Boolean(payload && ((payload.new && (payload.new.grade === 'System' || payload.new.grade === 'Sync')) || (payload.old && (payload.old.grade === 'System' || payload.old.grade === 'Sync'))));
+              if (isSys) return;
+            }
             console.log(`[AdventureSupabase:Realtime] ${tableName} event:`, payload.eventType);
             // Debounce store sync so batch XP/attendance writes trigger 1 sync instead of N parallel full downloads
             scheduleRealtimeSync();
@@ -1343,6 +1357,7 @@
     }
 
     async migrateLocalRosterToCloud(store) {
+      if (!this._canWriteTeacherCloud()) return { success: false, paused: true };
       const targetStore = store || this._activeStore || (typeof window !== 'undefined' ? (window.store || window.schoolStore) : null);
       if (!targetStore || !targetStore.state) throw new Error('School store is not available.');
 
@@ -1458,9 +1473,67 @@
       }
     }
 
+    async syncWithStore(store) {
+      if (!store) return { success: false, reason: 'Invalid store' };
+      this._activeStore = store;
+      if (!this._canWriteTeacherCloud()) {
+        return { success: false, paused: true, reason: 'Cloud sync paused until verified online.' };
+      }
+      if (!this.isConfigured) {
+        return { success: false, reason: 'Supabase is not configured. Please connect in Settings.' };
+      }
+      return this.syncAllWithStore(store);
+    }
+
     async syncWithCloud(store) {
       const targetStore = store || this._activeStore || (typeof window !== 'undefined' ? (window.store || window.schoolStore) : null);
-      return this.syncAllWithStore(targetStore);
+      return this.syncWithStore(targetStore);
+    }
+
+    async saveStudentUpdate(studentId, updates) {
+      if (!studentId || !updates) return { success: false };
+      const st = this._activeStore || (typeof window !== 'undefined' ? (window.schoolStore || window.store) : null);
+      if (st && typeof st.getStudent === 'function') {
+        const student = st.getStudent(studentId);
+        if (student) {
+          Object.assign(student, updates);
+          if (typeof st.saveState === 'function') st.saveState();
+          if (typeof st.notify === 'function') st.notify('students', st.state && st.state.students);
+          return this.saveStudent(student);
+        }
+      }
+      return { success: false, error: 'Student not found' };
+    }
+
+    setupAutoSync(store) {
+      if (!store || this._autoSyncSetup) return;
+      this._autoSyncSetup = true;
+      this._activeStore = store;
+      this.setupRealtimeSubscriptions(store);
+      this.syncWithStore(store).catch(err => {
+        console.warn('[AdventureSupabase] Initial sync note:', err && err.message);
+      });
+
+      const MIN_SYNC_GAP_MS = 60000;
+      let lastTriggeredAt = Date.now();
+      const throttledSync = () => {
+        if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+        if (this.isSyncing) return;
+        const now = Date.now();
+        if (now - lastTriggeredAt < MIN_SYNC_GAP_MS) return;
+        lastTriggeredAt = now;
+        this.syncWithStore(store).catch(() => {});
+      };
+
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('focus', throttledSync);
+        if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+          document.addEventListener('visibilitychange', throttledSync);
+        }
+      }
+      if (typeof setInterval !== 'undefined') {
+        setInterval(throttledSync, 300000);
+      }
     }
   }
 
@@ -1598,28 +1671,25 @@
       const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout")), 5000));
 
       const syncOperation = (async () => {
-        const { data: remoteStudents, error: pullErr } = await client
-          .from('students')
-          .select('*');
-
-        if (pullErr) throw pullErr;
-
         const localStudents = JSON.parse(localStorage.getItem('adventure_students') || '[]');
 
         if (localStudents.length > 0) {
-          const payload = localStudents.map(toSupabaseRecord);
-          const { error: pushErr } = await client
+          // Always route through XP-protected pushStudentXPBatch so stale local copies can never lower cloud XP.
+          const pushed = await pushStudentXPBatch(client, localStudents);
+          if (!pushed.ok) throw new Error(pushed.error || 'XP push failed');
+        } else {
+          const { data: remoteStudents, error: pullErr } = await client
             .from('students')
-            .upsert(payload, { onConflict: 'id' });
-
-          if (pushErr) throw pushErr;
-        } else if (remoteStudents && remoteStudents.length > 0) {
-          const hydrated = remoteStudents.map(fromSupabaseRecord);
-          localStorage.setItem('adventure_students', JSON.stringify(hydrated));
-          if (root.AdventureAcademy) root.AdventureAcademy.students = hydrated;
-          if (root.schoolStore && root.schoolStore.state) {
-            root.schoolStore.state.students = hydrated;
-            root.schoolStore.saveState();
+            .select('*');
+          if (pullErr) throw pullErr;
+          if (remoteStudents && remoteStudents.length > 0) {
+            const hydrated = remoteStudents.map(fromSupabaseRecord);
+            localStorage.setItem('adventure_students', JSON.stringify(hydrated));
+            if (root.AdventureAcademy) root.AdventureAcademy.students = hydrated;
+            if (root.schoolStore && root.schoolStore.state) {
+              root.schoolStore.state.students = hydrated;
+              root.schoolStore.saveState();
+            }
           }
         }
         return true;
@@ -1856,76 +1926,25 @@
   }
   root.pushStudentXPBatch = pushStudentXPBatch;
 
-  // ---- XP safety -------------------------------------------------------------------------------------------------
-  // The cloud keeps ONE XP number per pupil, and several devices save it. A device whose copy was a little behind
-  // used to save its older number over a newer one ("newest stamp wins" then spread the lower number everywhere).
-  // Now every save works out the XP from what the cloud holds RIGHT NOW:
-  //   markXpIntent(student, { delta: +10 })    an award (or a deduction with a negative delta): added to the cloud's number
-  //   markXpIntent(student, { absolute: true }) the teacher typed an exact number: written as typed
-  //   no mark                                  any other save: never lowers the cloud's XP
-  // The mark is kept by pupil id (not on the pupil object, which the app replaces when it refreshes from the cloud),
-  // is never saved anywhere, and ends after 30 seconds.
-  // Keyed by student id -> array of unique intent entries so rapid awards before sync completes never overwrite each other.
-  const _xpIntents = {};
-  let _xpIntentSeq = 0;
-  function markXpIntent(student, intent) {
-    if (!student || typeof student !== 'object' || student.id == null || !intent) return;
-    const k = String(student.id);
-    const now = Date.now();
-    const list = (_xpIntents[k] || []).filter(e => (now - e.at) < 30000);
-    const id = 'xpi-' + now + '-' + (++_xpIntentSeq);
-    if (intent.absolute) {
-      _xpIntents[k] = [{ id, at: now, absolute: true, delta: 0 }];
-    } else {
-      list.push({ id, at: now, absolute: false, delta: Number(intent.delta) || 0, target: undefined });
-      _xpIntents[k] = list;
-    }
+  // ---- XP safety (single source of truth in js/xp-ledger.js) -----------------------------------------------------
+  const _localIntentTracker = (root && root.EAAXpIntents)
+    ? null
+    : (root && root.EAAXpLedger ? root.EAAXpLedger.createIntentTracker() : null);
+  function _sharedIntentTracker() {
+    return (root && root.EAAXpIntents) || _localIntentTracker;
   }
-  function _pruneXpIntents(k) {
-    const now = Date.now();
-    const list = (_xpIntents[k] || []).filter(e => (now - e.at) < 30000);
-    if (!list.length) {
-      delete _xpIntents[k];
-      return [];
-    }
-    _xpIntents[k] = list;
-    return list;
+  function markXpIntent(student, intent) {
+    const shared = _sharedIntentTracker();
+    if (shared) return shared.markIntent(student, intent);
   }
   function _xpIntentOf(s) {
-    if (!s || s.id == null) return null;
-    const list = _pruneXpIntents(String(s.id));
-    if (!list.length) return null;
-    const abs = list.find(e => e.absolute);
-    if (abs) return abs;
-    const totalDelta = list.reduce((sum, e) => sum + (Number(e.delta) || 0), 0);
-    return {
-      absolute: false,
-      delta: totalDelta,
-      at: list[list.length - 1].at,
-      entries: list
-    };
+    const shared = _sharedIntentTracker();
+    return shared ? shared.getIntent(s) : null;
   }
   function _resolveXp(student, local, cloud) {
-    local = Math.max(0, Number(local) || 0); cloud = Math.max(0, Number(cloud) || 0);
-    const intent = _xpIntentOf(student);
-    if (!intent) return Math.max(local, cloud);                      // a plain save never lowers the cloud
-    if (intent.absolute) return local;                               // typed by the teacher
-    const list = intent.entries || [];
-    const unresolved = list.filter(e => typeof e.target !== 'number');
-    let lastResolved = 0;
-    list.forEach(e => {
-      if (typeof e.target === 'number' && e.target > lastResolved) lastResolved = e.target;
-    });
-    if (!unresolved.length) {
-      // Same award(s), saved a second time: do not add again
-      return intent.delta >= 0 ? Math.max(lastResolved, cloud) : lastResolved;
-    }
-    const pendingDelta = unresolved.reduce((sum, e) => sum + (Number(e.delta) || 0), 0);
-    const base = Math.max(cloud, lastResolved);
-    const viaCloud = Math.max(0, base + pendingDelta);
-    const t = pendingDelta >= 0 ? Math.max(local, viaCloud) : viaCloud;
-    unresolved.forEach(e => { e.target = t; });
-    return t;
+    const shared = _sharedIntentTracker();
+    if (shared) return shared.reconcileCloudXp(student, local, cloud);
+    return Math.max(Math.max(0, Number(local) || 0), Math.max(0, Number(cloud) || 0));
   }
   // When the cloud's number was ahead, bring this device's copy up to it, so it stops being the stale one.
   function _healLocalXp(student, xp) {
@@ -1933,7 +1952,7 @@
     student.xp = xp; student.totalXP = xp;
     try { if (root.schoolStore && root.schoolStore.saveState) root.schoolStore.saveState(); } catch (e) { /* ignore */ }
   }
-  root.markXpIntent = markXpIntent;
+  if (!root.markXpIntent) root.markXpIntent = markXpIntent;
 
   // The app draws the monster picture itself, every time. Saving it (about 46 KB per pupil) only made the data heavy.
   function _slimProfile(p) {

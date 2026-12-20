@@ -93,10 +93,15 @@
     if (!box) { box = document.createElement('div'); box.id = 'cm-classes'; box.className = 'cm-classes'; right.insertBefore(box, sel || right.firstChild); }
     box.innerHTML = list.map(function (c) { return '<button type="button" class="cm-cls' + (act && c.id === act.id ? ' on' : '') + '" onclick="ClassMode.cls(\'' + esc(c.id) + '\')" title="' + esc(c.name) + '">' + esc(shortName(c.name)) + '</button>'; }).join('');
   }
-  var origSwitch = null;
+  var _routerHooked = false;
   function hookSwitch() {
-    if (origSwitch || !root.switchView) return; origSwitch = root.switchView;
-    root.switchView = function () { var r = origSwitch.apply(this, arguments); try { setTimeout(paintChips, 0); } catch (e) { /* optional */ } return r; };
+    if (_routerHooked) return;
+    if (root.platformRouter && typeof root.platformRouter.onNavigate === 'function') {
+      root.platformRouter.onNavigate(function () {
+        try { setTimeout(paintChips, 0); } catch (e) { /* optional */ }
+      });
+      _routerHooked = true;
+    }
   }
 
   /* ---------- 3D icons on the teacher pages (Command Center buttons, Lesson plans title) ---------- */
@@ -465,7 +470,7 @@
   root.ClassMode = api; root.renderGameShelf = renderShelf;
 
   if (stored() === '1') document.documentElement.classList.add('class-mode');
-  function init() { ensureToggle(); hookSwitch(); paintChips(); watch(); }
+  function init() { ensureToggle(); hookSwitch(); paintChips(); watch(); decorate(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  setTimeout(function () { ensureToggle(); hookSwitch(); paintChips(); watch(); decorate(); }, 1500);
+  root.addEventListener('load', init);
 })(typeof window !== 'undefined' ? window : this);

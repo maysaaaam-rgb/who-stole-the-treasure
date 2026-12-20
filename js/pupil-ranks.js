@@ -25,7 +25,8 @@
     return given + ' ' + last.charAt(0).toLocaleUpperCase('tr-TR') + '.';
   };
 
-  var RANKS = [
+  var PP = root.PupilProgression || null;
+  var RANKS = (PP && PP.RANKS) || [
     { level: 1, name: 'Deckhand', xp: 0 },
     { level: 2, name: 'Beachcomber', xp: 100 },
     { level: 3, name: 'Explorer', xp: 250 },
@@ -37,7 +38,7 @@
     { level: 9, name: 'Captain', xp: 3200 },
     { level: 10, name: 'Island Legend', xp: 5000 }
   ];
-  /* What a rank opens in the Shop (pupil-avatars.js and classroom-store.js use the same numbers) */
+  /* What a rank opens in the Shop (single source of truth in js/pupil-progression.js) */
   var UNLOCKS = {
     1: 'Lv 1 Starter Stall',
     3: 'Lv 3 Explorer Stall',
@@ -45,9 +46,9 @@
     7: 'Lv 7 Legend Stall',
     9: 'Lv 9 Mythic Stall'
   };
-  var ITEM_LEVEL_BY_RARITY = { common: 1, rare: 3, epic: 5, legendary: 7, mythic: 9 };
-  var EFFECT_LEVEL = 3;
-  var SHOP_TIERS = [
+  var ITEM_LEVEL_BY_RARITY = (PP && PP.ITEM_LEVEL_BY_RARITY) || { common: 1, rare: 3, epic: 5, legendary: 7, mythic: 9 };
+  var EFFECT_LEVEL = (PP && PP.EFFECT_LEVEL) || 3;
+  var SHOP_TIERS = (PP && PP.SHOP_TIERS) || [
     { level: 1, key: 'common',    name: 'Starter',    rankName: 'Deckhand',      price: 15, color: '#1F8A8A', ink: '#0F5257', tagline: 'Ready from Day 1' },
     { level: 3, key: 'rare',      name: 'Explorer',   rankName: 'Explorer',      price: 30, color: '#1D6FD8', ink: '#144B96', tagline: 'Cool adventure gear' },
     { level: 5, key: 'epic',      name: 'Adventurer', rankName: 'Trailblazer',   price: 55, color: '#7C3AED', ink: '#5521B5', tagline: 'Bold hero outfits' },

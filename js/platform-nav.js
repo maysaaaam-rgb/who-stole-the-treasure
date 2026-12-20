@@ -529,12 +529,8 @@
       if (/^magic-book\//.test(u)) return;            /* the Magic Book button below opens the right page */
       if (/^lesson-plans\//.test(u)) { add('', '📋 Plan', "PlatformNav.go('url','" + jsq(u) + "')"); return; }
       var clsArg = e.classId ? ",'" + jsq(e.classId) + "'" : '';
-      var s2Lbl = /^season2\/launch\.html/i.test(u) ? '🏮 Lantern Festival'
-        : /^season2\/certificates\.html/i.test(u) ? '🏅 Certificates'
-        : /^season2\/floor\.html/i.test(u) ? '🏆 Lantern Floor'
-        : /^season2\/mystery\.html/i.test(u) ? '🔦 Missing Light'
-        : /^season2\/show\.html/i.test(u) ? '🎤 Lantern Show' : '';
-      if (s2Lbl) { add(idx === 0 ? 'p' : 's2', s2Lbl, "PlatformNav.go('url','" + jsq(u) + "'" + clsArg + ')'); return; }
+      var info = (root.CatalogIndex && root.CatalogIndex.describeRoute) ? root.CatalogIndex.describeRoute(u) : null;
+      if (info && info.isSeason2) { add(idx === 0 ? 'p' : 's2', info.label, "PlatformNav.go('url','" + jsq(u) + "'" + clsArg + ')'); return; }
       add(l[0] === '▶ Open lesson' ? 'p' : '', esc(l[0]), "PlatformNav.go('url','" + jsq(u) + "'" + clsArg + ')');
     });
     if (hasBook && g) add('v', '📖 Magic Book' + (pg ? ' p. ' + pg : ''), "PlatformNav.openBook(" + g + ',' + (pg || 0) + ')');
@@ -570,44 +566,15 @@
     return ART + 'm_lesson.webp';
   }
   function sceneFor(e) {
-    var ttl = String(e.title || ''), txt = ttl + ' ' + (e.note || ''), g = gradeOf(e);
-    if (/Winter Market|Winter Weekend|Winter Mystery|Winter Speaking|season2-winter-speaking/i.test(txt)) {
-      return { src: (g === 4 || /Weekend|Snow Mystery|grade=g4/i.test(txt)) ? 'season2-winter-speaking/art/g4_hero_weekend.webp' : 'season2-winter-speaking/art/g3_hero_market.webp', cover: true };
-    }
-    if (/Slingshot|Fortress Race|games\/slingshot2d/i.test(ttl)) return { src: 'games/slingshot2d/art/bg_valley.webp', cover: true };
-    if (/Launch Show|Lantern Festival/i.test(ttl)) return { src: 'season2/art/bg_great_lantern.webp', cover: true };
-    if (/Make-Up Mission 1|season2-makeup1-words/i.test(txt)) return { src: g === 4 ? 'magic-book/art/bg_g4_stage.webp' : 'magic-book/art/bg_g3_egypt_street.webp', cover: true };
-    if (/Make-Up Mission 2|season2-makeup2-sentences/i.test(txt)) return { src: g === 4 ? 'magic-book/art/bg_g4_studio.webp' : 'magic-book/art/bg_g3_garden_dig.webp', cover: true };
-    if (/Make-Up Mission 3|season2-makeup3-stories/i.test(txt)) return { src: g === 4 ? 'magic-book/art/bg_g4_stage.webp' : 'magic-book/art/bg_g3_garden_dig.webp', cover: true };
-    if (/Lantern Floor|Floor Duel/i.test(ttl)) return { src: 'season2/art/bg_floor_arena.webp', cover: true };
-    if (/Missing Light|Mystery/i.test(ttl)) return { src: 'season2/art/bg_lighthouse_dark.webp', cover: true };
-    if (/Lantern Show|TV Show/i.test(ttl)) return { src: 'season2/art/bg_tv_studio.webp', cover: true };
-    if (/Missing Light|Mystery/i.test(txt)) return { src: 'season2/art/bg_lighthouse_dark.webp', cover: true };
-    if (/Lantern Floor|Floor Duel/i.test(txt)) return { src: 'season2/art/bg_floor_arena.webp', cover: true };
-    if (/Lantern Show|Talk Show|TV Show/i.test(txt)) return { src: 'season2/art/bg_tv_studio.webp', cover: true };
-    if (/Season 2|Launch Show/i.test(txt)) return { src: 'season2/art/bg_great_lantern.webp', cover: true };
-    if (e.type === 'unit5' || /Make Some Noise|Let's Go Back|Magic Book/i.test(txt)) {
-      if (g === 4 || /Make Some Noise/i.test(txt)) {
-        return { src: /studio|foley/i.test(txt) ? 'magic-book/art/bg_g4_studio.webp' : 'magic-book/art/bg_g4_stage.webp', cover: true };
-      }
-      return { src: /dig|garden|capsule/i.test(txt) ? 'magic-book/art/bg_g3_garden_dig.webp' : 'magic-book/art/bg_g3_egypt_street.webp', cover: true };
+    if (root.CatalogIndex && typeof root.CatalogIndex.sceneForEvent === 'function') {
+      return root.CatalogIndex.sceneForEvent(e, gradeOf(e), artFor(e));
     }
     return { src: artFor(e), cover: false };
   }
   function unitPagesOf(e, idx, total) {
-    var txt = (e.title || '') + ' ' + (e.note || '');
-    if (e._ship) return { val: 'Lesson ' + e._ship.lesson + ' of 7', lbl: 'Ship Week' };
-    if (/Winter Market|Winter Weekend|Winter Mystery|season2-winter-speaking/i.test(txt)) return { val: 'Hard Mode · 60 min', lbl: 'Speaking Show' };
-    if (/Slingshot|Fortress Race|games\/slingshot2d/i.test(txt)) return { val: '4-Fortress Race', lbl: '2D Physics' };
-    if (/Make-Up Mission (\d)/i.test(txt)) return { val: 'Mission ' + RegExp.$1 + ' of 3', lbl: 'Exam Make-Up' };
-    if (/MEB Government Book/i.test(txt)) return { val: 'MEB + 5m Write', lbl: 'Book & Writing' };
-    if (/Season 2|Launch Show/i.test(txt)) return { val: 'Season 2 · Launch Day', lbl: 'Event' };
-    if (/Lantern Floor|Missing Light|Lantern Show/i.test(txt)) return { val: 'Season 2 · Week 1', lbl: 'Chapter' };
-    var um = /Unit\s*\d+/i.exec(txt);
-    var pm = /pp?\.\s*\d+(?:\s*[–-]\s*\d+)?/i.exec(txt);
-    if (um && pm) return { val: um[0] + ' · ' + pm[0], lbl: 'Unit & Pages' };
-    if (pm) return { val: pm[0], lbl: 'Pages' };
-    if (um) return { val: um[0], lbl: 'Unit' };
+    if (root.CatalogIndex && typeof root.CatalogIndex.badgeForEvent === 'function') {
+      return root.CatalogIndex.badgeForEvent(e, idx, total);
+    }
     return { val: 'Lesson ' + (idx + 1) + ' of ' + total, lbl: 'Schedule' };
   }
   function summaryFor(e) {
@@ -813,27 +780,12 @@
     c.innerHTML = html;
   }
 
-  /* ---------------------------------------------------------------- 3D Island Home (Front Door) */
+  /* ---------------------------------------------------------------- 3D Island Home (owned by js/island-shell.js) */
   function renderHome(c) {
-    var existing = c.querySelector('#pn-home3d-frame');
-    if (existing) {
-      try {
-        var cw = existing.contentWindow;
-        if (cw && cw.__home3d && cw.__home3d.refreshGoal) cw.__home3d.refreshGoal();
-        var actCls = S() && S().getActiveClass && S().getActiveClass();
-        if (actCls && actCls.id && cw && cw.HomeClassroomHub && cw.HomeClassroomHub.setClass) {
-          cw.HomeClassroomHub.setClass(actCls.id);
-        }
-      } catch (e) {}
-      return;
+    if (c) c.innerHTML = '';
+    if (root.IslandShell && typeof root.IslandShell.goIsland === 'function') {
+      root.IslandShell.goIsland();
     }
-    c.innerHTML =
-      '<div class="pn-home3d-wrap" style="position:fixed;inset:0;width:100%;height:100%;height:100dvh;z-index:2000;background:#78c4ff">' +
-        '<iframe id="pn-home3d-frame" class="pn-home3d-frame" src="home3d/index.html?v=20261124q" title="Adventure Island · English Adventure Academy 3D Front Door" allowfullscreen allow="fullscreen; autoplay; microphone" style="width:100%;height:100%;border:0;display:block"></iframe>' +
-        '<div class="sr-only" aria-hidden="false" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">' +
-          'English Adventure Academy 3D Island Front Door — Tap the Castle for Today, the Theatre for Class Board, the Market for Shop, the Stadium for Games, or the Library Tower for Library.' +
-        '</div>' +
-      '</div>';
   }
 
   /* ---------------------------------------------------------------- Board & Book */

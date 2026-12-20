@@ -41,7 +41,16 @@ const LEGACY_NEW_FOLDERS = new Set([
 ]);
 
 const SECRET_EXTENSIONS = new Set(['.js', '.html', '.json', '.md', '.txt', '.yml']);
-const PAGES_TO_CHECK = ['index.html', '404.html', 'island/index.html', 'smart-board/index.html'];
+const PAGES_TO_CHECK = [
+  'index.html',
+  '404.html',
+  'island/index.html',
+  'smart-board/index.html',
+  'season2/floor.html',
+  'season2/floor-homework.html',
+  'games/slingshot2d/index.html',
+  'games/motion-arena/index.html'
+];
 const BIG_FILE_BYTES = 8 * 1024 * 1024; // 8 MB
 
 // Build regexes dynamically so this script does not match itself on literal strings
@@ -299,8 +308,8 @@ async function main() {
       if (/^(?:https?:|data:|mailto:|#|javascript:|blob:|\/\/)/i.test(rawUrl)) {
         continue;
       }
-      // Skip JS template literals inside inline scripts if any
-      if (rawUrl.includes('${') || rawUrl.includes('{{')) {
+      // Skip JS template literals or inline string concatenations inside <script> blocks
+      if (rawUrl.includes('${') || rawUrl.includes('{{') || /['"]\s*\+|\+\s*['"]/.test(rawUrl)) {
         continue;
       }
 
@@ -344,7 +353,29 @@ async function main() {
   }
   console.log('');
 
-  // 6. Summary
+  // 6. Headless Node unit tests (tests/*.test.mjs)
+  const testsDir = path.join(ROOT, 'tests');
+  if (fs.existsSync(testsDir)) {
+    const testFiles = fs.readdirSync(testsDir).filter((f) => f.endsWith('.test.mjs')).map((f) => path.join('tests', f));
+    if (testFiles.length) {
+      console.log(`[6/6] Running ${testFiles.length} headless Node test file(s)...`);
+      const testOk = await new Promise((resolve) => {
+        execFile(process.execPath, ['--test', ...testFiles], { cwd: ROOT }, (err, stdout, stderr) => {
+          if (err) {
+            fails.push(`FAIL [Node Tests] ${stderr || stdout || err.message}`);
+            console.log('  FAIL [Node Tests]:\n' + (stderr || stdout));
+            resolve(false);
+          } else {
+            console.log(`  OK: All ${testFiles.length} test files passed.`);
+            resolve(true);
+          }
+        });
+      });
+      if (!testOk) console.log('');
+    }
+  }
+
+  // 7. Summary
   console.log('=== Summary ===');
   console.log(`Files checked : ${allFiles.length} total (${jsFiles.length} JS syntax, ${secretFiles.length} secret scan, ${checkedLinksCount} HTML links)`);
   console.log(`FAILs         : ${fails.length}`);

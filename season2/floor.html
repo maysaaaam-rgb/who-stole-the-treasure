@@ -516,82 +516,42 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   <canvas id="confetti"></canvas>
 </div>
 
-<script src="floor-data.js?v=20261211hw5"></script>
-<script src="floor-sheet-config.js?v=20261211hw5"></script>
+<script src="../js/game-xp-inbox.js?v=20261220m1"></script>
+<script src="floor-data.js?v=20261220m2"></script>
+<script src="floor-sheet-config.js?v=20261220m2"></script>
+<script src="floor-runtime.js?v=20261220_1257"></script>
 <script>
 (function () {
   'use strict';
+  var FR = window.FloorRuntime;
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
-  /* ============================================================ platform (live or standalone localStorage + Supabase Cloud Hydration + XP Inbox Bridge + Lazy PupilAvatars) */
+  /* ============================================================ platform (via FloorRuntime + EAAGameXpInbox) */
   var hostWin = null, host = null, hostFromLocal = false, standaloneAvPromise = null;
   var cloudMirror = { classes: null, students: null, xpTransactions: null };
-  function isTeacherSession() {
-    try {
-      if (sessionStorage.getItem('eaa_auth_unlocked') === 'true') return true;
-      if (localStorage.getItem('eaa_device_trust_v2') === 'trusted' && localStorage.getItem('eaa_explicit_locked_v2') !== '1') return true;
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i) || '';
-        if (/^sb-.*-auth-token$/i.test(k) && localStorage.getItem(k)) return true;
-      }
-    } catch (e) {}
-    return false;
-  }
-  function readLocalMaster() {
-    var base = {};
-    try {
-      var raw = localStorage.getItem('eaa_master_school_v6');
-      base = raw ? (JSON.parse(raw) || {}) : {};
-    } catch (e) { base = {}; }
-    if (cloudMirror.classes && cloudMirror.classes.length) base.classes = cloudMirror.classes;
-    if (cloudMirror.students && cloudMirror.students.length) base.students = cloudMirror.students;
-    if (cloudMirror.xpTransactions && cloudMirror.xpTransactions.length) {
-      var locTx = Array.isArray(base.xpTransactions) ? base.xpTransactions : [];
-      var seenTx = {};
-      var mergedTx = [];
-      cloudMirror.xpTransactions.concat(locTx).forEach(function (t) {
-        if (!t) return;
-        var tid = String(t.id || '');
-        if (tid && seenTx[tid]) return;
-        if (tid) seenTx[tid] = 1;
-        mergedTx.push(t);
-      });
-      base.xpTransactions = mergedTx;
-    }
-    return base;
-  }
+  function isTeacherSession() { return FR.isTeacherSession(); }
+  function readLocalMaster() { return FR.readMasterSnapshot(localStorage, cloudMirror); }
   function queueStandaloneXp(studentId, amount, reason, opts) {
     var amt = Math.round(Number(amount) || 0);
     if (!studentId || amt <= 0) return { success: false };
     opts = opts || {};
     var id = String(opts.id || ('gxp_floor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) + '_' + studentId));
     try {
-      var doneList = JSON.parse(localStorage.getItem('eaa_games_points_done_v1') || '[]') || [];
-      if (doneList.indexOf(id) >= 0) return { success: true, duplicate: true };
-      var inbox = JSON.parse(localStorage.getItem('eaa_games_points_inbox') || '[]');
-      if (!Array.isArray(inbox)) inbox = [];
-      if (inbox.some(function (x) { return x && x.id === id; })) return { success: true, duplicate: true };
-      inbox.push({
+      if (!window.EAAGameXpInbox || typeof window.EAAGameXpInbox.enqueueGameXp !== 'function') {
+        return { success: false };
+      }
+      var res = window.EAAGameXpInbox.enqueueGameXp({
         id: id,
         studentId: studentId,
         classId: opts.classId || (cls && cls.id) || '',
         amount: amt,
         reason: reason || 'Lantern Floor',
         gameTitle: 'Lantern Floor',
-        gameId: 'lantern-floor',
-        icon: opts.icon || '🏮',
-        ts: Date.now()
+        icon: opts.icon || '🏮'
       });
-      localStorage.setItem('eaa_games_points_inbox', JSON.stringify(inbox));
-      if (typeof BroadcastChannel === 'function') {
-        try {
-          var bc = new BroadcastChannel('eaa_games_xp');
-          bc.postMessage({ type: 'drain' });
-          bc.close();
-        } catch (eBc) {}
-      }
+      if (!res.queued) return { success: true, duplicate: true };
       // Also persist transaction straight to Supabase xp_transactions if signed in (100% idempotent via id: 'tx_' + id & sourceId: id!)
       try {
         var AS = window.AdventureSupabase;
@@ -635,97 +595,11 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
         }
       } catch (e) {}
     }
-    // Standalone tab fallback: read the signed-in teacher's localStorage master store (+ live Supabase cloud hydration!) + queue XP cleanly via eaa_games_points_inbox!
-    function makeStandaloneHost() {
-      return {
-        get state() { return readLocalMaster(); },
-        getClasses: function () { var d = readLocalMaster(); return Array.isArray(d.classes) ? d.classes : []; },
-        getActiveClass: function () {
-          var listNow = this.getClasses().filter(function (x) { return x && !x.archived && x.grade !== 'System' && x.grade !== 'Sync'; });
-          var actId = '';
-          try { actId = localStorage.getItem('adventure_active_class') || (readLocalMaster().activeClassId) || ''; } catch (e) {}
-          return listNow.filter(function (x) { return x.id === actId; })[0] || listNow[0] || null;
-        },
-        getStudentsByClass: function (cid) {
-          var d = readLocalMaster();
-          var sArr = Array.isArray(d.students) ? d.students : [];
-          return sArr.filter(function (s) { return s && (s.classId === cid || s.class_id === cid); });
-        },
-        getStudent: function (sid) {
-          var d = readLocalMaster();
-          var sArr = Array.isArray(d.students) ? d.students : [];
-          for (var j = 0; j < sArr.length; j++) { if (sArr[j] && sArr[j].id === sid) return sArr[j]; }
-          return null;
-        },
-        getMonsterProfile: function (sid) {
-          var st = this.getStudent(sid);
-          if (st && st.monsterProfile && typeof st.monsterProfile === 'object') return st.monsterProfile;
-          var d = readLocalMaster();
-          var mp = d.monsterProfiles;
-          if (Array.isArray(mp)) {
-            for (var j = 0; j < mp.length; j++) { if (mp[j] && (mp[j].studentId === sid || mp[j].id === sid)) return mp[j]; }
-          } else if (mp && typeof mp === 'object' && mp[sid]) {
-            return mp[sid];
-          }
-          return (st && st.monster_customization) || null;
-        },
-        getStudentInventory: function (sid) {
-          var d = readLocalMaster();
-          if (d.studentInventories && Array.isArray(d.studentInventories[sid])) return d.studentInventories[sid];
-          if (Array.isArray(d.studentInventory)) return d.studentInventory.filter(function (x) { return x && x.studentId === sid; });
-          return [];
-        },
-        calculateMonsterState: function (sid) {
-          var st = this.getStudent(sid);
-          var xp = Number((st && (st.totalXP || st.xp)) || 0) + Number((st && st.archivedXP) || 0);
-          var lv = Math.max(7, Math.min(10, Math.floor(xp / 100) + 1));
-          return { level: lv, currentLevel: lv, highestUnlockedLevel: lv };
-        },
-        getXPTransactions: function (sid, includeVoided) {
-          var d = readLocalMaster();
-          var txs = Array.isArray(d.xpTransactions) ? d.xpTransactions : [];
-          var out = txs.filter(function (t) {
-            var tSid = t && (t.studentId || t.student_id);
-            if (!t || tSid !== sid) return false;
-            if (!includeVoided && (t.voided || t.status === 'voided')) return false;
-            return true;
-          });
-          // Include pending (not-yet-drained) awards in eaa_games_points_inbox so standalone awards count immediately!
-          try {
-            var doneMap = {};
-            (JSON.parse(localStorage.getItem('eaa_games_points_done_v1') || '[]') || []).forEach(function (id) { doneMap[id] = 1; });
-            var inbox = JSON.parse(localStorage.getItem('eaa_games_points_inbox') || '[]') || [];
-            inbox.forEach(function (entry) {
-              if (!entry || entry.studentId !== sid || entry.done || doneMap[entry.id]) return;
-              var txId = 'tx_' + entry.id;
-              if (out.some(function (t) { return t.id === txId || t.sourceId === entry.id || t.source_id === entry.id; })) return;
-              var iso = new Date(entry.ts || Date.now()).toISOString();
-              out.push({
-                id: txId,
-                sourceId: entry.id,
-                studentId: sid,
-                amount: Number(entry.amount) || 0,
-                points: Number(entry.amount) || 0,
-                reason: entry.reason || 'Lantern Floor',
-                date: iso.slice(0, 10),
-                timestamp: iso,
-                status: 'active',
-                pendingInbox: true
-              });
-            });
-          } catch (eIn) {}
-          return out;
-        },
-        giveXP: function (sid, amount, reason, source, opts) {
-          return queueStandaloneXp(sid, amount, reason, opts);
-        }
-      };
-    }
     window.__attachFloorStandaloneHost = function () {
       if (!host) {
         hostFromLocal = true;
         hostWin = window;
-        host = makeStandaloneHost();
+        host = FR.createStandaloneHost({ storage: localStorage, cloudMirror: cloudMirror, queueXp: queueStandaloneXp });
       }
       if (!window.schoolStore) window.schoolStore = host;
     };
@@ -739,19 +613,6 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     } catch (e) {}
   })();
 
-  function loadScriptOnce(url) {
-    return new Promise(function (resolve) {
-      var ex = document.querySelector('script[data-eaa-src="' + url + '"]');
-      if (ex) { resolve(true); return; }
-      var s = document.createElement('script');
-      s.src = url;
-      s.async = true;
-      s.setAttribute('data-eaa-src', url);
-      s.onload = function () { resolve(true); };
-      s.onerror = function () { resolve(false); };
-      document.head.appendChild(s);
-    });
-  }
   function hydrateCloudRosterIfSignedIn() {
     var AS = window.AdventureSupabase;
     if (!AS || !AS.client || !AS.client.auth || typeof AS.client.auth.getSession !== 'function') return Promise.resolve(false);
@@ -784,21 +645,8 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       return Promise.resolve(existingPA.load()).catch(function () {}).then(function () { return existingPA; });
     }
     if (standaloneAvPromise) return standaloneAvPromise;
-    window.EAA_AVATAR_BASE = '../assets/avatars/';
-    window.EAA_HIDE_MONSTERS = true;
-    var chain = Promise.resolve();
-    if (typeof navigator === 'undefined' || navigator.onLine !== false) {
-      chain = chain
-        .then(function () { return loadScriptOnce('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'); })
-        .then(function () { return loadScriptOnce('../js/supabase-config.js?v=2.5'); })
-        .then(function () { return loadScriptOnce('../js/supabase-client.js?v=20261209egress1'); })
-        .then(function () { return hydrateCloudRosterIfSignedIn(); });
-    }
-    standaloneAvPromise = chain
-      .then(function () { return loadScriptOnce('../js/pupil-ranks.js?v=20261206s2final'); })
-      .then(function () { return loadScriptOnce('../js/monster-pets.js?v=20261124a'); })
-      .then(function () { return loadScriptOnce('../js/monster-outfits.js?v=3'); })
-      .then(function () { return loadScriptOnce('../js/pupil-avatars.js?v=20261208cb2'); })
+    standaloneAvPromise = FR.loadTeacherAvatarStack({ includeCloud: true })
+      .then(function () { return hydrateCloudRosterIfSignedIn(); })
       .then(function () {
         var PA = window.PupilAvatars;
         if (PA && typeof PA.load === 'function') {
@@ -1361,16 +1209,8 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
 
   /* ---------------- setup */
   var drawClassFn = null, pickedCats = {};
-  function normSlug(s) {
-    return String(s || '').toLowerCase()
-      .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
-      .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c')
-      .replace(/[^a-z0-9]+/g, '');
-  }
-  function classCodeOf(c) {
-    var m = /([34][ab])/i.exec(String((c && c.id) || '') + ' ' + String((c && c.name) || ''));
-    return m ? m[1].toLowerCase() : normSlug((c && c.name) || 'demo');
-  }
+  var normSlug = FR.normSlug;
+  function classCodeOf(c) { return FR.classCodeOf(c).toLowerCase(); }
   function setup() {
     var list = classes(), act = null; try { act = host && host.getActiveClass && host.getActiveClass(); } catch (e) {}
     var qCls = '';
@@ -1443,59 +1283,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       return url;
     }
     function shrinkAvatarToDataUrl(src) {
-      return new Promise(function (resolve) {
-        if (!src) return resolve('');
-        var im = new Image();
-        im.crossOrigin = 'anonymous';
-        im.onload = function () {
-          try {
-            var w = im.naturalWidth || 128, h = im.naturalHeight || 128;
-            // Auto-trim empty transparent borders so full-body outfits (hats, jackets, trousers, wings & pets!) fill the portrait cleanly!
-            var tmp = document.createElement('canvas');
-            tmp.width = w; tmp.height = h;
-            var tc = tmp.getContext('2d');
-            tc.drawImage(im, 0, 0);
-            var sx = 0, sy = 0, sw = w, sh = h;
-            try {
-              var px = tc.getImageData(0, 0, w, h).data;
-              var minX = w, minY = h, maxX = 0, maxY = 0, hit = false;
-              for (var y = 0; y < h; y += 2) {
-                for (var x = 0; x < w; x += 2) {
-                  if (px[(y * w + x) * 4 + 3] > 24) {
-                    if (x < minX) minX = x;
-                    if (x > maxX) maxX = x;
-                    if (y < minY) minY = y;
-                    if (y > maxY) maxY = y;
-                    hit = true;
-                  }
-                }
-              }
-              if (hit && maxX > minX && maxY > minY) {
-                var pad = Math.round(Math.max(w, h) * 0.025);
-                sx = Math.max(0, minX - pad);
-                sy = Math.max(0, minY - pad);
-                sw = Math.min(w - sx, (maxX - minX) + pad * 2);
-                var fullSh = Math.min(h - sy, (maxY - minY) + pad * 2);
-                // 3/4 Hero Portrait framing on tall full-body avatars so face, crown, waving arms, jacket & waist fill the square 1.45x bigger!
-                sh = (fullSh > sw * 1.32) ? Math.round(fullSh * 0.74) : fullSh;
-              }
-            } catch (eCrop) {}
-            var SZ = 160;
-            var cv = document.createElement('canvas');
-            cv.width = SZ; cv.height = SZ;
-            var cx = cv.getContext('2d');
-            var s = Math.max(SZ / sw, SZ / sh);
-            if (sw * s > SZ * 1.18) s = Math.min(SZ / sw, SZ / sh);
-            var dw = sw * s, dh = sh * s;
-            cx.drawImage(im, sx, sy, sw, sh, (SZ - dw) / 2, 0, dw, dh);
-            var out = cv.toDataURL('image/webp', 0.78);
-            if (out.length >= 44000) out = cv.toDataURL('image/webp', 0.64);
-            resolve(out.length < 46000 ? out : '');
-          } catch (e) { resolve(''); }
-        };
-        im.onerror = function () { resolve(''); };
-        im.src = src;
-      });
+      return FR.autoCropPortraitDataUrl(src);
     }
     function composeRealAvatarForPupil(PA, stu) {
       if (PA && stu && stu.id && typeof PA.previewLook === 'function') {
@@ -1519,8 +1307,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       if (!allCls.length && cls) allCls = [cls];
       btn.disabled = true; btn.textContent = '⏳ Composing Real Clothes…';
       msg.innerHTML = '⏳ Loading real cartoon faces &amp; latest shop clothes for <b>' + allCls.map(function (c) { return classCodeOf(c).toUpperCase(); }).join(', ') + '</b>…';
-      var avCache = { byId: {}, byExact: {}, byFirst: {} };
-      try { avCache = Object.assign(avCache, JSON.parse(localStorage.getItem('eaa_floor_av_cache_v3') || '{}') || {}); } catch (e) {}
+      var avCache = FR.loadAvatarCache();
       var totalUpdated = 0, pushedCodes = [];
       ensureAvatarsLoaded().then(function (PA) {
         var seq = Promise.resolve();
@@ -1541,11 +1328,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
               var realLv = Math.max(1, Math.floor(realXp / 100) + 1);
               return composeRealAvatarForPupil(PA, s).then(shrinkAvatarToDataUrl).then(function (av) {
                 if (av) {
-                  if (s.id) avCache.byId[s.id] = av;
-                  var fnKey = normSlug(disp);
-                  var ftKey = normSlug(first);
-                  if (fnKey) avCache.byExact[ccode + '|' + fnKey] = av;
-                  if (ftKey) avCache.byFirst[ccode + '|' + ftKey] = av;
+                  FR.putAvatarCacheEntry(avCache, { studentId: s.id, cls: ccode, fullName: disp, firstName: first, dataUrl: av });
                 }
                 return { cls: ccode, studentId: s.id, firstName: first, lastInitial: lastInit, xp: realXp, level: realLv, avatarDataUrl: av };
               });
@@ -1564,7 +1347,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
         });
         return seq;
       }).then(function () {
-        try { localStorage.setItem('eaa_floor_av_cache_v3', JSON.stringify(avCache)); } catch (e) {}
+        FR.saveAvatarCache(avCache);
         btn.disabled = false; btn.textContent = '📤 Push Real Clothes (All 4 Classes)';
         refreshLiveAvatarUrls();
         msg.innerHTML = '✅ <b>Pushed ' + totalUpdated + ' real cartoon avatars &amp; latest clothes</b> across <b>' + esc(pushedCodes.join(', ')) + '</b>! Refresh <a href="floor-homework.html" target="_blank" rel="noopener"><b>Champions Board</b></a> to see everyone\'s real outfits!';
@@ -1575,7 +1358,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     };
 
     /* ---------------- Zero-Mistake Homework XP Review & Approval Modal ---------------- */
-    var CO_CHAMPIONS = { 'student-3a-206': 1, 'student-3a-209': 1 };
+    var CO_CHAMPIONS = FR.CO_CHAMPION_IDS;
     var hwModalState = { entries: [], clsFilter: 'ALL', mode: 'tiers', deductRecent: false };
     var RECENT_CUTOFF_MS = Date.parse('2026-12-11T00:00:00Z');
 
@@ -1855,7 +1638,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
             for (var ki = 0; ki < keys.length; ki++) { if (mergedByCls[rc][keys[ki]]) { rec = mergedByCls[rc][keys[ki]]; break; } }
             var sp = Math.max(0, Number(r.spokenCount) || 0);
             var stW = Math.max(0, Number(r.wordsStudied) || 0);
-            var raw = Math.max(Number(r.trainingXp) || 0, sp * 2 + Math.max(0, stW - sp));
+            var raw = Math.max(Number(r.trainingXp) || 0, FR.calcFairXp(sp, stW));
             if (!rec) {
               rec = { studentId: sid, firstName: r.firstName, c1Id: r.c1Id, c2Id: r.c2Id, c3Id: r.c3Id, spokenCount: sp, wordsStudied: stW, rawXp: raw };
             } else {
@@ -1921,24 +1704,8 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
             });
           });
 
-          // Apply Twin #1 Co-Champion tie-lock so rankings match Champions Showcase 100%
-          var coPeakXp = 0, coPeakSp = 0;
-          entries.forEach(function (e) {
-            if (CO_CHAMPIONS[e.kid.id]) {
-              if (e.rawXp > coPeakXp) coPeakXp = e.rawXp;
-              if (e.spoken > coPeakSp) coPeakSp = e.spoken;
-            }
-          });
-          if (coPeakXp > 0) {
-            entries.forEach(function (e) {
-              if (CO_CHAMPIONS[e.kid.id]) { e.rawXp = coPeakXp; e.spoken = coPeakSp; }
-            });
-          }
-          entries.sort(function (a, b) { return (b.rawXp - a.rawXp) || (b.spoken - a.spoken); });
-          for (var ri = 0; ri < entries.length; ri++) {
-            if (ri > 0 && entries[ri].rawXp === entries[ri - 1].rawXp) entries[ri].schoolRank = entries[ri - 1].schoolRank;
-            else entries[ri].schoolRank = ri === 0 ? 1 : (entries[ri - 1].schoolRank + 1);
-          }
+          // Apply Twin #1 Co-Champion tie-lock & dense ranks via shared FloorRuntime
+          entries = FR.rankEntries(FR.applyCoChampionLock(entries, CO_CHAMPIONS), CO_CHAMPIONS);
 
           savePickedCats();
           drawClass();

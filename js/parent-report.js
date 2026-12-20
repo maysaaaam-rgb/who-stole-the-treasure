@@ -207,26 +207,24 @@
     (function poll() { var d = null; try { d = root.CommandCenter.profileData(first.id, function () {}); } catch (e) { d = null; } if ((d && d.hwReady) || Date.now() - t0 > 20000) return cb(); setTimeout(poll, 700); })();
   }
 
-  /* ---- private cloud copy ---- */
+  /* ---- private cloud copy (via CloudDocument adapter) ---- */
   var CLOUD_ID = 'class-parent-reports-sync';
-  function cloudClient() { var A = root.AdventureSupabase; if (!A || !A.isConfigured) return null; try { return A.client || (A._ensureClient && A._ensureClient()) || null; } catch (e) { return null; } }
+  function docs() { return root.cloudDocuments && root.cloudDocuments.isAvailable() ? root.cloudDocuments : null; }
   function strip(rep) {
     var x = JSON.parse(JSON.stringify(rep.extra || {}));
     return { id: rep.id, studentId: rep.studentId, term: rep.term, date: rep.date, reportType: rep.reportType, classId: rep.classId, className: rep.className, studentName: rep.studentName, title: rep.title, dataSnapshot: rep.dataSnapshot, extra: x };
   }
   function allReports() { return (S().state.reports || []).filter(function (r) { return r.extra && r.reportType === TYPE && !r.archived; }); }
   async function cloudUp() {
-    var c = cloudClient(); if (!c) throw new Error('not connected to the cloud');
+    var cd = docs(); if (!cd) throw new Error('not connected to the cloud');
     var doc = { v: 1, at: new Date().toISOString(), parents: names(), notes: notes(), reports: allReports().map(strip) };
-    var up = await c.from('classes').upsert({ id: CLOUD_ID, name: 'Parent Reports Sync', grade: 'System', teacher: 'System', description: JSON.stringify(doc), archived: true, updated_at: new Date().toISOString() }, { onConflict: 'id' });
-    if (up && up.error) throw up.error;
+    var res = await cd.save(CLOUD_ID, doc, { name: 'Parent Reports Sync' });
+    if (!res || !res.saved) throw new Error((res && res.error) || 'Cloud save failed');
     return doc.reports.length;
   }
   async function cloudDown() {
-    var c = cloudClient(); if (!c) throw new Error('not connected to the cloud');
-    var res = await c.from('classes').select('description').eq('id', CLOUD_ID).maybeSingle();
-    if (res && res.error) throw res.error;
-    var doc = null; try { doc = res && res.data && res.data.description ? JSON.parse(res.data.description) : null; } catch (e) { doc = null; }
+    var cd = docs(); if (!cd) throw new Error('not connected to the cloud');
+    var doc = await cd.load(CLOUD_ID);
     if (!doc || !Array.isArray(doc.reports)) return 0;
     if (doc.parents && typeof doc.parents === 'object') {
       try { var curP = names(); Object.keys(doc.parents).forEach(function (k) { if (!curP[k] && doc.parents[k]) curP[k] = doc.parents[k]; }); localStorage.setItem(KEY, JSON.stringify(curP)); } catch (e) { /* ignore */ }
@@ -412,7 +410,7 @@
     (function poll() {
       tries++;
       var st = S();
-      if (st && st.getStudents && (st.getStudents('class-4b') || []).length > 0 && cloudClient()) {
+      if (st && st.getStudents && (st.getStudents('class-4b') || []).length > 0 && docs()) {
         cloudDown().then(function (n) {
           if (n && root.renderCurrentView && /reports/i.test(String(location.hash || ''))) {
             try { root.renderCurrentView(); } catch (e) { /* ignore */ }

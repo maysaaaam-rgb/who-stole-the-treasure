@@ -45,33 +45,25 @@
     return changed;
   }
 
-  /* ---------- cloud (teacher device only; never blocks the screen) ---------- */
-  function client() {
-    var A = root.AdventureSupabase;
-    if (!A || !A.isConfigured) return null;
-    try {
-      if (A._canWriteTeacherCloud && !A._canWriteTeacherCloud()) return null;
-      return A.client || (A._ensureClient && A._ensureClient()) || null;
-    } catch (e) { return null; }
-  }
-  function parseRow(row) { try { return row && row.description ? JSON.parse(row.description) : null; } catch (e) { return null; } }
+  /* ---------- cloud (via CloudDocument adapter; never blocks the screen) ---------- */
+  function docs() { return root.cloudDocuments && root.cloudDocuments.isAvailable() ? root.cloudDocuments : null; }
   var cloudMsg = '';
   function pull() {
-    var c = client(); if (!c) return Promise.resolve(false);
-    return c.from('classes').select('description').eq('id', CLOUD_ID).maybeSingle().then(function (res) {
-      var d = load(); var ch = merge(d, parseRow(res && res.data)); if (ch) save(d); return ch;
+    var cd = docs(); if (!cd) return Promise.resolve(false);
+    return cd.load(CLOUD_ID).then(function (remote) {
+      var d = load(); var ch = merge(d, remote); if (ch) save(d); return ch;
     }).catch(function () { return false; });
   }
   function push() {
-    var c = client(); if (!c) { cloudMsg = '💾 Saved on this device'; return Promise.resolve(false); }
+    var cd = docs(); if (!cd) { cloudMsg = '💾 Saved on this device'; return Promise.resolve(false); }
     cloudMsg = '☁️ Saving…';
-    return c.from('classes').select('description').eq('id', CLOUD_ID).maybeSingle().then(function (res) {
-      var remote = parseRow(res && res.data) || { v: 1, checks: {} };
-      if (!remote.checks) remote.checks = {};
-      merge(remote, load());
-      return c.from('classes').upsert({ id: CLOUD_ID, name: 'Weekly Checks Sync', grade: 'System', teacher: 'System', description: JSON.stringify(remote), archived: true, updated_at: new Date().toISOString() }, { onConflict: 'id' });
-    }).then(function (up) {
-      if (up && up.error) throw up.error;
+    return cd.mergeAndSave(CLOUD_ID, function (remote) {
+      var target = remote || { v: 1, checks: {} };
+      if (!target.checks) target.checks = {};
+      merge(target, load());
+      return target;
+    }, { name: 'Weekly Checks Sync' }).then(function (res) {
+      if (!res || !res.saved) throw new Error((res && res.error) || 'Cloud save skipped');
       cloudMsg = '☁️ Saved to the cloud'; return true;
     }).catch(function () { cloudMsg = '⚠️ Cloud save failed, kept on this device'; return false; });
   }
