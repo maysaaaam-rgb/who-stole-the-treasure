@@ -578,7 +578,7 @@
   }
 
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p10';
+  var PIC_CACHE_VER = 'p11';
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -1485,93 +1485,19 @@
     return PEDESTAL_ACCENTS[idx];
   }
 
-  // Bright Sunny Adventure-Park 3D Toy Pedestal (docs/STYLE_GUIDE.md — replaces old dark obsidian disc)
-  function drawArcadePedestal(ctx, cx, cy, acc) {
-    acc = acc || PEDESTAL_ACCENTS[0];
-    var rim = acc.rim || acc.hex || '#2573d9';
+  // Soft Natural Pixar Dual-Layer Contact Shadow (replaces legacy plastic toy disc so avatars stand cleanly on Shop golden pedestal & Teams!)
+  function drawArcadePedestal(ctx, cx, cy) {
     ctx.save();
-    // 1. Soft sunlit pastel floor halo
-    ctx.save();
-    ctx.translate(cx, cy + 9);
-    ctx.scale(1, 0.19);
-    var bloom = ctx.createRadialGradient(0, 0, 26, 0, 0, 152);
-    bloom.addColorStop(0, acc.glow);
-    bloom.addColorStop(0.58, acc.soft);
-    bloom.addColorStop(1, 'rgba(255, 248, 236, 0)');
-    ctx.fillStyle = bloom;
-    ctx.beginPath();
-    ctx.arc(0, 0, 152, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // 2. Chunky tactile 3D toy pedestal lip in team colour
-    var rx = 144, ry = 24, lipH = 14;
-    var sideGrad = ctx.createLinearGradient(cx - rx, cy, cx + rx, cy + lipH);
-    sideGrad.addColorStop(0, rim);
-    sideGrad.addColorStop(0.5, acc.hex);
-    sideGrad.addColorStop(1, rim);
-    ctx.fillStyle = sideGrad;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy + lipH, rx, ry, 0, 0, Math.PI, false);
-    ctx.lineTo(cx - rx, cy);
-    ctx.ellipse(cx, cy, rx, ry, 0, Math.PI, 0, true);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = 'rgba(43, 29, 64, 0.24)';
-    ctx.lineWidth = 2.0;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy + lipH, rx, ry, 0, 0, Math.PI, false);
-    ctx.stroke();
-
-    // 3. Sunny cream-white glossy top surface
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(1, ry / rx);
-    var topGrad = ctx.createRadialGradient(0, -22, 10, 0, 0, rx);
-    topGrad.addColorStop(0, '#ffffff');
-    topGrad.addColorStop(0.68, '#fff8ec');
-    topGrad.addColorStop(1, '#f7ead2');
-    ctx.fillStyle = topGrad;
-    ctx.beginPath();
-    ctx.arc(0, 0, rx, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // 4. Crisp team-colour outer bezel & soft inner ring
-    ctx.strokeStyle = acc.soft;
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, rx * 0.74, ry * 0.72, 0, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.strokeStyle = acc.hex;
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, rx - 1.5, ry - 0.8, 0, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // 5. Specular toy highlight arc
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, rx - 5, ry - 2.2, 0, Math.PI * 1.15, Math.PI * 1.85, false);
-    ctx.stroke();
-
-    // 6. Soft warm contact shadow under sneakers (deep ink #2b1d40, never pure black)
-    ctx.save();
-    ctx.translate(cx, cy - 1);
-    ctx.scale(1, 0.14);
-    var shGrad = ctx.createRadialGradient(0, 0, 12, 0, 0, 102);
-    shGrad.addColorStop(0, 'rgba(43, 29, 64, 0.28)');
-    shGrad.addColorStop(0.65, 'rgba(43, 29, 64, 0.11)');
-    shGrad.addColorStop(1, 'rgba(43, 29, 64, 0)');
+    ctx.translate(cx, cy - 2);
+    ctx.scale(1, 0.16);
+    var shGrad = ctx.createRadialGradient(0, 0, 14, 0, 0, 118);
+    shGrad.addColorStop(0, 'rgba(20, 18, 46, 0.30)');
+    shGrad.addColorStop(0.55, 'rgba(20, 18, 46, 0.12)');
+    shGrad.addColorStop(1, 'rgba(20, 18, 46, 0)');
     ctx.fillStyle = shGrad;
     ctx.beginPath();
-    ctx.arc(0, 0, 102, 0, Math.PI * 2);
+    ctx.arc(0, 0, 118, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
-
     ctx.restore();
   }
 
