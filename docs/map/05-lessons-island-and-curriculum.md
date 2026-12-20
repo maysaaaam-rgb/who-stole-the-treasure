@@ -156,11 +156,12 @@
 
 ---
 
-## 3. Registered `GAMES_DATA` Modules (145 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
+## 3. Registered `GAMES_DATA` Modules (148 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
 
-### Grade 3 Modules (95)
+### Grade 3 Modules (96)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
+| `gaudi-studio` | 🏛️ 🏛️ Gaudí Mosaic Architect & Statue Sculptor (Grade 3 · Unit 6) | `games/gaudi-studio/index.html` | — | ✅ Present | — |
 | `s2-g3-winter-speaking` | ☕ ☕ Winter Market & Café Adventure • 60-Min Speaking Show (Grade 3) | `season2-winter-speaking/index.html?grade=g3` | — | ✅ Present | — |
 | `pharaoh-living-book` | 👑 👑 The Pharaoh's Kingdom • 3D Living Pop-Up Book (Lessons 1–8) | `pharaoh-living-book.html` | — | ✅ Present | — |
 | `unit4-g3-case1` | 🕵️ 🕵️ Unit 4 · Case File 1: What Happened? & Who Stole the Mona Lisa? (Grade 3) | `unit4-g3-lessons/index.html?lesson=1` | 🖨️ Yes | ✅ Present | — |
@@ -257,9 +258,10 @@
 | `s2-g3-anime-mystery` | 🪲 🕵️ Pharaoh Tuti & the Runaway Scarab · Anime Mystery & Smartboard (3A / 3B) | `portfolio-pack/smartboard.html?class=3A` | 🖨️ Yes | ✅ Present | — |
 | `voice-actor-showdown` | 🎙️ 🎙️ Voice Actor Showdown · Viral Video Dubbing Arena (G3 & G4) | `voice-actor-showdown/index.html` | — | ✅ Present | — |
 
-### Grade 4 Modules (49)
+### Grade 4 Modules (50)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
+| `little-chef` | 👨‍🍳 👨‍🍳 Little Chef's Kitchen Rush (Grade 4 · Unit 6) | `games/little-chef/index.html` | — | ✅ Present | — |
 | `s2-g4-winter-speaking` | ❄️ ❄️ My Dream Winter Weekend & Snow Mystery • 60-Min Speaking Show (Grade 4) | `season2-winter-speaking/index.html?grade=g4` | — | ✅ Present | — |
 | `unit4-g4-team-players` | 🏀 🏀 Unit 4 · Team Players: Dream Team League Match Day 1 (Grade 4) | `unit4-g4-lessons/index.html` | 🖨️ Yes | ✅ Present | — |
 | `rev-g4-teamwork` | 📘 🏀 Grade 4 Unit 4 Review 1: Teamwork | `review-g4-teamwork/index.html` | — | ✅ Present | — |
@@ -310,9 +312,10 @@
 | `courtside-to-curtain` | 🎭 🎭 Courtside to Curtain Call 3D: The Festival Adventure | `courtside-to-curtain/index.html` | 🖨️ Yes | ✅ Present | — |
 | `s2-g4-anime-mystery` | 🪞 🪞 Alice in 2027: Mirror Portal Mystery · Anime Booklet & Smartboard (4A / 4B) | `portfolio-pack/smartboard.html?class=4A` | 🖨️ Yes | ✅ Present | — |
 
-### Shared / Multi-Grade Modules (1)
+### Shared / Multi-Grade Modules (2)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
+| `unit-lab` | 🛠️ 🛠️ Units 1–5 Real Game Lab & Live Foley Desk (Grades 3 & 4) | `games/unit-lab/index.html` | — | ✅ Present | — |
 | `slingshot2d` | 🏹 🏹 Monster Slingshot 2D: Lantern Towers • Flagship Physics Arcade | `games/slingshot2d/index.html` | — | ✅ Present | — |
 
 ---
