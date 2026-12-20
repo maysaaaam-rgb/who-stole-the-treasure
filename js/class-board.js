@@ -147,11 +147,16 @@
   function students(cls) {
     var st = S();
     var teamByStudent = {};
+    var teamMascotByStudent = {};
     try {
       var grps = (st && st.getGroups && cls) ? (st.getGroups(cls.id) || []) : [];
       grps.forEach(function (g) {
+        var meta = getTeamThemeMeta(g && g.name, '');
         (g && g.studentIds || []).forEach(function (sid) {
-          if (sid && g.name) teamByStudent[sid] = g.name;
+          if (sid && g.name) {
+            teamByStudent[sid] = g.name;
+            if (meta && meta.mascot) teamMascotByStudent[sid] = { src: meta.mascot, name: g.name };
+          }
         });
       });
     } catch (eG) {}
@@ -176,7 +181,7 @@
       var rankNextXp = (pr && pr.next && typeof pr.next.xp === 'number') ? pr.next.xp : 0;
       var lvPct = (pr && typeof pr.pct === 'number') ? Math.max(10, Math.min(100, pr.pct || (xpVal > 0 ? 18 : 10))) : Number(m && m.progressPercent);
       if (!(lvPct >= 0 && lvPct <= 100)) lvPct = xpVal > 0 ? Math.min(100, Math.max(16, (xpVal % 100) || 100)) : 10;
-      var pet = ownedPetFor(s, prof, x);
+      var pet = ownedPetFor(s, prof, x) || teamMascotByStudent[s.id] || null;
       return { id: s.id, name: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), xp: xpVal, level: lv, rankName: rankName, rankXp: rankXp, rankNextXp: rankNextXp, levelPct: lvPct, teamName: teamByStudent[s.id] || '', classShort: clsShort, img: img, monsterImg: monsterImg, av: av, x: x, pa: !!pa, pet: pet };
     }).sort(function (a, b) { return b.xp - a.xp; });
   }
@@ -1333,11 +1338,20 @@ function ensureCss() {
     var pct = Math.max(8, Math.min(100, Number(s.levelPct) || 12));
     var xpLine = s.rankNextXp
       ? (Number(s.rankXp || 0).toLocaleString('en-US') + ' / ' + Number(s.rankNextXp).toLocaleString('en-US') + ' XP')
-      : (Number(s.rankXp || 0).toLocaleString('en-US') + ' XP · TOP RANK');
+      : (Number(s.rankXp || 0).toLocaleString('en-US') + ' XP');
     return '<div class="cb-np-rank" data-k="' + s.level + ':' + pct + ':' + Number(s.rankXp || 0) + ':' + esc(rName) + '" title="Level ' + s.level + ' · ' + esc(rName) + ' (' + esc(xpLine) + ')">' +
-      '<span class="cb-np-rank-row"><i class="cb-np-lv">' + s.level + '</i><span class="cb-np-rname">' + esc(rName.toUpperCase()) + '</span></span>' +
-      '<span class="cb-np-lvbar"><b style="width:' + pct + '%"></b></span>' +
-      '<span class="cb-np-lvxp">' + esc(xpLine) + '</span>' +
+      '<span class="cb-np-lv-ribbon" aria-label="Level ' + s.level + '"><i>' + s.level + '</i></span>' +
+      '<div class="cb-np-rank-meta">' +
+        '<div class="cb-np-rank-top">' +
+          '<span class="cb-np-rname">' + esc(rName.toUpperCase()) + '</span>' +
+          '<span class="cb-np-lvxp">' + esc(xpLine) + '</span>' +
+        '</div>' +
+        '<div class="cb-np-lvbar">' +
+          '<b style="width:' + pct + '%"></b>' +
+          '<span class="cb-np-star m1' + (pct >= 34 ? ' lit' : '') + '" aria-hidden="true">★</span>' +
+          '<span class="cb-np-star m2' + (pct >= 68 ? ' lit' : '') + '" aria-hidden="true">★</span>' +
+        '</div>' +
+      '</div>' +
     '</div>';
   }
   function seasonGemHtml(id) {
@@ -1395,7 +1409,7 @@ function ensureCss() {
     var ptEl = document.getElementById('cb-pt-' + id);
     if (!ptEl) return;
     var formatted = Number(xpVal || 0).toLocaleString('en-US');
-    ptEl.textContent = ptEl.classList.contains('cb-np-pt') ? ('⭐ ' + formatted) : formatted;
+    ptEl.textContent = ptEl.classList.contains('cb-np-pt') ? ('⭐ ' + formatted + ' XP') : formatted;
     if (flash) {
       ptEl.classList.remove('just-awarded');
       void ptEl.offsetWidth;
@@ -1678,15 +1692,12 @@ function ensureCss() {
       var stStyle = ' style="--i:' + Math.min(idx, 12) + '"';
       var seasonCardCls = root.EAASeason ? (' ' + root.EAASeason.cardClass(s.id)) : '';
       var gem = seasonGemHtml(s.id);
-      var plateCss = (s.x && s.x.plate && s.x.plate.css) ? String(s.x.plate.css) : '';
-      var stageStyle = plateCss ? (' style="' + esc(plateCss) + '"') : '';
-      var bannerBar = plateCss ? ('<i class="cb-np-banner-bar" style="' + esc(plateCss) + '" title="' + esc((s.x.plate && s.x.plate.name) || 'Custom Banner') + '"></i>') : '';
-      var rawTitle = (s.x && s.x.title && s.x.title.id !== 'ttl-tv-star' && s.x.title.name !== 'Lantern Show Star') ? s.x.title : null;
-      var titleMicro = (rawTitle && rawTitle.name)
-        ? '<span class="cb-np-title-tag" title="' + esc(rawTitle.name) + '">' + esc((rawTitle.icon ? rawTitle.icon + ' ' : '') + rawTitle.name) + '</span>'
-        : '';
-      var petBadge = s.pet
-        ? '<img class="cb-np-pet" src="' + esc(s.pet.src) + '" alt="" title="' + esc(s.pet.name) + ' · tap to customize" onerror="this.style.display=\'none\'" onclick="event.stopPropagation();ClassBoard.act(\'avatar\',\'' + esc(s.id) + '\')">'
+      var rawPlateCss = (s.x && s.x.plate && s.x.plate.css) ? String(s.x.plate.css) : '';
+      // Keep only background declarations for full-bleed card backdrop so the gleaming gold outer frame stays pristine
+      var bgOnlyCss = rawPlateCss.replace(/(?:^|;)\s*(?:border[^:]*|color)\s*:[^;]*/gi, '').trim();
+      var cardBgStyle = ' style="--i:' + Math.min(idx, 12) + (bgOnlyCss ? ';' + esc(bgOnlyCss) : '') + '"';
+      var emblemBadge = s.pet
+        ? '<button type="button" class="cb-np-emblem" title="' + esc(s.pet.name) + ' · tap to customize" onclick="event.stopPropagation();ClassBoard.act(\'avatar\',\'' + esc(s.id) + '\')"><img src="' + esc(s.pet.src) + '" alt="" onerror="this.parentNode.style.display=\'none\'"></button>'
         : '';
       if (sceneOn) {
         return '<div class="cb-st ' + (absent[s.id] ? 'off' : '') + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + stStyle + '>' +
@@ -1701,23 +1712,25 @@ function ensureCss() {
           (discOn() ? '<div class="cb-dis"><button type="button" class="fl" onclick="ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Move this pupil up one stage (1 to 6)">🪜 Stage' + (flagOf(s.id) ? ' ' + flagOf(s.id) : '') + '</button></div>' : '') +
         '</div>';
       }
-      return '<div class="cb-st cb-np-card' + (absent[s.id] ? ' off' : '') + (plateCss ? ' has-banner' : '') + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + stStyle + '>' +
-        bannerBar +
-        '<span class="cb-pt cb-np-pt" id="cb-pt-' + esc(s.id) + '">⭐ ' + s.xp.toLocaleString('en-US') + '</span>' +
+      return '<div class="cb-st cb-np-card cb-np-tc' + (absent[s.id] ? ' off' : '') + (bgOnlyCss ? ' has-banner' : '') + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + cardBgStyle + '>' +
+        '<div class="cb-np-stage" aria-hidden="false">' +
+          '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + '" src="' + esc(s.img) + '" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'assets/avatars/head_demo.webp\';}" title="Tap pupil" onclick="ClassBoard.tapMonster(\'' + esc(s.id) + '\', this)">' +
+        '</div>' +
+        '<div class="cb-np-fade" aria-hidden="true"></div>' +
+        '<span class="cb-pt cb-np-pt" id="cb-pt-' + esc(s.id) + '">⭐ ' + s.xp.toLocaleString('en-US') + ' XP</span>' +
         '<button type="button" class="cb-att" title="Tap to mark here or away" onclick="event.stopPropagation();ClassBoard.toggleAbsent(\'' + esc(s.id) + '\')">' + (absent[s.id] ? 'Away' : '✓') + '</button>' +
         '<button type="button" class="cb-mn" title="More for this pupil" onclick="ClassBoard.menu(\'' + esc(s.id) + '\', event)">⋯</button>' +
         (discOn() ? stageBadge(s.id) : '') +
-        '<div class="cb-np-stage' + (plateCss ? ' has-plate' : '') + gem.cls + '"' + stageStyle + '>' +
-          '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + '" src="' + esc(s.img) + '" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'assets/avatars/head_demo.webp\';}" title="Tap pupil" onclick="ClassBoard.tapMonster(\'' + esc(s.id) + '\', this)">' +
-          gem.html +
-          petBadge +
-          titleMicro +
+        '<div class="cb-np-badges">' +
+          (gem.html || '<span></span>') +
+          emblemBadge +
         '</div>' +
-        '<b class="n">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' +
-        (s.teamName ? '<span class="cb-np-meta">CLASS ' + esc(s.classShort) + ' · ' + esc(s.teamName.toUpperCase()) + '</span>' : '') +
-        rankChipHtml(s) +
-        '<div class="cb-add"><button type="button" onclick="ClassBoard.award(\'' + esc(s.id) + '\')" class="cb-addb">' + addLabel() + '</button></div>' +
-        (discOn() ? '<div class="cb-dis"><button type="button" class="fl" onclick="ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Move this pupil up one stage (1 to 6)">🪜 Stage' + (flagOf(s.id) ? ' ' + flagOf(s.id) : '') + '</button></div>' : '') +
+        '<div class="cb-np-footer">' +
+          '<b class="n">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' +
+          rankChipHtml(s) +
+          '<div class="cb-add"><button type="button" onclick="ClassBoard.award(\'' + esc(s.id) + '\')" class="cb-addb">' + addLabel() + '</button></div>' +
+          (discOn() ? '<div class="cb-dis"><button type="button" class="fl" onclick="ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Move this pupil up one stage (1 to 6)">🪜 Stage' + (flagOf(s.id) ? ' ' + flagOf(s.id) : '') + '</button></div>' : '') +
+        '</div>' +
       '</div>';
     }).join('');
 
