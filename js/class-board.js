@@ -143,6 +143,49 @@
     } catch (e) {}
     return null;
   }
+  var AURA_KIND_MAP = {
+    'aura-sparkle': 'sparkle',
+    'aura-star': 'star',
+    'aura-blossom': 'blossom',
+    'aura-flame': 'flame',
+    'cs-aura-fire': 'blaze',
+    'aura-ice': 'ice',
+    'cs-snowflakes': 'snowflake',
+    'cs-aura-hearts': 'hearts',
+    'cs-bubbles': 'bubbles',
+    'cs-pumpkin-aura': 'pumpkin',
+    'cs-ghost-aura': 'ghost',
+    'aura-rainbow': 'rainbow',
+    'aura-lightning': 'lightning',
+    'cs-lantern': 'lantern',
+    'cs-my-lantern-aura': 'lantern',
+    'aura-cosmic': 'cosmic',
+    'aura-dragon': 'dragon',
+    'aura-royal': 'royal',
+    'cs-my-aurora': 'aurora'
+  };
+  function equippedAuraFor(sRec, prof, x) {
+    try {
+      var mcEq = (sRec && sRec.monster_customization && sRec.monster_customization.equipped) || {};
+      var pEq = (prof && prof.equipped) || {};
+      var raw = (pEq.aura && pEq.aura !== 'none') ? pEq.aura
+        : ((mcEq.aura && mcEq.aura !== 'none') ? mcEq.aura
+          : ((x && x.aura && x.aura.id && x.aura.id !== 'none') ? x.aura.id : ''));
+      return raw ? String(raw) : '';
+    } catch (e) { return ''; }
+  }
+  function auraKindFor(auraId) {
+    if (!auraId) return '';
+    return AURA_KIND_MAP[auraId] || 'sparkle';
+  }
+  function auraBackHtml(kind) {
+    if (!kind) return '';
+    return '<div class="cb-np-aura aura-k-' + esc(kind) + '" aria-hidden="true"><span class="cb-np-aura-core"></span><span class="cb-np-aura-rays"></span></div>';
+  }
+  function auraFrontHtml(kind) {
+    if (!kind) return '';
+    return '<div class="cb-np-aura-fg aura-k-' + esc(kind) + '" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+  }
 
   function students(cls) {
     var st = S();
@@ -182,7 +225,8 @@
       var lvPct = (pr && typeof pr.pct === 'number') ? Math.max(10, Math.min(100, pr.pct || (xpVal > 0 ? 18 : 10))) : Number(m && m.progressPercent);
       if (!(lvPct >= 0 && lvPct <= 100)) lvPct = xpVal > 0 ? Math.min(100, Math.max(16, (xpVal % 100) || 100)) : 10;
       var pet = ownedPetFor(s, prof, x) || teamMascotByStudent[s.id] || null;
-      return { id: s.id, name: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), xp: xpVal, level: lv, rankName: rankName, rankXp: rankXp, rankNextXp: rankNextXp, levelPct: lvPct, teamName: teamByStudent[s.id] || '', classShort: clsShort, img: img, monsterImg: monsterImg, av: av, x: x, pa: !!pa, pet: pet };
+      var auraId = equippedAuraFor(s, prof, x);
+      return { id: s.id, name: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), xp: xpVal, level: lv, rankName: rankName, rankXp: rankXp, rankNextXp: rankNextXp, levelPct: lvPct, teamName: teamByStudent[s.id] || '', classShort: clsShort, img: img, monsterImg: monsterImg, av: av, x: x, pa: !!pa, pet: pet, auraId: auraId, auraKind: auraKindFor(auraId) };
     }).sort(function (a, b) { return b.xp - a.xp; });
   }
   function goalProgress(cls, g) {
@@ -1348,8 +1392,6 @@ function ensureCss() {
         '</div>' +
         '<div class="cb-np-lvbar">' +
           '<b style="width:' + pct + '%"></b>' +
-          '<span class="cb-np-star m1' + (pct >= 34 ? ' lit' : '') + '" aria-hidden="true">★</span>' +
-          '<span class="cb-np-star m2' + (pct >= 68 ? ' lit' : '') + '" aria-hidden="true">★</span>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -1712,10 +1754,13 @@ function ensureCss() {
           (discOn() ? '<div class="cb-dis"><button type="button" class="fl" onclick="ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Move this pupil up one stage (1 to 6)">🪜 Stage' + (flagOf(s.id) ? ' ' + flagOf(s.id) : '') + '</button></div>' : '') +
         '</div>';
       }
-      return '<div class="cb-st cb-np-card cb-np-tc' + (absent[s.id] ? ' off' : '') + (bgOnlyCss ? ' has-banner' : '') + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + cardBgStyle + '>' +
+      var auraCls = s.auraKind ? (' has-aura aura-k-' + esc(s.auraKind)) : '';
+      return '<div class="cb-st cb-np-card cb-np-tc' + (absent[s.id] ? ' off' : '') + (bgOnlyCss ? ' has-banner' : '') + auraCls + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + cardBgStyle + '>' +
+        auraBackHtml(s.auraKind) +
         '<div class="cb-np-stage" aria-hidden="false">' +
           '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + '" src="' + esc(s.img) + '" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'assets/avatars/head_demo.webp\';}" title="Tap pupil" onclick="ClassBoard.tapMonster(\'' + esc(s.id) + '\', this)">' +
         '</div>' +
+        auraFrontHtml(s.auraKind) +
         '<div class="cb-np-fade" aria-hidden="true"></div>' +
         '<span class="cb-pt cb-np-pt" id="cb-pt-' + esc(s.id) + '">⭐ ' + s.xp.toLocaleString('en-US') + ' XP</span>' +
         '<button type="button" class="cb-att" title="Tap to mark here or away" onclick="event.stopPropagation();ClassBoard.toggleAbsent(\'' + esc(s.id) + '\')">' + (absent[s.id] ? 'Away' : '✓') + '</button>' +

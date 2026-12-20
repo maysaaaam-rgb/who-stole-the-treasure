@@ -578,7 +578,7 @@
   }
 
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p7';
+  var PIC_CACHE_VER = 'p8';
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -1858,38 +1858,27 @@
 
     ctx.save();
 
-    // 1. Base aura artwork (scaled modestly for common/rare, larger for epic+; replaced by custom ribbons for Aurora Borealis & distinct overrides)
+    // 1. Base aura artwork (generous, high-visibility halo across ALL tiers so every Aura feels powerful!)
     if (auraIm && auraIm.width && th.kind !== 'aurora' && th.kind !== 'lantern-sanctuary' && th.kind !== 'ghost' && th.kind !== 'lantern' && th.kind !== 'pumpkin') {
-      var aS = tier >= 4 ? 520 : (tier === 3 ? 495 : (tier === 2 ? 450 : 390));
+      var aS = tier >= 4 ? 570 : (tier === 3 ? 540 : (tier === 2 ? 510 : 480));
       ctx.save();
-      ctx.globalAlpha = tier === 1 ? 0.62 : (tier === 2 ? 0.82 : 0.90);
-      ctx.drawImage(auraIm, Math.round(cx - aS / 2), Math.round(padTop + 115 * BODY_VSCALE - aS / 2), aS, aS);
+      ctx.globalAlpha = tier === 1 ? 0.85 : (tier === 2 ? 0.92 : 0.96);
+      ctx.drawImage(auraIm, Math.round(cx - aS / 2), Math.round(padTop + 110 * BODY_VSCALE - aS / 2), aS, aS);
       ctx.restore();
     }
 
-    // 2. Full-body luminous energy envelope for Epic / Legendary / Mythic (and distinct tinted halo for Rare)
-    if (tier >= 3) {
-      ctx.save();
-      ctx.translate(cx, bodyCy - 20);
-      ctx.scale(0.68, 1.32);
-      var envR = tier === 5 ? 360 : (tier === 4 ? 335 : 300);
-      var envG = ctx.createRadialGradient(0, 0, 48, 0, 0, envR);
-      envG.addColorStop(0, th.c1 + (tier === 5 ? '99' : (tier === 4 ? '7a' : '5c')));
-      envG.addColorStop(0.52, th.c2 + (tier === 5 ? '58' : (tier === 4 ? '44' : '30')));
-      envG.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = envG;
-      ctx.beginPath(); ctx.arc(0, 0, envR, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    } else if (tier === 2 && (th.kind === 'ghost' || th.kind === 'pumpkin' || th.kind === 'snowflake')) {
-      ctx.save();
-      var rG = ctx.createRadialGradient(cx, headCy + 45, 36, cx, headCy + 45, 225);
-      rG.addColorStop(0, th.c1 + '99');
-      rG.addColorStop(0.58, th.c2 + '4c');
-      rG.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = rG;
-      ctx.beginPath(); ctx.arc(cx, headCy + 45, 225, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
+    // 2. Full-body luminous energy envelope for ALL aura tiers (so even entry auras glow clearly from 4m back!)
+    ctx.save();
+    ctx.translate(cx, bodyCy - 28);
+    ctx.scale(0.76, 1.34);
+    var envR = tier === 5 ? 390 : (tier === 4 ? 365 : (tier === 3 ? 340 : (tier === 2 ? 310 : 285)));
+    var envG = ctx.createRadialGradient(0, 0, 44, 0, 0, envR);
+    envG.addColorStop(0, th.c1 + (tier >= 4 ? 'b8' : (tier === 3 ? '9e' : '82')));
+    envG.addColorStop(0.50, th.c2 + (tier >= 4 ? '78' : (tier === 3 ? '60' : '48')));
+    envG.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = envG;
+    ctx.beginPath(); ctx.arc(0, 0, envR, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
 
     // 3. Bespoke thematic visuals so EVERY aura has unmistakable identity & rarity progression!
     if (th.kind === 'aurora') {
