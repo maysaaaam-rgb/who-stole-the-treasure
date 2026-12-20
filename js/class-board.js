@@ -146,6 +146,16 @@
 
   function students(cls) {
     var st = S();
+    var teamByStudent = {};
+    try {
+      var grps = (st && st.getGroups && cls) ? (st.getGroups(cls.id) || []) : [];
+      grps.forEach(function (g) {
+        (g && g.studentIds || []).forEach(function (sid) {
+          if (sid && g.name) teamByStudent[sid] = g.name;
+        });
+      });
+    } catch (eG) {}
+    var clsShort = shortClassLabel(cls);
     return st.getStudentsByClass(cls.id).map(function (s) {
       var m = st.calculateMonsterState ? st.calculateMonsterState(s.id) : {};
       var prof = st.getMonsterProfile ? st.getMonsterProfile(s.id) : null, img = '', av = '';
@@ -162,10 +172,12 @@
       try { pr = (root.PupilRanks && root.PupilRanks.rankOf) ? root.PupilRanks.rankOf(s.id) : null; } catch (e) { pr = null; }
       var lv = (pr && pr.level) ? pr.level : Math.max(1, Number(m && m.level) || 1);
       var rankName = (pr && pr.name) ? pr.name : '';
-      var lvPct = (pr && typeof pr.pct === 'number') ? Math.max(14, Math.min(100, pr.pct || (xpVal > 0 ? 22 : 14))) : Number(m && m.progressPercent);
-      if (!(lvPct >= 0 && lvPct <= 100)) lvPct = xpVal > 0 ? Math.min(100, Math.max(20, (xpVal % 100) || 100)) : 14;
+      var rankXp = (pr && typeof pr.xp === 'number') ? pr.xp : xpVal;
+      var rankNextXp = (pr && pr.next && typeof pr.next.xp === 'number') ? pr.next.xp : 0;
+      var lvPct = (pr && typeof pr.pct === 'number') ? Math.max(10, Math.min(100, pr.pct || (xpVal > 0 ? 18 : 10))) : Number(m && m.progressPercent);
+      if (!(lvPct >= 0 && lvPct <= 100)) lvPct = xpVal > 0 ? Math.min(100, Math.max(16, (xpVal % 100) || 100)) : 10;
       var pet = ownedPetFor(s, prof, x);
-      return { id: s.id, name: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), xp: xpVal, level: lv, rankName: rankName, levelPct: lvPct, img: img, monsterImg: monsterImg, av: av, x: x, pa: !!pa, pet: pet };
+      return { id: s.id, name: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), xp: xpVal, level: lv, rankName: rankName, rankXp: rankXp, rankNextXp: rankNextXp, levelPct: lvPct, teamName: teamByStudent[s.id] || '', classShort: clsShort, img: img, monsterImg: monsterImg, av: av, x: x, pa: !!pa, pet: pet };
     }).sort(function (a, b) { return b.xp - a.xp; });
   }
   function goalProgress(cls, g) {
@@ -499,7 +511,7 @@
           '<button type="button" class="cb-lm-toggle on" onclick="ClassBoard.toggleLessonMode()" title="Switch back to calm Lesson Mode (top 4 reasons + more pupils on screen)">🎓 Lesson Mode</button>') +
       '</div>';
   }
-  function addLabel() { return '+' + amtNow() + ' XP'; }
+  function addLabel() { return '⭐ +' + amtNow() + ' XP'; }
   var WHY_CSS = '.cb-why{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px;padding:6px 10px;background:#fff8ec;border:3px solid #ffb320;border-radius:18px}' +
     '.cb-why .lab{font-weight:900;color:#2b1d40;margin-right:2px}' +
     '.cb-why button{font:inherit;font-weight:800;font-size:.95rem;min-height:40px;padding:0 12px;border-radius:999px;border:2px solid #f1dfb8;border-bottom:4px solid #e3c98f;background:#fff;color:#2b1d40;cursor:pointer;transition:transform .15s cubic-bezier(.175,.885,.32,1.275)}' +
@@ -1318,11 +1330,14 @@ function ensureCss() {
   }
   function rankChipHtml(s) {
     var rName = s.rankName || 'Explorer';
-    var pct = Math.max(8, Math.min(100, Number(s.levelPct) || 14));
-    var extraTip = (s.x && s.x.title && s.x.title.name) ? (' · ' + s.x.title.name) : '';
-    return '<div class="cb-np-rank" data-k="' + s.level + ':' + pct + ':' + esc(rName) + '" title="Level ' + s.level + ' · ' + esc(rName) + esc(extraTip) + '">' +
+    var pct = Math.max(8, Math.min(100, Number(s.levelPct) || 12));
+    var xpLine = s.rankNextXp
+      ? (Number(s.rankXp || 0).toLocaleString('en-US') + ' / ' + Number(s.rankNextXp).toLocaleString('en-US') + ' XP')
+      : (Number(s.rankXp || 0).toLocaleString('en-US') + ' XP · TOP RANK');
+    return '<div class="cb-np-rank" data-k="' + s.level + ':' + pct + ':' + Number(s.rankXp || 0) + ':' + esc(rName) + '" title="Level ' + s.level + ' · ' + esc(rName) + ' (' + esc(xpLine) + ')">' +
       '<span class="cb-np-rank-row"><i class="cb-np-lv">' + s.level + '</i><span class="cb-np-rname">' + esc(rName.toUpperCase()) + '</span></span>' +
       '<span class="cb-np-lvbar"><b style="width:' + pct + '%"></b></span>' +
+      '<span class="cb-np-lvxp">' + esc(xpLine) + '</span>' +
     '</div>';
   }
   function seasonGemHtml(id) {
@@ -1699,6 +1714,7 @@ function ensureCss() {
           titleMicro +
         '</div>' +
         '<b class="n">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' +
+        (s.teamName ? '<span class="cb-np-meta">CLASS ' + esc(s.classShort) + ' · ' + esc(s.teamName.toUpperCase()) + '</span>' : '') +
         rankChipHtml(s) +
         '<div class="cb-add"><button type="button" onclick="ClassBoard.award(\'' + esc(s.id) + '\')" class="cb-addb">' + addLabel() + '</button></div>' +
         (discOn() ? '<div class="cb-dis"><button type="button" class="fl" onclick="ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Move this pupil up one stage (1 to 6)">🪜 Stage' + (flagOf(s.id) ? ' ' + flagOf(s.id) : '') + '</button></div>' : '') +
