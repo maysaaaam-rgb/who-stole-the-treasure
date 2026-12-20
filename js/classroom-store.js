@@ -2298,26 +2298,26 @@
     var shopAuraFg = shopAuraKind ? '<div class="cb-np-aura-fg aura-k-' + esc(shopAuraKind) + '" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>' : '';
 
     var heroStageHtml = '<aside class="bz-np-left">' +
-      '<div class="bz-np-hero">' +
-        '<div class="bz-np-hero-card">' +
-          '<div class="bz-np-hero-top">' +
-            '<div class="bz-np-hero-id">' +
-              '<div class="bz-np-hero-name">' + firstName(s) + ' <span class="bz-np-hero-medal" aria-hidden="true">🏅</span></div>' +
-              '<div class="bz-np-hero-sub">Level ' + rInfo.level + ' · ' + esc(rInfo.name) + '</div>' +
-            '</div>' +
-          '</div>' +
-          '<div class="bz-np-stats bz-np-currencies">' +
-            '<span class="bz-np-stat bz-np-currency is-gold" title="Gold Balance">' + coinImg(16) + '<strong>' + bal + '</strong><small>Gold</small></span>' +
-            '<span class="bz-np-stat bz-np-currency is-xp" title="Total XP">' + BZ_ICO.svg('star', 15) + '<strong>' + (rInfo.xp || 0).toLocaleString('en-US') + '</strong><small>XP</small></span>' +
-            '<span class="bz-np-stat bz-np-currency is-owned" title="Owned Gear">' + BZ_ICO.svg('sparkle', 15) + '<strong>' + ownedItems.length + '</strong><small>Owned</small></span>' +
+      '<div class="bz-np-hero bz-nixtio-v2' + (shopAuraKind ? (' has-aura aura-k-' + esc(shopAuraKind)) : '') + '">' +
+        '<div class="bz-np-nix-head">' +
+          '<div class="bz-np-hero-id">' +
+            '<div class="bz-np-hero-name">' + firstName(s) + ' <span class="bz-np-hero-medal" aria-hidden="true">🏅</span></div>' +
+            '<div class="bz-np-hero-sub">Level ' + rInfo.level + ' · ' + esc(rInfo.name) + '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="bz-np-stage bz-np-avatar-frame is-shape-' + (avShapeMode === 'half' ? 'half' : 'full') + (shopAuraKind ? (' has-aura aura-k-' + esc(shopAuraKind)) : '') + (bzPopActive ? ' is-popping' : '') + '">' +
+        '<div class="bz-np-stage bz-np-avatar-frame is-unboxed is-shape-' + (avShapeMode === 'half' ? 'half' : 'full') + (shopAuraKind ? (' has-aura aura-k-' + esc(shopAuraKind)) : '') + (bzPopActive ? ' is-popping' : '') + '">' +
           shopAuraBack +
           activeSetRibbon + stageInner +
           shopAuraFg +
           '<div class="bz-sparkle-ring" aria-hidden="true"></div>' +
           '<div id="bz-burst" class="bz-burst' + (bzBurstActive ? ' is-active' : '') + '" aria-hidden="true">' + burstSparksHtml() + '</div>' +
+        '</div>' +
+        '<div class="bz-np-stat-capsule" role="list" aria-label="Hero Stats">' +
+          '<span class="bz-np-cap-item" role="listitem" title="Total XP"><span class="bz-cap-ic">🏆</span><b>' + (rInfo.xp || 0).toLocaleString('en-US') + ' XP</b></span>' +
+          '<span class="bz-np-cap-sep" aria-hidden="true"></span>' +
+          '<span class="bz-np-cap-item" role="listitem" title="Gold Balance">' + coinImg(15) + '<b>' + bal + '</b></span>' +
+          '<span class="bz-np-cap-sep" aria-hidden="true"></span>' +
+          '<span class="bz-np-cap-item" role="listitem" title="Owned Gear"><span class="bz-cap-ic">⭐</span><b>' + ownedItems.length + '</b></span>' +
         '</div>' +
         heroShapeRow +
         heroPosesRow +

@@ -8965,6 +8965,132 @@ html:not(#_b):not(#_c):not(#_d) body .pn-wrap .pn-a.p {
   }
 }
 
+/* ==========================================================================
+   === NIXTIO STORE V2 — UNBOXED PASTEL LIME-MINT-CREAM HERO & AIRY CARDS ===
+   Matches the uploaded Nixtio Store mockup: soft lime->mint->cream gradient,
+   unboxed floating 3D avatar, bold blaze-orange name, single frosted-white
+   stat capsule overlapping waist, deep-navy active category pills, and airy
+   pure-white product cards with compact glossy lime/orange price pills.
+   ========================================================================== */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-topbar {
+  background: linear-gradient(120deg, #C7F858 0%, #9BE9CE 58%, #E4F9E6 100%) !important;
+  border: 1.5px solid rgba(22, 34, 74, 0.08) !important;
+  box-shadow: 0 10px 26px rgba(100, 196, 150, 0.18) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-hero.bz-nixtio-v2 {
+  background: linear-gradient(155deg, #C7F858 0%, #98E8CE 46%, #FFF8EE 96%) !important;
+  border: 1.5px solid rgba(22, 34, 74, 0.08) !important;
+  border-radius: 28px !important;
+  padding: 18px 16px 16px !important;
+  box-shadow: 0 14px 32px rgba(22, 34, 74, 0.08) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-hero.bz-nixtio-v2 .bz-np-nix-head {
+  text-align: left !important;
+  padding: 0 4px 2px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-hero.bz-nixtio-v2 .bz-np-hero-name {
+  font-family: var(--np-font-display) !important;
+  font-size: clamp(1.85rem, 2.4vw, 2.35rem) !important;
+  color: #D9481A !important;
+  letter-spacing: 0.025em !important;
+  line-height: 1.0 !important;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.65) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-hero.bz-nixtio-v2 .bz-np-hero-sub {
+  font-size: 0.86rem !important;
+  font-weight: 800 !important;
+  color: #16224A !important;
+  margin-top: 3px !important;
+}
+
+/* Unboxed Floating Avatar Stage (zero inner frame unless an Aura is equipped!) */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-stage.is-unboxed:not(.has-aura) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 18px !important;
+  min-height: 268px !important;
+  margin-top: -4px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-stage.is-unboxed.has-aura {
+  border-radius: 24px !important;
+  min-height: 274px !important;
+  border: 2px solid rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Single Floating Frosted-White Stat Capsule overlapping waist */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-stat-capsule {
+  position: relative !important;
+  z-index: 6 !important;
+  margin: -18px 2px 10px !important;
+  padding: 9px 14px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 8px 20px rgba(22, 34, 74, 0.11) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-around !important;
+  gap: 8px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-cap-item {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  font-size: 0.82rem !important;
+  font-weight: 900 !important;
+  color: #16224A !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-cap-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(22, 34, 74, 0.14);
+}
+
+/* Deep-Navy Active Category Pill (#16224A) matching Nixtio Store V2 */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-cat-btn.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-mode-tab.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-tier-pill.on {
+  background: #16224A !important;
+  color: #FFFFFF !important;
+  border-color: #16224A !important;
+  box-shadow: 0 6px 14px rgba(22, 34, 74, 0.22) !important;
+}
+
+/* Airy Pure-White Product Cards + Compact Left-Aligned Glossy Price Pills */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-card {
+  background: #FFFFFF !important;
+  border: 1.5px solid rgba(22, 34, 74, 0.06) !important;
+  border-radius: 24px !important;
+  padding: 12px 12px 13px !important;
+  box-shadow: 0 10px 24px rgba(22, 34, 74, 0.06) !important;
+  align-items: flex-start !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-art {
+  align-items: flex-start !important;
+  text-align: left !important;
+  width: 100% !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-name {
+  text-align: left !important;
+  color: #16224A !important;
+  font-weight: 800 !important;
+  font-size: 0.88rem !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-card .bz-item-cta {
+  width: auto !important;
+  min-width: 92px !important;
+  min-height: 34px !important;
+  padding: 5px 14px !important;
+  border-radius: 999px !important;
+  font-size: 0.82rem !important;
+  margin-top: 6px !important;
+}
+
 /* 3. LIBRARY & PLANS (.ls-wrap) */
 html:not(#_b):not(#_c):not(#_d) body .ls-wrap {
   background: var(--np-cream) !important;
