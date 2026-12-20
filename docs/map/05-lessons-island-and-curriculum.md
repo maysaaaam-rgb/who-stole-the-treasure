@@ -321,7 +321,7 @@
 
 ---
 
-## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 80 plans)
+## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 82 plans)
 
 | Lesson Plan Stem | Grade | Word (`.docx`) | PDF (`.pdf`) |
 | :--- | :---: | :---: | :---: |
@@ -401,6 +401,8 @@
 | `Starlight-Express-Ch1-MiniBook-4A` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Starlight-Express-Ch1-MiniBook-4A.pdf) |
 | `Starlight-Express-Ch1-MiniBook-4B` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Starlight-Express-Ch1-MiniBook-4B.pdf) |
 | `Starlight-Express-Ch1-Teacher-Key` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Starlight-Express-Ch1-Teacher-Key.pdf) |
+| `Unit1-Grade3-Kids-Newspaper` | Grade 3 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit1-Grade3-Kids-Newspaper.pdf) |
+| `Unit1-Grade4-Kids-Newspaper` | Grade 4 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit1-Grade4-Kids-Newspaper.pdf) |
 | `Unit3-Games-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit3-Games-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit3-Games-Guide.pdf) |
 | `Wednesday-28-October-Order` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Wednesday-28-October-Order.pdf) |
 | `Week-2-6-November-Order` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Week-2-6-November-Order.pdf) |

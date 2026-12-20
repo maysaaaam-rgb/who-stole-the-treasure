@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lantern Kids Explorer · Interactive E-Magazine Issue #1 | English Adventure Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800;9..144,900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #FFFDF7;
+      --cream: #FAF3E0;
+      --border: #E4D6BA;
+      --gold: #C99A3B;
+      --teal: #1F8A8A;
+      --teal-d: #0F5257;
+      --pink: #FF5FA2;
+      --pink-d: #B92667;
+      --purple: #7C3AED;
+      --ink: #2B1D40;
+      --muted: #665341;
+      --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100dvh; overflow: hidden;
+      font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 20% 10%, #CBEBFF 0%, #FFF4D8 55%, #F8E5C0 100%);
+      user-select: none;
+    }
+    body { display: grid; grid-template-rows: auto 1fr auto; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: 40px; padding: 6px 14px; border-radius: 13px;
+      font: 900 0.88rem/1.1 inherit; cursor: pointer; text-decoration: none;
+      border: 2px solid var(--border); border-bottom: 5px solid var(--gold);
+      background: #FFFFFF; color: var(--ink);
+      transition: transform 0.14s var(--spring);
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(3px); border-bottom-width: 2px; }
+    .btn.teal   { background: var(--teal); color: #FFF; border-color: var(--teal-d); border-bottom-color: #083438; }
+    .btn.pink   { background: var(--pink); color: #FFF; border-color: var(--pink-d); border-bottom-color: #841547; }
+    .btn.gold   { background: #FFB320; color: #2B1D12; border-color: #C97F06; border-bottom-color: #8F5800; }
+    .btn.purple { background: var(--purple); color: #FFF; border-color: #5B21B6; border-bottom-color: #3B0764; }
+    .btn.green  { background: #2FC58A; color: #FFF; border-color: #188B5D; border-bottom-color: #0D5E3D; }
+
+    /* Top Magazine Bar */
+    .em-hud {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 14px; background: rgba(255, 253, 247, 0.96); border-bottom: 3px solid var(--border);
+    }
+    .em-brand { display: flex; align-items: center; gap: 8px; flex: none; }
+    .em-brand h1 { margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 1.12rem; color: var(--ink); white-space: nowrap; }
+    .em-tabs { display: flex; gap: 5px; flex-wrap: nowrap; }
+    .em-tab {
+      min-height: 34px; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+      border: 2px solid var(--border); border-bottom: 4px solid var(--border);
+      background: #FFF9EC; color: var(--muted); font: 900 0.80rem inherit; cursor: pointer;
+    }
+    .em-tab.on { background: var(--teal); color: #FFF; border-color: var(--teal-d); border-bottom-color: #083438; }
+
+    /* Magazine Book Stage */
+    .em-stage { min-height: 0; padding: 10px 16px; display: flex; align-items: stretch; justify-content: center; overflow: hidden; }
+    .mag-book {
+      width: min(1320px, 100%); height: 100%; display: flex; flex-direction: column;
+      background: var(--paper); border: 3px solid #2B1D40; border-bottom: 7px solid #2B1D40;
+      border-radius: 24px; overflow: hidden; box-shadow: 0 18px 46px rgba(43, 29, 64, 0.2);
+      animation: pageFlipIn 0.34s var(--spring);
+    }
+    @keyframes pageFlipIn {
+      0%   { opacity: 0.4; transform: perspective(1100px) rotateY(-8deg) scale(0.985); }
+      100% { opacity: 1; transform: perspective(1100px) rotateY(0deg) scale(1); }
+    }
+
+    /* PAGE 1: GLOSSY COVER */
+    .cover-wrap { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 1.32fr 1fr; overflow: hidden; }
+    .cover-hero { position: relative; overflow: hidden; background: #141C2E; }
+    .cover-hero img { width: 100%; height: 100%; object-fit: cover; display: block; animation: slowZoom 12s ease-in-out infinite alternate; }
+    @keyframes slowZoom { 0%{transform:scale(1)} 100%{transform:scale(1.07)} }
+    .cover-mast {
+      position: absolute; top: 18px; left: 20px; right: 20px; z-index: 3;
+      background: rgba(255, 253, 246, 0.94); border: 3px solid var(--gold); border-radius: 20px;
+      padding: 12px 18px; box-shadow: 0 12px 28px rgba(0,0,0,0.28);
+    }
+    .cover-mast small { display: block; font-size: 0.78rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; color: var(--pink-d); }
+    .cover-mast h2 { margin: 2px 0 0; font-family: 'Fraunces', Georgia, serif; font-size: clamp(1.7rem, 3.1vw, 2.7rem); line-height: 1.02; color: #1F1812; }
+    .cover-side {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      padding: 18px 20px; background: linear-gradient(180deg, #FFF7E4 0%, #FFFFFF 100%);
+      border-left: 3px solid var(--border);
+    }
+    .teaser-list { display: flex; flex-direction: column; gap: 9px; }
+    .teaser {
+      display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center;
+      padding: 8px 10px; border-radius: 16px; border: 2px solid var(--border); background: #FFFFFF;
+      cursor: pointer; text-align: left; transition: transform 0.14s var(--spring);
+    }
+    .teaser:hover { transform: translateX(4px); border-color: var(--gold); }
+    .teaser img { width: 64px; height: 48px; border-radius: 10px; object-fit: cover; display: block; }
+    .teaser small { display: block; font-size: 0.72rem; font-weight: 900; text-transform: uppercase; color: var(--teal-d); }
+    .teaser b { font-size: 0.96rem; color: var(--ink); line-height: 1.18; }
+
+    /* DOUBLE SPREAD LAYOUT (Pages 2, 3, 4, 5) */
+    .spread { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+    .spread::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 3px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.08), rgba(201,154,59,0.35), rgba(0,0,0,0.08));
+      pointer-events: none;
+    }
+    .pg { display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; min-height: 0; overflow: hidden; }
+    .pg.cream { background: #FFFBF0; }
+    .pg-kicker { font-size: 0.76rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: var(--pink-d); }
+    .pg-title { margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: clamp(1.25rem, 2vw, 1.72rem); line-height: 1.1; color: var(--ink); }
+    .pg-video { flex: 1; min-height: 0; border-radius: 18px; overflow: hidden; border: 3px solid var(--gold); background: #0F172A; }
+    .pg-video video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Flip-to-Reveal Picture Cards */
+    .flip-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .flip-card {
+      display: flex; flex-direction: column; overflow: hidden; padding: 0;
+      border-radius: 18px; border: 2.5px solid var(--border); border-bottom: 5px solid var(--teal);
+      background: #FFFFFF; cursor: pointer; text-align: left;
+      transition: transform 0.16s var(--spring);
+    }
+    .flip-card:hover { transform: translateY(-2px); border-color: #FFB320; }
+    .flip-card.flipped { background: #FFF4D4; border-color: var(--gold); border-bottom-color: #9A6608; }
+    .flip-art { flex: 1; min-height: 0; width: 100%; overflow: hidden; background: #FFF8EA; }
+    .flip-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .flip-meta { padding: 7px 10px; background: #FFFFFF; border-top: 2px solid #F0E4CC; }
+    .flip-meta b { display: block; font-size: 0.96rem; text-transform: uppercase; color: var(--ink); }
+    .flip-meta span { display: block; font-size: 0.78rem; font-weight: 800; color: var(--teal-d); }
+    .flip-fact { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 12px; }
+    .flip-fact b { font-size: 1.06rem; color: #92400E; text-transform: uppercase; }
+    .flip-fact p { margin: 0; font-size: 0.92rem; font-weight: 800; color: var(--ink); line-height: 1.28; }
+
+    /* Class Poll Widget */
+    .poll-box { background: #F5F3FF; border: 2.5px solid #A78BFA; border-radius: 16px; padding: 9px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .poll-row { display: flex; gap: 6px; }
+    .poll-opt {
+      flex: 1; position: relative; overflow: hidden; padding: 7px 10px; border-radius: 11px;
+      border: 2px solid #C4B5FD; background: #FFFFFF; font: 900 0.84rem inherit; color: var(--ink);
+      cursor: pointer; text-align: left;
+    }
+    .poll-fill { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(124, 58, 237, 0.16); pointer-events: none; transition: width 0.3s ease; }
+
+    /* Buzz News Cards (Spread 4) */
+    .news-cards { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .nc {
+      display: flex; flex-direction: column; overflow: hidden;
+      border-radius: 20px; border: 2.5px solid var(--border); border-bottom: 6px solid var(--gold);
+      background: #FFFFFF;
+    }
+    .nc-vid { height: 46%; background: #0F172A; position: relative; overflow: hidden; }
+    .nc-vid video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .nc-body { flex: 1; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+    .nc-body h3 { margin: 0; font-size: 1.02rem; font-weight: 900; line-height: 1.2; color: var(--ink); }
+    .nc-body p { margin: 0; font-size: 0.86rem; font-weight: 700; color: var(--muted); line-height: 1.3; }
+
+    /* Listen Together Jukebox (Spread 5) */
+    .juke-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+    .juke-row {
+      display: grid; grid-template-columns: 54px 1fr auto; gap: 10px; align-items: center;
+      padding: 7px 10px; border-radius: 15px; border: 2px solid var(--border); background: #FFFFFF;
+    }
+    .juke-row.playing { border-color: var(--pink); background: #FFF0F7; box-shadow: 0 6px 16px rgba(255,95,162,0.2); }
+    .juke-row img { width: 54px; height: 44px; border-radius: 10px; object-fit: cover; }
+    .juke-row b { display: block; font-size: 0.94rem; color: var(--ink); }
+    .juke-row small { display: block; font-size: 0.78rem; font-weight: 800; color: var(--muted); }
+
+    /* Bottom Magazine Footer */
+    .em-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 7px 16px; background: rgba(255, 253, 247, 0.96); border-top: 3px solid var(--border);
+    }
+    .em-pgnum { font-weight: 900; font-size: 0.92rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="em-hud">
+    <div class="em-brand">
+      <a class="btn" style="white-space:nowrap" href="../index.html#today">← Today</a>
+      <h1>Lantern Explorer</h1>
+    </div>
+    <nav class="em-tabs" id="em-tabs"></nav>
+    <div style="display:flex;gap:6px;flex:none">
+      <a class="btn gold" style="white-space:nowrap" href="../lesson-plans/Unit1-Grade3-Kids-Newspaper.html" target="_blank" rel="noopener">G3 Newspaper</a>
+      <a class="btn purple" style="white-space:nowrap" href="../lesson-plans/Unit1-Grade4-Kids-Newspaper.html" target="_blank" rel="noopener">G4 Newspaper</a>
+    </div>
+  </header>
+
+  <main class="em-stage" id="em-stage"></main>
+
+  <footer class="em-foot">
+    <button type="button" class="btn" id="em-prev">← Prev Page</button>
+    <div class="em-pgnum" id="em-pgnum">Cover · Page 1 of 5</div>
+    <button type="button" class="btn teal" id="em-next">Next Page →</button>
+  </footer>
+
+  <script>
+  (function () {
+    'use strict';
+    var PAGES = [
+      { id: 0, label: '1 · Cover' },
+      { id: 1, label: '2 · Clara\'s Lab' },
+      { id: 2, label: '3 · Brain & Alice' },
+      { id: 3, label: '4 · World Kid News' },
+      { id: 4, label: '5 · Songs Jukebox' }
+    ];
+
+    var G3_CARDS = [
+      { w: 'PLAN',   img: '../games/unit1-studio/art/part_plan.webp',   mp3: '../games/unit1-studio/audio/w_plan.mp3',   fact: 'Real engineers ALWAYS sketch a blueprint before touching tools!' },
+      { w: 'WHEELS', img: '../games/unit1-studio/art/part_wheels.webp', mp3: '../games/unit1-studio/audio/w_wheels.mp3', fact: 'Wheels were invented over 5,000 years ago — and still power Mars rovers!' },
+      { w: 'BROOM',  img: '../games/unit1-studio/art/part_broom.webp',  mp3: '../games/unit1-studio/audio/w_broom.mp3',  fact: 'Modern robot vacuums use tiny spinning brooms to sweep corners clean!' },
+      { w: 'MIRROR', img: '../games/unit1-studio/art/part_mirror.webp', mp3: '../games/unit1-studio/audio/w_mirror.mp3', fact: 'Giant space telescopes use gold mirrors to bounce starlight!' }
+    ];
+
+    var G4_CARDS = [
+      { w: 'VISUALIZE', img: '../games/unit1-studio/art/part_vision.webp', mp3: '../games/unit1-studio/audio/w_vision.mp3', fact: 'When you read, your brain lights up the same areas as watching a movie!' },
+      { w: 'MEMORY',    img: '../games/unit1-studio/art/part_memory.webp', mp3: '../games/unit1-studio/audio/w_memory.mp3', fact: 'Reading 15 minutes a day adds over 1 million words to your brain every year!' },
+      { w: 'GOLD KEY',  img: '../games/unit1-studio/art/part_key.webp',    mp3: '../games/unit1-studio/audio/w_key.mp3',    fact: 'Lewis Carroll first told Alice\'s story aloud during a sunny boat ride in 1862!' },
+      { w: 'POTION',    img: '../games/unit1-studio/art/part_potion.webp', mp3: '../games/unit1-studio/audio/w_potion.mp3', fact: 'Imagination lets writers shrink doors, invent talking rabbits, and build whole worlds!' }
+    ];
+
+    var TRACKS = [
+      { id: 'lantern', title: 'Light the Lantern! (Full Sung Anthem)', sub: 'Original Studio Vocals · Sing Together!', img: '../season2/art/bg_great_lantern.webp', src: '../season2/audio/music/lf_song.mp3' },
+      { id: 'g3song',  title: 'Grade 3 Unit 1: Clara\'s Inventor Chant', sub: 'Ava & Andrew Hosts · Clap & Sing!', img: '../games/unit1-studio/art/u1_g3_story_plan.webp', src: '../games/unit1-studio/audio/u1_g3_song.mp3' },
+      { id: 'g4song',  title: 'Grade 4 Unit 1: Wake Up Your Brain Chant', sub: 'Ava & Andrew Hosts · Wonderland Beat!', img: '../games/unit1-studio/art/u1_g4_wonderland_door.webp', src: '../games/unit1-studio/audio/u1_g4_song.mp3' },
+      { id: 'karaoke', title: 'Light the Lantern (Karaoke Instrumental)', sub: 'Sing your own class verses!', img: '../season2/art/bg_tv_studio.webp', src: '../season2/audio/music/lf_song_instrumental.mp3' },
+      { id: 'meadow',  title: 'Golden Meadow Fair (Calm Reading Music)', sub: 'Play softly during silent reading or drawing!', img: '../assets/buzz/cover_wildlife.webp', src: '../season2/audio/music/lf_theme_loop.mp3' },
+      { id: 'picnic',  title: 'Carousel Workshop Beat (Upbeat Studio)', sub: 'Great background music for partner work!', img: '../assets/buzz/cover_studio.webp', src: '../season2/audio/music/lf_walkout_loop.mp3' }
+    ];
+
+    var state = { page: 0, flipped: {}, votes: [1, 1, 1], playingId: '', audioEl: null };
+    var pageSfx = new Audio('../game-maker/audio/page_slide.mp3');
+
+    function stopAudio() {
+      if (state.audioEl) { try { state.audioEl.pause(); state.audioEl.currentTime = 0; } catch (e) {} }
+      state.playingId = '';
+    }
+    function playTrack(id, src) {
+      if (state.playingId === id) { stopAudio(); render(); return; }
+      stopAudio();
+      state.audioEl = new Audio(src);
+      state.audioEl.volume = 0.9;
+      state.playingId = id;
+      state.audioEl.play().catch(function () {});
+      state.audioEl.onended = function () { state.playingId = ''; render(); };
+      render();
+    }
+    function playVoice(src) {
+      var a = new Audio(src);
+      a.volume = 0.92;
+      a.play().catch(function () {});
+    }
+    function go(n) {
+      var next = Math.max(0, Math.min(PAGES.length - 1, n));
+      if (next === state.page) return;
+      state.page = next;
+      try { pageSfx.currentTime = 0; pageSfx.volume = 0.55; pageSfx.play().catch(function () {}); } catch (e) {}
+      render();
+    }
+
+    function renderFlipCards(prefix, list) {
+      return '<div class="flip-grid">' + list.map(function (c, i) {
+        var key = prefix + i;
+        var fl = !!state.flipped[key];
+        return '<button type="button" class="flip-card' + (fl ? ' flipped' : '') + '" data-flip="' + key + '" data-mp3="' + c.mp3 + '">' +
+          (fl
+            ? '<div class="flip-fact"><b>★ ' + c.w + ' FACT!</b><p>' + c.fact + '</p><span style="font-size:.76rem;color:#0F5257;font-weight:900">Tap to flip back</span></div>'
+            : '<div class="flip-art"><img src="' + c.img + '" alt="' + c.w + '"></div><div class="flip-meta"><b>' + c.w + '</b><span>Tap to hear &amp; flip!</span></div>') +
+        '</button>';
+      }).join('') + '</div>';
+    }
+
+    function renderPageHtml() {
+      if (state.page === 0) {
+        return '<div class="mag-book"><div class="cover-wrap">' +
+          '<div class="cover-hero">' +
+            '<img src="../games/unit1-studio/art/u1_g3_story_plan.webp" alt="Lantern Kids Explorer Cover">' +
+            '<div class="cover-mast"><small>Issue #1 · December 2026 · Interactive Digital Edition</small><h2>LANTERN KIDS EXPLORER</h2></div>' +
+          '</div>' +
+          '<div class="cover-side">' +
+            '<div>' +
+              '<div class="pg-kicker">Inside This Interactive Issue</div>' +
+              '<h3 style="margin:3px 0 10px;font-family:Fraunces,Georgia,serif;font-size:1.5rem">Watch, Flip, Vote &amp; Sing Together!</h3>' +
+              '<div class="teaser-list">' +
+                '<button type="button" class="teaser" data-go="1"><img src="../games/unit1-studio/art/u1_g3_glitch.webp" alt=""><div><small>Page 2 · Grade 3</small><b>Clara\'s Crazy Robot Lab + Pixar Video!</b></div></button>' +
+                '<button type="button" class="teaser" data-go="2"><img src="../games/unit1-studio/art/u1_g4_wonderland_door.webp" alt=""><div><small>Page 3 · Grade 4</small><b>Inside Your Brain &amp; Alice\'s Secret Door!</b></div></button>' +
+                '<button type="button" class="teaser" data-go="3"><img src="../assets/buzz/cover_robots.webp" alt=""><div><small>Page 4 · Science &amp; Space</small><b>3 Watch-Here Kid Discovery Video Shorts!</b></div></button>' +
+                '<button type="button" class="teaser" data-go="4"><img src="../season2/art/bg_great_lantern.webp" alt=""><div><small>Page 5 · Listen Together</small><b>6 Classroom Songs Jukebox + Paper Newspapers!</b></div></button>' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="btn pink" data-go="1" style="min-height:54px;font-size:1.08rem">Open Issue #1 →</button>' +
+          '</div>' +
+        '</div></div>';
+      }
+      if (state.page === 1) {
+        return '<div class="mag-book"><div class="spread">' +
+          '<div class="pg">' +
+            '<span class="pg-kicker">Page 2 · Grade 3 Invention Feature</span>' +
+            '<h2 class="pg-title">Clara\'s Robot Workshop!</h2>' +
+            '<div class="pg-video"><video controls playsinline poster="../games/unit1-studio/art/u1_g3_story_plan.webp"><source src="../games/unit1-studio/video/u1_g3_intro.mp4" type="video/mp4"></video></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+              '<button type="button" class="btn ' + (state.playingId === 'g3song' ? 'green' : 'pink') + '" data-track="g3song">' + (state.playingId === 'g3song' ? 'Stop G3 Song' : 'Play Clara\'s Song!') + '</button>' +
+              '<a class="btn teal" href="../games/unit1-studio/index.html?grade=3">Play 3-Round Game</a>' +
+              '<a class="btn gold" href="../lesson-plans/Unit1-Grade3-Kids-Newspaper.html" target="_blank" rel="noopener">Print Newspaper HW</a>' +
+            '</div>' +
+          '</div>' +
+          '<div class="pg cream">' +
+            '<span class="pg-kicker">Interactive Flip-Cards · Tap to Hear &amp; Discover!</span>' +
+            '<h2 class="pg-title">4 Secret Robot Parts</h2>' +
+            renderFlipCards('g3', G3_CARDS) +
+          '</div>' +
+        '</div></div>';
+      }
+      if (state.page === 2) {
+        var tot = state.votes[0] + state.votes[1] + state.votes[2];
+        var opts = ['Visualize Movies', 'Super Memory', 'Unlock Wonderland'];
+        return '<div class="mag-book"><div class="spread">' +
+          '<div class="pg">' +
+            '<span class="pg-kicker">Page 3 · Grade 4 Brain &amp; Wonderland Feature</span>' +
+            '<h2 class="pg-title">Wake Up Your Super Brain!</h2>' +
+            '<div class="pg-video"><video controls playsinline poster="../games/unit1-studio/art/u1_g4_wonderland_door.webp"><source src="../games/unit1-studio/video/u1_g4_intro.mp4" type="video/mp4"></video></div>' +
+            '<div class="poll-box">' +
+              '<b style="font-size:.86rem;color:#5B21B6">LIVE CLASS VOTE: Which superpower would YOU unlock first?</b>' +
+              '<div class="poll-row">' + opts.map(function (lb, idx) {
+                var pct = Math.round((state.votes[idx] / Math.max(1, tot)) * 100);
+                return '<button type="button" class="poll-opt" data-vote="' + idx + '"><span class="poll-fill" style="width:' + pct + '%"></span><span style="position:relative">' + lb + ' · ' + pct + '%</span></button>';
+              }).join('') + '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+              '<button type="button" class="btn ' + (state.playingId === 'g4song' ? 'green' : 'pink') + '" data-track="g4song">' + (state.playingId === 'g4song' ? 'Stop G4 Song' : 'Play Brain Song!') + '</button>' +
+              '<a class="btn purple" href="../games/unit1-studio/index.html?grade=4">Play 3-Round Game</a>' +
+            '</div>' +
+          '</div>' +
+          '<div class="pg cream">' +
+            '<span class="pg-kicker">Interactive Flip-Cards · Tap to Hear &amp; Discover!</span>' +
+            '<h2 class="pg-title">4 Magical Reading Powers</h2>' +
+            renderFlipCards('g4', G4_CARDS) +
+          '</div>' +
+        '</div></div>';
+      }
+      if (state.page === 3) {
+        return '<div class="mag-book"><div class="pg" style="flex:1">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">' +
+            '<div><span class="pg-kicker">Page 4 · World Kid News Cinema (Watch Directly — Zero Links!)</span><h2 class="pg-title">Amazing Real-World Discoveries!</h2></div>' +
+            '<span style="font-weight:900;color:var(--teal-d);font-size:.9rem">Narrated by Ava &amp; Andrew · Offline Ready</span>' +
+          '</div>' +
+          '<div class="news-cards">' +
+            '<article class="nc"><div class="nc-vid"><video controls playsinline poster="../assets/buzz/cover_robots.webp"><source src="../assets/buzz/video/buzz_robots.mp4" type="video/mp4"></video></div><div class="nc-body"><div><span class="pg-kicker">Robot News</span><h3>Glowing Soft Octopus Robots!</h3><p>Squishy silicone robots light up in bright colors when they bend — zero heavy metal!</p></div><b style="font-size:.82rem;color:var(--teal-d)">Ask Class: What would your soft robot do?</b></div></article>' +
+            '<article class="nc"><div class="nc-vid"><video controls playsinline poster="../assets/buzz/cover_galaxy.webp"><source src="../assets/buzz/video/buzz_galaxy.mp4" type="video/mp4"></video></div><div class="nc-body"><div><span class="pg-kicker">Space News</span><h3>Giant 3D Milky Way Map!</h3><p>A space telescope mapped billions of shining stars and golden nebulae across our galaxy!</p></div><b style="font-size:.82rem;color:var(--teal-d)">Ask Class: Which planet would you visit?</b></div></article>' +
+            '<article class="nc"><div class="nc-vid"><video controls playsinline poster="../assets/buzz/cover_wildlife.webp"><source src="../assets/buzz/video/buzz_penguins.mp4" type="video/mp4"></video></div><div class="nc-body"><div><span class="pg-kicker">Nature News</span><h3>Undercover Penguin Robots!</h3><p>Solar-powered baby penguin robots roll across the snow so real penguins stay calm and safe!</p></div><b style="font-size:.82rem;color:var(--teal-d)">Ask Class: Which animal robot would you build?</b></div></article>' +
+          '</div>' +
+        '</div></div>';
+      }
+      return '<div class="mag-book"><div class="spread">' +
+        '<div class="pg">' +
+          '<span class="pg-kicker">Page 5 · Classroom Jukebox</span>' +
+          '<h2 class="pg-title">Listen &amp; Sing Together!</h2>' +
+          '<div class="juke-list">' + TRACKS.map(function (t) {
+            var on = state.playingId === t.id;
+            return '<div class="juke-row' + (on ? ' playing' : '') + '">' +
+              '<img src="' + t.img + '" alt="">' +
+              '<div><b>' + t.title + '</b><small>' + t.sub + '</small></div>' +
+              '<button type="button" class="btn ' + (on ? 'pink' : 'teal') + '" data-track="' + t.id + '">' + (on ? 'Stop' : 'Play') + '</button>' +
+            '</div>';
+          }).join('') + '</div>' +
+        '</div>' +
+        '<div class="pg cream" style="justify-content:space-between">' +
+          '<div>' +
+            '<span class="pg-kicker">Take-Home Newspaper Corner</span>' +
+            '<h2 class="pg-title">Print Your A4 Kids Newspaper!</h2>' +
+            '<p style="font-weight:800;color:var(--muted);margin:6px 0 12px">Includes Breaking News Scoop, Phonics Maze, Pixar Picture Match, 8×8 Word Search, Secret Code Cracker &amp; Drawing Blueprint!</p>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+              '<a class="flip-card" href="../lesson-plans/Unit1-Grade3-Kids-Newspaper.html" target="_blank" rel="noopener" style="text-decoration:none">' +
+                '<div class="flip-art" style="height:150px"><img src="../games/unit1-studio/art/u1_g3_glitch.webp" alt=""></div>' +
+                '<div class="flip-meta"><b>Grade 3 · Invention Gazette</b><span>Open &amp; Print A4 PDF →</span></div>' +
+              '</a>' +
+              '<a class="flip-card" href="../lesson-plans/Unit1-Grade4-Kids-Newspaper.html" target="_blank" rel="noopener" style="text-decoration:none">' +
+                '<div class="flip-art" style="height:150px"><img src="../games/unit1-studio/art/u1_g4_wonderland_door.webp" alt=""></div>' +
+                '<div class="flip-meta"><b>Grade 4 · Wonderland Times</b><span>Open &amp; Print A4 PDF →</span></div>' +
+              '</a>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+            '<a class="btn gold" href="../games/motion-arena/index.html?unit=g3-u1" style="flex:1">G3 Camera AR</a>' +
+            '<a class="btn purple" href="../games/motion-arena/index.html?unit=g4-u1" style="flex:1">G4 Camera AR</a>' +
+            '<a class="btn teal" href="../index.html#today" style="flex:1">Back to Today</a>' +
+          '</div>' +
+        '</div>' +
+      '</div></div>';
+    }
+
+    function render() {
+      document.getElementById('em-tabs').innerHTML = PAGES.map(function (p) {
+        return '<button type="button" class="em-tab' + (state.page === p.id ? ' on' : '') + '" data-go="' + p.id + '">' + p.label + '</button>';
+      }).join('');
+      document.getElementById('em-stage').innerHTML = renderPageHtml();
+      document.getElementById('em-pgnum').textContent = PAGES[state.page].label + ' · Page ' + (state.page + 1) + ' of ' + PAGES.length;
+      document.getElementById('em-prev').disabled = state.page <= 0;
+      document.getElementById('em-next').disabled = state.page >= PAGES.length - 1;
+
+      [].forEach.call(document.querySelectorAll('[data-go]'), function (b) {
+        b.onclick = function () { go(Number(b.getAttribute('data-go'))); };
+      });
+      [].forEach.call(document.querySelectorAll('[data-flip]'), function (b) {
+        b.onclick = function () {
+          var k = b.getAttribute('data-flip');
+          state.flipped[k] = !state.flipped[k];
+          playVoice(b.getAttribute('data-mp3'));
+          render();
+        };
+      });
+      [].forEach.call(document.querySelectorAll('[data-vote]'), function (b) {
+        b.onclick = function () {
+          var idx = Number(b.getAttribute('data-vote'));
+          state.votes[idx]++;
+          render();
+        };
+      });
+      [].forEach.call(document.querySelectorAll('[data-track]'), function (b) {
+        b.onclick = function () {
+          var id = b.getAttribute('data-track');
+          var t = TRACKS.filter(function (x) { return x.id === id; })[0];
+          if (t) playTrack(t.id, t.src);
+        };
+      });
+    }
+
+    document.getElementById('em-prev').onclick = function () { go(state.page - 1); };
+    document.getElementById('em-next').onclick = function () { go(state.page + 1); };
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') go(state.page + 1);
+      if (e.key === 'ArrowLeft') go(state.page - 1);
+    });
+    render();
+  })();
+  </script>
+</body>
+</html>
