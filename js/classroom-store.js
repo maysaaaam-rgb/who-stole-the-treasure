@@ -3073,7 +3073,7 @@
       var sid = activeStudentId(), P = PA();
       if (!sid || !P || !P.getStyle || !P.setStyle) return;
       var curSt = (P.getStyle(sid) || {}).stance || 'wave';
-      var order = ['wave', 'cheer', 'stand'];
+      var order = ['stand', 'wave', 'cheer', 'peace', 'hero'];
       var nxt = order[(order.indexOf(curSt) + 1) % order.length];
       av3DMode = false;
       studioModeHold = true;

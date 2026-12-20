@@ -31,7 +31,9 @@
   var STANCES = [
     { id: 'stand', label: '🧍 Stand' },
     { id: 'wave',  label: '👋 Wave' },
-    { id: 'cheer', label: '🎉 Cheer' }
+    { id: 'cheer', label: '🎉 Cheer' },
+    { id: 'peace', label: '✌️ Peace' },
+    { id: 'hero',  label: '🦸 Hero' }
   ];
   var TEES = ['#ffffff', '#ef4444', '#f59e0b', '#facc15', '#22c55e', '#14b8a6', '#3b82f6', '#8b5cf6', '#ec4899', '#1f2937'];
   var HEAD_SIZE_FIX = { 'student-3a-207': 0.88, 'student-4a-314': 0.88 };

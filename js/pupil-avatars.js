@@ -20,7 +20,7 @@
   function withVer(u) { return !u ? '' : (u.indexOf('?') >= 0 || /^data:/i.test(u) ? u : (u + ASSET_V)); }
   var IS_LOCAL_DEV = (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || ''));
   var FALLBACK_TONES = [{ id: 'auto', name: 'Match face', bg: '#f4c7a6' }, { id: 'light', name: 'Light', bg: '#f6d2b8' }, { id: 'medium', name: 'Medium', bg: '#e3b289' }, { id: 'tan', name: 'Tan', bg: '#c6895a' }, { id: 'dark', name: 'Dark', bg: '#8a5534' }];
-  var FALLBACK_STANCES = [{ id: 'stand', name: 'Stand', icon: '🧍' }, { id: 'wave', name: 'Wave', icon: '👋' }, { id: 'cheer', name: 'Cheer', icon: '🙌' }];
+  var FALLBACK_STANCES = [{ id: 'stand', name: 'Stand', icon: '🧍' }, { id: 'wave', name: 'Wave', icon: '👋' }, { id: 'cheer', name: 'Cheer', icon: '🙌' }, { id: 'peace', name: 'Peace', icon: '✌️' }, { id: 'hero', name: 'Hero', icon: '🦸' }];
   var FALLBACK_TEES = ['#38bdf8', '#f59e0b', '#10b981', '#ec4899', '#8b5cf6', '#ef4444'];
   var CAT, TONES, TONE_PRESET_RGB, STANCES, TEES, HEAD_SIZE_FIX, CATALOG, AVATAR_SETS, NEW_ITEM_IDS, SET_BY_ITEM, EXPLICIT_RARITY,
       WIG_LIKE, FITTED_HATS, EYE_ALIGNED_WEAR, CROWN_PERCHED_HATS, FOREHEAD_BANDS, VNECK_TOPS, CHEST_SHADOW_ITEMS, FULL_BODY_SUITS,
@@ -578,7 +578,7 @@
   }
 
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p13';
+  var PIC_CACHE_VER = 'p15';
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -1437,25 +1437,32 @@
 
   function resolveDrawnPose(choice, studentId, poseKind, L) {
     var raw = (choice && choice.stance) || '';
+    var tops = (L && L.tops) || [];
+    var back = (L && L.back) || [];
+    var hasHeld = tops.some(function (id) { return !!HAND_HELD_PROPS[id]; });
+    var hasStandBack = back.some(function (id) { return !!STAND_CUTOUT_BACK_ITEMS[id]; });
+    var hasTopCostume = tops.length > 0;
     var pose = 'stand';
     if (raw === 'wave' || raw === 'cheer') {
       pose = raw;
+    } else if (raw === 'peace' || raw === 'hero') {
+      pose = (hasTopCostume || hasHeld || hasStandBack) ? 'stand' : raw;
     } else if (raw === 'stand' || raw === 'natural' || raw === 'hip') {
       pose = 'stand';
     } else if (studentId) {
-      var tops = (L && L.tops) || [];
-      var back = (L && L.back) || [];
-      var hasHeld = tops.some(function (id) { return !!HAND_HELD_PROPS[id]; });
-      var hasStandBack = back.some(function (id) { return !!STAND_CUTOUT_BACK_ITEMS[id]; });
       if (!hasHeld && !hasStandBack) {
-        var bucket = hashId(studentId) % 20;
-        pose = bucket < 9 ? 'stand' : (bucket < 15 ? 'wave' : 'cheer');
+        var bucket = hashId(studentId) % 25;
+        if (hasTopCostume) {
+          pose = bucket < 10 ? 'stand' : (bucket < 18 ? 'wave' : 'cheer');
+        } else {
+          pose = bucket < 5 ? 'stand' : (bucket < 11 ? 'wave' : (bucket < 16 ? 'cheer' : (bucket < 21 ? 'peace' : 'hero')));
+        }
       }
     }
     if (poseKind === 'laugh' || poseKind === 'dedicated-laugh') {
       pose = 'cheer';
     } else if (poseKind === 'wink' || poseKind === 'dedicated-wink') {
-      pose = 'wave';
+      pose = hasTopCostume ? 'wave' : 'peace';
     }
     return pose;
   }
@@ -2215,18 +2222,19 @@
       var tone = TONES.some(function (t) { return t.id === choice.skin; }) ? choice.skin : 'auto';
       var L = wearLayers(mergedEq);
       var pose = resolveDrawnPose(choice, studentId, poseKind, L);
+      var isCustomBody = (pose === 'wave' || pose === 'cheer' || pose === 'peace' || pose === 'hero');
       var poseSuf = (pose === 'wave' || pose === 'cheer') ? ('__' + pose) : '';
       var petUrl = mergedEq.pet ? petImageUrl(mergedEq.pet, pose) : '';
       var needStandLeftArm = (pose === 'wave') && L.tops.some(function (tid) { return !!WAVE_LEFT_STAND_BARE[tid]; });
 
       var need = [
-        poseSuf
+        isCustomBody
           ? loadWithFallback(BASE + 'body_' + pose + '.webp' + ASSET_V, BASE + 'body_light.webp' + ASSET_V)
           : loadImg(BASE + 'body_light.webp' + ASSET_V),
-        poseSuf
+        isCustomBody
           ? loadWithFallback(BASE + 'skin_' + pose + '.webp' + ASSET_V, BASE + 'skin_mask.webp' + ASSET_V)
           : loadImg(BASE + 'skin_mask.webp' + ASSET_V),
-        poseSuf
+        isCustomBody
           ? loadWithFallback(BASE + 'tee_' + pose + '.webp' + ASSET_V, BASE + 'tee_light.webp' + ASSET_V)
           : loadImg(BASE + 'tee_light.webp' + ASSET_V)
       ]
@@ -2329,14 +2337,14 @@
           }
           bg.moveTo(136, 378);
           bg.quadraticCurveTo(256, 391, 376, 378);
-          bg.lineTo(376, cutTo);
-          bg.lineTo(136, cutTo);
+          bg.lineTo(408, cutTo);
+          bg.lineTo(104, cutTo);
           bg.closePath();
           bg.fill();
           bg.restore();
         }
         if (shoesIms.some(Boolean)) {
-          bg.clearRect(115, 672, 282, 96);
+          bg.clearRect(96, 668, 320, 100);
         }
 
         // Punch out hidden base T-shirt sleeves beneath outfits while keeping natural bare forearms & 5-finger hands connected
@@ -3449,7 +3457,7 @@
     var c = lookOf(id);
     var eff = effectiveWear(c, id ? equippedOf(id) : {}, id, heads[id]);
     var rawSt = c.stance || '';
-    var curSt = (rawSt === 'wave' || rawSt === 'cheer') ? rawSt : ((rawSt === 'stand' || rawSt === 'natural' || rawSt === 'hip') ? 'stand' : (id ? resolveDrawnPose(c, id, 'smile', wearLayers(eff)) : 'stand'));
+    var curSt = (rawSt === 'wave' || rawSt === 'cheer' || rawSt === 'peace' || rawSt === 'hero') ? rawSt : ((rawSt === 'stand' || rawSt === 'natural' || rawSt === 'hip') ? 'stand' : (id ? resolveDrawnPose(c, id, 'smile', wearLayers(eff)) : 'stand'));
     return {
       skin: c.manualSkin ? (c.skin || 'auto') : 'auto',
       manualSkin: !!c.manualSkin,
@@ -3764,7 +3772,7 @@
   function stanceBarHtml(c) {
     var raw = (c && c.stance) || '';
     var eff = effectiveWear(c, ui.pick ? equippedOf(ui.pick) : {}, ui.pick, ui.pick ? heads[ui.pick] : null);
-    var cur = (raw === 'wave' || raw === 'cheer') ? raw : ((raw === 'stand' || raw === 'natural' || raw === 'hip') ? 'stand' : (ui.pick ? resolveDrawnPose(c, ui.pick, 'smile', wearLayers(eff)) : 'stand'));
+    var cur = (raw === 'wave' || raw === 'cheer' || raw === 'peace' || raw === 'hero') ? raw : ((raw === 'stand' || raw === 'natural' || raw === 'hip') ? 'stand' : (ui.pick ? resolveDrawnPose(c, ui.pick, 'smile', wearLayers(eff)) : 'stand'));
     var g = ui.pick ? genderOf(ui.pick, c, heads[ui.pick]) : ((c && c.gender) || 'boy');
     return '<div class="pa-poses" style="margin-top:6px">' + STANCES.map(function (st) {
       return '<button type="button" class="' + (cur === st.id ? 'on' : '') + '" onclick="PupilAvatars._stance(\'' + st.id + '\')">' + st.label + '</button>';
