@@ -212,6 +212,20 @@
       var c = cards[i], id = c.getAttribute('data-id');
       if (!id) continue;
       var r = rankOf(id), key = r.level + ':' + r.pct;
+      var npRank = c.querySelector(':scope > .cb-np-rank');
+      if (npRank) {
+        var stray = c.querySelector(':scope > .pr-cb');
+        if (stray) stray.remove();
+        var npKey = r.level + ':' + r.name;
+        if (npRank.getAttribute('data-k') !== npKey) {
+          npRank.setAttribute('data-k', npKey);
+          var ic = '🏆';
+          try { var fr = root.EAASeason && root.EAASeason.frameOf ? root.EAASeason.frameOf(id) : null; if (fr && fr.icon) ic = fr.icon; } catch (eFr) {}
+          npRank.textContent = ic + ' LVL ' + r.level + ' · ' + String(r.name || 'EXPLORER').toUpperCase();
+          npRank.title = 'Level ' + r.level + ' · ' + r.name + (r.next ? ' (' + r.toNext.toLocaleString('en-US') + ' XP to ' + r.next.name + ')' : ' (Top rank!)');
+        }
+        continue;
+      }
       var box = c.querySelector(':scope > .pr-cb');
       if (box && box.getAttribute('data-k') === key) continue;
       if (!box) {
@@ -374,7 +388,7 @@
     var mo = new MutationObserver(function (muts) {
       for (var i = 0; i < muts.length; i++) {
         var t = muts[i].target;
-        if (t && t.closest && t.closest('.pr-cb')) continue;   // our own changes
+        if (t && t.closest && (t.closest('.pr-cb') || t.closest('.cb-np-rank'))) continue;   // our own changes
         if (document.querySelector('.cb-st[data-id]')) { scheduleBoard(); return; }
       }
     });

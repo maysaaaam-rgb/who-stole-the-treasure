@@ -4745,3 +4745,2422 @@ html:not(#_b) body .cs-studio.cs-bazaar .bz-prize-card img {
     animation: none !important;
   }
 }
+
+
+/* ==========================================================================
+   === NEO-POP ADVENTURE DESIGN SYSTEM (2026) ===
+   Warm Cream (#FFF8EE) · Pure White Cards (#FFFFFF) · Electric Lime (#C8FF00)
+   Vibrant Tangerine (#FF5A1F) · Jet-Black Capsules & Pills (#141414)
+   Display: 'Anton', 'Barlow Condensed', Impact, sans-serif
+   UI: 'Plus Jakarta Sans', 'Nunito', sans-serif
+   Zero `transition: all` — every transition is explicit & GPU-friendly.
+   ========================================================================== */
+
+:root {
+  --np-cream: #FFF8EE;
+  --np-cream-soft: #F5F2EB;
+  --np-card: #FFFFFF;
+  --np-card-stage: #F8F7F4;
+  --np-lime: #C8FF00;
+  --np-lime-deep: #98D600;
+  --np-orange: #FF5A1F;
+  --np-orange-deep: #CC3C08;
+  --np-ink: #141414;
+  --np-ink-2: #2D2A26;
+  --np-muted: #6B655D;
+  --np-border: rgba(20, 20, 20, 0.08);
+  --np-border-strong: rgba(20, 20, 20, 0.14);
+  --np-shadow-sm: 0 4px 12px rgba(20, 20, 20, 0.05);
+  --np-shadow-card: 0 8px 22px rgba(20, 20, 20, 0.06);
+  --np-shadow-lift: 0 14px 32px rgba(20, 20, 20, 0.12);
+  --np-shadow-dock: 0 14px 34px rgba(20, 20, 20, 0.28);
+  --np-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --np-font-display: 'Anton', 'Barlow Condensed', Impact, sans-serif;
+  --np-font-ui: 'Plus Jakarta Sans', 'Nunito', system-ui, -apple-system, sans-serif;
+}
+
+/* Warm Cream Full-Width Sheet Surface (keeps 3D Island & modals untouched) */
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-sheet-full .app-layout {
+  background: var(--np-cream) !important;
+  color: var(--np-ink) !important;
+  font-family: var(--np-font-ui) !important;
+  scrollbar-color: rgba(20, 20, 20, 0.24) transparent !important;
+}
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet:not(.eaa-sheet-full) .app-layout {
+  background: rgba(255, 248, 238, 0.96) !important;
+  border-color: rgba(20, 20, 20, 0.14) !important;
+  color: var(--np-ink) !important;
+  font-family: var(--np-font-ui) !important;
+}
+
+/* --------------------------------------------------------------------------
+   0. FLOATING JET-BLACK CAPSULE DOCK (#eaa-dock) & CRISP TOP BAR (#eaa-top)
+   -------------------------------------------------------------------------- */
+html:not(#_b):not(#_c):not(#_d) body #eaa-dock,
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) #eaa-dock {
+  background: var(--np-ink) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--np-shadow-dock), 0 2px 6px rgba(0, 0, 0, 0.22) !important;
+  padding: 6px 10px !important;
+  gap: 6px !important;
+  height: auto !important;
+  bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important;
+  align-items: center !important;
+  font-family: var(--np-font-ui) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #eaa-dock .eaa-dk,
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) #eaa-dock .eaa-dk {
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.88) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  min-width: 82px !important;
+  height: 54px !important;
+  padding: 4px 14px !important;
+  gap: 2px !important;
+  font-family: var(--np-font-ui) !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  transition: transform 0.16s var(--np-spring), background-color 0.16s ease, color 0.16s ease !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #eaa-dock .eaa-dk span,
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) #eaa-dock .eaa-dk span {
+  color: inherit !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.01em !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #eaa-dock .eaa-dk i,
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) #eaa-dock .eaa-dk i {
+  height: 30px !important;
+  font-size: 22px !important;
+  color: #FFFFFF !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #eaa-dock .eaa-dk i img,
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) #eaa-dock .eaa-dk i img {
+  width: 30px !important;
+  height: 30px !important;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)) !important;
+  transition: transform 0.16s var(--np-spring) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #eaa-dock .eaa-dk:hover,
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) #eaa-dock .eaa-dk:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #FFFFFF !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #eaa-dock .eaa-dk.xp,
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) #eaa-dock .eaa-dk.xp {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #eaa-dock .eaa-dk.on,
+html:not(#_b):not(#_c):not(#_d) body #eaa-dock .eaa-dk.xp.on,
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) #eaa-dock .eaa-dk.on,
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) #eaa-dock .eaa-dk.xp.on {
+  background: var(--np-orange) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 6px 18px rgba(255, 90, 31, 0.44), inset 0 -3px 0 var(--np-orange-deep) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #eaa-dock .eaa-dk.on span,
+html:not(#_b):not(#_c):not(#_d) body #eaa-dock .eaa-dk.xp.on span {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #eaa-dock .eaa-dk:active {
+  transform: translateY(2px) scale(0.97) !important;
+}
+
+@media (min-width: 1600px) {
+  html:not(#_b):not(#_c):not(#_d) body #eaa-dock .eaa-dk,
+  html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) #eaa-dock .eaa-dk {
+    min-width: 96px !important;
+    height: 60px !important;
+    padding: 4px 18px !important;
+    font-size: 13.5px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #eaa-dock .eaa-dk i img,
+  html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) #eaa-dock .eaa-dk i img {
+    width: 34px !important;
+    height: 34px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  html:not(#_b):not(#_c):not(#_d) body #eaa-dock,
+  html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) #eaa-dock {
+    left: 8px !important;
+    right: 8px !important;
+    transform: none !important;
+    border-radius: 999px !important;
+    padding: 5px 6px !important;
+    gap: 2px !important;
+    max-width: none !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #eaa-dock .eaa-dk,
+  html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) #eaa-dock .eaa-dk {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    height: 52px !important;
+    padding: 4px 3px !important;
+    font-size: 10px !important;
+    border-radius: 999px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #eaa-dock .eaa-dk i,
+  html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) #eaa-dock .eaa-dk i {
+    height: 26px !important;
+    font-size: 19px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #eaa-dock .eaa-dk i img,
+  html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) #eaa-dock .eaa-dk i img {
+    width: 26px !important;
+    height: 26px !important;
+  }
+}
+
+/* Crisp Neo-Pop Top Bar (#eaa-top) */
+html:not(#_b):not(#_c):not(#_d) body #eaa-top {
+  background: var(--np-cream) !important;
+  border-bottom: 1.5px solid var(--np-border) !important;
+  box-shadow: 0 2px 10px rgba(20, 20, 20, 0.04) !important;
+  font-family: var(--np-font-ui) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #eaa-top .eaa-ttl {
+  background: var(--np-card) !important;
+  color: var(--np-ink) !important;
+  border: 1.5px solid var(--np-border-strong) !important;
+  border-bottom: 3px solid rgba(20, 20, 20, 0.16) !important;
+  border-radius: 999px !important;
+  font-family: var(--np-font-display) !important;
+  font-weight: 400 !important;
+  font-size: 1.15rem !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+  box-shadow: var(--np-shadow-sm) !important;
+  padding: 6px 16px !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #eaa-top .eaa-btn {
+  background: var(--np-card) !important;
+  color: var(--np-ink) !important;
+  border: 1.5px solid var(--np-border-strong) !important;
+  border-bottom: 4px solid rgba(20, 20, 20, 0.18) !important;
+  border-radius: 999px !important;
+  font-family: var(--np-font-ui) !important;
+  font-weight: 800 !important;
+  box-shadow: var(--np-shadow-sm) !important;
+  transition: transform 0.14s var(--np-spring), background-color 0.14s ease, border-color 0.14s ease !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #eaa-top .eaa-btn:hover {
+  background: #FFFFFF !important;
+  border-color: var(--np-ink) !important;
+  transform: translateY(-1px);
+}
+
+html:not(#_b):not(#_c):not(#_d) body #eaa-top .eaa-btn:active {
+  transform: translateY(3px) !important;
+  border-bottom-width: 1px !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #eaa-top .eaa-btn.gold {
+  background: var(--np-ink) !important;
+  color: #FFFFFF !important;
+  border-color: var(--np-ink) !important;
+  border-bottom-color: #000000 !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #eaa-top select {
+  background: var(--np-card) !important;
+  color: var(--np-ink) !important;
+  border: 1.5px solid var(--np-border-strong) !important;
+  border-bottom: 4px solid rgba(20, 20, 20, 0.18) !important;
+  border-radius: 999px !important;
+  font-family: var(--np-font-ui) !important;
+  font-weight: 800 !important;
+  box-shadow: var(--np-shadow-sm) !important;
+}
+
+/* --------------------------------------------------------------------------
+   1. MILESTONE 1 — GIVE XP CLASS BOARD
+      (.cb, .cb-np-top, .cb-np-hero, .cb-np-card, .cb-mg, .cb.is-camps)
+   -------------------------------------------------------------------------- */
+html:not(#_b):not(#_c):not(#_d) body .cb {
+  background: var(--np-cream) !important;
+  color: var(--np-ink) !important;
+  font-family: var(--np-font-ui) !important;
+  border-radius: 0 !important;
+}
+
+/* Preserve Scenic background image when Scene mode is active */
+html:not(#_b):not(#_c):not(#_d) body .cb:has(.cb-mg.scene) {
+  background: var(--np-cream) !important;
+}
+
+/* Clean Top Strip (.cb-np-top) */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 6px 4px 12px;
+  margin-bottom: 12px;
+  border-bottom: 1.5px solid var(--np-border);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-brand,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-top-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--np-font-display);
+  font-size: clamp(1.05rem, 1.45vw, 1.38rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--np-ink);
+  white-space: nowrap;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-brand-dot,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--np-lime);
+  color: var(--np-ink);
+  font-family: var(--np-font-ui);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-pills,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-views,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-classes,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-top button,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-tabs .cb-cls-pills button,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-hd .cb-sw button {
+  min-height: 38px !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  background: var(--np-card) !important;
+  color: var(--np-ink) !important;
+  border: 1.5px solid var(--np-border-strong) !important;
+  border-bottom: 3.5px solid rgba(20, 20, 20, 0.16) !important;
+  font-family: var(--np-font-ui) !important;
+  font-size: 0.82rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.01em !important;
+  cursor: pointer;
+  box-shadow: var(--np-shadow-sm) !important;
+  transition: transform 0.14s var(--np-spring), background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-top button:hover,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-tabs .cb-cls-pills button:hover {
+  border-color: var(--np-ink) !important;
+  transform: translateY(-1px);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-top button:active,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-tabs .cb-cls-pills button:active {
+  transform: translateY(3px) !important;
+  border-bottom-width: 1px !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-top button.on,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-top button[aria-pressed="true"],
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-tabs .cb-cls-pills button.on,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-hd .cb-sw button.on {
+  background: var(--np-ink) !important;
+  color: #FFFFFF !important;
+  border-color: var(--np-ink) !important;
+  border-bottom-color: #000000 !important;
+  box-shadow: 0 5px 14px rgba(20, 20, 20, 0.18) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stat,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-tm div {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 5px 13px !important;
+  border-radius: 999px !important;
+  background: var(--np-card) !important;
+  color: var(--np-ink) !important;
+  border: 1.5px solid var(--np-border-strong) !important;
+  box-shadow: var(--np-shadow-sm) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stat b,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-tm b {
+  font-family: var(--np-font-ui) !important;
+  font-size: 0.96rem !important;
+  font-weight: 900 !important;
+  color: var(--np-ink) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stat small,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-tm small {
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  color: var(--np-muted) !important;
+  text-transform: uppercase;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-clock.run,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stat.run {
+  background: var(--np-lime) !important;
+  border-color: var(--np-lime-deep) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-clock.end,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stat.end {
+  background: var(--np-orange) !important;
+  border-color: var(--np-orange-deep) !important;
+  color: #FFFFFF !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-clock.end b,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-clock.end small,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stat.end b,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stat.end small {
+  color: #FFFFFF !important;
+}
+
+/* Clean Neo-Pop Class Goal & Legacy Header Fallbacks */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-hd,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-today,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-goal,
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-why {
+  background: var(--np-card) !important;
+  border: 1.5px solid var(--np-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--np-shadow-sm) !important;
+  color: var(--np-ink) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-goal .bar {
+  background: var(--np-cream-soft) !important;
+  border: 1.5px solid var(--np-border) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-goal .bar i {
+  background: linear-gradient(90deg, var(--np-lime) 0%, var(--np-orange) 100%) !important;
+}
+
+/* Dynamic Neo-Pop Hero Banner (.cb-np-hero) */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 26px;
+  margin: 4px 0 18px;
+  border-radius: 26px;
+  background: linear-gradient(135deg, #D8FF45 0%, var(--np-lime) 56%, #B4EE00 100%) !important;
+  border: 2px solid rgba(20, 20, 20, 0.1) !important;
+  box-shadow: 0 12px 28px rgba(152, 214, 0, 0.26) !important;
+  color: var(--np-ink) !important;
+  overflow: visible !important;
+  transition: background-color 0.24s ease, box-shadow 0.24s ease, transform 0.2s var(--np-spring) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero-copy,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero-left {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 2;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero h1,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero h2,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero-title {
+  margin: 0 !important;
+  font-family: var(--np-font-display) !important;
+  font-size: clamp(1.75rem, 3vw, 2.85rem) !important;
+  font-weight: 400 !important;
+  line-height: 0.98 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: uppercase !important;
+  color: var(--np-ink) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero-title span,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero-title em,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero h1 span,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero h2 span,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero .cb-np-accent {
+  color: var(--np-orange) !important;
+  font-style: normal !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero-sub {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--np-ink-2);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero-bar,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero-controls,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero button {
+  min-height: 38px !important;
+  padding: 6px 13px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: var(--np-ink) !important;
+  border: 1.5px solid rgba(20, 20, 20, 0.14) !important;
+  border-bottom: 4px solid rgba(20, 20, 20, 0.22) !important;
+  font-family: var(--np-font-ui) !important;
+  font-size: 0.82rem !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(20, 20, 20, 0.08) !important;
+  transition: transform 0.14s var(--np-spring), background-color 0.14s ease, color 0.14s ease !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero button:hover {
+  background: #FFFFFF !important;
+  transform: translateY(-1px);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero button:active {
+  transform: translateY(3px) !important;
+  border-bottom-width: 1px !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero button.on,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero button[aria-pressed="true"] {
+  background: var(--np-ink) !important;
+  color: #FFFFFF !important;
+  border-color: var(--np-ink) !important;
+  border-bottom-color: #000000 !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero button.is-cta,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero button.amt.on,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero button.cb-np-cta {
+  background: var(--np-orange) !important;
+  color: #FFFFFF !important;
+  border-color: var(--np-orange) !important;
+  border-bottom-color: var(--np-orange-deep) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero-art {
+  flex: 0 0 auto;
+  height: clamp(104px, 11.5vw, 158px);
+  width: auto;
+  max-width: 190px;
+  object-fit: contain;
+  margin: -28px 0 -20px auto;
+  filter: drop-shadow(0 12px 18px rgba(20, 20, 20, 0.22));
+  pointer-events: none;
+  z-index: 3;
+  transition: transform 0.24s var(--np-spring) !important;
+}
+
+/* Awarded Live State (.cb-np-hero.is-awarded) */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero.is-awarded {
+  background: linear-gradient(135deg, #FF7038 0%, var(--np-orange) 58%, #E6450B 100%) !important;
+  border-color: var(--np-orange-deep) !important;
+  box-shadow: 0 14px 34px rgba(255, 90, 31, 0.36) !important;
+  color: #FFFFFF !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero.is-awarded h1,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero.is-awarded h2,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero.is-awarded .cb-np-hero-title {
+  color: #FFFFFF !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero.is-awarded .cb-np-hero-title span,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero.is-awarded .cb-np-hero-title em,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero.is-awarded h1 span,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero.is-awarded h2 span,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero.is-awarded .cb-np-accent {
+  color: var(--np-lime) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero.is-awarded .cb-np-hero-sub {
+  color: rgba(255, 255, 255, 0.94) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero.is-awarded .cb-np-hero-art {
+  transform: translateY(-4px) scale(1.06);
+}
+
+/* Smartboard Responsive Density Grid (.cb-mg:not(.scene)) */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  padding: 2px 0 18px !important;
+}
+@media (min-width: 640px) {
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 13px !important;
+  }
+}
+@media (min-width: 960px) {
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+}
+@media (min-width: 1240px) {
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+}
+@media (min-width: 1440px) {
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 15px !important;
+  }
+}
+@media (min-width: 1820px) {
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    gap: 15px !important;
+  }
+}
+
+/* Pure White Neo-Pop Pupil Cards (.cb-np-card / .cb-mg:not(.scene) .cb-st) */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) .cb-st,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 7px !important;
+  padding: 10px 10px 11px !important;
+  border-radius: 22px !important;
+  background: var(--np-card) !important;
+  border: 1.5px solid var(--np-border) !important;
+  box-shadow: var(--np-shadow-card) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: var(--np-ink) !important;
+  text-align: center !important;
+  transition: transform 0.18s var(--np-spring), box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) .cb-st:hover,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card:hover {
+  transform: translateY(-4px) !important;
+  background: var(--np-card) !important;
+  border-color: rgba(20, 20, 20, 0.18) !important;
+  box-shadow: var(--np-shadow-lift) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) .cb-st.pick,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card.pick {
+  background: var(--np-lime) !important;
+  border-color: var(--np-ink) !important;
+  box-shadow: 0 0 0 3px var(--np-ink), 0 14px 28px rgba(20, 20, 20, 0.2) !important;
+}
+
+/* Portrait Stage with Close-Up 2x Face Crop (.cb-np-stage) */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 34%, #FFFFFF 0%, var(--np-cream) 80%);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stage img.cb-mon.pa-av {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  object-fit: cover !important;
+  object-position: 50% 6% !important;
+  transform: scale(1.18);
+  transform-origin: 50% 10%;
+  filter: drop-shadow(0 6px 10px rgba(20, 20, 20, 0.14)) !important;
+  transition: transform 0.2s var(--np-spring) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card:hover .cb-np-stage img.cb-mon.pa-av {
+  transform: scale(1.23);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stage img.cb-mon:not(.pa-av) {
+  width: 92% !important;
+  height: 92% !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  filter: drop-shadow(0 6px 10px rgba(20, 20, 20, 0.14)) !important;
+}
+
+/* Tiny Pet Badge tucked neatly in bottom-right of portrait stage */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stage .cb-np-pet,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stage .cb-pet-badge,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card .cb-pet-badge {
+  position: absolute !important;
+  right: 6px !important;
+  bottom: 6px !important;
+  top: auto !important;
+  left: auto !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  background: #FFFFFF !important;
+  border: 2px solid var(--np-cream) !important;
+  box-shadow: 0 3px 8px rgba(20, 20, 20, 0.18) !important;
+  object-fit: contain !important;
+  padding: 2px !important;
+  z-index: 4 !important;
+}
+
+/* Top-Left Clean XP Pill (.cb-pt) + Electric Lime Pop (.just-awarded) */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) .cb-st .cb-pt,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card .cb-pt {
+  position: absolute !important;
+  top: 8px !important;
+  left: 8px !important;
+  right: auto !important;
+  z-index: 6 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  background: var(--np-cream) !important;
+  color: var(--np-ink) !important;
+  border: 1.5px solid rgba(20, 20, 20, 0.1) !important;
+  font-family: var(--np-font-ui) !important;
+  font-size: 0.78rem !important;
+  font-weight: 900 !important;
+  line-height: 1.2 !important;
+  font-variant-numeric: tabular-nums !important;
+  box-shadow: 0 2px 6px rgba(20, 20, 20, 0.08) !important;
+  transition: transform 0.2s var(--np-spring), background-color 0.2s ease, border-color 0.2s ease !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) .cb-st .cb-pt.just-awarded,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card .cb-pt.just-awarded {
+  background: var(--np-lime) !important;
+  color: var(--np-ink) !important;
+  border-color: var(--np-lime-deep) !important;
+  transform: scale(1.16) !important;
+  box-shadow: 0 5px 14px rgba(152, 214, 0, 0.5) !important;
+}
+
+/* Top-Right Subtle Attendance & Menu Micro-Pills (.cb-att, .cb-mn) */
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st .cb-att,
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-st.cb-np-card .cb-att {
+  position: absolute !important;
+  top: 8px !important;
+  right: 42px !important;
+  left: auto !important;
+  z-index: 6 !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background: rgba(245, 242, 235, 0.96) !important;
+  color: var(--np-ink) !important;
+  border: 1.5px solid rgba(20, 20, 20, 0.12) !important;
+  border-bottom-width: 2px !important;
+  font-size: 0.78rem !important;
+  font-weight: 900 !important;
+  opacity: 0.32 !important;
+  box-shadow: 0 2px 5px rgba(20, 20, 20, 0.08) !important;
+  transition: opacity 0.16s ease, transform 0.14s var(--np-spring), background-color 0.14s ease !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st .cb-mn,
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-st.cb-np-card .cb-mn {
+  position: absolute !important;
+  top: 8px !important;
+  right: 8px !important;
+  left: auto !important;
+  z-index: 6 !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background: rgba(245, 242, 235, 0.96) !important;
+  color: var(--np-ink) !important;
+  border: 1.5px solid rgba(20, 20, 20, 0.12) !important;
+  font-size: 0.85rem !important;
+  font-weight: 900 !important;
+  opacity: 0.32 !important;
+  box-shadow: 0 2px 5px rgba(20, 20, 20, 0.08) !important;
+  transition: opacity 0.16s ease, transform 0.14s var(--np-spring), background-color 0.14s ease !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st:hover .cb-att,
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st:hover .cb-mn,
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st:focus-within .cb-att,
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st:focus-within .cb-mn,
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-st.cb-np-card:hover .cb-att,
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-st.cb-np-card:hover .cb-mn,
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-st.cb-np-card:focus-within .cb-att,
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-st.cb-np-card:focus-within .cb-mn,
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-st.off .cb-att,
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-st.off .cb-mn {
+  opacity: 1 !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-st.off .cb-att {
+  background: #FFE4E6 !important;
+  color: #BE123C !important;
+  border-color: #FDA4AF !important;
+}
+
+@media (hover: none), (pointer: coarse) {
+  html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st .cb-att,
+  html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st .cb-mn,
+  html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-st.cb-np-card .cb-att,
+  html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-st.cb-np-card .cb-mn {
+    opacity: 0.92 !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st .cb-att,
+  html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-st.cb-np-card .cb-att {
+    right: 46px !important;
+  }
+}
+
+/* Bold Condensed ALL-CAPS Pupil Name (.cb-st b.n) */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) .cb-st b.n,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card b.n {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 2px 2px 0 !important;
+  margin: 0 !important;
+  font-family: var(--np-font-display) !important;
+  font-size: clamp(1.08rem, 1.32vw, 1.36rem) !important;
+  font-weight: 400 !important;
+  line-height: 1.08 !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+  color: var(--np-ink) !important;
+  text-shadow: none !important;
+}
+
+/* ONE Slim Neutral Rank Pill (.cb-np-rank) & Hide Duplicate Stacked Boxes */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-rank {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  align-self: center !important;
+  max-width: 100% !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  background: var(--np-cream-soft) !important;
+  color: var(--np-muted) !important;
+  border: 1px solid rgba(20, 20, 20, 0.06) !important;
+  font-family: var(--np-font-ui) !important;
+  font-size: 0.69rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card:has(.cb-np-rank) .pr-cb,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card:has(.cb-np-rank) .cb-ti {
+  display: none !important;
+}
+
+/* Full-Width Vibrant Tangerine +XP Pill Button (.cb-add button / .cb-sb-add) */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) .cb-add,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card .cb-add {
+  margin-top: 2px !important;
+  width: 100% !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) .cb-add button,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card .cb-add button,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-sb-add {
+  width: 100% !important;
+  min-height: 40px !important;
+  padding: 8px 12px !important;
+  border-radius: 999px !important;
+  background: var(--np-orange) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-bottom: 4px solid var(--np-orange-deep) !important;
+  font-family: var(--np-font-ui) !important;
+  font-size: 0.88rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.02em !important;
+  box-shadow: 0 6px 14px rgba(255, 90, 31, 0.24) !important;
+  cursor: pointer !important;
+  transition: transform 0.14s var(--np-spring), background-color 0.14s ease, box-shadow 0.14s ease !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) .cb-add button:hover,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card .cb-add button:hover,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-sb-add:hover {
+  background: #FF6B35 !important;
+  box-shadow: 0 8px 18px rgba(255, 90, 31, 0.34) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) .cb-add button:active,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card .cb-add button:active,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-sb-add:active {
+  transform: translateY(4px) !important;
+  border-bottom-width: 0px !important;
+}
+
+/* Neo-Pop 4-Team Camps View (.cb.is-camps & .cb-teams-grid) */
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board:has(#cb-root.is-camps) .app-layout,
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board #cb-root.cb.is-camps {
+  background: var(--np-cream) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-team-pod,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-camp-bento {
+  background: var(--np-card) !important;
+  border: 1.5px solid var(--np-border) !important;
+  border-top: 6px solid var(--tp-accent, var(--np-orange)) !important;
+  border-radius: 26px !important;
+  box-shadow: var(--np-shadow-card) !important;
+  color: var(--np-ink) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow: hidden;
+  transition: transform 0.18s var(--np-spring), box-shadow 0.18s ease !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-team-pod:hover,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-camp-bento:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--np-shadow-lift) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-team-banner {
+  background: var(--np-cream) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-team-banner-overlay {
+  background: linear-gradient(180deg, rgba(255, 248, 238, 0.12) 0%, rgba(255, 255, 255, 0.96) 100%) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-team-meta h3 {
+  font-family: var(--np-font-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+  color: var(--np-ink) !important;
+  text-shadow: none !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-team-trophy {
+  background: var(--np-cream) !important;
+  border: 1.5px solid var(--np-border-strong) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--np-shadow-sm) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-team-xp-val {
+  color: var(--np-ink) !important;
+  font-weight: 900 !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-team-award-btn {
+  border-radius: 999px !important;
+  font-family: var(--np-font-ui) !important;
+  font-weight: 900 !important;
+  box-shadow: var(--np-shadow-sm) !important;
+  transition: transform 0.14s var(--np-spring), background-color 0.14s ease !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-team-award-btn.btn-5 {
+  background: var(--np-lime) !important;
+  color: var(--np-ink) !important;
+  border-bottom: 4px solid var(--np-lime-deep) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-team-award-btn.btn-10 {
+  background: var(--np-orange) !important;
+  color: #FFFFFF !important;
+  border-bottom: 4px solid var(--np-orange-deep) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-team-monsters-row .cb-st {
+  background: var(--np-card-stage) !important;
+  border: 1.5px solid var(--np-border) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+/* Class Board Inner Toolbar (.cb-dock) in Clean Neo-Pop White */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-dock {
+  background: var(--np-card) !important;
+  border: 1.5px solid var(--np-border-strong) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--np-shadow-card) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-dock button {
+  background: var(--np-cream-soft) !important;
+  color: var(--np-ink) !important;
+  border: 1px solid var(--np-border) !important;
+  border-bottom: 3px solid rgba(20, 20, 20, 0.14) !important;
+  border-radius: 999px !important;
+  font-family: var(--np-font-ui) !important;
+  font-weight: 800 !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-dock button.p {
+  background: var(--np-orange) !important;
+  color: #FFFFFF !important;
+  border-color: var(--np-orange) !important;
+  border-bottom-color: var(--np-orange-deep) !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. MILESTONE 2 — ADVENTURE SHOP / CLOSET / PETS
+      (.cs-studio.cs-bazaar, .bz-np-hero, .bz-np-tabs, .bz-item-card)
+   -------------------------------------------------------------------------- */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar {
+  background: var(--np-cream) !important;
+  color: var(--np-ink) !important;
+  font-family: var(--np-font-ui) !important;
+}
+
+/* Strip old striped carnival awning & wooden room/shelf textures */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-awning,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-top {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1.5px solid var(--np-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 6px 2px 12px !important;
+  margin-bottom: 12px !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-awning::before,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-room::before,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-shelf::before,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-shelf::after,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ledge::after,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mirror-frame::before,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-stage-arch::before {
+  display: none !important;
+  content: none !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-title,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .cs-studio-title {
+  font-family: var(--np-font-display) !important;
+  font-weight: 400 !important;
+  font-size: clamp(1.3rem, 2vw, 1.85rem) !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+  color: var(--np-ink) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mode-tabs,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-wood-rail {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  gap: 6px !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mode-tab,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-util-btn,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-wood-rail .cs-mode-btn,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-wood-rail .bz-mode-btn {
+  background: var(--np-card) !important;
+  color: var(--np-ink) !important;
+  border: 1.5px solid var(--np-border-strong) !important;
+  border-bottom: 3.5px solid rgba(20, 20, 20, 0.16) !important;
+  border-radius: 999px !important;
+  font-family: var(--np-font-ui) !important;
+  font-weight: 800 !important;
+  box-shadow: var(--np-shadow-sm) !important;
+  transition: transform 0.14s var(--np-spring), background-color 0.14s ease, color 0.14s ease !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mode-tab.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-util-btn.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-wood-rail .cs-mode-btn.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-wood-rail .bz-mode-btn.on {
+  background: var(--np-ink) !important;
+  color: #FFFFFF !important;
+  border-color: var(--np-ink) !important;
+  border-bottom-color: #000000 !important;
+  box-shadow: 0 6px 14px rgba(20, 20, 20, 0.2) !important;
+}
+
+/* Clean Horizontal Pupil Switcher Chips (.bz-pchip) */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-pchip {
+  background: var(--np-card) !important;
+  color: var(--np-ink) !important;
+  border: 1.5px solid var(--np-border-strong) !important;
+  border-bottom: 3px solid rgba(20, 20, 20, 0.14) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--np-shadow-sm) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-pchip.on {
+  background: var(--np-ink) !important;
+  color: #FFFFFF !important;
+  border-color: var(--np-ink) !important;
+  border-bottom-color: #000000 !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-pchip-crest,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-lvl-crest {
+  background: var(--np-lime) !important;
+  color: var(--np-ink) !important;
+  border: 1.5px solid var(--np-lime-deep) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-pchip-coins {
+  color: var(--np-muted) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-pchip.on .bz-pchip-coins {
+  color: var(--np-lime) !important;
+}
+
+/* Strip Wooden Room Container (.bz-room) */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-room {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 4px 0 18px !important;
+  border-radius: 0 !important;
+}
+
+/* Electric Lime Hero Avatar Panel (.bz-np-hero & .bz-mirror-stand) */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-hero,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mirror-stand,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-stage {
+  background: linear-gradient(155deg, #D8FF45 0%, var(--np-lime) 60%, #B4EE00 100%) !important;
+  border: 2px solid rgba(20, 20, 20, 0.1) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 14px 32px rgba(152, 214, 0, 0.26) !important;
+  color: var(--np-ink) !important;
+  padding: 16px 16px 18px !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-stage-nm,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-hero-name {
+  font-family: var(--np-font-display) !important;
+  font-size: clamp(1.55rem, 2.1vw, 2.1rem) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+  color: var(--np-ink) !important;
+  line-height: 1.05 !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-hero-sub,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-level {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--np-ink-2);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-currencies,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-wallets {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 8px 0 10px;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-coin-pouch,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-pill,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-currency {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 5px 12px !important;
+  min-height: 34px !important;
+  border-radius: 999px !important;
+  background: var(--np-card) !important;
+  color: var(--np-ink) !important;
+  border: 1.5px solid rgba(20, 20, 20, 0.1) !important;
+  box-shadow: 0 4px 10px rgba(20, 20, 20, 0.08) !important;
+  font-family: var(--np-font-ui) !important;
+  font-size: 0.82rem !important;
+  font-weight: 900 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mirror-frame,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-stage-arch,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-avatar-frame {
+  background: radial-gradient(circle at 50% 52%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.16) 66%, transparent 100%) !important;
+  border: 0 !important;
+  border-radius: 22px !important;
+  box-shadow: none !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mirror-frame::after,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-stage-arch::after {
+  background: radial-gradient(ellipse, rgba(20, 20, 20, 0.16) 0%, transparent 72%) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-pose-pill,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-reset-icon,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mirror-stand .cs-pose-btn {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: var(--np-ink) !important;
+  border: 1.5px solid rgba(20, 20, 20, 0.12) !important;
+  border-bottom: 3.5px solid rgba(20, 20, 20, 0.18) !important;
+  border-radius: 999px !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-pose-pill.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mirror-stand .cs-pose-btn.on {
+  background: var(--np-ink) !important;
+  color: #FFFFFF !important;
+  border-color: var(--np-ink) !important;
+  border-bottom-color: #000000 !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-btn-surprise {
+  background: var(--np-orange) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-bottom: 4px solid var(--np-orange-deep) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 6px 14px rgba(255, 90, 31, 0.28) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mini-rank,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rank-card {
+  background: var(--np-card) !important;
+  border: 1.5px solid rgba(20, 20, 20, 0.1) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--np-shadow-sm) !important;
+  color: var(--np-ink) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mini-rank-bar,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rank-card .pr-bar,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rank-bar {
+  background: #ECEAE4 !important;
+  border: 0 !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mini-rank-bar > i,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rank-card .pr-bar i,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rank-bar i {
+  background: linear-gradient(90deg, #FF7A38 0%, var(--np-orange) 100%) !important;
+}
+
+/* Jet-Black Active Pill Category Tabs & Tier Pills (.bz-np-tabs, .bz-cat-btn, .bz-tier-pill) */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-tabs,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-aisles {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  padding: 2px 2px 8px !important;
+  margin-bottom: 6px !important;
+  scrollbar-width: none !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-cat-btn,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-aisle-tab,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-tier-pill,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-lvl-pill,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-sub-pill,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-cats .cs-avchip,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-cats .bz-cat-chip {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 40px !important;
+  padding: 6px 16px !important;
+  border-radius: 999px !important;
+  background: var(--np-card) !important;
+  color: var(--np-ink) !important;
+  border: 1.5px solid var(--np-border-strong) !important;
+  border-bottom: 3.5px solid rgba(20, 20, 20, 0.15) !important;
+  font-family: var(--np-font-ui) !important;
+  font-size: 0.84rem !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  box-shadow: var(--np-shadow-sm) !important;
+  transition: transform 0.14s var(--np-spring), background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-tier-pill,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-lvl-pill,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-sub-pill {
+  min-height: 34px !important;
+  padding: 4px 13px !important;
+  font-size: 0.78rem !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-cat-btn.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-cat-btn.active,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-aisle-tab.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-tier-pill.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-tier-pill.active,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-lvl-pill.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-lvl-pill.is-locked.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-sub-pill.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-cats .cs-avchip.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-cats .bz-cat-chip.on {
+  background: var(--np-ink) !important;
+  color: #FFFFFF !important;
+  border-color: var(--np-ink) !important;
+  border-bottom-color: #000000 !important;
+  box-shadow: 0 6px 16px rgba(20, 20, 20, 0.2) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-cat-btn.on *,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-aisle-tab.on *,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-tier-pill.on *,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-lvl-pill.on * {
+  color: #FFFFFF !important;
+}
+
+/* Clean Section Headers (No Wooden Shelves!) */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-shelf {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 0 8px !important;
+  overflow: visible !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-shelf-hd {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1.5px solid var(--np-border) !important;
+  color: var(--np-ink) !important;
+  padding: 6px 2px 10px !important;
+  margin-bottom: 10px !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-shelf-title {
+  font-family: var(--np-font-display) !important;
+  font-size: 1.28rem !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+  color: var(--np-ink) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-shelf-sub {
+  color: var(--np-muted) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-shelf-ico {
+  background: var(--np-card) !important;
+  color: var(--np-ink) !important;
+  border: 1.5px solid var(--np-border-strong) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-shelf-badge.is-open {
+  background: var(--np-lime) !important;
+  color: var(--np-ink) !important;
+  border-color: var(--np-lime-deep) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-shelf-badge.is-locked,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-shelf-count {
+  background: var(--np-cream-soft) !important;
+  color: var(--np-muted) !important;
+  border: 1px solid var(--np-border) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-shelf-grid {
+  padding: 0 !important;
+  gap: 14px !important;
+}
+
+/* Pure White 3D Product Cards (.bz-item-card, .bz-goods-card, .bz-card, .bz-set-card, .bz-prize-card) */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-card,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-goods-card,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-card,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-set-card,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-set-showcase,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-prize-card,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-pity-bar {
+  background: var(--np-card) !important;
+  border: 1.5px solid var(--np-border) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--np-shadow-card) !important;
+  color: var(--np-ink) !important;
+  transition: transform 0.18s var(--np-spring), box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 12px;
+  text-align: center;
+  cursor: pointer;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-card:hover,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-goods-card:hover,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-card:hover,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-set-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: rgba(20, 20, 20, 0.18) !important;
+  box-shadow: var(--np-shadow-lift) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-card.is-trying,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-goods-card.is-trying,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-goods-card.sel,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-card.sel {
+  border-color: var(--np-ink) !important;
+  box-shadow: 0 0 0 3px var(--np-lime), var(--np-shadow-lift) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-card.is-wearing,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-goods-card.is-wearing {
+  border-color: var(--np-lime-deep) !important;
+  box-shadow: 0 0 0 2.5px var(--np-lime), var(--np-shadow-card) !important;
+}
+
+/* Crisp Soft-Neutral Inner Image Frame (#F8F7F4) */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-stage,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-goods-halo,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ledge,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-set-thumb {
+  background: var(--np-card-stage) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-stage {
+  width: 100%;
+  min-height: 122px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-stage img {
+  width: 102px;
+  height: 102px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(20, 20, 20, 0.14));
+  transition: transform 0.18s var(--np-spring);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-card:hover .bz-item-stage img {
+  transform: translateY(-4px) scale(1.06);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-goods-name,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-card-title,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-name,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-set-name {
+  font-family: var(--np-font-ui) !important;
+  font-size: 0.94rem !important;
+  font-weight: 800 !important;
+  color: var(--np-ink) !important;
+  margin: 0 !important;
+}
+
+/* Neo-Pop Shop Price & Equip Pill Buttons */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-goods-btn,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-card-act,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-btn,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-set-try-btn {
+  width: 100%;
+  min-height: 42px !important;
+  padding: 8px 12px !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  font-family: var(--np-font-ui) !important;
+  font-size: 0.86rem !important;
+  font-weight: 900 !important;
+  font-variant-numeric: tabular-nums !important;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: transform 0.14s var(--np-spring), background-color 0.14s ease !important;
+}
+
+/* Buyable -> Vibrant Tangerine Pill */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-goods-btn.is-buy,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-card-act.buy,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-btn.is-buy,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-set-try-btn {
+  background: var(--np-orange) !important;
+  color: #FFFFFF !important;
+  border-bottom: 4px solid var(--np-orange-deep) !important;
+  box-shadow: 0 6px 14px rgba(255, 90, 31, 0.25) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-goods-btn.is-buy::after {
+  display: none !important;
+}
+
+/* Wearing / Free -> Electric Lime Pill */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-goods-btn.is-wearing,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-card-act.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-btn.is-wearing,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-set-try-btn.is-trying {
+  background: var(--np-lime) !important;
+  color: var(--np-ink) !important;
+  border-bottom: 4px solid var(--np-lime-deep) !important;
+  box-shadow: 0 5px 12px rgba(152, 214, 0, 0.26) !important;
+}
+
+/* Owned -> Jet-Black Pill */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-goods-btn.is-wear,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-card-act.wear,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-btn.is-wear {
+  background: var(--np-ink) !important;
+  color: #FFFFFF !important;
+  border-bottom: 4px solid #000000 !important;
+}
+
+/* Locked / Saving -> Clean Soft Neutral Pill */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-goods-btn.is-try,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-goods-btn.is-saving,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-goods-btn.is-short,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-card-act.locked,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-card-act.short,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-btn.is-locked {
+  background: #F1EFEA !important;
+  color: var(--np-muted) !important;
+  border: 1.5px solid var(--np-border) !important;
+  border-bottom: 3px solid rgba(20, 20, 20, 0.14) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-goods-btn.is-saving::before,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-save-fill {
+  background: rgba(200, 255, 0, 0.45) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-price-tag {
+  background: var(--np-cream) !important;
+  border: 1.5px solid var(--np-border-strong) !important;
+  border-radius: 999px !important;
+  color: var(--np-ink) !important;
+  padding: 3px 9px !important;
+  box-shadow: none !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-price-tag::before {
+  display: none !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-price-tag.is-wearing {
+  background: var(--np-lime) !important;
+  color: var(--np-ink) !important;
+  border-color: var(--np-lime-deep) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-price-tag.is-owned {
+  background: var(--np-ink) !important;
+  color: #FFFFFF !important;
+  border-color: var(--np-ink) !important;
+}
+
+/* --------------------------------------------------------------------------
+   3 & 4. MILESTONES 3 & 4 — DAILY QUESTS, TEAM BATTLE, TOP 3 PODIUM & TODAY
+          (.np-hub-grid, .np-quest-card, .np-battle-card, .np-sticker,
+           .np-prog-bar, .np-podium, .np-today-card)
+   -------------------------------------------------------------------------- */
+html:not(#_b):not(#_c):not(#_d) body .np-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 16px 0 22px;
+  font-family: var(--np-font-ui);
+}
+
+@media (max-width: 980px) {
+  html:not(#_b):not(#_c):not(#_d) body .np-hub-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-quest-card,
+html:not(#_b):not(#_c):not(#_d) body .np-battle-card,
+html:not(#_b):not(#_c):not(#_d) body .np-today-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--np-card) !important;
+  color: var(--np-ink) !important;
+  border: 1.5px solid var(--np-border) !important;
+  border-radius: 26px !important;
+  box-shadow: var(--np-shadow-card) !important;
+  overflow: hidden;
+  font-family: var(--np-font-ui);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-today-card {
+  padding: 18px 20px;
+  transition: transform 0.18s var(--np-spring), box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-today-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(20, 20, 20, 0.16) !important;
+  box-shadow: var(--np-shadow-lift) !important;
+}
+
+/* Electric Lime Top Headers */
+html:not(#_b):not(#_c):not(#_d) body .np-card-hd,
+html:not(#_b):not(#_c):not(#_d) body .np-quest-hd,
+html:not(#_b):not(#_c):not(#_d) body .np-battle-hd {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  background: linear-gradient(135deg, #D8FF45 0%, var(--np-lime) 60%, #B4EE00 100%);
+  border-bottom: 1.5px solid rgba(20, 20, 20, 0.08);
+  color: var(--np-ink);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-hd-title,
+html:not(#_b):not(#_c):not(#_d) body .np-quest-hd h2,
+html:not(#_b):not(#_c):not(#_d) body .np-quest-hd h3,
+html:not(#_b):not(#_c):not(#_d) body .np-battle-hd h2,
+html:not(#_b):not(#_c):not(#_d) body .np-battle-hd h3,
+html:not(#_b):not(#_c):not(#_d) body .np-today-card h2,
+html:not(#_b):not(#_c):not(#_d) body .np-today-card h3 {
+  margin: 0;
+  font-family: var(--np-font-display) !important;
+  font-size: clamp(1.38rem, 2vw, 1.95rem);
+  font-weight: 400 !important;
+  line-height: 1.04;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  color: var(--np-ink) !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-hd-sub,
+html:not(#_b):not(#_c):not(#_d) body .np-kicker {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(20, 20, 20, 0.68);
+  margin-bottom: 2px;
+}
+
+/* Scalloped / Starburst Neo-Pop Stickers (.np-sticker) */
+html:not(#_b):not(#_c):not(#_d) body .np-sticker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 14px;
+  border-radius: 16px;
+  background: var(--np-orange);
+  color: #FFFFFF !important;
+  border: 2.5px dashed rgba(255, 255, 255, 0.58);
+  box-shadow: 0 7px 16px rgba(255, 90, 31, 0.34), 0 0 0 2px var(--np-orange);
+  font-family: var(--np-font-display);
+  font-size: 0.92rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.05;
+  transform: rotate(-4deg);
+  white-space: nowrap;
+  transition: transform 0.2s var(--np-spring);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-sticker:hover {
+  transform: rotate(0deg) scale(1.05);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-sticker.is-black,
+html:not(#_b):not(#_c):not(#_d) body .np-sticker--black {
+  background: var(--np-ink);
+  color: var(--np-lime) !important;
+  border-color: rgba(200, 255, 0, 0.55);
+  box-shadow: 0 7px 16px rgba(20, 20, 20, 0.28), 0 0 0 2px var(--np-ink);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-sticker.is-lime,
+html:not(#_b):not(#_c):not(#_d) body .np-sticker--lime,
+html:not(#_b):not(#_c):not(#_d) body .np-sticker.is-done {
+  background: var(--np-lime);
+  color: var(--np-ink) !important;
+  border-color: rgba(20, 20, 20, 0.42);
+  box-shadow: 0 7px 16px rgba(152, 214, 0, 0.38), 0 0 0 2px var(--np-lime);
+  transform: rotate(3deg);
+}
+
+/* Daily Quests Interactive Body & Tangerine Progress Bars (.np-prog-bar) */
+html:not(#_b):not(#_c):not(#_d) body .np-card-body,
+html:not(#_b):not(#_c):not(#_d) body .np-quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px 18px;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-quest-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--np-card-stage);
+  border: 1.5px solid transparent;
+  color: var(--np-ink);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--np-font-ui);
+  transition: transform 0.14s var(--np-spring), background-color 0.14s ease, border-color 0.14s ease;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-quest-item:hover {
+  transform: translateY(-2px);
+  background: var(--np-cream);
+  border-color: var(--np-border-strong);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-quest-item:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-quest-item.is-done {
+  background: rgba(200, 255, 0, 0.24);
+  border-color: var(--np-lime-deep);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-quest-ico {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--np-card);
+  border: 1.5px solid var(--np-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.28rem;
+  box-shadow: var(--np-shadow-sm);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-quest-item.is-done .np-quest-ico {
+  background: var(--np-lime);
+  border-color: var(--np-lime-deep);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-quest-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-quest-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-quest-name {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--np-ink);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-quest-count {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: var(--np-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-prog-track,
+html:not(#_b):not(#_c):not(#_d) body .np-prog {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #E8E4DC;
+  overflow: hidden;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-prog-bar,
+html:not(#_b):not(#_c):not(#_d) body .np-prog > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FF7A38 0%, var(--np-orange) 100%);
+  transition: width 0.32s var(--np-spring), background-color 0.2s ease;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-quest-item.is-done .np-prog-bar,
+html:not(#_b):not(#_c):not(#_d) body .np-quest-item.is-done .np-prog > i {
+  background: linear-gradient(90deg, #A9E800 0%, var(--np-lime-deep) 100%);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-xp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--np-ink);
+  color: var(--np-lime) !important;
+  font-size: 0.8rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 4-Team Battle Shield Grid (.np-battle-grid, .np-team-box) */
+html:not(#_b):not(#_c):not(#_d) body .np-battle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  padding: 16px 18px 12px;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-team-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 13px;
+  border-radius: 20px;
+  background: var(--np-card-stage);
+  border: 1.5px solid var(--np-border);
+  border-top: 5px solid var(--tc, var(--np-orange));
+  transition: transform 0.16s var(--np-spring), box-shadow 0.16s ease;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-team-box:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--np-shadow-sm);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-team-crest {
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--np-card);
+  border: 1.5px solid var(--np-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 4px;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-team-crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-team-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-team-name {
+  font-family: var(--np-font-display);
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  color: var(--np-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-team-score {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: var(--np-orange);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+/* Top 3 Weekly Champions Podium (.np-podium) */
+html:not(#_b):not(#_c):not(#_d) body .np-podium-wrap {
+  padding: 12px 18px 18px;
+  border-top: 1.5px solid var(--np-border);
+  background: var(--np-card);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-podium-title {
+  margin: 0 0 12px;
+  font-family: var(--np-font-display);
+  font-size: 1.12rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--np-ink);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-podium-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px 11px;
+  border-radius: 20px;
+  background: var(--np-card-stage);
+  border: 1.5px solid var(--np-border);
+  text-align: center;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-podium-slot.rank-1 {
+  background: linear-gradient(180deg, rgba(200, 255, 0, 0.34) 0%, #FFF8EE 100%);
+  border-color: var(--np-lime-deep);
+  padding-top: 16px;
+  box-shadow: 0 8px 20px rgba(152, 214, 0, 0.22);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-podium-av {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--np-card);
+  border: 4px solid #CBD5E1;
+  box-shadow: 0 6px 14px rgba(20, 20, 20, 0.14);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-podium-slot.rank-1 .np-podium-av {
+  width: 78px;
+  height: 78px;
+  border-color: #FFD026;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-podium-slot.rank-2 .np-podium-av {
+  border-color: #B8C4D4;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-podium-slot.rank-3 .np-podium-av {
+  border-color: #E08E52;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-podium-av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 8%;
+  transform: scale(1.16);
+  transform-origin: 50% 10%;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-podium-medal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--np-ink);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-podium-slot.rank-1 .np-podium-medal {
+  background: #FFD026;
+  color: var(--np-ink);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-podium-name {
+  font-family: var(--np-font-display);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--np-ink);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-podium-xp {
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: var(--np-orange);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Shared Neo-Pop Action Buttons (Today, Buzz, E-Magazine, Schedule) */
+html:not(#_b):not(#_c):not(#_d) body .np-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--np-orange);
+  color: #FFFFFF !important;
+  border-bottom: 4px solid var(--np-orange-deep);
+  font-family: var(--np-font-ui);
+  font-size: 0.88rem;
+  font-weight: 900;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(255, 90, 31, 0.24);
+  transition: transform 0.14s var(--np-spring), background-color 0.14s ease;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-btn:hover {
+  transform: translateY(-1px);
+  background: #FF6B35;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-btn:active {
+  transform: translateY(4px);
+  border-bottom-width: 0px;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-btn.is-black,
+html:not(#_b):not(#_c):not(#_d) body .np-btn--black {
+  background: var(--np-ink);
+  color: #FFFFFF !important;
+  border-bottom-color: #000000;
+  box-shadow: 0 6px 14px rgba(20, 20, 20, 0.22);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-btn.is-lime,
+html:not(#_b):not(#_c):not(#_d) body .np-btn--lime {
+  background: var(--np-lime);
+  color: var(--np-ink) !important;
+  border-bottom-color: var(--np-lime-deep);
+  box-shadow: 0 6px 14px rgba(152, 214, 0, 0.28);
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-btn.is-white,
+html:not(#_b):not(#_c):not(#_d) body .np-btn--white {
+  background: var(--np-card);
+  color: var(--np-ink) !important;
+  border: 1.5px solid var(--np-border-strong);
+  border-bottom: 4px solid rgba(20, 20, 20, 0.18);
+  box-shadow: var(--np-shadow-sm);
+}
+
+/* Mobile Responsive Polish (<= 720px, including 390x844 phones) */
+@media (max-width: 720px) {
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero {
+    padding: 14px 16px;
+    border-radius: 22px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero-art {
+    height: 86px;
+    margin: -6px 0 -10px auto;
+    align-self: flex-end;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero button {
+    min-height: 36px !important;
+    padding: 5px 11px !important;
+    font-size: 0.76rem !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) .cb-st,
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card {
+    padding: 8px 8px 9px !important;
+    border-radius: 18px !important;
+    gap: 5px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card b.n,
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) .cb-st b.n {
+    font-size: 1.05rem !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card .cb-add button,
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-mg:not(.scene) .cb-add button {
+    min-height: 38px !important;
+    font-size: 0.82rem !important;
+    padding: 6px 10px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .np-card-hd,
+  html:not(#_b):not(#_c):not(#_d) body .np-quest-hd,
+  html:not(#_b):not(#_c):not(#_d) body .np-battle-hd {
+    padding: 14px 15px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .np-battle-grid {
+    grid-template-columns: 1fr;
+    padding: 12px 14px 10px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .np-podium {
+    gap: 7px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .np-podium-av {
+    width: 54px;
+    height: 54px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .np-podium-slot.rank-1 .np-podium-av {
+    width: 66px;
+    height: 66px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .np-today-card {
+    padding: 14px 15px;
+    border-radius: 22px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-hero,
+  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mirror-stand {
+    padding: 13px 12px 15px !important;
+    border-radius: 22px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not(#_b):not(#_c):not(#_d) body .np-sticker,
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero,
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero-art,
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card .cb-np-stage img.cb-mon.pa-av {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   === ROUND 2 VISUAL QA FIXES (1366 / 1920 / 390) ===
+   1. Class Board flex order (.cb-np-top -> .cb-np-hero -> .cb-goal -> .cb-mg)
+      + compact hero height so Banner + Row 1 fit cleanly above fold on 1366x768
+   2. Team Battle .np-team-info stacked flex column (fixes GOLDEN EAGLES0 XP)
+   3. Adventure Shop h1.bz-np-title condensed display font + 390px single-row tabs
+   4. Teams (#cb-root.is-camps) 26px top-left micro-circles + condensed .cb-sb-name
+   ========================================================================== */
+
+/* 1. Class Board Flex Order & Compact 1366x768 Hero */
+html:not(#_b):not(#_c):not(#_d) body.eaa-shell .cb > .cb-np-top,
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board .cb > .cb-np-top {
+  order: 1 !important;
+  flex: 0 0 100% !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body.eaa-shell .cb > .cb-np-hero,
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board .cb > .cb-np-hero {
+  order: 2 !important;
+  flex: 0 0 100% !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body.eaa-shell .cb > .cb-goal,
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board .cb > .cb-goal {
+  order: 3 !important;
+  flex: 0 0 100% !important;
+  margin: 0 0 10px !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body.eaa-shell .cb > .cb-stages,
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board .cb > .cb-stages {
+  order: 4 !important;
+  flex: 0 0 100% !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body.eaa-shell .cb > .cb-mg,
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board .cb > .cb-mg,
+html:not(#_b):not(#_c):not(#_d) body.eaa-shell .cb > .cb-teams-grid,
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet.eaa-v-board .cb > .cb-teams-grid {
+  order: 5 !important;
+  flex: 0 0 100% !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero {
+  padding: 14px 22px !important;
+  margin: 4px 0 10px !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero-art {
+  height: clamp(108px, 10.5vw, 144px) !important;
+  margin: -22px 0 -14px 10px !important;
+}
+
+@media (min-width: 1180px) and (max-width: 1599px) {
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-top {
+    padding: 4px 2px 8px !important;
+    margin-bottom: 6px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero-copy {
+    gap: 7px !important;
+  }
+}
+
+/* 2. Team Battle Text Stack (prevents inline span text collision) */
+html:not(#_b):not(#_c):not(#_d) body .np-team-info {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-team-name {
+  display: block !important;
+  line-height: 1.1 !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .np-team-score {
+  display: block !important;
+  font-size: 0.88rem !important;
+  margin-top: 1px !important;
+  line-height: 1.15 !important;
+}
+
+/* 3. Adventure Shop Condensed Display Heading + 390px Single-Row Topbar */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar h1.bz-np-title,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-title {
+  font-family: var(--np-font-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.025em !important;
+  text-transform: uppercase !important;
+  color: var(--np-ink) !important;
+}
+
+@media (max-width: 720px) {
+  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-topbar {
+    padding: 4px 0 8px !important;
+    margin-bottom: 8px !important;
+    gap: 8px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-mode-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-mode-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-mode-tabs button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    min-height: 36px !important;
+    padding: 5px 12px !important;
+    font-size: 0.78rem !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-pstrip-wrap {
+    margin-bottom: 8px !important;
+    gap: 6px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-pstrip {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    padding: 2px 0 4px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-pstrip::-webkit-scrollbar {
+    display: none;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-pchip {
+    min-height: 36px !important;
+    padding: 3px 10px 3px 5px !important;
+    font-size: 0.76rem !important;
+  }
+}
+
+/* 4. Teams (#cb-root.is-camps) Micro-Circle Corner Controls & Condensed Names */
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-hero-tile .cb-att {
+  position: absolute !important;
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  min-height: 26px !important;
+  top: 6px !important;
+  left: 6px !important;
+  right: auto !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: var(--np-ink) !important;
+  border: 1px solid rgba(20, 20, 20, 0.14) !important;
+  border-bottom-width: 1.5px !important;
+  font-size: 0.72rem !important;
+  font-weight: 900 !important;
+  opacity: 0.38 !important;
+  z-index: 6 !important;
+  box-shadow: 0 2px 5px rgba(20, 20, 20, 0.08) !important;
+  transition: opacity 0.16s ease, transform 0.14s var(--np-spring), background-color 0.14s ease !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-hero-tile .cb-mn {
+  position: absolute !important;
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  min-height: 26px !important;
+  top: 6px !important;
+  left: 36px !important;
+  right: auto !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: var(--np-ink) !important;
+  border: 1px solid rgba(20, 20, 20, 0.14) !important;
+  font-size: 0.78rem !important;
+  font-weight: 900 !important;
+  opacity: 0.38 !important;
+  z-index: 6 !important;
+  box-shadow: 0 2px 5px rgba(20, 20, 20, 0.08) !important;
+  transition: opacity 0.16s ease, transform 0.14s var(--np-spring), background-color 0.14s ease !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-hero-tile:hover .cb-att,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-hero-tile:hover .cb-mn,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-hero-tile:focus-within .cb-att,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-hero-tile:focus-within .cb-mn,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-hero-tile.off .cb-att,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-hero-tile.off .cb-mn {
+  opacity: 1 !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-hero-tile.off .cb-att {
+  background: #FFE4E6 !important;
+  color: #BE123C !important;
+  border-color: #FDA4AF !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-sb-name,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-sb-name {
+  font-family: var(--np-font-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+  color: var(--np-ink) !important;
+  line-height: 1.08 !important;
+}
+
+@media (max-width: 720px) {
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stats {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stat {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    padding: 5px 10px !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero-art {
+    position: absolute !important;
+    right: 10px !important;
+    top: -14px !important;
+    height: 76px !important;
+    margin: 0 !important;
+    pointer-events: none !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero-title {
+    padding-right: 76px !important;
+  }
+}

@@ -127,6 +127,23 @@
   }
   function saveAbsent(cls) { try { sessionStorage.setItem('eaa_board_absent_' + cls.id, JSON.stringify(absent)); } catch (e) { /* ignore */ } }
 
+  function ownedPetFor(sRec, prof, x) {
+    try {
+      var mcEq = (sRec && sRec.monster_customization && sRec.monster_customization.equipped) || {};
+      var pEq = (prof && prof.equipped) || {};
+      var petId = (pEq.pet && pEq.pet !== 'none') ? pEq.pet : ((mcEq.pet && mcEq.pet !== 'none') ? mcEq.pet : '');
+      if (petId) {
+        var p = (root.MonsterPets && root.MonsterPets.byId) ? root.MonsterPets.byId(petId) : null;
+        var src = (p && ((p.poses && p.poses.idle) || p.imageSrc)) || (String(petId).indexOf('pet-') === 0 ? 'assets/monsters/pets/' + petId + '.png' : '');
+        if (src) return { src: src, name: (p && p.name) || 'Pet Companion' };
+      }
+      if (x && x.pack && x.pack.animal) {
+        return { src: 'bamboozle/memes/' + x.pack.animal + '_celebrate.webp', name: x.pack.name || 'Animal Companion' };
+      }
+    } catch (e) {}
+    return null;
+  }
+
   function students(cls) {
     var st = S();
     return st.getStudentsByClass(cls.id).map(function (s) {
@@ -147,7 +164,8 @@
       var rankName = (pr && pr.name) ? pr.name : '';
       var lvPct = (pr && typeof pr.pct === 'number') ? Math.max(14, Math.min(100, pr.pct || (xpVal > 0 ? 22 : 14))) : Number(m && m.progressPercent);
       if (!(lvPct >= 0 && lvPct <= 100)) lvPct = xpVal > 0 ? Math.min(100, Math.max(20, (xpVal % 100) || 100)) : 14;
-      return { id: s.id, name: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), xp: xpVal, level: lv, rankName: rankName, levelPct: lvPct, img: img, monsterImg: monsterImg, av: av, x: x, pa: !!pa };
+      var pet = ownedPetFor(s, prof, x);
+      return { id: s.id, name: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), xp: xpVal, level: lv, rankName: rankName, levelPct: lvPct, img: img, monsterImg: monsterImg, av: av, x: x, pa: !!pa, pet: pet };
     }).sort(function (a, b) { return b.xp - a.xp; });
   }
   function goalProgress(cls, g) {
@@ -481,7 +499,7 @@
           '<button type="button" class="cb-lm-toggle on" onclick="ClassBoard.toggleLessonMode()" title="Switch back to calm Lesson Mode (top 4 reasons + more pupils on screen)">🎓 Lesson Mode</button>') +
       '</div>';
   }
-  function addLabel() { return '⭐ +' + amtNow(); }
+  function addLabel() { return '+' + amtNow() + ' XP'; }
   var WHY_CSS = '.cb-why{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px;padding:6px 10px;background:#fff8ec;border:3px solid #ffb320;border-radius:18px}' +
     '.cb-why .lab{font-weight:900;color:#2b1d40;margin-right:2px}' +
     '.cb-why button{font:inherit;font-weight:800;font-size:.95rem;min-height:40px;padding:0 12px;border-radius:999px;border:2px solid #f1dfb8;border-bottom:4px solid #e3c98f;background:#fff;color:#2b1d40;cursor:pointer;transition:transform .15s cubic-bezier(.175,.885,.32,1.275)}' +
@@ -493,30 +511,30 @@
     '.cb-why .cb-lm-toggle.on{background:#1F8A8A;border-color:#46B5B5;border-bottom-color:#0F5257;color:#fff}' +
     '.cb-why .cb-lm-undo{background:#FFFDF7;border-color:#DCC596;color:#7A6248}.cb-why .cb-lm-undo.has{background:#FFF3CD;border-color:#C99A3B;color:#3B2A1A}' +
     '.cb-turn-dot{position:absolute;top:6px;left:34px;z-index:4;width:22px;height:22px;border-radius:50%;background:#FFF3CD;border:2px solid #C99A3B;color:#9A6700;display:grid;place-items:center;font-size:.72rem;box-shadow:0 2px 6px rgba(59,42,26,.18);pointer-events:none}' +
-    '#cb-root.lesson-mode .cb-today,#cb-root.lesson-mode .cb-goal{display:none!important}' +
-    '#cb-root.lesson-mode .cb-dock .cb-full-only{display:none!important}' +
-    /* compact top bars so the pupils get more room (25 Nov 2026) */
-    'html body #cb-root .cb-why{gap:4px;margin:4px 0;padding:3px 8px;border-width:2px;border-radius:14px}' +
-    'html body #cb-root .cb-why .lab{font-size:.82rem}' +
-    'html body #cb-root .cb-why button{min-height:28px;padding:0 9px;font-size:.78rem;border-width:1.5px;border-bottom-width:3px}' +
-    'html body #cb-root .cb-hd{gap:10px}' +
-    'html body #cb-root .cb-hd h1{font-size:1.45rem}' +
-    'html body #cb-root .cb-hd small{font-size:.78rem}' +
-    'html body #cb-root .cb-hd button,html body #cb-root .cb-hd select{padding:4px 10px !important;font-size:.8rem !important;min-height:0 !important}' +
-    'html body #cb-root .cb-tm div{min-width:60px !important;padding:2px 8px !important}' +
-    'html body #cb-root .cb-tm b{font-size:1.1rem !important}' +
-    'html body #cb-root .cb-tm small{font-size:.66rem !important}' +
-    'html body #cb-root .cb-tabs{margin:4px 0 0;gap:5px}' +
-    'html body #cb-root .cb-tabs button{padding:3px 12px;font-size:.82rem;border-bottom-width:3px}' +
-    'html body #cb-root .cb-today{margin:4px 0 0;padding:3px 8px !important;gap:5px;font-size:.82rem}' +
-    'html body #cb-root .cb-today a,html body #cb-root .cb-today button{padding:3px 10px !important;font-size:.8rem !important;border-bottom-width:3px !important}' +
-    'html body #cb-root .cb-goal{margin:4px 0 6px;padding:4px 12px;gap:10px;border-radius:14px}' +
-    'html body #cb-root .cb-goal b{font-size:.85rem}' +
-    'html body #cb-root .cb-goal .bar{height:12px}' +
-    'html body #cb-root .cb-add button{min-height:28px;padding:3px 10px;font-size:.8rem}' +
-    'html body #cb-root .cb-dock{gap:4px !important;padding:5px 7px !important}' +
-    'html body #cb-root .cb-dock button{padding:5px 8px !important;font-size:.72rem !important;border-bottom-width:3px !important}' +
-    'html body #cb-root .cb-dock .cb-hat{font-size:.7rem}';
+    '#cb-root:not(.cb-np).lesson-mode .cb-today,#cb-root:not(.cb-np).lesson-mode .cb-goal{display:none!important}' +
+    '#cb-root:not(.cb-np).lesson-mode .cb-dock .cb-full-only{display:none!important}' +
+    /* legacy compact top bars (scoped strictly away from .cb-np Neo-Pop board) */
+    'html body #cb-root:not(.cb-np) .cb-why{gap:4px;margin:4px 0;padding:3px 8px;border-width:2px;border-radius:14px}' +
+    'html body #cb-root:not(.cb-np) .cb-why .lab{font-size:.82rem}' +
+    'html body #cb-root:not(.cb-np) .cb-why button{min-height:28px;padding:0 9px;font-size:.78rem;border-width:1.5px;border-bottom-width:3px}' +
+    'html body #cb-root:not(.cb-np) .cb-hd{gap:10px}' +
+    'html body #cb-root:not(.cb-np) .cb-hd h1{font-size:1.45rem}' +
+    'html body #cb-root:not(.cb-np) .cb-hd small{font-size:.78rem}' +
+    'html body #cb-root:not(.cb-np) .cb-hd button,html body #cb-root:not(.cb-np) .cb-hd select{padding:4px 10px !important;font-size:.8rem !important;min-height:0 !important}' +
+    'html body #cb-root:not(.cb-np) .cb-tm div{min-width:60px !important;padding:2px 8px !important}' +
+    'html body #cb-root:not(.cb-np) .cb-tm b{font-size:1.1rem !important}' +
+    'html body #cb-root:not(.cb-np) .cb-tm small{font-size:.66rem !important}' +
+    'html body #cb-root:not(.cb-np) .cb-tabs{margin:4px 0 0;gap:5px}' +
+    'html body #cb-root:not(.cb-np) .cb-tabs button{padding:3px 12px;font-size:.82rem;border-bottom-width:3px}' +
+    'html body #cb-root:not(.cb-np) .cb-today{margin:4px 0 0;padding:3px 8px !important;gap:5px;font-size:.82rem}' +
+    'html body #cb-root:not(.cb-np) .cb-today a,html body #cb-root:not(.cb-np) .cb-today button{padding:3px 10px !important;font-size:.8rem !important;border-bottom-width:3px !important}' +
+    'html body #cb-root:not(.cb-np) .cb-goal{margin:4px 0 6px;padding:4px 12px;gap:10px;border-radius:14px}' +
+    'html body #cb-root:not(.cb-np) .cb-goal b{font-size:.85rem}' +
+    'html body #cb-root:not(.cb-np) .cb-goal .bar{height:12px}' +
+    'html body #cb-root:not(.cb-np) .cb-add button{min-height:28px;padding:3px 10px;font-size:.8rem}' +
+    'html body #cb-root:not(.cb-np) .cb-dock{gap:4px !important;padding:5px 7px !important}' +
+    'html body #cb-root:not(.cb-np) .cb-dock button{padding:5px 8px !important;font-size:.72rem !important;border-bottom-width:3px !important}' +
+    'html body #cb-root:not(.cb-np) .cb-dock .cb-hat{font-size:.7rem}';
 
   var CAMPS_CSS = '' +
     /* ═══ Liquid-Glass 4-Camp Spatial Smartboard Mode (Season 2: Lantern Island) ═══ */
@@ -860,9 +878,97 @@
       CGP + '.cb-st.cb-hero-tile .cb-mn{top:50px!important}' +
     '}';
 
+  /* ═══ Neo-Pop Give XP Class Board Base Layout (low specificity — lantern-platform.css refines/themes) ═══ */
+  var NEO_POP_CSS = '' +
+    '.cb.cb-np:not(.scene-on):not(.is-camps){background:#FFF8EE;color:#141414;font-family:"Plus Jakarta Sans",Nunito,system-ui,sans-serif;padding:14px 18px 112px;border-radius:24px;min-height:calc(100vh - 96px);overflow:visible}' +
+    '.cb-np-top{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin-bottom:12px}' +
+    '.cb-np-top-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}' +
+    '.cb-np-kicker{font:800 .78rem/1.1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6B655D;white-space:nowrap}' +
+    '.cb-np-classes{display:inline-flex;align-items:center;gap:4px;background:#FFFFFF;padding:3px;border-radius:999px;border:1.5px solid rgba(20,20,20,.1)}' +
+    '.cb-np-classes button{border:0;background:transparent;color:#141414;font:800 .8rem/1 "Plus Jakarta Sans",system-ui,sans-serif;padding:6px 12px;border-radius:999px;cursor:pointer;transition:background-color .15s,color .15s,transform .12s}' +
+    '.cb-np-classes button:hover{background:#F5F2EB}' +
+    '.cb-np-classes button.on{background:#141414;color:#FFFFFF}' +
+    '.cb-np-views{display:inline-flex;align-items:center;gap:4px;background:#FFFFFF;padding:3px;border-radius:999px;border:1.5px solid rgba(20,20,20,.1)}' +
+    '.cb-np-views button{border:0;background:transparent;color:#141414;font:800 .78rem/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:7px 14px;border-radius:999px;cursor:pointer;transition:background-color .15s,color .15s,transform .12s;white-space:nowrap}' +
+    '.cb-np-views button:hover{background:#F5F2EB}' +
+    '.cb-np-views button.on{background:#141414;color:#FFFFFF}' +
+    '.cb-np-views select{border:0;background:#F5F2EB;color:#141414;font:800 .78rem/1 "Plus Jakarta Sans",system-ui,sans-serif;padding:6px 10px;border-radius:999px;cursor:pointer}' +
+    '.cb-np-stats{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:0}' +
+    '.cb-np-stat{appearance:none;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#FFFFFF;border:1.5px solid rgba(20,20,20,.1);color:#141414;font:800 .82rem/1 "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums;transition:transform .12s,background-color .15s}' +
+    '.cb-np-stat:hover{background:#F5F2EB}' +
+    '.cb-np-stat b{display:inline;font-size:.88rem;font-weight:900;line-height:1}' +
+    '.cb-np-stat small{display:inline;font-size:.7rem;font-weight:700;color:#6B655D;opacity:1}' +
+    '.cb-np-stat.cb-clock.run{background:#C8FF00;border-color:#98D600;color:#141414}' +
+    '.cb-np-stat.cb-clock.low{background:#FFE8B3;border-color:#F59E0B}' +
+    '.cb-np-stat.cb-clock.end{background:#FF5A1F;border-color:#CC3C08;color:#FFFFFF}' +
+    '.cb-np-stat.cb-clock.end small{color:rgba(255,255,255,.9)}' +
+    /* Dynamic Neo-Pop Hero Banner */
+    '.cb-np-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;margin:0 0 12px;border-radius:26px;background:#C8FF00;color:#141414;overflow:visible;box-shadow:0 10px 28px rgba(20,20,20,.08);transition:background-color .22s ease,color .22s ease}' +
+    '.cb-np-hero.is-awarded{background:#FF5A1F;color:#FFFFFF}' +
+    '.cb-np-hero-body{flex:1 1 auto;min-width:0;position:relative;z-index:2}' +
+    '.cb-np-hero-title{margin:0;font:800 clamp(1.65rem,2.9vw,2.65rem)/.98 "Anton","Barlow Condensed",Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#141414}' +
+    '.cb-np-hero-title .cb-np-hl{color:#FF5A1F}' +
+    '.cb-np-hero.is-awarded .cb-np-hero-title{color:#FFFFFF}' +
+    '.cb-np-hero.is-awarded .cb-np-hero-title .cb-np-hl{color:#C8FF00}' +
+    '.cb-np-hero-sub{margin:5px 0 11px;font:700 .9rem/1.3 "Plus Jakarta Sans",system-ui,sans-serif;color:rgba(20,20,20,.82)}' +
+    '.cb-np-hero.is-awarded .cb-np-hero-sub{color:rgba(255,255,255,.95)}' +
+    '.cb-np-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}' +
+    '.cb-np-skills,.cb-np-amts,.cb-np-actions{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}' +
+    '.cb-np-pill,.cb-np-act{appearance:none;border:1.5px solid rgba(20,20,20,.14);border-bottom:3px solid rgba(20,20,20,.24);border-radius:999px;background:#FFFFFF;color:#141414;font:800 .8rem/1 "Plus Jakarta Sans",system-ui,sans-serif;padding:7px 12px;min-height:34px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:transform .12s cubic-bezier(.175,.885,.32,1.275),background-color .15s,color .15s}' +
+    '.cb-np-pill:active,.cb-np-act:active{transform:translateY(2px);border-bottom-width:1.5px}' +
+    '.cb-np-pill.on{background:#141414;color:#FFFFFF;border-color:#141414;border-bottom-color:#000000}' +
+    '.cb-np-pill.amt.on{background:#FF5A1F;color:#FFFFFF;border-color:#CC3C08;border-bottom-color:#9A2B04}' +
+    '.cb-np-hero.is-awarded .cb-np-pill.amt.on{background:#141414;color:#C8FF00;border-color:#141414}' +
+    '.cb-np-act{background:rgba(20,20,20,.08);border-color:rgba(20,20,20,.16)}' +
+    '.cb-np-hero.is-awarded .cb-np-act{background:rgba(255,255,255,.2);color:#FFFFFF;border-color:rgba(255,255,255,.35)}' +
+    '.cb-np-act.cb-qundo{opacity:.58}.cb-np-act.cb-qundo.has{opacity:1;background:#FFFFFF;color:#141414}' +
+    '.cb-np-hero-art{flex:0 0 auto;width:auto;height:clamp(104px,11.5vw,156px);max-width:190px;object-fit:contain;margin:-28px 0 -20px auto;filter:drop-shadow(0 10px 18px rgba(20,20,20,.22));pointer-events:none;transition:transform .24s cubic-bezier(.175,.885,.32,1.275)}' +
+    '.cb-np-hero.is-awarded .cb-np-hero-art{transform:scale(1.06) translateY(-4px)}' +
+    /* Hero Tools Dropdown (opens downward cleanly over grid) */
+    '.cb-np-hero .cb-more-menu.cb-np-tools-menu{top:calc(100% + 8px);bottom:auto;right:0;left:auto;min-width:320px;max-width:92vw;background:#FFFFFF;color:#141414;border:1.5px solid rgba(20,20,20,.14);border-radius:18px;padding:10px;box-shadow:0 18px 46px rgba(20,20,20,.2);z-index:120;transform-origin:top right}' +
+    '.cb-np-hero .cb-more-menu.cb-np-tools-menu button{justify-content:flex-start;width:100%;background:#FFF8EE;color:#141414;border:1.5px solid rgba(20,20,20,.1);border-bottom:3px solid rgba(20,20,20,.18);border-radius:11px;font:700 .8rem/1.15 "Plus Jakarta Sans",system-ui,sans-serif;padding:8px 10px;cursor:pointer}' +
+    '.cb-np-hero .cb-more-menu.cb-np-tools-menu button:hover{background:#C8FF00}' +
+    '.cb-np-tools-sep{grid-column:1/-1;font:800 .68rem/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#6B655D;padding:6px 4px 2px;display:flex;align-items:center;justify-content:space-between}' +
+    '.cb-np-tools-row{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap}' +
+    '.cb-np-tools-row button{width:auto!important;flex:1 1 auto;justify-content:center!important;padding:6px 8px!important}' +
+    /* Slim Weekly Goal Strip */
+    '.cb-goal.cb-np-goal{margin:0 0 12px;padding:7px 14px;border-radius:14px;background:#FFFFFF;border:1.5px solid rgba(20,20,20,.08);color:#141414;gap:12px;box-shadow:0 4px 12px rgba(20,20,20,.04)}' +
+    '.cb-goal.cb-np-goal .bar{height:10px;background:#F1EDE4}' +
+    '.cb-goal.cb-np-goal .bar i{background:linear-gradient(90deg,#C8FF00,#FF5A1F);box-shadow:none}' +
+    '.cb-goal.cb-np-goal b{font-size:.82rem;font-weight:800;color:#141414}' +
+    '.cb-goal.cb-np-goal.won{background:#C8FF00;border-color:#98D600;animation:none}' +
+    /* Ultra-Clean Image 2 Pupil Cards Grid */
+    '.cb-mg.cb-np-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;position:relative}' +
+    '@media(min-width:1700px){.cb-mg.cb-np-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}' +
+    '@media(max-width:1420px){.cb-mg.cb-np-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}}' +
+    '@media(max-width:1100px){.cb-mg.cb-np-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}}' +
+    '@media(max-width:720px){.cb-mg.cb-np-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}' +
+    '.cb-st.cb-np-card{background:#FFFFFF;border:1.5px solid rgba(20,20,20,.08);border-radius:22px;padding:10px 10px 11px;color:#141414;box-shadow:0 8px 22px rgba(20,20,20,.06);backdrop-filter:none;display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:center;position:relative;transition:transform .16s cubic-bezier(.175,.885,.32,1.275),box-shadow .16s}' +
+    '.cb-st.cb-np-card:hover{transform:translateY(-4px);background:#FFFFFF;box-shadow:0 14px 28px rgba(20,20,20,.1)}' +
+    '.cb-st.cb-np-card .cb-pt.cb-np-pt{position:absolute;top:10px;left:10px;right:auto;z-index:6;background:#FFF8EE;color:#141414;border:1px solid rgba(20,20,20,.1);border-radius:999px;padding:3px 9px;font:800 .76rem/1.1 "Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;transition:background-color .18s,transform .18s}' +
+    '.cb-st.cb-np-card .cb-pt.cb-np-pt.just-awarded,.cb-pt.just-awarded{background:#C8FF00!important;color:#141414!important;border-color:#98D600!important;transform:scale(1.12)}' +
+    '.cb-st.cb-np-card .cb-att{position:absolute;top:9px;right:40px;left:auto;min-width:28px;min-height:28px;width:28px;height:28px;padding:0;border:1px solid rgba(20,20,20,.1);border-bottom-width:1px;border-radius:999px;background:rgba(255,255,255,.92);color:#141414;font:800 .72rem/1 "Plus Jakarta Sans",system-ui,sans-serif;opacity:.34;z-index:6;transition:opacity .15s,background-color .15s}' +
+    '.cb-st.cb-np-card .cb-mn{position:absolute;top:9px;right:9px;left:auto;min-width:28px;min-height:28px;width:28px;height:28px;padding:0;border:1px solid rgba(20,20,20,.1);border-radius:999px;background:rgba(255,255,255,.92);color:#141414;font:800 .85rem/1 "Plus Jakarta Sans",system-ui,sans-serif;opacity:.34;z-index:6;transition:opacity .15s,background-color .15s}' +
+    '.cb-st.cb-np-card:hover .cb-att,.cb-st.cb-np-card:hover .cb-mn,.cb-st.cb-np-card:focus-within .cb-att,.cb-st.cb-np-card:focus-within .cb-mn{opacity:1}' +
+    '.cb-st.cb-np-card.off .cb-att{opacity:1;width:auto;padding:0 8px;background:#FF5A1F;color:#FFFFFF;border-color:#CC3C08}' +
+    '@media(hover:none),(max-width:768px){.cb-st.cb-np-card .cb-att,.cb-st.cb-np-card .cb-mn{opacity:.88;min-width:34px;min-height:34px;width:34px;height:34px}.cb-st.cb-np-card .cb-att{right:46px}}' +
+    '.cb-np-stage{position:relative;width:100%;aspect-ratio:1/1;border-radius:16px;background:#FFF8EE;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}' +
+    '.cb-np-stage img.cb-mon{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(20,20,20,.14));cursor:pointer}' +
+    '.cb-np-stage img.cb-mon.pa-av{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:50% 6%;transform:scale(1.16);transform-origin:50% 10%}' +
+    '.cb-np-pet{position:absolute;right:6px;bottom:6px;width:34px;height:34px;border-radius:50%;object-fit:contain;background:#FFFFFF;border:2px solid #C8FF00;padding:2px;box-shadow:0 4px 10px rgba(20,20,20,.16);z-index:4;cursor:pointer;transition:transform .14s}' +
+    '.cb-np-pet:hover{transform:scale(1.15)}' +
+    '.cb-st.cb-np-card b.n{display:block;margin:2px 0 0;padding:0 2px;background:transparent;border:0;font:800 1.06rem/1.08 "Anton","Barlow Condensed",Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#141414;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.cb-np-rank{display:inline-flex;align-items:center;justify-content:center;gap:4px;margin:0 auto;max-width:100%;padding:3px 9px;border-radius:999px;background:#F5F2EB;color:#5A534B;font:800 .68rem/1.15 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.cb-st.cb-np-card .pr-cb,.cb-st.cb-np-card .s2-chip{display:none!important}' +
+    '.cb-st.cb-np-card .cb-add{margin-top:auto;display:flex;width:100%}' +
+    '.cb-st.cb-np-card .cb-add button.cb-addb{width:100%;min-height:40px;padding:8px 12px;border:0;border-bottom:4px solid #CC3C08;border-radius:999px;background:#FF5A1F;color:#FFFFFF;font:900 .9rem/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;transition:transform .12s cubic-bezier(.175,.885,.32,1.275),background-color .14s}' +
+    '.cb-st.cb-np-card .cb-add button.cb-addb:hover{background:#F04D12}' +
+    '.cb-st.cb-np-card .cb-add button.cb-addb:active{transform:translateY(3px);border-bottom-width:1px}' +
+    '@media(max-width:720px){.cb.cb-np:not(.scene-on):not(.is-camps){padding:10px 10px 116px}.cb-np-hero{padding:14px 14px;border-radius:20px}.cb-np-hero-art{display:none}.cb-np-kicker{font-size:.7rem}}';
+
 function ensureCss() {
     if (document.getElementById('cb-css')) return;
-    var el = document.createElement('style'); el.id = 'cb-css'; el.textContent = CSS + EXTRA_CSS + WHY_CSS + CAMPS_CSS + CAMPS_GLOSS_CSS + (root.BoardScenes ? root.BoardScenes.css() : ''); document.head.appendChild(el);
+    var el = document.createElement('style'); el.id = 'cb-css'; el.textContent = CSS + EXTRA_CSS + WHY_CSS + CAMPS_CSS + CAMPS_GLOSS_CSS + NEO_POP_CSS + (root.BoardScenes ? root.BoardScenes.css() : ''); document.head.appendChild(el);
   }
 
   function fmt(sec) { sec = Math.max(0, Math.round(sec)); return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }
@@ -1195,6 +1301,87 @@ function ensureCss() {
     });
   }
 
+  var VIEW_MODE_KEY = 'eaa_board_view_np';
+  var heroAwardTimer = null;
+  function currentViewMode() {
+    try {
+      var v = localStorage.getItem(VIEW_MODE_KEY);
+      if (v === 'grid' || v === 'teams' || v === 'scene') return v;
+    } catch (e) {}
+    return 'grid';
+  }
+  function shortClassLabel(cls) {
+    var nm = String((cls && cls.name) || '').trim();
+    var m = nm.match(/([34]\s*[A-Z])/i);
+    if (m) return m[1].replace(/\s+/g, '').toUpperCase();
+    return nm.replace(/^Grade\s*/i, '').trim() || nm || 'Class';
+  }
+  function rankChipHtml(s) {
+    var icon = '🏆';
+    try {
+      var fr = root.EAASeason && root.EAASeason.frameOf ? root.EAASeason.frameOf(s.id) : null;
+      if (fr && fr.icon) icon = fr.icon;
+    } catch (e) {}
+    var rName = s.rankName || 'Explorer';
+    var extraTip = (s.x && s.x.title && s.x.title.name) ? (' · ' + s.x.title.name) : '';
+    return '<div class="cb-np-rank" data-k="' + s.level + ':' + esc(rName) + '" title="Level ' + s.level + ' · ' + esc(rName) + esc(extraTip) + '">' + icon + ' LVL ' + s.level + ' · ' + esc(rName.toUpperCase()) + '</div>';
+  }
+  function heroSelectSubText() {
+    var w = whyNow(), a = amtNow();
+    return 'Tap any explorer card to give <b>+' + a + ' XP</b> for <b>' + esc(w.t) + '</b>';
+  }
+  function updateHeroSelectCopy() {
+    var hero = document.getElementById('cb-np-hero');
+    if (!hero || hero.classList.contains('is-awarded')) return;
+    var sub = document.getElementById('cb-np-hero-sub');
+    if (sub) sub.innerHTML = heroSelectSubText();
+  }
+  function flashHeroAward(whoHtml, amount, reasonLabel) {
+    var hero = document.getElementById('cb-np-hero');
+    if (!hero) return;
+    clearTimeout(heroAwardTimer);
+    hero.classList.remove('is-select');
+    hero.classList.add('is-awarded');
+    var title = document.getElementById('cb-np-hero-title');
+    var sub = document.getElementById('cb-np-hero-sub');
+    var art = document.getElementById('cb-np-hero-art');
+    if (title) title.innerHTML = 'XP AWARDED! <span class="cb-np-hl">LEVEL UP! ⭐</span>';
+    if (sub) sub.innerHTML = '🎉 ' + whoHtml + ' earned <b>+' + Number(amount || amtNow()) + ' XP</b>' + (reasonLabel ? ' for <b>' + esc(reasonLabel) + '</b>' : '') + '!';
+    if (art) {
+      art.style.display = '';
+      art.src = 'assets/ui/hero-explorer-levelup.webp';
+    }
+    heroAwardTimer = setTimeout(function () {
+      heroAwardTimer = null;
+      var h = document.getElementById('cb-np-hero');
+      if (!h) return;
+      h.classList.remove('is-awarded');
+      h.classList.add('is-select');
+      var t = document.getElementById('cb-np-hero-title');
+      var s = document.getElementById('cb-np-hero-sub');
+      var a = document.getElementById('cb-np-hero-art');
+      if (t) t.innerHTML = 'SELECT STUDENTS TO <span class="cb-np-hl">GIVE XP! ⭐</span>';
+      if (s) s.innerHTML = heroSelectSubText();
+      if (a) {
+        a.style.display = '';
+        a.src = 'assets/ui/hero-teacher-star.webp';
+      }
+    }, 3200);
+  }
+  function updatePtBadge(id, xpVal, flash) {
+    var ptEl = document.getElementById('cb-pt-' + id);
+    if (!ptEl) return;
+    var formatted = Number(xpVal || 0).toLocaleString('en-US');
+    ptEl.textContent = ptEl.classList.contains('cb-np-pt') ? ('⭐ ' + formatted) : formatted;
+    if (flash) {
+      ptEl.classList.remove('just-awarded');
+      void ptEl.offsetWidth;
+      ptEl.classList.add('just-awarded');
+      clearTimeout(ptEl._npFlashT);
+      ptEl._npFlashT = setTimeout(function () { ptEl.classList.remove('just-awarded'); }, 2200);
+    }
+  }
+
   function renderCampsBoard(cls, list, present, playEnter) {
     var camps = resolvedSquads(cls, list);
     var amt = amtNow(), curWhy = whyNow();
@@ -1207,21 +1394,20 @@ function ensureCss() {
     try { railLeft = localStorage.getItem('eaa_cb_rail') === 'left'; } catch (e) {}
 
     var capsuleHtml =
-      '<div class="cb-camps-toprow">' +
+      '<div class="cb-camps-toprow cb-np-top">' +
         '<div class="cb-hud-capsule">' +
           '<div class="cb-hud-left">' +
-            '<select class="cb-cap-cls" aria-label="Select Class" onchange="ClassBoard.switchClass(this.value)">' +
+            '<div class="cb-np-classes cb-cls-pills" role="group" aria-label="Select Class">' +
               classesList.map(function (c) {
-                return '<option value="' + esc(c.id) + '"' + (c.id === cls.id ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+                return '<button type="button" class="' + (c.id === cls.id ? 'on' : '') + '" title="' + esc(c.name) + '" onclick="ClassBoard.switchClass(\'' + esc(c.id) + '\')">' + esc(shortClassLabel(c)) + '</button>';
               }).join('') +
-            '</select>' +
-            '<span class="cb-cap-s2"># SEASON 2</span>' +
+            '</div>' +
             '<button type="button" class="cb-cap-stat cb-cap-today" id="cb-cap-today" onclick="ClassBoard.openTodayMenu(event)" title="Open today\'s scheduled lessons"><i>📅</i><span><b>Today</b><small>Lessons</small></span></button>' +
           '</div>' +
-          '<div class="cb-cap-views" role="group" aria-label="Board View Mode">' +
-            '<button type="button" onclick="ClassBoard.setView(\'scene\')" title="Island Scene View">🏝️ Scene</button>' +
-            '<button type="button" class="on" onclick="ClassBoard.setView(\'teams\')" title="Storybook 2x2 Teams Board">👥 Teams</button>' +
-            '<button type="button" onclick="ClassBoard.setView(\'grid\')" title="Classic Grid View">📋 Grid</button>' +
+          '<div class="cb-cap-views cb-np-views" role="group" aria-label="Board View Mode">' +
+            '<button type="button" onclick="ClassBoard.setView(\'grid\')" title="All Students Give XP Board">ALL STUDENTS</button>' +
+            '<button type="button" class="on" onclick="ClassBoard.setView(\'teams\')" title="4-Team Camps Board">TEAMS</button>' +
+            '<button type="button" onclick="ClassBoard.setView(\'scene\')" title="Island Scene View">SCENE</button>' +
           '</div>' +
           '<div class="cb-hud-right">' +
             '<button type="button" class="cb-clock cb-cap-clock" id="cb-clock" onclick="ClassBoard.play()" title="Tap to start or pause timer"><span>⏱</span><b>' + fmt(timer.left) + '</b></button>' +
@@ -1277,7 +1463,7 @@ function ensureCss() {
                     (petSrc ? '<button type="button" class="cb-hero-pet-btn" title="Customize companion / avatar" onclick="event.stopPropagation();ClassBoard.act(\'avatar\',\'' + esc(s.id) + '\')"><img class="cb-hero-pet" src="' + esc(petSrc) + '" alt=""></button>' : '') +
                   '</div>' +
                   '<b class="n cb-sb-name">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' +
-                  '<button type="button" class="cb-sb-add" onclick="event.stopPropagation();ClassBoard.award(\'' + esc(s.id) + '\')">+' + amt + '</button>' +
+                  '<button type="button" class="cb-sb-add" onclick="event.stopPropagation();ClassBoard.award(\'' + esc(s.id) + '\')">+' + amt + ' XP</button>' +
                   (discOn() ? '<div class="cb-dis" style="width:94%;z-index:6"><button type="button" onclick="event.stopPropagation();ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Behavior stage (1 to 6)">🪜 Stage</button></div>' : '') +
                 '</div>';
               }).join('') +
@@ -1309,36 +1495,39 @@ function ensureCss() {
           '<button type="button" class="cb-qc-btn cb-more-btn" onclick="var m=document.getElementById(\'cb-dock-more\');if(m)m.classList.toggle(\'open\')" title="All classroom tools, timer presets, soundboard &amp; roll call"><i style="font-style:normal">🧰</i><span>Tools ▾</span></button>' +
           '<div class="cb-more-menu" id="cb-dock-more">' +
             '<button type="button" onclick="ClassBoard.openTodayMenu(event)">📅 Today\'s Lessons</button>' +
-            '<button type="button" onclick="ClassBoard.setAmt(20)">⭐ Set +20 XP</button>' +
-            '<button onclick="ClassBoard.preset(60)">⏱ 1m Timer</button>' +
-            '<button onclick="ClassBoard.preset(300)">⏱ 5m Timer</button>' +
-            '<button onclick="ClassBoard.awardClass()">🌟 Whole class (<span id="cb-qall-n">' + present + '</span>)</button>' +
-            '<button onclick="ClassBoard.groups()">👥 Shuffle groups</button>' +
-            '<button onclick="try{classSoundboard.playAttentionBell()}catch(e){}">🔔 Attention Bell</button>' +
-            '<button onclick="try{classSoundboard.playApplause()}catch(e){}">👏 Class Applause</button>' +
-            '<button onclick="ClassBoard.karaoke()">🎤 Karaoke Stage</button>' +
-            '<button onclick="if(window.SleepyMonster&&SleepyMonster.open)SleepyMonster.open();">😴 Sleepy Mio</button>' +
-            '<button onclick="BathroomPass && BathroomPass.open()">🚻 Bathroom Pass</button>' +
-            '<button onclick="window.WeeklyCheck && WeeklyCheck.open(\'' + esc(cls.id) + '\')">📝 Weekly Check</button>' +
-            '<button onclick="ClassBoard.disc()">🚩 Discipline: ' + (discOn() ? 'On' : 'Off') + '</button>' +
-            '<button onclick="ClassBoard.full()">⛶ Full screen</button>' +
+            '<button type="button" onclick="ClassBoard.customAmt()">⭐ Custom XP</button>' +
+            '<button type="button" id="cb-play" onclick="ClassBoard.play()">▶ Start Timer</button>' +
+            '<button type="button" onclick="ClassBoard.preset(60)">⏱ 1m Timer</button>' +
+            '<button type="button" onclick="ClassBoard.preset(300)">⏱ 5m Timer</button>' +
+            '<button type="button" onclick="ClassBoard.awardClass()">🌟 Whole class (<span id="cb-qall-n">' + present + '</span>)</button>' +
+            '<button type="button" onclick="ClassBoard.groups()">👥 Shuffle groups</button>' +
+            '<button type="button" onclick="try{classSoundboard.playAttentionBell()}catch(e){}">🔔 Attention Bell</button>' +
+            '<button type="button" onclick="try{classSoundboard.playApplause()}catch(e){}">👏 Class Applause</button>' +
+            '<button type="button" onclick="ClassBoard.karaoke()">🎤 Karaoke Stage</button>' +
+            '<button type="button" onclick="if(window.SleepyMonster&&SleepyMonster.open)SleepyMonster.open();">😴 Sleepy Mio</button>' +
+            '<button type="button" onclick="BathroomPass && BathroomPass.open()">🚻 Bathroom Pass</button>' +
+            '<button type="button" onclick="window.WeeklyCheck && WeeklyCheck.open(\'' + esc(cls.id) + '\')">📝 Weekly Check</button>' +
+            '<button type="button" onclick="ClassBoard.disc()">🚩 Discipline: ' + (discOn() ? 'On' : 'Off') + '</button>' +
+            '<button type="button" onclick="ClassBoard.resetHat()">↺ Reset hat (<span id="cb-hat-info">0 of ' + present + ' picked</span>)</button>' +
+            '<button type="button" onclick="ClassBoard.full()">⛶ Full screen</button>' +
           '</div>' +
         '</div>' +
       '</aside>';
 
-    return '<div class="cb is-camps' + (playEnter ? ' cb-enter' : '') + '" id="cb-root">' +
+    return '<div class="cb is-camps cb-np' + (playEnter ? ' cb-enter' : '') + '" id="cb-root">' +
       '<div class="cb-camps-courtyard" aria-hidden="true"></div>' +
       capsuleHtml +
       '<div class="cb-camps-body' + (railLeft ? ' rail-left' : '') + '" id="cb-camps-body">' + bentoHtml + quickCastHtml + '</div>' +
     '</div>';
   }
   var lastBoardAnimKey = '';
-function render(container) {
+  function render(container) {
     ensureCss();
+    clearTimeout(heroAwardTimer); heroAwardTimer = null;
     var cls = S().getActiveClass(); viewCls = cls; loadAbsent(cls);
     var list = students(cls), present = list.filter(function (s) { return !absent[s.id]; }).length;
     var total = list.reduce(function (n, s) { return n + s.xp; }, 0);
-    var BS = root.BoardScenes, viewMode = BS ? BS.viewMode() : 'scene', sceneOn = (viewMode === 'scene'), teamsOn = (viewMode === 'teams'), gridOn = (!sceneOn && !teamsOn), theme = BS ? BS.resolve(cls) : 'meadow';
+    var BS = root.BoardScenes, viewMode = currentViewMode(), sceneOn = (viewMode === 'scene'), teamsOn = (viewMode === 'teams'), gridOn = (!sceneOn && !teamsOn), theme = BS ? BS.resolve(cls) : 'meadow';
     var animKey = (cls ? cls.id : '') + ':' + viewMode;
     var playEnter = (lastBoardAnimKey !== animKey);
     lastBoardAnimKey = animKey;
@@ -1351,64 +1540,162 @@ function render(container) {
       try { if (root.ClassroomStore && root.ClassroomStore.cloud) root.ClassroomStore.cloud.pull().then(function () { paintGoal(true); }); } catch (e) { /* offline */ }
       return;
     }
-    var switcher = BS ? '<span class="cb-sw"><button class="' + (teamsOn ? 'on' : '') + '" onclick="ClassBoard.setView(\'teams\')">🏕️ Camps</button><button class="' + (sceneOn ? 'on' : '') + '" onclick="ClassBoard.setView(\'scene\')">🏝️ Scene</button><button class="' + (gridOn ? 'on' : '') + '" onclick="ClassBoard.setView(\'grid\')">📋 Grid</button>' + (sceneOn ? '<select title="Scene" onchange="ClassBoard.setScene(this.value)"><option value="auto"' + (BS.getPref() === 'auto' ? ' selected' : '') + '>🔄 Auto: ' + esc(BS.THEMES[BS.auto(cls)].name) + '</option>' + Object.keys(BS.THEMES).map(function (k) { return '<option value="' + k + '"' + (BS.getPref() === k ? ' selected' : '') + '>' + BS.THEMES[k].e + ' ' + esc(BS.THEMES[k].name) + '</option>'; }).join('') + '</select>' : '') + '</span>' : '';
+
+    var classesList = (S().getClasses ? S().getClasses() : []).filter(function (c) { return !c.archived; });
     var clsGroups = (S().getGroups && cls) ? (S().getGroups(cls.id) || []) : [];
-    var quickXp = '<span class="cb-quick-xp">' +
-      clsGroups.map(function (g, gi) {
-        var col = g.color || getTeamThemeMeta(g.name, QUICK_TEAM_COLS[gi % 4]).accent || QUICK_TEAM_COLS[gi % 4];
-        return '<button type="button" class="cb-qteam" style="--tc:' + esc(col) + '" onclick="ClassBoard.awardTeam(\'' + esc(g.id) + '\')" title="Give selected points to ' + esc(g.name || ('Team ' + (gi + 1))) + '">🏆 ' + esc(g.name || ('Team ' + (gi + 1))) + '</button>';
-      }).join('') +
-      '<button type="button" class="cb-qall" id="cb-qall" onclick="ClassBoard.awardClass()" title="Give selected points to every pupil here today">👥 Whole class (<span id="cb-qall-n">' + present + '</span>)</button>' +
-      '<button type="button" class="cb-qundo' + (awardHist.length ? ' has' : '') + '" id="cb-qundo" onclick="ClassBoard.undo()" title="Undo the last +XP award">↶ Undo</button>' +
-      '</span>';
-    container.innerHTML = '<div class="cb' + (playEnter ? ' cb-enter' : '') + (sceneOn ? ' scene-on scene-' + theme : '') + (lessonModeOn() ? ' lesson-mode' : '') + '" id="cb-root">' +
-      '<div class="cb-hd"><div><h1>🌟 ' + esc(cls.name) + (root.EAASeason ? root.EAASeason.badgeHtml() : '') + '</h1><small>' + new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + '</small></div>' +
-        '' + switcher + (root.PupilAvatars ? root.PupilAvatars.toggleButton() : '') + '<button class="cb-dsc' + (discOn() ? ' on' : '') + '" onclick="ClassBoard.disc()" title="Minus points and flags. Flags are visible on the board while this is ON. Off at the start of every session.">🚩 Discipline: ' + (discOn() ? 'On' : 'Off') + '</button><div class="cb-tm"><div class="cb-clock" id="cb-clock"><b>' + fmt(timer.left) + '</b><small>Timer</small></div><div><b id="cb-here">' + present + '</b><small>Here today</small></div><div><b id="cb-total">' + total.toLocaleString('en-US') + '</b><small>Class XP</small></div></div></div>' +
-      '<div class="cb-tabs"><span class="cb-cls-pills">' + (S().getClasses ? S().getClasses() : []).filter(function (c) { return !c.archived; }).map(function (c) { return '<button class="' + (c.id === cls.id ? 'on' : '') + '" onclick="ClassBoard.switchClass(\'' + esc(c.id) + '\')">' + esc(c.name) + '</button>'; }).join('') + '</span>' + quickXp + '</div>' +
-      '<div class="cb-today"><span class="lab">📅 Today:</span>' + todayChips(cls) + '</div>' +
-      whyBar() +
-      '<button type="button" class="cb-goal" id="cb-goal" onclick="ClassBoard.setGoal()" title="Click to change the class goal"><b class="l"></b><div class="bar"><i style="width:0"></i></div><b class="r"></b></button>' +
-      (discOn() ? stageStrip() : '') + (teamsOn ? renderTeamsView(cls, list) : ('<div class="cb-mg' + (sceneOn ? ' scene' : '') + '">' + list.map(function (s, idx) {
-        var plateCss = !sceneOn && s.x && s.x.plate && s.x.plate.css ? s.x.plate.css : '';
-        var stStyle = ' style="--i:' + Math.min(idx, 12) + (plateCss ? ';' + esc(plateCss) : '') + '"';
-        var animal = !sceneOn && s.x && s.x.pack && s.x.pack.animal ? '<i class="cb-an" title="' + esc(s.x.pack.name) + '" style="background-image:url(bamboozle/memes/' + esc(s.x.pack.animal) + '_celebrate.webp)"></i>' : '';
-        var avBadge = (s.pa && s.monsterImg) ? '<img class="cb-av cb-pet-badge" src="' + esc(s.monsterImg) + '" alt="" title="Pet monster · tap to customize" onclick="event.stopPropagation();ClassBoard.act(\'monster\',\'' + esc(s.id) + '\')">' : '';
-        var turnDot = (total > 0 && !absent[s.id] && s.xp === 0) ? '<span class="cb-turn-dot" title="0 XP so far — give them a turn!">✨</span>' : '';
-        return '<div class="cb-st ' + (absent[s.id] ? 'off' : '') + (plateCss ? ' plated' : '') + (root.EAASeason ? root.EAASeason.cardClass(s.id) : '') + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + stStyle + '>' + animal + avBadge + turnDot + (discOn() ? stageBadge(s.id) : '') +
+    var curWhy = whyNow(), curAmt = amtNow();
+    var coreWhy = WHY.filter(function (x) { return TOP4_KEYS.indexOf(x.k) >= 0 || x.k === curWhy.k; });
+    var extraWhy = WHY.filter(function (x) { return TOP4_KEYS.indexOf(x.k) < 0; });
+
+    var sceneSelectHtml = (BS && sceneOn)
+      ? '<select title="Scene theme" onchange="ClassBoard.setScene(this.value)"><option value="auto"' + (BS.getPref() === 'auto' ? ' selected' : '') + '>🔄 Auto: ' + esc(BS.THEMES[BS.auto(cls)].name) + '</option>' + Object.keys(BS.THEMES).map(function (k) { return '<option value="' + k + '"' + (BS.getPref() === k ? ' selected' : '') + '>' + BS.THEMES[k].e + ' ' + esc(BS.THEMES[k].name) + '</option>'; }).join('') + '</select>'
+      : '';
+
+    var topBarHtml =
+      '<header class="cb-np-top">' +
+        '<div class="cb-np-top-left">' +
+          '<span class="cb-np-brand cb-np-kicker">ENGLISH ADVENTURE ACADEMY · <span class="cb-np-badge">GIVE XP BOARD</span></span>' +
+          (root.EAASeason ? root.EAASeason.badgeHtml() : '') +
+          '<div class="cb-np-classes cb-cls-pills" role="group" aria-label="Select Class">' +
+            classesList.map(function (c) {
+              return '<button type="button" class="' + (c.id === cls.id ? 'on' : '') + '" title="' + esc(c.name) + '" onclick="ClassBoard.switchClass(\'' + esc(c.id) + '\')">' + esc(shortClassLabel(c)) + '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        '<div class="cb-np-views" role="group" aria-label="Board View Mode">' +
+          '<button type="button" class="' + (gridOn ? 'on' : '') + '" onclick="ClassBoard.setView(\'grid\')">ALL STUDENTS</button>' +
+          '<button type="button" class="' + (teamsOn ? 'on' : '') + '" onclick="ClassBoard.setView(\'teams\')">TEAMS</button>' +
+          '<button type="button" class="' + (sceneOn ? 'on' : '') + '" onclick="ClassBoard.setView(\'scene\')">SCENE</button>' +
+          sceneSelectHtml +
+        '</div>' +
+        '<div class="cb-np-stats cb-tm">' +
+          '<button type="button" class="cb-np-stat cb-clock" id="cb-clock" onclick="ClassBoard.play()" title="Tap to start or pause timer">⏱ <b>' + fmt(timer.left) + '</b> <small>Timer</small></button>' +
+          '<button type="button" class="cb-np-stat" onclick="openFastAttendanceModal && openFastAttendanceModal()" title="Roll Call / Attendance">👥 <b id="cb-here">' + present + '</b><small>/' + list.length + ' Here</small></button>' +
+          '<button type="button" class="cb-np-stat" onclick="ClassBoard.setGoal()" title="Class XP &amp; Weekly Goal">⭐ <b id="cb-total">' + total.toLocaleString('en-US') + '</b> <small>Class XP</small></button>' +
+        '</div>' +
+      '</header>';
+
+    var teamToolsRow = clsGroups.length
+      ? '<div class="cb-np-tools-sep"><span>🏆 Quick Team Awards</span></div><div class="cb-np-tools-row">' +
+          clsGroups.map(function (g, gi) {
+            return '<button type="button" onclick="ClassBoard.awardTeam(\'' + esc(g.id) + '\');var m=document.getElementById(\'cb-dock-more\');if(m)m.classList.remove(\'open\')">🏆 ' + esc(g.name || ('Team ' + (gi + 1))) + '</button>';
+          }).join('') + '</div>'
+      : '';
+
+    var heroHtml =
+      '<section class="cb-np-hero is-select" id="cb-np-hero" aria-live="polite">' +
+        '<div class="cb-np-hero-copy cb-np-hero-body">' +
+          '<h2 class="cb-np-hero-title" id="cb-np-hero-title">SELECT STUDENTS TO <span class="cb-np-hl cb-np-accent">GIVE XP! ⭐</span></h2>' +
+          '<div class="cb-np-hero-sub" id="cb-np-hero-sub">' + heroSelectSubText() + '</div>' +
+          '<div class="cb-np-hero-controls cb-np-controls">' +
+            '<div class="cb-np-skills" role="group" aria-label="XP Skill">' +
+              coreWhy.map(function (x) {
+                return '<button type="button" class="cb-np-pill' + (x.k === curWhy.k ? ' on' : '') + '" data-why="' + x.k + '" onclick="ClassBoard.setWhy(\'' + x.k + '\')">' + x.e + ' ' + esc(x.t) + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div class="cb-np-amts" role="group" aria-label="XP Amount">' +
+              [5, 10].map(function (n) {
+                return '<button type="button" class="cb-np-pill amt' + (n === curAmt ? ' on' : '') + '" data-amt="' + n + '" onclick="ClassBoard.setAmt(' + n + ')">+' + n + '</button>';
+              }).join('') +
+              '<button type="button" class="cb-np-pill amt' + (curAmt !== 5 && curAmt !== 10 ? ' on' : '') + '" data-amt="custom" title="Custom XP amount" onclick="ClassBoard.customAmt()">' + (curAmt !== 5 && curAmt !== 10 ? ('+' + curAmt) : '+?') + '</button>' +
+            '</div>' +
+            '<div class="cb-np-actions">' +
+              '<button type="button" class="cb-np-act cb-qall" id="cb-qall" onclick="ClassBoard.awardClass()" title="Award XP to all present pupils">🌟 Whole Class (<span id="cb-qall-n">' + present + '</span>)</button>' +
+              '<button type="button" class="cb-np-act cb-qundo' + (awardHist.length ? ' has' : '') + '" id="cb-qundo" onclick="ClassBoard.undo()" title="Undo last XP award">↶ Undo</button>' +
+              '<button type="button" class="cb-np-act" onclick="ClassBoard.pick()" title="Lucky Pick (fair hat)">🎲 Pick</button>' +
+              '<button type="button" class="cb-np-act" onclick="ClassBoard.pick2()" title="1 vs 1 Student Challenge">⚔️ 1 vs 1</button>' +
+              '<div class="cb-more-wrap">' +
+                '<button type="button" class="cb-np-act cb-more-btn" onclick="var m=document.getElementById(\'cb-dock-more\');if(m)m.classList.toggle(\'open\')" title="All classroom tools, timers, soundboard &amp; discipline">🧰 Tools ▾</button>' +
+                '<div class="cb-more-menu cb-np-tools-menu" id="cb-dock-more">' +
+                  '<div class="cb-np-tools-sep"><span>⏱ Timer</span><span class="cb-hat" id="cb-hat-info">0 of ' + present + ' picked</span></div>' +
+                  '<div class="cb-np-tools-row">' +
+                    '<button type="button" id="cb-play" onclick="ClassBoard.play()">▶ Start</button>' +
+                    '<button type="button" onclick="ClassBoard.preset(60)">1m</button>' +
+                    '<button type="button" onclick="ClassBoard.preset(180)">3m</button>' +
+                    '<button type="button" onclick="ClassBoard.preset(300)">5m</button>' +
+                    '<button type="button" onclick="ClassBoard.preset(600)">10m</button>' +
+                    '<button type="button" onclick="ClassBoard.reset()">↺</button>' +
+                  '</div>' +
+                  '<div class="cb-np-tools-sep"><span>🎯 More Skills</span></div>' +
+                  '<div class="cb-np-tools-row">' +
+                    extraWhy.map(function (x) {
+                      return '<button type="button" data-why="' + x.k + '" onclick="ClassBoard.setWhy(\'' + x.k + '\');var m=document.getElementById(\'cb-dock-more\');if(m)m.classList.remove(\'open\')">' + x.e + ' ' + esc(x.t) + '</button>';
+                    }).join('') +
+                  '</div>' +
+                  teamToolsRow +
+                  '<div class="cb-np-tools-sep"><span>🏫 Classroom Tools</span></div>' +
+                  '<button type="button" onclick="ClassBoard.setWhy(\'writing\');ClassBoard.setAmt(10);ClassBoard.preset(300);var m=document.getElementById(\'cb-dock-more\');if(m)m.classList.remove(\'open\')">✏️ 5m Exit Sentence</button>' +
+                  '<button type="button" onclick="openFastAttendanceModal && openFastAttendanceModal()">✓ Roll Call</button>' +
+                  '<button type="button" onclick="ClassBoard.openTodayMenu(event)">📅 Today\'s Lessons</button>' +
+                  '<button type="button" onclick="ClassBoard.groups()">👥 Groups</button>' +
+                  '<button type="button" onclick="try{classSoundboard.playAttentionBell()}catch(e){}">🔔 Attention Bell</button>' +
+                  '<button type="button" onclick="try{classSoundboard.playApplause()}catch(e){}">👏 Class Applause</button>' +
+                  '<button type="button" onclick="ClassBoard.disc()">🚩 Discipline: ' + (discOn() ? 'On' : 'Off') + '</button>' +
+                  '<button type="button" onclick="ClassBoard.resetHat()">↺ Reset Pick Hat</button>' +
+                  '<button type="button" onclick="ClassBoard.karaoke()">🎤 Karaoke Stage</button>' +
+                  '<button type="button" onclick="if(window.SleepyMonster&&SleepyMonster.open)SleepyMonster.open();else if(window.openSleepyMonster)openSleepyMonster();">😴 Sleepy Mio</button>' +
+                  '<button type="button" onclick="BathroomPass && BathroomPass.open()">🚻 Bathroom Pass</button>' +
+                  '<button type="button" onclick="window.WeeklyCheck && WeeklyCheck.open(\'' + esc(cls.id) + '\')">📝 Weekly Check</button>' +
+                  '<button type="button" onclick="ClassBoard.wall()">🌟 Island Wall</button>' +
+                  '<button type="button" onclick="if(window.openGameMaker)openGameMaker();else location.href=\'game-maker/index.html\';">🎮 Game Maker</button>' +
+                  '<button type="button" onclick="switchView(\'store-pupil\')">🛍️ Adventure Shop</button>' +
+                  '<button type="button" onclick="VoiceFX && VoiceFX.toggle && VoiceFX.toggle()">🎙️ Voice FX</button>' +
+                  '<button type="button" onclick="ClassBoard.addStudent()">➕ Add Pupil</button>' +
+                  '<button type="button" onclick="switchView(\'store-teacher\')">🪙 Store Settings</button>' +
+                  (root.PupilAvatars && root.PupilAvatars.toggle ? '<button type="button" onclick="PupilAvatars.toggle()">👤 Toggle Avatars</button>' : '') +
+                  '<button type="button" onclick="ClassBoard.full()">⛶ Full Screen</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<img class="cb-np-hero-art" id="cb-np-hero-art" src="assets/ui/hero-teacher-star.webp" onerror="this.style.display=\'none\'" alt="">' +
+      '</section>';
+
+    var cardsHtml = list.map(function (s, idx) {
+      var stStyle = ' style="--i:' + Math.min(idx, 12) + '"';
+      var seasonCardCls = root.EAASeason ? (' ' + root.EAASeason.cardClass(s.id)) : '';
+      var petBadge = s.pet
+        ? '<img class="cb-np-pet" src="' + esc(s.pet.src) + '" alt="" title="' + esc(s.pet.name) + ' · tap to customize" onerror="this.style.display=\'none\'" onclick="event.stopPropagation();ClassBoard.act(\'avatar\',\'' + esc(s.id) + '\')">'
+        : '';
+      if (sceneOn) {
+        return '<div class="cb-st ' + (absent[s.id] ? 'off' : '') + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + stStyle + '>' +
+          (discOn() ? stageBadge(s.id) : '') +
           '<button type="button" class="cb-att" title="Tap to mark here or away" onclick="ClassBoard.toggleAbsent(\'' + esc(s.id) + '\')">' + (absent[s.id] ? 'Away' : '✓') + '</button>' +
-          '<button class="cb-mn" title="More for this pupil" onclick="ClassBoard.menu(\'' + esc(s.id) + '\', event)">⋯</button>' +
-          '<span class="cb-pt" id="cb-pt-' + esc(s.id) + '">' + s.xp.toLocaleString('en-US') + '</span>' +
-          (sceneOn ? '<div class="cb-pw"><i class="cb-ped"></i>' : '') + '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + '" src="' + esc(s.img) + '" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'assets/avatars/head_demo.webp\';}" title="Tap pupil" onclick="ClassBoard.tapMonster(\'' + esc(s.id) + '\', this)">' + (sceneOn ? '</div>' : '') +
-          '<b class="n">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' + (root.EAASeason ? root.EAASeason.chipHtml(s.id) : '') +
-          (s.x && s.x.title ? '<span class="cb-ti">' + esc(s.x.title.icon + ' ' + s.x.title.name) + '</span>' : '') +
-          '<div class="cb-add"><button onclick="ClassBoard.award(\'' + esc(s.id) + '\')" class="cb-addb">' + addLabel() + '</button></div>' +
-          (discOn() ? '<div class="cb-dis"><button type="button" class="fl" onclick="ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Move this pupil up one stage (1 to 6)">🪜 Stage' + (flagOf(s.id) ? ' ' + flagOf(s.id) : '') + '</button></div>' : '') + '</div>';
-      }).join('') + '</div>')) +
-      '<div class="cb-dock"><button class="p" id="cb-play" onclick="ClassBoard.play()" title="Start or pause the timer">▶ Start</button>' +
-        '<span class="cb-tm-pills cb-full-only"><button class="sm" onclick="ClassBoard.preset(60)" title="1 minute">1m</button><button class="sm" onclick="ClassBoard.preset(180)" title="3 minutes">3m</button><button class="sm" onclick="ClassBoard.preset(300)" title="5 minutes">5m</button><button class="sm" onclick="ClassBoard.preset(600)" title="10 minutes">10m</button><button class="sm" onclick="ClassBoard.reset()" title="Reset the timer">↺</button></span><span class="sep cb-full-only"></span>' +
-        '<button onclick="ClassBoard.pick()" title="Pick a student (no repeats until everyone is picked)">🎲 Pick</button>' +
-        '<button class="cb-full-only" onclick="ClassBoard.pick2()" title="Pick 2 students head-to-head">⚔️ Pick 2</button>' +
-        '<span class="cb-hat" id="cb-hat-info">0 of ' + present + ' picked</span><span class="sep"></span>' +
-        '<button class="cb-full-only" onclick="if(window.openGameMaker)openGameMaker();else location.href=\'game-maker/index.html\';" title="Open Game Maker with this class" style="background:linear-gradient(180deg,#ec4899,#db2777);border-bottom-color:#9d174d;font-weight:700">🎮 Game Maker</button>' +
-        '<button class="cb-full-only" onclick="switchView(\'store-pupil\')" title="The pupil shop: pupils spend their coins" style="background:linear-gradient(180deg,#22c55e,#16a34a);border-bottom-color:#15803d;font-weight:700">🛍️ Shop</button>' +
-        '<button class="cb-full-only" onclick="ClassBoard.wall()" title="Show what pupils shared on the Island Wall (only posts you approved)" style="background:linear-gradient(180deg,#f59e0b,#d97706);border-bottom-color:#92400e;font-weight:700">🌟 Wall</button>' +
-        '<button class="cb-full-only" onclick="if(window.SleepyMonster&&SleepyMonster.open)SleepyMonster.open();else if(window.openSleepyMonster)openSleepyMonster();" title="Sleepy Mio classroom quiet game">😴 Sleepy Mio</button>' +
-        '<button class="cb-full-only" onclick="BathroomPass && BathroomPass.open()" title="Bathroom: sign out and back in">🚻 Bathroom</button>' +
-        '<button class="cb-full-only" onclick="ClassBoard.karaoke()" title="Karaoke Stage: pupils read one by one">🎤 Karaoke</button>' +
-        '<button class="cb-full-only" onclick="window.WeeklyCheck && WeeklyCheck.open(\'' + esc(cls.id) + '\')" title="5-minute Weekly Check: tap each pupil\'s score out of 5" style="background:linear-gradient(180deg,#4f9dff,#2f6fc2);border-bottom-color:#1d4f9a;font-weight:700">📝 Weekly check</button>' +
-        '<button onclick="openFastAttendanceModal && openFastAttendanceModal()" title="Roll call">✓ Roll call</button>' +
-        '<button class="ic" onclick="try{classSoundboard.playAttentionBell()}catch(e){}" title="Bell">🔔</button><button class="ic" onclick="try{classSoundboard.playApplause()}catch(e){}" title="Applause">👏</button><span class="sep"></span>' +
-        '<div class="cb-more-wrap"><button type="button" class="cb-more-btn" onclick="var m=document.getElementById(\'cb-dock-more\');if(m)m.classList.toggle(\'open\')" title="More classroom tools">🧰 Tools ▾</button>' +
-        '<div class="cb-more-menu" id="cb-dock-more">' +
-          '<button onclick="ClassBoard.toggleLessonMode()" title="Switch between calm Lesson Mode and Full Board">' + (lessonModeOn() ? '🔓 Show Full Board' : '🎓 Calm Lesson Mode') + '</button>' +
-          '<button onclick="ClassBoard.groups()" title="Make groups">👥 Groups</button>' +
-          '<button onclick="VoiceFX.toggle()" title="Voice Changer">🎙️ Voice FX</button>' +
-          '<button onclick="ClassBoard.resetHat()" title="Reset the fair-pick hat">↺ Reset hat</button>' +
-          '<button onclick="ClassBoard.addStudent()" title="Add a student">➕ Add pupil</button>' +
-          '<button onclick="switchView(\'store-teacher\')" title="Prices, what is on sale, coins, who bought what">🪙 Store settings</button>' +
-          '<button onclick="ClassBoard.full()" title="Full screen">⛶ Full screen</button>' +
-          '<button onclick="switchView(\'today\')" title="Exit the board" style="grid-column:1/-1">✕ Exit Class Board</button>' +
-        '</div></div></div></div>';
+          '<button type="button" class="cb-mn" title="More for this pupil" onclick="ClassBoard.menu(\'' + esc(s.id) + '\', event)">⋯</button>' +
+          '<span class="cb-pt cb-np-pt" id="cb-pt-' + esc(s.id) + '">⭐ ' + s.xp.toLocaleString('en-US') + '</span>' +
+          '<div class="cb-pw"><i class="cb-ped"></i><img class="cb-mon' + (s.pa ? ' pa-av' : '') + '" src="' + esc(s.img) + '" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'assets/avatars/head_demo.webp\';}" title="Tap pupil" onclick="ClassBoard.tapMonster(\'' + esc(s.id) + '\', this)"></div>' +
+          '<b class="n">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' +
+          rankChipHtml(s) +
+          '<div class="cb-add"><button type="button" onclick="ClassBoard.award(\'' + esc(s.id) + '\')" class="cb-addb">' + addLabel() + '</button></div>' +
+          (discOn() ? '<div class="cb-dis"><button type="button" class="fl" onclick="ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Move this pupil up one stage (1 to 6)">🪜 Stage' + (flagOf(s.id) ? ' ' + flagOf(s.id) : '') + '</button></div>' : '') +
+        '</div>';
+      }
+      return '<div class="cb-st cb-np-card' + (absent[s.id] ? ' off' : '') + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + stStyle + '>' +
+        '<span class="cb-pt cb-np-pt" id="cb-pt-' + esc(s.id) + '">⭐ ' + s.xp.toLocaleString('en-US') + '</span>' +
+        '<button type="button" class="cb-att" title="Tap to mark here or away" onclick="event.stopPropagation();ClassBoard.toggleAbsent(\'' + esc(s.id) + '\')">' + (absent[s.id] ? 'Away' : '✓') + '</button>' +
+        '<button type="button" class="cb-mn" title="More for this pupil" onclick="ClassBoard.menu(\'' + esc(s.id) + '\', event)">⋯</button>' +
+        (discOn() ? stageBadge(s.id) : '') +
+        '<div class="cb-np-stage">' +
+          '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + '" src="' + esc(s.img) + '" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'assets/avatars/head_demo.webp\';}" title="Tap pupil" onclick="ClassBoard.tapMonster(\'' + esc(s.id) + '\', this)">' +
+          petBadge +
+        '</div>' +
+        '<b class="n">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' +
+        rankChipHtml(s) +
+        '<div class="cb-add"><button type="button" onclick="ClassBoard.award(\'' + esc(s.id) + '\')" class="cb-addb">' + addLabel() + '</button></div>' +
+        (discOn() ? '<div class="cb-dis"><button type="button" class="fl" onclick="ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Move this pupil up one stage (1 to 6)">🪜 Stage' + (flagOf(s.id) ? ' ' + flagOf(s.id) : '') + '</button></div>' : '') +
+      '</div>';
+    }).join('');
+
+    container.innerHTML =
+      '<div class="cb cb-np' + (playEnter ? ' cb-enter' : '') + (sceneOn ? ' scene-on scene-' + theme : ' is-grid') + '" id="cb-root">' +
+        topBarHtml +
+        heroHtml +
+        '<button type="button" class="cb-goal cb-np-goal" id="cb-goal" onclick="ClassBoard.setGoal()" title="Click to change the class goal"><b class="l"></b><div class="bar"><i style="width:0"></i></div><b class="r"></b></button>' +
+        (discOn() ? stageStrip() : '') +
+        '<div class="cb-mg' + (sceneOn ? ' scene' : ' cb-np-grid') + '">' + cardsHtml + '</div>' +
+      '</div>';
+
     paintGoal(); paintClock(); paintHat();
     // pull the newest goal from the cloud, then redraw the bar visually only (never re-trigger bonus payment on background pull)
     try { if (root.ClassroomStore && root.ClassroomStore.cloud) root.ClassroomStore.cloud.pull().then(function () { paintGoal(true); }); } catch (e) { /* offline */ }
@@ -1473,7 +1760,11 @@ function render(container) {
       catch (e) { data.kids.forEach(function (k) { k.img = ''; }); try { sessionStorage.setItem('eaa_karaoke_roster', JSON.stringify(data)); } catch (e2) { /* the page reads the class list itself */ } }
       location.href = 'karaoke-stage/index.html?cls=' + encodeURIComponent(cls.id);
     },
-    setView: function (v) { if (root.BoardScenes) root.BoardScenes.setViewMode(v); if (root.renderCurrentView) root.renderCurrentView(); },
+    setView: function (v) {
+      try { localStorage.setItem(VIEW_MODE_KEY, v); } catch (e) {}
+      if (root.BoardScenes) root.BoardScenes.setViewMode(v);
+      if (root.renderCurrentView) root.renderCurrentView();
+    },
     toggleLessonMode: function () { setLessonMode(!lessonModeOn()); closeMenus(); if (root.renderCurrentView) root.renderCurrentView(); },
     setScene: function (v) { if (root.BoardScenes) root.BoardScenes.setPref(v); if (root.renderCurrentView) root.renderCurrentView(); },
     switchClass: function (id) { S().setActiveClass(id); stopTimer(); timer.left = timer.total; if (root.renderCurrentView) root.renderCurrentView(); },
@@ -1628,8 +1919,7 @@ function render(container) {
         var me = byId[id];
         var card = document.getElementById('cb-' + id);
         if (card) {
-          var ptEl = document.getElementById('cb-pt-' + id);
-          if (ptEl && me) ptEl.textContent = me.xp.toLocaleString('en-US');
+          if (me) updatePtBadge(id, me.xp, true);
           var b = document.createElement('div');
           if (isCamps) {
             b.className = 'cb-hero-burst';
@@ -1645,6 +1935,7 @@ function render(container) {
       });
       awardHist.push({ txIds: txIds, ids: targets.slice(), label: 'team ' + squadName, n: n });
       paintUndoBtn();
+      flashHeroAward('<b>' + esc(squadName) + '</b>', n, w.t);
       try {
         if (root.classSoundboard && root.classSoundboard.playFanfare) root.classSoundboard.playFanfare();
         else if (root.classSoundboard && root.classSoundboard.playCoinReward) root.classSoundboard.playCoinReward();
@@ -1679,9 +1970,9 @@ function render(container) {
         } catch (e) {}
         var list = totals();
         list.forEach(function (s) {
-          var el = document.getElementById('cb-pt-' + s.id);
-          if (el) el.textContent = s.xp.toLocaleString('en-US');
+          updatePtBadge(s.id, s.xp, !absent[s.id]);
         });
+        flashHeroAward('<b>Whole Class (' + ids.length + ' explorers)</b>', n, w.t);
         paintGoal();
         showBoardToast('🌟 +' + n + ' XP to whole class · ' + w.t, '↶ Undo', function () { api.undo(); });
       });
@@ -1699,8 +1990,7 @@ function render(container) {
       });
       var list = totals();
       list.forEach(function (s) {
-        var el = document.getElementById('cb-pt-' + s.id);
-        if (el) el.textContent = s.xp.toLocaleString('en-US');
+        updatePtBadge(s.id, s.xp, false);
       });
       paintGoal();
       showBoardToast('↩️ Undone: +' + last.n + ' XP (' + last.label + ')');
@@ -1709,17 +1999,20 @@ function render(container) {
       try { localStorage.setItem('cb_why', k); } catch (e) { /* ignore */ }
       [].forEach.call(document.querySelectorAll('[data-why]'), function (b) { b.classList.toggle('on', b.getAttribute('data-why') === k); });
       [].forEach.call(document.querySelectorAll('.cb-addb'), function (b) { b.textContent = addLabel(); });
+      updateHeroSelectCopy();
     },
     setAmt: function (n) {
       try { localStorage.setItem('cb_amt', String(n)); } catch (e) { /* ignore */ }
       [].forEach.call(document.querySelectorAll('[data-amt]'), function (b) {
         var c = b.getAttribute('data-amt') === 'custom';
-        b.classList.toggle('on', c ? AMTS.indexOf(n) < 0 : Number(b.getAttribute('data-amt')) === n);
-        if (c) b.textContent = customLabel(n);
+        var isCore = (n === 5 || n === 10);
+        b.classList.toggle('on', c ? !isCore : Number(b.getAttribute('data-amt')) === n);
+        if (c) b.textContent = isCore ? '+?' : ('+' + n);
       });
       [].forEach.call(document.querySelectorAll('.cb-addb'), function (b) { b.textContent = addLabel(); });
-      [].forEach.call(document.querySelectorAll('.cb-sb-add'), function (b) { b.textContent = '+' + amtNow(); });
+      [].forEach.call(document.querySelectorAll('.cb-sb-add'), function (b) { b.textContent = '+' + amtNow() + ' XP'; });
       [].forEach.call(document.querySelectorAll('.cb-camp-squad-amt'), function (b) { b.textContent = '+' + amtNow() + ' Squad'; });
+      updateHeroSelectCopy();
     },
     customAmt: function () {
       inlineCustomAmt();
@@ -1735,8 +2028,7 @@ function render(container) {
       var card = document.getElementById('cb-' + id);
       var isCamps = !!(document.getElementById('cb-root') && document.getElementById('cb-root').classList.contains('is-camps'));
       if (me && card) {
-        var ptEl = document.getElementById('cb-pt-' + id);
-        if (ptEl) ptEl.textContent = me.xp.toLocaleString('en-US');
+        updatePtBadge(id, me.xp, true);
         if (isCamps) {
           [].forEach.call(document.querySelectorAll('.cb-hero-tile.is-spotlight'), function (el) { el.classList.remove('is-spotlight'); });
           card.classList.add('is-spotlight');
@@ -1784,6 +2076,7 @@ function render(container) {
           monMove(img, 'cheer');   // the drawn monster cheers for the award
         }
       }
+      flashHeroAward('<b>' + esc(me ? me.name : 'Explorer') + '</b>', n, w.t);
       paintGoal();
     },
     /* The Island Wall on the big screen: only what the teacher approved, one post at a time, big */
@@ -1846,7 +2139,7 @@ function render(container) {
       var c = document.getElementById('cb-' + id); if (c) {
         c.classList.toggle('off', !!absent[id]);
         var attBtn = c.querySelector('.cb-att'); if (attBtn) attBtn.textContent = absent[id] ? 'Away' : '✓';
-        var nm = c.querySelector('b.n'); nm.textContent = nm.textContent.replace(' · away', '') + (absent[id] ? ' · away' : '');
+        var nm = c.querySelector('b.n'); if (nm) nm.textContent = nm.textContent.replace(/\s*·\s*away$/i, '') + (absent[id] ? ' · away' : '');
       }
       var presentNow = S().getStudentsByClass(viewCls.id).filter(function (s) { return !absent[s.id]; }).length;
       var here = document.getElementById('cb-here'); if (here) here.textContent = presentNow;
