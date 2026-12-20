@@ -212,6 +212,34 @@
       var c = cards[i], id = c.getAttribute('data-id');
       if (!id) continue;
       var r = rankOf(id), key = r.level + ':' + r.pct;
+      var npRank = c.querySelector('.cb-np-rank');
+      if (npRank) {
+        var stray = c.querySelector(':scope > .pr-cb');
+        if (stray) stray.remove();
+        var pctVal = Math.max(8, Math.min(100, Number(r.pct) || 12));
+        var xpLine = (r.next && typeof r.next.xp === 'number')
+          ? (Number(r.xp || 0).toLocaleString('en-US') + ' / ' + Number(r.next.xp).toLocaleString('en-US') + ' XP')
+          : (Number(r.xp || 0).toLocaleString('en-US') + ' XP');
+        var npKey = r.level + ':' + pctVal + ':' + Number(r.xp || 0) + ':' + r.name;
+        if (npRank.getAttribute('data-k') !== npKey) {
+          npRank.setAttribute('data-k', npKey);
+          npRank.innerHTML =
+            '<span class="cb-np-lv-ribbon" aria-label="Level ' + r.level + '"><i>' + r.level + '</i></span>' +
+            '<div class="cb-np-rank-meta">' +
+              '<div class="cb-np-rank-top">' +
+                '<span class="cb-np-rname">' + esc(String(r.name || 'EXPLORER').toUpperCase()) + '</span>' +
+                '<span class="cb-np-lvxp">' + esc(xpLine) + '</span>' +
+              '</div>' +
+              '<div class="cb-np-lvbar">' +
+                '<b style="width:' + pctVal + '%"></b>' +
+                '<span class="cb-np-star m1' + (pctVal >= 34 ? ' lit' : '') + '" aria-hidden="true">★</span>' +
+                '<span class="cb-np-star m2' + (pctVal >= 68 ? ' lit' : '') + '" aria-hidden="true">★</span>' +
+              '</div>' +
+            '</div>';
+          npRank.title = 'Level ' + r.level + ' · ' + r.name + ' (' + xpLine + ')';
+        }
+        continue;
+      }
       var box = c.querySelector(':scope > .pr-cb');
       if (box && box.getAttribute('data-k') === key) continue;
       if (!box) {
@@ -374,7 +402,7 @@
     var mo = new MutationObserver(function (muts) {
       for (var i = 0; i < muts.length; i++) {
         var t = muts[i].target;
-        if (t && t.closest && t.closest('.pr-cb')) continue;   // our own changes
+        if (t && t.closest && (t.closest('.pr-cb') || t.closest('.cb-np-rank'))) continue;   // our own changes
         if (document.querySelector('.cb-st[data-id]')) { scheduleBoard(); return; }
       }
     });

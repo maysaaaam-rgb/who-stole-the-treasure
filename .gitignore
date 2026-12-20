@@ -53,6 +53,7 @@ scratch/
 !/assets/avatars/head_demo*
 !/assets/avatars/body_*
 !/assets/avatars/skin_*
+!/assets/avatars/tee_*
 
 # local classroom movie files (never deployed to GitHub)
 /watch-answer/videos/

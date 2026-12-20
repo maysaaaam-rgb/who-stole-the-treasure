@@ -1372,7 +1372,13 @@
   const MONSTER_URL_CACHE = new Map();
   function getStudentMonsterAvatarUrl(student, profile, mState) {
     // Monsters are hidden (11 Nov 2026): every pupil picture is the pupil's avatar (or a default one until they make it).
-    if (window.EAA_HIDE_MONSTERS !== false && window.PupilAvatars && window.PupilAvatars.pictureFor && student && student.id) return window.PupilAvatars.pictureFor(student.id);
+    if (window.EAA_HIDE_MONSTERS !== false && window.PupilAvatars && window.PupilAvatars.pictureFor && student && student.id) {
+      try {
+        const pic = window.PupilAvatars.pictureFor(student.id);
+        if (pic) return pic;
+      } catch (e) { /* fall back to default avatar */ }
+      return 'assets/avatars/head_demo.webp';
+    }
     const base = getStudentMonsterAvatarUrlCore(student, profile, mState);
     return window.AliceWeek && window.AliceWeek.wrapUrl ? window.AliceWeek.wrapUrl(student, base) : base;   // Tea Party week: character picture / both
   }
