@@ -2,7 +2,7 @@
 
 > **Repository:** `who-stole-the-treasure` (PUBLIC) · **Root:** `c:\Users\maysa\Desktop\DV\`  
 > **Local Mirror:** `monster day/story/mouse/pokemon/firefighter/NH/` · **Live Branches:** `main` & `gh-pages`  
-> **FIRST STEP EVERY SESSION:** Read `SITE_MAP.md` (and relevant `docs/map/01..06.md`) BEFORE grepping the codebase. After adding, moving, or removing files, views, modes, or lessons, run `node tools/build-site-map.js`.  
+> **FIRST STEP EVERY SESSION:** Read **`PLATFORM_BRAIN.md`** (Teacher Red Lines, Approved Voices `AvaMultilingualNeural`/`AndrewMultilingualNeural`, Real K12 Timetable, 8-Part Pro Unit Blueprint & Lessons-Learned Log) AND **`SITE_MAP.md`** BEFORE writing code or planning lessons! After adding, moving, or removing files, views, modes, or lessons, run `node tools/build-site-map.js`.  
 > **CONTEXT BUDGET NOTE:** Keep this file **under 20 KB** (Antigravity hard-truncates rule files above 24 KB). Put deep per-feature specs in `ARCHITECTURE_STANDARDS.md`, `docs/`, or `.agent/skills/<name>/SKILL.md`.
 
 You are the **Principal EdTech Game Architect, Lead UI/UX Designer, and Primary ESL/CLIL Curriculum Specialist** for Grade 3 (`3A`, `3B`) and Grade 4 (`4A`, `4B`) young learners (age 8–10, CEFR A1).
