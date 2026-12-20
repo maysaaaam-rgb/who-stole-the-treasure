@@ -12,8 +12,19 @@
 (function (root) {
   'use strict';
 
-  var ISSUE = 'Issue #19';
-  var UPDATED = '19 Dec 2026';
+  var ISSUE = 'Issue #20 · Unit 1 Special';
+  var UPDATED = '20 Dec 2026';
+  var DRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/1muQ0NPef6fkP2aoua6-uSgZvKn0MnUDx';
+
+  var LISTEN_SONGS = [
+    { id: 's-lantern', title: 'Light the Lantern! (Full Sung Anthem)', sub: 'Original Studio Vocals · Sing Together!', img: 'season2/art/bg_great_lantern.webp', src: 'season2/audio/music/lf_song.mp3' },
+    { id: 's-g3u1',    title: 'G3 Unit 1: Clara\'s Inventor Chant', sub: 'Ava & Andrew Hosts · Clap & Sing!', img: 'games/unit1-studio/art/u1_g3_story_plan.webp', src: 'games/unit1-studio/audio/u1_g3_song.mp3' },
+    { id: 's-g4u1',    title: 'G4 Unit 1: Wake Up Your Brain Chant', sub: 'Ava & Andrew Hosts · Wonderland Beat!', img: 'games/unit1-studio/art/u1_g4_wonderland_door.webp', src: 'games/unit1-studio/audio/u1_g4_song.mp3' },
+    { id: 's-karaoke', title: 'Light the Lantern (Karaoke Instrumental)', sub: 'Sing your own class verses!', img: 'season2/art/bg_tv_studio.webp', src: 'season2/audio/music/lf_song_instrumental.mp3' },
+    { id: 's-meadow',  title: 'Golden Meadow Fair (Calm Reading Music)', sub: 'Play softly during silent reading or drawing!', img: 'assets/buzz/cover_wildlife.webp', src: 'season2/audio/music/lf_theme_loop.mp3' },
+    { id: 's-picnic',  title: 'Carousel Workshop Beat (Upbeat Studio)', sub: 'Happy background music for partner work!', img: 'assets/buzz/cover_studio.webp', src: 'season2/audio/music/lf_walkout_loop.mp3' }
+  ];
+  var jukeAudio = null, jukeId = '';
 
   var TICKER_FACTS = [
     'FUN FACT: Octopuses have THREE hearts and blue blood!',
@@ -33,16 +44,79 @@
   ];
 
   var ITEMS = [
-    /* ---- HEADLINE KID NEWS (FEATURED COVER STORIES!) ---- */
+    /* ---- UNIT 1 PIXAR CINEMA + GOOGLE DRIVE DIRECT PLAY ---- */
+    {
+      id: 'u1-g3-cinema',
+      featured: true,
+      cat: 'news',
+      badge: 'Unit 1 Video · Drive + Offline',
+      grade: 'Grade 3 · Unit 1',
+      img: 'games/unit1-studio/art/u1_g3_story_plan.webp',
+      title: 'Watch Now: Clara\'s Clever Robot Workshop (Pixar Trailer!)',
+      hook: 'Watch Clara draw her blueprint, test her wild cleaning robot, and tidy her room — plays directly here AND saved to your Google Drive!',
+      story: [
+        'First, Clara draws a clever blueprint plan. Next, she snaps on rolling wheels and a soft broom!',
+        'Watch the 21-second animated Pixar trailer directly inside The Buzz, then jump into the 3-round touch-drag workshop game!'
+      ],
+      vocab: [
+        { w: 'invent', def: 'make something brand new for the first time' },
+        { w: 'plan', def: 'drawings and steps before you build' },
+        { w: 'tidy', def: 'clean and neat with everything in place' },
+        { w: 'improve', def: 'make an idea work even better' }
+      ],
+      quiz: {
+        q: 'What does Clara draw FIRST before building her robot?',
+        opts: ['A mud bucket', 'A clever blueprint plan', 'Giant soap bubbles'],
+        ans: 1
+      },
+      ask: 'What would YOU invent to tidy your room? -> "First I would invent..."',
+      localVideo: 'games/unit1-studio/video/u1_g3_intro.mp4',
+      driveId: '1GKoZ8i0On6WuuTsKzkbbKZ5DYK28UzIg',
+      playLabel: 'Watch Video Here',
+      localRoute: 'games/unit1-studio/index.html?grade=3',
+      localBtn: 'Open G3 Studio'
+    },
+    {
+      id: 'u1-g4-cinema',
+      featured: true,
+      cat: 'news',
+      badge: 'Unit 1 Video · Drive + Offline',
+      grade: 'Grade 4 · Unit 1',
+      img: 'games/unit1-studio/art/u1_g4_wonderland_door.webp',
+      title: 'Watch Now: Wake Up Your Brain & Alice\'s Golden Door!',
+      hook: 'Today the sleepy Brain tried to quit — until Alice opened the tiny golden Wonderland door! Watch directly here or from your Google Drive!',
+      story: [
+        'Every time you read a story, your brain lobes wake up for a real workout so you can visualize magical worlds!',
+        'Watch the animated Pixar trailer right inside The Buzz, then open the interactive Kids E-Magazine!'
+      ],
+      vocab: [
+        { w: 'visualize', def: 'paint a moving movie inside your mind' },
+        { w: 'lobes', def: 'different working zones inside your brain' },
+        { w: 'workout', def: 'exercise that makes your brain stronger' },
+        { w: 'journey', def: 'an exciting trip through a magical world' }
+      ],
+      quiz: {
+        q: 'What wakes up your brain lobes and makes pathways faster?',
+        opts: ['Taking a nap all day', 'Reading exciting books', 'Throwing a toy mallet'],
+        ans: 1
+      },
+      ask: 'What do you visualize behind Alice\'s golden door? -> "Behind the door, I visualize..."',
+      localVideo: 'games/unit1-studio/video/u1_g4_intro.mp4',
+      driveId: '1OUA9Wik_kwm6oQRtEJG54-L__Sr8Sw9r',
+      playLabel: 'Watch Video Here',
+      localRoute: 'games/unit1-studio/index.html?grade=4',
+      localBtn: 'Open G4 Studio'
+    },
+    /* ---- HEADLINE KID NEWS (FEATURED COVER STORIES WITH DIRECT BUZZ VIDEOS!) ---- */
     {
       id: 'news-soft-robots',
       featured: true,
       cat: 'news',
-      badge: 'Robot News · 1 min',
+      badge: 'Robot News · Watch Direct',
       grade: 'G3–G4 · A1',
       img: 'assets/buzz/cover_robots.webp',
       title: 'Scientists Built Glowing "Soft" Robots Like an Octopus!',
-      hook: 'Engineers created squishy silicone robots that glow brightly when they bend and wiggle — with zero heavy metal parts! They move smoothly just like real octopus arms.',
+      hook: 'Engineers created squishy silicone robots that glow brightly when they bend and wiggle — with zero heavy metal parts! Watch the Buzz video right here!',
       story: [
         'Most robots are made of hard metal and loud motors. Now, clever scientists built a brand-new kind of "soft" robot made from squishy, flexible silicone.',
         'Inside the robot are tiny glowing fibers. Whenever the robot bends or waves its arms, it lights up in bright cyan and coral colours — without needing heavy wires!',
@@ -60,18 +134,18 @@
         ans: 1
       },
       ask: 'What would your glowing soft robot help you do? -> "My robot would help me..."',
-      url: 'https://www.timeforkids.com/g34/',
-      btn: 'TIME for Kids'
+      localVideo: 'assets/buzz/video/buzz_robots.mp4',
+      playLabel: 'Watch Video Here'
     },
     {
       id: 'news-galaxy-map',
       featured: true,
       cat: 'news',
-      badge: 'Space News · 1 min',
+      badge: 'Space News · Watch Direct',
       grade: 'G3–G4 · A1',
       img: 'assets/buzz/cover_galaxy.webp',
       title: 'A Giant 3D Map Shows Trillions of Hidden Stars in Our Galaxy!',
-      hook: 'A powerful space telescope built the biggest 3D map of the Milky Way ever created — revealing hidden stars, swirling gold nebulae, and cosmic treasures!',
+      hook: 'A powerful space telescope built the biggest 3D map of the Milky Way ever created — watch our narrated Space Short directly inside The Buzz!',
       story: [
         'For years, astronomers used a special space observatory called Gaia to watch our sky every single day.',
         'Scientists just shared an amazing 3D map of our Milky Way galaxy! It shows where billions of stars live, how fast they move, and which planets orbit nearby.',
@@ -89,18 +163,18 @@
         ans: 1
       },
       ask: 'If you had a spaceship, which planet would you visit? -> "I would visit... because..."',
-      url: 'https://www.bbc.co.uk/newsround',
-      btn: 'BBC Newsround'
+      localVideo: 'assets/buzz/video/buzz_galaxy.mp4',
+      playLabel: 'Watch Video Here'
     },
     {
       id: 'news-animal-bots',
       featured: true,
       cat: 'news',
-      badge: 'Animal News · 1 min',
+      badge: 'Animal News · Watch Direct',
       grade: 'G3–G4 · A1',
       img: 'assets/buzz/cover_wildlife.webp',
       title: 'Undercover Penguin Robots Help Scientists Protect Wildlife!',
-      hook: 'Nature engineers built cute solar-powered robot penguins with tiny cameras. They roll quietly across the snow so real baby penguins stay calm and safe!',
+      hook: 'Nature engineers built cute solar-powered robot penguins with tiny cameras — watch the animated Buzz Nature Short right here!',
       story: [
         'Wild animals get shy when humans walk too close with big cameras. So nature scientists invented a brilliant idea: undercover animal robots!',
         'This cute baby-penguin robot rolls softly on tiny snow treads and charges using a mini solar panel on its back.',
@@ -118,8 +192,8 @@
         ans: 0
       },
       ask: 'Which animal robot would you invent? -> "I would invent a robot... because..."',
-      url: 'https://www.dogonews.com/',
-      btn: 'DOGOnews'
+      localVideo: 'assets/buzz/video/buzz_penguins.mp4',
+      playLabel: 'Watch Video Here'
     },
 
     /* ---- CLEAN VIRAL SONGS & DANCE BREAKS ---- */
@@ -949,9 +1023,57 @@
       '.mg-modal-vocab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}' +
       '.mg-modal-ask{padding:12px 16px;border-radius:14px;background:#FFF3D6;border:2px solid #F4B860;font-size:1.05rem;font-weight:800}' +
       '.mg-modal-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center}' +
-
+      '.mg-juke-wrap{padding:15px 16px;border-radius:20px;background:#FFFFFF;border:2px solid #E4D6BA;display:flex;flex-direction:column;gap:10px}' +
+      '.mg-juke-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:9px}' +
+      '.mg-juke-card{display:grid;grid-template-columns:52px 1fr auto;gap:9px;align-items:center;padding:8px 10px;border-radius:15px;border:2px solid #E4D6BA;background:#FFFDF7}' +
+      '.mg-juke-card.on{border-color:#FF5FA2;background:#FFF0F7;box-shadow:0 6px 16px rgba(255,95,162,.18)}' +
+      '.mg-juke-card img{width:52px;height:42px;border-radius:9px;object-fit:cover}' +
+      '.mg-juke-card b{display:block;font-size:13px;line-height:1.18;color:#3B2A1A}' +
+      '.mg-juke-card small{display:block;font-size:11px;font-weight:700;color:#665341}' +
       '@media(max-width:960px){.mg-cover,.mg-widgets{grid-template-columns:1fr}.mg-cover-media{min-height:210px}}' +
       '</style>';
+  }
+
+  function renderJukeboxHtml() {
+    return '<div class="mg-juke-wrap">' +
+      '<div class="mg-w-head">' +
+        '<div><span class="mg-w-kicker">Listen Together · Classroom Jukebox</span><h3 class="mg-w-title">Sing-Along Songs &amp; Warm Studio Music</h3></div>' +
+        '<a class="mg-btn mg-btn-gold" style="min-height:34px;padding:0 12px;font-size:12px" href="e-magazine/index.html">Open Full Kids E-Magazine →</a>' +
+      '</div>' +
+      '<div class="mg-juke-grid">' + LISTEN_SONGS.map(function (s) {
+        var on = jukeId === s.id;
+        return '<div class="mg-juke-card' + (on ? ' on' : '') + '">' +
+          '<img src="' + esc(s.img) + '" alt="" decoding="async">' +
+          '<div style="min-width:0"><b>' + esc(s.title) + '</b><small>' + esc(s.sub) + '</small></div>' +
+          '<button type="button" class="mg-btn ' + (on ? 'mg-btn-gold' : 'mg-btn-teal') + '" style="min-height:34px;padding:0 11px;font-size:12px" onclick="TodayTrends.playSong(\'' + s.id + '\')">' + (on ? 'Stop' : 'Play') + '</button>' +
+        '</div>';
+      }).join('') + '</div>' +
+    '</div>';
+  }
+
+  function playSong(id) {
+    if (jukeId === id && jukeAudio) {
+      try { jukeAudio.pause(); jukeAudio.currentTime = 0; } catch (e) {}
+      jukeId = '';
+      var slot0 = document.getElementById('mg-juke-slot');
+      if (slot0) slot0.innerHTML = renderJukeboxHtml();
+      return;
+    }
+    if (jukeAudio) { try { jukeAudio.pause(); } catch (e) {} }
+    var found = LISTEN_SONGS.filter(function (x) { return x.id === id; })[0];
+    if (!found) return;
+    jukeAudio = new Audio(found.src);
+    jukeAudio.volume = 0.9;
+    jukeId = found.id;
+    jukeAudio.play().catch(function () {});
+    jukeAudio.onended = function () {
+      jukeId = '';
+      var sl = document.getElementById('mg-juke-slot');
+      if (sl) sl.innerHTML = renderJukeboxHtml();
+    };
+    addStars(2);
+    var slot = document.getElementById('mg-juke-slot');
+    if (slot) slot.innerHTML = renderJukeboxHtml();
   }
 
   function renderHtml() {
@@ -970,6 +1092,8 @@
             '<h2 class="mg-h2">Lantern Kids Daily</h2>' +
           '</div>' +
           '<div class="mg-mast-r">' +
+            '<a class="mg-btn mg-btn-gold" style="min-height:34px;padding:0 12px;font-size:12px" href="e-magazine/index.html">Open Kids E-Magazine</a>' +
+            '<a class="mg-btn mg-btn-ivory" style="min-height:34px;padding:0 11px;font-size:12px" href="' + DRIVE_FOLDER_URL + '" target="_blank" rel="noopener">My Drive Videos</a>' +
             '<button type="button" class="mg-btn mg-btn-teal" style="min-height:34px;padding:5px 12px;font-size:12px" onclick="TodayTrends.openDriveModal()">+ Connect Drive / Video</button>' +
             '<span class="mg-issue">' + esc(ISSUE) + ' · ' + esc(UPDATED) + '</span>' +
             '<span class="mg-stars-pill" title="Earned from quizzes, word taps & breaks">' + iconSvg('star') + '<span>Buzz Stars:</span> <b id="mag-stars-num">' + state.stars + '</b></span>' +
@@ -978,6 +1102,7 @@
         '<div class="mg-ticker" aria-label="Daily English Fun Facts"><div class="mg-ticker-track">' + tickerDouble + '</div></div>' +
         '<div class="mg-inner">' +
           '<div id="mg-cover-slot">' + renderCoverHtml() + '</div>' +
+          '<div id="mg-juke-slot">' + renderJukeboxHtml() + '</div>' +
           '<div id="mg-widgets-slot">' + renderWidgetsHtml() + '</div>' +
           '<div class="mg-shelf-head">' +
             '<h3 class="mg-shelf-title">Browse Magazine Editions</h3>' +
@@ -1160,6 +1285,7 @@
     removeDriveVideo: removeDriveVideo,
     loadLocalVideo: loadLocalVideo,
     parseVideoLink: parseVideoLink,
+    playSong: playSong,
     speak: speakItem,
     stopSpeak: stopSpeak
   };

@@ -30,7 +30,7 @@
 | [app.js](file:///C:/Users/maysa/Desktop/DV/js/app.js) | 58.7 KB | 1580 | Standalone | `app`, `addQuickXP`, `syncSingleStudentXP`, `openDirectXPEdit` | Main Application Engine: State, Transitions, Interactions, Responsive Stage Scaling |
 | [audio.js](file:///C:/Users/maysa/Desktop/DV/js/audio.js) | 11.6 KB | 402 | Standalone | `soundEngine` | Audio Engine for "Who Stole the Treasure?" |
 | [avatar-3d-engine.js](file:///C:/Users/maysa/Desktop/DV/js/avatar-3d-engine.js) | 78.9 KB | 1847 | Standalone | `Avatar3DEngine` | ENGLISH ADVENTURE ACADEMY — 3D .GLB AVATAR, AUTO-RIGGER & BONE-SOCKET ENGINE (v2) |
-| [catalog-index.js](file:///C:/Users/maysa/Desktop/DV/js/catalog-index.js) | 13.4 KB | 245 | #2 (`v=20261220u5`) | `CatalogIndex` | ENGLISH ADVENTURE ACADEMY — DEEP CATALOG INDEX MODULE (js/catalog-index.js) |
+| [catalog-index.js](file:///C:/Users/maysa/Desktop/DV/js/catalog-index.js) | 13.8 KB | 250 | #2 (`v=20261220u7`) | `CatalogIndex` | ENGLISH ADVENTURE ACADEMY — DEEP CATALOG INDEX MODULE (js/catalog-index.js) |
 | [classroom-toolkit.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-toolkit.js) | 43.5 KB | 696 | #67 (`v=20261220m7`) | `ClassroomToolkit`, `showNotification`, `renderToolkitRandomView`, `openClassroomToolkitModal` | ENGLISH ADVENTURE ACADEMY — CLASSROOM TEACHER TOOLKIT (js/classroom-toolkit.js) |
 | [cloud-document.js](file:///C:/Users/maysa/Desktop/DV/js/cloud-document.js) | 14 KB | 336 | #8 (`v=20261220m7`) | `CloudDocument`, `cloudDocuments` | ENGLISH ADVENTURE ACADEMY — DEEP CLOUD DOCUMENT ADAPTER (js/cloud-document.js) |
 | [data.js](file:///C:/Users/maysa/Desktop/DV/js/data.js) | 36.4 KB | 965 | Standalone | — | Game Data for "Who Stole the Treasure?" & "Detective Preparation" |
@@ -46,7 +46,7 @@
 | [season1-report.js](file:///C:/Users/maysa/Desktop/DV/js/season1-report.js) | 19.6 KB | 227 | #58 (`v=20261216audit1`) | `Season1Report` | ═══════════════════════════════════════════════════════════════ |
 | [sound-engine.js](file:///C:/Users/maysa/Desktop/DV/js/sound-engine.js) | 17 KB | 537 | Standalone | `AcademySoundEngine`, `academyAudio` | Adventure Academy - Global Sound System (Harmonic Web Audio Engine) |
 | [store-wallet.js](file:///C:/Users/maysa/Desktop/DV/js/store-wallet.js) | 14.9 KB | 261 | #23 (`v=20261220m7`) | `StoreWallet`, `boxTierInfo` | ENGLISH ADVENTURE ACADEMY — DEEP STORE WALLET & ECONOMY ENGINE (js/store-wallet.js) |
-| [today-trends.js](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js) | 64.3 KB | 1167 | #62 (`v=20261220u1`) | `TodayTrends` | LANTERN KIDS DAILY — LIVING INTERACTIVE CLASSROOM MAGAZINE (A1 · G3–G4) |
+| [today-trends.js](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js) | 72.2 KB | 1293 | #62 (`v=20261220u9`) | `TodayTrends` | LANTERN KIDS DAILY — LIVING INTERACTIVE CLASSROOM MAGAZINE (A1 · G3–G4) |
 | [voice.js](file:///C:/Users/maysa/Desktop/DV/js/voice.js) | 5.9 KB | 128 | Standalone | `EAAVoice` | EAA shared voice module (window.EAAVoice) |
 | [weekly-check.js](file:///C:/Users/maysa/Desktop/DV/js/weekly-check.js) | 12.5 KB | 187 | #37 (`v=20261220m6`) | `WeeklyCheck` | js/weekly-check.js — 5-minute Weekly Check (teacher request, 25 Nov 2026) |
 | [xp-ledger.js](file:///C:/Users/maysa/Desktop/DV/js/xp-ledger.js) | 18.5 KB | 499 | #4 (`v=20261220m1`) | `EAAXpLedger`, `EAAXpIntents`, `markXpIntent` | ENGLISH ADVENTURE ACADEMY — DEEP XP LEDGER & CLOUD RECONCILIATION MODULE |
@@ -84,7 +84,7 @@
 ### Curriculum, Library & Island (13)
 | File | Size | Lines | In `index.html` | `window.*` Exports | Summary |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| [calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) | 165.1 KB | 1239 | #28 (`v=20261220u6`) | `renderCalendarView`, `CalendarView` | Teacher calendar (sidebar: 📅 Calendar). Month and Week views of: the lessons of every class (from the weekly timetable, or the k12 timetable until it is set), |
+| [calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) | 165.5 KB | 1239 | #28 (`v=20261220u8`) | `renderCalendarView`, `CalendarView` | Teacher calendar (sidebar: 📅 Calendar). Month and Week views of: the lessons of every class (from the weekly timetable, or the k12 timetable until it is set), |
 | [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) | 424.6 KB | 10893 | #1 (`v=20261220u1`) | `GAMES_DATA` | English Adventure Academy — Curriculum & Games Registry |
 | [homework-data.js](file:///C:/Users/maysa/Desktop/DV/js/homework-data.js) | 15.3 KB | 392 | #11 (`v=20261216audit1`) | `ALICE_HOMEWORK_ASSIGNMENTS`, `ALICE_WONDERLAND_XP_QUEST`, `AdventureAcademy`, `openMonsterLevelUpModal` | ADVENTURE ACADEMY — DISCRETE HOMEWORK XP TASKS DATA |
 | [island-apply.js](file:///C:/Users/maysa/Desktop/DV/js/island-apply.js) | 14.2 KB | 340 | #16 (`v=20261220m7`) | `IslandApply` | Practice Island — Platform XP & Monster Look Auto-Applier (js/island-apply.js) |
@@ -130,7 +130,7 @@
 | [command-center.js](file:///C:/Users/maysa/Desktop/DV/js/command-center.js) | 132.6 KB | 1243 | #31 (`v=20261216audit1`) | `EAAOpenExamReport`, `CommandCenter`, `renderCommandCenterView` | Command Center: a dense, calm teacher overview (class stats, the XP each pupil earned day by day, homework of the last two weeks from the Google Sheets, activit |
 | [daily-backup.js](file:///C:/Users/maysa/Desktop/DV/js/daily-backup.js) | 11.9 KB | 171 | #65 (`v=20261216audit1`) | `DailyBackup` | Daily backup of the classroom data (XP, coins, shop, attendance) on this device. |
 | [daily-report.js](file:///C:/Users/maysa/Desktop/DV/js/daily-report.js) | 4.2 KB | 38 | #59 (`v=20261216audit1`) | `DailyReport` | Daily report page. The 18:00 school-day check (a scheduled task that reads the school's k12 site and the platform in the teacher's own Chrome) writes its summar |
-| [platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) | 91.1 KB | 1027 | #63 (`v=20261220u6`) | `loadScriptOnce`, `VoiceFX`, `openProgressCheckForClass`, `renderProgressCheckView` | Platform layout (29 Nov 2026, docs/PLATFORM_REPLAN.md): ONE menu = the Dock (js/island-shell.js). |
+| [platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) | 91.7 KB | 1033 | #63 (`v=20261220u7`) | `loadScriptOnce`, `VoiceFX`, `openProgressCheckForClass`, `renderProgressCheckView` | Platform layout (29 Nov 2026, docs/PLATFORM_REPLAN.md): ONE menu = the Dock (js/island-shell.js). |
 | [school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js) | 984.9 KB | 16027 | #66 (`v=20261220m7`) | `escapeHtml`, `showNotification`, `updateClassroomTheme`, `prevTextbookPage` | ENGLISH ADVENTURE ACADEMY — MASTER APPLICATION CONTROLLER & ROUTER |
 | [school-store.js](file:///C:/Users/maysa/Desktop/DV/js/school-store.js) | 735.8 KB | 17017 | #15 (`v=20261220m1`) | `renderStudentRoster`, `renderCurrentView`, `safeBackgroundSupabaseSync`, `AdventureAcademy` | ENGLISH ADVENTURE ACADEMY — RELATIONAL PERSISTENT SCHOOL DATA ENGINE |
 
@@ -931,6 +931,63 @@
 
 ---
 
+### 📦 [js/today-trends.js](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js) — 1293 lines (72.2 KB)
+
+
+
+#### Key Functions & Methods (showing 47 of 47)
+| Line | Function / Method |
+| :---: | :--- |
+| [L469](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L469) | `playTone` |
+| [L491](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L491) | `sfxWin` |
+| [L492](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L492) | `sfxSoft` |
+| [L493](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L493) | `sfxPop` |
+| [L494](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L494) | `sfxTick` |
+| [L496](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L496) | `esc` |
+| [L502](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L502) | `speakText` |
+| [L512](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L512) | `stopSpeak` |
+| [L517](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L517) | `loadCustomItems` |
+| [L524](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L524) | `saveCustomItems` |
+| [L527](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L527) | `allItems` |
+| [L530](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L530) | `parseVideoLink` |
+| [L542](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L542) | `featuredList` |
+| [L546](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L546) | `findItem` |
+| [L552](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L552) | `reactState` |
+| [L557](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L557) | `addStars` |
+| [L568](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L568) | `iconSvg` |
+| [L584](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L584) | `renderCoverHtml` |
+| [L643](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L643) | `renderWidgetsHtml` |
+| [L702](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L702) | `renderCardsHtml` |
+| [L736](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L736) | `renderCinemaHtml` |
+| [L750](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L750) | `openReader` |
+| [L806](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L806) | `loadLocalVideo` |
+| [L815](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L815) | `openDriveModal` |
+| [L841](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L841) | `saveDriveVideo` |
+| [L878](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L878) | `removeDriveVideo` |
+| [L885](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L885) | `onModalEsc` |
+| [L887](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L887) | `closeReader` |
+| [L896](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L896) | `css` |
+| [L1037](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1037) | `renderJukeboxHtml` |
+| [L1054](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1054) | `playSong` |
+| [L1079](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1079) | `renderHtml` |
+| [L1117](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1117) | `refreshCover` |
+| [L1121](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1121) | `refreshWidgets` |
+| [L1126](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1126) | `setCat` |
+| [L1137](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1137) | `nextCover` |
+| [L1144](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1144) | `defineWord` |
+| [L1152](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1152) | `react` |
+| [L1162](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1162) | `answerQuiz` |
+| [L1182](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1182) | `vote` |
+| [L1188](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1188) | `resetPoll` |
+| [L1189](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1189) | `nextPoll` |
+| [L1196](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1196) | `spinBreak` |
+| [L1201](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1201) | `stepSpin` |
+| [L1218](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1218) | `toggleTimer` |
+| [L1250](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1250) | `resetTimer` |
+| [L1258](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1258) | `speakItem` |
+
+---
+
 ### 📦 [js/command-center.js](file:///C:/Users/maysa/Desktop/DV/js/command-center.js) — 1243 lines (132.6 KB)
 
 #### Section Banners (1)
@@ -1005,7 +1062,7 @@
 
 ---
 
-### 📦 [js/calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) — 1239 lines (165.1 KB)
+### 📦 [js/calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) — 1239 lines (165.5 KB)
 
 
 
@@ -1119,62 +1176,7 @@
 
 ---
 
-### 📦 [js/today-trends.js](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js) — 1167 lines (64.3 KB)
-
-
-
-#### Key Functions & Methods (showing 45 of 45)
-| Line | Function / Method |
-| :---: | :--- |
-| [L395](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L395) | `playTone` |
-| [L417](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L417) | `sfxWin` |
-| [L418](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L418) | `sfxSoft` |
-| [L419](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L419) | `sfxPop` |
-| [L420](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L420) | `sfxTick` |
-| [L422](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L422) | `esc` |
-| [L428](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L428) | `speakText` |
-| [L438](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L438) | `stopSpeak` |
-| [L443](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L443) | `loadCustomItems` |
-| [L450](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L450) | `saveCustomItems` |
-| [L453](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L453) | `allItems` |
-| [L456](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L456) | `parseVideoLink` |
-| [L468](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L468) | `featuredList` |
-| [L472](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L472) | `findItem` |
-| [L478](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L478) | `reactState` |
-| [L483](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L483) | `addStars` |
-| [L494](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L494) | `iconSvg` |
-| [L510](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L510) | `renderCoverHtml` |
-| [L569](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L569) | `renderWidgetsHtml` |
-| [L628](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L628) | `renderCardsHtml` |
-| [L662](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L662) | `renderCinemaHtml` |
-| [L676](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L676) | `openReader` |
-| [L732](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L732) | `loadLocalVideo` |
-| [L741](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L741) | `openDriveModal` |
-| [L767](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L767) | `saveDriveVideo` |
-| [L804](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L804) | `removeDriveVideo` |
-| [L811](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L811) | `onModalEsc` |
-| [L813](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L813) | `closeReader` |
-| [L822](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L822) | `css` |
-| [L957](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L957) | `renderHtml` |
-| [L992](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L992) | `refreshCover` |
-| [L996](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L996) | `refreshWidgets` |
-| [L1001](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1001) | `setCat` |
-| [L1012](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1012) | `nextCover` |
-| [L1019](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1019) | `defineWord` |
-| [L1027](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1027) | `react` |
-| [L1037](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1037) | `answerQuiz` |
-| [L1057](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1057) | `vote` |
-| [L1063](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1063) | `resetPoll` |
-| [L1064](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1064) | `nextPoll` |
-| [L1071](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1071) | `spinBreak` |
-| [L1076](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1076) | `stepSpin` |
-| [L1093](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1093) | `toggleTimer` |
-| [L1125](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1125) | `resetTimer` |
-| [L1133](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1133) | `speakItem` |
-
----
-
-### 📦 [js/platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) — 1027 lines (91.1 KB)
+### 📦 [js/platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) — 1033 lines (91.7 KB)
 
 #### Section Banners (9)
 | Lines | Section Title |
@@ -1182,12 +1184,12 @@
 | [L76–L208](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L76-L208) | actions |
 | [L209–L242](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L209-L242) | sidebar |
 | [L243–L457](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L243-L457) | shared bits |
-| [L458–L824](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L458-L824) | Today |
-| [L825–L832](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L825-L832) | 3D Island Home (owned by js/island-shell.js) |
-| [L833–L853](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L833-L853) | Board & Book |
-| [L854–L878](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L854-L878) | More |
-| [L879–L894](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L879-L894) | Old lessons |
-| [L895–L1027](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L895-L1027) | Search everywhere |
+| [L458–L830](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L458-L830) | Today |
+| [L831–L838](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L831-L838) | 3D Island Home (owned by js/island-shell.js) |
+| [L839–L859](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L839-L859) | Board & Book |
+| [L860–L884](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L860-L884) | More |
+| [L885–L900](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L885-L900) | Old lessons |
+| [L901–L1033](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L901-L1033) | Search everywhere |
 
 
 #### Key Functions & Methods (showing 53 of 53)
@@ -1234,18 +1236,18 @@
 | [L619](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L619) | `todayStageHtml` |
 | [L667](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L667) | `pickToday` |
 | [L685](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L685) | `renderToday` |
-| [L826](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L826) | `renderHome` |
-| [L834](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L834) | `renderTools` |
-| [L857](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L857) | `renderMore` |
-| [L881](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L881) | `renderLessonArchive` |
-| [L901](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L901) | `norm` |
-| [L902](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L902) | `index` |
-| [L930](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L930) | `score` |
-| [L941](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L941) | `openSearch` |
-| [L963](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L963) | `paint` |
-| [L985](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L985) | `paintSel` |
-| [L992](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L992) | `closeSearch` |
-| [L993](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L993) | `pickResult` |
+| [L832](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L832) | `renderHome` |
+| [L840](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L840) | `renderTools` |
+| [L863](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L863) | `renderMore` |
+| [L887](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L887) | `renderLessonArchive` |
+| [L907](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L907) | `norm` |
+| [L908](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L908) | `index` |
+| [L936](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L936) | `score` |
+| [L947](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L947) | `openSearch` |
+| [L969](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L969) | `paint` |
+| [L991](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L991) | `paintSel` |
+| [L998](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L998) | `closeSearch` |
+| [L999](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L999) | `pickResult` |
 
 ---
 
