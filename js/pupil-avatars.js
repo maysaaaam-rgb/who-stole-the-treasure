@@ -578,7 +578,7 @@
   }
 
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p9';
+  var PIC_CACHE_VER = 'p10';
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -1312,6 +1312,21 @@
   }
 
   // ---------- drawing ----------
+  var cottonPatCache = null;
+  function getCottonWeaveCanvas() {
+    if (cottonPatCache) return cottonPatCache;
+    var p = document.createElement('canvas'); p.width = 8; p.height = 8;
+    var g = p.getContext('2d');
+    g.fillStyle = 'rgba(255,255,255,0.06)';
+    g.fillRect(0, 0, 4, 2); g.fillRect(4, 4, 4, 2);
+    g.fillStyle = 'rgba(20,30,60,0.055)';
+    g.fillRect(4, 0, 4, 2); g.fillRect(0, 4, 4, 2);
+    g.fillStyle = 'rgba(255,255,255,0.035)';
+    g.fillRect(2, 2, 2, 2); g.fillRect(6, 6, 2, 2);
+    cottonPatCache = p;
+    return p;
+  }
+
   function tint(ctx, maskImg, color, x, y, w, h) {
     if (!color || /^#?f{3,6}$/i.test(color)) return;
     var c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -1319,7 +1334,57 @@
     g.drawImage(maskImg, 0, 0, w, h);
     g.globalCompositeOperation = 'source-in';
     g.fillStyle = color; g.fillRect(0, 0, w, h);
+    // Subtle woven cotton knit grain + warm sunlit shoulder falloff
+    g.globalCompositeOperation = 'source-atop';
+    var pat = g.createPattern(getCottonWeaveCanvas(), 'repeat');
+    if (pat) { g.fillStyle = pat; g.fillRect(0, 0, w, h); }
+    var fabG = g.createLinearGradient(0, Math.round(h * 0.10), 0, Math.round(h * 0.56));
+    fabG.addColorStop(0, 'rgba(255, 246, 214, 0.22)');
+    fabG.addColorStop(0.45, 'rgba(255, 255, 255, 0.02)');
+    fabG.addColorStop(1, 'rgba(24, 34, 72, 0.16)');
+    g.fillStyle = fabG;
+    g.fillRect(0, 0, w, h);
     ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(c, x, y); ctx.restore();
+    // Soft warm top-shoulder specular bounce on cotton fabric
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = 0.14;
+    ctx.drawImage(c, x, y);
+    ctx.restore();
+  }
+
+  /* Cinema-grade Pixar warm golden-amber rim light tracing hair, shoulders & waving fingers */
+  function applyPixarRimLight(cc, charCanvas, W, H, padTop) {
+    var rim = document.createElement('canvas'); rim.width = W; rim.height = H;
+    var rg = rim.getContext('2d');
+    // 1. Warm golden-amber rim light colour ramp (strongest on hair crown, shoulders & raised hands)
+    var rGrad = rg.createLinearGradient(0, Math.max(0, padTop - 210), 0, padTop + 420);
+    rGrad.addColorStop(0, 'rgba(255, 246, 198, 0.96)');
+    rGrad.addColorStop(0.38, 'rgba(255, 214, 122, 0.88)');
+    rGrad.addColorStop(0.75, 'rgba(255, 178, 78, 0.52)');
+    rGrad.addColorStop(1, 'rgba(255, 150, 60, 0.08)');
+    rg.fillStyle = rGrad;
+    rg.fillRect(0, 0, W, H);
+    // 2. Clip strictly to character silhouette
+    rg.globalCompositeOperation = 'destination-in';
+    rg.drawImage(charCanvas, 0, 0);
+    // 3. Carve out interior (shifted slightly downward & inward) leaving a crisp 5px golden rim on upper/side edges
+    rg.globalCompositeOperation = 'destination-out';
+    rg.drawImage(charCanvas, 0, 6);
+    rg.globalAlpha = 0.82;
+    rg.drawImage(charCanvas, 5, 4);
+    rg.drawImage(charCanvas, -5, 4);
+    rg.globalAlpha = 1;
+    // 4. Feather slightly & blend onto character with screen + warm highlight
+    cc.save();
+    cc.globalCompositeOperation = 'screen';
+    cc.globalAlpha = 0.66;
+    if ('filter' in cc) cc.filter = 'blur(1.6px)';
+    cc.drawImage(rim, 0, 0);
+    if ('filter' in cc) cc.filter = 'none';
+    cc.globalAlpha = 0.34;
+    cc.drawImage(rim, 0, 0);
+    cc.restore();
   }
 
   function wearLayers(eq) {
@@ -2501,24 +2566,26 @@
           drawHeldProp(cc, hp.im, hp.tid, pose, PAD, isGirl);
         });
 
-        // 4. Draw prepared expressive head + head wearables (with subtle lively tilt anchored at the neck)
-        var headTiltRad = 0;
-        if (pose === 'wave') headTiltRad = 0.032;
-        else if (pose === 'cheer') headTiltRad = -0.022;
+        // 4. Draw prepared expressive head + head wearables (with subtle lively candid tilt anchored at the neck)
+        var sidHash = 0;
+        if (studentId) { var ss = String(studentId); for (var hi = 0; hi < ss.length; hi++) sidHash = ((sidHash << 5) - sidHash + ss.charCodeAt(hi)) | 0; }
+        var headTiltRad = (sidHash % 2 === 0) ? 0.022 : -0.020;
+        if (pose === 'wave') headTiltRad = 0.036;
+        else if (pose === 'cheer') headTiltRad = -0.026;
         if (poseKind === 'laugh' || poseKind === 'dedicated-laugh') headTiltRad = -0.052;
         else if (poseKind === 'wink' || poseKind === 'dedicated-wink') headTiltRad = 0.062;
 
-        // Warm anatomical chin-cast ambient occlusion shadow onto neck & collar before stamping head
+        // Warm anatomical chin-cast ambient occlusion + subsurface bounce onto neck & collar before stamping head
         cc.save();
         cc.globalCompositeOperation = 'source-atop';
         var aoX = BODY_W / 2, aoY = PAD + NECK_DRAW_Y + 6;
-        var aoGrad = cc.createRadialGradient(aoX, aoY, 6, aoX, aoY + 6, 56);
-        aoGrad.addColorStop(0, 'rgba(92, 46, 26, 0.34)');
-        aoGrad.addColorStop(0.55, 'rgba(92, 46, 26, 0.14)');
-        aoGrad.addColorStop(1, 'rgba(92, 46, 26, 0)');
+        var aoGrad = cc.createRadialGradient(aoX, aoY, 6, aoX, aoY + 6, 62);
+        aoGrad.addColorStop(0, 'rgba(104, 48, 24, 0.40)');
+        aoGrad.addColorStop(0.55, 'rgba(104, 48, 24, 0.16)');
+        aoGrad.addColorStop(1, 'rgba(104, 48, 24, 0)');
         cc.fillStyle = aoGrad;
         cc.beginPath();
-        cc.ellipse(aoX, aoY + 6, 58, 30, 0, 0, Math.PI * 2);
+        cc.ellipse(aoX, aoY + 6, 62, 32, 0, 0, Math.PI * 2);
         cc.fill();
         cc.restore();
 
@@ -2610,28 +2677,29 @@
         // 5. Draw glowing 3D cyber-glass arcade pedestal disc underneath the character
         drawArcadePedestal(ctx, BODY_W / 2, PAD + Math.round(744 * BODY_VSCALE), pedestalAccent(choice, studentId, mergedEq));
 
-        // 5b. Unified Pixar 3D studio key-light & subtle rim harmony (fuses head, body & costume lighting)
+        // 5b. Unified Pixar 3D studio key-light + warm golden-amber cinema rim light tracing hair, shoulders & waving hand!
         cc.save();
         cc.globalCompositeOperation = 'source-atop';
-        var keyGrad = cc.createRadialGradient(BODY_W * 0.34, PAD * 0.85, 24, BODY_W * 0.45, PAD + 220, 480);
-        keyGrad.addColorStop(0, 'rgba(255, 248, 224, 0.14)');
-        keyGrad.addColorStop(0.55, 'rgba(255, 244, 214, 0.03)');
-        keyGrad.addColorStop(1, 'rgba(20, 42, 74, 0.07)');
+        var keyGrad = cc.createRadialGradient(BODY_W * 0.34, PAD * 0.78, 22, BODY_W * 0.45, PAD + 220, 490);
+        keyGrad.addColorStop(0, 'rgba(255, 246, 214, 0.18)');
+        keyGrad.addColorStop(0.52, 'rgba(255, 240, 200, 0.05)');
+        keyGrad.addColorStop(1, 'rgba(22, 34, 72, 0.10)');
         cc.fillStyle = keyGrad;
         cc.fillRect(0, 0, W, H);
         cc.restore();
+        applyPixarRimLight(cc, charCanvas, W, H, PAD);
 
-        // 6. Stamp composed 3D Pixar character with soft studio rim glow + dimensional ambient shadow (no chalky cutout border)
+        // 6. Stamp composed 3D Pixar character with warm golden-amber backlight halo + dimensional shadow
         ctx.save();
-        ctx.shadowColor = 'rgba(255, 255, 255, 0.28)';
-        ctx.shadowBlur = 5;
+        ctx.shadowColor = 'rgba(255, 212, 120, 0.44)';
+        ctx.shadowBlur = 12;
         ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = -1;
+        ctx.shadowOffsetY = -2;
         ctx.drawImage(charCanvas, 0, 0);
         ctx.restore();
 
         ctx.save();
-        ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.24)';
         ctx.shadowBlur = 16;
         ctx.shadowOffsetX = 0;
         ctx.shadowOffsetY = 8;
