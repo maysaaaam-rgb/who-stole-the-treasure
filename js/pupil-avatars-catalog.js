@@ -36,7 +36,7 @@
     { id: 'hero',  label: '🦸 Hero' }
   ];
   var TEES = ['#ffffff', '#ef4444', '#f59e0b', '#facc15', '#22c55e', '#14b8a6', '#3b82f6', '#8b5cf6', '#ec4899', '#1f2937'];
-  var HEAD_SIZE_FIX = { 'student-3a-207': 0.88, 'student-4a-314': 0.88 };
+  var HEAD_SIZE_FIX = {};
 
   var CATALOG = [
     { key: 'clothing', label: '👕 Tops & Outfits', items: [
@@ -130,7 +130,7 @@
   var WIG_LIKE = { 'av-wig-rainbow': 1, 'av-wig-blue-spikes': 1, 'av-wig-pink-bob': 1, 'cs-vamp-hair': 1 };
   var FITTED_HATS = {
     'cs-beanie': 1, 'cs-pumpkin-cap': 1, 'cs-night-cap': 1, 'cs-detective-cap': 1,
-    'cs-chef-hat': 1, 'hat-scholar': 1, 'cs-pirate-hat': 1,
+    'cs-chef-hat': 1, 'hat-scholar': 1, 'cs-pirate-hat': 1, 'cs-gat': 1,
     'cs-wiz-hat': 1, 'cs-witch-hat': 1, 'hat-explorer': 1, 'cs-ranger-hat': 1
   };
   var EYE_ALIGNED_WEAR = {
@@ -168,11 +168,11 @@
   var TORSO_ONLY_TOPS = { 'clothing-scarf': 1, 'clothing-vest': 1, 'cs-scarf': 1, 'clothing-royal-robe': 1 };
   var OPEN_FRONT_TOPS = {
     'clothing-scarf': 1, 'cs-scarf': 1, 'clothing-vest': 1,
-    'clothing-school-jacket': 1, 'clothing-travel-coat': 1, 'clothing-scholar': 1, 'cs-apron': 1
+    'clothing-school-jacket': 1, 'clothing-travel-coat': 1, 'clothing-scholar': 1
   };
-  var GLOVED_SUITS = { 'clothing-space': 1, 'clothing-hero': 1, 'cs-hero-suit': 1, 'cs-knight-armor': 1, 'cs-mummy-wrap': 1 };
-  var SHORT_SLEEVES = { 'cs-apron': 1, 'clothing-dragon-armor': 1 };
-  var THREE_QUARTER_SLEEVES = { 'clothing-travel-coat': 1, 'clothing-adv-jacket': 1, 'cs-trench': 1, 'cs-hanbok': 1 };
+  var GLOVED_SUITS = { 'clothing-space': 1, 'clothing-hero': 1, 'cs-hero-suit': 1, 'cs-knight-armor': 1, 'cs-mummy-wrap': 1, 'cs-space-suit': 1 };
+  var SHORT_SLEEVES = { 'clothing-dragon-armor': 1 };
+  var THREE_QUARTER_SLEEVES = { 'clothing-travel-coat': 1, 'clothing-adv-jacket': 1, 'cs-trench': 1, 'cs-hanbok': 1, 'cs-apron': 1 };
   var POSED_FULL_HANDS = { 'cs-mummy-wrap': 1, 'clothing-dragon-armor': 1 };
   var WAVE_LEFT_BAKED_HAND = { 'clothing-robe': 1, 'clothing-space': 1, 'clothing-knight-armor': 1, 'cs-hero-suit': 1, 'cs-mummy-wrap': 1 };
   var WAVE_LEFT_STAND_BARE = { 'cs-wiz-robe': 1, 'clothing-travel-coat': 1, 'clothing-adv-jacket': 1, 'cs-trench': 1, 'clothing-winter': 1 };

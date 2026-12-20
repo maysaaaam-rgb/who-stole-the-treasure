@@ -1531,6 +1531,7 @@ function ensureCss() {
               camp.members.map(function (s, idx) {
                 var petSrc = petImgForHero(s);
                 var teamAuraCls = s.auraKind ? (' has-aura aura-k-' + esc(s.auraKind)) : '';
+                var pendingTeamAv = (s.pa && /head_demo\.webp/i.test(s.img)) ? ' is-pending-av' : '';
                 return '<div class="cb-st cb-hero-tile pa-shape-full ' + (absent[s.id] ? 'off ' : '') + teamAuraCls + (root.EAASeason ? (' ' + root.EAASeason.cardClass(s.id)) : '') + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '" style="--i:' + idx + '">' +
                   auraBackHtml(s.auraKind) +
                   '<button type="button" class="cb-card-hit" aria-label="Award XP to ' + esc(s.name) + '" onclick="ClassBoard.award(\'' + esc(s.id) + '\')"></button>' +
@@ -1540,7 +1541,7 @@ function ensureCss() {
                   '<span class="cb-pt cb-sb-score" id="cb-pt-' + esc(s.id) + '">' + s.xp.toLocaleString('en-US') + '</span>' +
                   '<div class="cb-hero-stage">' +
                     '<i class="cb-hero-podium"></i>' +
-                    '<img class="cb-mon pa-full-img' + (s.pa ? ' pa-av' : '') + '" src="' + esc(s.img) + '" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'assets/avatars/head_demo.webp\';}">' +
+                    '<img class="cb-mon pa-full-img' + (s.pa ? ' pa-av' : '') + pendingTeamAv + '" src="' + esc(s.img) + '" alt="" onload="this.classList.toggle(\'is-pending-av\',/head_demo\\.webp/i.test(this.src))" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.classList.add(\'is-pending-av\');this.src=\'assets/avatars/head_demo.webp\';}">' +
                     (petSrc ? '<button type="button" class="cb-hero-pet-btn" title="Customize companion / avatar" onclick="event.stopPropagation();ClassBoard.act(\'avatar\',\'' + esc(s.id) + '\')"><img class="cb-hero-pet" src="' + esc(petSrc) + '" alt=""></button>' : '') +
                   '</div>' +
                   auraFrontHtml(s.auraKind) +
@@ -1758,10 +1759,11 @@ function ensureCss() {
         '</div>';
       }
       var auraCls = s.auraKind ? (' has-aura aura-k-' + esc(s.auraKind)) : '';
+      var pendingGridAv = (s.pa && /head_demo\.webp/i.test(s.img)) ? ' is-pending-av' : '';
       return '<div class="cb-st cb-np-card cb-np-tc pa-shape-half' + (absent[s.id] ? ' off' : '') + (bgOnlyCss ? ' has-banner' : '') + auraCls + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + cardBgStyle + '>' +
         auraBackHtml(s.auraKind) +
         '<div class="cb-np-stage" aria-hidden="false">' +
-          '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + '" src="' + esc(s.img) + '" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'assets/avatars/head_demo.webp\';}" title="Tap pupil" onclick="ClassBoard.tapMonster(\'' + esc(s.id) + '\', this)">' +
+          '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + pendingGridAv + '" src="' + esc(s.img) + '" alt="" onload="this.classList.toggle(\'is-pending-av\',/head_demo\\.webp/i.test(this.src))" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.classList.add(\'is-pending-av\');this.src=\'assets/avatars/head_demo.webp\';}" title="Tap pupil" onclick="ClassBoard.tapMonster(\'' + esc(s.id) + '\', this)">' +
         '</div>' +
         auraFrontHtml(s.auraKind) +
         '<div class="cb-np-fade" aria-hidden="true"></div>' +

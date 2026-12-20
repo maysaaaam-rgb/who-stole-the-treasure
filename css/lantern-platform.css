@@ -7680,16 +7680,22 @@ html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-stage::after {
 html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-stage img.cb-mon.pa-av {
   width: 100% !important;
   height: 100% !important;
-  margin-top: 14px !important;
+  margin-top: 10px !important;
   object-fit: cover !important;
-  object-position: 50% 4% !important;
-  transform: scale(1.10) !important;
-  transform-origin: 50% 6% !important;
-  filter: drop-shadow(0 12px 18px rgba(15, 23, 56, 0.28)) saturate(1.06) !important;
+  object-position: 50% 2% !important;
+  transform: scale(1.02) !important;
+  transform-origin: 50% 4% !important;
+  filter: drop-shadow(0 12px 18px rgba(15, 23, 56, 0.28)) saturate(1.04) !important;
   transition: transform 0.22s var(--np-spring) !important;
 }
 html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc:hover .cb-np-stage img.cb-mon.pa-av {
-  transform: scale(1.14) !important;
+  transform: scale(1.06) !important;
+}
+/* Never blow up a temporary raw square head_demo fallback into a giant face before composed avatar loads */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-stage img.cb-mon:not([src^="data:"]) {
+  object-fit: contain !important;
+  transform: scale(0.72) !important;
+  transform-origin: 50% 28% !important;
 }
 
 /* Borderless Frosted/Glossy Light-Cream Bottom Fade (80% avatar / 20% feathered bottom!) */
@@ -10120,11 +10126,19 @@ html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-empty {
 }
 
 /* ==========================================================================
-   MY HERO & SHOP v3 — LEFT STICKY FULL-BODY ROYAL PEDESTAL + RIGHT SHOP
+   SUNLIT PIXAR STORE v4 — LIME-MINT-SKY SPARKLE HERO + FROSTED STAT CAPSULE
+   Matches target reference (media_1797806477150_12f8edb4.jpg):
+   - Sunlit Lime-Mint-Sky (#B9F227 -> #8CE3B2 -> #A9DFDC) feathering to #FAF6EE
+   - Bold 3D Coral-Orange Condensed Display Name + Glossy Gold Ribbon Star Medal
+   - Frosted Glass Stat Capsule (🏆 XP | 🪙 Coins | 💎 Gems | ⭐ Owned)
+   - Desktop/Smartboard (>= 1024px) Sticky Full-Side Showcase + Mobile (< 1024px)
+     Top Hero Banner with 4 product cards visible above the fold!
+   - Deep-Navy (#172038) Active Category Pill with Twinkling Gold Corner Sparkles
+   - Clean #FFFFFF Rounded Cards + #F5F3EE Showcase Wells + Glossy 3D Orange/Lime Pills
    ========================================================================== */
 html:not(#_b):not(#_c):not(#_d) body.eaa-sheet .app-main:has(.cs-mh-v3),
 html:not(#_b):not(#_c):not(#_d) body.eaa-sheet #app-view-container:has(.cs-mh-v3) {
-  background: #FFF9F0 !important;
+  background: #FAF6EE !important;
   padding-left: 0 !important;
   padding-right: 0 !important;
   padding-top: 0 !important;
@@ -10134,51 +10148,59 @@ html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-mh-v3 {
   max-width: none !important;
   width: 100% !important;
   margin: 0 !important;
-  padding: 12px 0 118px !important;
-  background: #FFF9F0 !important;
-  color: #16224A !important;
+  padding: 12px 0 132px !important;
+  background: #FAF6EE !important;
+  color: #172038 !important;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-wrap {
-  max-width: 1380px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 22px;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-/* Slim Single-Row Electric-Lime Top Bar */
+/* Sunlit Lime-Mint-Sky Top Navigation Bar */
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-topbar {
-  background: linear-gradient(125deg, #D5FF38 0%, #C4FB00 58%, #B2EE00 100%);
-  border-radius: 22px;
-  padding: 12px 20px;
+  background: linear-gradient(115deg, #B9F227 0%, #96E68E 42%, #8CE3B2 72%, #A9DFDC 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  border-radius: 24px;
+  padding: 10px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
-  box-shadow: 0 10px 24px rgba(154, 214, 0, 0.22);
+  box-shadow: 0 10px 26px rgba(62, 138, 108, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.82);
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-brand {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  gap: 10px;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-eyebrow {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 900;
   letter-spacing: 0.08em;
-  color: rgba(22, 34, 74, 0.72);
+  color: rgba(23, 32, 56, 0.68);
+  text-transform: uppercase;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-title {
-  font-family: var(--np-font-display) !important;
-  font-size: 1.85rem !important;
-  font-weight: 400 !important;
-  line-height: 0.96 !important;
-  color: #16224A !important;
-  margin: 2px 0 0 !important;
+  font-family: var(--np-font-ui, "Plus Jakarta Sans", "Nunito", sans-serif) !important;
+  font-size: 1.48rem !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1 !important;
+  color: #172038 !important;
+  margin: 0 !important;
+  text-transform: none !important;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-modes {
-  background: rgba(255, 255, 255, 0.56);
+  background: rgba(255, 255, 255, 0.64) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.88);
   border-radius: 999px;
   padding: 4px;
   display: inline-flex;
@@ -10187,24 +10209,32 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-modes {
   flex-wrap: wrap;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-mtab {
+  position: relative;
   appearance: none;
   border: 0;
   border-radius: 999px;
-  background: transparent;
-  color: #16224A;
-  padding: 7px 14px;
+  background: transparent !important;
+  color: #172038 !important;
+  padding: 8px 15px;
+  min-height: 38px;
   font-size: 0.82rem;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  transition: background-color 0.14s ease, color 0.14s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s var(--np-spring);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-mtab:hover:not(.on) {
+  background: rgba(255, 255, 255, 0.72) !important;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-mtab.on {
-  background: #16224A;
-  color: #FFFFFF;
-  box-shadow: 0 4px 12px rgba(22, 34, 74, 0.25);
+  background: linear-gradient(180deg, #232F52 0%, #172038 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px rgba(23, 32, 56, 0.24);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-mtab.on * {
+  color: #FFFFFF !important;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-top-r {
   display: inline-flex;
@@ -10218,268 +10248,576 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-stu-wrap {
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-stu-sel {
   appearance: none;
-  background: #FFFFFF;
-  border: 0;
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.96) !important;
   border-radius: 999px;
-  padding: 8px 28px 8px 14px;
-  font-size: 0.8rem;
+  padding: 8px 30px 8px 14px;
+  min-height: 40px;
+  font-size: 0.81rem;
   font-weight: 800;
-  color: #16224A;
+  color: #172038 !important;
   cursor: pointer;
-  box-shadow: 0 4px 10px rgba(22, 34, 74, 0.08);
+  box-shadow: 0 4px 12px rgba(23, 32, 56, 0.08);
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-stu-caret {
   position: absolute;
   right: 11px;
   pointer-events: none;
-  font-size: 0.72rem;
-  color: #16224A;
+  font-size: 0.74rem;
+  color: #172038;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-top-bal {
-  background: rgba(255, 255, 255, 0.88);
-  border-radius: 999px;
-  padding: 7px 14px;
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(8px);
+  color: #172038 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(23, 32, 56, 0.09);
+  transition: transform 0.14s var(--np-spring), background-color 0.14s ease;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-icon-btn:hover {
+  background: #FFFFFF !important;
+  transform: scale(1.05);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-search-box {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.84rem;
-  color: #16224A;
-  font-variant-numeric: tabular-nums;
+  background: #FFFFFF !important;
+  border: 1.5px solid rgba(23, 32, 56, 0.12);
+  border-radius: 999px;
+  padding: 4px 8px 4px 12px;
+  min-height: 40px;
+  box-shadow: 0 4px 12px rgba(23, 32, 56, 0.08);
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-top-bal span {
-  font-size: 0.72rem;
-  font-weight: 800;
-  opacity: 0.72;
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-search-box input {
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  color: #172038 !important;
+  font-size: 0.82rem;
+  font-weight: 700;
+  width: 170px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-search-x {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 0;
+  background: #F3EFE6 !important;
+  color: #172038 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-top-bal {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  border-radius: 999px;
+  padding: 7px 14px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: #172038 !important;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 12px rgba(23, 32, 56, 0.08);
 }
 
-/* Two-Column Split: Left Sticky Full-Body Royal Pedestal + Right Catalog */
+/* Two-Column Split on Desktop/Smartboard (>= 1024px) + Top Hero Banner on Mobile/Tablet (< 1024px) */
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-split {
   display: grid;
-  grid-template-columns: 312px minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: 356px minmax(0, 1fr);
+  gap: 22px;
   align-items: start;
 }
-@media (max-width: 960px) {
+@media (min-width: 1024px) and (max-width: 1279px) {
   html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-split {
-    grid-template-columns: 1fr;
+    grid-template-columns: 328px minmax(0, 1fr);
+    gap: 18px;
   }
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-left {
   position: sticky;
-  top: 14px;
-}
-@media (max-width: 960px) {
-  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-left {
-    position: relative;
-    top: 0;
-  }
+  top: 12px;
 }
 
-/* Royal-Blue Gold-Framed Full-Body Pedestal Card */
+/* Sunlit Lime-Mint-Sky -> Warm Cream Sparkle Hero Showcase Card (.bz-mh-pedcard) */
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard {
-  background: radial-gradient(circle at 50% 42%, #364BC2 0%, #242E8A 54%, #1A1F62 100%);
-  border: 3px solid #E2B857;
-  outline: 4px solid #FFF2CE;
-  border-radius: 28px;
+  background:
+    radial-gradient(circle at 68% 34%, rgba(255, 252, 224, 0.56) 0%, transparent 52%),
+    linear-gradient(142deg, #B9F227 0%, #9BE888 28%, #8CE3B2 55%, #A9DFDC 76%, #FAF6EE 100%) !important;
+  border: 2px solid rgba(255, 255, 255, 0.92) !important;
+  outline: 0 !important;
+  border-radius: 30px;
   padding: 18px 16px 16px;
-  color: #FFFFFF;
+  color: #172038 !important;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 18px 36px rgba(26, 31, 98, 0.24);
+  box-shadow: 0 18px 40px rgba(48, 102, 84, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.9);
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-sparkles-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  filter: drop-shadow(0 0 6px rgba(255, 232, 128, 0.88));
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-hero-grid {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-head {
-  text-align: center;
+  text-align: left;
   position: relative;
-  z-index: 3;
+  z-index: 4;
+  width: 100%;
+  padding: 0 4px;
 }
+
+/* Bold 3D Coral-Orange Condensed Display Name + Glossy Gold Ribbon Star Medal */
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-name {
-  font-family: var(--np-font-display);
-  font-size: 2.05rem;
-  line-height: 0.96;
-  letter-spacing: 0.03em;
-  color: #FFF8E6;
-  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-family: var(--np-font-display, "Anton", "Barlow Condensed", Impact, sans-serif) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  line-height: 0.94;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-name-l1,
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-name-num {
+  color: #E5411D !important;
+  font-size: clamp(2.15rem, 2.7vw, 2.75rem);
+  -webkit-text-stroke: 3.5px #FFF3C4;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #B3270B, 0 7px 14px rgba(130, 38, 10, 0.22) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-name-l2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-medal-svg {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 45px;
+  filter: drop-shadow(0 5px 10px rgba(145, 78, 8, 0.28));
+  transform: translateY(1px);
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-rank {
-  font-size: 0.78rem;
-  font-weight: 800;
-  color: #FFE49E;
-  margin-top: 3px;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-kpis {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 12px;
-  position: relative;
-  z-index: 3;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-kpi {
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(8px);
-  border-radius: 14px;
-  padding: 6px 4px;
-  text-align: center;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-kpi b {
-  display: block;
+  font-family: var(--np-font-ui, "Plus Jakarta Sans", "Nunito", sans-serif);
   font-size: 0.92rem;
-  font-weight: 900;
-  color: #FFFFFF;
-  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: #172038 !important;
+  margin-top: 5px;
+  letter-spacing: -0.01em;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-kpi span {
-  display: block;
-  font-size: 0.64rem;
-  font-weight: 700;
-  color: rgba(255, 240, 200, 0.82);
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-mob-quick {
+  display: none;
 }
+
+/* Sunlit Avatar Showcase Stage + Soft Golden Meadow Pedestal */
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-stage {
   position: relative;
-  width: 100%;
-  height: 318px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  margin-top: 6px;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap {
-  position: relative;
-  z-index: 3;
   width: 100%;
   height: 294px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  margin-bottom: 20px;
+  margin-top: -6px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 280px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: 14px;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap.is-shape-full img {
-  max-height: 288px !important;
+  max-height: 274px !important;
   width: auto !important;
+  max-width: 94% !important;
   object-fit: contain !important;
-  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.32));
+  filter: drop-shadow(0 12px 20px rgba(23, 46, 38, 0.22));
+  transition: transform 0.2s var(--np-spring);
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap.is-shape-half {
   overflow: hidden;
   align-items: flex-start;
-  height: 256px;
-  margin-bottom: 26px;
+  height: 264px;
+  margin-bottom: 8px;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap.is-shape-half img {
-  width: 248px !important;
-  height: 365px !important;
-  object-fit: cover !important;
-  object-position: 50% 0% !important;
-  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.3));
+  width: auto !important;
+  height: 382px !important;
+  aspect-ratio: 2 / 3 !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 12px 20px rgba(23, 46, 38, 0.22));
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedestal {
   position: absolute;
   left: 50%;
   bottom: 4px;
   transform: translateX(-50%);
-  width: 224px;
-  height: 54px;
+  width: 216px;
+  height: 44px;
   z-index: 2;
   pointer-events: none;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-base {
   position: absolute;
-  inset: 10px 8px 0;
+  inset: 8px 10px 0;
   border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 35%, #FFF4BE 0%, #F2BE48 52%, #B57B14 100%);
-  border: 2px solid #FFE89E;
-  box-shadow: 0 10px 26px rgba(244, 184, 60, 0.45), inset 0 4px 10px rgba(255, 255, 255, 0.7);
+  background: radial-gradient(ellipse at 50% 38%, rgba(255, 251, 222, 0.95) 0%, rgba(247, 211, 114, 0.78) 54%, rgba(217, 158, 43, 0.42) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 22px rgba(196, 148, 38, 0.28);
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-ring {
   position: absolute;
-  inset: 0 -10px 6px;
+  inset: 0 -6px 4px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 232, 152, 0.65);
-  box-shadow: 0 0 22px rgba(255, 215, 96, 0.55);
+  border: 1.5px solid rgba(255, 255, 255, 0.68);
+}
+
+/* Frosted Glass Stat Capsule (🏆 XP | 🪙 Coins | 💎 Gems | ⭐ Owned) */
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-stat-capsule {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  margin-top: -8px;
+  padding: 9px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(251, 246, 235, 0.84) 100%) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 10px 24px rgba(59, 42, 26, 0.11), inset 0 1px 0 #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cap-cell {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cap-ico {
+  flex: 0 0 auto;
+  filter: drop-shadow(0 2px 4px rgba(59, 42, 26, 0.16));
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cap-cell b {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #172038 !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cap-div {
+  flex: 0 0 1px;
+  width: 1px;
+  height: 18px;
+  background: rgba(59, 42, 26, 0.14);
+}
+
+/* Studio Controls & Active Try-On Bar inside Sunlit Showcase */
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-np-trybar {
+  position: relative;
+  z-index: 5;
+  margin-top: 10px !important;
+  padding: 8px 12px !important;
+  border-radius: 18px !important;
+  background: #172038 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 18px rgba(23, 32, 56, 0.22);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-np-trybar-name {
+  color: #D5FC3E !important;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-actions {
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 6px;
+  margin-top: 10px;
   position: relative;
   z-index: 4;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-360btn {
-  width: 100%;
-  border: 0;
-  border-radius: 999px;
-  padding: 9px 14px;
-  background: linear-gradient(180deg, #FFE48A 0%, #F5B83D 100%);
-  border-bottom: 3px solid #B57B14;
-  color: #3A2203;
-  font-weight: 900;
-  font-size: 0.78rem;
-  letter-spacing: 0.03em;
-  cursor: pointer;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-mini {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-mini button {
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.14);
-  color: #FFFFFF;
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ctrl-pill {
+  appearance: none;
+  border: 1.5px solid rgba(23, 32, 56, 0.10) !important;
+  border-bottom: 3px solid rgba(23, 32, 56, 0.16) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #172038 !important;
   border-radius: 999px;
-  padding: 6px 4px;
-  font-size: 0.72rem;
+  padding: 7px 6px;
+  min-height: 36px;
+  font-size: 0.74rem;
   font-weight: 800;
   cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(59, 42, 26, 0.06);
+  transition: transform 0.14s var(--np-spring), background-color 0.14s ease;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-mini button:hover {
-  background: rgba(255, 255, 255, 0.24);
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ctrl-pill:hover {
+  background: #FFFFFF !important;
+  transform: translateY(-1px);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ctrl-pill:active {
+  transform: translateY(2px);
+  border-bottom-width: 1px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ctrl-pill.is-accent {
+  background: linear-gradient(180deg, #FF964A 0%, #F25C19 100%) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 232, 206, 0.7) !important;
+  border-bottom-color: #C23C08 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-360btn {
+  width: 100%;
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  border-bottom: 3.5px solid #C68E17 !important;
+  border-radius: 999px;
+  padding: 8px 14px;
+  min-height: 38px;
+  background: linear-gradient(180deg, #FFF09E 0%, #F6BE3B 100%) !important;
+  color: #3A2102 !important;
+  font-weight: 900;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(217, 154, 26, 0.22);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-360btn.on {
+  background: #172038 !important;
+  color: #FFFFFF !important;
+  border-bottom-color: #0B1020 !important;
 }
 
-/* Right Column: 1 Clean Category Row + 4 Illustrated Dream Sets + Crisp White Gear Cards */
+/* Laptop 1366x768 Calibration: Ensure entire Sticky Hero Card fits comfortably above the floating Dock */
+@media (min-width: 1024px) and (max-height: 830px) {
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard {
+    padding: 14px 14px 13px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-name-l1,
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-name-num {
+    font-size: 2.05rem;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-stage {
+    height: 236px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap {
+    height: 224px;
+    margin-bottom: 10px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap.is-shape-full img {
+    max-height: 220px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap.is-shape-half {
+    height: 214px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap.is-shape-half img {
+    height: 318px !important;
+  }
+}
+
+/* Mobile & Tablet (< 1024px, including 390x844): EXACT Top Hero Banner from Reference Image! */
+@media (max-width: 1023px) {
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-split {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-left {
+    position: relative;
+    top: 0;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard {
+    padding: 14px 14px 12px;
+    border-radius: 26px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    gap: 4px;
+    min-height: 168px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2px 0 8px 2px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-name-l1,
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-name-num {
+    font-size: clamp(2.1rem, 8.5vw, 2.65rem);
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-medal-svg {
+    width: 34px;
+    height: 40px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-rank {
+    font-size: 0.86rem;
+    margin-top: 4px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-mob-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 10px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-mob-quick .bz-mh-ctrl-pill {
+    padding: 5px 9px;
+    min-height: 30px;
+    font-size: 0.7rem;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-stage {
+    height: 176px;
+    margin: -8px -4px -12px 0;
+    align-items: flex-start;
+    justify-content: center;
+    overflow: hidden;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap,
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap.is-shape-full,
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap.is-shape-half {
+    height: 176px;
+    margin-bottom: 0;
+    align-items: flex-start;
+    justify-content: center;
+    overflow: hidden;
+  }
+  /* On mobile top banner, frame Half-Body like the reference portrait & Full-Body head-to-toe cleanly */
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap.is-shape-full img {
+    max-height: 172px !important;
+    width: auto !important;
+    object-fit: contain !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap.is-shape-half img {
+    height: 256px !important;
+    width: auto !important;
+    max-width: none !important;
+    object-fit: contain !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedestal,
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-actions {
+    display: none !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-stat-capsule {
+    margin-top: -4px;
+    padding: 8px 10px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cap-cell b {
+    font-size: 0.80rem;
+  }
+}
+
+/* Right Column: Category Pill Row with Deep-Navy Twinkling Gold Sparkle Active Pill */
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-right {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 15px;
   min-width: 0;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cats {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   overflow-x: auto;
+  overflow-y: visible;
   scrollbar-width: none;
-  padding: 2px 0;
+  padding: 9px 6px !important;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cats::-webkit-scrollbar { display: none; }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cat {
+  position: relative;
   flex: 0 0 auto;
   appearance: none;
-  border: 1.5px solid rgba(22, 34, 74, 0.08);
+  border: 1.5px solid rgba(228, 214, 186, 0.72) !important;
   border-radius: 999px;
-  background: #FFFFFF;
-  color: #16224A;
-  padding: 8px 16px;
-  font-size: 0.84rem;
+  background: #FFFFFF !important;
+  color: #172038 !important;
+  padding: 9px 17px;
+  min-height: 44px;
+  font-size: 0.85rem;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   cursor: pointer;
-  box-shadow: 0 4px 10px rgba(22, 34, 74, 0.05);
+  box-shadow: 0 5px 14px rgba(59, 42, 26, 0.06);
+  transition: transform 0.14s var(--np-spring), box-shadow 0.14s ease, background-color 0.14s ease;
 }
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cat:hover:not(.on) {
+  transform: translateY(-1px);
+  border-color: #C99A3B !important;
+  box-shadow: 0 8px 18px rgba(59, 42, 26, 0.10);
+}
+/* Deep-Navy Active Category Pill (#172038) with Twinkling 4-Point Gold Corner Sparkles! */
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cat.on {
-  background: linear-gradient(180deg, #FF8E42 0%, #FF5B00 100%);
-  border-color: #E04400;
-  color: #FFFFFF;
-  box-shadow: 0 6px 16px rgba(255, 91, 0, 0.28);
+  background: linear-gradient(180deg, #243156 0%, #172038 100%) !important;
+  border-color: #172038 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 18px rgba(23, 32, 56, 0.24);
+  overflow: visible !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cat.on * {
+  color: #FFFFFF !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cat.on::before,
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cat.on::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23FFF199' stroke='%23F5A623' stroke-width='1.1' d='M12 1l2.8 8.2L23 12l-8.2 2.8L12 23l-2.8-8.2L1 12l8.2-2.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 5px rgba(255, 204, 56, 0.95));
+  z-index: 3;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cat.on::before {
+  top: -6px;
+  left: 6px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cat.on::after {
+  bottom: -6px;
+  right: 6px;
+  width: 14px;
+  height: 14px;
 }
 
 /* 4 Illustrated Dream Sets Row */
@@ -10488,25 +10826,54 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-sets {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
-@media (max-width: 1120px) {
+@media (max-width: 1180px) {
   html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-sets {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+@media (max-width: 720px) {
+  /* On mobile 390x844, Dream Sets become a compact horizontal swipe strip so Product Cards shine right above the fold! */
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-sets {
+    display: flex;
+    overflow-x: auto;
+    gap: 10px;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-sets::-webkit-scrollbar { display: none; }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-card {
+    flex: 0 0 168px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-banner {
+    height: 76px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-banner img {
+    max-height: 64px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-body {
+    padding: 8px 10px 10px !important;
+  }
+}
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-card {
-  background: #FFFFFF;
+  background: #FFFFFF !important;
   border-radius: 22px;
   overflow: hidden;
-  border: 1.5px solid rgba(22, 34, 74, 0.07);
-  box-shadow: 0 10px 24px rgba(22, 34, 74, 0.07);
+  border: 1.5px solid rgba(228, 214, 186, 0.65) !important;
+  box-shadow: 0 10px 24px rgba(59, 42, 26, 0.06);
   display: flex;
   flex-direction: column;
-  transition: transform 0.18s var(--np-spring);
+  transition: transform 0.18s var(--np-spring), box-shadow 0.18s ease;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-card:hover { transform: translateY(-4px); }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-card.is-trying { border-color: #FF5B00; }
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgba(59, 42, 26, 0.11);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-card.is-trying {
+  border-color: #F25C19 !important;
+  box-shadow: 0 0 0 2.5px rgba(242, 92, 25, 0.24);
+}
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-banner {
-  height: 108px;
+  height: 104px;
   background-size: cover;
   background-position: center;
   display: flex;
@@ -10519,17 +10886,17 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-banner::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(16, 20, 46, 0.10) 0%, rgba(16, 20, 46, 0.42) 100%);
+  background: linear-gradient(180deg, rgba(16, 20, 46, 0.08) 0%, rgba(16, 20, 46, 0.40) 100%);
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-banner img {
   position: relative;
   z-index: 2;
-  max-height: 92px;
+  max-height: 88px;
   width: auto;
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.36));
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-body {
-  padding: 12px;
+  padding: 11px 12px 12px;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -10537,59 +10904,65 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-body {
   gap: 4px;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-name {
-  font-size: 0.94rem;
-  font-weight: 900;
-  color: #16224A;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #172038 !important;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-meta {
   font-size: 0.74rem;
   font-weight: 700;
   color: #6B7280;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-btn {
   width: 100%;
-  border: 0;
+  border: 1.5px solid rgba(255, 226, 196, 0.7) !important;
+  border-bottom: 3.5px solid #C63B07 !important;
   border-radius: 999px;
-  padding: 8px 12px;
-  background: linear-gradient(180deg, #FF8E42 0%, #FF5B00 100%);
-  border-bottom: 3px solid #C83D00;
-  color: #FFFFFF;
-  font-size: 0.8rem;
+  padding: 7px 12px;
+  min-height: 36px;
+  background: linear-gradient(180deg, #FF964A 0%, #F25C19 100%) !important;
+  color: #FFFFFF !important;
+  font-size: 0.79rem;
   font-weight: 900;
   cursor: pointer;
+  box-shadow: 0 5px 12px rgba(242, 92, 25, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.42);
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-set-btn.is-on {
-  background: #16224A;
-  border-bottom-color: #091029;
+  background: linear-gradient(180deg, #243156 0%, #172038 100%) !important;
+  border-color: #172038 !important;
+  border-bottom-color: #0B1020 !important;
 }
 
-/* Section Header + Crisp White Gear Grid */
+/* Section Header + Crisp Rounded White Product Cards (.bz-mh-item) */
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-sec-hd {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
   font-family: var(--np-font-display);
-  font-size: 1.25rem;
-  letter-spacing: 0.02em;
-  color: #16224A;
+  font-size: 1.22rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  color: #172038 !important;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-sec-pill {
   font-family: var(--np-font-ui);
   font-size: 0.74rem;
   font-weight: 900;
-  background: #C8FF00;
-  color: #16224A;
+  background: linear-gradient(180deg, #D5FC3E 0%, #A9E417 100%);
+  color: #172038;
   padding: 4px 12px;
   border-radius: 999px;
+  box-shadow: 0 3px 8px rgba(158, 219, 20, 0.22);
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
-@media (max-width: 1180px) {
+@media (max-width: 1240px) {
   html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -10597,56 +10970,69 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-grid {
 @media (max-width: 680px) {
   html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 11px;
   }
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item {
-  background: #FFFFFF;
-  border: 1.5px solid rgba(22, 34, 74, 0.07);
-  border-radius: 22px;
-  padding: 14px 12px 12px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-mh-v3 .bz-item-card.bz-mh-item {
+  background: #FFFFFF !important;
+  border: 1.5px solid rgba(228, 214, 186, 0.62) !important;
+  border-radius: 24px !important;
+  padding: 12px 12px 13px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
   position: relative;
-  box-shadow: 0 8px 20px rgba(22, 34, 74, 0.06);
-  transition: transform 0.16s var(--np-spring), box-shadow 0.16s ease;
+  box-shadow: 0 10px 24px rgba(59, 42, 26, 0.06) !important;
+  transition: transform 0.16s var(--np-spring), box-shadow 0.16s ease, border-color 0.16s ease;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item:hover {
   transform: translateY(-3px);
-  box-shadow: 0 14px 28px rgba(22, 34, 74, 0.11);
+  border-color: #D8C294 !important;
+  box-shadow: 0 16px 30px rgba(59, 42, 26, 0.11) !important;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item.is-trying {
-  border-color: #FF5B00;
-  box-shadow: 0 0 0 2px rgba(255, 91, 0, 0.25);
+  border-color: #F25C19 !important;
+  box-shadow: 0 0 0 2.5px rgba(242, 92, 25, 0.25), 0 12px 26px rgba(59, 42, 26, 0.10) !important;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item .bz-item-art {
-  background: transparent;
-  border: 0;
-  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
   cursor: pointer;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item .bz-item-stage {
-  height: 122px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #FAF8F4;
-  border-radius: 16px;
+  height: 136px;
+  width: 100%;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #F5F3EE !important;
+  border-radius: 18px !important;
   margin-bottom: 10px;
+  padding: 8px;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item .bz-item-stage img {
-  max-height: 108px;
-  max-width: 86%;
-  object-fit: contain;
-  filter: drop-shadow(0 8px 12px rgba(22, 34, 74, 0.14));
+  max-height: 116px !important;
+  max-width: 88% !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 10px 14px rgba(23, 32, 56, 0.16));
+  transition: transform 0.18s var(--np-spring);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item:hover .bz-item-stage img {
+  transform: translateY(-2px) scale(1.05);
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item-name {
-  font-size: 0.88rem;
+  font-size: 0.90rem;
   font-weight: 800;
-  color: #16224A;
-  line-height: 1.22;
-  margin-bottom: 8px;
+  color: #172038 !important;
+  line-height: 1.24;
+  margin-bottom: 9px;
+  text-align: left;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -10657,48 +11043,183 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item-foot {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  width: 100%;
 }
+
+/* Glossy 3D Tangerine-Orange (#FF8A3D -> #F25C19) & Electric-Lime (#C6F626 -> #9EDB14) Coin Price Pills */
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pchip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 5px;
   background: #FFF6DC;
   border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 0.78rem;
-  font-weight: 800;
+  padding: 5px 12px 5px 8px;
+  min-height: 36px;
+  font-size: 0.84rem;
+  font-weight: 900;
   color: #4A2B04;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pchip.is-owned { background: #E6F9EE; color: #147A42; }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pchip.is-locked { background: #F1F2F5; color: #6B7280; }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cta {
-  border: 0;
-  border-radius: 999px;
-  padding: 6px 13px;
-  font-size: 0.76rem;
-  font-weight: 900;
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pchip.is-price {
+  appearance: none;
   cursor: pointer;
+  transition: transform 0.14s var(--np-spring), filter 0.14s ease;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cta.is-buy {
-  background: linear-gradient(180deg, #FF8E42 0%, #FF5B00 100%);
-  border-bottom: 3px solid #C83D00;
-  color: #FFFFFF;
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pchip.is-price:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cta.is-try {
-  background: #16224A;
-  color: #FFFFFF;
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pchip.is-price:active {
+  transform: translateY(2px);
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cta.is-wear {
-  background: #C8FF00;
-  color: #16224A;
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pchip.is-price.is-orange {
+  background: linear-gradient(180deg, #FF964A 0%, #FF7426 52%, #F25C19 100%) !important;
+  color: #FFFFFF !important;
+  border: 1.5px solid rgba(255, 228, 198, 0.78) !important;
+  border-bottom: 3.5px solid #C63B07 !important;
+  box-shadow: 0 6px 14px rgba(242, 92, 25, 0.28), inset 0 2px 1px rgba(255, 255, 255, 0.45) !important;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cta.is-wearing {
-  background: #EEF0F4;
-  color: #16224A;
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pchip.is-price.is-orange b,
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pchip.is-price.is-orange * {
+  color: #FFFFFF !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pchip.is-price.is-lime {
+  background: linear-gradient(180deg, #D5FC3E 0%, #C6F626 52%, #9EDB14 100%) !important;
+  color: #172038 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  border-bottom: 3.5px solid #78B208 !important;
+  box-shadow: 0 6px 14px rgba(158, 219, 20, 0.26), inset 0 2px 1px rgba(255, 255, 255, 0.65) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pchip.is-price.is-lime b,
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pchip.is-price.is-lime * {
+  color: #172038 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-lvmini {
+  font-style: normal;
+  font-size: 0.66rem;
+  font-weight: 900;
+  opacity: 0.88;
+  padding-left: 2px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pchip.is-owned {
+  background: #E6F9EE !important;
+  color: #147A42 !important;
+  border: 1px solid #B7EFCF !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pchip.is-locked {
+  background: #F1EFEA !important;
+  color: #5E6478 !important;
+  border: 1px solid #E2DDD3 !important;
 }
 
-/* Mystery Boxes 4-Card Metallic Grid beside Left Pedestal */
+/* Crisp Try On / Wear / Buy Action Pill Button */
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cta {
+  appearance: none;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  padding: 6px 13px;
+  min-height: 36px;
+  font-size: 0.77rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.14s var(--np-spring), background-color 0.14s ease, color 0.14s ease;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cta:active {
+  transform: translateY(2px);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cta.is-try {
+  background: #F3EFE6 !important;
+  color: #172038 !important;
+  border-color: rgba(23, 32, 56, 0.10) !important;
+  border-bottom: 3px solid rgba(23, 32, 56, 0.16) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cta.is-try:hover {
+  background: #172038 !important;
+  color: #FFFFFF !important;
+  border-color: #172038 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cta.is-buy {
+  background: linear-gradient(180deg, #243156 0%, #172038 100%) !important;
+  border-bottom: 3px solid #0B1020 !important;
+  color: #FFFFFF !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cta.is-wear {
+  background: linear-gradient(180deg, #D5FC3E 0%, #A8E416 100%) !important;
+  border-bottom: 3px solid #78B208 !important;
+  color: #172038 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cta.is-wearing {
+  background: #EEF0F4 !important;
+  border-bottom: 3px solid #D1D6E0 !important;
+  color: #172038 !important;
+}
+
+/* Mystery Boxes Sunlit Pity Banner + 4 Metallic 3D Chest Cards */
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pity-banner {
+  background: linear-gradient(115deg, #B9F227 0%, #8CE3B2 60%, #A9DFDC 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  border-radius: 24px;
+  padding: 14px 18px;
+  color: #172038 !important;
+  box-shadow: 0 10px 24px rgba(56, 132, 102, 0.14);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pity-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pity-top b {
+  display: block;
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: #172038 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pity-top span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgba(23, 32, 56, 0.78);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pity-track {
+  height: 10px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(23, 32, 56, 0.12);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pity-track > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FF8A3D 0%, #F25C19 100%);
+  transition: width 0.35s ease;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mb-unopened {
+  background: #FFFFFF !important;
+  border: 2px solid #F4B860 !important;
+  border-radius: 22px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  box-shadow: 0 10px 24px rgba(59, 42, 26, 0.08);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mb-unopened b {
+  display: block;
+  font-size: 0.94rem;
+  color: #172038 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mb-unopened span {
+  font-size: 0.78rem;
+  color: #6B7280;
+}
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-boxes-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -10710,43 +11231,113 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-boxes-grid {
   }
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-box {
-  border-radius: 24px;
-  padding: 18px 16px 16px;
+  border-radius: 26px;
+  padding: 18px 18px 16px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
   border: 2px solid #FFFFFF;
-  box-shadow: 0 12px 26px rgba(22, 34, 74, 0.08);
+  box-shadow: 0 12px 26px rgba(59, 42, 26, 0.08);
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-box.tier-bronze { background: linear-gradient(180deg, #E8C9AE 0%, #F8EFE6 55%, #FFFFFF 100%); }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-box.tier-silver { background: linear-gradient(180deg, #CFD9E6 0%, #EFF3F8 55%, #FFFFFF 100%); }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-box.tier-gold { background: linear-gradient(180deg, #FCE09B 0%, #FFF5DA 55%, #FFFFFF 100%); }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-box.tier-diamond { background: linear-gradient(180deg, #B8E4FF 0%, #EAF7FF 55%, #FFFFFF 100%); }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-box-name { font-size: 1.08rem; font-weight: 900; color: #16224A; }
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-box.tier-bronze { background: linear-gradient(180deg, #EED2B8 0%, #FAF2EA 55%, #FFFFFF 100%) !important; }
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-box.tier-silver { background: linear-gradient(180deg, #D5DFEC 0%, #F2F6FA 55%, #FFFFFF 100%) !important; }
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-box.tier-gold   { background: linear-gradient(180deg, #FDE3A3 0%, #FFF7E0 55%, #FFFFFF 100%) !important; }
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-box.tier-diamond{ background: linear-gradient(180deg, #BEE8FF 0%, #EBF8FF 55%, #FFFFFF 100%) !important; }
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-box-name { font-size: 1.08rem; font-weight: 900; color: #172038 !important; }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-box-blurb { font-size: 0.78rem; color: #5E6478; font-weight: 700; min-height: 30px; }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-look-fold {
-  background: #FFFFFF;
-  border: 1.5px solid rgba(22, 34, 74, 0.08);
-  border-radius: 18px;
-  padding: 12px 16px;
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-box-foot {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-look-fold summary { cursor: pointer; font-weight: 800; font-size: 0.86rem; }
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-look-fold {
+  background: #FFFFFF !important;
+  border: 1.5px solid rgba(228, 214, 186, 0.7) !important;
+  border-radius: 20px;
+  padding: 12px 16px;
+  box-shadow: 0 6px 16px rgba(59, 42, 26, 0.05);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-look-fold summary { cursor: pointer; font-weight: 800; font-size: 0.86rem; color: #172038 !important; }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-look-body { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-empty {
-  background: #FFFFFF;
-  border-radius: 22px;
+  background: #FFFFFF !important;
+  border: 1.5px solid rgba(228, 214, 186, 0.65);
+  border-radius: 24px;
   padding: 32px;
   text-align: center;
   font-weight: 700;
   color: #5E6478;
 }
+
+/* Mobile 390x844 Compact Top Bar & Cards so 4 Product Cards fit above the fold! */
 @media (max-width: 720px) {
-  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-wrap { padding: 0 12px; }
-  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-topbar { padding: 12px 14px; border-radius: 20px; }
-  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-modes { border-radius: 16px; width: 100%; justify-content: center; }
-  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-mtab { padding: 6px 10px; font-size: 0.76rem; }
+  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-mh-v3 { padding: 6px 0 116px !important; }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-wrap { padding: 0 10px; gap: 10px; }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-topbar {
+    padding: 8px 10px;
+    border-radius: 18px;
+    gap: 6px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-eyebrow { display: none; }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-title { font-size: 1.18rem !important; }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-modes {
+    order: 3;
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: flex-start;
+    padding: 3px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-modes::-webkit-scrollbar { display: none; }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-mtab {
+    flex: 0 0 auto;
+    padding: 5px 11px;
+    min-height: 32px;
+    font-size: 0.75rem;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-stu-sel {
+    padding: 5px 24px 5px 10px;
+    min-height: 34px;
+    font-size: 0.75rem;
+    max-width: 148px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-icon-btn { width: 34px; height: 34px; }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-top-bal { display: none; }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-right { gap: 8px; }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-sec-hd { font-size: 1.02rem; margin: -2px 0; }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cats { padding: 8px 4px !important; gap: 7px; }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cat {
+    padding: 7px 13px;
+    min-height: 38px;
+    font-size: 0.78rem;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item .bz-item-stage {
+    height: 112px;
+    margin-bottom: 8px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item .bz-item-stage img {
+    max-height: 98px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item-name {
+    font-size: 0.82rem;
+    margin-bottom: 7px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pchip {
+    padding: 4px 9px 4px 6px;
+    min-height: 32px;
+    font-size: 0.78rem;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cta {
+    padding: 5px 10px;
+    min-height: 32px;
+    font-size: 0.72rem;
+  }
 }
 
 /* ==========================================================================
@@ -10942,4 +11533,365 @@ html:not(#_b):not(#_c):not(#_d) body .cc-wrap .cc-plus {
   border-bottom: 3px solid #BC3404 !important;
   border-radius: 999px !important;
   font-weight: 900 !important;
+}
+
+/* ==========================================================================
+   COHESIVE SUNLIT PIXAR POLISH ACROSS CLASS BOARD, PODIUM & PLATFORM PAGES
+   - Slim, un-stretched 2:3 Pixar avatars on Class Board (Grid & Teams)
+   - Shirts & outfits clearly visible above soft cream bottom fade
+   - Zero giant placeholder head flash when switching classes (3A/3B/4A/4B)
+   - Sunlit Lime-Mint-Sky hero harmony across Today, Games, Board & Book,
+     Podium, and Teacher Dashboard (zero dark obsidian leftovers!)
+   - Smartboard touch targets >= 44px & full Dock bottom clearance (1920 & 1366)
+   ========================================================================== */
+
+/* 1. Sleek Deep Midnight-Navy Floating Dock (Matches Store Reference Dock!) */
+html:not(#_b):not(#_c):not(#_d) body.eaa-shell #eaa-dock {
+  background: linear-gradient(180deg, #212C4E 0%, #151C34 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 16px 36px rgba(18, 24, 48, 0.34), 0 2px 8px rgba(0, 0, 0, 0.22) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body.eaa-shell #eaa-dock .eaa-dk.on,
+html:not(#_b):not(#_c):not(#_d) body.eaa-shell #eaa-dock button.on {
+  background: linear-gradient(180deg, #FF964A 0%, #F25C19 100%) !important;
+  border-color: #FFB47A !important;
+  box-shadow: inset 0 -3px 0 #C23C08, 0 6px 18px rgba(242, 92, 25, 0.42) !important;
+}
+
+/* 2. Class Board (Grid & Teams): Un-Stretched Avatars, Visible Shirts, Zero Head Flash, Dock Clearance */
+html:not(#_b):not(#_c):not(#_d) body .cb#cb-root:not(.is-camps) {
+  padding-bottom: 132px !important;
+}
+/* Sunlit Lime-Mint-Sky Hero Banner on Give XP Board */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-hero.is-select {
+  background: linear-gradient(118deg, #B9F227 0%, #98E88E 45%, #8CE3B2 76%, #A9DFDC 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow: 0 12px 28px rgba(56, 134, 102, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+/* Intrinsic Pixar Portrait Framing on Grid Cards — ZERO horizontal stretch, full shirt/outfit visible! */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-stage img.cb-mon.pa-av {
+  width: auto !important;
+  height: 118% !important;
+  max-width: none !important;
+  margin: 12px auto 0 !important;
+  object-fit: contain !important;
+  object-position: 50% 0% !important;
+  transform: none !important;
+  filter: drop-shadow(0 12px 18px rgba(15, 23, 56, 0.28)) saturate(1.04) !important;
+  transition: transform 0.22s var(--np-spring), opacity 0.18s ease !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc:hover .cb-np-stage img.cb-mon.pa-av {
+  transform: translateY(-3px) scale(1.03) !important;
+}
+/* Lower & silky opaque bottom cream fade so shirts shine above 65% and text has crisp 4m contrast! */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-fade {
+  height: 35% !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 249, 240, 0) 0%,
+    rgba(255, 249, 240, 0.72) 34%,
+    rgba(255, 249, 240, 0.97) 58%,
+    #FFF9F0 100%
+  ) !important;
+}
+/* Zero giant placeholder head flash while PupilAvatars composes a newly switched class or podium! */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st img.cb-mon.is-pending-av,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-stage img.cb-mon.pa-av.is-pending-av,
+html:not(#_b):not(#_c):not(#_d) body .cb.is-camps .cb-hero-tile img.cb-mon.is-pending-av,
+html:not(#_b):not(#_c):not(#_d) body .cb img.cb-mon[src*="head_demo"],
+html:not(#_b):not(#_c):not(#_d) body .cr img.mon[src*="head_demo"] {
+  opacity: 0 !important;
+  transform: scale(0.85) !important;
+}
+
+/* Teams View: Full-Height Un-Stretched Full-Body Heroes + Dock Clearance on 1366x768 & 1920x1080 */
+@media (min-width: 960px) {
+  html:not(#_b):not(#_c):not(#_d) body.eaa-shell.eaa-sheet-full #cb-root.cb.is-camps {
+    bottom: 84px !important;
+    height: calc(100% - 84px) !important;
+  }
+}
+@media (min-width: 641px) {
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-st.cb-hero-tile.pa-shape-full {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    padding: 6px 5px 5px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-hero-tile.pa-shape-full .cb-hero-stage {
+    flex: 1 1 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    padding-top: 14px !important;
+    padding-bottom: 2px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-hero-tile.pa-shape-full .cb-hero-stage img.cb-mon.pa-full-img {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: 12px !important;
+    bottom: 3px !important;
+    margin: 0 auto !important;
+    height: calc(100% - 15px) !important;
+    max-height: 198px !important;
+    width: auto !important;
+    max-width: 96% !important;
+    object-fit: contain !important;
+    object-position: center bottom !important;
+  }
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-hero-tile.pa-shape-full .cb-sb-name,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-hero-tile.pa-shape-full .cb-sb-add {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  z-index: 6 !important;
+}
+@media (min-width: 960px) and (max-height: 840px) {
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-sb-banner {
+    min-height: 40px !important;
+    padding: 4px 10px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-sb-motto {
+    display: none !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-sb-actions {
+    padding: 3px 8px !important;
+    gap: 6px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-sb-tbtn {
+    min-height: 26px !important;
+    padding: 2px 10px !important;
+    font-size: 0.72rem !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-hero-tile.pa-shape-full .cb-sb-name {
+    font-size: 0.73rem !important;
+    margin-bottom: 2px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-hero-tile.pa-shape-full .cb-sb-add {
+    min-height: 24px !important;
+    padding: 2px 9px !important;
+    font-size: 0.70rem !important;
+  }
+}
+
+/* Smartboard Finger Touch Targets (>= 44px on desktop/smartboard) */
+@media (min-width: 769px) {
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-tbtn,
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-cls-pills button,
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-views button,
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stat {
+    min-height: 44px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-add button.cb-addb {
+    min-height: 44px !important;
+    font-size: 0.92rem !important;
+  }
+}
+
+/* 3. Podium & Rewards Hall (.cr) — Upgraded to Sunlit Lime-Mint-Sky + Crisp White Cards */
+html:not(#_b):not(#_c):not(#_d) body .cr {
+  max-width: 1360px !important;
+  padding: 12px 18px 132px !important;
+  color: #172038 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-hd {
+  background: linear-gradient(118deg, #B9F227 0%, #96E68E 45%, #8CE3B2 75%, #A9DFDC 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+  border-radius: 26px !important;
+  padding: 18px 24px !important;
+  box-shadow: 0 12px 28px rgba(56, 134, 102, 0.14) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-hd h1,
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-hd h2 {
+  font-family: var(--np-font-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.025em !important;
+  text-transform: uppercase !important;
+  color: #172038 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .tines-hub-bar {
+  background: #FFFFFF !important;
+  border: 1.5px solid rgba(228, 214, 186, 0.7) !important;
+  border-radius: 999px !important;
+  padding: 6px 10px !important;
+  margin-bottom: 18px !important;
+  box-shadow: 0 6px 18px rgba(59, 42, 26, 0.06) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .tines-tab-btn {
+  border-radius: 999px !important;
+  min-height: 42px !important;
+  font-weight: 800 !important;
+  color: #172038 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .tines-tab-btn.is-active {
+  background: #172038 !important;
+  color: #FFFFFF !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-podium {
+  margin-top: 42px !important;
+  margin-bottom: 18px !important;
+  gap: 18px !important;
+  align-items: flex-end !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-pod,
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-card,
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-legend,
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-fund {
+  background: #FFFFFF !important;
+  border: 1.5px solid rgba(228, 214, 186, 0.72) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 10px 24px rgba(59, 42, 26, 0.07) !important;
+  color: #172038 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-pod {
+  overflow: visible !important;
+  padding: 16px 16px 16px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-pod.p1 {
+  padding-top: 26px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-pod .crown {
+  position: absolute !important;
+  top: -35px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  height: 44px !important;
+  width: auto !important;
+  margin: 0 !important;
+  filter: drop-shadow(0 6px 10px rgba(244, 184, 96, 0.45)) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-pod.p1 {
+  background: linear-gradient(180deg, #FFF7D1 0%, #FFFFFF 65%) !important;
+  border: 2.5px solid #F4B860 !important;
+  box-shadow: 0 16px 32px rgba(244, 184, 96, 0.24) !important;
+}
+
+/* 4. Today, Smartboard Games Shelf, Board & Book & Teacher Home Dashboard */
+html:not(#_b):not(#_c):not(#_d) body .cm-shelf .cm-shelf-hd,
+html:not(#_b):not(#_c):not(#_d) body .pn .pn-np-hero,
+html:not(#_b):not(#_c):not(#_d) body .ls-wrap .ls-top,
+html:not(#_b):not(#_c):not(#_d) body .cc-wrap .cc-top,
+html:not(#_b):not(#_c):not(#_d) body .cc-wrap .cc-hd,
+html:not(#_b):not(#_c):not(#_d) body .np-quest-hd,
+html:not(#_b):not(#_c):not(#_d) body .np-battle-hd {
+  background: linear-gradient(118deg, #B9F227 0%, #96E68E 45%, #8CE3B2 75%, #A9DFDC 100%) !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cm-shelf {
+  padding-bottom: 132px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cm-shelf .cm-search {
+  width: min(540px, 100%) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cm-shelf .cm-search input {
+  width: 100% !important;
+  min-height: 46px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cm-shelf .cm-chip,
+html:not(#_b):not(#_c):not(#_d) body .cm-shelf .cm-play,
+html:not(#_b):not(#_c):not(#_d) body .cm-shelf .cm-spot-cta {
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+/* Board & Book uniform tile art height so Document Camera aligns with sibling tiles */
+html:not(#_b):not(#_c):not(#_d) body .pn,
+html:not(#_b):not(#_c):not(#_d) body .pn-wrap {
+  padding-bottom: 132px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .pn .pn-tile .art,
+html:not(#_b):not(#_c):not(#_d) body .pn-wrap .pn-tile .art {
+  min-height: 124px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: linear-gradient(150deg, #F3FDE0 0%, #DFF6EA 100%) !important;
+}
+
+/* Teacher Home Dashboard: Crisp Display Headings + Sunlit White Lesson Cards (Zero Dark Slate!) */
+html:not(#_b):not(#_c):not(#_d) body .dashboard-hero-panel .hero-panel-title {
+  font-weight: 400 !important;
+  letter-spacing: 0.03em !important;
+  color: #172038 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .dashboard-hero-panel .hero-tile-card.next-lesson-tile {
+  background: linear-gradient(135deg, #B9F227 0%, #8CE3B2 68%, #A9DFDC 100%) !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .ol-unit-group > div:first-child {
+  color: #0F6E6E !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .our-lessons {
+  align-items: stretch !important;
+}
+html:not(#_b):not(#_c):not(#_d) body a.ol-card,
+html:not(#_b):not(#_c):not(#_d) body .our-lessons .ol-card {
+  height: auto !important;
+  min-height: 98px !important;
+  max-height: none !important;
+  padding: 14px 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  overflow: hidden !important;
+  background: #FAF6EE !important;
+  border: 1.5px solid #E4D6BA !important;
+  border-bottom: 4px solid #D5C19A !important;
+  border-radius: 20px !important;
+  color: #172038 !important;
+  box-shadow: 0 6px 16px rgba(59, 42, 26, 0.06) !important;
+  transition: transform 0.16s var(--np-spring), box-shadow 0.16s ease, border-color 0.16s ease !important;
+}
+html:not(#_b):not(#_c):not(#_d) body a.ol-card:hover,
+html:not(#_b):not(#_c):not(#_d) body .our-lessons .ol-card:hover {
+  background: #FFFFFF !important;
+  border-color: #C99A3B !important;
+  transform: translateY(-3px) !important;
+  box-shadow: 0 12px 24px rgba(59, 42, 26, 0.11) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body a.ol-card b,
+html:not(#_b):not(#_c):not(#_d) body .our-lessons .ol-card b {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  font-size: 0.86rem !important;
+  line-height: 1.32 !important;
+  font-weight: 800 !important;
+  color: #172038 !important;
+  text-shadow: none !important;
+  white-space: normal !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 3 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+html:not(#_b):not(#_c):not(#_d) body a.ol-card span,
+html:not(#_b):not(#_c):not(#_d) body .our-lessons .ol-card span {
+  flex: 0 0 auto !important;
+  color: #172038 !important;
+  text-shadow: none !important;
+}
+html:not(#_b):not(#_c):not(#_d) body a.ol-card i,
+html:not(#_b):not(#_c):not(#_d) body .our-lessons .ol-card i {
+  flex: 0 0 auto !important;
+  background: linear-gradient(180deg, #FF964A 0%, #F25C19 100%) !important;
+  color: #FFFFFF !important;
+  border-radius: 999px !important;
+  padding: 4px 10px !important;
+  font-style: normal !important;
+}
+/* Ensure Today & Dashboard scroll containers always clear top bar and floating bottom dock */
+html:not(#_b):not(#_c):not(#_d) body #app-view-container[data-view="dashboard"] {
+  padding-top: 14px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #app-view-container[data-view="today"],
+html:not(#_b):not(#_c):not(#_d) body #app-view-container[data-view="dashboard"],
+html:not(#_b):not(#_c):not(#_d) body .np-today-wrap {
+  padding-bottom: 128px !important;
 }
