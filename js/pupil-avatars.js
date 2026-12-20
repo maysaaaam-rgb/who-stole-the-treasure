@@ -111,10 +111,10 @@
   // Frame: body art is 512x768, rendered at true 8–10yo Pixar kid proportions (expressive head + compact kid stature).
   var BODY_W = 512, BODY_H = 768, BODY_DRAW_H = 668;
   var BODY_VSCALE = BODY_DRAW_H / BODY_H;
-  var HEAD = 372;          // adorable Pixar 8yo head size (balanced for BOTH half-body Grid & full-body Teams!)
+  var HEAD = 354;          // natural Pixar 9yo head-to-shoulder proportion (matches target portrait card!)
   function headFix(id) { return HEAD_SIZE_FIX[String(id || '')] || 1; }
   var CHIN = 0.78;         // nominal chin anchor (refined per head in analyzeHead)
-  var NECK_Y = 104;        // snug, natural Pixar kid neck join in 512x768 body space
+  var NECK_Y = 98;         // snug, seamless Pixar chin-to-neck join in 512x768 body space
   var NECK_DRAW_Y = Math.round(NECK_Y * BODY_VSCALE);
   var PAD = Math.ceil(HEAD * 1.12 * 0.83 - NECK_DRAW_Y) + 20; // headroom for normalized heads + tall hats + outline
   var PAD_BOTTOM = 34;     // room below sneakers for the Sunny Adventure-Park 3D toy pedestal disc
@@ -578,7 +578,7 @@
   }
 
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p15';
+  var PIC_CACHE_VER = 'p17';
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -917,7 +917,7 @@
         for (var x = x0; x < x1; x++) {
           var o = (y * S + x) * 4;
           var r = px[o], gr = px[o + 1], b = px[o + 2], a = px[o + 3];
-          if (a > 220 && r > gr && (r - b) > 18 && r < 248) {
+          if (a > 220 && r > gr && (r - b) > 18 && r > 135 && r < 248) {
             rs.push(r); gs.push(gr); bs.push(b);
           }
         }
@@ -925,13 +925,15 @@
       return rs.length > 4 ? [medianOf(rs), medianOf(gs), medianOf(bs)] : null;
     }
 
-    var cL = samplePatch(44, 72, 53, 83);
-    var cR = samplePatch(75, 72, 84, 83);
-    var ch = samplePatch(57, 88, 71, 97);
+    var cL = samplePatch(46, 68, 56, 80);
+    var cR = samplePatch(72, 68, 82, 80);
+    var ch = samplePatch(57, 82, 71, 94);
+    var fh = samplePatch(56, 52, 72, 66);
     var pts = [];
     if (cL) pts.push(cL);
     if (cR) pts.push(cR);
     if (ch) { pts.push(ch); pts.push(ch); }
+    if (!pts.length && fh) pts.push(fh);
     var skinRgb = TONE_PRESET_RGB.light.slice();
     if (pts.length) {
       var sr = 0, sg = 0, sb = 0;
@@ -944,12 +946,12 @@
     }
 
     var lCount = 0, rCount = 0, hPts = [];
-    for (var hy = 93; hy < 114; hy++) {
-      for (var lx = 28; lx < 46; lx++) {
+    for (var hy = 98; hy < 118; hy++) {
+      for (var lx = 22; lx < 42; lx++) {
         var lo = (hy * S + lx) * 4;
         if (px[lo + 3] > 180) { lCount++; hPts.push([px[lo], px[lo + 1], px[lo + 2]]); }
       }
-      for (var rx = 82; rx < 100; rx++) {
+      for (var rx = 86; rx < 106; rx++) {
         var ro = (hy * S + rx) * 4;
         if (px[ro + 3] > 180) { rCount++; hPts.push([px[ro], px[ro + 1], px[ro + 2]]); }
       }
@@ -1560,23 +1562,23 @@
   function profileScaleX(sy, isGirl, pose) {
     var knots = isGirl
       ? [
-          [0, pose === 'stand' ? 0.89 : 0.93],
-          [95, pose === 'stand' ? 0.875 : 0.91],
-          [165, 0.895],
-          [285, 0.865],
-          [378, 0.95],
-          [515, 0.945],
-          [650, 0.91],
-          [768, 0.92]
+          [0, 1.00],
+          [95, 1.01],
+          [165, 1.02],
+          [285, 0.96],
+          [378, 0.98],
+          [515, 0.96],
+          [650, 0.94],
+          [768, 0.94]
         ]
       : [
-          [0, 0.95],
-          [95, 0.92],
-          [168, 0.97],
-          [300, 0.935],
-          [410, 0.935],
-          [650, 0.94],
-          [768, 0.95]
+          [0, 1.02],
+          [95, 1.03],
+          [168, 1.04],
+          [300, 0.98],
+          [410, 0.97],
+          [650, 0.95],
+          [768, 0.96]
         ];
     if (sy <= knots[0][0]) return knots[0][1];
     for (var i = 0; i < knots.length - 1; i++) {
@@ -2513,9 +2515,9 @@
         cc.save();
         cc.globalCompositeOperation = 'source-atop';
         var aoX = BODY_W / 2, aoY = PAD + NECK_DRAW_Y + 6;
-        var aoGrad = cc.createRadialGradient(aoX, aoY, 6, aoX, aoY + 6, 62);
-        aoGrad.addColorStop(0, 'rgba(104, 48, 24, 0.40)');
-        aoGrad.addColorStop(0.55, 'rgba(104, 48, 24, 0.16)');
+        var aoGrad = cc.createRadialGradient(aoX, aoY, 8, aoX, aoY + 8, 68);
+        aoGrad.addColorStop(0, 'rgba(104, 48, 24, 0.48)');
+        aoGrad.addColorStop(0.55, 'rgba(104, 48, 24, 0.22)');
         aoGrad.addColorStop(1, 'rgba(104, 48, 24, 0)');
         cc.fillStyle = aoGrad;
         cc.beginPath();
