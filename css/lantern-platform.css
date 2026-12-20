@@ -9927,6 +9927,187 @@ html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-mb-unopened {
   border-radius: 28px !important;
   padding: 18px 22px !important;
 }
+/* Single Focused Hero Card + Single Unified Pill Row (Zero Showcase Clutter!) */
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-single-hero {
+  height: 222px !important;
+  min-height: 222px !important;
+  padding: 22px 28px 16px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-single-hero .bz-nx-hero-copy {
+  max-width: 60% !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-single-hero .bz-nx-hero-title {
+  font-size: clamp(2.4rem, 3.6vw, 3.35rem) !important;
+  line-height: 0.92 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-hero-subrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-single-hero .bz-nx-hero-lvl {
+  margin-top: 0 !important;
+  font-size: 1.45rem !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-stu-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-stu-sel {
+  appearance: none;
+  background: rgba(255, 255, 255, 0.85);
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 28px 5px 14px;
+  font-family: var(--np-font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #0D0D0D;
+  cursor: pointer;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-stu-caret {
+  position: absolute;
+  right: 11px;
+  pointer-events: none;
+  font-size: 0.75rem;
+  color: #0D0D0D;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-pity-chip {
+  display: inline-block;
+  margin-top: 6px;
+  background: #0D0D0D;
+  color: #AAEE00;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-single-hero .bz-nx-cloud {
+  max-width: 560px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-single-hero .bz-nx-hero-stage {
+  right: 128px !important;
+  top: -8px !important;
+  bottom: 0 !important;
+  width: 310px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-single-hero .bz-nx-hero-stage.is-shape-half img {
+  width: 286px !important;
+  height: 416px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-hero-tools {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 5;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(13, 13, 15, 0.14);
+  padding: 5px;
+  border-radius: 999px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-htool {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: #0D0D0D;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-htool.is-on {
+  background: #FF5B00;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-htool .bz-nx-wheel {
+  width: 20px;
+  height: 20px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-onerow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-onerow::-webkit-scrollbar { display: none; }
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-onerow .bz-nx-modes {
+  flex-wrap: nowrap !important;
+  flex: 0 0 auto;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-util-btns {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-mpill {
+  white-space: nowrap;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-mpill.is-util {
+  background: #F4F4F6;
+  color: #6E6E73;
+  font-size: 0.8rem;
+  padding: 8px 14px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-mpill.is-util.on {
+  background: #0D0D0D;
+  color: #FFFFFF;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-look-fold {
+  background: #EAEAEA;
+  border-radius: 22px;
+  padding: 12px 18px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-look-fold summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-look-body {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (max-width: 720px) {
+  html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-single-hero {
+    height: auto !important;
+    min-height: 224px !important;
+    padding: 18px 14px 14px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-single-hero .bz-nx-hero-copy {
+    max-width: 58% !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-single-hero .bz-nx-hero-stage {
+    right: 42px !important;
+    top: 2px !important;
+    width: 155px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-single-hero .bz-nx-hero-stage.is-shape-half img {
+    width: 162px !important;
+    height: 242px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-hero-tools {
+    top: 10px;
+    right: 8px;
+    padding: 3px;
+    gap: 4px;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-htool {
+    width: 28px;
+    height: 28px;
+  }
+}
+
 html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-empty {
   text-align: center;
   padding: 32px !important;
