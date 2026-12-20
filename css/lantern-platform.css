@@ -9092,833 +9092,846 @@ html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-card .bz-item
 }
 
 /* ==========================================================================
-   === LANTERN SHOP NIXTIO MASTER SYSTEM (Images 1–5 Unified) ===
-   Edge-to-edge electric-lime top hero, tilted scalloped Gear Pity sticker,
-   clean pupil strip, 4 tilted metallic Mystery Boxes, split REWARD YOUR CREW!
-   Class Passes, and Nixtio 65%-art + circular black (+) Shop product tiles!
+   === LANTERN SHOP — AUTHENTIC NIXTIO SHOT 27184516 BENTO ARCHITECTURE ===
+   Pure #FFFFFF outer canvas, 16px gutters, flat borderless #EAEAEA 28px bento
+   surfaces, #AAEE00 acid-lime hero profile card with flat #FF5B00 stacked type
+   & 3-lobe white cloud stats, 24-tooth starburst + tilted Polaroid & orange
+   affirmation capsule, editorial serif note + 4-button black studio dock, and
+   large 68%-art product bento tiles with 48px pitch-black thin-crosshair (+).
    ========================================================================== */
-html:not(#_b):not(#_c):not(#_d) body.eaa-sheet .app-main:has(.cs-studio.cs-bazaar.cs-np-shop),
-html:not(#_b):not(#_c):not(#_d) body.eaa-sheet #app-view-container:has(.cs-studio.cs-bazaar.cs-np-shop) {
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet .app-main:has(.cs-studio.cs-bazaar.cs-nx2718),
+html:not(#_b):not(#_c):not(#_d) body.eaa-sheet #app-view-container:has(.cs-studio.cs-bazaar.cs-nx2718) {
+  background: #FFFFFF !important;
   padding-left: 0 !important;
   padding-right: 0 !important;
   padding-top: 0 !important;
   max-width: none !important;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-np-shop {
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 {
   max-width: none !important;
   width: 100% !important;
   margin: 0 !important;
   padding: 0 0 118px !important;
-  background: var(--np-cream) !important;
+  background: #FFFFFF !important;
+  color: #0D0D0D !important;
   overflow-x: hidden !important;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-body {
-  max-width: 1360px;
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 .bz-ls-body {
+  max-width: 1380px;
   margin: 0 auto;
-  padding: 18px 22px 0;
+  padding: 6px 20px 0;
 }
 
-/* 1. Edge-to-Edge Electric-Lime Top Hero (Image 4) */
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-hero {
-  background: linear-gradient(125deg, #D5FF38 0%, #C8FF00 58%, #BBF600 100%) !important;
-  padding: 20px 26px 14px !important;
-  border-bottom: 2px solid rgba(20, 20, 20, 0.08) !important;
-  position: relative;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-hero-inner {
-  max-width: 1360px;
+/* 1. Minimalist Pure-White Top Bar (Mode Pills + Sleek Pupil Selector) */
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-nav {
+  max-width: 1380px;
   margin: 0 auto;
+  padding: 12px 20px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 14px;
   flex-wrap: wrap;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-title-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-title {
-  font-family: var(--np-font-display) !important;
-  font-size: clamp(2.1rem, 3.4vw, 3.05rem) !important;
-  font-weight: 400 !important;
-  line-height: 0.96 !important;
-  letter-spacing: 0.02em !important;
-  color: #FF551A !important;
-  margin: 0 !important;
-  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.35) !important;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-coin-badge {
-  font-size: 1.85rem;
-  filter: drop-shadow(0 4px 8px rgba(180, 90, 0, 0.25));
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-kicker {
-  font-size: 0.84rem !important;
-  font-weight: 900 !important;
-  letter-spacing: 0.05em !important;
-  color: #16224A !important;
-  margin-top: 4px !important;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-sub {
-  font-size: 0.84rem !important;
-  font-weight: 700 !important;
-  color: rgba(20, 20, 20, 0.72) !important;
-  margin-top: 2px !important;
-}
-
-/* Compact Hero bar when on Class Passes (so REWARD YOUR CREW! owns the lime spotlight!) */
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-hero.is-compact {
-  background: #FFF8EE !important;
-  padding: 12px 24px 10px !important;
-  border-bottom: 1.5px solid rgba(20, 20, 20, 0.07) !important;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-hero.is-compact .bz-ls-title {
-  font-size: 1.45rem !important;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-hero.is-compact .bz-ls-sub,
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-hero.is-compact .bz-ls-stats {
-  display: none !important;
-}
-
-/* Tilted Scalloped Coral-Red Gear Pity Sticker (Image 4) */
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-pity-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  transform: rotate(-4deg);
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-pity-sticker {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #FF784E 0%, #F44336 65%, #D32F2F 100%);
-  border: 3.5px dashed #FFF8EE;
-  box-shadow: 0 8px 20px rgba(211, 47, 47, 0.34), 0 0 0 3px #F44336;
-  color: #FFFFFF;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  line-height: 1.05;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-pity-sticker span {
-  font-family: var(--np-font-display);
-  font-size: 0.86rem;
-  letter-spacing: 0.04em;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-pity-sticker b {
-  font-family: var(--np-font-display);
-  font-size: 1.25rem;
-  font-weight: 400;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-pity-note {
-  font-size: 0.74rem;
-  font-weight: 900;
-  color: #16224A;
-  font-style: italic;
-}
-
-/* Right Stack: 3 Frosted White Stat Tiles + Floating Mode-Pill Dock */
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-stats {
-  display: flex;
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-modes {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-stat {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(8px);
-  border: 1.5px solid rgba(255, 255, 255, 0.96);
-  border-radius: 14px;
-  padding: 6px 12px;
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-mpill {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: #EAEAEA;
+  color: #141414;
+  padding: 9px 18px;
+  min-height: 38px;
+  font-family: var(--np-font-ui);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-mpill:hover {
+  background: #DFDFE2;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-mpill.on {
+  background: #0D0D0D;
+  color: #FFFFFF;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-pstrip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 2px 0;
+  scrollbar-width: none;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-pstrip::-webkit-scrollbar { display: none; }
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-pchip {
+  flex: 0 0 auto;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: #F3F3F5;
+  color: #1A1A1A;
+  padding: 5px 12px 5px 6px;
+  min-height: 34px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  box-shadow: 0 4px 12px rgba(20, 20, 20, 0.07);
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-stat b {
-  display: block;
-  font-size: 0.94rem;
-  font-weight: 900;
-  color: #16224A;
-  line-height: 1.05;
-  font-variant-numeric: tabular-nums;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-stat span {
-  display: block;
-  font-size: 0.64rem;
-  font-weight: 800;
-  color: #5E6478;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-stat-ic { font-size: 1rem; }
-
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-modes {
-  background: rgba(255, 255, 255, 0.82) !important;
-  backdrop-filter: blur(8px);
-  padding: 4px !important;
-  border-radius: 999px !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
-  box-shadow: 0 6px 16px rgba(20, 20, 20, 0.08) !important;
-  display: inline-flex !important;
-  gap: 4px !important;
-  flex-wrap: wrap !important;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-modes .bz-np-mode-tab {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  border-radius: 999px !important;
-  padding: 6px 12px !important;
-  min-height: 34px !important;
-  font-size: 0.78rem !important;
-  font-weight: 800 !important;
-  color: #16224A !important;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-modes .bz-np-mode-tab.on {
-  background: #16224A !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 4px 10px rgba(22, 34, 74, 0.28) !important;
-}
-
-/* Calm Single-Row Pupil Switcher along bottom of Hero (NO red cart icon spam!) */
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-pstrip {
-  max-width: 1360px;
-  margin: 14px auto -2px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 4px 2px 6px;
-  scrollbar-width: none;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-pstrip::-webkit-scrollbar { display: none; }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-pchip {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 13px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1.5px solid rgba(22, 34, 74, 0.08);
-  box-shadow: 0 3px 8px rgba(20, 20, 20, 0.05);
-  color: #16224A;
-  font-size: 0.78rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform 0.14s ease, background-color 0.14s ease;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-pchip:hover { transform: translateY(-2px); }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-pchip.on {
-  background: linear-gradient(180deg, #FFE27A 0%, #F6C244 100%);
-  border-color: #D89B1C;
-  color: #3A2002;
-  box-shadow: 0 5px 14px rgba(216, 155, 28, 0.34);
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-plvl {
-  font-size: 0.68rem;
-  font-weight: 900;
-  opacity: 0.65;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-pgold {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-}
-
-/* 2. MYSTERY BOXES — 4 BIG SUBTLY-TILTED METALLIC CHEST CARDS (Image 4) */
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-unopened {
-  background: #FFF5CF;
-  border: 2px solid #E5B94C;
-  border-radius: 22px;
-  padding: 14px 18px;
-  margin-bottom: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 22px;
-  padding: 10px 6px 26px;
-}
-@media (max-width: 1080px) {
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 560px) {
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-grid {
-    grid-template-columns: 1fr;
-  }
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-card {
-  border-radius: 26px;
-  padding: 20px 18px 18px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 14px 30px rgba(22, 34, 74, 0.10);
-  transition: transform 0.22s var(--np-spring), box-shadow 0.2s ease;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-card.tilt-0 { transform: rotate(-1.6deg); }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-card.tilt-1 { transform: rotate(1.1deg) translateY(6px); }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-card.tilt-2 { transform: rotate(-0.9deg); }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-card.tilt-3 { transform: rotate(1.5deg) translateY(4px); }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-card:hover {
-  transform: rotate(0deg) translateY(-8px) scale(1.02);
-  box-shadow: 0 22px 42px rgba(22, 34, 74, 0.16);
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-card.tier-bronze {
-  background: linear-gradient(180deg, #E8C9AE 0%, #F7EBE0 48%, #FFFFFF 100%);
-  border-color: #E3BEA0;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-card.tier-silver {
-  background: linear-gradient(180deg, #CFD9E6 0%, #EEF2F7 48%, #FFFFFF 100%);
-  border-color: #C3D0E0;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-card.tier-gold {
-  background: linear-gradient(180deg, #FCE09B 0%, #FFF4D6 48%, #FFFFFF 100%);
-  border-color: #F2CE74;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-card.tier-diamond {
-  background: linear-gradient(180deg, #B8E4FF 0%, #E8F6FF 48%, #FFFFFF 100%);
-  border-color: #93D2FC;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-stage {
-  height: 158px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 8px;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-stage img {
-  max-height: 152px !important;
-  width: auto !important;
-  filter: drop-shadow(0 12px 16px rgba(22, 34, 74, 0.22));
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-name {
-  font-size: 1.18rem;
-  font-weight: 900;
-  color: #16224A;
-  margin: 0 0 4px;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-blurb {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #5E6478;
-  margin: 0 0 12px;
-  min-height: 32px;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-coin {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: #FFF6DC;
-  border: 1.5px solid #F0D284;
-  border-radius: 999px;
-  padding: 4px 14px;
-  font-size: 0.88rem;
-  font-weight: 900;
-  color: #4A2B04;
-  margin-bottom: 12px;
-  font-variant-numeric: tabular-nums;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-buy {
-  width: 100%;
-  min-height: 44px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #FF8E42 0%, #FF5A1F 60%, #E04008 100%);
-  border: 0;
-  border-bottom: 4px solid #B53103;
-  color: #FFFFFF;
-  font-weight: 900;
-  font-size: 0.9rem;
-  cursor: pointer;
-  box-shadow: 0 6px 16px rgba(255, 90, 31, 0.28);
-  transition: transform 0.14s ease;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-buy:hover:not(:disabled) { transform: translateY(-2px); }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-buy.is-short {
-  opacity: 0.78;
-  cursor: not-allowed;
-}
-
-/* 3. REWARD YOUR CREW! — SPLIT CLASS PASSES EDITORIAL SCREEN (Image 3 & Image 1) */
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-split {
-  display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  gap: 22px;
-  align-items: start;
-}
-@media (max-width: 980px) {
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-split {
-    grid-template-columns: 1fr;
-  }
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-left {
-  background: linear-gradient(165deg, #D6FF3D 0%, #C8FF00 62%, #B6EE00 100%);
-  border-radius: 30px;
-  padding: 18px 20px 0;
-  display: flex;
-  flex-direction: column;
-  position: sticky;
-  top: 14px;
-  overflow: hidden;
-  box-shadow: 0 16px 34px rgba(140, 204, 0, 0.24);
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-eyebrow {
-  font-size: 0.72rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  color: #16224A;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-title {
-  font-family: var(--np-font-display) !important;
-  font-size: 2.8rem !important;
-  font-weight: 400 !important;
-  line-height: 0.90 !important;
-  color: #FF551A !important;
-  -webkit-text-stroke: 2px #141414;
-  text-shadow: 0 3px 0 #141414;
-  margin: 6px 0 8px !important;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-sub {
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: #16224A;
-  margin: 0 0 10px;
-  line-height: 1.3;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-wallet {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  align-self: flex-start;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1.5px solid rgba(255, 255, 255, 0.96);
-  border-radius: 999px;
-  padding: 5px 12px;
   font-size: 0.8rem;
-  font-weight: 900;
-  color: #16224A;
-  margin-bottom: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-seal-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  position: relative;
-  z-index: 3;
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-pchip:hover { background: #E6E6EA; }
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-pchip.on {
+  background: #0D0D0D;
+  color: #FFFFFF;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-seal {
-  width: 78px;
-  height: 78px;
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-pava {
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: #FFE44D;
-  border: 3.5px dashed #FF551A;
-  box-shadow: 0 8px 18px rgba(255, 85, 26, 0.25);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  transform: rotate(-10deg);
-  color: #141414;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-seal span {
-  font-size: 0.44rem;
-  font-weight: 900;
-  letter-spacing: 0.05em;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-seal b {
-  font-family: var(--np-font-display);
-  font-size: 1.02rem;
-  line-height: 0.95;
-  font-weight: 400;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-tap {
-  background: #FFFFFF;
-  color: #16224A;
-  border-radius: 14px;
-  padding: 5px 10px;
-  font-family: var(--np-font-display);
-  font-size: 0.84rem;
-  line-height: 1.05;
-  box-shadow: 0 6px 14px rgba(20, 20, 20, 0.12);
-  transform: rotate(-6deg);
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-avatar-pop {
-  margin-top: 6px;
-  height: 188px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  overflow: hidden;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-avatar-pop img {
-  width: 215px;
-  height: 315px;
   object-fit: cover;
-  object-position: 50% 0%;
-  filter: drop-shadow(0 10px 18px rgba(20, 20, 20, 0.18));
+  object-position: 50% 8%;
+  background: #EAEAEA;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-right {
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-pchip em {
+  font-style: normal;
+  background: #AAEE00;
+  color: #0D0D0D;
+  font-weight: 800;
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2. Top 3-Column Asymmetric Bento Grid (Shot 27184516 Exact Proportions) */
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-page {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-rhead {
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-bento3 {
+  display: grid;
+  grid-template-columns: 0.92fr 1.42fr 0.92fr;
+  gap: 16px;
+  align-items: stretch;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-bento2 {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+@media (max-width: 1080px) {
+  html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-bento3 {
+    grid-template-columns: 1fr 1fr;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-bento3 .bz-nx-p2 {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-bento2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* PANEL 1 — Studio Gray (#EAEAEA) Sticker Collage: 24-Tooth Lime Starburst + Tilted Polaroid + Orange Affirmation */
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-p1 {
+  background: #EAEAEA;
+  border-radius: 28px;
+  height: 284px;
+  min-height: 284px;
+  position: relative;
+  overflow: hidden;
+  padding: 16px 18px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-starburst {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 136px;
+  height: 136px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  font-size: 0.82rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  color: #5E6478;
+  justify-content: center;
+  z-index: 1;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-cls {
-  background: #FFFFFF;
-  border: 1.5px solid rgba(22, 34, 74, 0.09);
-  border-radius: 999px;
-  padding: 4px 12px;
-  color: #16224A;
-  letter-spacing: 0;
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-starburst-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 20px;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-card {
-  background: #FFFFFF;
-  border-radius: 26px;
-  padding: 16px 14px 14px;
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-sb-txt {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  border: 1.5px solid rgba(22, 34, 74, 0.07);
-  box-shadow: 0 12px 26px rgba(22, 34, 74, 0.08);
-  transition: transform 0.22s var(--np-spring), box-shadow 0.2s ease;
+  padding: 0 16px;
+  line-height: 0.95;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-card.tilt-0 { transform: rotate(-1.8deg); }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-card.tilt-1 { transform: rotate(0.8deg) translateY(-4px); }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-card.tilt-2 { transform: rotate(2.1deg); }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-card.tilt-3 { transform: rotate(-1.1deg); }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-card.tilt-4 { transform: rotate(1.3deg); }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-card:hover {
-  transform: rotate(0deg) translateY(-6px) scale(1.02);
-  box-shadow: 0 20px 36px rgba(22, 34, 74, 0.14);
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-sb-txt b {
+  font-family: var(--np-font-display);
+  font-size: 1.28rem;
+  font-weight: 400;
+  color: #0D0D0D;
+  letter-spacing: -0.01em;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-card.p-amber { background: radial-gradient(circle at 50% 24%, #FFF3C4 0%, #FFFFFF 64%); }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-card.p-peach { background: radial-gradient(circle at 50% 24%, #FFE1D2 0%, #FFFFFF 64%); }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-card.p-lavender { background: radial-gradient(circle at 50% 24%, #E8DDFF 0%, #FFFFFF 64%); }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-card.p-rose { background: radial-gradient(circle at 50% 24%, #FFD9E8 0%, #FFFFFF 64%); }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-card.p-mint { background: radial-gradient(circle at 50% 24%, #D2F7E9 0%, #FFFFFF 64%); }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-art {
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-sb-txt em {
+  font-family: var(--np-font-display);
+  font-style: normal;
+  font-size: 1.32rem;
+  color: #FF5B00;
+  margin-top: 1px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-sb-txt span {
+  font-size: 0.58rem;
+  font-weight: 500;
+  color: #1A1A1A;
+  line-height: 1.12;
+  margin-top: 3px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-polaroid {
+  position: relative;
+  z-index: 2;
+  appearance: none;
+  border: 0;
+  background: #FFFFFF;
+  border-radius: 20px;
+  width: 58%;
+  max-width: 184px;
+  padding: 10px 12px 13px;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  transform: rotate(-4deg);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: transform 0.2s var(--np-spring);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-polaroid:hover {
+  transform: rotate(-1.5deg) translateY(-3px);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-pol-art {
   width: 100%;
-  height: 112px;
+  height: 96px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-art.has-img img {
-  max-height: 108px;
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-pol-art img {
+  max-height: 92px;
   max-width: 100%;
-  border-radius: 16px;
-  object-fit: cover;
-  box-shadow: 0 6px 14px rgba(22, 34, 74, 0.12);
+  object-fit: contain;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.14));
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-emoji {
-  font-size: 3.4rem;
-  filter: drop-shadow(0 8px 12px rgba(22, 34, 74, 0.16));
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-name {
-  font-size: 0.96rem;
-  font-weight: 900;
-  color: #16224A;
-  margin-bottom: 4px;
-  line-height: 1.2;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-pol-txt {
   font-size: 0.8rem;
-  color: #5E6478;
-  font-weight: 800;
-  margin-bottom: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #111111;
+  letter-spacing: -0.01em;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-meta b { color: #16224A; }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-ask {
-  width: 100%;
-  min-height: 40px;
-  border-radius: 13px;
-  background: linear-gradient(180deg, #FF8E42 0%, #FF5A1F 60%, #E04008 100%);
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-affirm {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  left: 44px;
+  z-index: 3;
+  appearance: none;
   border: 0;
-  border-bottom: 4px solid #B53103;
+  background: #FF5B00;
   color: #FFFFFF;
-  font-weight: 900;
-  font-size: 0.84rem;
+  border-radius: 34px;
+  padding: 11px 16px 10px;
+  text-align: left;
+  transform: rotate(5deg);
+  box-shadow: 0 12px 24px rgba(255, 91, 0, 0.26);
   cursor: pointer;
-  box-shadow: 0 5px 14px rgba(255, 90, 31, 0.26);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 0.18s var(--np-spring);
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-ask.is-short {
-  opacity: 0.68;
-  cursor: not-allowed;
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-affirm:hover {
+  transform: rotate(2.5deg) translateY(-2px);
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-recent {
-  margin-top: auto;
-  background: #FFFFFF;
-  border: 1.5px solid rgba(22, 34, 74, 0.08);
-  border-radius: 16px;
-  padding: 10px 16px;
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-aff-q {
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.22;
+  color: #FFFFFF;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-aff-ft {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-size: 0.82rem;
-  color: #16224A;
-}
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-recent-r {
-  color: #5E6478;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  font-size: 0.64rem;
+  color: rgba(255, 255, 255, 0.78);
 }
 
-/* 4. SHOP TAB — CALM LEFT HERO (Zero Competing Second Lime Box!) + NIXTIO CIRCULAR (+) CARDS (Image 5) */
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-np-hero.bz-nixtio-v2 {
-  background: linear-gradient(180deg, #FFFFFF 0%, #F3FAF6 55%, #FFFDF8 100%) !important;
-  border: 1.5px solid rgba(22, 34, 74, 0.08) !important;
-  box-shadow: 0 12px 28px rgba(22, 34, 74, 0.07) !important;
+/* PANEL 2 — Flat Acid-Lime (#AAEE00) Hero Profile Card ("MEILUN PHOENIX / Level 4" + 3-Lobe White Cloud Pill) */
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-p2 {
+  background: #AAEE00;
+  border-radius: 28px;
+  height: 284px;
+  min-height: 284px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px 16px 14px 24px;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-card.bz-nix-tile {
-  background: #F7F7F5 !important;
-  border: 1.5px solid rgba(22, 34, 74, 0.06) !important;
-  border-radius: 24px !important;
-  padding: 14px 14px 12px !important;
-  box-shadow: 0 6px 18px rgba(22, 34, 74, 0.05) !important;
-  justify-content: space-between !important;
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-hero-copy {
+  position: relative;
+  z-index: 3;
+  max-width: 54%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-card.bz-nix-tile:hover {
-  background: #FFFFFF !important;
-  transform: translateY(-4px) !important;
-  box-shadow: 0 16px 32px rgba(22, 34, 74, 0.11) !important;
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-hero-title {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--np-font-display);
+  font-size: clamp(2.85rem, 4.1vw, 3.85rem);
+  font-weight: 400;
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+  color: #FF5B00;
+  text-transform: uppercase;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-card.bz-nix-tile .bz-item-stage {
-  height: 132px !important;
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-hero-lvl {
+  font-family: var(--np-font-display);
+  font-size: clamp(1.55rem, 2.1vw, 2.05rem);
+  font-weight: 400;
+  line-height: 1.05;
+  color: #0D0D0D;
+  margin-top: 6px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-hero-stage {
+  position: absolute !important;
+  left: auto !important;
+  right: 4px !important;
+  top: 4px !important;
+  bottom: 34px !important;
+  width: 52% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
   background: transparent !important;
   border: 0 !important;
-  margin-bottom: 6px !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  z-index: 2 !important;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-card.bz-nix-tile .bz-nix-foot {
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-hero-stage.is-shape-half img {
+  width: 248px !important;
+  height: 368px !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  object-position: 50% 0% !important;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.14)) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-hero-stage.is-shape-full {
+  align-items: center !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-hero-stage.is-shape-full img {
+  height: 100% !important;
+  max-height: 234px !important;
+  width: auto !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.14)) !important;
+}
+
+/* Signature Nixtio 3-Pod Scalloped Connected White Cloud Pill (True 3-Bubble Pinch!) */
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-cloud {
+  position: relative;
+  z-index: 4;
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  padding: 0;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.08));
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-cloud::before {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 50%;
+  height: 30px;
+  transform: translateY(-50%);
+  background: #FFFFFF;
+  z-index: 0;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-pod {
+  position: relative;
+  z-index: 1;
+  background: #FFFFFF;
+  border-radius: 999px;
+  padding: 10px 12px;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-pod b {
+  display: block;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #0D0D0D;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-pod span {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: #8E8E93;
+  line-height: 1.1;
+  margin-top: 2px;
+}
+
+/* Compact Floating Try-On Action Pill inside Hero */
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-np-trybar {
+  margin-top: 10px !important;
+  background: #0D0D0D !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  padding: 7px 11px !important;
+  font-size: 0.76rem !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18) !important;
+}
+
+/* PANEL 3 — Studio Gray (#EAEAEA) Editorial Serif Note + Hand-Drawn Orange Doodles + 4-Button Black Dock */
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-p3 {
+  background: #EAEAEA;
+  border-radius: 28px;
+  height: 284px;
+  min-height: 284px;
+  position: relative;
+  overflow: hidden;
+  padding: 20px 36px 68px 28px;
+  display: flex;
+  flex-direction: column;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-doodle-excl {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-doodle-brace {
+  position: absolute;
+  top: 52px;
+  right: 16px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-serif {
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-size: 0.92rem;
+  line-height: 1.56;
+  color: #1A1A1A;
+  margin-top: 12px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-serif p {
+  margin: 0 0 12px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-serif-fade {
+  color: rgba(26, 26, 26, 0.42);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, transparent 96%);
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, transparent 96%);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  background: rgba(13, 13, 15, 0.16);
+  backdrop-filter: blur(8px);
+  border-radius: 999px;
+  padding: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-dock-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: #0D0D0D;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.16s var(--np-spring), background-color 0.14s ease;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-dock-btn:hover {
+  transform: scale(1.08);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-dock-btn.is-on {
+  background: #FF5B00;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-wheel {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFFFF 0% 24%, transparent 56%),
+    conic-gradient(#FF3B30, #FF9500, #FFCC00, #34C759, #00C7BE, #007AFF, #AF52DE, #FF2D55, #FF3B30);
+}
+
+/* Warm Blush (#DFB4A3) Scrapbook Collage Panel for Class Passes (Shot 27184516 Panel 5) */
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-blush {
+  background: #DFB4A3;
+  border-radius: 28px;
+  min-height: 280px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-scrap-a {
+  background: #FFFFFF;
+  border-radius: 18px;
+  padding: 14px 16px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #141414;
+  line-height: 1.35;
+  transform: rotate(-2.5deg);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+  max-width: 86%;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-scrap-b {
+  align-self: flex-end;
+  background: #FFFFFF;
+  border-radius: 18px;
+  padding: 12px 18px;
+  transform: rotate(3deg);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.15rem;
+  color: #111111;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-scrap-b span {
+  box-shadow: inset 0 -7px 0 #AAEE00;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-scrap-b em {
+  font-style: normal;
+  color: #FF5B00;
+  font-weight: 700;
+  margin-left: 6px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-scrap-foot {
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #141414;
+}
+
+/* 3. Clean Filter Pills Bar & 4-Column Flat #EAEAEA Product Bento Tiles */
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-filterbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 4px 0 8px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-np-tabs {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 .bz-cat-btn,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 .bz-np-tabs .bz-cat-btn,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 .bz-tier-pill,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 .bz-np-tiers .bz-tier-pill,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 .bz-np-subpill {
+  background: #EAEAEA !important;
+  color: #141414 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+  padding: 8px 17px !important;
+  min-height: 36px !important;
+  font-size: 0.84rem !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 .bz-cat-btn:hover,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 .bz-np-tabs .bz-cat-btn:hover,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 .bz-tier-pill:hover,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 .bz-np-tiers .bz-tier-pill:hover,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 .bz-np-subpill:hover {
+  background: #DFDFE3 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 .bz-cat-btn.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 .bz-np-tabs .bz-cat-btn.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 .bz-tier-pill.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 .bz-np-tiers .bz-tier-pill.on,
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 .bz-np-subpill.on {
+  background: #0D0D0D !important;
+  color: #FFFFFF !important;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-np-section {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 4px 0 12px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-np-section-hd {
+  margin-bottom: 12px !important;
+  padding: 0 2px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-np-section-title {
+  font-family: var(--np-font-ui) !important;
+  font-size: 1.05rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: -0.01em !important;
+  color: #141414 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-pill-muted {
+  background: #EAEAEA;
+  color: #6E6E73;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-np-grid.bz-nx-grid4 {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+@media (max-width: 1040px) {
+  html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-np-grid.bz-nx-grid4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 720px) {
+  html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-bento3 {
+    grid-template-columns: 1fr !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-np-grid.bz-nx-grid4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-ls-body,
+  html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-nav {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+}
+
+/* Product Bento Tile ("Emerald Forest Cap" & "Flash Circuit Top" — Flat #EAEAEA, 28px Radius, Zero Border!) */
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-item-card.bz-nix-tile {
+  background: #EAEAEA !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 28px !important;
+  padding: 20px 20px 18px !important;
+  min-height: 268px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  position: relative !important;
+  transition: transform 0.18s var(--np-spring), background-color 0.16s ease !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-item-card.bz-nix-tile:hover {
+  background: #E2E2E5 !important;
+  transform: translateY(-3px) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-item-card.bz-nix-tile.is-trying {
+  box-shadow: inset 0 0 0 2.5px #0D0D0D !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-item-card.bz-nix-tile.is-wearing {
+  background: #E5F5BF !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-item-card.bz-nix-tile .bz-item-art {
+  width: 100% !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  cursor: pointer;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-item-card.bz-nix-tile .bz-item-stage {
+  height: 164px !important;
+  width: 100% !important;
+  background: transparent !important;
+  border: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-bottom: 10px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-item-card.bz-nix-tile .bz-item-stage img {
+  max-height: 156px !important;
+  max-width: 86% !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.15)) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-item-card.bz-nix-tile .bz-nix-foot {
   width: 100%;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 8px;
-  margin-top: 4px;
+  gap: 10px;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-item-card.bz-nix-tile .bz-nix-meta {
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-item-card.bz-nix-tile .bz-nix-meta {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
   flex: 1;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-nix-price {
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar.cs-nx2718 .bz-item-card.bz-nix-tile .bz-item-name {
+  font-family: var(--np-font-ui) !important;
+  font-size: 0.94rem !important;
+  font-weight: 500 !important;
+  color: #141414 !important;
+  letter-spacing: -0.01em !important;
+  text-align: left !important;
+  line-height: 1.24 !important;
+  white-space: normal !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nix-price {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 1.05rem;
-  font-weight: 900;
-  color: #16224A;
+  gap: 8px;
+  font-size: 1.42rem;
+  font-weight: 500;
+  color: #0D0D0D;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-nix-price.is-wearing {
-  font-size: 0.78rem;
-  color: #15803D;
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nix-price.is-wearing,
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nix-price.is-owned {
+  font-size: 0.92rem;
+  font-weight: 600;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-nix-price.is-locked {
-  font-size: 0.78rem;
-  color: #6B7280;
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-lvtag {
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #7A7A80;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-nix-fab {
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-cur-orange {
+  border-radius: 50%;
+  background: #FF5B00;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-cur-gem {
+  flex: 0 0 auto;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nix-fab {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   border: 0;
-  background: #141414;
+  background: #0D0D0D;
   color: #FFFFFF;
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 6px 14px rgba(20, 20, 20, 0.22);
   transition: transform 0.16s var(--np-spring), background-color 0.14s ease;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-nix-fab:hover {
-  transform: scale(1.09);
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nix-fab:hover:not(:disabled) {
+  transform: scale(1.08);
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-nix-fab.is-wearing {
-  background: var(--np-lime);
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nix-fab.is-wearing {
+  background: #AAEE00;
+  color: #0D0D0D;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nix-fab:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-boxblurb {
+  font-size: 0.76rem;
+  color: #6E6E73;
+  line-height: 1.3;
+  margin-bottom: 10px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-pass-chip {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: #FFFFFF;
   color: #141414;
-  box-shadow: 0 6px 14px rgba(152, 214, 0, 0.34);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-nix-fab.is-buy {
-  background: #141414;
-  color: var(--np-lime);
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-closet-drawer,
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-setblock,
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-flatcard,
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-fold,
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-empty,
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-mb-unopened {
+  background: #EAEAEA !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 28px !important;
+  padding: 18px 22px !important;
 }
-html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-nix-fab.is-locked {
-  background: #E5E7EB;
-  color: #6B7280;
-  box-shadow: none;
-}
-
-/* 5. MOBILE 390px POLISH (Matches Images 1 & 2 — Crisp 2x2 Grids, Clean Mode Tabs, Zero Blob!) */
-@media (max-width: 720px) {
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-hero {
-    padding: 14px 14px 10px !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-hero-inner {
-    gap: 10px !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-right {
-    width: 100% !important;
-    align-items: stretch !important;
-    gap: 8px !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-stats {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-stat {
-    padding: 6px 8px;
-    justify-content: center;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-modes {
-    border-radius: 18px !important;
-    padding: 6px !important;
-    width: 100% !important;
-    justify-content: center !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-modes .bz-np-mode-tab {
-    padding: 5px 10px !important;
-    min-height: 32px !important;
-    font-size: 0.74rem !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-pity-wrap {
-    flex-direction: row;
-    transform: rotate(-1.5deg);
-    background: #FFE44D;
-    border: 2.5px dashed #FF551A;
-    border-radius: 16px;
-    padding: 6px 12px;
-    width: 100%;
-    justify-content: center;
-    gap: 10px;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-pity-sticker {
-    width: auto;
-    height: auto;
-    border-radius: 999px;
-    padding: 4px 10px;
-    flex-direction: row;
-    gap: 5px;
-    border: 0;
-    box-shadow: none;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-pity-sticker b {
-    font-size: 0.95rem;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-ls-body {
-    padding: 12px 12px 0 !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 12px !important;
-    padding: 6px 0 18px !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-card {
-    transform: none !important;
-    padding: 12px 10px 12px !important;
-    border-radius: 20px !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-stage {
-    height: 98px !important;
-    margin-bottom: 6px !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-stage img {
-    max-height: 92px !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-name {
-    font-size: 0.96rem !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-blurb {
-    font-size: 0.7rem !important;
-    min-height: 26px !important;
-    margin-bottom: 8px !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-mb-buy {
-    min-height: 36px !important;
-    font-size: 0.78rem !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-left {
-    position: relative !important;
-    top: 0 !important;
-    padding: 16px 16px 0 !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-title {
-    font-size: 2.3rem !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-avatar-pop {
-    height: 160px !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 12px !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-card {
-    transform: none !important;
-    padding: 12px 10px !important;
-    border-radius: 20px !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-art {
-    height: 82px !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-art.has-img img {
-    max-height: 78px !important;
-  }
-  html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar .bz-rc-name {
-    font-size: 0.82rem !important;
-  }
+html:not(#_b):not(#_c):not(#_d) body .cs-nx2718 .bz-nx-empty {
+  text-align: center;
+  padding: 32px !important;
+  font-weight: 500;
+  color: #141414;
 }
 
 /* 3. LIBRARY & PLANS (.ls-wrap) */

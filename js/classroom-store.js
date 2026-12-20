@@ -1716,8 +1716,65 @@
   ];
   var AV_STATE_ORDER = { have: 0, level: 1, shop: 2 };
   var av3DMode = false;
-  var avShapeMode = 'full';   // 'full' (Teams/Scene/Podium) or 'half' (Class Board Grid close-up)
+  var avShapeMode = 'half';   // 'half' (Nixtio waist-up hero portrait) or 'full' (Teams/Scene/Podium)
   var av3DCrownDemo = false;
+
+  /* ---- NIXTIO SHOT 27184516 VECTOR ARTIFACTS (Starburst, Hand-Drawn Doodles, Thin Crosshair + Currency) ---- */
+  function nxPlusSvg() {
+    return '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><line x1="9" y1="3.2" x2="9" y2="14.8"/><line x1="3.2" y1="9" x2="14.8" y2="9"/></svg>';
+  }
+  function nxCheckSvg() {
+    return '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.8 9.4 7.4 13 14.4 5.2"/></svg>';
+  }
+  function nxOrangeCoinSvg(sz) {
+    var w = sz || 26;
+    return '<svg class="bz-nx-cur-svg" width="' + w + '" height="' + w + '" viewBox="0 0 26 26" fill="none" aria-hidden="true">' +
+      '<circle cx="13" cy="13" r="13" fill="#FF5B00"/>' +
+      '<rect x="5.5" y="8.5" width="15" height="9" rx="4.5" stroke="#FFFFFF" stroke-width="1.6"/>' +
+      '<path d="M9.6 11.3v3.4M7.9 13h3.4" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<circle cx="15.6" cy="12" r="1" fill="#FFFFFF"/><circle cx="17.5" cy="14" r="1" fill="#FFFFFF"/>' +
+    '</svg>';
+  }
+  function nxEmeraldGemSvg(sz) {
+    var w = sz || 24;
+    return '<svg class="bz-nx-cur-gem" width="' + w + '" height="' + w + '" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<polygon points="12,2 20,7.5 18,19 12,22 6,19 4,7.5" fill="#3CD052"/>' +
+      '<polygon points="12,2 20,7.5 12,10 4,7.5" fill="#7BF28B"/>' +
+      '<polygon points="12,10 20,7.5 18,19 12,22" fill="#25A83B"/>' +
+      '<polygon points="12,5.5 16.2,8.3 14.9,16.5 12,18.4 9.1,16.5 7.8,8.3" fill="#53E068"/>' +
+    '</svg>';
+  }
+  function nxTrophySvg(sz) {
+    var w = sz || 26;
+    return '<svg width="' + w + '" height="' + w + '" viewBox="0 0 26 26" fill="none" aria-hidden="true">' +
+      '<path d="M7 5h12v5.5c0 3.3-2.7 6-6 6s-6-2.7-6-6V5z" fill="url(#nxTrG)"/>' +
+      '<path d="M7 7H4.6C3.7 7 3 7.7 3 8.6c0 2 1.6 3.6 3.6 3.6H7V7zm12 0h2.4c.9 0 1.6.7 1.6 1.6 0 2-1.6 3.6-3.6 3.6H19V7z" stroke="#E09F1F" stroke-width="1.8"/>' +
+      '<rect x="11.2" y="16.2" width="3.6" height="3.8" rx="1" fill="#D99216"/>' +
+      '<rect x="8.2" y="19.6" width="9.6" height="2.6" rx="1.3" fill="#F5B82E"/>' +
+      '<defs><linearGradient id="nxTrG" x1="7" y1="4" x2="19" y2="17" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE066"/><stop offset="1" stop-color="#E59819"/></linearGradient></defs>' +
+    '</svg>';
+  }
+  function nxStarburstSvg() {
+    var pts = [], n = 24, cx = 100, cy = 100, rOut = 97, rIn = 87;
+    for (var i = 0; i < n * 2; i++) {
+      var a = (i * Math.PI) / n - Math.PI / 2;
+      var r = (i % 2 === 0) ? rOut : rIn;
+      pts.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1));
+    }
+    return '<svg class="bz-nx-starburst-svg" viewBox="0 0 200 200" aria-hidden="true"><polygon points="' + pts.join(' ') + '" fill="#AAEE00" stroke="#AAEE00" stroke-width="4" stroke-linejoin="round"/></svg>';
+  }
+  function nxDoodleExclSvg() {
+    return '<svg class="bz-nx-doodle-excl" width="24" height="36" viewBox="0 0 24 36" fill="none" aria-hidden="true">' +
+      '<path d="M9 4.5C12.5 3.5 17.5 3.8 19.2 4.4C17.2 10.6 13.8 18.2 10.8 23.8C9.8 17.4 9.2 10.5 9 4.5Z" stroke="#FF5B00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M10.5 7.5L15.8 6.2M10.3 12.2L15.2 10.8M10.5 16.8L13.6 15.8" stroke="#FF5B00" stroke-width="1.3" stroke-linecap="round"/>' +
+      '<circle cx="9.6" cy="30.2" r="2.3" fill="#FF5B00"/>' +
+    '</svg>';
+  }
+  function nxDoodleBraceSvg() {
+    return '<svg class="bz-nx-doodle-brace" width="24" height="122" viewBox="0 0 24 122" fill="none" aria-hidden="true">' +
+      '<path d="M4 4C12 5 16.5 12 14.5 26C12.8 38 11.2 49 18.8 57C11.5 64 13.2 78 15.4 93C17.4 106 11.8 116 3.5 118" stroke="#FF5B00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>';
+  }
   var av3DStageInst = null;
   var av3DStageKey = '';
   var av3DScriptsPromise = null;
@@ -2237,10 +2294,10 @@
       '<div class="bz-np-rank-track"><i style="width:' + Math.max(4, Math.min(100, rInfo.pct || 0)) + '%;"></i></div>' +
     '</div>';
 
-    // Ultra-Clean White 3D Product Card renderer (.bz-item-card)
+    // Nixtio Shot 27184516 Studio-Gray (#EAEAEA) Borderless 3D Product Tile (.bz-item-card.bz-nix-tile)
     function renderItemCard(x, tierObj) {
       var stX = avState(s.id, x.id), price = avPrice(x), isOn = wearing[x.slot] === x.id;
-      var tr = tierObj || tierOfItem(x), reqLvl = avReqLevel(x);
+      var reqLvl = avReqLevel(x);
       var chX = challengeForItem(x.id), chPX = chX ? challengeProgress(s.id, chX) : null;
       var isNew = isNewAvItem(x.id) && stX !== 'have';
       var isLockedCard = (stX === 'level' || stX === 'challenge');
@@ -2250,28 +2307,29 @@
         (isLockedCard ? ' is-locked' : '');
 
       var newTag = isNew ? '<span class="bz-np-new-tag">NEW</span>' : '';
+      var curIcon = price >= 55 ? nxEmeraldGemSvg(22) : nxOrangeCoinSvg(24);
 
       var priceBadge = '';
       var roundBtn = '';
       if (stX === 'have') {
         priceBadge = isOn
-          ? '<span class="bz-nix-price is-wearing">Wearing</span>'
-          : '<span class="bz-nix-price is-owned">Owned</span>';
+          ? '<span class="bz-nix-price is-wearing">' + nxEmeraldGemSvg(18) + '<span>Wearing</span></span>'
+          : '<span class="bz-nix-price is-owned">' + nxOrangeCoinSvg(20) + '<span>Owned</span></span>';
         roundBtn = isOn
-          ? '<button type="button" class="bz-nix-fab is-wearing" title="Take off" aria-label="Take off ' + esc(x.name) + '" onclick="ClassroomStore.ui.avWear(\'' + esc(x.id) + '\',false,\'' + x.slot + '\')">' + BZ_ICO.svg('check', 17) + '</button>'
-          : '<button type="button" class="bz-nix-fab is-owned" title="Wear now" aria-label="Wear ' + esc(x.name) + '" onclick="ClassroomStore.ui.avWear(\'' + esc(x.id) + '\',true,\'' + x.slot + '\')">' + BZ_ICO.svg('check', 16) + '</button>';
+          ? '<button type="button" class="bz-nix-fab is-wearing" title="Take off" aria-label="Take off ' + esc(x.name) + '" onclick="ClassroomStore.ui.avWear(\'' + esc(x.id) + '\',false,\'' + x.slot + '\')">' + nxCheckSvg() + '</button>'
+          : '<button type="button" class="bz-nix-fab is-owned" title="Wear now" aria-label="Wear ' + esc(x.name) + '" onclick="ClassroomStore.ui.avWear(\'' + esc(x.id) + '\',true,\'' + x.slot + '\')">' + nxPlusSvg() + '</button>';
       } else if (stX === 'challenge' && chX) {
-        priceBadge = '<span class="bz-nix-price is-locked">' + BZ_ICO.svg('trophy', 12) + ' ' + chPX.cur + '/' + chPX.goal + '</span>';
-        roundBtn = '<button type="button" class="bz-nix-fab is-locked" title="' + esc(chX.desc) + '" aria-label="Preview ' + esc(x.name) + '" onclick="ClassroomStore.ui.previewChallenge(\'' + esc(x.id) + '\')">' + BZ_ICO.svg('lock', 15) + '</button>';
+        priceBadge = '<span class="bz-nix-price is-locked">' + nxTrophySvg(20) + '<span>' + chPX.cur + '/' + chPX.goal + '</span></span>';
+        roundBtn = '<button type="button" class="bz-nix-fab is-locked" title="' + esc(chX.desc) + '" aria-label="Preview ' + esc(x.name) + '" onclick="ClassroomStore.ui.previewChallenge(\'' + esc(x.id) + '\')">' + nxPlusSvg() + '</button>';
       } else if (stX === 'level') {
-        priceBadge = '<span class="bz-nix-price is-locked">' + BZ_ICO.svg('lock', 12) + ' Lv ' + reqLvl + '</span>';
-        roundBtn = '<button type="button" class="bz-nix-fab is-locked" title="Opens at Lv ' + reqLvl + ' · Tap to try on" aria-label="Preview ' + esc(x.name) + '" onclick="ClassroomStore.ui.previewLocked(\'' + esc(x.id) + '\')">+</button>';
+        priceBadge = '<span class="bz-nix-price is-locked">' + curIcon + '<span>' + price + '</span><em class="bz-nx-lvtag">Lv ' + reqLvl + '</em></span>';
+        roundBtn = '<button type="button" class="bz-nix-fab is-locked" title="Opens at Lv ' + reqLvl + ' · Tap to try on" aria-label="Preview ' + esc(x.name) + '" onclick="ClassroomStore.ui.previewLocked(\'' + esc(x.id) + '\')">' + nxPlusSvg() + '</button>';
       } else if (bal >= price) {
-        priceBadge = '<span class="bz-nix-price is-can">' + coinImg(16) + '<b>' + price + '</b></span>';
-        roundBtn = '<button type="button" class="bz-nix-fab is-buy" title="Buy for ' + price + ' Gold" aria-label="Buy ' + esc(x.name) + '" onclick="ClassroomStore.ui.avBuy(\'' + esc(x.id) + '\')">+</button>';
+        priceBadge = '<span class="bz-nix-price is-can">' + curIcon + '<span>' + price + '</span></span>';
+        roundBtn = '<button type="button" class="bz-nix-fab is-buy" title="Buy for ' + price + ' Coins" aria-label="Buy ' + esc(x.name) + '" onclick="ClassroomStore.ui.avBuy(\'' + esc(x.id) + '\')">' + nxPlusSvg() + '</button>';
       } else {
-        priceBadge = '<span class="bz-nix-price is-short">' + coinImg(16) + '<b>' + price + '</b></span>';
-        roundBtn = '<button type="button" class="bz-nix-fab is-try" title="Need ' + (price - bal) + ' more Gold · Tap to try on" aria-label="Try ' + esc(x.name) + '" onclick="ClassroomStore.ui.avTry(\'' + esc(x.id) + '\')">+</button>';
+        priceBadge = '<span class="bz-nix-price is-short">' + curIcon + '<span>' + price + '</span></span>';
+        roundBtn = '<button type="button" class="bz-nix-fab is-try" title="Need ' + (price - bal) + ' more Coins · Tap to try on" aria-label="Try ' + esc(x.name) + '" onclick="ClassroomStore.ui.avTry(\'' + esc(x.id) + '\')">' + nxPlusSvg() + '</button>';
       }
 
       return '<div class="' + cardCls + ' bz-nix-tile" data-item-id="' + esc(x.id) + '">' +
@@ -2310,48 +2368,119 @@
     var shopAuraBack = shopAuraKind ? '<div class="cb-np-aura aura-k-' + esc(shopAuraKind) + '" aria-hidden="true"><span class="cb-np-aura-core"></span><span class="cb-np-aura-rays"></span></div>' : '';
     var shopAuraFg = shopAuraKind ? '<div class="cb-np-aura-fg aura-k-' + esc(shopAuraKind) + '" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>' : '';
 
-    var heroStageHtml = '<aside class="bz-np-left">' +
-      '<div class="bz-np-hero bz-nixtio-v2' + (shopAuraKind ? (' has-aura aura-k-' + esc(shopAuraKind)) : '') + '">' +
-        '<div class="bz-np-nix-head">' +
-          '<div class="bz-np-hero-id">' +
-            '<div class="bz-np-hero-name">' + firstName(s) + ' <span class="bz-np-hero-medal" aria-hidden="true">🏅</span></div>' +
-            '<div class="bz-np-hero-sub">Level ' + rInfo.level + ' · ' + esc(rInfo.name) + '</div>' +
-          '</div>' +
+    // ---- NIXTIO SHOT 27184516 TOP 3-PANEL ASYMMETRIC BENTO ROW ----
+    var rawDisplayName = String(firstName(s) || 'Explorer').trim();
+    var nameTokens = rawDisplayName.split(/\s+/);
+    var heroLine1 = (nameTokens[0] || 'EXPLORER').toUpperCase();
+    var heroLine2 = (nameTokens.slice(1).join(' ') || rInfo.name || 'HERO').toUpperCase();
+
+    var nowD = new Date();
+    var DAYS_SHORT = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var sbDay = DAYS_SHORT[nowD.getDay()];
+    var sbDate = MONTHS_SHORT[nowD.getMonth()] + ' ' + nowD.getDate();
+
+    var spotlightItem = tryX || unownedShopItems.filter(function (x) { return avState(s.id, x.id) === 'shop'; })[0] || unownedShopItems[0] || ownedItems[0] || null;
+    var spotPrice = spotlightItem ? avPrice(spotlightItem) : 15;
+    var spotDiff = Math.max(0, spotPrice - bal);
+    var spotText = !spotlightItem
+      ? 'All starter gear unlocked in your closet!'
+      : (spotDiff > 0
+          ? ('Only ' + spotDiff + ' coins left to unlock this skin!')
+          : ('Ready to unlock ' + spotlightItem.name + '!'));
+    var spotClick = spotlightItem
+      ? ('onclick="ClassroomStore.ui.' + (avState(s.id, spotlightItem.id) === 'level' ? 'previewLocked' : 'avTry') + '(\'' + esc(spotlightItem.id) + '\')"')
+      : '';
+
+    var curPityHero = Math.min(2, Math.max(0, Number((data().boxPity && data().boxPity[s.id]) || 0)));
+    var effectiveShape = (tryX && (tryX.slot === 'legs' || tryX.slot === 'shoes')) ? 'full' : (avShapeMode === 'half' ? 'half' : 'full');
+
+    // Panel 1: Studio-Gray (#EAEAEA) Daily Unlock + Scalloped Lime Sticker + Tilted Polaroid + Orange Affirmation Pill
+    var bentoPanel1 = '<div class="bz-nx-p1">' +
+      '<div class="bz-nx-starburst">' +
+        nxStarburstSvg() +
+        '<div class="bz-nx-sb-txt">' +
+          '<b>' + esc(sbDay) + '</b>' +
+          '<em>' + esc(sbDate) + '</em>' +
+          '<span>' + esc(sbDay) + ' is a great day for English!</span>' +
         '</div>' +
-        '<div class="bz-np-stage bz-np-avatar-frame is-unboxed is-shape-' + (avShapeMode === 'half' ? 'half' : 'full') + (shopAuraKind ? (' has-aura aura-k-' + esc(shopAuraKind)) : '') + (bzPopActive ? ' is-popping' : '') + '">' +
-          shopAuraBack +
-          activeSetRibbon + stageInner +
-          shopAuraFg +
-          '<div class="bz-sparkle-ring" aria-hidden="true"></div>' +
-          '<div id="bz-burst" class="bz-burst' + (bzBurstActive ? ' is-active' : '') + '" aria-hidden="true">' + burstSparksHtml() + '</div>' +
-        '</div>' +
-        '<div class="bz-np-stat-capsule" role="list" aria-label="Hero Stats">' +
-          '<span class="bz-np-cap-item" role="listitem" title="Total XP"><span class="bz-cap-ic">🏆</span><b>' + (rInfo.xp || 0).toLocaleString('en-US') + ' XP</b></span>' +
-          '<span class="bz-np-cap-sep" aria-hidden="true"></span>' +
-          '<span class="bz-np-cap-item" role="listitem" title="Gold Balance">' + coinImg(15) + '<b>' + bal + '</b></span>' +
-          '<span class="bz-np-cap-sep" aria-hidden="true"></span>' +
-          '<span class="bz-np-cap-item" role="listitem" title="Owned Gear"><span class="bz-cap-ic">⭐</span><b>' + ownedItems.length + '</b></span>' +
-        '</div>' +
-        heroShapeRow +
-        heroPosesRow +
-        heroActionBtns +
+      '</div>' +
+      '<button type="button" class="bz-nx-polaroid" ' + spotClick + ' title="Tap to preview on stage">' +
+        '<span class="bz-nx-pol-art">' +
+          (spotlightItem
+            ? '<img src="' + esc(avTrimmed[spotlightItem.pic] || spotlightItem.pic) + '" alt="' + esc(spotlightItem.name) + '" onload="ClassroomStore.ui.avTrim(this)">'
+            : '<img src="' + esc(P.pictureFor(s.id)) + '" alt="' + esc(rawDisplayName) + '">') +
+        '</span>' +
+        '<span class="bz-nx-pol-txt">' + esc(spotText) + '</span>' +
+      '</button>' +
+      '<button type="button" class="bz-nx-affirm" onclick="ClassroomStore.ui.' + (isCloset ? 'avSurprise' : 'surpriseTry') + '()" title="Tap to try a surprise outfit combo!">' +
+        '<span class="bz-nx-aff-q">I speak English with focus and confidence, unlocking every adventure!</span>' +
+        '<span class="bz-nx-aff-ft"><span>Surprise Outfit</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 2.5l2 2L5 13H3v-2l8.5-8.5z"/></svg></span>' +
+      '</button>' +
+    '</div>';
+
+    // Panel 2: Flat Electric Acid-Lime (#AAEE00) Hero Profile Card ("MEILUN PHOENIX / Level 4" + 3-Pod Cloud Stats)
+    var bentoPanel2 = '<div class="bz-nx-p2' + (shopAuraKind ? (' has-aura aura-k-' + esc(shopAuraKind)) : '') + '">' +
+      '<div class="bz-nx-hero-copy">' +
+        '<div class="bz-nx-hero-title"><span>' + esc(heroLine1) + '</span><span>' + esc(heroLine2) + '</span></div>' +
+        '<div class="bz-nx-hero-lvl">Level ' + rInfo.level + '</div>' +
+        activeSetRibbon +
         tryBar +
       '</div>' +
-      rankBarHtml +
-      (isCloset ? '<div class="bz-np-closet-tools">' + emoRow + idRow + colorTray + wearingHtml + '</div>' : '') +
-    '</aside>';
+      '<div class="bz-nx-hero-stage is-shape-' + effectiveShape + (shopAuraKind ? (' has-aura aura-k-' + esc(shopAuraKind)) : '') + (bzPopActive ? ' is-popping' : '') + '">' +
+        shopAuraBack +
+        stageInner +
+        shopAuraFg +
+        '<div id="bz-burst" class="bz-burst' + (bzBurstActive ? ' is-active' : '') + '" aria-hidden="true">' + burstSparksHtml() + '</div>' +
+      '</div>' +
+      '<div class="bz-nx-cloud" role="list" aria-label="Hero Stats">' +
+        '<div class="bz-nx-pod" role="listitem">' + nxTrophySvg(24) + '<div><b>' + (rInfo.xp || 0).toLocaleString('en-US') + ' XP</b><span>Rank · ' + esc(rInfo.name) + '</span></div></div>' +
+        '<div class="bz-nx-pod" role="listitem">' + nxOrangeCoinSvg(24) + '<div><b>' + bal + '</b><span>Coins</span></div></div>' +
+        '<div class="bz-nx-pod" role="listitem">' + nxEmeraldGemSvg(22) + '<div><b>' + ownedItems.length + '</b><span>Gear Owned</span></div></div>' +
+      '</div>' +
+    '</div>';
+
+    // Panel 3: Studio-Gray (#EAEAEA) Editorial Style Note + Orange Hand-Drawn Doodles + 4-Button Pitch-Black Studio Dock
+    var poseLabelMap = { stand: 'Stand', wave: 'Wave', cheer: 'Cheer' };
+    var bentoPanel3 = '<div class="bz-nx-p3">' +
+      nxDoodleExclSvg() +
+      nxDoodleBraceSvg() +
+      '<div class="bz-nx-serif">' +
+        '<p>Explorer Style Note:<br>' +
+        'Every 10 XP earned in class adds 1 Coin to your pouch.<br>' +
+        'Tap any 3D hat, outfit, pet, or living Aura below to preview it live,<br>' +
+        'or open a Mystery Box — every 3rd box guarantees rare 3D gear;</p>' +
+        '<p class="bz-nx-serif-fade">Pose: ' + esc(poseLabelMap[st.stance] || 'Wave') + ' · View: ' + (effectiveShape === 'half' ? 'Portrait' : 'Full Body') + '<br>' +
+        'Gear Pity: ' + curPityHero + ' / 2 boxes · Next rank in ' + (rInfo.toNext || 0) + ' XP.</p>' +
+      '</div>' +
+      '<div class="bz-nx-dock" role="toolbar" aria-label="Avatar Studio Controls">' +
+        '<button type="button" class="bz-nx-dock-btn is-rainbow" onclick="ClassroomStore.ui.avCyclePose()" title="Switch Pose (' + esc(poseLabelMap[st.stance] || 'Wave') + ')"><span class="bz-nx-wheel"></span></button>' +
+        '<button type="button" class="bz-nx-dock-btn' + (effectiveShape === 'full' ? ' is-on' : '') + '" onclick="ClassroomStore.ui.avSetShape(\'' + (avShapeMode === 'half' ? 'full' : 'half') + '\')" title="Toggle Half / Full Body View">' +
+          '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="12" height="12" rx="3.2"/><path d="M11 15v-3a1 1 0 0 1 1-1h3"/></svg>' +
+        '</button>' +
+        '<button type="button" class="bz-nx-dock-btn" onclick="ClassroomStore.ui.' + (isCloset ? 'avToggleColors' : 'surpriseTry') + '()" title="' + (isCloset ? 'Customize Skin &amp; Shirt Colour' : 'Try a Surprise Outfit!') + '">' +
+          '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 3.2l2.6 2.6L6.6 14H4v-2.6l8.2-8.2z"/><line x1="3.5" y1="15.2" x2="14.5" y2="15.2"/></svg>' +
+        '</button>' +
+        '<button type="button" class="bz-nx-dock-btn" onclick="ClassroomStore.ui.' + (hasActiveTry ? 'avResetTry' : 'mode') + '(' + (hasActiveTry ? '' : '\'prizes\'') + ')" title="' + (hasActiveTry ? 'Clear Preview' : 'Open Mystery Boxes') + '">' +
+          '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="12" height="12" rx="3.2"/><line x1="9" y1="6.2" x2="9" y2="11.8"/><line x1="6.2" y1="9" x2="11.8" y2="9"/></svg>' +
+        '</button>' +
+      '</div>' +
+    '</div>';
+
+    var bentoTopRowHtml = '<div class="bz-nx-bento3">' + bentoPanel1 + bentoPanel2 + bentoPanel3 + '</div>' +
+      (isCloset ? '<div class="bz-nx-closet-drawer">' + emoRow + idRow + colorTray + wearingHtml + '</div>' : '');
 
     clearTimeout(avPrevTimer);
     avPrevTimer = setTimeout(function () { avRefreshPreview(s.id); }, 0);
 
-    // ---- AVATAR CLOSET MODE (100% logic preserved, Neo-Pop visual language) ----
+    // ---- AVATAR CLOSET MODE (100% logic preserved, Nixtio 27184516 Bento Grid) ----
     if (isCloset) {
       var cSlotChips = AV_SLOTS.filter(function (c) {
         if (c[0] === 'all') return true;
         if (c[0] === 'extras') return false;
         return ownedItems.some(function (x) { return x.slot === c[0]; });
       }).map(function (c) {
-        return '<button type="button" class="bz-cat-btn' + (avSlot === c[0] ? ' on' : '') + '" onclick="ClassroomStore.ui.avSlot(\'' + c[0] + '\')">' + BZ_ICO.svg(c[2], 14) + '<span>' + c[1] + '</span></button>';
+        return '<button type="button" class="bz-cat-btn' + (avSlot === c[0] ? ' on' : '') + '" onclick="ClassroomStore.ui.avSlot(\'' + c[0] + '\')"><span>' + c[1] + '</span></button>';
       }).join('');
       var cShown = ownedItems.filter(function (x) { return avSlot === 'all' || x.slot === avSlot; });
       cShown.sort(function (a, b) {
@@ -2359,37 +2488,29 @@
         if (wa !== wb) return wa - wb;
         return (rarityRank(b.rarity) - rarityRank(a.rarity)) || a.name.localeCompare(b.name);
       });
-      var cBanner = '<div class="bz-np-closet-banner">' +
-        '<div><div style="font-family:var(--np-font-display,\'Anton\',\'Barlow Condensed\',Impact,sans-serif);font-size:1.25rem;letter-spacing:.02em;text-transform:uppercase;color:#141414;">' + firstName(s) + '’S CLOSET</div>' +
-        '<div style="font-size:.82rem;color:#6B655D;font-weight:700;">' + ownedItems.length + ' items ready to wear · ' + unownedShopItems.length + ' more in the Adventure Shop</div></div>' +
-        '<button type="button" class="cs-3d-btn gold" onclick="ClassroomStore.ui.mode(\'shop\')">' + BZ_ICO.svg('shop', 15) + '<span>Open Shop</span></button></div>';
       var myFlairHtml = '';
       var C2 = CCo();
       if (C2 && C2.CATALOG) {
         var myExtras = C2.CATALOG.filter(function (ex) { return extraOwned(s.id, ex.id); });
         if (myExtras.length) {
-          myFlairHtml = '<section class="bz-np-section" style="margin-top:8px;">' +
+          myFlairHtml = '<section class="bz-np-section" style="margin-top:16px;">' +
             '<div class="bz-np-section-hd"><h3 class="bz-np-section-title">My Board Flair <span class="bz-np-status is-open">' + myExtras.length + ' owned</span></h3></div>' +
-            '<div class="bz-np-grid">' + myExtras.map(function (ex) { return extraCard(s, ex, bal); }).join('') + '</div></section>';
+            '<div class="bz-np-grid bz-nx-grid4">' + myExtras.map(function (ex) { return extraCard(s, ex, bal); }).join('') + '</div></section>';
         }
       }
-      var closetRight = cBanner + '<div class="bz-np-tabs" role="tablist" aria-label="Closet Categories">' + cSlotChips + '</div>' +
-        (cShown.length ? '<div class="bz-np-grid">' + cShown.slice(0, avLimit).map(function (gx) { return renderItemCard(gx); }).join('') + '</div>' +
-          (cShown.length > avLimit ? '<div style="text-align:center;margin:10px 0 4px;"><button type="button" class="cs-3d-btn ghost" style="padding:9px 22px;" onclick="ClassroomStore.ui.avMore()">Show ' + Math.min(AV_PAGE, cShown.length - avLimit) + ' more</button></div>' : '')
-          : '<div class="cs-glass-card" style="text-align:center;padding:28px;">No owned items in this category yet — visit the <b>Adventure Shop</b> to unlock some!</div>') + myFlairHtml;
+      var closetCatalog = '<div class="bz-nx-filterbar"><div class="bz-np-tabs" role="tablist" aria-label="Closet Categories">' + cSlotChips + '</div></div>' +
+        (cShown.length ? '<div class="bz-np-grid bz-nx-grid4">' + cShown.slice(0, avLimit).map(function (gx) { return renderItemCard(gx); }).join('') + '</div>' +
+          (cShown.length > avLimit ? '<div style="text-align:center;margin:14px 0 4px;"><button type="button" class="bz-cat-btn on" onclick="ClassroomStore.ui.avMore()">Show ' + Math.min(AV_PAGE, cShown.length - avLimit) + ' more</button></div>' : '')
+          : '<div class="bz-nx-empty">No owned items in this category yet — tap <b>Shop</b> above to unlock gear!</div>') + myFlairHtml;
 
-      return '<div class="bz-np-layout">' +
-        heroStageHtml +
-        '<div class="bz-np-right">' + closetRight + '</div>' +
-      '</div>';
+      return '<div class="bz-nx-page">' + bentoTopRowHtml + '<div class="bz-nx-catalog">' + closetCatalog + '</div></div>';
     }
 
-    // ---- NEO-POP ADVENTURE SHOP (mode === 'shop') ----
-    // ROW 1 — Jet-Black Pill Category Tabs (.bz-np-tabs)
+    // ---- NIXTIO 27184516 SHOP CATALOG (Full-Width 4-Column #EAEAEA Bento Grid) ----
     var aislesBarHtml = '<div class="bz-np-tabs" role="tablist" aria-label="Shop Categories">' + KID_AISLES.map(function (a) {
       var on = shopAisle === a.id;
       return '<button type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" class="bz-cat-btn' + (on ? ' on' : '') + '" onclick="ClassroomStore.ui.shopAisle(\'' + a.id + '\')">' +
-        BZ_ICO.svg(a.ico, 15) + '<span>' + esc(a.label) + '</span>' +
+        '<span>' + esc(a.label) + '</span>' +
       '</button>';
     }).join('') + '</div>';
 
@@ -2456,6 +2577,8 @@
       }).join('') + '</div>';
     }
 
+    var filterBarCombined = '<div class="bz-nx-filterbar">' + aislesBarHtml + filterRowHtml + '</div>';
+
     var rightBody = '';
     if (shopAisle === 'flair') {
       if (shopFlairSub === 'challenges') {
@@ -2464,22 +2587,22 @@
           var pct = Math.min(100, Math.round((pr.cur / Math.max(1, pr.goal)) * 100));
           var unlockNames = (ch.unlockItems || []).map(function (iid) { var inf = P.itemInfo(iid); return inf ? inf.name : ''; }).filter(Boolean);
           var trophyNames = [ch.trophyExtra, ch.trophyExtra2].map(function (eid) { var ex = eid ? findExtra(eid) : null; return ex ? ex.name : ''; }).filter(Boolean);
-          var act = pr.claimed ? '<span style="font-size:.8rem;font-weight:900;color:#141414;background:#C8FF00;padding:5px 12px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;">' + BZ_ICO.svg('check', 14) + ' Trophy Claimed!</span>'
-            : pr.done ? '<button type="button" class="cs-3d-btn ok" onclick="ClassroomStore.ui.claimChallenge(\'' + esc(ch.id) + '\')">' + BZ_ICO.svg('box', 15) + '<span>Claim Trophy!</span></button>'
-            : '<span style="font-size:.78rem;font-weight:800;color:#6B655D;display:inline-flex;align-items:center;gap:4px;">' + BZ_ICO.svg('lock', 13) + ' ' + pr.cur + ' / ' + pr.goal + ' ' + esc(ch.unit) + '</span>';
-          return '<div class="cs-ch-card' + (pr.done ? ' done' : '') + '">' +
-            '<div class="cs-ch-top"><div class="cs-ch-ico">' + BZ_ICO.svg('trophy', 20) + '</div><div><b style="font-size:.95rem;">' + esc(ch.name) + '</b><div style="font-size:.76rem;color:#6B655D;font-weight:700;">' + esc(ch.desc) + '</div></div></div>' +
-            '<div><div class="cs-ch-bar"><i style="width:' + pct + '%;"></i></div><div style="display:flex;justify-content:space-between;font-size:.72rem;font-weight:800;color:#6B655D;margin-top:4px;"><span>Progress</span><span>' + pr.cur + ' / ' + pr.goal + ' ' + esc(ch.unit) + '</span></div></div>' +
+          var act = pr.claimed ? '<span style="font-size:.8rem;font-weight:700;color:#0D0D0D;background:#AAEE00;padding:6px 14px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;">' + nxCheckSvg() + ' Trophy Claimed</span>'
+            : pr.done ? '<button type="button" class="bz-cat-btn on" onclick="ClassroomStore.ui.claimChallenge(\'' + esc(ch.id) + '\')">Claim Trophy</button>'
+            : '<span style="font-size:.78rem;font-weight:600;color:#6E6E73;">' + pr.cur + ' / ' + pr.goal + ' ' + esc(ch.unit) + '</span>';
+          return '<div class="cs-ch-card bz-nx-flatcard' + (pr.done ? ' done' : '') + '">' +
+            '<div class="cs-ch-top"><div class="cs-ch-ico">' + nxTrophySvg(22) + '</div><div><b style="font-size:.95rem;">' + esc(ch.name) + '</b><div style="font-size:.76rem;color:#6E6E73;font-weight:500;">' + esc(ch.desc) + '</div></div></div>' +
+            '<div><div class="cs-ch-bar"><i style="width:' + pct + '%;"></i></div><div style="display:flex;justify-content:space-between;font-size:.72rem;font-weight:600;color:#6E6E73;margin-top:4px;"><span>Progress</span><span>' + pr.cur + ' / ' + pr.goal + ' ' + esc(ch.unit) + '</span></div></div>' +
             '<div class="cs-ch-unlocks">' + (trophyNames.length ? 'Free Trophy: <b>' + esc(trophyNames.join(', ')) + '</b><br>' : '') +
               (unlockNames.length ? 'Unlocks: <b>' + esc(unlockNames.join(', ')) + '</b>' : '') + '</div>' +
             '<div>' + act + '</div></div>';
         }).join('');
         var chGear = unownedShopItems.filter(function (x) { return !!challengeForItem(x.id); });
-        rightBody = aislesBarHtml + filterRowHtml +
+        rightBody = filterBarCombined +
           '<div class="cs-ch-grid">' + chCards + '</div>' +
-          (chGear.length ? '<section class="bz-np-section"><div class="bz-np-section-hd"><h3 class="bz-np-section-title">Challenge Gear <span class="bz-np-status is-locked">Tap to try on!</span></h3></div><div class="bz-np-grid">' + chGear.map(function (gx) { return renderItemCard(gx); }).join('') + '</div></section>' : '');
+          (chGear.length ? '<section class="bz-np-section"><div class="bz-np-section-hd"><h3 class="bz-np-section-title">Challenge Gear</h3></div><div class="bz-np-grid bz-nx-grid4">' + chGear.map(function (gx) { return renderItemCard(gx); }).join('') + '</div></section>' : '');
       } else {
-        rightBody = aislesBarHtml + filterRowHtml + renderExtrasPane(s, bal);
+        rightBody = filterBarCombined + renderExtrasPane(s, bal);
       }
     } else if (shopAisle === 'sets') {
       needSetThumbs = true;
@@ -2489,11 +2612,11 @@
         var thumbSrc = arrivalPrevCache[s.id + '|' + stObj.id + '|stand'] || P.pictureFor(s.id);
         var lvlTag = stObj.id === 'sky-explorer' ? 'Lv 3–5' : ('Lv ' + (stObj.reqLevel || 9));
         var pieceObjs = (stObj.items || []).map(function (iid) { return P.itemInfo ? P.itemInfo(iid) : null; }).filter(function (x) { return x && !isNotForSaleItem(x); });
-        return '<section id="bz-set-' + esc(stObj.id) + '" class="bz-np-set-showcase' + (isTrying ? ' is-trying' : '') + '">' +
+        return '<section id="bz-set-' + esc(stObj.id) + '" class="bz-np-set-showcase bz-nx-setblock' + (isTrying ? ' is-trying' : '') + '">' +
           '<div class="bz-np-set-showcase-hd">' +
             '<div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">' +
-              '<div class="bz-np-set-thumb" style="width:68px;height:80px;flex:0 0 68px;" onclick="ClassroomStore.ui.avTrySet(\'' + esc(stObj.id) + '\')" title="Try ' + esc(stObj.name) + ' Set">' +
-                '<img data-bz-set-thumb="' + esc(stObj.id) + '" src="' + esc(thumbSrc) + '" alt="' + esc(stObj.name) + '" style="max-height:74px;">' +
+              '<div class="bz-np-set-thumb" style="width:64px;height:76px;flex:0 0 64px;" onclick="ClassroomStore.ui.avTrySet(\'' + esc(stObj.id) + '\')" title="Try ' + esc(stObj.name) + ' Set">' +
+                '<img data-bz-set-thumb="' + esc(stObj.id) + '" src="' + esc(thumbSrc) + '" alt="' + esc(stObj.name) + '" style="max-height:70px;">' +
               '</div>' +
               '<div class="bz-np-set-info">' +
                 '<div class="bz-np-set-name" style="font-size:1.05rem;">' + esc(stObj.name) + '</div>' +
@@ -2501,16 +2624,15 @@
                 '<div class="bz-np-set-bar" style="max-width:240px;"><i style="width:' + pr.pct + '%;"></i></div>' +
               '</div>' +
             '</div>' +
-            '<button type="button" class="bz-np-set-btn bz-set-try-btn' + (isTrying ? ' is-trying' : '') + '" onclick="ClassroomStore.ui.avTrySet(\'' + esc(stObj.id) + '\')">' +
-              BZ_ICO.svg(isTrying ? 'check' : 'sparkle', 14) + '<span>' + (isTrying ? 'On Stage' : 'Try Set') + '</span>' +
+            '<button type="button" class="bz-cat-btn' + (isTrying ? ' on' : '') + '" onclick="ClassroomStore.ui.avTrySet(\'' + esc(stObj.id) + '\')">' +
+              '<span>' + (isTrying ? 'On Stage ✓' : 'Try Set') + '</span>' +
             '</button>' +
           '</div>' +
-          '<div class="bz-np-grid">' + pieceObjs.map(function (gx) { return renderItemCard(gx); }).join('') + '</div>' +
+          '<div class="bz-np-grid bz-nx-grid4">' + pieceObjs.map(function (gx) { return renderItemCard(gx); }).join('') + '</div>' +
         '</section>';
       }).join('');
-      rightBody = aislesBarHtml + '<div class="bz-np-sections">' + setsShowcaseHtml + '</div>';
+      rightBody = filterBarCombined + '<div class="bz-np-sections">' + setsShowcaseHtml + '</div>';
     } else {
-      // Filtered item sections by Level Tier (clean headers on #FFF8EE — zero brown wood!)
       var allowedSlots = null;
       if (shopAisle === 'outfits') {
         allowedSlots = shopOutfitsSub === 'all' ? AISLE_SLOTS.outfits : [shopOutfitsSub];
@@ -2525,11 +2647,11 @@
       });
 
       var SECTION_META = {
-        1: { title: 'Lv 1 Starter Gear' },
-        3: { title: 'Lv 3 Explorer Gear' },
-        5: { title: 'Lv 5 Adventurer Gear' },
-        7: { title: 'Lv 7 Legend Gear' },
-        9: { title: 'Lv 9 Mythic Gear' }
+        1: { title: 'Starter Collection · Lv 1' },
+        3: { title: 'Explorer Collection · Lv 3' },
+        5: { title: 'Adventurer Collection · Lv 5' },
+        7: { title: 'Legend Collection · Lv 7' },
+        9: { title: 'Mythic Collection · Lv 9' }
       };
 
       var activeFilterOn = !!(shopLevelFilter || shopAisle !== 'all');
@@ -2551,10 +2673,10 @@
           return a.name.localeCompare(b.name);
         });
 
-        var meta = SECTION_META[t.level] || { title: 'Lv ' + t.level + ' ' + t.name + ' Gear' };
+        var meta = SECTION_META[t.level] || { title: 'Lv ' + t.level + ' ' + t.name };
         var isLocked = pLvl < t.level;
         var xpRem = isLocked ? xpNeededForLevel(s.id, t.level) : 0;
-        var cap = (activeFilterOn || shelfExpanded[t.level]) ? shelfItems.length : (t.level >= 7 ? 16 : 12);
+        var cap = (activeFilterOn || shelfExpanded[t.level]) ? shelfItems.length : 12;
         var shownSlice = shelfItems.slice(0, cap);
         var hiddenCount = Math.max(0, shelfItems.length - shownSlice.length);
 
@@ -2562,30 +2684,22 @@
           '<div class="bz-np-section-hd">' +
             '<h3 class="bz-np-section-title">' +
               '<span>' + esc(meta.title) + '</span>' +
-              '<span class="bz-np-status ' + (isLocked ? 'is-locked' : 'is-open') + '">' +
-                (isLocked ? BZ_ICO.svg('lock', 11) : '') +
-                '<span>' + (isLocked ? ('Opens Lv ' + t.level) : 'Open!') + '</span>' +
-              '</span>' +
+              (isLocked ? '<span class="bz-nx-pill-muted">Opens Lv ' + t.level + ' · ' + xpRem.toLocaleString('en-US') + ' XP</span>' : '') +
             '</h3>' +
-            '<div class="bz-np-section-meta">' +
-              (isLocked ? '<span>' + xpRem.toLocaleString('en-US') + ' XP to go · Tap to try on</span>' : '') +
-              '<span>' + shelfItems.length + ' items</span>' +
-            '</div>' +
+            '<div class="bz-np-section-meta"><span>' + shelfItems.length + ' items</span></div>' +
           '</div>' +
-          '<div class="bz-np-grid">' + shownSlice.map(function (gx) { return renderItemCard(gx, t); }).join('') + '</div>' +
+          '<div class="bz-np-grid bz-nx-grid4">' + shownSlice.map(function (gx) { return renderItemCard(gx, t); }).join('') + '</div>' +
           (hiddenCount
-            ? '<div style="text-align:center;margin-top:6px;"><button type="button" class="cs-3d-btn ghost" style="padding:7px 18px;font-size:.8rem;" onclick="ClassroomStore.ui.expandShelf(' + t.level + ')">Show ' + hiddenCount + ' more</button></div>'
+            ? '<div style="text-align:center;margin-top:12px;"><button type="button" class="bz-cat-btn" onclick="ClassroomStore.ui.expandShelf(' + t.level + ')">Show ' + hiddenCount + ' more</button></div>'
             : '') +
         '</section>';
       }).join('');
 
       var wallContent = sectionsHtmlOut
         ? '<div class="bz-np-sections">' + sectionsHtmlOut + '</div>'
-        : '<div class="cs-glass-card" style="text-align:center;padding:26px;">No items match this filter yet!' +
-            '<div style="margin-top:10px;"><button type="button" class="cs-3d-btn" onclick="ClassroomStore.ui.shopLevel(0)">Show All Levels</button></div></div>';
+        : '<div class="bz-nx-empty">No items match this filter yet.<div style="margin-top:10px;"><button type="button" class="bz-cat-btn on" onclick="ClassroomStore.ui.shopLevel(0)">Show All</button></div></div>';
 
-      rightBody = aislesBarHtml + filterRowHtml + compactSetsHtml + wallContent +
-        '<div class="bz-np-weekly-banner">✨ NEW PETS &amp; ITEMS ADDED WEEKLY! ⭐</div>';
+      rightBody = filterBarCombined + wallContent;
     }
 
     if (needSetThumbs) {
@@ -2593,128 +2707,150 @@
       arrivalPrevTimer = setTimeout(function () { avRefreshSetThumbs(s.id); }, 15);
     }
 
-    return '<div class="bz-np-layout">' +
-      heroStageHtml +
-      '<div class="bz-np-right">' + rightBody + '</div>' +
+    return '<div class="bz-nx-page">' +
+      bentoTopRowHtml +
+      '<div class="bz-nx-catalog">' + rightBody + '</div>' +
     '</div>';
   }
 
   function prizesModeHtml(s, bal) {
-    var d = data(), cfg = d.config, w = wallet(s.id);
+    var d = data(), cfg = d.config, w = wallet(s.id), P = PA(), PR = root.PupilRanks;
     var mine = store.getMysteryBoxes ? store.getMysteryBoxes(s.id, false) : [];
+    var curPity = Math.min(2, Math.max(0, Number((d.boxPity && d.boxPity[s.id]) || 0)));
+    var pLvl = (PR && PR.levelOf) ? PR.levelOf(s.id) : levelOf(s.id);
+    var pXp = xpOfStudent(s.id);
+    var avPic = (P && P.pictureFor) ? P.pictureFor(s.id) : 'assets/avatars/head_demo.webp';
     var out = '';
 
-    // 1. Unopened Mystery Boxes banner (if any)
+    // Top 2-Panel Nixtio Bento Row for Mystery Boxes (Acid-Lime Hero + #EAEAEA Starburst Pity Sticker Card)
+    out += '<div class="bz-nx-bento2">' +
+      '<div class="bz-nx-p2">' +
+        '<div class="bz-nx-hero-copy">' +
+          '<div class="bz-nx-hero-title"><span>MYSTERY</span><span>BOXES</span></div>' +
+          '<div class="bz-nx-hero-lvl">' + esc(firstName(s)) + ' · Level ' + pLvl + '</div>' +
+        '</div>' +
+        '<div class="bz-nx-hero-stage is-shape-half"><img src="' + esc(avPic) + '" alt="' + esc(firstName(s)) + '"></div>' +
+        '<div class="bz-nx-cloud">' +
+          '<div class="bz-nx-pod">' + nxTrophySvg(24) + '<div><b>' + pXp.toLocaleString('en-US') + ' XP</b><span>Total XP</span></div></div>' +
+          '<div class="bz-nx-pod">' + nxOrangeCoinSvg(24) + '<div><b>' + bal + '</b><span>Coins</span></div></div>' +
+          '<div class="bz-nx-pod">' + nxEmeraldGemSvg(22) + '<div><b>' + boxesLeftThisWeek(s.id) + ' left</b><span>This Week</span></div></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="bz-nx-p1">' +
+        '<div class="bz-nx-starburst">' +
+          nxStarburstSvg() +
+          '<div class="bz-nx-sb-txt"><b>GEAR PITY</b><em>' + curPity + ' / 2</em><span>3rd box guarantees rare 3D gear!</span></div>' +
+        '</div>' +
+        '<div class="bz-nx-polaroid">' +
+          '<span class="bz-nx-pol-art">' + boxImg('CELESTIAL', false, 110) + '</span>' +
+          '<span class="bz-nx-pol-txt">' + (curPity >= 2 ? 'Next box guarantees rare 3D gear!' : 'Every box holds gear, a pass, or coins!') + '</span>' +
+        '</div>' +
+        '<div class="bz-nx-affirm"><span class="bz-nx-aff-q">1 Mystery Box per week — unlock rare 3D gear &amp; real classroom prizes!</span></div>' +
+      '</div>' +
+    '</div>';
+
     if (mine.length) {
       out += '<div class="bz-mb-unopened">' +
-        '<div><b>🎁 Unopened Mystery Boxes (' + mine.length + ')</b><span>Tap a chest to open your surprise right now!</span></div>' +
+        '<div><b>Unopened Mystery Boxes (' + mine.length + ')</b><span>Tap a chest to open your surprise right now!</span></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + mine.map(function (b) {
           var bi = BOX_INFO[b.boxTier] || BOX_INFO.WOODEN;
-          return '<button type="button" class="cs-3d-btn gold" onclick="ClassroomStore.ui.openBox(\'' + esc(b.id) + '\')">' + boxImg(b.boxTier, false, 24) + '<span>Open ' + esc(bi.name) + '</span></button>';
+          return '<button type="button" class="bz-cat-btn on" onclick="ClassroomStore.ui.openBox(\'' + esc(b.id) + '\')">' + boxImg(b.boxTier, false, 22) + '<span>Open ' + esc(bi.name) + '</span></button>';
         }).join('') + '</div></div>';
     }
 
-    // 2. 4 Big Subtly-Tilted Metallic Treasure Chest Cards (Bronze · Silver · Gold · Diamond — Image 4!)
     if (!isOff('tabs', 'boxes')) {
       var visibleTiers = TIERS.filter(function (t) { return !isOff('boxes', t); }), boxLeft = boxesLeftThisWeek(s.id);
-      var TIER_CLS = { BRONZE: 'tier-bronze', WOODEN: 'tier-silver', GILDED: 'tier-gold', CELESTIAL: 'tier-diamond' };
       var TIER_TITLE = { BRONZE: 'Bronze Box', WOODEN: 'Silver Box', GILDED: 'Gold Box', CELESTIAL: 'Diamond Box' };
       if (visibleTiers.length) {
-        out += '<div class="bz-mb-grid">' + visibleTiers.map(function (t, ti) {
+        out += '<div class="bz-np-grid bz-nx-grid4" style="margin-top:16px;">' + visibleTiers.map(function (t) {
           var price = cfg.boxPrices[t], can = bal >= price && boxLeft > 0, bi = BOX_INFO[t];
-          var tCls = TIER_CLS[t] || 'tier-bronze';
           var tName = TIER_TITLE[t] || bi.name;
-          return '<div class="bz-mb-card ' + tCls + ' tilt-' + (ti % 4) + '">' +
-            '<div class="bz-mb-stage">' + boxImg(t, false, 152) + '</div>' +
-            '<h3 class="bz-mb-name">' + esc(tName) + '</h3>' +
-            '<p class="bz-mb-blurb">' + esc(bi.blurb) + '</p>' +
-            '<span class="bz-mb-coin">' + coinImg(16) + '<b>' + price + '</b></span>' +
-            '<button type="button" class="bz-mb-buy' + (can ? '' : ' is-short') + '" ' + (!can ? 'disabled ' : 'onclick="ClassroomStore.ui.buyBox(\'' + t + '\')"') + '>' +
-              (!boxLeft ? 'Next Box Monday' : ('Buy ' + esc(tName))) +
-            '</button>' +
+          var curIc = (t === 'CELESTIAL' || t === 'GILDED') ? nxEmeraldGemSvg(22) : nxOrangeCoinSvg(24);
+          return '<div class="bz-item-card bz-nix-tile bz-nx-boxtile">' +
+            '<div class="bz-item-art" style="cursor:default;"><span class="bz-item-stage">' + boxImg(t, false, 158) + '</span></div>' +
+            '<div class="bz-nx-boxblurb">' + esc(bi.blurb) + '</div>' +
+            '<div class="bz-nix-foot">' +
+              '<div class="bz-nix-meta">' +
+                '<span class="bz-item-name">' + esc(tName) + '</span>' +
+                '<span class="bz-nix-price">' + curIc + '<span>' + price + '</span></span>' +
+              '</div>' +
+              '<button type="button" class="bz-nix-fab' + (can ? ' is-buy' : ' is-short') + '" onclick="ClassroomStore.ui.buyBox(\'' + t + '\')" title="' + (!boxLeft ? 'Next Box Monday' : ('Buy ' + esc(tName) + ' for ' + price + ' Coins')) + '">' + nxPlusSvg() + '</button>' +
+            '</div>' +
           '</div>';
         }).join('') + '</div>';
       }
     }
 
-    // 3. Shared Class Party Fund
-    if (!isOff('tabs', 'party')) {
-      var cid = classOfStudent(s.id), f = fundFor(cid);
-      if (f && f.goal) {
-        var pct = Math.min(100, Math.round(f.raised / f.goal * 100)), full = f.raised >= f.goal;
-        var donors = Object.keys(f.donors || {}).map(function (id) { return { id: id, n: f.donors[id] }; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 5);
-        out += card('<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">' +
-          '<div style="flex:1;min-width:220px;"><div style="font-weight:900;font-size:1.05rem;color:#141414;display:flex;align-items:center;gap:7px;">' + BZ_ICO.svg('party', 18) + '<span>Class Party Goal: ' + esc(f.name) + '</span></div>' +
-          '<div style="margin:8px 0;background:#F1EFEA;border-radius:999px;height:14px;overflow:hidden;"><div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#16224A,#FF5A1F);transition:width .4s;"></div></div>' +
-          '<div style="font-size:.82rem;font-weight:800;color:#6B655D;">' + f.raised + ' / ' + f.goal + ' Gold (' + pct + '%)' + (donors.length ? ' · Top helpers: ' + donors.map(function (dn) { return esc(studentName(dn.id).split(' ')[0]) + ' (' + dn.n + ')'; }).join(', ') : '') + '</div></div>' +
-          (full ? '<span class="bz-np-status is-open" style="font-size:.86rem;padding:6px 14px;">' + BZ_ICO.svg('sparkle', 14) + ' GOAL REACHED!</span>'
-            : '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + [5, 10, 25].map(function (n) { return '<button type="button" class="cs-3d-btn ok" ' + (bal < n ? 'disabled ' : 'onclick="ClassroomStore.ui.donate(' + n + ')"') + '>' + coinImg(14) + '<span>Donate ' + n + '</span></button>'; }).join('') + '</div>') +
-        '</div>');
-      }
-    }
-
-    // 4. Collapsible Recent Orders & Coin Ledger
     var reqs = d.requests.filter(function (r) { return r.studentId === s.id; });
     var buys = d.purchases.filter(function (p) { return p.studentId === s.id; });
     var STAT = { pending: 'Waiting for teacher', approved: 'Approved!', declined: 'Declined (refunded)', used: 'Completed' };
-    out += '<details class="cs-fold"><summary><span style="display:inline-flex;align-items:center;gap:7px;">' + BZ_ICO.svg('history', 16) + '<span>' + firstName(s) + '’s Recent Orders, Requests &amp; Coin History (' + (reqs.length + buys.length) + ')</span></span></summary>' +
-      '<div style="padding:0 18px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">' +
-        '<div><div style="font-weight:800;font-size:.82rem;color:#0F5257;margin-bottom:6px;">Reward Requests</div>' +
-          (reqs.length ? reqs.slice(0, 10).map(function (r) { return '<div class="cs-row-line"><span>' + esc(r.icon) + '</span><span style="flex:1;font-size:.83rem;">' + esc(r.name) + '</span><b style="font-size:.76rem;color:#8A5A1E;">' + (STAT[r.status] || r.status) + '</b></div>'; }).join('') : '<div style="font-size:.8rem;color:#6E563E;">No requests yet.</div>') + '</div>' +
-        '<div><div style="font-weight:800;font-size:.82rem;color:#157A54;margin-bottom:6px;">Items Bought</div>' +
-          (buys.length ? buys.slice(0, 10).map(function (p) { return '<div class="cs-row-line"><span>' + esc(p.icon) + '</span><span style="flex:1;font-size:.83rem;">' + esc(p.name) + '</span>' + coinPill(p.price) + (p.status === 'refunded' ? '<i style="font-size:.72rem;color:#6E563E;">refunded</i>' : '') + '</div>'; }).join('') : '<div style="font-size:.8rem;color:#6E563E;">Nothing bought yet.</div>') + '</div>' +
-        '<div><div style="font-weight:800;font-size:.82rem;color:#8A5A1E;margin-bottom:6px;">Coin Ledger</div>' +
-          (w.ledger.length ? w.ledger.slice(0, 10).map(function (l) { return '<div class="cs-row-line"><span style="flex:1;font-size:.8rem;color:#5A4330;">' + esc(l.reason) + '</span><b style="color:' + (l.delta >= 0 ? '#157A54' : '#C42469') + ';">' + (l.delta >= 0 ? '+' : '') + l.delta + '</b></div>'; }).join('') : '<div style="font-size:.8rem;color:#6E563E;">1 coin earned per ' + cfg.coinsPerXp + ' XP.</div>') + '</div>' +
+    out += '<details class="cs-fold bz-nx-fold"><summary><span>' + firstName(s) + '’s Recent Orders &amp; Coin History (' + (reqs.length + buys.length) + ')</span></summary>' +
+      '<div style="padding:0 18px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">' +
+        '<div><div style="font-weight:700;font-size:.82rem;color:#111;margin-bottom:6px;">Reward Requests</div>' +
+          (reqs.length ? reqs.slice(0, 8).map(function (r) { return '<div class="cs-row-line"><span>' + esc(r.icon) + '</span><span style="flex:1;font-size:.83rem;">' + esc(r.name) + '</span><b style="font-size:.76rem;color:#6E6E73;">' + (STAT[r.status] || r.status) + '</b></div>'; }).join('') : '<div style="font-size:.8rem;color:#6E6E73;">No requests yet.</div>') + '</div>' +
+        '<div><div style="font-weight:700;font-size:.82rem;color:#111;margin-bottom:6px;">Items Bought</div>' +
+          (buys.length ? buys.slice(0, 8).map(function (p) { return '<div class="cs-row-line"><span>' + esc(p.icon) + '</span><span style="flex:1;font-size:.83rem;">' + esc(p.name) + '</span><b>' + p.price + '</b></div>'; }).join('') : '<div style="font-size:.8rem;color:#6E6E73;">Nothing bought yet.</div>') + '</div>' +
+        '<div><div style="font-weight:700;font-size:.82rem;color:#111;margin-bottom:6px;">Coin Ledger</div>' +
+          (w.ledger.length ? w.ledger.slice(0, 8).map(function (l) { return '<div class="cs-row-line"><span style="flex:1;font-size:.8rem;color:#6E6E73;">' + esc(l.reason) + '</span><b style="color:' + (l.delta >= 0 ? '#25A83B' : '#FF5B00') + ';">' + (l.delta >= 0 ? '+' : '') + l.delta + '</b></div>'; }).join('') : '<div style="font-size:.8rem;color:#6E6E73;">1 coin earned per ' + cfg.coinsPerXp + ' XP.</div>') + '</div>' +
       '</div></details>';
 
-    return out;
+    return '<div class="bz-nx-page">' + out + '</div>';
   }
 
-  /* ---- REWARD YOUR CREW! — CLASS PASSES & PRIVILEGES (Images 1 & 3) ---- */
+  /* ---- NIXTIO 27184516 CLASS PASSES — WARM BLUSH (#DFB4A3) COLLAGE + #EAEAEA BENTO TILES ---- */
   function passesModeHtml(s, bal, cls) {
-    var d = data(), cfg = d.config, P = PA();
+    var d = data(), cfg = d.config, P = PA(), PR = root.PupilRanks;
     var activePrivs = (cfg.privileges || []).filter(function (p) { return p.active && !p.boxOnly; });
     var reqs = d.requests.filter(function (r) { return r.studentId === s.id; });
     var avPic = (P && P.pictureFor) ? P.pictureFor(s.id) : 'assets/avatars/head_demo.webp';
     var pXp = xpOfStudent(s.id);
-    var PASTEL = ['p-amber', 'p-peach', 'p-lavender', 'p-rose', 'p-mint'];
-    var cardsHtml = activePrivs.map(function (p, pi) {
+    var pLvl = (PR && PR.levelOf) ? PR.levelOf(s.id) : levelOf(s.id);
+
+    var cardsHtml = activePrivs.map(function (p) {
       var used = usedThisWeek(s.id, p.id), realCapHit = isRealPrizePriv(p) && realPrizesUsedThisWeek(s.id) >= REAL_PRIZES_PER_WEEK;
       var left = realCapHit ? 0 : (p.weeklyLimit ? Math.max(0, p.weeklyLimit - used) : 99), can = bal >= p.price && left > 0;
       var visual = p.image
-        ? '<div class="bz-rc-art has-img"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy"></div>'
-        : '<div class="bz-rc-art"><span class="bz-rc-emoji">' + esc(p.icon || '🎟️') + '</span></div>';
-      return '<div class="bz-rc-card ' + PASTEL[pi % PASTEL.length] + ' tilt-' + (pi % 5) + '">' +
-        visual +
-        '<div class="bz-rc-name">' + esc(p.name) + '</div>' +
-        '<div class="bz-rc-meta">' + coinImg(14) + '<b>' + p.price + '</b><span>· ' + (realCapHit ? 'limit reached' : (p.weeklyLimit ? left + ' left' : 'unlimited')) + '</span></div>' +
-        '<button type="button" class="bz-rc-ask' + (can ? '' : ' is-short') + '" ' + (!can ? 'disabled ' : 'onclick="ClassroomStore.ui.request(\'' + esc(p.id) + '\')"') + '>✋ ' + (realCapHit ? 'Limit Reached' : (left <= 0 ? 'Used This Week' : 'Ask Teacher')) + '</button>' +
+        ? '<span class="bz-item-stage"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" style="border-radius:18px;"></span>'
+        : '<span class="bz-item-stage"><span style="font-size:3.8rem;filter:drop-shadow(0 12px 16px rgba(0,0,0,.14));">' + esc(p.icon || '🎟️') + '</span></span>';
+      var curIc = p.price >= 80 ? nxEmeraldGemSvg(22) : nxOrangeCoinSvg(24);
+      var leftTxt = realCapHit ? 'Limit reached' : (p.weeklyLimit ? (left + ' left') : 'Open');
+      return '<div class="bz-item-card bz-nix-tile">' +
+        '<div class="bz-nx-pass-chip">' + esc(leftTxt) + '</div>' +
+        '<div class="bz-item-art" style="cursor:default;">' + visual + '</div>' +
+        '<div class="bz-nix-foot">' +
+          '<div class="bz-nix-meta">' +
+            '<span class="bz-item-name" title="' + esc(p.name) + '">' + esc(p.name) + '</span>' +
+            '<span class="bz-nix-price">' + curIc + '<span>' + p.price + '</span></span>' +
+          '</div>' +
+          '<button type="button" class="bz-nix-fab' + (can ? ' is-buy' : ' is-short') + '" onclick="ClassroomStore.ui.request(\'' + esc(p.id) + '\')" title="Ask Teacher: ' + esc(p.name) + '">' + nxPlusSvg() + '</button>' +
+        '</div>' +
       '</div>';
     }).join('');
 
     var latestReq = reqs[0];
-    var reqBar = '<div class="bz-rc-recent">' +
-      '<span>📜 <b>' + firstName(s) + '’s Recent Requests (' + reqs.length + ')</b></span>' +
-      '<span class="bz-rc-recent-r">' + (latestReq ? (esc(latestReq.status) + ': ' + esc(latestReq.name) + ' · ' + coinImg(13) + ' -' + latestReq.price) : 'No requests yet — tap Ask Teacher on any pass!') + '</span>' +
+    var headerCollage = '<div class="bz-nx-bento2">' +
+      '<div class="bz-nx-p2">' +
+        '<div class="bz-nx-hero-copy">' +
+          '<div class="bz-nx-hero-title"><span>REWARD</span><span>YOUR CREW</span></div>' +
+          '<div class="bz-nx-hero-lvl">' + esc(firstName(s)) + ' · Level ' + pLvl + '</div>' +
+        '</div>' +
+        '<div class="bz-nx-hero-stage is-shape-half"><img src="' + esc(avPic) + '" alt="' + esc(firstName(s)) + '"></div>' +
+        '<div class="bz-nx-cloud">' +
+          '<div class="bz-nx-pod">' + nxTrophySvg(24) + '<div><b>' + pXp.toLocaleString('en-US') + ' XP</b><span>' + esc((cls && cls.name) || 'Class') + '</span></div></div>' +
+          '<div class="bz-nx-pod">' + nxOrangeCoinSvg(24) + '<div><b>' + bal + '</b><span>Coins</span></div></div>' +
+          '<div class="bz-nx-pod">' + nxEmeraldGemSvg(22) + '<div><b>' + reqs.length + '</b><span>Requests</span></div></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="bz-nx-blush">' +
+        '<div class="bz-nx-scrap-a">Trade earned coins for real classroom passes, Star Chair hosting, and fun sticker prizes!</div>' +
+        '<div class="bz-nx-scrap-b"><span>Pick a pass</span><em>&amp; tap + !!</em></div>' +
+        '<div class="bz-nx-scrap-foot">' + (latestReq ? ('Latest: ' + esc(latestReq.name) + ' (' + esc(latestReq.status) + ')') : 'Tap + on any card below to send a request to your teacher.') + '</div>' +
+      '</div>' +
     '</div>';
 
-    return '<div class="bz-rc-split">' +
-      '<aside class="bz-rc-left">' +
-        '<div class="bz-rc-eyebrow">ENGLISH ADVENTURE ACADEMY ★</div>' +
-        '<h2 class="bz-rc-title">REWARD<br>YOUR CREW!</h2>' +
-        '<p class="bz-rc-sub">Trade earned coins for classroom passes &amp; teacher helper privileges!</p>' +
-        '<div class="bz-rc-wallet">' + coinImg(16) + '<b>' + bal + ' Coins</b><span>·</span><span>⭐ ' + pXp.toLocaleString('en-US') + ' XP</span></div>' +
-        '<div class="bz-rc-seal-row">' +
-          '<div class="bz-rc-seal"><span>CLASS PRIVILEGES</span><b>100%<br>FUN!</b></div>' +
-          '<span class="bz-rc-tap">👋 TAP TO<br>CLAIM</span>' +
-        '</div>' +
-        '<div class="bz-rc-avatar-pop"><img src="' + esc(avPic) + '" alt="' + firstName(s) + '"></div>' +
-      '</aside>' +
-      '<div class="bz-rc-right">' +
-        '<div class="bz-rc-rhead"><span>FEATURED PRIVILEGES</span><span class="bz-rc-cls">' + esc((cls && cls.name) || 'Class') + '</span></div>' +
-        '<div class="bz-rc-grid">' + (cardsHtml || '<div class="cs-glass-card">No class passes active yet.</div>') + '</div>' +
-        reqBar +
-      '</div>' +
+    return '<div class="bz-nx-page">' +
+      headerCollage +
+      '<div class="bz-np-grid bz-nx-grid4" style="margin-top:16px;">' + cardsHtml + '</div>' +
     '</div>';
   }
 
@@ -3180,6 +3316,16 @@
     },
     avToggle3D: function () { av3DMode = !av3DMode; studioModeHold = true; rerender(); },
     avSetShape: function (sh) { avShapeMode = (sh === 'half') ? 'half' : 'full'; av3DMode = false; studioModeHold = true; rerender(); },
+    avCyclePose: function () {
+      var sid = activeStudentId(), P = PA();
+      if (!sid || !P || !P.getStyle || !P.setStyle) return;
+      var curSt = (P.getStyle(sid) || {}).stance || 'wave';
+      var order = ['wave', 'cheer', 'stand'];
+      var nxt = order[(order.indexOf(curSt) + 1) % order.length];
+      av3DMode = false;
+      studioModeHold = true;
+      P.setStyle(sid, { stance: nxt }).then(function () { studioModeHold = true; rerender(); });
+    },
     avToggle3DCrown: function () { av3DCrownDemo = !av3DCrownDemo; studioModeHold = true; rerender(); },
     avTry: function (id) {
       avTrySetId = '';
@@ -3704,58 +3850,45 @@
         '</div>'
       : '';
 
-    var modeTabsBar = '<div class="bz-np-mode-tabs bz-ls-modes" role="tablist" aria-label="Shop Sections">' +
+    var modeTabsBar = '<div class="bz-nx-modes" role="tablist" aria-label="Shop Sections">' +
       kidModes.map(function (m) {
-        return '<button type="button" role="tab" aria-selected="' + (studioMode === m[0] ? 'true' : 'false') + '" class="bz-np-mode-tab' + (studioMode === m[0] ? ' on' : '') + '" onclick="ClassroomStore.ui.mode(\'' + m[0] + '\')">' + BZ_ICO.svg(m[2], 14) + '<span>' + m[1] + '</span></button>';
+        return '<button type="button" role="tab" aria-selected="' + (studioMode === m[0] ? 'true' : 'false') + '" class="bz-nx-mpill' + (studioMode === m[0] ? ' on' : '') + '" onclick="ClassroomStore.ui.mode(\'' + m[0] + '\')">' + esc(m[1]) + '</button>';
       }).join('') +
       (!isStudentRole
-        ? '<button type="button" class="bz-np-mode-tab bz-np-mode-util" onclick="switchView(\'rewards\')" title="Class Podium">' + BZ_ICO.svg('podium', 14) + '<span>Podium</span></button>' +
+        ? '<button type="button" class="bz-nx-mpill" onclick="switchView(\'rewards\')" title="Class Podium">Podium</button>' +
           (!inClassMode()
-            ? '<button type="button" class="bz-np-mode-tab bz-np-mode-util' + (studioMode === 'teacher' ? ' on' : '') + '" onclick="ClassroomStore.ui.mode(\'teacher\')" title="Teacher Desk">' + BZ_ICO.svg('teacher', 14) + '<span>Teacher' + (badgeN ? ' (' + badgeN + ')' : '') + '</span></button>'
+            ? '<button type="button" class="bz-nx-mpill' + (studioMode === 'teacher' ? ' on' : '') + '" onclick="ClassroomStore.ui.mode(\'teacher\')" title="Teacher Desk">Teacher' + (badgeN ? ' (' + badgeN + ')' : '') + '</button>'
             : '')
         : '') +
     '</div>';
 
     var rosterStrip = '';
-    if (!isStudentRole && studioMode !== 'teacher') {
-      var PR = root.PupilRanks;
+    if (!isStudentRole && studioMode !== 'teacher' && students.length) {
+      var PAinst = PA();
       var stripBtns = students.map(function (s) {
         var on = cur && s.id === cur.id;
-        var pLvl = (PR && PR.levelOf) ? PR.levelOf(s.id) : levelOf(s.id);
-        return '<button type="button" class="bz-ls-pchip' + (on ? ' on' : '') + '" onclick="ClassroomStore.ui.pickStudent(\'' + esc(s.id) + '\')">' +
-          '<span class="bz-ls-plvl">Lv ' + pLvl + '</span>' +
-          '<b>' + firstName(s) + '</b>' +
-          (on ? '<span class="bz-ls-pgold">' + coinImg(13) + ' ' + balance(s.id) + '</span>' : '') +
+        var thumb = (PAinst && PAinst.pictureFor) ? PAinst.pictureFor(s.id) : '';
+        return '<button type="button" class="bz-nx-pchip' + (on ? ' on' : '') + '" onclick="ClassroomStore.ui.pickStudent(\'' + esc(s.id) + '\')">' +
+          (thumb ? '<img class="bz-nx-pava" src="' + esc(thumb) + '" alt="">' : '') +
+          '<span>' + esc(firstName(s)) + '</span>' +
+          (on ? '<em>' + balance(s.id) + '</em>' : '') +
         '</button>';
       }).join('');
-      rosterStrip = students.length
-        ? '<div class="bz-ls-pstrip">' + stripBtns + '</div>'
-        : '<div class="cs-glass-card" style="text-align:center;">No pupils enrolled in this class yet.</div>';
+      rosterStrip = '<div class="bz-nx-pstrip" aria-label="Select Pupil">' + stripBtns + '</div>';
     }
 
-    var topBar = '<div class="bz-ls-hero' + (studioMode === 'passes' ? ' is-compact' : '') + '">' +
-      '<div class="bz-ls-hero-inner">' +
-        '<div class="bz-ls-brand">' +
-          '<div class="bz-ls-title-row"><h1 class="bz-ls-title">LANTERN SHOP</h1><span class="bz-ls-coin-badge" aria-hidden="true">🪙</span></div>' +
-          '<div class="bz-ls-kicker">' + esc((cls && cls.name) ? String(cls.name).toUpperCase() : 'ACADEMY') + ' · ' + modeSub + '</div>' +
-          '<div class="bz-ls-sub">' + headerSub + '</div>' +
-        '</div>' +
-        pitySticker +
-        '<div class="bz-ls-right">' +
-          statsStack +
-          modeTabsBar +
-        '</div>' +
-      '</div>' +
+    var topBar = '<header class="bz-nx-nav">' +
+      modeTabsBar +
       rosterStrip +
-    '</div>';
+    '</header>';
 
     var mainBody = '';
     if (studioMode === 'teacher') {
       mainBody = teacherModeHtml(P);
     } else if (!cur) {
       mainBody = students.length
-        ? '<div class="cs-glass-card" style="text-align:center;padding:32px;font-weight:800;color:#141414;">Tap your name above to open the Lantern Shop!</div>'
-        : '<div class="cs-glass-card" style="text-align:center;padding:32px;">Select a class with pupils to open the Lantern Shop.</div>';
+        ? '<div class="bz-nx-empty">Select a student above to open the Shop.</div>'
+        : '<div class="bz-nx-empty">Select a class with pupils to open the Shop.</div>';
     } else if (studioMode === 'prizes') {
       mainBody = prizesModeHtml(cur, balance(cur.id));
     } else if (studioMode === 'passes') {
@@ -3764,7 +3897,7 @@
       mainBody = avatarStudioHtml(cur, balance(cur.id));
     }
 
-    container.innerHTML = '<div class="cs-studio cs-bazaar cs-np-shop mode-' + esc(studioMode) + '">' + topBar + '<div class="bz-ls-body">' + mainBody + '</div></div>';
+    container.innerHTML = '<div class="cs-studio cs-bazaar cs-np-shop cs-nx2718 mode-' + esc(studioMode) + '">' + topBar + '<div class="bz-ls-body">' + mainBody + '</div></div>';
   }
 
   function renderStudent(container) {
