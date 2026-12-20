@@ -96,6 +96,9 @@
     pairOn: false,
     stwIdx: 0,
     sceneIdx: 0,
+    crowdOpen: false,
+    activeVocab: null,
+    fabReveal: [false, false, false, false],
     fabDone: [false, false, false, false],
     bossModal: false,
     bossQ: '',
@@ -117,7 +120,10 @@
       return { team: [0, 1, 3][i % 3], mood: i === 2 ? 'cheer' : 'img', text: cp.frame };
     });
     state.sceneIdx = 0;
+    state.crowdOpen = false;
+    state.activeVocab = null;
     state.stwIdx = 0;
+    state.fabReveal = [false, false, false, false];
     state.fabDone = [false, false, false, false];
     state.xpAwarded = false;
     document.documentElement.style.setProperty('--u-accent', u.accent || '#1F8A8A');
@@ -247,11 +253,21 @@
     '</section>';
   }
 
+  function vocabArtFor(v, u) {
+    if (v && v.img) return '../' + v.img;
+    return '../' + (u && u.cover ? u.cover : 'studio/art/journey_banner.webp');
+  }
+
   function renderStage2(u) {
     var scenes = u.dialogicScenes || [];
     var sc = scenes[state.sceneIdx] || scenes[0] || { title: u.title, text: '', crowd: '' };
-    var vocab = (u.vocab || []).slice(0, 8);
+    var sceneImg = '../' + (sc.img || u.cover);
+    var vocab = (u.vocab || []).slice(0, 6);
     var ph = u.phonics || { label: '', words: [] };
+    var clueLine = state.activeVocab
+      ? ('<b>' + esc(state.activeVocab.w.toUpperCase()) + ':</b> ' + esc(state.activeVocab.clue))
+      : 'Tap any Pixar picture card to hear the word &amp; see its clue!';
+
     return '<section class="sh-card">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
         '<div class="scene-tabs">' +
@@ -260,21 +276,17 @@
           }).join('') +
         '</div>' +
         '<div style="display:flex;gap:8px;align-items:center">' +
-          '<span style="background:#E3F5F2;color:#0F5257;border:1.5px solid #86CFC5;border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:900">Skill: ' + esc(u.skill) + '</span>' +
-          '<button type="button" class="st-btn sm gold" id="sh-read-scene">' + ICO.vol + '<span>Read Aloud</span></button>' +
+          '<button type="button" class="st-btn sm gold" id="sh-read-scene">' + ICO.vol + '<span>Hear Story</span></button>' +
+          '<button type="button" class="st-btn sm ' + (state.crowdOpen ? 'teal' : 'pink') + '" id="sh-toggle-crowd">' + (state.crowdOpen ? 'Hide Question' : 'Ask the Class!') + '</button>' +
         '</div>' +
       '</div>' +
       '<div class="story-grid">' +
         '<div class="story-left">' +
-          '<div class="story-box">' +
-            '<div class="story-art-strip">' +
-              '<img src="../' + esc(u.cover) + '" alt="' + esc(u.title) + '">' +
-              '<span class="story-art-tag">' + esc(sc.title) + ' · ' + esc(u.skillCue || u.skill) + '</span>' +
-            '</div>' +
-            '<p class="story-text">' + esc(sc.text) + '</p>' +
-            '<div style="display:flex;flex-direction:column;gap:8px">' +
-              '<span class="steal-tip">Steal From the Question! · Answer in a 3-point full sentence!</span>' +
-              '<div class="crowd-box">' + esc(sc.crowd) + '</div>' +
+          '<div class="story-theater">' +
+            '<img class="bg" src="' + esc(sceneImg) + '" alt="' + esc(sc.title) + '">' +
+            '<div class="story-caption">' +
+              '<p class="story-text">' + esc(sc.text) + '</p>' +
+              (state.crowdOpen ? '<div class="crowd-box">' + esc(sc.crowd) + '</div>' : '') +
             '</div>' +
           '</div>' +
           '<div class="phonics-strip">' +
@@ -285,12 +297,16 @@
           '</div>' +
         '</div>' +
         '<div class="story-right">' +
-          '<div style="font-size:.82rem;font-weight:900;color:var(--muted);text-transform:uppercase">Words in Context (Tap any word to hear it!)</div>' +
-          '<div class="vocab-grid">' +
-            vocab.map(function (v) {
-              return '<button type="button" class="vocab-chip" data-say="' + esc(v.w) + '" data-mp3="' + esc(v.mp3 || '') + '"><b>' + esc(v.w) + '</b><small>' + esc(v.clue) + '</small></button>';
+          '<div class="vocab-pic-grid">' +
+            vocab.map(function (v, vi) {
+              var lit = state.activeVocab && state.activeVocab.w === v.w;
+              return '<button type="button" class="vocab-pic' + (lit ? ' lit' : '') + '" data-vidx="' + vi + '">' +
+                '<div class="vp-art"><img src="' + esc(vocabArtFor(v, u)) + '" alt="' + esc(v.w) + '"></div>' +
+                '<div class="vp-lbl">' + esc(v.w) + '</div>' +
+              '</button>';
             }).join('') +
           '</div>' +
+          '<div class="vocab-clue-bar">' + ICO.vol + '<span>' + clueLine + '</span></div>' +
         '</div>' +
       '</div>' +
     '</section>';
@@ -299,30 +315,32 @@
   function renderStage3(u) {
     var ff = u.fabFour || {};
     var roles = [
-      { key: 'predict',   label: 'Predictors',  text: ff.predict },
-      { key: 'clarify',   label: 'Clarifiers',  text: ff.clarify },
-      { key: 'question',  label: 'Questioners', text: ff.question },
-      { key: 'summarize', label: 'Summarizers', text: ff.summarize }
+      { key: 'predict',   label: 'PREDICT',   text: ff.predict },
+      { key: 'clarify',   label: 'CLARIFY',   text: ff.clarify },
+      { key: 'question',  label: 'QUESTION',  text: ff.question },
+      { key: 'summarize', label: 'SUMMARIZE', text: ff.summarize }
     ];
     return '<section class="sh-card">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
-        '<div><span style="font-size:.82rem;font-weight:900;color:var(--teal-dark);text-transform:uppercase">Singapore Fab Four · Cooperative Team Roles</span>' +
-        '<h2 style="margin:2px 0 0;font-size:clamp(1.2rem,1.9vw,1.55rem);font-weight:900">Each Team Owns One Detective Job!</h2></div>' +
+        '<div><span style="font-size:.82rem;font-weight:900;color:var(--teal-dark);text-transform:uppercase">Singapore Fab Four · Tap Each Monster to Reveal Its Mission!</span>' +
+        '<h2 style="margin:2px 0 0;font-size:clamp(1.2rem,1.9vw,1.55rem);font-weight:900">4 Teams · 4 Detective Superpowers</h2></div>' +
         '<button type="button" class="st-btn sm pink" id="sh-open-boss">' + ICO.plus + '<span>Kid-Made Boss Question</span></button>' +
       '</div>' +
       '<div class="fab-grid">' +
         roles.map(function (r, idx) {
           var t = TEAMS[idx];
           var done = state.fabDone[idx];
-          return '<div class="fab-card' + (done ? ' done' : '') + '" style="--t-col:' + t.color + ';--t-dark:' + t.dark + '">' +
-            '<div class="fab-head">' +
-              '<img src="' + (done ? t.cheer : t.img) + '" alt="' + esc(t.name) + '">' +
-              '<div><h3>' + esc(t.name) + ' · ' + esc(r.label) + '</h3><small>Tap when team shares a 3-point full sentence!</small></div>' +
-            '</div>' +
-            '<p class="fab-prompt">' + esc(r.text) + '</p>' +
-            '<div style="display:flex;justify-content:space-between;align-items:center">' +
-              '<span style="font-size:.8rem;font-weight:900;color:' + t.dark + '">' + (done ? 'Mission Complete! (+20 XP)' : 'Ready for sharing') + '</span>' +
-              '<button type="button" class="st-btn sm ' + (done ? 'green' : 'teal') + '" data-fab-done="' + idx + '">' + (done ? 'Awarded!' : '+20 XP Complete') + '</button>' +
+          var open = state.fabReveal[idx] || done;
+          return '<div class="fab-card' + (done ? ' done' : '') + '" style="--t-col:' + t.color + ';--t-dark:' + t.dark + ';--t-tint:' + t.tint + '">' +
+            '<div class="fab-avatar"><img src="' + (done ? t.cheer : (open ? t.think : t.img)) + '" alt="' + esc(t.name) + '"></div>' +
+            '<div class="fab-right">' +
+              '<span class="fab-role-pill">' + esc(t.name) + ' · ' + esc(r.label) + '</span>' +
+              (open
+                ? '<p class="fab-prompt">' + esc(r.text) + '</p>' +
+                  '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+                    '<button type="button" class="st-btn sm ' + (done ? 'green' : 'teal') + '" data-fab-done="' + idx + '">' + (done ? '✓ +20 XP Awarded!' : '+20 XP Team Shared!') + '</button>' +
+                  '</div>'
+                : '<button type="button" class="st-btn gold" data-fab-open="' + idx + '" style="align-self:flex-start;min-height:52px">Reveal ' + esc(t.name) + '\'s Mission!</button>') +
             '</div>' +
           '</div>';
         }).join('') +
@@ -415,18 +433,43 @@
     [].forEach.call(stageEl.querySelectorAll('[data-scene]'), function (b) {
       b.addEventListener('click', function () {
         state.sceneIdx = Number(b.getAttribute('data-scene'));
+        state.crowdOpen = false;
         audio.play(SFX.tap, 0.45);
         renderStage();
       });
+    });
+    var crowdBtn = document.getElementById('sh-toggle-crowd');
+    if (crowdBtn) crowdBtn.addEventListener('click', function () {
+      state.crowdOpen = !state.crowdOpen;
+      audio.play(SFX.sparkle, 0.65);
+      renderStage();
     });
     var readBtn = document.getElementById('sh-read-scene');
     if (readBtn) readBtn.addEventListener('click', function () {
       var sc = (u.dialogicScenes || [])[state.sceneIdx];
       if (sc) speak(sc.text);
     });
+    [].forEach.call(stageEl.querySelectorAll('[data-vidx]'), function (b) {
+      b.addEventListener('click', function () {
+        var v = (u.vocab || [])[Number(b.getAttribute('data-vidx'))];
+        if (!v) return;
+        state.activeVocab = v;
+        audio.play(SFX.sparkle, 0.6);
+        speak(v.w, v.mp3);
+        renderStage();
+      });
+    });
     [].forEach.call(stageEl.querySelectorAll('[data-say]'), function (b) {
       b.addEventListener('click', function () {
         speak(b.getAttribute('data-say'), b.getAttribute('data-mp3'));
+      });
+    });
+    [].forEach.call(stageEl.querySelectorAll('[data-fab-open]'), function (b) {
+      b.addEventListener('click', function () {
+        var idx = Number(b.getAttribute('data-fab-open'));
+        state.fabReveal[idx] = true;
+        audio.play(SFX.sparkle, 0.7);
+        renderStage();
       });
     });
 

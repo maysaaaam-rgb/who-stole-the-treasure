@@ -28,7 +28,7 @@
       title: 'What Does It Do?',
       theme: 'Invention Workshop',
       accent: '#E11D48', accentDark: '#9F1239', bgTint: '#FFF1F2',
-      cover: 'assets/shelf/clara-inventor.webp',
+      cover: 'games/unit1-studio/art/u1_g3_story_plan.webp',
       bigQuestion: 'Why do people invent things?',
       readings: [
         { type: 'Fiction', title: 'The After-School Inventor', summary: 'Clara Doodle builds a clever room-cleaning machine, tests it, and improves her plan.' },
@@ -38,14 +38,14 @@
       skillCue: 'First → Next → Then → Last',
       phonics: { pattern: 'cl-', label: 'cl- blend', words: ['clean', 'clever', 'clock', 'clap', 'class', 'cloud'] },
       vocab: [
-        { w: 'invent', clue: 'make something brand new for the first time', mp3: 'season2/audio/words/invent.mp3' },
-        { w: 'machine', clue: 'a tool with moving parts that does a job', mp3: 'season2/audio/words/machine.mp3' },
-        { w: 'plan', clue: 'drawings and steps before you build' },
-        { w: 'problem', clue: 'something difficult you want to fix' },
-        { w: 'improve', clue: 'make an idea work even better' },
-        { w: 'tidy', clue: 'clean and neat with everything in place' },
-        { w: 'mirror', clue: 'shiny glass that reflects light' },
-        { w: 'clever', clue: 'smart and full of bright ideas' }
+        { w: 'invent', clue: 'make something brand new for the first time', mp3: 'season2/audio/words/invent.mp3', img: 'games/unit1-studio/art/u1_g3_story_plan.webp' },
+        { w: 'machine', clue: 'a tool with moving parts that does a job', mp3: 'season2/audio/words/machine.mp3', img: 'games/unit1-studio/art/part_wheels.webp' },
+        { w: 'plan', clue: 'drawings and steps before you build', img: 'games/unit1-studio/art/part_plan.webp' },
+        { w: 'problem', clue: 'something difficult you want to fix', img: 'games/unit1-studio/art/u1_g3_messy.webp' },
+        { w: 'tidy', clue: 'clean and neat with everything in place', img: 'games/unit1-studio/art/part_broom.webp' },
+        { w: 'mirror', clue: 'shiny glass that reflects light', img: 'games/unit1-studio/art/part_mirror.webp' },
+        { w: 'improve', clue: 'make an idea work even better', img: 'games/unit1-studio/art/u1_g3_tidy.webp' },
+        { w: 'clever', clue: 'smart and full of bright ideas', img: 'games/unit1-studio/art/u1_g3_glitch.webp' }
       ],
       seeThinkWonder: {
         prompt: 'Look at a messy bedroom full of gears, springs, and brooms. Imagine a kid inventor walking in!',
@@ -54,9 +54,9 @@
         wonderStem: 'I wonder how it ___ ?'
       },
       dialogicScenes: [
-        { title: '1. The Problem', text: 'Clara looks at her messy bedroom. Socks and books are everywhere! She wants a clever way to tidy up fast.', crowd: 'Open-ended: What would YOU invent to tidy your room?' },
-        { title: '2. The Plan', text: 'First, Clara draws a plan. Next, she connects wheels, springs, and a soft broom to build her machine.', crowd: 'Wh- prompt: What step comes BEFORE building?' },
-        { title: '3. Test & Improve', text: 'Whoa! Her machine throws a pillow! Clara smiles and improves the plan until the room shines clean.', crowd: 'Distancing: Tell us one time you fixed a mistake!' }
+        { title: '1. The Problem', img: 'games/unit1-studio/art/u1_g3_messy.webp', text: 'Clara looks at her messy bedroom. Socks and books are everywhere! She wants a clever way to tidy up fast.', crowd: 'Open-ended: What would YOU invent to tidy your room?' },
+        { title: '2. The Plan', img: 'games/unit1-studio/art/u1_g3_story_plan.webp', text: 'First, Clara draws a plan. Next, she connects wheels, springs, and a soft broom to build her machine.', crowd: 'Wh- prompt: What step comes BEFORE building?' },
+        { title: '3. Test & Improve', img: 'games/unit1-studio/art/u1_g3_tidy.webp', text: 'Whoa! Her machine throws a pillow! Clara smiles and improves the plan until the room shines clean.', crowd: 'Distancing: Tell us one time you fixed a mistake!' }
       ],
       fabFour: {
         predict: 'What happens if Clara turns the speed switch to FAST?',
@@ -434,7 +434,7 @@
       title: 'I Love Reading',
       theme: 'Wonderland Portal & Brain Lab',
       accent: '#E11D48', accentDark: '#9F1239', bgTint: '#FFF1F2',
-      cover: 'assets/shelf/brain-explorers.webp',
+      cover: 'games/unit1-studio/art/u1_g4_story_alice.webp',
       bigQuestion: 'Why is reading important?',
       readings: [
         { type: 'Fiction', title: 'The Beginning of Alice\'s Adventures', summary: 'Sleepy Alice sees a talking White Rabbit with a pocket watch and tumbles down a rabbit hole lined with bookshelves.' },
@@ -444,14 +444,14 @@
       skillCue: 'Look at Title + Headings + Pictures + First Sentences fast!',
       phonics: { pattern: 'final -er', label: 'final -er', words: ['reader', 'thinker', 'writer', 'learner', 'faster', 'wonder'] },
       vocab: [
-        { w: 'visualize', clue: 'paint a moving movie inside your imagination while reading' },
-        { w: 'lobes', clue: 'different working zones inside your brain' },
-        { w: 'workout', clue: 'exercise that makes your brain or body stronger' },
-        { w: 'chased', clue: 'ran quickly after someone to catch up' },
-        { w: 'shelves', clue: 'wooden rows holding books or jars' },
-        { w: 'journey', clue: 'an exciting trip to a new place' },
-        { w: 'sleepy', clue: 'tired and ready to fall asleep' },
-        { w: 'freeze', clue: 'stop moving completely in surprise' }
+        { w: 'visualize', clue: 'paint a moving movie inside your imagination while reading', img: 'games/unit1-studio/art/part_vision.webp' },
+        { w: 'lobes', clue: 'different working zones inside your brain', img: 'games/unit1-studio/art/u1_g4_brain_awake.webp' },
+        { w: 'shelves', clue: 'wooden rows holding magical storybooks', img: 'games/unit1-studio/art/part_memory.webp' },
+        { w: 'journey', clue: 'an exciting trip through a new magical world', img: 'games/unit1-studio/art/part_key.webp' },
+        { w: 'potion', clue: 'a glowing bottle in Alice\'s Wonderland hallway', img: 'games/unit1-studio/art/part_potion.webp' },
+        { w: 'sleepy', clue: 'tired and ready to fall asleep', img: 'games/unit1-studio/art/part_sleep.webp' },
+        { w: 'workout', clue: 'exercise that makes your brain stronger', img: 'games/unit1-studio/art/u1_g4_brain_quit.webp' },
+        { w: 'chased', clue: 'ran quickly after someone to catch up', img: 'games/unit1-studio/art/u1_g4_wonderland_door.webp' }
       ],
       seeThinkWonder: {
         prompt: 'A glowing brain lights up like a neon theme park every time Alice opens a door in Wonderland!',
@@ -460,9 +460,9 @@
         wonderStem: 'I wonder which lobe ___ ?'
       },
       dialogicScenes: [
-        { title: '1. Down the Rabbit Hole', text: 'Alice felt sleepy until a White Rabbit checked his watch! She chased him down a deep hole lined with book shelves.', crowd: 'Open-ended: What picture did you visualize while listening?' },
-        { title: '2. Brain Workout', text: 'When you read a story, your brain does a full workout! One lobe decodes words while another visualizes colors and feelings.', crowd: 'Skimming: What is the big topic of this paragraph in 3 words?' },
-        { title: '3. Become a Stronger Reader', text: 'Every page you read builds faster pathways in your brain — making you a sharper thinker, writer, and storyteller.', crowd: 'Distancing: What book or story made your brain feel alive?' }
+        { title: '1. Down the Rabbit Hole', img: 'games/unit1-studio/art/u1_g4_story_alice.webp', text: 'Alice felt sleepy until a White Rabbit checked his watch! She chased him down a deep hole lined with book shelves.', crowd: 'Open-ended: What picture did you visualize while listening?' },
+        { title: '2. Brain Workout', img: 'games/unit1-studio/art/u1_g4_brain_awake.webp', text: 'When you read a story, your brain does a full workout! One lobe decodes words while another visualizes colors and feelings.', crowd: 'Skimming: What is the big topic of this paragraph in 3 words?' },
+        { title: '3. Become a Stronger Reader', img: 'games/unit1-studio/art/u1_g4_wonderland_door.webp', text: 'Every page you read builds faster pathways in your brain — making you a sharper thinker, writer, and storyteller.', crowd: 'Distancing: What book or story made your brain feel alive?' }
       ],
       fabFour: {
         predict: 'What might Alice find behind the tiny golden door at the bottom of the hole?',

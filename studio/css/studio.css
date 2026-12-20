@@ -209,99 +209,102 @@ body.studio-show {
 .stw-stem span { font-size: 0.78rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: var(--teal-dark); }
 .stw-stem b { font-size: clamp(1.1rem, 1.8vw, 1.55rem); line-height: 1.22; color: var(--ink); }
 
-/* Stage 2: Dialogic Living Story + Vocab/Phonics */
+/* Stage 2: Picture-First Living Story Theater + Pixar Picture Word Cards (Zero Text Walls!) */
 .story-grid {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 16px;
+  grid-template-columns: 1.32fr 1fr;
+  gap: 14px;
 }
 .story-left, .story-right { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 .scene-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-.story-box {
+.story-theater {
+  position: relative;
   flex: 1;
   min-height: 0;
-  background: linear-gradient(180deg, #FFFDF8 0%, #FFF7E6 100%);
-  border: 2.5px solid #E8D5B0;
-  border-radius: 20px;
-  padding: 14px 18px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
+  border-radius: 22px;
   overflow: hidden;
+  border: 3px solid var(--gold);
+  background: #141C2E;
+  box-shadow: 0 10px 26px rgba(43, 29, 64, 0.14);
 }
-.story-art-strip {
-  position: relative;
-  height: clamp(115px, 21vh, 210px);
-  border-radius: 15px;
-  overflow: hidden;
-  border: 2px solid #E4D6BA;
-  flex: none;
+.story-theater img.bg {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+  animation: stKenBurns 12s ease-in-out infinite alternate;
 }
-.story-art-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.story-art-tag {
-  position: absolute; left: 10px; bottom: 10px;
-  background: rgba(255, 255, 255, 0.94); border: 1.5px solid var(--gold);
-  border-radius: 999px; padding: 4px 12px; font-size: 0.8rem; font-weight: 900; color: var(--ink);
+@keyframes stKenBurns {
+  0% { transform: scale(1.0); }
+  100% { transform: scale(1.06); }
+}
+.story-caption {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3;
+  background: rgba(255, 253, 246, 0.94); border: 2.5px solid var(--gold);
+  border-radius: 18px; padding: 11px 15px; display: flex; flex-direction: column; gap: 8px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
 }
 .story-text {
-  font-size: clamp(1.24rem, 2.1vw, 1.96rem);
-  font-weight: 800;
-  line-height: 1.42;
+  font-size: clamp(1.12rem, 1.7vw, 1.56rem);
+  font-weight: 900;
+  line-height: 1.3;
   color: var(--ink);
   margin: 0;
-}
-.steal-tip {
-  display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
-  background: #FFF4D4; border: 1.5px solid #E4C068; border-radius: 11px;
-  padding: 6px 12px; font-size: 0.86rem; font-weight: 900; color: #8A5A1E;
 }
 .crowd-box {
   background: #E3F5F2;
   border: 2px solid #86CFC5;
   border-left: 6px solid var(--teal);
-  border-radius: 15px;
-  padding: 10px 14px;
-  font-size: clamp(0.95rem, 1.3vw, 1.18rem);
+  border-radius: 13px;
+  padding: 8px 12px;
+  font-size: clamp(0.92rem, 1.25vw, 1.12rem);
   font-weight: 800;
   color: var(--teal-dark);
 }
-.vocab-grid {
+.vocab-pic-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 9px;
   flex: 1;
   min-height: 0;
-  overflow: hidden;
 }
-.vocab-chip {
+.vocab-pic {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  padding: 8px 12px;
-  border-radius: 14px;
+  overflow: hidden;
+  border-radius: 16px;
   background: #FFFFFF;
-  border: 2px solid var(--border);
-  border-bottom: 4px solid var(--teal);
-  text-align: left;
+  border: 2.5px solid var(--border);
+  border-bottom: 5px solid var(--teal);
+  padding: 0;
   cursor: pointer;
-  transition: transform 0.14s var(--spring);
+  transition: transform 0.16s var(--spring), border-color 0.14s ease;
 }
-.vocab-chip:active { transform: translateY(2px); }
-.vocab-chip b { font-size: clamp(0.96rem, 1.3vw, 1.15rem); color: var(--teal-dark); }
-.vocab-chip small { font-size: 0.78rem; color: var(--muted); font-weight: 700; line-height: 1.2; }
+.vocab-pic:hover { transform: translateY(-3px) scale(1.02); border-color: #FFB320; }
+.vocab-pic:active { transform: translateY(2px) scale(0.97); }
+.vocab-pic.lit { border-color: #FF5FA2; border-bottom-color: #C23372; box-shadow: 0 8px 18px rgba(255, 95, 162, 0.28); }
+.vocab-pic .vp-art { flex: 1; min-height: 0; width: 100%; overflow: hidden; background: #FFF8EA; }
+.vocab-pic .vp-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vocab-pic .vp-lbl {
+  padding: 5px 6px; text-align: center; background: #FFFFFF;
+  font-size: clamp(0.92rem, 1.25vw, 1.12rem); font-weight: 900; color: var(--ink);
+  border-top: 2px solid #F0E4CC; text-transform: uppercase; letter-spacing: 0.02em;
+}
+.vocab-clue-bar {
+  min-height: 44px; display: flex; align-items: center; gap: 8px;
+  background: #FFF9EA; border: 2px solid #E4C068; border-radius: 14px;
+  padding: 7px 12px; font-weight: 800; font-size: 0.92rem; color: var(--ink);
+}
 .phonics-strip {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex-wrap: wrap;
   background: #FFF4D4;
   border: 2px solid #E4C068;
   border-radius: 14px;
-  padding: 8px 12px;
+  padding: 7px 12px;
 }
 .ph-word {
   background: #FFFFFF;
@@ -314,31 +317,48 @@ body.studio-show {
   cursor: pointer;
 }
 
-/* Stage 3: Fab Four + Kid Boss Question */
+/* Stage 3: Visual Pixar Monster Fab Four Role Cards (Zero Dense Text Grids!) */
 .fab-grid {
   flex: 1;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 .fab-card {
-  border-radius: 20px;
+  border-radius: 22px;
   padding: 14px 16px;
   border: 3px solid var(--t-col);
   border-bottom: 6px solid var(--t-dark);
-  background: #FFFFFF;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
+  background: linear-gradient(135deg, #FFFFFF 45%, var(--t-tint) 100%);
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 14px;
+  align-items: center;
+  transition: transform 0.16s var(--spring);
 }
-.fab-card.done { background: #ECFDF5; }
-.fab-head { display: flex; align-items: center; gap: 10px; }
-.fab-head img { width: 48px; height: 48px; border-radius: 14px; object-fit: contain; background: var(--cream); border: 2px solid var(--t-col); }
-.fab-head h3 { margin: 0; font-size: 1.05rem; font-weight: 900; color: var(--ink); }
-.fab-head small { display: block; font-size: 0.76rem; font-weight: 800; color: var(--muted); }
-.fab-prompt { margin: 0; font-size: clamp(1rem, 1.45vw, 1.28rem); font-weight: 800; line-height: 1.32; color: var(--ink); }
+.fab-card.done { background: linear-gradient(135deg, #ECFDF5 30%, #D1FAE5 100%); }
+.fab-avatar {
+  width: 112px; height: 112px; border-radius: 20px;
+  background: #FFFFFF; border: 3px solid var(--t-col);
+  display: flex; align-items: center; justify-content: center; padding: 6px;
+  box-shadow: 0 8px 18px rgba(43, 29, 64, 0.1);
+}
+.fab-avatar img { width: 100%; height: 100%; object-fit: contain; transition: transform 0.3s var(--spring); }
+.fab-card.done .fab-avatar img { transform: scale(1.08) rotate(-3deg); }
+.fab-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.fab-role-pill {
+  align-self: flex-start;
+  background: var(--t-col); color: #FFFFFF; border-radius: 999px;
+  padding: 4px 12px; font-size: 0.78rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase;
+}
+.fab-prompt {
+  margin: 0;
+  font-size: clamp(1rem, 1.48vw, 1.32rem);
+  font-weight: 900;
+  line-height: 1.28;
+  color: var(--ink);
+}
 
 /* Stage 4: Real Game Launchpad */
 .game-launch {
