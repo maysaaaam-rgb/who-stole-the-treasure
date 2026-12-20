@@ -136,6 +136,7 @@
   var THUMBS = {
     'gamemaker-g3': ART + 'm_games.webp',
     'gamemaker-g4': ART + 'm_games.webp',
+    'unit1-studio': 'games/unit1-studio/art/u1_g3_tidy.webp',
     'gaudi-studio': 'studio/art/u6_g3_gaudi.webp',
     'little-chef': 'studio/art/u6_g4_chef.webp',
     'unit-lab': 'studio/art/journey_banner.webp',

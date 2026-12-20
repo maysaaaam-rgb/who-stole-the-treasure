@@ -78,13 +78,16 @@ The teacher judges by **feeling**: *"Does it have soul? Can I find things? Would
 
 ---
 
-## 🎮 4. 3D & 2D Game Quality Standard
+## 🎮 4. 3D, 2D & Media Production Manifesto (Mandatory Standard)
 
-Every game must meet `.agent/skills/eaa-3d-game-builder/SKILL.md` & `ARCHITECTURE_STANDARDS.md` §7:
-- **Minimum Bar:** *Sky: Children of the Light* warmth & flagship smartboard studio craft; smooth on cheap homework phones (`≤ 8 MB`, `30+ fps`).
-- **`GameQualityCore` Pipeline (`games/*3d/`):** `SRGBColorSpace` + `ACESFilmicToneMapping (1.05)` + `PCFSoftShadowMap`, warm directional sun (`#FFF2D6`, `2.5`) vs. capped hemi fill (`≤ 0.55`) + warm rim light, low fog (`FogExp2` `0.0022–0.0032`, never milky whiteout), sunlit turquoise water (`StylizedWater.js`), `1.35×–1.5×` high-contrast targets with blob + cast shadows, dressed perimeters (zero bare pancakes), **Bottom 18% UI Safe Zone**, single short muzzle pointer, and `JuiceManager` (`squashStretch`, `40ms` hit-stop, micro-shake, particles).
-- **Pedagogy & Ledger:** Real rigged animations, sound on every action, celebration ending + badge, and XP routed to Class Board via `EAAGameXpInbox` / `EAAGameHost`.
-- **Registry Wiring:** New standalone modules register in `js/games-data.js` and `404.html`, followed by `node tools/build-site-map.js`.
+Every game and smartboard lesson must meet `.agent/skills/eaa-3d-game-builder/SKILL.md`, `ARCHITECTURE_STANDARDS.md` §7, and the **6-Point Classroom Studio Manifesto**:
+1. **Visuals & Motion (Zero Flat Vectors / Static Slides):** Never draw flat cartoon vector shapes or frozen static slides. Use consistent **Nano Banana 3 Pixar/clay `.webp` renders**, real photography with subtle breathing/parallax motion, or 3D renders/loops (Blender/Mixamo). Keep character proportions, outfits, lighting direction, and camera height consistent across screens.
+2. **Gemini Media Pipeline & USB Flash Disk Hybrid:** Use **Nano Banana 3** for consistent base frames, **Omni / Veo** for short motion loops (HD loops can live locally on the teacher's USB Flash Disk while GitHub Pages serves lean `.webp` fallbacks to stay under `1 GB`), and **Lyria 3** for 30-second stage music. Use **Gemini Live** strictly for live class voice interaction — never assume chat voice exports dialogue MP3s.
+3. **Expressive Audio & Music Ducking (No Robotic TTS):** Primary lesson/game speech uses expressive character audio MP3s and layered studio Foley SFX. **Duck background music under speech (`0.28 → 0.07`)**, enforce a single-channel speech queue (zero overlapping dialogue + clean breath pauses), and reserve browser speech strictly as an offline/dynamic fallback.
+4. **Action-First Pedagogy (Zero Text Walls):** Lead with silhouettes, visual glitches, clues, deductions, and real English sound/meaning payoffs. Keep on-screen text minimal or reveal full sentences *after* interaction.
+5. **Living Feedback & Zero-Shame Failure:** Use camera zooms, spotlight/blueprint reveals, spring drags, capped particle bursts (`≤ 45`), idle breathing, and curious/funny failure frames — never harsh red X popups or buzzers.
+6. **Smartboard Hardening:** Lock `16:9` zero-scroll (`100dvh`), big touch targets (`≥ 56 px`), **palm-brush debounce (`~280 ms`)**, **locked resolved targets**, **instant replay without wiping team XP**, per-stage image preloading, and layout-decoupled slots. Route XP via `EAAGameXpInbox` / `EAAGameHost` and register new modules in `js/games-data.js`, `404.html`, and `node tools/build-site-map.js`.
+- **3D Pipeline (`games/*3d/`):** `SRGBColorSpace` + `ACESFilmicToneMapping (1.05)` + `PCFSoftShadowMap`, warm directional sun (`#FFF2D6`, `2.5`) vs. capped hemi fill (`≤ 0.55`), low fog (`FogExp2` `0.0022–0.0032`), `StylizedWater.js`, **Bottom 18% UI Safe Zone**, `≤ 8 MB` & `30+ fps` on cheap phones.
 
 ---
 

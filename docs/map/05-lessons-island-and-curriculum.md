@@ -156,7 +156,7 @@
 
 ---
 
-## 3. Registered `GAMES_DATA` Modules (148 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
+## 3. Registered `GAMES_DATA` Modules (149 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
 
 ### Grade 3 Modules (96)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
@@ -312,9 +312,10 @@
 | `courtside-to-curtain` | 🎭 🎭 Courtside to Curtain Call 3D: The Festival Adventure | `courtside-to-curtain/index.html` | 🖨️ Yes | ✅ Present | — |
 | `s2-g4-anime-mystery` | 🪞 🪞 Alice in 2027: Mirror Portal Mystery · Anime Booklet & Smartboard (4A / 4B) | `portfolio-pack/smartboard.html?class=4A` | 🖨️ Yes | ✅ Present | — |
 
-### Shared / Multi-Grade Modules (2)
+### Shared / Multi-Grade Modules (3)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
+| `unit1-studio` | ✨ ✨ Unit 1 Pixar Living Studio · Clara's Workshop & Brain Hub (G3 & G4) | `games/unit1-studio/index.html` | — | ✅ Present | — |
 | `unit-lab` | 🛠️ 🛠️ Units 1–5 Real Game Lab & Live Foley Desk (Grades 3 & 4) | `games/unit-lab/index.html` | — | ✅ Present | — |
 | `slingshot2d` | 🏹 🏹 Monster Slingshot 2D: Lantern Towers • Flagship Physics Arcade | `games/slingshot2d/index.html` | — | ✅ Present | — |
 

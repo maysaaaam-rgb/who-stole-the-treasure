@@ -80,9 +80,9 @@
         ]
       },
       realGame: {
-        title: 'Invention Workshop Builder',
-        desc: 'Read real blueprints and physically attach gears, wings, wheels, and grabbers to test your gadget!',
-        route: 'games/unit-lab/index.html?unit=g3-u1'
+        title: 'Clara\'s Pixar Invention Studio',
+        desc: 'Explore Clara\'s sunlit Pixar bedroom, spot messy-room glitches, fix the sequence, and see the room shine clean!',
+        route: 'games/unit1-studio/index.html?grade=3'
       },
       extraGames: [
         { title: 'Good Ideas Lab', route: 'good-ideas-lab/index.html' },
@@ -486,9 +486,9 @@
         ]
       },
       realGame: {
-        title: 'Brain Lobe & Wonderland Door Builder',
-        desc: 'Wire the 4 glowing brain lobes and match Wonderland door clues by skimming fast English notes!',
-        route: 'games/unit-lab/index.html?unit=g4-u1'
+        title: 'Brain Hub & Wonderland Pixar Studio',
+        desc: 'Wake up the sleeping Brain Control Observatory and unlock Alice\'s glowing Wonderland door!',
+        route: 'games/unit1-studio/index.html?grade=4'
       },
       extraGames: [
         { title: 'The Day Your Brain Quit', route: 'brain/index.html' },
