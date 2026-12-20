@@ -16,7 +16,7 @@
   var BUCKET = 'pupil-avatars';
   var LOOK_KEY = 'eaa_board_look';
   var BASE = (root.EAA_AVATAR_BASE || 'assets/avatars/');   // Practice Island loads this file from island/ and sets '../assets/avatars/'
-  var ASSET_V = '?v=35';
+  var ASSET_V = '?v=38';
   function withVer(u) { return !u ? '' : (u.indexOf('?') >= 0 || /^data:/i.test(u) ? u : (u + ASSET_V)); }
   var IS_LOCAL_DEV = (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || ''));
   var FALLBACK_TONES = [{ id: 'auto', name: 'Match face', bg: '#f4c7a6' }, { id: 'light', name: 'Light', bg: '#f6d2b8' }, { id: 'medium', name: 'Medium', bg: '#e3b289' }, { id: 'tan', name: 'Tan', bg: '#c6895a' }, { id: 'dark', name: 'Dark', bg: '#8a5534' }];
@@ -111,10 +111,10 @@
   // Frame: body art is 512x768, rendered at 8–10yo kid proportions (compact vertical stature + balanced head-to-body ratio).
   var BODY_W = 512, BODY_H = 768, BODY_DRAW_H = 716;
   var BODY_VSCALE = BODY_DRAW_H / BODY_H;
-  var HEAD = 332;          // balanced Pixar kid head size with gentle normalization
+  var HEAD = 348;          // adorable Pixar kid head size with gentle normalization
   function headFix(id) { return HEAD_SIZE_FIX[String(id || '')] || 1; }
   var CHIN = 0.78;         // nominal chin anchor (refined per head in analyzeHead)
-  var NECK_Y = 93;         // chin landing point in 512x768 body space (short, natural kid neck)
+  var NECK_Y = 98;         // chin landing point in 512x768 body space (snug, natural Pixar kid neck)
   var NECK_DRAW_Y = Math.round(NECK_Y * BODY_VSCALE);
   var PAD = Math.ceil(HEAD * 1.12 * 0.83 - NECK_DRAW_Y) + 20; // headroom for normalized heads + tall hats + outline
   var PAD_BOTTOM = 34;     // room below sneakers for the Sunny Adventure-Park 3D toy pedestal disc
@@ -578,7 +578,7 @@
   }
 
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p6';
+  var PIC_CACHE_VER = 'p7';
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -2519,6 +2519,20 @@
         if (poseKind === 'laugh' || poseKind === 'dedicated-laugh') headTiltRad = -0.052;
         else if (poseKind === 'wink' || poseKind === 'dedicated-wink') headTiltRad = 0.062;
 
+        // Warm anatomical chin-cast ambient occlusion shadow onto neck & collar before stamping head
+        cc.save();
+        cc.globalCompositeOperation = 'source-atop';
+        var aoX = BODY_W / 2, aoY = PAD + NECK_DRAW_Y + 6;
+        var aoGrad = cc.createRadialGradient(aoX, aoY, 6, aoX, aoY + 6, 56);
+        aoGrad.addColorStop(0, 'rgba(92, 46, 26, 0.34)');
+        aoGrad.addColorStop(0.55, 'rgba(92, 46, 26, 0.14)');
+        aoGrad.addColorStop(1, 'rgba(92, 46, 26, 0)');
+        cc.fillStyle = aoGrad;
+        cc.beginPath();
+        cc.ellipse(aoX, aoY + 6, 58, 30, 0, 0, Math.PI * 2);
+        cc.fill();
+        cc.restore();
+
         cc.save();
         if (Math.abs(headTiltRad) > 0.001) {
           var pivX = BODY_W / 2, pivY = PAD + NECK_DRAW_Y;
@@ -2607,30 +2621,35 @@
         // 5. Draw glowing 3D cyber-glass arcade pedestal disc underneath the character
         drawArcadePedestal(ctx, BODY_W / 2, PAD + Math.round(744 * BODY_VSCALE), pedestalAccent(choice, studentId, mergedEq));
 
-        // 6. Stamp one unified 5.2px pure-white outer sticker border around the character
-        var sil = document.createElement('canvas'); sil.width = W; sil.height = H;
-        var sg = sil.getContext('2d');
-        sg.drawImage(charCanvas, 0, 0);
-        var silData = sg.getImageData(0, 0, W, H), spx = silData.data;
-        for (var si2 = 0, sn2 = W * H; si2 < sn2; si2++) {
-          var sa2 = spx[si2 * 4 + 3];
-          spx[si2 * 4] = 255; spx[si2 * 4 + 1] = 255; spx[si2 * 4 + 2] = 255;
-          spx[si2 * 4 + 3] = sa2 > 48 ? 255 : 0;
-        }
-        sg.putImageData(silData, 0, 0);
+        // 5b. Unified Pixar 3D studio key-light & subtle rim harmony (fuses head, body & costume lighting)
+        cc.save();
+        cc.globalCompositeOperation = 'source-atop';
+        var keyGrad = cc.createRadialGradient(BODY_W * 0.34, PAD * 0.85, 24, BODY_W * 0.45, PAD + 220, 480);
+        keyGrad.addColorStop(0, 'rgba(255, 248, 224, 0.14)');
+        keyGrad.addColorStop(0.55, 'rgba(255, 244, 214, 0.03)');
+        keyGrad.addColorStop(1, 'rgba(20, 42, 74, 0.07)');
+        cc.fillStyle = keyGrad;
+        cc.fillRect(0, 0, W, H);
+        cc.restore();
 
-        for (var aIdx = 0; aIdx < 20; aIdx++) {
-          var ang = (aIdx / 20) * Math.PI * 2;
-          ctx.drawImage(sil, Math.cos(ang) * 5.2, Math.sin(ang) * 5.2);
-        }
-        for (var aIdx2 = 0; aIdx2 < 12; aIdx2++) {
-          var ang2 = (aIdx2 / 12) * Math.PI * 2;
-          ctx.drawImage(sil, Math.cos(ang2) * 2.6, Math.sin(ang2) * 2.6);
-        }
-        ctx.drawImage(sil, 0, 0);
-
-        // 7. Stamp composed character + large 3D Pet Buddy companion + floating confetti
+        // 6. Stamp composed 3D Pixar character with soft studio rim glow + dimensional ambient shadow (no chalky cutout border)
+        ctx.save();
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.28)';
+        ctx.shadowBlur = 5;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = -1;
         ctx.drawImage(charCanvas, 0, 0);
+        ctx.restore();
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 8;
+        ctx.drawImage(charCanvas, 0, 0);
+        ctx.restore();
+
+        // 7. Stamp 3D Pet Buddy companion cleanly without chalky sticker border
         if (hasPet) {
           var pBox = getPetTightBox(petIm, petUrl) || { sx: 0, sy: 0, sw: petIm.width, sh: petIm.height };
           var aspect = pBox.sw / Math.max(1, pBox.sh);
@@ -2642,30 +2661,14 @@
           var pX = Math.max(304, Math.min(W - pW - 10, Math.round(pCx - pW / 2)));
           var pY = Math.round(pBottom - pH);
 
-          var pPad = 8;
-          var pSil = document.createElement('canvas'); pSil.width = pW + pPad * 2; pSil.height = pH + pPad * 2;
-          var psg = pSil.getContext('2d');
-          psg.drawImage(petIm, pBox.sx, pBox.sy, pBox.sw, pBox.sh, pPad, pPad, pW, pH);
-          var pSilData = psg.getImageData(0, 0, pSil.width, pSil.height), ppx = pSilData.data;
-          for (var pi = 0, pn = pSil.width * pSil.height; pi < pn; pi++) {
-            var pa = ppx[pi * 4 + 3];
-            ppx[pi * 4] = 255; ppx[pi * 4 + 1] = 255; ppx[pi * 4 + 2] = 255;
-            ppx[pi * 4 + 3] = pa > 42 ? 255 : 0;
-          }
-          psg.putImageData(pSilData, 0, 0);
-
           ctx.save();
-          ctx.fillStyle = 'rgba(3, 6, 15, 0.48)';
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
           ctx.beginPath();
-          ctx.ellipse(pX + pW / 2, pBottom - 4, Math.round(pW * 0.40), 10, 0, 0, Math.PI * 2);
+          ctx.ellipse(pX + pW / 2, pBottom - 4, Math.round(pW * 0.36), 9, 0, 0, Math.PI * 2);
           ctx.fill();
-          for (var paIdx = 0; paIdx < 16; paIdx++) {
-            var pang = (paIdx / 16) * Math.PI * 2;
-            ctx.drawImage(pSil, pX - pPad + Math.cos(pang) * 4.4, pY - pPad + Math.sin(pang) * 4.4);
-          }
-          ctx.shadowColor = 'rgba(6, 9, 17, 0.48)';
-          ctx.shadowBlur = 11;
-          ctx.shadowOffsetY = 4;
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.26)';
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetY = 5;
           ctx.drawImage(petIm, pBox.sx, pBox.sy, pBox.sw, pBox.sh, pX, pY, pW, pH);
           ctx.restore();
         }

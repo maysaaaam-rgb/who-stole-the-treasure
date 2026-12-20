@@ -1666,8 +1666,9 @@ function ensureCss() {
       var plateCss = (s.x && s.x.plate && s.x.plate.css) ? String(s.x.plate.css) : '';
       var stageStyle = plateCss ? (' style="' + esc(plateCss) + '"') : '';
       var bannerBar = plateCss ? ('<i class="cb-np-banner-bar" style="' + esc(plateCss) + '" title="' + esc((s.x.plate && s.x.plate.name) || 'Custom Banner') + '"></i>') : '';
-      var titleMicro = (s.x && s.x.title && s.x.title.name)
-        ? '<span class="cb-np-title-tag" title="' + esc(s.x.title.name) + '">' + esc((s.x.title.icon ? s.x.title.icon + ' ' : '') + s.x.title.name) + '</span>'
+      var rawTitle = (s.x && s.x.title && s.x.title.id !== 'ttl-tv-star' && s.x.title.name !== 'Lantern Show Star') ? s.x.title : null;
+      var titleMicro = (rawTitle && rawTitle.name)
+        ? '<span class="cb-np-title-tag" title="' + esc(rawTitle.name) + '">' + esc((rawTitle.icon ? rawTitle.icon + ' ' : '') + rawTitle.name) + '</span>'
         : '';
       var petBadge = s.pet
         ? '<img class="cb-np-pet" src="' + esc(s.pet.src) + '" alt="" title="' + esc(s.pet.name) + ' · tap to customize" onerror="this.style.display=\'none\'" onclick="event.stopPropagation();ClassBoard.act(\'avatar\',\'' + esc(s.id) + '\')">'

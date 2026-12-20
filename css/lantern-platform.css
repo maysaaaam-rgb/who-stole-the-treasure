@@ -5424,15 +5424,15 @@ html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stage img.cb-mon.pa-av {
   max-height: none !important;
   aspect-ratio: auto !important;
   object-fit: cover !important;
-  object-position: 50% 6% !important;
-  transform: scale(1.18);
-  transform-origin: 50% 10%;
-  filter: drop-shadow(0 6px 10px rgba(20, 20, 20, 0.14)) !important;
+  object-position: 50% 4% !important;
+  transform: scale(1.06);
+  transform-origin: 50% 8%;
+  filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.22)) saturate(1.06) contrast(1.02) !important;
   transition: transform 0.2s var(--np-spring) !important;
 }
 
 html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card:hover .cb-np-stage img.cb-mon.pa-av {
-  transform: scale(1.23);
+  transform: scale(1.11);
 }
 
 html:not(#_b):not(#_c):not(#_d) body .cb .cb-np-stage img.cb-mon:not(.pa-av) {

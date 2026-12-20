@@ -49,7 +49,6 @@
     c('title', 'ttl-legend',   'Class Legend',       '👑', 'epic',      'Everyone knows this name'),
     c('title', 'ttl-master',   'English Master',     '🏆', 'legendary', 'The top title in class'),
     // ---- Season 2 new titles ----
-    c('title', 'ttl-tv-star',        'Lantern Show Star',    '📺', 'rare',      'Shines on our weekly TV show',        { season2: true, challenge: 'ch-speak-150' }),
     c('title', 'ttl-detective',      'Mystery Detective',    '🔦', 'epic',      'Solves The Missing Light clues',      { season2: true, challenge: 'ch-detective' }),
     c('title', 'ttl-floor-duelist',  'Floor Duel Champion',  '⚔️', 'epic',      'Brave winner on the Lantern Floor',   { season2: true, challenge: 'ch-duel-champ' }),
     c('title', 'ttl-lantern-keeper', 'Lantern Keeper',       '🏮', 'legendary', 'Keeps the Great Lantern glowing!',    { season2: true, challenge: 'ch-lantern-300' }),
