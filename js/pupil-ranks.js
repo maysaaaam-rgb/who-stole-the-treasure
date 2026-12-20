@@ -216,12 +216,13 @@
       if (npRank) {
         var stray = c.querySelector(':scope > .pr-cb');
         if (stray) stray.remove();
-        var npKey = r.level + ':' + r.name;
+        var pctVal = Math.max(8, Math.min(100, Number(r.pct) || 14));
+        var npKey = r.level + ':' + pctVal + ':' + r.name;
         if (npRank.getAttribute('data-k') !== npKey) {
           npRank.setAttribute('data-k', npKey);
-          var ic = '🏆';
-          try { var fr = root.EAASeason && root.EAASeason.frameOf ? root.EAASeason.frameOf(id) : null; if (fr && fr.icon) ic = fr.icon; } catch (eFr) {}
-          npRank.textContent = ic + ' LVL ' + r.level + ' · ' + String(r.name || 'EXPLORER').toUpperCase();
+          npRank.innerHTML =
+            '<span class="cb-np-rank-row"><i class="cb-np-lv">' + r.level + '</i><span class="cb-np-rname">' + esc(String(r.name || 'EXPLORER').toUpperCase()) + '</span></span>' +
+            '<span class="cb-np-lvbar"><b style="width:' + pctVal + '%"></b></span>';
           npRank.title = 'Level ' + r.level + ' · ' + r.name + (r.next ? ' (' + r.toNext.toLocaleString('en-US') + ' XP to ' + r.next.name + ')' : ' (Top rank!)');
         }
         continue;
