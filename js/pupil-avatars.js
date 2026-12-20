@@ -19,17 +19,99 @@
   var ASSET_V = '?v=35';
   function withVer(u) { return !u ? '' : (u.indexOf('?') >= 0 || /^data:/i.test(u) ? u : (u + ASSET_V)); }
   var IS_LOCAL_DEV = (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || ''));
-  var CAT = root.PupilAvatarsCatalog || {};
-  var TONES = CAT.TONES;
-  var TONE_PRESET_RGB = CAT.TONE_PRESET_RGB;
-  var STANCES = CAT.STANCES;
-  var TEES = CAT.TEES;
+  var FALLBACK_TONES = [{ id: 'auto', name: 'Match face', bg: '#f4c7a6' }, { id: 'light', name: 'Light', bg: '#f6d2b8' }, { id: 'medium', name: 'Medium', bg: '#e3b289' }, { id: 'tan', name: 'Tan', bg: '#c6895a' }, { id: 'dark', name: 'Dark', bg: '#8a5534' }];
+  var FALLBACK_STANCES = [{ id: 'stand', name: 'Stand', icon: '🧍' }, { id: 'wave', name: 'Wave', icon: '👋' }, { id: 'cheer', name: 'Cheer', icon: '🙌' }];
+  var FALLBACK_TEES = ['#38bdf8', '#f59e0b', '#10b981', '#ec4899', '#8b5cf6', '#ef4444'];
+  var CAT, TONES, TONE_PRESET_RGB, STANCES, TEES, HEAD_SIZE_FIX, CATALOG, AVATAR_SETS, NEW_ITEM_IDS, SET_BY_ITEM, EXPLICIT_RARITY,
+      WIG_LIKE, FITTED_HATS, EYE_ALIGNED_WEAR, CROWN_PERCHED_HATS, FOREHEAD_BANDS, VNECK_TOPS, CHEST_SHADOW_ITEMS, FULL_BODY_SUITS,
+      DRAPED_ROBES, TORSO_ONLY_TOPS, OPEN_FRONT_TOPS, GLOVED_SUITS, SHORT_SLEEVES, THREE_QUARTER_SLEEVES, POSED_FULL_HANDS,
+      WAVE_LEFT_BAKED_HAND, WAVE_LEFT_STAND_BARE, NO_ARM_SKIN_GRADE, RIGHT_HAND_PROPS, STAFF_PROPS, ARM_CUTOUT_ARMORS, UPRIGHT_PROPS,
+      FREE_STARTER_ITEMS, SLOT_BY_ITEM, POSED_TOPS, HAND_HELD_PROPS, SHOULDER_COMPANIONS, CAPE_CLASP_ITEMS, STAND_CUTOUT_BACK_ITEMS,
+      MONSTER_TO_AVATAR_EQUIV, AVATAR_TO_MONSTER_EQUIV, AURA_ART, ITEM_NAMES, BUILTIN_HEADS, BUILTIN_EMOTIONS;
+
+  function applyCatalog(cat) {
+    CAT = cat || root.PupilAvatarsCatalog || {};
+    TONES = (Array.isArray(CAT.TONES) && CAT.TONES.length) ? CAT.TONES : FALLBACK_TONES;
+    TONE_PRESET_RGB = CAT.TONE_PRESET_RGB || {};
+    STANCES = (Array.isArray(CAT.STANCES) && CAT.STANCES.length) ? CAT.STANCES : FALLBACK_STANCES;
+    TEES = (Array.isArray(CAT.TEES) && CAT.TEES.length) ? CAT.TEES : FALLBACK_TEES;
+    HEAD_SIZE_FIX = CAT.HEAD_SIZE_FIX || {};
+    CATALOG = Array.isArray(CAT.CATALOG) ? CAT.CATALOG : [];
+    AVATAR_SETS = Array.isArray(CAT.AVATAR_SETS) ? CAT.AVATAR_SETS : [];
+    NEW_ITEM_IDS = CAT.NEW_ITEM_IDS || {};
+    SET_BY_ITEM = CAT.SET_BY_ITEM || {};
+    EXPLICIT_RARITY = CAT.EXPLICIT_RARITY || {};
+    WIG_LIKE = CAT.WIG_LIKE || {};
+    FITTED_HATS = CAT.FITTED_HATS || {};
+    EYE_ALIGNED_WEAR = CAT.EYE_ALIGNED_WEAR || {};
+    CROWN_PERCHED_HATS = CAT.CROWN_PERCHED_HATS || {};
+    FOREHEAD_BANDS = CAT.FOREHEAD_BANDS || {};
+    VNECK_TOPS = CAT.VNECK_TOPS || {};
+    CHEST_SHADOW_ITEMS = CAT.CHEST_SHADOW_ITEMS || {};
+    FULL_BODY_SUITS = CAT.FULL_BODY_SUITS || {};
+    DRAPED_ROBES = CAT.DRAPED_ROBES || {};
+    TORSO_ONLY_TOPS = CAT.TORSO_ONLY_TOPS || {};
+    OPEN_FRONT_TOPS = CAT.OPEN_FRONT_TOPS || {};
+    GLOVED_SUITS = CAT.GLOVED_SUITS || {};
+    SHORT_SLEEVES = CAT.SHORT_SLEEVES || {};
+    THREE_QUARTER_SLEEVES = CAT.THREE_QUARTER_SLEEVES || {};
+    POSED_FULL_HANDS = CAT.POSED_FULL_HANDS || {};
+    WAVE_LEFT_BAKED_HAND = CAT.WAVE_LEFT_BAKED_HAND || {};
+    WAVE_LEFT_STAND_BARE = CAT.WAVE_LEFT_STAND_BARE || {};
+    NO_ARM_SKIN_GRADE = CAT.NO_ARM_SKIN_GRADE || {};
+    RIGHT_HAND_PROPS = CAT.RIGHT_HAND_PROPS || {};
+    STAFF_PROPS = CAT.STAFF_PROPS || {};
+    ARM_CUTOUT_ARMORS = CAT.ARM_CUTOUT_ARMORS || {};
+    UPRIGHT_PROPS = CAT.UPRIGHT_PROPS || {};
+    FREE_STARTER_ITEMS = CAT.FREE_STARTER_ITEMS || {};
+    SLOT_BY_ITEM = CAT.SLOT_BY_ITEM || {};
+    POSED_TOPS = CAT.POSED_TOPS || {};
+    HAND_HELD_PROPS = CAT.HAND_HELD_PROPS || {};
+    SHOULDER_COMPANIONS = CAT.SHOULDER_COMPANIONS || {};
+    CAPE_CLASP_ITEMS = CAT.CAPE_CLASP_ITEMS || {};
+    STAND_CUTOUT_BACK_ITEMS = CAT.STAND_CUTOUT_BACK_ITEMS || {};
+    MONSTER_TO_AVATAR_EQUIV = CAT.MONSTER_TO_AVATAR_EQUIV || {};
+    AVATAR_TO_MONSTER_EQUIV = CAT.AVATAR_TO_MONSTER_EQUIV || {};
+    AURA_ART = CAT.AURA_ART || {};
+    ITEM_NAMES = CAT.ITEM_NAMES || {};
+    BUILTIN_HEADS = Array.isArray(CAT.BUILTIN_HEADS) ? CAT.BUILTIN_HEADS : [];
+    BUILTIN_EMOTIONS = CAT.BUILTIN_EMOTIONS || {};
+    if (typeof api !== 'undefined' && api) {
+      api.tones = TONES; api.tees = TEES; api.stances = STANCES;
+      api.SETS = AVATAR_SETS; api.NEW_ITEM_IDS = NEW_ITEM_IDS; api.catalog = CATALOG;
+    }
+  }
+  applyCatalog(root.PupilAvatarsCatalog);
+
+  var catalogLoadPromise = null;
+  function ensureCatalog() {
+    if (root.PupilAvatarsCatalog && Array.isArray(root.PupilAvatarsCatalog.CATALOG) && root.PupilAvatarsCatalog.CATALOG.length) {
+      applyCatalog(root.PupilAvatarsCatalog);
+      return Promise.resolve(root.PupilAvatarsCatalog);
+    }
+    if (catalogLoadPromise) return catalogLoadPromise;
+    if (typeof document === 'undefined' || !document.createElement) return Promise.resolve(CAT);
+    catalogLoadPromise = new Promise(function (resolve) {
+      var mPre = BASE.match(/^(\.\.\/)+/);
+      var prefix = mPre ? mPre[0] : '';
+      var s = document.createElement('script');
+      s.src = prefix + 'js/pupil-avatars-catalog.js?v=20261220u10';
+      s.async = false;
+      var done = function () {
+        if (root.PupilAvatarsCatalog) applyCatalog(root.PupilAvatarsCatalog);
+        resolve(CAT);
+      };
+      s.onload = done;
+      s.onerror = done;
+      (document.head || document.documentElement).appendChild(s);
+    });
+    return catalogLoadPromise;
+  }
 
   // Frame: body art is 512x768, rendered at 8–10yo kid proportions (compact vertical stature + balanced head-to-body ratio).
   var BODY_W = 512, BODY_H = 768, BODY_DRAW_H = 716;
   var BODY_VSCALE = BODY_DRAW_H / BODY_H;
   var HEAD = 332;          // balanced Pixar kid head size with gentle normalization
-  var HEAD_SIZE_FIX = CAT.HEAD_SIZE_FIX;
   function headFix(id) { return HEAD_SIZE_FIX[String(id || '')] || 1; }
   var CHIN = 0.78;         // nominal chin anchor (refined per head in analyzeHead)
   var NECK_Y = 93;         // chin landing point in 512x768 body space (short, natural kid neck)
@@ -38,44 +120,6 @@
   var PAD_BOTTOM = 34;     // room below sneakers for the Sunny Adventure-Park 3D toy pedestal disc
   var OUT_SCALE = 0.75;    // final picture is 384 wide
 
-  // Static wearable catalog & fitting tables live in js/pupil-avatars-catalog.js
-  var CATALOG = CAT.CATALOG;
-  var AVATAR_SETS = CAT.AVATAR_SETS;
-  var NEW_ITEM_IDS = CAT.NEW_ITEM_IDS;
-  var SET_BY_ITEM = CAT.SET_BY_ITEM;
-  var EXPLICIT_RARITY = CAT.EXPLICIT_RARITY;
-  var WIG_LIKE = CAT.WIG_LIKE;
-  var FITTED_HATS = CAT.FITTED_HATS;
-  var EYE_ALIGNED_WEAR = CAT.EYE_ALIGNED_WEAR;
-  var CROWN_PERCHED_HATS = CAT.CROWN_PERCHED_HATS;
-  var FOREHEAD_BANDS = CAT.FOREHEAD_BANDS;
-  var VNECK_TOPS = CAT.VNECK_TOPS;
-  var CHEST_SHADOW_ITEMS = CAT.CHEST_SHADOW_ITEMS;
-  var FULL_BODY_SUITS = CAT.FULL_BODY_SUITS;
-  var DRAPED_ROBES = CAT.DRAPED_ROBES;
-  var TORSO_ONLY_TOPS = CAT.TORSO_ONLY_TOPS;
-  var OPEN_FRONT_TOPS = CAT.OPEN_FRONT_TOPS;
-  var GLOVED_SUITS = CAT.GLOVED_SUITS;
-  var SHORT_SLEEVES = CAT.SHORT_SLEEVES;
-  var THREE_QUARTER_SLEEVES = CAT.THREE_QUARTER_SLEEVES;
-  var POSED_FULL_HANDS = CAT.POSED_FULL_HANDS;
-  var WAVE_LEFT_BAKED_HAND = CAT.WAVE_LEFT_BAKED_HAND;
-  var WAVE_LEFT_STAND_BARE = CAT.WAVE_LEFT_STAND_BARE;
-  var NO_ARM_SKIN_GRADE = CAT.NO_ARM_SKIN_GRADE;
-  var RIGHT_HAND_PROPS = CAT.RIGHT_HAND_PROPS;
-  var STAFF_PROPS = CAT.STAFF_PROPS;
-  var ARM_CUTOUT_ARMORS = CAT.ARM_CUTOUT_ARMORS;
-  var UPRIGHT_PROPS = CAT.UPRIGHT_PROPS;
-  var FREE_STARTER_ITEMS = CAT.FREE_STARTER_ITEMS;
-  var SLOT_BY_ITEM = CAT.SLOT_BY_ITEM;
-  var POSED_TOPS = CAT.POSED_TOPS;
-  var HAND_HELD_PROPS = CAT.HAND_HELD_PROPS;
-  var SHOULDER_COMPANIONS = CAT.SHOULDER_COMPANIONS;
-  var CAPE_CLASP_ITEMS = CAT.CAPE_CLASP_ITEMS;
-  var STAND_CUTOUT_BACK_ITEMS = CAT.STAND_CUTOUT_BACK_ITEMS;
-  var MONSTER_TO_AVATAR_EQUIV = CAT.MONSTER_TO_AVATAR_EQUIV;
-  var AVATAR_TO_MONSTER_EQUIV = CAT.AVATAR_TO_MONSTER_EQUIV;
-  var AURA_ART = CAT.AURA_ART;
   function auraUrl(id) { return id ? (BASE + 'aura/' + (AURA_ART[id] || id) + '.webp' + ASSET_V) : ''; }
   var EXTRA_PETS = {};
   function petById(id) {
@@ -123,10 +167,7 @@
   function inClassMode() {
     try { return !!(root.ClassMode && root.ClassMode.on && root.ClassMode.on()); } catch (e) { return false; }
   }
-  var ITEM_NAMES = CAT.ITEM_NAMES;
   function prettyName(id) { return CAT.prettyName ? CAT.prettyName(id, petById) : String(id || ''); }
-  var BUILTIN_HEADS = CAT.BUILTIN_HEADS;
-  var BUILTIN_EMOTIONS = CAT.BUILTIN_EMOTIONS;
 
   var data = { approved: {}, pending: {}, removed: {}, settings: { lockMode: 'earned' } };
   var headB64 = {};        // stem -> data:image/webp;base64,... (teacher-locked cloud sync)
@@ -588,7 +629,9 @@
     if (state === 'loading' && loadPromise) return loadPromise;
     state = 'loading';
     activeClassReady = false;
-    loadPromise = Promise.all([readJson().catch(function () { return {}; }), fetchWear()]).then(function (res) {
+    loadPromise = ensureCatalog().then(function () {
+      return Promise.all([readJson().catch(function () { return {}; }), fetchWear()]);
+    }).then(function (res) {
       var d = res[0] || {};
       // Earned Mode is the default when nothing was chosen; a saved choice (Free or Earned) is respected.
       data = { approved: d.approved || {}, pending: d.pending || {}, removed: d.removed || {}, settings: Object.assign({ lockMode: 'earned' }, d.settings || {}) };
@@ -2697,21 +2740,23 @@
   /** The picture to show for a pupil anywhere on the platform (never a monster). */
   function pictureFor(id) {
     if (!id) return DEFAULT_PIC;
-    if (composed[id]) return composed[id];
-    if (composedDefault[id]) return composedDefault[id];
-    if (state === 'idle') load();
-    var hasRealApproved = !!(data.approved[id] && !(IS_LOCAL_DEV && data.approved[id].localDevDefault && !heads[id]));
-    if ((state === 'ready' || activeClassReady) && !hasRealApproved && !pendingDefault[id]) {
-      pendingDefault[id] = 1;
-      var dEq = equippedOf(id), dLook = defaultChoice(id), dKey = 'def:' + id;
-      var dSig = picSig(dKey, dLook, dEq);
-      picCacheGet(dKey, dSig).then(function (hit) {
-        if (hit) { composedDefault[id] = hit; scheduleRerender(); return; }
-        var headP = heads[id] ? Promise.resolve(heads[id]) : fetchHead(id).then(function (im) { if (im) heads[id] = im; return im || defaultHeadFor(id); });
-        return headP.then(function (h) { return compose(dLook, h, dEq, 'smile', id); })
-          .then(function (u) { composedDefault[id] = u; picCachePut(dKey, dSig, u); scheduleRerender(); });
-      }).catch(function () { /* keep the placeholder */ });
-    }
+    try {
+      if (composed[id]) return composed[id];
+      if (composedDefault[id]) return composedDefault[id];
+      if (state === 'idle') load();
+      var hasRealApproved = !!(data.approved[id] && !(IS_LOCAL_DEV && data.approved[id].localDevDefault && !heads[id]));
+      if ((state === 'ready' || activeClassReady) && !hasRealApproved && !pendingDefault[id]) {
+        pendingDefault[id] = 1;
+        var dEq = equippedOf(id), dLook = defaultChoice(id), dKey = 'def:' + id;
+        var dSig = picSig(dKey, dLook, dEq);
+        picCacheGet(dKey, dSig).then(function (hit) {
+          if (hit) { composedDefault[id] = hit; scheduleRerender(); return; }
+          var headP = heads[id] ? Promise.resolve(heads[id]) : fetchHead(id).then(function (im) { if (im) heads[id] = im; return im || defaultHeadFor(id); });
+          return headP.then(function (h) { return compose(dLook, h, dEq, 'smile', id); })
+            .then(function (u) { composedDefault[id] = u; picCachePut(dKey, dSig, u); scheduleRerender(); });
+        }).catch(function () { /* keep the placeholder */ });
+      }
+    } catch (e) { /* safe fallback */ }
     return DEFAULT_PIC;
   }
 

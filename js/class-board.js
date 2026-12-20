@@ -139,6 +139,7 @@
       var pa = '', monsterImg = img;
       try { pa = root.PupilAvatars ? root.PupilAvatars.imgFor(s.id) : ''; } catch (e) { pa = ''; }
       if (pa) img = pa;
+      if (!img) img = 'assets/avatars/head_demo.webp';
       var xpVal = (root.EAASeason ? root.EAASeason.boardXP(s, m) : (Number(m.totalXP != null ? m.totalXP : s.xp) || 0));
       var pr = null;
       try { pr = (root.PupilRanks && root.PupilRanks.rankOf) ? root.PupilRanks.rankOf(s.id) : null; } catch (e) { pr = null; }
@@ -1272,7 +1273,7 @@ function ensureCss() {
                   '<span class="cb-pt cb-sb-score" id="cb-pt-' + esc(s.id) + '">' + s.xp.toLocaleString('en-US') + '</span>' +
                   '<div class="cb-hero-stage">' +
                     '<i class="cb-hero-podium"></i>' +
-                    '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + '" src="' + esc(s.img) + '" alt="' + esc(s.name) + '">' +
+                    '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + '" src="' + esc(s.img) + '" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'assets/avatars/head_demo.webp\';}">' +
                     (petSrc ? '<button type="button" class="cb-hero-pet-btn" title="Customize companion / avatar" onclick="event.stopPropagation();ClassBoard.act(\'avatar\',\'' + esc(s.id) + '\')"><img class="cb-hero-pet" src="' + esc(petSrc) + '" alt=""></button>' : '') +
                   '</div>' +
                   '<b class="n cb-sb-name">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' +
@@ -1377,7 +1378,7 @@ function render(container) {
           '<button type="button" class="cb-att" title="Tap to mark here or away" onclick="ClassBoard.toggleAbsent(\'' + esc(s.id) + '\')">' + (absent[s.id] ? 'Away' : '✓') + '</button>' +
           '<button class="cb-mn" title="More for this pupil" onclick="ClassBoard.menu(\'' + esc(s.id) + '\', event)">⋯</button>' +
           '<span class="cb-pt" id="cb-pt-' + esc(s.id) + '">' + s.xp.toLocaleString('en-US') + '</span>' +
-          (sceneOn ? '<div class="cb-pw"><i class="cb-ped"></i>' : '') + '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + '" src="' + esc(s.img) + '" alt="' + esc(s.name) + '" title="Tap monster" onclick="ClassBoard.tapMonster(\'' + esc(s.id) + '\', this)">' + (sceneOn ? '</div>' : '') +
+          (sceneOn ? '<div class="cb-pw"><i class="cb-ped"></i>' : '') + '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + '" src="' + esc(s.img) + '" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'assets/avatars/head_demo.webp\';}" title="Tap pupil" onclick="ClassBoard.tapMonster(\'' + esc(s.id) + '\', this)">' + (sceneOn ? '</div>' : '') +
           '<b class="n">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' + (root.EAASeason ? root.EAASeason.chipHtml(s.id) : '') +
           (s.x && s.x.title ? '<span class="cb-ti">' + esc(s.x.title.icon + ' ' + s.x.title.name) + '</span>' : '') +
           '<div class="cb-add"><button onclick="ClassBoard.award(\'' + esc(s.id) + '\')" class="cb-addb">' + addLabel() + '</button></div>' +
