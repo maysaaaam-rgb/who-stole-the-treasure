@@ -243,6 +243,40 @@
     .bp-pill small { display: block; font-size: 0.76rem; font-weight: 900; text-transform: uppercase; color: var(--teal-d); }
     .bp-pill b { font-size: clamp(1.15rem, 1.85vw, 1.62rem); color: var(--ink); }
 
+    /* ACT 0: PIXAR VIDEO TRAILER + SING-ALONG KARAOKE STAGE */
+    .cinema-shell {
+      flex: 1; min-height: 0; display: grid; grid-template-columns: 1.42fr 1fr; gap: 14px;
+      background: #FFFFFF; border: 2.5px solid var(--border); border-bottom: 6px solid var(--teal-d);
+      border-radius: 26px; padding: 12px 14px; box-shadow: 0 12px 32px rgba(43, 29, 64, 0.1); overflow: hidden;
+    }
+    .vid-frame {
+      position: relative; min-height: 0; border-radius: 22px; overflow: hidden;
+      border: 3px solid var(--gold); background: #0F172A; display: flex; flex-direction: column;
+    }
+    .vid-frame video { width: 100%; height: 100%; object-fit: cover; display: block; background: #0F172A; }
+    .karaoke-col {
+      display: flex; flex-direction: column; gap: 9px; min-height: 0;
+      background: linear-gradient(180deg, #FFF7E4 0%, #FFFDF8 100%);
+      border: 2.5px solid #E4C068; border-radius: 20px; padding: 12px 14px;
+    }
+    .karaoke-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .karaoke-hd b { font-size: 1.06rem; font-weight: 900; color: var(--ink); }
+    .lyrics-box {
+      flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
+      background: #FFFFFF; border: 2px solid var(--border); border-radius: 14px; padding: 9px 11px;
+    }
+    .lyr-line {
+      padding: 5px 9px; border-radius: 10px; font-size: clamp(0.88rem, 1.2vw, 1.02rem); font-weight: 800;
+      color: var(--muted); transition: transform 0.18s var(--spring), background-color 0.18s ease;
+    }
+    .lyr-line.now { background: #FFE4EC; color: #9F1239; font-weight: 900; transform: scale(1.02); border-left: 5px solid #FF5FA2; }
+    .pace-strip {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+      background: #EEF8F6; border: 2px solid #86CFC5; border-radius: 13px; padding: 7px 9px;
+      font-size: 0.78rem; font-weight: 800; color: var(--teal-d);
+    }
+    .pace-strip b { display: block; color: var(--ink); font-size: 0.82rem; }
+
     /* Flying Object Sprite Animation Layer */
     .fly-sprite {
       position: fixed; z-index: 99; width: 112px; height: 112px; border-radius: 22px;
@@ -282,6 +316,6 @@
 
   <script src="../../js/game-xp-inbox.js?v=20261220m1"></script>
   <script src="../../js/eaa-game-host.js?v=20261220m1"></script>
-  <script src="app.js?v=20261220u5"></script>
+  <script src="app.js?v=20261220u6"></script>
 </body>
 </html>

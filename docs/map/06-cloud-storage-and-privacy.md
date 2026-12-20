@@ -58,7 +58,7 @@
 
 ---
 
-## 3. Browser `localStorage` & `sessionStorage` Keys (31 keys)
+## 3. Browser `localStorage` & `sessionStorage` Keys (32 keys)
 
 | Storage Key | Used In |
 | :--- | :--- |
@@ -86,6 +86,7 @@
 | `eaa_redate_backup_` | [command-center.js](file:///C:/Users/maysa/Desktop/DV/js/command-center.js) |
 | `eaa_redate_pending` | [command-center.js](file:///C:/Users/maysa/Desktop/DV/js/command-center.js) |
 | `eaa_redate_saved` | [command-center.js](file:///C:/Users/maysa/Desktop/DV/js/command-center.js) |
+| `eaa_sheet_full_v2` | [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) |
 | `eaa_supabase_key_v1` | [supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js) |
 | `eaa_supabase_url_v1` | [supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js) |
 | `eaa_xp_backup_` | [command-center.js](file:///C:/Users/maysa/Desktop/DV/js/command-center.js) |
@@ -124,10 +125,10 @@
 | `.github/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `.gitignore` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
 | `.nojekyll` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
-| `404.html` | HTML Entry Page | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `404.html` | HTML Entry Page | ✅ | — | — | **LIVE** | Tracked & safe |
 | `adventure-engine/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `advice/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
-| `AGENTS.md` | Documentation / Rule | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `AGENTS.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
 | `all-about-me/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `ARCHITECTURE_STANDARDS.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
 | `assets/` | Folder | ✅ | — | — | **LIVE** | Shared 3D packs, avatars (`student-*`), icons & audio |
@@ -176,7 +177,7 @@
 | `home-view/` | Core App / World | ✅ | — | — | **LIVE** | Tracked & safe |
 | `home3d/` | Lesson / Game Module | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `hq2.out` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
-| `index.html` | HTML Entry Page | ✅ | — | — | **LIVE** | Tracked & safe |
+| `index.html` | HTML Entry Page | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `inventor-forge/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `inventor-lab/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `inventors-odyssey/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
@@ -259,7 +260,7 @@
 | `studio/` | Lesson / Game Module | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `study-home/` | Lesson / Game Module | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `supabase/` | Platform Infrastructure | ✅ | — | — | **LIVE** | Tracked & safe |
-| `sw.js` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
+| `sw.js` | Root File | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `talk-show/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `tea-party-cards/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `teams/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |

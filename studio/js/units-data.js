@@ -40,13 +40,18 @@
       vocab: [
         { w: 'invent', clue: 'make something brand new for the first time', mp3: 'season2/audio/words/invent.mp3', img: 'games/unit1-studio/art/u1_g3_story_plan.webp' },
         { w: 'machine', clue: 'a tool with moving parts that does a job', mp3: 'season2/audio/words/machine.mp3', img: 'games/unit1-studio/art/part_wheels.webp' },
-        { w: 'plan', clue: 'drawings and steps before you build', img: 'games/unit1-studio/art/part_plan.webp' },
-        { w: 'problem', clue: 'something difficult you want to fix', img: 'games/unit1-studio/art/u1_g3_messy.webp' },
-        { w: 'tidy', clue: 'clean and neat with everything in place', img: 'games/unit1-studio/art/part_broom.webp' },
-        { w: 'mirror', clue: 'shiny glass that reflects light', img: 'games/unit1-studio/art/part_mirror.webp' },
-        { w: 'improve', clue: 'make an idea work even better', img: 'games/unit1-studio/art/u1_g3_tidy.webp' },
-        { w: 'clever', clue: 'smart and full of bright ideas', img: 'games/unit1-studio/art/u1_g3_glitch.webp' }
+        { w: 'plan', clue: 'drawings and steps before you build', mp3: 'games/unit1-studio/audio/w_plan.mp3', img: 'games/unit1-studio/art/part_plan.webp' },
+        { w: 'problem', clue: 'something difficult you want to fix', mp3: 'games/unit1-studio/audio/w_problem.mp3', img: 'games/unit1-studio/art/u1_g3_messy.webp' },
+        { w: 'tidy', clue: 'clean and neat with everything in place', mp3: 'games/unit1-studio/audio/w_tidy.mp3', img: 'games/unit1-studio/art/part_broom.webp' },
+        { w: 'mirror', clue: 'shiny glass that reflects light', mp3: 'games/unit1-studio/audio/w_mirror.mp3', img: 'games/unit1-studio/art/part_mirror.webp' },
+        { w: 'improve', clue: 'make an idea work even better', mp3: 'games/unit1-studio/audio/vo_g3_win.mp3', img: 'games/unit1-studio/art/u1_g3_tidy.webp' },
+        { w: 'clever', clue: 'smart and full of bright ideas', mp3: 'games/unit1-studio/audio/vo_g3_s2.mp3', img: 'games/unit1-studio/art/u1_g3_glitch.webp' }
       ],
+      mediaPack: {
+        videoMp4: 'games/unit1-studio/video/u1_g3_intro.mp4',
+        songMp3: 'games/unit1-studio/audio/u1_g3_song.mp3',
+        newspaperUrl: 'lesson-plans/Unit1-Grade3-Kids-Newspaper.html'
+      },
       seeThinkWonder: {
         prompt: 'Look at a messy bedroom full of gears, springs, and brooms. Imagine a kid inventor walking in!',
         seeStem: 'I see ___ in the workshop.',
@@ -444,15 +449,20 @@
       skillCue: 'Look at Title + Headings + Pictures + First Sentences fast!',
       phonics: { pattern: 'final -er', label: 'final -er', words: ['reader', 'thinker', 'writer', 'learner', 'faster', 'wonder'] },
       vocab: [
-        { w: 'visualize', clue: 'paint a moving movie inside your imagination while reading', img: 'games/unit1-studio/art/part_vision.webp' },
-        { w: 'lobes', clue: 'different working zones inside your brain', img: 'games/unit1-studio/art/u1_g4_brain_awake.webp' },
-        { w: 'shelves', clue: 'wooden rows holding magical storybooks', img: 'games/unit1-studio/art/part_memory.webp' },
-        { w: 'journey', clue: 'an exciting trip through a new magical world', img: 'games/unit1-studio/art/part_key.webp' },
-        { w: 'potion', clue: 'a glowing bottle in Alice\'s Wonderland hallway', img: 'games/unit1-studio/art/part_potion.webp' },
-        { w: 'sleepy', clue: 'tired and ready to fall asleep', img: 'games/unit1-studio/art/part_sleep.webp' },
-        { w: 'workout', clue: 'exercise that makes your brain stronger', img: 'games/unit1-studio/art/u1_g4_brain_quit.webp' },
-        { w: 'chased', clue: 'ran quickly after someone to catch up', img: 'games/unit1-studio/art/u1_g4_wonderland_door.webp' }
+        { w: 'visualize', clue: 'paint a moving movie inside your imagination while reading', mp3: 'games/unit1-studio/audio/w_vision.mp3', img: 'games/unit1-studio/art/part_vision.webp' },
+        { w: 'lobes', clue: 'different working zones inside your brain', mp3: 'games/unit1-studio/audio/w_lobes.mp3', img: 'games/unit1-studio/art/u1_g4_brain_awake.webp' },
+        { w: 'shelves', clue: 'wooden rows holding magical storybooks', mp3: 'games/unit1-studio/audio/w_shelves.mp3', img: 'games/unit1-studio/art/part_memory.webp' },
+        { w: 'journey', clue: 'an exciting trip through a new magical world', mp3: 'games/unit1-studio/audio/w_key.mp3', img: 'games/unit1-studio/art/part_key.webp' },
+        { w: 'potion', clue: 'a glowing bottle in Alice\'s Wonderland hallway', mp3: 'games/unit1-studio/audio/w_potion.mp3', img: 'games/unit1-studio/art/part_potion.webp' },
+        { w: 'sleepy', clue: 'tired and ready to fall asleep', mp3: 'games/unit1-studio/audio/vo_g4_s1.mp3', img: 'games/unit1-studio/art/part_sleep.webp' },
+        { w: 'workout', clue: 'exercise that makes your brain stronger', mp3: 'games/unit1-studio/audio/vo_g4_s3.mp3', img: 'games/unit1-studio/art/u1_g4_brain_quit.webp' },
+        { w: 'chased', clue: 'ran quickly after someone to catch up', mp3: 'games/unit1-studio/audio/vo_g4_s2.mp3', img: 'games/unit1-studio/art/u1_g4_wonderland_door.webp' }
       ],
+      mediaPack: {
+        videoMp4: 'games/unit1-studio/video/u1_g4_intro.mp4',
+        songMp3: 'games/unit1-studio/audio/u1_g4_song.mp3',
+        newspaperUrl: 'lesson-plans/Unit1-Grade4-Kids-Newspaper.html'
+      },
       seeThinkWonder: {
         prompt: 'A glowing brain lights up like a neon theme park every time Alice opens a door in Wonderland!',
         seeStem: 'I see ___ lighting up.',

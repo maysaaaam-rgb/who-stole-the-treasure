@@ -724,8 +724,9 @@
             '<h3>What Does It Do? · Clara\'s Pixar Workshop</h3>' +
             '<p>Sequence &amp; cl- blend · Fix the messy room glitches, test Clara\'s robot &amp; invent!</p>' +
             '<div class="td-u1-acts">' +
-              '<a class="td-u1-btn main" href="games/unit1-studio/index.html?grade=3">Play Pixar Studio</a>' +
+              '<a class="td-u1-btn main" href="games/unit1-studio/index.html?grade=3">Video, Song &amp; 3 Games</a>' +
               '<a class="td-u1-btn" href="studio/index.html?unit=g3-u1">35-Min Show</a>' +
+              '<a class="td-u1-btn" href="lesson-plans/Unit1-Grade3-Kids-Newspaper.html" target="_blank" rel="noopener">Newspaper HW</a>' +
               '<a class="td-u1-btn" href="studio/home.html?unit=g3-u1">Home Link</a>' +
             '</div>' +
           '</div>' +
@@ -736,8 +737,9 @@
             '<h3>How Do We Think? · Brain &amp; Wonderland</h3>' +
             '<p>Main Idea &amp; -ed · Wake the sleeping Brain Hub &amp; unlock Alice\'s golden door!</p>' +
             '<div class="td-u1-acts">' +
-              '<a class="td-u1-btn main" href="games/unit1-studio/index.html?grade=4">Play Pixar Studio</a>' +
+              '<a class="td-u1-btn main" href="games/unit1-studio/index.html?grade=4">Video, Song &amp; 3 Games</a>' +
               '<a class="td-u1-btn" href="studio/index.html?unit=g4-u1">35-Min Show</a>' +
+              '<a class="td-u1-btn" href="lesson-plans/Unit1-Grade4-Kids-Newspaper.html" target="_blank" rel="noopener">Newspaper HW</a>' +
               '<a class="td-u1-btn" href="studio/home.html?unit=g4-u1">Home Link</a>' +
             '</div>' +
           '</div>' +

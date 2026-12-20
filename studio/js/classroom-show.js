@@ -131,6 +131,8 @@
     bossA: '',
     bossReveal: false,
     starChair: false,
+    videoModal: false,
+    songPlaying: false,
     xpAwarded: false,
     comicTier: 2,
     comicPanels: [
@@ -287,6 +289,9 @@
         '<div><span style="font-size:.82rem;font-weight:900;color:var(--teal-dark);text-transform:uppercase">Lantern Spotlight · Find 3 Hidden Pixar Clues!</span>' +
         '<h1 style="margin:2px 0 0;font-size:clamp(1.25rem,2vw,1.7rem);font-weight:900">' + esc(u.title) + ' — ' + esc(u.theme) + '</h1></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          (u.mediaPack ? '<button type="button" class="st-btn sm teal" id="sh-watch-vid">' + ICO.play + '<span>Video Hook</span></button>' : '') +
+          (u.mediaPack ? '<button type="button" class="st-btn sm ' + (state.songPlaying ? 'green' : 'gold') + '" id="sh-play-song">' + ICO.vol + '<span>' + (state.songPlaying ? 'Stop Song' : 'Unit Song') + '</span></button>' : '') +
+          (u.mediaPack ? '<a class="st-btn sm" href="../' + esc(u.mediaPack.newspaperUrl) + '" target="_blank" rel="noopener">Newspaper HW</a>' : '') +
           '<button type="button" class="st-btn sm ' + (state.flashlightOn ? 'pink' : 'teal') + '" id="sh-flash-btn">' + (state.flashlightOn ? 'Flashlight: ON' : 'Lights: FULL ON') + '</button>' +
           '<button type="button" class="st-btn sm gold tabular" id="sh-pair-btn">' + ICO.clock + '<span>Talk: <b id="sh-pair-val">' + state.pairSec + 's</b></span></button>' +
           '<button type="button" class="st-btn sm teal" id="sh-say-bq">' + ICO.vol + '<span>Big Question</span></button>' +
@@ -605,7 +610,28 @@
     else stageEl.innerHTML = renderStage5(u);
 
     /* Wire stage interactions */
-    /* Wire Stage 1 Flashlight + Magnets */
+    /* Wire Stage 1 Video Hook & Sing-Along Song + Flashlight + Polaroids */
+    var watchVid = document.getElementById('sh-watch-vid');
+    if (watchVid && u.mediaPack) watchVid.addEventListener('click', function () {
+      if (state._songEl) { try { state._songEl.pause(); } catch (e) {} state.songPlaying = false; }
+      state.videoModal = true;
+      renderModal();
+    });
+    var playSong = document.getElementById('sh-play-song');
+    if (playSong && u.mediaPack) playSong.addEventListener('click', function () {
+      if (state.songPlaying && state._songEl) {
+        try { state._songEl.pause(); state._songEl.currentTime = 0; } catch (e) {}
+        state.songPlaying = false;
+        renderStage();
+        return;
+      }
+      state._songEl = new Audio('../' + u.mediaPack.songMp3);
+      state._songEl.volume = 0.9;
+      state.songPlaying = true;
+      state._songEl.play().catch(function () {});
+      state._songEl.onended = function () { state.songPlaying = false; renderStage(); };
+      renderStage();
+    });
     var flashBtn = document.getElementById('sh-flash-btn');
     if (flashBtn) flashBtn.addEventListener('click', function () {
       state.flashlightOn = !state.flashlightOn;
@@ -973,7 +999,20 @@
 
   function renderModal() {
     var mr = document.getElementById('sh-modal-root');
-    if (!state.bossModal && !state.starChair) { mr.innerHTML = ''; return; }
+    if (!state.bossModal && !state.starChair && !state.videoModal) { mr.innerHTML = ''; return; }
+    if (state.videoModal && state.unit && state.unit.mediaPack) {
+      mr.innerHTML = '<div class="sh-modal-bg"><div class="sh-modal" style="width:min(920px,100%)">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+          '<h2 style="margin:0;font-weight:900">' + esc(state.unit.title) + ' · Pixar Video Hook</h2>' +
+          '<button type="button" class="st-btn sm" id="vid-close">Close</button>' +
+        '</div>' +
+        '<video controls autoplay playsinline style="width:100%;border-radius:18px;border:3px solid var(--gold);background:#0F172A">' +
+          '<source src="../' + esc(state.unit.mediaPack.videoMp4) + '" type="video/mp4">' +
+        '</video>' +
+      '</div></div>';
+      document.getElementById('vid-close').addEventListener('click', function () { state.videoModal = false; renderModal(); });
+      return;
+    }
     if (state.bossModal) {
       mr.innerHTML = '<div class="sh-modal-bg"><div class="sh-modal">' +
         '<h2 style="margin:0;font-weight:900">KitCollab · Kid-Made Boss Question</h2>' +

@@ -30,8 +30,15 @@
     cheer: '../../game-maker/audio/cheer_kids.mp3',
     invent: '../../season2/audio/words/invent.mp3',
     machine: '../../season2/audio/words/machine.mp3',
-    bgm: '../../game-maker/audio/music_garden.mp3'
+    bgm: 'audio/u1_bgm.mp3'
   };
+
+  var songAudio = null, songPlaying = false, songTimer = 0;
+  function stopSong() {
+    if (songAudio) { try { songAudio.pause(); songAudio.currentTime = 0; } catch (e) {} }
+    songPlaying = false;
+    clearInterval(songTimer);
+  }
 
   var pool = root.EAAGameHost && root.EAAGameHost.createAudioPool
     ? root.EAAGameHost.createAudioPool({ maxChannels: 6 })
@@ -82,11 +89,27 @@
   var WORLDS = {
     3: {
       grade: 3, unitId: 'g3-u1',
-      title: 'Grade 3 · Unit 1 · Clara\'s Robot Workshop',
+      title: 'G3 · Unit 1 · Clara\'s Workshop',
+      videoMp4: 'video/u1_g3_intro.mp4',
+      videoPoster: 'art/u1_g3_story_plan.webp',
+      songMp3: 'audio/u1_g3_song.mp3',
+      newspaperUrl: '../../lesson-plans/Unit1-Grade3-Kids-Newspaper.html',
+      lesson1Plan: 'L1 (40m · 3A & 3B): Video + Song + 1·Build',
+      lesson2Plan: 'L2 (40m · 3A double): 2·Order + 3·Match + Newspaper',
+      lyrics: [
+        { t: 0,    txt: 'Ready inventors? Clap your hands! 1, 2, 3, go!' },
+        { t: 5.0,  txt: 'First, draw a PLAN! Draw it bright and clear!' },
+        { t: 9.0,  txt: 'Next, snap the WHEELS! Hear the robot cheer!' },
+        { t: 13.0, txt: 'Then, add a BROOM! Sweep & TIDY up the room!' },
+        { t: 17.4, txt: 'Clap, clap, CLEAN! Clever, clock, cloud!' },
+        { t: 21.6, txt: 'Invent a clever machine and say it super loud!' },
+        { t: 25.8, txt: 'Test it! Fix it! Make it shine so bright!' },
+        { t: 29.4, txt: 'We are Grade 3 Inventors! Hip, hip, hooray!' }
+      ],
       story: [
-        { img: 'art/u1_g3_messy.webp',      tag: 'Scene 1 of 3', line: 'Oh no! Socks and books are everywhere!' },
-        { img: 'art/u1_g3_story_plan.webp', tag: 'Scene 2 of 3', line: 'Clara smiles: "Let\'s INVENT a clever cleaning machine!"' },
-        { img: 'art/u1_g3_glitch.webp',     tag: 'Scene 3 of 3', line: 'Whoa! Help build the 4 right robot parts!' }
+        { img: 'art/u1_g3_messy.webp',      tag: 'Scene 1 of 3', vo: 'audio/vo_g3_s1.mp3', line: 'Oh no! Socks and books are everywhere!' },
+        { img: 'art/u1_g3_story_plan.webp', tag: 'Scene 2 of 3', vo: 'audio/vo_g3_s2.mp3', line: 'Clara smiles: "Let\'s INVENT a clever cleaning machine!"' },
+        { img: 'art/u1_g3_glitch.webp',     tag: 'Scene 3 of 3', vo: 'audio/vo_g3_s3.mp3', line: 'Whoa! Help build the 4 right robot parts!' }
       ],
       imgStart: 'art/u1_g3_messy.webp',
       imgMid:   'art/u1_g3_story_plan.webp',
@@ -94,11 +117,12 @@
       imgWin:   'art/u1_g3_tidy.webp',
       goalHint: 'Drag or tap 4 REAL robot parts onto the workshop!',
       winChant: 'Look! Clara\'s clever robot cleaned the whole room!',
+      winVo: 'audio/vo_g3_win.mp3',
       cards: [
-        { id: 'plan',    label: 'PLAN',    img: 'art/part_plan.webp',    ok: true,  mp3: SFX.invent,  chant: 'First, draw a clever PLAN!' },
-        { id: 'wheels',  label: 'WHEELS',  img: 'art/part_wheels.webp',  ok: true,  mp3: SFX.machine, chant: 'Next, snap on rolling WHEELS!' },
-        { id: 'broom',   label: 'BROOM',   img: 'art/part_broom.webp',   ok: true,  chant: 'Then, attach a soft BROOM!' },
-        { id: 'mirror',  label: 'MIRROR',  img: 'art/part_mirror.webp',  ok: true,  chant: 'Add a shiny MIRROR sensor!' },
+        { id: 'plan',    label: 'PLAN',    img: 'art/part_plan.webp',    ok: true,  mp3: 'audio/w_plan.mp3',   chant: 'First, draw a clever PLAN!' },
+        { id: 'wheels',  label: 'WHEELS',  img: 'art/part_wheels.webp',  ok: true,  mp3: 'audio/w_wheels.mp3', chant: 'Next, snap on rolling WHEELS!' },
+        { id: 'broom',   label: 'BROOM',   img: 'art/part_broom.webp',   ok: true,  mp3: 'audio/w_broom.mp3',  chant: 'Then, attach a soft BROOM!' },
+        { id: 'mirror',  label: 'MIRROR',  img: 'art/part_mirror.webp',  ok: true,  mp3: 'audio/w_mirror.mp3', chant: 'Add a shiny MIRROR sensor!' },
         { id: 'bubbles', label: 'BUBBLES', img: 'art/part_bubbles.webp', ok: false, gag: 'bubbles', chant: 'Haha! Giant soap BUBBLES everywhere! Try a robot part!' },
         { id: 'mud',     label: 'MUD',     img: 'art/part_mud.webp',     ok: false, gag: 'mud',     chant: 'Splat! MUD makes the bedroom messier! Try again!' }
       ],
@@ -116,11 +140,27 @@
     },
     4: {
       grade: 4, unitId: 'g4-u1',
-      title: 'Grade 4 · Unit 1 · Brain Hub & Wonderland',
+      title: 'G4 · Unit 1 · Brain & Wonderland',
+      videoMp4: 'video/u1_g4_intro.mp4',
+      videoPoster: 'art/u1_g4_wonderland_door.webp',
+      songMp3: 'audio/u1_g4_song.mp3',
+      newspaperUrl: '../../lesson-plans/Unit1-Grade4-Kids-Newspaper.html',
+      lesson1Plan: 'L1 (40m · 4B & 4A): Video + Song + 1·Build',
+      lesson2Plan: 'L2 (40m · 4A double): 2·Order + 3·Match + Newspaper',
+      lyrics: [
+        { t: 0,    txt: 'Grade 4 Readers! Wake up your brain! 3, 2, 1, go!' },
+        { t: 5.2,  txt: 'Wake up your BRAIN! Open up a book!' },
+        { t: 9.0,  txt: 'VISUALIZE Wonderland! Take a closer look!' },
+        { t: 13.0, txt: 'Chase the White Rabbit down the golden door!' },
+        { t: 17.3, txt: 'Every page you read wakes your brain lobes more!' },
+        { t: 21.6, txt: 'Reader! Thinker! Writer! Learner! Faster every day!' },
+        { t: 26.0, txt: 'Turn the golden KEY! Let imagination play!' },
+        { t: 29.6, txt: 'Grade 4 Super Readers! Hip, hip, hooray!' }
+      ],
       story: [
-        { img: 'art/u1_g4_brain_quit.webp',   tag: 'Scene 1 of 3', line: 'Zzz! Today the Brain decided to QUIT and nap!' },
-        { img: 'art/u1_g4_story_alice.webp',  tag: 'Scene 2 of 3', line: 'Alice peeks into Wonderland — the tiny door is locked!' },
-        { img: 'art/u1_g4_brain_awake.webp',  tag: 'Scene 3 of 3', line: 'Power up 4 magic tools to wake the Brain & open Wonderland!' }
+        { img: 'art/u1_g4_brain_quit.webp',   tag: 'Scene 1 of 3', vo: 'audio/vo_g4_s1.mp3', line: 'Zzz! Today the Brain decided to QUIT and nap!' },
+        { img: 'art/u1_g4_story_alice.webp',  tag: 'Scene 2 of 3', vo: 'audio/vo_g4_s2.mp3', line: 'Alice peeks into Wonderland — the tiny door is locked!' },
+        { img: 'art/u1_g4_brain_awake.webp',  tag: 'Scene 3 of 3', vo: 'audio/vo_g4_s3.mp3', line: 'Power up 4 magic tools to wake the Brain & open Wonderland!' }
       ],
       imgStart: 'art/u1_g4_brain_quit.webp',
       imgMid:   'art/u1_g4_brain_awake.webp',
@@ -128,11 +168,12 @@
       imgWin:   'art/u1_g4_wonderland_door.webp',
       goalHint: 'Drag or tap 4 MAGIC tools onto the glowing scene!',
       winChant: 'Woohoo! Our bright brain unlocked Alice\'s Wonderland door!',
+      winVo: 'audio/vo_g4_win.mp3',
       cards: [
-        { id: 'vision', label: 'TELESCOPE', img: 'art/part_vision.webp', ok: true,  chant: 'Power up VISION to see every clue!' },
-        { id: 'memory', label: 'MEMORY',    img: 'art/part_memory.webp', ok: true,  chant: 'Open MEMORY to remember stories!' },
-        { id: 'key',    label: 'GOLD KEY',  img: 'art/part_key.webp',    ok: true,  chant: 'Grab the tiny GOLDEN KEY!' },
-        { id: 'potion', label: 'POTION',    img: 'art/part_potion.webp', ok: true,  chant: 'Add the glowing DRINK ME potion!' },
+        { id: 'vision', label: 'TELESCOPE', img: 'art/part_vision.webp', ok: true,  mp3: 'audio/w_vision.mp3', chant: 'Power up VISION to see every clue!' },
+        { id: 'memory', label: 'MEMORY',    img: 'art/part_memory.webp', ok: true,  mp3: 'audio/w_memory.mp3', chant: 'Open MEMORY to remember stories!' },
+        { id: 'key',    label: 'GOLD KEY',  img: 'art/part_key.webp',    ok: true,  mp3: 'audio/w_key.mp3',    chant: 'Grab the tiny GOLDEN KEY!' },
+        { id: 'potion', label: 'POTION',    img: 'art/part_potion.webp', ok: true,  mp3: 'audio/w_potion.mp3', chant: 'Add the glowing DRINK ME potion!' },
         { id: 'sleep',  label: 'PILLOW',    img: 'art/part_sleep.webp',  ok: false, gag: 'zzz',    chant: 'Zzz! A fluffy PILLOW made the Brain sleepy again!' },
         { id: 'hammer', label: 'MALLET',    img: 'art/part_hammer.webp', ok: false, gag: 'boing',  chant: 'Boing! A squeaky toy MALLET won\'t open Wonderland!' }
       ],
@@ -163,9 +204,18 @@
     return Number(p.get('grade')) === 4 ? 4 : 3;
   }
 
+  function getStartAct() {
+    var p = new URLSearchParams(root.location.search || '');
+    var a = p.get('act');
+    if (a === 'build' || a === 'order' || a === 'match' || a === 'story' || a === 'cinema') return a;
+    if (p.get('lesson') === '2') return 'order';
+    return 'cinema';
+  }
+
   var state = {
     grade: getGrade(),
-    act: 'story',       // 'story' | 'build' | 'order' | 'match'
+    act: getStartAct(), // 'cinema' | 'story' | 'build' | 'order' | 'match'
+    lyricIdx: -1,
     storyIdx: 0,
     activeTeam: 0,
     scores: [0, 0, 0, 0],
@@ -190,8 +240,10 @@
   }
 
   function switchGrade(g, startAct) {
+    stopSong();
     state.grade = g === 4 ? 4 : 3;
-    state.act = startAct || 'story';
+    state.act = startAct || 'cinema';
+    state.lyricIdx = -1;
     state.storyIdx = 0;
     state.built = [];
     state.filmPlaced = [null, null, null];
@@ -359,24 +411,25 @@
       '<div class="u1-grp">' +
         '<button type="button" class="btn sm ' + (state.grade === 3 ? 'teal' : '') + '" id="u1-g3">G3 · Clara</button>' +
         '<button type="button" class="btn sm ' + (state.grade === 4 ? 'purple' : '') + '" id="u1-g4">G4 · Brain</button>' +
+        '<button type="button" class="btn sm ' + (state.act === 'cinema' ? 'pink' : '') + '" id="u1-act-cinema">Video &amp; Song</button>' +
         '<button type="button" class="btn sm ' + (state.act === 'story' ? 'pink' : '') + '" id="u1-act-story">Story</button>' +
         '<button type="button" class="btn sm ' + (state.act === 'build' ? 'gold' : '') + '" id="u1-act-build">1 · Build</button>' +
         '<button type="button" class="btn sm ' + (state.act === 'order' ? 'gold' : '') + '" id="u1-act-order">2 · Order</button>' +
         '<button type="button" class="btn sm ' + (state.act === 'match' ? 'gold' : '') + '" id="u1-act-match">3 · Match</button>' +
+        '<a class="btn sm" href="' + esc(w.newspaperUrl) + '" target="_blank" rel="noopener">Newspaper</a>' +
         '<button type="button" class="btn sm ' + (bgmOn ? 'green' : '') + '" id="u1-bgm">' + (bgmOn ? 'Music On' : 'Music') + '</button>' +
-        '<button type="button" class="btn sm" id="u1-replay">Replay</button>' +
         '<button type="button" class="btn sm" id="u1-mute">' + (muted ? 'SFX Off' : 'SFX On') + '</button>' +
         '<button type="button" class="btn sm" id="u1-fs">⛶</button>' +
       '</div>';
 
-    document.getElementById('u1-g3').onclick = function () { playSfx(SFX.tap, 0.5); switchGrade(3, 'story'); };
-    document.getElementById('u1-g4').onclick = function () { playSfx(SFX.tap, 0.5); switchGrade(4, 'story'); };
-    document.getElementById('u1-act-story').onclick = function () { playSfx(SFX.tap, 0.5); state.act = 'story'; state.storyIdx = 0; renderAll(); };
-    document.getElementById('u1-act-build').onclick = function () { playSfx(SFX.tap, 0.5); state.act = 'build'; if (!state.chant) state.chant = world().goalHint; renderAll(); };
-    document.getElementById('u1-act-order').onclick = function () { playSfx(SFX.tap, 0.5); state.act = 'order'; renderAll(); };
-    document.getElementById('u1-act-match').onclick = function () { playSfx(SFX.tap, 0.5); state.act = 'match'; renderAll(); };
+    document.getElementById('u1-g3').onclick = function () { playSfx(SFX.tap, 0.5); switchGrade(3, 'cinema'); };
+    document.getElementById('u1-g4').onclick = function () { playSfx(SFX.tap, 0.5); switchGrade(4, 'cinema'); };
+    document.getElementById('u1-act-cinema').onclick = function () { playSfx(SFX.tap, 0.5); state.act = 'cinema'; renderAll(); };
+    document.getElementById('u1-act-story').onclick = function () { stopSong(); playSfx(SFX.tap, 0.5); state.act = 'story'; state.storyIdx = 0; renderAll(); };
+    document.getElementById('u1-act-build').onclick = function () { stopSong(); playSfx(SFX.tap, 0.5); state.act = 'build'; if (!state.chant) state.chant = world().goalHint; renderAll(); };
+    document.getElementById('u1-act-order').onclick = function () { stopSong(); playSfx(SFX.tap, 0.5); state.act = 'order'; renderAll(); };
+    document.getElementById('u1-act-match').onclick = function () { stopSong(); playSfx(SFX.tap, 0.5); state.act = 'match'; renderAll(); };
     document.getElementById('u1-bgm').onclick = toggleBgm;
-    document.getElementById('u1-replay').onclick = function () { playSfx(SFX.tap, 0.5); switchGrade(state.grade, 'build'); };
     document.getElementById('u1-mute').onclick = function () { pool.setMuted(!pool.isMuted()); renderHud(); };
     if (root.EAAGameHost && root.EAAGameHost.bindFullscreenButton) {
       root.EAAGameHost.bindFullscreenButton(document.getElementById('u1-fs'));
@@ -405,7 +458,7 @@
       '</section>';
 
     document.getElementById('st-skip').onclick = function () { playSfx(SFX.sparkle, 0.7); state.act = 'build'; state.chant = w.goalHint; renderAll(); };
-    document.getElementById('st-hear').onclick = function () { speakShort(sc.line); };
+    document.getElementById('st-hear').onclick = function () { speakShort(sc.line, sc.vo); };
     document.getElementById('st-next').onclick = function () {
       if (!allowTap()) return;
       playSfx(SFX.sparkle, 0.7);
@@ -664,8 +717,79 @@
     if (wot) wot.onclick = function () { playSfx(SFX.tap, 0.5); switchGrade(state.grade === 3 ? 4 : 3, 'story'); };
   }
 
+  /* ACT 0: PIXAR ANIMATED STORY TRAILER + SING-ALONG KARAOKE STAGE + LESSON 1/2 PACING */
+  function renderCinemaAct() {
+    var w = world();
+    document.getElementById('u1-stage').innerHTML =
+      '<section class="cinema-shell">' +
+        '<div class="vid-frame">' +
+          '<video id="u1-intro-vid" controls playsinline preload="metadata" poster="' + esc(w.videoPoster) + '">' +
+            '<source src="' + esc(w.videoMp4) + '" type="video/mp4">' +
+          '</video>' +
+        '</div>' +
+        '<div class="karaoke-col">' +
+          '<div class="karaoke-hd">' +
+            '<b>Unit 1 Sing-Along Song!</b>' +
+            '<button type="button" class="btn sm ' + (songPlaying ? 'teal' : 'pink') + '" id="u1-song-btn">' + (songPlaying ? 'Stop Song' : 'Play Song &amp; Sing!') + '</button>' +
+          '</div>' +
+          '<div class="lyrics-box" id="u1-lyrics">' +
+            (w.lyrics || []).map(function (l, i) {
+              return '<div class="lyr-line' + (state.lyricIdx === i ? ' now' : '') + '" data-lyr="' + i + '">' + esc(l.txt) + '</div>';
+            }).join('') +
+          '</div>' +
+          '<div class="pace-strip">' +
+            '<div><b>Lesson 1 (40m)</b>' + esc(w.lesson1Plan) + '</div>' +
+            '<div><b>Lesson 2 (40m)</b>' + esc(w.lesson2Plan) + '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px">' +
+            '<button type="button" class="btn gold" id="go-l1" style="flex:1;min-height:48px">Start Lesson 1 →</button>' +
+            '<button type="button" class="btn teal" id="go-l2" style="flex:1;min-height:48px">Start Lesson 2 →</button>' +
+          '</div>' +
+        '</div>' +
+      '</section>';
+
+    var sBtn = document.getElementById('u1-song-btn');
+    if (sBtn) sBtn.onclick = function () {
+      var vid = document.getElementById('u1-intro-vid');
+      if (vid && !vid.paused) vid.pause();
+      if (bgm && bgmOn) { bgm.pause(); bgmOn = false; renderHud(); }
+      if (songPlaying) {
+        stopSong();
+        state.lyricIdx = -1;
+        renderCinemaAct();
+        return;
+      }
+      songAudio = new Audio(w.songMp3);
+      songAudio.volume = 0.92;
+      songPlaying = true;
+      state.lyricIdx = 0;
+      songAudio.play().catch(function () {});
+      songAudio.onended = function () { stopSong(); state.lyricIdx = -1; if (state.act === 'cinema') renderCinemaAct(); };
+      clearInterval(songTimer);
+      songTimer = setInterval(function () {
+        if (!songAudio || !songPlaying) return;
+        var ct = songAudio.currentTime || 0;
+        var idx = 0;
+        for (var i = 0; i < w.lyrics.length; i++) {
+          if (ct >= w.lyrics[i].t) idx = i;
+        }
+        if (idx !== state.lyricIdx) {
+          state.lyricIdx = idx;
+          var els = document.querySelectorAll('[data-lyr]');
+          [].forEach.call(els, function (el, k) { el.classList.toggle('now', k === idx); });
+          var activeEl = els[idx];
+          if (activeEl && activeEl.scrollIntoView) activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }, 220);
+      renderCinemaAct();
+    };
+    document.getElementById('go-l1').onclick = function () { stopSong(); playSfx(SFX.sparkle, 0.75); state.act = 'build'; state.chant = w.goalHint; renderAll(); };
+    document.getElementById('go-l2').onclick = function () { stopSong(); playSfx(SFX.sparkle, 0.75); state.act = 'order'; renderAll(); };
+  }
+
   function renderStage() {
-    if (state.act === 'story') renderStoryAct();
+    if (state.act === 'cinema') renderCinemaAct();
+    else if (state.act === 'story') renderStoryAct();
     else if (state.act === 'build') renderBuildAct();
     else if (state.act === 'order') renderOrderAct();
     else renderMatchAct();

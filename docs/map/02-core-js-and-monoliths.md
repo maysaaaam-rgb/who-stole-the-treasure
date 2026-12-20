@@ -30,7 +30,7 @@
 | [app.js](file:///C:/Users/maysa/Desktop/DV/js/app.js) | 58.7 KB | 1580 | Standalone | `app`, `addQuickXP`, `syncSingleStudentXP`, `openDirectXPEdit` | Main Application Engine: State, Transitions, Interactions, Responsive Stage Scaling |
 | [audio.js](file:///C:/Users/maysa/Desktop/DV/js/audio.js) | 11.6 KB | 402 | Standalone | `soundEngine` | Audio Engine for "Who Stole the Treasure?" |
 | [avatar-3d-engine.js](file:///C:/Users/maysa/Desktop/DV/js/avatar-3d-engine.js) | 78.9 KB | 1847 | Standalone | `Avatar3DEngine` | ENGLISH ADVENTURE ACADEMY — 3D .GLB AVATAR, AUTO-RIGGER & BONE-SOCKET ENGINE (v2) |
-| [catalog-index.js](file:///C:/Users/maysa/Desktop/DV/js/catalog-index.js) | 12.7 KB | 238 | #2 (`v=20261220m4`) | `CatalogIndex` | ENGLISH ADVENTURE ACADEMY — DEEP CATALOG INDEX MODULE (js/catalog-index.js) |
+| [catalog-index.js](file:///C:/Users/maysa/Desktop/DV/js/catalog-index.js) | 13.4 KB | 245 | #2 (`v=20261220u5`) | `CatalogIndex` | ENGLISH ADVENTURE ACADEMY — DEEP CATALOG INDEX MODULE (js/catalog-index.js) |
 | [classroom-toolkit.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-toolkit.js) | 43.5 KB | 696 | #67 (`v=20261220m7`) | `ClassroomToolkit`, `showNotification`, `renderToolkitRandomView`, `openClassroomToolkitModal` | ENGLISH ADVENTURE ACADEMY — CLASSROOM TEACHER TOOLKIT (js/classroom-toolkit.js) |
 | [cloud-document.js](file:///C:/Users/maysa/Desktop/DV/js/cloud-document.js) | 14 KB | 336 | #8 (`v=20261220m7`) | `CloudDocument`, `cloudDocuments` | ENGLISH ADVENTURE ACADEMY — DEEP CLOUD DOCUMENT ADAPTER (js/cloud-document.js) |
 | [data.js](file:///C:/Users/maysa/Desktop/DV/js/data.js) | 36.4 KB | 965 | Standalone | — | Game Data for "Who Stole the Treasure?" & "Detective Preparation" |
@@ -38,7 +38,7 @@
 | [eaa-game-host.js](file:///C:/Users/maysa/Desktop/DV/js/eaa-game-host.js) | 6.9 KB | 199 | Standalone | `EAAGameHost` | ENGLISH ADVENTURE ACADEMY — UNIVERSAL THREE.JS-FREE GAME HOST (js/eaa-game-host.js) |
 | [game-xp-inbox.js](file:///C:/Users/maysa/Desktop/DV/js/game-xp-inbox.js) | 13.3 KB | 390 | #68 (`v=20261220m1`) | `EAAGameXpInbox` | ENGLISH ADVENTURE ACADEMY — GAME XP INBOX & ACTIVE ROSTER MODULE |
 | [games-points-bridge.js](file:///C:/Users/maysa/Desktop/DV/js/games-points-bridge.js) | 5.5 KB | 145 | #69 (`v=20261220m1`) | `GamesPointsBridge` | ENGLISH ADVENTURE ACADEMY — GAMES COLLECTION XP BRIDGE (js/games-points-bridge.js) |
-| [journey-library.js](file:///C:/Users/maysa/Desktop/DV/js/journey-library.js) | 23.3 KB | 398 | #49 (`v=20261220s2`) | `PlatformViews`, `EAAJourneyLibrary` | ENGLISH ADVENTURE ACADEMY — UNITS 1–6 JOURNEY LIBRARY (js/journey-library.js) |
+| [journey-library.js](file:///C:/Users/maysa/Desktop/DV/js/journey-library.js) | 23.7 KB | 398 | #49 (`v=20261220u1`) | `PlatformViews`, `EAAJourneyLibrary` | ENGLISH ADVENTURE ACADEMY — UNITS 1–6 JOURNEY LIBRARY (js/journey-library.js) |
 | [platform-router.js](file:///C:/Users/maysa/Desktop/DV/js/platform-router.js) | 3.1 KB | 104 | #13 (`v=20261220_1257`) | `PlatformRouter`, `platformRouter` | ENGLISH ADVENTURE ACADEMY — DEEP PLATFORM ROUTER (js/platform-router.js) |
 | [pupil-progression.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-progression.js) | 6.6 KB | 170 | #14 (`v=20261220_1257`) | `PupilProgression` | ENGLISH ADVENTURE ACADEMY — DEEP PUPIL PROGRESSION & OWNERSHIP MODULE (js/pupil-progression.js) |
 | [pupil-ranks.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-ranks.js) | 23.9 KB | 395 | #21 (`v=20261220m3`) | `EAAPupilName`, `PupilRanks` | ═══════════════════════════════════════════════════════════════ |
@@ -46,7 +46,7 @@
 | [season1-report.js](file:///C:/Users/maysa/Desktop/DV/js/season1-report.js) | 19.6 KB | 227 | #58 (`v=20261216audit1`) | `Season1Report` | ═══════════════════════════════════════════════════════════════ |
 | [sound-engine.js](file:///C:/Users/maysa/Desktop/DV/js/sound-engine.js) | 17 KB | 537 | Standalone | `AcademySoundEngine`, `academyAudio` | Adventure Academy - Global Sound System (Harmonic Web Audio Engine) |
 | [store-wallet.js](file:///C:/Users/maysa/Desktop/DV/js/store-wallet.js) | 14.9 KB | 261 | #23 (`v=20261220m7`) | `StoreWallet`, `boxTierInfo` | ENGLISH ADVENTURE ACADEMY — DEEP STORE WALLET & ECONOMY ENGINE (js/store-wallet.js) |
-| [today-trends.js](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js) | 64.3 KB | 1167 | #62 (`v=20261219mag1`) | `TodayTrends` | LANTERN KIDS DAILY — LIVING INTERACTIVE CLASSROOM MAGAZINE (A1 · G3–G4) |
+| [today-trends.js](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js) | 64.3 KB | 1167 | #62 (`v=20261220u1`) | `TodayTrends` | LANTERN KIDS DAILY — LIVING INTERACTIVE CLASSROOM MAGAZINE (A1 · G3–G4) |
 | [voice.js](file:///C:/Users/maysa/Desktop/DV/js/voice.js) | 5.9 KB | 128 | Standalone | `EAAVoice` | EAA shared voice module (window.EAAVoice) |
 | [weekly-check.js](file:///C:/Users/maysa/Desktop/DV/js/weekly-check.js) | 12.5 KB | 187 | #37 (`v=20261220m6`) | `WeeklyCheck` | js/weekly-check.js — 5-minute Weekly Check (teacher request, 25 Nov 2026) |
 | [xp-ledger.js](file:///C:/Users/maysa/Desktop/DV/js/xp-ledger.js) | 18.5 KB | 499 | #4 (`v=20261220m1`) | `EAAXpLedger`, `EAAXpIntents`, `markXpIntent` | ENGLISH ADVENTURE ACADEMY — DEEP XP LEDGER & CLOUD RECONCILIATION MODULE |
@@ -74,7 +74,7 @@
 | [board-scenes.js](file:///C:/Users/maysa/Desktop/DV/js/board-scenes.js) | 9.6 KB | 76 | #33 (`v=20261216audit1`) | `BoardScenes` | Class Board scenes: the roster becomes a place where the monsters live. The scene changes with the class and the date |
 | [class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) | 189.7 KB | 2055 | #36 (`v=20261216audit1`) | `ClassBoard`, `renderClassBoardView` | Class Board: a full-screen projector view. Every monster with its points and quick +1/+5/+10, |
 | [class-journey.js](file:///C:/Users/maysa/Desktop/DV/js/class-journey.js) | 22.9 KB | 249 | #30 (`v=20261220m6`) | `ClassJourney` | Where we are (teacher only): for each class the last lesson (done or not), what the class still finds hard, the next lesson with what to print, |
-| [class-mode.js](file:///C:/Users/maysa/Desktop/DV/js/class-mode.js) | 28 KB | 481 | #39 (`v=20261220m3`) | `openGameMaker`, `ClassMode`, `renderGameShelf` | Class Mode: a bright, picture-first skin for the whole platform, used on the smartboard. |
+| [class-mode.js](file:///C:/Users/maysa/Desktop/DV/js/class-mode.js) | 28 KB | 481 | #39 (`v=20261220u1`) | `openGameMaker`, `ClassMode`, `renderGameShelf` | Class Mode: a bright, picture-first skin for the whole platform, used on the smartboard. |
 | [class-rewards.js](file:///C:/Users/maysa/Desktop/DV/js/class-rewards.js) | 14.8 KB | 119 | #38 (`v=20261216audit1`) | `EAA_ILLUSTRATED_MONSTERS`, `ClassRewards`, `renderRewardsHall` | Rewards Hall: the smartboard Podium & Badges view inside the unified Store & Podium Hub. |
 | [class-view.js](file:///C:/Users/maysa/Desktop/DV/js/class-view.js) | 20.1 KB | 203 | Standalone | `ClassView`, `renderClassView` | Class view: one simple smartboard screen for the classroom. Big 3D picture buttons only. |
 | [classroom-sounds.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-sounds.js) | 35.4 KB | 577 | #72 (`v=20261216audit1`) | `EaaAudioBus`, `ClassroomSoundboard`, `ClassroomSoundList`, `classSoundboard` | English Adventure Academy - Classroom Soundboard Engine v2 |
@@ -84,11 +84,11 @@
 ### Curriculum, Library & Island (13)
 | File | Size | Lines | In `index.html` | `window.*` Exports | Summary |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| [calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) | 161.8 KB | 1213 | #28 (`v=20261220m4`) | `renderCalendarView`, `CalendarView` | Teacher calendar (sidebar: 📅 Calendar). Month and Week views of: the lessons of every class (from the weekly timetable, or the k12 timetable until it is set), |
-| [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) | 424.6 KB | 10893 | #1 (`v=20261218sl1`) | `GAMES_DATA` | English Adventure Academy — Curriculum & Games Registry |
+| [calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) | 165.1 KB | 1239 | #28 (`v=20261220u6`) | `renderCalendarView`, `CalendarView` | Teacher calendar (sidebar: 📅 Calendar). Month and Week views of: the lessons of every class (from the weekly timetable, or the k12 timetable until it is set), |
+| [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) | 424.6 KB | 10893 | #1 (`v=20261220u1`) | `GAMES_DATA` | English Adventure Academy — Curriculum & Games Registry |
 | [homework-data.js](file:///C:/Users/maysa/Desktop/DV/js/homework-data.js) | 15.3 KB | 392 | #11 (`v=20261216audit1`) | `ALICE_HOMEWORK_ASSIGNMENTS`, `ALICE_WONDERLAND_XP_QUEST`, `AdventureAcademy`, `openMonsterLevelUpModal` | ADVENTURE ACADEMY — DISCRETE HOMEWORK XP TASKS DATA |
 | [island-apply.js](file:///C:/Users/maysa/Desktop/DV/js/island-apply.js) | 14.2 KB | 340 | #16 (`v=20261220m7`) | `IslandApply` | Practice Island — Platform XP & Monster Look Auto-Applier (js/island-apply.js) |
-| [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) | 39.3 KB | 605 | #64 (`v=20261220_1257`) | `IslandShell`, `lockPlatformSession`, `switchView` | ═══════════════════════════════════════════════════════════════ |
+| [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) | 39.8 KB | 609 | #64 (`v=20261220u5`) | `IslandShell`, `lockPlatformSession`, `switchView` | ═══════════════════════════════════════════════════════════════ |
 | [library-curate.js](file:///C:/Users/maysa/Desktop/DV/js/library-curate.js) | 9.7 KB | 103 | #32 (`v=20261216audit1`) | `LibraryCurate` | Library clean-up: hide the lessons and games you do not want, star the best ones. |
 | [library-shelf.js](file:///C:/Users/maysa/Desktop/DV/js/library-shelf.js) | 19.6 KB | 333 | #47 (`v=20261216audit1`) | `LibraryShelf` | Library shelf: Unified Hub 2 ("Lessons & Games"). |
 | [library.js](file:///C:/Users/maysa/Desktop/DV/js/library.js) | 26.4 KB | 657 | #46 (`v=20261216audit1`) | `getFilteredLibraryLessons`, `launchGame`, `LibraryController`, `CurriculumLibraryController` | ENGLISH ADVENTURE ACADEMY — LESSON LIBRARY ARCHITECTURE (V3.0) |
@@ -130,7 +130,7 @@
 | [command-center.js](file:///C:/Users/maysa/Desktop/DV/js/command-center.js) | 132.6 KB | 1243 | #31 (`v=20261216audit1`) | `EAAOpenExamReport`, `CommandCenter`, `renderCommandCenterView` | Command Center: a dense, calm teacher overview (class stats, the XP each pupil earned day by day, homework of the last two weeks from the Google Sheets, activit |
 | [daily-backup.js](file:///C:/Users/maysa/Desktop/DV/js/daily-backup.js) | 11.9 KB | 171 | #65 (`v=20261216audit1`) | `DailyBackup` | Daily backup of the classroom data (XP, coins, shop, attendance) on this device. |
 | [daily-report.js](file:///C:/Users/maysa/Desktop/DV/js/daily-report.js) | 4.2 KB | 38 | #59 (`v=20261216audit1`) | `DailyReport` | Daily report page. The 18:00 school-day check (a scheduled task that reads the school's k12 site and the platform in the teacher's own Chrome) writes its summar |
-| [platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) | 90.8 KB | 1025 | #63 (`v=20261220m4`) | `loadScriptOnce`, `VoiceFX`, `openProgressCheckForClass`, `renderProgressCheckView` | Platform layout (29 Nov 2026, docs/PLATFORM_REPLAN.md): ONE menu = the Dock (js/island-shell.js). |
+| [platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) | 91.1 KB | 1027 | #63 (`v=20261220u6`) | `loadScriptOnce`, `VoiceFX`, `openProgressCheckForClass`, `renderProgressCheckView` | Platform layout (29 Nov 2026, docs/PLATFORM_REPLAN.md): ONE menu = the Dock (js/island-shell.js). |
 | [school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js) | 984.9 KB | 16027 | #66 (`v=20261220m7`) | `escapeHtml`, `showNotification`, `updateClassroomTheme`, `prevTextbookPage` | ENGLISH ADVENTURE ACADEMY — MASTER APPLICATION CONTROLLER & ROUTER |
 | [school-store.js](file:///C:/Users/maysa/Desktop/DV/js/school-store.js) | 735.8 KB | 17017 | #15 (`v=20261220m1`) | `renderStudentRoster`, `renderCurrentView`, `safeBackgroundSupabaseSync`, `AdventureAcademy` | ENGLISH ADVENTURE ACADEMY — RELATIONAL PERSISTENT SCHOOL DATA ENGINE |
 
@@ -1005,37 +1005,11 @@
 
 ---
 
-### 📦 [js/simon-says-game.js](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js) — 1223 lines (58.1 KB)
-
-#### Section Banners (9)
-| Lines | Section Title |
-| :---: | :--- |
-| [L16–L90](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L16-L90) | 1. COMMAND BANK & PEDAGOGICAL CATEGORIES |
-| [L91–L237](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L91-L237) | 2. PROCEDURAL SOUND ENGINE (NO BROKEN ASSETS) |
-| [L238–L311](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L238-L311) | 3. PROCEDURAL CONFETTI GENERATOR |
-| [L312–L572](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L312-L572) | 4. SIMON SAYS GAME CONTROLLER |
-| [L573–L694](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L573-L694) | 5. TEACHER MANUAL ELIMINATION MODAL & ROSTER MANAGEMENT |
-| [L695–L1024](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L695-L1024) | 6. PROJECTOR-READY HTML UI RENDERERS |
-| [L1025–L1096](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L1025-L1096) | 7. ELIMINATION CONFIRMATION DIALOG (TEACHER-CONTROLLED) |
-| [L1097–L1154](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L1097-L1154) | 8. SETTINGS & CONTROLS |
-| [L1155–L1223](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L1155-L1223) | 9. TOOLKIT TAB VIEW & PROJECTOR MODAL LAUNCHERS |
-
-
-#### Key Functions & Methods (showing 4 of 4)
-| Line | Function / Method |
-| :---: | :--- |
-| [L1159](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L1159) | `window.renderToolkitSimonView` |
-| [L1189](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L1189) | `gradeForClass` |
-| [L1199](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L1199) | `window.openSimonSaysGrade` |
-| [L1209](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L1209) | `window.openSimonSaysModal` |
-
----
-
-### 📦 [js/calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) — 1213 lines (161.8 KB)
+### 📦 [js/calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) — 1239 lines (165.1 KB)
 
 
 
-#### Key Functions & Methods (showing 60 of 69)
+#### Key Functions & Methods (showing 60 of 70)
 | Line | Function / Method |
 | :---: | :--- |
 | [L33](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L33) | `esc` |
@@ -1087,17 +1061,43 @@
 | [L874](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L874) | `weekDec14to18PortfolioOnce` |
 | [L929](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L929) | `dec15OutdoorPlanOnce` |
 | [L987](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L987) | `weekDec21to23WinterAndSlingshotOnce` |
-| [L1029](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1029) | `ensureSeeded` |
-| [L1032](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1032) | `lessonsOn` |
-| [L1042](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1042) | `eventsOn` |
-| [L1069](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1069) | `css` |
-| [L1070](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1070) | `evHtml` |
-| [L1074](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1074) | `head` |
-| [L1086](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1086) | `monthHtml` |
-| [L1096](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1096) | `weekHtml` |
-| [L1105](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1105) | `linksOf` |
-| [L1111](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1111) | `k12TextOf` |
-| [L1117](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1117) | `linkBtns` |
+| [L1029](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1029) | `weekDec21Unit1ReviewOnce` |
+| [L1055](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1055) | `ensureSeeded` |
+| [L1058](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1058) | `lessonsOn` |
+| [L1068](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1068) | `eventsOn` |
+| [L1095](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1095) | `css` |
+| [L1096](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1096) | `evHtml` |
+| [L1100](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1100) | `head` |
+| [L1112](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1112) | `monthHtml` |
+| [L1122](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1122) | `weekHtml` |
+| [L1131](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1131) | `linksOf` |
+| [L1137](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1137) | `k12TextOf` |
+
+---
+
+### 📦 [js/simon-says-game.js](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js) — 1223 lines (58.1 KB)
+
+#### Section Banners (9)
+| Lines | Section Title |
+| :---: | :--- |
+| [L16–L90](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L16-L90) | 1. COMMAND BANK & PEDAGOGICAL CATEGORIES |
+| [L91–L237](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L91-L237) | 2. PROCEDURAL SOUND ENGINE (NO BROKEN ASSETS) |
+| [L238–L311](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L238-L311) | 3. PROCEDURAL CONFETTI GENERATOR |
+| [L312–L572](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L312-L572) | 4. SIMON SAYS GAME CONTROLLER |
+| [L573–L694](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L573-L694) | 5. TEACHER MANUAL ELIMINATION MODAL & ROSTER MANAGEMENT |
+| [L695–L1024](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L695-L1024) | 6. PROJECTOR-READY HTML UI RENDERERS |
+| [L1025–L1096](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L1025-L1096) | 7. ELIMINATION CONFIRMATION DIALOG (TEACHER-CONTROLLED) |
+| [L1097–L1154](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L1097-L1154) | 8. SETTINGS & CONTROLS |
+| [L1155–L1223](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L1155-L1223) | 9. TOOLKIT TAB VIEW & PROJECTOR MODAL LAUNCHERS |
+
+
+#### Key Functions & Methods (showing 4 of 4)
+| Line | Function / Method |
+| :---: | :--- |
+| [L1159](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L1159) | `window.renderToolkitSimonView` |
+| [L1189](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L1189) | `gradeForClass` |
+| [L1199](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L1199) | `window.openSimonSaysGrade` |
+| [L1209](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js#L1209) | `window.openSimonSaysModal` |
 
 ---
 
@@ -1174,7 +1174,7 @@
 
 ---
 
-### 📦 [js/platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) — 1025 lines (90.8 KB)
+### 📦 [js/platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) — 1027 lines (91.1 KB)
 
 #### Section Banners (9)
 | Lines | Section Title |
@@ -1182,12 +1182,12 @@
 | [L76–L208](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L76-L208) | actions |
 | [L209–L242](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L209-L242) | sidebar |
 | [L243–L457](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L243-L457) | shared bits |
-| [L458–L822](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L458-L822) | Today |
-| [L823–L830](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L823-L830) | 3D Island Home (owned by js/island-shell.js) |
-| [L831–L851](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L831-L851) | Board & Book |
-| [L852–L876](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L852-L876) | More |
-| [L877–L892](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L877-L892) | Old lessons |
-| [L893–L1025](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L893-L1025) | Search everywhere |
+| [L458–L824](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L458-L824) | Today |
+| [L825–L832](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L825-L832) | 3D Island Home (owned by js/island-shell.js) |
+| [L833–L853](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L833-L853) | Board & Book |
+| [L854–L878](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L854-L878) | More |
+| [L879–L894](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L879-L894) | Old lessons |
+| [L895–L1027](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L895-L1027) | Search everywhere |
 
 
 #### Key Functions & Methods (showing 53 of 53)
@@ -1234,18 +1234,18 @@
 | [L619](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L619) | `todayStageHtml` |
 | [L667](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L667) | `pickToday` |
 | [L685](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L685) | `renderToday` |
-| [L824](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L824) | `renderHome` |
-| [L832](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L832) | `renderTools` |
-| [L855](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L855) | `renderMore` |
-| [L879](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L879) | `renderLessonArchive` |
-| [L899](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L899) | `norm` |
-| [L900](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L900) | `index` |
-| [L928](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L928) | `score` |
-| [L939](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L939) | `openSearch` |
-| [L961](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L961) | `paint` |
-| [L983](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L983) | `paintSel` |
-| [L990](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L990) | `closeSearch` |
-| [L991](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L991) | `pickResult` |
+| [L826](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L826) | `renderHome` |
+| [L834](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L834) | `renderTools` |
+| [L857](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L857) | `renderMore` |
+| [L881](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L881) | `renderLessonArchive` |
+| [L901](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L901) | `norm` |
+| [L902](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L902) | `index` |
+| [L930](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L930) | `score` |
+| [L941](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L941) | `openSearch` |
+| [L963](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L963) | `paint` |
+| [L985](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L985) | `paintSel` |
+| [L992](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L992) | `closeSearch` |
+| [L993](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L993) | `pickResult` |
 
 ---
 
