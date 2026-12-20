@@ -148,14 +148,10 @@
       G.triggerEvolutionCeremony = levelUp; G.triggerEvolutionCeremony.__eaaNm = true;
       root.triggerEvolutionCeremony = levelUp;
     } else if (!G) done = false;
-    if (root.switchView && !root.switchView.__eaaNm) {
-      var sv = root.switchView;
-      root.switchView = function (v) {
-        if (v === 'monster' || v === 'closet') v = 'store-pupil';
-        return sv.apply(this, [v].concat([].slice.call(arguments, 1)));
-      };
-      root.switchView.__eaaNm = true;
-    } else if (!root.switchView) done = false;
+    if (root.platformRouter && typeof root.platformRouter.registerAlias === 'function') {
+      root.platformRouter.registerAlias('monster', 'store-pupil');
+      root.platformRouter.registerAlias('closet', 'store-pupil');
+    }
     if (root.MonsterCloset && root.MonsterCloset.open && !root.MonsterCloset.open.__eaaNm) {
       root.MonsterCloset.open = function (sid) {
         if (root.ClassroomStore && root.ClassroomStore.ui && root.ClassroomStore.ui.openStudio) root.ClassroomStore.ui.openStudio({ pick: sid || null, mode: 'avatar' });
@@ -174,6 +170,6 @@
   }
   root.EAANoMonsters = { install: install, levelUp: levelUp };
   install();
-  var tries = 0, t = setInterval(function () { if (install() || ++tries > 60) clearInterval(t); }, 500);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install);
   root.addEventListener('load', install);
 })(typeof window !== 'undefined' ? window : this);

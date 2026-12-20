@@ -10954,65 +10954,37 @@ function mergeDuplicateStudents(a, b) {
         .reverse();
     }
 
+    _syncStudentStage(student) {
+      if (!student) return;
+      const mState = this.calculateMonsterState(student.id);
+      if (mState && mState.currentLevel) student.level = mState.currentLevel;
+      evaluateMonsterStage(student);
+    }
+
+    _getXpLedger() {
+      if (this._xpLedger) return this._xpLedger;
+      const mod = (typeof window !== 'undefined' && window.EAAXpLedger)
+        ? window.EAAXpLedger
+        : (typeof require === 'function' ? (() => { try { return require('./xp-ledger.js'); } catch (e) { return null; } })() : null);
+      if (!mod) return null;
+      const persistence = mod.createSupabasePersistenceAdapter(() =>
+        (typeof window !== 'undefined' && window.AdventureSupabase) ? window.AdventureSupabase : null
+      );
+      this._xpLedger = mod.createLedger({
+        getStudent: (id) => this.getStudent(id),
+        getTransactions: () => this.state.xpTransactions,
+        setTransactions: (list) => { this.state.xpTransactions = list; },
+        intents: (typeof window !== 'undefined' && window.EAAXpIntents) ? window.EAAXpIntents : undefined,
+        onBeforePersist: ({ student }) => this._syncStudentStage(student),
+        persistence
+      });
+      return this._xpLedger;
+    }
+
     giveXP(studentId, amount, reason = 'Great effort', source = 'Teacher', options = {}) {
       const s = this.getStudent(studentId);
       if (!s) return null;
 
-      const numAmount = parseInt(amount, 10) || 0;
-      // Single source of truth: amount passed is the exact XP points awarded
-      const points = numAmount;
-      const xpVal = numAmount;
-      const category = options.category || (points < 0 ? 'needs_work' : 'positive');
-      const resolvedType = resolveLedgerType(options.type, category, source, reason);
-      const txId = options.id || ('tx_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4));
-      const tx = {
-        id: txId,
-        studentId,
-        skillId: options.skillId || null,
-        amount: points,
-        points: points,
-        xpAmount: points,
-        xp: xpVal,
-        type: resolvedType,
-        reason: reason || (points >= 0 ? 'Positive Classroom Contribution' : 'Needs Focus'),
-        category,
-        icon: options.icon || (points > 0 ? '⭐' : '💭'),
-        date: options.date || new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-        timestamp: options.timestamp || new Date().toISOString(),
-        teacherId: options.teacherId || options.createdBy || 'Teacher',
-        createdBy: options.createdBy || options.teacherId || source || 'Teacher',
-        source: options.source || source || 'teacher_feedback',
-        classId: options.classId || (s ? (s.classId || s.class) : null),
-        sourceId: options.sourceId || null,
-        status: 'active'
-      };
-
-      if (!this.state.xpTransactions) this.state.xpTransactions = [];
-
-      // STRICT DUPLICATE XP PROTECTION
-      if (options.sourceId) {
-        const existingTx = this.state.xpTransactions.find(t => 
-          (t.studentId === studentId || (s && (t.studentId === s.id || t.studentId === s.studentIdNumber))) &&
-          t.sourceId === options.sourceId &&
-          t.status !== 'voided'
-        );
-        if (existingTx) {
-          console.warn('[SchoolStore] Duplicate XP transaction blocked for sourceId:', options.sourceId, 'student:', studentId);
-          return {
-            success: false,
-            duplicate: true,
-            transaction: existingTx,
-            student: s,
-            newTotalXP: this.getStudentTotalXP(studentId),
-            reason: existingTx.reason,
-            amount: existingTx.amount,
-            points: existingTx.points,
-            xp: existingTx.xp,
-            evolutionEvent: null,
-            monsterState: this.calculateMonsterState(studentId)
-          };
-        }
-      }
       const prevMonsterState = this.calculateMonsterState(studentId);
       const prevLevel = prevMonsterState ? prevMonsterState.currentLevel : 1;
       const prevStageName = prevMonsterState ? prevMonsterState.stageName : 'Mystery Egg';
@@ -11021,29 +10993,110 @@ function mergeDuplicateStudents(a, b) {
       const profile = this.getMonsterProfile(studentId);
       const lastCelebrated = profile.lastCelebratedLevel || prevLevel;
 
-      this.state.xpTransactions.push(tx);
-      if (s) {
-        const curActive = Number(s.xp) || 0;
-        const updatedXP = Math.max(0, curActive + points);
-        s.xp = updatedXP;
-        s.totalXP = updatedXP;
+      const ledger = this._getXpLedger();
+      let tx, points, xpVal;
+      if (ledger) {
+        const mRes = ledger.applyMutation({
+          kind: 'delta',
+          studentId,
+          amount,
+          reason,
+          source: options.source || source || 'teacher_feedback',
+          id: options.id,
+          skillId: options.skillId,
+          type: options.type,
+          category: options.category,
+          icon: options.icon,
+          date: options.date,
+          timestamp: options.timestamp,
+          teacherId: options.teacherId,
+          createdBy: options.createdBy,
+          classId: options.classId,
+          sourceId: options.sourceId,
+          isAbsolute: Boolean(options.isAbsolute)
+        });
+        if (!mRes) return null;
+        if (mRes.duplicate) {
+          console.warn('[SchoolStore] Duplicate XP transaction blocked for sourceId:', options.sourceId, 'student:', studentId);
+          return Object.assign({}, mRes, {
+            newTotalXP: this.getStudentTotalXP(studentId),
+            evolutionEvent: null,
+            monsterState: this.calculateMonsterState(studentId)
+          });
+        }
+        tx = mRes.transaction;
+        points = mRes.points;
+        xpVal = mRes.xp;
+      } else {
+        const numAmount = parseInt(amount, 10) || 0;
+        points = numAmount;
+        xpVal = numAmount;
+        const category = options.category || (points < 0 ? 'needs_work' : 'positive');
+        const resolvedType = resolveLedgerType(options.type, category, source, reason);
+        tx = {
+          id: options.id || ('tx_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4)),
+          studentId,
+          skillId: options.skillId || null,
+          amount: points,
+          points,
+          xpAmount: points,
+          xp: xpVal,
+          type: resolvedType,
+          reason: reason || (points >= 0 ? 'Positive Classroom Contribution' : 'Needs Focus'),
+          category,
+          icon: options.icon || (points > 0 ? '⭐' : '💭'),
+          date: options.date || new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          timestamp: options.timestamp || new Date().toISOString(),
+          teacherId: options.teacherId || options.createdBy || 'Teacher',
+          createdBy: options.createdBy || options.teacherId || source || 'Teacher',
+          source: options.source || source || 'teacher_feedback',
+          classId: options.classId || (s ? (s.classId || s.class) : null),
+          sourceId: options.sourceId || null,
+          status: 'active'
+        };
+        if (!this.state.xpTransactions) this.state.xpTransactions = [];
+        if (options.sourceId) {
+          const existingTx = this.state.xpTransactions.find(t =>
+            (t.studentId === studentId || t.studentId === s.id) &&
+            t.sourceId === options.sourceId &&
+            t.status !== 'voided'
+          );
+          if (existingTx) {
+            return {
+              success: false,
+              duplicate: true,
+              transaction: existingTx,
+              student: s,
+              newTotalXP: this.getStudentTotalXP(studentId),
+              reason: existingTx.reason,
+              amount: existingTx.amount,
+              points: existingTx.points,
+              xp: existingTx.xp,
+              evolutionEvent: null,
+              monsterState: this.calculateMonsterState(studentId)
+            };
+          }
+        }
+        this.state.xpTransactions.push(tx);
+        s.xp = Math.max(0, (Number(s.xp) || 0) + points);
+        s.totalXP = s.xp;
         s.xpUpdatedAt = new Date().toISOString();
         tx.balanceAfter = s.xp;
         if (!Array.isArray(s.xpHistory)) s.xpHistory = [];
         const now = new Date();
-        const ledgerItem = {
+        s.xpHistory.unshift({
           id: tx.id,
           amount: points,
           type: resolvedType,
           reason: tx.reason,
-          date: now.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
-          time: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          date: now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
+          time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           timestamp: tx.timestamp,
           balanceAfter: s.xp
-        };
-        s.xpHistory.unshift(ledgerItem);
+        });
       }
-      const newTotalXP = s ? s.xp : this.getStudentTotalXP(studentId);
+
+      const numAmount = points;
       const newMonsterState = this.calculateMonsterState(studentId);
       const newLevel = newMonsterState ? newMonsterState.currentLevel : prevLevel;
       if (s) {
@@ -11076,7 +11129,7 @@ function mergeDuplicateStudents(a, b) {
             .filter(it => it.unlockType === 'level' && it.unlockRequirement && ((it.unlockRequirement.level || 1) <= prevLevel))
             .map(it => it.id)
         );
-        const newlyUnlockedItems = allItems.filter(it => 
+        const newlyUnlockedItems = allItems.filter(it =>
           it.unlockType === 'level' &&
           it.unlockRequirement &&
           ((it.unlockRequirement.level || 1) <= newLevel) &&
@@ -11113,27 +11166,24 @@ function mergeDuplicateStudents(a, b) {
       this.saveState();
       this.notify('xp', this.state.xpTransactions);
 
-      // The cloud adds this award to ITS number, so a device with an older copy can not save its older total over a newer one.
-      if (s && typeof window !== 'undefined' && window.markXpIntent) window.markXpIntent(s, { delta: points });
-      if (typeof window !== 'undefined' && window.AdventureSupabase && window.AdventureSupabase.isConfigured) {
-        window.AdventureSupabase.saveXPTransaction(tx).catch(() => {});
-        window.AdventureSupabase.saveStudent(s).catch(() => {});
-      } else if (typeof window !== 'undefined' && window.SchoolCloudSync) {
-        window.SchoolCloudSync.saveXPTransaction(tx).catch(e => {
-          console.warn('[SchoolStore] XP cloud save warning:', e);
-        });
+      if (!ledger) {
+        if (s && typeof window !== 'undefined' && window.markXpIntent) {
+          window.markXpIntent(s, options.isAbsolute ? { absolute: true } : { delta: points });
+        }
+        this.pushXPChange(tx, s);
       }
-      return { 
+
+      return {
         success: true,
-        transaction: tx, 
-        student: s, 
-        newTotalXP: this.getStudentTotalXP(studentId), 
-        reason: tx.reason, 
-        amount: points, 
+        transaction: tx,
+        student: s,
+        newTotalXP: this.getStudentTotalXP(studentId),
+        reason: tx.reason,
+        amount: points,
         points: points,
         xp: xpVal,
-        evolutionEvent, 
-        monsterState: newMonsterState 
+        evolutionEvent,
+        monsterState: newMonsterState
       };
     }
 
@@ -11142,27 +11192,31 @@ function mergeDuplicateStudents(a, b) {
     }
 
     awardXP(arg1, amountArg, typeArg, reasonArg) {
-      let studentId, amount, type, reason;
+      let studentId, amount, type, reason, extra = {};
       if (typeof arg1 === 'object' && arg1 !== null) {
         studentId = arg1.studentId;
         amount = arg1.amount;
-        type = arg1.type || "participation";
-        reason = arg1.reason || "Classroom Activity";
+        type = arg1.type || 'participation';
+        reason = arg1.reason || 'Classroom Activity';
+        if (arg1.sourceId) extra.sourceId = arg1.sourceId;
+        if (arg1.classId) extra.classId = arg1.classId;
       } else {
         studentId = arg1;
         amount = amountArg;
-        type = typeArg || "participation";
-        reason = reasonArg || "Classroom Activity";
+        type = typeArg || 'participation';
+        reason = reasonArg || 'Classroom Activity';
       }
-      return this.giveXP(studentId, amount, reason, 'Teacher', { type });
+      return this.giveXP(studentId, amount, reason, 'Teacher', Object.assign({ type }, extra));
     }
 
-    awardStudentXP(studentId, amount, reason, options = {}) {
-      if (typeof reason === 'object' && !options) {
-        options = reason;
-        reason = options.reason || 'Classroom Award';
+    awardStudentXP(studentId, amount, reason, options) {
+      let opts = options || {};
+      let label = reason;
+      if (typeof reason === 'object' && reason !== null && !options) {
+        opts = reason;
+        label = opts.reason || 'Classroom Award';
       }
-      return this.giveXP(studentId, amount, reason, 'Teacher', options);
+      return this.giveXP(studentId, amount, label || 'Classroom Award', 'Teacher', opts);
     }
 
     /* A typed XP change (Edit XP window or direct edit) becomes a normal ledger entry with the
@@ -11224,30 +11278,35 @@ function mergeDuplicateStudents(a, b) {
       const s = this.getStudent(studentId);
       if (!s) return null;
       const parsedXP = Math.max(0, parseInt(newXP, 10) || 0);
-      // Callers often write the new number onto the pupil before calling; they pass the real old value.
       const oldXP = (opts && opts.oldXP != null) ? (Number(opts.oldXP) || 0) : (Number(s.xp) || 0);
-      s.xp = parsedXP;
-      s.totalXP = parsedXP;
-      s.xpUpdatedAt = new Date().toISOString();
 
+      const ledger = this._getXpLedger();
+      if (ledger) {
+        ledger.applyMutation({
+          kind: 'absolute',
+          studentId: s.id,
+          targetXP: parsedXP,
+          oldXP,
+          reason
+        });
+      } else {
+        s.xp = parsedXP;
+        s.totalXP = parsedXP;
+        s.xpUpdatedAt = new Date().toISOString();
+        const tx = this.recordManualXPEdit(s.id, oldXP, parsedXP, reason);
+        if (typeof window !== 'undefined' && window.markXpIntent) window.markXpIntent(s, { absolute: true });
+        this.pushXPChange(tx, s);
+      }
+
+      const mState = this.calculateMonsterState(s.id);
+      if (mState && mState.currentLevel) s.level = mState.currentLevel;
       evaluateMonsterStage(s);
 
-      this.recordManualXPEdit(s.id, oldXP, parsedXP, reason);
-
       this.saveState();
-
       if (typeof window !== 'undefined' && window.AdventureAcademy) {
         window.AdventureAcademy.students = this.state.students;
       }
-
-      // The teacher typed an exact number: the cloud takes it as typed (up or down).
-      if (typeof window !== 'undefined' && window.markXpIntent) window.markXpIntent(s, { absolute: true });
-      if (typeof safeBackgroundSupabaseSync === 'function') {
-        safeBackgroundSupabaseSync(this.state.students);
-      } else if (typeof window !== 'undefined' && typeof window.safeBackgroundSupabaseSync === 'function') {
-        window.safeBackgroundSupabaseSync(this.state.students);
-      }
-
+      this.notify('xp', this.state.xpTransactions);
       this.notify('students', this.state.students);
       return s;
     }
@@ -11334,13 +11393,20 @@ function mergeDuplicateStudents(a, b) {
       const s = this.getStudent(studentId);
       if (!s) return null;
       const currentXP = this.getStudentTotalXP(studentId);
-      let delta = 0;
       if (options.isAbsolute) {
-        const target = parseInt(options.targetTotal, 10) || 0;
-        delta = target - currentXP;
-      } else {
-        delta = parseInt(options.delta, 10) || 0;
+        const target = Math.max(0, parseInt(options.targetTotal, 10) || 0);
+        const delta = target - currentXP;
+        const reason = options.reason || 'Teacher point adjustment';
+        this.setStudentXP(studentId, target, reason, { oldXP: currentXP });
+        return {
+          success: true,
+          delta,
+          student: s,
+          newTotalXP: this.getStudentTotalXP(studentId),
+          evolutionEvent: null
+        };
       }
+      const delta = parseInt(options.delta, 10) || 0;
 
       if (delta === 0) {
         return {
@@ -11370,6 +11436,19 @@ function mergeDuplicateStudents(a, b) {
 
     voidXPTransaction(txId, voidReason = 'Removed by teacher') {
       if (!this.state.xpTransactions) return false;
+      const ledger = this._getXpLedger();
+      if (ledger) {
+        const res = ledger.applyMutation({ kind: 'void', txId, voidReason });
+        if (!res || !res.success) return false;
+        if (res.student) {
+          const mState = this.calculateMonsterState(res.student.id);
+          if (mState && mState.currentLevel) res.student.level = mState.currentLevel;
+          evaluateMonsterStage(res.student);
+        }
+        this.saveState();
+        this.notify('xp', this.state.xpTransactions);
+        return true;
+      }
       const tx = this.state.xpTransactions.find(t => t.id === txId);
       if (!tx) return false;
       tx.status = 'voided';
@@ -11403,6 +11482,19 @@ function mergeDuplicateStudents(a, b) {
 
     restoreXPTransaction(txId) {
       if (!this.state.xpTransactions) return false;
+      const ledger = this._getXpLedger();
+      if (ledger) {
+        const res = ledger.applyMutation({ kind: 'restore', txId });
+        if (!res || !res.success) return false;
+        if (res.student) {
+          const mState = this.calculateMonsterState(res.student.id);
+          if (mState && mState.currentLevel) res.student.level = mState.currentLevel;
+          evaluateMonsterStage(res.student);
+        }
+        this.saveState();
+        this.notify('xp', this.state.xpTransactions);
+        return true;
+      }
       const tx = this.state.xpTransactions.find(t => t.id === txId);
       if (!tx) return false;
       tx.status = 'active';
@@ -11445,6 +11537,19 @@ function mergeDuplicateStudents(a, b) {
 
     updateXPTransaction(txId, updates) {
       if (!this.state.xpTransactions) return null;
+      const ledger = this._getXpLedger();
+      if (ledger) {
+        const res = ledger.applyMutation({ kind: 'update', txId, updates });
+        if (!res || !res.success) return null;
+        if (res.student) {
+          const mState = this.calculateMonsterState(res.student.id);
+          if (mState && mState.currentLevel) res.student.level = mState.currentLevel;
+          evaluateMonsterStage(res.student);
+        }
+        this.saveState();
+        this.notify('xp', this.state.xpTransactions);
+        return res.transaction;
+      }
       const tx = this.state.xpTransactions.find(t => t.id === txId);
       if (!tx) return null;
       if (updates.amount !== undefined) tx.amount = parseInt(updates.amount, 10) || 0;

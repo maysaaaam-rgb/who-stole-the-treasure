@@ -218,9 +218,17 @@
   function findItem(id) { return allItems().filter(function (i) { return i.id === id; })[0] || null; }
   function levelOf(studentId) { var m = store.calculateMonsterState ? store.calculateMonsterState(studentId) : null; return (m && m.currentLevel) || 1; }
   function reqLevel(item) { return (item.unlockRequirement && item.unlockRequirement.level) || item.unlockLevel || 1; }
-  var RARITY_LEVEL = { common: 1, rare: 3, epic: 4, legendary: 5, mythic: 6 };
+  var RARITY_LEVEL = (root.PupilProgression && root.PupilProgression.ITEM_LEVEL_BY_RARITY)
+    || (root.PupilRanks && root.PupilRanks.ITEM_LEVEL_BY_RARITY)
+    || { common: 1, rare: 3, epic: 5, legendary: 7, mythic: 9 };
   function isLevelReward(item) { return !item.unlockType || item.unlockType === 'level'; }   // free when the pupil reaches the level
-  function shopLevel(item) { if (item && item.shopLevel) return item.shopLevel; return isLevelReward(item) ? reqLevel(item) : Math.max(reqLevel(item), RARITY_LEVEL[item.rarity] || 1); }
+  function shopLevel(item) {
+    if (root.PupilProgression && typeof root.PupilProgression.requiredLevelForItem === 'function') {
+      return root.PupilProgression.requiredLevelForItem(item);
+    }
+    if (item && item.shopLevel) return item.shopLevel;
+    return isLevelReward(item) ? reqLevel(item) : Math.max(reqLevel(item), RARITY_LEVEL[item.rarity] || 1);
+  }
   function isOwned(studentId, item) {
     var inv = store.getStudentInventory ? store.getStudentInventory(studentId) : [];
     if (inv.some(function (e) { return e.itemId === item.id; })) return true;
@@ -236,12 +244,12 @@
   function itemPrice(item) {
     return data().config.itemPrices[item.rarity] || data().config.itemPrices.common;
   }
-  /* Halloween things are sold (and found in boxes) only from 1 October to 7 November; pupils keep the ones they have all year */
-  var SEASON_HALLOWEEN = /^(pet-hal-|cs-(witch|vamp|mummy|ghost-aura|pumpkin|skeleton|spider))/;
+  /* Halloween things are sold (and found in boxes) only from 1 October to 7 November; single rule in js/pupil-progression.js */
   function inSeason(item) {
-    if (!item || !SEASON_HALLOWEEN.test(String(item.id))) return true;
-    var d = new Date(), m = d.getMonth();
-    return m === 9 || (m === 10 && d.getDate() <= 7);
+    if (root.PupilProgression && typeof root.PupilProgression.isItemInSeason === 'function') {
+      return root.PupilProgression.isItemInSeason(item);
+    }
+    return true;
   }
   var RETIRED_ITEMS = ['cs-gat', 'cs-hanbok', 'cs-lantern'];   // the Chuseok set: no longer sold, pupils who own them keep them
   function canSell(item) {
@@ -744,28 +752,12 @@
     return (tr && (tr.rankName || tr.name)) || ('Level ' + targetLvl);
   }
   function nextTierInfoFor(xp) {
+    if (root.PupilProgression && typeof root.PupilProgression.nextShopTierFor === 'function') {
+      return root.PupilProgression.nextShopTierFor(xp);
+    }
     var PR = root.PupilRanks;
     if (PR && typeof PR.nextShopTierFor === 'function') return PR.nextShopTierFor(xp);
-    var tiers = bazaarTiers();
-    var curLvl = (PR && PR.rankFor) ? (PR.rankFor(xp).level || 1) : 1;
-    if (curLvl >= 9) return null;
-    var nextT = null;
-    for (var i = 0; i < tiers.length; i++) {
-      if (tiers[i].level > curLvl) { nextT = tiers[i]; break; }
-    }
-    if (!nextT) return null;
-    var ranks = (PR && PR.RANKS) || [
-      { level: 1, xp: 0 }, { level: 2, xp: 100 }, { level: 3, xp: 250 }, { level: 4, xp: 450 },
-      { level: 5, xp: 700 }, { level: 6, xp: 1000 }, { level: 7, xp: 1500 }, { level: 8, xp: 2200 },
-      { level: 9, xp: 3200 }, { level: 10, xp: 5000 }
-    ];
-    var targetRank = ranks.filter(function (rk) { return rk.level === nextT.level; })[0];
-    var curRank = ranks.filter(function (rk) { return rk.level === curLvl; })[0];
-    var targetXp = targetRank ? targetRank.xp : 0;
-    var baseXp = curRank ? curRank.xp : 0;
-    var xpNeeded = Math.max(0, targetXp - xp);
-    var pct = Math.max(0, Math.min(100, Math.round(((xp - baseXp) / Math.max(1, targetXp - baseXp)) * 100)));
-    return { tier: nextT, xpNeeded: xpNeeded, pct: pct, currentLevel: curLvl };
+    return null;
   }
   function avLockMode() {
     var P = PA();
@@ -1095,14 +1087,25 @@
     return n;
   }
   async function cloudPull() {
+    var docs = root.cloudDocuments;
     var client = cloudClient();
-    if (!client || pulling) return false;
+    if ((!docs && !client) || pulling) return false;
     pulling = true;
     try {
-      var res = await client.from('classes').select('description').eq('id', CLOUD_ID).maybeSingle();
-      lastPull = Date.now();
-      if (res && res.error) throw res.error;
-      var changed = adoptDoc(parseRow(res && res.data));
+      var parsed = null;
+      if (docs && typeof docs.load === 'function') {
+        var loaded = await docs.load(CLOUD_ID);
+        lastPull = Date.now();
+        if (loaded && loaded.ok && loaded.data && loaded.data.v === 1 && loaded.data.students) {
+          parsed = loaded.data;
+        }
+      } else {
+        var res = await client.from('classes').select('description').eq('id', CLOUD_ID).maybeSingle();
+        lastPull = Date.now();
+        if (res && res.error) throw res.error;
+        parsed = parseRow(res && res.data);
+      }
+      var changed = adoptDoc(parsed);
       if (changed) { store.saveState(); store.notify(); }
       try { if (refundRetired()) changed = true; } catch (eR) { /* try again next time */ }
       return changed;
@@ -1110,22 +1113,35 @@
     finally { pulling = false; }
   }
   async function cloudPush() {
+    var docs = root.cloudDocuments;
     var client = cloudClient();
-    if (!client) { cloudState = 'local'; return false; }
+    if (!docs && !client) { cloudState = 'local'; return false; }
     cloudState = 'saving';
     try {
-      var res = await client.from('classes').select('description').eq('id', CLOUD_ID).maybeSingle();
-      if (res && res.error) throw res.error;
-      var remote = parseRow(res && res.data) || { v: 1, students: {}, cfg: null, cfgAt: 0 };
-      if (!remote.students) remote.students = {};
       var d = data();
-      Object.keys(d.wallets).forEach(function (id) {
-        var lb = bundleFor(id), rb = remote.students[id];
-        if (lb && (!rb || (lb.updatedAt || 0) >= (rb.updatedAt || 0))) remote.students[id] = lb;
-      });
-      if ((d.config.updatedAt || 0) >= (remote.cfgAt || 0)) { remote.cfg = d.config; remote.cfgAt = d.config.updatedAt || 0; }
-      var up = await client.from('classes').upsert({ id: CLOUD_ID, name: 'Classroom Store Sync', grade: 'System', teacher: 'System', description: JSON.stringify(remote), archived: true, updated_at: new Date().toISOString() }, { onConflict: 'id' });
-      if (up && up.error) throw up.error;
+      var mergeRemote = function (existing) {
+        var remote = (existing && existing.v === 1 && existing.students) ? existing : { v: 1, students: {}, cfg: null, cfgAt: 0 };
+        if (!remote.students) remote.students = {};
+        Object.keys(d.wallets).forEach(function (id) {
+          var lb = bundleFor(id), rb = remote.students[id];
+          if (lb && (!rb || (lb.updatedAt || 0) >= (rb.updatedAt || 0))) remote.students[id] = lb;
+        });
+        if ((d.config.updatedAt || 0) >= (remote.cfgAt || 0)) { remote.cfg = d.config; remote.cfgAt = d.config.updatedAt || 0; }
+        return remote;
+      };
+      if (docs && typeof docs.mergeAndSave === 'function') {
+        var saved = await docs.mergeAndSave(CLOUD_ID, mergeRemote, { name: 'Classroom Store Sync' });
+        if (!saved || !saved.ok) {
+          cloudState = (saved && saved.paused) ? 'local' : 'error';
+          return false;
+        }
+      } else {
+        var res = await client.from('classes').select('description').eq('id', CLOUD_ID).maybeSingle();
+        if (res && res.error) throw res.error;
+        var remote = mergeRemote(parseRow(res && res.data));
+        var up = await client.from('classes').upsert({ id: CLOUD_ID, name: 'Classroom Store Sync', grade: 'System', teacher: 'System', description: JSON.stringify(remote), archived: true, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+        if (up && up.error) throw up.error;
+      }
       cloudState = 'saved'; cloudAt = Date.now();
       return true;
     } catch (e) { cloudState = 'error'; return false; }

@@ -1001,51 +1001,64 @@
 
   function studentOwnsItem(studentId, itemId) {
     if (!studentId || !itemId || itemId === 'none') return false;
-    try { if (root.ClassroomStore && root.ClassroomStore.avatar && root.ClassroomStore.avatar.owns(studentId, itemId)) return true; } catch (eS) { /* shop not loaded */ }
-    var apw = data.approved && data.approved[studentId] && data.approved[studentId].wear;
-    if (apw) { for (var wk in apw) { if (apw[wk] === itemId) return true; } }
     var st = store();
-    var checkIds = [itemId].concat(AVATAR_TO_MONSTER_EQUIV[itemId] || []);
+    var equiv = AVATAR_TO_MONSTER_EQUIV[itemId] || [];
+    var apw = data.approved && data.approved[studentId] && data.approved[studentId].wear;
+    var prof = null, sRec = null, inv = [], monEq = null;
+    try { monEq = avatarEquipFromMonster(equippedOf(studentId)); } catch (e0) {}
     try {
-      var monEq = avatarEquipFromMonster(equippedOf(studentId));
-      for (var mk in monEq) { if (monEq[mk] === itemId) return true; }
       if (st) {
-        var prof = st.getMonsterProfile ? st.getMonsterProfile(studentId) : null;
-        if (prof && Array.isArray(prof.unlockedItems)) {
-          if (checkIds.some(function (cid) { return prof.unlockedItems.indexOf(cid) >= 0; })) return true;
-        }
-        var sRec = studentRecord(studentId);
-        var mcUnl = sRec && sRec.monster_customization && sRec.monster_customization.unlockedItems;
-        if (Array.isArray(mcUnl) && checkIds.some(function (cid) { return mcUnl.indexOf(cid) >= 0; })) return true;
-        if (st.getStudentInventory) {
-          var inv = st.getStudentInventory(studentId) || [];
-          if (inv.some(function (e) {
-            if (!e) return false;
-            var eid = typeof e === 'string' ? e : (e.itemId || e.id || e.refId);
-            return checkIds.indexOf(eid) >= 0;
-          })) return true;
-        }
+        prof = st.getMonsterProfile ? st.getMonsterProfile(studentId) : null;
+        sRec = studentRecord(studentId);
+        inv = st.getStudentInventory ? (st.getStudentInventory(studentId) || []) : [];
       }
-      if (root.ClassroomStore) {
-        for (var ci = 0; ci < checkIds.length; ci++) {
-          var cid2 = checkIds[ci];
-          if (root.ClassroomStore.cosmetics && root.ClassroomStore.cosmetics.owns && root.ClassroomStore.cosmetics.owns(studentId, cid2)) return true;
-          if (root.ClassroomStore.owns && root.ClassroomStore.owns(studentId, cid2)) return true;
+    } catch (e1) {}
+    var csCos = null, csAv = null;
+    try {
+      if (st && st.state && st.state.classroomStore && st.state.classroomStore.cosmetics) {
+        var cEntry = st.state.classroomStore.cosmetics[studentId];
+        if (cEntry) {
+          csAv = Array.isArray(cEntry.avatar) ? cEntry.avatar : (Array.isArray(cEntry.avatarOwned) ? cEntry.avatarOwned : []);
+          csCos = Array.isArray(cEntry.owned) ? cEntry.owned : [];
         }
       }
     } catch (e2) {}
-    return false;
+    var unlocked = []
+      .concat(prof && Array.isArray(prof.unlockedItems) ? prof.unlockedItems : [])
+      .concat(sRec && sRec.monster_customization && Array.isArray(sRec.monster_customization.unlockedItems) ? sRec.monster_customization.unlockedItems : []);
+    if (root.PupilProgression && typeof root.PupilProgression.resolveItemOwnership === 'function') {
+      return root.PupilProgression.resolveItemOwnership({
+        avatarOwned: csAv,
+        approvedWear: apw,
+        monsterEquipped: monEq,
+        unlockedItems: unlocked,
+        inventory: inv,
+        cosmeticsOwned: csCos
+      }, itemId, equiv);
+    }
+    var checkIds = [itemId].concat(equiv);
+    var inMap = function (obj, id) {
+      if (!obj || typeof obj !== 'object') return false;
+      return Object.keys(obj).some(function (k) { return obj[k] === id; });
+    };
+    return checkIds.some(function (cid) {
+      if ((csAv && csAv.indexOf(cid) >= 0) || unlocked.indexOf(cid) >= 0 || (csCos && csCos.indexOf(cid) >= 0)) return true;
+      if (inMap(apw, cid) || inMap(monEq, cid)) return true;
+      return inv.some(function (entry) { return (typeof entry === 'string' ? entry : (entry && (entry.itemId || entry.id))) === cid; });
+    });
   }
 
   // ---------- Teacher Earned-Mode vs Free Dress-Up lock helper ----------
-  // 5-tier Shop ladder (js/pupil-ranks.js): Starter 1, Explorer 3 (+auras), Adventurer 5, Legend 7, Mythic 9.
-  var DEFAULT_LEVEL_BY_RARITY = { common: 1, rare: 3, epic: 5, legendary: 7, mythic: 9 };
-  var DEFAULT_EFFECT_LEVEL = 3;
+  // Canonical 5-tier Rarity Gates (js/pupil-progression.js): 1 / 3 / 5 / 7 / 9 (+ auras Lv 3).
   function levelMap() {
-    return (root.PupilRanks && root.PupilRanks.ITEM_LEVEL_BY_RARITY) || DEFAULT_LEVEL_BY_RARITY;
+    return (root.PupilProgression && root.PupilProgression.ITEM_LEVEL_BY_RARITY)
+      || (root.PupilRanks && root.PupilRanks.ITEM_LEVEL_BY_RARITY)
+      || { common: 1, rare: 3, epic: 5, legendary: 7, mythic: 9 };
   }
   function effectMinLevel() {
-    return (root.PupilRanks && root.PupilRanks.EFFECT_LEVEL) || DEFAULT_EFFECT_LEVEL;
+    return (root.PupilProgression && root.PupilProgression.EFFECT_LEVEL)
+      || (root.PupilRanks && root.PupilRanks.EFFECT_LEVEL)
+      || 3;
   }
   function reqLevelForItem(itemId) {
     if (!itemId || itemId === 'none' || FREE_STARTER_ITEMS[itemId]) return 1;

@@ -371,7 +371,8 @@
         var gx = pd && pd.getElementById('eaa-gx');
         if (gx && gx.classList.contains('on')) return true;
         if (root.frameElement.id === 'pn-home3d-frame') {
-          if (pd.body && pd.body.classList.contains('eaa-sheet')) return true;   /* a page covers the island: stop drawing */
+          var splitLive = !!(document.documentElement && document.documentElement.classList.contains('eaa-stage-live'));
+          if (pd.body && pd.body.classList.contains('eaa-sheet') && !splitLive) return true;   /* full-width sheet covers the island: stop drawing; live 3D split-stage stays active! */
           var gm = pd.getElementById('game-maker-modal');
           if (gm && !gm.classList.contains('hidden') && gm.style.display !== 'none') return true;
           var lv = pd.getElementById('lesson-viewer-modal');

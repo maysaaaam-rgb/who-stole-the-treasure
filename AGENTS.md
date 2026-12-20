@@ -73,8 +73,7 @@ The teacher judges by **feeling**: *"Does it have soul? Can I find things? Would
    - Season 2 lesson toolbars/buttons use crisp `1.8px–2px` stroke geometric SVG icons (**zero** raw OS emoji chrome) and calm floating pills.
    - Every interactive button has a **5 px darker bottom lip** (`border-bottom: 5px solid ...`) depressing `4 px` on `:active` with spring physics (`cubic-bezier(0.175, 0.885, 0.32, 1.275)`), using explicit `transform`/`opacity` transitions (**never** `transition: all`).
 5. **Audio & Zero-Shame Soft-Fail Laws:**
-   - **NEVER** emit single-oscillator raw beeps, harsh red buzzers, or point deductions on wrong answers.
-   - Use created Gemini/Lyria music & neural voice MP3s + polyphonic Web Audio chords: ascending C-major pentatonic (`C5→E5→G5→C6`) on win; warm descending chime (`246.94→220 Hz`) + gentle horizontal wobble on wrong tap.
+   - **Studio MP3s primary:** Play real created Gemini/Lyria music, neural voice MP3s, and studio SFX files everywhere; use polyphonic Web Audio harmonic chords (`C5→E5→G5→C6` on win, warm descending `246.94→220 Hz` + gentle horizontal wobble on wrong tap) **only** as a fallback when no MP3 exists. Never emit harsh buzzers, single-oscillator beeps, or point deductions on wrong answers.
    - Browser `speechSynthesis` fallback: `rate: 0.88, pitch: 1.05, lang: "en-US"`, initialized **only** on user gesture. *(Classroom soundboard singleton specs live in `ARCHITECTURE_STANDARDS.md` §9.)*
 
 ---
@@ -82,9 +81,9 @@ The teacher judges by **feeling**: *"Does it have soul? Can I find things? Would
 ## 🎮 4. 3D & 2D Game Quality Standard
 
 Every game must meet `.agent/skills/eaa-3d-game-builder/SKILL.md` & `ARCHITECTURE_STANDARDS.md` §7:
-- **Minimum Bar:** Lantern Island quality & *Sky: Children of the Light* warmth; smooth on cheap homework phones (`≤ 8 MB`, `30+ fps`).
+- **Minimum Bar:** *Sky: Children of the Light* warmth & flagship smartboard studio craft; smooth on cheap homework phones (`≤ 8 MB`, `30+ fps`).
 - **`GameQualityCore` Pipeline (`games/*3d/`):** `SRGBColorSpace` + `ACESFilmicToneMapping (1.05)` + `PCFSoftShadowMap`, warm directional sun (`#FFF2D6`, `2.5`) vs. capped hemi fill (`≤ 0.55`) + warm rim light, low fog (`FogExp2` `0.0022–0.0032`, never milky whiteout), sunlit turquoise water (`StylizedWater.js`), `1.35×–1.5×` high-contrast targets with blob + cast shadows, dressed perimeters (zero bare pancakes), **Bottom 18% UI Safe Zone**, single short muzzle pointer, and `JuiceManager` (`squashStretch`, `40ms` hit-stop, micro-shake, particles).
-- **Pedagogy & Ledger:** Real rigged animations, sound on every action, celebration ending + badge, and XP routed to Class Board (`schoolStore` / `eaa:award-xp`).
+- **Pedagogy & Ledger:** Real rigged animations, sound on every action, celebration ending + badge, and XP routed to Class Board via `EAAGameXpInbox` / `EAAGameHost`.
 - **Registry Wiring:** New standalone modules register in `js/games-data.js` and `404.html`, followed by `node tools/build-site-map.js`.
 
 ---
@@ -113,6 +112,8 @@ Read the matching skill in `.agent/skills/<skill>/SKILL.md` before starting spec
 | Task | Read First |
 | :--- | :--- |
 | Find any screen, route, modal, JS chapter, or folder rule | `SITE_MAP.md` & `docs/map/01..06.md` |
+| Canonical domain terms & `_Avoid_` vocabulary | `GLOSSARY.md` |
+| Run headless Node TDD tests (`node --test tests/*.test.mjs`) | `tests/` & `tools/check-site.js` |
 | Platform memory, classroom context & past decisions | `.agent/skills/claude-memory/SKILL.md` |
 | Build or upgrade a Season 2 35-min smartboard lesson | `.agent/skills/new-lesson/SKILL.md` & `.agent/skills/smartboard-arcade-games/SKILL.md` |
 | Build or upgrade a 3D Three.js game or island | `.agent/skills/eaa-3d-game-builder/SKILL.md`, `threejs-scene-setup`, `threejs-materials-lighting`, `threejs-gltf-loading`, `camera-systems` |

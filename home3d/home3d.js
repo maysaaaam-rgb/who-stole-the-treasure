@@ -84,7 +84,28 @@
     if (K._resizePostFX) K._resizePostFX(w, h);
     K.camera.aspect = w / h;
     K.camera.updateProjectionMatrix();
+    applyStageViewOffset(w, h);
     R3.shadowMap.needsUpdate = true;
+  }
+  var _stageOffsetFrac = 0, _stageOffsetTarget = 0, _stageLastApplied = 0;
+  function applyStageViewOffset(w, h) {
+    if (!K.camera) return;
+    var cw = w || (R3.domElement && R3.domElement.clientWidth) || window.innerWidth || 1280;
+    var ch = h || (R3.domElement && R3.domElement.clientHeight) || window.innerHeight || 720;
+    if (Math.abs(_stageOffsetFrac) > 0.0008) {
+      K.camera.setViewOffset(cw, ch, Math.round(cw * _stageOffsetFrac), 0, cw, ch);
+      _stageLastApplied = _stageOffsetFrac;
+    } else if (K.camera.view && K.camera.view.enabled) {
+      K.camera.clearViewOffset();
+      _stageLastApplied = 0;
+    }
+  }
+  function setStageOffset(frac, instant) {
+    _stageOffsetTarget = clamp(Number(frac) || 0, -0.42, 0.42);
+    if (instant) {
+      _stageOffsetFrac = _stageOffsetTarget;
+      applyStageViewOffset();
+    }
   }
   K.resize = hdResize;
   hdResize();
@@ -110,6 +131,11 @@
     }
   });
   K.onFrame(function () {
+    if (Math.abs(_stageOffsetTarget - _stageOffsetFrac) > 0.0006) {
+      _stageOffsetFrac += (_stageOffsetTarget - _stageOffsetFrac) * 0.16;
+      if (Math.abs(_stageOffsetTarget - _stageOffsetFrac) <= 0.0006) _stageOffsetFrac = _stageOffsetTarget;
+      applyStageViewOffset();
+    }
     if (K.CAPTURE || document.hidden || K.ecoHalfRate) { _hdGov.lastTs = 0; return; }
     var now = performance.now();
     if (_hdGov.lastTs > 0) {
@@ -188,20 +214,36 @@
   })();
   var _sheetObs = null;
   function syncSheetPauseState() {
-    var under = !!(document.documentElement && document.documentElement.classList.contains('eaa-under-sheet'));
-    K.paused = under || !!document.hidden;
+    var de = document.documentElement;
+    var under = !!(de && de.classList.contains('eaa-under-sheet'));
+    var live = !!(de && de.classList.contains('eaa-stage-live'));
+    K.paused = (under && !live) || !!document.hidden;
     if (!K.paused) {
       _hdGov.lastTs = 0;
       if (R3 && R3.shadowMap) R3.shadowMap.needsUpdate = true;
     }
   }
   addEventListener('message', function (ev) {
-    if (ev && ev.data && ev.data.type === 'eaa:island-visibility') {
-      K.paused = !ev.data.active;
+    var d = ev && ev.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'eaa:island-visibility') {
+      K.paused = !d.active;
       if (!K.paused) {
         _hdGov.lastTs = 0;
         if (R3 && R3.shadowMap) R3.shadowMap.needsUpdate = true;
       }
+    } else if (d.type === 'eaa:stage-frame') {
+      if (typeof d.live === 'boolean') {
+        if (document.documentElement) document.documentElement.classList.toggle('eaa-stage-live', d.live);
+        syncSheetPauseState();
+        if (!K.paused) {
+          _wakeClassroomEco();
+        }
+      }
+      if (typeof d.offsetFrac === 'number') setStageOffset(d.offsetFrac, !!d.instant);
+      if (d.preset && typeof flyToPreset === 'function') flyToPreset(d.preset, !!d.instant);
+    } else if (d.type === 'eaa:xp-celebrate') {
+      if (typeof celebrateXP === 'function') celebrateXP(d.amount || 10, d.preset);
     }
   });
   if (typeof MutationObserver !== 'undefined' && document.documentElement) {
@@ -1646,13 +1688,14 @@
     } catch (e) {}
   }
 
-  // 5 Smartboard Camera Presets (0.4s smooth cubic ease-out, zero manual zoom pill!)
+  // 6 Smartboard Camera Presets (0.45s smooth cubic ease-out, zero manual zoom pill!)
   var CAM_PRESETS = [
     { id: 'overview',     ico: '🗺️', label: 'Overview',     c: '#2fc58a', d: '#1b8f61', lightTxt: false, zone: 'both',  yaw: 0,     pitch: 0.50, zoom: 1.00, target: null },
-    { id: 'castle',       ico: '🏰', label: 'Castle',       c: '#9b7bff', d: '#6b4ce0', lightTxt: false, zone: 'both',  yaw: 0,     pitch: 0.36, zoom: 0.28, target: { x: 0.0,   z: -22.2 } },
-    { id: 'shop',         ico: '🛍️', label: 'Pupil Shop',   c: '#ffb320', d: '#c98200', lightTxt: true,  zone: 'both',  yaw: -0.14, pitch: 0.38, zoom: 0.29, target: { x: -19.5, z: 12.8 } },
-    { id: 'amphitheater', ico: '🏛️', label: 'Amphitheater', c: '#ff5fa2', d: '#c93776', lightTxt: false, zone: 'both',  yaw: 0.05,  pitch: 0.42, zoom: 0.24, target: { x: -18.2, z: -6.2 } },
-    { id: 'racetrack',    ico: '🏁', label: 'Race Track',   c: '#4f9dff', d: '#286ec2', lightTxt: false, zone: 'games', yaw: 0,     pitch: 0.46, zoom: 0.88, target: null }
+    { id: 'castle',       ico: '🏰', label: 'Castle',       c: '#9b7bff', d: '#6b4ce0', lightTxt: false, zone: 'both',  yaw: 0.08,  pitch: 0.36, zoom: 0.35, target: { x: 0.0,   z: -22.2 } },
+    { id: 'shop',         ico: '🛍️', label: 'Pupil Shop',   c: '#ffb320', d: '#c98200', lightTxt: true,  zone: 'both',  yaw: -0.22, pitch: 0.36, zoom: 0.23, target: { x: -22.2, z: 11.4 } },
+    { id: 'amphitheater', ico: '🏛️', label: 'Amphitheater', c: '#ff5fa2', d: '#c93776', lightTxt: false, zone: 'both',  yaw: 0.08,  pitch: 0.38, zoom: 0.24, target: { x: -18.2, z: -6.2 } },
+    { id: 'library',      ico: '📚', label: 'Library',      c: '#1F8A8A', d: '#0F5257', lightTxt: false, zone: 'both',  yaw: 0.14,  pitch: 0.36, zoom: 0.25, target: { x: 19.5,  z: -6.0 } },
+    { id: 'racetrack',    ico: '🏁', label: 'Games Island', c: '#4f9dff', d: '#286ec2', lightTxt: false, zone: 'games', yaw: -0.10, pitch: 0.44, zoom: 0.62, target: null }
   ];
 
   function updatePresetDockUI() {
@@ -1684,7 +1727,7 @@
     if (pr.target) {
       var tx = pr.target.x, tz = pr.target.z;
       // Snap to live place bounding box if loaded
-      var placeId = pr.id === 'castle' ? 'today' : pr.id === 'shop' ? 'shop' : pr.id === 'amphitheater' ? 'board' : '';
+      var placeId = pr.id === 'castle' ? 'today' : pr.id === 'shop' ? 'shop' : pr.id === 'amphitheater' ? 'board' : pr.id === 'library' ? 'library' : '';
       if (placeId) {
         var foundP = places.filter(function (p) { return p.id === placeId && p.box; })[0];
         if (foundP) {
@@ -2038,7 +2081,9 @@
     return V(lk.x + Math.sin(yaw) * Math.cos(pt) * d, lk.y + Math.sin(pt) * d, lk.z + Math.cos(yaw) * Math.cos(pt) * d);
   }
   function fits(d, yaw) {
-    tmpCam.copy(K.camera); tmpCam.position.copy(camPos(d, yaw, PITCH, FIT.look)); tmpCam.lookAt(FIT.look); tmpCam.updateMatrixWorld(true); tmpCam.updateProjectionMatrix();
+    tmpCam.copy(K.camera);
+    if (tmpCam.view && tmpCam.view.enabled) tmpCam.clearViewOffset();
+    tmpCam.position.copy(camPos(d, yaw, PITCH, FIT.look)); tmpCam.lookAt(FIT.look); tmpCam.updateMatrixWorld(true); tmpCam.updateProjectionMatrix();
     return FIT.pts.every(function (p) { var v = p.clone().project(tmpCam); return v.x > SAFE.x0 && v.x < SAFE.x1 && v.y > SAFE.y0 && v.y < SAFE.y1 && v.z < 1; });
   }
   function updatePortraitFov() {
@@ -2063,9 +2108,9 @@
     K.cam.k = 4.2; K.cam.drift = false; K.cam.noPortraitPull = true;
     K.cam.follow = function (dt) {
       if (presetAnim) {
-        presetAnim.t += Math.min(dt || 0.016, 0.05);
+        presetAnim.t += Math.min(dt || 0.016, 0.12);
         var u = clamp(presetAnim.t / presetAnim.dur, 0, 1);
-        var e = 1 - Math.pow(1 - u, 3); // smooth 0.4s cubic ease-out!
+        var e = 1 - Math.pow(1 - u, 3); // smooth cubic ease-out!
         view.yaw = K.lerp(presetAnim.from.yaw, presetAnim.to.yaw, e);
         view.pitch = K.lerp(presetAnim.from.pitch, presetAnim.to.pitch, e);
         view.zoom = K.lerp(presetAnim.from.zoom, presetAnim.to.zoom, e);
@@ -2076,11 +2121,11 @@
           K.lerp(presetAnim.from.ly, presetAnim.to.ly, e),
           K.lerp(presetAnim.from.lz, presetAnim.to.lz, e)
         );
-        K.cam.k = 14.0;
+        K.cam.k = 16.0;
         if (u >= 1) presetAnim = null;
       } else {
-        K.cam.k = 4.6;
-        liveIslandLook.lerp(FIT.look, 0.14);
+        K.cam.k = 6.2;
+        liveIslandLook.lerp(FIT.look, 0.18);
       }
       parallax.x += (parallax.tx - parallax.x) * 0.045;
       parallax.y += (parallax.ty - parallax.y) * 0.045;
@@ -2197,6 +2242,22 @@
     var bal = exMap && exMap['hot-air-balloon'];
     if (bal && bal.group && K.fx && K.fx.confetti) {
       K.fx.confetti(bal.group.position.clone().add(V(0, 2.5, 0)), 32);
+    }
+  }
+  function celebrateXP(pts, presetHint) {
+    var addPts = Math.max(1, Number(pts) || 10);
+    _wakeClassroomEco();
+    addBalloonLift(addPts);
+    playShortChime('reward');
+    if (K.fx && K.fx.confetti) {
+      var pid = presetHint || activePresetId || 'amphitheater';
+      var placeKey = pid === 'castle' ? 'today' : pid === 'shop' ? 'shop' : pid === 'library' ? 'library' : pid === 'racetrack' ? 'games' : 'board';
+      var fp = places && places.filter(function (p) { return p.id === placeKey && p.box; })[0];
+      var origin = fp ? fp.box.getCenter(V()).add(V(0, 5.2, 0)) : V(FIT.look.x + (view.panX || 0), 7.5, FIT.look.z + (view.panZ || 0));
+      K.fx.confetti(origin, 48);
+      setTimeout(function () {
+        if (!K.paused && K.fx && K.fx.confetti) K.fx.confetti(origin.clone().add(V(2.2, 2.4, -1.5)), 34);
+      }, 160);
     }
   }
   var zoomBadge = null;
@@ -3951,6 +4012,8 @@
       highlightPupil: highlightPupil,
       setPreset: function (id, instant) { flyToPreset(id, !!instant); },
       getPreset: function () { return activePresetId; },
+      setStageOffset: setStageOffset,
+      celebrateXP: celebrateXP,
       setCameraLock: setCameraLock,
       isCameraLocked: isCameraPanLocked,
       setFocusMode: function (on) { if (hud._setFocusMode) hud._setFocusMode(on); },

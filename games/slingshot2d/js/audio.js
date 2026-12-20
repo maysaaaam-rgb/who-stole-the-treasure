@@ -347,6 +347,45 @@
     chord([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.55, 'triangle', 0.22, 0.065);
   }
 
+  /* ---- Soft Grass Footstep Tap During Walk-Up ---- */
+  var lastStepTime = 0;
+  function step() {
+    var nowMs = performance.now();
+    if (nowMs - lastStepTime < 120) return;
+    lastStepTime = nowMs;
+    var jitter = 0.88 + Math.random() * 0.24;
+    noiseBurst(0.055, 420 * jitter, 'bandpass', 0.14, 1.6);
+  }
+
+  /* ---- Escalating Pentatonic Destruction Combo Chime ---- */
+  var COMBO_SCALE = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.5];
+  function combo(count) {
+    var idx = Math.min(COMBO_SCALE.length - 1, Math.max(0, (count || 1) - 1));
+    var f = COMBO_SCALE[idx];
+    chord([f, f * 1.25], 0.26, 'triangle', 0.18, 0.028);
+  }
+
+  /* ---- Cartoon Ragdoll Impact Bonk ---- */
+  function bonk(heavy) {
+    var c = ensure();
+    if (!c || !master) return;
+    var now = c.currentTime;
+    var o = c.createOscillator();
+    var g = c.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(heavy ? 240 : 320, now);
+    o.frequency.exponentialRampToValueAtTime(95, now + 0.14);
+    g.gain.setValueAtTime(heavy ? 0.30 : 0.20, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    o.connect(g); g.connect(master);
+    o.start(now); o.stop(now + 0.17);
+  }
+
+  /* ---- Teammate Victory Cheer Sparkle ---- */
+  function cheer() {
+    chord([659.25, 783.99, 1046.5], 0.38, 'sine', 0.16, 0.055);
+  }
+
   function toggleMusic() {
     unlockAudio();
     if (!bgm) {
@@ -381,6 +420,10 @@
     stretch: stretch,
     launch: launch,
     hop: hop,
+    step: step,
+    combo: combo,
+    bonk: bonk,
+    cheer: cheer,
     power: power,
     hit: hit,
     boom: boom,

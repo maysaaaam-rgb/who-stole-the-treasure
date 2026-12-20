@@ -269,11 +269,18 @@
     $('screen-question').setAttribute('aria-hidden', 'false');
   }
 
+  var podiumAwardRunId = 0;
+
   function startStage(lvIdx) {
+    podiumAwardRunId++;
+    var xpBtn = $('btn-podium-xp');
+    if (xpBtn) xpBtn.disabled = false;
     state.levelIdx = lvIdx % window.SLING_LEVELS.length;
     var lv = window.SLING_LEVELS[state.levelIdx];
     $('hud-stage-label').textContent = lv.name;
     document.body.classList.remove('phase-lobby');
+    document.body.classList.remove('phase-podium');
+    if (engine.setPodiumMode) engine.setPodiumMode(false);
     $('screen-lobby').classList.add('hidden');
     $('screen-podium').classList.add('hidden');
     engine.loadLevel(state.levelIdx, state.turnIdx);
@@ -309,12 +316,17 @@
     var stats = engine.getRaceSummary ? engine.getRaceSummary() : [];
     var ranked = heroes.slice(0, state.teamCount).map(function (h, i) {
       var rs = stats[i] || { alive: 0, total: 5 };
-      return { hero: h, score: state.scores[i], cleared: rs.total - rs.alive, total: rs.total, won: (state.raceMode && i === winnerTeamIdx) };
+      return { teamIdx: i, hero: h, score: state.scores[i], cleared: rs.total - rs.alive, total: rs.total, won: (state.raceMode && i === winnerTeamIdx) };
     }).sort(function (a, b) {
       if (a.won !== b.won) return a.won ? -1 : 1;
       if (b.cleared !== a.cleared) return b.cleared - a.cleared;
       return b.score - a.score;
     });
+
+    document.body.classList.add('phase-podium');
+    if (engine.setPodiumMode) {
+      engine.setPodiumMode(true, ranked.map(function (r) { return r.teamIdx; }));
+    }
 
     $('podium-standings').innerHTML = ranked.map(function (r, idx) {
       return (
@@ -417,7 +429,9 @@
     $('screen-question').classList.remove('open');
     $('screen-podium').classList.add('hidden');
     $('screen-lobby').classList.remove('hidden');
+    document.body.classList.remove('phase-podium');
     document.body.classList.add('phase-lobby');
+    if (engine.setPodiumMode) engine.setPodiumMode(false);
     engine.setCanAim(false);
   });
   $('btn-pan-fort').addEventListener('click', function () { engine.peekFortress(); });
@@ -426,20 +440,41 @@
     var on = SlingAudio.toggleMusic();
     $('btn-music').classList.toggle('active', on);
   });
-  $('btn-full').addEventListener('click', function () {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
-    else document.exitFullscreen().catch(function () {});
+  if (window.EAAGameHost && typeof window.EAAGameHost.bindFullscreenButton === 'function') {
+    window.EAAGameHost.bindFullscreenButton($('btn-full'), { syncLabel: false });
+  } else {
+    $('btn-full').addEventListener('click', function () {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
+      else document.exitFullscreen().catch(function () {});
+    });
+  }
+  $('btn-podium-replay').addEventListener('click', function () {
+    startStage(state.levelIdx);
   });
-  $('btn-podium-replay').addEventListener('click', function () { startStage(state.levelIdx); });
-  $('btn-podium-next').addEventListener('click', function () { startStage((state.levelIdx + 1) % window.SLING_LEVELS.length); });
+  $('btn-podium-next').addEventListener('click', function () {
+    startStage((state.levelIdx + 1) % window.SLING_LEVELS.length);
+  });
   $('btn-podium-xp').addEventListener('click', function () {
     SlingAudio.fanfare();
-    showToast('Class XP Awarded to the Board!');
+    var btn = $('btn-podium-xp');
+    var runId = window.EAAGameHost
+      ? window.EAAGameHost.createRunId('slingshot2d', 's' + state.levelIdx, podiumAwardRunId)
+      : ('s' + state.levelIdx + '-r' + podiumAwardRunId);
+    var awarded = { queued: 0, amount: 15, toastText: 'Celebrated! Open Class Board to sync cohort XP.' };
     try {
-      window.dispatchEvent(new CustomEvent('eaa:award-xp', {
-        detail: { source: 'slingshot2d', amount: 15, scores: state.scores }
-      }));
+      if (window.EAAGameHost && typeof window.EAAGameHost.awardClassXp === 'function') {
+        awarded = window.EAAGameHost.awardClassXp({
+          source: 'slingshot2d',
+          gameTitle: 'Lantern Slingshot Pro',
+          reason: 'Lantern Slingshot Pro — Stage ' + (state.levelIdx + 1),
+          amount: 15,
+          icon: '🏹',
+          runId: runId
+        });
+      }
     } catch (e) {}
+    if (btn) btn.disabled = true;
+    showToast(awarded.toastText);
   });
 
   window.addEventListener('keydown', function (e) {
@@ -468,5 +503,11 @@
     if (urlParams.get('mode') === 'arcade') state.mode = 'arcade';
     loadQuestions();
     startStage(parseInt(urlParams.get('stage') || '0', 10) || 0);
+  }
+  if (urlParams.get('podium') === '1') {
+    state.scores = [4850, 3600, 2900, 2150];
+    document.body.classList.remove('phase-lobby');
+    $('screen-lobby').classList.add('hidden');
+    setTimeout(function () { showPodium(2, 0); }, 900);
   }
 })();

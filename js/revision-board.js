@@ -35,7 +35,7 @@
   }
 
   /* ---- cloud copy (own row; read, merge, write) ---- */
-  function client() { var A = root.AdventureSupabase; if (!A || !A.isConfigured) return null; try { return A.client || (A._ensureClient && A._ensureClient()) || null; } catch (e) { return null; } }
+  function docs() { return root.cloudDocuments && root.cloudDocuments.isAvailable() ? root.cloudDocuments : null; }
   function mergeInto(a, b) {
     Object.keys(b.items || {}).forEach(function (k) { if (!a.items[k]) a.items[k] = b.items[k]; });
     ['cls', 'pup'].forEach(function (w) {
@@ -47,15 +47,15 @@
     return a;
   }
   async function sync() {
-    var c = client(); if (!c) throw new Error('not connected to the cloud');
-    var res = await c.from('classes').select('description').eq('id', CLOUD_ID).maybeSingle();
-    if (res && res.error) throw res.error;
-    var remote = null; try { remote = res && res.data && res.data.description ? JSON.parse(res.data.description) : null; } catch (e) { remote = null; }
-    var local = load(), merged = remote && remote.v === 1 ? mergeInto(local, remote) : local;
-    save(merged);
-    var up = await c.from('classes').upsert({ id: CLOUD_ID, name: 'Revision Sync', grade: 'System', teacher: 'System', description: JSON.stringify(merged), archived: true, updated_at: new Date().toISOString() }, { onConflict: 'id' });
-    if (up && up.error) throw up.error;
-    return Object.keys(merged.items).length;
+    var cd = docs(); if (!cd) throw new Error('not connected to the cloud');
+    var res = await cd.mergeAndSave(CLOUD_ID, function (remote) {
+      var local = load();
+      var merged = remote && remote.v === 1 ? mergeInto(local, remote) : local;
+      save(merged);
+      return merged;
+    }, { name: 'Revision Sync' });
+    if (!res || !res.saved) throw new Error((res && res.error) || 'Cloud save failed');
+    return Object.keys((res.data && res.data.items) || {}).length;
   }
 
   /* ---- the board ---- */

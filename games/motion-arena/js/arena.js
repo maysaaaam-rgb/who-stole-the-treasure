@@ -456,6 +456,7 @@
         : (G.mode === 'tilt'
           ? 'Lean Left or Right (or press ← / → / tap a gate) to steer your Monster!'
           : 'Match the glowing pose in the Magic Mirror — or tap Pose Held!'));
+    G.roundSeq = (G.roundSeq || 0) + 1;
     initFireflies();
 
     // Preload backdrop, team mascots & deck images cleanly
@@ -1851,18 +1852,37 @@
     appEl.querySelector('#maBtnPlayAgain').addEventListener('click', () => { G.screen = 'lobby'; AU.pop(); renderLobby(); });
     appEl.querySelector('#maBtnNextRound').addEventListener('click', () => { AU.unlock(); startArena(); });
     appEl.querySelector('#maBtnAwardXP').addEventListener('click', (e) => {
+      let awarded = { queued: 0, amount: xpAward, toastText: `⭐ Celebrated +${xpAward} XP for Lantern Motion Arena!` };
       try {
-        if (root.parent && root.parent !== root) {
-          root.parent.postMessage({ type: 'eaa:award-xp', xp: xpAward, source: 'motion-arena', reason: 'Lantern Motion Arena' }, '*');
-        }
-        if (root.AdventureAcademy && typeof root.AdventureAcademy.awardXP === 'function') {
-          root.AdventureAcademy.awardXP(xpAward, 'Lantern Motion Arena');
+        const runId = root.EAAGameHost
+          ? root.EAAGameHost.createRunId('motion-arena', G.mode || 'arena', G.roundSeq || 1)
+          : (String(G.mode || 'arena') + '-r' + String(G.roundSeq || 1) + '-' + String(Date.now()));
+        if (root.EAAGameHost && typeof root.EAAGameHost.awardClassXp === 'function') {
+          awarded = root.EAAGameHost.awardClassXp({
+            source: 'motion-arena',
+            gameTitle: 'Lantern Motion Arena',
+            reason: 'Lantern Motion Arena',
+            amount: xpAward,
+            icon: '🎥',
+            runId: runId
+          });
+        } else if (root.EAAGameXpInbox && typeof root.EAAGameXpInbox.awardActiveClass === 'function') {
+          awarded = root.EAAGameXpInbox.awardActiveClass({
+            source: 'motion-arena',
+            gameTitle: 'Lantern Motion Arena',
+            reason: 'Lantern Motion Arena',
+            amount: xpAward,
+            icon: '🎥',
+            runId: runId
+          });
         }
       } catch (err) {}
       AU.fanfare();
       e.currentTarget.disabled = true;
-      e.currentTarget.textContent = `✓ +${xpAward} XP Celebrated!`;
-      showToast(`⭐ Celebrated +${xpAward} XP for Lantern Motion Arena!`);
+      e.currentTarget.textContent = awarded.queued > 0
+        ? `✓ +${xpAward} XP Sent (${awarded.queued} pupils)!`
+        : `✓ +${xpAward} XP Celebrated!`;
+      showToast(awarded.toastText || `⭐ Celebrated +${xpAward} XP for Lantern Motion Arena!`);
     });
     appEl.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => {
       AU.speakWord(b.dataset.say, b.dataset.say);

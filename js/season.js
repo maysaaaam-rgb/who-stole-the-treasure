@@ -122,23 +122,16 @@
     if (sheet) drawSheet();
   }
 
-  /* ------------------------------------------------------------ cloud (teacher devices) */
+  /* ------------------------------------------------------------ cloud (via CloudDocument adapter) */
   var pushTimer = null, lastPull = 0, pulling = false;
-  function client() {
-    var A = root.AdventureSupabase;
-    if (!A || !A.isConfigured) return null;
-    try { return A.client || (A._ensureClient && A._ensureClient()) || null; } catch (e) { return null; }
-  }
-  function parse(row) { try { return row && row.description ? JSON.parse(row.description) : null; } catch (e) { return null; } }
+  function docs() { return root.cloudDocuments && root.cloudDocuments.isAvailable() ? root.cloudDocuments : null; }
   async function pull() {
-    var c = client();
-    if (!c || pulling) return false;
+    var cd = docs();
+    if (!cd || pulling) return false;
     pulling = true;
     try {
-      var res = await c.from('classes').select('description').eq('id', CLOUD_ID).maybeSingle();
+      var r = await cd.load(CLOUD_ID);
       lastPull = Date.now();
-      if (res && res.error) throw res.error;
-      var r = parse(res && res.data);
       if (r && r.v === 1 && (r.updatedAt || 0) > (doc.updatedAt || 0)) {
         doc = r; if (!doc.base) doc.base = {}; if (!Array.isArray(doc.log)) doc.log = [];
         saveLocal(); repaint(); return true;
@@ -148,18 +141,21 @@
     finally { pulling = false; }
   }
   async function push() {
-    var c = client();
-    if (!c) return false;
+    var cd = docs();
+    if (!cd) return false;
     try {
-      var res = await c.from('classes').select('description').eq('id', CLOUD_ID).maybeSingle();
-      var r = parse(res && res.data);
-      if (r && (r.updatedAt || 0) > (doc.updatedAt || 0)) { doc = r; saveLocal(); repaint(); return false; }   /* another device changed it later: theirs wins */
-      var up = await c.from('classes').upsert({ id: CLOUD_ID, name: 'Season Sync', grade: 'System', teacher: 'System', description: JSON.stringify(doc), archived: true, updated_at: new Date().toISOString() }, { onConflict: 'id' });
-      return !(up && up.error);
+      var res = await cd.mergeAndSave(CLOUD_ID, function (r) {
+        if (r && (r.updatedAt || 0) > (doc.updatedAt || 0)) {
+          doc = r; saveLocal(); repaint();
+          return false;   /* another device changed it later: theirs wins */
+        }
+        return doc;
+      }, { name: 'Season Sync' });
+      return !!(res && res.saved);
     } catch (e) { return false; }
   }
   function schedulePush() {
-    if (!client()) return;
+    if (!docs()) return;
     if (pushTimer) clearTimeout(pushTimer);
     pushTimer = setTimeout(function () { pushTimer = null; push(); }, 1200);
   }
@@ -167,10 +163,10 @@
     var tries = 0;
     var t = setInterval(function () {
       tries++;
-      if (client()) { clearInterval(t); pull(); }
+      if (docs()) { clearInterval(t); pull(); }
       else if (tries > 40) clearInterval(t);
     }, 1500);
-    if (root.addEventListener) root.addEventListener('focus', function () { if (client() && Date.now() - lastPull > 60000) pull(); });
+    if (root.addEventListener) root.addEventListener('focus', function () { if (docs() && Date.now() - lastPull > 60000) pull(); });
   })();
 
   /* ------------------------------------------------------------ board look (Season 1 frames) */

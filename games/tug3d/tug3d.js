@@ -360,10 +360,12 @@
     function ensure() {
       if (K.muted || K.CAPTURE) return false;
       if (ctx) { if (ctx.state === 'suspended') ctx.resume().catch(function () {}); return true; }
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return false;
       try {
-        ctx = new AC();
+        ctx = (typeof K.audio === 'function' ? K.audio() : null) || (function () {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          return AC ? new AC() : null;
+        })();
+        if (!ctx) return false;
         var len = ctx.sampleRate * 2;
         nBuf = ctx.createBuffer(1, len, ctx.sampleRate);
         var d = nBuf.getChannelData(0);

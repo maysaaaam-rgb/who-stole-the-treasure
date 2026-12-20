@@ -62,10 +62,10 @@
       { id: 'green',  name: 'Florasprout', color: '#2FC58A', aura: '#7CF29C', powerName: 'METEOR SLAM',  desc: 'Drag & release! Tap mid-air for GIANT METEOR SLAM!',    img: 'art/hero_green.webp' }
     ],
     animals: [
-      { id: 'pink',   name: 'Fen Fox',     color: '#FF5FA2', aura: '#FF8C42', powerName: 'FIRE DASH',    desc: 'Drag & release! Tap mid-air for blazing FIRE DASH!',    img: '../../season2/art/c_fen.webp' },
-      { id: 'blue',   name: 'Pip Penguin', color: '#4F9DFF', aura: '#7CE8FF', powerName: 'TRIPLE SPLIT', desc: 'Drag & release! Tap mid-air for TRIPLE WATER SPLIT!',   img: '../../season2/art/c_pip.webp' },
-      { id: 'yellow', name: 'Hoot Owl',    color: '#FFB320', aura: '#FFE66D', powerName: 'SPARK BOMB',   desc: 'Drag & release! Tap mid-air to drop a SPARK BOMB!',     img: '../../season2/art/c_hoot.webp' },
-      { id: 'green',  name: 'Gull Buddy',  color: '#2FC58A', aura: '#7CF29C', powerName: 'METEOR SLAM',  desc: 'Drag & release! Tap mid-air for GIANT METEOR SLAM!',    img: '../../season2/art/c_gull.webp' }
+      { id: 'pink',   name: 'Kiwi Parrot', color: '#FF5FA2', aura: '#FF8C42', powerName: 'FIRE DASH',    desc: 'Drag & release! Tap mid-air for blazing FIRE DASH!',    img: '../../assets/store/items/cs-parrot.webp' },
+      { id: 'blue',   name: 'Sunny Puppy', color: '#4F9DFF', aura: '#7CE8FF', powerName: 'TRIPLE SPLIT', desc: 'Drag & release! Tap mid-air for TRIPLE WATER SPLIT!',   img: '../../assets/monsters/buddies/dogman_idle.webp' },
+      { id: 'yellow', name: 'Coco Teddy',  color: '#FFB320', aura: '#FFE66D', powerName: 'SPARK BOMB',   desc: 'Drag & release! Tap mid-air to drop a SPARK BOMB!',     img: '../../assets/store/items/cs-teddy.webp' },
+      { id: 'green',  name: 'Berry Bat',   color: '#2FC58A', aura: '#7CF29C', powerName: 'METEOR SLAM',  desc: 'Drag & release! Tap mid-air for GIANT METEOR SLAM!',    img: '../../assets/monsters/pets/pet-hal-bat.png' }
     ]
   };
 
@@ -87,23 +87,29 @@
         SQUADS.kids[i].img = '../../assets/avatars/heads/' + sid + '.webp';
         if (root.SlingAnimator && root.SlingAnimator.preloadKid) root.SlingAnimator.preloadKid(sid);
       }
+      if (scene3D && scene3D.shuffleKidStyles) scene3D.shuffleKidStyles();
     }
 
-    // If launched inside the signed-in Teacher Platform, pull real active class pupils' avatars in memory!
+    // Pull real active cohort pupils from host schoolStore or standalone localStorage via Game XP Inbox seam
     (function syncLivePlatformPupils() {
       try {
-        var pWin = (root.parent && root.parent !== root) ? root.parent : root;
-        var st = pWin.schoolStore || pWin.SchoolStore;
-        var PA = pWin.PupilAvatars;
-        if (!st || !PA || typeof PA.pictureFor !== 'function') return;
-        var cls = (typeof st.getActiveClass === 'function') ? st.getActiveClass() : null;
-        var pupils = (cls && Array.isArray(cls.students)) ? cls.students : [];
-        var withAv = pupils.filter(function (s) { return s && s.id && PA.pictureFor(s.id); });
+        var resolved = (root.EAAGameXpInbox && typeof root.EAAGameXpInbox.resolveClassPupils === 'function')
+          ? root.EAAGameXpInbox.resolveClassPupils()
+          : { pupils: [], hostWindow: null };
+        var pWin = resolved.hostWindow || ((root.parent && root.parent !== root) ? root.parent : root);
+        var PA = (pWin && pWin.PupilAvatars) || root.PupilAvatars;
+        var pupils = resolved.pupils || [];
+        var withAv = pupils.filter(function (s) {
+          if (!s || !s.id) return false;
+          if (PA && typeof PA.pictureFor === 'function' && PA.pictureFor(s.id)) return true;
+          return !!(s.avatarUrl);
+        });
         if (withAv.length >= 4) {
           for (var k = 0; k < 4; k++) {
             var sp = withAv[k];
+            var pic = (PA && typeof PA.pictureFor === 'function' && PA.pictureFor(sp.id)) || sp.avatarUrl || ('../../assets/avatars/heads/' + sp.id + '.webp');
             SQUADS.kids[k].studentId = sp.id;
-            SQUADS.kids[k].img = PA.pictureFor(sp.id);
+            SQUADS.kids[k].img = pic;
             SQUADS.kids[k].name = (sp.firstName || String(sp.name || '').split(' ')[0] || SQUADS.kids[k].name);
           }
         }
@@ -144,12 +150,13 @@
 
     var W = 1280, H = 720, baseScale = 1, scale = 1, camZoom = 1, camZoomTarget = 1, groundScreenY = 620;
     var camX = 0, camTargetX = 0, shake = 0, hitStopMs = 0, sloMoTimer = 0, timeSec = 0;
+    var physAccum = 0, FIXED_DT = 1 / 60;
 
     // Elastic slingshot band recoil spring after release!
     var bandX = SLING_X, bandY = SLING_Y, bandVx = 0, bandVy = 0;
 
-    // Hero leap-into-slingshot arc animation!
-    var leapAnim = { active: false, t: 0, dur: 0.48, sx: SLING_X - 80, sy: GROUND_Y - 26 };
+    // Hero walk-up + leap-into-slingshot choreography!
+    var leapAnim = { active: false, t: 0, dur: 0.92, sx: SLING_X - 114, sy: GROUND_Y - 26, jumped: false };
 
     var mEngine = M.Engine.create({
       gravity: { x: 0, y: 0.58, scale: 0.001 },
@@ -166,9 +173,19 @@
 
     var blocks = [];
     var imps = [];
+    var chests = [];
     var projs = [];
     var bumpers = [];
     var pendulums = [];
+    var lastStepDt = 0.016;
+    var podiumActive = false;
+    var scene3D = null;
+    try {
+      var c3d = document.getElementById('scene-3d');
+      if (c3d && root.Slingshot3D && root.Slingshot3D.create) {
+        scene3D = root.Slingshot3D.create(c3d);
+      }
+    } catch (e) { scene3D = null; }
     var particles = [];
     var debris = [];
     var scorches = [];
@@ -200,6 +217,23 @@
     var levelClearedSent = false;
     var cheerTimer = 0;
     var flagPhase = 0;
+    var comboCount = 0;
+    var comboTimer = 0;
+    var comboBanner = { count: 0, text: '', life: 0, color: '#FFD24C' };
+    var confetti = [];
+    var walkStepAccum = 0;
+
+    // Floating warm golden sky lanterns rising gently in the distant valley!
+    var skyLanterns = [];
+    for (var li = 0; li < 9; li++) {
+      skyLanterns.push({
+        x: 160 + li * 195 + (li % 3) * 40,
+        y: 120 + (li % 4) * 95,
+        vy: 8 + (li % 3) * 4.5,
+        sz: 8 + (li % 3) * 3.5,
+        ph: li * 1.4
+      });
+    }
 
     // Living world ambient actors
     var motes = [];
@@ -244,6 +278,7 @@
     window.addEventListener('resize', resize);
 
     function worldToScreen(wx, wy) {
+      if (scene3D) return scene3D.projectMatterToScreen(wx, wy, 0);
       return {
         x: (wx - camX) * scale,
         y: groundScreenY - (GROUND_Y - wy) * scale
@@ -251,6 +286,17 @@
     }
 
     function screenToWorld(sx, sy) {
+      if (scene3D) {
+        // Exact 2-point affine unproject onto the z = 0 3D play plane!
+        var p0 = scene3D.projectMatterToScreen(250, 660, 0);
+        var p1 = scene3D.projectMatterToScreen(1250, 160, 0);
+        var dx = (p1.x - p0.x) || 1;
+        var dy = (p1.y - p0.y) || -1;
+        return {
+          x: 250 + ((sx - p0.x) / dx) * 1000,
+          y: 660 + ((sy - p0.y) / dy) * -500
+        };
+      }
       return {
         x: sx / scale + camX,
         y: GROUND_Y - (groundScreenY - sy) / scale
@@ -268,7 +314,21 @@
     }
 
     function addPopup(wx, wy, text, color) {
-      popups.push({ x: wx, y: wy, text: text, color: color || '#FFD24C', life: 1.0, sc: 1.35 });
+      // Auto-stagger nearby popups so multi-block chain scores never pile on top of each other!
+      for (var tries = 0; tries < 4; tries++) {
+        var crowded = false;
+        for (var i = 0; i < popups.length; i++) {
+          if (popups[i].life > 0.35 && Math.abs(popups[i].x - wx) < 88 && Math.abs(popups[i].y - wy) < 34) {
+            crowded = true;
+            break;
+          }
+        }
+        if (!crowded) break;
+        wy -= 36;
+        wx += (tries % 2 === 0 ? 28 : -28);
+      }
+      if (popups.length > 9) popups.shift();
+      popups.push({ x: wx, y: wy, text: text, color: color || '#FFD24C', life: 1.0, sc: 1.32 });
     }
 
     function emitParticles(wx, wy, color, count, speed, kind) {
@@ -292,10 +352,11 @@
     function triggerLeapToSling() {
       leapAnim.active = true;
       leapAnim.t = 0;
-      leapAnim.sx = SLING_X - 78;
+      leapAnim.dur = 0.68;
+      leapAnim.sx = SLING_X - 102;
       leapAnim.sy = GROUND_Y - 26;
-      emitParticles(leapAnim.sx, GROUND_Y - 6, '#FFF3D6', 7, 110, 'smoke');
-      if (SlingAudio && SlingAudio.hop) SlingAudio.hop();
+      leapAnim.jumped = false;
+      emitParticles(leapAnim.sx, GROUND_Y - 6, '#FFF3D6', 5, 85, 'smoke');
     }
 
     function wakeAllNearby(wx, wy, radius) {
@@ -344,6 +405,7 @@
       shake = Math.min(28, shake + 22);
       cheerTimer = 1.4;
       spawnExplosionVfx(wx, wy, boostRad * 1.45);
+      if (scene3D) scene3D.spawn3DExplosion(wx, wy, boostRad, 0xff8c42);
       scorches.push({ x: wx, r: boostRad * 0.42, life: 1.0 });
       shockwaves.push({ x: wx, y: wy, r: 16, maxR: boostRad, life: 0.48, color: '#FF8C42' });
       shockwaves.push({ x: wx, y: wy, r: 10, maxR: boostRad * 0.72, life: 0.34, color: '#FFF3B0' });
@@ -384,6 +446,30 @@
           damageImp(m, 105 * falloff);
         }
       });
+
+      chests.forEach(function (ch) {
+        if (ch.opened) return;
+        var d = Math.hypot(ch.body.position.x - wx, ch.body.position.y - wy);
+        if (d < radius) openChest(ch);
+      });
+    }
+
+    function openChest(ch) {
+      if (!ch || ch.opened) return;
+      ch.opened = true;
+      var cx = ch.body.position.x, cy = ch.body.position.y;
+      M.World.remove(world, ch.body);
+      if (SlingAudio && SlingAudio.impPop) SlingAudio.impPop();
+      if (SlingAudio && SlingAudio.cheer) SlingAudio.cheer();
+      if (cb.onScore) cb.onScore(1500);
+      addPopup(cx, cy - 36, 'TREASURE +1500!', '#FFD24C');
+      shake = Math.min(18, shake + 7);
+      cheerTimer = Math.max(cheerTimer, 1.5);
+      if (scene3D) {
+        scene3D.spawn3DCoins(cx, cy, 28);
+        scene3D.spawn3DDebris(cx, cy, 'wood', 6, 0, -6);
+      }
+      emitParticles(cx, cy, '#FFD24C', 28, 360, 'star');
     }
 
     function emitFeathers(wx, wy, color, count) {
@@ -493,6 +579,39 @@
       }
     }
 
+    function registerCombo(wx, wy, isImp) {
+      comboCount++;
+      comboTimer = 1.45;
+      if (comboCount >= 2) {
+        var bonus = comboCount * (isImp ? 250 : 75);
+        if (cb.onScore) cb.onScore(bonus);
+        if (SlingAudio && SlingAudio.combo) SlingAudio.combo(comboCount);
+        var lbl = comboCount >= 6 ? (comboCount + 'x MEGA SMASH!') : (comboCount >= 4 ? (comboCount + 'x SUPER CHAIN!') : (comboCount + 'x COMBO!'));
+        comboBanner = { count: comboCount, text: lbl, life: 1.55, color: comboCount >= 5 ? '#FF5FA2' : (comboCount >= 3 ? '#FFB320' : '#2FC58A') };
+        if (comboCount >= 3) addPopup(wx, wy - 44, '+' + bonus + ' CHAIN!', comboBanner.color);
+      }
+    }
+
+    function spawnConfettiBurst(wx, wy, count) {
+      var cols = ['#FF5FA2', '#4F9DFF', '#FFB320', '#2FC58A', '#9B7BFF', '#FFF3B0'];
+      for (var ci = 0; ci < (count || 28); ci++) {
+        var ang = -Math.PI * 0.85 + Math.random() * Math.PI * 0.7;
+        var sp = 140 + Math.random() * 280;
+        confetti.push({
+          x: wx + (Math.random() - 0.5) * 90,
+          y: wy - 20 - Math.random() * 40,
+          vx: Math.cos(ang) * sp,
+          vy: Math.sin(ang) * sp - 90,
+          rot: Math.random() * 6.28,
+          vrot: (Math.random() - 0.5) * 14,
+          w: 7 + Math.random() * 6,
+          h: 4 + Math.random() * 4,
+          color: cols[ci % cols.length],
+          life: 1.6 + Math.random() * 0.9
+        });
+      }
+    }
+
     function damageBlock(b, dmg) {
       if (b.dead || dmg <= 0) return;
       b.hp -= dmg;
@@ -505,7 +624,9 @@
         var scoreGain = activeGearId() === 'crown' ? Math.round(mc.pts * 1.25) : mc.pts;
         if (cb.onScore) cb.onScore(scoreGain);
         addPopup(bx, by - 16, '+' + scoreGain, '#FFF3B0');
+        registerCombo(bx, by, false);
         spawnBrokenDebris(b);
+        if (scene3D) scene3D.spawn3DDebris(bx, by, b.mat, b.mat === 'glass' ? 10 : 7, b.body.velocity.x, b.body.velocity.y);
         if (b.mat === 'wood' || b.mat === 'stone') hitStopMs = Math.max(hitStopMs, 26);
         var kind = b.mat === 'glass' ? 'shard' : (b.mat === 'stone' || b.mat === 'boulder' ? 'smoke' : 'rect');
         emitParticles(bx, by, mc.splinter, b.mat === 'glass' ? 22 : 14, 310, kind);
@@ -520,21 +641,41 @@
 
     function damageImp(m, dmg) {
       if (m.dead || dmg <= 0) return;
+      // Giant Boss Energy Shield absorbs the first strong hit & shatters in 3D!
+      if (m.shield > 0 && dmg > 10) {
+        m.shield = 0;
+        var sx = m.body.position.x, sy = m.body.position.y;
+        hitStopMs = Math.max(hitStopMs, 48);
+        shake = Math.min(20, shake + 11);
+        if (SlingAudio && SlingAudio.hit) SlingAudio.hit('glass', true);
+        if (cb.onScore) cb.onScore(500);
+        addPopup(sx, sy - m.r - 22, 'SHIELD BROKEN! +500', '#7CE8FF');
+        if (scene3D) scene3D.spawn3DShieldShatter(sx, sy);
+        return;
+      }
       m.hp -= dmg;
       m.hurtTimer = 0.5;
       if (m.hp <= 0) {
         m.dead = true;
         var mx = m.body.position.x, my = m.body.position.y;
         M.World.remove(world, m.body);
+        if (scene3D) {
+          scene3D.spawn3DExplosion(mx, my, m.tier === 'boss' ? 185 : 105, m.tier === 'boss' ? 0xff5fa2 : 0xffd24c);
+          scene3D.spawn3DCoins(mx, my, m.tier === 'boss' ? 30 : 10);
+        }
         SlingAudio.impPop();
-        hitStopMs = Math.max(hitStopMs, 42);
+        if (SlingAudio.cheer) SlingAudio.cheer();
+        hitStopMs = Math.max(hitStopMs, 46);
         shake = Math.min(22, shake + 10);
-        cheerTimer = 1.6;
+        cheerTimer = 2.0;
+        spawnConfettiBurst(SLING_X - 110, GROUND_Y - 50, 22);
+        registerCombo(mx, my, true);
         var remaining = aliveImpsCount();
         if (remaining === 0) {
-          // Dramatic Final-Imp Slow-Motion KO!
-          sloMoTimer = 0.72;
-          camZoomTarget = 1.12;
+          // Dramatic Final-Imp Slow-Motion KO + Victory Confetti Shower!
+          sloMoTimer = 0.85;
+          camZoomTarget = 1.13;
+          spawnConfettiBurst(mx, my - 30, 44);
           addPopup(mx, my - 64, 'FINAL KO!', '#FF5FA2');
         }
         var pts = m.tier === 'boss' ? 2500 : (m.tier === 'helmet' ? 1500 : 1000);
@@ -559,6 +700,10 @@
         if (relSpd < 1.6) return;
 
         var metaA = A.eaaMeta, metaB = B.eaaMeta;
+        var preVels = [
+          { x: A.velocity.x, y: A.velocity.y },
+          { x: B.velocity.x, y: B.velocity.y }
+        ];
         [metaA, metaB].forEach(function (pm, idx) {
           if (!pm || pm.kind !== 'proj' || pm.ref.dead) return;
           var p = pm.ref;
@@ -566,21 +711,33 @@
           // Bouncy Mushroom Trampoline check!
           if (other.eaaMeta && other.eaaMeta.kind === 'bumper') {
             var bmp = other.eaaMeta.ref;
-            bmp.squash = 0.5;
+            bmp.squash = 0.52;
             SlingAudio.boing();
-            M.Body.setVelocity(p.body, { x: Math.max(8, p.body.velocity.x * 1.04), y: -15 });
+            M.Body.setVelocity(p.body, { x: Math.max(10.5, p.body.velocity.x * 1.08), y: -15.5 });
             p.squash = 0.45;
             addPopup(bmp.x, bmp.y - 44, 'BOING!', '#FF85B3');
             emitParticles(bmp.x, bmp.y - 16, '#FFF3D6', 14, 240, 'star');
+            if (scene3D && scene3D.spawn3DDust) scene3D.spawn3DDust(bmp.x, GROUND_Y, 6, 0xffe4f0);
             return;
+          }
+          // Ground bounce dust puff for realistic weighty landings!
+          if (!other.eaaMeta && relSpd > 3.0 && p.body.position.y > GROUND_Y - 52) {
+            if (scene3D && scene3D.spawn3DDust) scene3D.spawn3DDust(p.body.position.x, GROUND_Y, 7, 0xefe3cb);
+            emitParticles(p.body.position.x, GROUND_Y - 4, '#E8DFC5', 6, 120, 'smoke');
           }
           p.hitCount++;
           p.squash = 0.38;
+          if (p.ragdoll && root.SlingAnimator && root.SlingAnimator.kickRagdoll) {
+            root.SlingAnimator.kickRagdoll(p.ragdoll, A.velocity.x - B.velocity.x, A.velocity.y - B.velocity.y, p.body.angularVelocity);
+          }
           // Feather burst poof on projectile impact (iconic Angry Birds feathers!)
           if (p.hitCount <= 2) {
             emitFeathers(p.body.position.x, p.body.position.y, HEROES()[activeHeroIdx].color, 10);
             emitParticles(p.body.position.x, p.body.position.y, HEROES()[activeHeroIdx].aura, 8, 220, 'star');
-            if (p.hitCount === 1 && relSpd > 7) addPopup(p.body.position.x, p.body.position.y - 34, 'BONK!', '#FFFFFF');
+            if (p.hitCount === 1) {
+              if (SlingAudio && SlingAudio.bonk) SlingAudio.bonk(relSpd > 8.5);
+              if (relSpd > 7) addPopup(p.body.position.x, p.body.position.y - 34, 'BONK!', '#FFFFFF');
+            }
           }
           if (p.isEgg) {
             p.dead = true; M.World.remove(world, p.body);
@@ -592,30 +749,42 @@
           if (other.eaaMeta) wakeAllNearby(other.position.x, other.position.y, 220);
         });
 
-        function applyHit(targetMeta, otherBody) {
+        function applyHit(targetMeta, otherBody, otherPreVel) {
           if (!targetMeta || targetMeta.ref.dead) return;
-          var boost = (otherBody.eaaMeta && otherBody.eaaMeta.kind === 'proj') ? (otherBody.eaaMeta.ref.powerBoost || 1) : 1;
+          var isProjHit = !!(otherBody.eaaMeta && otherBody.eaaMeta.kind === 'proj');
+          var boost = isProjHit ? (otherBody.eaaMeta.ref.powerBoost || 1) : 1;
           var massMult = otherBody.isStatic ? 1.0 : Math.min(2.6, Math.max(0.7, otherBody.mass / 4.5));
           if (targetMeta.kind === 'block') {
             var b = targetMeta.ref;
-            if (relSpd < 2.3) return;
-            var dmg = (relSpd - 1.5) * 6.4 * boost * massMult;
-            if (b.mat === 'glass') dmg *= 1.85;
+            if (relSpd < 2.2) return;
+            var dmg = (relSpd - 1.4) * 6.8 * boost * massMult;
+            if (b.mat === 'glass') dmg *= 1.95;
             if ((b.mat === 'stone' || b.mat === 'boulder') && activeGearId() === 'helm') dmg *= 1.35;
-            if (b.mat === 'tnt' && relSpd > 2.6) dmg = 999;
+            if (b.mat === 'tnt' && relSpd > 2.5) dmg = 999;
             if (dmg > 6) {
               if (relSpd > 8) shake = Math.min(16, shake + 4.5);
               damageBlock(b, dmg);
+              // Realistic break-through momentum: if hero shatters wood/glass, plow through instead of weakly bouncing back!
+              if (b.dead && isProjHit && otherPreVel && (b.mat === 'wood' || b.mat === 'glass')) {
+                var pRef = otherBody.eaaMeta.ref;
+                var keep = (pRef.fireTrail || pRef.meteorSlam) ? 0.88 : 0.74;
+                M.Body.setVelocity(otherBody, { x: otherPreVel.x * keep, y: otherPreVel.y * keep });
+              }
             }
+          } else if (targetMeta.kind === 'chest') {
+            if (relSpd > 2.0) openChest(targetMeta.ref);
           } else if (targetMeta.kind === 'imp') {
             var imp = targetMeta.ref;
+            if (imp.ragdoll && root.SlingAnimator && root.SlingAnimator.kickRagdoll) {
+              root.SlingAnimator.kickRagdoll(imp.ragdoll, A.velocity.x - B.velocity.x, A.velocity.y - B.velocity.y, imp.body.angularVelocity);
+            }
             if (relSpd < 1.9) return;
-            var idmg = (relSpd - 1.2) * 7.6 * boost * massMult;
+            var idmg = (relSpd - 1.2) * 7.8 * boost * massMult;
             if (idmg > 5) damageImp(imp, idmg);
           }
         }
-        applyHit(metaA, B);
-        applyHit(metaB, A);
+        applyHit(metaA, B, preVels[1]);
+        applyHit(metaB, A, preVels[0]);
       });
     });
 
@@ -625,7 +794,10 @@
           return { mat: b.mat, x: b.body.position.x, y: b.body.position.y, angle: b.body.angle, w: b.w, h: b.h, r: b.r, hp: b.hp, maxHp: b.maxHp };
         }),
         imps: imps.filter(function (m) { return !m.dead; }).map(function (m) {
-          return { tier: m.tier, x: m.body.position.x, y: m.body.position.y, angle: m.body.angle, r: m.r, hp: m.hp, maxHp: m.maxHp, bobPhase: m.bobPhase };
+          return { tier: m.tier, x: m.body.position.x, y: m.body.position.y, angle: m.body.angle, r: m.r, hp: m.hp, maxHp: m.maxHp, shield: m.shield || 0, bobPhase: m.bobPhase };
+        }),
+        chests: chests.filter(function (ch) { return !ch.opened; }).map(function (ch) {
+          return { x: ch.body.position.x, y: ch.body.position.y, w: ch.w, h: ch.h, angle: ch.body.angle };
         }),
         prevTrail: prevTrail.slice(),
         ammoLeft: ammoLeft,
@@ -647,20 +819,26 @@
       });
     }
 
+    var BIOME_NAMES = ['Sunlit Meadow', 'Crystal Glacier', 'Pirate Cove', 'Ember Volcano', 'Starlight Castle'];
+
     function showRealmBanner(teamIdx) {
       var h = HEROES()[teamIdx % HEROES().length];
-      var rm = TEAM_REALMS[teamIdx % TEAM_REALMS.length];
-      var title = h.name + '’s Fortress · ' + rm.name;
+      var bName = BIOME_NAMES[levelIdx % BIOME_NAMES.length] || 'Sunlit Meadow';
+      var title = h.name + '’s Turn · ' + bName;
       realmBanner = {
         text: title,
         sub: aliveImpsCount() + ' / ' + (teamTotalImps || imps.length) + ' Imps Remaining',
         color: h.color,
         life: 2.1
       };
-      if (cb.onRealmChange) cb.onRealmChange(title);
+      if (cb.onRealmChange) cb.onRealmChange(bName);
     }
 
     function buildWorldFromSnapshot(snap) {
+      if (scene3D) {
+        scene3D.clearWorldMeshes();
+        if (scene3D.setBiome) scene3D.setBiome(levelIdx);
+      }
       M.World.clear(world, false);
       var lv = window.SLING_LEVELS[levelIdx];
       stageWind = lv.wind || 0;
@@ -692,8 +870,18 @@
           density: tier === 'boss' ? 0.003 : 0.0018, friction: 0.7, restitution: 0.25
         });
         M.Body.setAngle(body, m.angle || 0);
-        var obj = { body: body, r: m.r, tier: tier, hp: m.hp, maxHp: m.maxHp, dead: false, bobPhase: m.bobPhase || (i * 1.4), blinkTimer: 1.5 + i * 0.9, hurtTimer: 0, panic: 0 };
+        var obj = { body: body, r: m.r, tier: tier, hp: m.hp, maxHp: m.maxHp, shield: m.shield || 0, dead: false, bobPhase: m.bobPhase || (i * 1.4), blinkTimer: 1.5 + i * 0.9, hurtTimer: 0, panic: 0, duck: 0, ragdoll: root.SlingAnimator ? root.SlingAnimator.createRagdoll() : null };
         body.eaaMeta = { kind: 'imp', ref: obj };
+        M.Sleeping.set(body, true);
+        M.World.add(world, body);
+        return obj;
+      });
+
+      chests = (snap.chests || []).map(function (ch) {
+        var body = M.Bodies.rectangle(ch.x, ch.y, ch.w || 50, ch.h || 42, { density: 0.0022, friction: 0.65, restitution: 0.15 });
+        M.Body.setAngle(body, ch.angle || 0);
+        var obj = { body: body, w: ch.w || 50, h: ch.h || 42, opened: false };
+        body.eaaMeta = { kind: 'chest', ref: obj };
         M.Sleeping.set(body, true);
         M.World.add(world, body);
         return obj;
@@ -710,9 +898,9 @@
 
       pendulums = (lv.pendulums || []).map(function (pd) {
         var ax = pd.ax, ay = GROUND_Y - pd.ay;
-        var bx = ax - 24, by = ay + pd.len;
-        var ball = M.Bodies.circle(bx, by, pd.r || 30, { density: 0.008, restitution: 0.55, frictionAir: 0.004 });
-        var chain = M.Constraint.create({ pointA: { x: ax, y: ay }, bodyB: ball, length: pd.len, stiffness: 0.92 });
+        var bx = ax - pd.len * 0.34, by = ay + pd.len * 0.94;
+        var ball = M.Bodies.circle(bx, by, pd.r || 30, { density: 0.008, restitution: 0.55, frictionAir: 0.0018 });
+        var chain = M.Constraint.create({ pointA: { x: ax, y: ay }, bodyB: ball, length: pd.len, stiffness: 0.94 });
         var obj = { ax: ax, ay: ay, body: ball, r: pd.r || 30, chain: chain };
         ball.eaaMeta = { kind: 'pendulum', ref: obj };
         M.World.add(world, [ball, chain]);
@@ -753,8 +941,12 @@
     }
 
     function loadLevel(idx, heroIdx, keepRaceSnapshots) {
-      M.World.clear(world, false);
       levelIdx = idx % window.SLING_LEVELS.length;
+      if (scene3D) {
+        scene3D.clearWorldMeshes();
+        if (scene3D.setBiome) scene3D.setBiome(levelIdx);
+      }
+      M.World.clear(world, false);
       activeHeroIdx = heroIdx || 0;
       if (!keepRaceSnapshots) teamWorlds = [null, null, null, null];
       var lv = window.SLING_LEVELS[levelIdx];
@@ -787,8 +979,19 @@
         var body = M.Bodies.circle(m.x, GROUND_Y - m.y, r, {
           density: tier === 'boss' ? 0.003 : 0.0018, friction: 0.7, restitution: 0.25
         });
-        var obj = { body: body, r: r, tier: tier, hp: hp, maxHp: hp, dead: false, bobPhase: i * 1.4, blinkTimer: 1.5 + i * 0.9, hurtTimer: 0, panic: 0 };
+        var obj = { body: body, r: r, tier: tier, hp: hp, maxHp: hp, shield: tier === 'boss' ? 1 : 0, dead: false, bobPhase: i * 1.4, blinkTimer: 1.5 + i * 0.9, hurtTimer: 0, panic: 0, duck: 0, ragdoll: root.SlingAnimator ? root.SlingAnimator.createRagdoll() : null };
         body.eaaMeta = { kind: 'imp', ref: obj };
+        M.Sleeping.set(body, true);
+        M.World.add(world, body);
+        return obj;
+      });
+
+      // 3D Golden Pirate Treasure Chests tucked inside the castle!
+      chests = (lv.chests || []).map(function (ch) {
+        var my = GROUND_Y - ch.y;
+        var body = M.Bodies.rectangle(ch.x, my, ch.w || 50, ch.h || 42, { density: 0.0022, friction: 0.65, restitution: 0.15 });
+        var obj = { body: body, w: ch.w || 50, h: ch.h || 42, opened: false };
+        body.eaaMeta = { kind: 'chest', ref: obj };
         M.Sleeping.set(body, true);
         M.World.add(world, body);
         return obj;
@@ -804,16 +1007,16 @@
         return obj;
       });
 
-      // Swinging Chain Wrecking-Ball Pendulums (Real Matter.Constraint!)
+      // Swinging Chain Wrecking-Ball Pendulums (Real Matter.Constraint starting in motion!)
       pendulums = (lv.pendulums || []).map(function (pd) {
         var ax = pd.ax, ay = GROUND_Y - pd.ay;
-        var bx = ax - 24, by = ay + pd.len;
-        var ball = M.Bodies.circle(bx, by, pd.r || 30, { density: 0.008, restitution: 0.55, frictionAir: 0.004 });
+        var bx = ax - pd.len * 0.34, by = ay + pd.len * 0.94;
+        var ball = M.Bodies.circle(bx, by, pd.r || 30, { density: 0.008, restitution: 0.55, frictionAir: 0.0018 });
         var chain = M.Constraint.create({
           pointA: { x: ax, y: ay },
           bodyB: ball,
           length: pd.len,
-          stiffness: 0.92
+          stiffness: 0.94
         });
         var obj = { ax: ax, ay: ay, body: ball, r: pd.r || 30, chain: chain };
         ball.eaaMeta = { kind: 'pendulum', ref: obj };
@@ -826,9 +1029,9 @@
       pullX = SLING_X; pullY = SLING_Y;
       bandX = SLING_X; bandY = SLING_Y; bandVx = 0; bandVy = 0;
       shotInFlight = false; settleTimer = 0; flightTimer = 0; powerUsed = false; shotsFired = 0; levelClearedSent = false;
-      camX = keepRaceSnapshots ? 0 : maxCamX();
-      camTargetX = keepRaceSnapshots ? 0 : maxCamX();
-      previewTimer = keepRaceSnapshots ? 0 : 1.1;
+      camX = (scene3D || keepRaceSnapshots) ? 0 : maxCamX();
+      camTargetX = (scene3D || keepRaceSnapshots) ? 0 : maxCamX();
+      previewTimer = (scene3D || keepRaceSnapshots) ? 0 : 1.1;
       camZoomTarget = 1;
       triggerLeapToSling();
       if (raceMode) showRealmBanner(activeHeroIdx);
@@ -851,6 +1054,7 @@
         M.Body.setVelocity(p.body, { x: vel.x * 1.55, y: Math.min(vel.y * 0.45, 1.5) });
         p.powerBoost = 2.1; p.fireTrail = true; p.squash = 0.45;
         spawnExplosionVfx(pos.x, pos.y, 175);
+        if (scene3D) scene3D.spawn3DExplosion(pos.x, pos.y, 140, 0xff5fa2);
         shockwaves.push({ x: pos.x, y: pos.y, r: 12, maxR: 120, life: 0.35, color: '#FF5FA2' });
         emitParticles(pos.x, pos.y, '#FF8C42', 22, 340, 'star');
         addPopup(pos.x, pos.y - 42, 'FIRE DASH!', '#FF5FA2');
@@ -858,7 +1062,7 @@
         var spd = Math.hypot(vel.x, vel.y), ang = Math.atan2(vel.y, vel.x);
         [-0.22, 0.22].forEach(function (da) {
           var b2 = M.Bodies.circle(pos.x, pos.y, 21, { density: 0.0038, restitution: 0.35, friction: 0.4 });
-          var p2 = { body: b2, r: 21, heroId: p.heroId, studentId: p.studentId, hitCount: 0, dead: false, powerBoost: 1.25, fireTrail: false, meteorSlam: false, isEgg: false, squash: 0.3 };
+          var p2 = { body: b2, r: 21, heroId: p.heroId, studentId: p.studentId, roleKey: role.key, hitCount: 0, dead: false, powerBoost: 1.25, fireTrail: false, meteorSlam: false, isEgg: false, squash: 0.3, ragdoll: root.SlingAnimator ? root.SlingAnimator.createRagdoll() : null };
           b2.eaaMeta = { kind: 'proj', ref: p2 };
           M.Body.setVelocity(b2, { x: Math.cos(ang + da) * spd * 1.04, y: Math.sin(ang + da) * spd * 1.04 });
           M.World.add(world, b2);
@@ -884,6 +1088,7 @@
         M.Body.setVelocity(p.body, { x: vel.x * 0.2, y: 16 });
         p.powerBoost = 2.4; p.meteorSlam = true; p.squash = 0.4;
         spawnExplosionVfx(pos.x, pos.y, 190);
+        if (scene3D) scene3D.spawn3DExplosion(pos.x, pos.y, 160, 0x2fc58a);
         shockwaves.push({ x: pos.x, y: pos.y, r: 14, maxR: 130, life: 0.35, color: '#2FC58A' });
         emitParticles(pos.x, pos.y, '#7CF29C', 22, 330, 'star');
         addPopup(pos.x, pos.y - 48, 'METEOR SLAM!', '#2FC58A');
@@ -900,7 +1105,7 @@
       var curRoleIdx = teamRoleIdx[activeHeroIdx % 4] % 4;
       var curStudent = activeKidForRole(activeHeroIdx, curRoleIdx);
       var b = M.Bodies.circle(pullX, pullY, 26, { density: 0.0068, restitution: 0.34, friction: 0.52, frictionAir: activeGearId() === 'wings' ? 0.0014 : 0.0025 });
-      var p = { body: b, r: 26, heroId: hero.id, studentId: curStudent, hitCount: 0, dead: false, powerBoost: 1.35, fireTrail: false, meteorSlam: false, isEgg: false, squash: 0.38 };
+      var p = { body: b, r: 26, heroId: hero.id, studentId: curStudent, roleKey: activeRoleObj().key, hitCount: 0, dead: false, powerBoost: 1.35, fireTrail: false, meteorSlam: false, isEgg: false, squash: 0.38, ragdoll: root.SlingAnimator ? root.SlingAnimator.createRagdoll() : null };
       b.eaaMeta = { kind: 'proj', ref: p };
       M.Body.setVelocity(b, { x: dx * LAUNCH_VEL * launchBoost, y: dy * LAUNCH_VEL * launchBoost });
       M.World.add(world, b);
@@ -943,19 +1148,29 @@
     }
     canvas.addEventListener('pointerdown', function (e) {
       if (SlingAudio && SlingAudio.unlock) SlingAudio.unlock();
-      if (shotInFlight) { triggerMonsterPower(); return; }
+      if (shotInFlight) {
+        if (!powerUsed && projs.length && !projs[0].dead && projs[0].hitCount === 0) {
+          triggerMonsterPower();
+        } else if (flightTimer > 1.75) {
+          // Fast-settle tap so the class never waits on a slow-rolling block!
+          settleTimer = 0.95;
+        }
+        return;
+      }
       var pt = getPos(e), wp = screenToWorld(pt.x, pt.y);
       pointerWorldX = wp.x; pointerWorldY = wp.y;
-      if (canAim && !leapAnim.active && (Math.hypot(wp.x - SLING_X, wp.y - SLING_Y) < 220 || (camX < 80 && pt.x < W * 0.42))) {
+      if (canAim && (!leapAnim.active || leapAnim.t > 0.22) && (Math.hypot(wp.x - SLING_X, wp.y - SLING_Y) < 250 || (camX < 80 && pt.x < W * 0.36))) {
+        leapAnim.active = false;
+        realmBanner.life = 0;
         dragging = true; previewTimer = 0; camTargetX = 0; camZoomTarget = 1.06;
         updatePull(wp.x, wp.y);
-        canvas.setPointerCapture(e.pointerId);
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
       } else {
         panning = true;
         previewTimer = 0;
         panStartX = pt.x;
         panStartCam = camX;
-        canvas.setPointerCapture(e.pointerId);
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
       }
     });
     canvas.addEventListener('pointermove', function (e) {
@@ -983,10 +1198,13 @@
       pullX = SLING_X + dx;
       pullY = Math.min(GROUND_Y - 24, SLING_Y + dy);
       bandX = pullX; bandY = pullY;
+      var pullRatioNow = d / MAX_PULL;
+      camZoomTarget = 1.04 - pullRatioNow * 0.11;
+      camTargetX = pullRatioNow > 0.35 ? Math.min(maxCamX() * 0.25, (pullRatioNow - 0.35) * 180) : 0;
       if (d > 85 && Math.random() < 0.35) {
         emitParticles(pullX, pullY, HEROES()[activeHeroIdx].aura, 1, 80, 'star');
       }
-      SlingAudio.stretch(d / MAX_PULL);
+      SlingAudio.stretch(pullRatioNow);
     }
 
     function step(rawDt) {
@@ -995,6 +1213,7 @@
         sloMoTimer = Math.max(0, sloMoTimer - rawDt);
         dt = rawDt * 0.34;
       }
+      lastStepDt = dt;
       timeSec += dt;
       if (hitStopMs > 0) { hitStopMs = Math.max(0, hitStopMs - rawDt * 1000); return; }
       bumpers.forEach(function (bm) { if (bm.squash > 0) bm.squash = Math.max(0, bm.squash - rawDt * 2.5); });
@@ -1014,13 +1233,51 @@
         bandY += bandVy * dt;
       }
 
-      // Leap-into-slingshot arc!
+      // Walk-up + Leap-into-slingshot choreography with synced grass footsteps!
       if (leapAnim.active) {
         leapAnim.t += dt;
+        var lu = Math.min(1, leapAnim.t / leapAnim.dur);
+        if (lu < 0.42) {
+          walkStepAccum += dt;
+          if (walkStepAccum >= 0.16) {
+            walkStepAccum = 0;
+            var wxDust = leapAnim.sx + ((SLING_X - 36) - leapAnim.sx) * (lu / 0.42);
+            emitParticles(wxDust, GROUND_Y - 4, '#E8DFC5', 2, 60, 'smoke');
+            if (SlingAudio && SlingAudio.step) SlingAudio.step();
+          }
+        }
+        if (lu >= 0.42 && !leapAnim.jumped) {
+          leapAnim.jumped = true;
+          emitParticles(SLING_X - 36, GROUND_Y - 6, '#FFF3D6', 7, 110, 'smoke');
+          if (SlingAudio && SlingAudio.hop) SlingAudio.hop();
+        }
         if (leapAnim.t >= leapAnim.dur) {
           leapAnim.active = false;
-          emitParticles(SLING_X, SLING_Y, '#FFF3D6', 6, 95, 'star');
+          emitParticles(SLING_X, SLING_Y, '#FFF3D6', 7, 95, 'star');
         }
+      }
+
+      // Combo decay & valley sky lanterns & celebration confetti
+      if (comboTimer > 0) {
+        comboTimer = Math.max(0, comboTimer - dt);
+        if (comboTimer <= 0) comboCount = 0;
+      }
+      if (comboBanner.life > 0) comboBanner.life = Math.max(0, comboBanner.life - rawDt);
+      skyLanterns.forEach(function (lt) {
+        lt.ph += dt * 1.4;
+        lt.y -= lt.vy * dt;
+        lt.x += (stageWind * 6 + Math.sin(lt.ph) * 8) * dt;
+        if (lt.y < -30) { lt.y = GROUND_Y - 90; lt.x = 120 + Math.random() * (WORLD_W - 240); }
+      });
+      for (var cfIdx = confetti.length - 1; cfIdx >= 0; cfIdx--) {
+        var cf = confetti[cfIdx];
+        cf.vy += 260 * dt;
+        cf.vx *= Math.pow(0.45, dt);
+        cf.x += (cf.vx + Math.sin(timeSec * 8 + cfIdx) * 32) * dt;
+        cf.y += cf.vy * dt;
+        cf.rot += cf.vrot * dt;
+        cf.life -= rawDt;
+        if (cf.life <= 0 || cf.y > GROUND_Y + 30) confetti.splice(cfIdx, 1);
       }
 
       // Ambient birds, motes, wind leaves & TNT fuse sparks!
@@ -1050,14 +1307,14 @@
         }
       });
 
-      // Flying projectiles: wind, ribbon wake, squash recovery
+      // Flying projectiles: ribbon wake, squash recovery
       var leadProjPos = null;
       projs.forEach(function (p, idx) {
         if (p.dead) return;
         if (idx === 0) leadProjPos = p.body.position;
         if (p.squash > 0) p.squash = Math.max(0, p.squash - dt * 2.4);
-        if (p.hitCount === 0 && Math.abs(stageWind) > 0.1) {
-          M.Body.applyForce(p.body, p.body.position, { x: stageWind * 0.00052, y: 0 });
+        if (p.ragdoll && root.SlingAnimator && root.SlingAnimator.stepRagdoll) {
+          root.SlingAnimator.stepRagdoll(p.ragdoll, dt, p.body.angularVelocity);
         }
         if (idx === 0 && flightTimer < 3.4) {
           ribbon.push({ x: p.body.position.x, y: p.body.position.y, life: 0.45 });
@@ -1070,7 +1327,19 @@
         }
       });
 
-      M.Engine.update(mEngine, Math.min(dt * 1000, 16.67));
+      // Fixed 60 Hz Physics Accumulator — identical real-world arc, gravity & impact on 30Hz, 60Hz, 120Hz & 144Hz screens!
+      physAccum = Math.min(FIXED_DT * 3, physAccum + dt);
+      var substeps = 0;
+      while (physAccum >= FIXED_DT && substeps < 3) {
+        projs.forEach(function (p) {
+          if (!p.dead && p.hitCount === 0 && Math.abs(stageWind) > 0.1) {
+            M.Body.applyForce(p.body, p.body.position, { x: stageWind * 0.00052, y: 0 });
+          }
+        });
+        M.Engine.update(mEngine, 16.6667);
+        physAccum -= FIXED_DT;
+        substeps++;
+      }
 
       var anyMoving = false;
       projs.forEach(function (p) {
@@ -1090,11 +1359,17 @@
         m.blinkTimer -= dt;
         if (m.blinkTimer < -0.14) m.blinkTimer = 1.8 + Math.random() * 2.2;
         if (m.hurtTimer > 0) m.hurtTimer = Math.max(0, m.hurtTimer - dt);
-        // Live panic when aiming at max pull, projectile approaching, or tower waking!
-        var danger = !m.body.isSleeping || (dragging && Math.hypot(SLING_X - pullX, SLING_Y - pullY) > 75);
-        if (leadProjPos && Math.hypot(leadProjPos.x - m.body.position.x, leadProjPos.y - m.body.position.y) < 420) danger = true;
+        if (m.ragdoll && root.SlingAnimator && root.SlingAnimator.stepRagdoll) {
+          root.SlingAnimator.stepRagdoll(m.ragdoll, dt, m.body.angularVelocity);
+        }
+        // Live panic & ducking when player aims slingshot, projectile approaches, or tower wakes!
+        var pullNow = dragging ? Math.hypot(SLING_X - pullX, SLING_Y - pullY) : 0;
+        var distToProj = leadProjPos ? Math.hypot(leadProjPos.x - m.body.position.x, leadProjPos.y - m.body.position.y) : 9999;
+        var danger = !m.body.isSleeping || pullNow > 36 || distToProj < 460;
+        var shouldDuck = (pullNow > 78) || (distToProj < 320);
         var prevPanic = m.panic;
-        m.panic += ((danger ? 1 : 0) - m.panic) * Math.min(1, dt * 10);
+        m.panic += ((danger ? 1 : 0) - m.panic) * Math.min(1, dt * 11);
+        m.duck = (m.duck || 0) + ((shouldDuck ? 1 : 0) - (m.duck || 0)) * Math.min(1, dt * 9);
         // Spontaneous comic chatter so the castle feels ALIVE!
         if (prevPanic < 0.4 && m.panic >= 0.4 && Math.random() < 0.45) {
           addPopup(m.body.position.x, m.body.position.y - m.r - 16, Math.random() < 0.5 ? 'EEK!' : 'NOOO!', '#7CE8FF');
@@ -1252,6 +1527,26 @@
       });
       ctx.restore();
 
+      // Warm glowing valley sky lanterns drifting gently upward!
+      skyLanterns.forEach(function (lt) {
+        var sp = worldToScreen(lt.x, lt.y);
+        var lsz = lt.sz * scale;
+        var pulse = 0.72 + Math.sin(lt.ph * 2.2) * 0.22;
+        ctx.save();
+        var gl = ctx.createRadialGradient(sp.x, sp.y, lsz * 0.1, sp.x, sp.y, lsz * 2.4);
+        gl.addColorStop(0, 'rgba(255, 224, 128, ' + (0.45 * pulse) + ')');
+        gl.addColorStop(1, 'rgba(255, 190, 80, 0)');
+        ctx.fillStyle = gl;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, lsz * 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 214, 108, 0.85)';
+        ctx.strokeStyle = 'rgba(180, 104, 28, 0.55)';
+        ctx.lineWidth = 1.2 * scale;
+        ctx.beginPath();
+        ctx.roundRect(sp.x - lsz * 0.48, sp.y - lsz * 0.65, lsz * 0.96, lsz * 1.2, 3 * scale);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      });
+
       // Golden floating lantern motes
       motes.forEach(function (m) {
         var sp = worldToScreen(m.x + Math.sin(m.ph) * 18, m.y);
@@ -1392,11 +1687,11 @@
       var pouch = worldToScreen(dragging ? pullX : bandX, dragging ? pullY : bandY);
       ctx.save();
 
-      // High-Res 3D Pixar Carved Oak Slingshot on Mossy Stone Base (ZERO drawn wooden sticks!)
-      var slingImg = root.SlingAnimator && root.SlingAnimator.props && root.SlingAnimator.props.slingshot;
+      // High-Res 3D Pixar Carved Oak Slingshot on Mossy Stone Base (cleaned of static side pouch!)
+      var slingImg = (root.SlingAnimator && root.SlingAnimator.getCleanSlingshot) ? root.SlingAnimator.getCleanSlingshot() : (root.SlingAnimator && root.SlingAnimator.props && root.SlingAnimator.props.slingshot);
       if (slingImg && root.SlingAnimator.ready(slingImg)) {
         var sh = 188 * scale;
-        var sw = sh * (slingImg.naturalWidth / slingImg.naturalHeight);
+        var sw = sh * ((slingImg.naturalWidth || slingImg.width) / (slingImg.naturalHeight || slingImg.height));
         ctx.shadowColor = 'rgba(0,0,0,0.30)';
         ctx.shadowBlur = 12;
         ctx.shadowOffsetY = 5;
@@ -1404,14 +1699,16 @@
         ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
       }
 
-      // Dynamic elastic back leather strap stretching from right carved wooden horn to pouch
-      ctx.strokeStyle = '#3B1E0B'; ctx.lineWidth = 8.5 * scale; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(fork.x + 28 * scale, fork.y - 6 * scale); ctx.lineTo(pouch.x, pouch.y); ctx.stroke();
+      // Dynamic elastic back leather strap (thins & warms slightly under high pull tension!)
+      var pullT = dragging ? Math.min(1, Math.hypot(SLING_X - pullX, SLING_Y - pullY) / MAX_PULL) : 0;
+      ctx.strokeStyle = pullT > 0.78 ? '#5E240E' : '#3B1E0B';
+      ctx.lineWidth = (8.8 - pullT * 3.0) * scale; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(fork.x + 28 * scale, fork.y - 6 * scale); ctx.lineTo(pouch.x - 4 * scale, pouch.y + 8 * scale); ctx.stroke();
 
-      // Leather pouch cradled behind hero
+      // Leather pouch cradled behind hero's back/waist
       if (canAim || dragging) {
         ctx.fillStyle = '#5B2D14'; ctx.strokeStyle = '#2F1507'; ctx.lineWidth = 2.5 * scale;
-        ctx.beginPath(); ctx.arc(pouch.x - 10 * scale, pouch.y + 2 * scale, 16 * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(pouch.x - 10 * scale, pouch.y + 8 * scale, 16 * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
       ctx.restore();
     }
@@ -1419,31 +1716,76 @@
     function drawSlingshotFront() {
       var fork = worldToScreen(SLING_X, SLING_Y);
       var pouch = worldToScreen(dragging ? pullX : bandX, dragging ? pullY : bandY);
+      var pullT = dragging ? Math.min(1, Math.hypot(SLING_X - pullX, SLING_Y - pullY) / MAX_PULL) : 0;
       ctx.save();
-      // Dynamic elastic front leather strap stretching from left carved wooden horn to pouch
-      ctx.strokeStyle = '#6A3818'; ctx.lineWidth = 8.5 * scale; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(fork.x - 28 * scale, fork.y - 6 * scale); ctx.lineTo(pouch.x - 10 * scale, pouch.y + 2 * scale); ctx.stroke();
+      // Dynamic elastic front leather strap stretching cleanly from left wooden horn to pouch waist (never across face!)
+      ctx.strokeStyle = pullT > 0.78 ? '#8C3B14' : '#6A3818';
+      ctx.lineWidth = (8.8 - pullT * 3.0) * scale; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(fork.x - 28 * scale, fork.y - 6 * scale); ctx.lineTo(pouch.x - 10 * scale, pouch.y + 12 * scale); ctx.stroke();
       ctx.restore();
     }
 
     function drawAimDots() {
       if (!dragging) return;
       var dx = SLING_X - pullX, dy = SLING_Y - pullY;
-      if (Math.hypot(dx, dy) < 18) return;
-      var vx = dx * LAUNCH_VEL, vy = dy * LAUNCH_VEL;
-      var x = pullX, y = pullY;
+      var dist = Math.hypot(dx, dy);
+      if (dist < 18) return;
+      var pct = Math.min(1, dist / MAX_PULL);
+      var forkSp = worldToScreen(SLING_X, SLING_Y);
+      var pouchSp = worldToScreen(pullX, pullY);
+      var powerCol = pct > 0.82 ? '#FF5FA2' : (pct > 0.48 ? '#FFB320' : '#2FC58A');
+
       ctx.save();
-      // Skill-based short aiming arc (only first 7 fading dots out of slingshot — never spoils exact castle impact!)
-      for (var stepI = 1; stepI <= 21; stepI++) {
-        vx += stageWind * 0.008; vy += 0.161; x += vx; y += vy;
+      // Sleek curved Pull-Power Tension Gauge Ring around the slingshot fork!
+      var ringR = 66 * scale;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+      ctx.lineWidth = 7 * scale;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(forkSp.x, forkSp.y, ringR, Math.PI * 0.65, Math.PI * 1.45);
+      ctx.stroke();
+
+      ctx.strokeStyle = powerCol;
+      ctx.lineWidth = 7 * scale;
+      ctx.beginPath();
+      ctx.arc(forkSp.x, forkSp.y, ringR, Math.PI * 0.65, Math.PI * 0.65 + (Math.PI * 0.80) * pct);
+      ctx.stroke();
+
+      // Crisp pull-strength pill cleanly ABOVE the slingshot fork (never touches hero shoes or queue!)
+      var pText = pct >= 0.94 ? 'MAX!' : (Math.round(pct * 100) + '%');
+      ctx.font = '900 ' + Math.round(14 * scale) + 'px Nunito, sans-serif';
+      var pw = Math.max(54 * scale, ctx.measureText(pText).width + 20 * scale);
+      var ph = 24 * scale;
+      var pillX = forkSp.x - 16 * scale;
+      var pillY = forkSp.y - 96 * scale;
+      ctx.fillStyle = 'rgba(255, 252, 245, 0.96)';
+      ctx.strokeStyle = powerCol;
+      ctx.lineWidth = 2.6 * scale;
+      ctx.beginPath();
+      ctx.roundRect(pillX - pw / 2, pillY, pw, ph, 12 * scale);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2D2014';
+      ctx.textAlign = 'center';
+      ctx.fillText(pText, pillX, pillY + 16.5 * scale);
+
+      // Exact-Match Ballistic Preview (matches Matter.js launchBoost, air drag, gravity 0.1611 & exact wind accel!)
+      var launchBoost = activeGearId() === 'wings' ? 1.10 : 1.0;
+      var airDrag = 1 - (activeGearId() === 'wings' ? 0.0014 : 0.0025);
+      var windStep = Math.abs(stageWind) > 0.1 ? (stageWind * 0.0100) : 0;
+      var vx = dx * LAUNCH_VEL * launchBoost, vy = dy * LAUNCH_VEL * launchBoost;
+      var x = pullX, y = pullY;
+      for (var stepI = 1; stepI <= 42; stepI++) {
+        vx = (vx + windStep) * airDrag;
+        vy = (vy + 0.1611) * airDrag;
+        x += vx; y += vy;
         if (y > GROUND_Y - 8) break;
         if (stepI % 3 === 0) {
           var sp = worldToScreen(x, y);
-          var alpha = Math.max(0.08, (1 - stepI / 23) * 0.88);
-          ctx.fillStyle = stepI % 6 === 0 ? 'rgba(255,215,90,' + alpha + ')' : 'rgba(255,255,255,' + alpha + ')';
-          ctx.strokeStyle = 'rgba(43, 29, 64, ' + (alpha * 0.45) + ')';
+          var alpha = Math.max(0.10, (1 - stepI / 45) * 0.94);
+          ctx.fillStyle = stepI % 6 === 0 ? powerCol : 'rgba(255,255,255,' + alpha + ')';
+          ctx.strokeStyle = 'rgba(43, 29, 64, ' + (alpha * 0.55) + ')';
           ctx.lineWidth = 1.6 * scale;
-          ctx.beginPath(); ctx.arc(sp.x, sp.y, (6.2 - stepI * 0.18) * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, (6.2 - stepI * 0.08) * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
       }
       ctx.restore();
@@ -1463,9 +1805,14 @@
           x: sp.x, y: sp.y, r: rad * 1.08, heroId: heroId,
           studentId: ex.studentId || heroObj.studentId, color: heroObj.color, aura: heroObj.aura,
           shopGear: ex.shopGear != null ? ex.shopGear : activeGearId(),
+          roleKey: ex.roleKey || activeRoleObj().key,
+          powerUsed: !!ex.powerUsed,
+          leapProgress: ex.leapProgress || 0,
+          ragdoll: ex.ragdoll || null,
           angle: angle || 0, time: timeSec, wind: stageWind,
           state: ex.state || (isFlying ? 'fly' : 'idle'),
           pullRatio: ex.pullRatio || 0,
+          lookX: ex.lookX || 0, lookY: ex.lookY || 0,
           velX: ex.velX || 0, velY: ex.velY || 0,
           squash: ex.squash || 0,
           blink: !!ex.blink,
@@ -1476,10 +1823,12 @@
       }
       if (root.SlingAnimator && root.SlingAnimator.drawSpriteHeroRig) {
         root.SlingAnimator.drawSpriteHeroRig(ctx, {
-          x: sp.x, y: sp.y, r: rad, heroId: heroId,
+          x: sp.x, y: sp.y, r: rad, heroId: heroId, squadKey: squadKey,
           img: spriteCache[squadKey + '_' + heroId],
           flyImg: spriteCache[squadKey + '_' + heroId + '_fly'],
           color: heroObj.color, aura: heroObj.aura,
+          leapProgress: ex.leapProgress || 0,
+          ragdoll: ex.ragdoll || null,
           angle: angle || 0, time: timeSec,
           state: ex.state || (isFlying ? 'fly' : 'idle'),
           pullRatio: ex.pullRatio || 0,
@@ -1658,9 +2007,12 @@
       var lx = (tx - pos.x) / 360, ly = (ty - pos.y) / 360;
 
       if (root.SlingAnimator) {
+        var impSpd = Math.hypot(m.body.velocity.x, m.body.velocity.y);
         root.SlingAnimator.drawImpRig(ctx, {
           x: sp.x, y: sp.y, r: rad, angle: m.body.angle, time: timeSec,
-          tier: m.tier, hpRatio: m.hp / m.maxHp, panic: m.panic,
+          tier: m.tier, hpRatio: m.hp / m.maxHp, panic: m.panic, duck: m.duck || 0,
+          airborne: !m.body.isSleeping && impSpd > 2.2,
+          ragdoll: m.ragdoll || null,
           lookX: lx, lookY: ly, blink: m.blinkTimer < 0, phase: m.bobPhase
         });
       }
@@ -1684,6 +2036,206 @@
     }
 
     function draw() {
+      // ---- TRUE 2.5D THREE.JS 3D RENDER PATH + CRISP TRANSPARENT 2D OVERLAY ----
+      if (scene3D) {
+        var heroState = null;
+        var extraProjs = [];
+        var pouchFeetOff = squadKey === 'kids' ? 1.45 : (squadKey === 'monsters' ? 0.92 : 0.85);
+        var centerHalfH  = squadKey === 'kids' ? 1.38 : (squadKey === 'monsters' ? 1.18 : 0.98);
+        var heroAuraHex  = HEROES()[activeHeroIdx].color;
+
+        if (leapAnim.active) {
+          var u3 = Math.min(1, leapAnim.t / leapAnim.dur);
+          var walkEnd3 = SLING_X - 36;
+          if (u3 < 0.42) {
+            heroState = { mode: 'walk', x: leapAnim.sx + (walkEnd3 - leapAnim.sx) * (u3 / 0.42), y: GROUND_Y, feetOffset: 0, leapU: u3 };
+          } else {
+            var ju3 = (u3 - 0.42) / 0.58;
+            heroState = {
+              mode: 'leap',
+              x: walkEnd3 + (SLING_X - walkEnd3) * ju3,
+              y: leapAnim.sy + (SLING_Y - leapAnim.sy) * ju3 - Math.sin(ju3 * Math.PI) * 112,
+              feetOffset: pouchFeetOff * ju3,
+              leapU: u3
+            };
+          }
+        } else if (shotInFlight && projs.length) {
+          var p0 = projs[0];
+          if (p0 && !p0.dead) {
+            var pSpd = Math.hypot(p0.body.velocity.x, p0.body.velocity.y);
+            heroState = {
+              mode: p0.hitCount === 0 ? 'fly' : 'tumble',
+              x: p0.body.position.x, y: p0.body.position.y,
+              velX: p0.body.velocity.x, velY: p0.body.velocity.y,
+              speed: pSpd,
+              angle: p0.body.angle,
+              centerHalfH: centerHalfH,
+              heroScale: p0.meteorSlam ? 1.52 : 1.0,
+              squash: p0.squash || 0,
+              onGround: p0.body.position.y > GROUND_Y - p0.r - 12,
+              fireTrail: !!p0.fireTrail, auraColor: heroAuraHex
+            };
+          }
+          for (var ei = 1; ei < projs.length; ei++) {
+            if (!projs[ei].dead) {
+              extraProjs.push({ x: projs[ei].body.position.x, y: projs[ei].body.position.y, isEgg: projs[ei].isEgg, angle: projs[ei].body.angle });
+            }
+          }
+        } else if (canAim || dragging) {
+          var pd3 = Math.hypot(SLING_X - pullX, SLING_Y - pullY);
+          heroState = {
+            mode: dragging ? 'aim' : 'idle',
+            x: dragging ? pullX : SLING_X,
+            y: dragging ? pullY : SLING_Y,
+            aimAngle: dragging && pd3 > 10 ? Math.atan2(SLING_Y - pullY, SLING_X - pullX) : 0,
+            pullRatio: Math.min(1, pd3 / MAX_PULL),
+            feetOffset: pouchFeetOff
+          };
+        }
+
+        // Compute smooth 3D camera center & zoom (wide 2.5D framing + dynamic flight lead & KO zoom!)
+        var camCenterX = 742;
+        var camZoom3D = 43.0;
+        if (shotInFlight && projs.length && !projs[0].dead) {
+          var pLead = projs[0].body.position.x + Math.max(0, projs[0].body.velocity.x) * 8;
+          camCenterX = Math.max(660, Math.min(1140, pLead + 60));
+          camZoom3D = sloMoTimer > 0 ? 27.5 : 35.0;
+        } else if (dragging) {
+          var prNow = Math.min(1, Math.hypot(SLING_X - pullX, SLING_Y - pullY) / MAX_PULL);
+          camCenterX = 730 + prNow * 78;
+          camZoom3D = 41.8 + prNow * 2.2;
+        } else if (panning) {
+          camCenterX = Math.max(520, Math.min(1180, camX + 660));
+          camZoom3D = 38.0;
+        } else {
+          camCenterX = 742;
+          camZoom3D = 43.0;
+        }
+
+        scene3D.syncAndRender({
+          dt: lastStepDt, timeSec: timeSec,
+          squadKey: squadKey, activeHeroIdx: activeHeroIdx,
+          stageWind: stageWind,
+          flagColor: raceMode ? TEAM_REALMS[activeHeroIdx % TEAM_REALMS.length].flag : '#F4B860',
+          blocks: blocks, imps: imps, chests: chests, bumpers: bumpers, pendulums: pendulums,
+          pouchX: dragging ? pullX : bandX, pouchY: dragging ? pullY : bandY,
+          pullRatio: dragging ? Math.min(1, Math.hypot(SLING_X - pullX, SLING_Y - pullY) / MAX_PULL) : 0,
+          heroState: heroState, extraProjs: extraProjs,
+          ammoLeft: ammoLeft, cheerTimer: cheerTimer, shotInFlight: shotInFlight,
+          dragging: dragging, shake: shake,
+          camCenterMatterX: camCenterX, camZoom3D: camZoom3D
+        });
+
+        // Clear transparent 2D HUD overlay and draw ONLY razor-sharp aim arc, ghost trail, Boss HP & comic callouts!
+        ctx.clearRect(0, 0, W, H);
+        if (podiumActive) return;
+        ctx.save();
+
+        if (prevTrail.length) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.36)';
+          prevTrail.forEach(function (pt) {
+            var sp = worldToScreen(pt.x, pt.y);
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, 3.0 * scale, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+        trail.forEach(function (tPt) {
+          var sp = worldToScreen(tPt.x, tPt.y);
+          ctx.fillStyle = tPt.color;
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, tPt.r * scale, 0, Math.PI * 2); ctx.fill();
+        });
+
+        drawAimDots();
+
+        // Boss HP + Shield HUD bar projected cleanly above Giant 3D King Imp!
+        imps.forEach(function (m) {
+          if (m.dead || m.tier !== 'boss') return;
+          var sp = worldToScreen(m.body.position.x, m.body.position.y - m.r * 1.9);
+          var bw = 96 * scale, bh = 12 * scale;
+          ctx.save();
+          ctx.fillStyle = 'rgba(20, 14, 34, 0.72)';
+          ctx.beginPath(); ctx.roundRect(sp.x - bw / 2, sp.y, bw, bh, 6 * scale); ctx.fill();
+          ctx.fillStyle = m.shield > 0 ? '#55E6FF' : '#FF5FA2';
+          ctx.beginPath(); ctx.roundRect(sp.x - bw / 2 + 2, sp.y + 2, Math.max(0, (bw - 4) * (m.hp / m.maxHp)), bh - 4, 4 * scale); ctx.fill();
+          ctx.font = '900 ' + Math.round(12 * scale) + 'px Nunito, sans-serif';
+          ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#2D2014';
+          var bLbl = m.shield > 0 ? 'KING IMP · SHIELD' : 'KING IMP BOSS';
+          ctx.strokeText(bLbl, sp.x, sp.y - 5 * scale);
+          ctx.fillStyle = m.shield > 0 ? '#9BF4FF' : '#FFD24C';
+          ctx.fillText(bLbl, sp.x, sp.y - 5 * scale);
+          ctx.restore();
+        });
+
+        popups.forEach(function (pp) {
+          var sp = worldToScreen(pp.x, pp.y);
+          ctx.save();
+          ctx.translate(sp.x, sp.y); ctx.scale(pp.sc, pp.sc);
+          ctx.globalAlpha = Math.max(0, pp.life);
+          ctx.font = '900 ' + Math.round(23 * scale) + 'px Nunito, sans-serif';
+          ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = '#2D2014';
+          ctx.strokeText(pp.text, 0, 0); ctx.fillStyle = pp.color; ctx.fillText(pp.text, 0, 0);
+          ctx.restore();
+        });
+
+        // Pulsing Mid-Air Power Callout Pill
+        if (shotInFlight && !powerUsed && projs.length && !projs[0].dead && projs[0].hitCount === 0) {
+          var role3 = activeRoleObj();
+          var ps3 = 1 + Math.sin(timeSec * 12) * 0.045;
+          var ct3 = 'TAP ANYWHERE  →  ' + role3.powerName + '!';
+          ctx.save();
+          ctx.translate(W / 2, Math.max(92, H * 0.145));
+          ctx.scale(ps3, ps3);
+          ctx.font = '900 18px Nunito, sans-serif';
+          var cw3 = Math.max(250, ctx.measureText(ct3).width + 44);
+          ctx.fillStyle = 'rgba(255, 250, 236, 0.96)';
+          ctx.strokeStyle = HEROES()[activeHeroIdx].color;
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.roundRect(-cw3 / 2, -22, cw3, 44, 22); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#2D2014'; ctx.textAlign = 'center';
+          ctx.fillText(ct3, 0, 6);
+          ctx.restore();
+        }
+
+        // Escalating Destruction Combo Chain Badge
+        if (comboBanner.life > 0) {
+          var ca3 = Math.min(1, comboBanner.life * 2.2);
+          var cs3 = 1 + Math.sin(Math.min(1, (1.55 - comboBanner.life) * 6) * Math.PI) * 0.18;
+          ctx.save();
+          ctx.globalAlpha = ca3;
+          ctx.translate(W - 140, Math.max(106, H * 0.17));
+          ctx.scale(cs3, cs3);
+          ctx.font = '900 22px Nunito, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 6; ctx.strokeStyle = '#2D2014';
+          ctx.strokeText(comboBanner.text, 0, 0);
+          ctx.fillStyle = comboBanner.color;
+          ctx.fillText(comboBanner.text, 0, 0);
+          ctx.restore();
+        }
+
+        // Floating Team Fortress Banner (auto-hidden during aiming or flight so it never blocks power callouts!)
+        if (realmBanner.life > 0 && !dragging && !shotInFlight) {
+          var ba3 = Math.min(1, realmBanner.life * 2.2);
+          var by3 = Math.max(96, H * 0.16) - (1 - ba3) * 14;
+          ctx.save();
+          ctx.globalAlpha = ba3;
+          ctx.font = '900 22px Nunito, sans-serif';
+          var tw3 = Math.max(240, ctx.measureText(realmBanner.text).width + 54);
+          ctx.fillStyle = 'rgba(250, 246, 238, 0.96)';
+          ctx.strokeStyle = realmBanner.color;
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.roundRect(W / 2 - tw3 / 2, by3 - 26, tw3, 60, 22); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#2D2014'; ctx.textAlign = 'center';
+          ctx.fillText(realmBanner.text, W / 2, by3 + 2);
+          ctx.font = '800 13px Nunito, sans-serif'; ctx.fillStyle = realmBanner.color;
+          ctx.fillText(realmBanner.sub, W / 2, by3 + 22);
+          ctx.restore();
+        }
+
+        ctx.restore();
+        return;
+      }
+
+      // ---- 2D FALLBACK PATH (if WebGL is unavailable on an ultra-old phone) ----
       ctx.save();
       if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
       drawBg();
@@ -1726,12 +2278,26 @@
 
       if (leapAnim.active) {
         var u = Math.min(1, leapAnim.t / leapAnim.dur);
-        var lx = leapAnim.sx + (SLING_X - leapAnim.sx) * u;
-        var ly = leapAnim.sy + (SLING_Y - leapAnim.sy) * u - Math.sin(u * Math.PI) * 115;
-        drawHeroSprite(lx, ly, 26, HEROES()[activeHeroIdx].id, u * Math.PI * 2, HEROES()[activeHeroIdx].aura, 0.92, 1.08, false, {
-          state: 'cheer',
-          studentId: activeKidForRole(activeHeroIdx, teamRoleIdx[activeHeroIdx % 4] % 4)
-        });
+        var walkEndX = SLING_X - 36;
+        if (u < 0.42) {
+          // Phase 1: Real walking/running stride up to the slingshot base!
+          var wu = u / 0.42;
+          var wx = leapAnim.sx + (walkEndX - leapAnim.sx) * wu;
+          drawHeroSprite(wx, leapAnim.sy, 26, HEROES()[activeHeroIdx].id, 0, null, 1, 1, false, {
+            state: 'walk',
+            studentId: activeKidForRole(activeHeroIdx, teamRoleIdx[activeHeroIdx % 4] % 4)
+          });
+        } else {
+          // Phase 2: Athletic tucked-knee leap into the slingshot leather pouch!
+          var ju = (u - 0.42) / 0.58;
+          var lx = walkEndX + (SLING_X - walkEndX) * ju;
+          var ly = leapAnim.sy + (SLING_Y - leapAnim.sy) * ju - Math.sin(ju * Math.PI) * 118;
+          drawHeroSprite(lx, ly, 26, HEROES()[activeHeroIdx].id, 0, HEROES()[activeHeroIdx].aura, 1, 1, false, {
+            state: 'leap',
+            leapProgress: ju,
+            studentId: activeKidForRole(activeHeroIdx, teamRoleIdx[activeHeroIdx % 4] % 4)
+          });
+        }
       } else if (canAim || dragging) {
         var pullDist = Math.hypot(SLING_X - pullX, SLING_Y - pullY);
         var pullRatio = pullDist / MAX_PULL;
@@ -1852,8 +2418,11 @@
           ctx.fill(); ctx.stroke(); ctx.restore();
         } else {
           drawHeroSprite(pos.x, pos.y, p.r, p.heroId, p.body.angle, p.fireTrail ? '#FF8C42' : HEROES()[activeHeroIdx].aura, 1, 1, p.hitCount === 0, {
-            state: p.hitCount === 0 ? 'fly' : 'dizzy',
+            state: p.hitCount === 0 ? 'fly' : 'tumble',
             studentId: p.studentId,
+            roleKey: p.roleKey || activeRoleObj().key,
+            powerUsed: powerUsed,
+            ragdoll: p.ragdoll || null,
             velX: p.body.velocity.x, velY: p.body.velocity.y,
             lookX: p.body.velocity.x / 10, lookY: p.body.velocity.y / 10,
             squash: p.squash
@@ -1919,10 +2488,60 @@
         ctx.restore();
       });
 
+      // Celebration Confetti Shower!
+      confetti.forEach(function (cf) {
+        var sp = worldToScreen(cf.x, cf.y);
+        ctx.save();
+        ctx.translate(sp.x, sp.y);
+        ctx.rotate(cf.rot);
+        ctx.globalAlpha = Math.min(1, cf.life);
+        ctx.fillStyle = cf.color;
+        ctx.fillRect(-cf.w * 0.5 * scale, -cf.h * 0.5 * scale, cf.w * scale, cf.h * scale);
+        ctx.restore();
+      });
+
       drawForegroundParallax();
 
+      // Pulsing Mid-Air Power Callout Pill while Hero is Airborne & Power is Ready!
+      if (shotInFlight && !powerUsed && projs.length && !projs[0].dead && projs[0].hitCount === 0) {
+        var roleNow = activeRoleObj();
+        var pulseS = 1 + Math.sin(timeSec * 12) * 0.045;
+        var callTxt = 'TAP ANYWHERE  →  ' + roleNow.powerName + '!';
+        ctx.save();
+        ctx.translate(W / 2, Math.max(92, H * 0.145));
+        ctx.scale(pulseS, pulseS);
+        ctx.font = '900 18px Nunito, sans-serif';
+        var cw = Math.max(250, ctx.measureText(callTxt).width + 44);
+        ctx.fillStyle = 'rgba(255, 250, 236, 0.96)';
+        ctx.strokeStyle = HEROES()[activeHeroIdx].color;
+        ctx.lineWidth = 4;
+        ctx.shadowColor = 'rgba(0,0,0,0.22)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
+        ctx.beginPath(); ctx.roundRect(-cw / 2, -22, cw, 44, 22); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+        ctx.fillStyle = '#2D2014'; ctx.textAlign = 'center';
+        ctx.fillText(callTxt, 0, 6);
+        ctx.restore();
+      }
+
+      // Escalating Destruction Combo Chain Badge!
+      if (comboBanner.life > 0) {
+        var ca = Math.min(1, comboBanner.life * 2.2);
+        var cScale = 1 + Math.sin(Math.min(1, (1.55 - comboBanner.life) * 6) * Math.PI) * 0.18;
+        ctx.save();
+        ctx.globalAlpha = ca;
+        ctx.translate(W - 140, Math.max(106, H * 0.17));
+        ctx.scale(cScale, cScale);
+        ctx.font = '900 22px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 6; ctx.strokeStyle = '#2D2014';
+        ctx.strokeText(comboBanner.text, 0, 0);
+        ctx.fillStyle = comboBanner.color;
+        ctx.fillText(comboBanner.text, 0, 0);
+        ctx.restore();
+      }
+
       // Floating Team Fortress Banner on turn switch in 4-Team Race!
-      if (realmBanner.life > 0) {
+      if (realmBanner.life > 0 && !dragging && !shotInFlight) {
         var ba = Math.min(1, realmBanner.life * 2.2);
         var by = Math.max(96, H * 0.16) - (1 - ba) * 14;
         ctx.save();
@@ -1974,6 +2593,10 @@
       },
       setSquad: function (sk) { if (SQUADS[sk]) squadKey = sk; },
       setRaceMode: function (flag) { raceMode = !!flag; },
+      setPodiumMode: function (active, rankedIndices) {
+        podiumActive = !!active;
+        if (scene3D && scene3D.setPodiumMode) scene3D.setPodiumMode(podiumActive, rankedIndices);
+      },
       shuffleKids: shuffleKids,
       loadLevel: loadLevel,
       switchTeamWorld: switchTeamWorld,

@@ -9,27 +9,19 @@ For building or reviewing any 3D game in the English Adventure Academy project (
 
 Adapted from the MIT-licensed threejs-game-skills package (director, gameplay, UI, QA, profiler), rewritten for this project.
 
-## ⭐ Work Like a Person: the review rules (set by the teacher 29 Nov 2026, apply to EVERY task)
+## ⭐ Review Rules
 
-The teacher judges by **feeling**: "does it have soul?", "can I find things?", "would a child say wow?". A checklist that passes is **not** the same as good work. Before you report anything:
-
-1. **Criticise yourself first.** Look at your own screenshot as (a) a picky 8-year-old and (b) a strict art teacher. Write down the **3 things that still look bad, boring, stiff or confusing**. Fix them, take a new screenshot, and only then report. If you can't find 3, look again.
-2. **Before/after is required.** Every visual step needs a side-by-side picture, before vs after, from the same camera. **The difference must be obvious at first glance.** If someone has to look for it, the step is not done.
-3. **Compare with what "good" looks like.** When the teacher or Claude gives a reference picture (Sky: Children of the Light, or one the teacher loves), say what is still different between yours and it, and move yours closer. Pictures beat words like "beautiful".
-4. **No self-scores and no "DONE" stamps.** You report what changed and what still looks weak. Claude and the teacher judge. Never write "passed", "perfect" or a score for your own work.
-5. **One milestone at a time.** Finish one, report, **stop and wait** for the teacher's "next". Never do several milestones in one go, even overnight.
-6. **Think about the child's feeling.** In every report, answer: *What does a child feel in the first 5 seconds? What would make them say "wow"? What would make them bored or lost?*
-7. **Numbers are not quality.** fps, draw calls and test-bot results only show that it runs. They never show that it is good.
+Follow the 8 **"Work Like a Person"** review rules in `AGENTS.md §1` (self-criticise 3 real flaws first, before/after screenshots from the same camera, real references, no self-scores, one milestone at a time, 5-second child feeling, numbers ≠ quality, dedicated full-craft pass).
 
 ## 0. EAA Game Quality Standard (the rule for every game)
 
-**Reference bar:** the feeling of Sky: Children of the Light, judged by the teacher. (Lantern Island v1 is **not** the reference any more: the teacher found it soulless on 29 Nov 2026. It is being rebuilt with real Tripo models and animations; see `docs/TRIPO_STEP1_KID.md`.)
+**Reference bar:** the feeling of *Sky: Children of the Light*, judged by the teacher (Lantern Island v1 is retired as a reference; see `docs/TRIPO_STEP1_KID.md`).
 
-**Style reference: Sky: Children of the Light** (thatgamecompany, free on Android/iOS). Aim for its *feeling*: lighting candles/lanterns that visibly bring light back to the world, soft glowing dusk light, calm music, gentle flowing motion, friendly emotes-only social moments, no pressure or timers, very simple touch controls. Copy the feeling, never its assets, characters, logos or music. Do **not** copy its weight: Sky needs a high-end phone, while our games must still run smoothly on a cheap phone (section 7).
+**Style reference: Sky: Children of the Light** (thatgamecompany, free on Android/iOS). Aim for its *feeling*: lighting candles/lanterns that visibly bring light back to the world, soft glowing dusk light, calm music, gentle flowing motion, friendly emotes-only social moments, no pressure or timers, very simple touch controls. Copy the feeling, never its assets, characters, logos or music. Keep first load light enough for cheap homework phones (`≤ 8 MB`, `30+ fps`).
 
-**Ship rule:** a game reaches pupils only when (1) Claude has checked the code, the English content and the screenshots, and (2) the scorecard below passes with **every area at 4 or 5**. If it is late but doesn't pass, **it is not sent**; it is sent when it passes. Never lower the bar to meet a date.
+**Ship rule:** a game reaches pupils only after code, English content, and before/after screenshots pass every area of the readiness checklist below and the teacher explicitly approves it. Never lower the bar to meet a date.
 
-### Sky look checklist (part of scorecard areas 2, 3, 4 and 5)
+### Sky look checklist (part of readiness checklist areas 2, 3, 4 and 5)
 Every 3D world should have these, in cheap-phone form (no heavy post-processing; glow sprites, additive planes, fog, instancing and vertex sway instead):
 - **Light:** soft glow sprites on every light source; a few fake god-ray beams (lighthouse, sun); warm light pools against cool purple-blue shadows.
 - **Depth:** layered distance fog (near clear, sea hazy, far islands as soft silhouettes); one far-off landmark silhouette on the horizon that is the next goal.
@@ -57,21 +49,20 @@ Every 3D world should have these, in cheap-phone form (no heavy post-processing;
 - Stiff characters (A-pose, frozen, sliding without walk animation).
 - Text-only screens or worksheet-style quizzes.
 
-### Scorecard (score each area 1–5; every area must be 4+)
-| # | Area | 4 = good enough to ship | 5 = excellent |
+### Readiness Checklist (Evidence-Only — Never Self-Score)
+Report concrete evidence (file, screenshot, or test) and honest weak spots for each area; only the teacher judges ship readiness:
+| # | Area | Minimum Ship Bar | Stretch Craft Target |
 |---|---|---|---|
 | 1 | **English learning** | Only book-unit words; every question answerable from what the child saw or heard; 3 picture choices; hints; listening, reading, speaking and spelling all practised | Words recycled in new contexts; the story itself teaches the words |
-| 2 | **Art and look** | No placeholders; one consistent cute cartoon style matching Lantern Island; readable at phone size | Every view looks like a screenshot you'd show parents |
+| 2 | **Art and look** | No placeholders; one consistent cute cartoon style; readable at phone size | Every view looks like a screenshot you'd show parents |
 | 3 | **Characters and animation** | All characters rigged with idle, walk, wave, cheer and talk; smooth blends; feet don't slide | Characters react to the child (look at them, celebrate, gesture while talking) |
-| 4 | **Sound and voice** | Sound for every action; Gemini voice files for every line; ambience or music; mute works | Layered soundscape that changes with progress |
+| 4 | **Sound and voice** | Studio MP3s for every action; Gemini voice files for every line; ambience or music; mute works | Layered soundscape that changes with progress |
 | 5 | **Game feel** | Every success has sound + visual + character reaction within 0.2 s; camera smooth, never clips | Rewards visibly change the world (glow, unlocks, finale) |
 | 6 | **Controls and UI** | Joystick + tap + keys work; touch targets ≥ 48 px; at most 2 top counters; no overlaps at 390×844 | A child can play with no explanation |
 | 7 | **Performance** | ≤ 8 MB first load; 30+ fps on a cheap phone; no stutter when things load | 60 fps on a mid tablet; loads in under 5 s |
 | 8 | **Flow and length** | First reward within 1 minute; homework ~20 min / class ~10 min; clear goal guide; celebration ending + badge | The child wants to replay |
-| 9 | **Pupil and progress** | Own avatar; progress saved; XP to Class Board with history; teacher report | Teacher report shows exactly which words to reteach |
+| 9 | **Pupil and progress** | Own avatar; progress saved; XP to Class Board via `EAAGameXpInbox` with history; teacher report | Teacher report shows exactly which words to reteach |
 | 10 | **Stability and QA** | Zero console errors and failed requests; both grades played end to end with real input; 3 screen sizes; replay works | Also tested on the real smart board and a real cheap phone |
-
-**How to score:** the reviewer writes the 10 scores with one line of evidence each (file, screenshot or test) in the game's `REPORT.md`. Any area below 4 lists what's needed to reach 4.
 
 ## 1. Project rules (never break)
 
@@ -86,7 +77,7 @@ Every 3D world should have these, in cheap-phone form (no heavy post-processing;
 
 - Each worker edits **only its own files**; other changes are requested, not made.
 - **Claude owns:** question banks (`GRADE_CLUES` in quest files, `island/js/chapter1/content-*.js`), progress saving, login codes, XP/coins to the Class Board, Supabase, teacher reports, publishing.
-- **Never write XP or coins** straight into `eaa_master_school_v6` or any platform store. All XP goes through the ledger (`giveXP` / `recordManualXPEdit`) so it gets a history entry.
+- **Never write XP or coins** straight into `eaa_master_school_v6` or any platform store. Standalone games award XP through `EAAGameXpInbox` / `EAAGameHost.awardClassXp`; platform views award XP through `schoolStore` (`giveXP` / `setStudentXP` via `EAAXpLedger`) so every change gets a history entry.
 - Before saving over a file someone else may have changed, re-read it; never save an older copy over newer work.
 
 ## 3. Learning rules (A1, age 8)
@@ -145,7 +136,7 @@ Screenshots alone don't prove gameplay. For every change:
 
 ## 9. Report
 
-Keep `REPORT.md` in the game folder up to date: the 10-area scorecard with evidence, what was built, what changed this round, files touched, budgets measured, screenshots, open defects, and anything waiting for the teacher or Claude. Lead with the result and say plainly what could not be tested.
+Keep `REPORT.md` in the game folder up to date: the 10-area readiness checklist with evidence, what was built, what changed this round, files touched, budgets measured, screenshots, open defects, and anything waiting for the teacher or Claude. Lead with the result and say plainly what could not be tested.
 
 ## 10. Reviewing someone else's work
 
