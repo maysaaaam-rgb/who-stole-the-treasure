@@ -16,7 +16,7 @@
   var BUCKET = 'pupil-avatars';
   var LOOK_KEY = 'eaa_board_look';
   var BASE = (root.EAA_AVATAR_BASE || 'assets/avatars/');   // Practice Island loads this file from island/ and sets '../assets/avatars/'
-  var ASSET_V = '?v=39';
+  var ASSET_V = '?v=41';
   function withVer(u) { return !u ? '' : (u.indexOf('?') >= 0 || /^data:/i.test(u) ? u : (u + ASSET_V)); }
   var IS_LOCAL_DEV = (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || ''));
   var FALLBACK_TONES = [{ id: 'auto', name: 'Match face', bg: '#f4c7a6' }, { id: 'light', name: 'Light', bg: '#f6d2b8' }, { id: 'medium', name: 'Medium', bg: '#e3b289' }, { id: 'tan', name: 'Tan', bg: '#c6895a' }, { id: 'dark', name: 'Dark', bg: '#8a5534' }];
@@ -95,7 +95,7 @@
       var mPre = BASE.match(/^(\.\.\/)+/);
       var prefix = mPre ? mPre[0] : '';
       var s = document.createElement('script');
-      s.src = prefix + 'js/pupil-avatars-catalog.js?v=20261220u10';
+      s.src = prefix + 'js/pupil-avatars-catalog.js?v=20261220u12';
       s.async = false;
       var done = function () {
         if (root.PupilAvatarsCatalog) applyCatalog(root.PupilAvatarsCatalog);
@@ -111,10 +111,10 @@
   // Frame: body art is 512x768, rendered at true 8–10yo Pixar kid proportions (expressive head + compact kid stature).
   var BODY_W = 512, BODY_H = 768, BODY_DRAW_H = 668;
   var BODY_VSCALE = BODY_DRAW_H / BODY_H;
-  var HEAD = 354;          // natural Pixar 9yo head-to-shoulder proportion (matches target portrait card!)
+  var HEAD = 368;          // slim, graceful Pixar 9yo head-to-shoulder proportion (matches target card!)
   function headFix(id) { return HEAD_SIZE_FIX[String(id || '')] || 1; }
   var CHIN = 0.78;         // nominal chin anchor (refined per head in analyzeHead)
-  var NECK_Y = 98;         // snug, seamless Pixar chin-to-neck join in 512x768 body space
+  var NECK_Y = 102;        // clean natural neck join in 512x768 body space
   var NECK_DRAW_Y = Math.round(NECK_Y * BODY_VSCALE);
   var PAD = Math.ceil(HEAD * 1.12 * 0.83 - NECK_DRAW_Y) + 20; // headroom for normalized heads + tall hats + outline
   var PAD_BOTTOM = 34;     // room below sneakers for the Sunny Adventure-Park 3D toy pedestal disc
@@ -578,14 +578,9 @@
   }
 
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p19';
-  // Whole-character seamless Pixar 3D avatars (zero head-pasting seam, full Shop hat/wing/pet/aura & costume fallback support!)
-  var SEAMLESS_PIXAR_IDS = {
-    'student-3a-206': 1, 'student-3a-209': 1, 'student-3a-211': 1, 'student-3a-219': 1,
-    'student-3a-224': 1, 'student-3a-229': 1, 'student-3a-354': 1,
-    'student-3b-220': 1, 'student-3b-352': 1, 'student-3b-353': 1,
-    'student-4b-208': 1, 'student-4b-306': 1, 'student-4b-322': 1, 'student-4b-338': 1
-  };
+  var PIC_CACHE_VER = 'p22';
+  // Keep all 71 students on the unified modular Pixar rig so T-shirt colors, poses & all Shop items work 100% consistently
+  var SEAMLESS_PIXAR_IDS = {};
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -1021,7 +1016,7 @@
       if (sHits >= 4) { chinYSkin = cy3; break; }
     }
     var chinY = (chinYSkin >= 82 && (chinYAlpha - chinYSkin) >= 4) ? chinYSkin : chinYAlpha;
-    var chinNorm = Math.max(0.72, Math.min(0.84, (chinY + 0.5) / S));
+    var chinNorm = Math.max(0.72, Math.min(0.86, (chinY + 0.5) / S));
 
     // Detect central hair crown top (x = 46..82 in 128px) so crowns/bows rest snugly on hair without floating
     var topY = Math.round(0.202 * S);
@@ -1045,39 +1040,33 @@
         }
       }
     }
-    var eyeNorm = eyeYs.length >= 10 ? Math.max(0.475, Math.min(0.575, (medianOf(eyeYs) + 0.5) / S)) : 0.530;
+    var eyeNorm = eyeYs.length >= 10 ? Math.max(0.475, Math.min(0.575, (medianOf(eyeYs) + 0.5) / S)) : 0.525;
 
-    // Perceptual Head Mass Normalization (solves close-cropped / oversized portraits like 3a-207, 4a-314, 3a-351):
-    // Combine upper-head silhouette area above chin (y <= chinY, unaffected by long shoulder hair),
-    // temple/cheek silhouette width around eye level, and cranium height (chinNorm - topNorm).
-    var upperHits = 0;
-    for (var uy = 0; uy <= chinY && uy < S; uy++) {
-      for (var ux = 0; ux < S; ux++) {
-        if (px[(uy * S + ux) * 4 + 3] > 140) upperHits++;
-      }
-    }
-    var upperArea = upperHits / (S * S);
+    // Anatomical Cranium & Face-Skin Width Normalization across all 71 pupils (immune to wide/curly side hair):
+    // Measure connected inner-face skin width (cheek-to-ear) around eye/cheekbone level + central cranium height (chin - crown).
     var eyeRow = Math.round(eyeNorm * S);
-    var silSpans = [];
-    for (var sy2 = Math.max(10, eyeRow - 10); sy2 <= Math.min(chinY - 4, eyeRow + 10); sy2++) {
-      var slx = -1, srx = -1;
-      for (var sx2 = 0; sx2 < S; sx2++) {
-        if (px[(sy2 * S + sx2) * 4 + 3] > 140) {
-          if (slx < 0) slx = sx2;
-          srx = sx2;
-        }
+    var skinSpans = [];
+    for (var sy2 = Math.max(18, eyeRow - 3); sy2 <= Math.min(chinY - 6, eyeRow + 13); sy2++) {
+      var lx2 = 64, rx2 = 64, gapL = 0, gapR = 0;
+      for (var sxL = 64; sxL >= 10; sxL--) {
+        var oL = (sy2 * S + sxL) * 4;
+        var isSkL = px[oL + 3] > 170 && Math.abs(px[oL] - skinRgb[0]) < 68 && Math.abs(px[oL + 1] - skinRgb[1]) < 62 && px[oL] >= px[oL + 1] - 5 && (px[oL] - px[oL + 2]) > 14;
+        if (isSkL) { lx2 = sxL; gapL = 0; } else if (++gapL > 9) break;
       }
-      if (slx >= 0 && (srx - slx) >= 20) silSpans.push((srx - slx + 1) / S);
+      for (var sxR = 64; sxR < S - 10; sxR++) {
+        var oR = (sy2 * S + sxR) * 4;
+        var isSkR = px[oR + 3] > 170 && Math.abs(px[oR] - skinRgb[0]) < 68 && Math.abs(px[oR + 1] - skinRgb[1]) < 62 && px[oR] >= px[oR + 1] - 5 && (px[oR] - px[oR + 2]) > 14;
+        if (isSkR) { rx2 = sxR; gapR = 0; } else if (++gapR > 9) break;
+      }
+      if ((rx2 - lx2) >= 24) skinSpans.push((rx2 - lx2 + 1) / S);
     }
-    var silW = silSpans.length >= 3 ? medianOf(silSpans) : 0.475;
-    var cranH = Math.max(0.40, (chinY - topY) / S);
-    var sArea = 0.468 / Math.sqrt(Math.max(0.16, upperArea));
-    var sWidth = 0.468 / Math.max(0.36, silW);
-    var sHeight = 0.538 / Math.max(0.42, cranH);
-    var rawScale = sArea * 0.55 + sWidth * 0.25 + sHeight * 0.20;
-    var headScale = rawScale > 1.0
-      ? Math.min(1.03, 1.0 + (rawScale - 1.0) * 0.45)
-      : Math.max(0.74, rawScale);
+    var skinW = skinSpans.length >= 3 ? medianOf(skinSpans) : 0.462;
+    var cranH = Math.max(0.42, (chinY - topY) / S);
+    // Canonical 512x512 skull metric: cranH = 296/512 = 0.578, skinW = 236/512 = 0.461
+    var sHeight = 0.578 / cranH;
+    var sSkinW = 0.462 / Math.max(0.36, skinW);
+    var rawScale = sHeight * 0.65 + sSkinW * 0.35;
+    var headScale = Math.max(0.76, Math.min(1.05, rawScale));
 
     var out = { skinRgb: skinRgb, backHair: backHair, chinNorm: chinNorm, headScale: headScale, eyeNorm: eyeNorm, topNorm: topNorm };
     if (headInfoCache) headInfoCache.set(headImg, out);
@@ -1173,7 +1162,215 @@
     return c;
   }
 
-  // Full anatomical bare-forearm + 5-finger hand layer for Wave / Cheer (drawn underneath posed sleeves so cuffs overlap wrists naturally with zero gaps)
+  // Rotated A-pose bare-arm / wrist+5-finger-hand layer from stand body so every angled Shop sleeve cuff connects cleanly
+  var aposeArmCache = {};
+  function buildAPoseArmLayer(standGraded, standMask, keyPrefix, keepLeft, keepRight, sleeveMode) {
+    if (!standGraded || (!keepLeft && !keepRight)) return null;
+    var mode = sleeveMode || 'long';
+    var key = keyPrefix + ':' + mode + ':' + (keepLeft ? 'L' : '-') + (keepRight ? 'R' : '-');
+    if (aposeArmCache[key]) return aposeArmCache[key];
+
+    var minY = mode === 'short' ? 160 : (mode === 'cutout' ? 185 : (mode === 'wave-3q' ? 232 : (mode === 'wave-long' ? 236 : (mode === '3q' ? 320 : 330))));
+    var rad  = mode === 'short' ? 0.275 : (mode === 'wave-3q' ? 0.205 : (mode === 'wave-long' ? 0.078 : (mode === '3q' ? 0.245 : 0.258)));
+    var dxS  = mode === 'short' ? 4 : (mode === 'wave-long' ? -3 : (mode === '3q' ? 0 : 2));
+    var dyS  = (mode === 'wave-long' || mode === 'wave-3q') ? -5 : -10;
+
+    var src = document.createElement('canvas'); src.width = BODY_W; src.height = BODY_H;
+    var sg = src.getContext('2d');
+    sg.drawImage(standGraded, 0, 0, BODY_W, BODY_H);
+    var sDat = sg.getImageData(0, 0, BODY_W, BODY_H), sd = sDat.data;
+    var md = null;
+    if (standMask) {
+      var mc = document.createElement('canvas'); mc.width = BODY_W; mc.height = BODY_H;
+      var mcg = mc.getContext('2d');
+      mcg.drawImage(standMask, 0, 0, BODY_W, BODY_H);
+      md = mcg.getImageData(0, 0, BODY_W, BODY_H).data;
+    }
+
+    var laCan = document.createElement('canvas'); laCan.width = BODY_W; laCan.height = BODY_H;
+    var raCan = document.createElement('canvas'); raCan.width = BODY_W; raCan.height = BODY_H;
+    var lDat = laCan.getContext('2d').createImageData(BODY_W, BODY_H), ld = lDat.data;
+    var rDat = raCan.getContext('2d').createImageData(BODY_W, BODY_H), rd = rDat.data;
+
+    for (var y = minY; y < 470; y++) {
+      var vf = Math.min(1, (y - minY) / 10);
+      for (var x = 0; x < BODY_W; x++) {
+        if (x >= 186 && x <= 326) continue;
+        var o = (y * BODY_W + x) * 4;
+        var ma = md ? (md[o + 3] / 255) : 1;
+        var aOut = Math.round(sd[o + 3] * ma * vf);
+        if (aOut <= 0) continue;
+        if (keepLeft && x < 186) {
+          ld[o] = sd[o]; ld[o + 1] = sd[o + 1]; ld[o + 2] = sd[o + 2]; ld[o + 3] = aOut;
+        } else if (keepRight && x > 326) {
+          rd[o] = sd[o]; rd[o + 1] = sd[o + 1]; rd[o + 2] = sd[o + 2]; rd[o + 3] = aOut;
+        }
+      }
+    }
+    if (keepLeft) laCan.getContext('2d').putImageData(lDat, 0, 0);
+    if (keepRight) raCan.getContext('2d').putImageData(rDat, 0, 0);
+
+    var out = document.createElement('canvas'); out.width = BODY_W; out.height = BODY_H;
+    var og = out.getContext('2d');
+    if (keepLeft) {
+      og.save();
+      og.translate(166 - dxS, 152 + dyS);
+      og.rotate(rad);
+      og.translate(-166, -152);
+      og.drawImage(laCan, 0, 0);
+      og.restore();
+    }
+    if (keepRight) {
+      og.save();
+      og.translate(346 + dxS, 152 + dyS);
+      og.rotate(-rad);
+      og.translate(-346, -152);
+      og.drawImage(raCan, 0, 0);
+      og.restore();
+    }
+    aposeArmCache[key] = out;
+    return out;
+  }
+
+  // Crisp Pixar woven Explorer landscape chest patch on plain T-shirts (shown ONLY when !L.tops.length)
+  function drawPlainTeeExplorerPatch(bg, teeMask, pose) {
+    if (!teeMask) return;
+    var pc = document.createElement('canvas'); pc.width = BODY_W; pc.height = BODY_H;
+    var pg = pc.getContext('2d');
+    var cx = pose === 'wave' ? 302 : 296;
+    var cy = pose === 'cheer' ? 184 : 188;
+    var pw = 40, ph = 26, rx = 5.5;
+
+    pg.save();
+    pg.translate(cx, cy);
+    pg.rotate(pose === 'wave' ? -0.035 : -0.018);
+
+    // 1. Subtle woven patch drop shadow onto cotton shirt
+    pg.fillStyle = 'rgba(18, 28, 45, 0.24)';
+    pg.beginPath();
+    if (pg.roundRect) pg.roundRect(-pw / 2, -ph / 2 + 2, pw, ph, rx);
+    else pg.rect(-pw / 2, -ph / 2 + 2, pw, ph);
+    pg.fill();
+
+    // 2. Warm lime-cream embroidered outer border
+    var bdrG = pg.createLinearGradient(0, -ph / 2, 0, ph / 2);
+    bdrG.addColorStop(0, '#d9f99d');
+    bdrG.addColorStop(1, '#84cc16');
+    pg.fillStyle = bdrG;
+    pg.beginPath();
+    if (pg.roundRect) pg.roundRect(-pw / 2, -ph / 2, pw, ph, rx);
+    else pg.rect(-pw / 2, -ph / 2, pw, ph);
+    pg.fill();
+
+    // 3. Inner landscape window (sunny sky + golden sun + rolling emerald hills)
+    var iw = pw - 6, ih = ph - 6;
+    pg.save();
+    pg.beginPath();
+    if (pg.roundRect) pg.roundRect(-iw / 2, -ih / 2, iw, ih, 3.5);
+    else pg.rect(-iw / 2, -ih / 2, iw, ih);
+    pg.clip();
+
+    var skyG = pg.createLinearGradient(0, -ih / 2, 0, ih / 2);
+    skyG.addColorStop(0, '#7dd3fc');
+    skyG.addColorStop(0.62, '#bae6fd');
+    skyG.addColorStop(1, '#fef08a');
+    pg.fillStyle = skyG;
+    pg.fillRect(-iw / 2, -ih / 2, iw, ih);
+
+    // Tiny warm Pixar sun
+    pg.fillStyle = '#fde047';
+    pg.beginPath();
+    pg.arc(iw * 0.24, -ih * 0.14, 3.4, 0, Math.PI * 2);
+    pg.fill();
+
+    // Distant & foreground rolling green adventure hills
+    pg.fillStyle = '#4ade80';
+    pg.beginPath();
+    pg.moveTo(-iw / 2, ih / 2);
+    pg.quadraticCurveTo(-iw * 0.15, -ih * 0.10, iw * 0.30, ih * 0.22);
+    pg.quadraticCurveTo(iw * 0.45, ih * 0.05, iw / 2, ih * 0.18);
+    pg.lineTo(iw / 2, ih / 2);
+    pg.closePath();
+    pg.fill();
+
+    pg.fillStyle = '#16a34a';
+    pg.beginPath();
+    pg.moveTo(-iw / 2, ih / 2);
+    pg.quadraticCurveTo(iw * 0.08, ih * 0.04, iw / 2, ih * 0.34);
+    pg.lineTo(iw / 2, ih / 2);
+    pg.closePath();
+    pg.fill();
+    pg.restore();
+
+    // 4. Crisp inner embroidered stitch hairline
+    pg.strokeStyle = 'rgba(54, 83, 20, 0.45)';
+    pg.lineWidth = 1;
+    pg.beginPath();
+    if (pg.roundRect) pg.roundRect(-pw / 2 + 1.5, -ph / 2 + 1.5, pw - 3, ph - 3, 4.2);
+    else pg.rect(-pw / 2 + 1.5, -ph / 2 + 1.5, pw - 3, ph - 3);
+    pg.stroke();
+    pg.restore();
+
+    // Clip strictly inside teeMask so patch never spills off shirt
+    pg.globalCompositeOperation = 'destination-in';
+    pg.drawImage(teeMask, 0, 0, BODY_W, BODY_H);
+    bg.drawImage(pc, 0, 0);
+  }
+  // Posed Cheer cuff-aligned 5-finger hands (shifted inward into __cheer sleeve cuffs with lower outer elbow trimmed so zero double-arms/elbows poke out!)
+  var cheerCuffCache = {};
+  function buildCheerCuffHandLayer(cheerGraded, cheerMask, keyPrefix, lowCuff) {
+    if (!cheerGraded) return null;
+    var key = keyPrefix + ':' + (lowCuff ? 'low' : 'std');
+    if (cheerCuffCache[key]) return cheerCuffCache[key];
+
+    var maxY = lowCuff ? 198 : 172;
+    var fadeStart = maxY - 20;
+    var dxIn = lowCuff ? 14 : 18;
+    var dyIn = lowCuff ? 10 : 6;
+
+    var src = document.createElement('canvas'); src.width = BODY_W; src.height = BODY_H;
+    var sg = src.getContext('2d');
+    sg.drawImage(cheerGraded, 0, 0, BODY_W, BODY_H);
+    var sDat = sg.getImageData(0, 0, BODY_W, BODY_H), sd = sDat.data;
+    var md = null;
+    if (cheerMask) {
+      var mc = document.createElement('canvas'); mc.width = BODY_W; mc.height = BODY_H;
+      var mcg = mc.getContext('2d');
+      mcg.drawImage(cheerMask, 0, 0, BODY_W, BODY_H);
+      md = mcg.getImageData(0, 0, BODY_W, BODY_H).data;
+    }
+
+    var laCan = document.createElement('canvas'); laCan.width = BODY_W; laCan.height = BODY_H;
+    var raCan = document.createElement('canvas'); raCan.width = BODY_W; raCan.height = BODY_H;
+    var lDat = laCan.getContext('2d').createImageData(BODY_W, BODY_H), ld = lDat.data;
+    var rDat = raCan.getContext('2d').createImageData(BODY_W, BODY_H), rd = rDat.data;
+
+    for (var y = 10; y < maxY; y++) {
+      var vf = y <= fadeStart ? 1 : Math.max(0, (maxY - y) / 20);
+      for (var x = 0; x < BODY_W; x++) {
+        if (x >= 166 && x <= 346) continue;
+        var o = (y * BODY_W + x) * 4;
+        var ma = md ? (md[o + 3] / 255) : 1;
+        var aOut = Math.round(sd[o + 3] * ma * vf);
+        if (aOut <= 0) continue;
+        if (x < 166) {
+          ld[o] = sd[o]; ld[o + 1] = sd[o + 1]; ld[o + 2] = sd[o + 2]; ld[o + 3] = aOut;
+        } else {
+          rd[o] = sd[o]; rd[o + 1] = sd[o + 1]; rd[o + 2] = sd[o + 2]; rd[o + 3] = aOut;
+        }
+      }
+    }
+    laCan.getContext('2d').putImageData(lDat, 0, 0);
+    raCan.getContext('2d').putImageData(rDat, 0, 0);
+
+    var out = document.createElement('canvas'); out.width = BODY_W; out.height = BODY_H;
+    var og = out.getContext('2d');
+    og.drawImage(laCan, dxIn, dyIn);
+    og.drawImage(raCan, -dxIn, dyIn);
+    cheerCuffCache[key] = out;
+    return out;
+  }
+
   var posedArmCache = {};
   function buildBareArmLayer(gradedBody, skinMask, keyPrefix, keepLeft, keepRight, minY) {
     if (!gradedBody || (!keepLeft && !keepRight)) return null;
@@ -1278,29 +1475,34 @@
     if (!headImg || !headIds || !headIds.length) return { img: headImg, suppressBackHair: false };
     var hasWig = headIds.some(function (id) { return !!WIG_LIKE[id]; });
     var hasKnight = headIds.indexOf('cs-knight-helm') >= 0;
+    var hasPharaoh = headIds.indexOf('cs-my-pharaoh-crown') >= 0;
     var hasSpace = headIds.indexOf('cs-space-helmet') >= 0;
     var hasFitted = headIds.some(function (id) { return !!FITTED_HATS[id]; });
-    if (!hasWig && !hasKnight && !hasSpace && !hasFitted) return { img: headImg, suppressBackHair: false };
+    if (!hasWig && !hasKnight && !hasPharaoh && !hasSpace && !hasFitted) return { img: headImg, suppressBackHair: false };
 
     var c = document.createElement('canvas'); c.width = HEAD; c.height = HEAD;
     var g = c.getContext('2d');
     g.drawImage(headImg, 0, 0, HEAD, HEAD);
 
-    if (hasWig || hasKnight || hasSpace) {
+    if (hasWig || hasKnight || hasPharaoh || hasSpace) {
       var m = document.createElement('canvas'); m.width = HEAD; m.height = HEAD;
       var mg = m.getContext('2d');
       try { mg.filter = 'blur(2.5px)'; } catch (e) {}
       mg.fillStyle = '#ffffff';
       mg.beginPath();
       if (hasKnight) {
-        mg.ellipse(HEAD * 0.50, HEAD * 0.60, HEAD * 0.205, HEAD * 0.175, 0, 0, Math.PI * 2);
+        mg.ellipse(HEAD * 0.50, HEAD * 0.615, HEAD * 0.200, HEAD * 0.170, 0, 0, Math.PI * 2);
+      } else if (hasPharaoh) {
+        // Tuck wide/curly outer hair inside the Nemes headdress wings while preserving full face & forehead bangs!
+        mg.ellipse(HEAD * 0.50, HEAD * 0.555, HEAD * 0.245, HEAD * 0.245, 0, 0, Math.PI * 2);
       } else if (hasSpace) {
-        mg.ellipse(HEAD * 0.50, HEAD * 0.485, HEAD * 0.29, HEAD * 0.295, 0, 0, Math.PI * 2);
+        mg.ellipse(HEAD * 0.50, HEAD * 0.535, HEAD * 0.265, HEAD * 0.255, 0, 0, Math.PI * 2);
       } else {
-        mg.ellipse(HEAD * 0.50, HEAD * 0.565, HEAD * 0.185, HEAD * 0.225, 0, 0, Math.PI * 2);
+        // Canonical 512x512 skull (crown~0.20, eyes~0.52, chin~0.78): keep pure face + ears while tucking 100% of native hair & headbands under wigs!
+        mg.ellipse(HEAD * 0.50, HEAD * 0.605, HEAD * 0.188, HEAD * 0.182, 0, 0, Math.PI * 2);
         mg.fill();
         mg.beginPath();
-        mg.ellipse(HEAD * 0.50, HEAD * 0.575, HEAD * 0.23, HEAD * 0.085, 0, 0, Math.PI * 2);
+        mg.ellipse(HEAD * 0.50, HEAD * 0.568, HEAD * 0.238, HEAD * 0.068, 0, 0, Math.PI * 2);
       }
       mg.fill();
       g.globalCompositeOperation = 'destination-in';
@@ -1308,13 +1510,13 @@
       return { img: c, suppressBackHair: true };
     }
 
-    // Fitted hat: gently tuck ONLY the upper-center hair dome hidden beneath the hat crown (never guillotine side hair!)
+    // Fitted hat: gently tuck ONLY the upper hair dome & high crown pom-poms above the hat brim (never guillotine side hair below brim!)
     g.save();
     g.globalCompositeOperation = 'destination-out';
     try { g.filter = 'blur(3.5px)'; } catch (e2) {}
     g.fillStyle = '#ffffff';
     g.beginPath();
-    g.ellipse(HEAD * 0.50, HEAD * 0.21, HEAD * 0.235, HEAD * 0.145, 0, 0, Math.PI * 2);
+    g.ellipse(HEAD * 0.50, HEAD * 0.195, HEAD * 0.305, HEAD * 0.135, 0, 0, Math.PI * 2);
     g.fill();
     g.restore();
     return { img: c, suppressBackHair: false };
@@ -1569,23 +1771,23 @@
   function profileScaleX(sy, isGirl, pose) {
     var knots = isGirl
       ? [
-          [0, 1.00],
-          [95, 1.01],
-          [165, 1.02],
-          [285, 0.96],
-          [378, 0.98],
-          [515, 0.96],
-          [650, 0.94],
-          [768, 0.94]
+          [0, 0.88],
+          [95, 0.87],
+          [165, 0.89],
+          [285, 0.85],
+          [378, 0.92],
+          [515, 0.91],
+          [650, 0.89],
+          [768, 0.90]
         ]
       : [
-          [0, 1.02],
-          [95, 1.03],
-          [168, 1.04],
-          [300, 0.98],
-          [410, 0.97],
-          [650, 0.95],
-          [768, 0.96]
+          [0, 0.92],
+          [95, 0.91],
+          [168, 0.93],
+          [300, 0.90],
+          [410, 0.90],
+          [650, 0.91],
+          [768, 0.92]
         ];
     if (sy <= knots[0][0]) return knots[0][1];
     for (var i = 0; i < knots.length - 1; i++) {
@@ -1616,11 +1818,12 @@
 
   // Per-item fit overrides so crowns, clips, visors, backpacks, and held props sit naturally on every avatar
   var HEAD_WEAR_FIT = {
+    'cs-beanie':           { scale: 1.07, dx: 0.000,  dy: 0.048, pivotY: 0.30 },
     'hat-crown':           { scale: 1.32, dx: -0.112, dy: 0.066, pivotY: 0.28 },
     'cs-big-crown':        { scale: 1.16, dx: 0.000,  dy: 0.024, pivotY: 0.32 },
     'cs-my-rainbow-crown': { scale: 1.24, dx: 0.000,  dy: 0.028, pivotY: 0.32 },
     'cs-my-lantern-crown': { scale: 1.16, dx: 0.000,  dy: 0.052, pivotY: 0.32 },
-    'cs-my-pharaoh-crown': { scale: 1.08, dx: 0.000,  dy: 0.068, pivotY: 0.44 },
+    'cs-my-pharaoh-crown': { scale: 1.06, dx: 0.000,  dy: 0.088, pivotY: 0.44 },
     'cs-leg-heart-crown':  { scale: 1.14, dx: 0.000,  dy: 0.056, pivotY: 0.32 },
     'hat-flower':          { scale: 1.48, dx: -0.055, dy: 0.008, pivotY: 0.36 },
     'hat-star-clip':       { scale: 1.54, dx: -0.055, dy: 0.005, pivotY: 0.38 },
@@ -2234,7 +2437,10 @@
       var isCustomBody = (pose === 'wave' || pose === 'cheer' || pose === 'peace' || pose === 'hero');
       var poseSuf = (pose === 'wave' || pose === 'cheer') ? ('__' + pose) : '';
       var petUrl = mergedEq.pet ? petImageUrl(mergedEq.pet, pose) : '';
-      var needStandLeftArm = (pose === 'wave') && L.tops.some(function (tid) { return !!WAVE_LEFT_STAND_BARE[tid]; });
+      var needStandRef = (
+        (pose === 'wave' && L.tops.some(function (tid) { return SLOT_BY_ITEM[tid] === 'clothing' && !TORSO_ONLY_TOPS[tid]; })) ||
+        ((pose === 'wave' || pose === 'hero') && (L.legs.length > 0 || L.shoes.length > 0))
+      );
 
       var isDefaultLegs = !L.legs.length || (L.legs.length === 1 && L.legs[0] === 'av-legs-skirt');
       var useSeamlessFull = !!(
@@ -2254,7 +2460,7 @@
           : loadImg(BASE + 'tee_light.webp' + ASSET_V)
       ]
         .concat(useSeamlessFull ? [loadImg(BASE + 'full/' + studentId + '.webp' + ASSET_V)] : [])
-        .concat(needStandLeftArm ? [loadImg(BASE + 'body_light.webp' + ASSET_V), loadImg(BASE + 'skin_mask.webp' + ASSET_V)] : [])
+        .concat(needStandRef ? [loadImg(BASE + 'body_light.webp' + ASSET_V), loadImg(BASE + 'skin_mask.webp' + ASSET_V)] : [])
         .concat(L.body.map(function (id) {
           if (poseSuf && POSED_TOPS[id]) {
             return loadWithFallback(BASE + 'wear/' + id + poseSuf + '.webp' + ASSET_V, BASE + 'wear/' + id + '.webp' + ASSET_V);
@@ -2277,8 +2483,8 @@
 
         var k = 3;
         var seamlessFullIm = useSeamlessFull ? ims[k++] : null;
-        var standBodyLight = needStandLeftArm ? ims[k++] : null;
-        var standSkinMask = needStandLeftArm ? ims[k++] : null;
+        var standBodyLight = needStandRef ? ims[k++] : (pose === 'stand' ? bodyLight : null);
+        var standSkinMask = needStandRef ? ims[k++] : (pose === 'stand' ? skinMask : null);
         var backIms = L.back.map(function () { return ims[k++]; });
         var legsIms = L.legs.map(function () { return ims[k++]; });
         var shoesIms = L.shoes.map(function () { return ims[k++]; });
@@ -2328,57 +2534,118 @@
           bg.globalCompositeOperation = 'destination-in';
           bg.drawImage(gradedBody, 0, 0, BODY_W, BODY_H);
           bg.restore();
+          if (!L.tops.length) {
+            drawPlainTeeExplorerPatch(bg, teeMask, pose);
+          }
         }
-        // Erase base T-shirt pixels (dilated 2px below neck collar) whenever wearing a closed top or full suit
-        // so the pupil's coloured base T-shirt never peeks out behind shoulders, armpits, or waist.
+        // Erase base T-shirt pixels (dilated 3px + shoulder collar corners) whenever wearing a closed top or full suit
+        // so the pupil's coloured/white base T-shirt never peeks out behind shoulders, armpits, or waist.
         var hasClosedTop = L.tops.some(function (tid, idx) {
           return topsIms[idx] && SLOT_BY_ITEM[tid] === 'clothing' && !OPEN_FRONT_TOPS[tid];
         });
         if (hasClosedTop && teeMask) {
+          // Preserve central neck skin (y < 146, x = 202..310) before wiping the entire base T-shirt torso + armpits cleanly!
+          var neckSave = document.createElement('canvas'); neckSave.width = BODY_W; neckSave.height = 150;
+          var nsg = neckSave.getContext('2d');
+          nsg.drawImage(gradedBody, 198, 0, 116, 150, 198, 0, 116, 150);
+          if (skinMask) {
+            nsg.globalCompositeOperation = 'destination-in';
+            nsg.drawImage(skinMask, 0, 0, BODY_W, BODY_H);
+          }
           bg.save();
           bg.globalCompositeOperation = 'destination-out';
-          var teeOffs = [[0, 0], [-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, 1], [-1, 1], [1, -1]];
+          var teeOffs = [[0, 0], [-4, 0], [4, 0], [0, -4], [0, 4], [-3, -3], [3, 3], [-3, 3], [3, -3]];
           for (var toi = 0; toi < teeOffs.length; toi++) {
             bg.drawImage(teeMask, teeOffs[toi][0], teeOffs[toi][1], BODY_W, BODY_H);
           }
+          // Guarantee zero white base-tee armpit or torso slivers on dark __wave / __cheer outfits (cs-pyjamas__wave, etc.)
+          bg.clearRect(148, 82, 216, 296);
           bg.restore();
-        }
-        if (hasFullSuit || legsIms.some(Boolean)) {
-          bg.save();
-          bg.globalCompositeOperation = 'destination-out';
-          bg.beginPath();
-          var cutTo = 670;
-          if (hasFullSuit && !legsIms.some(Boolean)) {
-            cutTo = 378;
-            L.tops.forEach(function (tid, ix) { if (FULL_BODY_SUITS[tid] && topsIms[ix]) cutTo = Math.max(cutTo, Math.min(670, legCover(tid, topsIms[ix]) - 10)); });
-          }
-          bg.moveTo(136, 378);
-          bg.quadraticCurveTo(256, 391, 376, 378);
-          bg.lineTo(408, cutTo);
-          bg.lineTo(104, cutTo);
-          bg.closePath();
-          bg.fill();
-          bg.restore();
-        }
-        if (shoesIms.some(Boolean)) {
-          bg.clearRect(96, 668, 320, 100);
+          bg.drawImage(neckSave, 0, 0);
         }
 
-        // Punch out hidden base T-shirt sleeves beneath outfits while keeping natural bare forearms & 5-finger hands connected
+        // Preserve posed hip-resting hands (peace / hero) before erasing wide/shifted lower-body jeans!
+        var hasCustomLegs = legsIms.some(Boolean);
+        var hasCustomShoes = shoesIms.some(Boolean);
+        var hipHandsLayer = null;
+        if ((pose === 'peace' || pose === 'hero') && (hasFullSuit || hasCustomLegs) && skinMask) {
+          hipHandsLayer = document.createElement('canvas'); hipHandsLayer.width = BODY_W; hipHandsLayer.height = BODY_H;
+          var hhg = hipHandsLayer.getContext('2d');
+          hhg.drawImage(gradedBody, 0, 140, BODY_W, 300, 0, 140, BODY_W, 300);
+          hhg.globalCompositeOperation = 'destination-in';
+          hhg.drawImage(skinMask, 0, 0, BODY_W, BODY_H);
+        }
+
+        // On wave / hero, swap lower-body jeans or default sneakers to centered stand geometry when wearing straight custom bottoms or shoes
+        var standGradedForRef = (standBodyLight && standSkinMask) ? getGradedBody(standBodyLight, standSkinMask, targetRgb, 'stand') : null;
+        if ((pose === 'wave' || pose === 'hero') && !hasFullSuit && (hasCustomLegs || hasCustomShoes) && standGradedForRef) {
+          bg.clearRect(0, 378, BODY_W, BODY_H - 378);
+          if (!hasCustomLegs && hasCustomShoes) {
+            // Copy ONLY pure centered stand jeans (punching out standSkinMask hands so zero severed 3rd hip-hand ever appears!)
+            var jeansOnly = document.createElement('canvas'); jeansOnly.width = BODY_W; jeansOnly.height = BODY_H;
+            var jg = jeansOnly.getContext('2d');
+            jg.drawImage(standGradedForRef, 152, 378, 208, 274, 152, 378, 208, 274);
+            if (standSkinMask) {
+              jg.globalCompositeOperation = 'destination-out';
+              var jSkOffs = [[0, 0], [-3, 0], [3, 0], [0, -3], [0, 3]];
+              for (var jsi = 0; jsi < jSkOffs.length; jsi++) {
+                jg.drawImage(standSkinMask, jSkOffs[jsi][0], jSkOffs[jsi][1], BODY_W, BODY_H);
+              }
+            }
+            bg.drawImage(jeansOnly, 0, 0);
+          } else if (hasCustomLegs && !hasCustomShoes) {
+            // Keep centered stand white sneakers directly beneath custom skirt socks / trousers
+            bg.drawImage(standGradedForRef, 110, 646, 292, 122, 110, 646, 292, 122);
+          }
+        } else {
+          if (hasFullSuit || hasCustomLegs) {
+            bg.save();
+            bg.globalCompositeOperation = 'destination-out';
+            var cutTo = 664;
+            if (hasFullSuit && !hasCustomLegs) {
+              cutTo = 378;
+              L.tops.forEach(function (tid, ix) { if (FULL_BODY_SUITS[tid] && topsIms[ix]) cutTo = Math.max(cutTo, Math.min(664, legCover(tid, topsIms[ix]) - 10)); });
+            }
+            bg.beginPath();
+            bg.moveTo(40, 378);
+            bg.quadraticCurveTo(256, 391, 472, 378);
+            bg.lineTo(472, cutTo);
+            bg.lineTo(40, cutTo);
+            bg.closePath();
+            bg.fill();
+            bg.restore();
+          }
+        }
+        if (hasCustomShoes || (hasFullSuit && legsIms.length === 0 && L.tops.some(function (tid, ix) { return FULL_BODY_SUITS[tid] && topsIms[ix] && legCover(tid, topsIms[ix]) >= 670; }))) {
+          bg.clearRect(0, 650, BODY_W, BODY_H - 650);
+        }
+        if (hipHandsLayer && !hasFullSuit) {
+          bg.drawImage(hipHandsLayer, 0, 0);
+        }
+
+        // Punch out straight-hanging base arms via skinMask (zero severed hands at thighs, zero bite into jeans hips!)
+        var standSleeveTopId = '';
         var posedSleeveTopId = '';
         if (pose === 'stand') {
-          var armEraseMaxY = 0;
           L.tops.forEach(function (tid, idx) {
             if (!topsIms[idx]) return;
-            if (SLOT_BY_ITEM[tid] === 'accessory' || CHEST_SHADOW_ITEMS[tid] || TORSO_ONLY_TOPS[tid] || tid === 'cs-sport-shirt') return;
-            if (GLOVED_SUITS[tid]) armEraseMaxY = Math.max(armEraseMaxY, 470);
-            else if (SHORT_SLEEVES[tid]) armEraseMaxY = Math.max(armEraseMaxY, 268);
-            else if (THREE_QUARTER_SLEEVES[tid]) armEraseMaxY = Math.max(armEraseMaxY, 298);
-            else armEraseMaxY = Math.max(armEraseMaxY, 346);
+            if (SLOT_BY_ITEM[tid] === 'accessory' || CHEST_SHADOW_ITEMS[tid] || TORSO_ONLY_TOPS[tid]) return;
+            standSleeveTopId = tid;
           });
-          if (armEraseMaxY > 0) {
-            bg.clearRect(0, 148, 171, armEraseMaxY - 148);
-            bg.clearRect(BODY_W - 171, 148, 171, armEraseMaxY - 148);
+          if (standSleeveTopId && skinMask) {
+            bg.save();
+            bg.beginPath();
+            bg.rect(0, 132, BODY_W, 348);
+            bg.clip();
+            bg.globalCompositeOperation = 'destination-out';
+            var skOffs = [[0, 0], [-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, 2]];
+            for (var soi = 0; soi < skOffs.length; soi++) {
+              bg.drawImage(skinMask, skOffs[soi][0], skOffs[soi][1], BODY_W, BODY_H);
+            }
+            bg.restore();
+            // Also clear short-sleeve T-shirt tips if open-front jacket is worn
+            bg.clearRect(0, 132, 162, 130);
+            bg.clearRect(BODY_W - 162, 132, 162, 130);
           }
         } else {
           L.tops.forEach(function (tid, idx) {
@@ -2386,20 +2653,21 @@
               posedSleeveTopId = tid;
             }
           });
-          var erasePosedBaseArms = posedSleeveTopId && !ARM_CUTOUT_ARMORS[posedSleeveTopId];
-          if (erasePosedBaseArms) {
-            bg.clearRect(0, 0, 172, 392);
-            bg.clearRect(BODY_W - 172, 0, 172, 392);
-            bg.clearRect(0, 392, 158, 98);
-            bg.clearRect(BODY_W - 158, 392, 158, 98);
-          } else if (posedSleeveTopId && ARM_CUTOUT_ARMORS[posedSleeveTopId]) {
-            // Erase only the inner T-shirt sleeve near the shoulder so armor elbow cutouts show pure bare skin
-            var bareForArmor = buildBareArmLayer(gradedBody, skinMask, pose + ':' + targetRgb.join(','), pose !== 'wave' || !WAVE_LEFT_BAKED_HAND[posedSleeveTopId], true, 32);
-            bg.clearRect(0, 0, 172, 392);
-            bg.clearRect(BODY_W - 172, 0, 172, 392);
-            bg.clearRect(0, 392, 158, 98);
-            bg.clearRect(BODY_W - 158, 392, 158, 98);
-            if (bareForArmor) bg.drawImage(bareForArmor, 0, 0);
+          if (posedSleeveTopId) {
+            bg.clearRect(0, 0, 174, 385);
+            bg.clearRect(BODY_W - 174, 0, 174, 385);
+            if (skinMask) {
+              bg.save();
+              bg.beginPath();
+              bg.rect(0, 132, BODY_W, 355);
+              bg.clip();
+              bg.globalCompositeOperation = 'destination-out';
+              var pSkOffs = [[0, 0], [-2, 0], [2, 0], [0, 2]];
+              for (var pso = 0; pso < pSkOffs.length; pso++) {
+                bg.drawImage(skinMask, pSkOffs[pso][0], pSkOffs[pso][1], BODY_W, BODY_H);
+              }
+              bg.restore();
+            }
           }
         }
 
@@ -2447,23 +2715,33 @@
           });
         }
 
-        shoesIms.forEach(function (im) { if (im) bc.drawImage(im, 0, 0, BODY_W, BODY_H); });
+        if (!hasFullSuit) {
+          shoesIms.forEach(function (im) { if (im) bc.drawImage(im, 0, 0, BODY_W, BODY_H); });
+        }
 
-        // Draw skin-matched bare forearm + 5-finger hand UNDERNEATH posed sleeves so short/3-quarter/bell/full cuffs overlap wrists with zero gap!
-        if ((pose === 'wave' || pose === 'cheer') && posedSleeveTopId && !ARM_CUTOUT_ARMORS[posedSleeveTopId] && !POSED_FULL_HANDS[posedSleeveTopId]) {
-          var toneKeyStr = targetRgb.join(',');
+        // Draw skin-matched bare forearm + 5-finger hand UNDERNEATH sleeves across Stand, Wave, and Cheer so every cuff connects cleanly!
+        var toneKeyStr = targetRgb.join(',');
+        function sleeveModeFor(tid) {
+          if (tid === 'cs-sport-shirt' || SHORT_SLEEVES[tid]) return 'short';
+          if (ARM_CUTOUT_ARMORS[tid]) return 'cutout';
+          if (THREE_QUARTER_SLEEVES[tid] || tid === 'cs-leg-wonder-tunic') return '3q';
+          return 'long';
+        }
+        if (pose === 'stand' && standSleeveTopId && !GLOVED_SUITS[standSleeveTopId] && standGradedForRef) {
+          var standAPoseArms = buildAPoseArmLayer(standGradedForRef, standSkinMask, 'standA:' + toneKeyStr, true, true, sleeveModeFor(standSleeveTopId));
+          if (standAPoseArms) bc.drawImage(standAPoseArms, 0, 0);
+        } else if ((pose === 'wave' || pose === 'cheer') && posedSleeveTopId && !GLOVED_SUITS[posedSleeveTopId] && !POSED_FULL_HANDS[posedSleeveTopId]) {
           if (pose === 'cheer') {
-            var cheerArms = buildBareArmLayer(gradedBody, skinMask, 'cheer:' + toneKeyStr, true, true, 32);
+            var cheerArms = buildCheerCuffHandLayer(gradedBody, skinMask, 'cheerCuff:' + toneKeyStr, posedSleeveTopId === 'cs-apron');
             if (cheerArms) bc.drawImage(cheerArms, 0, 0);
           } else {
-            var useStandLeft = !!WAVE_LEFT_STAND_BARE[posedSleeveTopId];
-            var hasBakedLeft = !!WAVE_LEFT_BAKED_HAND[posedSleeveTopId];
-            var waveArms = buildBareArmLayer(gradedBody, skinMask, 'wave:' + toneKeyStr, !useStandLeft && !hasBakedLeft, true, 32);
-            if (waveArms) bc.drawImage(waveArms, 0, 0);
-            if (useStandLeft && standBodyLight) {
-              var standGraded = getGradedBody(standBodyLight, standSkinMask, targetRgb, 'stand');
-              var standLeft = buildBareArmLayer(standGraded, standSkinMask, 'standL:' + toneKeyStr, true, false, 296);
-              if (standLeft) bc.drawImage(standLeft, 0, 0);
+            // Wave right arm: raised waving 5-finger hand; Wave left arm: tucked forearm + 5-finger hand emerging cleanly from __wave left cuff!
+            var waveRight = buildBareArmLayer(gradedBody, skinMask, 'waveR:' + toneKeyStr, false, true, 32);
+            if (waveRight) bc.drawImage(waveRight, 0, 0);
+            if (!WAVE_LEFT_BAKED_HAND[posedSleeveTopId] && standGradedForRef) {
+              var isWideWaveLeft = (posedSleeveTopId === 'clothing-adv-jacket' || posedSleeveTopId === 'clothing-travel-coat' || posedSleeveTopId === 'cs-trench' || posedSleeveTopId === 'clothing-winter');
+              var waveLeftAPose = buildAPoseArmLayer(standGradedForRef, standSkinMask, 'waveLA:' + toneKeyStr, true, false, isWideWaveLeft ? 'wave-3q' : 'wave-long');
+              if (waveLeftAPose) bc.drawImage(waveLeftAPose, 0, 0);
             }
           }
         }
@@ -2495,6 +2773,10 @@
           }
           bc.drawImage(graded, 0, 0, BODY_W, BODY_H);
         });
+        if (hasFullSuit && hasCustomShoes) {
+          bc.clearRect(0, 662, BODY_W, BODY_H - 662);
+          shoesIms.forEach(function (im) { if (im) bc.drawImage(im, 0, 0, BODY_W, BODY_H); });
+        }
 
         // Stamp cape front collar clasps AND wearable backpack shoulder straps over the shirt neckline/shoulders
         backIms.forEach(function (im, idx) {
@@ -2577,7 +2859,7 @@
           var hid = L.head[idx];
           var dy = 0;
           if (hid === 'cs-diver-mask') {
-            dy = Math.round(Math.max(-36, Math.min(10, (eyeNorm - 0.590) * hSize)));
+            dy = Math.round(Math.max(-18, Math.min(18, (eyeNorm - 0.532) * hSize)));
           } else if (hid === 'cs-pirate-patch') {
             dy = Math.round(Math.max(-14, Math.min(18, (eyeNorm - 0.505) * hSize)));
           } else if (EYE_ALIGNED_WEAR[hid]) {
