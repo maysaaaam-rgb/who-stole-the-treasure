@@ -578,7 +578,14 @@
   }
 
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p17';
+  var PIC_CACHE_VER = 'p19';
+  // Whole-character seamless Pixar 3D avatars (zero head-pasting seam, full Shop hat/wing/pet/aura & costume fallback support!)
+  var SEAMLESS_PIXAR_IDS = {
+    'student-3a-206': 1, 'student-3a-209': 1, 'student-3a-211': 1, 'student-3a-219': 1,
+    'student-3a-224': 1, 'student-3a-229': 1, 'student-3a-354': 1,
+    'student-3b-220': 1, 'student-3b-352': 1, 'student-3b-353': 1,
+    'student-4b-208': 1, 'student-4b-306': 1, 'student-4b-322': 1, 'student-4b-338': 1
+  };
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -2229,6 +2236,12 @@
       var petUrl = mergedEq.pet ? petImageUrl(mergedEq.pet, pose) : '';
       var needStandLeftArm = (pose === 'wave') && L.tops.some(function (tid) { return !!WAVE_LEFT_STAND_BARE[tid]; });
 
+      var isDefaultLegs = !L.legs.length || (L.legs.length === 1 && L.legs[0] === 'av-legs-skirt');
+      var useSeamlessFull = !!(
+        studentId && SEAMLESS_PIXAR_IDS[studentId] &&
+        (pose === 'stand' || pose === 'wave') &&
+        !L.tops.length && !L.shoes.length && isDefaultLegs
+      );
       var need = [
         isCustomBody
           ? loadWithFallback(BASE + 'body_' + pose + '.webp' + ASSET_V, BASE + 'body_light.webp' + ASSET_V)
@@ -2240,6 +2253,7 @@
           ? loadWithFallback(BASE + 'tee_' + pose + '.webp' + ASSET_V, BASE + 'tee_light.webp' + ASSET_V)
           : loadImg(BASE + 'tee_light.webp' + ASSET_V)
       ]
+        .concat(useSeamlessFull ? [loadImg(BASE + 'full/' + studentId + '.webp' + ASSET_V)] : [])
         .concat(needStandLeftArm ? [loadImg(BASE + 'body_light.webp' + ASSET_V), loadImg(BASE + 'skin_mask.webp' + ASSET_V)] : [])
         .concat(L.body.map(function (id) {
           if (poseSuf && POSED_TOPS[id]) {
@@ -2262,6 +2276,7 @@
         var isGirl = (genderOf(studentId, choice, headImg) === 'girl');
 
         var k = 3;
+        var seamlessFullIm = useSeamlessFull ? ims[k++] : null;
         var standBodyLight = needStandLeftArm ? ims[k++] : null;
         var standSkinMask = needStandLeftArm ? ims[k++] : null;
         var backIms = L.back.map(function () { return ims[k++]; });
@@ -2297,7 +2312,7 @@
         var cc = charCanvas.getContext('2d');
 
         // 1. Back-hair curtain fill behind neck & collar for bob/long-haired pupils
-        if (bh && headImg && bx2 > bx1 && by2 > by1) {
+        if (!seamlessFullIm && bh && headImg && bx2 > bx1 && by2 > by1) {
           cc.fillStyle = bh.color;
           cc.fillRect(bx1, by1, bx2 - bx1, by2 - by1);
         }
@@ -2497,7 +2512,24 @@
           }
         });
 
-        drawShapedBody(cc, bodyComp, PAD, isGirl, pose);
+        if (seamlessFullIm) {
+          // Seamless whole-character Pixar mode: draw back wings/capes behind, then ONE cohesive Pixar character (zero head-pasting seam!)
+          backIms.forEach(function (im, idx) {
+            if (!im) return;
+            var bid = L.back[idx];
+            if (BACKPACK_FIT[bid]) {
+              var bf = BACKPACK_FIT[bid];
+              var bw = Math.round(BODY_W * (bf.sx || 1));
+              var bh2 = Math.round(BODY_DRAW_H * (bf.sy || 1));
+              cc.drawImage(im, Math.round((BODY_W - bw) / 2), Math.round(PAD + (BODY_DRAW_H - bh2) * 0.28 + (bf.dy || 0) * BODY_VSCALE), bw, bh2);
+            } else {
+              cc.drawImage(im, 0, PAD, BODY_W, BODY_DRAW_H);
+            }
+          });
+          cc.drawImage(seamlessFullIm, 0, 0, BODY_W, H);
+        } else {
+          drawShapedBody(cc, bodyComp, PAD, isGirl, pose);
+        }
         heldProps.forEach(function (hp) {
           drawHeldProp(cc, hp.im, hp.tid, pose, PAD, isGirl);
         });
@@ -2505,25 +2537,27 @@
         // 4. Draw prepared expressive head + head wearables (with subtle lively candid tilt anchored at the neck)
         var sidHash = 0;
         if (studentId) { var ss = String(studentId); for (var hi = 0; hi < ss.length; hi++) sidHash = ((sidHash << 5) - sidHash + ss.charCodeAt(hi)) | 0; }
-        var headTiltRad = (sidHash % 2 === 0) ? 0.022 : -0.020;
-        if (pose === 'wave') headTiltRad = 0.036;
-        else if (pose === 'cheer') headTiltRad = -0.026;
-        if (poseKind === 'laugh' || poseKind === 'dedicated-laugh') headTiltRad = -0.052;
-        else if (poseKind === 'wink' || poseKind === 'dedicated-wink') headTiltRad = 0.062;
+        var headTiltRad = seamlessFullIm ? 0 : ((sidHash % 2 === 0) ? 0.022 : -0.020);
+        if (!seamlessFullIm) {
+          if (pose === 'wave') headTiltRad = 0.036;
+          else if (pose === 'cheer') headTiltRad = -0.026;
+          if (poseKind === 'laugh' || poseKind === 'dedicated-laugh') headTiltRad = -0.052;
+          else if (poseKind === 'wink' || poseKind === 'dedicated-wink') headTiltRad = 0.062;
 
-        // Warm anatomical chin-cast ambient occlusion + subsurface bounce onto neck & collar before stamping head
-        cc.save();
-        cc.globalCompositeOperation = 'source-atop';
-        var aoX = BODY_W / 2, aoY = PAD + NECK_DRAW_Y + 6;
-        var aoGrad = cc.createRadialGradient(aoX, aoY, 8, aoX, aoY + 8, 68);
-        aoGrad.addColorStop(0, 'rgba(104, 48, 24, 0.48)');
-        aoGrad.addColorStop(0.55, 'rgba(104, 48, 24, 0.22)');
-        aoGrad.addColorStop(1, 'rgba(104, 48, 24, 0)');
-        cc.fillStyle = aoGrad;
-        cc.beginPath();
-        cc.ellipse(aoX, aoY + 6, 62, 32, 0, 0, Math.PI * 2);
-        cc.fill();
-        cc.restore();
+          // Warm anatomical chin-cast ambient occlusion + subsurface bounce onto neck & collar before stamping head
+          cc.save();
+          cc.globalCompositeOperation = 'source-atop';
+          var aoX = BODY_W / 2, aoY = PAD + NECK_DRAW_Y + 6;
+          var aoGrad = cc.createRadialGradient(aoX, aoY, 8, aoX, aoY + 8, 68);
+          aoGrad.addColorStop(0, 'rgba(104, 48, 24, 0.48)');
+          aoGrad.addColorStop(0.55, 'rgba(104, 48, 24, 0.22)');
+          aoGrad.addColorStop(1, 'rgba(104, 48, 24, 0)');
+          cc.fillStyle = aoGrad;
+          cc.beginPath();
+          cc.ellipse(aoX, aoY + 6, 62, 32, 0, 0, Math.PI * 2);
+          cc.fill();
+          cc.restore();
+        }
 
         cc.save();
         if (Math.abs(headTiltRad) > 0.001) {
@@ -2532,8 +2566,10 @@
           cc.rotate(headTiltRad);
           cc.translate(-pivX, -pivY);
         }
-        if (prep.img) cc.drawImage(prep.img, hx, hy, hSize, hSize);
-        else drawBlankHead(cc, hx, hy, hSize);
+        if (!seamlessFullIm) {
+          if (prep.img) cc.drawImage(prep.img, hx, hy, hSize, hSize);
+          else drawBlankHead(cc, hx, hy, hSize);
+        }
         var eyeNorm = info.eyeNorm || 0.530;
         var topNorm = info.topNorm || 0.202;
         headIms.forEach(function (im, idx) {
@@ -2559,6 +2595,14 @@
             else if (hid === 'cs-headband') dy += Math.round(0.036 * hSize);
           }
           var hFit = HEAD_WEAR_FIT[hid];
+          if (seamlessFullIm) {
+            // Seamless Pixar figure's crown sits ~26px higher; slightly widen fitted hats/beanies (+8%) so headbands/hairlines are covered cleanly
+            dy -= 26;
+            if (FITTED_HATS[hid]) {
+              hFit = Object.assign({ scale: 1.08, dx: 0, dy: -0.01, pivotY: 0.30 }, hFit || {});
+              if (HEAD_WEAR_FIT[hid] && HEAD_WEAR_FIT[hid].scale) hFit.scale = HEAD_WEAR_FIT[hid].scale * 1.08;
+            }
+          }
           cc.save();
           cc.shadowColor = 'rgba(43, 29, 64, 0.18)';
           cc.shadowBlur = 4;
