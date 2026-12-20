@@ -544,7 +544,7 @@
       var clsArg = e.classId ? ",'" + jsq(e.classId) + "'" : '';
       var info = (root.CatalogIndex && root.CatalogIndex.describeRoute) ? root.CatalogIndex.describeRoute(u) : null;
       if (info && info.isSeason2) { add(idx === 0 ? 'p' : 's2', info.label, "PlatformNav.go('url','" + jsq(u) + "'" + clsArg + ')'); return; }
-      add(l[0] === '▶ Open lesson' ? 'p' : '', esc(l[0]), "PlatformNav.go('url','" + jsq(u) + "'" + clsArg + ')');
+      add((idx === 0 || l[0] === '▶ Open lesson') ? 'p' : '', esc(l[0]), "PlatformNav.go('url','" + jsq(u) + "'" + clsArg + ')');
     });
     if (hasBook && g) add('v', '📖 Magic Book' + (pg ? ' p. ' + pg : ''), "PlatformNav.openBook(" + g + ',' + (pg || 0) + ')');
     add('', '🪄 Smart Board', "PlatformNav.go('smartboard')");
@@ -809,7 +809,7 @@
     var gNow = activeGrade();
     html += '<h2 class="pn-sec">Quick Open</h2><div class="pn-tiles sm">' +
       tile('games/slingshot2d/art/prop_slingshot.webp', 'Lantern Slingshot Pro', '4-Fortress Race & Pupil Avatars', "PlatformNav.go('url','games/slingshot2d/index.html')") +
-      tile(gNow === 4 ? 'season2-winter-speaking/art/g4_hero_weekend.webp' : 'season2-winter-speaking/art/g3_hero_market.webp', 'Winter Speaking Show', 'Grade ' + gNow + ' · 60-min Hard Mode', "PlatformNav.go('url','season2-winter-speaking/index.html?grade=g" + gNow + "')") +
+      tile(gNow === 4 ? 'games/unit1-studio/art/u1_g4_wonderland_door.webp' : 'games/unit1-studio/art/u1_g3_story_plan.webp', 'Unit 1 Pixar Studio', 'Grade ' + gNow + ' · Story + 3 Interactive Games', "PlatformNav.go('url','games/unit1-studio/index.html?grade=" + gNow + "')") +
       tile('platform-art/dock/island.webp', 'Class Island', 'Castle, theatre, market, games', "PlatformNav.go('home')") +
       tile('platform-art/dock/tools/class-board.webp', 'Class Board', 'Points, timer, shop', "PlatformNav.go('board')") +
       tile('platform-art/dock/more/library.webp', 'Library', 'Lessons and games', "PlatformNav.go('library')") +

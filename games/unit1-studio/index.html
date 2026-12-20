@@ -157,11 +157,13 @@
       position: relative; display: flex; flex-direction: column; overflow: hidden;
       border-radius: 18px; border: 3px solid var(--border); border-bottom: 6px solid var(--gold);
       background: #FFFDF8; cursor: grab; padding: 0;
+      touch-action: none; user-select: none; -webkit-user-select: none;
       transition: transform 0.16s var(--spring), opacity 0.2s ease;
     }
     .pic-card:hover { transform: translateY(-3px) scale(1.02); border-color: #FFB320; }
     .pic-card:active { cursor: grabbing; transform: scale(0.96); }
     .pic-card.used { opacity: 0.42; pointer-events: none; border-color: #2FC58A; border-bottom-color: #188B5D; }
+    .pic-card.wobble { animation: u1Shake 0.4s ease; border-color: #FF5FA2; }
     .pic-card .pic-art { flex: 1; min-height: 0; width: 100%; overflow: hidden; background: #FFF8EA; }
     .pic-card .pic-art img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
     .pic-card .pic-lbl {
@@ -173,6 +175,73 @@
       position: absolute; top: 6px; right: 6px; background: #2FC58A; color: #FFFFFF;
       border-radius: 999px; padding: 2px 8px; font-size: 0.72rem; font-weight: 900;
     }
+
+    /* Live Finger-Drag Floating Card Ghost */
+    .u1-drag-ghost {
+      position: fixed; z-index: 140; width: 136px; border-radius: 20px; overflow: hidden;
+      border: 4px solid #FFB320; background: #FFFFFF; pointer-events: none;
+      box-shadow: 0 20px 42px rgba(43, 29, 64, 0.38); transform: translate(-50%, -50%) scale(1.08) rotate(-3deg);
+    }
+    .u1-drag-ghost img { width: 100%; height: 96px; object-fit: cover; display: block; }
+    .u1-drag-ghost span { display: block; text-align: center; padding: 4px 6px; font: 900 0.96rem inherit; color: var(--ink); text-transform: uppercase; }
+
+    /* ROUND 2: PIXAR FILMSTRIP SEQUENCE DIRECTOR (FIRST -> NEXT -> LAST) */
+    .film-shell {
+      flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px;
+      background: #FFFFFF; border: 2.5px solid var(--border); border-bottom: 6px solid var(--teal-d);
+      border-radius: 26px; padding: 12px 16px; overflow: hidden;
+    }
+    .film-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .film-hd b { font-size: clamp(1.1rem, 1.8vw, 1.48rem); font-weight: 900; }
+    .film-slots {
+      flex: 1.08; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+      background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+      border: 3px solid var(--gold); border-radius: 22px; padding: 12px;
+    }
+    .film-slot {
+      position: relative; display: flex; flex-direction: column; overflow: hidden;
+      border-radius: 16px; border: 3px dashed #FBBF24; background: rgba(255,255,255,0.06);
+      transition: transform 0.2s var(--spring), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .film-slot.drop-hot { border-color: #2FC58A; border-style: solid; box-shadow: 0 0 0 5px rgba(47,197,138,0.45); transform: scale(1.02); }
+    .film-slot.filled { border-style: solid; border-color: #2FC58A; background: #FFFFFF; }
+    .film-badge {
+      padding: 6px 10px; text-align: center; font: 900 0.96rem inherit; letter-spacing: 0.05em;
+      background: #FFB320; color: #2B1D12; text-transform: uppercase;
+    }
+    .film-slot.filled .film-badge { background: #2FC58A; color: #FFFFFF; }
+    .film-body { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; color: #FDE68A; font-weight: 900; font-size: 1.05rem; }
+    .film-body img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .film-pool {
+      flex: 0.92; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+    }
+
+    /* ROUND 3: MYSTERY BLUEPRINT DETECTIVE MATCH (READING 2!) */
+    .bp-stage {
+      position: relative; min-height: 0; border-radius: 22px; overflow: hidden;
+      border: 3px solid #38BDF8; background: radial-gradient(circle at 50% 40%, #155E75 0%, #0C2340 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 18px;
+      transition: box-shadow 0.2s ease;
+    }
+    .bp-stage.drop-hot { box-shadow: 0 0 0 6px #2FC58A, 0 14px 36px rgba(47,197,138,0.45); }
+    .bp-grid-bg {
+      position: absolute; inset: 0; pointer-events: none; opacity: 0.22;
+      background-image: linear-gradient(rgba(125,211,252,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(125,211,252,0.5) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .bp-scene-card {
+      position: relative; z-index: 2; width: min(440px, 88%); aspect-ratio: 16 / 9;
+      border-radius: 20px; overflow: hidden; border: 4px solid #7DD3FC;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42); background: #0F172A;
+    }
+    .bp-scene-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bp-pill {
+      position: relative; z-index: 2; background: rgba(255, 253, 246, 0.96);
+      border: 3px solid var(--gold); border-radius: 18px; padding: 10px 18px; text-align: center;
+      max-width: 92%; box-shadow: 0 10px 24px rgba(0,0,0,0.3);
+    }
+    .bp-pill small { display: block; font-size: 0.76rem; font-weight: 900; text-transform: uppercase; color: var(--teal-d); }
+    .bp-pill b { font-size: clamp(1.15rem, 1.85vw, 1.62rem); color: var(--ink); }
 
     /* Flying Object Sprite Animation Layer */
     .fly-sprite {
@@ -213,6 +282,6 @@
 
   <script src="../../js/game-xp-inbox.js?v=20261220m1"></script>
   <script src="../../js/eaa-game-host.js?v=20261220m1"></script>
-  <script src="app.js?v=20261220u3"></script>
+  <script src="app.js?v=20261220u5"></script>
 </body>
 </html>

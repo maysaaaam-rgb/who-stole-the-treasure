@@ -1026,8 +1026,34 @@
       store().setCalendarFlag('seedDec21WinterSlingshot');
     } catch (e) { /* the calendar still works */ }
   }
+  function weekDec21Unit1ReviewOnce() {
+    if (!store() || !store().hasCalendarFlag || store().hasCalendarFlag('seedDec21Unit1ReviewV1')) return;
+    try {
+      var list = customEvents().filter(function (e) {
+        return !/^seedDec21Unit1Review-/.test(String(e && e.id || '')) &&
+               !(e && e.date === '2026-12-21' && /^seedDec21WinterSlingshot-/.test(String(e.id || '')));
+      });
+      var U1 = [
+        ['2026-12-21', '', '', 'task', 'Unit 1 Pixar Review Week (Mon 21 Dec): Grade 3 Clara\'s Robot Workshop & Grade 4 Brain Hub + Wonderland — Interactive 35-Min Show & 3-Round Touch-Drag Game!', 'Open games/unit1-studio/index.html or studio/index.html?unit=g3-u1 (G3) / studio/index.html?unit=g4-u1 (G4) right from Today!'],
+        ['2026-12-21', '09:45', 'class-4b', 'lesson', 'Unit 1 Review · Awake Your Brain & Alice\'s Door (4B)', 'Interactive Pixar Story + 3-Round Touch-Drag Game (games/unit1-studio/index.html?grade=4) and 35-Min Living Show (studio/index.html?unit=g4-u1) + Home Link (studio/home.html?unit=g4-u1)!'],
+        ['2026-12-21', '10:30', 'class-4a', 'lesson', 'L1 · Unit 1 Review · Awake Your Brain & Alice\'s Door (4A)', 'Start with Stage 1 Lantern Flashlight Polaroids & Stage 2 Hear & Slap Race in studio/index.html?unit=g4-u1, then jump straight into games/unit1-studio/index.html?grade=4!'],
+        ['2026-12-21', '11:15', 'class-4a', 'lesson', 'L2 · Unit 1 Pixar Game · Brain Hub & Wonderland (4A)', 'Play all 3 interactive Pixar rounds in games/unit1-studio/index.html?grade=4 (Build, Filmstrip Order & Brain Power Detective) + share studio/home.html?unit=g4-u1!'],
+        ['2026-12-21', '13:30', 'class-3a', 'lesson', 'L1 · Unit 1 Review · Clara\'s Robot Workshop (3A)', 'Start with Stage 1 Lantern Flashlight Polaroids & Stage 2 Hear & Slap Race in studio/index.html?unit=g3-u1, then jump into games/unit1-studio/index.html?grade=3!'],
+        ['2026-12-21', '14:15', 'class-3a', 'lesson', 'L2 · Unit 1 Pixar Game · Clara\'s Robot & Good Ideas (3A)', 'Play all 3 interactive Pixar rounds in games/unit1-studio/index.html?grade=3 (Robot Build, Sequence Filmstrip & Good Ideas Match) + share studio/home.html?unit=g3-u1!'],
+        ['2026-12-21', '16:05', 'class-3b', 'lesson', 'Unit 1 Review · Clara\'s Robot Workshop (3B)', 'Interactive Pixar Story + 3-Round Touch-Drag Game (games/unit1-studio/index.html?grade=3) and 35-Min Living Show (studio/index.html?unit=g3-u1) + Home Link (studio/home.html?unit=g3-u1)!']
+      ];
+      list = list.filter(function (e) {
+        return !U1.some(function (r) { return e && e.date === r[0] && (e.time || '') === r[1] && (e.classId || '') === r[2]; });
+      });
+      U1.forEach(function (r, idx) {
+        list.push({ id: 'seedDec21Unit1Review-' + idx, date: r[0], time: r[1], classId: r[2], type: r[3], title: r[4], note: r[5] });
+      });
+      saveEvents(list);
+      store().setCalendarFlag('seedDec21Unit1ReviewV1');
+    } catch (e) { /* the calendar still works */ }
+  }
   function ensureSeeded() {
-    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce();
+    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce();
   }
   function lessonsOn(date, classId) {
     var wd = date.getDay(); if (wd < 1 || wd > 5) return [];
