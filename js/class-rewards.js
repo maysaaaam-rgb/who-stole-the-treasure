@@ -28,7 +28,7 @@
     return st.getStudentsByClass(cls.id).map(function (s) {
       var m = st.calculateMonsterState ? st.calculateMonsterState(s.id) : {}, prof = st.getMonsterProfile ? st.getMonsterProfile(s.id) : null, img = '';
       var hasPa = !!(PA && PA.on && PA.on() && PA.has && PA.has(s.id));
-      try { img = hasPa && PA.imgFor ? (PA.imgFor(s.id) || '') : (root.getStudentMonsterAvatarUrl ? root.getStudentMonsterAvatarUrl(s, prof, m) : ''); } catch (e) { img = ''; }
+      try { img = hasPa && PA.portraitFor ? (PA.portraitFor(s.id) || '') : (hasPa && PA.imgFor ? (PA.imgFor(s.id) || '') : (root.getStudentMonsterAvatarUrl ? root.getStudentMonsterAvatarUrl(s, prof, m) : '')); } catch (e) { img = ''; }
       if (!img) { try { img = root.getStudentMonsterAvatarUrl ? root.getStudentMonsterAvatarUrl(s, prof, m) : ''; } catch (e0) { img = ''; } }
       var coins = 0; try { coins = CS && CS.balance ? CS.balance(s.id) : 0; } catch (e2) { coins = 0; }
       return { id: s.id, pa: hasPa, name: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), firstName: s.firstName, lastName: s.lastName, avatarUrl: s.avatarUrl, extraData: s.extraData, xp: Number(m.totalXP != null ? m.totalXP : s.xp) || 0, level: Number(m.currentLevel) || 1, img: img, coins: coins };
@@ -39,9 +39,17 @@
     if (document.getElementById('cr-css')) return;
     var st = document.createElement('style'); st.id = 'cr-css';
     st.textContent = '' +
-      '.cr{font-family:"Plus Jakarta Sans",Fredoka,Nunito,system-ui,sans-serif;color:#e5edff;max-width:1200px;margin:0 auto;padding:6px 8px 80px}' +
-      '.cr-hd{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}.cr-hd h1{margin:0;font-size:clamp(1.6rem,2.6vw,2.1rem);font-weight:700;display:flex;align-items:center;gap:12px}.cr-hd h1 img{height:1.4em}' +
-      '.cr-hd small{display:block;font-size:.95rem;font-weight:600;color:#cbd5e1}' +
+      '.cr{font-family:"Plus Jakarta Sans",Fredoka,Nunito,system-ui,sans-serif;color:#e5edff;max-width:1360px;margin:0 auto;padding:8px 14px 110px}' +
+      '.cr-store-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#D9FF5B 0%,#86F79A 55%,#4EE5B2 100%);color:#141414;border:1.5px solid rgba(20,20,20,.12);border-radius:22px;padding:10px 16px;margin-bottom:14px;box-shadow:0 8px 24px rgba(15,23,42,.18)}' +
+      '.cr-brand{display:flex;flex-direction:column;gap:1px;min-width:150px}.cr-eyebrow{font-size:.66rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#141414;opacity:.75}.cr-brand-row{display:flex;align-items:baseline;gap:8px}.cr-title{margin:0;font-size:1.32rem;font-weight:900;line-height:1.1;color:#141414}.cr-sub{font-size:.76rem;font-weight:800;color:#1F2937}' +
+      '.cr-modes{display:flex;align-items:center;gap:5px;flex-wrap:wrap;background:rgba(255,255,255,.52);padding:4px;border-radius:999px;border:1px solid rgba(20,20,20,.1)}' +
+      '.cr-mtab{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:800;font-size:.82rem;min-height:36px;padding:0 13px;border-radius:999px;border:none;background:transparent;color:#141414;cursor:pointer;transition:transform .12s cubic-bezier(.175,.885,.32,1.275),background-color .12s ease;white-space:nowrap}' +
+      '.cr-mtab:hover{background:rgba(255,255,255,.7)}.cr-mtab:active{transform:scale(.97)}.cr-mtab.on{background:#141414;color:#FFFFFF;box-shadow:0 3px 10px rgba(20,20,20,.22)}' +
+      '.cr-top-r{display:flex;align-items:center;gap:7px;flex-wrap:wrap}' +
+      '.cr-cgrp{display:flex;align-items:center;gap:3px;background:rgba(255,255,255,.55);padding:3px;border-radius:999px;border:1px solid rgba(20,20,20,.1)}' +
+      '.cr-cbtn{font:inherit;font-weight:900;font-size:.76rem;min-height:32px;padding:0 10px;border-radius:999px;border:none;background:transparent;color:#141414;cursor:pointer;white-space:nowrap}' +
+      '.cr-cbtn.on{background:#141414;color:#C8FF00}' +
+      '.cr-xp-btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:900;font-size:.82rem;min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid #141414;border-bottom:3px solid #000;background:#FFFFFF;color:#141414;cursor:pointer;white-space:nowrap;transition:transform .12s cubic-bezier(.175,.885,.32,1.275)}.cr-xp-btn:active{transform:translateY(2px);border-bottom-width:1px}' +
       '.cr-btn{font:inherit;font-weight:800;font-size:.92rem;cursor:pointer;border:1.5px solid #26324a;border-bottom:4px solid #26324a;border-radius:13px;padding:9px 16px;background:rgba(15, 23, 42, 0.86);color:#e5edff;transition:transform .12s cubic-bezier(.175,.885,.32,1.275)}.cr-btn:active{transform:translateY(3px);border-bottom-width:1px}' +
       '.cr-podium{display:flex;align-items:flex-end;justify-content:center;gap:2vw;margin:2vh 0 1.5vh;min-height:28vh}' +
       '.cr-pod{position:relative;display:flex;flex-direction:column;align-items:center;width:clamp(130px,19vw,210px);padding:1.2vh 1vw;border-radius:24px 24px 14px 14px;border:1.5px solid #26324a;border-bottom:6px solid #26324a;background:linear-gradient(180deg,rgba(15, 23, 42, 0.86),var(--c));box-shadow:0 8px 20px -8px rgba(37,36,43,.14)}' +
@@ -78,18 +86,37 @@
       return '<div class="cr-pod ' + cls3[r] + '">' + (r === 0 ? '<img class="crown" src="' + ART + 'r_badge_crown.webp" alt="">' : '') + avatarOf(p) + '<i class="place">' + place + '</i>' + monsterImg(p, 'mon') + '<img class="med" src="' + ART + medal + '.webp" alt=""><b>' + esc(p.name) + '</b><span class="xp"><img src="' + ART + 'r_xp_gem.webp" alt="">' + fmt(p.xp) + '</span></div>';
     }).join('');
     var fundHtml = fund && fund.goal ? '<div class="cr-fund"><img src="' + ART + 'r_chest.webp" alt=""><div style="flex:1"><b style="font-size:1.25rem;color:#e5edff">' + esc(fund.name || 'Class party') + '</b><div class="bar"><i style="width:' + Math.min(100, Math.round((fund.raised || 0) / fund.goal * 100)) + '%"></i></div></div><b style="font-size:1.4rem;color:#94f9da">' + fmt(fund.raised) + ' / ' + fmt(fund.goal) + ' 🪙</b></div>' : '';
-    var hubBar = '<div class="tines-hub-bar">' +
-      '<div class="tines-hub-tabs">' +
-        '<button type="button" class="tines-tab-btn" onclick="if(window.ClassroomStore&&ClassroomStore.ui)ClassroomStore.ui.setMode(\'wardrobe\');switchView(\'store-pupil\')">🛍️ Avatar Studio &amp; Shop</button>' +
-        '<button type="button" class="tines-tab-btn is-active" onclick="switchView(\'rewards\')">🏆 Class Podium &amp; Badges</button>' +
-        '<button type="button" class="tines-tab-btn" onclick="if(window.ClassroomStore&&ClassroomStore.ui)ClassroomStore.ui.setMode(\'boxes\');switchView(\'store-pupil\')">🎁 Mystery Boxes &amp; Prizes</button>' +
-        (document.documentElement.classList.contains('class-mode') ? '' : '<button type="button" class="tines-tab-btn" onclick="if(window.ClassroomStore&&ClassroomStore.ui)ClassroomStore.ui.setMode(\'teacher\');switchView(\'store-pupil\')">⚙️ Teacher Bank &amp; Requests</button>') +
+    var ico = function (d) { return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+    var allClasses = (S().getClasses ? S().getClasses() : []) || [];
+    var shortCls = function (c) { var m = String((c && c.name) || '').match(/\b([34][AB])\b/i); return m ? m[1].toUpperCase() : String((c && c.name) || '').replace(/^Grade\s*/i, '').slice(0, 6); };
+    var clsSwitcher = allClasses.length > 1
+      ? '<div class="cr-cgrp" role="group" aria-label="Switch Class">' +
+          allClasses.map(function (c) {
+            return '<button type="button" class="cr-cbtn' + (c.id === cls.id ? ' on' : '') + '" title="' + esc(c.name) + '" onclick="ClassRewards.switchClass(\'' + esc(c.id) + '\')">' + esc(shortCls(c)) + '</button>';
+          }).join('') +
+        '</div>'
+      : '';
+    var inClassMode = document.documentElement.classList.contains('class-mode');
+    var storeTopBar = '<header class="cr-store-top">' +
+      '<div class="cr-brand">' +
+        '<span class="cr-eyebrow">ENGLISH ADVENTURE ACADEMY ★</span>' +
+        '<div class="cr-brand-row"><h1 class="cr-title">Store</h1><span class="cr-sub">' + esc(cls.name) + ' · ' + fmt(totalXP) + ' XP · ' + fmt(totalCoins) + ' coins</span></div>' +
       '</div>' +
-      '<button type="button" class="tines-tab-btn" onclick="switchView(\'board\')">📺 Give Points on Board →</button>' +
-    '</div>';
+      '<nav class="cr-modes" role="tablist" aria-label="Shop Sections">' +
+        '<button type="button" class="cr-mtab" onclick="if(window.ClassroomStore&&ClassroomStore.ui)ClassroomStore.ui.setMode(\'shop\');switchView(\'store-pupil\')">' + ico('<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>') + '<span>Shop</span></button>' +
+        '<button type="button" class="cr-mtab" onclick="if(window.ClassroomStore&&ClassroomStore.ui)ClassroomStore.ui.setMode(\'closet\');switchView(\'store-pupil\')">' + ico('<path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>') + '<span>My Closet</span></button>' +
+        '<button type="button" class="cr-mtab" onclick="if(window.ClassroomStore&&ClassroomStore.ui)ClassroomStore.ui.setMode(\'prizes\');switchView(\'store-pupil\')">' + ico('<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/>') + '<span>Boxes</span></button>' +
+        '<button type="button" class="cr-mtab" onclick="if(window.ClassroomStore&&ClassroomStore.ui)ClassroomStore.ui.setMode(\'passes\');switchView(\'store-pupil\')">' + ico('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>') + '<span>Class Passes</span></button>' +
+        '<button type="button" class="cr-mtab on" aria-selected="true" onclick="switchView(\'rewards\')">' + ico('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/><path d="M4 22h16"/>') + '<span>Podium</span></button>' +
+        (inClassMode ? '' : '<button type="button" class="cr-mtab" onclick="if(window.ClassroomStore&&ClassroomStore.ui)ClassroomStore.ui.setMode(\'teacher\');switchView(\'store-pupil\')">' + ico('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4"/>') + '<span>Teacher</span></button>') +
+      '</nav>' +
+      '<div class="cr-top-r">' +
+        clsSwitcher +
+        '<button type="button" class="cr-xp-btn" onclick="switchView(\'board\')">Give XP &rarr;</button>' +
+      '</div>' +
+    '</header>';
     container.innerHTML = '<div class="cr">' +
-      '<div class="cr-hd"><div><h1><img src="' + ART + 'r_trophy.webp" alt="">Class Podium &amp; Badges</h1><small>' + esc(cls.name) + ' · ' + fmt(totalXP) + ' XP together · ' + fmt(totalCoins) + ' coins</small></div></div>' +
-      hubBar +
+      storeTopBar +
       fundHtml +
       (list.length >= 1 ? '<div class="cr-podium">' + pod + '</div>' : '') +
       '<div class="cr-legend">' + TIERS.slice().reverse().map(function (t) { return '<span><img src="' + ART + t.pic + '.webp" alt="">' + t.name + (t.min > 1 ? ' · level ' + t.min + '+' : ' · levels 1-3') + '</span>'; }).join('') + '</div>' +
@@ -101,6 +128,11 @@
   }
 
   var api = {
+    switchClass: function (id) {
+      if (!id || !S().setActiveClass) return;
+      S().setActiveClass(id);
+      if (root.renderCurrentView) root.renderCurrentView();
+    },
     show: function (id) {
       var cls = S().getActiveClass(), p = pupils(cls).filter(function (x) { return x.id === id; })[0]; if (!p) return;
       var t = tierOf(p.level), w = document.createElement('div'); w.className = 'cr-burst';
