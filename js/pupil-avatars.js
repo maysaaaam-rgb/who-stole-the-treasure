@@ -16,11 +16,11 @@
   var BUCKET = 'pupil-avatars';
   var LOOK_KEY = 'eaa_board_look';
   var BASE = (root.EAA_AVATAR_BASE || 'assets/avatars/');   // Practice Island loads this file from island/ and sets '../assets/avatars/'
-  var ASSET_V = '?v=41';
+  var ASSET_V = '?v=42';
   function withVer(u) { return !u ? '' : (u.indexOf('?') >= 0 || /^data:/i.test(u) ? u : (u + ASSET_V)); }
   var IS_LOCAL_DEV = (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || ''));
   var FALLBACK_TONES = [{ id: 'auto', name: 'Match face', bg: '#f4c7a6' }, { id: 'light', name: 'Light', bg: '#f6d2b8' }, { id: 'medium', name: 'Medium', bg: '#e3b289' }, { id: 'tan', name: 'Tan', bg: '#c6895a' }, { id: 'dark', name: 'Dark', bg: '#8a5534' }];
-  var FALLBACK_STANCES = [{ id: 'stand', name: 'Stand', icon: '🧍' }, { id: 'wave', name: 'Wave', icon: '👋' }, { id: 'cheer', name: 'Cheer', icon: '🙌' }, { id: 'peace', name: 'Peace', icon: '✌️' }, { id: 'hero', name: 'Hero', icon: '🦸' }];
+  var FALLBACK_STANCES = [{ id: 'stand', name: 'Stand', icon: '🧍' }, { id: 'wave', name: 'Wave', icon: '👋' }, { id: 'cheer', name: 'Cheer', icon: '🙌' }];
   var FALLBACK_TEES = ['#38bdf8', '#f59e0b', '#10b981', '#ec4899', '#8b5cf6', '#ef4444'];
   var CAT, TONES, TONE_PRESET_RGB, STANCES, TEES, HEAD_SIZE_FIX, CATALOG, AVATAR_SETS, NEW_ITEM_IDS, SET_BY_ITEM, EXPLICIT_RARITY,
       WIG_LIKE, FITTED_HATS, EYE_ALIGNED_WEAR, CROWN_PERCHED_HATS, FOREHEAD_BANDS, VNECK_TOPS, CHEST_SHADOW_ITEMS, FULL_BODY_SUITS,
@@ -95,7 +95,7 @@
       var mPre = BASE.match(/^(\.\.\/)+/);
       var prefix = mPre ? mPre[0] : '';
       var s = document.createElement('script');
-      s.src = prefix + 'js/pupil-avatars-catalog.js?v=20261220u12';
+      s.src = prefix + 'js/pupil-avatars-catalog.js?v=20261220u10';
       s.async = false;
       var done = function () {
         if (root.PupilAvatarsCatalog) applyCatalog(root.PupilAvatarsCatalog);
@@ -108,13 +108,13 @@
     return catalogLoadPromise;
   }
 
-  // Frame: body art is 512x768, rendered at true 8–10yo Pixar kid proportions (expressive head + compact kid stature).
-  var BODY_W = 512, BODY_H = 768, BODY_DRAW_H = 668;
+  // Frame: body art is 512x768, rendered at 8–10yo kid proportions (compact vertical stature + balanced head-to-body ratio).
+  var BODY_W = 512, BODY_H = 768, BODY_DRAW_H = 716;
   var BODY_VSCALE = BODY_DRAW_H / BODY_H;
-  var HEAD = 368;          // slim, graceful Pixar 9yo head-to-shoulder proportion (matches target card!)
+  var HEAD = 332;          // balanced Pixar kid head size with gentle normalization
   function headFix(id) { return HEAD_SIZE_FIX[String(id || '')] || 1; }
   var CHIN = 0.78;         // nominal chin anchor (refined per head in analyzeHead)
-  var NECK_Y = 102;        // clean natural neck join in 512x768 body space
+  var NECK_Y = 93;         // chin landing point in 512x768 body space (short, natural kid neck)
   var NECK_DRAW_Y = Math.round(NECK_Y * BODY_VSCALE);
   var PAD = Math.ceil(HEAD * 1.12 * 0.83 - NECK_DRAW_Y) + 20; // headroom for normalized heads + tall hats + outline
   var PAD_BOTTOM = 34;     // room below sneakers for the Sunny Adventure-Park 3D toy pedestal disc
@@ -578,9 +578,7 @@
   }
 
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p22';
-  // Keep all 71 students on the unified modular Pixar rig so T-shirt colors, poses & all Shop items work 100% consistently
-  var SEAMLESS_PIXAR_IDS = {};
+  var PIC_CACHE_VER = 'p23';
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -919,7 +917,7 @@
         for (var x = x0; x < x1; x++) {
           var o = (y * S + x) * 4;
           var r = px[o], gr = px[o + 1], b = px[o + 2], a = px[o + 3];
-          if (a > 220 && r > gr && (r - b) > 18 && r > 135 && r < 248) {
+          if (a > 220 && r > gr && (r - b) > 18 && r < 248) {
             rs.push(r); gs.push(gr); bs.push(b);
           }
         }
@@ -927,15 +925,13 @@
       return rs.length > 4 ? [medianOf(rs), medianOf(gs), medianOf(bs)] : null;
     }
 
-    var cL = samplePatch(46, 68, 56, 80);
-    var cR = samplePatch(72, 68, 82, 80);
-    var ch = samplePatch(57, 82, 71, 94);
-    var fh = samplePatch(56, 52, 72, 66);
+    var cL = samplePatch(44, 72, 53, 83);
+    var cR = samplePatch(75, 72, 84, 83);
+    var ch = samplePatch(57, 88, 71, 97);
     var pts = [];
     if (cL) pts.push(cL);
     if (cR) pts.push(cR);
     if (ch) { pts.push(ch); pts.push(ch); }
-    if (!pts.length && fh) pts.push(fh);
     var skinRgb = TONE_PRESET_RGB.light.slice();
     if (pts.length) {
       var sr = 0, sg = 0, sb = 0;
@@ -948,12 +944,12 @@
     }
 
     var lCount = 0, rCount = 0, hPts = [];
-    for (var hy = 98; hy < 118; hy++) {
-      for (var lx = 22; lx < 42; lx++) {
+    for (var hy = 93; hy < 114; hy++) {
+      for (var lx = 28; lx < 46; lx++) {
         var lo = (hy * S + lx) * 4;
         if (px[lo + 3] > 180) { lCount++; hPts.push([px[lo], px[lo + 1], px[lo + 2]]); }
       }
-      for (var rx = 86; rx < 106; rx++) {
+      for (var rx = 82; rx < 100; rx++) {
         var ro = (hy * S + rx) * 4;
         if (px[ro + 3] > 180) { rCount++; hPts.push([px[ro], px[ro + 1], px[ro + 2]]); }
       }
@@ -1016,7 +1012,7 @@
       if (sHits >= 4) { chinYSkin = cy3; break; }
     }
     var chinY = (chinYSkin >= 82 && (chinYAlpha - chinYSkin) >= 4) ? chinYSkin : chinYAlpha;
-    var chinNorm = Math.max(0.72, Math.min(0.86, (chinY + 0.5) / S));
+    var chinNorm = Math.max(0.72, Math.min(0.84, (chinY + 0.5) / S));
 
     // Detect central hair crown top (x = 46..82 in 128px) so crowns/bows rest snugly on hair without floating
     var topY = Math.round(0.202 * S);
@@ -1040,33 +1036,39 @@
         }
       }
     }
-    var eyeNorm = eyeYs.length >= 10 ? Math.max(0.475, Math.min(0.575, (medianOf(eyeYs) + 0.5) / S)) : 0.525;
+    var eyeNorm = eyeYs.length >= 10 ? Math.max(0.475, Math.min(0.575, (medianOf(eyeYs) + 0.5) / S)) : 0.530;
 
-    // Anatomical Cranium & Face-Skin Width Normalization across all 71 pupils (immune to wide/curly side hair):
-    // Measure connected inner-face skin width (cheek-to-ear) around eye/cheekbone level + central cranium height (chin - crown).
-    var eyeRow = Math.round(eyeNorm * S);
-    var skinSpans = [];
-    for (var sy2 = Math.max(18, eyeRow - 3); sy2 <= Math.min(chinY - 6, eyeRow + 13); sy2++) {
-      var lx2 = 64, rx2 = 64, gapL = 0, gapR = 0;
-      for (var sxL = 64; sxL >= 10; sxL--) {
-        var oL = (sy2 * S + sxL) * 4;
-        var isSkL = px[oL + 3] > 170 && Math.abs(px[oL] - skinRgb[0]) < 68 && Math.abs(px[oL + 1] - skinRgb[1]) < 62 && px[oL] >= px[oL + 1] - 5 && (px[oL] - px[oL + 2]) > 14;
-        if (isSkL) { lx2 = sxL; gapL = 0; } else if (++gapL > 9) break;
+    // Perceptual Head Mass Normalization (solves close-cropped / oversized portraits like 3a-207, 4a-314, 3a-351):
+    // Combine upper-head silhouette area above chin (y <= chinY, unaffected by long shoulder hair),
+    // temple/cheek silhouette width around eye level, and cranium height (chinNorm - topNorm).
+    var upperHits = 0;
+    for (var uy = 0; uy <= chinY && uy < S; uy++) {
+      for (var ux = 0; ux < S; ux++) {
+        if (px[(uy * S + ux) * 4 + 3] > 140) upperHits++;
       }
-      for (var sxR = 64; sxR < S - 10; sxR++) {
-        var oR = (sy2 * S + sxR) * 4;
-        var isSkR = px[oR + 3] > 170 && Math.abs(px[oR] - skinRgb[0]) < 68 && Math.abs(px[oR + 1] - skinRgb[1]) < 62 && px[oR] >= px[oR + 1] - 5 && (px[oR] - px[oR + 2]) > 14;
-        if (isSkR) { rx2 = sxR; gapR = 0; } else if (++gapR > 9) break;
-      }
-      if ((rx2 - lx2) >= 24) skinSpans.push((rx2 - lx2 + 1) / S);
     }
-    var skinW = skinSpans.length >= 3 ? medianOf(skinSpans) : 0.462;
-    var cranH = Math.max(0.42, (chinY - topY) / S);
-    // Canonical 512x512 skull metric: cranH = 296/512 = 0.578, skinW = 236/512 = 0.461
-    var sHeight = 0.578 / cranH;
-    var sSkinW = 0.462 / Math.max(0.36, skinW);
-    var rawScale = sHeight * 0.65 + sSkinW * 0.35;
-    var headScale = Math.max(0.76, Math.min(1.05, rawScale));
+    var upperArea = upperHits / (S * S);
+    var eyeRow = Math.round(eyeNorm * S);
+    var silSpans = [];
+    for (var sy2 = Math.max(10, eyeRow - 10); sy2 <= Math.min(chinY - 4, eyeRow + 10); sy2++) {
+      var slx = -1, srx = -1;
+      for (var sx2 = 0; sx2 < S; sx2++) {
+        if (px[(sy2 * S + sx2) * 4 + 3] > 140) {
+          if (slx < 0) slx = sx2;
+          srx = sx2;
+        }
+      }
+      if (slx >= 0 && (srx - slx) >= 20) silSpans.push((srx - slx + 1) / S);
+    }
+    var silW = silSpans.length >= 3 ? medianOf(silSpans) : 0.475;
+    var cranH = Math.max(0.40, (chinY - topY) / S);
+    var sArea = 0.468 / Math.sqrt(Math.max(0.16, upperArea));
+    var sWidth = 0.468 / Math.max(0.36, silW);
+    var sHeight = 0.538 / Math.max(0.42, cranH);
+    var rawScale = sArea * 0.55 + sWidth * 0.25 + sHeight * 0.20;
+    var headScale = rawScale > 1.0
+      ? Math.min(1.03, 1.0 + (rawScale - 1.0) * 0.45)
+      : Math.max(0.74, rawScale);
 
     var out = { skinRgb: skinRgb, backHair: backHair, chinNorm: chinNorm, headScale: headScale, eyeNorm: eyeNorm, topNorm: topNorm };
     if (headInfoCache) headInfoCache.set(headImg, out);
@@ -1162,215 +1164,7 @@
     return c;
   }
 
-  // Rotated A-pose bare-arm / wrist+5-finger-hand layer from stand body so every angled Shop sleeve cuff connects cleanly
-  var aposeArmCache = {};
-  function buildAPoseArmLayer(standGraded, standMask, keyPrefix, keepLeft, keepRight, sleeveMode) {
-    if (!standGraded || (!keepLeft && !keepRight)) return null;
-    var mode = sleeveMode || 'long';
-    var key = keyPrefix + ':' + mode + ':' + (keepLeft ? 'L' : '-') + (keepRight ? 'R' : '-');
-    if (aposeArmCache[key]) return aposeArmCache[key];
-
-    var minY = mode === 'short' ? 160 : (mode === 'cutout' ? 185 : (mode === 'wave-3q' ? 232 : (mode === 'wave-long' ? 236 : (mode === '3q' ? 320 : 330))));
-    var rad  = mode === 'short' ? 0.275 : (mode === 'wave-3q' ? 0.205 : (mode === 'wave-long' ? 0.078 : (mode === '3q' ? 0.245 : 0.258)));
-    var dxS  = mode === 'short' ? 4 : (mode === 'wave-long' ? -3 : (mode === '3q' ? 0 : 2));
-    var dyS  = (mode === 'wave-long' || mode === 'wave-3q') ? -5 : -10;
-
-    var src = document.createElement('canvas'); src.width = BODY_W; src.height = BODY_H;
-    var sg = src.getContext('2d');
-    sg.drawImage(standGraded, 0, 0, BODY_W, BODY_H);
-    var sDat = sg.getImageData(0, 0, BODY_W, BODY_H), sd = sDat.data;
-    var md = null;
-    if (standMask) {
-      var mc = document.createElement('canvas'); mc.width = BODY_W; mc.height = BODY_H;
-      var mcg = mc.getContext('2d');
-      mcg.drawImage(standMask, 0, 0, BODY_W, BODY_H);
-      md = mcg.getImageData(0, 0, BODY_W, BODY_H).data;
-    }
-
-    var laCan = document.createElement('canvas'); laCan.width = BODY_W; laCan.height = BODY_H;
-    var raCan = document.createElement('canvas'); raCan.width = BODY_W; raCan.height = BODY_H;
-    var lDat = laCan.getContext('2d').createImageData(BODY_W, BODY_H), ld = lDat.data;
-    var rDat = raCan.getContext('2d').createImageData(BODY_W, BODY_H), rd = rDat.data;
-
-    for (var y = minY; y < 470; y++) {
-      var vf = Math.min(1, (y - minY) / 10);
-      for (var x = 0; x < BODY_W; x++) {
-        if (x >= 186 && x <= 326) continue;
-        var o = (y * BODY_W + x) * 4;
-        var ma = md ? (md[o + 3] / 255) : 1;
-        var aOut = Math.round(sd[o + 3] * ma * vf);
-        if (aOut <= 0) continue;
-        if (keepLeft && x < 186) {
-          ld[o] = sd[o]; ld[o + 1] = sd[o + 1]; ld[o + 2] = sd[o + 2]; ld[o + 3] = aOut;
-        } else if (keepRight && x > 326) {
-          rd[o] = sd[o]; rd[o + 1] = sd[o + 1]; rd[o + 2] = sd[o + 2]; rd[o + 3] = aOut;
-        }
-      }
-    }
-    if (keepLeft) laCan.getContext('2d').putImageData(lDat, 0, 0);
-    if (keepRight) raCan.getContext('2d').putImageData(rDat, 0, 0);
-
-    var out = document.createElement('canvas'); out.width = BODY_W; out.height = BODY_H;
-    var og = out.getContext('2d');
-    if (keepLeft) {
-      og.save();
-      og.translate(166 - dxS, 152 + dyS);
-      og.rotate(rad);
-      og.translate(-166, -152);
-      og.drawImage(laCan, 0, 0);
-      og.restore();
-    }
-    if (keepRight) {
-      og.save();
-      og.translate(346 + dxS, 152 + dyS);
-      og.rotate(-rad);
-      og.translate(-346, -152);
-      og.drawImage(raCan, 0, 0);
-      og.restore();
-    }
-    aposeArmCache[key] = out;
-    return out;
-  }
-
-  // Crisp Pixar woven Explorer landscape chest patch on plain T-shirts (shown ONLY when !L.tops.length)
-  function drawPlainTeeExplorerPatch(bg, teeMask, pose) {
-    if (!teeMask) return;
-    var pc = document.createElement('canvas'); pc.width = BODY_W; pc.height = BODY_H;
-    var pg = pc.getContext('2d');
-    var cx = pose === 'wave' ? 302 : 296;
-    var cy = pose === 'cheer' ? 184 : 188;
-    var pw = 40, ph = 26, rx = 5.5;
-
-    pg.save();
-    pg.translate(cx, cy);
-    pg.rotate(pose === 'wave' ? -0.035 : -0.018);
-
-    // 1. Subtle woven patch drop shadow onto cotton shirt
-    pg.fillStyle = 'rgba(18, 28, 45, 0.24)';
-    pg.beginPath();
-    if (pg.roundRect) pg.roundRect(-pw / 2, -ph / 2 + 2, pw, ph, rx);
-    else pg.rect(-pw / 2, -ph / 2 + 2, pw, ph);
-    pg.fill();
-
-    // 2. Warm lime-cream embroidered outer border
-    var bdrG = pg.createLinearGradient(0, -ph / 2, 0, ph / 2);
-    bdrG.addColorStop(0, '#d9f99d');
-    bdrG.addColorStop(1, '#84cc16');
-    pg.fillStyle = bdrG;
-    pg.beginPath();
-    if (pg.roundRect) pg.roundRect(-pw / 2, -ph / 2, pw, ph, rx);
-    else pg.rect(-pw / 2, -ph / 2, pw, ph);
-    pg.fill();
-
-    // 3. Inner landscape window (sunny sky + golden sun + rolling emerald hills)
-    var iw = pw - 6, ih = ph - 6;
-    pg.save();
-    pg.beginPath();
-    if (pg.roundRect) pg.roundRect(-iw / 2, -ih / 2, iw, ih, 3.5);
-    else pg.rect(-iw / 2, -ih / 2, iw, ih);
-    pg.clip();
-
-    var skyG = pg.createLinearGradient(0, -ih / 2, 0, ih / 2);
-    skyG.addColorStop(0, '#7dd3fc');
-    skyG.addColorStop(0.62, '#bae6fd');
-    skyG.addColorStop(1, '#fef08a');
-    pg.fillStyle = skyG;
-    pg.fillRect(-iw / 2, -ih / 2, iw, ih);
-
-    // Tiny warm Pixar sun
-    pg.fillStyle = '#fde047';
-    pg.beginPath();
-    pg.arc(iw * 0.24, -ih * 0.14, 3.4, 0, Math.PI * 2);
-    pg.fill();
-
-    // Distant & foreground rolling green adventure hills
-    pg.fillStyle = '#4ade80';
-    pg.beginPath();
-    pg.moveTo(-iw / 2, ih / 2);
-    pg.quadraticCurveTo(-iw * 0.15, -ih * 0.10, iw * 0.30, ih * 0.22);
-    pg.quadraticCurveTo(iw * 0.45, ih * 0.05, iw / 2, ih * 0.18);
-    pg.lineTo(iw / 2, ih / 2);
-    pg.closePath();
-    pg.fill();
-
-    pg.fillStyle = '#16a34a';
-    pg.beginPath();
-    pg.moveTo(-iw / 2, ih / 2);
-    pg.quadraticCurveTo(iw * 0.08, ih * 0.04, iw / 2, ih * 0.34);
-    pg.lineTo(iw / 2, ih / 2);
-    pg.closePath();
-    pg.fill();
-    pg.restore();
-
-    // 4. Crisp inner embroidered stitch hairline
-    pg.strokeStyle = 'rgba(54, 83, 20, 0.45)';
-    pg.lineWidth = 1;
-    pg.beginPath();
-    if (pg.roundRect) pg.roundRect(-pw / 2 + 1.5, -ph / 2 + 1.5, pw - 3, ph - 3, 4.2);
-    else pg.rect(-pw / 2 + 1.5, -ph / 2 + 1.5, pw - 3, ph - 3);
-    pg.stroke();
-    pg.restore();
-
-    // Clip strictly inside teeMask so patch never spills off shirt
-    pg.globalCompositeOperation = 'destination-in';
-    pg.drawImage(teeMask, 0, 0, BODY_W, BODY_H);
-    bg.drawImage(pc, 0, 0);
-  }
-  // Posed Cheer cuff-aligned 5-finger hands (shifted inward into __cheer sleeve cuffs with lower outer elbow trimmed so zero double-arms/elbows poke out!)
-  var cheerCuffCache = {};
-  function buildCheerCuffHandLayer(cheerGraded, cheerMask, keyPrefix, lowCuff) {
-    if (!cheerGraded) return null;
-    var key = keyPrefix + ':' + (lowCuff ? 'low' : 'std');
-    if (cheerCuffCache[key]) return cheerCuffCache[key];
-
-    var maxY = lowCuff ? 198 : 172;
-    var fadeStart = maxY - 20;
-    var dxIn = lowCuff ? 14 : 18;
-    var dyIn = lowCuff ? 10 : 6;
-
-    var src = document.createElement('canvas'); src.width = BODY_W; src.height = BODY_H;
-    var sg = src.getContext('2d');
-    sg.drawImage(cheerGraded, 0, 0, BODY_W, BODY_H);
-    var sDat = sg.getImageData(0, 0, BODY_W, BODY_H), sd = sDat.data;
-    var md = null;
-    if (cheerMask) {
-      var mc = document.createElement('canvas'); mc.width = BODY_W; mc.height = BODY_H;
-      var mcg = mc.getContext('2d');
-      mcg.drawImage(cheerMask, 0, 0, BODY_W, BODY_H);
-      md = mcg.getImageData(0, 0, BODY_W, BODY_H).data;
-    }
-
-    var laCan = document.createElement('canvas'); laCan.width = BODY_W; laCan.height = BODY_H;
-    var raCan = document.createElement('canvas'); raCan.width = BODY_W; raCan.height = BODY_H;
-    var lDat = laCan.getContext('2d').createImageData(BODY_W, BODY_H), ld = lDat.data;
-    var rDat = raCan.getContext('2d').createImageData(BODY_W, BODY_H), rd = rDat.data;
-
-    for (var y = 10; y < maxY; y++) {
-      var vf = y <= fadeStart ? 1 : Math.max(0, (maxY - y) / 20);
-      for (var x = 0; x < BODY_W; x++) {
-        if (x >= 166 && x <= 346) continue;
-        var o = (y * BODY_W + x) * 4;
-        var ma = md ? (md[o + 3] / 255) : 1;
-        var aOut = Math.round(sd[o + 3] * ma * vf);
-        if (aOut <= 0) continue;
-        if (x < 166) {
-          ld[o] = sd[o]; ld[o + 1] = sd[o + 1]; ld[o + 2] = sd[o + 2]; ld[o + 3] = aOut;
-        } else {
-          rd[o] = sd[o]; rd[o + 1] = sd[o + 1]; rd[o + 2] = sd[o + 2]; rd[o + 3] = aOut;
-        }
-      }
-    }
-    laCan.getContext('2d').putImageData(lDat, 0, 0);
-    raCan.getContext('2d').putImageData(rDat, 0, 0);
-
-    var out = document.createElement('canvas'); out.width = BODY_W; out.height = BODY_H;
-    var og = out.getContext('2d');
-    og.drawImage(laCan, dxIn, dyIn);
-    og.drawImage(raCan, -dxIn, dyIn);
-    cheerCuffCache[key] = out;
-    return out;
-  }
-
+  // Full anatomical bare-forearm + 5-finger hand layer for Wave / Cheer (drawn underneath posed sleeves so cuffs overlap wrists naturally with zero gaps)
   var posedArmCache = {};
   function buildBareArmLayer(gradedBody, skinMask, keyPrefix, keepLeft, keepRight, minY) {
     if (!gradedBody || (!keepLeft && !keepRight)) return null;
@@ -1475,34 +1269,29 @@
     if (!headImg || !headIds || !headIds.length) return { img: headImg, suppressBackHair: false };
     var hasWig = headIds.some(function (id) { return !!WIG_LIKE[id]; });
     var hasKnight = headIds.indexOf('cs-knight-helm') >= 0;
-    var hasPharaoh = headIds.indexOf('cs-my-pharaoh-crown') >= 0;
     var hasSpace = headIds.indexOf('cs-space-helmet') >= 0;
     var hasFitted = headIds.some(function (id) { return !!FITTED_HATS[id]; });
-    if (!hasWig && !hasKnight && !hasPharaoh && !hasSpace && !hasFitted) return { img: headImg, suppressBackHair: false };
+    if (!hasWig && !hasKnight && !hasSpace && !hasFitted) return { img: headImg, suppressBackHair: false };
 
     var c = document.createElement('canvas'); c.width = HEAD; c.height = HEAD;
     var g = c.getContext('2d');
     g.drawImage(headImg, 0, 0, HEAD, HEAD);
 
-    if (hasWig || hasKnight || hasPharaoh || hasSpace) {
+    if (hasWig || hasKnight || hasSpace) {
       var m = document.createElement('canvas'); m.width = HEAD; m.height = HEAD;
       var mg = m.getContext('2d');
       try { mg.filter = 'blur(2.5px)'; } catch (e) {}
       mg.fillStyle = '#ffffff';
       mg.beginPath();
       if (hasKnight) {
-        mg.ellipse(HEAD * 0.50, HEAD * 0.615, HEAD * 0.200, HEAD * 0.170, 0, 0, Math.PI * 2);
-      } else if (hasPharaoh) {
-        // Tuck wide/curly outer hair inside the Nemes headdress wings while preserving full face & forehead bangs!
-        mg.ellipse(HEAD * 0.50, HEAD * 0.555, HEAD * 0.245, HEAD * 0.245, 0, 0, Math.PI * 2);
+        mg.ellipse(HEAD * 0.50, HEAD * 0.60, HEAD * 0.205, HEAD * 0.175, 0, 0, Math.PI * 2);
       } else if (hasSpace) {
-        mg.ellipse(HEAD * 0.50, HEAD * 0.535, HEAD * 0.265, HEAD * 0.255, 0, 0, Math.PI * 2);
+        mg.ellipse(HEAD * 0.50, HEAD * 0.485, HEAD * 0.29, HEAD * 0.295, 0, 0, Math.PI * 2);
       } else {
-        // Canonical 512x512 skull (crown~0.20, eyes~0.52, chin~0.78): keep pure face + ears while tucking 100% of native hair & headbands under wigs!
-        mg.ellipse(HEAD * 0.50, HEAD * 0.605, HEAD * 0.188, HEAD * 0.182, 0, 0, Math.PI * 2);
+        mg.ellipse(HEAD * 0.50, HEAD * 0.565, HEAD * 0.185, HEAD * 0.225, 0, 0, Math.PI * 2);
         mg.fill();
         mg.beginPath();
-        mg.ellipse(HEAD * 0.50, HEAD * 0.568, HEAD * 0.238, HEAD * 0.068, 0, 0, Math.PI * 2);
+        mg.ellipse(HEAD * 0.50, HEAD * 0.575, HEAD * 0.23, HEAD * 0.085, 0, 0, Math.PI * 2);
       }
       mg.fill();
       g.globalCompositeOperation = 'destination-in';
@@ -1510,34 +1299,19 @@
       return { img: c, suppressBackHair: true };
     }
 
-    // Fitted hat: gently tuck ONLY the upper hair dome & high crown pom-poms above the hat brim (never guillotine side hair below brim!)
+    // Fitted hat: gently tuck ONLY the upper-center hair dome hidden beneath the hat crown (never guillotine side hair!)
     g.save();
     g.globalCompositeOperation = 'destination-out';
     try { g.filter = 'blur(3.5px)'; } catch (e2) {}
     g.fillStyle = '#ffffff';
     g.beginPath();
-    g.ellipse(HEAD * 0.50, HEAD * 0.195, HEAD * 0.305, HEAD * 0.135, 0, 0, Math.PI * 2);
+    g.ellipse(HEAD * 0.50, HEAD * 0.21, HEAD * 0.235, HEAD * 0.145, 0, 0, Math.PI * 2);
     g.fill();
     g.restore();
     return { img: c, suppressBackHair: false };
   }
 
   // ---------- drawing ----------
-  var cottonPatCache = null;
-  function getCottonWeaveCanvas() {
-    if (cottonPatCache) return cottonPatCache;
-    var p = document.createElement('canvas'); p.width = 8; p.height = 8;
-    var g = p.getContext('2d');
-    g.fillStyle = 'rgba(255,255,255,0.06)';
-    g.fillRect(0, 0, 4, 2); g.fillRect(4, 4, 4, 2);
-    g.fillStyle = 'rgba(20,30,60,0.055)';
-    g.fillRect(4, 0, 4, 2); g.fillRect(0, 4, 4, 2);
-    g.fillStyle = 'rgba(255,255,255,0.035)';
-    g.fillRect(2, 2, 2, 2); g.fillRect(6, 6, 2, 2);
-    cottonPatCache = p;
-    return p;
-  }
-
   function tint(ctx, maskImg, color, x, y, w, h) {
     if (!color || /^#?f{3,6}$/i.test(color)) return;
     var c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -1545,57 +1319,7 @@
     g.drawImage(maskImg, 0, 0, w, h);
     g.globalCompositeOperation = 'source-in';
     g.fillStyle = color; g.fillRect(0, 0, w, h);
-    // Subtle woven cotton knit grain + warm sunlit shoulder falloff
-    g.globalCompositeOperation = 'source-atop';
-    var pat = g.createPattern(getCottonWeaveCanvas(), 'repeat');
-    if (pat) { g.fillStyle = pat; g.fillRect(0, 0, w, h); }
-    var fabG = g.createLinearGradient(0, Math.round(h * 0.10), 0, Math.round(h * 0.56));
-    fabG.addColorStop(0, 'rgba(255, 246, 214, 0.22)');
-    fabG.addColorStop(0.45, 'rgba(255, 255, 255, 0.02)');
-    fabG.addColorStop(1, 'rgba(24, 34, 72, 0.16)');
-    g.fillStyle = fabG;
-    g.fillRect(0, 0, w, h);
     ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(c, x, y); ctx.restore();
-    // Soft warm top-shoulder specular bounce on cotton fabric
-    ctx.save();
-    ctx.globalCompositeOperation = 'screen';
-    ctx.globalAlpha = 0.14;
-    ctx.drawImage(c, x, y);
-    ctx.restore();
-  }
-
-  /* Cinema-grade Pixar warm golden-amber rim light tracing hair, shoulders & waving fingers */
-  function applyPixarRimLight(cc, charCanvas, W, H, padTop) {
-    var rim = document.createElement('canvas'); rim.width = W; rim.height = H;
-    var rg = rim.getContext('2d');
-    // 1. Warm golden-amber rim light colour ramp (strongest on hair crown, shoulders & raised hands)
-    var rGrad = rg.createLinearGradient(0, Math.max(0, padTop - 210), 0, padTop + 420);
-    rGrad.addColorStop(0, 'rgba(255, 246, 198, 0.96)');
-    rGrad.addColorStop(0.38, 'rgba(255, 214, 122, 0.88)');
-    rGrad.addColorStop(0.75, 'rgba(255, 178, 78, 0.52)');
-    rGrad.addColorStop(1, 'rgba(255, 150, 60, 0.08)');
-    rg.fillStyle = rGrad;
-    rg.fillRect(0, 0, W, H);
-    // 2. Clip strictly to character silhouette
-    rg.globalCompositeOperation = 'destination-in';
-    rg.drawImage(charCanvas, 0, 0);
-    // 3. Carve out interior (shifted slightly downward & inward) leaving a crisp 5px golden rim on upper/side edges
-    rg.globalCompositeOperation = 'destination-out';
-    rg.drawImage(charCanvas, 0, 6);
-    rg.globalAlpha = 0.82;
-    rg.drawImage(charCanvas, 5, 4);
-    rg.drawImage(charCanvas, -5, 4);
-    rg.globalAlpha = 1;
-    // 4. Feather slightly & blend onto character with screen + warm highlight
-    cc.save();
-    cc.globalCompositeOperation = 'screen';
-    cc.globalAlpha = 0.66;
-    if ('filter' in cc) cc.filter = 'blur(1.6px)';
-    cc.drawImage(rim, 0, 0);
-    if ('filter' in cc) cc.filter = 'none';
-    cc.globalAlpha = 0.34;
-    cc.drawImage(rim, 0, 0);
-    cc.restore();
   }
 
   function wearLayers(eq) {
@@ -1648,32 +1372,25 @@
 
   function resolveDrawnPose(choice, studentId, poseKind, L) {
     var raw = (choice && choice.stance) || '';
-    var tops = (L && L.tops) || [];
-    var back = (L && L.back) || [];
-    var hasHeld = tops.some(function (id) { return !!HAND_HELD_PROPS[id]; });
-    var hasStandBack = back.some(function (id) { return !!STAND_CUTOUT_BACK_ITEMS[id]; });
-    var hasTopCostume = tops.length > 0;
     var pose = 'stand';
     if (raw === 'wave' || raw === 'cheer') {
       pose = raw;
-    } else if (raw === 'peace' || raw === 'hero') {
-      pose = (hasTopCostume || hasHeld || hasStandBack) ? 'stand' : raw;
     } else if (raw === 'stand' || raw === 'natural' || raw === 'hip') {
       pose = 'stand';
     } else if (studentId) {
+      var tops = (L && L.tops) || [];
+      var back = (L && L.back) || [];
+      var hasHeld = tops.some(function (id) { return !!HAND_HELD_PROPS[id]; });
+      var hasStandBack = back.some(function (id) { return !!STAND_CUTOUT_BACK_ITEMS[id]; });
       if (!hasHeld && !hasStandBack) {
-        var bucket = hashId(studentId) % 25;
-        if (hasTopCostume) {
-          pose = bucket < 10 ? 'stand' : (bucket < 18 ? 'wave' : 'cheer');
-        } else {
-          pose = bucket < 5 ? 'stand' : (bucket < 11 ? 'wave' : (bucket < 16 ? 'cheer' : (bucket < 21 ? 'peace' : 'hero')));
-        }
+        var bucket = hashId(studentId) % 20;
+        pose = bucket < 9 ? 'stand' : (bucket < 15 ? 'wave' : 'cheer');
       }
     }
     if (poseKind === 'laugh' || poseKind === 'dedicated-laugh') {
       pose = 'cheer';
     } else if (poseKind === 'wink' || poseKind === 'dedicated-wink') {
-      pose = hasTopCostume ? 'wave' : 'peace';
+      pose = 'wave';
     }
     return pose;
   }
@@ -1703,19 +1420,93 @@
     return PEDESTAL_ACCENTS[idx];
   }
 
-  // Soft Natural Pixar Dual-Layer Contact Shadow (replaces legacy plastic toy disc so avatars stand cleanly on Shop golden pedestal & Teams!)
-  function drawArcadePedestal(ctx, cx, cy) {
+  // Bright Sunny Adventure-Park 3D Toy Pedestal (docs/STYLE_GUIDE.md — replaces old dark obsidian disc)
+  function drawArcadePedestal(ctx, cx, cy, acc) {
+    acc = acc || PEDESTAL_ACCENTS[0];
+    var rim = acc.rim || acc.hex || '#2573d9';
     ctx.save();
-    ctx.translate(cx, cy - 2);
-    ctx.scale(1, 0.16);
-    var shGrad = ctx.createRadialGradient(0, 0, 14, 0, 0, 118);
-    shGrad.addColorStop(0, 'rgba(20, 18, 46, 0.30)');
-    shGrad.addColorStop(0.55, 'rgba(20, 18, 46, 0.12)');
-    shGrad.addColorStop(1, 'rgba(20, 18, 46, 0)');
+    // 1. Soft sunlit pastel floor halo
+    ctx.save();
+    ctx.translate(cx, cy + 9);
+    ctx.scale(1, 0.19);
+    var bloom = ctx.createRadialGradient(0, 0, 26, 0, 0, 152);
+    bloom.addColorStop(0, acc.glow);
+    bloom.addColorStop(0.58, acc.soft);
+    bloom.addColorStop(1, 'rgba(255, 248, 236, 0)');
+    ctx.fillStyle = bloom;
+    ctx.beginPath();
+    ctx.arc(0, 0, 152, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Chunky tactile 3D toy pedestal lip in team colour
+    var rx = 144, ry = 24, lipH = 14;
+    var sideGrad = ctx.createLinearGradient(cx - rx, cy, cx + rx, cy + lipH);
+    sideGrad.addColorStop(0, rim);
+    sideGrad.addColorStop(0.5, acc.hex);
+    sideGrad.addColorStop(1, rim);
+    ctx.fillStyle = sideGrad;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + lipH, rx, ry, 0, 0, Math.PI, false);
+    ctx.lineTo(cx - rx, cy);
+    ctx.ellipse(cx, cy, rx, ry, 0, Math.PI, 0, true);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(43, 29, 64, 0.24)';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + lipH, rx, ry, 0, 0, Math.PI, false);
+    ctx.stroke();
+
+    // 3. Sunny cream-white glossy top surface
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, ry / rx);
+    var topGrad = ctx.createRadialGradient(0, -22, 10, 0, 0, rx);
+    topGrad.addColorStop(0, '#ffffff');
+    topGrad.addColorStop(0.68, '#fff8ec');
+    topGrad.addColorStop(1, '#f7ead2');
+    ctx.fillStyle = topGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 4. Crisp team-colour outer bezel & soft inner ring
+    ctx.strokeStyle = acc.soft;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx * 0.74, ry * 0.72, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = acc.hex;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx - 1.5, ry - 0.8, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 5. Specular toy highlight arc
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx - 5, ry - 2.2, 0, Math.PI * 1.15, Math.PI * 1.85, false);
+    ctx.stroke();
+
+    // 6. Soft warm contact shadow under sneakers (deep ink #2b1d40, never pure black)
+    ctx.save();
+    ctx.translate(cx, cy - 1);
+    ctx.scale(1, 0.14);
+    var shGrad = ctx.createRadialGradient(0, 0, 12, 0, 0, 102);
+    shGrad.addColorStop(0, 'rgba(43, 29, 64, 0.28)');
+    shGrad.addColorStop(0.65, 'rgba(43, 29, 64, 0.11)');
+    shGrad.addColorStop(1, 'rgba(43, 29, 64, 0)');
     ctx.fillStyle = shGrad;
     ctx.beginPath();
-    ctx.arc(0, 0, 118, 0, Math.PI * 2);
+    ctx.arc(0, 0, 102, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
+
     ctx.restore();
   }
 
@@ -1771,23 +1562,23 @@
   function profileScaleX(sy, isGirl, pose) {
     var knots = isGirl
       ? [
-          [0, 0.88],
-          [95, 0.87],
-          [165, 0.89],
-          [285, 0.85],
-          [378, 0.92],
-          [515, 0.91],
-          [650, 0.89],
-          [768, 0.90]
-        ]
-      : [
-          [0, 0.92],
-          [95, 0.91],
-          [168, 0.93],
-          [300, 0.90],
-          [410, 0.90],
+          [0, pose === 'stand' ? 0.89 : 0.93],
+          [95, pose === 'stand' ? 0.875 : 0.91],
+          [165, 0.895],
+          [285, 0.865],
+          [378, 0.95],
+          [515, 0.945],
           [650, 0.91],
           [768, 0.92]
+        ]
+      : [
+          [0, 0.95],
+          [95, 0.92],
+          [168, 0.97],
+          [300, 0.935],
+          [410, 0.935],
+          [650, 0.94],
+          [768, 0.95]
         ];
     if (sy <= knots[0][0]) return knots[0][1];
     for (var i = 0; i < knots.length - 1; i++) {
@@ -1818,12 +1609,11 @@
 
   // Per-item fit overrides so crowns, clips, visors, backpacks, and held props sit naturally on every avatar
   var HEAD_WEAR_FIT = {
-    'cs-beanie':           { scale: 1.07, dx: 0.000,  dy: 0.048, pivotY: 0.30 },
     'hat-crown':           { scale: 1.32, dx: -0.112, dy: 0.066, pivotY: 0.28 },
     'cs-big-crown':        { scale: 1.16, dx: 0.000,  dy: 0.024, pivotY: 0.32 },
     'cs-my-rainbow-crown': { scale: 1.24, dx: 0.000,  dy: 0.028, pivotY: 0.32 },
     'cs-my-lantern-crown': { scale: 1.16, dx: 0.000,  dy: 0.052, pivotY: 0.32 },
-    'cs-my-pharaoh-crown': { scale: 1.06, dx: 0.000,  dy: 0.088, pivotY: 0.44 },
+    'cs-my-pharaoh-crown': { scale: 1.08, dx: 0.000,  dy: 0.068, pivotY: 0.44 },
     'cs-leg-heart-crown':  { scale: 1.14, dx: 0.000,  dy: 0.056, pivotY: 0.32 },
     'hat-flower':          { scale: 1.48, dx: -0.055, dy: 0.008, pivotY: 0.36 },
     'hat-star-clip':       { scale: 1.54, dx: -0.055, dy: 0.005, pivotY: 0.38 },
@@ -2068,27 +1858,38 @@
 
     ctx.save();
 
-    // 1. Base aura artwork (generous, high-visibility halo across ALL tiers so every Aura feels powerful!)
+    // 1. Base aura artwork (scaled modestly for common/rare, larger for epic+; replaced by custom ribbons for Aurora Borealis & distinct overrides)
     if (auraIm && auraIm.width && th.kind !== 'aurora' && th.kind !== 'lantern-sanctuary' && th.kind !== 'ghost' && th.kind !== 'lantern' && th.kind !== 'pumpkin') {
-      var aS = tier >= 4 ? 570 : (tier === 3 ? 540 : (tier === 2 ? 510 : 480));
+      var aS = tier >= 4 ? 520 : (tier === 3 ? 495 : (tier === 2 ? 450 : 390));
       ctx.save();
-      ctx.globalAlpha = tier === 1 ? 0.85 : (tier === 2 ? 0.92 : 0.96);
-      ctx.drawImage(auraIm, Math.round(cx - aS / 2), Math.round(padTop + 110 * BODY_VSCALE - aS / 2), aS, aS);
+      ctx.globalAlpha = tier === 1 ? 0.62 : (tier === 2 ? 0.82 : 0.90);
+      ctx.drawImage(auraIm, Math.round(cx - aS / 2), Math.round(padTop + 115 * BODY_VSCALE - aS / 2), aS, aS);
       ctx.restore();
     }
 
-    // 2. Full-body luminous energy envelope for ALL aura tiers (so even entry auras glow clearly from 4m back!)
-    ctx.save();
-    ctx.translate(cx, bodyCy - 28);
-    ctx.scale(0.76, 1.34);
-    var envR = tier === 5 ? 390 : (tier === 4 ? 365 : (tier === 3 ? 340 : (tier === 2 ? 310 : 285)));
-    var envG = ctx.createRadialGradient(0, 0, 44, 0, 0, envR);
-    envG.addColorStop(0, th.c1 + (tier >= 4 ? 'b8' : (tier === 3 ? '9e' : '82')));
-    envG.addColorStop(0.50, th.c2 + (tier >= 4 ? '78' : (tier === 3 ? '60' : '48')));
-    envG.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = envG;
-    ctx.beginPath(); ctx.arc(0, 0, envR, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+    // 2. Full-body luminous energy envelope for Epic / Legendary / Mythic (and distinct tinted halo for Rare)
+    if (tier >= 3) {
+      ctx.save();
+      ctx.translate(cx, bodyCy - 20);
+      ctx.scale(0.68, 1.32);
+      var envR = tier === 5 ? 360 : (tier === 4 ? 335 : 300);
+      var envG = ctx.createRadialGradient(0, 0, 48, 0, 0, envR);
+      envG.addColorStop(0, th.c1 + (tier === 5 ? '99' : (tier === 4 ? '7a' : '5c')));
+      envG.addColorStop(0.52, th.c2 + (tier === 5 ? '58' : (tier === 4 ? '44' : '30')));
+      envG.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = envG;
+      ctx.beginPath(); ctx.arc(0, 0, envR, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (tier === 2 && (th.kind === 'ghost' || th.kind === 'pumpkin' || th.kind === 'snowflake')) {
+      ctx.save();
+      var rG = ctx.createRadialGradient(cx, headCy + 45, 36, cx, headCy + 45, 225);
+      rG.addColorStop(0, th.c1 + '99');
+      rG.addColorStop(0.58, th.c2 + '4c');
+      rG.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = rG;
+      ctx.beginPath(); ctx.arc(cx, headCy + 45, 225, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
 
     // 3. Bespoke thematic visuals so EVERY aura has unmistakable identity & rarity progression!
     if (th.kind === 'aurora') {
@@ -2434,33 +2235,22 @@
       var tone = TONES.some(function (t) { return t.id === choice.skin; }) ? choice.skin : 'auto';
       var L = wearLayers(mergedEq);
       var pose = resolveDrawnPose(choice, studentId, poseKind, L);
-      var isCustomBody = (pose === 'wave' || pose === 'cheer' || pose === 'peace' || pose === 'hero');
       var poseSuf = (pose === 'wave' || pose === 'cheer') ? ('__' + pose) : '';
       var petUrl = mergedEq.pet ? petImageUrl(mergedEq.pet, pose) : '';
-      var needStandRef = (
-        (pose === 'wave' && L.tops.some(function (tid) { return SLOT_BY_ITEM[tid] === 'clothing' && !TORSO_ONLY_TOPS[tid]; })) ||
-        ((pose === 'wave' || pose === 'hero') && (L.legs.length > 0 || L.shoes.length > 0))
-      );
+      var needStandLeftArm = (pose === 'wave') && L.tops.some(function (tid) { return !!WAVE_LEFT_STAND_BARE[tid]; });
 
-      var isDefaultLegs = !L.legs.length || (L.legs.length === 1 && L.legs[0] === 'av-legs-skirt');
-      var useSeamlessFull = !!(
-        studentId && SEAMLESS_PIXAR_IDS[studentId] &&
-        (pose === 'stand' || pose === 'wave') &&
-        !L.tops.length && !L.shoes.length && isDefaultLegs
-      );
       var need = [
-        isCustomBody
+        poseSuf
           ? loadWithFallback(BASE + 'body_' + pose + '.webp' + ASSET_V, BASE + 'body_light.webp' + ASSET_V)
           : loadImg(BASE + 'body_light.webp' + ASSET_V),
-        isCustomBody
+        poseSuf
           ? loadWithFallback(BASE + 'skin_' + pose + '.webp' + ASSET_V, BASE + 'skin_mask.webp' + ASSET_V)
           : loadImg(BASE + 'skin_mask.webp' + ASSET_V),
-        isCustomBody
+        poseSuf
           ? loadWithFallback(BASE + 'tee_' + pose + '.webp' + ASSET_V, BASE + 'tee_light.webp' + ASSET_V)
           : loadImg(BASE + 'tee_light.webp' + ASSET_V)
       ]
-        .concat(useSeamlessFull ? [loadImg(BASE + 'full/' + studentId + '.webp' + ASSET_V)] : [])
-        .concat(needStandRef ? [loadImg(BASE + 'body_light.webp' + ASSET_V), loadImg(BASE + 'skin_mask.webp' + ASSET_V)] : [])
+        .concat(needStandLeftArm ? [loadImg(BASE + 'body_light.webp' + ASSET_V), loadImg(BASE + 'skin_mask.webp' + ASSET_V)] : [])
         .concat(L.body.map(function (id) {
           if (poseSuf && POSED_TOPS[id]) {
             return loadWithFallback(BASE + 'wear/' + id + poseSuf + '.webp' + ASSET_V, BASE + 'wear/' + id + '.webp' + ASSET_V);
@@ -2482,9 +2272,8 @@
         var isGirl = (genderOf(studentId, choice, headImg) === 'girl');
 
         var k = 3;
-        var seamlessFullIm = useSeamlessFull ? ims[k++] : null;
-        var standBodyLight = needStandRef ? ims[k++] : (pose === 'stand' ? bodyLight : null);
-        var standSkinMask = needStandRef ? ims[k++] : (pose === 'stand' ? skinMask : null);
+        var standBodyLight = needStandLeftArm ? ims[k++] : null;
+        var standSkinMask = needStandLeftArm ? ims[k++] : null;
         var backIms = L.back.map(function () { return ims[k++]; });
         var legsIms = L.legs.map(function () { return ims[k++]; });
         var shoesIms = L.shoes.map(function () { return ims[k++]; });
@@ -2518,7 +2307,7 @@
         var cc = charCanvas.getContext('2d');
 
         // 1. Back-hair curtain fill behind neck & collar for bob/long-haired pupils
-        if (!seamlessFullIm && bh && headImg && bx2 > bx1 && by2 > by1) {
+        if (bh && headImg && bx2 > bx1 && by2 > by1) {
           cc.fillStyle = bh.color;
           cc.fillRect(bx1, by1, bx2 - bx1, by2 - by1);
         }
@@ -2534,118 +2323,57 @@
           bg.globalCompositeOperation = 'destination-in';
           bg.drawImage(gradedBody, 0, 0, BODY_W, BODY_H);
           bg.restore();
-          if (!L.tops.length) {
-            drawPlainTeeExplorerPatch(bg, teeMask, pose);
-          }
         }
-        // Erase base T-shirt pixels (dilated 3px + shoulder collar corners) whenever wearing a closed top or full suit
-        // so the pupil's coloured/white base T-shirt never peeks out behind shoulders, armpits, or waist.
+        // Erase base T-shirt pixels (dilated 2px below neck collar) whenever wearing a closed top or full suit
+        // so the pupil's coloured base T-shirt never peeks out behind shoulders, armpits, or waist.
         var hasClosedTop = L.tops.some(function (tid, idx) {
           return topsIms[idx] && SLOT_BY_ITEM[tid] === 'clothing' && !OPEN_FRONT_TOPS[tid];
         });
         if (hasClosedTop && teeMask) {
-          // Preserve central neck skin (y < 146, x = 202..310) before wiping the entire base T-shirt torso + armpits cleanly!
-          var neckSave = document.createElement('canvas'); neckSave.width = BODY_W; neckSave.height = 150;
-          var nsg = neckSave.getContext('2d');
-          nsg.drawImage(gradedBody, 198, 0, 116, 150, 198, 0, 116, 150);
-          if (skinMask) {
-            nsg.globalCompositeOperation = 'destination-in';
-            nsg.drawImage(skinMask, 0, 0, BODY_W, BODY_H);
-          }
           bg.save();
           bg.globalCompositeOperation = 'destination-out';
-          var teeOffs = [[0, 0], [-4, 0], [4, 0], [0, -4], [0, 4], [-3, -3], [3, 3], [-3, 3], [3, -3]];
+          var teeOffs = [[0, 0], [-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, 1], [-1, 1], [1, -1]];
           for (var toi = 0; toi < teeOffs.length; toi++) {
             bg.drawImage(teeMask, teeOffs[toi][0], teeOffs[toi][1], BODY_W, BODY_H);
           }
-          // Guarantee zero white base-tee armpit or torso slivers on dark __wave / __cheer outfits (cs-pyjamas__wave, etc.)
-          bg.clearRect(148, 82, 216, 296);
           bg.restore();
-          bg.drawImage(neckSave, 0, 0);
         }
-
-        // Preserve posed hip-resting hands (peace / hero) before erasing wide/shifted lower-body jeans!
-        var hasCustomLegs = legsIms.some(Boolean);
-        var hasCustomShoes = shoesIms.some(Boolean);
-        var hipHandsLayer = null;
-        if ((pose === 'peace' || pose === 'hero') && (hasFullSuit || hasCustomLegs) && skinMask) {
-          hipHandsLayer = document.createElement('canvas'); hipHandsLayer.width = BODY_W; hipHandsLayer.height = BODY_H;
-          var hhg = hipHandsLayer.getContext('2d');
-          hhg.drawImage(gradedBody, 0, 140, BODY_W, 300, 0, 140, BODY_W, 300);
-          hhg.globalCompositeOperation = 'destination-in';
-          hhg.drawImage(skinMask, 0, 0, BODY_W, BODY_H);
-        }
-
-        // On wave / hero, swap lower-body jeans or default sneakers to centered stand geometry when wearing straight custom bottoms or shoes
-        var standGradedForRef = (standBodyLight && standSkinMask) ? getGradedBody(standBodyLight, standSkinMask, targetRgb, 'stand') : null;
-        if ((pose === 'wave' || pose === 'hero') && !hasFullSuit && (hasCustomLegs || hasCustomShoes) && standGradedForRef) {
-          bg.clearRect(0, 378, BODY_W, BODY_H - 378);
-          if (!hasCustomLegs && hasCustomShoes) {
-            // Copy ONLY pure centered stand jeans (punching out standSkinMask hands so zero severed 3rd hip-hand ever appears!)
-            var jeansOnly = document.createElement('canvas'); jeansOnly.width = BODY_W; jeansOnly.height = BODY_H;
-            var jg = jeansOnly.getContext('2d');
-            jg.drawImage(standGradedForRef, 152, 378, 208, 274, 152, 378, 208, 274);
-            if (standSkinMask) {
-              jg.globalCompositeOperation = 'destination-out';
-              var jSkOffs = [[0, 0], [-3, 0], [3, 0], [0, -3], [0, 3]];
-              for (var jsi = 0; jsi < jSkOffs.length; jsi++) {
-                jg.drawImage(standSkinMask, jSkOffs[jsi][0], jSkOffs[jsi][1], BODY_W, BODY_H);
-              }
-            }
-            bg.drawImage(jeansOnly, 0, 0);
-          } else if (hasCustomLegs && !hasCustomShoes) {
-            // Keep centered stand white sneakers directly beneath custom skirt socks / trousers
-            bg.drawImage(standGradedForRef, 110, 646, 292, 122, 110, 646, 292, 122);
+        if (hasFullSuit || legsIms.some(Boolean)) {
+          bg.save();
+          bg.globalCompositeOperation = 'destination-out';
+          bg.beginPath();
+          var cutTo = 670;
+          if (hasFullSuit && !legsIms.some(Boolean)) {
+            cutTo = 378;
+            L.tops.forEach(function (tid, ix) { if (FULL_BODY_SUITS[tid] && topsIms[ix]) cutTo = Math.max(cutTo, Math.min(670, legCover(tid, topsIms[ix]) - 10)); });
           }
-        } else {
-          if (hasFullSuit || hasCustomLegs) {
-            bg.save();
-            bg.globalCompositeOperation = 'destination-out';
-            var cutTo = 664;
-            if (hasFullSuit && !hasCustomLegs) {
-              cutTo = 378;
-              L.tops.forEach(function (tid, ix) { if (FULL_BODY_SUITS[tid] && topsIms[ix]) cutTo = Math.max(cutTo, Math.min(664, legCover(tid, topsIms[ix]) - 10)); });
-            }
-            bg.beginPath();
-            bg.moveTo(40, 378);
-            bg.quadraticCurveTo(256, 391, 472, 378);
-            bg.lineTo(472, cutTo);
-            bg.lineTo(40, cutTo);
-            bg.closePath();
-            bg.fill();
-            bg.restore();
-          }
+          bg.moveTo(136, 378);
+          bg.quadraticCurveTo(256, 391, 376, 378);
+          bg.lineTo(376, cutTo);
+          bg.lineTo(136, cutTo);
+          bg.closePath();
+          bg.fill();
+          bg.restore();
         }
-        if (hasCustomShoes || (hasFullSuit && legsIms.length === 0 && L.tops.some(function (tid, ix) { return FULL_BODY_SUITS[tid] && topsIms[ix] && legCover(tid, topsIms[ix]) >= 670; }))) {
-          bg.clearRect(0, 650, BODY_W, BODY_H - 650);
-        }
-        if (hipHandsLayer && !hasFullSuit) {
-          bg.drawImage(hipHandsLayer, 0, 0);
+        if (shoesIms.some(Boolean)) {
+          bg.clearRect(115, 672, 282, 96);
         }
 
-        // Punch out straight-hanging base arms via skinMask (zero severed hands at thighs, zero bite into jeans hips!)
-        var standSleeveTopId = '';
+        // Punch out hidden base T-shirt sleeves beneath outfits while keeping natural bare forearms & 5-finger hands connected
         var posedSleeveTopId = '';
         if (pose === 'stand') {
+          var armEraseMaxY = 0;
           L.tops.forEach(function (tid, idx) {
             if (!topsIms[idx]) return;
-            if (SLOT_BY_ITEM[tid] === 'accessory' || CHEST_SHADOW_ITEMS[tid] || TORSO_ONLY_TOPS[tid]) return;
-            standSleeveTopId = tid;
+            if (SLOT_BY_ITEM[tid] === 'accessory' || CHEST_SHADOW_ITEMS[tid] || TORSO_ONLY_TOPS[tid] || tid === 'cs-sport-shirt') return;
+            if (GLOVED_SUITS[tid]) armEraseMaxY = Math.max(armEraseMaxY, 470);
+            else if (SHORT_SLEEVES[tid]) armEraseMaxY = Math.max(armEraseMaxY, 268);
+            else if (THREE_QUARTER_SLEEVES[tid]) armEraseMaxY = Math.max(armEraseMaxY, 298);
+            else armEraseMaxY = Math.max(armEraseMaxY, 346);
           });
-          if (standSleeveTopId && skinMask) {
-            bg.save();
-            bg.beginPath();
-            bg.rect(0, 132, BODY_W, 348);
-            bg.clip();
-            bg.globalCompositeOperation = 'destination-out';
-            var skOffs = [[0, 0], [-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, 2]];
-            for (var soi = 0; soi < skOffs.length; soi++) {
-              bg.drawImage(skinMask, skOffs[soi][0], skOffs[soi][1], BODY_W, BODY_H);
-            }
-            bg.restore();
-            // Also clear short-sleeve T-shirt tips if open-front jacket is worn
-            bg.clearRect(0, 132, 162, 130);
-            bg.clearRect(BODY_W - 162, 132, 162, 130);
+          if (armEraseMaxY > 0) {
+            bg.clearRect(0, 148, 171, armEraseMaxY - 148);
+            bg.clearRect(BODY_W - 171, 148, 171, armEraseMaxY - 148);
           }
         } else {
           L.tops.forEach(function (tid, idx) {
@@ -2653,21 +2381,20 @@
               posedSleeveTopId = tid;
             }
           });
-          if (posedSleeveTopId) {
-            bg.clearRect(0, 0, 174, 385);
-            bg.clearRect(BODY_W - 174, 0, 174, 385);
-            if (skinMask) {
-              bg.save();
-              bg.beginPath();
-              bg.rect(0, 132, BODY_W, 355);
-              bg.clip();
-              bg.globalCompositeOperation = 'destination-out';
-              var pSkOffs = [[0, 0], [-2, 0], [2, 0], [0, 2]];
-              for (var pso = 0; pso < pSkOffs.length; pso++) {
-                bg.drawImage(skinMask, pSkOffs[pso][0], pSkOffs[pso][1], BODY_W, BODY_H);
-              }
-              bg.restore();
-            }
+          var erasePosedBaseArms = posedSleeveTopId && !ARM_CUTOUT_ARMORS[posedSleeveTopId];
+          if (erasePosedBaseArms) {
+            bg.clearRect(0, 0, 172, 392);
+            bg.clearRect(BODY_W - 172, 0, 172, 392);
+            bg.clearRect(0, 392, 158, 98);
+            bg.clearRect(BODY_W - 158, 392, 158, 98);
+          } else if (posedSleeveTopId && ARM_CUTOUT_ARMORS[posedSleeveTopId]) {
+            // Erase only the inner T-shirt sleeve near the shoulder so armor elbow cutouts show pure bare skin
+            var bareForArmor = buildBareArmLayer(gradedBody, skinMask, pose + ':' + targetRgb.join(','), pose !== 'wave' || !WAVE_LEFT_BAKED_HAND[posedSleeveTopId], true, 32);
+            bg.clearRect(0, 0, 172, 392);
+            bg.clearRect(BODY_W - 172, 0, 172, 392);
+            bg.clearRect(0, 392, 158, 98);
+            bg.clearRect(BODY_W - 158, 392, 158, 98);
+            if (bareForArmor) bg.drawImage(bareForArmor, 0, 0);
           }
         }
 
@@ -2715,33 +2442,23 @@
           });
         }
 
-        if (!hasFullSuit) {
-          shoesIms.forEach(function (im) { if (im) bc.drawImage(im, 0, 0, BODY_W, BODY_H); });
-        }
+        shoesIms.forEach(function (im) { if (im) bc.drawImage(im, 0, 0, BODY_W, BODY_H); });
 
-        // Draw skin-matched bare forearm + 5-finger hand UNDERNEATH sleeves across Stand, Wave, and Cheer so every cuff connects cleanly!
-        var toneKeyStr = targetRgb.join(',');
-        function sleeveModeFor(tid) {
-          if (tid === 'cs-sport-shirt' || SHORT_SLEEVES[tid]) return 'short';
-          if (ARM_CUTOUT_ARMORS[tid]) return 'cutout';
-          if (THREE_QUARTER_SLEEVES[tid] || tid === 'cs-leg-wonder-tunic') return '3q';
-          return 'long';
-        }
-        if (pose === 'stand' && standSleeveTopId && !GLOVED_SUITS[standSleeveTopId] && standGradedForRef) {
-          var standAPoseArms = buildAPoseArmLayer(standGradedForRef, standSkinMask, 'standA:' + toneKeyStr, true, true, sleeveModeFor(standSleeveTopId));
-          if (standAPoseArms) bc.drawImage(standAPoseArms, 0, 0);
-        } else if ((pose === 'wave' || pose === 'cheer') && posedSleeveTopId && !GLOVED_SUITS[posedSleeveTopId] && !POSED_FULL_HANDS[posedSleeveTopId]) {
+        // Draw skin-matched bare forearm + 5-finger hand UNDERNEATH posed sleeves so short/3-quarter/bell/full cuffs overlap wrists with zero gap!
+        if ((pose === 'wave' || pose === 'cheer') && posedSleeveTopId && !ARM_CUTOUT_ARMORS[posedSleeveTopId] && !POSED_FULL_HANDS[posedSleeveTopId]) {
+          var toneKeyStr = targetRgb.join(',');
           if (pose === 'cheer') {
-            var cheerArms = buildCheerCuffHandLayer(gradedBody, skinMask, 'cheerCuff:' + toneKeyStr, posedSleeveTopId === 'cs-apron');
+            var cheerArms = buildBareArmLayer(gradedBody, skinMask, 'cheer:' + toneKeyStr, true, true, 32);
             if (cheerArms) bc.drawImage(cheerArms, 0, 0);
           } else {
-            // Wave right arm: raised waving 5-finger hand; Wave left arm: tucked forearm + 5-finger hand emerging cleanly from __wave left cuff!
-            var waveRight = buildBareArmLayer(gradedBody, skinMask, 'waveR:' + toneKeyStr, false, true, 32);
-            if (waveRight) bc.drawImage(waveRight, 0, 0);
-            if (!WAVE_LEFT_BAKED_HAND[posedSleeveTopId] && standGradedForRef) {
-              var isWideWaveLeft = (posedSleeveTopId === 'clothing-adv-jacket' || posedSleeveTopId === 'clothing-travel-coat' || posedSleeveTopId === 'cs-trench' || posedSleeveTopId === 'clothing-winter');
-              var waveLeftAPose = buildAPoseArmLayer(standGradedForRef, standSkinMask, 'waveLA:' + toneKeyStr, true, false, isWideWaveLeft ? 'wave-3q' : 'wave-long');
-              if (waveLeftAPose) bc.drawImage(waveLeftAPose, 0, 0);
+            var useStandLeft = !!WAVE_LEFT_STAND_BARE[posedSleeveTopId];
+            var hasBakedLeft = !!WAVE_LEFT_BAKED_HAND[posedSleeveTopId];
+            var waveArms = buildBareArmLayer(gradedBody, skinMask, 'wave:' + toneKeyStr, !useStandLeft && !hasBakedLeft, true, 32);
+            if (waveArms) bc.drawImage(waveArms, 0, 0);
+            if (useStandLeft && standBodyLight) {
+              var standGraded = getGradedBody(standBodyLight, standSkinMask, targetRgb, 'stand');
+              var standLeft = buildBareArmLayer(standGraded, standSkinMask, 'standL:' + toneKeyStr, true, false, 296);
+              if (standLeft) bc.drawImage(standLeft, 0, 0);
             }
           }
         }
@@ -2773,10 +2490,6 @@
           }
           bc.drawImage(graded, 0, 0, BODY_W, BODY_H);
         });
-        if (hasFullSuit && hasCustomShoes) {
-          bc.clearRect(0, 662, BODY_W, BODY_H - 662);
-          shoesIms.forEach(function (im) { if (im) bc.drawImage(im, 0, 0, BODY_W, BODY_H); });
-        }
 
         // Stamp cape front collar clasps AND wearable backpack shoulder straps over the shirt neckline/shoulders
         backIms.forEach(function (im, idx) {
@@ -2794,52 +2507,17 @@
           }
         });
 
-        if (seamlessFullIm) {
-          // Seamless whole-character Pixar mode: draw back wings/capes behind, then ONE cohesive Pixar character (zero head-pasting seam!)
-          backIms.forEach(function (im, idx) {
-            if (!im) return;
-            var bid = L.back[idx];
-            if (BACKPACK_FIT[bid]) {
-              var bf = BACKPACK_FIT[bid];
-              var bw = Math.round(BODY_W * (bf.sx || 1));
-              var bh2 = Math.round(BODY_DRAW_H * (bf.sy || 1));
-              cc.drawImage(im, Math.round((BODY_W - bw) / 2), Math.round(PAD + (BODY_DRAW_H - bh2) * 0.28 + (bf.dy || 0) * BODY_VSCALE), bw, bh2);
-            } else {
-              cc.drawImage(im, 0, PAD, BODY_W, BODY_DRAW_H);
-            }
-          });
-          cc.drawImage(seamlessFullIm, 0, 0, BODY_W, H);
-        } else {
-          drawShapedBody(cc, bodyComp, PAD, isGirl, pose);
-        }
+        drawShapedBody(cc, bodyComp, PAD, isGirl, pose);
         heldProps.forEach(function (hp) {
           drawHeldProp(cc, hp.im, hp.tid, pose, PAD, isGirl);
         });
 
-        // 4. Draw prepared expressive head + head wearables (with subtle lively candid tilt anchored at the neck)
-        var sidHash = 0;
-        if (studentId) { var ss = String(studentId); for (var hi = 0; hi < ss.length; hi++) sidHash = ((sidHash << 5) - sidHash + ss.charCodeAt(hi)) | 0; }
-        var headTiltRad = seamlessFullIm ? 0 : ((sidHash % 2 === 0) ? 0.022 : -0.020);
-        if (!seamlessFullIm) {
-          if (pose === 'wave') headTiltRad = 0.036;
-          else if (pose === 'cheer') headTiltRad = -0.026;
-          if (poseKind === 'laugh' || poseKind === 'dedicated-laugh') headTiltRad = -0.052;
-          else if (poseKind === 'wink' || poseKind === 'dedicated-wink') headTiltRad = 0.062;
-
-          // Warm anatomical chin-cast ambient occlusion + subsurface bounce onto neck & collar before stamping head
-          cc.save();
-          cc.globalCompositeOperation = 'source-atop';
-          var aoX = BODY_W / 2, aoY = PAD + NECK_DRAW_Y + 6;
-          var aoGrad = cc.createRadialGradient(aoX, aoY, 8, aoX, aoY + 8, 68);
-          aoGrad.addColorStop(0, 'rgba(104, 48, 24, 0.48)');
-          aoGrad.addColorStop(0.55, 'rgba(104, 48, 24, 0.22)');
-          aoGrad.addColorStop(1, 'rgba(104, 48, 24, 0)');
-          cc.fillStyle = aoGrad;
-          cc.beginPath();
-          cc.ellipse(aoX, aoY + 6, 62, 32, 0, 0, Math.PI * 2);
-          cc.fill();
-          cc.restore();
-        }
+        // 4. Draw prepared expressive head + head wearables (with subtle lively tilt anchored at the neck)
+        var headTiltRad = 0;
+        if (pose === 'wave') headTiltRad = 0.032;
+        else if (pose === 'cheer') headTiltRad = -0.022;
+        if (poseKind === 'laugh' || poseKind === 'dedicated-laugh') headTiltRad = -0.052;
+        else if (poseKind === 'wink' || poseKind === 'dedicated-wink') headTiltRad = 0.062;
 
         cc.save();
         if (Math.abs(headTiltRad) > 0.001) {
@@ -2848,10 +2526,8 @@
           cc.rotate(headTiltRad);
           cc.translate(-pivX, -pivY);
         }
-        if (!seamlessFullIm) {
-          if (prep.img) cc.drawImage(prep.img, hx, hy, hSize, hSize);
-          else drawBlankHead(cc, hx, hy, hSize);
-        }
+        if (prep.img) cc.drawImage(prep.img, hx, hy, hSize, hSize);
+        else drawBlankHead(cc, hx, hy, hSize);
         var eyeNorm = info.eyeNorm || 0.530;
         var topNorm = info.topNorm || 0.202;
         headIms.forEach(function (im, idx) {
@@ -2859,7 +2535,7 @@
           var hid = L.head[idx];
           var dy = 0;
           if (hid === 'cs-diver-mask') {
-            dy = Math.round(Math.max(-18, Math.min(18, (eyeNorm - 0.532) * hSize)));
+            dy = Math.round(Math.max(-36, Math.min(10, (eyeNorm - 0.590) * hSize)));
           } else if (hid === 'cs-pirate-patch') {
             dy = Math.round(Math.max(-14, Math.min(18, (eyeNorm - 0.505) * hSize)));
           } else if (EYE_ALIGNED_WEAR[hid]) {
@@ -2877,14 +2553,6 @@
             else if (hid === 'cs-headband') dy += Math.round(0.036 * hSize);
           }
           var hFit = HEAD_WEAR_FIT[hid];
-          if (seamlessFullIm) {
-            // Seamless Pixar figure's crown sits ~26px higher; slightly widen fitted hats/beanies (+8%) so headbands/hairlines are covered cleanly
-            dy -= 26;
-            if (FITTED_HATS[hid]) {
-              hFit = Object.assign({ scale: 1.08, dx: 0, dy: -0.01, pivotY: 0.30 }, hFit || {});
-              if (HEAD_WEAR_FIT[hid] && HEAD_WEAR_FIT[hid].scale) hFit.scale = HEAD_WEAR_FIT[hid].scale * 1.08;
-            }
-          }
           cc.save();
           cc.shadowColor = 'rgba(43, 29, 64, 0.18)';
           cc.shadowBlur = 4;
@@ -2939,36 +2607,30 @@
         // 5. Draw glowing 3D cyber-glass arcade pedestal disc underneath the character
         drawArcadePedestal(ctx, BODY_W / 2, PAD + Math.round(744 * BODY_VSCALE), pedestalAccent(choice, studentId, mergedEq));
 
-        // 5b. Unified Pixar 3D studio key-light + warm golden-amber cinema rim light tracing hair, shoulders & waving hand!
-        cc.save();
-        cc.globalCompositeOperation = 'source-atop';
-        var keyGrad = cc.createRadialGradient(BODY_W * 0.34, PAD * 0.78, 22, BODY_W * 0.45, PAD + 220, 490);
-        keyGrad.addColorStop(0, 'rgba(255, 246, 214, 0.18)');
-        keyGrad.addColorStop(0.52, 'rgba(255, 240, 200, 0.05)');
-        keyGrad.addColorStop(1, 'rgba(22, 34, 72, 0.10)');
-        cc.fillStyle = keyGrad;
-        cc.fillRect(0, 0, W, H);
-        cc.restore();
-        applyPixarRimLight(cc, charCanvas, W, H, PAD);
+        // 6. Stamp one unified 5.2px pure-white outer sticker border around the character
+        var sil = document.createElement('canvas'); sil.width = W; sil.height = H;
+        var sg = sil.getContext('2d');
+        sg.drawImage(charCanvas, 0, 0);
+        var silData = sg.getImageData(0, 0, W, H), spx = silData.data;
+        for (var si2 = 0, sn2 = W * H; si2 < sn2; si2++) {
+          var sa2 = spx[si2 * 4 + 3];
+          spx[si2 * 4] = 255; spx[si2 * 4 + 1] = 255; spx[si2 * 4 + 2] = 255;
+          spx[si2 * 4 + 3] = sa2 > 48 ? 255 : 0;
+        }
+        sg.putImageData(silData, 0, 0);
 
-        // 6. Stamp composed 3D Pixar character with warm golden-amber backlight halo + dimensional shadow
-        ctx.save();
-        ctx.shadowColor = 'rgba(255, 212, 120, 0.44)';
-        ctx.shadowBlur = 12;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = -2;
+        for (var aIdx = 0; aIdx < 20; aIdx++) {
+          var ang = (aIdx / 20) * Math.PI * 2;
+          ctx.drawImage(sil, Math.cos(ang) * 5.2, Math.sin(ang) * 5.2);
+        }
+        for (var aIdx2 = 0; aIdx2 < 12; aIdx2++) {
+          var ang2 = (aIdx2 / 12) * Math.PI * 2;
+          ctx.drawImage(sil, Math.cos(ang2) * 2.6, Math.sin(ang2) * 2.6);
+        }
+        ctx.drawImage(sil, 0, 0);
+
+        // 7. Stamp composed character + large 3D Pet Buddy companion + floating confetti
         ctx.drawImage(charCanvas, 0, 0);
-        ctx.restore();
-
-        ctx.save();
-        ctx.shadowColor = 'rgba(15, 23, 42, 0.24)';
-        ctx.shadowBlur = 16;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 8;
-        ctx.drawImage(charCanvas, 0, 0);
-        ctx.restore();
-
-        // 7. Stamp 3D Pet Buddy companion cleanly without chalky sticker border
         if (hasPet) {
           var pBox = getPetTightBox(petIm, petUrl) || { sx: 0, sy: 0, sw: petIm.width, sh: petIm.height };
           var aspect = pBox.sw / Math.max(1, pBox.sh);
@@ -2980,14 +2642,30 @@
           var pX = Math.max(304, Math.min(W - pW - 10, Math.round(pCx - pW / 2)));
           var pY = Math.round(pBottom - pH);
 
+          var pPad = 8;
+          var pSil = document.createElement('canvas'); pSil.width = pW + pPad * 2; pSil.height = pH + pPad * 2;
+          var psg = pSil.getContext('2d');
+          psg.drawImage(petIm, pBox.sx, pBox.sy, pBox.sw, pBox.sh, pPad, pPad, pW, pH);
+          var pSilData = psg.getImageData(0, 0, pSil.width, pSil.height), ppx = pSilData.data;
+          for (var pi = 0, pn = pSil.width * pSil.height; pi < pn; pi++) {
+            var pa = ppx[pi * 4 + 3];
+            ppx[pi * 4] = 255; ppx[pi * 4 + 1] = 255; ppx[pi * 4 + 2] = 255;
+            ppx[pi * 4 + 3] = pa > 42 ? 255 : 0;
+          }
+          psg.putImageData(pSilData, 0, 0);
+
           ctx.save();
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+          ctx.fillStyle = 'rgba(3, 6, 15, 0.48)';
           ctx.beginPath();
-          ctx.ellipse(pX + pW / 2, pBottom - 4, Math.round(pW * 0.36), 9, 0, 0, Math.PI * 2);
+          ctx.ellipse(pX + pW / 2, pBottom - 4, Math.round(pW * 0.40), 10, 0, 0, Math.PI * 2);
           ctx.fill();
-          ctx.shadowColor = 'rgba(15, 23, 42, 0.26)';
-          ctx.shadowBlur = 12;
-          ctx.shadowOffsetY = 5;
+          for (var paIdx = 0; paIdx < 16; paIdx++) {
+            var pang = (paIdx / 16) * Math.PI * 2;
+            ctx.drawImage(pSil, pX - pPad + Math.cos(pang) * 4.4, pY - pPad + Math.sin(pang) * 4.4);
+          }
+          ctx.shadowColor = 'rgba(6, 9, 17, 0.48)';
+          ctx.shadowBlur = 11;
+          ctx.shadowOffsetY = 4;
           ctx.drawImage(petIm, pBox.sx, pBox.sy, pBox.sw, pBox.sh, pX, pY, pW, pH);
           ctx.restore();
         }
@@ -3021,22 +2699,34 @@
 
     return p.then(function (u) {
       if (!u) return '';
-      var card = document.getElementById('cb-' + id);
-      var img = card ? card.querySelector('img.cb-mon') : null;
-      if (img) {
-        img.src = u;
-        img.classList.remove('cb-bounce');
-        void img.offsetWidth;
-        img.classList.add('cb-bounce');
-      }
-      if (emotionTimers[id]) clearTimeout(emotionTimers[id]);
-      emotionTimers[id] = setTimeout(function () {
-        delete emotionTimers[id];
-        var cNow = document.getElementById('cb-' + id);
-        var iNow = cNow ? cNow.querySelector('img.cb-mon') : null;
-        if (iNow && composed[id]) iNow.src = composed[id];
-      }, dur);
-      return u;
+      var pre = new Image();
+      pre.src = u;
+      var dec = (typeof pre.decode === 'function') ? pre.decode().catch(function () {}) : Promise.resolve();
+      return dec.then(function () {
+        var card = document.getElementById('cb-' + id);
+        var img = card ? card.querySelector('img.cb-mon') : null;
+        if (img) {
+          img.src = u;
+          img.classList.remove('cb-bounce');
+          void img.offsetWidth;
+          img.classList.add('cb-bounce');
+        }
+        if (emotionTimers[id]) clearTimeout(emotionTimers[id]);
+        emotionTimers[id] = setTimeout(function () {
+          delete emotionTimers[id];
+          var backUrl = composed[id];
+          if (!backUrl) return;
+          var preBack = new Image();
+          preBack.src = backUrl;
+          var decBack = (typeof preBack.decode === 'function') ? preBack.decode().catch(function () {}) : Promise.resolve();
+          decBack.then(function () {
+            var cNow = document.getElementById('cb-' + id);
+            var iNow = cNow ? cNow.querySelector('img.cb-mon') : null;
+            if (iNow && composed[id]) iNow.src = composed[id];
+          });
+        }, dur);
+        return u;
+      });
     });
   }
 
@@ -3732,13 +3422,19 @@
           soft: 'rgba(' + rig.kitRgb[0] + ',' + rig.kitRgb[1] + ',' + rig.kitRgb[2] + ',0.15)'
         });
 
-        // Clean 3D studio finish (zero thick white cardboard cutout border)
-        ctx.save();
-        ctx.shadowColor = 'rgba(26, 20, 48, 0.20)';
-        ctx.shadowBlur = 10;
-        ctx.shadowOffsetY = 5;
-        ctx.drawImage(charC, 0, 0);
-        ctx.restore();
+        var sil = document.createElement('canvas'); sil.width = W; sil.height = H;
+        var sg = sil.getContext('2d'); sg.drawImage(charC, 0, 0);
+        var silData = sg.getImageData(0, 0, W, H), spx = silData.data;
+        for (var si2 = 0, sn2 = W * H; si2 < sn2; si2++) {
+          var sa2 = spx[si2 * 4 + 3];
+          spx[si2 * 4] = 255; spx[si2 * 4 + 1] = 255; spx[si2 * 4 + 2] = 255;
+          spx[si2 * 4 + 3] = sa2 > 48 ? 255 : 0;
+        }
+        sg.putImageData(silData, 0, 0);
+        for (var aIdx = 0; aIdx < 16; aIdx++) {
+          var ang = (aIdx / 16) * Math.PI * 2;
+          ctx.drawImage(sil, Math.cos(ang) * 5.0, Math.sin(ang) * 5.0);
+        }
         ctx.drawImage(charC, 0, 0);
         var dataUrl = outC.toDataURL('image/png');
         if (dataUrl) { composedDemo[cKey] = dataUrl; scheduleRerender(); }
@@ -3785,7 +3481,7 @@
     var c = lookOf(id);
     var eff = effectiveWear(c, id ? equippedOf(id) : {}, id, heads[id]);
     var rawSt = c.stance || '';
-    var curSt = (rawSt === 'wave' || rawSt === 'cheer' || rawSt === 'peace' || rawSt === 'hero') ? rawSt : ((rawSt === 'stand' || rawSt === 'natural' || rawSt === 'hip') ? 'stand' : (id ? resolveDrawnPose(c, id, 'smile', wearLayers(eff)) : 'stand'));
+    var curSt = (rawSt === 'wave' || rawSt === 'cheer') ? rawSt : ((rawSt === 'stand' || rawSt === 'natural' || rawSt === 'hip') ? 'stand' : (id ? resolveDrawnPose(c, id, 'smile', wearLayers(eff)) : 'stand'));
     return {
       skin: c.manualSkin ? (c.skin || 'auto') : 'auto',
       manualSkin: !!c.manualSkin,
@@ -4100,7 +3796,7 @@
   function stanceBarHtml(c) {
     var raw = (c && c.stance) || '';
     var eff = effectiveWear(c, ui.pick ? equippedOf(ui.pick) : {}, ui.pick, ui.pick ? heads[ui.pick] : null);
-    var cur = (raw === 'wave' || raw === 'cheer' || raw === 'peace' || raw === 'hero') ? raw : ((raw === 'stand' || raw === 'natural' || raw === 'hip') ? 'stand' : (ui.pick ? resolveDrawnPose(c, ui.pick, 'smile', wearLayers(eff)) : 'stand'));
+    var cur = (raw === 'wave' || raw === 'cheer') ? raw : ((raw === 'stand' || raw === 'natural' || raw === 'hip') ? 'stand' : (ui.pick ? resolveDrawnPose(c, ui.pick, 'smile', wearLayers(eff)) : 'stand'));
     var g = ui.pick ? genderOf(ui.pick, c, heads[ui.pick]) : ((c && c.gender) || 'boy');
     return '<div class="pa-poses" style="margin-top:6px">' + STANCES.map(function (st) {
       return '<button type="button" class="' + (cur === st.id ? 'on' : '') + '" onclick="PupilAvatars._stance(\'' + st.id + '\')">' + st.label + '</button>';
@@ -4351,18 +4047,20 @@
     delete composedEmotion[id + ':wink'];
   }
   function recompose(id) {
-    delete composed[id];
     clearEmotionCache(id);
-    if (!data.approved[id]) return Promise.resolve();
+    if (!data.approved[id]) { delete composed[id]; return Promise.resolve(); }
     var eq = equippedOf(id);
     lastEquipSig[id] = JSON.stringify(avatarEquipFromMonster(eq));
-    return compose(ownedLook(id, data.approved[id]), heads[id], eq, 'smile', id).then(function (u) { composed[id] = u; return u; });
+    return compose(ownedLook(id, data.approved[id]), heads[id], eq, 'smile', id).then(function (u) { if (u) composed[id] = u; return u; });
   }
   function updateBoardAvatarDom(id) {
     if (!on() || !id || !composed[id] || typeof document === 'undefined') return;
     var card = document.getElementById('cb-' + id);
     var img = card ? card.querySelector('img.cb-mon.pa-av') : null;
-    if (img) img.src = composed[id];
+    if (img) {
+      img.classList.remove('is-pending-av');
+      img.src = composed[id];
+    }
   }
   function syncStudent(id) {
     if (!id || state !== 'ready' || !data.approved[id]) return Promise.resolve();
@@ -4417,7 +4115,7 @@
     genderForName: function (name) { var parts = String(name || '').trim().split(/\s+/); for (var i = 0; i < parts.length; i++) { var fn = foldToken(parts[i]); if (GIRL_NAMES[fn]) return 'girl'; if (BOY_NAMES[fn]) return 'boy'; } return ''; },
     pupilLevel: pupilLevel,
     tones: TONES, tees: TEES, stances: STANCES, toneBg: toneBg,
-    lookOf: lookOf, styleOf: styleOf, setStyle: setStyle, previewLook: previewLook, previewSet: previewSet,
+    lookOf: lookOf, styleOf: styleOf, getStyle: styleOf, setStyle: setStyle, previewLook: previewLook, previewSet: previewSet,
     SETS: AVATAR_SETS, NEW_ITEM_IDS: NEW_ITEM_IDS, setForItem: setForItem,
     isNewItem: function (id) { return !!NEW_ITEM_IDS[id]; },
     surpriseMe: surpriseMe, resetLook: resetLook,
