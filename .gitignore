@@ -52,6 +52,7 @@ scratch/
 !/assets/avatars/student-*
 !/assets/avatars/head_demo*
 !/assets/avatars/body_*
+!/assets/avatars/pixar_body_*
 !/assets/avatars/skin_*
 !/assets/avatars/tee_*
 !/assets/avatars/full/
