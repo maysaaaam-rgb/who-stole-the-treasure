@@ -1251,7 +1251,14 @@ function ensureCss() {
       return e.route ? '<a href="' + esc(e.route) + '" title="' + esc(e.title) + '">' + inner + ' ▶</a>' : (e.view ? '<a href="#" onclick="switchView(\'' + esc(e.view) + '\');return false;">' + inner + ' ▶</a>' : '<button style="cursor:default">' + inner + '</button>');
     }).join('') + (!hasRoute ? quickLesson : '') + libBtn + '<button onclick="Timetable.edit()" title="Edit Timetable">📅</button>';
   }
-  function closeMenus() { var p = document.getElementById('cb-pop'); if (p) p.remove(); var tp = document.getElementById('cb-today-pop'); if (tp) tp.remove(); var m = document.getElementById('cb-dock-more'); if (m) m.classList.remove('open'); }
+  function closeMenus() {
+    var p = document.getElementById('cb-pop'); if (p) p.remove();
+    var tp = document.getElementById('cb-today-pop'); if (tp) tp.remove();
+    ['cb-dock-more', 'cb-skill-pop', 'cb-timer-pop'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    });
+  }
   if (typeof document !== 'undefined') document.addEventListener('click', function (e) { if (!e.target.closest || (!e.target.closest('#cb-pop') && !e.target.closest('#cb-today-pop') && !e.target.closest('#cb-cap-today') && !e.target.closest('.cb-mn') && !e.target.closest('.cb-more-wrap'))) closeMenus(); });
 
   function hatFor(cls) {
@@ -1694,7 +1701,22 @@ function ensureCss() {
           sceneSelectHtml +
         '</div>' +
         '<div class="cb-np-stats cb-tm">' +
-          '<button type="button" class="cb-np-stat cb-clock" id="cb-clock" onclick="ClassBoard.play()" title="Tap to start or pause timer">⏱ <b>' + fmt(timer.left) + '</b> <small>Timer</small></button>' +
+          '<div class="cb-more-wrap cb-timer-wrap">' +
+            '<div class="cb-clock-group">' +
+              '<button type="button" class="cb-np-stat cb-clock" id="cb-clock" onclick="ClassBoard.play()" title="Tap to start or pause timer">⏱ <b>' + fmt(timer.left) + '</b> <small>Timer</small></button>' +
+              '<button type="button" class="cb-clock-caret" onclick="event.stopPropagation();ClassBoard.togglePop(\'cb-timer-pop\')" title="Quick timer presets" aria-label="Quick timer presets">▾</button>' +
+            '</div>' +
+            '<div class="cb-more-menu cb-np-timer-menu" id="cb-timer-pop">' +
+              '<div class="cb-np-tools-sep"><span>⏱ Quick Timer</span></div>' +
+              '<div class="cb-np-tools-row">' +
+                '<button type="button" onclick="ClassBoard.preset(60);ClassBoard.closePopups()">1m</button>' +
+                '<button type="button" onclick="ClassBoard.preset(180);ClassBoard.closePopups()">3m</button>' +
+                '<button type="button" onclick="ClassBoard.preset(300);ClassBoard.closePopups()">5m</button>' +
+                '<button type="button" onclick="ClassBoard.preset(600);ClassBoard.closePopups()">10m</button>' +
+                '<button type="button" onclick="ClassBoard.reset();ClassBoard.closePopups()" title="Reset timer">↺</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
           '<button type="button" class="cb-np-stat" onclick="openFastAttendanceModal && openFastAttendanceModal()" title="Roll Call / Attendance">👥 <b id="cb-here">' + present + '</b><small>/' + list.length + ' Here</small></button>' +
           '<button type="button" class="cb-np-stat" onclick="ClassBoard.setGoal()" title="Class XP &amp; Weekly Goal">⭐ <b id="cb-total">' + total.toLocaleString('en-US') + '</b> <small>Class XP</small></button>' +
         '</div>' +
@@ -1703,9 +1725,14 @@ function ensureCss() {
     var teamToolsRow = clsGroups.length
       ? '<div class="cb-np-tools-sep"><span>🏆 Quick Team Awards</span></div><div class="cb-np-tools-row">' +
           clsGroups.map(function (g, gi) {
-            return '<button type="button" onclick="ClassBoard.awardTeam(\'' + esc(g.id) + '\');var m=document.getElementById(\'cb-dock-more\');if(m)m.classList.remove(\'open\')">🏆 ' + esc(g.name || ('Team ' + (gi + 1))) + '</button>';
+            return '<button type="button" onclick="ClassBoard.awardTeam(\'' + esc(g.id) + '\');ClassBoard.closePopups()">🏆 ' + esc(g.name || ('Team ' + (gi + 1))) + '</button>';
           }).join('') + '</div>'
       : '';
+
+    var CORE_KEYS = ['speaking', 'listening', 'writing', 'helping'];
+    var coreSkills = CORE_KEYS.map(function (k) { return WHY.filter(function (w) { return w.k === k; })[0]; }).filter(Boolean);
+    var extraSkills = WHY.filter(function (w) { return CORE_KEYS.indexOf(w.k) < 0; });
+    var isExtraActive = extraSkills.some(function (w) { return w.k === curWhy.k; });
 
     var heroHtml =
       '<section class="cb-np-hero is-select" id="cb-np-hero" aria-live="polite">' +
@@ -1717,12 +1744,17 @@ function ensureCss() {
       '</section>' +
       '<div class="cb-np-toolbar" role="toolbar" aria-label="Classroom XP Controls">' +
         '<div class="cb-np-tb-left">' +
-          '<div class="cb-more-wrap cb-skill-wrap">' +
-            '<button type="button" class="cb-np-tbtn on" id="cb-np-skill-btn" onclick="var m=document.getElementById(\'cb-skill-pop\');if(m)m.classList.toggle(\'open\')" title="Choose XP skill reason">' + curWhy.e + ' ' + esc(curWhy.t) + ' ▾</button>' +
-            '<div class="cb-more-menu cb-np-skill-menu" id="cb-skill-pop">' +
-              WHY.map(function (x) {
-                return '<button type="button" class="' + (x.k === curWhy.k ? 'on' : '') + '" data-why="' + x.k + '" onclick="ClassBoard.setWhy(\'' + x.k + '\');var m=document.getElementById(\'cb-skill-pop\');if(m)m.classList.remove(\'open\');var sb=document.getElementById(\'cb-np-skill-btn\');if(sb)sb.innerHTML=\'' + x.e + ' ' + esc(x.t) + ' ▾\';">' + x.e + ' ' + esc(x.t) + '</button>';
-              }).join('') +
+          '<div class="cb-np-skills" role="group" aria-label="Core XP Skills">' +
+            coreSkills.map(function (x) {
+              return '<button type="button" class="cb-np-tbtn cb-np-sk' + (x.k === curWhy.k ? ' on' : '') + '" data-why="' + x.k + '" onclick="ClassBoard.setWhy(\'' + x.k + '\')">' + esc(x.t) + '</button>';
+            }).join('') +
+            '<div class="cb-more-wrap cb-skill-wrap">' +
+              '<button type="button" class="cb-np-tbtn cb-np-sk-more' + (isExtraActive ? ' on' : '') + '" id="cb-np-skill-btn" onclick="event.stopPropagation();ClassBoard.togglePop(\'cb-skill-pop\')" title="More XP skills">' + (isExtraActive ? (esc(curWhy.t) + ' ▾') : '+More ▾') + '</button>' +
+              '<div class="cb-more-menu cb-np-skill-menu" id="cb-skill-pop">' +
+                extraSkills.map(function (x) {
+                  return '<button type="button" class="' + (x.k === curWhy.k ? 'on' : '') + '" data-why="' + x.k + '" onclick="ClassBoard.setWhy(\'' + x.k + '\');ClassBoard.closePopups()">' + x.e + ' ' + esc(x.t) + '</button>';
+                }).join('') +
+              '</div>' +
             '</div>' +
           '</div>' +
           '<div class="cb-np-amts" role="group" aria-label="XP Amount">' +
@@ -1732,13 +1764,21 @@ function ensureCss() {
             '<button type="button" class="cb-np-tbtn amt' + (curAmt !== 5 && curAmt !== 10 ? ' on' : '') + '" data-amt="custom" title="Custom XP amount" onclick="ClassBoard.customAmt()">' + (curAmt !== 5 && curAmt !== 10 ? ('+' + curAmt) : '+?') + '</button>' +
           '</div>' +
         '</div>' +
+        '<div class="cb-np-tb-mid" role="group" aria-label="Quick Classroom Tools">' +
+          '<button type="button" class="cb-np-tbtn cb-np-qa" onclick="try{classSoundboard.playAttentionBell()}catch(e){}" title="Attention Bell">🔔 Bell</button>' +
+          '<button type="button" class="cb-np-tbtn cb-np-qa" onclick="try{classSoundboard.playApplause()}catch(e){}" title="Class Applause">👏 Applause</button>' +
+          '<button type="button" class="cb-np-tbtn cb-np-qa" onclick="ClassBoard.setWhy(\'writing\');ClassBoard.setAmt(10);ClassBoard.preset(300);" title="Set Writing +10 XP &amp; 5m Timer">✏️ 5m Exit</button>' +
+          '<button type="button" class="cb-np-tbtn cb-np-qa" onclick="ClassBoard.openTodayMenu(event)" title="Today\'s Lessons">📅 Today</button>' +
+          '<button type="button" class="cb-np-tbtn cb-np-qa' + (discOn() ? ' on' : '') + '" onclick="ClassBoard.disc()" title="Toggle Stage / Discipline">🚩 Stage</button>' +
+          '<button type="button" class="cb-np-tbtn cb-np-qa" onclick="ClassBoard.full()" title="Toggle Full Screen">⛶ Full</button>' +
+        '</div>' +
         '<div class="cb-np-tb-right">' +
           '<button type="button" class="cb-np-tbtn cb-qall" id="cb-qall" onclick="ClassBoard.awardClass()" title="Award XP to all present pupils">🌟 All (<span id="cb-qall-n">' + present + '</span>)</button>' +
           '<button type="button" class="cb-np-tbtn" onclick="ClassBoard.pick()" title="Lucky Pick (fair hat)">🎲 Pick</button>' +
           '<button type="button" class="cb-np-tbtn" onclick="ClassBoard.pick2()" title="1 vs 1 Student Challenge">⚔️ 1v1</button>' +
           '<button type="button" class="cb-np-tbtn cb-qundo' + (awardHist.length ? ' has' : '') + '" id="cb-qundo" onclick="ClassBoard.undo()" title="Undo last XP award">↶ Undo</button>' +
           '<div class="cb-more-wrap">' +
-            '<button type="button" class="cb-np-tbtn cb-more-btn" onclick="var m=document.getElementById(\'cb-dock-more\');if(m)m.classList.toggle(\'open\')" title="All classroom tools, timers, soundboard &amp; discipline">🧰 Tools ▾</button>' +
+            '<button type="button" class="cb-np-tbtn cb-more-btn" onclick="event.stopPropagation();ClassBoard.togglePop(\'cb-dock-more\')" title="All classroom tools, timers, soundboard &amp; discipline">🧰 More ▾</button>' +
             '<div class="cb-more-menu cb-np-tools-menu" id="cb-dock-more">' +
               '<div class="cb-np-tools-sep"><span>⏱ Timer</span><span class="cb-hat" id="cb-hat-info">0 of ' + present + ' picked</span></div>' +
               '<div class="cb-np-tools-row">' +
@@ -2152,7 +2192,12 @@ function ensureCss() {
       [].forEach.call(document.querySelectorAll('[data-why]'), function (b) { b.classList.toggle('on', b.getAttribute('data-why') === k); });
       [].forEach.call(document.querySelectorAll('.cb-addb'), function (b) { b.innerHTML = addLabel(); });
       var skBtn = document.getElementById('cb-np-skill-btn');
-      if (skBtn) { var nw = whyNow(); skBtn.innerHTML = nw.e + ' ' + esc(nw.t) + ' ▾'; }
+      if (skBtn) {
+        var nw = whyNow();
+        var isCore = ['speaking', 'listening', 'writing', 'helping'].indexOf(nw.k) >= 0;
+        skBtn.classList.toggle('on', !isCore);
+        skBtn.innerHTML = isCore ? '+More ▾' : (esc(nw.t) + ' ▾');
+      }
       updateHeroSelectCopy();
     },
     setAmt: function (n) {
@@ -2485,19 +2530,38 @@ function ensureCss() {
       var el = document.getElementById('cb-root'); if (!el) return;
       if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen();
     },
+    togglePop: function (popId) {
+      ['cb-dock-more', 'cb-skill-pop', 'cb-timer-pop'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (id === popId) el.classList.toggle('open');
+        else el.classList.remove('open');
+      });
+    },
     closePopups: function () {
       ['.cb-win', '.cb-grp', '.cb-gm', '#cb-pop', '#cb-today-pop', '.cb-flagm'].forEach(function (sel) {
         var el = document.querySelector(sel); if (el) el.remove();
       });
-      var more = document.getElementById('cb-dock-more'); if (more) more.classList.remove('open');
+      ['cb-dock-more', 'cb-skill-pop', 'cb-timer-pop'].forEach(function (id) {
+        var el = document.getElementById(id); if (el) el.classList.remove('open');
+      });
     }
   };
+  document.addEventListener('click', function (ev) {
+    if (ev.target && ev.target.closest && ev.target.closest('.cb-more-wrap')) return;
+    ['cb-dock-more', 'cb-skill-pop', 'cb-timer-pop'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.classList.contains('open')) el.classList.remove('open');
+    });
+  });
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Escape') return;
     var hit = document.querySelector('.cb-win, .cb-grp, .cb-gm, #cb-pop, #cb-today-pop, .cb-flagm');
     if (hit) { hit.remove(); return; }
-    var more = document.getElementById('cb-dock-more');
-    if (more && more.classList.contains('open')) more.classList.remove('open');
+    ['cb-dock-more', 'cb-skill-pop', 'cb-timer-pop'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.classList.contains('open')) el.classList.remove('open');
+    });
   });
   root.ClassBoard = api;
   root.renderClassBoardView = render;

@@ -12800,6 +12800,214 @@ html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-
 html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-att { right: 35px !important; }
 html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-mn { right: 7px !important; }
 
+/* ==========================================================================
+   === GIVE XP COMMAND BAR, QUICK TIMER & CRISP WHITE POPOVERS (2026) ===
+   ========================================================================== */
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-clock-group {
+  display: inline-flex !important;
+  align-items: center !important;
+  background: #FFFFFF !important;
+  border: 1.5px solid #E4D6BA !important;
+  border-radius: 999px !important;
+  overflow: hidden !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-clock-group .cb-clock {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding-right: 6px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-clock-caret {
+  appearance: none;
+  border: 0 !important;
+  border-left: 1px solid #E4D6BA !important;
+  background: #FAF6EE !important;
+  color: #1F2937 !important;
+  min-width: 26px !important;
+  min-height: 30px !important;
+  padding: 0 7px !important;
+  font-weight: 900 !important;
+  font-size: 0.78rem !important;
+  cursor: pointer;
+  transition: background-color 0.14s ease !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-clock-caret:hover {
+  background: #F4B860 !important;
+  color: #3B2300 !important;
+}
+
+/* Single-Row Sleek Command Bar on 1920x1080, graceful compact fit on 1366x768 */
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-top {
+  position: relative !important;
+  z-index: 60 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-toolbar {
+  position: relative !important;
+  z-index: 50 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px 10px !important;
+  flex-wrap: wrap !important;
+  margin: 4px 0 6px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-more-wrap {
+  position: relative !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-tb-left,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-tb-mid,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-tb-right,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-skills {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  flex-wrap: nowrap !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-toolbar .cb-np-tbtn {
+  min-height: 34px !important;
+  padding: 5px 11px !important;
+  font-size: 0.80rem !important;
+  font-weight: 800 !important;
+  border-radius: 999px !important;
+  background: #FFFFFF !important;
+  color: #1F2937 !important;
+  border: 1.5px solid #E4D6BA !important;
+  white-space: nowrap !important;
+  transition: transform 0.12s var(--np-spring), background-color 0.14s ease !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-toolbar .cb-np-tbtn:hover {
+  background: #FAF6EE !important;
+  border-color: #C99A3B !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-toolbar .cb-np-tbtn.on,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-toolbar .cb-np-sk.on,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-toolbar .cb-np-sk-more.on {
+  background: #141414 !important;
+  color: #FFFFFF !important;
+  border-color: #141414 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-toolbar .cb-np-tbtn.amt.on {
+  background: #FF5A1F !important;
+  color: #FFFFFF !important;
+  border-color: #CC3C08 !important;
+}
+@media (max-width: 1580px) {
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-toolbar {
+    gap: 4px 5px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-tb-left,
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-tb-mid,
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-tb-right,
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-skills {
+    gap: 3px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-toolbar .cb-np-tbtn {
+    min-height: 29px !important;
+    padding: 3px 7px !important;
+    font-size: 0.72rem !important;
+  }
+}
+
+/* Crisp Solid #FFFFFF Floating Popovers (zero blurry card bleed-through!) */
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-dock-more:not(.open),
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-skill-pop:not(.open),
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-timer-pop:not(.open) {
+  display: none !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-dock-more,
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-skill-pop,
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-timer-pop {
+  position: absolute !important;
+  top: calc(100% + 8px) !important;
+  bottom: auto !important;
+  background: #FFFFFF !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 2px solid #E4D6BA !important;
+  border-radius: 20px !important;
+  box-shadow: 0 22px 54px rgba(15, 23, 42, 0.28) !important;
+  z-index: 220 !important;
+  color: #1F2937 !important;
+  padding: 10px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-dock-more.open,
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-skill-pop.open,
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-timer-pop.open {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 7px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-timer-pop {
+  right: 0 !important;
+  left: auto !important;
+  min-width: 245px !important;
+  transform-origin: top right !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-skill-pop {
+  left: 0 !important;
+  right: auto !important;
+  min-width: 195px !important;
+  transform-origin: top left !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-dock-more {
+  right: 0 !important;
+  left: auto !important;
+  min-width: 315px !important;
+  max-width: min(360px, 92vw) !important;
+  max-height: min(68vh, 520px) !important;
+  overflow-y: auto !important;
+  transform-origin: top right !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-dock-more .cb-np-tools-row,
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-timer-pop .cb-np-tools-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-dock-more button,
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-skill-pop button,
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-timer-pop button {
+  background: #FAF6EE !important;
+  color: #1F2937 !important;
+  border: 1.5px solid #E4D6BA !important;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+  padding: 7px 11px !important;
+  font-size: 0.82rem !important;
+  box-shadow: 0 2px 0 #E4D6BA !important;
+  cursor: pointer !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-timer-pop .cb-np-tools-row button {
+  flex: 1 1 auto !important;
+  justify-content: center !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-dock-more button:hover,
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-skill-pop button:hover,
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-timer-pop button:hover {
+  background: #FFF3D1 !important;
+  border-color: #C99A3B !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-skill-pop button.on {
+  background: #141414 !important;
+  color: #FFFFFF !important;
+  border-color: #141414 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-dock-more .cb-np-tools-sep,
+html:not(#_b):not(#_c):not(#_d) body #cb-root #cb-timer-pop .cb-np-tools-sep {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  font-size: 0.72rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  color: #6B5A48 !important;
+  font-weight: 900 !important;
+  padding: 2px 2px 0 !important;
+}
+
 /* 5. Pixar Podium & Badges Hall (.cr-pod, .cr-card) — Royal-Blue Pixar Cards, Clean Badge Alignment, Zero Shoe Overlap */
 html:not(#_b):not(#_c):not(#_d) body .cr .cr-pod {
   background: linear-gradient(180deg, #1E4FD6 0%, #122874 62%, #0B1438 100%) !important;

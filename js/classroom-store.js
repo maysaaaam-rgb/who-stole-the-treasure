@@ -1528,6 +1528,20 @@
       '.cs-swtray-lbl{font-size:.72rem;font-weight:800;color:#6B655D;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}' +
       '.cs-swrow{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px}' +
       '.cs-swatch{width:36px;height:36px;border-radius:10px;border:2px solid rgba(20,20,20,.14);border-bottom:4px solid rgba(20,20,20,.28);cursor:pointer}' +
+      '.bz-mh-pstrip{display:flex;align-items:center;gap:8px;background:#FFFFFF;border:1.5px solid #E4D6BA;border-radius:18px;padding:6px 10px;margin:0 0 10px;box-shadow:0 4px 12px rgba(20,20,20,.05)}' +
+      '.bz-mh-cgrp{display:flex;align-items:center;gap:4px;flex:0 0 auto;padding-right:8px;border-right:1.5px solid #ECE3D0}' +
+      '.bz-mh-cbtn{font:inherit;font-weight:900;font-size:.78rem;min-height:36px;padding:0 11px;border-radius:11px;border:1.5px solid #E4D6BA;border-bottom:3px solid #D4C3A3;background:#FAF6EE;color:#3B2A1A;cursor:pointer;transition:transform .12s var(--spring),background-color .12s ease;white-space:nowrap}' +
+      '.bz-mh-cbtn:active{transform:translateY(2px);border-bottom-width:1px}' +
+      '.bz-mh-cbtn.on{background:#141414;border-color:#141414;border-bottom-color:#000000;color:#C8FF00}' +
+      '.bz-mh-plist{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;padding:2px 2px 3px;scrollbar-width:thin}' +
+      '.bz-mh-pchip{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;min-height:38px;padding:3px 10px 3px 4px;border-radius:999px;border:1.5px solid #E4D6BA;border-bottom:3px solid #D6C6A8;background:#FAF6EE;color:#2B1D14;font:inherit;font-weight:800;font-size:.78rem;cursor:pointer;transition:transform .12s var(--spring),border-color .12s ease;white-space:nowrap}' +
+      '.bz-mh-pchip:hover{border-color:#C99A3B;background:#FFFDF8}' +
+      '.bz-mh-pchip:active{transform:translateY(2px);border-bottom-width:1px}' +
+      '.bz-mh-pchip.is-on{background:linear-gradient(180deg,#FEFCE8,#FEF08A);border-color:#C99A3B;border-bottom-color:#A16207;box-shadow:0 0 0 2px #B9F227;color:#172038}' +
+      '.bz-mh-pav{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:center 14%;background:linear-gradient(180deg,#1E54DA,#0B1438);border:1.5px solid #E8C167;flex:0 0 auto}' +
+      '.bz-mh-pname{max-width:86px;overflow:hidden;text-overflow:ellipsis}' +
+      '.bz-mh-pcoin{display:inline-flex;align-items:center;gap:2px;font-size:.73rem;font-weight:900;color:#854D0E;font-variant-numeric:tabular-nums}' +
+      '@media(max-height:820px){.bz-mh-pstrip{padding:4px 8px;margin-bottom:7px}.bz-mh-cbtn,.bz-mh-pchip{min-height:34px}}',
       '.cs-swatch.round{border-radius:50%}' +
       '.cs-wearing-box{margin-top:10px;padding-top:9px;border-top:1px solid rgba(20,20,20,.08);text-align:left}' +
       '.cs-wchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}' +
@@ -3107,6 +3121,13 @@
       studioModeHold = true;
       rerender();
     },
+    switchClass: function (cid) {
+      if (!cid || !store.setActiveClass) return;
+      store.setActiveClass(cid);
+      shopStudentId = null; avTryId = ''; avTrySetId = ''; avTrySurprise = null; shopSetFilter = ''; avEmotion = 'smile'; avLimit = AV_PAGE;
+      studioModeHold = true;
+      rerender();
+    },
     pick: function (sid) { return ui.pickStudent(sid); },
     toggleMark: function (k) { if (k === 'new') markNew = !markNew; else markHelp = !markHelpOn(); studioModeHold = true; rerender(); },
     tab: function (t) {
@@ -3800,7 +3821,47 @@
       mainBody = avatarStudioHtml(cur, balance(cur.id));
     }
 
-    container.innerHTML = '<div class="cs-studio cs-bazaar cs-np-shop cs-mh-v3 mode-' + esc(studioMode) + '"><div class="bz-mh-wrap">' + topLimeBar + mainBody + '</div></div>';
+    var pupilStripHtml = '';
+    if (!isStudentRole && studioMode !== 'teacher') {
+      var allClasses = (store.getClasses ? store.getClasses() : []) || [];
+      var shortClsLbl = function (c) {
+        var n = String((c && c.name) || '');
+        var m = n.match(/\b([34][AB])\b/i);
+        return m ? m[1].toUpperCase() : n.replace(/^Grade\s*/i, '').slice(0, 6);
+      };
+      var clsPills = allClasses.length > 1
+        ? '<div class="bz-mh-cgrp" role="group" aria-label="Switch Class">' +
+            allClasses.map(function (c) {
+              var on = cls && c.id === cls.id;
+              return '<button type="button" class="bz-mh-cbtn' + (on ? ' on' : '') + '" title="' + esc(c.name) + '" onclick="ClassroomStore.ui.switchClass(\'' + esc(c.id) + '\')">' + esc(shortClsLbl(c)) + '</button>';
+            }).join('') +
+          '</div>'
+        : '';
+      var paApi = PA();
+      var stuChips = '<div class="bz-mh-plist" role="listbox" aria-label="Switch Pupil">' +
+        students.map(function (stu) {
+          var isOn = !!(cur && stu.id === cur.id);
+          var pic = '';
+          try {
+            if (paApi && paApi.portraitFor) pic = paApi.portraitFor(stu.id) || '';
+            if (!pic && paApi && paApi.headFor) pic = paApi.headFor(stu.id) || '';
+            if (!pic && paApi && paApi.imgFor) pic = paApi.imgFor(stu.id) || '';
+          } catch (ePic) {}
+          if (!pic) pic = stu.avatarUrl || '';
+          var avHtml = pic
+            ? '<img class="bz-mh-pav" src="' + esc(pic) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+            : '<span class="bz-mh-pav" aria-hidden="true"></span>';
+          return '<button type="button" role="option" aria-selected="' + (isOn ? 'true' : 'false') + '" class="bz-mh-pchip' + (isOn ? ' is-on' : '') + '" onclick="ClassroomStore.ui.pickStudent(\'' + esc(stu.id) + '\')">' +
+            avHtml +
+            '<span class="bz-mh-pname">' + esc(firstName(stu)) + '</span>' +
+            '<span class="bz-mh-pcoin">' + shopCoin3dSvg(13) + balance(stu.id) + '</span>' +
+          '</button>';
+        }).join('') +
+      '</div>';
+      pupilStripHtml = '<div class="bz-mh-pstrip">' + clsPills + stuChips + '</div>';
+    }
+
+    container.innerHTML = '<div class="cs-studio cs-bazaar cs-np-shop cs-mh-v3 mode-' + esc(studioMode) + '"><div class="bz-mh-wrap">' + topLimeBar + pupilStripHtml + mainBody + '</div></div>';
   }
 
   function renderStudent(container) {
