@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 4 · Unit 2 Tomorrow Desk Cards &amp; Teacher Run Sheet (A4 Printable)</title>
+<style>
+  @page { size: A4 portrait; margin: 10mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #F4EFE4;
+    color: #2B1D14;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 190mm;
+    min-height: 277mm;
+    margin: 8mm auto;
+    background: #FFFFFF;
+    padding: 7mm 8mm;
+    border-radius: 6px;
+    box-shadow: 0 4px 18px rgba(43, 29, 20, 0.12);
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    gap: 5mm;
+  }
+  .page:last-child { page-break-after: auto; }
+  @media print {
+    body { background: #FFFFFF; }
+    .page { margin: 0; padding: 0; box-shadow: none; border-radius: 0; width: 100%; min-height: 277mm; }
+    .no-print { display: none !important; }
+  }
+
+  .print-bar {
+    max-width: 190mm;
+    margin: 6mm auto 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1F8A8A;
+    color: #FFFFFF;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .print-btn {
+    background: #F4B860;
+    color: #2B1D14;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-weight: 900;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  .hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2.5px solid #1F8A8A;
+    padding-bottom: 3mm;
+  }
+  .hdr-title { font-size: 16pt; font-weight: 900; color: #0F5257; letter-spacing: -0.01em; }
+  .hdr-sub { font-size: 9pt; font-weight: 700; color: #6B5744; margin-top: 1mm; }
+  .hdr-pill {
+    background: #FAF6EE;
+    border: 1.5px solid #C99A3B;
+    color: #3B2A1A;
+    border-radius: 999px;
+    padding: 3px 11px;
+    font-size: 8.5pt;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+
+  .sec-label {
+    font-size: 9.5pt;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #1F8A8A;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sec-label span { color: #8B735B; font-weight: 700; text-transform: none; letter-spacing: 0; font-size: 8.5pt; }
+
+  /* Cuttable Slips (4-up) */
+  .slips-4 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3.5mm;
+  }
+  .slip {
+    border: 1.6px dashed #1F8A8A;
+    border-radius: 10px;
+    padding: 3.2mm 4mm;
+    background: #FAF6EE;
+    display: flex;
+    flex-direction: column;
+    gap: 2mm;
+  }
+  .slip-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5pt;
+    font-weight: 900;
+    color: #0F5257;
+  }
+  .slip-opts {
+    display: flex;
+    gap: 2.5mm;
+    justify-content: space-between;
+  }
+  .opt-box {
+    flex: 1;
+    background: #FFFFFF;
+    border: 1.4px solid #C99A3B;
+    border-radius: 7px;
+    padding: 2mm 2mm;
+    text-align: center;
+    font-size: 8.2pt;
+    font-weight: 800;
+    color: #2B1D14;
+  }
+  .opt-box b { color: #0F5257; font-size: 9.5pt; display: block; }
+  .slip-line {
+    font-size: 8pt;
+    color: #5C4A38;
+    font-weight: 700;
+    border-bottom: 1px dotted #9A846D;
+    padding-bottom: 1.5mm;
+  }
+
+  /* Cuttable Pixar Clue Cards (8-up on Page 1, 6-up on Page 2) */
+  .cards-8 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3mm;
+  }
+  .cards-6 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3.5mm;
+  }
+  .clue-card {
+    border: 1.6px dashed #C99A3B;
+    border-radius: 11px;
+    background: #FFFFFF;
+    padding: 2.4mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1.6mm;
+  }
+  .clue-img-wrap {
+    width: 100%;
+    height: 27mm;
+    background: #F4F8FB;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 1.5mm;
+  }
+  .cards-6 .clue-img-wrap { height: 31mm; }
+  .clue-img-wrap img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .clue-title { font-size: 9pt; font-weight: 900; color: #0F5257; }
+  .clue-text { font-size: 7.6pt; font-weight: 700; color: #4A392B; line-height: 1.25; }
+  .clue-tag {
+    font-size: 7pt;
+    font-weight: 900;
+    color: #8A5A10;
+    background: #FEF3C7;
+    border-radius: 999px;
+    padding: 1px 7px;
+  }
+
+  /* 3-Tier Checklist */
+  .tier-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3mm;
+    background: #FAF6EE;
+    border: 1.5px solid #E4D6BA;
+    border-radius: 10px;
+    padding: 3mm;
+  }
+  .tier {
+    background: #FFFFFF;
+    border: 1.3px solid #E4D6BA;
+    border-radius: 8px;
+    padding: 2.5mm 3mm;
+  }
+  .tier h4 { font-size: 8.8pt; font-weight: 900; color: #0F5257; margin-bottom: 1mm; }
+  .tier p { font-size: 7.8pt; font-weight: 700; color: #4A392B; line-height: 1.3; }
+
+  /* Word Bank + Exit Sentence */
+  .ai-bank {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #EAF6F6;
+    border: 1.5px solid #1F8A8A;
+    border-radius: 10px;
+    padding: 2.8mm 4mm;
+  }
+  .ai-words { display: flex; gap: 3mm; }
+  .ai-chip {
+    background: #FFFFFF;
+    border: 1.4px solid #1F8A8A;
+    border-radius: 7px;
+    padding: 1.5mm 3.5mm;
+    font-size: 10pt;
+    font-weight: 900;
+    color: #0F5257;
+  }
+  .ai-chip u { text-decoration: underline; text-decoration-color: #D97706; text-decoration-thickness: 2px; color: #B45309; }
+
+  .exit-strip {
+    border: 1.6px solid #C99A3B;
+    border-radius: 10px;
+    background: #FFFDF7;
+    padding: 3mm 4mm;
+    display: flex;
+    flex-direction: column;
+    gap: 2mm;
+  }
+  .exit-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.6pt;
+    font-weight: 900;
+    color: #3B2A1A;
+  }
+  .write-line {
+    height: 7mm;
+    border-bottom: 1.4px solid #C99A3B;
+  }
+
+  /* Page 3 Teacher Run Sheet */
+  .block-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5mm;
+  }
+  .block-card {
+    background: #FAF6EE;
+    border: 1.5px solid #C99A3B;
+    border-radius: 10px;
+    padding: 3.2mm 4mm;
+  }
+  .block-card h3 { font-size: 10.5pt; font-weight: 900; color: #0F5257; margin-bottom: 1.2mm; }
+  .block-card p { font-size: 8.3pt; font-weight: 700; color: #4A392B; line-height: 1.35; }
+
+  table.run-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.3pt;
+  }
+  table.run-table th {
+    background: #0F5257;
+    color: #FFFFFF;
+    text-align: left;
+    padding: 2.6mm 3mm;
+    font-weight: 900;
+  }
+  table.run-table td {
+    border: 1px solid #E4D6BA;
+    padding: 2.6mm 3mm;
+    vertical-align: top;
+    line-height: 1.35;
+  }
+  table.run-table tr:nth-child(even) td { background: #FAF6EE; }
+  .time-col { width: 17%; font-weight: 900; color: #0F5257; white-space: nowrap; }
+  .stage-col { width: 18%; font-weight: 900; color: #3B2A1A; }
+  .l1-col, .l2-col { width: 32.5%; }
+
+  .quick-footer {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8pt;
+    font-weight: 800;
+    color: #6B5744;
+    border-top: 1px solid #E4D6BA;
+    padding-top: 2.5mm;
+  }
+</style>
+</head>
+<body>
+  <div class="print-bar no-print">
+    <span>Grade 4 · Unit 2 Tomorrow Printable A4 Desk Kit &amp; Teacher Run Sheet (3 Pages)</span>
+    <button class="print-btn" onclick="window.print()">Print A4 PDF</button>
+  </div>
+
+  <!-- ==================== PAGE 1: LESSON 1 FORESTS DESK KIT ==================== -->
+  <section class="page">
+    <header class="hdr">
+      <div>
+        <div class="hdr-title">Page 1 · Lesson 1 Desk Kit: Forests (What Lives Here?)</div>
+        <div class="hdr-sub">Cut along dashed lines · 1 Detective Slip per pupil · 1 set of 8 Pixar Clue Cards per table</div>
+      </div>
+      <div class="hdr-pill">Grade 4 · Unit 2 · Lesson 1</div>
+    </header>
+
+    <div class="sec-label">1. Hook-in-Hand Forest Detective Slips <span>(Cut 4 slips — hold up 1, 2, or 3 fingers during Spotlight Reveal!)</span></div>
+    <div class="slips-4">
+      <div class="slip">
+        <div class="slip-top"><span>FOREST DETECTIVE SLIP</span><span>Name: ______________</span></div>
+        <div class="slip-opts">
+          <div class="opt-box"><b>1 Finger</b>Deciduous</div>
+          <div class="opt-box"><b>2 Fingers</b>Coniferous</div>
+          <div class="opt-box"><b>3 Fingers</b>Both!</div>
+        </div>
+        <div class="slip-line">My winter clue: ________________________________________</div>
+      </div>
+      <div class="slip">
+        <div class="slip-top"><span>FOREST DETECTIVE SLIP</span><span>Name: ______________</span></div>
+        <div class="slip-opts">
+          <div class="opt-box"><b>1 Finger</b>Deciduous</div>
+          <div class="opt-box"><b>2 Fingers</b>Coniferous</div>
+          <div class="opt-box"><b>3 Fingers</b>Both!</div>
+        </div>
+        <div class="slip-line">My winter clue: ________________________________________</div>
+      </div>
+      <div class="slip">
+        <div class="slip-top"><span>FOREST DETECTIVE SLIP</span><span>Name: ______________</span></div>
+        <div class="slip-opts">
+          <div class="opt-box"><b>1 Finger</b>Deciduous</div>
+          <div class="opt-box"><b>2 Fingers</b>Coniferous</div>
+          <div class="opt-box"><b>3 Fingers</b>Both!</div>
+        </div>
+        <div class="slip-line">My winter clue: ________________________________________</div>
+      </div>
+      <div class="slip">
+        <div class="slip-top"><span>FOREST DETECTIVE SLIP</span><span>Name: ______________</span></div>
+        <div class="slip-opts">
+          <div class="opt-box"><b>1 Finger</b>Deciduous</div>
+          <div class="opt-box"><b>2 Fingers</b>Coniferous</div>
+          <div class="opt-box"><b>3 Fingers</b>Both!</div>
+        </div>
+        <div class="slip-line">My winter clue: ________________________________________</div>
+      </div>
+    </div>
+
+    <div class="sec-label">2. Pixar Forest Clue Cards <span>(Cut 8 cards — sort into Deciduous, Coniferous, or Winter Adaptations!)</span></div>
+    <div class="cards-8">
+      <div class="clue-card">
+        <div class="clue-img-wrap"><img src="../unit2-forest-lessons/art/tree_oak_autumn.webp" alt="Oak tree in autumn"></div>
+        <div class="clue-title">Oak Tree</div>
+        <div class="clue-text">Leaves turn orange and drop in autumn.</div>
+        <div class="clue-tag">Sort: 1 / 2 / 3</div>
+      </div>
+      <div class="clue-card">
+        <div class="clue-img-wrap"><img src="../unit2-forest-lessons/art/tree_pine_snow.webp" alt="Pine tree in snow"></div>
+        <div class="clue-title">Pine Tree</div>
+        <div class="clue-text">Keeps green needles all winter long.</div>
+        <div class="clue-tag">Sort: 1 / 2 / 3</div>
+      </div>
+      <div class="clue-card">
+        <div class="clue-img-wrap"><img src="../unit2-forest-lessons/art/cones_needles.webp" alt="Pine cones and needles"></div>
+        <div class="clue-title">Cones &amp; Needles</div>
+        <div class="clue-text">Thin needles hold water in cold snow.</div>
+        <div class="clue-tag">Sort: 1 / 2 / 3</div>
+      </div>
+      <div class="clue-card">
+        <div class="clue-img-wrap"><img src="../unit2-forest-lessons/art/bear_sleeping.webp" alt="Hibernating bear"></div>
+        <div class="clue-title">Hibernate</div>
+        <div class="clue-text">Bears sleep all winter to save energy.</div>
+        <div class="clue-tag">Adaptation</div>
+      </div>
+      <div class="clue-card">
+        <div class="clue-img-wrap"><img src="../unit2-forest-lessons/art/hare_white.webp" alt="White snowshoe hare"></div>
+        <div class="clue-title">Adapt (White Fur)</div>
+        <div class="clue-text">Hare fur turns white to hide in snow.</div>
+        <div class="clue-tag">Adaptation</div>
+      </div>
+      <div class="clue-card">
+        <div class="clue-img-wrap"><img src="../unit2-forest-lessons/art/deer.webp" alt="Forest deer"></div>
+        <div class="clue-title">Forest Deer</div>
+        <div class="clue-text">Grows thick warm fur to survive winter.</div>
+        <div class="clue-tag">Sort: 1 / 2 / 3</div>
+      </div>
+      <div class="clue-card">
+        <div class="clue-img-wrap"><img src="../unit2-forest-lessons/art/owl.webp" alt="Forest owl"></div>
+        <div class="clue-title">Night Owl</div>
+        <div class="clue-text">Hunts quietly in tall forest branches.</div>
+        <div class="clue-tag">Sort: 1 / 2 / 3</div>
+      </div>
+      <div class="clue-card">
+        <div class="clue-img-wrap"><img src="../unit2-forest-lessons/art/squirrel.webp" alt="Forest squirrel"></div>
+        <div class="clue-title">Squirrel</div>
+        <div class="clue-text">Hides acorns and nuts before winter.</div>
+        <div class="clue-tag">Adaptation</div>
+      </div>
+    </div>
+
+    <div class="sec-label">3. Table Build 3-Tier Challenge Checklist <span>(Self-paced — climb from Core to Boss Bonus!)</span></div>
+    <div class="tier-bar">
+      <div class="tier">
+        <h4>★ CORE (Everyone)</h4>
+        <p>[ ] Sort all 8 cards into <b>Deciduous</b>, <b>Coniferous</b>, or <b>Winter Adaptation</b>.<br>[ ] Say 1 word aloud to your partner.</p>
+      </div>
+      <div class="tier">
+        <h4>★★ TWIST (Full Sentence)</h4>
+        <p>[ ] Write 1 full 3-point sentence:<br><i>"Bears hibernate <b>so they can</b> survive."</i><br>[ ] Check Capitals · Spaces · Full stop.</p>
+      </div>
+      <div class="tier">
+        <h4>★★★ BOSS BONUS</h4>
+        <p>[ ] Write a 2-sentence forest mystery riddle using <b>because</b>.<br>[ ] Ready for Camera Spotlight!</p>
+      </div>
+    </div>
+
+    <div class="quick-footer">
+      <span>English Adventure Academy · Grade 4 Unit 2</span>
+      <span>Words: deciduous · coniferous · hibernate · adapt · survive</span>
+      <span>Page 1 of 3</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 2: LESSON 2 SWALLOW'S GIFT DESK KIT ==================== -->
+  <section class="page">
+    <header class="hdr">
+      <div>
+        <div class="hdr-title">Page 2 · Lesson 2 Desk Kit: The Swallow's Gift &amp; "ai" Phonics</div>
+        <div class="hdr-sub">Cut along dashed lines · 1 Director Slip per pupil · 1 set of 6 Story Sequence Cards per table</div>
+      </div>
+      <div class="hdr-pill">Grade 4 · Unit 2 · Lesson 2</div>
+    </header>
+
+    <div class="sec-label">1. Freeze-Frame Director Prediction Slips <span>(Cut 4 slips — vote 1, 2, or 3 when the trailer freezes!)</span></div>
+    <div class="slips-4">
+      <div class="slip">
+        <div class="slip-top"><span>DIRECTOR PREDICTION SLIP</span><span>Name: ______________</span></div>
+        <div class="slip-opts">
+          <div class="opt-box"><b>1</b>Go Ne helps</div>
+          <div class="opt-box"><b>2</b>Wen Shu copies</div>
+          <div class="opt-box"><b>3</b>Surprise twist!</div>
+        </div>
+        <div class="slip-line">I predict: _____________________________________________</div>
+      </div>
+      <div class="slip">
+        <div class="slip-top"><span>DIRECTOR PREDICTION SLIP</span><span>Name: ______________</span></div>
+        <div class="slip-opts">
+          <div class="opt-box"><b>1</b>Go Ne helps</div>
+          <div class="opt-box"><b>2</b>Wen Shu copies</div>
+          <div class="opt-box"><b>3</b>Surprise twist!</div>
+        </div>
+        <div class="slip-line">I predict: _____________________________________________</div>
+      </div>
+      <div class="slip">
+        <div class="slip-top"><span>DIRECTOR PREDICTION SLIP</span><span>Name: ______________</span></div>
+        <div class="slip-opts">
+          <div class="opt-box"><b>1</b>Go Ne helps</div>
+          <div class="opt-box"><b>2</b>Wen Shu copies</div>
+          <div class="opt-box"><b>3</b>Surprise twist!</div>
+        </div>
+        <div class="slip-line">I predict: _____________________________________________</div>
+      </div>
+      <div class="slip">
+        <div class="slip-top"><span>DIRECTOR PREDICTION SLIP</span><span>Name: ______________</span></div>
+        <div class="slip-opts">
+          <div class="opt-box"><b>1</b>Go Ne helps</div>
+          <div class="opt-box"><b>2</b>Wen Shu copies</div>
+          <div class="opt-box"><b>3</b>Surprise twist!</div>
+        </div>
+        <div class="slip-line">I predict: _____________________________________________</div>
+      </div>
+    </div>
+
+    <div class="sec-label">2. Pixar Story Sequence Cards <span>(Cut 6 cards — put in order: Nest &rarr; Fall &rarr; Gold Seed &rarr; Slingshot &rarr; Vet &rarr; New Friend)</span></div>
+    <div class="cards-6">
+      <div class="clue-card">
+        <div class="clue-img-wrap"><img src="../unit2-forest-lessons/art/nest_eggs.webp" alt="Swallow nest under roof"></div>
+        <div class="clue-title">Nest Under the Roof</div>
+        <div class="clue-text">A mother swallow builds a safe nest.</div>
+      </div>
+      <div class="clue-card">
+        <div class="clue-img-wrap"><img src="../unit2-forest-lessons/art/baby_swallow.webp" alt="Baby swallow falls"></div>
+        <div class="clue-title">The Fall</div>
+        <div class="clue-text">The little baby swallow falls down!</div>
+      </div>
+      <div class="clue-card">
+        <div class="clue-img-wrap"><img src="../unit2-forest-lessons/art/seed_gold.webp" alt="Glowing golden seed"></div>
+        <div class="clue-title">Golden Seed</div>
+        <div class="clue-text">A magical glowing seed rewards kindness.</div>
+      </div>
+      <div class="clue-card">
+        <div class="clue-img-wrap"><img src="../unit2-forest-lessons/art/slingshot_stone.webp" alt="Slingshot and stone"></div>
+        <div class="clue-title">The Slingshot</div>
+        <div class="clue-text">Jealous Wen Shu makes a bad choice.</div>
+      </div>
+      <div class="clue-card">
+        <div class="clue-img-wrap"><img src="../unit2-forest-lessons/art/vet.webp" alt="Kind vet"></div>
+        <div class="clue-title">At the Vet</div>
+        <div class="clue-text">Go Ne paid the vet to help the bird.</div>
+      </div>
+      <div class="clue-card">
+        <div class="clue-img-wrap"><img src="../unit2-forest-lessons/art/go_ne_happy.webp" alt="Go Ne happy with new friend"></div>
+        <div class="clue-title">New Friend</div>
+        <div class="clue-text">Kindness brings joy and a true friend.</div>
+      </div>
+    </div>
+
+    <div class="ai-bank">
+      <div style="font-size:9pt;font-weight:900;color:#0F5257;">LONG "AI" WORD BANK<br><span style="font-size:7.6pt;font-weight:700;color:#4A392B;">"ai" says /eɪ/ in the middle</span></div>
+      <div class="ai-words">
+        <span class="ai-chip">r<u>ai</u>n</span>
+        <span class="ai-chip">p<u>ai</u>d</span>
+        <span class="ai-chip">tr<u>ai</u>n</span>
+        <span class="ai-chip">sn<u>ai</u>l</span>
+        <span class="ai-chip">t<u>ai</u>l</span>
+        <span class="ai-chip">ch<u>ai</u>n</span>
+      </div>
+    </div>
+
+    <div class="exit-strip">
+      <div class="exit-head">
+        <span>3-POINT EXIT SENTENCE (Use "because" + 1 word from the "ai" Word Bank!)</span>
+        <span>[ ] Capital &nbsp; [ ] Finger spaces &nbsp; [ ] Full stop</span>
+      </div>
+      <div class="write-line"></div>
+      <div class="write-line"></div>
+    </div>
+
+    <div class="quick-footer">
+      <span>English Adventure Academy · Grade 4 Unit 2</span>
+      <span>Words: swallow · roof · slingshot · paid · vet</span>
+      <span>Page 2 of 3</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 3: 1-PAGE TEACHER RUN SHEET ==================== -->
+  <section class="page">
+    <header class="hdr">
+      <div>
+        <div class="hdr-title">Page 3 · 1-Page Teacher Run Sheet (2 &times; 40-Min Ideal Plan)</div>
+        <div class="hdr-sub">Tomorrow's Grade 4 Schedule · Unit 2: What Lives Here? (Forests + The Swallow's Gift)</div>
+      </div>
+      <div class="hdr-pill">Smartboard: unit2-g4-tomorrow</div>
+    </header>
+
+    <div class="block-grid">
+      <div class="block-card">
+        <h3>Class 4B · Double Block (09:00 + 09:45)</h3>
+        <p><b>09:00–09:40:</b> Run <b>Lesson 1 (Forests)</b> full 5-stage arc.<br>
+           <b>09:40–09:45:</b> Quick 5-min stretch &amp; swap Desk Kit Page 1 &rarr; Page 2.<br>
+           <b>09:45–10:25:</b> Run <b>Lesson 2 (The Swallow's Gift)</b> full 5-stage arc + 60s Group Dubbing!</p>
+      </div>
+      <div class="block-card">
+        <h3>Class 4A · Single Block (15:20–16:00)</h3>
+        <p><b>15:20–16:00:</b> Run <b>Lesson 1 (Forests)</b> full 5-stage arc with Spotlight Reveal, Table Build, 3D Game (`?set=u2-g4-pro`), Camera Spotlight &amp; Hub Drop.<br>
+           <b>Next Session:</b> Launch <b>Lesson 2</b> directly via top HUD switcher (`?lesson=2`).</p>
+      </div>
+    </div>
+
+    <div class="sec-label">Minute-by-Minute 40-Minute Pacing Arc <span>(3-Thing Smartscreen Rule: 1 Short Rule · 1 Visual Stage · 1 Big Timer)</span></div>
+    <table class="run-table">
+      <thead>
+        <tr>
+          <th class="time-col">Time</th>
+          <th class="stage-col">Stage</th>
+          <th class="l1-col">Lesson 1 · Forests</th>
+          <th class="l2-col">Lesson 2 · The Swallow's Gift</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="time-col">0–4 min<br>(4m)</td>
+          <td class="stage-col">1. Hook<br>Mystery</td>
+          <td><b>Magic Spotlight Reveal:</b> Sweep pointer over dark forest (`bg_hook_night`), play `vo_l1_hook.mp3`. Kids circle Desk Slip &amp; hold up <b>1 / 2 / 3 fingers</b> for camera poll.</td>
+          <td><b>Freeze-Frame Director Video:</b> Play 30s Pixar Trailer (`u2_g4_swallow_trailer.mp4`). Hit <b>FREEZE AT CLIMAX</b>! Kids vote <b>1 / 2 / 3</b> on Director Slip.</td>
+        </tr>
+        <tr>
+          <td class="time-col">4–14 min<br>(10m)</td>
+          <td class="stage-col">2. Table<br>Build</td>
+          <td>Play `vo_l1_rule.mp3` + start 10:00 timer. Tap 5 Pixar vocab audio cards (`deciduous, coniferous, hibernate, adapt, survive`).<br><b>★ Core:</b> Sort 8 cards &rarr; <b>★★ Twist:</b> "so they can" sentence &rarr; <b>★★★ Boss:</b> winter riddle.</td>
+          <td>Play `vo_l2_rule.mp3` + start 10:00 timer. Tap `'ai'` phonics cards (`rain, paid, train, snail, tail, chain`).<br><b>★ Core:</b> Order 6 story cards &rarr; <b>★★ Twist:</b> 2 "because" sentences &rarr; <b>★★★ Boss:</b> 60s dubbing line.</td>
+        </tr>
+        <tr>
+          <td class="time-col">14–26 min<br>(12m)</td>
+          <td class="stage-col">3. 3D Team<br>Game</td>
+          <td><b>Forest Biome Mystery Grid</b> (12 tiles, 15s Table Huddle &rarr; rotating runner taps) OR 1-tap launch <b>Cannon 3D / Bowling 3D / Bomb 3D</b> pre-loaded with <code>?set=u2-g4-pro</code>.</td>
+          <td><b>Swallow's Gift Mystery Grid</b> (12 tiles: Go Ne vs Wen Shu, `'ai'` spelling, Author's Purpose 3-finger check) + 1-tap launch <b>Bomb 3D / Cannon 3D</b> (<code>?set=u2-g4-pro</code>).</td>
+        </tr>
+        <tr>
+          <td class="time-col">26–34 min<br>(8m)</td>
+          <td class="stage-col">4. Camera<br>Spotlight</td>
+          <td>Open <b>Live Camera Spotlight</b>. Hold up 2–3 teams' sorted cards &amp; sentences. Tap <b>Snap Desk Work</b> + drop <b>★ Strong Word</b> &amp; <b>⚡ Level-Up</b> stamps!</td>
+          <td>Open <b>Live Camera Spotlight</b> with <b>60-Second Group Dubbing Timer</b>! Teams act/dub Go Ne, Wen Shu &amp; Vet; drop <b>★ Strong Word</b> &amp; <b>⚡ Level-Up</b> stamps!</td>
+        </tr>
+        <tr>
+          <td class="time-col">34–40 min<br>(6m)</td>
+          <td class="stage-col">5. Hub<br>Drop</td>
+          <td>Guided 3-Point Exit Sentence (`Capitals · Spaces · Full stops`). Tap <b>Send Team XP to Class Board</b> + quick Pixar Skins Shop peek + 1-line Lesson 2 teaser.</td>
+          <td>Write 3-Point Exit Sentence on Page 2 strip (using `because` + 1 `'ai'` word). Tap <b>Team XP + Writing XP Drop</b> + celebrate on Class Board / Pixar Skins!</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="tier-bar">
+      <div class="tier">
+        <h4>Zero-Shame Support (★)</h4>
+        <p>Point to Pixar art first; accept oral pair-share before writing; use sentence frame stems on screen.</p>
+      </div>
+      <div class="tier">
+        <h4>3-Point Sentence Rule (★★)</h4>
+        <p>Steal from the question! Contrast 1-word traps ("Winter.") vs full 3-point sentences.</p>
+      </div>
+      <div class="tier">
+        <h4>3D Game Quick Links</h4>
+        <p>All 18 Qs live in <code>?set=u2-g4-pro</code> (Cannon 3D, Bowling 3D, Bomb 3D). Zero setup needed!</p>
+      </div>
+    </div>
+
+    <div class="quick-footer">
+      <span>English Adventure Academy · Pro Teacher Run Sheet</span>
+      <span>Voices: AvaMultilingualNeural &amp; AndrewMultilingualNeural</span>
+      <span>Page 3 of 3</span>
+    </div>
+  </section>
+</body>
+</html>

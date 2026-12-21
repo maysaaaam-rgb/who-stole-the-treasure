@@ -12599,13 +12599,13 @@ html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-add button.cb-addb 
     padding: 4px 14px 96px !important;
   }
   html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-hero {
-    padding: 4px 14px !important;
-    min-height: 38px !important;
-    max-height: 42px !important;
-    margin-bottom: 4px !important;
+    padding: 7px 16px !important;
+    min-height: 52px !important;
+    max-height: none !important;
+    margin-bottom: 6px !important;
   }
   html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-hero img {
-    height: 36px !important;
+    height: 44px !important;
   }
   html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card.cb-np-tc {
     height: 204px !important;
@@ -12658,7 +12658,31 @@ html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-st.cb-hero-tile .cb-s
   min-height: 28px !important;
 }
 
-/* 4. Pixar SCENE View (.cb.scene-on / .cb-scene-card) — Clean Pixar Portraits Over Classroom Scene */
+/* 4. Pixar SCENE View (.cb.scene-on / .cb-scene-card) — Real Classroom Scene Backdrop + Glass Pixar Cards */
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on {
+  border-radius: 26px !important;
+  padding: 14px 18px 110px !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on.scene-lantern {
+  background-image: linear-gradient(180deg, rgba(11, 20, 56, 0.24) 0%, rgba(11, 20, 56, 0.14) 45%, rgba(11, 20, 56, 0.36) 100%), url('../assets/scenes/bg_lantern.webp') !important;
+  background-color: #D8B982 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on.scene-meadow {
+  background-image: linear-gradient(180deg, rgba(11, 20, 56, 0.18) 0%, rgba(11, 20, 56, 0.28) 100%), url('../assets/scenes/bg_meadow.webp') !important;
+  background-color: #58b84a !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on.scene-halloween {
+  background-image: linear-gradient(180deg, rgba(17, 7, 34, 0.32) 0%, rgba(17, 7, 34, 0.48) 100%), url('../assets/scenes/bg_halloween.webp') !important;
+  background-color: #4b2a85 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-np-top,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-np-kicker {
+  color: #FFFFFF !important;
+  text-shadow: 0 2px 8px rgba(11, 20, 56, 0.65) !important;
+}
 html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-mg.scene {
   grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
   gap: 10px !important;
@@ -12775,3 +12799,88 @@ html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-
 }
 html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-att { right: 35px !important; }
 html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-mn { right: 7px !important; }
+
+/* 5. Pixar Podium & Badges Hall (.cr-pod, .cr-card) — Royal-Blue Pixar Cards, Clean Badge Alignment, Zero Shoe Overlap */
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-pod {
+  background: linear-gradient(180deg, #1E4FD6 0%, #122874 62%, #0B1438 100%) !important;
+  border: 2.5px solid #E8C167 !important;
+  border-bottom: 6px solid #B68324 !important;
+  border-radius: 24px !important;
+  padding: 16px 14px 16px !important;
+  box-shadow: 0 14px 30px rgba(11, 20, 56, 0.28) !important;
+  gap: 6px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-pod.p1 {
+  background: linear-gradient(180deg, #2563EB 0%, #17338C 58%, #0B1438 100%) !important;
+  border-color: #F4B93B !important;
+  box-shadow: 0 18px 36px rgba(244, 185, 59, 0.28) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-pod .place {
+  background: linear-gradient(180deg, #FFE484 0%, #F4B93B 100%) !important;
+  color: #3B2300 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.7) !important;
+  font-weight: 900 !important;
+  margin-bottom: 2px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-pod .mon {
+  height: 15.5vh !important;
+  margin: 4px 0 2px !important;
+  filter: drop-shadow(0 10px 14px rgba(5, 10, 34, 0.5)) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-pod .med {
+  position: absolute !important;
+  top: 10px !important;
+  right: 10px !important;
+  height: 34px !important;
+  width: 34px !important;
+  margin: 0 !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35)) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-pod b {
+  color: #FFFFFF !important;
+  font-family: var(--np-font-display) !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+  font-size: 1.25rem !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-pod .xp {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 999px !important;
+  padding: 3px 12px !important;
+  color: #FFE484 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-card {
+  background: linear-gradient(180deg, #1E4FD6 0%, #122874 62%, #0B1438 100%) !important;
+  border: 2px solid rgba(232, 193, 103, 0.78) !important;
+  border-bottom: 5px solid #B68324 !important;
+  border-radius: 20px !important;
+  padding: 14px 10px 14px !important;
+  box-shadow: 0 10px 22px rgba(11, 20, 56, 0.22) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-card .bdg {
+  left: auto !important;
+  right: 8px !important;
+  top: 8px !important;
+  height: 32px !important;
+  width: 32px !important;
+  object-fit: contain !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-card .mon {
+  height: 12.5vh !important;
+  filter: drop-shadow(0 8px 12px rgba(5, 10, 34, 0.45)) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-card b.n {
+  color: #FFFFFF !important;
+  font-family: var(--np-font-display) !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+  font-size: 1.08rem !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cr .cr-card .cr-pill {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #FFFFFF !important;
+  font-size: 0.84rem !important;
+}

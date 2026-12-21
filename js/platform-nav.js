@@ -1061,19 +1061,19 @@
             '</div>' +
           '</div>' +
         '</article>' +
-        '<article class="td-u1-card np-today-card" style="--uc:#9333EA;--ucd:#6B21A8">' +
-          '<div class="td-u1-pic"><img src="games/unit1-studio/art/u1_g4_wonderland_door.webp" alt="Grade 4 Unit 1 Brain Observatory & Wonderland" decoding="async"><span class="td-u1-tag">Grade 4 · Unit 1</span></div>' +
+        '<article class="td-u1-card np-today-card" style="--uc:#0F766E;--ucd:#115E59">' +
+          '<div class="td-u1-pic"><img src="unit2-forest-lessons/art/bg_village_day.webp" alt="Grade 4 Unit 2 What Lives Here — Forests and The Swallow\'s Gift" decoding="async"><span class="td-u1-tag">Grade 4 · Unit 2 (Tomorrow)</span></div>' +
           '<div class="td-u1-body">' +
-            '<h3>How Do We Think? · Brain &amp; Wonderland</h3>' +
-            '<p>Main Idea &amp; -ed · Wake the sleeping Brain Hub &amp; unlock Alice\'s golden door!</p>' +
+            '<h3>What Lives Here? · Forests &amp; Swallow\'s Gift</h3>' +
+            '<p>2 × 40-Min Pro Smartboard Pack · Spotlight Reveal, 30s Pixar Trailer, 3-Tier Build &amp; Camera Dubbing!</p>' +
             '<div class="td-u1-acts">' +
-              '<a class="td-u1-btn main" href="games/unit1-studio/index.html?grade=4">Video, Song &amp; 3 Games</a>' +
-              '<a class="td-u1-btn" href="studio/index.html?unit=g4-u1">35-Min Show</a>' +
-              '<a class="td-u1-btn" href="games/motion-arena/index.html?unit=g4-u1">Camera AR</a>' +
-              '<a class="td-u1-btn" href="games/bowling3d/index.html?set=u1-g4-pro">Bowling 3D</a>' +
-              '<a class="td-u1-btn" href="games/cannon3d/index.html?set=u1-g4-pro">Cannon 3D</a>' +
-              '<a class="td-u1-btn" href="lesson-plans/Unit1-Grade4-Kids-Newspaper.html" target="_blank" rel="noopener">Newspaper HW</a>' +
-              '<a class="td-u1-btn" href="studio/home.html?unit=g4-u1">Home Link</a>' +
+              '<a class="td-u1-btn main" href="unit2-g4-tomorrow/index.html?lesson=1">L1 · Forests (40m)</a>' +
+              '<a class="td-u1-btn main" href="unit2-g4-tomorrow/index.html?lesson=2">L2 · Swallow\'s Gift (40m)</a>' +
+              '<a class="td-u1-btn" href="lesson-plans/Grade4-Unit2-Tomorrow-Desk-Cards.html" target="_blank" rel="noopener">Print Desk Cards</a>' +
+              '<a class="td-u1-btn" href="games/cannon3d/index.html?set=u2-g4-pro">Cannon 3D</a>' +
+              '<a class="td-u1-btn" href="games/bowling3d/index.html?set=u2-g4-pro">Bowling 3D</a>' +
+              '<a class="td-u1-btn" href="games/bomb3d/index.html?set=u2-g4-pro">Bomb 3D</a>' +
+              '<a class="td-u1-btn" href="games/unit1-studio/index.html?grade=4">Unit 1 Archive</a>' +
             '</div>' +
           '</div>' +
         '</article>' +

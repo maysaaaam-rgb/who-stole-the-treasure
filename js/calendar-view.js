@@ -1052,8 +1052,28 @@
       store().setCalendarFlag('seedDec21Unit1ReviewV3');
     } catch (e) { /* the calendar still works */ }
   }
+  function weekDec22Unit2G4TomorrowOnce() {
+    if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seedDec22Unit2G4Tomorrow')) return;
+    try {
+      var list = customEvents().filter(function (e) {
+        return !/^seedDec22Unit2G4-/.test(String(e && e.id || '')) &&
+               !(e && e.date === '2026-12-22' && (e.classId === 'class-4b' || e.classId === 'class-4a'));
+      });
+      var U2 = [
+        ['2026-12-22', '', '', 'task', 'Tuesday 22 Dec · Grade 4 Unit 2 Pro Pack (4B Double Block 09:00+09:45 · 4A 15:20): Forests & The Swallow\'s Gift!', 'Print lesson-plans/Grade4-Unit2-Tomorrow-Desk-Cards.html (or .pdf) before class! 1-tap Smartboard pack: unit2-g4-tomorrow/index.html?lesson=1 & ?lesson=2 + 3D games (?set=u2-g4-pro).'],
+        ['2026-12-22', '09:00', 'class-4b', 'lesson', 'L1 of 2 · Unit 2 Forests: Magic Spotlight, 3-Tier Build, 3D Cannon/Bowling & Camera (4B)', '40m Pro Pack: unit2-g4-tomorrow/index.html?lesson=1 · Desk Cards: lesson-plans/Grade4-Unit2-Tomorrow-Desk-Cards.html · 3D Games: games/cannon3d/index.html?set=u2-g4-pro & games/bowling3d/index.html?set=u2-g4-pro'],
+        ['2026-12-22', '09:45', 'class-4b', 'lesson', 'L2 of 2 · The Swallow\'s Gift: Freeze-Frame Trailer, "ai" Build, Bomb 3D & 60s Dubbing (4B)', '40m Pro Pack: unit2-g4-tomorrow/index.html?lesson=2 · Desk Cards: lesson-plans/Grade4-Unit2-Tomorrow-Desk-Cards.html · 3D Game: games/bomb3d/index.html?set=u2-g4-pro'],
+        ['2026-12-22', '15:20', 'class-4a', 'lesson', 'L1 · Unit 2 Forests: Magic Spotlight, 3-Tier Build, 3D Cannon/Bomb & Camera Spotlight (4A)', '40m Pro Pack: unit2-g4-tomorrow/index.html?lesson=1 · Desk Cards: lesson-plans/Grade4-Unit2-Tomorrow-Desk-Cards.html · 3D Games: games/cannon3d/index.html?set=u2-g4-pro & games/bomb3d/index.html?set=u2-g4-pro']
+      ];
+      U2.forEach(function (r, idx) {
+        list.push({ id: 'seedDec22Unit2G4-' + idx, date: r[0], time: r[1], classId: r[2], type: r[3], title: r[4], note: r[5] });
+      });
+      saveEvents(list);
+      store().setCalendarFlag('seedDec22Unit2G4Tomorrow');
+    } catch (e) { /* the calendar still works */ }
+  }
   function ensureSeeded() {
-    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce();
+    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce(); weekDec22Unit2G4TomorrowOnce();
   }
   function lessonsOn(date, classId) {
     var wd = date.getDay(); if (wd < 1 || wd > 5) return [];

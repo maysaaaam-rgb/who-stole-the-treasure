@@ -2417,9 +2417,7 @@
       }
 
       var skinRarCls = x.slot === 'skin' ? (' is-skin-card rarity-' + esc(x.rarity || 'rare')) : '';
-      var skinRarPill = (x.slot === 'skin' && (x.rarity === 'mythic' || x.rarity === 'legendary' || x.rarity === 'epic'))
-        ? '<span class="bz-skin-rar-pill is-' + esc(x.rarity) + '">' + esc(x.rarity.toUpperCase()) + '</span>'
-        : '';
+      var skinRarPill = '';
       return '<div class="' + cardCls + ' bz-mh-item' + skinRarCls + '" data-item-id="' + esc(x.id) + '">' +
         newTag +
         '<button type="button" class="bz-item-art" onclick="ClassroomStore.ui.' + (stX === 'level' ? 'previewLocked' : (stX === 'challenge' ? 'previewChallenge' : 'avTry')) + '(\'' + esc(x.id) + '\')" title="Try on ' + firstName(s) + '">' +
