@@ -34,7 +34,7 @@ const ROOT = path.resolve(__dirname, '..');
 const MIRROR = path.join(ROOT, 'monster day', 'story', 'mouse', 'pokemon', 'firefighter', 'NH');
 
 // Safe filename allowlist inside assets/avatars/ (AGENTS.md §8)
-const SAFE_AVATAR_NAME_RE = /^(?:student-\d[a-z]-\d+|head_demo|body_|skin_|wear$|ceremony$|thumbs$|manifest|README|\.gitkeep)/i;
+const SAFE_AVATAR_NAME_RE = /^(?:student-\d[a-z]-\d+|head_demo|body_|skin_|tee_|pixar_|wear$|heads$|skins$|aura$|ceremony$|thumbs$|manifest|README|\.gitkeep)/i;
 
 // Local-only / never-push root directories & files (AGENTS.md §2.1 & claude-memory)
 const LOCAL_ONLY_NAMES = new Set([

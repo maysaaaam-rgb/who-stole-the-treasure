@@ -11895,3 +11895,503 @@ html:not(#_b):not(#_c):not(#_d) body #app-view-container[data-view="dashboard"],
 html:not(#_b):not(#_c):not(#_d) body .np-today-wrap {
   padding-bottom: 128px !important;
 }
+
+/* ==========================================================================
+   === PIXAR V2 ROYAL-BLUE DARK-FOOTER CARDS & GOLDEN PEDESTAL SHOP (2026) ===
+   Matches approved v1 draft standards:
+   - Class Board Grid: royal-blue sky, generous headroom above hair, smooth
+     dark-blue gradient fade into #0B1438 completely below the shirt, crisp
+     white bold name, gold level/rank progress bar, tactile +10 XP button.
+   - Shop Left Hero: royal-blue-to-indigo sparkle backdrop, upward golden
+     spotlight beam, 3D glowing golden pedestal, 1:1 Pixar waving hero.
+   ========================================================================== */
+
+/* ---- 1. CLASS BOARD ROYAL-BLUE DARK-FOOTER PUPIL CARD (.cb-st.cb-np-tc) ---- */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card.cb-np-tc {
+  justify-content: space-between !important;
+  aspect-ratio: 0.68 / 1 !important;
+  min-height: 356px !important;
+  border-radius: 26px !important;
+  border: 3px solid #E8C167 !important;
+  box-shadow:
+    0 16px 34px rgba(15, 23, 56, 0.24),
+    0 4px 12px rgba(15, 23, 56, 0.12),
+    inset 0 1px 0 rgba(255, 248, 220, 0.52) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card.cb-np-tc:not(.has-banner) {
+  background:
+    radial-gradient(circle at 50% 32%, rgba(96, 165, 250, 0.42) 0%, rgba(37, 99, 235, 0) 56%),
+    linear-gradient(180deg, #1E4FD6 0%, #1B3B9E 48%, #102056 76%, #0B1438 100%) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card.cb-np-tc:hover {
+  transform: translateY(-5px) !important;
+  border-color: #F6D57E !important;
+  box-shadow:
+    0 22px 42px rgba(15, 23, 56, 0.30),
+    0 0 18px rgba(232, 193, 103, 0.32),
+    inset 0 1px 0 rgba(255, 252, 236, 0.72) !important;
+}
+
+/* Portrait Stage sits strictly ABOVE the dark-blue footer so shirt is 100% clear */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-stage {
+  position: relative !important;
+  inset: auto !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  padding-top: 34px !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  z-index: 2 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-stage img.cb-mon.is-pixar-portrait {
+  height: 106% !important;
+  width: auto !important;
+  max-width: 98% !important;
+  margin-top: 0 !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  transform: translateY(10px) !important;
+  transform-origin: 50% 85% !important;
+  filter: drop-shadow(0 14px 20px rgba(7, 14, 42, 0.42)) !important;
+  transition: transform 0.2s var(--np-spring) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc:hover .cb-np-stage img.cb-mon.is-pixar-portrait {
+  transform: translateY(8px) scale(1.035) !important;
+}
+/* Full-body composed Pixar rig (when pupil wears custom shop outfits) cropped waist-up with generous headroom */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-stage img.cb-mon.pa-av:not(.is-pixar-portrait) {
+  width: 100% !important;
+  height: 100% !important;
+  margin-top: 0 !important;
+  object-fit: cover !important;
+  object-position: 50% 10% !important;
+  transform: scale(1.16) !important;
+  transform-origin: 50% 10% !important;
+  filter: drop-shadow(0 12px 18px rgba(7, 14, 42, 0.38)) !important;
+  transition: transform 0.2s var(--np-spring) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc:hover .cb-np-stage img.cb-mon.pa-av:not(.is-pixar-portrait) {
+  transform: scale(1.20) !important;
+}
+
+/* Smooth dark-blue gradient transition at waist edge (zero harsh line, zero shirt overlap) */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-fade {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 112px !important;
+  height: 54px !important;
+  z-index: 4 !important;
+  pointer-events: none !important;
+  background: linear-gradient(
+    180deg,
+    rgba(11, 20, 56, 0) 0%,
+    rgba(11, 20, 56, 0.16) 28%,
+    rgba(11, 20, 56, 0.56) 62%,
+    rgba(11, 20, 56, 0.92) 86%,
+    #0B1438 100%
+  ) !important;
+}
+
+/* Top-left Gold XP Pill + Top-right Dark-Glass SVG Controls */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-pt.cb-np-pt {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 5px 11px !important;
+  background: linear-gradient(180deg, #FFE484 0%, #F4B93B 100%) !important;
+  border: 1.5px solid rgba(255, 252, 232, 0.88) !important;
+  color: #3B2300 !important;
+  font-variant-numeric: tabular-nums !important;
+  box-shadow: 0 4px 12px rgba(10, 18, 48, 0.30) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-pt.cb-np-pt .cb-ico-star {
+  color: #92400E !important;
+  flex: 0 0 auto !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st.cb-np-tc .cb-att,
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st.cb-np-tc .cb-mn,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-att,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-mn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  border-radius: 10px !important;
+  background: rgba(15, 28, 72, 0.46) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.30) !important;
+  color: #F8FAFC !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st.cb-np-tc .cb-att,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-att {
+  right: 45px !important;
+}
+
+/* Badges row sits cleanly just above the dark-blue footer */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-badges {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 120px !important;
+  z-index: 6 !important;
+  margin-bottom: 0 !important;
+}
+
+/* High-Contrast Dark-Blue Footer (#0B1438 -> #09102E) */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-footer {
+  position: relative !important;
+  z-index: 5 !important;
+  flex: 0 0 auto !important;
+  background: linear-gradient(180deg, #0B1438 0%, #09102E 100%) !important;
+  padding: 6px 12px 12px !important;
+  gap: 6px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-st.cb-np-card.cb-np-tc .cb-np-footer b.n,
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-st.cb-np-card.cb-np-tc b.n,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card.cb-np-tc .cb-np-footer b.n,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc b.n {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45) !important;
+  font-size: clamp(1.36rem, 1.65vw, 1.72rem) !important;
+  letter-spacing: 0.03em !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-rname {
+  color: #FDE68A !important;
+  letter-spacing: 0.06em !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-lvxp {
+  color: #CBD5E1 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-lvbar {
+  height: 8px !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-lvbar b {
+  background: linear-gradient(90deg, #FDE047 0%, #F59E0B 100%) !important;
+  box-shadow: 0 0 8px rgba(253, 224, 71, 0.40) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-add button.cb-addb {
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  border: 0 !important;
+  border-bottom: 5px solid #B8420C !important;
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, #FF9442 0%, #F25C19 100%) !important;
+  box-shadow: 0 6px 16px rgba(242, 92, 25, 0.36) !important;
+  color: #FFFFFF !important;
+  font-size: 0.96rem !important;
+  font-weight: 900 !important;
+  transition: transform 0.12s var(--np-spring), border-bottom-width 0.12s ease !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-add button.cb-addb:active {
+  transform: translateY(4px) !important;
+  border-bottom-width: 1px !important;
+}
+
+@media (max-width: 720px) {
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card.cb-np-tc {
+    min-height: 294px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-fade {
+    bottom: 102px !important;
+    height: 44px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-badges {
+    bottom: 108px !important;
+  }
+}
+
+/* ---- 2. SHOP FULL-BODY GOLDEN PEDESTAL HERO SHOWCASE (.bz-mh-pedcard) ---- */
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard {
+  background:
+    radial-gradient(ellipse 56% 52% at 50% 48%, rgba(167, 139, 250, 0.34) 0%, rgba(99, 102, 241, 0) 70%),
+    radial-gradient(circle at 50% 76%, rgba(253, 224, 71, 0.24) 0%, rgba(253, 224, 71, 0) 44%),
+    linear-gradient(180deg, #1E54DA 0%, #2B4EC2 42%, #393FA8 72%, #111842 100%) !important;
+  border: 3px solid #E8C167 !important;
+  color: #FFFFFF !important;
+  box-shadow:
+    0 20px 44px rgba(15, 23, 56, 0.28),
+    inset 0 1px 0 rgba(255, 248, 220, 0.50) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-beam {
+  position: absolute;
+  left: 50%;
+  bottom: 120px;
+  width: 240px;
+  height: 310px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(255, 247, 214, 0) 0%, rgba(255, 244, 196, 0.14) 55%, rgba(253, 224, 71, 0.28) 100%);
+  filter: blur(12px);
+  border-radius: 40% 40% 0 0;
+  pointer-events: none;
+  z-index: 1;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-name-l1,
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-name-num {
+  color: #FFFFFF !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: 0 3px 12px rgba(7, 14, 42, 0.45) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-rank {
+  color: #FDE68A !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-stage {
+  height: 356px !important;
+  margin-top: -8px !important;
+  padding-top: 8px !important;
+  overflow: visible !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-stage .bz-np-set-ribbon {
+  top: -16px !important;
+  right: 2px !important;
+  left: auto !important;
+  transform: none !important;
+  z-index: 6 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap {
+  height: 344px !important;
+  margin-bottom: 10px !important;
+  overflow: visible !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap.is-shape-full img {
+  max-height: 374px !important;
+  margin-top: -34px !important;
+  filter: drop-shadow(0 14px 22px rgba(7, 14, 42, 0.44)) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap.is-shape-half img {
+  filter: drop-shadow(0 14px 22px rgba(7, 14, 42, 0.44)) !important;
+}
+
+/* Layered 3D Glowing Golden Pedestal matching shop-tryon-v1.html */
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedestal {
+  width: 236px !important;
+  height: 50px !important;
+  bottom: 2px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-rim {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 2px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #D99B2E 0%, #8C5B12 58%, #543207 100%);
+  box-shadow: 0 10px 22px rgba(5, 10, 34, 0.62), 0 0 24px rgba(250, 204, 21, 0.36);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-top {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 2px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 45%, #FFFBEB 0%, #FDE68A 42%, #D99B2E 82%, #A16207 100%);
+  border: 2.5px solid #FEF3C7;
+  box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.85), 0 0 18px rgba(253, 224, 71, 0.55);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-shadow {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  width: 112px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(66, 32, 6, 0.52) 0%, rgba(66, 32, 6, 0) 75%);
+}
+
+/* Crisp Controls on Dark-Blue Pedestal Footer */
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ctrl-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #FFFFFF !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ctrl-pill:hover {
+  background: rgba(255, 255, 255, 0.24) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ctrl-pill.is-accent {
+  background: linear-gradient(180deg, #FFE484 0%, #F4B93B 100%) !important;
+  color: #3B2300 !important;
+  border-color: #FFF7D6 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-360btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #FDE68A !important;
+  border: 1.5px solid rgba(253, 230, 138, 0.42) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-360btn:hover,
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-360btn.on {
+  background: rgba(253, 224, 71, 0.22) !important;
+  color: #FFFFFF !important;
+}
+
+/* ---- 3. COMPLETE PIXAR SKINS COLLECTOR CARDS (.bz-mh-skins-grid / .is-skin-card) ---- */
+@keyframes bzSkinShimmer {
+  0%   { transform: translateX(-140%) skewX(-20deg); opacity: 0; }
+  25%  { opacity: 0.72; }
+  55%  { opacity: 0.18; }
+  100% { transform: translateX(220%) skewX(-20deg); opacity: 0; }
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-skins-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 15px !important;
+  margin-bottom: 18px !important;
+}
+@media (max-width: 1480px) {
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-skins-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 1080px) {
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-skins-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item.is-skin-card .bz-item-stage.is-skin-stage {
+  position: relative !important;
+  height: 222px !important;
+  padding: 6px 8px 4px !important;
+  border-radius: 18px !important;
+  overflow: hidden !important;
+  background:
+    radial-gradient(circle at 50% 80%, rgba(253, 224, 71, 0.24) 0%, transparent 54%),
+    linear-gradient(180deg, #1E54DA 0%, #2B4EC2 48%, #152258 100%) !important;
+  border: 2px solid rgba(232, 193, 103, 0.72) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item.is-skin-card.rarity-mythic .bz-item-stage.is-skin-stage {
+  background:
+    radial-gradient(circle at 50% 78%, rgba(45, 212, 191, 0.34) 0%, transparent 56%),
+    radial-gradient(circle at 50% 24%, rgba(253, 224, 71, 0.28) 0%, transparent 52%),
+    linear-gradient(180deg, #0F6A7B 0%, #1B4298 48%, #111942 100%) !important;
+  border: 2.5px solid #F6D57E !important;
+  box-shadow: 0 0 18px rgba(45, 212, 191, 0.28), inset 0 0 18px rgba(253, 224, 71, 0.16) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item.is-skin-card.rarity-legendary .bz-item-stage.is-skin-stage {
+  background:
+    radial-gradient(circle at 50% 78%, rgba(251, 191, 36, 0.34) 0%, transparent 56%),
+    linear-gradient(180deg, #3B36B2 0%, #263E9E 50%, #141948 100%) !important;
+  border: 2.5px solid #F4B93B !important;
+  box-shadow: 0 0 16px rgba(244, 185, 59, 0.26), inset 0 0 14px rgba(253, 224, 71, 0.14) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item.is-skin-card.rarity-mythic .bz-item-stage.is-skin-stage::after,
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item.is-skin-card.rarity-legendary .bz-item-stage.is-skin-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 248, 210, 0.30) 50%, rgba(255, 255, 255, 0) 100%);
+  animation: bzSkinShimmer 4.6s ease-in-out infinite;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item.is-skin-card.rarity-mythic .bz-item-stage.is-skin-stage::after {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(153, 246, 228, 0.34) 50%, rgba(255, 255, 255, 0) 100%);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-skin-rar-pill {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  z-index: 4;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  box-shadow: 0 3px 8px rgba(7, 14, 42, 0.35);
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-skin-rar-pill.is-mythic {
+  background: linear-gradient(90deg, #14B8A6 0%, #F59E0B 100%);
+  color: #FFFFFF;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-skin-rar-pill.is-legendary {
+  background: linear-gradient(90deg, #FDE047 0%, #F59E0B 100%);
+  color: #3B2300;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-skin-rar-pill.is-epic {
+  background: linear-gradient(90deg, #8B5CF6 0%, #EC4899 100%);
+  color: #FFFFFF;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-item.is-skin-card .bz-item-stage.is-skin-stage img {
+  position: relative;
+  z-index: 2;
+  width: auto !important;
+  height: 208px !important;
+  max-width: 96% !important;
+  max-height: 208px !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 12px 18px rgba(7, 14, 42, 0.46)) !important;
+}
+
+/* ---- 4. LAPTOP 1366x768 COMPACT SHOP HERO FIT (clears floating dock cleanly!) ---- */
+html:not(#_b):not(#_c):not(#_d) body .cs-studio.cs-bazaar,
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-wrap,
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-shell {
+  padding-bottom: 112px !important;
+}
+@media (max-height: 820px) {
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard {
+    padding: 12px 14px 12px !important;
+    border-radius: 24px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-name-l1,
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-name-num {
+    font-size: clamp(1.65rem, 2.05vw, 2.05rem) !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-medal-svg {
+    width: 30px !important;
+    height: 36px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-rank {
+    font-size: 0.82rem !important;
+    margin-top: 2px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-stage {
+    height: 274px !important;
+    margin-top: -10px !important;
+    padding-top: 4px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap {
+    height: 266px !important;
+    margin-bottom: 8px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap.is-shape-full img {
+    max-height: 292px !important;
+    margin-top: -28px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-stat-capsule {
+    padding: 6px 10px !important;
+    margin-top: -6px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-actions {
+    gap: 6px !important;
+    margin-top: 6px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ctrl-pill,
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-360btn {
+    min-height: 32px !important;
+    padding: 4px 10px !important;
+    font-size: 0.76rem !important;
+  }
+}

@@ -211,10 +211,15 @@
       try { av = (root.MilestoneCeremony && root.MilestoneCeremony.pictureOf) ? root.MilestoneCeremony.pictureOf(s) : (s.avatarUrl || s.av || s.avatar || ''); } catch (e) { av = s.avatarUrl || s.av || s.avatar || ''; }
       var x = {};
       try { x = (root.ClassroomStore && root.ClassroomStore.cosmetics) ? root.ClassroomStore.cosmetics.equipped(s.id) : {}; } catch (e) { x = {}; }
-      var pa = '', monsterImg = img;
+      var pa = '', monsterImg = img, portraitImg = '', isPixarPortrait = false;
       try { pa = root.PupilAvatars ? root.PupilAvatars.imgFor(s.id) : ''; } catch (e) { pa = ''; }
+      try {
+        portraitImg = (root.PupilAvatars && root.PupilAvatars.portraitFor) ? root.PupilAvatars.portraitFor(s.id) : '';
+        isPixarPortrait = !!(portraitImg && root.PupilAvatars && root.PupilAvatars.isPixarPortraitUrl && root.PupilAvatars.isPixarPortraitUrl(portraitImg));
+      } catch (eP) { portraitImg = ''; isPixarPortrait = false; }
       if (pa) img = pa;
       if (!img) img = 'assets/avatars/head_demo.webp';
+      if (!portraitImg) portraitImg = img;
       var xpVal = (root.EAASeason ? root.EAASeason.boardXP(s, m) : (Number(m.totalXP != null ? m.totalXP : s.xp) || 0));
       var pr = null;
       try { pr = (root.PupilRanks && root.PupilRanks.rankOf) ? root.PupilRanks.rankOf(s.id) : null; } catch (e) { pr = null; }
@@ -226,7 +231,7 @@
       if (!(lvPct >= 0 && lvPct <= 100)) lvPct = xpVal > 0 ? Math.min(100, Math.max(16, (xpVal % 100) || 100)) : 10;
       var pet = ownedPetFor(s, prof, x) || teamMascotByStudent[s.id] || null;
       var auraId = equippedAuraFor(s, prof, x);
-      return { id: s.id, name: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), xp: xpVal, level: lv, rankName: rankName, rankXp: rankXp, rankNextXp: rankNextXp, levelPct: lvPct, teamName: teamByStudent[s.id] || '', classShort: clsShort, img: img, monsterImg: monsterImg, av: av, x: x, pa: !!pa, pet: pet, auraId: auraId, auraKind: auraKindFor(auraId) };
+      return { id: s.id, name: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), xp: xpVal, level: lv, rankName: rankName, rankXp: rankXp, rankNextXp: rankNextXp, levelPct: lvPct, teamName: teamByStudent[s.id] || '', classShort: clsShort, img: img, portraitImg: portraitImg, isPixarPortrait: isPixarPortrait, monsterImg: monsterImg, av: av, x: x, pa: !!pa, pet: pet, auraId: auraId, auraKind: auraKindFor(auraId) };
     }).sort(function (a, b) { return b.xp - a.xp; });
   }
   function goalProgress(cls, g) {
@@ -560,7 +565,11 @@
           '<button type="button" class="cb-lm-toggle on" onclick="ClassBoard.toggleLessonMode()" title="Switch back to calm Lesson Mode (top 4 reasons + more pupils on screen)">🎓 Lesson Mode</button>') +
       '</div>';
   }
-  function addLabel() { return '⭐ +' + amtNow() + ' XP'; }
+  var CB_STAR_DARK_SVG = '<svg class="cb-ico-star" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>';
+  var CB_STAR_BTN_SVG = '<svg class="cb-ico-star" width="16" height="16" viewBox="0 0 24 24" fill="#FFF7D6" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>';
+  var CB_CHECK_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  var CB_DOTS_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></svg>';
+  function addLabel() { return CB_STAR_BTN_SVG + '<span>+' + amtNow() + ' XP</span>'; }
   var WHY_CSS = '.cb-why{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px;padding:6px 10px;background:#fff8ec;border:3px solid #ffb320;border-radius:18px}' +
     '.cb-why .lab{font-weight:900;color:#2b1d40;margin-right:2px}' +
     '.cb-why button{font:inherit;font-weight:800;font-size:.95rem;min-height:40px;padding:0 12px;border-radius:999px;border:2px solid #f1dfb8;border-bottom:4px solid #e3c98f;background:#fff;color:#2b1d40;cursor:pointer;transition:transform .15s cubic-bezier(.175,.885,.32,1.275)}' +
@@ -1451,7 +1460,11 @@ function ensureCss() {
     var ptEl = document.getElementById('cb-pt-' + id);
     if (ptEl) {
       var formatted = Number(xpVal || 0).toLocaleString('en-US');
-      ptEl.textContent = ptEl.classList.contains('cb-np-pt') ? ('⭐ ' + formatted + ' XP') : formatted;
+      if (ptEl.classList.contains('cb-np-pt')) {
+        ptEl.innerHTML = CB_STAR_DARK_SVG + '<span>' + formatted + ' XP</span>';
+      } else {
+        ptEl.textContent = formatted;
+      }
       if (flash) {
         ptEl.classList.remove('just-awarded');
         void ptEl.offsetWidth;
@@ -1788,17 +1801,19 @@ function ensureCss() {
         '</div>';
       }
       var auraCls = s.auraKind ? (' has-aura aura-k-' + esc(s.auraKind)) : '';
-      var pendingGridAv = (s.pa && /head_demo\.webp/i.test(s.img)) ? ' is-pending-av' : '';
+      var cardImgSrc = s.portraitImg || s.img;
+      var pendingGridAv = (s.pa && !s.isPixarPortrait && /head_demo\.webp/i.test(cardImgSrc)) ? ' is-pending-av' : '';
+      var pixarCls = s.isPixarPortrait ? ' is-pixar-portrait' : '';
       return '<div class="cb-st cb-np-card cb-np-tc pa-shape-half' + (absent[s.id] ? ' off' : '') + (bgOnlyCss ? ' has-banner' : '') + auraCls + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + cardBgStyle + '>' +
         auraBackHtml(s.auraKind) +
         '<div class="cb-np-stage" aria-hidden="false" style="cursor:pointer" title="Tap to award +' + curAmt + ' XP to ' + esc(s.name) + '" onclick="ClassBoard.award(\'' + esc(s.id) + '\')">' +
-          '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + pendingGridAv + '" src="' + esc(s.img) + '" alt="" onload="this.classList.toggle(\'is-pending-av\',/head_demo\\.webp/i.test(this.src))" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.classList.add(\'is-pending-av\');this.src=\'assets/avatars/head_demo.webp\';}">' +
+          '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + pixarCls + pendingGridAv + '" src="' + esc(cardImgSrc) + '" alt="" onload="this.classList.toggle(\'is-pending-av\',/head_demo\\.webp/i.test(this.src))" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.classList.add(\'is-pending-av\');this.src=\'assets/avatars/head_demo.webp\';}">' +
         '</div>' +
         auraFrontHtml(s.auraKind) +
         '<div class="cb-np-fade" aria-hidden="true"></div>' +
-        '<span class="cb-pt cb-np-pt" id="cb-pt-' + esc(s.id) + '">⭐ ' + s.xp.toLocaleString('en-US') + ' XP</span>' +
-        '<button type="button" class="cb-att" title="Tap to mark here or away" onclick="event.stopPropagation();ClassBoard.toggleAbsent(\'' + esc(s.id) + '\')">' + (absent[s.id] ? 'Away' : '✓') + '</button>' +
-        '<button type="button" class="cb-mn" title="More for this pupil" onclick="ClassBoard.menu(\'' + esc(s.id) + '\', event)">⋯</button>' +
+        '<span class="cb-pt cb-np-pt" id="cb-pt-' + esc(s.id) + '">' + CB_STAR_DARK_SVG + '<span>' + s.xp.toLocaleString('en-US') + ' XP</span></span>' +
+        '<button type="button" class="cb-att" title="Tap to mark here or away" onclick="event.stopPropagation();ClassBoard.toggleAbsent(\'' + esc(s.id) + '\')">' + (absent[s.id] ? 'Away' : CB_CHECK_SVG) + '</button>' +
+        '<button type="button" class="cb-mn" title="More for this pupil" onclick="ClassBoard.menu(\'' + esc(s.id) + '\', event)">' + CB_DOTS_SVG + '</button>' +
         (discOn() ? stageBadge(s.id) : '') +
         '<div class="cb-np-badges">' +
           (gem.html || '<span></span>') +
@@ -2129,7 +2144,7 @@ function ensureCss() {
     setWhy: function (k) {
       try { localStorage.setItem('cb_why', k); } catch (e) { /* ignore */ }
       [].forEach.call(document.querySelectorAll('[data-why]'), function (b) { b.classList.toggle('on', b.getAttribute('data-why') === k); });
-      [].forEach.call(document.querySelectorAll('.cb-addb'), function (b) { b.textContent = addLabel(); });
+      [].forEach.call(document.querySelectorAll('.cb-addb'), function (b) { b.innerHTML = addLabel(); });
       var skBtn = document.getElementById('cb-np-skill-btn');
       if (skBtn) { var nw = whyNow(); skBtn.innerHTML = nw.e + ' ' + esc(nw.t) + ' ▾'; }
       updateHeroSelectCopy();
@@ -2142,7 +2157,7 @@ function ensureCss() {
         b.classList.toggle('on', c ? !isCore : Number(b.getAttribute('data-amt')) === n);
         if (c) b.textContent = isCore ? '+?' : ('+' + n);
       });
-      [].forEach.call(document.querySelectorAll('.cb-addb'), function (b) { b.textContent = addLabel(); });
+      [].forEach.call(document.querySelectorAll('.cb-addb'), function (b) { b.innerHTML = addLabel(); });
       [].forEach.call(document.querySelectorAll('.cb-sb-add'), function (b) { b.textContent = '+' + amtNow() + ' XP'; });
       [].forEach.call(document.querySelectorAll('.cb-camp-squad-amt'), function (b) { b.textContent = '+' + amtNow() + ' Squad'; });
       updateHeroSelectCopy();

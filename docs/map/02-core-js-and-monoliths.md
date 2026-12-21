@@ -12,7 +12,7 @@
 | [class-mode.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode.css) | 30.5 KB | 408 | Yes (#5, `?v=20261216audit1`) |
 | [eaa-theme.css](file:///C:/Users/maysa/Desktop/DV/css/eaa-theme.css) | 5.3 KB | 104 | Yes (#2, `?v=20261216audit1`) |
 | [glass-theme.css](file:///C:/Users/maysa/Desktop/DV/css/glass-theme.css) | 9.6 KB | 101 | Module / Legacy |
-| [lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | 209.7 KB | 4748 | Yes (#8, `?v=20261216shop4`) |
+| [lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | 497.5 KB | 12398 | Yes (#8, `?v=20261221skins2`) |
 | [school-platform.css](file:///C:/Users/maysa/Desktop/DV/css/school-platform.css) | 239.6 KB | 9883 | Yes (#1, `?v=20261216audit1`) |
 | [style.css](file:///C:/Users/maysa/Desktop/DV/css/style.css) | 34 KB | 1205 | Yes (#3, `?v=20261216audit1`) |
 | [styles.css](file:///C:/Users/maysa/Desktop/DV/css/styles.css) | 48.2 KB | 2346 | Module / Legacy |
@@ -41,12 +41,12 @@
 | [journey-library.js](file:///C:/Users/maysa/Desktop/DV/js/journey-library.js) | 23.7 KB | 398 | #49 (`v=20261220u1`) | `PlatformViews`, `EAAJourneyLibrary` | ENGLISH ADVENTURE ACADEMY — UNITS 1–6 JOURNEY LIBRARY (js/journey-library.js) |
 | [platform-router.js](file:///C:/Users/maysa/Desktop/DV/js/platform-router.js) | 3.1 KB | 104 | #13 (`v=20261220_1257`) | `PlatformRouter`, `platformRouter` | ENGLISH ADVENTURE ACADEMY — DEEP PLATFORM ROUTER (js/platform-router.js) |
 | [pupil-progression.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-progression.js) | 6.6 KB | 170 | #14 (`v=20261220_1257`) | `PupilProgression` | ENGLISH ADVENTURE ACADEMY — DEEP PUPIL PROGRESSION & OWNERSHIP MODULE (js/pupil-progression.js) |
-| [pupil-ranks.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-ranks.js) | 23.9 KB | 395 | #21 (`v=20261220m3`) | `EAAPupilName`, `PupilRanks` | ═══════════════════════════════════════════════════════════════ |
+| [pupil-ranks.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-ranks.js) | 25.3 KB | 421 | #21 (`v=20261221v2old`) | `EAAPupilName`, `PupilRanks` | ═══════════════════════════════════════════════════════════════ |
 | [season.js](file:///C:/Users/maysa/Desktop/DV/js/season.js) | 19.9 KB | 310 | #22 (`v=20261220m6`) | `EAASeason` | ═══════════════════════════════════════════════════════════════ |
 | [season1-report.js](file:///C:/Users/maysa/Desktop/DV/js/season1-report.js) | 19.6 KB | 227 | #58 (`v=20261216audit1`) | `Season1Report` | ═══════════════════════════════════════════════════════════════ |
 | [sound-engine.js](file:///C:/Users/maysa/Desktop/DV/js/sound-engine.js) | 17 KB | 537 | Standalone | `AcademySoundEngine`, `academyAudio` | Adventure Academy - Global Sound System (Harmonic Web Audio Engine) |
-| [store-wallet.js](file:///C:/Users/maysa/Desktop/DV/js/store-wallet.js) | 14.9 KB | 261 | #23 (`v=20261220m7`) | `StoreWallet`, `boxTierInfo` | ENGLISH ADVENTURE ACADEMY — DEEP STORE WALLET & ECONOMY ENGINE (js/store-wallet.js) |
-| [today-trends.js](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js) | 72.2 KB | 1293 | #62 (`v=20261220u9`) | `TodayTrends` | LANTERN KIDS DAILY — LIVING INTERACTIVE CLASSROOM MAGAZINE (A1 · G3–G4) |
+| [store-wallet.js](file:///C:/Users/maysa/Desktop/DV/js/store-wallet.js) | 16.5 KB | 282 | #23 (`v=20261221p5`) | `StoreWallet`, `boxTierInfo` | ENGLISH ADVENTURE ACADEMY — DEEP STORE WALLET & ECONOMY ENGINE (js/store-wallet.js) |
+| [today-trends.js](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js) | 74.5 KB | 1302 | #62 (`v=20261220np1`) | `TodayTrends` | LANTERN KIDS DAILY — LIVING INTERACTIVE CLASSROOM MAGAZINE (A1 · G3–G4) |
 | [voice.js](file:///C:/Users/maysa/Desktop/DV/js/voice.js) | 5.9 KB | 128 | Standalone | `EAAVoice` | EAA shared voice module (window.EAAVoice) |
 | [weekly-check.js](file:///C:/Users/maysa/Desktop/DV/js/weekly-check.js) | 12.5 KB | 187 | #37 (`v=20261220m6`) | `WeeklyCheck` | js/weekly-check.js — 5-minute Weekly Check (teacher request, 25 Nov 2026) |
 | [xp-ledger.js](file:///C:/Users/maysa/Desktop/DV/js/xp-ledger.js) | 18.5 KB | 499 | #4 (`v=20261220m1`) | `EAAXpLedger`, `EAAXpIntents`, `markXpIntent` | ENGLISH ADVENTURE ACADEMY — DEEP XP LEDGER & CLOUD RECONCILIATION MODULE |
@@ -72,7 +72,7 @@
 | [bathroom-pass.js](file:///C:/Users/maysa/Desktop/DV/js/bathroom-pass.js) | 12.2 KB | 109 | Standalone | `BathroomPass` | Bathroom pass: a pupil signs out and back in on the Class Board, the teacher gets the times. |
 | [birthday.js](file:///C:/Users/maysa/Desktop/DV/js/birthday.js) | 17.5 KB | 192 | #41 (`v=20261216audit1`) | `Birthday` | Birthday Star: press a birthday pupil's monster or name (roster card or Class Board) and a full-screen birthday |
 | [board-scenes.js](file:///C:/Users/maysa/Desktop/DV/js/board-scenes.js) | 9.6 KB | 76 | #33 (`v=20261216audit1`) | `BoardScenes` | Class Board scenes: the roster becomes a place where the monsters live. The scene changes with the class and the date |
-| [class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) | 189.7 KB | 2055 | #36 (`v=20261216audit1`) | `ClassBoard`, `renderClassBoardView` | Class Board: a full-screen projector view. Every monster with its points and quick +1/+5/+10, |
+| [class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) | 220.9 KB | 2499 | #36 (`v=20261221pixar1`) | `ClassBoard`, `renderClassBoardView` | Class Board: a full-screen projector view. Every monster with its points and quick +1/+5/+10, |
 | [class-journey.js](file:///C:/Users/maysa/Desktop/DV/js/class-journey.js) | 22.9 KB | 249 | #30 (`v=20261220m6`) | `ClassJourney` | Where we are (teacher only): for each class the last lesson (done or not), what the class still finds hard, the next lesson with what to print, |
 | [class-mode.js](file:///C:/Users/maysa/Desktop/DV/js/class-mode.js) | 28 KB | 481 | #39 (`v=20261220u1`) | `openGameMaker`, `ClassMode`, `renderGameShelf` | Class Mode: a bright, picture-first skin for the whole platform, used on the smartboard. |
 | [class-rewards.js](file:///C:/Users/maysa/Desktop/DV/js/class-rewards.js) | 14.8 KB | 119 | #38 (`v=20261216audit1`) | `EAA_ILLUSTRATED_MONSTERS`, `ClassRewards`, `renderRewardsHall` | Rewards Hall: the smartboard Podium & Badges view inside the unified Store & Podium Hub. |
@@ -88,7 +88,7 @@
 | [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) | 424.6 KB | 10893 | #1 (`v=20261220u1`) | `GAMES_DATA` | English Adventure Academy — Curriculum & Games Registry |
 | [homework-data.js](file:///C:/Users/maysa/Desktop/DV/js/homework-data.js) | 15.3 KB | 392 | #11 (`v=20261216audit1`) | `ALICE_HOMEWORK_ASSIGNMENTS`, `ALICE_WONDERLAND_XP_QUEST`, `AdventureAcademy`, `openMonsterLevelUpModal` | ADVENTURE ACADEMY — DISCRETE HOMEWORK XP TASKS DATA |
 | [island-apply.js](file:///C:/Users/maysa/Desktop/DV/js/island-apply.js) | 14.2 KB | 340 | #16 (`v=20261220m7`) | `IslandApply` | Practice Island — Platform XP & Monster Look Auto-Applier (js/island-apply.js) |
-| [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) | 39.8 KB | 609 | #64 (`v=20261220u5`) | `IslandShell`, `lockPlatformSession`, `switchView` | ═══════════════════════════════════════════════════════════════ |
+| [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) | 40.5 KB | 613 | #64 (`v=20261220np1`) | `IslandShell`, `lockPlatformSession`, `switchView` | ═══════════════════════════════════════════════════════════════ |
 | [library-curate.js](file:///C:/Users/maysa/Desktop/DV/js/library-curate.js) | 9.7 KB | 103 | #32 (`v=20261216audit1`) | `LibraryCurate` | Library clean-up: hide the lessons and games you do not want, star the best ones. |
 | [library-shelf.js](file:///C:/Users/maysa/Desktop/DV/js/library-shelf.js) | 19.6 KB | 333 | #47 (`v=20261216audit1`) | `LibraryShelf` | Library shelf: Unified Hub 2 ("Lessons & Games"). |
 | [library.js](file:///C:/Users/maysa/Desktop/DV/js/library.js) | 26.4 KB | 657 | #46 (`v=20261216audit1`) | `getFilteredLibraryLessons`, `launchGame`, `LibraryController`, `CurriculumLibraryController` | ENGLISH ADVENTURE ACADEMY — LESSON LIBRARY ARCHITECTURE (V3.0) |
@@ -101,8 +101,8 @@
 ### Avatars, Monsters & Store (22)
 | File | Size | Lines | In `index.html` | `window.*` Exports | Summary |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| [classroom-cosmetics.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-cosmetics.js) | 13.2 KB | 141 | #19 (`v=20261216audit1`) | `ClassroomCosmetics` | Classroom Store extras: the catalog and the sounds. |
-| [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | 253.1 KB | 3675 | #24 (`v=20261220m7`) | `EAA_ILLUSTRATED_MONSTERS`, `renderBoxTierCardsHtml`, `ClassroomStore`, `renderClassroomStoreView` | Classroom Store: coins, buying monster items and mystery boxes, and classroom privileges. |
+| [classroom-cosmetics.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-cosmetics.js) | 13 KB | 140 | #19 (`v=20261220np5`) | `ClassroomCosmetics` | Classroom Store extras: the catalog and the sounds. |
+| [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | 270.6 KB | 3841 | #24 (`v=20261221skins2`) | `EAA_ILLUSTRATED_MONSTERS`, `renderBoxTierCardsHtml`, `ClassroomStore`, `renderClassroomStoreView` | Classroom Store: coins, buying monster items and mystery boxes, and classroom privileges. |
 | [evolution-levels.js](file:///C:/Users/maysa/Desktop/DV/js/evolution-levels.js) | 0.8 KB | 12 | #12 (`v=20261216audit1`) | `EAA_EVOLUTION_XP`, `EAA_RANK_NAMES`, `EAA_NEAR_EVOLVE_XP` | The XP needed for each of the 10 pupil ranks / progression tiers, in ONE place. |
 | [monster-anchors.js](file:///C:/Users/maysa/Desktop/DV/js/monster-anchors.js) | 17.3 KB | 7 | Standalone | `MONSTER_ANCHORS`, `MONSTER_ITEM_BOX` | Generated: positions of the head, eyes, neck, body and paw on every illustrated monster (1024px space), |
 | [monster-closet.js](file:///C:/Users/maysa/Desktop/DV/js/monster-closet.js) | 18.5 KB | 191 | Standalone | `EAA_ILLUSTRATED_MONSTERS`, `MonsterCloset`, `renderMonsterCloset` | Monster Closet: pick a pupil, try things on the 3D monster, save. |
@@ -118,8 +118,8 @@
 | [mystery-box-modal.js](file:///C:/Users/maysa/Desktop/DV/js/mystery-box-modal.js) | 46.4 KB | 995 | #44 (`v=20261216audit1`) | `MysteryBoxModal`, `TradingCabinet`, `openMysteryBoxModal`, `openTradingCabinet` | ENGLISH ADVENTURE ACADEMY — MYSTERY BOX UNBOXING & TRADING ENGINE |
 | [mystery-box-v2.js](file:///C:/Users/maysa/Desktop/DV/js/mystery-box-v2.js) | 21 KB | 223 | #45 (`v=20261216audit1`) | `MysteryBoxArt` | Mystery box opening, version 2 (9 Nov 2026). Replaces the drawn chest and the "energy surge" texts. |
 | [no-monsters.js](file:///C:/Users/maysa/Desktop/DV/js/no-monsters.js) | 10.1 KB | 176 | #20 (`v=20261220m3`) | `EAA_HIDE_MONSTERS`, `MonsterRenderer`, `renderMonsterSVG`, `renderMonsterLiveStage` | Monsters hidden (11 Nov 2026). |
-| [pupil-avatars-catalog.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars-catalog.js) | 21.5 KB | 378 | #34 (`v=20261220m7`) | `PupilAvatarsCatalog` | ENGLISH ADVENTURE ACADEMY — PUPIL AVATARS CATALOG & WEAR RULES (js/pupil-avatars-catalog.js) |
-| [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) | 222.3 KB | 4437 | #35 (`v=20261220m7`) | `PupilAvatars` | Pupil avatars (v2) |
+| [pupil-avatars-catalog.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars-catalog.js) | 23.7 KB | 399 | #34 (`v=20261221skins2`) | `PupilAvatarsCatalog` | ENGLISH ADVENTURE ACADEMY — PUPIL AVATARS CATALOG & WEAR RULES (js/pupil-avatars-catalog.js) |
+| [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) | 246.7 KB | 4947 | #35 (`v=20261221skins2`) | `PupilAvatars` | Pupil avatars (v2) |
 | [pupil-card.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-card.js) | 17.9 KB | 156 | #61 (`v=20261216audit1`) | `PupilCard` | Pupil trading card, laid out like a real Yu-Gi-Oh monster card: a name banner with an attribute orb, level stars, the monster picture in a framed art box |
 | [pupil-profile.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-profile.js) | 19.9 KB | 173 | #60 (`v=20261216audit1`) | `PupilProfile` | Pupil profile: one dark page for the teacher (no tabs). Top: who, status + reason, quick actions. Then the numbers that matter (XP, quiz, homework, |
 | [sleepy-monster.js](file:///C:/Users/maysa/Desktop/DV/js/sleepy-monster.js) | 33.8 KB | 633 | Standalone | `SleepyMonster`, `openSleepyMonster` | Sleepy Monster: a full-screen noise game for the class. |
@@ -130,8 +130,8 @@
 | [command-center.js](file:///C:/Users/maysa/Desktop/DV/js/command-center.js) | 132.6 KB | 1243 | #31 (`v=20261216audit1`) | `EAAOpenExamReport`, `CommandCenter`, `renderCommandCenterView` | Command Center: a dense, calm teacher overview (class stats, the XP each pupil earned day by day, homework of the last two weeks from the Google Sheets, activit |
 | [daily-backup.js](file:///C:/Users/maysa/Desktop/DV/js/daily-backup.js) | 11.9 KB | 171 | #65 (`v=20261216audit1`) | `DailyBackup` | Daily backup of the classroom data (XP, coins, shop, attendance) on this device. |
 | [daily-report.js](file:///C:/Users/maysa/Desktop/DV/js/daily-report.js) | 4.2 KB | 38 | #59 (`v=20261216audit1`) | `DailyReport` | Daily report page. The 18:00 school-day check (a scheduled task that reads the school's k12 site and the platform in the teacher's own Chrome) writes its summar |
-| [platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) | 91.7 KB | 1033 | #63 (`v=20261220u7`) | `loadScriptOnce`, `VoiceFX`, `openProgressCheckForClass`, `renderProgressCheckView` | Platform layout (29 Nov 2026, docs/PLATFORM_REPLAN.md): ONE menu = the Dock (js/island-shell.js). |
-| [school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js) | 984.9 KB | 16027 | #66 (`v=20261220m7`) | `escapeHtml`, `showNotification`, `updateClassroomTheme`, `prevTextbookPage` | ENGLISH ADVENTURE ACADEMY — MASTER APPLICATION CONTROLLER & ROUTER |
+| [platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) | 110.5 KB | 1365 | #63 (`v=20261220np1`) | `loadScriptOnce`, `VoiceFX`, `openProgressCheckForClass`, `renderProgressCheckView` | Platform layout (29 Nov 2026, docs/PLATFORM_REPLAN.md): ONE menu = the Dock (js/island-shell.js). |
+| [school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js) | 985 KB | 16033 | #66 (`v=20261220u10`) | `escapeHtml`, `showNotification`, `updateClassroomTheme`, `prevTextbookPage` | ENGLISH ADVENTURE ACADEMY — MASTER APPLICATION CONTROLLER & ROUTER |
 | [school-store.js](file:///C:/Users/maysa/Desktop/DV/js/school-store.js) | 735.8 KB | 17017 | #15 (`v=20261220m1`) | `renderStudentRoster`, `renderCurrentView`, `safeBackgroundSupabaseSync`, `AdventureAcademy` | ENGLISH ADVENTURE ACADEMY — RELATIONAL PERSISTENT SCHOOL DATA ENGINE |
 
 ### Cloud, Auth & Privacy (6)
@@ -253,7 +253,7 @@
 
 ---
 
-### 📦 [js/school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js) — 16027 lines (984.9 KB)
+### 📦 [js/school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js) — 16033 lines (985 KB)
 
 #### Section Banners (50)
 | Lines | Section Title |
@@ -262,52 +262,52 @@
 | [L412–L958](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L412-L958) | SUPABASE CLOUD DATABASE CONFIGURATION & MANAGEMENT MODAL CONTROLLER |
 | [L959–L1154](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L959-L1154) | GLOBAL GAME LAUNCHER ROUTING |
 | [L1155–L1235](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1155-L1235) | 4 ELEMENTAL SPECIES ARCHETYPES (LOCAL 3D RASTER MASCOTS) |
-| [L1236–L1579](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1236-L1579) | CANONICAL STUDENT MONSTER AVATAR & STAGE RENDERER (3D RASTER MASCOTS) |
-| [L1580–L1799](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1580-L1799) | 2. MODAL & CONFIRMATION CONTROLLERS |
-| [L1800–L2802](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1800-L2802) | 3. ENTITY CRUD HANDLERS (STUDENTS, CLASSES, GAMES, CURRICULUM, ETC.) |
-| [L2803–L3489](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L2803-L3489) | 4. STUDENT PROFILE MANAGEMENT CENTER (8 SUB-TABS) |
-| [L3490–L3881](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L3490-L3881) | 5. VIEW CONTROLLERS (STUDENTS, CLASSES, CURRICULUM, LIBRARY, ETC.) |
-| [L3882–L4779](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L3882-L4779) | CLASSROOM HUB (Heart of the Class: Visual Avatars, Groups, Points, Toolkit) |
-| [L4780–L5268](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L4780-L5268) | CURRICULUM MANAGEMENT (Reordering, Units, Lessons, Objectives) |
-| [L5269–L6483](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L5269-L6483) | let libraryActiveCatalogTab = 'games'; // 'games' · 'worksheets' |
-| [L6484–L6673](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L6484-L6673) | DETAILED PEDAGOGICAL RESOURCE PREVIEW MODAL |
-| [L6674–L6842](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L6674-L6842) | PRINTABLE WORKSHEETS HUB & REAL LIBRARY |
-| [L6843–L7025](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L6843-L7025) | /* ---- Weekly Assignments & Homework: one place, grouped by week, with every pupil's status ---- */ |
-| [L7026–L7222](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7026-L7222) | HOMEWORK & QUESTS VIEW (Full CRUD, Student Quest & Centralized XP System) |
-| [L7223–L7485](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7223-L7485) | 2-COLUMN CREATE / EDIT HOMEWORK MODAL & LIVE PREVIEW |
-| [L7486–L7651](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7486-L7651) | 3. STUDENT QUEST VIEW & SUBMISSION CONTROLLER |
-| [L7652–L7805](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7652-L7805) | 4. QUEST COMPLETED CELEBRATION MODAL |
-| [L7806–L8022](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7806-L8022) | QUIZZES & QUESTION BUILDER VIEW (Complete CRUD) |
-| [L8023–L8130](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L8023-L8130) | ASSESSMENTS & RUBRICS VIEW (Complete CRUD) |
-| [L8131–L8200](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L8131-L8200) | DYNAMIC REPORTS GENERATOR VIEW (Complete CRUD) |
-| [L8201–L9771](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L8201-L9771) | GAMIFICATION SETTINGS VIEW (Badges, Levels, Items & XP Skills CRUD) |
-| [L9772–L9932](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L9772-L9932) | SIDEBAR NAVIGATION (With Admin & Settings) |
-| [L9933–L10761](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L9933-L10761) | function renderCurrentView() { |
-| [L10762–L10817](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L10762-L10817) | CURRICULUM REORDERING & CRUD HANDLERS |
-| [L10818–L10949](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L10818-L10949) | WORKSHEET CRUD HANDLERS |
-| [L10950–L11107](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L10950-L11107) | QUIZ QUESTIONS MANAGER HANDLERS |
-| [L11108–L11201](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11108-L11201) | RUBRICS & CRITERIA HANDLERS |
-| [L11202–L11331](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11202-L11331) | GAMIFICATION & BADGES HANDLERS |
-| [L11332–L11467](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11332-L11467) | DYNAMIC REPORT GENERATOR HANDLERS |
-| [L11468–L11471](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11468-L11471) | SCHOOL SETTINGS MODAL HANDLERS |
-| [L11472–L11584](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11472-L11584) | DEDICATED ARCHIVED & RESTORE FULL PAGE VIEW |
-| [L11585–L11788](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11585-L11788) | DEDICATED SCHOOL SETTINGS FULL PAGE VIEW |
-| [L11789–L11812](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11789-L11812) | GLOBAL ACTION ALIASES FOR COMPLETE ACCESSIBILITY |
-| [L11813–L11956](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11813-L11956) | MISSING & UPGRADED CRUD HANDLERS (Assignments, Homework, Quizzes, Badges) |
-| [L11957–L12038](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11957-L12038) | CALENDAR EVENT HANDLERS |
-| [L12039–L12117](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12039-L12117) | PORTFOLIO ARTIFACT HANDLERS |
-| [L12118–L12175](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12118-L12175) | UNIVERSAL ARCHIVED & RESTORE HANDLERS |
-| [L12176–L12205](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12176-L12205) | MOVE STUDENT HANDLERS |
-| [L12206–L12218](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12206-L12218) | REAL AVATAR CUSTOMIZER HANDLER |
-| [L12219–L12242](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12219-L12242) | MESSAGE THREAD HANDLERS |
-| [L12243–L12305](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12243-L12305) | MOBILE NAVIGATION DRAWER TOGGLE |
-| [L12306–L12678](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12306-L12678) | CLASSROOM STUDENT MANAGEMENT & ADVANCED TEACHER TOOLKIT ENGINE |
-| [L12679–L14765](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12679-L14765) | DEDICATED "EDIT STUDENT XP" MODAL CONTROLLER (INTERACTIVE 3D ARTIFACT) |
-| [L14766–L14950](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L14766-L14950) | ORIGINAL TEXTBOOK VIEWER CONTROLLER (GLOBAL READINGS 2) |
-| [L14951–L15582](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L14951-L15582) | MONSTER EVOLUTION & COMPANION SYSTEM CONTROLLERS |
-| [L15583–L15634](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15583-L15634) | FULLSCREEN MONSTER SHOWCASE CONTROLLER |
-| [L15635–L15729](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15635-L15729) | SCOPE & SEQUENCE MODAL CONTROLLER |
-| [L15730–L16027](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15730-L16027) | LESSON ATTACHMENT MODALS (Games, Worksheets, Assignments) |
+| [L1236–L1585](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1236-L1585) | CANONICAL STUDENT MONSTER AVATAR & STAGE RENDERER (3D RASTER MASCOTS) |
+| [L1586–L1805](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1586-L1805) | 2. MODAL & CONFIRMATION CONTROLLERS |
+| [L1806–L2808](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1806-L2808) | 3. ENTITY CRUD HANDLERS (STUDENTS, CLASSES, GAMES, CURRICULUM, ETC.) |
+| [L2809–L3495](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L2809-L3495) | 4. STUDENT PROFILE MANAGEMENT CENTER (8 SUB-TABS) |
+| [L3496–L3887](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L3496-L3887) | 5. VIEW CONTROLLERS (STUDENTS, CLASSES, CURRICULUM, LIBRARY, ETC.) |
+| [L3888–L4785](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L3888-L4785) | CLASSROOM HUB (Heart of the Class: Visual Avatars, Groups, Points, Toolkit) |
+| [L4786–L5274](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L4786-L5274) | CURRICULUM MANAGEMENT (Reordering, Units, Lessons, Objectives) |
+| [L5275–L6489](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L5275-L6489) | let libraryActiveCatalogTab = 'games'; // 'games' · 'worksheets' |
+| [L6490–L6679](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L6490-L6679) | DETAILED PEDAGOGICAL RESOURCE PREVIEW MODAL |
+| [L6680–L6848](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L6680-L6848) | PRINTABLE WORKSHEETS HUB & REAL LIBRARY |
+| [L6849–L7031](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L6849-L7031) | /* ---- Weekly Assignments & Homework: one place, grouped by week, with every pupil's status ---- */ |
+| [L7032–L7228](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7032-L7228) | HOMEWORK & QUESTS VIEW (Full CRUD, Student Quest & Centralized XP System) |
+| [L7229–L7491](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7229-L7491) | 2-COLUMN CREATE / EDIT HOMEWORK MODAL & LIVE PREVIEW |
+| [L7492–L7657](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7492-L7657) | 3. STUDENT QUEST VIEW & SUBMISSION CONTROLLER |
+| [L7658–L7811](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7658-L7811) | 4. QUEST COMPLETED CELEBRATION MODAL |
+| [L7812–L8028](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L7812-L8028) | QUIZZES & QUESTION BUILDER VIEW (Complete CRUD) |
+| [L8029–L8136](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L8029-L8136) | ASSESSMENTS & RUBRICS VIEW (Complete CRUD) |
+| [L8137–L8206](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L8137-L8206) | DYNAMIC REPORTS GENERATOR VIEW (Complete CRUD) |
+| [L8207–L9777](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L8207-L9777) | GAMIFICATION SETTINGS VIEW (Badges, Levels, Items & XP Skills CRUD) |
+| [L9778–L9938](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L9778-L9938) | SIDEBAR NAVIGATION (With Admin & Settings) |
+| [L9939–L10767](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L9939-L10767) | function renderCurrentView() { |
+| [L10768–L10823](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L10768-L10823) | CURRICULUM REORDERING & CRUD HANDLERS |
+| [L10824–L10955](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L10824-L10955) | WORKSHEET CRUD HANDLERS |
+| [L10956–L11113](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L10956-L11113) | QUIZ QUESTIONS MANAGER HANDLERS |
+| [L11114–L11207](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11114-L11207) | RUBRICS & CRITERIA HANDLERS |
+| [L11208–L11337](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11208-L11337) | GAMIFICATION & BADGES HANDLERS |
+| [L11338–L11473](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11338-L11473) | DYNAMIC REPORT GENERATOR HANDLERS |
+| [L11474–L11477](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11474-L11477) | SCHOOL SETTINGS MODAL HANDLERS |
+| [L11478–L11590](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11478-L11590) | DEDICATED ARCHIVED & RESTORE FULL PAGE VIEW |
+| [L11591–L11794](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11591-L11794) | DEDICATED SCHOOL SETTINGS FULL PAGE VIEW |
+| [L11795–L11818](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11795-L11818) | GLOBAL ACTION ALIASES FOR COMPLETE ACCESSIBILITY |
+| [L11819–L11962](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11819-L11962) | MISSING & UPGRADED CRUD HANDLERS (Assignments, Homework, Quizzes, Badges) |
+| [L11963–L12044](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L11963-L12044) | CALENDAR EVENT HANDLERS |
+| [L12045–L12123](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12045-L12123) | PORTFOLIO ARTIFACT HANDLERS |
+| [L12124–L12181](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12124-L12181) | UNIVERSAL ARCHIVED & RESTORE HANDLERS |
+| [L12182–L12211](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12182-L12211) | MOVE STUDENT HANDLERS |
+| [L12212–L12224](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12212-L12224) | REAL AVATAR CUSTOMIZER HANDLER |
+| [L12225–L12248](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12225-L12248) | MESSAGE THREAD HANDLERS |
+| [L12249–L12311](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12249-L12311) | MOBILE NAVIGATION DRAWER TOGGLE |
+| [L12312–L12684](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12312-L12684) | CLASSROOM STUDENT MANAGEMENT & ADVANCED TEACHER TOOLKIT ENGINE |
+| [L12685–L14771](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L12685-L14771) | DEDICATED "EDIT STUDENT XP" MODAL CONTROLLER (INTERACTIVE 3D ARTIFACT) |
+| [L14772–L14956](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L14772-L14956) | ORIGINAL TEXTBOOK VIEWER CONTROLLER (GLOBAL READINGS 2) |
+| [L14957–L15588](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L14957-L15588) | MONSTER EVOLUTION & COMPANION SYSTEM CONTROLLERS |
+| [L15589–L15640](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15589-L15640) | FULLSCREEN MONSTER SHOWCASE CONTROLLER |
+| [L15641–L15735](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15641-L15735) | SCOPE & SEQUENCE MODAL CONTROLLER |
+| [L15736–L16033](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15736-L16033) | LESSON ATTACHMENT MODALS (Games, Worksheets, Assignments) |
 
 
 #### Key Functions & Methods (showing 60 of 500)
@@ -357,22 +357,22 @@
 | [L1340](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1340) | `getIllustratedMonsterUrl` |
 | [L1353](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1353) | `heroMonsterHtml` |
 | [L1373](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1373) | `getStudentMonsterAvatarUrl` |
-| [L1379](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1379) | `getStudentMonsterAvatarUrlCore` |
-| [L1438](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1438) | `window.renderStudentMonsterCard` |
-| [L1539](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1539) | `window.openAvatarSelector` |
-| [L1544](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1544) | `calculateStudentProgressPct` |
-| [L1553](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1553) | `determineStudentStatus` |
-| [L1564](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1564) | `window.switchClassTab` |
-| [L1575](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1575) | `window.switchStudentProfileTab` |
-| [L1583](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1583) | `window.toggleCreateDropdown` |
-| [L1592](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1592) | `window.toggleCardDropdown` |
-| [L1613](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1613) | `closeAllCardMenus` |
-| [L1618](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1618) | `window.toggleLibraryManageMode` |
-| [L1680](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1680) | `window.openModal` |
-| [L1709](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1709) | `window.closeModal` |
-| [L1733](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1733) | `window.closeAllModals` |
-| [L1746](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1746) | `window.confirmAction` |
-| [L1767](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1767) | `window.handleExecuteConfirmedAction` |
+| [L1385](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1385) | `getStudentMonsterAvatarUrlCore` |
+| [L1444](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1444) | `window.renderStudentMonsterCard` |
+| [L1545](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1545) | `window.openAvatarSelector` |
+| [L1550](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1550) | `calculateStudentProgressPct` |
+| [L1559](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1559) | `determineStudentStatus` |
+| [L1570](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1570) | `window.switchClassTab` |
+| [L1581](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1581) | `window.switchStudentProfileTab` |
+| [L1589](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1589) | `window.toggleCreateDropdown` |
+| [L1598](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1598) | `window.toggleCardDropdown` |
+| [L1619](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1619) | `closeAllCardMenus` |
+| [L1624](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1624) | `window.toggleLibraryManageMode` |
+| [L1686](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1686) | `window.openModal` |
+| [L1715](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1715) | `window.closeModal` |
+| [L1739](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1739) | `window.closeAllModals` |
+| [L1752](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1752) | `window.confirmAction` |
+| [L1773](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L1773) | `window.handleExecuteConfirmedAction` |
 
 ---
 
@@ -384,6 +384,83 @@
 | Line | Function / Method |
 | :---: | :--- |
 
+
+---
+
+### 📦 [js/pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) — 4947 lines (246.7 KB)
+
+#### Section Banners (4)
+| Lines | Section Title |
+| :---: | :--- |
+| [L608–L700](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L608-L700) | Pixar 1:1 Waving Rig & 71-Pupil Auto-Fit Anchors ---------- |
+| [L701–L3197](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L701-L3197) | picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- |
+| [L3198–L3867](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L3198-L3867) | Game Maker & 3D Stadium Avatar Bridge ---------- |
+| [L3868–L4947](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L3868-L4947) | for the shop & unified studio: item facts, try-on, style and wearing ---------- |
+
+
+#### Key Functions & Methods (showing 60 of 174)
+| Line | Function / Method |
+| :---: | :--- |
+| [L20](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L20) | `withVer` |
+| [L33](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L33) | `applyCatalog` |
+| [L91](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L91) | `ensureCatalog` |
+| [L119](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L119) | `headFix` |
+| [L127](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L127) | `auraUrl` |
+| [L129](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L129) | `skinUrl` |
+| [L137](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L137) | `petById` |
+| [L142](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L142) | `petImageUrl` |
+| [L162](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L162) | `pickerCategories` |
+| [L176](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L176) | `allItemCount` |
+| [L179](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L179) | `inClassMode` |
+| [L182](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L182) | `prettyName` |
+| [L203](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L203) | `client` |
+| [L204](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L204) | `store` |
+| [L205](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L205) | `esc` |
+| [L206](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L206) | `firstName` |
+| [L209](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L209) | `monstersHidden` |
+| [L210](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L210) | `mode` |
+| [L212](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L212) | `setMode` |
+| [L217](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L217) | `lockMode` |
+| [L223](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L223) | `rerender` |
+| [L228](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L228) | `loadImg` |
+| [L237](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L237) | `seedBuiltinDefaults` |
+| [L282](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L282) | `cleanApprovedForSave` |
+| [L289](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L289) | `saveLocal` |
+| [L300](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L300) | `nowIso` |
+| [L302](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L302) | `mergeDocs` |
+| [L325](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L325) | `markRemoved` |
+| [L336](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L336) | `docs` |
+| [L342](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L342) | `readSyncRow` |
+| [L353](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L353) | `hiddenRow` |
+| [L356](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L356) | `writeHeadRows` |
+| [L381](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L381) | `readHeadRows` |
+| [L408](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L408) | `decodeDataUrlToArrayBuffer` |
+| [L420](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L420) | `fetchLocal3dHead` |
+| [L428](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L428) | `getHead3d` |
+| [L452](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L452) | `preloadHeads3d` |
+| [L506](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L506) | `writeSyncRow` |
+| [L534](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L534) | `readJson` |
+| [L545](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L545) | `writeJson` |
+| [L550](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L550) | `basePrefix` |
+| [L554](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L554) | `fetchHead` |
+| [L556](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L556) | `fromLocalPixar` |
+| [L563](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L563) | `fromLocalDev` |
+| [L567](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L567) | `fromCloud` |
+| [L574](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L574) | `fromPublicOrCloud` |
+| [L585](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L585) | `fetchEmotionHead` |
+| [L603](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L603) | `fetchWear` |
+| [L632](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L632) | `fetchPixarAnchors` |
+| [L649](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L649) | `pixarAnchorKey` |
+| [L653](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L653) | `pixarAnchorFor` |
+| [L657](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L657) | `pixarPortraitUrl` |
+| [L670](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L670) | `hasCustomWearables` |
+| [L690](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L690) | `isPixarPortraitUrl` |
+| [L693](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L693) | `portraitFor` |
+| [L704](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L704) | `picCacheOpen` |
+| [L717](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L717) | `headKey` |
+| [L723](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L723) | `picSig` |
+| [L726](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L726) | `picCacheGet` |
+| [L736](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L736) | `picCachePut` |
 
 ---
 
@@ -457,87 +534,11 @@
 
 ---
 
-### 📦 [js/pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) — 4437 lines (222.3 KB)
-
-#### Section Banners (3)
-| Lines | Section Title |
-| :---: | :--- |
-| [L539–L2717](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L539-L2717) | picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- |
-| [L2718–L3387](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L2718-L3387) | Game Maker & 3D Stadium Avatar Bridge ---------- |
-| [L3388–L4437](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L3388-L4437) | for the shop & unified studio: item facts, try-on, style and wearing ---------- |
-
-
-#### Key Functions & Methods (showing 60 of 156)
-| Line | Function / Method |
-| :---: | :--- |
-| [L20](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L20) | `withVer` |
-| [L33](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L33) | `headFix` |
-| [L79](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L79) | `auraUrl` |
-| [L81](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L81) | `petById` |
-| [L86](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L86) | `petImageUrl` |
-| [L106](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L106) | `pickerCategories` |
-| [L120](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L120) | `allItemCount` |
-| [L123](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L123) | `inClassMode` |
-| [L127](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L127) | `prettyName` |
-| [L150](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L150) | `client` |
-| [L151](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L151) | `store` |
-| [L152](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L152) | `esc` |
-| [L153](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L153) | `firstName` |
-| [L156](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L156) | `monstersHidden` |
-| [L157](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L157) | `mode` |
-| [L159](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L159) | `setMode` |
-| [L164](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L164) | `lockMode` |
-| [L170](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L170) | `rerender` |
-| [L175](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L175) | `loadImg` |
-| [L184](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L184) | `seedBuiltinDefaults` |
-| [L229](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L229) | `cleanApprovedForSave` |
-| [L236](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L236) | `saveLocal` |
-| [L247](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L247) | `nowIso` |
-| [L249](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L249) | `mergeDocs` |
-| [L272](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L272) | `markRemoved` |
-| [L283](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L283) | `docs` |
-| [L289](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L289) | `readSyncRow` |
-| [L300](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L300) | `hiddenRow` |
-| [L303](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L303) | `writeHeadRows` |
-| [L328](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L328) | `readHeadRows` |
-| [L355](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L355) | `decodeDataUrlToArrayBuffer` |
-| [L367](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L367) | `fetchLocal3dHead` |
-| [L375](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L375) | `getHead3d` |
-| [L399](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L399) | `preloadHeads3d` |
-| [L453](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L453) | `writeSyncRow` |
-| [L481](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L481) | `readJson` |
-| [L492](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L492) | `writeJson` |
-| [L496](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L496) | `fetchHead` |
-| [L500](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L500) | `fromLocalDev` |
-| [L506](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L506) | `fromCloud` |
-| [L516](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L516) | `fetchEmotionHead` |
-| [L534](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L534) | `fetchWear` |
-| [L542](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L542) | `picCacheOpen` |
-| [L555](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L555) | `headKey` |
-| [L561](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L561) | `picSig` |
-| [L564](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L564) | `picCacheGet` |
-| [L574](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L574) | `picCachePut` |
-| [L582](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L582) | `equipSignature` |
-| [L585](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L585) | `load` |
-| [L694](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L694) | `studentRecord` |
-| [L707](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L707) | `equippedOf` |
-| [L719](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L719) | `avatarEquipFromMonster` |
-| [L741](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L741) | `effectiveWear` |
-| [L760](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L760) | `studentOwnsItem` |
-| [L811](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L811) | `levelMap` |
-| [L816](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L816) | `effectMinLevel` |
-| [L821](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L821) | `reqLevelForItem` |
-| [L829](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L829) | `pupilLevel` |
-| [L840](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L840) | `itemLockInfo` |
-| [L857](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L857) | `medianOf` |
-
----
-
-### 📦 [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) — 3675 lines (253.1 KB)
+### 📦 [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) — 3841 lines (270.6 KB)
 
 
 
-#### Key Functions & Methods (showing 60 of 180)
+#### Key Functions & Methods (showing 60 of 196)
 | Line | Function / Method |
 | :---: | :--- |
 | [L25](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L25) | `clone` |
@@ -603,6 +604,76 @@
 
 ---
 
+### 📦 [js/class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) — 2499 lines (220.9 KB)
+
+
+
+#### Key Functions & Methods (showing 60 of 75)
+| Line | Function / Method |
+| :---: | :--- |
+| [L7](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L7) | `monMove` |
+| [L11](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L11) | `esc` |
+| [L20](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L20) | `lastTxFor` |
+| [L27](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L27) | `paintUndoBtn` |
+| [L31](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L31) | `showBoardToast` |
+| [L39](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L39) | `inlineConfirm` |
+| [L53](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L53) | `inlineCustomAmt` |
+| [L75](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L75) | `applyVal` |
+| [L91](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L91) | `weekStartMs` |
+| [L99](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L99) | `goalKey` |
+| [L100](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L100) | `loadGoal` |
+| [L109](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L109) | `isDaily` |
+| [L110](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L110) | `bonusOf` |
+| [L111](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L111) | `todayKey` |
+| [L112](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L112) | `goalLockKey` |
+| [L113](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L113) | `isWon` |
+| [L114](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L114) | `isPaid` |
+| [L120](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L120) | `saveGoal` |
+| [L124](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L124) | `loadAbsent` |
+| [L128](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L128) | `saveAbsent` |
+| [L130](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L130) | `ownedPetFor` |
+| [L167](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L167) | `equippedAuraFor` |
+| [L177](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L177) | `auraKindFor` |
+| [L181](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L181) | `auraBackHtml` |
+| [L185](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L185) | `auraFrontHtml` |
+| [L190](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L190) | `students` |
+| [L237](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L237) | `goalProgress` |
+| [L350](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L350) | `discOn` |
+| [L352](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L352) | `flagOf` |
+| [L353](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L353) | `stages` |
+| [L354](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L354) | `stageBadge` |
+| [L355](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L355) | `stageStrip` |
+| [L510](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L510) | `getTeamThemeMeta` |
+| [L533](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L533) | `whyNow` |
+| [L538](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L538) | `amtNow` |
+| [L543](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L543) | `lessonModeOn` |
+| [L546](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L546) | `setLessonMode` |
+| [L550](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L550) | `customLabel` |
+| [L551](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L551) | `whyBar` |
+| [L572](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L572) | `addLabel` |
+| [L1039](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1039) | `ensureCss` |
+| [L1044](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1044) | `fmt` |
+| [L1045](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1045) | `paintClock` |
+| [L1051](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1051) | `stopTimer` |
+| [L1052](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1052) | `tick` |
+| [L1073](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1073) | `goalIcon` |
+| [L1090](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1090) | `paintGoal` |
+| [L1133](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1133) | `confettiBurst` |
+| [L1139](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1139) | `payBonus` |
+| [L1161](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1161) | `celebrate` |
+| [L1184](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1184) | `resetBar` |
+| [L1189](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1189) | `goalEditor` |
+| [L1193](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1193) | `opt` |
+| [L1202](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1202) | `pick` |
+| [L1235](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1235) | `todayChips` |
+| [L1254](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1254) | `closeMenus` |
+| [L1257](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1257) | `hatFor` |
+| [L1262](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1262) | `paintHat` |
+| [L1294](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1294) | `hashStr` |
+| [L1299](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1299) | `petImgForHero` |
+
+---
+
 ### 📦 [js/supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js) — 2059 lines (91.7 KB)
 
 #### Section Banners (9)
@@ -633,76 +704,6 @@
 | [L1973](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1973) | `markXpIntent` |
 | [L2016](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L2016) | `forcePushTerm2ResetToCloud` |
 | [L2027](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L2027) | `syncSingleStudentXP` |
-
----
-
-### 📦 [js/class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) — 2055 lines (189.7 KB)
-
-
-
-#### Key Functions & Methods (showing 60 of 62)
-| Line | Function / Method |
-| :---: | :--- |
-| [L7](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L7) | `monMove` |
-| [L11](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L11) | `esc` |
-| [L20](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L20) | `lastTxFor` |
-| [L27](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L27) | `paintUndoBtn` |
-| [L31](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L31) | `showBoardToast` |
-| [L39](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L39) | `inlineConfirm` |
-| [L53](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L53) | `inlineCustomAmt` |
-| [L75](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L75) | `applyVal` |
-| [L91](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L91) | `weekStartMs` |
-| [L99](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L99) | `goalKey` |
-| [L100](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L100) | `loadGoal` |
-| [L109](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L109) | `isDaily` |
-| [L110](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L110) | `bonusOf` |
-| [L111](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L111) | `todayKey` |
-| [L112](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L112) | `goalLockKey` |
-| [L113](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L113) | `isWon` |
-| [L114](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L114) | `isPaid` |
-| [L120](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L120) | `saveGoal` |
-| [L124](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L124) | `loadAbsent` |
-| [L128](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L128) | `saveAbsent` |
-| [L130](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L130) | `students` |
-| [L152](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L152) | `goalProgress` |
-| [L265](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L265) | `discOn` |
-| [L267](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L267) | `flagOf` |
-| [L268](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L268) | `stages` |
-| [L269](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L269) | `stageBadge` |
-| [L270](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L270) | `stageStrip` |
-| [L425](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L425) | `getTeamThemeMeta` |
-| [L448](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L448) | `whyNow` |
-| [L453](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L453) | `amtNow` |
-| [L458](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L458) | `lessonModeOn` |
-| [L461](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L461) | `setLessonMode` |
-| [L465](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L465) | `customLabel` |
-| [L466](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L466) | `whyBar` |
-| [L483](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L483) | `addLabel` |
-| [L862](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L862) | `ensureCss` |
-| [L867](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L867) | `fmt` |
-| [L868](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L868) | `paintClock` |
-| [L874](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L874) | `stopTimer` |
-| [L875](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L875) | `tick` |
-| [L896](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L896) | `goalIcon` |
-| [L913](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L913) | `paintGoal` |
-| [L956](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L956) | `confettiBurst` |
-| [L962](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L962) | `payBonus` |
-| [L984](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L984) | `celebrate` |
-| [L1007](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1007) | `resetBar` |
-| [L1012](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1012) | `goalEditor` |
-| [L1016](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1016) | `opt` |
-| [L1025](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1025) | `pick` |
-| [L1058](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1058) | `todayChips` |
-| [L1077](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1077) | `closeMenus` |
-| [L1080](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1080) | `hatFor` |
-| [L1085](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1085) | `paintHat` |
-| [L1117](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1117) | `hashStr` |
-| [L1122](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1122) | `petImgForHero` |
-| [L1126](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1126) | `resolvedSquads` |
-| [L1167](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1167) | `quadWant` |
-| [L1197](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1197) | `renderCampsBoard` |
-| [L1335](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1335) | `render` |
-| [L1416](file:///C:/Users/maysa/Desktop/DV/js/class-board.js#L1416) | `paintTeamScores` |
 
 ---
 
@@ -931,7 +932,90 @@
 
 ---
 
-### 📦 [js/today-trends.js](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js) — 1293 lines (72.2 KB)
+### 📦 [js/platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) — 1365 lines (110.5 KB)
+
+#### Section Banners (10)
+| Lines | Section Title |
+| :---: | :--- |
+| [L76–L208](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L76-L208) | actions |
+| [L209–L242](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L209-L242) | sidebar |
+| [L243–L489](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L243-L489) | shared bits |
+| [L490–L717](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L490-L717) | Today |
+| [L718–L1158](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L718-L1158) | Neo-Pop Classroom Engagement Hub (Milestones 3 & 4) |
+| [L1159–L1166](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L1159-L1166) | 3D Island Home (owned by js/island-shell.js) |
+| [L1167–L1187](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L1167-L1187) | Board & Book |
+| [L1188–L1212](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L1188-L1212) | More |
+| [L1213–L1228](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L1213-L1228) | Old lessons |
+| [L1229–L1365](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L1229-L1365) | Search everywhere |
+
+
+#### Key Functions & Methods (showing 60 of 66)
+| Line | Function / Method |
+| :---: | :--- |
+| [L11](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L11) | `esc` |
+| [L12](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L12) | `jsq` |
+| [L15](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L15) | `svgIcon` |
+| [L71](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L71) | `placeOf` |
+| [L78](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L78) | `loadScriptOnce` |
+| [L108](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L108) | `window.openProgressCheckForClass` |
+| [L116](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L116) | `window.renderProgressCheckView` |
+| [L126](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L126) | `openSeasonUrl` |
+| [L136](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L136) | `openUrl` |
+| [L140](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L140) | `activeGrade` |
+| [L210](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L210) | `sidebarHtml` |
+| [L235](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L235) | `railHtml` |
+| [L457](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L457) | `card` |
+| [L461](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L461) | `splitTitle` |
+| [L482](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L482) | `window.EAAShortTitle` |
+| [L483](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L483) | `tile` |
+| [L491](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L491) | `pad` |
+| [L492](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L492) | `ymd` |
+| [L493](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L493) | `mins` |
+| [L494](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L494) | `classes` |
+| [L495](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L495) | `className` |
+| [L496](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L496) | `eventsOn` |
+| [L501](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L501) | `birthdaysOn` |
+| [L502](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L502) | `gradeOf` |
+| [L506](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L506) | `firstPage` |
+| [L522](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L522) | `shipWeekify` |
+| [L538](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L538) | `openShipWeek` |
+| [L549](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L549) | `actionItems` |
+| [L552](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L552) | `add` |
+| [L589](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L589) | `actions` |
+| [L595](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L595) | `shortCls` |
+| [L596](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L596) | `classColor` |
+| [L604](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L604) | `artFor` |
+| [L613](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L613) | `sceneFor` |
+| [L619](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L619) | `unitPagesOf` |
+| [L625](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L625) | `summaryFor` |
+| [L637](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L637) | `dayName` |
+| [L646](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L646) | `todayNowPlayingTitle` |
+| [L651](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L651) | `todayStageHtml` |
+| [L699](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L699) | `pickToday` |
+| [L758](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L758) | `playQuestSfx` |
+| [L782](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L782) | `questSvg` |
+| [L794](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L794) | `doodleArrowSvg` |
+| [L799](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L799) | `dailyQuestKey` |
+| [L802](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L802) | `readDailyQuests` |
+| [L819](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L819) | `writeDailyQuests` |
+| [L822](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L822) | `advanceQuest` |
+| [L833](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L833) | `resetQuests` |
+| [L841](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L841) | `activeHubClassId` |
+| [L852](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L852) | `switchHubClass` |
+| [L858](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L858) | `hubMascotFor` |
+| [L863](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L863) | `renderEngagementHubHtml` |
+| [L1003](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L1003) | `refreshHub` |
+| [L1012](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L1012) | `renderToday` |
+| [L1160](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L1160) | `renderHome` |
+| [L1168](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L1168) | `renderTools` |
+| [L1191](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L1191) | `renderMore` |
+| [L1215](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L1215) | `renderLessonArchive` |
+| [L1235](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L1235) | `norm` |
+| [L1236](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L1236) | `index` |
+
+---
+
+### 📦 [js/today-trends.js](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js) — 1302 lines (74.5 KB)
 
 
 
@@ -967,24 +1051,24 @@
 | [L885](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L885) | `onModalEsc` |
 | [L887](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L887) | `closeReader` |
 | [L896](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L896) | `css` |
-| [L1037](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1037) | `renderJukeboxHtml` |
-| [L1054](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1054) | `playSong` |
-| [L1079](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1079) | `renderHtml` |
-| [L1117](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1117) | `refreshCover` |
-| [L1121](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1121) | `refreshWidgets` |
-| [L1126](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1126) | `setCat` |
-| [L1137](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1137) | `nextCover` |
-| [L1144](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1144) | `defineWord` |
-| [L1152](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1152) | `react` |
-| [L1162](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1162) | `answerQuiz` |
-| [L1182](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1182) | `vote` |
-| [L1188](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1188) | `resetPoll` |
-| [L1189](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1189) | `nextPoll` |
-| [L1196](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1196) | `spinBreak` |
-| [L1201](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1201) | `stepSpin` |
-| [L1218](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1218) | `toggleTimer` |
-| [L1250](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1250) | `resetTimer` |
-| [L1258](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1258) | `speakItem` |
+| [L1046](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1046) | `renderJukeboxHtml` |
+| [L1063](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1063) | `playSong` |
+| [L1088](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1088) | `renderHtml` |
+| [L1126](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1126) | `refreshCover` |
+| [L1130](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1130) | `refreshWidgets` |
+| [L1135](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1135) | `setCat` |
+| [L1146](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1146) | `nextCover` |
+| [L1153](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1153) | `defineWord` |
+| [L1161](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1161) | `react` |
+| [L1171](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1171) | `answerQuiz` |
+| [L1191](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1191) | `vote` |
+| [L1197](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1197) | `resetPoll` |
+| [L1198](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1198) | `nextPoll` |
+| [L1205](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1205) | `spinBreak` |
+| [L1210](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1210) | `stepSpin` |
+| [L1227](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1227) | `toggleTimer` |
+| [L1259](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1259) | `resetTimer` |
+| [L1267](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1267) | `speakItem` |
 
 ---
 
@@ -1173,81 +1257,6 @@
 | [L1144](file:///C:/Users/maysa/Desktop/DV/js/monster-pets.js#L1144) | `renderSvg` |
 | [L1168](file:///C:/Users/maysa/Desktop/DV/js/monster-pets.js#L1168) | `renderHtml` |
 | [L1182](file:///C:/Users/maysa/Desktop/DV/js/monster-pets.js#L1182) | `thumbnailHtml` |
-
----
-
-### 📦 [js/platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) — 1033 lines (91.7 KB)
-
-#### Section Banners (9)
-| Lines | Section Title |
-| :---: | :--- |
-| [L76–L208](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L76-L208) | actions |
-| [L209–L242](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L209-L242) | sidebar |
-| [L243–L457](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L243-L457) | shared bits |
-| [L458–L830](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L458-L830) | Today |
-| [L831–L838](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L831-L838) | 3D Island Home (owned by js/island-shell.js) |
-| [L839–L859](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L839-L859) | Board & Book |
-| [L860–L884](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L860-L884) | More |
-| [L885–L900](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L885-L900) | Old lessons |
-| [L901–L1033](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L901-L1033) | Search everywhere |
-
-
-#### Key Functions & Methods (showing 53 of 53)
-| Line | Function / Method |
-| :---: | :--- |
-| [L11](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L11) | `esc` |
-| [L12](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L12) | `jsq` |
-| [L15](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L15) | `svgIcon` |
-| [L71](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L71) | `placeOf` |
-| [L78](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L78) | `loadScriptOnce` |
-| [L108](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L108) | `window.openProgressCheckForClass` |
-| [L116](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L116) | `window.renderProgressCheckView` |
-| [L126](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L126) | `openSeasonUrl` |
-| [L136](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L136) | `openUrl` |
-| [L140](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L140) | `activeGrade` |
-| [L210](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L210) | `sidebarHtml` |
-| [L235](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L235) | `railHtml` |
-| [L425](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L425) | `card` |
-| [L429](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L429) | `splitTitle` |
-| [L450](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L450) | `window.EAAShortTitle` |
-| [L451](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L451) | `tile` |
-| [L459](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L459) | `pad` |
-| [L460](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L460) | `ymd` |
-| [L461](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L461) | `mins` |
-| [L462](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L462) | `classes` |
-| [L463](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L463) | `className` |
-| [L464](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L464) | `eventsOn` |
-| [L469](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L469) | `birthdaysOn` |
-| [L470](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L470) | `gradeOf` |
-| [L474](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L474) | `firstPage` |
-| [L490](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L490) | `shipWeekify` |
-| [L506](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L506) | `openShipWeek` |
-| [L517](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L517) | `actionItems` |
-| [L520](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L520) | `add` |
-| [L557](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L557) | `actions` |
-| [L563](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L563) | `shortCls` |
-| [L564](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L564) | `classColor` |
-| [L572](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L572) | `artFor` |
-| [L581](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L581) | `sceneFor` |
-| [L587](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L587) | `unitPagesOf` |
-| [L593](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L593) | `summaryFor` |
-| [L605](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L605) | `dayName` |
-| [L614](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L614) | `todayNowPlayingTitle` |
-| [L619](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L619) | `todayStageHtml` |
-| [L667](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L667) | `pickToday` |
-| [L685](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L685) | `renderToday` |
-| [L832](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L832) | `renderHome` |
-| [L840](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L840) | `renderTools` |
-| [L863](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L863) | `renderMore` |
-| [L887](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L887) | `renderLessonArchive` |
-| [L907](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L907) | `norm` |
-| [L908](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L908) | `index` |
-| [L936](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L936) | `score` |
-| [L947](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L947) | `openSearch` |
-| [L969](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L969) | `paint` |
-| [L991](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L991) | `paintSel` |
-| [L998](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L998) | `closeSearch` |
-| [L999](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L999) | `pickResult` |
 
 ---
 
