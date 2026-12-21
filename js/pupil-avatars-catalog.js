@@ -36,7 +36,22 @@
   var TEES = ['#ffffff', '#ef4444', '#f59e0b', '#facc15', '#22c55e', '#14b8a6', '#3b82f6', '#8b5cf6', '#ec4899', '#1f2937'];
   var HEAD_SIZE_FIX = { 'student-3a-207': 0.88, 'student-4a-314': 0.88 };
 
+  var PIXAR_SKINS = [
+    { id: 'skin-explorer',   name: 'Sky Explorer',        price: 55,  rarity: 'rare',      reqLevel: 1, theme: 'Adventure Trail',       badge: 'Explorer Skin',  bg: 'season2/art/bg_northern_lights.webp' },
+    { id: 'skin-hoodie',     name: 'Cozy Wave Hoodie',    price: 70,  rarity: 'rare',      reqLevel: 1, theme: 'Ocean Breeze',          badge: 'Cozy Skin',      bg: 'season2/art/bg_great_lantern.webp' },
+    { id: 'skin-pirate',     name: 'Sky Pirate Captain',  price: 85,  rarity: 'epic',      reqLevel: 2, theme: 'High Seas',             badge: 'Epic Skin',      bg: 'season2/art/bg_great_lantern.webp' },
+    { id: 'skin-astronaut',  name: 'Starlight Astronaut', price: 95,  rarity: 'epic',      reqLevel: 2, theme: 'Galaxy Mission',        badge: 'Epic Skin',      bg: 'season2/art/bg_northern_lights.webp' },
+    { id: 'skin-wonderland', name: 'Wonderland Royal',    price: 130, rarity: 'legendary', reqLevel: 4, theme: 'Grade 4 Wonderland',    badge: 'Legendary Skin', bg: 'season2/art/bg_tv_studio.webp' },
+    { id: 'skin-knight',     name: 'Starlight Knight',    price: 145, rarity: 'legendary', reqLevel: 5, theme: 'Castle Quest',          badge: 'Legendary Skin', bg: 'season2/art/bg_lantern_colosseum.webp' },
+    { id: 'skin-pharaoh',    name: 'Sun Pharaoh',         price: 165, rarity: 'mythic',    reqLevel: 6, theme: 'Grade 3 Ancient Egypt', badge: 'Mythic Skin',    bg: 'season2/art/bg_lantern_colosseum.webp' },
+    { id: 'skin-lantern',    name: 'Lantern Guardian',    price: 185, rarity: 'mythic',    reqLevel: 7, theme: 'Lantern Island',        badge: 'Mythic Skin',    bg: 'season2/art/bg_great_lantern.webp' }
+  ];
+  var PIXAR_SKIN_BY_ID = {};
+  PIXAR_SKINS.forEach(function (sk) { PIXAR_SKIN_BY_ID[sk.id] = sk; });
+  var ACTIVE_SHOP_SLOTS = { skin: 1, aura: 1, pet: 1 };
+
   var CATALOG = [
+    { key: 'skin', label: '✨ Pixar Skins', items: PIXAR_SKINS.map(function (sk) { return sk.id; }) },
     { key: 'clothing', label: '👕 Tops & Outfits', items: [
       'clothing-hoodie', 'clothing-school-jacket', 'clothing-winter', 'clothing-robe',
       'clothing-space', 'clothing-hero', 'clothing-knight-armor', 'cs-sport-shirt',
@@ -115,6 +130,8 @@
   });
 
   var EXPLICIT_RARITY = {
+    'skin-explorer': 'rare', 'skin-hoodie': 'rare', 'skin-pirate': 'epic', 'skin-astronaut': 'epic',
+    'skin-wonderland': 'legendary', 'skin-knight': 'legendary', 'skin-pharaoh': 'mythic', 'skin-lantern': 'mythic',
     'cs-my-lantern-robe': 'mythic', 'cs-my-lantern-crown': 'mythic', 'cs-my-firefly-wings': 'mythic',
     'cs-my-lantern-staff': 'mythic', 'cs-my-lantern-aura': 'mythic', 'pet-lantern-fox': 'mythic',
     'cs-my-pharaoh-robe': 'mythic', 'cs-my-pharaoh-crown': 'mythic', 'cs-my-scarab-wings': 'mythic',
@@ -317,6 +334,7 @@
   };
 
   function prettyName(id, petLookup) {
+    if (PIXAR_SKIN_BY_ID[id]) return PIXAR_SKIN_BY_ID[id].name;
     if (ITEM_NAMES[id]) return ITEM_NAMES[id];
     var p = typeof petLookup === 'function' ? petLookup(id) : null;
     if (p && p.name) return p.name;
@@ -333,6 +351,9 @@
     TEES: TEES,
     HEAD_SIZE_FIX: HEAD_SIZE_FIX,
     CATALOG: CATALOG,
+    PIXAR_SKINS: PIXAR_SKINS,
+    PIXAR_SKIN_BY_ID: PIXAR_SKIN_BY_ID,
+    ACTIVE_SHOP_SLOTS: ACTIVE_SHOP_SLOTS,
     AVATAR_SETS: AVATAR_SETS,
     NEW_ITEM_IDS: NEW_ITEM_IDS,
     SET_BY_ITEM: SET_BY_ITEM,
