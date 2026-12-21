@@ -232,8 +232,6 @@
               '</div>' +
               '<div class="cb-np-lvbar">' +
                 '<b style="width:' + pctVal + '%"></b>' +
-                '<span class="cb-np-star m1' + (pctVal >= 34 ? ' lit' : '') + '" aria-hidden="true">★</span>' +
-                '<span class="cb-np-star m2' + (pctVal >= 68 ? ' lit' : '') + '" aria-hidden="true">★</span>' +
               '</div>' +
             '</div>';
           npRank.title = 'Level ' + r.level + ' · ' + r.name + ' (' + xpLine + ')';

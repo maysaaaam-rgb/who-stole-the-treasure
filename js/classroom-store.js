@@ -2624,7 +2624,7 @@
 
     var controlsHtml = '<div class="bz-mh-ped-actions">' +
       '<div class="bz-mh-ped-mini">' +
-        '<button type="button" class="bz-mh-ctrl-pill" onclick="ClassroomStore.ui.avCyclePose()" title="Cycle 5 Poses (Stand, Wave, Cheer, Peace, Hero)">🕺 ' + esc(poseLabel) + '</button>' +
+        '<button type="button" class="bz-mh-ctrl-pill" onclick="ClassroomStore.ui.avCyclePose()" title="Cycle Poses (Stand, Wave, Cheer)">🕺 ' + esc(poseLabel) + '</button>' +
         '<button type="button" class="bz-mh-ctrl-pill" onclick="ClassroomStore.ui.avSetShape(\'' + (effShape === 'half' ? 'full' : 'half') + '\')" title="Switch Half Body / Full Body">' + (effShape === 'half' ? '🧍 Full Body' : '🖼️ Half Body') + '</button>' +
         '<button type="button" class="bz-mh-ctrl-pill is-accent" onclick="ClassroomStore.ui.' + (opts.isCloset ? 'avSurprise' : 'surpriseTry') + '()" title="Try a Random Outfit Combo">🎲 Surprise</button>' +
       '</div>' +
@@ -2641,7 +2641,7 @@
             '<div class="bz-mh-ped-name">' + nameHtml + '</div>' +
             '<div class="bz-mh-ped-rank">Level ' + pLvl + ' &bull; ' + esc(rName) + '</div>' +
             '<div class="bz-mh-mob-quick">' +
-              '<button type="button" class="bz-mh-ctrl-pill" onclick="ClassroomStore.ui.avCyclePose()" title="Cycle 5 Poses">🕺 ' + esc(poseLabel) + '</button>' +
+              '<button type="button" class="bz-mh-ctrl-pill" onclick="ClassroomStore.ui.avCyclePose()" title="Cycle Poses (Stand, Wave, Cheer)">🕺 ' + esc(poseLabel) + '</button>' +
               '<button type="button" class="bz-mh-ctrl-pill" onclick="ClassroomStore.ui.avSetShape(\'' + (effShape === 'half' ? 'full' : 'half') + '\')" title="Switch Full / Half Body">' + (effShape === 'half' ? 'Full' : 'Half') + '</button>' +
               '<button type="button" class="bz-mh-ctrl-pill is-accent" onclick="ClassroomStore.ui.' + (opts.isCloset ? 'avSurprise' : 'surpriseTry') + '()" title="Surprise Outfit">🎲</button>' +
             '</div>' +
@@ -3232,10 +3232,12 @@
     avSetShape: function (sh) { avShapeMode = (sh === 'half') ? 'half' : 'full'; av3DMode = false; studioModeHold = true; rerender(); },
     avCyclePose: function () {
       var sid = activeStudentId(), P = PA();
-      if (!sid || !P || !P.getStyle || !P.setStyle) return;
-      var curSt = (P.getStyle(sid) || {}).stance || 'wave';
-      var order = ['stand', 'wave', 'cheer', 'peace', 'hero'];
-      var nxt = order[(order.indexOf(curSt) + 1) % order.length];
+      var getSt = P && (P.styleOf || P.getStyle);
+      if (!sid || !P || !getSt || !P.setStyle) return;
+      var curSt = (getSt.call(P, sid) || {}).stance || 'wave';
+      var order = ['stand', 'wave', 'cheer'];
+      var curIdx = order.indexOf(curSt);
+      var nxt = order[(curIdx >= 0 ? curIdx + 1 : 0) % order.length];
       av3DMode = false;
       studioModeHold = true;
       P.setStyle(sid, { stance: nxt }).then(function () { studioModeHold = true; rerender(); });

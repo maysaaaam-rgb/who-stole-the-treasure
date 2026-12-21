@@ -277,7 +277,7 @@
     '.cb-st.plated .cb-add button{background:rgba(38,33,92,.78);color:#fff}.cb-st.plated .cb-add button:hover{background:#16a34a}' +
     '.cb-st.off{opacity:.42;filter:grayscale(.7)}.cb-st.off .cb-add{visibility:hidden}.cb-st.pick{animation:cbPick .25s infinite alternate;background:rgba(251,191,36,.45);border-color:#fbbf24}' +
     '@keyframes cbPick{to{transform:scale(1.06)}}' +
-    '.cb-burst{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-weight:600;font-size:1.5rem;color:#fde68a;text-shadow:0 2px 8px rgba(0,0,0,.5);pointer-events:none;animation:cbUp 1s forwards}' +
+    '.cb-burst{position:absolute;left:50%;top:34%;transform:translateX(-50%);z-index:30;font-weight:900;font-size:1.35rem;color:#FFF8DC;background:rgba(20,28,58,.86);border:2px solid #FDE68A;border-radius:999px;padding:4px 13px;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.35);text-shadow:0 2px 6px rgba(0,0,0,.45);pointer-events:none;animation:cbUp 1.05s forwards}' +
     '@keyframes cbUp{to{transform:translate(-50%,-70px);opacity:0}}' +
     '.cb-dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:94vw;background:rgba(15,10,50,.82);backdrop-filter:blur(14px);padding:10px 12px;border-radius:24px;border:1px solid rgba(255,255,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:50}' +
     '.cb-dock button{border:0;border-radius:16px;background:rgba(255,255,255,.13);color:#fff;font:500 .95rem Fredoka,sans-serif;padding:10px 14px;cursor:pointer;display:flex;gap:6px;align-items:center;border-bottom:4px solid rgba(0,0,0,.25);white-space:nowrap}' +
@@ -1449,15 +1449,38 @@ function ensureCss() {
   }
   function updatePtBadge(id, xpVal, flash) {
     var ptEl = document.getElementById('cb-pt-' + id);
-    if (!ptEl) return;
-    var formatted = Number(xpVal || 0).toLocaleString('en-US');
-    ptEl.textContent = ptEl.classList.contains('cb-np-pt') ? ('⭐ ' + formatted + ' XP') : formatted;
-    if (flash) {
-      ptEl.classList.remove('just-awarded');
-      void ptEl.offsetWidth;
-      ptEl.classList.add('just-awarded');
-      clearTimeout(ptEl._npFlashT);
-      ptEl._npFlashT = setTimeout(function () { ptEl.classList.remove('just-awarded'); }, 2200);
+    if (ptEl) {
+      var formatted = Number(xpVal || 0).toLocaleString('en-US');
+      ptEl.textContent = ptEl.classList.contains('cb-np-pt') ? ('⭐ ' + formatted + ' XP') : formatted;
+      if (flash) {
+        ptEl.classList.remove('just-awarded');
+        void ptEl.offsetWidth;
+        ptEl.classList.add('just-awarded');
+        clearTimeout(ptEl._npFlashT);
+        ptEl._npFlashT = setTimeout(function () { ptEl.classList.remove('just-awarded'); }, 2200);
+      }
+    }
+    // Keep bottom Level · Rank · X / Y XP progress bar 100% synced in real time on every +XP and Undo!
+    var card = document.getElementById('cb-' + id);
+    var npRank = card && card.querySelector('.cb-np-rank');
+    if (npRank && root.PupilRanks && root.PupilRanks.rankOf) {
+      try {
+        var r = root.PupilRanks.rankOf(id);
+        var pctVal = Math.max(8, Math.min(100, Number(r.pct) || 12));
+        var xpLine = (r.next && typeof r.next.xp === 'number')
+          ? (Number(r.xp || 0).toLocaleString('en-US') + ' / ' + Number(r.next.xp).toLocaleString('en-US') + ' XP')
+          : (Number(r.xp || 0).toLocaleString('en-US') + ' XP');
+        var lvI = npRank.querySelector('.cb-np-lv-ribbon i');
+        var rNm = npRank.querySelector('.cb-np-rname');
+        var rXp = npRank.querySelector('.cb-np-lvxp');
+        var rBar = npRank.querySelector('.cb-np-lvbar b');
+        if (lvI) lvI.textContent = String(r.level);
+        if (rNm) rNm.textContent = String(r.name || 'EXPLORER').toUpperCase();
+        if (rXp) rXp.textContent = xpLine;
+        if (rBar) rBar.style.width = pctVal + '%';
+        npRank.setAttribute('data-k', r.level + ':' + pctVal + ':' + Number(r.xp || 0) + ':' + r.name);
+        npRank.title = 'Level ' + r.level + ' · ' + r.name + ' (' + xpLine + ')';
+      } catch (eR) {}
     }
   }
 
@@ -1604,8 +1627,14 @@ function ensureCss() {
     '</div>';
   }
   var lastBoardAnimKey = '';
+  var inPlaceUntil = 0;
   function render(container) {
     ensureCss();
+    var curCls = S().getActiveClass();
+    if (Date.now() < inPlaceUntil && viewCls && curCls && viewCls.id === curCls.id && container && container.querySelector && container.querySelector('#cb-root')) {
+      totals(); paintGoal(true); paintClock(); paintHat();
+      return;
+    }
     clearTimeout(heroAwardTimer); heroAwardTimer = null;
     var cls = S().getActiveClass(); viewCls = cls; loadAbsent(cls);
     var list = students(cls), present = list.filter(function (s) { return !absent[s.id]; }).length;
@@ -1762,8 +1791,8 @@ function ensureCss() {
       var pendingGridAv = (s.pa && /head_demo\.webp/i.test(s.img)) ? ' is-pending-av' : '';
       return '<div class="cb-st cb-np-card cb-np-tc pa-shape-half' + (absent[s.id] ? ' off' : '') + (bgOnlyCss ? ' has-banner' : '') + auraCls + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + cardBgStyle + '>' +
         auraBackHtml(s.auraKind) +
-        '<div class="cb-np-stage" aria-hidden="false">' +
-          '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + pendingGridAv + '" src="' + esc(s.img) + '" alt="" onload="this.classList.toggle(\'is-pending-av\',/head_demo\\.webp/i.test(this.src))" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.classList.add(\'is-pending-av\');this.src=\'assets/avatars/head_demo.webp\';}" title="Tap pupil" onclick="ClassBoard.tapMonster(\'' + esc(s.id) + '\', this)">' +
+        '<div class="cb-np-stage" aria-hidden="false" style="cursor:pointer" title="Tap to award +' + curAmt + ' XP to ' + esc(s.name) + '" onclick="ClassBoard.award(\'' + esc(s.id) + '\')">' +
+          '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + pendingGridAv + '" src="' + esc(s.img) + '" alt="" onload="this.classList.toggle(\'is-pending-av\',/head_demo\\.webp/i.test(this.src))" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.classList.add(\'is-pending-av\');this.src=\'assets/avatars/head_demo.webp\';}">' +
         '</div>' +
         auraFrontHtml(s.auraKind) +
         '<div class="cb-np-fade" aria-hidden="true"></div>' +
@@ -1837,6 +1866,7 @@ function ensureCss() {
     var list = students(viewCls), t = list.reduce(function (n, s) { return n + s.xp; }, 0);
     var el = document.getElementById('cb-total'); if (el) el.textContent = t.toLocaleString('en-US');
     paintTeamScores(list);
+    if (root.PupilRanks && root.PupilRanks.refreshBoard) { try { root.PupilRanks.refreshBoard(); } catch (e) {} }
     return list;
   }
   /** Play the victory sound this pupil bought (if any). Returns true when one played. */
@@ -1858,13 +1888,14 @@ function ensureCss() {
       location.href = 'karaoke-stage/index.html?cls=' + encodeURIComponent(cls.id);
     },
     setView: function (v) {
+      inPlaceUntil = 0;
       try { localStorage.setItem(VIEW_MODE_KEY, v); } catch (e) {}
       if (root.BoardScenes) root.BoardScenes.setViewMode(v);
       if (root.renderCurrentView) root.renderCurrentView();
     },
-    toggleLessonMode: function () { setLessonMode(!lessonModeOn()); closeMenus(); if (root.renderCurrentView) root.renderCurrentView(); },
-    setScene: function (v) { if (root.BoardScenes) root.BoardScenes.setPref(v); if (root.renderCurrentView) root.renderCurrentView(); },
-    switchClass: function (id) { S().setActiveClass(id); stopTimer(); timer.left = timer.total; if (root.renderCurrentView) root.renderCurrentView(); },
+    toggleLessonMode: function () { inPlaceUntil = 0; setLessonMode(!lessonModeOn()); closeMenus(); if (root.renderCurrentView) root.renderCurrentView(); },
+    setScene: function (v) { inPlaceUntil = 0; if (root.BoardScenes) root.BoardScenes.setPref(v); if (root.renderCurrentView) root.renderCurrentView(); },
+    switchClass: function (id) { inPlaceUntil = 0; S().setActiveClass(id); stopTimer(); timer.left = timer.total; if (root.renderCurrentView) root.renderCurrentView(); },
     menu: function (id, ev) {
       if (ev) ev.stopPropagation();
       var old = document.getElementById('cb-pop'), same = old && old.dataset.id === id; closeMenus(); if (same) return;
@@ -2004,6 +2035,7 @@ function ensureCss() {
       var targets = memberIds.filter(function (id) { return !absent[id]; });
       if (!targets.length) targets = memberIds.slice();
       var txIds = [];
+      inPlaceUntil = Date.now() + 450;
       targets.forEach(function (id) {
         var res = st.giveXP(id, n, 'Team ' + squadName + ': ' + w.t, 'Teacher', { category: 'team', icon: '🏆' });
         var tx = (res && (res.transaction && res.transaction.id || res.id)) || lastTxFor(id);
@@ -2048,6 +2080,7 @@ function ensureCss() {
       var n = amtNow(), w = whyNow();
       inlineConfirm('Award Whole Class?', 'Give +' + n + ' XP (' + w.t + ') to all ' + presentList.length + ' pupils here today?', 'Give +' + n + ' XP', function () {
         var txIds = [], ids = [];
+        inPlaceUntil = Date.now() + 450;
         presentList.forEach(function (p) {
           var res = st.giveXP(p.id, n, w.t + ' (whole class)', 'Teacher', { category: 'positive', icon: w.e });
           var tx = (res && (res.transaction && res.transaction.id || res.id)) || lastTxFor(p.id);
@@ -2082,6 +2115,7 @@ function ensureCss() {
         showBoardToast('Nothing to undo yet.');
         return;
       }
+      inPlaceUntil = Date.now() + 450;
       last.txIds.forEach(function (txId) {
         try { if (st.voidXPTransaction) st.voidXPTransaction(txId, 'Undone on Class Board'); } catch (e) {}
       });
@@ -2119,6 +2153,7 @@ function ensureCss() {
     award: function (id, n) {
       var st = S(); if (!st.giveXP) return;
       var w = whyNow(); n = Number(n) || amtNow();
+      inPlaceUntil = Date.now() + 450;
       var res = st.giveXP(id, n, w.t, 'Teacher', { category: 'positive', icon: w.e });
       var tx = (res && (res.transaction && res.transaction.id || res.id)) || lastTxFor(id);
       if (!pupilSound(id)) { try { root.classSoundboard && root.classSoundboard.playCoinReward && root.classSoundboard.playCoinReward(); } catch (e) { /* optional */ } }
@@ -2233,6 +2268,7 @@ function ensureCss() {
       }
     },
     toggleAbsent: function (id) {
+      inPlaceUntil = 0;
       if (absent[id]) delete absent[id]; else absent[id] = true;
       saveAbsent(viewCls);
       var c = document.getElementById('cb-' + id); if (c) {

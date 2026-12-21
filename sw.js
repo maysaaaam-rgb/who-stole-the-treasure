@@ -6,7 +6,7 @@
            school Wi-Fi drops.
    Never touched: the cloud database (Supabase), anything that is not a simple GET. */
 'use strict';
-var VERSION = 'eaa-offline-20261221p22';
+var VERSION = 'eaa-offline-20261221v2old';
 var CODE = VERSION + '-code';     // pages, scripts, styles, json
 var MEDIA = VERSION + '-media';   // pictures, sounds, fonts, pdf
 var MEDIA_MAX = 1500;             // oldest copies are dropped past this
