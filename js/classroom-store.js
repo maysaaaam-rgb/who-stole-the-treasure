@@ -154,7 +154,7 @@
   var REAL_PRIZES_PER_WEEK = 1;
   function isRealPrizePriv(p) {
     if (!p || p.boxOnly) return false;
-    return !!(p.coinsOnly || /REAL PRIZE|REAL 3D|KEEP IT/i.test(String(p.badge || '')) || /sticker|topper|pen\b|highlighter|toy/i.test(String(p.name || '')));
+    return !!(p.coinsOnly || /REAL PRIZE|REAL 3D|GRAND PRIZE|KEEP IT/i.test(String(p.badge || '')) || /sticker|topper|eraser|pouch|phone|shaker|pen\b|highlighter|toy/i.test(String(p.name || '')));
   }
   function realPrizesUsedThisWeek(studentId) {
     var ws = weekStart(new Date());
@@ -162,7 +162,7 @@
       if (r.studentId !== studentId || r.status === 'declined' || new Date(r.createdAt).getTime() < ws) return false;
       if ((Number(r.price) || 0) <= 0) return false;   // box-won prizes don't consume the weekly shop purchase slot
       var pv = privilege(r.privilegeId);
-      return pv ? isRealPrizePriv(pv) : /sticker|topper|pen\b|highlighter|toy/i.test(String(r.name || ''));
+      return pv ? isRealPrizePriv(pv) : /sticker|topper|eraser|pouch|phone|shaker|pen\b|highlighter|toy/i.test(String(r.name || ''));
     }).length;
   }
   function usedThisWeek(studentId, privId) {

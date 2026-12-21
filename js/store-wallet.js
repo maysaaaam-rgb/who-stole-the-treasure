@@ -32,9 +32,12 @@
       { id: 'p-s2-lantern-badge',  icon: '🏮', image: 'season2/art/r_season2_emblem.webp',        badge: 'SEASON 2 · KEEP IT!',     name: 'Season 2 Northern Lights Sticker / Badge',          price: 50,  weeklyLimit: 1, coinsOnly: true, active: true },
       { id: 'p-cat-sticker',       icon: '🐱', image: 'assets/store/prize_cat_stickers.webp',      badge: 'REAL PRIZE · KEEP IT!',   name: '1× Funny Cat Meme Sticker (Pick Your Favourite!)', price: 40,  weeklyLimit: 1, coinsOnly: true, active: true },
       { id: 'p-cat-pack',          icon: '😻', image: 'assets/store/prize_cat_stickers.webp',      badge: 'REAL PRIZE · 3 PACK!',    name: '3× Funny Cat Meme Sticker Pack',                   price: 100, weeklyLimit: 1, coinsOnly: true, active: true },
-      { id: 'p-topper-mystery',    icon: '🎁', image: 'assets/store/prize_pencil_topper.webp',     badge: 'REAL 3D TOY PRIZE!',      name: 'Mystery 3D Cute Pencil Topper (Blind Draw)',       price: 120, weeklyLimit: 1, coinsOnly: true, active: true },
-      { id: 'p-topper-vip',        icon: '👑', image: 'assets/store/prize_pencil_topper.webp',     badge: 'VIP REAL 3D PRIZE!',      name: 'VIP Choice 3D Cute Pencil Topper (Pick Any One!)', price: 160, weeklyLimit: 1, coinsOnly: true, active: true },
-      { id: 'p-shaker-sticker',    icon: '🚚', image: 'assets/store/prize_shaker_stickers.webp',   badge: 'LEGENDARY BOX ONLY!',     name: '1× 3D Confetti Shaker Truck / Bus Sticker',        price: 0,   weeklyLimit: 1, coinsOnly: true, boxOnly: true, boxTier: 'CELESTIAL', rarity: 'legendary', active: true },
+      { id: 'p-topper-mystery',    icon: '🎁', image: 'assets/store/prize_pencil_topper.webp?v=20261221p5',     badge: 'REAL 3D TOY PRIZE!',      name: 'Mystery 3D Cute Pencil Topper (Blind Draw)',       price: 120, weeklyLimit: 1, coinsOnly: true, active: true },
+      { id: 'p-topper-vip',        icon: '👑', image: 'assets/store/prize_pencil_topper.webp?v=20261221p5',     badge: 'VIP REAL 3D PRIZE!',      name: 'VIP Choice 3D Cute Pencil Topper (Pick Any One!)', price: 160, weeklyLimit: 1, coinsOnly: true, active: true },
+      { id: 'p-shaker-sticker',    icon: '🚚', image: 'assets/store/prize_shaker_stickers.webp?v=20261221p5',   badge: 'REAL 3D SHAKER · 5 LEFT!', name: '1× 3D Confetti Shaker Vehicle Sticker (Bus, Van or Car)', price: 105, weeklyLimit: 1, coinsOnly: true, boxOnly: false, boxTier: 'CELESTIAL', rarity: 'legendary', active: true },
+      { id: 'p-phone-eraser',      icon: '📱', image: 'assets/store/prize_phone_eraser.webp?v=20261221p5',      badge: 'REAL PRIZE · 6 LEFT!',     name: '1× Smartphone Eraser (Pick: Black, Red, Blue or White!)', price: 135, weeklyLimit: 1, coinsOnly: true, active: true },
+      { id: 'p-sculpted-eraser',   icon: '🦩', image: 'assets/store/prize_flamingo_unicorn.webp?v=20261221p5',  badge: 'REAL 3D PRIZE · 2 LEFT!',  name: '1× 3D Flamingo or Moon-Unicorn Eraser',                  price: 165, weeklyLimit: 1, coinsOnly: true, active: true },
+      { id: 'p-pastel-pouch',      icon: '🎀', image: 'assets/store/prize_pastel_pouch.webp?v=20261221p5',      badge: 'GRAND PRIZE · ONLY 1!',    name: 'Pastel Pink Mini Pouch / Card Holder (Limited Edition)', price: 195, weeklyLimit: 1, coinsOnly: true, active: true },
       { id: 'p-astro-highlighter', icon: '🚀', image: 'assets/store/prize_astro_highlighter.webp', badge: 'LEGENDARY BOX ONLY!',     name: '1× 3D Astronaut Pastel Highlighter Pen',           price: 0,   weeklyLimit: 1, coinsOnly: true, boxOnly: true, boxTier: 'CELESTIAL', rarity: 'legendary', active: true },
       { id: 'p-song', icon: '🎵', name: 'Choose the warm-up song', price: 40, weeklyLimit: 2, active: true },
       { id: 'p-seat', icon: '🪑', name: 'Sit anywhere for one lesson', price: 30, weeklyLimit: 2, active: true },
@@ -104,6 +107,24 @@
         else if (nd) { c.privileges.push(clone(nd)); }
       });
       c.physicalPrizesV3 = 1; c.physicalPrizesV4 = 1;
+      if (!freshCfg) c.updatedAt = Date.now();
+    }
+    if (!c.physicalPrizesV5) {
+      ['p-pastel-pouch', 'p-sculpted-eraser', 'p-phone-eraser', 'p-shaker-sticker', 'p-topper-mystery', 'p-topper-vip'].forEach(function (nid) {
+        var nd = DEFAULTS.privileges.filter(function (dp) { return dp.id === nid; })[0];
+        if (!nd) return;
+        var ex = c.privileges.filter(function (p) { return p.id === nid; })[0];
+        if (ex) {
+          if (nid === 'p-topper-mystery' || nid === 'p-topper-vip') {
+            ex.image = nd.image;
+          } else {
+            Object.assign(ex, clone(nd));
+          }
+        } else {
+          c.privileges.unshift(clone(nd));
+        }
+      });
+      c.physicalPrizesV5 = 1;
       if (!freshCfg) c.updatedAt = Date.now();
     }
     if (!c.season2PrizesV1) {
