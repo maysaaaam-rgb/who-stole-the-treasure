@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 4 Unit 2 · Forests &amp; The Swallow's Gift — 2×40-Min Pro Smartboard Pack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<script src="../js/game-xp-inbox.js"></script>
+<style>
+  :root {
+    --bg: #FAF6EE;
+    --card: #FFFFFF;
+    --border: #E4D6BA;
+    --ink: #2B1D40;
+    --muted: #6B5A48;
+    --teal: #1F8A8A;
+    --teal-deep: #0F5257;
+    --gold: #F4B860;
+    --gold-deep: #C47F17;
+    --orange: #F25C19;
+    --orange-deep: #B8420C;
+    --pink: #FF5FA2;
+    --blue: #4F9DFF;
+    --yellow: #FFB320;
+    --green: #2FC58A;
+    --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: radial-gradient(circle at 18% 12%, #FFFDF8 0%, #FAF6EE 56%, #F1E6D0 100%);
+    color: var(--ink);
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    user-select: none;
+  }
+  .app {
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 16px 12px;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  /* ── TOP HUD ── */
+  .hud {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 7px 12px;
+    box-shadow: 0 6px 18px rgba(59, 42, 26, 0.07);
+  }
+  .hud-left, .hud-mid, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .btn-pill {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 13px;
+    border: 2px solid var(--border);
+    border-bottom: 4px solid #CBB692;
+    background: #FFFDF8;
+    color: var(--ink);
+    font: 800 0.84rem/1 'Nunito', sans-serif;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.12s var(--spring), background-color 0.15s ease;
+  }
+  .btn-pill:active { transform: translateY(3px); border-bottom-width: 1px; }
+  .btn-pill.on, .btn-pill.teal {
+    background: var(--teal);
+    border-color: var(--teal-deep);
+    border-bottom-color: var(--teal-deep);
+    color: #FFFFFF;
+  }
+  .btn-pill.orange {
+    background: linear-gradient(180deg, #FF9442 0%, #F25C19 100%);
+    border-color: var(--orange-deep);
+    border-bottom-color: var(--orange-deep);
+    color: #FFFFFF;
+  }
+  .btn-pill.gold {
+    background: linear-gradient(180deg, #FFE484 0%, #F4B860 100%);
+    border-color: var(--gold-deep);
+    border-bottom-color: var(--gold-deep);
+    color: #3B2300;
+  }
+  .btn-icon { width: 40px; padding: 0; }
+
+  .lesson-switch {
+    display: inline-flex;
+    background: #F4ECDD;
+    padding: 3px;
+    border-radius: 14px;
+    gap: 3px;
+  }
+  .lesson-switch button {
+    min-height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--muted);
+    font: 900 0.84rem/1 'Nunito', sans-serif;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .lesson-switch button.on {
+    background: var(--teal);
+    color: #FFFFFF;
+    box-shadow: 0 3px 8px rgba(15, 82, 87, 0.25);
+  }
+
+  .stage-rail {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: #F5EFE3;
+    padding: 3px;
+    border-radius: 14px;
+  }
+  .stage-btn {
+    min-height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font: 800 0.78rem/1 'Nunito', sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .stage-btn.on {
+    background: #172038;
+    color: #FFFFFF;
+  }
+
+  .teams-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .team-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 38px;
+    padding: 0 9px;
+    border-radius: 12px;
+    border: 2px solid rgba(0, 0, 0, 0.10);
+    border-bottom: 4px solid rgba(0, 0, 0, 0.22);
+    color: #FFFFFF;
+    font: 900 0.82rem/1 'Nunito', sans-serif;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: transform 0.12s var(--spring);
+  }
+  .team-chip:active { transform: translateY(3px); border-bottom-width: 1px; }
+  .team-chip.t-pink   { background: var(--pink); }
+  .team-chip.t-blue   { background: var(--blue); }
+  .team-chip.t-yellow { background: var(--yellow); color: #3B2300; }
+  .team-chip.t-green  { background: var(--green); }
+
+  /* ── MAIN STAGE SHELL (STRICT 3-THING SMARTSCREEN RULE) ── */
+  .stage-shell {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .rule-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 8px 16px;
+    box-shadow: 0 6px 16px rgba(59, 42, 26, 0.05);
+  }
+  .rule-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .stage-badge {
+    flex: 0 0 auto;
+    background: var(--teal);
+    color: #FFFFFF;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font: 900 0.78rem/1 'Nunito', sans-serif;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .rule-text {
+    font-size: clamp(1.25rem, 1.85vw, 1.78rem);
+    font-weight: 900;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .timer-box {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #172038;
+    color: #FFFFFF;
+    border-radius: 16px;
+    padding: 5px 10px 5px 14px;
+  }
+  .timer-val {
+    font-size: clamp(1.35rem, 1.8vw, 1.75rem);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+    color: #FFE484;
+    min-width: 72px;
+    text-align: center;
+  }
+  .timer-val.low { color: #FF6B6B; }
+  .timer-btn {
+    min-height: 36px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    font: 800 0.8rem/1 'Nunito', sans-serif;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .timer-btn.go { background: var(--green); color: #0B2E20; }
+
+  .canvas-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    background: var(--card);
+    border: 2.5px solid var(--border);
+    border-radius: 26px;
+    padding: 14px;
+    box-shadow: 0 12px 30px rgba(59, 42, 26, 0.08);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ── STAGE 1: MAGIC SPOTLIGHT (L1) & FREEZE-FRAME VIDEO (L2) ── */
+  .spotlight-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #0B1438;
+    cursor: crosshair;
+  }
+  .spotlight-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .clue-node {
+    position: absolute;
+    width: clamp(130px, 14vw, 200px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transform: translate(-50%, -50%);
+    transition: transform 0.2s var(--spring);
+    cursor: pointer;
+  }
+  .clue-node img {
+    width: 100%;
+    height: clamp(110px, 13vw, 175px);
+    object-fit: contain;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+  }
+  .clue-lbl {
+    background: rgba(11, 20, 56, 0.88);
+    color: #FFE484;
+    border: 1.5px solid #F4B860;
+    border-radius: 999px;
+    padding: 3px 12px;
+    font: 900 0.88rem/1.1 'Nunito', sans-serif;
+  }
+  .spotlight-mask {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle 165px at var(--sx, 50%) var(--sy, 50%), rgba(0, 0, 0, 0) 0%, rgba(7, 12, 32, 0.94) 100%);
+    transition: opacity 0.35s ease;
+  }
+  .spotlight-mask.revealed { opacity: 0; }
+  .hook-bar {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 12px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .poll-strip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(11, 20, 56, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    border-radius: 16px;
+    padding: 5px 10px;
+    color: #FFFFFF;
+    font: 800 0.84rem/1 'Nunito', sans-serif;
+  }
+  .poll-pill {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    color: #FFFFFF;
+    font: 900 0.82rem/1 'Nunito', sans-serif;
+    cursor: pointer;
+  }
+  .poll-pill.on { background: #F4B860; color: #3B2300; border-color: #FFF7D6; }
+
+  .video-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #0B1438;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .video-stage video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .freeze-banner {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.92);
+    z-index: 7;
+    background: linear-gradient(180deg, #FFE484 0%, #F4B860 100%);
+    color: #3B2300;
+    border: 3px solid #FFFFFF;
+    border-radius: 999px;
+    padding: 8px 22px;
+    font: 900 clamp(1.1rem, 1.5vw, 1.45rem)/1.1 'Nunito', sans-serif;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.25s var(--spring);
+  }
+  .freeze-banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+  /* ── STAGE 2: TABLE BUILD (3-TIER + MODEL + VOCAB AUDIO) ── */
+  .build-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 12px;
+  }
+  .tier-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .tier-card {
+    background: #FFFDF8;
+    border: 2.5px solid var(--border);
+    border-radius: 18px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .tier-card.t1 { border-color: var(--teal); background: #EDF8F8; }
+  .tier-card.t2 { border-color: var(--gold-deep); background: #FFF8E6; }
+  .tier-card.t3 { border-color: var(--orange); background: #FFF1EB; }
+  .tier-tag {
+    font: 900 0.78rem/1 'Nunito', sans-serif;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tier-title {
+    font-size: clamp(1.05rem, 1.35vw, 1.32rem);
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .model-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    background: linear-gradient(135deg, #1E4FD6 0%, #102056 100%);
+    border: 3px solid #E8C167;
+    border-radius: 22px;
+    padding: 14px 24px;
+    color: #FFFFFF;
+    min-height: 0;
+  }
+  .model-hero img {
+    height: min(195px, 26vh);
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.42));
+  }
+  .model-sentence {
+    font-size: clamp(1.5rem, 2.35vw, 2.35rem);
+    font-weight: 900;
+    line-height: 1.22;
+  }
+  .model-sentence em {
+    font-style: normal;
+    color: #FFE484;
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+  }
+  .vocab-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .vocab-btn {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #FFFFFF;
+    border: 2px solid var(--border);
+    border-bottom: 5px solid #CBB692;
+    border-radius: 16px;
+    padding: 8px 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.12s var(--spring), border-color 0.15s ease;
+  }
+  .vocab-btn:active { transform: translateY(3px); border-bottom-width: 1px; }
+  .vocab-btn.speaking { border-color: var(--teal); background: #E9F7F7; }
+  .vocab-btn img {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    flex: 0 0 auto;
+  }
+  .vocab-word {
+    font-size: clamp(1rem, 1.25vw, 1.24rem);
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .vocab-sub {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--teal-deep);
+  }
+
+  /* ── STAGE 3: 12-TILE MYSTERY GRID + 3D GAME LAUNCHERS ── */
+  .game-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 270px;
+    gap: 14px;
+  }
+  .mystery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    min-height: 0;
+  }
+  .m-tile {
+    appearance: none;
+    position: relative;
+    border-radius: 18px;
+    border: 2.5px solid #E8C167;
+    border-bottom: 5px solid #B08024;
+    background: linear-gradient(160deg, #1E54DA 0%, #102056 100%);
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.14s var(--spring), opacity 0.2s ease;
+  }
+  .m-tile:active { transform: translateY(3px); border-bottom-width: 2px; }
+  .m-tile.done { opacity: 0.42; background: #2D3856; border-color: #64748B; border-bottom-color: #334155; }
+  .m-tile img { height: 64%; max-height: 92px; width: auto; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35)); }
+  .m-tile-num {
+    position: absolute;
+    top: 7px;
+    left: 9px;
+    background: rgba(255, 228, 132, 0.92);
+    color: #3B2300;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font: 900 0.76rem/1.1 'Nunito', sans-serif;
+  }
+  .m-tile-tag { font: 900 0.88rem/1.1 'Nunito', sans-serif; text-align: center; }
+
+  .game-side {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #FFFDF8;
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 12px;
+    min-height: 0;
+  }
+  .side-title {
+    font: 900 0.86rem/1.1 'Nunito', sans-serif;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--teal-deep);
+  }
+  .huddle-box {
+    background: #172038;
+    color: #FFFFFF;
+    border-radius: 16px;
+    padding: 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .huddle-sec { font-size: 2.1rem; font-weight: 900; color: #FFE484; font-variant-numeric: tabular-nums; }
+  .launch-list { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+  .launch-btn {
+    min-height: 46px;
+    width: 100%;
+    font-size: 0.92rem;
+  }
+
+  /* Mystery Tile Modal */
+  .tile-modal {
+    position: absolute;
+    inset: 14px;
+    z-index: 20;
+    background: rgba(11, 20, 56, 0.94);
+    backdrop-filter: blur(10px);
+    border: 3px solid #E8C167;
+    border-radius: 22px;
+    padding: 22px 28px;
+    color: #FFFFFF;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    text-align: center;
+  }
+  .tile-modal.open { display: flex; }
+  .tile-modal img { height: min(210px, 28vh); width: auto; object-fit: contain; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.45)); }
+  .tile-q { font-size: clamp(1.5rem, 2.3vw, 2.25rem); font-weight: 900; max-width: 820px; }
+  .tile-a { font-size: clamp(1.15rem, 1.55vw, 1.55rem); font-weight: 800; color: #FFE484; min-height: 1.5em; }
+  .tile-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+  /* ── STAGE 4: LIVE CAMERA SPOTLIGHT ── */
+  .cam-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 290px;
+    gap: 14px;
+  }
+  .cam-stage {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    background: linear-gradient(155deg, #1E4FD6 0%, #0B1438 100%);
+    border: 3px solid #E8C167;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cam-stage video, .cam-stage canvas.snap-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cam-stage canvas.snap-canvas { display: none; z-index: 3; }
+  .cam-stage canvas.snap-canvas.show { display: block; }
+  .cam-fallback {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: #FFFFFF;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .cam-fallback img { height: min(210px, 30vh); object-fit: contain; filter: drop-shadow(0 12px 20px rgba(0,0,0,0.4)); }
+  .stamp-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .float-stamp {
+    position: absolute;
+    left: 50%;
+    top: 22%;
+    transform: translate(-50%, -50%) scale(0.7);
+    padding: 10px 24px;
+    border-radius: 999px;
+    font: 900 clamp(1.35rem, 2vw, 1.9rem)/1 'Nunito', sans-serif;
+    border: 3px solid #FFFFFF;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    animation: stampPop 2.2s var(--spring) forwards;
+  }
+  .float-stamp.strong { background: linear-gradient(180deg, #FFE484 0%, #F4B860 100%); color: #3B2300; }
+  .float-stamp.levelup { background: linear-gradient(180deg, #34D399 0%, #059669 100%); color: #FFFFFF; }
+  @keyframes stampPop {
+    0%   { opacity: 0; transform: translate(-50%, -20%) scale(0.5); }
+    18%  { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+    75%  { opacity: 1; transform: translate(-50%, -58%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -85%) scale(0.95); }
+  }
+
+  /* ── STAGE 5: HUB DROP ── */
+  .hub-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 16px;
+  }
+  .exit-card {
+    background: linear-gradient(155deg, #1E4FD6 0%, #102056 100%);
+    border: 3px solid #E8C167;
+    border-radius: 22px;
+    padding: 22px 24px;
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+  }
+  .exit-kicker {
+    display: inline-flex;
+    align-self: flex-start;
+    background: #FFE484;
+    color: #3B2300;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font: 900 0.82rem/1 'Nunito', sans-serif;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .exit-frame {
+    font-size: clamp(1.55rem, 2.3vw, 2.2rem);
+    font-weight: 900;
+    line-height: 1.3;
+  }
+  .exit-frame span {
+    display: inline-block;
+    border-bottom: 3px dashed #FFE484;
+    color: #FFE484;
+    padding: 0 8px;
+  }
+  .checks-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .check-pill {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font: 800 0.9rem/1 'Nunito', sans-serif;
+  }
+  .hub-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    background: #FFFDF8;
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+  }
+  .xp-drop-btn {
+    min-height: 60px;
+    font-size: 1.15rem;
+    width: 100%;
+  }
+  .teaser-box {
+    background: #EDF8F8;
+    border: 2px solid var(--teal);
+    border-radius: 16px;
+    padding: 12px 14px;
+    font: 800 0.95rem/1.35 'Nunito', sans-serif;
+    color: var(--teal-deep);
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 99;
+    background: #172038;
+    color: #FFE484;
+    border: 2px solid #F4B860;
+    border-radius: 999px;
+    padding: 10px 22px;
+    font: 900 0.96rem/1 'Nunito', sans-serif;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-height: 820px) {
+    .app { padding: 7px 12px 8px; gap: 7px; }
+    .hud { padding: 5px 10px; }
+    .btn-pill { min-height: 34px; font-size: 0.78rem; padding: 0 9px; }
+    .stage-btn { min-height: 32px; padding: 0 8px; font-size: 0.73rem; }
+    .team-chip { min-height: 32px; font-size: 0.76rem; padding: 0 7px; }
+    .rule-bar { padding: 6px 12px; }
+    .canvas-card { padding: 10px; }
+    .tier-card { padding: 8px 11px; }
+    .model-hero { padding: 10px 18px; }
+    .vocab-btn { padding: 6px 9px; }
+    .vocab-btn img { width: 42px; height: 42px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOP HUD -->
+  <header class="hud">
+    <div class="hud-left">
+      <a class="btn-pill btn-icon" href="../index.html" title="Back to Platform" aria-label="Back to Platform">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div class="lesson-switch" role="tablist" aria-label="Lesson Switcher">
+        <button type="button" id="btnL1" class="on" onclick="setLesson(1)">L1 · Forests</button>
+        <button type="button" id="btnL2" onclick="setLesson(2)">L2 · Swallow's Gift</button>
+      </div>
+    </div>
+
+    <nav class="stage-rail" id="stageRail" aria-label="Lesson Stages"></nav>
+
+    <div class="hud-right">
+      <div class="teams-bar" id="teamsBar"></div>
+      <a class="btn-pill" href="../lesson-plans/Grade4-Unit2-Tomorrow-Desk-Cards.html" target="_blank" rel="noopener" title="Printable A4 Desk Cards">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>Desk Cards</span>
+      </a>
+      <button type="button" class="btn-pill btn-icon" onclick="toggleFull()" title="Fullscreen" aria-label="Fullscreen">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- STRICT 3-THING SMARTSCREEN STAGE -->
+  <main class="stage-shell">
+    <section class="rule-bar">
+      <div class="rule-left">
+        <span class="stage-badge" id="stageBadge">1 · HOOK (0–4m)</span>
+        <h1 class="rule-text" id="ruleText">Spot the forest clues!</h1>
+      </div>
+      <div class="timer-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFE484" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></svg>
+        <span class="timer-val" id="timerVal">04:00</span>
+        <button type="button" class="timer-btn go" id="timerToggle" onclick="toggleTimer()">Start</button>
+        <button type="button" class="timer-btn" onclick="resetTimer()">Reset</button>
+        <button type="button" class="btn-pill orange" style="min-height:36px;padding:0 12px;" onclick="nextStage()">
+          <span>Next</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="canvas-card" id="stageBody"></section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var ART = '../unit2-forest-lessons/art/';
+  var STAGES = [
+    { id: 0, short: '1. Hook',    time: '0–4m',   sec: 240 },
+    { id: 1, short: '2. Build',   time: '4–14m',  sec: 600 },
+    { id: 2, short: '3. 3D Game', time: '14–26m', sec: 720 },
+    { id: 3, short: '4. Camera',  time: '26–34m', sec: 480 },
+    { id: 4, short: '5. Hub Drop',time: '34–40m', sec: 360 }
+  ];
+  var TEAMS = [
+    { id: 'pink',   name: 'Pink',   cls: 't-pink',   xp: 0 },
+    { id: 'blue',   name: 'Blue',   cls: 't-blue',   xp: 0 },
+    { id: 'yellow', name: 'Yellow', cls: 't-yellow', xp: 0 },
+    { id: 'green',  name: 'Green',  cls: 't-green',  xp: 0 }
+  ];
+
+  var LESSONS = {
+    1: {
+      title: 'Lesson 1 · Forests',
+      rules: [
+        'Sweep the light. Spot 4 winter clues!',
+        'Build with your table: Core → Twist → Boss!',
+        '15s Huddle → Runner taps → Team scores!',
+        'Show your desk work on the Big Camera!',
+        'Write 1 full sentence. Claim your Team XP!'
+      ],
+      hookVoice: 'audio/vo_l1_hook.mp3',
+      hookFallback: 'Look closely into the winter forest. Which trees keep their leaves, and how do animals survive the cold?',
+      ruleVoice: 'audio/vo_l1_rule.mp3',
+      ruleFallback: 'Start with Core, upgrade to Twist, and try the Boss Bonus with your table.',
+      tiers: [
+        { k: 'CORE', title: 'Sort 8 Pixar Forest Cards into Deciduous vs Coniferous' },
+        { k: 'TWIST', title: 'Say 2 full sentences using "so they can..."' },
+        { k: 'BOSS BONUS', title: 'Invent 1 new Winter Survivor animal & tell how it adapts' }
+      ],
+      modelImg: ART + 'bear_sleeping.webp',
+      modelHtml: 'Bears <em>hibernate</em> so they can <em>survive</em> winter.',
+      vocab: [
+        { w: 'deciduous',  sub: 'loses leaves',  img: ART + 'tree_oak_autumn.webp', mp3: 'audio/deciduous.mp3' },
+        { w: 'coniferous', sub: 'needles & cones', img: ART + 'tree_pine_green.webp', mp3: 'audio/coniferous.mp3' },
+        { w: 'hibernate',  sub: 'winter sleep',  img: ART + 'bear_sleeping.webp',   mp3: 'audio/hibernate.mp3' },
+        { w: 'adapt',      sub: 'change to fit', img: ART + 'hare_white.webp',      mp3: 'audio/adapt.mp3' },
+        { w: 'survive',    sub: 'stay alive',    img: ART + 'wolf.webp',            mp3: 'audio/survive.mp3' }
+      ],
+      tiles: [
+        { tag: 'Oak Tree',    img: ART + 'tree_oak_autumn.webp', q: 'Is an oak tree deciduous or coniferous?', a: 'An oak tree is deciduous because it loses its leaves in autumn.', pts: 10 },
+        { tag: 'Pine Tree',   img: ART + 'tree_pine_snow.webp',  q: 'What do coniferous trees have instead of flat leaves?', a: 'Coniferous trees have needles and cones.', pts: 10 },
+        { tag: 'Winter Bear', img: ART + 'bear_sleeping.webp',   q: 'Complete: Bears hibernate so they can ___ .', a: 'Bears hibernate so they can survive the cold winter.', pts: 20 },
+        { tag: 'Snow Hare',   img: ART + 'hare_white.webp',      q: 'Why does the hare turn white in winter?', a: 'The hare turns white so it can hide in the snow.', pts: 20 },
+        { tag: 'Cones',       img: ART + 'cones_needles.webp',   q: 'Which forest has green needles all year?', a: 'A coniferous forest stays green all year.', pts: 10 },
+        { tag: 'Squirrel',    img: ART + 'squirrel.webp',        q: 'What does a squirrel hide in autumn?', a: 'A squirrel hides nuts so it can eat in winter.', pts: 20 },
+        { tag: 'Night Owl',   img: ART + 'owl.webp',             q: 'Say a full sentence with "adapt"!', a: 'Forest animals adapt so they can survive.', pts: 20 },
+        { tag: 'Winter Deer', img: ART + 'deer.webp',            q: 'Name 2 animals that live in a forest.', a: 'Deer, bears, owls, wolves, and squirrels live in forests.', pts: 10 },
+        { tag: 'Cold Air',    img: ART + 'thermometer_cold.webp',q: 'What happens to deciduous trees in winter?', a: 'Deciduous trees lose their leaves in winter.', pts: 10 },
+        { tag: 'Forest Wolf', img: ART + 'wolf.webp',            q: 'Bonus! Act out "hibernate" with your team!', a: 'Team Bonus +20 XP for awesome acting!', pts: 20 },
+        { tag: 'Spring Oak',  img: ART + 'tree_oak_spring.webp', q: 'When do new green leaves grow back?', a: 'New green leaves grow back in spring.', pts: 10 },
+        { tag: 'Ranger Clue', img: ART + 'ranger_rosa_point.webp', q: 'Boss Question: Compare deciduous and coniferous trees!', a: 'Deciduous trees lose leaves; coniferous trees keep needles.', pts: 30 }
+      ],
+      exitFrame: 'In winter, <span>bears</span> <span>hibernate</span> so they can <span>survive</span>.',
+      teaser: 'Next Lesson (L2): The Swallow\'s Gift — Can one tiny gold seed change a whole village?'
+    },
+    2: {
+      title: 'Lesson 2 · The Swallow\'s Gift',
+      rules: [
+        'Watch closely. Freeze & predict what happens!',
+        'Order the story. Master the "ai" sound!',
+        '15s Huddle → Runner taps → Team scores!',
+        '60-Second Group Dubbing on the Big Camera!',
+        'Write 1 "because" sentence. Claim XP!'
+      ],
+      hookVoice: 'audio/vo_l2_hook.mp3',
+      hookFallback: 'A baby swallow falls from the roof. Go Ne helps with a kind heart, while Wen Shu watches with jealous eyes.',
+      ruleVoice: 'audio/vo_l2_rule.mp3',
+      ruleFallback: 'Order the 6 story cards first, then write two because sentences, then practice your 60-second dubbing line.',
+      tiers: [
+        { k: 'CORE', title: 'Order all 6 Pixar Story Cards (Nest → New Friend)' },
+        { k: 'TWIST', title: 'Say & write 2 full sentences with "because"' },
+        { k: 'BOSS BONUS', title: 'Rehearse a 60-second Group Dubbing scene!' }
+      ],
+      modelImg: ART + 'go_ne_happy.webp',
+      modelHtml: 'Go Ne <em>paid</em> the <em>vet</em> because he was kind.',
+      vocab: [
+        { w: 'swallow',   sub: 'story bird',  img: ART + 'mother_swallow.webp',  mp3: 'audio/swallow.mp3' },
+        { w: 'roof',      sub: 'house top',   img: ART + 'house_roof.webp',      mp3: 'audio/roof.mp3' },
+        { w: 'slingshot', sub: 'Wen Shu tool',img: ART + 'slingshot_stone.webp', mp3: 'audio/slingshot.mp3' },
+        { w: 'paid',      sub: '"ai" sound',  img: ART + 'coins.webp',           mp3: 'audio/paid.mp3' },
+        { w: 'vet',       sub: 'animal doctor',img: ART + 'vet.webp',            mp3: 'audio/vet.mp3' },
+        { w: 'train / snail', sub: '"ai" family', img: ART + 'train_rain.webp',  mp3: 'audio/paid.mp3' }
+      ],
+      tiles: [
+        { tag: 'The Nest',     img: ART + 'nest_eggs.webp',       q: 'Where did the mother swallow build her nest?', a: 'She built her nest under the roof.', pts: 10 },
+        { tag: 'Baby Swallow', img: ART + 'baby_swallow.webp',    q: 'What happened to the baby swallow?', a: 'The baby swallow fell from the nest and hurt its wing.', pts: 10 },
+        { tag: 'Kind Go Ne',   img: ART + 'go_ne_happy.webp',     q: 'Who did Go Ne take the baby swallow to?', a: 'Go Ne took the baby swallow to the vet.', pts: 10 },
+        { tag: 'Gold Seed',    img: ART + 'seed_gold.webp',       q: 'What gift did the mother swallow give Go Ne?', a: 'She gave Go Ne a magic gold seed.', pts: 20 },
+        { tag: 'Paid Coins',   img: ART + 'coins.webp',           q: 'Spell the "ai" word: Go Ne ___ the vet.', a: 'P - A - I - D (paid)!', pts: 20 },
+        { tag: 'Rain & Train', img: ART + 'train_rain.webp',      q: 'Say 3 words from the "ai" phonics family!', a: 'Rain, paid, train, snail, tail, chain!', pts: 20 },
+        { tag: 'Wen Shu',      img: ART + 'wen_shu_jealous.webp', q: 'Why did Wen Shu hurt a swallow?', a: 'Because he was jealous and wanted a gold seed.', pts: 20 },
+        { tag: 'Slingshot',    img: ART + 'slingshot_stone.webp', q: 'Was Wen Shu kind or unkind? Say why!', a: 'Wen Shu was unkind because he used a slingshot.', pts: 10 },
+        { tag: 'The Vet',      img: ART + 'vet.webp',             q: 'Who helps sick or hurt animals?', a: 'A vet helps sick or hurt animals.', pts: 10 },
+        { tag: 'Gift Box',     img: ART + 'gift_box.webp',        q: 'What lesson does the author teach us?', a: 'Be kind to animals and others, not greedy!', pts: 30 },
+        { tag: 'Snail Letter', img: ART + 'snail_letter.webp',    q: 'Find the "ai" sound in this picture!', a: 'S - N - A - I - L (snail)!', pts: 10 },
+        { tag: 'New Friend',   img: ART + 'wen_shu_sorry.webp',   q: 'How did Wen Shu change at the end?', a: 'He said sorry and became a kind friend.', pts: 20 }
+      ],
+      exitFrame: 'Go Ne helped the swallow <span>because</span> <span>he was kind</span>.',
+      teaser: 'Bonus: Open Pixar Skins Shop & celebrate today\'s Team XP winners!'
+    }
+  };
+
+  var qp = new URLSearchParams(location.search);
+  var curLesson = qp.get('lesson') === '2' ? 2 : 1;
+  var curStage = 0;
+  var doneTiles = { 1: {}, 2: {} };
+  var activeAudio = null;
+  var timerSec = STAGES[0].sec;
+  var timerInt = null;
+  var huddleSec = 15;
+  var huddleInt = null;
+  var dubSec = 60;
+  var dubInt = null;
+  var camStream = null;
+  var isSnapped = false;
+  var lastTileTap = 0;
+
+  /* ── AUDIO ENGINE (Studio MP3 primary + warm Web Audio chime fallback) ── */
+  var actx = null;
+  function toneChime(notes) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      var now = actx.currentTime;
+      notes.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(f, now + i * 0.08);
+        g.gain.setValueAtTime(0.001, now + i * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.14, now + i * 0.08 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+        o.connect(g); g.connect(actx.destination);
+        o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.30);
+      });
+    } catch (e) {}
+  }
+  function speakFallback(text) {
+    try {
+      if (!window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = 0.88; u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function playAudio(mp3Url, fallbackText, btnEl) {
+    if (activeAudio) { try { activeAudio.pause(); } catch (e) {} activeAudio = null; }
+    if (btnEl) {
+      document.querySelectorAll('.vocab-btn.speaking').forEach(function (b) { b.classList.remove('speaking'); });
+      btnEl.classList.add('speaking');
+    }
+    var a = new Audio(mp3Url);
+    activeAudio = a;
+    a.onended = function () { if (btnEl) btnEl.classList.remove('speaking'); };
+    a.onerror = function () {
+      if (btnEl) btnEl.classList.remove('speaking');
+      if (fallbackText) speakFallback(fallbackText);
+    };
+    a.play().catch(function () {
+      if (btnEl) btnEl.classList.remove('speaking');
+      if (fallbackText) speakFallback(fallbackText);
+    });
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.classList.remove('show'); }, 2800);
+  }
+
+  /* ── TIMER ── */
+  function fmtSec(s) {
+    var m = Math.floor(s / 60), r = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  function paintTimer() {
+    var el = document.getElementById('timerVal');
+    el.textContent = fmtSec(timerSec);
+    el.classList.toggle('low', timerSec <= 30);
+    document.getElementById('timerToggle').textContent = timerInt ? 'Pause' : 'Start';
+  }
+  window.toggleTimer = function () {
+    if (timerInt) { clearInterval(timerInt); timerInt = null; paintTimer(); return; }
+    timerInt = setInterval(function () {
+      if (timerSec > 0) { timerSec--; paintTimer(); }
+      if (timerSec === 0) { clearInterval(timerInt); timerInt = null; paintTimer(); toneChime([523.25, 659.25, 783.99, 1046.5]); showToast('Time is up! Ready for the next stage!'); }
+    }, 1000);
+    paintTimer();
+  };
+  window.resetTimer = function () {
+    if (timerInt) { clearInterval(timerInt); timerInt = null; }
+    timerSec = STAGES[curStage].sec;
+    paintTimer();
+  };
+
+  /* ── TEAMS ── */
+  function renderTeams() {
+    document.getElementById('teamsBar').innerHTML = TEAMS.map(function (t, i) {
+      return '<button type="button" class="team-chip ' + t.cls + '" onclick="addTeamXp(' + i + ',10)" title="Give +10 XP to ' + t.name + '">' +
+        '<span>' + t.name + '</span><b>' + t.xp + '</b></button>';
+    }).join('');
+  }
+  window.addTeamXp = function (idx, amt) {
+    TEAMS[idx].xp += amt;
+    renderTeams();
+    toneChime([523.25, 659.25, 783.99]);
+    showToast('+' + amt + ' XP to ' + TEAMS[idx].name + ' Team!');
+  };
+
+  /* ── NAV & STAGE RENDERING ── */
+  function stopCamera() {
+    if (camStream) {
+      camStream.getTracks().forEach(function (tr) { tr.stop(); });
+      camStream = null;
+    }
+    if (huddleInt) { clearInterval(huddleInt); huddleInt = null; }
+    if (dubInt) { clearInterval(dubInt); dubInt = null; }
+  }
+
+  function renderRail() {
+    document.getElementById('stageRail').innerHTML = STAGES.map(function (st) {
+      return '<button type="button" class="stage-btn' + (curStage === st.id ? ' on' : '') + '" onclick="setStage(' + st.id + ')">' + st.short + '</button>';
+    }).join('');
+  }
+
+  window.setLesson = function (num) {
+    curLesson = num === 2 ? 2 : 1;
+    document.getElementById('btnL1').classList.toggle('on', curLesson === 1);
+    document.getElementById('btnL2').classList.toggle('on', curLesson === 2);
+    curStage = 0;
+    renderStage();
+  };
+  window.setStage = function (idx) {
+    curStage = Math.max(0, Math.min(STAGES.length - 1, idx));
+    renderStage();
+  };
+  window.nextStage = function () {
+    if (curStage < STAGES.length - 1) setStage(curStage + 1);
+    else if (curLesson === 1) setLesson(2);
+    else showToast('Lesson 2 complete! Ready for Hub Drop!');
+  };
+  window.toggleFull = function () {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    else document.exitFullscreen && document.exitFullscreen();
+  };
+
+  function renderStage() {
+    stopCamera();
+    if (timerInt) { clearInterval(timerInt); timerInt = null; }
+    timerSec = STAGES[curStage].sec;
+    paintTimer();
+    renderRail();
+
+    var L = LESSONS[curLesson];
+    document.getElementById('stageBadge').textContent = (curStage + 1) + ' · ' + STAGES[curStage].short.slice(3).toUpperCase() + ' (' + STAGES[curStage].time + ')';
+    document.getElementById('ruleText').textContent = L.rules[curStage];
+
+    var body = document.getElementById('stageBody');
+    if (curStage === 0) renderHook(body, L);
+    else if (curStage === 1) renderBuild(body, L);
+    else if (curStage === 2) renderGame(body, L);
+    else if (curStage === 3) renderCamera(body, L);
+    else renderHubDrop(body, L);
+  }
+
+  /* STAGE 1: HOOK */
+  function renderHook(body, L) {
+    if (curLesson === 1) {
+      body.innerHTML =
+        '<div class="spotlight-wrap" id="spotWrap">' +
+          '<img class="spotlight-bg" src="' + ART + 'bg_hook_night.webp" alt="Winter Forest Night">' +
+          '<div class="clue-node" style="left:22%;top:64%;" onclick="speakClue(\'hibernate\',\'audio/hibernate.mp3\')"><img src="' + ART + 'bear_sleeping.webp" alt="Sleeping Bear"><span class="clue-lbl">Hibernate</span></div>' +
+          '<div class="clue-node" style="left:46%;top:68%;" onclick="speakClue(\'adapt\',\'audio/adapt.mp3\')"><img src="' + ART + 'hare_white.webp" alt="White Hare"><span class="clue-lbl">Adapt</span></div>' +
+          '<div class="clue-node" style="left:72%;top:42%;" onclick="speakClue(\'coniferous\',\'audio/coniferous.mp3\')"><img src="' + ART + 'tree_pine_snow.webp" alt="Snowy Pine"><span class="clue-lbl">Coniferous</span></div>' +
+          '<div class="clue-node" style="left:85%;top:66%;" onclick="speakClue(\'survive\',\'audio/survive.mp3\')"><img src="' + ART + 'thermometer_cold.webp" alt="Cold Winter"><span class="clue-lbl">Survive</span></div>' +
+          '<div class="spotlight-mask" id="spotMask"></div>' +
+          '<div class="hook-bar">' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button type="button" class="btn-pill gold" onclick="playHookVoice()">Play Mystery Voice</button>' +
+              '<button type="button" class="btn-pill teal" id="revBtn" onclick="toggleReveal()">Reveal All Lights</button>' +
+            '</div>' +
+            '<div class="poll-strip">' +
+              '<span>Finger Poll:</span>' +
+              '<button type="button" class="poll-pill" onclick="pickPoll(this)">1 · Deciduous</button>' +
+              '<button type="button" class="poll-pill" onclick="pickPoll(this)">2 · Coniferous</button>' +
+              '<button type="button" class="poll-pill" onclick="pickPoll(this)">3 · Both</button>' +
+              '<button type="button" class="poll-pill" onclick="pickPoll(this)">4 · Winter Secret</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      var wrap = document.getElementById('spotWrap');
+      var mask = document.getElementById('spotMask');
+      var move = function (e) {
+        var r = wrap.getBoundingClientRect();
+        var cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+        var cy = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+        mask.style.setProperty('--sx', cx + 'px');
+        mask.style.setProperty('--sy', cy + 'px');
+      };
+      wrap.addEventListener('pointermove', move);
+      wrap.addEventListener('touchmove', move, { passive: true });
+    } else {
+      body.innerHTML =
+        '<div class="video-stage">' +
+          '<video id="hookVid" poster="' + ART + 'bg_village_day.webp" preload="metadata" playsinline>' +
+            '<source src="media/u2_g4_swallow_trailer.mp4" type="video/mp4">' +
+          '</video>' +
+          '<div class="freeze-banner" id="freezeBanner">FREEZE FRAME! Director Prediction Time!</div>' +
+          '<div class="hook-bar">' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button type="button" class="btn-pill gold" id="vidPlayBtn" onclick="toggleHookVideo()">Play Story Trailer</button>' +
+              '<button type="button" class="btn-pill orange" onclick="freezeHookVideo()">FREEZE AT CLIMAX</button>' +
+              '<button type="button" class="btn-pill teal" onclick="playHookVoice()">Story Voice</button>' +
+            '</div>' +
+            '<div class="poll-strip">' +
+              '<span>Director Poll:</span>' +
+              '<button type="button" class="poll-pill" onclick="pickPoll(this)">1 · Magic Seed</button>' +
+              '<button type="button" class="poll-pill" onclick="pickPoll(this)">2 · Angry Bird</button>' +
+              '<button type="button" class="poll-pill" onclick="pickPoll(this)">3 · New Friend</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+  }
+  window.speakClue = function (w, mp3) { playAudio(mp3, w); };
+  window.playHookVoice = function () { var L = LESSONS[curLesson]; playAudio(L.hookVoice, L.hookFallback); };
+  window.toggleReveal = function () {
+    var m = document.getElementById('spotMask');
+    if (!m) return;
+    m.classList.toggle('revealed');
+    document.getElementById('revBtn').textContent = m.classList.contains('revealed') ? 'Dim Forest' : 'Reveal All Lights';
+  };
+  window.pickPoll = function (btn) {
+    btn.parentNode.querySelectorAll('.poll-pill').forEach(function (p) { p.classList.remove('on'); });
+    btn.classList.add('on');
+    toneChime([587.33, 880]);
+  };
+  window.toggleHookVideo = function () {
+    var v = document.getElementById('hookVid'), b = document.getElementById('vidPlayBtn');
+    if (!v) return;
+    document.getElementById('freezeBanner').classList.remove('show');
+    if (v.paused) { v.play().catch(function () { playHookVoice(); }); b.textContent = 'Pause Trailer'; }
+    else { v.pause(); b.textContent = 'Play Story Trailer'; }
+  };
+  window.freezeHookVideo = function () {
+    var v = document.getElementById('hookVid'), b = document.getElementById('vidPlayBtn');
+    if (v) v.pause();
+    if (b) b.textContent = 'Resume Trailer';
+    document.getElementById('freezeBanner').classList.add('show');
+    toneChime([523.25, 659.25, 1046.5]);
+  };
+
+  /* STAGE 2: TABLE BUILD */
+  function renderBuild(body, L) {
+    body.innerHTML =
+      '<div class="build-layout">' +
+        '<div class="tier-row">' +
+          L.tiers.map(function (t, i) {
+            return '<div class="tier-card t' + (i + 1) + '"><span class="tier-tag">' + t.k + '</span><div class="tier-title">' + t.title + '</div></div>';
+          }).join('') +
+        '</div>' +
+        '<div class="model-hero">' +
+          '<img src="' + L.modelImg + '" alt="Visual Example">' +
+          '<div style="display:flex;flex-direction:column;gap:10px;">' +
+            '<div class="model-sentence">' + L.modelHtml + '</div>' +
+            '<div><button type="button" class="btn-pill gold" onclick="playRuleVoice()">Play Table Rule Voice</button></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="vocab-row">' +
+          L.vocab.map(function (v, idx) {
+            return '<button type="button" class="vocab-btn" onclick="playVocab(' + idx + ', this)">' +
+              '<img src="' + v.img + '" alt="' + v.w + '">' +
+              '<div><div class="vocab-word">' + v.w + '</div><div class="vocab-sub">' + v.sub + '</div></div>' +
+            '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>';
+  }
+  window.playRuleVoice = function () { var L = LESSONS[curLesson]; playAudio(L.ruleVoice, L.ruleFallback); };
+  window.playVocab = function (idx, el) { var v = LESSONS[curLesson].vocab[idx]; playAudio(v.mp3, v.w, el); };
+
+  /* STAGE 3: 3D TEAM GAME & MYSTERY GRID */
+  function renderGame(body, L) {
+    var done = doneTiles[curLesson];
+    body.innerHTML =
+      '<div class="game-layout">' +
+        '<div class="mystery-grid">' +
+          L.tiles.map(function (t, idx) {
+            return '<button type="button" class="m-tile' + (done[idx] ? ' done' : '') + '" onclick="openTile(' + idx + ')">' +
+              '<span class="m-tile-num">' + (idx + 1) + '</span>' +
+              '<img src="' + t.img + '" alt="' + t.tag + '">' +
+              '<span class="m-tile-tag">' + t.tag + '</span>' +
+            '</button>';
+          }).join('') +
+        '</div>' +
+        '<aside class="game-side">' +
+          '<div class="side-title">Table Huddle Timer</div>' +
+          '<div class="huddle-box">' +
+            '<div class="huddle-sec" id="huddleVal">15s</div>' +
+            '<button type="button" class="btn-pill gold" onclick="startHuddle()">Start 15s Huddle</button>' +
+          '</div>' +
+          '<div class="side-title" style="margin-top:6px;">Launch 3D Unit 2 Games</div>' +
+          '<div class="launch-list">' +
+            '<a class="btn-pill orange launch-btn" href="../games/cannon3d/index.html?set=u2-g4-pro" target="_blank" rel="noopener">Cannon 3D · Unit 2</a>' +
+            '<a class="btn-pill teal launch-btn" href="../games/bowling3d/index.html?set=u2-g4-pro" target="_blank" rel="noopener">Bowling 3D · Unit 2</a>' +
+            '<a class="btn-pill gold launch-btn" href="../games/bomb3d/index.html?set=u2-g4-pro" target="_blank" rel="noopener">Bomb 3D · Unit 2</a>' +
+          '</div>' +
+        '</aside>' +
+      '</div>' +
+      '<div class="tile-modal" id="tileModal"></div>';
+  }
+  window.startHuddle = function () {
+    if (huddleInt) clearInterval(huddleInt);
+    huddleSec = 15;
+    var el = document.getElementById('huddleVal');
+    if (el) el.textContent = huddleSec + 's';
+    huddleInt = setInterval(function () {
+      huddleSec--;
+      if (el) el.textContent = huddleSec + 's';
+      if (huddleSec <= 0) { clearInterval(huddleInt); huddleInt = null; toneChime([659.25, 880, 1046.5]); showToast('Huddle complete! Runner tap a tile!'); }
+    }, 1000);
+  };
+  window.openTile = function (idx) {
+    var now = Date.now();
+    if (now - lastTileTap < 280) return; // smartboard palm-brush debounce
+    lastTileTap = now;
+    var t = LESSONS[curLesson].tiles[idx];
+    var m = document.getElementById('tileModal');
+    m.innerHTML =
+      '<img src="' + t.img + '" alt="' + t.tag + '">' +
+      '<div class="tile-q">' + t.q + '</div>' +
+      '<div class="tile-a" id="tileAns"></div>' +
+      '<div class="tile-actions">' +
+        '<button type="button" class="btn-pill gold" onclick="revealAns(' + idx + ')">Reveal Answer</button>' +
+        TEAMS.map(function (tm, ti) {
+          return '<button type="button" class="team-chip ' + tm.cls + '" onclick="awardTile(' + idx + ',' + ti + ',' + t.pts + ')">+' + t.pts + ' ' + tm.name + '</button>';
+        }).join('') +
+        '<button type="button" class="btn-pill" onclick="closeTile()">Close</button>' +
+      '</div>';
+    m.classList.add('open');
+  };
+  window.revealAns = function (idx) {
+    var a = document.getElementById('tileAns');
+    if (a) a.textContent = LESSONS[curLesson].tiles[idx].a;
+    toneChime([523.25, 659.25]);
+  };
+  window.awardTile = function (idx, ti, pts) {
+    doneTiles[curLesson][idx] = true;
+    addTeamXp(ti, pts);
+    closeTile();
+    renderStage();
+  };
+  window.closeTile = function () {
+    var m = document.getElementById('tileModal');
+    if (m) m.classList.remove('open');
+  };
+
+  /* STAGE 4: LIVE CAMERA SPOTLIGHT */
+  function renderCamera(body, L) {
+    isSnapped = false;
+    var isDub = (curLesson === 2);
+    body.innerHTML =
+      '<div class="cam-layout">' +
+        '<div class="cam-stage">' +
+          '<video id="camVideo" autoplay playsinline muted></video>' +
+          '<canvas class="snap-canvas" id="snapCanvas"></canvas>' +
+          '<div class="cam-fallback" id="camFallback">' +
+            '<img src="' + L.modelImg + '" alt="Desk Showcase Demo">' +
+            '<div style="font-size:1.35rem;font-weight:900;">Live Desk Camera Ready</div>' +
+            '<div style="font-size:0.95rem;opacity:0.85;">Tap "Start Camera" to project student desk work or dubbing!</div>' +
+          '</div>' +
+          '<div class="stamp-layer" id="stampLayer"></div>' +
+        '</div>' +
+        '<aside class="game-side">' +
+          '<div class="side-title">Camera Spotlight Controls</div>' +
+          '<button type="button" class="btn-pill teal launch-btn" onclick="startCamera()">Start Live Camera</button>' +
+          '<button type="button" class="btn-pill gold launch-btn" id="snapBtn" onclick="snapDesk()">Snap Desk Work</button>' +
+          (isDub
+            ? '<div class="huddle-box"><div class="side-title" style="color:#FFE484;">Group Dubbing Timer</div><div class="huddle-sec" id="dubVal">60s</div><button type="button" class="btn-pill gold" onclick="startDubTimer()">Start 60s Dubbing</button></div>'
+            : '') +
+          '<div class="side-title" style="margin-top:4px;">Instant Praise Stamps</div>' +
+          '<button type="button" class="btn-pill gold launch-btn" onclick="fireStamp(\'strong\',\'STRONG WORD!\')">Strong Word Stamp</button>' +
+          '<button type="button" class="btn-pill orange launch-btn" onclick="fireStamp(\'levelup\',\'LEVEL UP!\')">Level-Up Stamp</button>' +
+        '</aside>' +
+      '</div>';
+  }
+  window.startCamera = function () {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast('Camera unavailable — using smartboard showcase demo.');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (stream) {
+      camStream = stream;
+      var v = document.getElementById('camVideo');
+      if (v) v.srcObject = stream;
+      var fb = document.getElementById('camFallback');
+      if (fb) fb.style.display = 'none';
+      showToast('Live camera active!');
+    }).catch(function () {
+      showToast('No camera connected — showcase demo card active.');
+    });
+  };
+  window.snapDesk = function () {
+    var v = document.getElementById('camVideo'), c = document.getElementById('snapCanvas'), b = document.getElementById('snapBtn');
+    if (!c) return;
+    if (isSnapped) {
+      isSnapped = false; c.classList.remove('show'); if (b) b.textContent = 'Snap Desk Work'; return;
+    }
+    if (v && v.videoWidth > 0) {
+      c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      isSnapped = true; c.classList.add('show'); if (b) b.textContent = 'Resume Live Feed';
+      toneChime([659.25, 987.77]);
+      showToast('Desk work frozen on screen!');
+    } else {
+      fireStamp('strong', 'DESK WORK SNAPSHOT!');
+    }
+  };
+  window.startDubTimer = function () {
+    if (dubInt) clearInterval(dubInt);
+    dubSec = 60;
+    var el = document.getElementById('dubVal');
+    if (el) el.textContent = dubSec + 's';
+    dubInt = setInterval(function () {
+      dubSec--;
+      if (el) el.textContent = dubSec + 's';
+      if (dubSec <= 0) { clearInterval(dubInt); dubInt = null; toneChime([523.25, 659.25, 783.99, 1046.5]); showToast('60s Dubbing Complete! Applause!'); }
+    }, 1000);
+  };
+  window.fireStamp = function (kind, label) {
+    var layer = document.getElementById('stampLayer');
+    if (!layer) return;
+    var s = document.createElement('div');
+    s.className = 'float-stamp ' + kind;
+    s.textContent = label;
+    layer.appendChild(s);
+    toneChime(kind === 'levelup' ? [523.25, 659.25, 783.99, 1046.5] : [587.33, 880]);
+    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 2300);
+  };
+
+  /* STAGE 5: HUB DROP */
+  function renderHubDrop(body, L) {
+    var total = TEAMS.reduce(function (s, t) { return s + t.xp; }, 0);
+    var awardAmt = Math.max(20, Math.min(60, Math.round(total / 4) || 25));
+    body.innerHTML =
+      '<div class="hub-layout">' +
+        '<div class="exit-card">' +
+          '<span class="exit-kicker">5-Minute Exit Sentence</span>' +
+          '<div class="exit-frame">' + L.exitFrame + '</div>' +
+          '<div class="checks-row">' +
+            '<span class="check-pill">Capital Letter</span>' +
+            '<span class="check-pill">Finger Spaces</span>' +
+            '<span class="check-pill">Full Stop (.)</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="hub-right">' +
+          '<div class="side-title">Send Today\'s XP to Class Board</div>' +
+          '<button type="button" class="btn-pill orange xp-drop-btn" onclick="sendClassXp(' + awardAmt + ')">Send +' + awardAmt + ' Team &amp; Writing XP</button>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
+            '<a class="btn-pill teal launch-btn" href="../index.html#board">Open Class Board</a>' +
+            '<a class="btn-pill gold launch-btn" href="../index.html#store-pupil">Pixar Skins Shop</a>' +
+          '</div>' +
+          '<div class="teaser-box">' + L.teaser + '</div>' +
+        '</div>' +
+      '</div>';
+  }
+  window.sendClassXp = function (amt) {
+    try {
+      if (window.EAAGameXpInbox && typeof window.EAAGameXpInbox.awardActiveClass === 'function') {
+        window.EAAGameXpInbox.awardActiveClass({
+          runId: 'u2-g4-l' + curLesson + '-' + new Date().toISOString().slice(0, 10),
+          amount: amt,
+          reason: 'Grade 4 Unit 2 Lesson ' + curLesson + ' Team + Writing XP',
+          source: 'unit2-g4-tomorrow'
+        });
+      }
+    } catch (e) {}
+    toneChime([523.25, 659.25, 783.99, 1046.5]);
+    showToast('Sent +' + amt + ' XP to Class Board!');
+  };
+
+  renderTeams();
+  setLesson(curLesson);
+})();
+</script>
+</body>
+</html>

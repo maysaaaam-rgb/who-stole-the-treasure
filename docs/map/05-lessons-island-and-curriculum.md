@@ -17,10 +17,13 @@
 
 ---
 
-## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 132 items)
+## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 135 items)
 
 | Catalog ID | Grade | Added | Route | Title |
 | :--- | :---: | :---: | :--- | :--- |
+| `u2-g4-tomorrow-l1` | Grade 4 | `2026-12-22` | `unit2-g4-tomorrow/index.html?lesson=1` | 🌲 Unit 2 Lesson 1 · Forests (Grade 4 · 40-Min Pro Smartboard: Magic Spotlight, 3-Tier Build, 3D Game & Camera) |
+| `u2-g4-tomorrow-l2` | Grade 4 | `2026-12-22` | `unit2-g4-tomorrow/index.html?lesson=2` | 🕊️ Unit 2 Lesson 2 · The Swallow's Gift (Grade 4 · 40-Min Pro Smartboard: Freeze-Frame Trailer, 'ai' Build, 3D Game & Dubbing) |
+| `u2-g4-desk-cards` | Grade 4 | `2026-12-22` | `lesson-plans/Grade4-Unit2-Tomorrow-Desk-Cards.html` | 🖨️ Unit 2 Tomorrow · Printable A4 Desk Cards, Slips & Teacher Run Sheet (Grade 4) |
 | `slingshot2d` | All | `2026-12-18` | `games/slingshot2d/index.html` | 🏹 Monster Slingshot 2D · Lantern Towers (Flagship 2D Physics, 4 Monster Powers, 5 Fortresses & 99 Sets) |
 | `s2-g3-winter-speaking` | Grade 3 | `2026-12-18` | `season2-winter-speaking/index.html?grade=g3` | ☕ Winter Market & Café Adventure (Grade 3 · 60-Min Speaking Show: Pair Spinner, Charades, 3D Cannon & Spot 5) |
 | `s2-g4-winter-speaking` | Grade 4 | `2026-12-18` | `season2-winter-speaking/index.html?grade=g4` | ❄️ My Dream Winter Weekend & Snow Mystery (Grade 4 · 60-Min Speaking Show: Mingle Interview, Mystery, 3D Bowling & Scenes) |
@@ -156,7 +159,7 @@
 
 ---
 
-## 3. Registered `GAMES_DATA` Modules (149 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
+## 3. Registered `GAMES_DATA` Modules (151 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
 
 ### Grade 3 Modules (96)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
@@ -258,9 +261,11 @@
 | `s2-g3-anime-mystery` | 🪲 🕵️ Pharaoh Tuti & the Runaway Scarab · Anime Mystery & Smartboard (3A / 3B) | `portfolio-pack/smartboard.html?class=3A` | 🖨️ Yes | ✅ Present | — |
 | `voice-actor-showdown` | 🎙️ 🎙️ Voice Actor Showdown · Viral Video Dubbing Arena (G3 & G4) | `voice-actor-showdown/index.html` | — | ✅ Present | — |
 
-### Grade 4 Modules (50)
+### Grade 4 Modules (52)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
+| `u2-g4-tomorrow-l1` | 📘 🌲 Grade 4 Unit 2 Lesson 1 · Forests (40-Min Pro Smartboard Pack) | `unit2-g4-tomorrow/index.html?lesson=1` | 🖨️ Yes | ✅ Present | — |
+| `u2-g4-tomorrow-l2` | 📘 🕊️ Grade 4 Unit 2 Lesson 2 · The Swallow's Gift (40-Min Pro Smartboard Pack) | `unit2-g4-tomorrow/index.html?lesson=2` | 🖨️ Yes | ✅ Present | — |
 | `little-chef` | 👨‍🍳 👨‍🍳 Little Chef's Kitchen Rush (Grade 4 · Unit 6) | `games/little-chef/index.html` | — | ✅ Present | — |
 | `s2-g4-winter-speaking` | ❄️ ❄️ My Dream Winter Weekend & Snow Mystery • 60-Min Speaking Show (Grade 4) | `season2-winter-speaking/index.html?grade=g4` | — | ✅ Present | — |
 | `unit4-g4-team-players` | 🏀 🏀 Unit 4 · Team Players: Dream Team League Match Day 1 (Grade 4) | `unit4-g4-lessons/index.html` | 🖨️ Yes | ✅ Present | — |
@@ -321,7 +326,7 @@
 
 ---
 
-## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 82 plans)
+## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 83 plans)
 
 | Lesson Plan Stem | Grade | Word (`.docx`) | PDF (`.pdf`) |
 | :--- | :---: | :---: | :---: |
@@ -365,6 +370,7 @@
 | `Grade4-Our-Class-Plan-Lesson-Plan` | Grade 4 | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Our-Class-Plan-Lesson-Plan.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Our-Class-Plan-Lesson-Plan.pdf) |
 | `Grade4-Revision-1-Words-and-Writing-Lesson-Plan` | Grade 4 | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Revision-1-Words-and-Writing-Lesson-Plan.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Revision-1-Words-and-Writing-Lesson-Plan.pdf) |
 | `Grade4-Speaking-Check-Lesson-Plan` | Grade 4 | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Speaking-Check-Lesson-Plan.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Speaking-Check-Lesson-Plan.pdf) |
+| `Grade4-Unit2-Tomorrow-Desk-Cards` | Grade 4 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Unit2-Tomorrow-Desk-Cards.pdf) |
 | `Grade4-Unit3-Arctic-Rescue-Homework-Plan` | Grade 4 | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Unit3-Arctic-Rescue-Homework-Plan.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Unit3-Arctic-Rescue-Homework-Plan.pdf) |
 | `Grade4-Unit3-Board-Game-Lesson-Plan` | Grade 4 | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Unit3-Board-Game-Lesson-Plan.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Unit3-Board-Game-Lesson-Plan.pdf) |
 | `Grade4-Unit3-Money-Quiz-Lesson-Plan` | Grade 4 | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Unit3-Money-Quiz-Lesson-Plan.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Unit3-Money-Quiz-Lesson-Plan.pdf) |

@@ -11,7 +11,7 @@
 | [index.html](file:///C:/Users/maysa/Desktop/DV/index.html) | 268.8 KB (4126L) | Main School Platform SPA Host (Class Island, Teacher Hub, Class Mode) |
 | [island/lantern.html](file:///C:/Users/maysa/Desktop/DV/island/lantern.html) | 19.8 KB (337L) | Lantern Island Pupil Homework World (Grade 3 & Grade 4) |
 | [site-map/index.html](file:///C:/Users/maysa/Desktop/DV/site-map/index.html) | 6.8 KB (149L) | Interactive Visual Site Map & Developer Explorer (Read-Only) |
-| [game-maker/index.html](file:///C:/Users/maysa/Desktop/DV/game-maker/index.html) | 3.9 KB (74L) | Game Maker 2.0 Arcade Host (3 Modes + 103 Question Sets) |
+| [game-maker/index.html](file:///C:/Users/maysa/Desktop/DV/game-maker/index.html) | 3.9 KB (74L) | Game Maker 2.0 Arcade Host (3 Modes + 104 Question Sets) |
 | [island/index.html](file:///C:/Users/maysa/Desktop/DV/island/index.html) | 11 KB (190L) | Island Entry & Legacy Redirect |
 | [island/teacher.html](file:///C:/Users/maysa/Desktop/DV/island/teacher.html) | 12.2 KB (309L) | Island Teacher Live Progress Wall |
 | [passport/index.html](file:///C:/Users/maysa/Desktop/DV/passport/index.html) | 1.6 KB (38L) | My Passport Student Booklets & Class Gallery |
@@ -190,7 +190,7 @@
 | 5 | [css/class-mode.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode.css) | `20261216audit1` | [L28](file:///C:/Users/maysa/Desktop/DV/index.html#L28) |
 | 6 | [css/class-mode-pages.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode-pages.css) | `20261216audit1` | [L29](file:///C:/Users/maysa/Desktop/DV/index.html#L29) |
 | 7 | [css/tines-theme.css](file:///C:/Users/maysa/Desktop/DV/css/tines-theme.css) | `20261216audit1` | [L30](file:///C:/Users/maysa/Desktop/DV/index.html#L30) |
-| 8 | [css/lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | `20261221skins2` | [L31](file:///C:/Users/maysa/Desktop/DV/index.html#L31) |
+| 8 | [css/lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | `20261222v3` | [L31](file:///C:/Users/maysa/Desktop/DV/index.html#L31) |
 
 ---
 
@@ -221,7 +221,7 @@
 | 21 | [js/pupil-ranks.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-ranks.js) | `20261221v2old` | [L4064](file:///C:/Users/maysa/Desktop/DV/index.html#L4064) |
 | 22 | [js/season.js](file:///C:/Users/maysa/Desktop/DV/js/season.js) | `20261220m6` | [L4065](file:///C:/Users/maysa/Desktop/DV/index.html#L4065) |
 | 23 | [js/store-wallet.js](file:///C:/Users/maysa/Desktop/DV/js/store-wallet.js) | `20261221p5` | [L4066](file:///C:/Users/maysa/Desktop/DV/index.html#L4066) |
-| 24 | [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | `20261221skins2` | [L4067](file:///C:/Users/maysa/Desktop/DV/index.html#L4067) |
+| 24 | [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | `20261222v3` | [L4067](file:///C:/Users/maysa/Desktop/DV/index.html#L4067) |
 | 25 | [js/retired-themes.js](file:///C:/Users/maysa/Desktop/DV/js/retired-themes.js) | `20261216audit1` | [L4068](file:///C:/Users/maysa/Desktop/DV/index.html#L4068) |
 | 26 | [js/timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) | `20261219t1` | [L4069](file:///C:/Users/maysa/Desktop/DV/index.html#L4069) |
 | 27 | [js/unit2-content.js](file:///C:/Users/maysa/Desktop/DV/js/unit2-content.js) | `20261216audit1` | [L4070](file:///C:/Users/maysa/Desktop/DV/index.html#L4070) |
@@ -231,9 +231,9 @@
 | 31 | [js/command-center.js](file:///C:/Users/maysa/Desktop/DV/js/command-center.js) | `20261216audit1` | [L4074](file:///C:/Users/maysa/Desktop/DV/index.html#L4074) |
 | 32 | [js/library-curate.js](file:///C:/Users/maysa/Desktop/DV/js/library-curate.js) | `20261216audit1` | [L4076](file:///C:/Users/maysa/Desktop/DV/index.html#L4076) |
 | 33 | [js/board-scenes.js](file:///C:/Users/maysa/Desktop/DV/js/board-scenes.js) | `20261216audit1` | [L4077](file:///C:/Users/maysa/Desktop/DV/index.html#L4077) |
-| 34 | [js/pupil-avatars-catalog.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars-catalog.js) | `20261221skins2` | [L4078](file:///C:/Users/maysa/Desktop/DV/index.html#L4078) |
-| 35 | [js/pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) | `20261221skins2` | [L4079](file:///C:/Users/maysa/Desktop/DV/index.html#L4079) |
-| 36 | [js/class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) | `20261221pixar1` | [L4080](file:///C:/Users/maysa/Desktop/DV/index.html#L4080) |
+| 34 | [js/pupil-avatars-catalog.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars-catalog.js) | `20261222v3` | [L4078](file:///C:/Users/maysa/Desktop/DV/index.html#L4078) |
+| 35 | [js/pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) | `20261222v3` | [L4079](file:///C:/Users/maysa/Desktop/DV/index.html#L4079) |
+| 36 | [js/class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) | `20261222v3` | [L4080](file:///C:/Users/maysa/Desktop/DV/index.html#L4080) |
 | 37 | [js/weekly-check.js](file:///C:/Users/maysa/Desktop/DV/js/weekly-check.js) | `20261220m6` | [L4081](file:///C:/Users/maysa/Desktop/DV/index.html#L4081) |
 | 38 | [js/class-rewards.js](file:///C:/Users/maysa/Desktop/DV/js/class-rewards.js) | `20261216audit1` | [L4082](file:///C:/Users/maysa/Desktop/DV/index.html#L4082) |
 | 39 | [js/class-mode.js](file:///C:/Users/maysa/Desktop/DV/js/class-mode.js) | `20261220u1` | [L4083](file:///C:/Users/maysa/Desktop/DV/index.html#L4083) |

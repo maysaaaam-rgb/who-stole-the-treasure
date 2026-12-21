@@ -10,6 +10,9 @@
     // =========================================================================
     // FLAGSHIP 3D SMARTBOARD GAMES & SMART BOARD (Upgraded Dec 2026)
     // =========================================================================
+    { id: 'u2-g4-tomorrow-l1', icon: '🌲', title: 'Unit 2 Lesson 1 · Forests (Grade 4 · 40-Min Pro Smartboard: Magic Spotlight, 3-Tier Build, 3D Game & Camera)', route: 'unit2-g4-tomorrow/index.html?lesson=1', g: 4, unit: 2, kind: 'lesson', order: 0, added: '2026-12-22' },
+    { id: 'u2-g4-tomorrow-l2', icon: '🕊️', title: "Unit 2 Lesson 2 · The Swallow's Gift (Grade 4 · 40-Min Pro Smartboard: Freeze-Frame Trailer, 'ai' Build, 3D Game & Dubbing)", route: 'unit2-g4-tomorrow/index.html?lesson=2', g: 4, unit: 2, kind: 'lesson', order: 0, added: '2026-12-22' },
+    { id: 'u2-g4-desk-cards', icon: '🖨️', title: "Unit 2 Tomorrow · Printable A4 Desk Cards, Slips & Teacher Run Sheet (Grade 4)", route: 'lesson-plans/Grade4-Unit2-Tomorrow-Desk-Cards.html', g: 4, unit: 2, kind: 'printable', order: 0, added: '2026-12-22' },
     { id: 'slingshot2d', icon: '🏹', title: 'Monster Slingshot 2D · Lantern Towers (Flagship 2D Physics, 4 Monster Powers, 5 Fortresses & 99 Sets)', route: 'games/slingshot2d/index.html', g: 0, unit: 5, kind: 'game', order: 0, added: '2026-12-18' },
     { id: 's2-g3-winter-speaking', icon: '☕', title: 'Winter Market & Café Adventure (Grade 3 · 60-Min Speaking Show: Pair Spinner, Charades, 3D Cannon & Spot 5)', route: 'season2-winter-speaking/index.html?grade=g3', g: 3, unit: 5, kind: 'lesson', order: 0, added: '2026-12-18' },
     { id: 's2-g4-winter-speaking', icon: '❄️', title: 'My Dream Winter Weekend & Snow Mystery (Grade 4 · 60-Min Speaking Show: Mingle Interview, Mystery, 3D Bowling & Scenes)', route: 'season2-winter-speaking/index.html?grade=g4', g: 4, unit: 5, kind: 'lesson', order: 0, added: '2026-12-18' },

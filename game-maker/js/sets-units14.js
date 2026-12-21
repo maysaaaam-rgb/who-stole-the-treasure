@@ -139,7 +139,40 @@
     ['Complete the 3-point sentence: "Reading is important ___ it grows my imagination."', 'because', 'sleepy', 'key', '🌟', 'Sentences']
   ];
 
+  var U2_G4_PRO = [
+    // 9 Forests questions (Deciduous, Coniferous, Hibernate, Adapt, Survive, Seasons)
+    ['Which trees lose their leaves in autumn?', 'deciduous trees', 'coniferous trees', 'palm trees', '🍂', 'Words'],
+    ['Which trees keep their green needles and cones all winter?', 'coniferous trees', 'deciduous trees', 'flower trees', '🌲', 'Words'],
+    ['What does "hibernate" mean?', 'sleep through the cold winter', 'fly south for summer', 'climb tall trees', '🐻', 'Words'],
+    ['Why do bears hibernate in winter?', 'to save energy when food is scarce', 'because they hate rain', 'to find gold seeds', '❄️', 'Reading'],
+    ['How does a snowshoe hare adapt in winter?', 'its fur turns white in the snow', 'it grows big wings', 'it builds a brick house', '🐇', 'Reading'],
+    ['What does "adapt" mean?', 'change to live in a habitat', 'forget your homework', 'run away fast', '🌿', 'Words'],
+    ['What does "survive" mean?', 'stay alive in a tough place', 'sleep until noon', 'paint a picture', '💪', 'Words'],
+    ['Complete the 3-point sentence: "Bears hibernate ___ they can survive winter."', 'so', 'under', 'yesterday', '🐻', 'Sentences'],
+    ['Pick the right Question Word: "___ do pine trees stay green in winter?"', 'Why', 'Who', 'When', '❓', 'Sentences'],
+    // 9 The Swallow's Gift & 'ai' phonics/spelling questions
+    ['Where did the mother swallow build her nest?', 'under the village roof', 'inside a dark cave', 'on a snowy mountain', '🏠', 'Reading'],
+    ['Who kindly helped the injured baby swallow?', 'Go Ne', 'Wen Shu', 'the wolf', '🐦', 'Reading'],
+    ['What magical gift did the swallow bring to Go Ne?', 'a glowing golden seed', 'a silver bicycle', 'a heavy stone', '✨', 'Reading'],
+    ['What did jealous Wen Shu use to hurt a bird?', 'a slingshot', 'a telescope', 'a wooden flute', '🪨', 'Words'],
+    ['Who cared for the injured baby swallow?', 'the vet', 'the baker', 'the sailor', '🩺', 'Words'],
+    ['Which word has the long "ai" sound spelled A-I?', 'paid', 'hat', 'bed', '💰', 'Phonics'],
+    ['Choose the correct "ai" spelling: "A slow ___ crawled in the rain."', 'snail', 'snale', 'snel', '🐌', 'Phonics'],
+    ['Choose the correct "ai" spelling: "Go Ne ___ the vet to help the bird."', 'paid', 'pade', 'pad', '🩺', 'Phonics'],
+    ['Complete the 3-point sentence: "Go Ne got a golden seed ___ he was kind."', 'because', 'under', 'quickly', '🌟', 'Sentences']
+  ];
+
   GM.sets = GM.sets || [];
+  GM.sets.unshift({
+    id: 'u2-g4-pro',
+    title: 'Unit 2 Pro · Grade 4: Forests & The Swallow\'s Gift (18 Qs)',
+    sub: 'Deciduous & Coniferous Forests + Adaptation + The Swallow\'s Gift + "ai" Phonics',
+    grade: 4,
+    unit: 2,
+    skill: 'Reading & Words',
+    e: '🌲',
+    items: rows(U2_G4_PRO, 4, 2)
+  });
   GM.sets.unshift({
     id: 'u1-g4-pro',
     title: 'Unit 1 Pro · Grade 4: Brain Hub & Wonderland (18 Qs)',
