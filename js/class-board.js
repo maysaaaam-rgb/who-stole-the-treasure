@@ -1572,8 +1572,8 @@ function ensureCss() {
                   auraBackHtml(s.auraKind) +
                   '<button type="button" class="cb-card-hit" aria-label="Award XP to ' + esc(s.name) + '" onclick="ClassBoard.award(\'' + esc(s.id) + '\')"></button>' +
                   (discOn() ? stageBadge(s.id) : '') +
-                  '<button type="button" class="cb-att" title="Tap to mark here or away" onclick="event.stopPropagation();ClassBoard.toggleAbsent(\'' + esc(s.id) + '\')">' + (absent[s.id] ? 'Away' : '✓') + '</button>' +
-                  '<button type="button" class="cb-mn" title="More options for ' + esc(s.name) + '" onclick="ClassBoard.menu(\'' + esc(s.id) + '\', event)">⋯</button>' +
+                  '<button type="button" class="cb-att" title="Tap to mark here or away" onclick="event.stopPropagation();ClassBoard.toggleAbsent(\'' + esc(s.id) + '\')">' + (absent[s.id] ? 'Away' : CB_CHECK_SVG) + '</button>' +
+                  '<button type="button" class="cb-mn" title="More options for ' + esc(s.name) + '" onclick="ClassBoard.menu(\'' + esc(s.id) + '\', event)">' + CB_DOTS_SVG + '</button>' +
                   '<span class="cb-pt cb-sb-score" id="cb-pt-' + esc(s.id) + '">' + s.xp.toLocaleString('en-US') + '</span>' +
                   '<div class="cb-hero-stage">' +
                     '<i class="cb-hero-podium"></i>' +
@@ -1788,16 +1788,22 @@ function ensureCss() {
         ? '<button type="button" class="cb-np-emblem" title="' + esc(s.pet.name) + ' · tap to customize" onclick="event.stopPropagation();ClassBoard.act(\'avatar\',\'' + esc(s.id) + '\')"><img src="' + esc(s.pet.src) + '" alt="" onerror="this.parentNode.style.display=\'none\'"></button>'
         : '';
       if (sceneOn) {
-        return '<div class="cb-st ' + (absent[s.id] ? 'off' : '') + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + stStyle + '>' +
+        var sceneImgSrc = s.portraitImg || s.img;
+        return '<div class="cb-st cb-np-card cb-np-tc cb-scene-card ' + (absent[s.id] ? 'off' : '') + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + stStyle + '>' +
+          '<div class="cb-np-stage" aria-hidden="false" style="cursor:pointer" title="Tap to award +' + curAmt + ' XP to ' + esc(s.name) + '" onclick="ClassBoard.award(\'' + esc(s.id) + '\')">' +
+            '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + (s.isPixarPortrait ? ' is-pixar-portrait' : '') + '" src="' + esc(sceneImgSrc) + '" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'assets/avatars/head_demo.webp\';}">' +
+          '</div>' +
+          '<div class="cb-np-fade" aria-hidden="true"></div>' +
+          '<span class="cb-pt cb-np-pt" id="cb-pt-' + esc(s.id) + '">' + CB_STAR_DARK_SVG + '<span>' + s.xp.toLocaleString('en-US') + ' XP</span></span>' +
+          '<button type="button" class="cb-att" title="Tap to mark here or away" onclick="event.stopPropagation();ClassBoard.toggleAbsent(\'' + esc(s.id) + '\')">' + (absent[s.id] ? 'Away' : CB_CHECK_SVG) + '</button>' +
+          '<button type="button" class="cb-mn" title="More for this pupil" onclick="ClassBoard.menu(\'' + esc(s.id) + '\', event)">' + CB_DOTS_SVG + '</button>' +
           (discOn() ? stageBadge(s.id) : '') +
-          '<button type="button" class="cb-att" title="Tap to mark here or away" onclick="ClassBoard.toggleAbsent(\'' + esc(s.id) + '\')">' + (absent[s.id] ? 'Away' : '✓') + '</button>' +
-          '<button type="button" class="cb-mn" title="More for this pupil" onclick="ClassBoard.menu(\'' + esc(s.id) + '\', event)">⋯</button>' +
-          '<span class="cb-pt cb-np-pt" id="cb-pt-' + esc(s.id) + '">⭐ ' + s.xp.toLocaleString('en-US') + '</span>' +
-          '<div class="cb-pw"><i class="cb-ped"></i><img class="cb-mon' + (s.pa ? ' pa-av' : '') + '" src="' + esc(s.img) + '" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'assets/avatars/head_demo.webp\';}" title="Tap pupil" onclick="ClassBoard.tapMonster(\'' + esc(s.id) + '\', this)"></div>' +
-          '<b class="n">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' +
-          rankChipHtml(s) +
-          '<div class="cb-add"><button type="button" onclick="ClassBoard.award(\'' + esc(s.id) + '\')" class="cb-addb">' + addLabel() + '</button></div>' +
-          (discOn() ? '<div class="cb-dis"><button type="button" class="fl" onclick="ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Move this pupil up one stage (1 to 6)">🪜 Stage' + (flagOf(s.id) ? ' ' + flagOf(s.id) : '') + '</button></div>' : '') +
+          '<div class="cb-np-footer">' +
+            '<b class="n">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' +
+            rankChipHtml(s) +
+            '<div class="cb-add"><button type="button" onclick="ClassBoard.award(\'' + esc(s.id) + '\')" class="cb-addb">' + addLabel() + '</button></div>' +
+            (discOn() ? '<div class="cb-dis"><button type="button" class="fl" onclick="ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Move this pupil up one stage (1 to 6)">🪜 Stage' + (flagOf(s.id) ? ' ' + flagOf(s.id) : '') + '</button></div>' : '') +
+          '</div>' +
         '</div>';
       }
       var auraCls = s.auraKind ? (' has-aura aura-k-' + esc(s.auraKind)) : '';

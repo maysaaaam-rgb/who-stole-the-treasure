@@ -12395,3 +12395,383 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-shell {
     font-size: 0.76rem !important;
   }
 }
+
+/* ==========================================================================
+   === COMPACT CLASS BOARD (12-21 PUPILS ABOVE DOCK) + PIXAR TEAMS & SCENE ===
+   ========================================================================== */
+
+/* 1. Slim Single-Row Header + Slim Green Hero Banner + Compact Controls */
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np {
+  padding: 10px 18px 108px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-top {
+  gap: 6px !important;
+  padding: 2px 0 5px !important;
+  margin-bottom: 4px !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-top > *,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-top .cb-np-seg,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-top .cb-np-stats,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-top .cb-np-brand {
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 1500px) {
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-top {
+    gap: 5px !important;
+    padding: 0 0 4px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-top button,
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-top .cb-np-stat,
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-top .cb-np-pill {
+    font-size: 0.72rem !important;
+    padding: 4px 8px !important;
+    min-height: 28px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-top .cb-np-brand b,
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-top h1 {
+    font-size: 0.92rem !important;
+  }
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-hero {
+  padding: 5px 16px !important;
+  min-height: 44px !important;
+  max-height: 50px !important;
+  border-radius: 15px !important;
+  margin-bottom: 5px !important;
+  overflow: hidden !important;
+  align-items: center !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-hero img {
+  height: 42px !important;
+  width: auto !important;
+  position: static !important;
+  transform: none !important;
+  margin: 0 !important;
+  object-fit: contain !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-hero h2,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-hero .cb-np-htitle {
+  font-size: clamp(1.22rem, 1.55vw, 1.62rem) !important;
+  line-height: 1.05 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-hero p,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-hero .cb-np-hsub {
+  font-size: 0.78rem !important;
+  margin-top: 1px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-hero img.cb-np-hero-img {
+  height: 48px !important;
+  width: auto !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-bar {
+  margin: 4px 0 6px !important;
+  gap: 6px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-goal {
+  margin: 2px 0 8px !important;
+  padding: 4px 12px !important;
+  min-height: 28px !important;
+}
+
+/* 2. Compact 6-7 Column Class Board Grid (12+ cards on 1366x768, 17-21 on 1920x1080 above dock!) */
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-mg.cb-np-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+@media (max-width: 1679px) {
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-mg.cb-np-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+}
+@media (max-width: 1140px) {
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-mg.cb-np-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 680px) {
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-mg.cb-np-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card.cb-np-tc {
+  aspect-ratio: auto !important;
+  height: 244px !important;
+  min-height: 236px !important;
+  border-radius: 20px !important;
+  border-width: 2.5px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-stage {
+  padding-top: 18px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-stage img.cb-mon.is-pixar-portrait {
+  height: 112% !important;
+  transform: translateY(8px) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-fade {
+  bottom: 84px !important;
+  height: 34px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-badges {
+  bottom: 88px !important;
+  padding: 0 7px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-emblem {
+  width: 26px !important;
+  height: 26px !important;
+  border-width: 1.5px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-pt.cb-np-pt {
+  top: 7px !important;
+  left: 7px !important;
+  padding: 3px 8px !important;
+  font-size: 0.66rem !important;
+  gap: 3px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st.cb-np-tc .cb-att,
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st.cb-np-tc .cb-mn,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-att,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-mn {
+  top: 7px !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  border-radius: 8px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st.cb-np-tc .cb-att,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-att {
+  right: 35px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st.cb-np-tc .cb-mn,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-mn {
+  right: 7px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-footer {
+  padding: 4px 8px 8px !important;
+  gap: 3px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-st.cb-np-card.cb-np-tc .cb-np-footer b.n,
+html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-st.cb-np-card.cb-np-tc b.n,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card.cb-np-tc .cb-np-footer b.n,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc b.n {
+  font-size: clamp(1.04rem, 1.18vw, 1.26rem) !important;
+  line-height: 1.04 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-rank {
+  gap: 5px !important;
+  padding: 0 1px 1px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-lv-ribbon {
+  width: 20px !important;
+  height: 20px !important;
+  border-width: 1.5px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-lv-ribbon::after {
+  display: none !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-rname {
+  font-size: 0.56rem !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-lvxp {
+  font-size: 0.54rem !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-lvbar {
+  height: 6px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-add {
+  margin-top: 1px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-add button.cb-addb {
+  min-height: 32px !important;
+  padding: 4px 8px !important;
+  font-size: 0.80rem !important;
+  border-radius: 10px !important;
+  border-bottom-width: 4px !important;
+}
+
+@media (max-height: 820px), (max-width: 1500px) {
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np {
+    padding: 4px 14px 96px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-hero {
+    padding: 4px 14px !important;
+    min-height: 38px !important;
+    max-height: 42px !important;
+    margin-bottom: 4px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-hero img {
+    height: 36px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card.cb-np-tc {
+    height: 204px !important;
+    min-height: 198px !important;
+    border-radius: 17px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-fade {
+    bottom: 72px !important;
+    height: 28px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-badges {
+    bottom: 76px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-add button.cb-addb {
+    min-height: 28px !important;
+    font-size: 0.74rem !important;
+  }
+}
+
+/* 3. Pixar TEAMS View (.cb.is-camps / .cb-st.cb-hero-tile) — Clean Dark-Blue Cards, Zero White Outlines */
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-st.cb-hero-tile {
+  background: linear-gradient(180deg, rgba(24, 62, 168, 0.86) 0%, rgba(11, 20, 56, 0.94) 100%) !important;
+  border: 2px solid rgba(232, 193, 103, 0.72) !important;
+  border-radius: 18px !important;
+  padding: 6px 6px 8px !important;
+  box-shadow: 0 8px 18px rgba(7, 14, 42, 0.34) !important;
+  overflow: hidden !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-st.cb-hero-tile .cb-hero-podium {
+  background: radial-gradient(ellipse at 50% 45%, rgba(255, 248, 208, 0.90) 0%, rgba(244, 185, 59, 0.72) 55%, rgba(161, 98, 7, 0.40) 100%) !important;
+  border: 1.5px solid rgba(254, 243, 199, 0.85) !important;
+  height: 16px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-st.cb-hero-tile img.cb-mon {
+  filter: drop-shadow(0 8px 14px rgba(5, 10, 34, 0.46)) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-st.cb-hero-tile b.n.cb-sb-name {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45) !important;
+  background: transparent !important;
+  border: 0 !important;
+  font-size: 0.92rem !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-st.cb-hero-tile .cb-sb-add {
+  background: linear-gradient(180deg, #FF9442 0%, #F25C19 100%) !important;
+  border-bottom: 3px solid #B8420C !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  min-height: 28px !important;
+}
+
+/* 4. Pixar SCENE View (.cb.scene-on / .cb-scene-card) — Clean Pixar Portraits Over Classroom Scene */
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-mg.scene {
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+@media (max-width: 1679px) {
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-mg.scene {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card.cb-np-tc {
+  background:
+    radial-gradient(circle at 50% 32%, rgba(96, 165, 250, 0.28) 0%, rgba(37, 99, 235, 0) 56%),
+    linear-gradient(180deg, rgba(24, 62, 168, 0.52) 0%, rgba(16, 32, 86, 0.84) 68%, rgba(11, 20, 56, 0.96) 100%) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card.cb-np-tc .cb-pt.cb-np-pt {
+  right: auto !important;
+  width: auto !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-pw {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  padding-top: 22px !important;
+  overflow: hidden !important;
+  background: transparent !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-pw img.cb-mon {
+  height: 108% !important;
+  width: auto !important;
+  max-width: 96% !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  filter: drop-shadow(0 10px 16px rgba(5, 10, 34, 0.48)) !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-scene-foot {
+  flex: 0 0 auto !important;
+  background: linear-gradient(180deg, #0B1438 0%, #09102E 100%) !important;
+  padding: 4px 8px 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  text-align: center !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-scene-foot b.n {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  font-family: var(--np-font-display) !important;
+  font-size: clamp(1rem, 1.15vw, 1.2rem) !important;
+  text-transform: uppercase !important;
+  background: transparent !important;
+  border: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-np-rname {
+  color: #FDE68A !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-np-lvxp {
+  color: #CBD5E1 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-add button.cb-addb {
+  width: 100% !important;
+  min-height: 30px !important;
+  padding: 4px 8px !important;
+  border: 0 !important;
+  border-bottom: 4px solid #B8420C !important;
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, #FF9442 0%, #F25C19 100%) !important;
+  color: #FFFFFF !important;
+  font-size: 0.78rem !important;
+  font-weight: 900 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-pt.cb-np-pt {
+  position: absolute !important;
+  top: 7px !important;
+  left: 7px !important;
+  z-index: 6 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  padding: 3px 8px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #FFE484 0%, #F4B93B 100%) !important;
+  color: #3B2300 !important;
+  font-size: 0.66rem !important;
+  font-weight: 900 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-att,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-mn {
+  position: absolute !important;
+  top: 7px !important;
+  z-index: 6 !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  background: rgba(15, 28, 72, 0.54) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.30) !important;
+  color: #FFFFFF !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-att { right: 35px !important; }
+html:not(#_b):not(#_c):not(#_d) body #cb-root.scene-on .cb-st.cb-scene-card .cb-mn { right: 7px !important; }
