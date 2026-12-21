@@ -16,7 +16,7 @@
   var BUCKET = 'pupil-avatars';
   var LOOK_KEY = 'eaa_board_look';
   var BASE = (root.EAA_AVATAR_BASE || 'assets/avatars/');   // Practice Island loads this file from island/ and sets '../assets/avatars/'
-  var ASSET_V = '?v=45';
+  var ASSET_V = '?v=46';
   function withVer(u) { return !u ? '' : (u.indexOf('?') >= 0 || /^data:/i.test(u) ? u : (u + ASSET_V)); }
   var IS_LOCAL_DEV = (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || ''));
   var FALLBACK_TONES = [{ id: 'auto', name: 'Match face', bg: '#f4c7a6' }, { id: 'light', name: 'Light', bg: '#f6d2b8' }, { id: 'medium', name: 'Medium', bg: '#e3b289' }, { id: 'tan', name: 'Tan', bg: '#c6895a' }, { id: 'dark', name: 'Dark', bg: '#8a5534' }];
@@ -687,19 +687,38 @@
     } catch (e) {}
     return false;
   }
+  function inferPixarAnchor(im) {
+    var w = (im && (im.naturalWidth || im.width)) || 748;
+    var h = (im && (im.naturalHeight || im.height)) || 1052;
+    return { w: w, h: h, crownTop: 0.026, headCx: 0.422, headW: 0.55, faceW: 0.45, eyeY: 0.30, chinY: 0.48, neckY: 0.535, neckCx: 0.40, skinRgb: [228, 174, 140] };
+  }
+  function activeSkinOf(studentId) {
+    try {
+      var ch = data.approved[studentId] || null;
+      var sk = ch && ch.wear && ch.wear.skin;
+      if (sk && PIXAR_SKIN_BY_ID[sk]) return sk;
+    } catch (e) {}
+    return '';
+  }
   function isPixarPortraitUrl(u) {
-    return /(_tmp\/pixar-v1-draft\/portraits\/student-|assets\/avatars\/heads\/student-)[^/]+\.webp/i.test(String(u || ''));
+    var s = String(u || '');
+    if (/(_tmp\/pixar-v1-draft\/portraits\/student-|assets\/avatars\/heads\/student-)[^/]+\.webp/i.test(s)) return true;
+    return false;
   }
   function portraitFor(studentId) {
     if (!studentId) return DEFAULT_PIC;
-    // Class Board always renders cohesive Pixar portraits with zero pasted-on 2D paper-doll clothes
+    // If pupil equipped a Complete Pixar Skin, show their composed Pixar Skin (zero legacy 2D sticker clothes!)
+    if (activeSkinOf(studentId)) return imgFor(studentId) || pictureFor(studentId);
+    // On live site, cloud-synced Pixar portrait lives in headB64[studentId]; on local dev, pixarPortraitUrl points to _tmp/pixar-v1-draft/portraits/
+    if (!IS_LOCAL_DEV && headB64[studentId]) return headB64[studentId];
     var pUrl = pixarPortraitUrl(studentId);
     if (pUrl) return pUrl;
+    if (headB64[studentId]) return headB64[studentId];
     return imgFor(studentId) || pictureFor(studentId);
   }
 
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p29';
+  var PIC_CACHE_VER = 'p30';
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -2642,8 +2661,12 @@
 
   function compose(choice, headImg, eq, poseKind, studentId) {
     return Promise.all([fetchWear(), fetchPixarAnchors()]).then(function () {
-      var pAnchor = pixarAnchorFor(studentId);
-      if (pAnchor && headImg && (headImg.naturalHeight || headImg.height) > (headImg.naturalWidth || headImg.width) * 1.12) {
+      choice = choice || {};
+      var mergedCheck = effectiveWear(choice, eq || {}, studentId, headImg);
+      var hasSkin = !!(mergedCheck.skin && PIXAR_SKIN_BY_ID[mergedCheck.skin]);
+      var isTallPixarHead = !!(headImg && (headImg.naturalHeight || headImg.height) > (headImg.naturalWidth || headImg.width) * 1.12);
+      if (hasSkin || isTallPixarHead) {
+        var pAnchor = pixarAnchorFor(studentId) || inferPixarAnchor(headImg);
         return composePixarFullBody(choice, headImg, pAnchor, eq, poseKind, studentId).catch(function () {
           return composeLegacy();
         });
@@ -2653,7 +2676,11 @@
     function composeLegacy() {
     return fetchWear().then(function () {
       choice = choice || {};
-      var mergedEq = effectiveWear(choice, eq || {}, studentId, headImg);
+      var rawMerged = effectiveWear(choice, eq || {}, studentId, headImg);
+      // Strip all retired legacy 2D paper-doll overlays (only allow active skin/aura/pet)
+      var mergedEq = {};
+      if (rawMerged.aura) mergedEq.aura = rawMerged.aura;
+      if (rawMerged.pet) mergedEq.pet = rawMerged.pet;
       var tone = TONES.some(function (t) { return t.id === choice.skin; }) ? choice.skin : 'auto';
       var L = wearLayers(mergedEq);
       var pose = resolveDrawnPose(choice, studentId, poseKind, L);
@@ -3026,32 +3053,7 @@
         if (mergedEq.aura) {
           drawAvatarAuraBack(ctx, mergedEq.aura, auraIm, BODY_W / 2, PAD, auraRarity);
         }
-        // 5. Draw glowing 3D cyber-glass arcade pedestal disc underneath the character
-        drawArcadePedestal(ctx, BODY_W / 2, PAD + Math.round(744 * BODY_VSCALE), pedestalAccent(choice, studentId, mergedEq));
-
-        // 6. Stamp one unified 5.2px pure-white outer sticker border around the character
-        var sil = document.createElement('canvas'); sil.width = W; sil.height = H;
-        var sg = sil.getContext('2d');
-        sg.drawImage(charCanvas, 0, 0);
-        var silData = sg.getImageData(0, 0, W, H), spx = silData.data;
-        for (var si2 = 0, sn2 = W * H; si2 < sn2; si2++) {
-          var sa2 = spx[si2 * 4 + 3];
-          spx[si2 * 4] = 255; spx[si2 * 4 + 1] = 255; spx[si2 * 4 + 2] = 255;
-          spx[si2 * 4 + 3] = sa2 > 48 ? 255 : 0;
-        }
-        sg.putImageData(silData, 0, 0);
-
-        for (var aIdx = 0; aIdx < 20; aIdx++) {
-          var ang = (aIdx / 20) * Math.PI * 2;
-          ctx.drawImage(sil, Math.cos(ang) * 5.2, Math.sin(ang) * 5.2);
-        }
-        for (var aIdx2 = 0; aIdx2 < 12; aIdx2++) {
-          var ang2 = (aIdx2 / 12) * Math.PI * 2;
-          ctx.drawImage(sil, Math.cos(ang2) * 2.6, Math.sin(ang2) * 2.6);
-        }
-        ctx.drawImage(sil, 0, 0);
-
-        // 7. Stamp composed character + large 3D Pet Buddy companion + floating confetti
+        // 5-7. Stamp composed character directly (ZERO white sticker outline & ZERO cyber-glass ring) + Pet Buddy + Aura
         ctx.drawImage(charCanvas, 0, 0);
         if (hasPet) {
           var pBox = getPetTightBox(petIm, petUrl) || { sx: 0, sy: 0, sw: petIm.width, sh: petIm.height };
