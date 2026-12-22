@@ -6,6 +6,7 @@
  */
 
 window.WED_AUDIO = (function () {
+  const AUDIO_VER = '20261223fix1';
   const BGM_SRC = '../season2/audio/music/lf_theme_loop.mp3';
   const BGM_NORMAL = 0.28;
   const BGM_DUCKED = 0.07;
@@ -181,7 +182,7 @@ window.WED_AUDIO = (function () {
       fallbackSpeak(fallbackText, token, onDone);
       return;
     }
-    const a = new Audio('audio/' + id + '.mp3');
+    const a = new Audio('audio/' + id + '.mp3?v=' + AUDIO_VER);
     a.volume = 0.96;
     activeVoice = a;
     setDuck(true);
@@ -246,7 +247,7 @@ window.WED_AUDIO = (function () {
         }
         return;
       }
-      const a = new Audio('audio/' + cur.audio + '.mp3');
+      const a = new Audio('audio/' + cur.audio + '.mp3?v=' + AUDIO_VER);
       a.volume = 0.96;
       activeVoice = a;
       setDuck(true);
