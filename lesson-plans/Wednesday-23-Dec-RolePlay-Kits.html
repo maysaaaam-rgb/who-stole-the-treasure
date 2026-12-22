@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wednesday 23 Dec · Zero-Cut Role-Play &amp; Exit Kits (4-Page A4 Printable)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 7mm;
+  }
+
+  :root {
+    --cream: #FAF6EE;
+    --cream-soft: #FFFDF8;
+    --white: #FFFFFF;
+    --hairline: #E4D6BA;
+    --hairline-strong: #D0BA91;
+    --ink: #3B2A1A;
+    --ink-soft: #6B5744;
+    --teal: #1F8A8A;
+    --teal-deep: #0F5257;
+    --teal-tint: #EAF6F6;
+    --gold: #C99A3B;
+    --gold-bright: #F4B860;
+    --gold-tint: #FEF6E0;
+    --pink: #E04A8B;
+    --pink-tint: #FFF0F6;
+    --blue: #2B78E4;
+    --blue-tint: #EEF5FF;
+    --amber: #C97D0C;
+    --amber-tint: #FFF7E2;
+    --green: #1C9668;
+    --green-tint: #ECFDF5;
+    --coral: #C2410C;
+    --coral-tint: #FFF3ED;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #EFE7D8;
+    color: var(--ink);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    line-height: 1.25;
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
+  .display { font-family: 'Fraunces', Georgia, serif; }
+
+  /* No-print top action bar */
+  .print-bar {
+    width: 210mm;
+    max-width: calc(100vw - 16px);
+    margin: 12px auto 0;
+    background: linear-gradient(135deg, var(--teal-deep), var(--teal));
+    color: var(--white);
+    padding: 10px 18px;
+    border-radius: 12px;
+    border-bottom: 4px solid #093538;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 6px 20px rgba(15, 82, 87, 0.22);
+  }
+  .print-bar-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .print-bar-title {
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+  }
+  .print-bar-sub {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #D2EFEF;
+  }
+  .print-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .print-btn {
+    background: var(--gold-bright);
+    color: var(--ink);
+    border: none;
+    border-bottom: 4px solid #B6822A;
+    border-radius: 9px;
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 120ms ease, opacity 120ms ease;
+  }
+  .print-btn:hover { opacity: 0.94; }
+  .print-btn:active { transform: translateY(2px); }
+
+  /* A4 Sheet */
+  .page {
+    width: 210mm;
+    height: 297mm;
+    margin: 12px auto;
+    background: var(--white);
+    padding: 7mm 7.5mm 6mm;
+    box-shadow: 0 8px 28px rgba(59, 42, 26, 0.14);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2.8mm;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    position: relative;
+  }
+  .page:last-of-type {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  @media print {
+    html, body {
+      background: var(--white);
+      margin: 0;
+      padding: 0;
+    }
+    .no-print { display: none !important; }
+    .page {
+      width: 196mm;
+      height: 282mm;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+      border-radius: 0;
+      overflow: hidden;
+    }
+  }
+
+  /* Common SVG Icons */
+  .ico {
+    width: 12px;
+    height: 12px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .ico-md { width: 15px; height: 15px; }
+  .ico-lg { width: 22px; height: 22px; stroke-width: 2.2; }
+
+  /* Page Header */
+  .hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2.5px solid var(--teal);
+    padding-bottom: 2.2mm;
+    gap: 4mm;
+    flex-shrink: 0;
+  }
+  .hdr-left { min-width: 0; }
+  .hdr-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 6.8pt;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--teal);
+    margin-bottom: 0.4mm;
+  }
+  .hdr-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 14.5pt;
+    font-weight: 800;
+    color: var(--teal-deep);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+  .hdr-sub {
+    font-size: 7.4pt;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-top: 0.7mm;
+  }
+  .hdr-pill {
+    background: var(--gold-tint);
+    border: 1.6px solid var(--gold);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 1.5mm 3.4mm;
+    font-size: 7.8pt;
+    font-weight: 900;
+    white-space: nowrap;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .hdr-pill small {
+    display: block;
+    font-size: 6.3pt;
+    font-weight: 800;
+    color: var(--teal-deep);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Section label */
+  .sec-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3mm;
+    flex-shrink: 0;
+    margin-top: 0.3mm;
+  }
+  .sec-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 8.1pt;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--teal-deep);
+  }
+  .sec-hint {
+    font-size: 6.8pt;
+    font-weight: 800;
+    color: var(--ink-soft);
+    background: var(--cream);
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    padding: 0.6mm 2.6mm;
+    white-space: nowrap;
+  }
+
+  /* Footer */
+  .ftr {
+    margin-top: auto;
+    border-top: 1.2px solid var(--hairline);
+    padding-top: 1.6mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 6.7pt;
+    font-weight: 800;
+    color: var(--ink-soft);
+    flex-shrink: 0;
+  }
+  .ftr-badge {
+    background: var(--teal-tint);
+    color: var(--teal-deep);
+    padding: 0.4mm 2.2mm;
+    border-radius: 999px;
+    font-weight: 900;
+  }
+
+  /* =====================================================================
+     PAGE 1: CLASS 3B — WINTER STREET CAFE (1-FOLD TENT + 8 MISSION CARDS)
+     ===================================================================== */
+  .tent-shell {
+    border: 2px solid var(--gold);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--cream-soft);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .tent-half {
+    padding: 2.8mm 3.6mm;
+    position: relative;
+  }
+  /* Back panel rotated 180° so Chef reads it right-side up when folded into a desk tent! */
+  .tent-chef {
+    background: linear-gradient(180deg, #EAF6F6 0%, #F7FBFB 100%);
+    height: 51mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transform: rotate(180deg);
+  }
+  .tent-fold {
+    height: 6.2mm;
+    background: var(--gold-tint);
+    border-top: 2px dashed var(--gold);
+    border-bottom: 2px dashed var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 6.9pt;
+    font-weight: 900;
+    color: #8A5A10;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .tent-customer {
+    background: linear-gradient(180deg, #FFFDF8 0%, #FAF2E1 100%);
+    height: 65mm;
+    display: flex;
+    flex-direction: column;
+    gap: 2mm;
+  }
+  .chef-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1.5px solid #B6DFDF;
+    padding-bottom: 1.5mm;
+  }
+  .chef-tag {
+    background: var(--teal-deep);
+    color: var(--white);
+    font-size: 7pt;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.8mm 2.8mm;
+    border-radius: 999px;
+  }
+  .chef-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 3.5mm;
+    flex: 1;
+    margin-top: 1.8mm;
+  }
+  .script-box {
+    background: var(--white);
+    border: 1.4px solid var(--teal);
+    border-radius: 8px;
+    padding: 2.2mm 3mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.3mm;
+  }
+  .script-line {
+    font-size: 8.6pt;
+    font-weight: 800;
+    color: var(--teal-deep);
+  }
+  .script-line b {
+    display: inline-block;
+    min-width: 12mm;
+    font-size: 6.8pt;
+    text-transform: uppercase;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+  }
+  .order-pad {
+    background: var(--cream);
+    border: 1.4px dashed var(--gold);
+    border-radius: 8px;
+    padding: 2mm 2.8mm;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1mm;
+  }
+  .order-pad-title {
+    font-size: 6.8pt;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    letter-spacing: 0.05em;
+  }
+  .order-pad-line {
+    font-size: 7.4pt;
+    font-weight: 800;
+    color: var(--ink);
+    border-bottom: 1px dotted var(--hairline-strong);
+    padding-bottom: 0.8mm;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .cafe-main-grid {
+    display: grid;
+    grid-template-columns: 67mm 1fr;
+    gap: 3mm;
+    flex: 1;
+    min-height: 0;
+  }
+  .cafe-photo-card {
+    position: relative;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1.8px solid var(--gold);
+    background: #3B2A1A;
+  }
+  .cafe-photo-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .cafe-photo-badge {
+    position: absolute;
+    left: 2.2mm;
+    bottom: 2.2mm;
+    right: 2.2mm;
+    background: rgba(15, 82, 87, 0.9);
+    color: var(--white);
+    border-radius: 7px;
+    padding: 1.3mm 2.2mm;
+    font-size: 7pt;
+    font-weight: 900;
+    text-align: center;
+    letter-spacing: 0.03em;
+  }
+  .cafe-photo-top {
+    position: absolute;
+    left: 2.2mm;
+    top: 2.2mm;
+    background: var(--gold-bright);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 0.6mm 2.4mm;
+    font-size: 6.4pt;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .cafe-menu-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.8mm;
+  }
+  .menu-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .menu-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 13pt;
+    font-weight: 800;
+    color: var(--teal-deep);
+  }
+  .menu-pill {
+    font-size: 6.6pt;
+    font-weight: 900;
+    background: var(--teal-deep);
+    color: var(--white);
+    padding: 0.7mm 2.5mm;
+    border-radius: 999px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .menu-items {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.8mm;
+  }
+  .menu-item {
+    background: var(--white);
+    border: 1.5px solid var(--hairline-strong);
+    border-radius: 8px;
+    padding: 2.3mm 2mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1mm;
+  }
+  .menu-item-name {
+    font-size: 8.7pt;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .menu-price {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--gold-tint);
+    border: 1.1px solid var(--gold);
+    color: #8A5A10;
+    border-radius: 999px;
+    padding: 0.45mm 2.3mm;
+    font-size: 7.4pt;
+    font-weight: 900;
+  }
+  .polite-box {
+    background: var(--teal-tint);
+    border: 1.6px solid var(--teal);
+    border-radius: 8px;
+    padding: 2.2mm 2.8mm;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5mm;
+  }
+  .polite-line {
+    font-size: 7.8pt;
+    font-weight: 800;
+    color: var(--teal-deep);
+  }
+  .polite-line span {
+    display: block;
+    font-size: 6.1pt;
+    text-transform: uppercase;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    font-weight: 900;
+  }
+
+  /* 8 Secret Customer Cards */
+  .cust-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 2.5mm;
+    flex: 1;
+    min-height: 0;
+  }
+  .cust-card {
+    border: 1.6px dashed var(--teal);
+    border-radius: 9px;
+    background: var(--cream-soft);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .cust-img {
+    height: 20mm;
+    position: relative;
+    overflow: hidden;
+    background: #DCEAF2;
+    flex-shrink: 0;
+  }
+  .cust-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .cust-num {
+    position: absolute;
+    top: 1.5mm;
+    left: 1.5mm;
+    background: var(--teal-deep);
+    color: var(--white);
+    font-size: 6.3pt;
+    font-weight: 900;
+    padding: 0.4mm 1.8mm;
+    border-radius: 999px;
+  }
+  .cust-budget {
+    position: absolute;
+    top: 1.5mm;
+    right: 1.5mm;
+    background: var(--gold-bright);
+    color: var(--ink);
+    font-size: 6.1pt;
+    font-weight: 900;
+    padding: 0.4mm 1.7mm;
+    border-radius: 999px;
+  }
+  .cust-body {
+    padding: 1.8mm 2.1mm 1.6mm;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1mm;
+    flex: 1;
+  }
+  .cust-title {
+    font-size: 7.9pt;
+    font-weight: 900;
+    color: var(--teal-deep);
+  }
+  .cust-mission {
+    font-size: 6.9pt;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.24;
+  }
+  .cust-stem {
+    margin-top: auto;
+    background: var(--white);
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    padding: 1mm 1.6mm;
+    font-size: 6.4pt;
+    font-weight: 800;
+    color: var(--ink-soft);
+  }
+  .cust-check {
+    display: flex;
+    justify-content: space-between;
+    font-size: 6.1pt;
+    font-weight: 800;
+    color: var(--teal-deep);
+    padding-top: 0.5mm;
+  }
+
+  /* =====================================================================
+     PAGE 2: CLASS 4B — BARTER-TO-MONEY MARKET + COINS + SNOW DETECTIVES
+     ===================================================================== */
+  .barter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 2.3mm;
+    height: 98mm;
+    flex-shrink: 0;
+  }
+  .barter-card {
+    border: 1.6px dashed var(--gold);
+    border-radius: 9px;
+    background: var(--white);
+    padding: 1.8mm 2mm;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1mm;
+    overflow: hidden;
+  }
+  .barter-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 6.1pt;
+    font-weight: 900;
+    color: var(--teal-deep);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .barter-price {
+    background: var(--gold-tint);
+    border: 1px solid var(--gold);
+    color: #8A5A10;
+    border-radius: 999px;
+    padding: 0.2mm 1.6mm;
+  }
+  .barter-art {
+    height: 24.5mm;
+    background: var(--cream);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5mm;
+    overflow: hidden;
+  }
+  .barter-art img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transform: scale(1.18);
+    display: block;
+  }
+  .barter-have {
+    font-size: 7.4pt;
+    font-weight: 900;
+    color: var(--ink);
+    text-align: center;
+  }
+  .barter-have span {
+    color: var(--teal);
+    font-size: 6.1pt;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .barter-wish {
+    margin-top: auto;
+    background: var(--teal-tint);
+    border: 1px solid #9DD1D1;
+    border-radius: 6px;
+    padding: 0.9mm 1.4mm;
+    font-size: 6.7pt;
+    font-weight: 900;
+    color: var(--teal-deep);
+    text-align: center;
+  }
+  .barter-wish span {
+    color: #8A5A10;
+    text-transform: uppercase;
+    font-size: 5.9pt;
+    letter-spacing: 0.03em;
+  }
+
+  /* 12 Gold Coins Strip */
+  .coins-strip {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1.5mm;
+    background: var(--cream);
+    border: 1.5px dashed var(--gold);
+    border-radius: 10px;
+    padding: 2.2mm 2mm;
+    flex-shrink: 0;
+  }
+  .coin-disc {
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #FFF0B3 0%, #F4B860 52%, #C99A3B 100%);
+    border: 2px solid #9A6D1B;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #4A2E07;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .coin-disc.two {
+    background: radial-gradient(circle at 32% 28%, #FFE08A 0%, #EBA134 52%, #A66E14 100%);
+    border-color: #704809;
+  }
+  .coin-disc strong {
+    font-size: 9pt;
+    font-variant-numeric: tabular-nums;
+  }
+  .coin-disc small {
+    font-size: 4.5pt;
+    letter-spacing: 0.04em;
+    margin-top: 0.3mm;
+  }
+
+  /* 4 Snow Lodge Detective Alibi Cards */
+  .suspects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 2.6mm;
+    flex: 1;
+    min-height: 0;
+  }
+  .suspect-card {
+    border: 1.7px dashed var(--teal);
+    border-radius: 10px;
+    background: var(--cream-soft);
+    display: grid;
+    grid-template-columns: 34mm 1fr;
+    overflow: hidden;
+  }
+  .suspect-photo {
+    position: relative;
+    overflow: hidden;
+    background: #3B2A1A;
+  }
+  .suspect-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    display: block;
+  }
+  .suspect-photo.low img {
+    object-position: center 78%;
+  }
+  .suspect-role-pill {
+    position: absolute;
+    left: 1.6mm;
+    bottom: 1.6mm;
+    right: 1.6mm;
+    background: rgba(15, 82, 87, 0.92);
+    color: var(--white);
+    border-radius: 6px;
+    padding: 0.7mm 1.4mm;
+    font-size: 6.4pt;
+    font-weight: 900;
+    text-align: center;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .suspect-body {
+    padding: 2.2mm 2.6mm;
+    display: flex;
+    flex-direction: column;
+    gap: 1.3mm;
+  }
+  .suspect-name {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1.2px solid var(--hairline);
+    padding-bottom: 0.9mm;
+  }
+  .suspect-name strong {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 10.5pt;
+    font-weight: 800;
+    color: var(--teal-deep);
+  }
+  .suspect-name span {
+    font-size: 6pt;
+    font-weight: 900;
+    background: var(--amber-tint);
+    border: 1px solid var(--gold);
+    color: #8A5A10;
+    border-radius: 999px;
+    padding: 0.3mm 1.8mm;
+  }
+  .clue-row {
+    font-size: 6.9pt;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .clue-row b {
+    color: var(--teal-deep);
+    font-weight: 900;
+  }
+  .alibi-q {
+    margin-top: auto;
+    background: var(--white);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 6px;
+    padding: 1.1mm 1.7mm;
+    font-size: 6.3pt;
+    font-weight: 800;
+    color: var(--ink-soft);
+    display: flex;
+    justify-content: space-between;
+    gap: 2mm;
+  }
+
+  /* =====================================================================
+     PAGE 3: CLASS 4A — VET CLIPBOARDS + CH4 NEWS + PRODUCER SIGNS
+     ===================================================================== */
+  .vet-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 2.6mm;
+    height: 112mm;
+    flex-shrink: 0;
+  }
+  .clipboard {
+    border: 1.8px solid var(--teal-deep);
+    border-radius: 10px;
+    background: var(--cream-soft);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .clip-head {
+    background: var(--teal-deep);
+    color: var(--white);
+    padding: 1.3mm 2.8mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 7.2pt;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .clip-head-pill {
+    background: var(--gold-bright);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 0.2mm 2mm;
+    font-size: 6.1pt;
+  }
+  .clip-body {
+    display: grid;
+    grid-template-columns: 22mm 1fr;
+    gap: 2.4mm;
+    padding: 2mm 2.5mm;
+    flex: 1;
+    min-height: 0;
+  }
+  .clip-art-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2mm;
+    align-items: center;
+    justify-content: center;
+  }
+  .clip-thumb {
+    width: 100%;
+    height: 23mm;
+    background: var(--white);
+    border: 1.2px solid var(--hairline);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4mm;
+    overflow: hidden;
+  }
+  .clip-thumb img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transform: scale(1.22);
+  }
+  .clip-mini-tag {
+    font-size: 5.9pt;
+    font-weight: 900;
+    color: var(--teal-deep);
+    background: var(--teal-tint);
+    border-radius: 999px;
+    padding: 0.3mm 1.6mm;
+    text-align: center;
+  }
+  .clip-checks {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.9mm;
+    font-size: 6.8pt;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .chk-group {
+    border-bottom: 1px dotted var(--hairline-strong);
+    padding-bottom: 0.7mm;
+  }
+  .chk-group b {
+    color: var(--teal-deep);
+    font-weight: 900;
+    font-size: 6.6pt;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    display: block;
+    margin-bottom: 0.2mm;
+  }
+  .chk-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2mm 2.6mm;
+  }
+  .box {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border: 1.3px solid var(--teal-deep);
+    border-radius: 1.5px;
+    margin-right: 2px;
+    vertical-align: -1px;
+    background: var(--white);
+  }
+  .clip-why {
+    font-size: 6.5pt;
+    font-weight: 800;
+    color: var(--ink-soft);
+    background: var(--white);
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    padding: 0.9mm 1.6mm;
+  }
+
+  /* AI Word Bank */
+  .ai-bank {
+    background: linear-gradient(90deg, var(--teal-deep) 0%, var(--teal) 100%);
+    color: var(--white);
+    border-radius: 9px;
+    padding: 2.2mm 3.5mm;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3mm;
+    flex-shrink: 0;
+  }
+  .ai-label strong {
+    display: block;
+    font-size: 8.6pt;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+  }
+  .ai-label span {
+    font-size: 6.6pt;
+    font-weight: 700;
+    color: #CDEEEE;
+  }
+  .ai-chips {
+    display: flex;
+    gap: 2.2mm;
+  }
+  .ai-chip {
+    background: var(--white);
+    color: var(--teal-deep);
+    border: 1.6px solid var(--gold-bright);
+    border-radius: 7px;
+    padding: 1.1mm 3mm;
+    font-size: 10pt;
+    font-weight: 900;
+  }
+  .ai-chip u {
+    text-decoration: underline;
+    text-decoration-color: var(--coral);
+    text-decoration-thickness: 2.2px;
+    color: var(--coral);
+  }
+
+  /* 4 Channel 4 News Crew Badges */
+  .crew-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.5mm;
+    height: 49mm;
+    flex-shrink: 0;
+  }
+  .crew-badge {
+    border: 1.8px dashed var(--hairline-strong);
+    border-radius: 10px;
+    background: var(--white);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    position: relative;
+  }
+  .crew-top {
+    color: var(--white);
+    padding: 1.9mm 1.5mm 1.4mm;
+    font-size: 7.4pt;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .crew-top small {
+    display: block;
+    font-size: 5.5pt;
+    opacity: 0.9;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.3mm;
+  }
+  .punch-hole {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--white);
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    margin: 0 auto 0.6mm;
+  }
+  .crew-badge.pink .crew-top { background: var(--pink); }
+  .crew-badge.blue .crew-top { background: var(--blue); }
+  .crew-badge.yellow .crew-top { background: var(--amber); }
+  .crew-badge.green .crew-top { background: var(--green); }
+  .crew-art {
+    height: 20mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4mm;
+    background: var(--cream-soft);
+    overflow: hidden;
+  }
+  .crew-art img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transform: scale(1.25);
+  }
+  .crew-role-job {
+    padding: 1.3mm 2mm 1.8mm;
+    font-size: 6.7pt;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.24;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 3 Big Producer Hold-Up Signs */
+  .signs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.8mm;
+    flex: 1;
+    min-height: 0;
+  }
+  .prod-sign {
+    border-radius: 12px;
+    border: 3.5px solid var(--coral);
+    background: var(--coral-tint);
+    padding: 3mm 2.5mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 1.4mm;
+  }
+  .prod-sign.teal {
+    border-color: var(--teal-deep);
+    background: var(--teal-tint);
+  }
+  .prod-sign.green {
+    border-color: var(--green);
+    background: var(--green-tint);
+  }
+  .sign-kicker {
+    font-size: 6.1pt;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .sign-word {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 24pt;
+    font-weight: 800;
+    line-height: 1.02;
+    color: var(--coral);
+    letter-spacing: -0.01em;
+  }
+  .prod-sign.teal .sign-word {
+    color: var(--teal-deep);
+    font-size: 18.5pt;
+  }
+  .prod-sign.green .sign-word {
+    color: #146A49;
+    font-size: 24pt;
+  }
+  .sign-sub {
+    font-size: 8.2pt;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .sign-stars {
+    display: flex;
+    gap: 2px;
+    color: var(--gold);
+  }
+
+  /* =====================================================================
+     PAGE 4: ALL CLASSES — EXIT SLIPS + MINI COMICS + TEACHER RUN TABLE
+     ===================================================================== */
+  #page-4 { gap: 2mm; }
+  .door-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2mm;
+    flex-shrink: 0;
+  }
+  .door-slip {
+    border: 1.6px dashed var(--teal);
+    border-radius: 9px;
+    background: var(--cream-soft);
+    padding: 1.6mm 2.4mm;
+    display: flex;
+    flex-direction: column;
+    gap: 1mm;
+  }
+  .door-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 6.9pt;
+    font-weight: 900;
+    color: var(--teal-deep);
+  }
+  .door-cue {
+    font-size: 6.1pt;
+    font-weight: 800;
+    color: var(--ink-soft);
+    background: var(--white);
+    border: 1px solid var(--hairline);
+    border-radius: 5px;
+    padding: 0.45mm 1.5mm;
+  }
+  .wline {
+    height: 7.8mm;
+    border-bottom: 1.3px solid var(--gold);
+  }
+  .check-3 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 6.4pt;
+    font-weight: 900;
+    color: var(--teal-deep);
+  }
+
+  .lie-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2mm;
+    flex-shrink: 0;
+  }
+  .lie-card {
+    border: 1.6px dashed var(--gold);
+    border-radius: 9px;
+    background: var(--white);
+    padding: 1.6mm 2.4mm;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9mm;
+  }
+  .lie-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 6.8pt;
+    font-weight: 900;
+    color: #8A5A10;
+  }
+  .lie-row {
+    display: flex;
+    align-items: baseline;
+    gap: 1.6mm;
+    font-size: 6.5pt;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .lie-row .tag {
+    min-width: 16.5mm;
+    font-size: 5.8pt;
+    text-transform: uppercase;
+    padding: 0.25mm 1.3mm;
+    border-radius: 4px;
+    background: var(--green-tint);
+    color: #146A49;
+    text-align: center;
+  }
+  .lie-row.silly .tag {
+    background: var(--coral-tint);
+    color: var(--coral);
+  }
+  .lie-row .ln {
+    flex: 1;
+    border-bottom: 1.1px solid var(--hairline-strong);
+    height: 5.8mm;
+  }
+  .lie-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 6.1pt;
+    font-weight: 800;
+    color: var(--ink-soft);
+    background: var(--cream);
+    border-radius: 5px;
+    padding: 0.5mm 1.5mm;
+  }
+
+  .comic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2.2mm;
+    flex-shrink: 0;
+  }
+  .comic-strip {
+    border: 1.6px solid var(--teal-deep);
+    border-radius: 9px;
+    background: var(--cream-soft);
+    padding: 1.5mm 2mm;
+    display: flex;
+    flex-direction: column;
+    gap: 1mm;
+  }
+  .comic-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 6.6pt;
+    font-weight: 900;
+    color: var(--teal-deep);
+  }
+  .comic-boxes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5mm;
+    height: 31mm;
+  }
+  .cbox {
+    background: var(--white);
+    border: 1.4px solid var(--ink);
+    border-radius: 6px;
+    padding: 0.9mm 1.2mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cbox-label {
+    font-size: 5.9pt;
+    font-weight: 900;
+    color: var(--teal-deep);
+    text-transform: uppercase;
+  }
+  .bubble {
+    border: 1.3px solid var(--teal);
+    border-radius: 8px;
+    background: var(--teal-tint);
+    height: 11.5mm;
+    padding: 0.9mm 1.3mm;
+    font-size: 5.8pt;
+    font-weight: 800;
+    color: var(--teal-deep);
+  }
+
+  /* Compact Teacher Run Table */
+  table.run-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 6.5pt;
+    flex-shrink: 0;
+  }
+  table.run-tbl th {
+    background: var(--teal-deep);
+    color: var(--white);
+    text-align: left;
+    padding: 1.4mm 2mm;
+    font-weight: 900;
+    font-size: 6.3pt;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  table.run-tbl td {
+    border: 1px solid var(--hairline-strong);
+    padding: 1.35mm 2mm;
+    vertical-align: top;
+    line-height: 1.25;
+  }
+  table.run-tbl tr:nth-child(even) td {
+    background: var(--cream);
+  }
+  .cls-pill {
+    display: inline-block;
+    border-radius: 6px;
+    padding: 0.35mm 1.7mm;
+    font-weight: 900;
+    font-size: 7pt;
+    color: var(--white);
+    margin-bottom: 0.4mm;
+  }
+  .cls-3b { background: var(--pink); }
+  .cls-4b { background: var(--blue); }
+  .cls-4a { background: var(--green); }
+  .mono-url {
+    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    font-size: 5.45pt;
+    color: var(--teal-deep);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .links-strip {
+    background: var(--teal-tint);
+    border: 1.2px solid var(--teal);
+    border-radius: 7px;
+    padding: 1.1mm 2mm;
+    font-size: 5.6pt;
+    font-weight: 800;
+    color: var(--teal-deep);
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2mm;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .links-strip .mono-url {
+    font-size: 5.1pt;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Clean No-Print Action Bar -->
+  <div class="print-bar no-print">
+    <div class="print-bar-info">
+      <div class="print-bar-title">Wednesday 23 Dec 2026 · Zero-Cut Role-Play &amp; Exit Kits (4 A4 Pages)</div>
+      <div class="print-bar-sub">Page 1: 3B Winter Café · Page 2: 4B Barter Market &amp; Snow Detectives · Page 3: 4A Vet Clinic &amp; Ch.4 News · Page 4: Exit Slips &amp; Teacher Sheet</div>
+    </div>
+    <div class="print-bar-actions">
+      <button class="print-btn" onclick="window.print()">
+        <svg class="ico ico-md" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Print / Save A4 PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       PAGE 1 — CLASS 3B (10:30): POP-UP WINTER STREET CAFÉ KIT
+       ========================================================================= -->
+  <section class="page" id="page-1">
+    <header class="hdr">
+      <div class="hdr-left">
+        <div class="hdr-kicker">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+          English Adventure Academy · Zero-Cut Classroom Kit
+        </div>
+        <div class="hdr-title">Pop-Up Winter Street Café Kit</div>
+        <div class="hdr-sub">NO cutting for the menu! Fold ONCE on the gold dashed line and stand the café tent on your desk.</div>
+      </div>
+      <div class="hdr-pill num">
+        <small>Wednesday 23 Dec</small>
+        Class 3B · 10:30
+      </div>
+    </header>
+
+    <div class="sec-bar">
+      <div class="sec-label">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="12" x2="21" y2="12" stroke-dasharray="3 2"/></svg>
+        1. 1-Fold Standing Café Menu Tent (Chef Side + Customer Side)
+      </div>
+      <div class="sec-hint">Fold once — stand like a triangle!</div>
+    </div>
+
+    <!-- 1-FOLD STANDING TENT -->
+    <div class="tent-shell">
+      <!-- CHEF SIDE (Rotated 180° so it reads right-side up when folded!) -->
+      <div class="tent-half tent-chef">
+        <div class="chef-top-row">
+          <span class="chef-tag">Chef Side (Faces You When Folded!)</span>
+          <span style="font-size:7.6pt;font-weight:900;color:#0F5257;">Winter Street Café · Polite Chef Script</span>
+        </div>
+        <div class="chef-grid">
+          <div class="script-box">
+            <div class="script-line"><b>Greet</b> “Welcome! What would you like?”</div>
+            <div class="script-line"><b>Check</b> “Hot cocoa or honey tea?”</div>
+            <div class="script-line"><b>Serve</b> “Here you are! That is ___ coins.”</div>
+            <div class="script-line"><b>Bye</b> “Thank you! Stay warm today!”</div>
+          </div>
+          <div class="order-pad">
+            <div class="order-pad-title">Chef Quick Order Pad (No Writing Test!)</div>
+            <div class="order-pad-line"><span>Drink: ___________________</span><span class="num">___ coins</span></div>
+            <div class="order-pad-line"><span>Snack: ___________________</span><span class="num">___ coins</span></div>
+            <div class="order-pad-line" style="border-bottom:none;color:#0F5257;"><span>TOTAL PAID:</span><span class="num">_______ coins</span></div>
+            <div style="font-size:6.2pt;font-weight:800;color:#6B5744;margin-top:auto;">Tip: Count coins together aloud! &nbsp; <span class="box"></span>Said “please” &amp; “thank you”</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DASHED FOLD LINE -->
+      <div class="tent-fold">
+        <svg class="ico" viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg>
+        FOLD ONCE HERE ALONG DASHED LINE · NO SCISSORS NEEDED! · TOP HALF FACES CHEF, BOTTOM FACES CUSTOMER
+        <svg class="ico" viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg>
+      </div>
+
+      <!-- CUSTOMER SIDE -->
+      <div class="tent-half tent-customer">
+        <div class="cafe-main-grid">
+          <div class="cafe-photo-card">
+            <img src="../season2-winter-speaking/art/g3_cafe_menu.webp" alt="Winter Street Cafe wooden counter with hot cocoa, soup, cake and cookies">
+            <div class="cafe-photo-top">Customer Menu</div>
+            <div class="cafe-photo-badge">Look at the picture · Point &amp; order in English!</div>
+          </div>
+          <div class="cafe-menu-right">
+            <div class="menu-title-row">
+              <div class="menu-title">Winter Street Café</div>
+              <div class="menu-pill">Gold Coin Menu</div>
+            </div>
+            <div class="menu-items">
+              <div class="menu-item">
+                <div class="menu-item-name">Hot Cocoa</div>
+                <div class="menu-price num">2 coins</div>
+              </div>
+              <div class="menu-item">
+                <div class="menu-item-name">Warm Soup</div>
+                <div class="menu-price num">3 coins</div>
+              </div>
+              <div class="menu-item">
+                <div class="menu-item-name">Snow Cake</div>
+                <div class="menu-price num">2 coins</div>
+              </div>
+              <div class="menu-item">
+                <div class="menu-item-name">Star Cookies</div>
+                <div class="menu-price num">1 coin</div>
+              </div>
+              <div class="menu-item">
+                <div class="menu-item-name">Honey Tea</div>
+                <div class="menu-price num">1 coin</div>
+              </div>
+              <div class="menu-item">
+                <div class="menu-item-name">Cozy Muffin</div>
+                <div class="menu-price num">2 coins</div>
+              </div>
+            </div>
+            <div class="polite-box">
+              <div class="polite-line">
+                <span>Customer Asks</span>
+                “Can I have ___, please?”
+              </div>
+              <div class="polite-line">
+                <span>Chef Replies</span>
+                “Here you are! That is ___ coins.”
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8 SECRET CUSTOMER MISSION CARDS -->
+    <div class="sec-bar">
+      <div class="sec-label">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        2. 8 Secret Customer Mission Cards (Switch on the Bell!)
+      </div>
+      <div class="sec-hint">Teacher pre-slices once OR kids pick #1–#8</div>
+    </div>
+
+    <div class="cust-grid">
+      <div class="cust-card">
+        <div class="cust-img">
+          <img src="../season2-winter-speaking/art/g3_hero_market.webp" alt="Winter street market scene" style="object-position: left center;">
+          <span class="cust-num num">#1</span>
+          <span class="cust-budget num">5 coins</span>
+        </div>
+        <div class="cust-body">
+          <div class="cust-title">Freezing Explorer</div>
+          <div class="cust-mission">You only have 5 coins and you are freezing! Buy 1 hot drink + 1 warm food.</div>
+          <div class="cust-stem">“I am freezing! Can I have…”</div>
+          <div class="cust-check"><span><span class="box"></span>Said please</span><span><span class="box"></span>Paid right</span></div>
+        </div>
+      </div>
+
+      <div class="cust-card">
+        <div class="cust-img">
+          <img src="../season2-winter-speaking/art/g3_lantern_finish.webp" alt="Warm glowing lanterns over winter village" style="object-position: left bottom;">
+          <span class="cust-num num">#2</span>
+          <span class="cust-budget num">4 coins</span>
+        </div>
+        <div class="cust-body">
+          <div class="cust-title">Best Friend Gift</div>
+          <div class="cust-mission">Buy a warm drink + a snack for your best friend! You have 4 coins.</div>
+          <div class="cust-stem">“One for me and one for…”</div>
+          <div class="cust-check"><span><span class="box"></span>Said please</span><span><span class="box"></span>Paid right</span></div>
+        </div>
+      </div>
+
+      <div class="cust-card">
+        <div class="cust-img">
+          <img src="../season2-winter-speaking/art/g3_hero_market.webp" alt="Winter market bakery stall" style="object-position: right center;">
+          <span class="cust-num num">#3</span>
+          <span class="cust-budget num">3 coins</span>
+        </div>
+        <div class="cust-body">
+          <div class="cust-title">No Tea, Please!</div>
+          <div class="cust-mission">You do NOT like tea! Politely say no and ask for something else sweet.</div>
+          <div class="cust-stem">“No thank you. I do not like…”</div>
+          <div class="cust-check"><span><span class="box"></span>Polite no</span><span><span class="box"></span>Paid right</span></div>
+        </div>
+      </div>
+
+      <div class="cust-card">
+        <div class="cust-img">
+          <img src="../season2-winter-speaking/art/g3_lantern_finish.webp" alt="Families celebrating at winter café stalls" style="object-position: right bottom;">
+          <span class="cust-num num">#4</span>
+          <span class="cust-budget num">4 coins</span>
+        </div>
+        <div class="cust-body">
+          <div class="cust-title">Snowman Builder</div>
+          <div class="cust-mission">You built a giant snowman! You are hungry — order soup + star cookies.</div>
+          <div class="cust-stem">“I am hungry! Can I have…”</div>
+          <div class="cust-check"><span><span class="box"></span>Full sentence</span><span><span class="box"></span>Paid right</span></div>
+        </div>
+      </div>
+
+      <div class="cust-card">
+        <div class="cust-img">
+          <img src="../season2-winter-speaking/art/g3_hero_market.webp" alt="Snowy town square" style="object-position: center center;">
+          <span class="cust-num num">#5</span>
+          <span class="cust-budget num">3 coins</span>
+        </div>
+        <div class="cust-body">
+          <div class="cust-title">Exact Change</div>
+          <div class="cust-mission">You have ONLY 3 coins! Ask for the best warm drink + snack combo.</div>
+          <div class="cust-stem">“I only have three coins…”</div>
+          <div class="cust-check"><span><span class="box"></span>Counted 3</span><span><span class="box"></span>Paid right</span></div>
+        </div>
+      </div>
+
+      <div class="cust-card">
+        <div class="cust-img">
+          <img src="../season2-winter-speaking/art/g3_lantern_finish.webp" alt="Lantern glow above winter market" style="object-position: center top;">
+          <span class="cust-num num">#6</span>
+          <span class="cust-budget num">6 coins</span>
+        </div>
+        <div class="cust-body">
+          <div class="cust-title">Party Host</div>
+          <div class="cust-mission">Your 2 friends are cold! Order 2 hot cocoas and 1 snow cake for everyone.</div>
+          <div class="cust-stem">“Can I have two… and one…?”</div>
+          <div class="cust-check"><span><span class="box"></span>Used “two”</span><span><span class="box"></span>Paid right</span></div>
+        </div>
+      </div>
+
+      <div class="cust-card">
+        <div class="cust-img">
+          <img src="../season2-winter-speaking/art/g3_hero_market.webp" alt="Festive snowy village tree" style="object-position: 50% 45%;">
+          <span class="cust-num num">#7</span>
+          <span class="cust-budget num">4 coins</span>
+        </div>
+        <div class="cust-body">
+          <div class="cust-title">Birthday Treat</div>
+          <div class="cust-mission">It is your birthday! Ask politely for snow cake + a cozy hot drink.</div>
+          <div class="cust-stem">“It is my birthday! May I have…”</div>
+          <div class="cust-check"><span><span class="box"></span>Big voice</span><span><span class="box"></span>Paid right</span></div>
+        </div>
+      </div>
+
+      <div class="cust-card">
+        <div class="cust-img">
+          <img src="../season2-winter-speaking/art/g3_lantern_finish.webp" alt="Smiling crowd under golden lantern" style="object-position: 35% 75%;">
+          <span class="cust-num num">#8</span>
+          <span class="cust-budget num">3 coins</span>
+        </div>
+        <div class="cust-body">
+          <div class="cust-title">No Chocolate!</div>
+          <div class="cust-mission">No chocolate today! Ask the chef for a different warm drink + cookie.</div>
+          <div class="cust-stem">“Do you have honey tea?”</div>
+          <div class="cust-check"><span><span class="box"></span>Asked Q</span><span><span class="box"></span>Paid right</span></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="ftr">
+      <span>English Adventure Academy · Class 3B Winter Street Café (10:30 + 11:15)</span>
+      <span>Words: hot cocoa · warm soup · snow cake · cookies · coins · please</span>
+      <span class="ftr-badge num">Page 1 of 4</span>
+    </footer>
+  </section>
+
+  <!-- =========================================================================
+       PAGE 2 — CLASS 4B (12:45): BARTER-TO-MONEY MARKET + SNOW DETECTIVE ALIBIS
+       ========================================================================= -->
+  <section class="page" id="page-2">
+    <header class="hdr">
+      <div class="hdr-left">
+        <div class="hdr-kicker">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h6M9 14.5h6"/></svg>
+          English Adventure Academy · Zero-Cut Role-Play Kit
+        </div>
+        <div class="hdr-title">Barter-to-Money Market &amp; Snow Detective Kit</div>
+        <div class="hdr-sub">Round 1: Trade ONLY with objects (no coins!) · Round 2: Unlock Gold Coins! · Option B: Snow Lodge Alibi Interviews.</div>
+      </div>
+      <div class="hdr-pill num">
+        <small>Wednesday 23 Dec</small>
+        Class 4B · 12:45
+      </div>
+    </header>
+
+    <div class="sec-bar">
+      <div class="sec-label">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+        1. 8 Barter-to-Money Market Cards (Closed Trading Ring!)
+      </div>
+      <div class="sec-hint">“Do you want to barter?” → “It costs ___ coins!”</div>
+    </div>
+
+    <div class="barter-grid">
+      <div class="barter-card">
+        <div class="barter-top"><span>Card #1</span><span class="barter-price num">2 coins</span></div>
+        <div class="barter-art"><img src="../unit3-g3-lessons/art/w_goat.webp" alt="Goat"></div>
+        <div class="barter-have"><span>You have:</span> 1 Goat</div>
+        <div class="barter-wish"><span>Secret wish:</span> Sack of Grain</div>
+      </div>
+      <div class="barter-card">
+        <div class="barter-top"><span>Card #2</span><span class="barter-price num">1 coin</span></div>
+        <div class="barter-art"><img src="../unit3-g3-lessons/art/w_grain.webp" alt="Sack of grain"></div>
+        <div class="barter-have"><span>You have:</span> Sack of Grain</div>
+        <div class="barter-wish"><span>Secret wish:</span> Hot Pizza</div>
+      </div>
+      <div class="barter-card">
+        <div class="barter-top"><span>Card #3</span><span class="barter-price num">2 coins</span></div>
+        <div class="barter-art"><img src="../unit3-g3-lessons/art/w_pizza.webp" alt="Hot pizza"></div>
+        <div class="barter-have"><span>You have:</span> Hot Pizza</div>
+        <div class="barter-wish"><span>Secret wish:</span> Cowrie Shells</div>
+      </div>
+      <div class="barter-card">
+        <div class="barter-top"><span>Card #4</span><span class="barter-price num">1 coin</span></div>
+        <div class="barter-art"><img src="../unit3-g3-lessons/art/w_cowrie_shells.webp" alt="Cowrie shells"></div>
+        <div class="barter-have"><span>You have:</span> Cowrie Shells</div>
+        <div class="barter-wish"><span>Secret wish:</span> Leather Wallet</div>
+      </div>
+      <div class="barter-card">
+        <div class="barter-top"><span>Card #5</span><span class="barter-price num">2 coins</span></div>
+        <div class="barter-art"><img src="../unit3-g3-lessons/art/w_wallet.webp" alt="Wallet"></div>
+        <div class="barter-have"><span>You have:</span> Leather Wallet</div>
+        <div class="barter-wish"><span>Secret wish:</span> Gold Coins</div>
+      </div>
+      <div class="barter-card">
+        <div class="barter-top"><span>Card #6</span><span class="barter-price num">1 coin</span></div>
+        <div class="barter-art"><img src="../unit3-g3-lessons/art/w_coin.webp" alt="Gold coin"></div>
+        <div class="barter-have"><span>You have:</span> Gold Coins</div>
+        <div class="barter-wish"><span>Secret wish:</span> Paper Bill</div>
+      </div>
+      <div class="barter-card">
+        <div class="barter-top"><span>Card #7</span><span class="barter-price num">2 coins</span></div>
+        <div class="barter-art"><img src="../unit3-g3-lessons/art/w_bill.webp" alt="Paper bill"></div>
+        <div class="barter-have"><span>You have:</span> Paper Bill</div>
+        <div class="barter-wish"><span>Secret wish:</span> Credit Card</div>
+      </div>
+      <div class="barter-card">
+        <div class="barter-top"><span>Card #8</span><span class="barter-price num">2 coins</span></div>
+        <div class="barter-art"><img src="../unit3-g3-lessons/art/w_credit_card.webp" alt="Credit card"></div>
+        <div class="barter-have"><span>You have:</span> Credit Card</div>
+        <div class="barter-wish"><span>Secret wish:</span> 1 Goat</div>
+      </div>
+    </div>
+
+    <div class="sec-bar">
+      <div class="sec-label">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h5"/></svg>
+        2. 12 Gold Market Coins (Unlock in Round 2!)
+      </div>
+      <div class="sec-hint">Tear strip once · 6 × 1 Coin + 6 × 2 Coins</div>
+    </div>
+
+    <div class="coins-strip">
+      <div class="coin-disc"><strong>1</strong><small>COIN</small></div>
+      <div class="coin-disc"><strong>1</strong><small>COIN</small></div>
+      <div class="coin-disc"><strong>1</strong><small>COIN</small></div>
+      <div class="coin-disc"><strong>1</strong><small>COIN</small></div>
+      <div class="coin-disc"><strong>1</strong><small>COIN</small></div>
+      <div class="coin-disc"><strong>1</strong><small>COIN</small></div>
+      <div class="coin-disc two"><strong>2</strong><small>COINS</small></div>
+      <div class="coin-disc two"><strong>2</strong><small>COINS</small></div>
+      <div class="coin-disc two"><strong>2</strong><small>COINS</small></div>
+      <div class="coin-disc two"><strong>2</strong><small>COINS</small></div>
+      <div class="coin-disc two"><strong>2</strong><small>COINS</small></div>
+      <div class="coin-disc two"><strong>2</strong><small>COINS</small></div>
+    </div>
+
+    <div class="sec-bar">
+      <div class="sec-label">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        3. Snow Lodge Detective Alibi Cards (Option B Interviews)
+      </div>
+      <div class="sec-hint">Interview 2 suspects · Find who dropped the missing lantern!</div>
+    </div>
+
+    <div class="suspects-grid">
+      <div class="suspect-card">
+        <div class="suspect-photo">
+          <img src="../season2-winter-speaking/art/sus_bear.webp" alt="Bear wearing apron holding wooden spoon">
+          <div class="suspect-role-pill">Suspect #1</div>
+        </div>
+        <div class="suspect-body">
+          <div class="suspect-name"><strong>Chef Bear</strong><span>Spoon &amp; Flour</span></div>
+          <div class="clue-row"><b>Where were you?</b> In the warm lodge kitchen at 4:00 PM.</div>
+          <div class="clue-row"><b>What happened?</b> I stirred thick soup with my big wooden spoon!</div>
+          <div class="clue-row"><b>Secret clue:</b> I have white flour on my apron — NOT snow!</div>
+          <div class="alibi-q"><span><span class="box"></span>Honest?</span><span><span class="box"></span>Suspicious?</span></div>
+        </div>
+      </div>
+
+      <div class="suspect-card">
+        <div class="suspect-photo">
+          <img src="../season2-winter-speaking/art/sus_fox.webp" alt="Fox wearing white chef hat and apron">
+          <div class="suspect-role-pill">Suspect #2</div>
+        </div>
+        <div class="suspect-body">
+          <div class="suspect-name"><strong>Baker Fox</strong><span>Chef Hat</span></div>
+          <div class="clue-row"><b>Where were you?</b> Near the front door baking star cookies.</div>
+          <div class="clue-row"><b>What happened?</b> I heard a LOUD bang outside near the sled!</div>
+          <div class="clue-row"><b>Secret clue:</b> I saw tiny green flippers run past the window!</div>
+          <div class="alibi-q"><span><span class="box"></span>Honest?</span><span><span class="box"></span>Suspicious?</span></div>
+        </div>
+      </div>
+
+      <div class="suspect-card">
+        <div class="suspect-photo low">
+          <img src="../season2-winter-speaking/art/sus_owl.webp" alt="Owl wearing round glasses and blue scarf">
+          <div class="suspect-role-pill">Suspect #3</div>
+        </div>
+        <div class="suspect-body">
+          <div class="suspect-name"><strong>Professor Owl</strong><span>Blue Scarf</span></div>
+          <div class="clue-row"><b>Where were you?</b> By the stone fireplace reading a map.</div>
+          <div class="clue-row"><b>What happened?</b> The lantern blinked twice and went dark!</div>
+          <div class="clue-row"><b>Secret clue:</b> My boots are dry — I never went outside in the snow.</div>
+          <div class="alibi-q"><span><span class="box"></span>Honest?</span><span><span class="box"></span>Suspicious?</span></div>
+        </div>
+      </div>
+
+      <div class="suspect-card">
+        <div class="suspect-photo low">
+          <img src="../season2-winter-speaking/art/sus_penguin.webp" alt="Penguin wearing green ski goggles and puffer vest">
+          <div class="suspect-role-pill">Suspect #4</div>
+        </div>
+        <div class="suspect-body">
+          <div class="suspect-name"><strong>Ski Penguin</strong><span>Green Goggles</span></div>
+          <div class="clue-row"><b>Where were you?</b> Outside sliding down the snowy hill!</div>
+          <div class="clue-row"><b>What happened?</b> I bumped the wooden lamp post by accident!</div>
+          <div class="clue-row"><b>Secret clue:</b> Ask me: “Did you drop the lantern?”</div>
+          <div class="alibi-q"><span><span class="box"></span>Honest?</span><span><span class="box"></span>Suspicious?</span></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="ftr">
+      <span>English Adventure Academy · Class 4B Barter Market &amp; Snow Detective (12:45 + 13:30)</span>
+      <span>Words: barter · coin · bill · wallet · valuable · credit card</span>
+      <span class="ftr-badge num">Page 2 of 4</span>
+    </footer>
+  </section>
+
+  <!-- =========================================================================
+       PAGE 3 — CLASS 4A (14:15): VET CLINIC CLIPBOARDS + CH4 NEWS + SIGNS
+       ========================================================================= -->
+  <section class="page" id="page-3">
+    <header class="hdr">
+      <div class="hdr-left">
+        <div class="hdr-kicker">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          English Adventure Academy · Zero-Cut Role-Play Kit
+        </div>
+        <div class="hdr-title">Animal Rescue Vet Clinic &amp; Channel 4 News Kit</div>
+        <div class="hdr-sub">Vet Clipboards + “ai” Phonics Word Bank + Breaking News Crew Badges + Big Hold-Up Studio Producer Signs.</div>
+      </div>
+      <div class="hdr-pill num">
+        <small>Wednesday 23 Dec</small>
+        Class 4A · 14:15
+      </div>
+    </header>
+
+    <div class="sec-bar">
+      <div class="sec-label">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        1. 4-Up Animal Rescue Vet Clinic Clipboards (Vet ↔ Rescuer!)
+      </div>
+      <div class="sec-hint">Switch roles when the bell rings!</div>
+    </div>
+
+    <div class="vet-grid">
+      <div class="clipboard">
+        <div class="clip-head"><span>Animal Rescue Clipboard</span><span class="clip-head-pill num">#1</span></div>
+        <div class="clip-body">
+          <div class="clip-art-col">
+            <div class="clip-thumb"><img src="../unit2-forest-lessons/art/baby_swallow.webp" alt="Baby swallow"></div>
+            <div class="clip-mini-tag">Baby Swallow</div>
+          </div>
+          <div class="clip-checks">
+            <div class="chk-group"><b>Hurt Animal</b><div class="chk-opts"><span><span class="box"></span>Swallow</span><span><span class="box"></span>Snail</span><span><span class="box"></span>Bird</span></div></div>
+            <div class="chk-group"><b>Problem</b><div class="chk-opts"><span><span class="box"></span>fell in the rain</span><span><span class="box"></span>hurt its tail</span><span><span class="box"></span>lost its nest</span></div></div>
+            <div class="chk-group"><b>Treatment</b><div class="chk-opts"><span><span class="box"></span>wrap wing</span><span><span class="box"></span>dry + warm</span><span><span class="box"></span>rest</span></div></div>
+            <div class="chk-group" style="border-bottom:none;"><b>Coins Paid</b><div class="chk-opts num"><span><span class="box"></span>1 coin</span><span><span class="box"></span>2 coins</span><span><span class="box"></span>3 coins</span></div></div>
+            <div class="clip-why">I paid the vet because ___________________</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="clipboard">
+        <div class="clip-head"><span>Animal Rescue Clipboard</span><span class="clip-head-pill num">#2</span></div>
+        <div class="clip-body">
+          <div class="clip-art-col">
+            <div class="clip-thumb"><img src="../unit2-forest-lessons/art/vet.webp" alt="Kind village vet"></div>
+            <div class="clip-mini-tag">Kind Vet</div>
+          </div>
+          <div class="clip-checks">
+            <div class="chk-group"><b>Hurt Animal</b><div class="chk-opts"><span><span class="box"></span>Swallow</span><span><span class="box"></span>Snail</span><span><span class="box"></span>Bird</span></div></div>
+            <div class="chk-group"><b>Problem</b><div class="chk-opts"><span><span class="box"></span>fell in the rain</span><span><span class="box"></span>hurt its tail</span><span><span class="box"></span>lost its nest</span></div></div>
+            <div class="chk-group"><b>Treatment</b><div class="chk-opts"><span><span class="box"></span>wrap wing</span><span><span class="box"></span>dry + warm</span><span><span class="box"></span>rest</span></div></div>
+            <div class="chk-group" style="border-bottom:none;"><b>Coins Paid</b><div class="chk-opts num"><span><span class="box"></span>1 coin</span><span><span class="box"></span>2 coins</span><span><span class="box"></span>3 coins</span></div></div>
+            <div class="clip-why">I paid the vet because ___________________</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="clipboard">
+        <div class="clip-head"><span>Animal Rescue Clipboard</span><span class="clip-head-pill num">#3</span></div>
+        <div class="clip-body">
+          <div class="clip-art-col">
+            <div class="clip-thumb"><img src="../unit2-forest-lessons/art/snail_letter.webp" alt="Snail carrying letter"></div>
+            <div class="clip-mini-tag">Rainy Snail</div>
+          </div>
+          <div class="clip-checks">
+            <div class="chk-group"><b>Hurt Animal</b><div class="chk-opts"><span><span class="box"></span>Swallow</span><span><span class="box"></span>Snail</span><span><span class="box"></span>Bird</span></div></div>
+            <div class="chk-group"><b>Problem</b><div class="chk-opts"><span><span class="box"></span>fell in the rain</span><span><span class="box"></span>hurt its tail</span><span><span class="box"></span>lost its nest</span></div></div>
+            <div class="chk-group"><b>Treatment</b><div class="chk-opts"><span><span class="box"></span>wrap wing</span><span><span class="box"></span>dry + warm</span><span><span class="box"></span>rest</span></div></div>
+            <div class="chk-group" style="border-bottom:none;"><b>Coins Paid</b><div class="chk-opts num"><span><span class="box"></span>1 coin</span><span><span class="box"></span>2 coins</span><span><span class="box"></span>3 coins</span></div></div>
+            <div class="clip-why">I paid the vet because ___________________</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="clipboard">
+        <div class="clip-head"><span>Animal Rescue Clipboard</span><span class="clip-head-pill num">#4</span></div>
+        <div class="clip-body">
+          <div class="clip-art-col">
+            <div class="clip-thumb"><img src="../unit2-forest-lessons/art/go_ne_happy.webp" alt="Happy boy with rescued bird"></div>
+            <div class="clip-mini-tag">Happy Ending</div>
+          </div>
+          <div class="clip-checks">
+            <div class="chk-group"><b>Hurt Animal</b><div class="chk-opts"><span><span class="box"></span>Swallow</span><span><span class="box"></span>Snail</span><span><span class="box"></span>Bird</span></div></div>
+            <div class="chk-group"><b>Problem</b><div class="chk-opts"><span><span class="box"></span>fell in the rain</span><span><span class="box"></span>hurt its tail</span><span><span class="box"></span>lost its nest</span></div></div>
+            <div class="chk-group"><b>Treatment</b><div class="chk-opts"><span><span class="box"></span>wrap wing</span><span><span class="box"></span>dry + warm</span><span><span class="box"></span>rest</span></div></div>
+            <div class="chk-group" style="border-bottom:none;"><b>Coins Paid</b><div class="chk-opts num"><span><span class="box"></span>1 coin</span><span><span class="box"></span>2 coins</span><span><span class="box"></span>3 coins</span></div></div>
+            <div class="clip-why">I paid the vet because ___________________</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOLD "ai" WORD BANK -->
+    <div class="ai-bank">
+      <div class="ai-label">
+        <strong>LONG “ai” WORD BANK (/eɪ/)</strong>
+        <span>Use 1 “ai” word with the vet!</span>
+      </div>
+      <div class="ai-chips">
+        <span class="ai-chip">r<u>ai</u>n</span>
+        <span class="ai-chip">p<u>ai</u>d</span>
+        <span class="ai-chip">tr<u>ai</u>n</span>
+        <span class="ai-chip">sn<u>ai</u>l</span>
+        <span class="ai-chip">t<u>ai</u>l</span>
+        <span class="ai-chip">ch<u>ai</u>n</span>
+      </div>
+    </div>
+
+    <div class="sec-bar">
+      <div class="sec-label">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        2. 4 Channel 4 Breaking News Crew Role Badges
+      </div>
+      <div class="sec-hint">Every kid in a group of 4 gets a LIVE job!</div>
+    </div>
+
+    <div class="crew-grid">
+      <div class="crew-badge pink">
+        <div class="crew-top">
+          <div class="punch-hole"></div>
+          <small>Channel 4 Live</small>
+          REPORTER
+        </div>
+        <div class="crew-art"><img src="../unit2-forest-lessons/art/vet.webp" alt="Vet reporter badge art"></div>
+        <div class="crew-role-job">Ask loudly: “What happened? Where did you find it?”</div>
+      </div>
+
+      <div class="crew-badge blue">
+        <div class="crew-top">
+          <div class="punch-hole"></div>
+          <small>Channel 4 Live</small>
+          CAMERAMAN
+        </div>
+        <div class="crew-art"><img src="../unit2-forest-lessons/art/train_rain.webp" alt="Train in rain scene"></div>
+        <div class="crew-role-job">Frame the speaker! Count down: “3, 2, 1… ACTION!”</div>
+      </div>
+
+      <div class="crew-badge yellow">
+        <div class="crew-top">
+          <div class="punch-hole"></div>
+          <small>Channel 4 Live</small>
+          EYEWITNESS
+        </div>
+        <div class="crew-art"><img src="../unit2-forest-lessons/art/snail_letter.webp" alt="Snail eyewitness badge art"></div>
+        <div class="crew-role-job">Tell the story! Use 1 “ai” word (rain, tail, paid).</div>
+      </div>
+
+      <div class="crew-badge green">
+        <div class="crew-top">
+          <div class="punch-hole"></div>
+          <small>Channel 4 Live</small>
+          SOUND FX
+        </div>
+        <div class="crew-art"><img src="../unit2-forest-lessons/art/baby_swallow.webp" alt="Baby swallow sound FX badge art"></div>
+        <div class="crew-role-job">Make soft rain, train &amp; baby bird sounds on cue!</div>
+      </div>
+    </div>
+
+    <div class="sec-bar">
+      <div class="sec-label">
+        <svg class="ico" viewBox="0 0 24 24"><path d="m12 2 2.9 6.3L22 9.2l-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 7.1-.9z"/></svg>
+        3. 3 Big Hold-Up Studio Producer Signs (Seated Audience Coaches!)
+      </div>
+      <div class="sec-hint">Zero bored watchers — hold up during broadcasts!</div>
+    </div>
+
+    <div class="signs-grid">
+      <div class="prod-sign">
+        <div class="sign-kicker">Producer Signal #1</div>
+        <svg class="ico ico-lg" viewBox="0 0 24 24" style="color:#C2410C;width:30px;height:30px;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+        <div class="sign-word">LOUDER!</div>
+        <div class="sign-sub">Big 4-meter classroom voice!</div>
+      </div>
+
+      <div class="prod-sign teal">
+        <div class="sign-kicker">Producer Signal #2</div>
+        <svg class="ico ico-lg" viewBox="0 0 24 24" style="color:#0F5257;width:30px;height:30px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <div class="sign-word">FULL SENTENCE!</div>
+        <div class="sign-sub">Steal from the question!</div>
+      </div>
+
+      <div class="prod-sign green">
+        <div class="sign-kicker">Producer Signal #3</div>
+        <div class="sign-stars">
+          <svg class="ico" viewBox="0 0 24 24" style="fill:#F4B860;stroke:#C99A3B;width:22px;height:22px;"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9"/></svg>
+          <svg class="ico" viewBox="0 0 24 24" style="fill:#F4B860;stroke:#C99A3B;width:22px;height:22px;"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9"/></svg>
+          <svg class="ico" viewBox="0 0 24 24" style="fill:#F4B860;stroke:#C99A3B;width:22px;height:22px;"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9"/></svg>
+          <svg class="ico" viewBox="0 0 24 24" style="fill:#F4B860;stroke:#C99A3B;width:22px;height:22px;"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9"/></svg>
+          <svg class="ico" viewBox="0 0 24 24" style="fill:#F4B860;stroke:#C99A3B;width:22px;height:22px;"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9"/></svg>
+        </div>
+        <div class="sign-word">5 STARS!</div>
+        <div class="sign-sub">Amazing English broadcast!</div>
+      </div>
+    </div>
+
+    <footer class="ftr">
+      <span>English Adventure Academy · Class 4A Vet Clinic &amp; Channel 4 News (14:15 + 15:20)</span>
+      <span>Words: swallow · vet · paid · rain · train · snail · tail · chain</span>
+      <span class="ftr-badge num">Page 3 of 4</span>
+    </footer>
+  </section>
+
+  <!-- =========================================================================
+       PAGE 4 — ALL CLASSES: UPGRADED EXIT SLIPS + TEACHER QUICK-RUN SHEET
+       ========================================================================= -->
+  <section class="page" id="page-4">
+    <header class="hdr">
+      <div class="hdr-left">
+        <div class="hdr-kicker">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          English Adventure Academy · All Classes Closer Pack
+        </div>
+        <div class="hdr-title">Real-Context Exit Slips &amp; Teacher Quick-Run Sheet</div>
+        <div class="hdr-sub">Pick 1 Exit Mode for the final 6 minutes (+10 Writing XP!). Includes Wednesday 23 Dec Run Table &amp; Live URLs.</div>
+      </div>
+      <div class="hdr-pill num">
+        <small>Wednesday 23 Dec</small>
+        3B · 4B · 4A
+      </div>
+    </header>
+
+    <!-- 4-UP SECRET DOOR PASSWORD SLIPS -->
+    <div class="sec-bar">
+      <div class="sec-label">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="15" cy="12" r="1"/></svg>
+        1. Secret Door Password Slips (4-up · Read Aloud at the Door!)
+      </div>
+      <div class="sec-hint">5-Min Closer · +10 Writing XP</div>
+    </div>
+
+    <div class="door-grid">
+      <div class="door-slip">
+        <div class="door-head"><span>SECRET DOOR PASSWORD</span><span><span class="box"></span>3B &nbsp;<span class="box"></span>4B &nbsp;<span class="box"></span>4A</span></div>
+        <div class="door-cue">3B: Can I have…? · 4B: I traded/paid… · 4A: I paid the vet because…</div>
+        <div class="wline"></div>
+        <div class="check-3"><span><span class="box"></span>Capital</span><span><span class="box"></span>Spaces</span><span><span class="box"></span>Full stop</span><span style="color:#8A5A10;">+10 XP!</span></div>
+      </div>
+      <div class="door-slip">
+        <div class="door-head"><span>SECRET DOOR PASSWORD</span><span><span class="box"></span>3B &nbsp;<span class="box"></span>4B &nbsp;<span class="box"></span>4A</span></div>
+        <div class="door-cue">3B: Can I have…? · 4B: I traded/paid… · 4A: I paid the vet because…</div>
+        <div class="wline"></div>
+        <div class="check-3"><span><span class="box"></span>Capital</span><span><span class="box"></span>Spaces</span><span><span class="box"></span>Full stop</span><span style="color:#8A5A10;">+10 XP!</span></div>
+      </div>
+      <div class="door-slip">
+        <div class="door-head"><span>SECRET DOOR PASSWORD</span><span><span class="box"></span>3B &nbsp;<span class="box"></span>4B &nbsp;<span class="box"></span>4A</span></div>
+        <div class="door-cue">3B: Can I have…? · 4B: I traded/paid… · 4A: I paid the vet because…</div>
+        <div class="wline"></div>
+        <div class="check-3"><span><span class="box"></span>Capital</span><span><span class="box"></span>Spaces</span><span><span class="box"></span>Full stop</span><span style="color:#8A5A10;">+10 XP!</span></div>
+      </div>
+      <div class="door-slip">
+        <div class="door-head"><span>SECRET DOOR PASSWORD</span><span><span class="box"></span>3B &nbsp;<span class="box"></span>4B &nbsp;<span class="box"></span>4A</span></div>
+        <div class="door-cue">3B: Can I have…? · 4B: I traded/paid… · 4A: I paid the vet because…</div>
+        <div class="wline"></div>
+        <div class="check-3"><span><span class="box"></span>Capital</span><span><span class="box"></span>Spaces</span><span><span class="box"></span>Full stop</span><span style="color:#8A5A10;">+10 XP!</span></div>
+      </div>
+    </div>
+
+    <!-- 4-UP 2 TRUTHS & 1 SILLY LIE SWAP CARDS -->
+    <div class="sec-bar">
+      <div class="sec-label">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
+        2. “2 Truths &amp; 1 Silly Lie” Swap Cards (4-up · Partner Finds the Lie!)
+      </div>
+      <div class="sec-hint">Write → Swap → Circle the Silly Lie!</div>
+    </div>
+
+    <div class="lie-grid">
+      <div class="lie-card">
+        <div class="lie-head"><span>2 TRUTHS &amp; 1 SILLY LIE</span><span>Team / Pair: _____</span></div>
+        <div class="lie-row"><span class="tag">1. True</span><span class="ln"></span></div>
+        <div class="lie-row"><span class="tag">2. True</span><span class="ln"></span></div>
+        <div class="lie-row silly"><span class="tag">3. Silly Lie!</span><span class="ln"></span></div>
+        <div class="lie-foot"><span>Partner circled #___</span><span>Found it? <span class="box"></span>YES &nbsp;<span class="box"></span>CLOSE!</span></div>
+      </div>
+      <div class="lie-card">
+        <div class="lie-head"><span>2 TRUTHS &amp; 1 SILLY LIE</span><span>Team / Pair: _____</span></div>
+        <div class="lie-row"><span class="tag">1. True</span><span class="ln"></span></div>
+        <div class="lie-row"><span class="tag">2. True</span><span class="ln"></span></div>
+        <div class="lie-row silly"><span class="tag">3. Silly Lie!</span><span class="ln"></span></div>
+        <div class="lie-foot"><span>Partner circled #___</span><span>Found it? <span class="box"></span>YES &nbsp;<span class="box"></span>CLOSE!</span></div>
+      </div>
+      <div class="lie-card">
+        <div class="lie-head"><span>2 TRUTHS &amp; 1 SILLY LIE</span><span>Team / Pair: _____</span></div>
+        <div class="lie-row"><span class="tag">1. True</span><span class="ln"></span></div>
+        <div class="lie-row"><span class="tag">2. True</span><span class="ln"></span></div>
+        <div class="lie-row silly"><span class="tag">3. Silly Lie!</span><span class="ln"></span></div>
+        <div class="lie-foot"><span>Partner circled #___</span><span>Found it? <span class="box"></span>YES &nbsp;<span class="box"></span>CLOSE!</span></div>
+      </div>
+      <div class="lie-card">
+        <div class="lie-head"><span>2 TRUTHS &amp; 1 SILLY LIE</span><span>Team / Pair: _____</span></div>
+        <div class="lie-row"><span class="tag">1. True</span><span class="ln"></span></div>
+        <div class="lie-row"><span class="tag">2. True</span><span class="ln"></span></div>
+        <div class="lie-row silly"><span class="tag">3. Silly Lie!</span><span class="ln"></span></div>
+        <div class="lie-foot"><span>Partner circled #___</span><span>Found it? <span class="box"></span>YES &nbsp;<span class="box"></span>CLOSE!</span></div>
+      </div>
+    </div>
+
+    <!-- 2-UP 3-BOX MINI COMIC STRIPS -->
+    <div class="sec-bar">
+      <div class="sec-label">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>
+        3. 3-Box Mini Comic Strips (2-up · Fast Sketch + 1 English Speech Bubble!)
+      </div>
+      <div class="sec-hint">Draw in 3 minutes · Read aloud!</div>
+    </div>
+
+    <div class="comic-grid">
+      <div class="comic-strip">
+        <div class="comic-head"><span>3-BOX MINI COMIC · #1</span><span>Class: ________</span></div>
+        <div class="comic-boxes">
+          <div class="cbox"><div class="cbox-label">1. Who</div></div>
+          <div class="cbox"><div class="cbox-label">2. Action</div></div>
+          <div class="cbox"><div class="cbox-label">3. Speech Bubble!</div><div class="bubble">“____________”</div></div>
+        </div>
+      </div>
+      <div class="comic-strip">
+        <div class="comic-head"><span>3-BOX MINI COMIC · #2</span><span>Class: ________</span></div>
+        <div class="comic-boxes">
+          <div class="cbox"><div class="cbox-label">1. Who</div></div>
+          <div class="cbox"><div class="cbox-label">2. Action</div></div>
+          <div class="cbox"><div class="cbox-label">3. Speech Bubble!</div><div class="bubble">“____________”</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPACT WEDNESDAY 23 DEC TEACHER RUN TABLE -->
+    <div class="sec-bar">
+      <div class="sec-label">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        4. Wednesday 23 Dec Teacher Quick-Run Cheat Sheet
+      </div>
+      <div class="sec-hint">Approved Voices: Ava &amp; Andrew</div>
+    </div>
+
+    <table class="run-tbl">
+      <thead>
+        <tr>
+          <th style="width:15%;">Class &amp; Times</th>
+          <th style="width:26%;">Block 1 Mission (40m)</th>
+          <th style="width:25%;">Exact 3-Step Kid Cue</th>
+          <th style="width:34%;">Block 2 (40m) &amp; Live URL</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="num"><span class="cls-pill cls-3b">Class 3B</span><br><b>10:30 + 11:15</b></td>
+          <td><b>Pop-Up Winter Street Café</b><br>Page 1 Tent + 8 Secret Customer Cards.<br>Focus: Polite ordering &amp; coin math.</td>
+          <td><b>1.</b> Fold tent once on dashed line.<br><b>2.</b> Order politely &amp; count coins.<br><b>3.</b> Freeze &amp; switch on bell!</td>
+          <td><b>Slingshot 2D (EASY)</b> + Winter Finale<br><span class="mono-url">wednesday-live-missions/index.html?class=3b</span><br><span class="mono-url">games/slingshot2d/index.html?set=s2-g3-winter-market</span></td>
+        </tr>
+        <tr>
+          <td class="num"><span class="cls-pill cls-4b">Class 4B</span><br><b>12:45 + 13:30</b></td>
+          <td><b>Barter→Money Market</b> OR <b>Snow Lodge Detective</b><br>Page 2 (8 Trade Cards, 12 Coins, 4 Suspects).</td>
+          <td><b>1.</b> Check HAVE &amp; secret WISH.<br><b>2.</b> R1: Barter only! R2: Use coins.<br><b>3.</b> Freeze &amp; share trade!</td>
+          <td><b>Slingshot 2D (EASY)</b> + Lantern Floor<br><span class="mono-url">wednesday-live-missions/index.html?class=4b</span><br><span class="mono-url">games/slingshot2d/index.html?set=s2-g4-winter-mystery</span></td>
+        </tr>
+        <tr>
+          <td class="num"><span class="cls-pill cls-4a">Class 4A</span><br><b>14:15 + 15:20</b></td>
+          <td><b>Animal Rescue Vet Clinic &amp; Ch.4 News</b><br>Page 3 (4 Clipboards, 4 Badges, 3 Signs + <b>“ai”</b> Bank).</td>
+          <td><b>1.</b> Grab clipboard or crew badge.<br><b>2.</b> Say problem + 1 “ai” word.<br><b>3.</b> Switch roles on bell!</td>
+          <td><b>Slingshot 2D (EASY)</b> + Lantern Floor<br><span class="mono-url">wednesday-live-missions/index.html?class=4a</span><br><span class="mono-url">games/slingshot2d/index.html?set=s2-g4-winter-mystery</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="links-strip">
+      <span><b>Links:</b></span>
+      <span class="mono-url">season2-winter-speaking/?grade=g3</span>
+      <span class="mono-url">games/unit-lab/?unit=g4-u3</span>
+      <span class="mono-url">games/bomb3d/?set=u2-g4-pro</span>
+      <span class="mono-url">voice-actor-showdown/</span>
+      <span class="mono-url">season2/floor.html</span>
+    </div>
+
+    <footer class="ftr">
+      <span>English Adventure Academy · Zero Pupil Data · Printable A4 Kit</span>
+      <span>Tip: Print Page 1 (1/pair) · Page 2 (1/group) · Page 3 (1/4 kids) · Page 4 (1/4 kids)</span>
+      <span class="ftr-badge num">Page 4 of 4</span>
+    </footer>
+  </section>
+
+</body>
+</html>

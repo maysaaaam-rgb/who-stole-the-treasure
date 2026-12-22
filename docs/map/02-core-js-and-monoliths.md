@@ -12,7 +12,7 @@
 | [class-mode.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode.css) | 30.5 KB | 408 | Yes (#5, `?v=20261216audit1`) |
 | [eaa-theme.css](file:///C:/Users/maysa/Desktop/DV/css/eaa-theme.css) | 5.3 KB | 104 | Yes (#2, `?v=20261216audit1`) |
 | [glass-theme.css](file:///C:/Users/maysa/Desktop/DV/css/glass-theme.css) | 9.6 KB | 101 | Module / Legacy |
-| [lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | 557.8 KB | 14043 | Yes (#8, `?v=20261223w1`) |
+| [lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | 567.1 KB | 14302 | Yes (#8, `?v=20261223p2`) |
 | [school-platform.css](file:///C:/Users/maysa/Desktop/DV/css/school-platform.css) | 239.6 KB | 9883 | Yes (#1, `?v=20261216audit1`) |
 | [style.css](file:///C:/Users/maysa/Desktop/DV/css/style.css) | 34 KB | 1205 | Yes (#3, `?v=20261216audit1`) |
 | [styles.css](file:///C:/Users/maysa/Desktop/DV/css/styles.css) | 48.2 KB | 2346 | Module / Legacy |
@@ -72,7 +72,7 @@
 | [bathroom-pass.js](file:///C:/Users/maysa/Desktop/DV/js/bathroom-pass.js) | 12.2 KB | 109 | Standalone | `BathroomPass` | Bathroom pass: a pupil signs out and back in on the Class Board, the teacher gets the times. |
 | [birthday.js](file:///C:/Users/maysa/Desktop/DV/js/birthday.js) | 17.5 KB | 192 | #41 (`v=20261216audit1`) | `Birthday` | Birthday Star: press a birthday pupil's monster or name (roster card or Class Board) and a full-screen birthday |
 | [board-scenes.js](file:///C:/Users/maysa/Desktop/DV/js/board-scenes.js) | 9.6 KB | 76 | #33 (`v=20261216audit1`) | `BoardScenes` | Class Board scenes: the roster becomes a place where the monsters live. The scene changes with the class and the date |
-| [class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) | 226.4 KB | 2582 | #36 (`v=20261222px2`) | `ClassBoard`, `renderClassBoardView` | Class Board: a full-screen projector view. Every monster with its points and quick +1/+5/+10, |
+| [class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) | 226.4 KB | 2582 | #36 (`v=20261223p2`) | `ClassBoard`, `renderClassBoardView` | Class Board: a full-screen projector view. Every monster with its points and quick +1/+5/+10, |
 | [class-journey.js](file:///C:/Users/maysa/Desktop/DV/js/class-journey.js) | 22.9 KB | 249 | #30 (`v=20261220m6`) | `ClassJourney` | Where we are (teacher only): for each class the last lesson (done or not), what the class still finds hard, the next lesson with what to print, |
 | [class-mode.js](file:///C:/Users/maysa/Desktop/DV/js/class-mode.js) | 28 KB | 481 | #39 (`v=20261220u1`) | `openGameMaker`, `ClassMode`, `renderGameShelf` | Class Mode: a bright, picture-first skin for the whole platform, used on the smartboard. |
 | [class-rewards.js](file:///C:/Users/maysa/Desktop/DV/js/class-rewards.js) | 19.6 KB | 156 | #38 (`v=20261222px2`) | `EAA_ILLUSTRATED_MONSTERS`, `ClassRewards`, `renderRewardsHall` | Rewards Hall: the smartboard Podium & Badges view inside the unified Store & Podium Hub. |
@@ -84,8 +84,8 @@
 ### Curriculum, Library & Island (13)
 | File | Size | Lines | In `index.html` | `window.*` Exports | Summary |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| [calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) | 167.7 KB | 1259 | #28 (`v=20261220u8`) | `renderCalendarView`, `CalendarView` | Teacher calendar (sidebar: 📅 Calendar). Month and Week views of: the lessons of every class (from the weekly timetable, or the k12 timetable until it is set), |
-| [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) | 427.5 KB | 10955 | #1 (`v=20261220u1`) | `GAMES_DATA` | English Adventure Academy — Curriculum & Games Registry |
+| [calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) | 173.7 KB | 1363 | #28 (`v=20261223h1`) | `renderCalendarView`, `CalendarView` | Teacher calendar (sidebar: 📅 Calendar). Month and Week views of: the lessons of every class (from the weekly timetable, or the k12 timetable until it is set), |
+| [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) | 432 KB | 11057 | #1 (`v=20261223wed1`) | `GAMES_DATA` | English Adventure Academy — Curriculum & Games Registry |
 | [homework-data.js](file:///C:/Users/maysa/Desktop/DV/js/homework-data.js) | 15.3 KB | 392 | #11 (`v=20261216audit1`) | `ALICE_HOMEWORK_ASSIGNMENTS`, `ALICE_WONDERLAND_XP_QUEST`, `AdventureAcademy`, `openMonsterLevelUpModal` | ADVENTURE ACADEMY — DISCRETE HOMEWORK XP TASKS DATA |
 | [island-apply.js](file:///C:/Users/maysa/Desktop/DV/js/island-apply.js) | 14.2 KB | 340 | #16 (`v=20261220m7`) | `IslandApply` | Practice Island — Platform XP & Monster Look Auto-Applier (js/island-apply.js) |
 | [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) | 40.6 KB | 613 | #64 (`v=20261222td1`) | `IslandShell`, `lockPlatformSession`, `switchView` | ═══════════════════════════════════════════════════════════════ |
@@ -95,14 +95,14 @@
 | [retired-themes.js](file:///C:/Users/maysa/Desktop/DV/js/retired-themes.js) | 1.6 KB | 32 | #25 (`v=20261216audit1`) | `RetiredThemes` | Retired themes (2 Nov 2026): Alice in Wonderland and the Chuseok / Korean festival are gone from the platform. |
 | [revision-board.js](file:///C:/Users/maysa/Desktop/DV/js/revision-board.js) | 10.3 KB | 107 | #29 (`v=20261220m6`) | `RevisionBoard` | Revision board (teacher only): what the class missed, each pupil's level, suggested groups and pairs, and the cloud copy. |
 | [theme-badges.js](file:///C:/Users/maysa/Desktop/DV/js/theme-badges.js) | 1.9 KB | 38 | #50 (`v=20261216audit1`) | `updateClassroomTheme`, `resolveStudentCompanion`, `getStudentBadge`, `renderStudentThemeBadge` | ENGLISH ADVENTURE ACADEMY: class themes and companion badges (neutral version, 2 Nov 2026) |
-| [timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) | 51.6 KB | 398 | #26 (`v=20261219t1`) | `Timetable` | Weekly timetable: the teacher sets it once (per class, Monday to Friday) and the dashboard and the Class Board |
+| [timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) | 52.7 KB | 402 | #26 (`v=20261223wed1`) | `Timetable` | Weekly timetable: the teacher sets it once (per class, Monday to Friday) and the dashboard and the Class Board |
 | [unit2-content.js](file:///C:/Users/maysa/Desktop/DV/js/unit2-content.js) | 53.1 KB | 128 | #27 (`v=20261216audit1`) | `Unit2Content` | Unit 2 content for Grade 3 (Global Readings 2, Thank You) and Grade 4 (Global Readings 3, What Lives Here?). |
 
 ### Avatars, Monsters & Store (22)
 | File | Size | Lines | In `index.html` | `window.*` Exports | Summary |
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | [classroom-cosmetics.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-cosmetics.js) | 13 KB | 140 | #19 (`v=20261220np5`) | `ClassroomCosmetics` | Classroom Store extras: the catalog and the sounds. |
-| [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | 310.1 KB | 4428 | #24 (`v=20261223w1`) | `EAA_ILLUSTRATED_MONSTERS`, `renderBoxTierCardsHtml`, `ClassroomStore`, `renderClassroomStoreView` | Classroom Store: coins, buying monster items and mystery boxes, and classroom privileges. |
+| [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | 310.4 KB | 4429 | #24 (`v=20261223p2`) | `EAA_ILLUSTRATED_MONSTERS`, `renderBoxTierCardsHtml`, `ClassroomStore`, `renderClassroomStoreView` | Classroom Store: coins, buying monster items and mystery boxes, and classroom privileges. |
 | [evolution-levels.js](file:///C:/Users/maysa/Desktop/DV/js/evolution-levels.js) | 0.8 KB | 12 | #12 (`v=20261216audit1`) | `EAA_EVOLUTION_XP`, `EAA_RANK_NAMES`, `EAA_NEAR_EVOLVE_XP` | The XP needed for each of the 10 pupil ranks / progression tiers, in ONE place. |
 | [monster-anchors.js](file:///C:/Users/maysa/Desktop/DV/js/monster-anchors.js) | 17.3 KB | 7 | Standalone | `MONSTER_ANCHORS`, `MONSTER_ITEM_BOX` | Generated: positions of the head, eyes, neck, body and paw on every illustrated monster (1024px space), |
 | [monster-closet.js](file:///C:/Users/maysa/Desktop/DV/js/monster-closet.js) | 18.5 KB | 191 | Standalone | `EAA_ILLUSTRATED_MONSTERS`, `MonsterCloset`, `renderMonsterCloset` | Monster Closet: pick a pupil, try things on the 3D monster, save. |
@@ -119,7 +119,7 @@
 | [mystery-box-v2.js](file:///C:/Users/maysa/Desktop/DV/js/mystery-box-v2.js) | 21 KB | 223 | #45 (`v=20261216audit1`) | `MysteryBoxArt` | Mystery box opening, version 2 (9 Nov 2026). Replaces the drawn chest and the "energy surge" texts. |
 | [no-monsters.js](file:///C:/Users/maysa/Desktop/DV/js/no-monsters.js) | 10.1 KB | 176 | #20 (`v=20261220m3`) | `EAA_HIDE_MONSTERS`, `MonsterRenderer`, `renderMonsterSVG`, `renderMonsterLiveStage` | Monsters hidden (11 Nov 2026). |
 | [pupil-avatars-catalog.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars-catalog.js) | 21.5 KB | 378 | #34 (`v=20261222v8`) | `PupilAvatarsCatalog` | ENGLISH ADVENTURE ACADEMY — PUPIL AVATARS CATALOG & WEAR RULES (js/pupil-avatars-catalog.js) |
-| [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) | 268.3 KB | 5369 | #35 (`v=20261223w1`) | `PupilAvatars` | Pupil avatars (v2) |
+| [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) | 268.6 KB | 5376 | #35 (`v=20261223w2`) | `PupilAvatars` | Pupil avatars (v2) |
 | [pupil-card.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-card.js) | 17.9 KB | 156 | #61 (`v=20261216audit1`) | `PupilCard` | Pupil trading card, laid out like a real Yu-Gi-Oh monster card: a name banner with an attribute orb, level stars, the monster picture in a framed art box |
 | [pupil-profile.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-profile.js) | 19.9 KB | 173 | #60 (`v=20261216audit1`) | `PupilProfile` | Pupil profile: one dark page for the teacher (no tabs). Top: who, status + reason, quick actions. Then the numbers that matter (XP, quiz, homework, |
 | [sleepy-monster.js](file:///C:/Users/maysa/Desktop/DV/js/sleepy-monster.js) | 33.8 KB | 633 | Standalone | `SleepyMonster`, `openSleepyMonster` | Sleepy Monster: a full-screen noise game for the class. |
@@ -140,7 +140,7 @@
 | [offline.js](file:///C:/Users/maysa/Desktop/DV/js/offline.js) | 2.7 KB | 62 | #3 (`v=20261216audit1`) | `EAAOffline` | Turns on the offline safety net (sw.js) and shows a small note when the internet is down. |
 | [private-data.js](file:///C:/Users/maysa/Desktop/DV/js/private-data.js) | 123.2 KB | 80 | #40 (`v=20261216audit1`) | `EAAPrivate` | PRIVATE DATA BUNDLE (encrypted). |
 | [school-cloud-sync.js](file:///C:/Users/maysa/Desktop/DV/js/school-cloud-sync.js) | 0.6 KB | 14 | #10 (`v=20261220m1`) | `SchoolCloudSync` | ENGLISH ADVENTURE ACADEMY — CLOUD SYNC COMPATIBILITY ALIAS (js/school-cloud-sync.js) |
-| [supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js) | 91.7 KB | 2059 | #7 (`v=20261220m7`) | `createClient`, `supabaseClient`, `addEventListener`, `pushStudentXPBatch` | ENGLISH ADVENTURE ACADEMY — SUPABASE POSTGRESQL DATABASE CLIENT (v2.0) |
+| [supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js) | 91.9 KB | 2060 | #7 (`v=20261223h1`) | `createClient`, `supabaseClient`, `addEventListener`, `pushStudentXPBatch` | ENGLISH ADVENTURE ACADEMY — SUPABASE POSTGRESQL DATABASE CLIENT (v2.0) |
 | [supabase-config.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-config.js) | 1.1 KB | 28 | #6 (`v=20261216audit1`) | `SUPABASE_CONFIG` | ENGLISH ADVENTURE ACADEMY — PRODUCTION SUPABASE CONFIGURATION |
 | [teacher-auth.js](file:///C:/Users/maysa/Desktop/DV/js/teacher-auth.js) | 77.5 KB | 1690 | #9 (`v=20261216audit1`) | `lockPlatformSession`, `openSecurityCenterModal`, `openSmartboardCodeModal`, `TeacherAuth` | ENGLISH ADVENTURE ACADEMY — UNIFIED TEACHER VERIFICATION & SECURITY ENGINE (v2.1) |
 
@@ -376,7 +376,7 @@
 
 ---
 
-### 📦 [js/games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) — 10955 lines (427.5 KB)
+### 📦 [js/games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) — 11057 lines (432 KB)
 
 
 
@@ -387,18 +387,18 @@
 
 ---
 
-### 📦 [js/pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) — 5369 lines (268.3 KB)
+### 📦 [js/pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) — 5376 lines (268.6 KB)
 
 #### Section Banners (4)
 | Lines | Section Title |
 | :---: | :--- |
-| [L820–L960](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L820-L960) | Pixar 1:1 Waving Rig & 71-Pupil Auto-Fit Anchors ---------- |
-| [L961–L3575](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L961-L3575) | picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- |
-| [L3576–L4245](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L3576-L4245) | Game Maker & 3D Stadium Avatar Bridge ---------- |
-| [L4246–L5369](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L4246-L5369) | for the shop & unified studio: item facts, try-on, style and wearing ---------- |
+| [L820–L967](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L820-L967) | Pixar 1:1 Waving Rig & 71-Pupil Auto-Fit Anchors ---------- |
+| [L968–L3582](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L968-L3582) | picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- |
+| [L3583–L4252](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L3583-L4252) | Game Maker & 3D Stadium Avatar Bridge ---------- |
+| [L4253–L5376](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L4253-L5376) | for the shop & unified studio: item facts, try-on, style and wearing ---------- |
 
 
-#### Key Functions & Methods (showing 60 of 196)
+#### Key Functions & Methods (showing 60 of 197)
 | Line | Function / Method |
 | :---: | :--- |
 | [L20](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L20) | `withVer` |
@@ -534,7 +534,7 @@
 
 ---
 
-### 📦 [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) — 4428 lines (310.1 KB)
+### 📦 [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) — 4429 lines (310.4 KB)
 
 
 
@@ -674,36 +674,36 @@
 
 ---
 
-### 📦 [js/supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js) — 2059 lines (91.7 KB)
+### 📦 [js/supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js) — 2060 lines (91.9 KB)
 
 #### Section Banners (9)
 | Lines | Section Title |
 | :---: | :--- |
-| [L339–L473](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L339-L473) | 1. STUDENTS CRUD (Full student roster & attributes in PostgreSQL) |
-| [L474–L532](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L474-L532) | 2. TEACHER NOTES TABLE (PostgreSQL) |
-| [L533–L612](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L533-L612) | 3. ASSESSMENT RESULTS TABLE (PostgreSQL) |
-| [L613–L719](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L613-L719) | 4. XP AUDIT LEDGER (PostgreSQL) |
-| [L720–L740](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L720-L740) | 5. ATTENDANCE (PostgreSQL) |
-| [L741–L798](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L741-L798) | 5B. CLASSES COHORT TABLE (PostgreSQL) |
-| [L799–L1112](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L799-L1112) | 6. EDUCATIONAL RESOURCES & LIBRARY (PostgreSQL / Supabase) |
-| [L1113–L1178](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1113-L1178) | 7. REALTIME MULTI-DEVICE SUBSCRIPTIONS |
-| [L1179–L2059](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1179-L2059) | 7. TWO-WAY STORE SYNCHRONIZATION (Authoritative Supabase -> Store) |
+| [L340–L474](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L340-L474) | 1. STUDENTS CRUD (Full student roster & attributes in PostgreSQL) |
+| [L475–L533](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L475-L533) | 2. TEACHER NOTES TABLE (PostgreSQL) |
+| [L534–L613](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L534-L613) | 3. ASSESSMENT RESULTS TABLE (PostgreSQL) |
+| [L614–L720](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L614-L720) | 4. XP AUDIT LEDGER (PostgreSQL) |
+| [L721–L741](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L721-L741) | 5. ATTENDANCE (PostgreSQL) |
+| [L742–L799](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L742-L799) | 5B. CLASSES COHORT TABLE (PostgreSQL) |
+| [L800–L1113](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L800-L1113) | 6. EDUCATIONAL RESOURCES & LIBRARY (PostgreSQL / Supabase) |
+| [L1114–L1179](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1114-L1179) | 7. REALTIME MULTI-DEVICE SUBSCRIPTIONS |
+| [L1180–L2060](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1180-L2060) | 7. TWO-WAY STORE SYNCHRONIZATION (Authoritative Supabase -> Store) |
 
 
 #### Key Functions & Methods (showing 11 of 11)
 | Line | Function / Method |
 | :---: | :--- |
 | [L34](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L34) | `canWriteTeacherCloud` |
-| [L1577](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1577) | `toSupabaseRecord` |
-| [L1625](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1625) | `fromSupabaseRecord` |
-| [L1681](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1681) | `syncWithSupabaseCloud` |
-| [L1757](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1757) | `forcePushToSupabase` |
-| [L1831](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1831) | `safeSyncStudentToSupabase` |
-| [L1881](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1881) | `safeBackgroundSupabaseSync` |
-| [L1932](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1932) | `pushStudentXPBatch` |
-| [L1973](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1973) | `markXpIntent` |
-| [L2016](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L2016) | `forcePushTerm2ResetToCloud` |
-| [L2027](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L2027) | `syncSingleStudentXP` |
+| [L1578](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1578) | `toSupabaseRecord` |
+| [L1626](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1626) | `fromSupabaseRecord` |
+| [L1682](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1682) | `syncWithSupabaseCloud` |
+| [L1758](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1758) | `forcePushToSupabase` |
+| [L1832](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1832) | `safeSyncStudentToSupabase` |
+| [L1882](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1882) | `safeBackgroundSupabaseSync` |
+| [L1933](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1933) | `pushStudentXPBatch` |
+| [L1974](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L1974) | `markXpIntent` |
+| [L2017](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L2017) | `forcePushTerm2ResetToCloud` |
+| [L2028](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js#L2028) | `syncSingleStudentXP` |
 
 ---
 
@@ -1016,6 +1016,76 @@
 
 ---
 
+### 📦 [js/calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) — 1363 lines (173.7 KB)
+
+
+
+#### Key Functions & Methods (showing 60 of 73)
+| Line | Function / Method |
+| :---: | :--- |
+| [L33](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L33) | `esc` |
+| [L34](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L34) | `pad` |
+| [L35](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L35) | `ymd` |
+| [L36](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L36) | `parse` |
+| [L37](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L37) | `monday` |
+| [L38](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L38) | `classes` |
+| [L39](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L39) | `shortName` |
+| [L42](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L42) | `store` |
+| [L43](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L43) | `customEvents` |
+| [L44](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L44) | `saveEvents` |
+| [L45](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L45) | `seedOnce` |
+| [L53](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L53) | `retitleOnce` |
+| [L61](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L61) | `shortenOnce` |
+| [L69](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L69) | `g3Titles` |
+| [L77](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L77) | `moonOnce` |
+| [L88](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L88) | `moonNoteOnce` |
+| [L100](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L100) | `monaOnce` |
+| [L111](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L111) | `showOnce` |
+| [L122](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L122) | `mountainOnce` |
+| [L140](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L140) | `mountainSplitOnce` |
+| [L155](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L155) | `u4ReviewOnce` |
+| [L165](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L165) | `quizSpeakOnce` |
+| [L175](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L175) | `weekPlanOnce` |
+| [L194](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L194) | `mondayG3Once` |
+| [L207](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L207) | `rev1NoteOnce` |
+| [L215](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L215) | `rev1aOnce` |
+| [L224](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L224) | `g3QuizOnce` |
+| [L236](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L236) | `g3RevOnce` |
+| [L250](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L250) | `wed28Once` |
+| [L282](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L282) | `fri30Once` |
+| [L304](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L304) | `wed28PlansOnce` |
+| [L341](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L341) | `retireThemesOnce` |
+| [L349](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L349) | `weekNov2Once` |
+| [L410](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L410) | `bookWeekNov2Once` |
+| [L460](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L460) | `petShopLinkOnce` |
+| [L475](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L475) | `weekPlansOnce` |
+| [L492](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L492) | `movieAndEzPetWeekOnce` |
+| [L521](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L521) | `weekNov9Once` |
+| [L563](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L563) | `talkShowOnce` |
+| [L580](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L580) | `unit5RevisionGamesOnce` |
+| [L634](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L634) | `weekNov23Once` |
+| [L688](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L688) | `friNov27Once` |
+| [L721](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L721) | `monDec7Once` |
+| [L745](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L745) | `monDec7StarNameOnce` |
+| [L759](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L759) | `tueFriDec8to11MakeupOnce` |
+| [L811](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L811) | `shiftDec10to16Once` |
+| [L874](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L874) | `weekDec14to18PortfolioOnce` |
+| [L929](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L929) | `dec15OutdoorPlanOnce` |
+| [L987](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L987) | `weekDec21to23WinterAndSlingshotOnce` |
+| [L1029](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1029) | `weekDec21Unit1ReviewOnce` |
+| [L1055](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1055) | `weekDec22Unit2G4TomorrowOnce` |
+| [L1075](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1075) | `weekDec23WednesdayLiveMissionsOnce` |
+| [L1163](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1163) | `ensureSeeded` |
+| [L1166](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1166) | `lessonsOn` |
+| [L1176](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1176) | `eventsOn` |
+| [L1203](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1203) | `css` |
+| [L1204](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1204) | `evHtml` |
+| [L1208](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1208) | `head` |
+| [L1220](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1220) | `monthHtml` |
+| [L1230](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1230) | `weekHtml` |
+
+---
+
 ### 📦 [js/today-trends.js](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js) — 1302 lines (74.5 KB)
 
 
@@ -1070,76 +1140,6 @@
 | [L1227](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1227) | `toggleTimer` |
 | [L1259](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1259) | `resetTimer` |
 | [L1267](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js#L1267) | `speakItem` |
-
----
-
-### 📦 [js/calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) — 1259 lines (167.7 KB)
-
-
-
-#### Key Functions & Methods (showing 60 of 71)
-| Line | Function / Method |
-| :---: | :--- |
-| [L33](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L33) | `esc` |
-| [L34](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L34) | `pad` |
-| [L35](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L35) | `ymd` |
-| [L36](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L36) | `parse` |
-| [L37](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L37) | `monday` |
-| [L38](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L38) | `classes` |
-| [L39](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L39) | `shortName` |
-| [L42](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L42) | `store` |
-| [L43](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L43) | `customEvents` |
-| [L44](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L44) | `saveEvents` |
-| [L45](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L45) | `seedOnce` |
-| [L53](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L53) | `retitleOnce` |
-| [L61](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L61) | `shortenOnce` |
-| [L69](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L69) | `g3Titles` |
-| [L77](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L77) | `moonOnce` |
-| [L88](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L88) | `moonNoteOnce` |
-| [L100](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L100) | `monaOnce` |
-| [L111](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L111) | `showOnce` |
-| [L122](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L122) | `mountainOnce` |
-| [L140](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L140) | `mountainSplitOnce` |
-| [L155](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L155) | `u4ReviewOnce` |
-| [L165](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L165) | `quizSpeakOnce` |
-| [L175](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L175) | `weekPlanOnce` |
-| [L194](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L194) | `mondayG3Once` |
-| [L207](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L207) | `rev1NoteOnce` |
-| [L215](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L215) | `rev1aOnce` |
-| [L224](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L224) | `g3QuizOnce` |
-| [L236](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L236) | `g3RevOnce` |
-| [L250](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L250) | `wed28Once` |
-| [L282](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L282) | `fri30Once` |
-| [L304](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L304) | `wed28PlansOnce` |
-| [L341](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L341) | `retireThemesOnce` |
-| [L349](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L349) | `weekNov2Once` |
-| [L410](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L410) | `bookWeekNov2Once` |
-| [L460](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L460) | `petShopLinkOnce` |
-| [L475](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L475) | `weekPlansOnce` |
-| [L492](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L492) | `movieAndEzPetWeekOnce` |
-| [L521](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L521) | `weekNov9Once` |
-| [L563](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L563) | `talkShowOnce` |
-| [L580](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L580) | `unit5RevisionGamesOnce` |
-| [L634](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L634) | `weekNov23Once` |
-| [L688](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L688) | `friNov27Once` |
-| [L721](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L721) | `monDec7Once` |
-| [L745](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L745) | `monDec7StarNameOnce` |
-| [L759](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L759) | `tueFriDec8to11MakeupOnce` |
-| [L811](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L811) | `shiftDec10to16Once` |
-| [L874](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L874) | `weekDec14to18PortfolioOnce` |
-| [L929](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L929) | `dec15OutdoorPlanOnce` |
-| [L987](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L987) | `weekDec21to23WinterAndSlingshotOnce` |
-| [L1029](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1029) | `weekDec21Unit1ReviewOnce` |
-| [L1055](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1055) | `weekDec22Unit2G4TomorrowOnce` |
-| [L1075](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1075) | `ensureSeeded` |
-| [L1078](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1078) | `lessonsOn` |
-| [L1088](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1088) | `eventsOn` |
-| [L1115](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1115) | `css` |
-| [L1116](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1116) | `evHtml` |
-| [L1120](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1120) | `head` |
-| [L1132](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1132) | `monthHtml` |
-| [L1142](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1142) | `weekHtml` |
-| [L1151](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1151) | `linksOf` |
 
 ---
 

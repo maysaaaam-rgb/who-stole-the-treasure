@@ -17,10 +17,14 @@
 
 ---
 
-## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 135 items)
+## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 139 items)
 
 | Catalog ID | Grade | Added | Route | Title |
 | :--- | :---: | :---: | :--- | :--- |
+| `wed23-3b-cafe` | Grade 3 | `2026-12-23` | `wednesday-live-missions/index.html?class=3b` | ☕ Wed 23 Dec L1 · Pop-Up Winter Street Café (3B · Real-Context Speaking, 3 Choices & Exit Studio) |
+| `wed23-4b-market` | Grade 4 | `2026-12-23` | `wednesday-live-missions/index.html?class=4b` | 🪙 Wed 23 Dec L1 · Barter-to-Money Market & Detective (4B · Real-Context Mission, 3 Choices & Exit Studio) |
+| `wed23-4a-vet` | Grade 4 | `2026-12-23` | `wednesday-live-missions/index.html?class=4a` | 🏥 Wed 23 Dec L1 · Animal Rescue Vet Clinic & Channel 4 News (4A · Unit 2 L2 Swallow's Gift & 'ai' Phonics) |
+| `wed23-print-kits` | All | `2026-12-23` | `lesson-plans/Wednesday-23-Dec-RolePlay-Kits.html` | 🖨️ Wed 23 Dec · Printable Zero-Cut Role-Play Kits & Exit Slips (3B Café · 4B Market · 4A Vet/News) |
 | `u2-g4-tomorrow-l1` | Grade 4 | `2026-12-22` | `unit2-g4-tomorrow/index.html?lesson=1` | 🌲 Unit 2 Lesson 1 · Forests (Grade 4 · 40-Min Pro Smartboard: Magic Spotlight, 3-Tier Build, 3D Game & Camera) |
 | `u2-g4-tomorrow-l2` | Grade 4 | `2026-12-22` | `unit2-g4-tomorrow/index.html?lesson=2` | 🕊️ Unit 2 Lesson 2 · The Swallow's Gift (Grade 4 · 40-Min Pro Smartboard: Freeze-Frame Trailer, 'ai' Build, 3D Game & Dubbing) |
 | `u2-g4-desk-cards` | Grade 4 | `2026-12-22` | `lesson-plans/Grade4-Unit2-Tomorrow-Desk-Cards.html` | 🖨️ Unit 2 Tomorrow · Printable A4 Desk Cards, Slips & Teacher Run Sheet (Grade 4) |
@@ -159,11 +163,12 @@
 
 ---
 
-## 3. Registered `GAMES_DATA` Modules (151 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
+## 3. Registered `GAMES_DATA` Modules (154 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
 
-### Grade 3 Modules (96)
+### Grade 3 Modules (97)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
+| `wed23-3b-cafe` | ☕ ☕ Wed 23 Dec L1 · Pop-Up Winter Street Café (3B · Real-Context Mission) | `wednesday-live-missions/index.html?class=3b` | 🖨️ Yes | ✅ Present | — |
 | `gaudi-studio` | 🏛️ 🏛️ Gaudí Mosaic Architect & Statue Sculptor (Grade 3 · Unit 6) | `games/gaudi-studio/index.html` | — | ✅ Present | — |
 | `s2-g3-winter-speaking` | ☕ ☕ Winter Market & Café Adventure • 60-Min Speaking Show (Grade 3) | `season2-winter-speaking/index.html?grade=g3` | — | ✅ Present | — |
 | `pharaoh-living-book` | 👑 👑 The Pharaoh's Kingdom • 3D Living Pop-Up Book (Lessons 1–8) | `pharaoh-living-book.html` | — | ✅ Present | — |
@@ -261,9 +266,11 @@
 | `s2-g3-anime-mystery` | 🪲 🕵️ Pharaoh Tuti & the Runaway Scarab · Anime Mystery & Smartboard (3A / 3B) | `portfolio-pack/smartboard.html?class=3A` | 🖨️ Yes | ✅ Present | — |
 | `voice-actor-showdown` | 🎙️ 🎙️ Voice Actor Showdown · Viral Video Dubbing Arena (G3 & G4) | `voice-actor-showdown/index.html` | — | ✅ Present | — |
 
-### Grade 4 Modules (52)
+### Grade 4 Modules (54)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
+| `wed23-4b-market` | 🪙 🪙 Wed 23 Dec L1 · Barter-to-Money Market & Detective (4B · Real-Context Mission) | `wednesday-live-missions/index.html?class=4b` | 🖨️ Yes | ✅ Present | — |
+| `wed23-4a-vet` | 🏥 🏥 Wed 23 Dec L1 · Animal Rescue Vet Clinic & Channel 4 News (4A · Unit 2 L2) | `wednesday-live-missions/index.html?class=4a` | 🖨️ Yes | ✅ Present | — |
 | `u2-g4-tomorrow-l1` | 📘 🌲 Grade 4 Unit 2 Lesson 1 · Forests (40-Min Pro Smartboard Pack) | `unit2-g4-tomorrow/index.html?lesson=1` | 🖨️ Yes | ✅ Present | — |
 | `u2-g4-tomorrow-l2` | 📘 🕊️ Grade 4 Unit 2 Lesson 2 · The Swallow's Gift (40-Min Pro Smartboard Pack) | `unit2-g4-tomorrow/index.html?lesson=2` | 🖨️ Yes | ✅ Present | — |
 | `little-chef` | 👨‍🍳 👨‍🍳 Little Chef's Kitchen Rush (Grade 4 · Unit 6) | `games/little-chef/index.html` | — | ✅ Present | — |
@@ -326,7 +333,7 @@
 
 ---
 
-## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 83 plans)
+## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 84 plans)
 
 | Lesson Plan Stem | Grade | Word (`.docx`) | PDF (`.pdf`) |
 | :--- | :---: | :---: | :---: |
@@ -410,6 +417,7 @@
 | `Unit1-Grade3-Kids-Newspaper` | Grade 3 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit1-Grade3-Kids-Newspaper.pdf) |
 | `Unit1-Grade4-Kids-Newspaper` | Grade 4 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit1-Grade4-Kids-Newspaper.pdf) |
 | `Unit3-Games-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit3-Games-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit3-Games-Guide.pdf) |
+| `Wednesday-23-Dec-RolePlay-Kits` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Wednesday-23-Dec-RolePlay-Kits.pdf) |
 | `Wednesday-28-October-Order` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Wednesday-28-October-Order.pdf) |
 | `Week-2-6-November-Order` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Week-2-6-November-Order.pdf) |
 | `Week-9-13-November-Order` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Week-9-13-November-Order.pdf) |

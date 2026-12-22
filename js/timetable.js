@@ -10,6 +10,10 @@
     // =========================================================================
     // FLAGSHIP 3D SMARTBOARD GAMES & SMART BOARD (Upgraded Dec 2026)
     // =========================================================================
+    { id: 'wed23-3b-cafe', icon: '☕', title: 'Wed 23 Dec L1 · Pop-Up Winter Street Café (3B · Real-Context Speaking, 3 Choices & Exit Studio)', route: 'wednesday-live-missions/index.html?class=3b', g: 3, unit: 5, kind: 'lesson', order: 0, added: '2026-12-23' },
+    { id: 'wed23-4b-market', icon: '🪙', title: 'Wed 23 Dec L1 · Barter-to-Money Market & Detective (4B · Real-Context Mission, 3 Choices & Exit Studio)', route: 'wednesday-live-missions/index.html?class=4b', g: 4, unit: 3, kind: 'lesson', order: 0, added: '2026-12-23' },
+    { id: 'wed23-4a-vet', icon: '🏥', title: "Wed 23 Dec L1 · Animal Rescue Vet Clinic & Channel 4 News (4A · Unit 2 L2 Swallow's Gift & 'ai' Phonics)", route: 'wednesday-live-missions/index.html?class=4a', g: 4, unit: 2, kind: 'lesson', order: 0, added: '2026-12-23' },
+    { id: 'wed23-print-kits', icon: '🖨️', title: 'Wed 23 Dec · Printable Zero-Cut Role-Play Kits & Exit Slips (3B Café · 4B Market · 4A Vet/News)', route: 'lesson-plans/Wednesday-23-Dec-RolePlay-Kits.html', g: 0, unit: 5, kind: 'printable', order: 0, added: '2026-12-23' },
     { id: 'u2-g4-tomorrow-l1', icon: '🌲', title: 'Unit 2 Lesson 1 · Forests (Grade 4 · 40-Min Pro Smartboard: Magic Spotlight, 3-Tier Build, 3D Game & Camera)', route: 'unit2-g4-tomorrow/index.html?lesson=1', g: 4, unit: 2, kind: 'lesson', order: 0, added: '2026-12-22' },
     { id: 'u2-g4-tomorrow-l2', icon: '🕊️', title: "Unit 2 Lesson 2 · The Swallow's Gift (Grade 4 · 40-Min Pro Smartboard: Freeze-Frame Trailer, 'ai' Build, 3D Game & Dubbing)", route: 'unit2-g4-tomorrow/index.html?lesson=2', g: 4, unit: 2, kind: 'lesson', order: 0, added: '2026-12-22' },
     { id: 'u2-g4-desk-cards', icon: '🖨️', title: "Unit 2 Tomorrow · Printable A4 Desk Cards, Slips & Teacher Run Sheet (Grade 4)", route: 'lesson-plans/Grade4-Unit2-Tomorrow-Desk-Cards.html', g: 4, unit: 2, kind: 'printable', order: 0, added: '2026-12-22' },

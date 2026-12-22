@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Field Journal · The Golden Time Capsule | English Adventure Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- ONE COHESIVE 16:9 FIELD-JOURNAL & GRAPHIC-NOVEL SMARTBOARD APP -->
+  <div class="journal-app">
+    <!-- TOP HEADER: DEEP FOREST-TEAL EXPLORER BAR + 4 CONNECTED BEATS -->
+    <header class="fj-header">
+      <a class="fj-brand" href="../index.html#today" title="Back to Platform">
+        <span class="fj-badge">G3 · U5</span>
+        <span class="fj-title">THE GOLDEN TIME CAPSULE</span>
+      </a>
+
+      <nav class="fj-beats" id="beatNav" aria-label="Lesson Beats"></nav>
+
+      <div class="fj-right">
+        <button class="fj-btn gold sm" id="timerBtn" type="button" title="Pause / Resume Timer">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></svg>
+          <span id="timerTxt">05:00</span>
+        </button>
+        <button class="fj-btn sm" id="guideBtn" type="button">Guide</button>
+        <button class="fj-btn sm" id="fsBtn" type="button" title="Fullscreen" aria-label="Fullscreen">
+          <svg class="ico" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN SMOOTHLY ANIMATED 16:9 STAGE VIEWPORT -->
+    <main class="fj-stage" id="fjStage"></main>
+
+    <!-- COMPACT BOTTOM BAR: 4 TEAM SCORE PILLS + BEAT NAVIGATION -->
+    <footer class="fj-footer">
+      <div class="fj-teams" id="fjTeams"></div>
+      <div class="fj-nav-acts">
+        <button class="fj-btn sm" id="prevBeatBtn" type="button">&larr; Back</button>
+        <button class="fj-btn green sm" id="nextBeatBtn" type="button">Next Beat &rarr;</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- SLIDE-OVER PRO TEACHER GUIDE DRAWER -->
+  <div class="drawer-bg" id="guideBg" role="dialog" aria-modal="true" aria-label="Teacher Guide">
+    <aside class="drawer-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <h2 style="margin:0;font-family:var(--font-display);font-size:1.5rem">Field-Journal Teacher Guide (35m)</h2>
+        <button class="fj-btn sm" id="closeGuideBtn" type="button">Close</button>
+      </div>
+      <div class="comic-card" style="padding:14px 16px">
+        <h3 style="margin:0 0 8px;color:var(--teal-deep)">4-Beat 35-Minute Pacing</h3>
+        <ul style="margin:0;padding-left:18px;font-weight:800;line-height:1.5;font-size:0.95rem">
+          <li><strong>Beat 1 · Watch (5m):</strong> Play the 16:9 story film, tap the 3 chapter markers, and ask the curiosity hook question.</li>
+          <li><strong>Beat 2 · Read Comic (8m):</strong> Tap each of the 4 comic panels to hear natural character narration + numbered discovery facts (Book pp. 72–75).</li>
+          <li><strong>Beat 3 · Play 2P/3D (14m):</strong> Run 60-second 2P Split-Screen 2D Word Runner, then 3D Monster Cannon or Bowling!</li>
+          <li><strong>Beat 4 · Speak &amp; Action (8m):</strong> Teams answer the 3 peer observation prompts aloud, then write their calm Field-Note Exit Sentence.</li>
+        </ul>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <a class="fj-btn gold sm" href="../lesson-plans/Season2-Storybook-Theater-Golden-Time-Capsule-Guide.pdf" target="_blank" rel="noopener">Teacher Guide PDF</a>
+        <a class="fj-btn sm" href="printable-exit-slip.html" target="_blank" rel="noopener">4-Up Exit Slips</a>
+        <a class="fj-btn sm" href="worksheet.html" target="_blank" rel="noopener">Worksheet</a>
+        <a class="fj-btn blue sm" href="../season2/floor-homework.html?mod=1" target="_blank" rel="noopener">Homework Monitor</a>
+      </div>
+    </aside>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
