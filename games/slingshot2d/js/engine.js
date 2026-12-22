@@ -12,7 +12,7 @@
   var M = root.Matter;
   var WORLD_W = 1760;
   var GROUND_Y = 660;
-  var SLING_X = 250;
+  var SLING_X = 420; // keep in step with SLING_MX in scene3d.js
   var SLING_Y = GROUND_Y - 148;
   var MAX_PULL = 132;
   var LAUNCH_VEL = 0.168;
@@ -50,10 +50,10 @@
 
   var SQUADS = {
     kids: [
-      { id: 'pink',   name: 'Pink Hero',   studentId: 'student-3a-206', color: '#FF5FA2', aura: '#FF8C42', powerName: 'FIRE DASH',    desc: 'Drag & release! Tap mid-air for blazing FIRE DASH!',  img: '../../assets/avatars/heads/student-3a-206.webp' },
-      { id: 'blue',   name: 'Blue Hero',   studentId: 'student-3b-220', color: '#4F9DFF', aura: '#7CE8FF', powerName: 'TRIPLE SPLIT', desc: 'Drag & release! Tap mid-air for TRIPLE WATER SPLIT!', img: '../../assets/avatars/heads/student-3b-220.webp' },
-      { id: 'yellow', name: 'Yellow Hero', studentId: 'student-3a-224', color: '#FFB320', aura: '#FFE66D', powerName: 'SPARK BOMB',   desc: 'Drag & release! Tap mid-air to drop a SPARK BOMB!',   img: '../../assets/avatars/heads/student-3a-224.webp' },
-      { id: 'green',  name: 'Green Hero',  studentId: 'student-4b-208', color: '#2FC58A', aura: '#7CF29C', powerName: 'METEOR SLAM',  desc: 'Drag & release! Tap mid-air for GIANT METEOR SLAM!',  img: '../../assets/avatars/heads/student-4b-208.webp' }
+      { id: 'pink',   name: 'Pink',   studentId: 'student-3a-206', color: '#FF5FA2', aura: '#FF8C42', powerName: 'FIRE DASH',    desc: 'Drag & release! Tap mid-air for blazing FIRE DASH!',  img: '../../assets/avatars/heads/student-3a-206.webp' },
+      { id: 'blue',   name: 'Blue',   studentId: 'student-3b-220', color: '#4F9DFF', aura: '#7CE8FF', powerName: 'TRIPLE SPLIT', desc: 'Drag & release! Tap mid-air for TRIPLE WATER SPLIT!', img: '../../assets/avatars/heads/student-3b-220.webp' },
+      { id: 'yellow', name: 'Yellow', studentId: 'student-3a-224', color: '#FFB320', aura: '#FFE66D', powerName: 'SPARK BOMB',   desc: 'Drag & release! Tap mid-air to drop a SPARK BOMB!',   img: '../../assets/avatars/heads/student-3a-224.webp' },
+      { id: 'green',  name: 'Green',  studentId: 'student-4b-208', color: '#2FC58A', aura: '#7CF29C', powerName: 'METEOR SLAM',  desc: 'Drag & release! Tap mid-air for GIANT METEOR SLAM!',  img: '../../assets/avatars/heads/student-4b-208.webp' }
     ],
     monsters: [
       { id: 'pink',   name: 'Emberwing',   color: '#FF5FA2', aura: '#FF8C42', powerName: 'FIRE DASH',    desc: 'Drag & release! Tap mid-air for blazing FIRE DASH!',    img: 'art/hero_pink.webp' },
@@ -62,10 +62,10 @@
       { id: 'green',  name: 'Florasprout', color: '#2FC58A', aura: '#7CF29C', powerName: 'METEOR SLAM',  desc: 'Drag & release! Tap mid-air for GIANT METEOR SLAM!',    img: 'art/hero_green.webp' }
     ],
     animals: [
-      { id: 'pink',   name: 'Kiwi Parrot', color: '#FF5FA2', aura: '#FF8C42', powerName: 'FIRE DASH',    desc: 'Drag & release! Tap mid-air for blazing FIRE DASH!',    img: '../../assets/store/items/cs-parrot.webp' },
+      { id: 'pink',   name: 'Berry Bat', color: '#FF5FA2', aura: '#FF8C42', powerName: 'FIRE DASH',    desc: 'Drag & release! Tap mid-air for blazing FIRE DASH!',    img: '../../assets/monsters/pets/pet-hal-bat.png' },
       { id: 'blue',   name: 'Sunny Puppy', color: '#4F9DFF', aura: '#7CE8FF', powerName: 'TRIPLE SPLIT', desc: 'Drag & release! Tap mid-air for TRIPLE WATER SPLIT!',   img: '../../assets/monsters/buddies/dogman_idle.webp' },
       { id: 'yellow', name: 'Coco Teddy',  color: '#FFB320', aura: '#FFE66D', powerName: 'SPARK BOMB',   desc: 'Drag & release! Tap mid-air to drop a SPARK BOMB!',     img: '../../assets/store/items/cs-teddy.webp' },
-      { id: 'green',  name: 'Berry Bat',   color: '#2FC58A', aura: '#7CF29C', powerName: 'METEOR SLAM',  desc: 'Drag & release! Tap mid-air for GIANT METEOR SLAM!',    img: '../../assets/monsters/pets/pet-hal-bat.png' }
+      { id: 'green',  name: 'Kiwi Parrot',   color: '#2FC58A', aura: '#7CF29C', powerName: 'METEOR SLAM',  desc: 'Drag & release! Tap mid-air for GIANT METEOR SLAM!',    img: '../../assets/store/items/cs-parrot.webp' }
     ]
   };
 
@@ -73,7 +73,7 @@
     var ctx = canvas.getContext('2d');
     var cb = callbacks || {};
 
-    var squadKey = 'kids';
+    var squadKey = 'monsters';
     var kidShuffleCursor = 0;
     function HEROES() { return SQUADS[squadKey]; }
 
@@ -89,32 +89,6 @@
       }
       if (scene3D && scene3D.shuffleKidStyles) scene3D.shuffleKidStyles();
     }
-
-    // Pull real active cohort pupils from host schoolStore or standalone localStorage via Game XP Inbox seam
-    (function syncLivePlatformPupils() {
-      try {
-        var resolved = (root.EAAGameXpInbox && typeof root.EAAGameXpInbox.resolveClassPupils === 'function')
-          ? root.EAAGameXpInbox.resolveClassPupils()
-          : { pupils: [], hostWindow: null };
-        var pWin = resolved.hostWindow || ((root.parent && root.parent !== root) ? root.parent : root);
-        var PA = (pWin && pWin.PupilAvatars) || root.PupilAvatars;
-        var pupils = resolved.pupils || [];
-        var withAv = pupils.filter(function (s) {
-          if (!s || !s.id) return false;
-          if (PA && typeof PA.pictureFor === 'function' && PA.pictureFor(s.id)) return true;
-          return !!(s.avatarUrl);
-        });
-        if (withAv.length >= 4) {
-          for (var k = 0; k < 4; k++) {
-            var sp = withAv[k];
-            var pic = (PA && typeof PA.pictureFor === 'function' && PA.pictureFor(sp.id)) || sp.avatarUrl || ('../../assets/avatars/heads/' + sp.id + '.webp');
-            SQUADS.kids[k].studentId = sp.id;
-            SQUADS.kids[k].img = pic;
-            SQUADS.kids[k].name = (sp.firstName || String(sp.name || '').split(' ')[0] || SQUADS.kids[k].name);
-          }
-        }
-      } catch (e) {}
-    })();
 
     var bgImg = new Image(); bgImg.src = 'art/bg_valley.webp';
     var blockTex = {
@@ -166,9 +140,13 @@
 
     var raceMode = true;
     var teamWorlds = [null, null, null, null];
+    var teamLevel = [0, 0, 0, 0];       // each team climbs through the towers on its own
+    var towerDone = [false, false, false, false];
+    var aimReach = 1010;                // how far the aim dots go; longer after a miss
     var teamRoleIdx = [0, 1, 2, 3]; // Each team rotates through all 4 Hero Roles!
-    var teamGear = ['wings', 'crown', 'aura', 'helm']; // Shop Gear equipped per team!
+    var teamGear = ['none', 'none', 'none', 'none']; // no hidden bonuses: every team shoots with the same rules
     var teamTotalImps = 0;
+    var waitingTeams = []; // other teams, next one first: they stand in line and cheer
     var realmBanner = { text: '', sub: '', color: '#FF5FA2', life: 0 };
 
     var blocks = [];
@@ -215,6 +193,12 @@
     var shotsFired = 0;
     var previewTimer = 0;
     var levelClearedSent = false;
+    var powerReady = false;   // earned by a right answer on the first try
+    var paused = false;
+    var dragStartX = 0, dragStartY = 0, dragPointer = null;
+    var aimIdle = 0;          // seconds the pupil has waited without pulling (drives the hand hint)
+    var tapWindow = 0;        // seconds of slow motion left to tap the power
+    var flightStartImps = 0;
     var cheerTimer = 0;
     var flagPhase = 0;
     var comboCount = 0;
@@ -461,8 +445,8 @@
       M.World.remove(world, ch.body);
       if (SlingAudio && SlingAudio.impPop) SlingAudio.impPop();
       if (SlingAudio && SlingAudio.cheer) SlingAudio.cheer();
-      if (cb.onScore) cb.onScore(1500);
-      addPopup(cx, cy - 36, 'TREASURE +1500!', '#FFD24C');
+      if (cb.onStar) cb.onStar('chest');
+      addPopup(cx, cy - 36, 'Treasure! +1 ★', '#FFD24C');
       shake = Math.min(18, shake + 7);
       cheerTimer = Math.max(cheerTimer, 1.5);
       if (scene3D) {
@@ -583,12 +567,9 @@
       comboCount++;
       comboTimer = 1.45;
       if (comboCount >= 2) {
-        var bonus = comboCount * (isImp ? 250 : 75);
-        if (cb.onScore) cb.onScore(bonus);
         if (SlingAudio && SlingAudio.combo) SlingAudio.combo(comboCount);
         var lbl = comboCount >= 6 ? (comboCount + 'x MEGA SMASH!') : (comboCount >= 4 ? (comboCount + 'x SUPER CHAIN!') : (comboCount + 'x COMBO!'));
-        comboBanner = { count: comboCount, text: lbl, life: 1.55, color: comboCount >= 5 ? '#FF5FA2' : (comboCount >= 3 ? '#FFB320' : '#2FC58A') };
-        if (comboCount >= 3) addPopup(wx, wy - 44, '+' + bonus + ' CHAIN!', comboBanner.color);
+        if (!scene3D) comboBanner = { count: comboCount, text: lbl, life: 1.55, color: comboCount >= 5 ? '#FF5FA2' : (comboCount >= 3 ? '#FFB320' : '#2FC58A') };
       }
     }
 
@@ -621,9 +602,6 @@
         var bx = b.body.position.x, by = b.body.position.y;
         M.World.remove(world, b.body);
         var mc = MAT_CONF[b.mat] || MAT_CONF.wood;
-        var scoreGain = activeGearId() === 'crown' ? Math.round(mc.pts * 1.25) : mc.pts;
-        if (cb.onScore) cb.onScore(scoreGain);
-        addPopup(bx, by - 16, '+' + scoreGain, '#FFF3B0');
         registerCombo(bx, by, false);
         spawnBrokenDebris(b);
         if (scene3D) scene3D.spawn3DDebris(bx, by, b.mat, b.mat === 'glass' ? 10 : 7, b.body.velocity.x, b.body.velocity.y);
@@ -631,7 +609,8 @@
         var kind = b.mat === 'glass' ? 'shard' : (b.mat === 'stone' || b.mat === 'boulder' ? 'smoke' : 'rect');
         emitParticles(bx, by, mc.splinter, b.mat === 'glass' ? 22 : 14, 310, kind);
         wakeAllNearby(bx, by, 185);
-        if (b.mat === 'tnt') detonate(bx, by, 245, 22);
+        if (cb.onBreak) cb.onBreak(b.mat);
+        if (b.mat === 'tnt') detonate(bx, by, 165, 13);
         else SlingAudio.hit(b.mat, true);
       } else if (dmg > 12) {
         SlingAudio.hit(b.mat, false);
@@ -648,8 +627,7 @@
         hitStopMs = Math.max(hitStopMs, 48);
         shake = Math.min(20, shake + 11);
         if (SlingAudio && SlingAudio.hit) SlingAudio.hit('glass', true);
-        if (cb.onScore) cb.onScore(500);
-        addPopup(sx, sy - m.r - 22, 'SHIELD BROKEN! +500', '#7CE8FF');
+        addPopup(sx, sy - m.r - 22, 'Shield broken!', '#7CE8FF');
         if (scene3D) scene3D.spawn3DShieldShatter(sx, sy);
         return;
       }
@@ -676,11 +654,10 @@
           sloMoTimer = 0.85;
           camZoomTarget = 1.13;
           spawnConfettiBurst(mx, my - 30, 44);
-          addPopup(mx, my - 64, 'FINAL KO!', '#FF5FA2');
+          addPopup(mx, my - 74, 'All imps down!', '#FF5FA2');
         }
-        var pts = m.tier === 'boss' ? 2500 : (m.tier === 'helmet' ? 1500 : 1000);
-        if (cb.onScore) cb.onScore(pts);
-        addPopup(mx, my - 30, '+' + pts + '!', '#FFD24C');
+        if (cb.onStar) cb.onStar(m.tier === 'boss' ? 'king' : 'imp');
+        addPopup(mx, my - 30, m.tier === 'boss' ? '+3 ★' : '+1 ★', '#FFD24C');
         shockwaves.push({ x: mx, y: my, r: 10, maxR: 92, life: 0.38, color: '#FFD24C' });
         emitParticles(mx, my, '#FFD24C', 26, 360, 'star');
         emitParticles(mx, my, '#A991FF', 18, 270, 'smoke');
@@ -736,15 +713,15 @@
             emitParticles(p.body.position.x, p.body.position.y, HEROES()[activeHeroIdx].aura, 8, 220, 'star');
             if (p.hitCount === 1) {
               if (SlingAudio && SlingAudio.bonk) SlingAudio.bonk(relSpd > 8.5);
-              if (relSpd > 7) addPopup(p.body.position.x, p.body.position.y - 34, 'BONK!', '#FFFFFF');
+              
             }
           }
           if (p.isEgg) {
             p.dead = true; M.World.remove(world, p.body);
-            detonate(p.body.position.x, p.body.position.y, 200, 19);
+            detonate(p.body.position.x, p.body.position.y, 170, 14);
           } else if (p.meteorSlam) {
             p.meteorSlam = false;
-            detonate(p.body.position.x, p.body.position.y, 215, 21);
+            detonate(p.body.position.x, p.body.position.y, 80, 6);
           }
           if (other.eaaMeta) wakeAllNearby(other.position.x, other.position.y, 220);
         });
@@ -779,7 +756,8 @@
               root.SlingAnimator.kickRagdoll(imp.ragdoll, A.velocity.x - B.velocity.x, A.velocity.y - B.velocity.y, imp.body.angularVelocity);
             }
             if (relSpd < 1.9) return;
-            var idmg = (relSpd - 1.2) * 7.8 * boost * massMult;
+            // falling planks hurt less than a direct hit, so one lucky shot rarely ends a whole tower
+            var idmg = (relSpd - 1.2) * 7.8 * boost * massMult * (isProjHit ? 1.15 : 0.42);
             if (idmg > 5) damageImp(imp, idmg);
           }
         }
@@ -802,14 +780,14 @@
         prevTrail: prevTrail.slice(),
         ammoLeft: ammoLeft,
         shotsFired: shotsFired,
+        levelIdx: levelIdx,
         totalImps: teamTotalImps
       };
     }
 
     function getTeamRaceSummary() {
-      var lv = window.SLING_LEVELS[levelIdx] || { imps: [] };
-      var defTotal = lv.imps.length;
       return [0, 1, 2, 3].map(function (ti) {
+        var defTotal = window.SLING_LEVELS[teamLevel[ti]].imps.length;
         if (ti === activeHeroIdx) {
           return { alive: aliveImpsCount(), total: teamTotalImps || defTotal, shots: shotsFired };
         }
@@ -826,15 +804,16 @@
       var bName = BIOME_NAMES[levelIdx % BIOME_NAMES.length] || 'Sunlit Meadow';
       var title = h.name + '’s Turn · ' + bName;
       realmBanner = {
-        text: title,
+        text: '',
         sub: aliveImpsCount() + ' / ' + (teamTotalImps || imps.length) + ' Imps Remaining',
         color: h.color,
-        life: 2.1
+        life: 0
       };
       if (cb.onRealmChange) cb.onRealmChange(bName);
     }
 
     function buildWorldFromSnapshot(snap) {
+      levelIdx = snap.levelIdx;
       if (scene3D) {
         scene3D.clearWorldMeshes();
         if (scene3D.setBiome) scene3D.setBiome(levelIdx);
@@ -929,12 +908,13 @@
         showRealmBanner(targetIdx);
         return;
       }
-      teamWorlds[activeHeroIdx] = snapshotCurrentWorld();
+      teamWorlds[activeHeroIdx] = towerDone[activeHeroIdx] ? null : snapshotCurrentWorld();
+      towerDone[activeHeroIdx] = false;
       activeHeroIdx = targetIdx;
       if (teamWorlds[targetIdx]) {
         buildWorldFromSnapshot(teamWorlds[targetIdx]);
       } else {
-        loadLevel(levelIdx, targetIdx, true);
+        loadLevel(teamLevel[targetIdx], targetIdx, true);
       }
       triggerLeapToSling();
       showRealmBanner(targetIdx);
@@ -948,7 +928,7 @@
       }
       M.World.clear(world, false);
       activeHeroIdx = heroIdx || 0;
-      if (!keepRaceSnapshots) teamWorlds = [null, null, null, null];
+      if (!keepRaceSnapshots) { teamWorlds = [null, null, null, null]; teamLevel = [levelIdx, levelIdx, levelIdx, levelIdx]; towerDone = [false, false, false, false]; }
       var lv = window.SLING_LEVELS[levelIdx];
       stageWind = lv.wind || 0;
       ammoLeft = lv.ammo || 6;
@@ -974,7 +954,7 @@
 
       imps = lv.imps.map(function (m, i) {
         var tier = m.tier || 'normal';
-        var hp = tier === 'boss' ? 95 : (tier === 'helmet' ? 60 : 26);
+        var hp = tier === 'boss' ? 110 : (tier === 'helmet' ? 62 : 34);
         var r = m.r || (tier === 'boss' ? 38 : 27);
         var body = M.Bodies.circle(m.x, GROUND_Y - m.y, r, {
           density: tier === 'boss' ? 0.003 : 0.0018, friction: 0.7, restitution: 0.25
@@ -1040,28 +1020,43 @@
       if (cb.onRaceUpdate) cb.onRaceUpdate(getTeamRaceSummary());
     }
 
+    // Nearest imp still standing in front of the hero: earned powers always go for a target.
+    function nearestImp(x, y) {
+      var best = null, bd = 1e9;
+      imps.forEach(function (m) {
+        if (m.dead || m.body.position.x < x + 40) return;
+        var d = Math.hypot(m.body.position.x - x, (m.body.position.y - y) * 0.7);
+        if (d < bd) { bd = d; best = m.body.position; }
+      });
+      return best;
+    }
+
     function triggerMonsterPower() {
-      if (!shotInFlight || powerUsed || !projs.length) return;
+      if (!shotInFlight || powerUsed || !powerReady || !projs.length) return;
       var p = projs[0];
       if (!p || p.dead || p.hitCount > 0) return;
-      powerUsed = true;
+      powerUsed = true; tapWindow = 0;
+      if (cb.onPower) cb.onPower();
       var role = activeRoleObj();
       SlingAudio.power(role.key);
       shake = Math.min(18, shake + 7);
       var pos = p.body.position, vel = p.body.velocity;
+      var tgt = nearestImp(pos.x, pos.y);
+      var spd0 = Math.max(13, Math.hypot(vel.x, vel.y));
+      var tAng = tgt ? Math.atan2(tgt.y - pos.y, tgt.x - pos.x) : Math.atan2(vel.y, vel.x);
 
       if (role.key === 'pink') {
-        M.Body.setVelocity(p.body, { x: vel.x * 1.55, y: Math.min(vel.y * 0.45, 1.5) });
+        M.Body.setVelocity(p.body, { x: Math.cos(tAng) * spd0 * 1.45, y: Math.sin(tAng) * spd0 * 1.45 - 1 });
         p.powerBoost = 2.1; p.fireTrail = true; p.squash = 0.45;
         spawnExplosionVfx(pos.x, pos.y, 175);
-        if (scene3D) scene3D.spawn3DExplosion(pos.x, pos.y, 140, 0xff5fa2);
+        if (scene3D) scene3D.spawn3DExplosion(pos.x, pos.y, 70, 0xff5fa2);
         shockwaves.push({ x: pos.x, y: pos.y, r: 12, maxR: 120, life: 0.35, color: '#FF5FA2' });
         emitParticles(pos.x, pos.y, '#FF8C42', 22, 340, 'star');
         addPopup(pos.x, pos.y - 42, 'FIRE DASH!', '#FF5FA2');
       } else if (role.key === 'blue') {
         var spd = Math.hypot(vel.x, vel.y), ang = Math.atan2(vel.y, vel.x);
         [-0.22, 0.22].forEach(function (da) {
-          var b2 = M.Bodies.circle(pos.x, pos.y, 21, { density: 0.0038, restitution: 0.35, friction: 0.4 });
+          var b2 = M.Bodies.circle(pos.x, pos.y, 21, { collisionFilter: { group: -1 }, density: 0.0038, restitution: 0.35, friction: 0.4 });
           var p2 = { body: b2, r: 21, heroId: p.heroId, studentId: p.studentId, roleKey: role.key, hitCount: 0, dead: false, powerBoost: 1.25, fireTrail: false, meteorSlam: false, isEgg: false, squash: 0.3, ragdoll: root.SlingAnimator ? root.SlingAnimator.createRagdoll() : null };
           b2.eaaMeta = { kind: 'proj', ref: p2 };
           M.Body.setVelocity(b2, { x: Math.cos(ang + da) * spd * 1.04, y: Math.sin(ang + da) * spd * 1.04 });
@@ -1072,23 +1067,24 @@
         emitParticles(pos.x, pos.y, '#7CE8FF', 22, 290, 'star');
         addPopup(pos.x, pos.y - 42, 'TRIPLE SPLIT!', '#4F9DFF');
       } else if (role.key === 'yellow') {
-        var eggB = M.Bodies.circle(pos.x, pos.y + 18, 19, { density: 0.006, restitution: 0.2 });
+        var eggB = M.Bodies.circle(pos.x + 14, pos.y + 12, 22, { collisionFilter: { group: -1 }, density: 0.006, restitution: 0.2 });
         var eggP = { body: eggB, r: 19, heroId: 'egg', hitCount: 0, dead: false, powerBoost: 1.5, fireTrail: false, meteorSlam: false, isEgg: true, squash: 0 };
         eggB.eaaMeta = { kind: 'proj', ref: eggP };
-        M.Body.setVelocity(eggB, { x: vel.x * 0.12, y: 13 });
+        M.Body.setVelocity(eggB, { x: Math.cos(tAng) * 19, y: Math.sin(tAng) * 19 - 1.6 }); // thrown at the nearest imp
         M.World.add(world, eggB);
         projs.push(eggP);
-        M.Body.setVelocity(p.body, { x: vel.x * 1.1, y: -10 });
+        M.Body.setVelocity(p.body, { x: vel.x * 0.7, y: -9 });
         shockwaves.push({ x: pos.x, y: pos.y, r: 10, maxR: 100, life: 0.35, color: '#FFB320' });
         emitParticles(pos.x, pos.y, '#FFD24C', 20, 290, 'star');
         addPopup(pos.x, pos.y - 42, 'SPARK BOMB!', '#FFB320');
       } else if (role.key === 'green') {
         M.Body.scale(p.body, 1.55, 1.55);
-        p.r = 39; M.Body.setDensity(p.body, 0.009);
-        M.Body.setVelocity(p.body, { x: vel.x * 0.2, y: 16 });
-        p.powerBoost = 2.4; p.meteorSlam = true; p.squash = 0.4;
+        p.r = 39; M.Body.setDensity(p.body, 0.0045);
+        var fall = Math.max(4, (tgt ? Math.max(60, tgt.y - pos.y) : 300) / 16);
+        M.Body.setVelocity(p.body, { x: tgt ? Math.max(-4, Math.min(24, (tgt.x - pos.x) / fall)) : vel.x * 0.6, y: 14 });
+        p.powerBoost = 1.0; p.meteorSlam = true; p.squash = 0.4;
         spawnExplosionVfx(pos.x, pos.y, 190);
-        if (scene3D) scene3D.spawn3DExplosion(pos.x, pos.y, 160, 0x2fc58a);
+        if (scene3D) scene3D.spawn3DExplosion(pos.x, pos.y, 80, 0x2fc58a);
         shockwaves.push({ x: pos.x, y: pos.y, r: 14, maxR: 130, life: 0.35, color: '#2FC58A' });
         emitParticles(pos.x, pos.y, '#7CF29C', 22, 330, 'star');
         addPopup(pos.x, pos.y - 48, 'METEOR SLAM!', '#2FC58A');
@@ -1097,14 +1093,14 @@
 
     function launchProjectile() {
       var dx = SLING_X - pullX, dy = SLING_Y - pullY;
-      if (Math.hypot(dx, dy) < 18) { pullX = SLING_X; pullY = SLING_Y; camZoomTarget = 1; return; }
+      if (Math.hypot(dx, dy) < 30) { pullX = SLING_X; pullY = SLING_Y; camZoomTarget = 1; return; }
       if (trail.length > 3) prevTrail = trail.map(function (t) { return { x: t.x, y: t.y }; });
-      trail = []; ribbon = [];
+      trail = []; ribbon = []; tapWindow = 0; flightStartImps = aliveImpsCount();
       var hero = HEROES()[activeHeroIdx];
       var launchBoost = activeGearId() === 'wings' ? 1.10 : 1.0;
       var curRoleIdx = teamRoleIdx[activeHeroIdx % 4] % 4;
       var curStudent = activeKidForRole(activeHeroIdx, curRoleIdx);
-      var b = M.Bodies.circle(pullX, pullY, 26, { density: 0.0068, restitution: 0.34, friction: 0.52, frictionAir: activeGearId() === 'wings' ? 0.0014 : 0.0025 });
+      var b = M.Bodies.circle(pullX, pullY, 26, { collisionFilter: { group: -1 }, density: 0.0068, restitution: 0.34, friction: 0.52, frictionAir: activeGearId() === 'wings' ? 0.0014 : 0.0025 });
       var p = { body: b, r: 26, heroId: hero.id, studentId: curStudent, roleKey: activeRoleObj().key, hitCount: 0, dead: false, powerBoost: 1.35, fireTrail: false, meteorSlam: false, isEgg: false, squash: 0.38, ragdoll: root.SlingAnimator ? root.SlingAnimator.createRagdoll() : null };
       b.eaaMeta = { kind: 'proj', ref: p };
       M.Body.setVelocity(b, { x: dx * LAUNCH_VEL * launchBoost, y: dy * LAUNCH_VEL * launchBoost });
@@ -1120,91 +1116,60 @@
       camZoomTarget = 0.96;
       shotsFired++; ammoLeft = Math.max(0, ammoLeft - 1);
       SlingAudio.launch();
-      addPopup(SLING_X + 18, SLING_Y - 46, 'YAAH!', hero.color);
+      
       emitParticles(SLING_X, SLING_Y, hero.aura, 12, 200, 'star');
       if (cb.onLaunch) cb.onLaunch(shotsFired, ammoLeft);
-    }
-
-    function celebrateUnusedBonus(onDone) {
-      var bonusCount = Math.min(4, ammoLeft);
-      if (bonusCount <= 0) { onDone(); return; }
-      var fired = 0;
-      var iv = setInterval(function () {
-        fired++;
-        var qx = SLING_X - 78 - (fired - 1) * 48;
-        var qy = GROUND_Y - 28;
-        SlingAudio.impPop();
-        if (cb.onScore) cb.onScore(2000);
-        addPopup(qx, qy - 36, '+2000 BONUS!', '#FFD24C');
-        emitParticles(qx, qy, '#FFD24C', 24, 340, 'star');
-        ammoLeft = Math.max(0, ammoLeft - 1);
-        if (fired >= bonusCount) { clearInterval(iv); setTimeout(onDone, 650); }
-      }, 320);
     }
 
     function getPos(e) {
       var rect = canvas.getBoundingClientRect();
       return { x: e.clientX - rect.left, y: e.clientY - rect.top };
     }
+    // Aim: touch ANYWHERE and pull back. Only the pull counts, not where the finger lands,
+    // so a tall pupil, a short pupil and a smartboard pen all get the same shot.
     canvas.addEventListener('pointerdown', function (e) {
       if (SlingAudio && SlingAudio.unlock) SlingAudio.unlock();
+      if (paused || dragPointer !== null) return;
       if (shotInFlight) {
-        if (!powerUsed && projs.length && !projs[0].dead && projs[0].hitCount === 0) {
-          triggerMonsterPower();
-        } else if (flightTimer > 1.75) {
-          // Fast-settle tap so the class never waits on a slow-rolling block!
-          settleTimer = 0.95;
-        }
+        if (!powerUsed && powerReady && projs.length && !projs[0].dead && projs[0].hitCount === 0) triggerMonsterPower();
         return;
       }
-      var pt = getPos(e), wp = screenToWorld(pt.x, pt.y);
-      pointerWorldX = wp.x; pointerWorldY = wp.y;
-      if (canAim && (!leapAnim.active || leapAnim.t > 0.22) && (Math.hypot(wp.x - SLING_X, wp.y - SLING_Y) < 250 || (camX < 80 && pt.x < W * 0.36))) {
-        leapAnim.active = false;
-        realmBanner.life = 0;
-        dragging = true; previewTimer = 0; camTargetX = 0; camZoomTarget = 1.06;
-        updatePull(wp.x, wp.y);
-        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-      } else {
-        panning = true;
-        previewTimer = 0;
-        panStartX = pt.x;
-        panStartCam = camX;
-        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-      }
+      if (!canAim) return;
+      var pt = getPos(e);
+      leapAnim.active = false;
+      realmBanner.life = 0;
+      dragging = true; dragPointer = e.pointerId; dragStartX = pt.x; dragStartY = pt.y;
+      pullX = SLING_X; pullY = SLING_Y; aimIdle = 0;
+      previewTimer = 0; camTargetX = 0;
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     });
     canvas.addEventListener('pointermove', function (e) {
-      var pt = getPos(e), wp = screenToWorld(pt.x, pt.y);
-      pointerWorldX = wp.x; pointerWorldY = wp.y;
-      if (dragging) {
-        updatePull(wp.x, wp.y);
-      } else if (panning) {
-        var delta = (panStartX - pt.x) / scale;
-        camTargetX = Math.max(0, Math.min(maxCamX(), panStartCam + delta));
-        camX = camTargetX;
-      }
+      if (!dragging || e.pointerId !== dragPointer) return;
+      var pt = getPos(e);
+      var unit = MAX_PULL / Math.max(90, Math.min(W, H) * 0.20); // same finger travel on every screen size
+      updatePull((pt.x - dragStartX) * unit, (pt.y - dragStartY) * unit);
     });
-    canvas.addEventListener('pointerup', function () {
-      if (panning) { panning = false; return; }
-      if (!dragging) return;
-      dragging = false;
-      launchProjectile();
-    });
+    function endDrag(e, fire) {
+      if (!dragging || (e && e.pointerId !== dragPointer)) return;
+      dragging = false; dragPointer = null;
+      if (fire && !paused) launchProjectile();
+      else { pullX = SLING_X; pullY = SLING_Y; }
+    }
+    canvas.addEventListener('pointerup', function (e) { endDrag(e, true); });
+    canvas.addEventListener('pointercancel', function (e) { endDrag(e, false); });
+    canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
-    function updatePull(wx, wy) {
-      var dx = wx - SLING_X, dy = wy - SLING_Y;
+    function updatePull(dx, dy) {
+      if (dx > 0) dx = 0;                       // you can only pull back, never shoot at your own friends
+      dy = Math.max(-0.36 * -dx - 4, dy);       // a little downward, lots of upward
+      if (dy > -dx * 2.2) dx = -dy / 2.2;       // pulled almost straight down: a high lob
       var d = Math.hypot(dx, dy);
       if (d > MAX_PULL) { dx = dx / d * MAX_PULL; dy = dy / d * MAX_PULL; d = MAX_PULL; }
       pullX = SLING_X + dx;
       pullY = Math.min(GROUND_Y - 24, SLING_Y + dy);
       bandX = pullX; bandY = pullY;
-      var pullRatioNow = d / MAX_PULL;
-      camZoomTarget = 1.04 - pullRatioNow * 0.11;
-      camTargetX = pullRatioNow > 0.35 ? Math.min(maxCamX() * 0.25, (pullRatioNow - 0.35) * 180) : 0;
-      if (d > 85 && Math.random() < 0.35) {
-        emitParticles(pullX, pullY, HEROES()[activeHeroIdx].aura, 1, 80, 'star');
-      }
-      SlingAudio.stretch(pullRatioNow);
+      if (d > 85 && Math.random() < 0.35) emitParticles(pullX, pullY, HEROES()[activeHeroIdx].aura, 1, 80, 'star');
+      SlingAudio.stretch(d / MAX_PULL);
     }
 
     function step(rawDt) {
@@ -1212,7 +1177,19 @@
       if (sloMoTimer > 0) {
         sloMoTimer = Math.max(0, sloMoTimer - rawDt);
         dt = rawDt * 0.34;
+      } else if (shotInFlight && projs.length && !projs[0].dead && projs[0].hitCount === 0) {
+        dt = rawDt * 0.74; // a slightly floaty flight that 8-year-olds can follow from the back row
+        if (powerReady && !powerUsed) {
+          var lead = projs[0].body.position;
+          if (tapWindow === 0 && lead.x > SLING_X + 130) tapWindow = 1.1;
+          if (tapWindow > 0) {
+            dt = rawDt * 0.16;
+            tapWindow -= rawDt;
+            if (tapWindow <= 0) triggerMonsterPower(); // an earned power is never lost
+          }
+        }
       }
+      if (canAim && !dragging && !shotInFlight) aimIdle += rawDt; else aimIdle = 0;
       lastStepDt = dt;
       timeSec += dt;
       if (hitStopMs > 0) { hitStopMs = Math.max(0, hitStopMs - rawDt * 1000); return; }
@@ -1328,15 +1305,15 @@
       });
 
       // Fixed 60 Hz Physics Accumulator — identical real-world arc, gravity & impact on 30Hz, 60Hz, 120Hz & 144Hz screens!
-      physAccum = Math.min(FIXED_DT * 3, physAccum + dt);
+      physAccum = Math.min(FIXED_DT * 6, physAccum + dt);
       var substeps = 0;
-      while (physAccum >= FIXED_DT && substeps < 3) {
+      while (physAccum >= FIXED_DT && substeps < 6) {
         projs.forEach(function (p) {
           if (!p.dead && p.hitCount === 0 && Math.abs(stageWind) > 0.1) {
             M.Body.applyForce(p.body, p.body.position, { x: stageWind * 0.00052, y: 0 });
           }
         });
-        M.Engine.update(mEngine, 16.6667);
+        M.Engine.update(mEngine, 1000 / 60);
         physAccum -= FIXED_DT;
         substeps++;
       }
@@ -1455,22 +1432,14 @@
       if (shotInFlight) {
         flightTimer += dt;
         if (!anyMoving) settleTimer += dt; else settleTimer = 0;
-        if (settleTimer > 0.9 || flightTimer > 6.8) {
+        if (settleTimer > 0.55 || flightTimer > 5.2 || (aliveImpsCount() === 0 && sloMoTimer <= 0 && flightTimer > 1.2)) {
           shotInFlight = false;
           camZoomTarget = 1;
           camTargetX = 0;
           projs.forEach(function (p) { if (!p.dead) M.World.remove(world, p.body); });
           projs = [];
           if (cb.onRaceUpdate) cb.onRaceUpdate(getTeamRaceSummary());
-          if (aliveImpsCount() === 0 && !levelClearedSent) {
-            levelClearedSent = true;
-            celebrateUnusedBonus(function () { if (cb.onLevelClear) cb.onLevelClear(shotsFired, activeHeroIdx); });
-          } else {
-            // Rotate to the next hero role inside this team for their next turn!
-            teamRoleIdx[activeHeroIdx % 4] = (teamRoleIdx[activeHeroIdx % 4] + 1) % 4;
-            if (!raceMode) triggerLeapToSling();
-            if (cb.onTurnEnd) cb.onTurnEnd();
-          }
+          if (cb.onTurnEnd) cb.onTurnEnd({ hit: flightStartImps - aliveImpsCount(), left: aliveImpsCount() });
         }
       }
     }
@@ -1737,7 +1706,7 @@
 
       ctx.save();
       // Sleek curved Pull-Power Tension Gauge Ring around the slingshot fork!
-      var ringR = 66 * scale;
+      var ringR = 74 * scale;
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
       ctx.lineWidth = 7 * scale;
       ctx.lineCap = 'round';
@@ -1774,18 +1743,18 @@
       var windStep = Math.abs(stageWind) > 0.1 ? (stageWind * 0.0100) : 0;
       var vx = dx * LAUNCH_VEL * launchBoost, vy = dy * LAUNCH_VEL * launchBoost;
       var x = pullX, y = pullY;
-      for (var stepI = 1; stepI <= 42; stepI++) {
+      for (var stepI = 1; stepI <= 66; stepI++) {
         vx = (vx + windStep) * airDrag;
         vy = (vy + 0.1611) * airDrag;
         x += vx; y += vy;
-        if (y > GROUND_Y - 8) break;
+        if (y > GROUND_Y - 8 || x > aimReach) break; // shows the path to the tower, not the landing spot
         if (stepI % 3 === 0) {
           var sp = worldToScreen(x, y);
-          var alpha = Math.max(0.10, (1 - stepI / 45) * 0.94);
+          var alpha = 0.95;
           ctx.fillStyle = stepI % 6 === 0 ? powerCol : 'rgba(255,255,255,' + alpha + ')';
           ctx.strokeStyle = 'rgba(43, 29, 64, ' + (alpha * 0.55) + ')';
           ctx.lineWidth = 1.6 * scale;
-          ctx.beginPath(); ctx.arc(sp.x, sp.y, (6.2 - stepI * 0.08) * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, (8.6 - stepI * 0.05) * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
       }
       ctx.restore();
@@ -2093,23 +2062,11 @@
           };
         }
 
-        // Compute smooth 3D camera center & zoom (wide 2.5D framing + dynamic flight lead & KO zoom!)
-        var camCenterX = 742;
-        var camZoom3D = 43.0;
+        // One steady frame that holds slingshot AND tower. It never moves while a pupil is aiming.
+        var camCenterX = 860, camZoom3D = 1;
         if (shotInFlight && projs.length && !projs[0].dead) {
-          var pLead = projs[0].body.position.x + Math.max(0, projs[0].body.velocity.x) * 8;
-          camCenterX = Math.max(660, Math.min(1140, pLead + 60));
-          camZoom3D = sloMoTimer > 0 ? 27.5 : 35.0;
-        } else if (dragging) {
-          var prNow = Math.min(1, Math.hypot(SLING_X - pullX, SLING_Y - pullY) / MAX_PULL);
-          camCenterX = 730 + prNow * 78;
-          camZoom3D = 41.8 + prNow * 2.2;
-        } else if (panning) {
-          camCenterX = Math.max(520, Math.min(1180, camX + 660));
-          camZoom3D = 38.0;
-        } else {
-          camCenterX = 742;
-          camZoom3D = 43.0;
+          camCenterX = Math.max(800, Math.min(1080, projs[0].body.position.x + 120));
+          camZoom3D = sloMoTimer > 0 ? 0.72 : 0.86;
         }
 
         scene3D.syncAndRender({
@@ -2121,10 +2078,13 @@
           pouchX: dragging ? pullX : bandX, pouchY: dragging ? pullY : bandY,
           pullRatio: dragging ? Math.min(1, Math.hypot(SLING_X - pullX, SLING_Y - pullY) / MAX_PULL) : 0,
           heroState: heroState, extraProjs: extraProjs,
-          ammoLeft: ammoLeft, cheerTimer: cheerTimer, shotInFlight: shotInFlight,
+          waiting: waitingTeams, cheerTimer: cheerTimer, shotInFlight: shotInFlight,
           dragging: dragging, shake: shake,
           camCenterMatterX: camCenterX, camZoom3D: camZoom3D
         });
+
+        var pA = worldToScreen(SLING_X, GROUND_Y), pB = worldToScreen(SLING_X + 100, GROUND_Y);
+        scale = Math.max(0.72, Math.abs(pB.x - pA.x) / 100);
 
         // Clear transparent 2D HUD overlay and draw ONLY razor-sharp aim arc, ghost trail, Boss HP & comic callouts!
         ctx.clearRect(0, 0, W, H);
@@ -2170,28 +2130,39 @@
           ctx.save();
           ctx.translate(sp.x, sp.y); ctx.scale(pp.sc, pp.sc);
           ctx.globalAlpha = Math.max(0, pp.life);
-          ctx.font = '900 ' + Math.round(23 * scale) + 'px Nunito, sans-serif';
-          ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = '#2D2014';
+          ctx.font = '900 ' + Math.round(30 * scale) + 'px Nunito, sans-serif';
+          ctx.lineJoin = 'round'; ctx.textAlign = 'center'; ctx.lineWidth = 7; ctx.strokeStyle = '#2D2014';
           ctx.strokeText(pp.text, 0, 0); ctx.fillStyle = pp.color; ctx.fillText(pp.text, 0, 0);
           ctx.restore();
         });
 
-        // Pulsing Mid-Air Power Callout Pill
-        if (shotInFlight && !powerUsed && projs.length && !projs[0].dead && projs[0].hitCount === 0) {
-          var role3 = activeRoleObj();
-          var ps3 = 1 + Math.sin(timeSec * 12) * 0.045;
-          var ct3 = 'TAP ANYWHERE  →  ' + role3.powerName + '!';
+        // Big TAP call while time is slow
+        if (tapWindow > 0 && !powerUsed && projs.length) {
+          var hp = worldToScreen(projs[0].body.position.x, projs[0].body.position.y);
+          var ps3 = 1 + Math.sin(timeSec * 40) * 0.05, fs3 = Math.max(26, Math.min(W, H) * 0.066);
           ctx.save();
-          ctx.translate(W / 2, Math.max(92, H * 0.145));
-          ctx.scale(ps3, ps3);
-          ctx.font = '900 18px Nunito, sans-serif';
-          var cw3 = Math.max(250, ctx.measureText(ct3).width + 44);
-          ctx.fillStyle = 'rgba(255, 250, 236, 0.96)';
-          ctx.strokeStyle = HEROES()[activeHeroIdx].color;
-          ctx.lineWidth = 4;
-          ctx.beginPath(); ctx.roundRect(-cw3 / 2, -22, cw3, 44, 22); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#2D2014'; ctx.textAlign = 'center';
-          ctx.fillText(ct3, 0, 6);
+          ctx.strokeStyle = HEROES()[activeHeroIdx].color; ctx.lineWidth = 9 * scale;
+          ctx.beginPath(); ctx.arc(hp.x, hp.y, 78 * scale, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (tapWindow / 1.1)); ctx.stroke();
+          ctx.translate(hp.x, hp.y - 104 * scale); ctx.scale(ps3, ps3);
+          ctx.font = '900 ' + fs3 + 'px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+          ctx.lineWidth = fs3 * 0.24; ctx.strokeStyle = '#2D2014'; ctx.strokeText('TAP!', 0, 0);
+          ctx.fillStyle = '#FFD24C'; ctx.fillText('TAP!', 0, 0);
+          ctx.restore();
+        }
+
+        // Hand hint: shows the pull-back move until the pupil starts
+        if (canAim && !dragging && !shotInFlight && !leapAnim.active && aimIdle > 0.7) {
+          var hu = (aimIdle % 1.9) / 1.9, he = Math.min(1, hu * 1.5); he = 1 - Math.pow(1 - he, 3);
+          var h0 = worldToScreen(SLING_X, SLING_Y), hx = h0.x - he * 118 * scale, hy = h0.y + he * 46 * scale;
+          ctx.save();
+          ctx.globalAlpha = hu > 0.8 ? (1 - hu) / 0.2 : 1;
+          ctx.strokeStyle = '#2D2014'; ctx.lineWidth = 13 * scale; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(h0.x, h0.y); ctx.lineTo(hx, hy); ctx.stroke();
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 7 * scale; ctx.stroke();
+          ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#2D2014'; ctx.lineWidth = 4 * scale;
+          ctx.beginPath(); ctx.arc(hx, hy, 19 * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = HEROES()[activeHeroIdx].color;
+          ctx.beginPath(); ctx.arc(hx, hy, 10 * scale, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
 
@@ -2201,7 +2172,7 @@
           var cs3 = 1 + Math.sin(Math.min(1, (1.55 - comboBanner.life) * 6) * Math.PI) * 0.18;
           ctx.save();
           ctx.globalAlpha = ca3;
-          ctx.translate(W - 140, Math.max(106, H * 0.17));
+          ctx.translate(W / 2, H * 0.24);
           ctx.scale(cs3, cs3);
           ctx.font = '900 22px Nunito, sans-serif';
           ctx.textAlign = 'center';
@@ -2503,7 +2474,7 @@
       drawForegroundParallax();
 
       // Pulsing Mid-Air Power Callout Pill while Hero is Airborne & Power is Ready!
-      if (shotInFlight && !powerUsed && projs.length && !projs[0].dead && projs[0].hitCount === 0) {
+      if (shotInFlight && powerReady && !powerUsed && projs.length && !projs[0].dead && projs[0].hitCount === 0) {
         var roleNow = activeRoleObj();
         var pulseS = 1 + Math.sin(timeSec * 12) * 0.045;
         var callTxt = 'TAP ANYWHERE  →  ' + roleNow.powerName + '!';
@@ -2529,7 +2500,7 @@
         var cScale = 1 + Math.sin(Math.min(1, (1.55 - comboBanner.life) * 6) * Math.PI) * 0.18;
         ctx.save();
         ctx.globalAlpha = ca;
-        ctx.translate(W - 140, Math.max(106, H * 0.17));
+        ctx.translate(W / 2, H * 0.24);
         ctx.scale(cScale, cScale);
         ctx.font = '900 22px Nunito, sans-serif';
         ctx.textAlign = 'center';
@@ -2568,9 +2539,10 @@
 
     var lastTs = performance.now();
     function loop(ts) {
-      var dt = Math.min(0.033, (ts - lastTs) / 1000);
+      var frame = (ts - lastTs) / 1000;
       lastTs = ts;
-      step(dt);
+      if (scene3D && scene3D.governor) scene3D.governor(frame);
+      if (!paused) step(Math.max(0, Math.min(0.1, frame)));
       draw();
       requestAnimationFrame(loop);
     }
@@ -2593,17 +2565,27 @@
       },
       setSquad: function (sk) { if (SQUADS[sk]) squadKey = sk; },
       setRaceMode: function (flag) { raceMode = !!flag; },
-      setPodiumMode: function (active, rankedIndices) {
+      nextTower: function () { towerDone[activeHeroIdx] = true; teamLevel[activeHeroIdx] = (teamLevel[activeHeroIdx] + 1) % window.SLING_LEVELS.length; return teamLevel[activeHeroIdx]; },
+      getLevel: function () { return levelIdx; },
+      getWind: function () { return stageWind; },
+      setAimHelp: function (flag) { aimReach = flag ? 1500 : 1010; },
+      setPodiumMode: function (active, rankedIndices, places) {
         podiumActive = !!active;
-        if (scene3D && scene3D.setPodiumMode) scene3D.setPodiumMode(podiumActive, rankedIndices);
+        if (scene3D && scene3D.setPodiumMode) scene3D.setPodiumMode(podiumActive, rankedIndices, places);
       },
       shuffleKids: shuffleKids,
       loadLevel: loadLevel,
       switchTeamWorld: switchTeamWorld,
       getRaceSummary: getTeamRaceSummary,
       setActiveHero: function (idx) { activeHeroIdx = idx % HEROES().length; },
-      setCanAim: function (flag) { canAim = !!flag; },
-      peekFortress: function () { camTargetX = maxCamX(); previewTimer = 1.6; },
+      setCanAim: function (flag) { canAim = !!flag; aimIdle = 0; if (!canAim && dragging) { dragging = false; dragPointer = null; pullX = SLING_X; pullY = SLING_Y; } },
+      setPowerReady: function (flag) { powerReady = !!flag; },
+      setWaiting: function (list) { waitingTeams = list.slice(0, 3); },
+      setPaused: function (flag) { paused = !!flag; if (paused && dragging) { dragging = false; dragPointer = null; pullX = SLING_X; pullY = SLING_Y; } },
+      isBusy: function () { return shotInFlight; },
+      cheer: function () { cheerTimer = 2; },
+      // Test hook used by the offline physics check (fires one exact pull).
+      testShot: function (dx, dy) { updatePull(dx, dy); launchProjectile(); },
       triggerPower: triggerMonsterPower,
       getAliveImps: aliveImpsCount
     };

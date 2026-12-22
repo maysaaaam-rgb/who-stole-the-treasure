@@ -25,6 +25,8 @@
   var ORIGIN_X = 760;
   var GROUND_Y = 660;
   var M2W = 0.025; // 40 Matter px = 1.0 Three.js meter
+  var SLING_MX = 420;   // same as SLING_X in engine.js
+  var VIEW_W = 33;      // metres of world that must always fit across the screen (line of friends -> far side of the tower)
   function m2x(mx) { return (mx - ORIGIN_X) * M2W; }
   function m2y(my) { return (GROUND_Y - my) * M2W; }
 
@@ -188,7 +190,7 @@
     // Cobblestone circle plaza under the 3D slingshot
     var padMat = new T3.MeshStandardMaterial({ map: texCobble, color: 0xefe3cb, roughness: 0.85 });
     var padMesh = new T3.Mesh(new T3.CylinderGeometry(2.35, 2.65, 0.14, 20), padMat);
-    padMesh.position.set(m2x(250), 0.03, 0);
+    padMesh.position.set(m2x(SLING_MX), 0.03, 0);
     padMesh.receiveShadow = true;
     islandGroup.add(padMesh);
 
@@ -240,11 +242,11 @@
       },
       { // 3: Ember Volcano Citadel
         name: 'Ember Volcano',
-        skyZenith: 0x45357a, skyMid: 0xd9664c, skyHorizon: 0xffb366, sunCol: 0xffb85c,
-        sunLight: 0xffc180, sunInt: 2.55, hemiSky: 0xff9e70, hemiGnd: 0x6e3726, hemiInt: 0.62,
-        fogCol: 0xffc79e, grass: 0xb56d45, cliff: 0x5c362c, skirt: 0x331b18, pad: 0x9c7b6a,
-        hill1: 0x733c32, hill2: 0x522929,
-        waterS: 0xffd952, waterM: 0xff5a1f, waterD: 0x991b14, waterF: 0xfff2a6,
+        skyZenith: 0x4aa3f0, skyMid: 0xa9dcff, skyHorizon: 0xffd9a8, sunCol: 0xfff0c8,
+        sunLight: 0xffedcc, sunInt: 2.55, hemiSky: 0xbfe3ff, hemiGnd: 0xc99a72, hemiInt: 0.62,
+        fogCol: 0xffe9d0, grass: 0xf0b56e, cliff: 0xc98a5c, skirt: 0x7a4a30, pad: 0xf0dcc0,
+        hill1: 0xe08e5a, hill2: 0xc9744f,
+        waterS: 0x4fd8d0, waterM: 0x1f9dbd, waterD: 0x12678f, waterF: 0xffffff,
         lanternCount: 12, weather: 'embers'
       },
       { // 4: Royal Starlight Castle
@@ -296,7 +298,7 @@
     });
 
     // Glowing 3D Volcanic Magma Crystals & Basalt Pillars for Stage 4 (Ember Volcano)!
-    var basaltMat = new T3.MeshStandardMaterial({ color: 0x3b2c2e, roughness: 0.92 });
+    var basaltMat = new T3.MeshStandardMaterial({ color: 0xb98a72, roughness: 0.92 });
     var magmaMat  = new T3.MeshBasicMaterial({ color: 0xff7722 });
     [[-20, 5.0, -10], [-11, 3.8, -14], [19, 5.8, -11], [23, 4.2, -7]].forEach(function (vp) {
       var col = new T3.Mesh(new T3.CylinderGeometry(0.65, 1.35, vp[1], 6), basaltMat);
@@ -338,12 +340,12 @@
         ['home/hot-air-balloon.glb',  -4.5, 11.8, -19.0, 4.6,  0.20, 0.55],
         ['home/ship.glb',              5.5, -2.3, -24.0, 5.4,  1.20, 0.22],
         ['home/lighthouse.glb',      -14.0, -1.8, -26.0, 8.2,  0.30, 0],
-        ['world/tree-blossom.glb',   -18.5,  0.0,  -5.4, 4.6,  0.40, 0],
-        ['world/tree-round.glb',     -11.0,  0.0,  -6.2, 4.4,  1.20, 0],
+        ['world/tree-blossom.glb',   -17.4,  0.0,  -7.4, 4.2,  0.40, 0],
+        ['world/tree-round.glb',      -3.6,  0.0,  -7.6, 3.6,  1.20, 0],
         ['world/tree-round.glb',       1.2,  0.0,  -6.6, 4.0,  2.10, 0],
         ['world/tree-blossom.glb',    18.8,  0.0,  -5.6, 4.8, -0.60, 0],
         ['world/tree-round.glb',      22.5,  0.0,  -4.4, 4.2,  0.80, 0],
-        ['world/bush.glb',           -15.6,  0.0,  -4.2, 1.4,  0.30, 0],
+        ['world/bush.glb',            -1.6,  0.0,  -6.4, 1.2,  0.30, 0],
         ['world/rock.glb',           -20.5,  0.0,  -3.6, 1.7,  0.60, 0],
         ['world/rock.glb',            20.6,  0.0,  -3.2, 1.8, -0.40, 0]
       ],
@@ -352,7 +354,7 @@
         ['home/castle.glb',           22.5,  3.0, -14.0, 7.6, -0.35, 0],
         ['home/hot-air-balloon.glb',   2.5, 11.4, -19.0, 4.5, -0.25, 0.55],
         ['world/tree-pine.glb',      -18.2,  0.0,  -5.4, 5.2,  0.40, 0],
-        ['world/nature/Pine_1.glb',  -11.4,  0.0,  -6.0, 4.8,  1.20, 0],
+        ['world/nature/Pine_1.glb',   -3.8,  0.0,  -7.2, 3.8,  1.20, 0],
         ['world/tree-pine.glb',       -0.8,  0.0,  -6.6, 4.6,  2.00, 0],
         ['world/nature/Pine_1.glb',   18.4,  0.0,  -5.6, 5.2, -0.50, 0],
         ['world/tree-pine.glb',       22.2,  0.0,  -4.6, 4.8,  0.70, 0],
@@ -364,22 +366,22 @@
         ['world/pirate/Ship_Small.glb', 16.5, -2.1, -21.0, 6.2, -0.95, 0.28],
         ['home/ship.glb',             -7.0, -2.3, -24.5, 5.6,  0.85, 0.24],
         ['world/pirate/Environment_PalmTree_1.glb', -18.5, 0.0, -5.2, 5.6,  0.30, 0],
-        ['world/pirate/Environment_PalmTree_2.glb', -10.8, 0.0, -6.0, 5.2,  1.40, 0],
+        ['world/pirate/Environment_PalmTree_2.glb',  -3.6, 0.0, -7.2, 4.2,  1.40, 0],
         ['world/pirate/Environment_PalmTree_3.glb',   1.0, 0.0, -6.4, 4.8, -0.80, 0],
         ['world/pirate/Environment_PalmTree_1.glb',  18.8, 0.0, -5.2, 5.6, -0.50, 0],
         ['world/pirate/Environment_PalmTree_2.glb',  22.6, 0.0, -4.4, 5.0,  0.70, 0],
-        ['world/pirate/Prop_Barrel.glb',            -15.6, 0.0, -4.2, 1.35, 0.40, 0],
+        ['world/pirate/Prop_Barrel.glb',             -1.4, 0.0, -5.8, 1.2, 0.40, 0],
         ['world/pirate/Prop_Barrel.glb',             20.2, 0.0, -3.4, 1.4, -0.30, 0]
       ],
       [ // 3: Ember Volcano Citadel
         ['home/colosseum.glb',       -21.5,  0.4, -14.5, 6.2,  0.40, 0],
         ['home/castle.glb',           22.5,  2.9, -14.0, 7.6, -0.40, 0],
         ['world/nature/TwistedTree_1.glb', -18.2, 0.0, -5.2, 4.8,  0.40, 0],
-        ['world/nature/TwistedTree_1.glb', -10.8, 0.0, -6.2, 4.4,  1.80, 0],
+        ['world/nature/TwistedTree_1.glb',  -3.6, 0.0, -7.2, 3.6,  1.80, 0],
         ['world/nature/TwistedTree_1.glb',  19.0, 0.0, -5.4, 5.0, -0.60, 0],
         ['world/rock.glb',           -19.6,  0.0,  -3.5, 2.0,  0.60, 0],
         ['world/rock.glb',            20.6,  0.0,  -3.4, 2.1, -0.50, 0],
-        ['world/props/Banner_2.glb', -14.6,  0.0,  -4.2, 3.2,  0.25, 0],
+        ['world/props/Banner_2.glb',  -1.6,  0.0,  -6.2, 2.8,  0.25, 0],
         ['world/props/Banner_2.glb',  17.4,  0.0,  -4.2, 3.2, -0.25, 0]
       ],
       [ // 4: Royal Starlight Castle
@@ -388,9 +390,9 @@
         ['home/hot-air-balloon.glb',  -3.0, 11.8, -18.5, 4.8,  0.15, 0.55],
         ['home/lighthouse.glb',      -13.5, -1.6, -25.5, 8.4,  0.25, 0],
         ['world/tree-blossom.glb',   -18.5,  0.0,  -5.4, 4.8,  0.30, 0],
-        ['world/tree-round.glb',     -10.8,  0.0,  -6.2, 4.4,  1.20, 0],
+        ['world/tree-round.glb',      -3.6,  0.0,  -7.6, 3.6,  1.20, 0],
         ['world/tree-blossom.glb',    18.8,  0.0,  -5.6, 5.0, -0.60, 0],
-        ['world/props/Banner_1.glb', -15.4,  0.0,  -4.0, 3.3,  0.20, 0],
+        ['world/props/Banner_1.glb',  -1.6,  0.0,  -6.2, 2.8,  0.20, 0],
         ['world/props/Banner_1.glb',  17.2,  0.0,  -4.0, 3.3, -0.20, 0],
         ['world/rock.glb',           -20.5,  0.0,  -3.6, 1.7,  0.60, 0],
         ['world/rock.glb',            20.6,  0.0,  -3.2, 1.8, -0.40, 0]
@@ -459,7 +461,7 @@
       if (scene.fog) scene.fog.color.setHex(B.fogCol);
 
       // Crisp pure snow turf on Crystal Glacier, rocky basalt on Volcano, lush grass elsewhere!
-      grassMat.map = (bi === 1) ? null : (bi === 3 ? texCliff : texGrass);
+      grassMat.map = (bi === 1) ? null : texGrass;
       grassMat.roughness = (bi === 1) ? 0.58 : 0.80;
       grassMat.color.setHex(bi === 1 ? 0xeaf8ff : B.grass);
       grassMat.needsUpdate = true;
@@ -486,12 +488,12 @@
     }
 
     // 4. REAL 3D CARVED OAK Y-FORK SLINGSHOT + LIVE 3D STRETCHING RUBBER TUBES!
-    var slingX3 = m2x(250), slingY3 = m2y(660 - 148);
+    var slingX3 = m2x(SLING_MX), slingY3 = m2y(660 - 148);
     var slingGroup = new T3.Group();
     slingGroup.position.set(slingX3, 0, 0);
     scene.add(slingGroup);
 
-    var barkMat = new T3.MeshStandardMaterial({ map: texWood, color: 0x9b6231, roughness: 0.82 });
+    var barkMat = new T3.MeshStandardMaterial({ map: texWood, color: 0xc07a3c, roughness: 0.78 });
     var wrapMat = new T3.MeshStandardMaterial({ color: 0x5c3416, roughness: 0.72 });
     var rockBaseMat = new T3.MeshStandardMaterial({ color: 0x8b8e85, roughness: 0.90 });
 
@@ -516,32 +518,25 @@
       slingGroup.add(wr);
     }
 
-    // Twin 3D Y-fork horns (angled forward/back in Z so heroes launch cleanly between them!)
-    var hornBack = new T3.Mesh(new T3.CylinderGeometry(0.24, 0.30, 1.95, 10), barkMat);
-    hornBack.position.set(0.08, 3.12, -0.58);
-    hornBack.rotation.x = -0.38;
-    hornBack.castShadow = true;
-    slingGroup.add(hornBack);
-
-    var hornFront = new T3.Mesh(new T3.CylinderGeometry(0.24, 0.30, 1.95, 10), barkMat);
-    hornFront.position.set(0.08, 3.12, 0.58);
-    hornFront.rotation.x = 0.38;
-    hornFront.castShadow = true;
-    slingGroup.add(hornFront);
-
-    // Brass-trimmed band anchors on horn tips
-    var tipMat = new T3.MeshStandardMaterial({ color: 0xd9a13b, roughness: 0.35, metalness: 0.45 });
-    var hornTipBackPos  = new T3.Vector3(slingX3 + 0.08, 3.88, -0.92);
-    var hornTipFrontPos = new T3.Vector3(slingX3 + 0.08, 3.88,  0.92);
-    [[-0.92], [0.92]].forEach(function (zArr) {
-      var cap = new T3.Mesh(new T3.CylinderGeometry(0.27, 0.27, 0.22, 12), tipMat);
-      cap.position.set(0.08, 3.88, zArr[0]);
-      slingGroup.add(cap);
+    // The Y opens ACROSS the screen, so from the back row it reads as a slingshot at once.
+    // One arm stands a little behind the hero and one a little in front.
+    var FORK_X = 0.98, FORK_Z = 0.46, TIP_Y = 4.05;
+    var tipMat = new T3.MeshStandardMaterial({ color: 0xffc24a, roughness: 0.35, metalness: 0.35 });
+    var hornTipBackPos  = new T3.Vector3(slingX3 - FORK_X, TIP_Y, -FORK_Z);
+    var hornTipFrontPos = new T3.Vector3(slingX3 + FORK_X, TIP_Y,  FORK_Z);
+    [-1, 1].forEach(function (sd) {
+      var from = new T3.Vector3(0, 2.25, 0), to = new T3.Vector3(sd * FORK_X, TIP_Y, sd * FORK_Z);
+      var mid = new T3.Vector3(sd * FORK_X * 0.86, 2.75, sd * FORK_Z * 0.8);
+      var horn = new T3.Mesh(new T3.TubeGeometry(new T3.QuadraticBezierCurve3(from, mid, to), 12, 0.27, 10), barkMat);
+      horn.castShadow = true;
+      var cap = new T3.Mesh(new T3.CylinderGeometry(0.33, 0.33, 0.3, 14), tipMat);
+      cap.position.copy(to); cap.castShadow = true;
+      slingGroup.add(horn, cap);
     });
 
     // Live 3D stretching rubber bands & 3D leather pouch!
-    var bandMat = new T3.MeshStandardMaterial({ color: 0x522610, roughness: 0.52, emissive: 0xff6b24, emissiveIntensity: 0 });
-    var bandGeo = new T3.CylinderGeometry(0.095, 0.095, 1, 8);
+    var bandMat = new T3.MeshStandardMaterial({ color: 0xd8402f, roughness: 0.52, emissive: 0xff6b24, emissiveIntensity: 0 });
+    var bandGeo = new T3.CylinderGeometry(0.13, 0.13, 1, 8);
     var bandBack3D  = new T3.Mesh(bandGeo, bandMat);
     var bandFront3D = new T3.Mesh(bandGeo, bandMat);
     bandBack3D.castShadow = true; bandFront3D.castShadow = true;
@@ -557,7 +552,8 @@
 
     // Team Wind Flag beside slingshot
     var flagGroup = new T3.Group();
-    flagGroup.position.set(m2x(395), 0, -0.8);
+    flagGroup.position.set(m2x(SLING_MX - 170), 0, -2.6);
+    flagGroup.scale.setScalar(1.25);
     var pole = new T3.Mesh(new T3.CylinderGeometry(0.055, 0.065, 2.6, 8), wrapMat);
     pole.position.y = 1.3; pole.castShadow = true;
     var flagMat = new T3.MeshStandardMaterial({ color: 0xff5fa2, roughness: 0.5, side: T3.DoubleSide });
@@ -626,16 +622,15 @@
       kidStyleCycle = (kidStyleCycle + 1) % KID_STYLE_SETS.length;
       for (var i = 0; i < 4; i++) {
         if (charPool.kids[i]) applyKidStyle(charPool.kids[i], i);
-        if (i < 3 && queuePool.kids[i]) applyKidStyle(queuePool.kids[i], (i + 1) % 4);
       }
     }
 
     // Real 3D GLB Animals (Kiwi Parrot, Sunny Puppy, Coco Teddy, Berry Bat) — Grounded Squash-Hop Animation & Contact Shadows!
     var ANIMAL_GLBS = [
-      { file: 'items/cs-parrot.glb',   h: 2.25, yaw: 0 },
+      { file: 'items/cs-vamp-bat.glb', h: 2.15, yaw: 0 },
       { file: 'items/pet-puppy.glb',   h: 2.05, yaw: 0 },
       { file: 'items/cs-teddy.glb',    h: 2.25, yaw: 0 },
-      { file: 'items/cs-vamp-bat.glb', h: 2.15, yaw: 0 }
+      { file: 'items/cs-parrot.glb',   h: 2.25, yaw: 0 }
     ];
 
     function makeAnimal3D(idx, targetHeight) {
@@ -746,12 +741,6 @@
             aniHero.root.visible = false;
             scene.add(aniHero.root);
             charPool.animals[idx] = aniHero;
-            if (idx < 3) {
-              var aniQ = makeAnimal3D((idx + 1) % 4, ANIMAL_GLBS[(idx + 1) % 4].h * 0.84);
-              aniQ.root.visible = false;
-              scene.add(aniQ.root);
-              queuePool.animals[idx] = aniQ;
-            }
             return;
           }
           if (!K || !K.makeCharacter) return;
@@ -770,23 +759,6 @@
               if (ch._shirtDone) ch._shirtDone.then(function () { polishCharMaterials(ch.root, 0.24); });
               setTimeout(function () { polishCharMaterials(ch.root, 0.24); }, 900);
             }).catch(function () {});
-            if (idx < 3) {
-              var mateSlot = (idx + 1) % 4;
-              var mateTeam = teams3D[mateSlot];
-              var mateItems = KID_STYLE_SETS[kidStyleCycle % KID_STYLE_SETS.length][mateSlot % 4];
-              K.makeCharacter(mateTeam, { kidsOnly: true, kid: mateTeam.kid, kidHeight: 2.45, items: mateItems }).then(function (ch) {
-                ch.root.visible = false;
-                ch._baseWidthScale = 1.15;
-                var shD = makeContactShadow(0.75);
-                ch.root.add(shD); ch.shadow = shD;
-                ch.setState('idle'); ch.update(0.016);
-                scene.add(ch.root);
-                queuePool.kids[idx] = ch;
-                polishCharMaterials(ch.root, 0.24);
-                if (ch._shirtDone) ch._shirtDone.then(function () { polishCharMaterials(ch.root, 0.24); });
-                setTimeout(function () { polishCharMaterials(ch.root, 0.24); }, 900);
-              }).catch(function () {});
-            }
           } else if (sk === 'monsters') {
             // Bold, Glossy 3D GLB Team Monsters with Pixar Face Glow & Contact Shadows!
             K.makeCharacter(tm, { monHeight: 2.68 }).then(function (ch) {
@@ -794,30 +766,17 @@
               var shD = makeContactShadow(1.02);
               ch.root.add(shD); ch.shadow = shD;
               polishCharMaterials(ch.root, 0.20);
+              if (idx === 2) ch.root.traverse(function (c) { if (c.isMesh && c.material && c.material.map) { c.material.color.setHex(0xffc436); if (c.material.emissive) c.material.emissive.setHex(0xffc436); } }); // the Yellow team looks yellow
               scene.add(ch.root);
               charPool.monsters[idx] = ch;
             }).catch(function () {});
-            if (idx < 3) {
-              var mTeam = teams3D[(idx + 1) % 4];
-              K.makeCharacter(mTeam, { monHeight: 2.22 }).then(function (ch) {
-                ch.root.visible = false;
-                var shD = makeContactShadow(0.86);
-                ch.root.add(shD); ch.shadow = shD;
-                polishCharMaterials(ch.root, 0.20);
-                scene.add(ch.root);
-                queuePool.monsters[idx] = ch;
-              }).catch(function () {});
-            }
           }
         })(i);
       }
     }
-    var bootSquad = (new URLSearchParams(root.location.search).get('squad')) || 'kids';
-    if (bootSquad !== 'monsters' && bootSquad !== 'animals') bootSquad = 'kids';
+    var bootSquad = (new URLSearchParams(root.location.search).get('squad')) || 'monsters';
+    if (bootSquad !== 'kids' && bootSquad !== 'animals') bootSquad = 'monsters';
     ensureSquadLoaded(bootSquad);
-    setTimeout(function () {
-      ['kids', 'monsters', 'animals'].forEach(function (sk) { ensureSquadLoaded(sk); });
-    }, 600);
 
     // Clone pool for Triple Split extra flying projectiles & real 3D Cartoon Bomb GLB for Spark Bomb!
     var bombGLBProto = null;
@@ -1284,7 +1243,11 @@
         mod.scale.setScalar((h * 1.15) / Math.max(0.01, s0.y));
         var b1 = new T3.Box3().setFromObject(mod), c1 = new T3.Vector3(); b1.getCenter(c1);
         mod.position.set(-c1.x, -c1.y, -c1.z);
-        mod.traverse(function (c) { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+        mod.traverse(function (c) {
+          if (!c.isMesh) return;
+          c.castShadow = true; c.receiveShadow = true;
+          (Array.isArray(c.material) ? c.material : [c.material]).forEach(function (mt) { mt.metalness = 0.1; if (mt.emissive && mt.map) { mt.emissiveMap = mt.map; mt.emissive.setHex(0xffa544); mt.emissiveIntensity = 0.5; if (mt.color) mt.color.setHex(0xffc27a); } });
+        });
         g.add(mod);
       } else {
         var oakM  = new T3.MeshStandardMaterial({ map: texWood, color: 0x9b5a22, roughness: 0.65 });
@@ -1301,7 +1264,7 @@
       }
       var glow = new T3.Mesh(
         new T3.SphereGeometry(w * 0.85, 10, 8),
-        new T3.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.18, depthWrite: false })
+        new T3.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.07, depthWrite: false })
       );
       g.add(glow);
       g.userData.glow = glow;
@@ -1510,18 +1473,32 @@
       }
     }
 
+    // Free GPU memory of one-off effects (dust, fire, trails). Shared shapes and materials are kept.
+    var keepGeo = [], keepMat = [];
+    function drop(parent, obj) {
+      parent.remove(obj);
+      obj.traverse(function (c) {
+        if (!c.isMesh) return;
+        if (c.geometry && keepGeo.indexOf(c.geometry) < 0) c.geometry.dispose();
+        if (c.material && !Array.isArray(c.material) && keepMat.indexOf(c.material) < 0) c.material.dispose();
+      });
+    }
+
     function clearWorldMeshes() {
       blockMeshes.forEach(function (m) { dynamicWorldGroup.remove(m); }); blockMeshes.clear();
       impMeshes.forEach(function (o) { dynamicWorldGroup.remove(o.root); }); impMeshes.clear();
       chestMeshes.forEach(function (m) { dynamicWorldGroup.remove(m); }); chestMeshes.clear();
       bumperMeshes.forEach(function (m) { dynamicWorldGroup.remove(m); }); bumperMeshes.clear();
       pendulumMeshes.forEach(function (p) { dynamicWorldGroup.remove(p.g); }); pendulumMeshes.clear();
-      debris3D.forEach(function (db) { vfxGroup.remove(db.m); }); debris3D.length = 0;
-      blasts3D.forEach(function (bl) { vfxGroup.remove(bl.m); }); blasts3D.length = 0;
-      coins3D.forEach(function (cn) { vfxGroup.remove(cn.m); }); coins3D.length = 0;
-      trail3D.forEach(function (tr) { vfxGroup.remove(tr.m); }); trail3D.length = 0;
+      debris3D.forEach(function (db) { drop(vfxGroup, db.m); }); debris3D.length = 0;
+      blasts3D.forEach(function (bl) { drop(vfxGroup, bl.m); }); blasts3D.length = 0;
+      coins3D.forEach(function (cn) { drop(vfxGroup, cn.m); }); coins3D.length = 0;
+      trail3D.forEach(function (tr) { drop(vfxGroup, tr.m); }); trail3D.length = 0;
       blastLightIntensity = 0; blastLight.intensity = 0;
     }
+
+    keepGeo.push(woodDebrisGeo, glassDebrisGeo, stoneDebrisGeo, coinGeo3D, trailGeo3D);
+    keepMat.push(matWood3D, matGlass3D, matStone3D, matTnt3D, coinMat3D, gemMat3D, shieldShardMat);
 
     // 9. EXACT 3D->2D PROJECTION SO 2D OVERLAY TEXT/ARC MATCHES 3D PIXEL-PERFECTLY!
     var _projV = new T3.Vector3();
@@ -1535,12 +1512,33 @@
 
     function resize() {
       var w = root.innerWidth, h = Math.max(1, root.innerHeight);
-      camera.aspect = w / h;
+      camera.aspect = w / h; camSnap = true;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(2, root.devicePixelRatio || 1));
-      renderer.setSize(w, h, false);
+      setQuality(qualityStep);
     }
     root.addEventListener('resize', resize);
+
+    // Speed keeper: if frames stay slow, draw a little less instead of making the class wait.
+    var qualityStep = 0, slowTime = 0, graceTime = 3;
+    function setQuality(n) {
+      qualityStep = n;
+      var pr = Math.min(2, root.devicePixelRatio || 1);
+      renderer.setPixelRatio([pr, Math.min(1, pr), Math.min(1, pr) * 0.75, Math.min(1, pr) * 0.5][n]);
+      renderer.setSize(root.innerWidth, Math.max(1, root.innerHeight), false);
+      if (n >= 2 && renderer.shadowMap.enabled) {
+        renderer.shadowMap.enabled = false;
+        scene.traverse(function (o) {
+          if (o.isLight) o.castShadow = false;
+          if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { m.needsUpdate = true; });
+        });
+      }
+    }
+    function governor(frame) {
+      if (frame > 0.6 || qualityStep >= 3) return;            // tab was hidden, or already lightest
+      if (graceTime > 0) { graceTime -= frame; return; }       // let loading finish first
+      slowTime = frame > 0.036 ? slowTime + frame : Math.max(0, slowTime - frame * 2);
+      if (slowTime > 1.4) { slowTime = 0; graceTime = 1; setQuality(qualityStep + 1); }
+    }
 
     // 9B. DEDICATED 3D VICTORY PODIUM STAGE (Gold/Silver/Bronze Marble Tiers + Spinning 3D Trophy + 3D Confetti!)
     var podiumGroup = new T3.Group();
@@ -1556,21 +1554,29 @@
       { x:  0.0, h: 1.85, w: 2.35, trim: podiumGoldMat },   // #1 Champion (tallest center!)
       { x: -2.85, h: 1.25, w: 2.15, trim: podiumSilverMat }, // #2 Silver Left
       { x:  2.85, h: 0.90, w: 2.15, trim: podiumBronzeMat }, // #3 Bronze Right
-      { x:  5.45, h: 0.0,  w: 0.0,  trim: null }             // #4 Cheering beside stage
+      { x:  5.45, h: 0.45, w: 2.15, trim: podiumMarbleMat }  // #4 Low step
     ];
     podiumSlots.forEach(function (sl) {
-      if (sl.h <= 0) return;
-      var base = new T3.Mesh(new T3.BoxGeometry(sl.w, sl.h, 2.25), podiumMarbleMat);
-      base.position.set(sl.x, sl.h * 0.5, 0);
+      var base = new T3.Mesh(new T3.BoxGeometry(sl.w, 1, 2.25), podiumMarbleMat);
       base.castShadow = true; base.receiveShadow = true;
       var cap = new T3.Mesh(new T3.BoxGeometry(sl.w + 0.18, 0.18, 2.42), sl.trim);
-      cap.position.set(sl.x, sl.h - 0.06, 0);
       cap.castShadow = true;
       var frontMed = new T3.Mesh(new T3.CylinderGeometry(0.36, 0.36, 0.08, 16), sl.trim);
       frontMed.rotation.x = Math.PI / 2;
-      frontMed.position.set(sl.x, sl.h * 0.52, 1.15);
       podiumGroup.add(base, cap, frontMed);
+      sl.base = base; sl.cap = cap; sl.med = frontMed;
     });
+    // Teams that share a place stand at the same height, on the same colour.
+    function layoutPodium(places) {
+      podiumSlots.forEach(function (sl, i) {
+        var on = i < podiumRanked.length, like = podiumSlots[Math.min(3, ((places && places[i]) || i + 1) - 1)];
+        sl.now = like.h;
+        sl.base.visible = sl.cap.visible = on; sl.med.visible = on && like.h > 0.6;
+        sl.base.scale.y = like.h; sl.base.position.set(sl.x, like.h * 0.5, 0);
+        sl.cap.position.set(sl.x, like.h - 0.06, 0); sl.cap.material = like.trim;
+        sl.med.position.set(sl.x, like.h * 0.52, 1.15); sl.med.material = like.trim;
+      });
+    }
 
     // Golden celebration arch & warm podium spotlight behind #1 Champion!
     var archMesh = new T3.Mesh(new T3.TorusGeometry(4.4, 0.16, 10, 32, Math.PI), podiumGoldMat);
@@ -1612,13 +1618,16 @@
     }
 
     var podiumMode = false;
+    var camSnap = true;
     var podiumRanked = [0, 1, 2, 3];
-    function setPodiumMode(active, rankedIndices) {
+    function setPodiumMode(active, rankedIndices, places) {
       podiumMode = !!active;
       if (Array.isArray(rankedIndices) && rankedIndices.length) {
         podiumRanked = rankedIndices.slice();
+        layoutPodium(places);
       }
       podiumGroup.visible = podiumMode;
+      camSnap = !podiumMode;
       slingGroup.visible = !podiumMode;
       bandBack3D.visible = !podiumMode;
       bandFront3D.visible = !podiumMode;
@@ -1693,18 +1702,18 @@
           var bwP = chP._baseWidthScale || 1.0;
           chP.root.scale.set(bwP, 1, bwP);
           if (chP.shadow) chP.shadow.visible = true;
-          chP.root.position.set(sl.x, sl.h, 2.2);
+          chP.root.position.set(sl.x, sl.now, 2.2);
           chP.root.rotation.set(0, Math.sin(t * 1.8 + rk) * 0.22, 0);
-          chP.setState(rk === 0 ? 'win' : 'cheer');
+          chP.setState(sl.now === podiumSlots[0].h ? 'win' : 'clap');
           chP.update(dt);
         }
         var pLerp = 1 - Math.exp(-dt * 4.5);
         var pCamX = Math.sin(t * 0.42) * 1.9;
         camCurX  += (pCamX - camCurX) * pLerp;
         camCurY  += (4.45 - camCurY) * pLerp;
-        camCurZ  += (17.2 - camCurZ) * pLerp;
+        camCurZ  += (Math.max(22.5, 15.5 / (2 * Math.tan(camera.fov * Math.PI / 360) * camera.aspect)) - camCurZ) * pLerp;
         camLookX += (0.0 - camLookX) * pLerp;
-        camLookY += (0.20 - camLookY) * pLerp;
+        camLookY += ((camera.aspect < 1 ? -4.6 : 1.35) - camLookY) * pLerp;
         camera.position.set(camCurX, camCurY, camCurZ);
         camera.lookAt(camLookX, camLookY, 2.2);
         renderer.render(scene, camera);
@@ -1889,7 +1898,7 @@
       var pullThick = 1.0 - pr3 * 0.34;
       bandMat.emissiveIntensity = pr3 > 0.25 ? (pr3 - 0.25) * 1.45 : 0;
       // Subtle physical flex of the oak slingshot fork as bands pull back & snap forward!
-      var bandOffX = (st.pouchX - 250) * M2W;
+      var bandOffX = (st.pouchX - SLING_MX) * M2W;
       var targetForkBend = Math.max(-0.11, Math.min(0.11, -bandOffX * 0.032));
       slingGroup.rotation.z += (targetForkBend - slingGroup.rotation.z) * Math.min(1, dt * 18);
       var flexShiftX = -Math.sin(slingGroup.rotation.z) * 3.88;
@@ -1907,7 +1916,7 @@
       });
 
       var heroCh = charPool[activeSquad][activeHeroIdx % 4];
-      var leadWorldX = m2x(250);
+      var leadWorldX = m2x(SLING_MX);
       if (heroCh && st.heroState) {
         var hs = st.heroState;
         heroCh.root.visible = true;
@@ -1999,28 +2008,21 @@
         }
       });
 
-      // Sync Living Waiting 3D Teammates (Shuffle forward on turn, track flying hero with body/gaze, clap & cheer!)
-      var qCount = Math.min(3, Math.max(0, (st.ammoLeft || 1) - 1));
-      var shuffleShift = (st.heroState && st.heroState.mode === 'walk' && st.heroState.leapU != null)
-        ? (1 - Math.min(1, st.heroState.leapU / 0.42)) * 46
-        : 0;
-      for (var qi = 0; qi < qCount; qi++) {
-        var qCh = queuePool[activeSquad][qi];
-        if (!qCh) continue;
+      // The other teams wait in line (next team first), watch the flight and cheer.
+      (st.waiting || []).forEach(function (teamIdx, qi) {
+        var qCh = charPool[activeSquad][teamIdx % 4];
+        if (!qCh || teamIdx === activeHeroIdx) return;
         qCh.root.visible = true;
-        var bwQ = qCh._baseWidthScale || 1.0;
-        qCh.root.scale.set(bwQ, 1, bwQ);
+        var bwQ = (qCh._baseWidthScale || 1.0) * 0.78;
+        qCh.root.scale.set(bwQ, 0.78, bwQ);
         if (qCh.shadow) qCh.shadow.visible = true;
-        var qx3 = m2x(250 - 76 - qi * 56 - shuffleShift);
-        qCh.root.position.set(qx3, 0.0, 0.35 - qi * 0.25);
-        var trackYaw = st.shotInFlight ? Math.min(Math.PI * 0.42, Math.max(0.28, Math.atan2(leadWorldX - qx3, 11.0))) : (Math.PI * 0.24);
+        var qx3 = m2x(SLING_MX + 95 + qi * 76); // beside the sling, behind the flight path
+        qCh.root.position.set(qx3, 0.0, -2.4);
+        var trackYaw = st.shotInFlight ? Math.min(Math.PI * 0.42, Math.max(0.28, Math.atan2(leadWorldX - qx3, 11.0))) : (Math.PI * 0.2);
         qCh.root.rotation.set(0, trackYaw, 0);
-        if (st.cheerTimer > 0) qCh.setState('cheer');
-        else if (shuffleShift > 4) qCh.setState('run');
-        else if (st.shotInFlight) qCh.setState('clap');
-        else qCh.setState((qi + Math.floor(t * 0.45)) % 3 === 0 ? 'wave' : 'idle');
+        qCh.setState(st.cheerTimer > 0 ? 'cheer' : (st.shotInFlight ? 'clap' : 'idle'));
         qCh.update(dt);
-      }
+      });
 
       // Fade & shrink glowing 3D flight trail spheres
       for (var ti3 = trail3D.length - 1; ti3 >= 0; ti3--) {
@@ -2029,7 +2031,7 @@
         var ratio = Math.max(0, tr.life / tr.maxLife);
         tr.m.material.opacity = ratio * 0.78;
         tr.m.scale.multiplyScalar(1 - dt * 1.1);
-        if (tr.life <= 0) { vfxGroup.remove(tr.m); trail3D.splice(ti3, 1); }
+        if (tr.life <= 0) { drop(vfxGroup, tr.m); trail3D.splice(ti3, 1); }
       }
 
       // Update 3D Shatter Debris, Explosions & Golden Coin Fountains!
@@ -2051,7 +2053,7 @@
           db.m.material.opacity = Math.max(0, db.life * 0.95);
         }
         db.life -= dt;
-        if (db.life <= 0) { vfxGroup.remove(db.m); debris3D.splice(di, 1); }
+        if (db.life <= 0) { drop(vfxGroup, db.m); debris3D.splice(di, 1); }
       }
 
       for (var bi = blasts3D.length - 1; bi >= 0; bi--) {
@@ -2062,7 +2064,7 @@
         bl.m.scale.setScalar(sc);
         bl.m.material.opacity = Math.max(0, (1 - u) * 0.9);
         if (bl.kind === 'ring') bl.m.rotation.y += dt * 4;
-        if (u >= 1) { vfxGroup.remove(bl.m); blasts3D.splice(bi, 1); }
+        if (u >= 1) { drop(vfxGroup, bl.m); blasts3D.splice(bi, 1); }
       }
 
       for (var ci = coins3D.length - 1; ci >= 0; ci--) {
@@ -2077,21 +2079,26 @@
           cn.vy *= -0.52; cn.vx *= 0.76; cn.vz *= 0.76;
         }
         cn.life -= dt;
-        if (cn.life <= 0) { vfxGroup.remove(cn.m); coins3D.splice(ci, 1); }
+        if (cn.life <= 0) { drop(vfxGroup, cn.m); coins3D.splice(ci, 1); }
       }
 
-      // Cinematic 2.5D Perspective Camera (frames BOTH 3D Slingshot & 3D Castle comfortably on smartboards!)
-      var targetWorldX = m2x(st.camCenterMatterX != null ? st.camCenterMatterX : 790);
-      var targetZ = (st.camZoom3D || 42.5);
-      var targetY = 5.8 + (targetZ - 34) * 0.14;
-      var aimYawShift = st.dragging ? -(st.pullRatio || 0) * 1.8 : 0;
+      // Fit camera: the whole play field fills the width of ANY screen (smartboard, laptop, phone).
+      var tanH = Math.tan(camera.fov * Math.PI / 360);
+      var fitZ = Math.max(VIEW_W / (2 * tanH * camera.aspect), 13.2 / (2 * tanH));
+      var targetZ = fitZ * (st.camZoom3D || 1);
+      var viewH = 2 * targetZ * tanH;
+      // Grass line sits about a quarter up on a wide board, and higher on a tall phone.
+      var groundAt = camera.aspect < 1 ? 0.40 : 0.235;
+      var midY = viewH * (0.5 - groundAt);
+      var targetWorldX = m2x(st.camCenterMatterX != null ? st.camCenterMatterX : 860);
 
-      var lerpK = 1 - Math.exp(-dt * 5.8);
-      camCurX  += (targetWorldX + aimYawShift - camCurX) * lerpK;
-      camCurY  += (targetY - camCurY) * lerpK;
+      var lerpK = camSnap ? 1 : 1 - Math.exp(-dt * 5.8);
+      camSnap = false;
+      camCurX  += (targetWorldX - camCurX) * lerpK;
+      camCurY  += (midY + targetZ * 0.045 - camCurY) * lerpK;
       camCurZ  += (targetZ - camCurZ) * lerpK;
       camLookX += (targetWorldX - camLookX) * lerpK;
-      camLookY += (4.05 - camLookY) * lerpK;
+      camLookY += (midY - camLookY) * lerpK;
 
       var sh = (st.shake || 0) * 0.028;
       var shX = sh > 0 ? Math.sin(t * 58) * sh : 0;
@@ -2115,7 +2122,9 @@
       spawn3DDust: spawn3DDust,
       spawn3DShieldShatter: spawn3DShieldShatter,
       projectMatterToScreen: projectMatterToScreen,
-      resize: resize
+      resize: resize,
+      governor: governor,
+      getQuality: function () { return qualityStep; }
     };
   }
 

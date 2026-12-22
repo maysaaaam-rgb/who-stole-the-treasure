@@ -32,14 +32,14 @@
 | [revision.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/revision.js) | 19.7 KB | 249 | `6` |
 | [sets-speaking.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-speaking.js) | 27.7 KB | 349 | `4` |
 | [sets-unit4.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit4.js) | 9.3 KB | 162 | `2` |
-| [sets-unit5.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit5.js) | 36.6 KB | 443 | `20261208m3` |
+| [sets-unit5.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit5.js) | 40.2 KB | 491 | `20261208m3` |
 | [sets-unit6.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit6.js) | 6.9 KB | 96 | `20261220s2` |
 | [sets-units14.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-units14.js) | 15.2 KB | 217 | `2` |
 | [teacher-tools.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/teacher-tools.js) | 10.5 KB | 153 | `2` |
 
 ---
 
-## 3. All 104 Built-In Question & Speaking Sets (`GM.sets`)
+## 3. All 106 Built-In Question & Speaking Sets (`GM.sets`)
 
 | Set ID | Grade | Questions | Title |
 | :--- | :---: | :---: | :--- |
@@ -81,6 +81,8 @@
 | `s2-g4-mystery` | `4` | **12** | G4 Mystery • Alice in 2027 Mirror Portal |
 | `s2-g3-winter-market` | `3` | **16** | G3 Speaking (HARD) • Winter Market & Café Adventure |
 | `s2-g4-winter-mystery` | `4` | **16** | G4 Speaking (HARD) • Dream Winter Weekend & Snow Mystery |
+| `s2-g3-winter-easy` | `3` | **16** | G3 Winter Market (EASY) |
+| `s2-g4-winter-easy` | `4` | **16** | G4 Winter Mystery (EASY) |
 | `g3-u6-mega` | `3` | **18** | G3 Unit 6 · Look What I Made (Pablo & Gaudí) |
 | `g4-u6-mega` | `4` | **18** | G4 Unit 6 · That Looks Good (Little Chef & Young Chefs) |
 | `u14-g3` | `3` | **40** | Units 1–4 Mix · Grade 3 (All 4 Units) |

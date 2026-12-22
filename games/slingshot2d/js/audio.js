@@ -96,7 +96,7 @@
     bgm.play().then(function () {
       musicOn = true;
       var btn = document.getElementById('btn-music');
-      if (btn) btn.classList.add('active');
+      if (btn) btn.classList.add('on');
     }).catch(function () {});
   }
 
@@ -405,15 +405,44 @@
     return musicOn;
   }
 
-  function speak(text) {
-    if (!text || !root.speechSynthesis) return;
-    try {
-      root.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US'; u.rate = 0.88; u.pitch = 1.05;
-      root.speechSynthesis.speak(u);
-    } catch (e) {}
+  /* ---- One voice at a time: recorded MP3 first, browser voice only if there is none ---- */
+  var voice = null, voiceId = 0;
+  function duck(on) { if (bgm) bgm.volume = on ? 0.06 : 0.22; }
+  function hush() {
+    voiceId++;
+    if (voice) { voice.pause(); voice = null; }
+    try { if (root.speechSynthesis) root.speechSynthesis.cancel(); } catch (e) {}
+    duck(false);
   }
+  function say(text, after) {
+    hush();
+    if (!text || !unlocked) { if (after) setTimeout(after, 0); return; }
+    var id = voiceId, told = false;
+    function done() {
+      if (id !== voiceId || told) return;
+      told = true; voice = null; duck(false);
+      if (after) after();
+    }
+    var file = root.SLING_VOICE && root.SLING_VOICE[text];
+    duck(true);
+    if (file) {
+      voice = new Audio('voice/' + file + '.mp3');
+      voice.onended = done;
+      voice.onerror = function () { if (id === voiceId) { voice = null; browserSay(text, done); } };
+      voice.play().catch(function () { done(); });
+    } else browserSay(text, done);
+    setTimeout(done, 2500 + text.length * 110); // some computers never report the end of a voice
+  }
+  function browserSay(text, done) {
+    if (!root.speechSynthesis) { done(); return; }
+    try {
+      var u = new SpeechSynthesisUtterance(text.replace(/→/g, ',').replace(/·/g, '.'));
+      u.lang = 'en-US'; u.rate = 0.88; u.pitch = 1.05;
+      u.onend = done; u.onerror = done;
+      root.speechSynthesis.speak(u);
+    } catch (e) { done(); }
+  }
+  function tap() { playMp3('tap', 0.4); }
 
   root.SlingAudio = {
     unlock: unlockAudio,
@@ -434,6 +463,8 @@
     wrong: wrong,
     fanfare: fanfare,
     toggleMusic: toggleMusic,
-    speak: speak
+    say: say,
+    hush: hush,
+    tap: tap
   };
 })(window);

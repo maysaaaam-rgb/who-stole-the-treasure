@@ -1,513 +1,505 @@
 /* ============================================================================
-   MONSTER SLINGSHOT 2D — LOBBY, 99-SET SPEAKING GATE & PODIUM CONTROLLER
+   LANTERN SLINGSHOT — THE MATCH
+   Every turn:  banner -> question -> say it together -> shoot -> result
+   Every team gets the same number of turns. The match ends after the last
+   round, or at the end of the round in which a team clears its tower.
    ============================================================================ */
 (function () {
   'use strict';
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
   }
 
-  var state = {
-    squad: 'kids', // 'kids' (Real Pixar Class Student Avatars!) | 'monsters' | 'animals'
-    mode: 'classroom', // 'classroom' | 'arcade'
-    raceMode: true, // true = 4 Independent Team Fortresses (First to clear wins!) | false = 1 Shared Fortress
-    teamCount: 4,
-    levelIdx: 0,
-    setId: '',
-    turnIdx: 0,
-    scores: [0, 0, 0, 0],
-    raceStats: null,
-    qCursor: 0,
-    qList: [],
-    currentQ: null,
-    waitingForQuestion: false
-  };
+  var Say = window.SlingSay, Audio2 = window.SlingAudio;
+  var STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.8 1.2 6.9L12 17.8 5.8 21 7 14.1 2 9.3l6.9-1z"/></svg>';
+  var IMP = '<img class="imp" src="art/imp_idle.webp" alt="">';
+  var TEAMS = [
+    { name: 'Pink',   color: '#FF5FA2', ink: '#A3195A', img: 'art/team_pink.webp' },
+    { name: 'Blue',   color: '#4F9DFF', ink: '#1B57A8', img: 'art/team_blue.webp' },
+    { name: 'Yellow', color: '#FFB320', ink: '#7E5200', img: 'art/team_yellow.webp' },
+    { name: 'Green',  color: '#2FC58A', ink: '#0F6B47', img: 'art/team_green.webp' }
+  ];
+  var POWERS = [
+    { name: 'Fire Dash', icon: '<path d="M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3.200 2-4 .3 1.500 1 2.200 1.700 2.500C10.500 8.500 10.500 5.500 12 3z"/>' },
+    { name: 'Three Shots', icon: '<circle cx="6" cy="12" r="3"/><circle cx="16" cy="5.500" r="3"/><circle cx="16" cy="18.500" r="3"/>' },
+    { name: 'Bomb', icon: '<circle cx="10.500" cy="14" r="6.500"/><path d="M15 9l2.500-2.500M17.500 6.500c1-2 3-1 3-3"/>' },
+    { name: 'Big Slam', icon: '<path d="M12 3v11M6.500 9.500 12 15l5.500-5.500M4 20.500h16"/>' }
+  ];
+  // Every tower has its own small extra goal.
+  var GOALS = [
+    { text: 'Open the treasure!', star: '+1' },
+    { text: 'Break 3 glass blocks!', star: '+1' },
+    { text: 'Get the big king!', star: '+3' },
+    { text: 'Hit a red barrel!', star: '+1' },
+    { text: 'Get the big king!', star: '+3' }
+  ];
+  var ARROW = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16M3 16h9a3 3 0 1 1-3 3M16 9l3 3-3 3"/></svg>';
+  var EASY = { 's2-g3-winter-market': 's2-g3-winter-easy', 's2-g4-winter-mystery': 's2-g4-winter-easy' };
+  var TOWERS = ['Wood Fort', 'Glass House', 'Windy Towers', 'Bomb Fort', 'King’s Castle'];
+
+  var opt = { teams: 4, rounds: 4, squad: 'monsters', mode: 'english', tower: 0, set: '' };
+  var m = null;          // the match being played
+  var phase = 'lobby';   // lobby | banner | question | say | aim | fly | result | podium
+  var paused = false;
+
+  /* ---- One clock for all waiting. It stops on pause and is wiped when a match ends. ---- */
+  var waits = [];
+  var lastTick = performance.now();
+  setInterval(function () {
+    var now = performance.now(), gone = Math.min(400, now - lastTick);   // real time, so a slow computer does not wait longer
+    lastTick = now;
+    if (paused) return;
+    waits.slice().forEach(function (w) {
+      w.t -= gone;
+      if (w.t <= 0 && waits.indexOf(w) >= 0) { waits.splice(waits.indexOf(w), 1); w.fn(); }
+    });
+  }, 50);
+  function later(ms, fn) { waits.push({ t: ms, fn: fn }); }
+  function clearWaits() { waits = []; }
+
+  // A resting palm or a double tap must not press two things in a row.
+  var lastPress = 0;
+  function pressOk(gap) {
+    var now = performance.now();
+    if (now - lastPress < (gap || 280)) return false;
+    lastPress = now;
+    return true;
+  }
+  function onPress(id, fn) {
+    $(id).addEventListener('click', function () { if (pressOk()) { this.blur(); fn(); } });
+  }
 
   var engine = window.createSlingshotEngine($('game-canvas'), {
-    onScore: function (pts) {
-      state.scores[state.turnIdx] += pts;
-      renderTeamHud();
+    onStar: function (kind) {
+      if (!m || phase === 'podium') return;
+      m.stars[m.turn] += kind === 'king' ? 3 : 1;
+      if (kind === 'chest') m.extra = 'Treasure!';
+      if (kind === 'king') m.extra = 'You got the king!';
+      drawTeams();
     },
-    onTargetsChange: function (alive, total) {
-      $('hud-targets-label').textContent = 'Targets: ' + alive + ' / ' + total;
+    onBreak: function (mat) {
+      if (!m || phase !== 'fly' || m.goalDone) return;
+      var lv = engine.getLevel();
+      if (mat === 'glass') m.glass++;
+      if ((lv === 1 && m.glass >= 3) || (lv === 3 && mat === 'tnt')) {
+        m.goalDone = true; m.stars[m.turn]++; m.extra = lv === 1 ? 'Glass smash!' : 'Boom!'; drawTeams();
+      }
     },
-    onRaceUpdate: function (summary) {
-      state.raceStats = summary;
-      renderTeamHud();
-    },
-    onRealmChange: function (title) {
-      if (state.raceMode && title) $('hud-stage-label').textContent = title;
-    },
-    onWindChange: function (w) {
-      var lbl = $('hud-wind-label');
-      if (!lbl) return;
-      if (!w) lbl.textContent = 'Calm';
-      else lbl.textContent = 'Wind ' + (w > 0 ? '→ ' : '← ') + Math.abs(w).toFixed(1);
-    },
+    onRaceUpdate: function () { if (m) drawTeams(); },
     onLaunch: function () {
-      var role = engine.getRoles ? engine.getRoles()[engine.getActiveRoleIdx()] : engine.getHeroes()[state.turnIdx];
-      $('power-desc').textContent = 'TAP ANYWHERE MID-AIR FOR ' + role.powerName + '!';
+      if (phase !== 'aim') return;
+      phase = 'fly';
+      $('powers').innerHTML = '';
+      if (m.power) { hint('Tap for ' + POWERS[engine.getActiveRoleIdx()].name + '!'); $('shoot-bar').classList.add('tap'); }
+      else $('shoot-bar').classList.remove('open');
     },
-    onTurnEnd: function () {
-      state.turnIdx = (state.turnIdx + 1) % state.teamCount;
-      prepareTurn();
-    },
-    onLevelClear: function (shotsUsed, winnerTeamIdx) {
-      showPodium(shotsUsed, winnerTeamIdx);
-    }
+    onPower: function () { $('shoot-bar').classList.remove('open', 'tap'); },
+    onTurnEnd: function (r) { if (phase === 'fly') showResult(r); }
   });
 
-  function showToast(msg) {
-    var t = $('toast-banner');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(t._tid);
-    t._tid = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  function hint(t) { $('shoot-hint').textContent = t; $('shoot-hint').hidden = !t; }
+  function open(id, on) {
+    $(id).classList.toggle('open', on);
+    $(id).setAttribute('aria-hidden', on ? 'false' : 'true');
   }
+  function toast(t) {
+    var e = $('toast'); e.textContent = t; e.classList.add('open');
+    clearTimeout(e.tid); e.tid = setTimeout(function () { e.classList.remove('open'); }, 3200);
+  }
+  function impsWord(n) { return n + (n === 1 ? ' imp' : ' imps'); }
 
-  function populateSets() {
-    var sel = $('set-select');
-    var sets = (window.GM && Array.isArray(window.GM.sets)) ? window.GM.sets : [];
-    var preferred = ['s2-g3-winter-market', 's2-g4-winter-mystery', 's2-g3-mystery', 's2-g4-mystery'];
-    var sorted = sets.slice().sort(function (a, b) {
-      var ia = preferred.indexOf(a.id), ib = preferred.indexOf(b.id);
-      if (ia >= 0 && ib >= 0) return ia - ib;
-      if (ia >= 0) return -1;
-      if (ib >= 0) return 1;
-      return 0;
-    });
-    sel.innerHTML = sorted.map(function (s) {
-      return '<option value="' + esc(s.id) + '">' + esc(s.title || s.id) + ' (' + ((s.items || s.questions || []).length) + ' Qs)</option>';
+  // The picture always shows the player that is really in the slingshot.
+  function face(i) { return 'art/' + (opt.squad === 'monsters' ? 'team' : opt.squad) + '_' + ['pink', 'blue', 'yellow', 'green'][i] + '.webp'; }
+
+  /* ---- START SCREEN ---- */
+  function allSets() { return (window.GM && Array.isArray(window.GM.sets)) ? window.GM.sets : []; }
+  function gradeOf(id) { var s = allSets().find(function (x) { return x.id === id; }); return s && Number(s.grade) === 4 ? 4 : 3; }
+  function fillSets() {
+    var sets = allSets().filter(function (s) { return (s.items || s.questions || []).length; });
+    var want = new URLSearchParams(location.search).get('set');
+    $('set-select').innerHTML = [3, 4].map(function (g) {
+      var list = sets.filter(function (s) { return Number(s.grade) === g; });
+      list.sort(function (a, b) { return (/^s2-/.test(b.id) ? 1 : 0) - (/^s2-/.test(a.id) ? 1 : 0); });
+      return '<optgroup label="Grade ' + g + '">' + list.map(function (s) {
+        return '<option value="' + esc(s.id) + '">' + esc(s.title || s.id) + '</option>';
+      }).join('') + '</optgroup>';
     }).join('');
-    var urlSet = new URLSearchParams(window.location.search).get('set');
-    if (urlSet && sorted.some(function (x) { return x.id === urlSet; })) {
-      sel.value = urlSet;
-    }
-    state.setId = sel.value || (sorted[0] ? sorted[0].id : '');
+    var first = sets.some(function (s) { return s.id === want; }) ? want : 's2-g3-winter-market';
+    first = EASY[first] || first;   // the HARD winter lists stay in the menu, the easy ones come first
+    $('set-select').value = first;
+    opt.set = $('set-select').value;
   }
-
-  function loadQuestions() {
-    var sets = (window.GM && Array.isArray(window.GM.sets)) ? window.GM.sets : [];
-    var found = sets.find(function (x) { return x.id === state.setId; }) || sets[0];
-    var raw = found ? (found.items || found.questions || []) : [];
-    state.qList = raw.slice();
-    for (var i = state.qList.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var tmp = state.qList[i]; state.qList[i] = state.qList[j]; state.qList[j] = tmp;
-    }
-    state.qCursor = 0;
-  }
-
-  function renderStageGrid() {
-    var grid = $('stage-grid');
-    grid.innerHTML = window.SLING_LEVELS.map(function (lv, i) {
-      return (
-        '<button class="stage-card-btn' + (i === state.levelIdx ? ' active' : '') + '" data-lv="' + i + '">' +
-          '<div class="stage-card-name">' + esc(lv.name) + '</div>' +
-          '<div class="stage-card-meta">' + esc(lv.meta) + '</div>' +
-        '</button>'
-      );
+  function drawLobby() {
+    $('towers').innerHTML = window.SLING_LEVELS.map(function (lv, i) {
+      return '<button class="tower' + (i === opt.tower ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (i === opt.tower) + '">' +
+        '<img class="view" src="art/tower' + (i + 1) + '.webp" alt=""><span><b>' + TOWERS[i] + '</b><i>' + IMP + lv.imps.length + '</i></span></button>';
     }).join('');
-    grid.querySelectorAll('.stage-card-btn').forEach(function (b) {
-      b.addEventListener('click', function () {
-        state.levelIdx = parseInt(b.getAttribute('data-lv'), 10);
-        renderStageGrid();
-        engine.loadLevel(state.levelIdx, 0);
+    document.querySelectorAll('.seg').forEach(function (s) {
+      var k = s.getAttribute('data-key');
+      s.querySelectorAll('button').forEach(function (b) {
+        var on = b.getAttribute('data-v') === String(opt[k]);
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
       });
     });
+    $('set-select').disabled = opt.mode === 'free';
+    $('crew').innerHTML = TEAMS.slice(0, opt.teams).map(function (t, i) { return '<img src="' + face(i) + '" alt="' + t.name + ' team" style="--c:' + t.color + '">'; }).join('');
   }
-
-  function renderLobbyRoster() {
-    var box = $('lobby-roster');
-    if (!box) return;
-    box.innerHTML = engine.getHeroes().map(function (h) {
-      return '<div class="mini-hero" style="--c:' + h.color + '"><img src="' + h.img + '" alt="' + esc(h.name) + '"><span>' + esc(h.name) + '</span></div>';
-    }).join('');
-  }
-
-  function renderTeamHud() {
-    var hud = $('team-hud');
-    var list = engine.getHeroes().slice(0, state.teamCount);
-    var stats = state.raceStats || (engine.getRaceSummary ? engine.getRaceSummary() : null);
-    hud.innerHTML = list.map(function (h, i) {
-      var rs = stats && stats[i];
-      var impBadge = (state.raceMode && rs)
-        ? ('<span class="team-pill-imps" title="Remaining Imps in this team’s fortress">' + rs.alive + '/' + rs.total + '</span>')
-        : '';
-      return (
-        '<button type="button" class="team-pill' + (i === state.turnIdx ? ' active' : '') + '" data-team-idx="' + i + '" style="--tc:' + h.color + '" title="Switch to ' + esc(h.name) + '’s Fortress">' +
-          '<img src="' + h.img + '" alt="' + esc(h.name) + '">' +
-          '<span class="team-pill-name">' + esc(h.name) + '</span>' +
-          impBadge +
-          '<span class="team-pill-score">' + state.scores[i] + '</span>' +
-        '</button>'
-      );
-    }).join('');
-    // Allow teacher to tap any team chip to jump straight to that team's fortress!
-    hud.querySelectorAll('.team-pill').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var ti = parseInt(btn.getAttribute('data-team-idx'), 10);
-        if (ti === state.turnIdx) return;
-        state.turnIdx = ti;
-        prepareTurn();
-      });
+  $('towers').addEventListener('click', function (e) {
+    var b = e.target.closest('.tower'); if (!b) return;
+    opt.tower = Number(b.getAttribute('data-i')); drawLobby(); Audio2.tap(); engine.loadLevel(opt.tower, 0);
+  });
+  document.querySelectorAll('.seg').forEach(function (s) {
+    s.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var k = s.getAttribute('data-key'), v = b.getAttribute('data-v');
+      opt[k] = (k === 'teams' || k === 'rounds') ? Number(v) : v;
+      if (k === 'squad') engine.setSquad(v);
+      drawLobby(); Audio2.tap();
     });
+  });
+  $('set-select').addEventListener('change', function () { opt.set = this.value; });
+
+  /* ---- MATCH ---- */
+  function setPhaseClass(p) { document.body.className = 'phase-' + p; }
+  function hideAll() {
+    ['sheet-question', 'sheet-pause', 'podium', 'banner'].forEach(function (id) { open(id, false); });
+    $('shoot-bar').classList.remove('open', 'tap');
+  }
+  function startMatch() {
+    clearWaits(); hideAll(); setPause(false); Audio2.hush();
+    var set = allSets().find(function (s) { return s.id === opt.set; }) || allSets()[0] || {};
+    m = {
+      teams: opt.teams, rounds: opt.rounds, round: 1, turn: 0, stars: [0, 0, 0, 0], towers: [0, 0, 0, 0], miss: [false, false, false, false], back: [],
+      english: opt.mode === 'english', deck: [], source: (set.items || set.questions || []).slice(),
+      missed: [], power: false, id: window.EAAGameHost ? EAAGameHost.createRunId('slingshot2d', 'tower' + (opt.tower + 1), 1) : String(Date.now())
+    };
+    if (!m.source.length) m.english = false;
+    m.talk = shuffle(Say.TALK[gradeOf(opt.set)]);
+    engine.setPodiumMode(false);
+    engine.setSquad(opt.squad);
+    engine.setCanAim(false);
+    engine.loadLevel(opt.tower, 0);
+    $('btn-xp').disabled = false; $('btn-xp').textContent = 'Give class 15 XP';
+    setPhaseClass('play');
+    startTurn();
   }
 
-  function updatePowerBar() {
-    var h = engine.getHeroes()[state.turnIdx];
-    var roles = engine.getRoles ? engine.getRoles() : [];
-    var rIdx = engine.getActiveRoleIdx ? engine.getActiveRoleIdx() : 0;
-    var role = roles[rIdx] || h;
-    $('power-avatar').src = h.img;
-    $('power-team').textContent = h.name + ' · ' + role.powerName;
-    if (state.waitingForQuestion) {
-      $('power-desc').textContent = 'Speak & answer the English challenge to unlock the Slingshot!';
-      $('btn-ask-now').style.display = 'inline-flex';
-    } else {
-      $('power-desc').textContent = role.desc;
-      $('btn-ask-now').style.display = 'none';
-    }
-    var roleBox = $('role-chips');
-    if (roleBox && roles.length) {
-      roleBox.innerHTML = roles.map(function (r, idx) {
-        return '<button type="button" class="role-chip' + (idx === rIdx ? ' active' : '') + '" data-role="' + idx + '">' + esc(r.label) + '</button>';
-      }).join('');
-      roleBox.querySelectorAll('.role-chip').forEach(function (b) {
-        b.addEventListener('click', function () {
-          engine.setActiveRoleIdx(parseInt(b.getAttribute('data-role'), 10));
-          SlingAudio.win();
-          updatePowerBar();
-        });
-      });
-    }
-    var gearBtn = $('btn-shop-gear');
-    if (gearBtn && engine.getGears) {
-      var curId = engine.getActiveGear();
-      var gObj = engine.getGears().find(function (x) { return x.id === curId; }) || engine.getGears()[0];
-      gearBtn.textContent = 'Shop: ' + gObj.label;
-      gearBtn.title = gObj.label + ' (' + gObj.perk + ') — Tap to switch Shop Gear!';
-    }
+  function drawTeams() {
+    if (!m) return;
+    var race = engine.getRaceSummary();
+    $('teams').innerHTML = TEAMS.slice(0, m.teams).map(function (t, i) {
+      var left = race[i] ? race[i].alive : 0;
+      return '<div class="team' + (i === m.turn ? ' on' : '') + '" style="--c:' + t.color + ';--ink:' + t.ink + '">' +
+        '<img src="' + face(i) + '" alt=""><b>' + t.name + '</b>' +
+        '<span class="n" aria-label="' + m.stars[i] + ' stars">' + STAR + m.stars[i] + '</span>' +
+        '<span class="n left" aria-label="' + impsWord(left) + ' left">' + IMP + left + '</span></div>';
+    }).join('');
+    $('round-pill').textContent = m.round === m.rounds ? (m.english ? 'Talk round' : 'Last round') : 'Round ' + m.round + ' of ' + m.rounds;
   }
 
-  function prepareTurn() {
-    if (engine.switchTeamWorld) engine.switchTeamWorld(state.turnIdx);
-    else engine.setActiveHero(state.turnIdx);
-    renderTeamHud();
-    if (state.mode === 'classroom' && state.qList.length > 0) {
-      state.waitingForQuestion = true;
-      engine.setCanAim(false);
-      updatePowerBar();
-      setTimeout(openQuestionGate, 350);
-    } else {
-      state.waitingForQuestion = false;
-      engine.setCanAim(true);
-      updatePowerBar();
-    }
+  function banner(big, small, ms, then) {
+    var t = TEAMS[m.turn];
+    $('banner').style.setProperty('--c', t.color); $('banner').style.setProperty('--ink', t.ink);
+    $('banner-img').src = face(m.turn);
+    $('banner-big').textContent = big; $('banner-small').textContent = small || '';
+    open('banner', true);
+    later(ms, function () { open('banner', false); then(); });
   }
 
-  function openQuestionGate() {
-    if (!state.qList.length) {
-      state.waitingForQuestion = false;
-      engine.setCanAim(true);
-      updatePowerBar();
+  function startTurn() {
+    phase = 'banner';
+    var t = TEAMS[m.turn];
+    engine.switchTeamWorld(m.turn);
+    engine.setCanAim(false); engine.setPowerReady(false);
+    engine.setWaiting([1, 2, 3].map(function (k) { return (m.turn + k) % 4; }).filter(function (i) { return i < m.teams; }));
+    document.body.style.setProperty('--team', t.color); document.body.style.setProperty('--team-ink', t.ink);
+    drawTeams();
+    m.power = false; m.extra = ''; m.glass = 0; m.goalDone = false; m.cheer = [];
+    var goal = GOALS[engine.getLevel()];
+    var left = engine.getAliveImps();
+    Audio2.say(t.name + ' team! Your turn.');
+    banner(t.name + ' team!', impsWord(left) + ' left. ' + goal.text + ' ' + goal.star + ' ★', 2300, !m.english ? function () { aim(true); } : m.round === m.rounds ? talkCard : askQuestion);
+  }
+
+  /* ---- QUESTION ---- */
+  function nextQuestion() {
+    // A missed question comes back after two other turns, for a second chance.
+    m.back.forEach(function (b) { b.wait--; });
+    if (m.back.length && m.back[0].wait <= 0) return m.back.shift().q;
+    if (!m.deck.length) {
+      m.deck = shuffle(m.source);
+      if (m.q && m.deck[m.deck.length - 1] === m.q && m.deck.length > 1) m.deck.unshift(m.deck.pop());
+    }
+    return m.deck.pop();
+  }
+  function askQuestion() {
+    phase = 'question';
+    var t = TEAMS[m.turn], q = m.q = nextQuestion();
+    m.firstTry = true; m.locked = false; m.own = false;
+    m.line = Say.sayLine(q);
+    var right = String(q.a != null ? q.a : q.ans);
+    var opts = [right].concat(Array.isArray(q.w) ? q.w : []).map(String).filter(function (o, i, a) { return o && a.indexOf(o) === i; });
+    if (opts.length < 2) { sayIt(q.act); return; }   // "point and say" cards have no choices
+    opts = shuffle(opts);
+    $('q-team').textContent = t.name + ' team';
+    var listening = typeof q.speak === 'string';
+    $('q-pic').textContent = listening ? '' : (q.pic || ''); $('q-pic').hidden = listening || !q.pic;
+    $('q-prompt').textContent = listening ? 'Listen. Tap the right picture.' : Say.clean(q.q || q.prompt || q.question);
+    $('q-prompt').classList.toggle('long', $('q-prompt').textContent.length > 70);
+    $('q-help').textContent = 'All teams: show ' + (opts.length > 3 ? '1, 2, 3 or 4' : opts.length === 3 ? '1, 2 or 3' : '1 or 2') + ' fingers!';
+    var pics = opts.every(function (o) { return !Say.hasWords(o) && o.length < 9 && !/\d/.test(o); });
+    var box = $('q-choices');
+    box.className = 'q-choices n' + opts.length + (pics ? ' pics' : '');
+    box.innerHTML = opts.map(function (o, i) {
+      return '<button class="choice" data-i="' + i + '"><b>' + (i + 1) + '</b><span>' + esc(pics ? o : (Say.clean(o) || o)) + '</span></button>';
+    }).join('');
+    box.querySelectorAll('.choice').forEach(function (b, i) {
+      b.addEventListener('click', function () { if (pressOk()) { b.blur(); answer(b, opts[i] === right); } });
+    });
+    $('q-card').hidden = false; $('say-card').hidden = true;
+    open('sheet-question', true);
+    Audio2.say(Say.hearLine(q));
+  }
+  function answer(btn, good) {
+    if (phase !== 'question' || m.locked || paused || btn.disabled) return;
+    if (!good) {
+      if (m.firstTry) {
+        m.firstTry = false;
+        if (m.missed.indexOf(m.line) < 0) m.missed.push(m.line);
+        m.back.push({ q: m.q, wait: 3 });
+      }
+      btn.disabled = true; btn.classList.add('no');
+      Audio2.wrong();
+      $('q-help').textContent = 'Good try! Look again.';
       return;
     }
-    var q = state.qList[state.qCursor % state.qList.length];
-    state.qCursor++;
-    state.currentQ = q;
-    var h = engine.getHeroes()[state.turnIdx];
-    var promptText = q.q || q.prompt || q.question || 'Speak a full English sentence!';
-    var correct = q.a || q.ans || (q.choices ? q.choices[0] : 'Yes!');
-    var opts = [];
-    if (Array.isArray(q.choices) && q.choices.length) {
-      opts = q.choices.slice();
-    } else if (Array.isArray(q.w)) {
-      opts = [correct].concat(q.w);
-    } else {
-      opts = [correct, q.b || q.w1 || 'No.', q.c || q.w2 || 'Maybe.'].filter(Boolean);
-    }
-    // Shuffle options
-    for (var i = opts.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = opts[i]; opts[i] = opts[j]; opts[j] = t;
-    }
+    m.locked = true;
+    if (m.firstTry && m.missed.indexOf(m.line) >= 0) m.missed.splice(m.missed.indexOf(m.line), 1);   // learned it
+    btn.classList.add('yes');
+    Audio2.hush(); Audio2.win();
+    later(750, function () { sayIt('', true); });
+  }
 
-    $('q-team-pill').textContent = h.name + '’s Turn · Speak & Tap to Unlock Slingshot!';
-    $('q-team-pill').style.background = h.color;
-    $('q-prompt').textContent = promptText;
-    var box = $('q-choices');
-    box.innerHTML = opts.map(function (o) {
-      return '<button class="q-choice-btn" data-ans="' + esc(o) + '">' + esc(o) + '</button>';
+  /* ---- SAY IT TOGETHER ---- */
+  function openSay(title, act) {
+    phase = 'say';
+    $('say-team').textContent = TEAMS[m.turn].name + ' team';
+    $('say-title').textContent = title;
+    $('say-act').textContent = act ? Say.clean(act) : ''; $('say-act').hidden = !act;
+    $('q-card').hidden = true; $('say-card').hidden = false;
+    $('say-ideas').hidden = !m.own; $('btn-because').hidden = !m.own; $('btn-say-listen').hidden = m.own;
+    open('sheet-question', true);
+  }
+  function sayIt(act, others) {
+    openSay('Say it together!', act);
+    $('say-line').innerHTML = m.line.split(' ').map(function (w) { return '<span>' + esc(w) + '</span>'; }).join(' ');
+    $('say-line').classList.toggle('long', m.line.length > 60);
+    // The waiting teams answered with their fingers: the teacher taps the teams that were right.
+    $('cheer').hidden = !others;
+    $('cheer-teams').innerHTML = !others ? '' : TEAMS.slice(0, m.teams).map(function (t, i) {
+      return i === m.turn ? '' : '<button class="cheer" data-i="' + i + '" aria-pressed="false" style="--c:' + t.color + '"><img src="' + face(i) + '" alt="">' + t.name + '<b>' + STAR + '+1</b></button>';
     }).join('');
-    box.querySelectorAll('.q-choice-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var picked = btn.getAttribute('data-ans');
-        if (picked === correct) {
-          btn.classList.add('correct');
-          SlingAudio.win();
-          setTimeout(function () {
-            $('screen-question').classList.remove('open');
-            $('screen-question').setAttribute('aria-hidden', 'true');
-            state.waitingForQuestion = false;
-            engine.setCanAim(true);
-            updatePowerBar();
-            showToast('SLINGSHOT UNLOCKED! Drag back & fire!');
-          }, 520);
-        } else {
-          SlingAudio.wrong();
-          btn.classList.add('soft-wrong', 'wobble');
-          setTimeout(function () { btn.classList.remove('wobble'); }, 380);
-        }
-      });
-    });
-
-    $('screen-question').classList.add('open');
-    $('screen-question').setAttribute('aria-hidden', 'false');
+    readAlong();
   }
+  $('cheer-teams').addEventListener('click', function (e) {
+    var b = e.target.closest('.cheer'); if (!b || phase !== 'say') return;
+    var i = Number(b.getAttribute('data-i')); m.cheer[i] = !m.cheer[i];
+    b.classList.toggle('on', m.cheer[i]); b.setAttribute('aria-pressed', m.cheer[i]); b.blur(); Audio2.tap();
+  });
 
-  var podiumAwardRunId = 0;
-
-  function startStage(lvIdx) {
-    podiumAwardRunId++;
-    var xpBtn = $('btn-podium-xp');
-    if (xpBtn) xpBtn.disabled = false;
-    state.levelIdx = lvIdx % window.SLING_LEVELS.length;
-    var lv = window.SLING_LEVELS[state.levelIdx];
-    $('hud-stage-label').textContent = lv.name;
-    document.body.classList.remove('phase-lobby');
-    document.body.classList.remove('phase-podium');
-    if (engine.setPodiumMode) engine.setPodiumMode(false);
-    $('screen-lobby').classList.add('hidden');
-    $('screen-podium').classList.add('hidden');
-    engine.loadLevel(state.levelIdx, state.turnIdx);
-    renderTeamHud();
-    if (state.mode === 'classroom') {
-      state.waitingForQuestion = true;
-      engine.setCanAim(false);
-      updatePowerBar();
-      setTimeout(openQuestionGate, 1300);
-    } else {
-      state.waitingForQuestion = false;
-      engine.setCanAim(true);
-      updatePowerBar();
+  // The voice reads the sentence. Then the words light up one by one, and the class says them.
+  function readAlong() {
+    var read = m.read = {}, words = $('say-line').children, i = 0;
+    ready(false); $('say-title').textContent = 'Listen...';
+    Array.prototype.forEach.call(words, function (w) { w.className = ''; });
+    function live() { return m && m.read === read && phase === 'say'; }
+    Audio2.say(m.line, function () {
+      if (!live()) return;
+      $('say-title').textContent = 'Say it together!';
+      later(350, step);
+    });
+    function step() {
+      if (!live()) return;
+      if (i > 0) words[i - 1].className = 'said';
+      if (i >= words.length) { ready(true); return; }
+      words[i].className = 'now';
+      later(230 + Math.min(12, words[i].textContent.length) * 42, step);
+      i++;
     }
   }
+  function ready(on) { m.ready = on; $('btn-said').disabled = !on; }
 
-  function showPodium(shotsUsed, winnerTeamIdx) {
-    SlingAudio.fanfare();
-    var lv = window.SLING_LEVELS[state.levelIdx];
-    var stars = shotsUsed <= lv.parShots ? 3 : (shotsUsed <= lv.parShots + 2 ? 2 : 1);
-    var heroes = engine.getHeroes();
-    var winHero = (winnerTeamIdx != null && heroes[winnerTeamIdx]) ? heroes[winnerTeamIdx] : heroes[state.turnIdx];
-    $('podium-kicker').textContent = state.raceMode
-      ? (winHero.name + ' Cleared Their Own Fortress First in ' + shotsUsed + ' Shots!')
-      : ('Fortress Conquered in ' + shotsUsed + ' Shots!');
-    $('podium-title').textContent = state.raceMode
-      ? (winHero.name + ' Wins the 4-Fortress Race!')
-      : (lv.name + ' Cleared!');
-    var starSvg = '<svg class="star-svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
-    var dimSvg = '<svg class="star-svg dim" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
-    $('podium-stars').innerHTML = (stars >= 1 ? starSvg : dimSvg) + (stars >= 2 ? starSvg : dimSvg) + (stars >= 3 ? starSvg : dimSvg);
+  /* ---- TALK ROUND: the team makes its own sentence ---- */
+  function talkCard() {
+    var c = m.talk.pop() || Say.TALK[3][0];
+    m.own = true; m.firstTry = true; m.line = '';
+    openSay('Make your own sentence!', '');
+    m.read = {};
+    $('cheer').hidden = true;
+    $('say-act').hidden = false; $('say-act').textContent = c[0];
+    $('say-line').textContent = c[1]; $('say-line').classList.toggle('long', c[1].length > 40);
+    $('say-ideas').innerHTML = c[2].map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('');
+    ready(true);
+    Audio2.say(c[0]);
+  }
 
-    var stats = engine.getRaceSummary ? engine.getRaceSummary() : [];
-    var ranked = heroes.slice(0, state.teamCount).map(function (h, i) {
-      var rs = stats[i] || { alive: 0, total: 5 };
-      return { teamIdx: i, hero: h, score: state.scores[i], cleared: rs.total - rs.alive, total: rs.total, won: (state.raceMode && i === winnerTeamIdx) };
-    }).sort(function (a, b) {
-      if (a.won !== b.won) return a.won ? -1 : 1;
-      if (b.cleared !== a.cleared) return b.cleared - a.cleared;
-      return b.score - a.score;
-    });
+  function said(stars) {
+    if (phase !== 'say' || paused || !m.ready) return;
+    Audio2.hush(); Audio2.cheer();
+    open('sheet-question', false);
+    if (m.firstTry) m.stars[m.turn] += stars || 1;
+    m.cheer.forEach(function (on, i) { if (on) m.stars[i]++; });
+    m.cheer = [];
+    drawTeams();
+    aim(m.firstTry);
+  }
 
-    document.body.classList.add('phase-podium');
-    if (engine.setPodiumMode) {
-      engine.setPodiumMode(true, ranked.map(function (r) { return r.teamIdx; }));
-    }
-
-    $('podium-standings').innerHTML = ranked.map(function (r, idx) {
-      return (
-        '<div class="stand-card' + (idx === 0 ? ' first' : '') + '" style="--tc:' + r.hero.color + '">' +
-          '<span class="stand-rank">#' + (idx + 1) + (idx === 0 ? ' CHAMPION' : '') + '</span>' +
-          '<img src="' + r.hero.img + '" alt="' + esc(r.hero.name) + '">' +
-          '<strong>' + esc(r.hero.name) + '</strong>' +
-          (state.raceMode ? '<span class="stand-imps">' + r.cleared + '/' + r.total + ' Imps</span>' : '') +
-          '<span class="stand-score">' + r.score + '</span>' +
-        '</div>'
-      );
+  /* ---- SHOOT ---- */
+  function aim(withPower) {
+    phase = 'aim'; m.power = withPower;
+    engine.setAimHelp(m.miss[m.turn]);   // after a miss, the dots show the whole path
+    engine.setPowerReady(withPower); engine.setCanAim(true);
+    var wind = engine.getWind();
+    $('wind').hidden = !wind; $('wind').innerHTML = wind ? ARROW + 'Wind' : ''; $('wind').classList.toggle('left', wind < 0);
+    drawPowers();
+    hint(withPower ? 'Power Shot! Pull back. Let go!' : 'Pull back. Let go!');
+    $('shoot-bar').classList.remove('tap'); $('shoot-bar').classList.add('open');
+    if (withPower && m.english) Audio2.say('Power shot!');
+  }
+  function drawPowers() {
+    var on = engine.getActiveRoleIdx();
+    $('powers').innerHTML = !m.power ? '' : POWERS.map(function (p, i) {
+      return '<button class="power' + (i === on ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (i === on) + '"><svg class="ic" viewBox="0 0 24 24">' + p.icon + '</svg>' + p.name + '</button>';
     }).join('');
-
-    $('btn-podium-next').textContent = state.levelIdx < window.SLING_LEVELS.length - 1 ? 'Next Fortress' : 'Play From Stage 1';
-    $('screen-podium').classList.remove('hidden');
   }
-
-  /* ---- Wire Controls ---- */
-  $('squad-select').querySelectorAll('.seg-btn').forEach(function (b) {
-    b.addEventListener('click', function () {
-      state.squad = b.getAttribute('data-squad');
-      engine.setSquad(state.squad);
-      $('squad-select').querySelectorAll('.seg-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
-      renderLobbyRoster();
-      renderTeamHud();
-      updatePowerBar();
-    });
+  $('powers').addEventListener('click', function (e) {
+    var b = e.target.closest('.power'); if (!b || phase !== 'aim') return;
+    engine.setActiveRoleIdx(Number(b.getAttribute('data-i'))); drawPowers(); Audio2.tap();
   });
 
-  var shuffleBtn = $('btn-shuffle-kids');
-  if (shuffleBtn) {
-    shuffleBtn.addEventListener('click', function () {
-      if (state.squad !== 'kids') {
-        state.squad = 'kids';
-        engine.setSquad('kids');
-        $('squad-select').querySelectorAll('.seg-btn').forEach(function (x) {
-          x.classList.toggle('active', x.getAttribute('data-squad') === 'kids');
-        });
-      }
-      engine.shuffleKids();
-      SlingAudio.win();
-      renderLobbyRoster();
-      renderTeamHud();
-      updatePowerBar();
-      showToast('Switched to 4 new Class Heroes!');
-    });
-  }
-
-  $('mode-select').querySelectorAll('.seg-btn').forEach(function (b) {
-    b.addEventListener('click', function () {
-      state.mode = b.getAttribute('data-mode');
-      $('mode-select').querySelectorAll('.seg-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
-    });
-  });
-
-  $('teams-select').querySelectorAll('.seg-btn').forEach(function (b) {
-    b.addEventListener('click', function () {
-      state.teamCount = parseInt(b.getAttribute('data-teams'), 10);
-      $('teams-select').querySelectorAll('.seg-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
-    });
-  });
-
-  var raceRow = $('race-select');
-  if (raceRow) {
-    raceRow.querySelectorAll('.seg-btn').forEach(function (b) {
-      b.addEventListener('click', function () {
-        state.raceMode = b.getAttribute('data-race') === '1';
-        engine.setRaceMode(state.raceMode);
-        raceRow.querySelectorAll('.seg-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
-      });
-    });
-  }
-
-  $('set-select').addEventListener('change', function () {
-    state.setId = $('set-select').value;
-  });
-
-  $('btn-start-game').addEventListener('click', function () {
-    state.scores = [0, 0, 0, 0];
-    state.turnIdx = 0;
-    loadQuestions();
-    SlingAudio.win();
-    startStage(state.levelIdx);
-  });
-
-  $('btn-ask-now').addEventListener('click', openQuestionGate);
-  var gearBtn = $('btn-shop-gear');
-  if (gearBtn) {
-    gearBtn.addEventListener('click', function () {
-      var next = engine.cycleActiveGear();
-      SlingAudio.win();
-      updatePowerBar();
-      showToast('Shop Gear Equipped: ' + next.label + ' (' + next.perk + ')');
-    });
-  }
-  $('btn-q-speak').addEventListener('click', function () {
-    if (state.currentQ) SlingAudio.speak(state.currentQ.q || state.currentQ.prompt || '');
-  });
-  $('btn-lobby').addEventListener('click', function () {
-    $('screen-question').classList.remove('open');
-    $('screen-podium').classList.add('hidden');
-    $('screen-lobby').classList.remove('hidden');
-    document.body.classList.remove('phase-podium');
-    document.body.classList.add('phase-lobby');
-    if (engine.setPodiumMode) engine.setPodiumMode(false);
+  function showResult(r) {
+    phase = 'result';
     engine.setCanAim(false);
-  });
-  $('btn-pan-fort').addEventListener('click', function () { engine.peekFortress(); });
-  $('btn-restart').addEventListener('click', function () { startStage(state.levelIdx); });
-  $('btn-music').addEventListener('click', function () {
-    var on = SlingAudio.toggleMusic();
-    $('btn-music').classList.toggle('active', on);
-  });
-  if (window.EAAGameHost && typeof window.EAAGameHost.bindFullscreenButton === 'function') {
-    window.EAAGameHost.bindFullscreenButton($('btn-full'), { syncLabel: false });
-  } else {
-    $('btn-full').addEventListener('click', function () {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
-      else document.exitFullscreen().catch(function () {});
-    });
-  }
-  $('btn-podium-replay').addEventListener('click', function () {
-    startStage(state.levelIdx);
-  });
-  $('btn-podium-next').addEventListener('click', function () {
-    startStage((state.levelIdx + 1) % window.SLING_LEVELS.length);
-  });
-  $('btn-podium-xp').addEventListener('click', function () {
-    SlingAudio.fanfare();
-    var btn = $('btn-podium-xp');
-    var runId = window.EAAGameHost
-      ? window.EAAGameHost.createRunId('slingshot2d', 's' + state.levelIdx, podiumAwardRunId)
-      : ('s' + state.levelIdx + '-r' + podiumAwardRunId);
-    var awarded = { queued: 0, amount: 15, toastText: 'Celebrated! Open Class Board to sync cohort XP.' };
-    try {
-      if (window.EAAGameHost && typeof window.EAAGameHost.awardClassXp === 'function') {
-        awarded = window.EAAGameHost.awardClassXp({
-          source: 'slingshot2d',
-          gameTitle: 'Lantern Slingshot Pro',
-          reason: 'Lantern Slingshot Pro — Stage ' + (state.levelIdx + 1),
-          amount: 15,
-          icon: '🏹',
-          runId: runId
-        });
-      }
-    } catch (e) {}
-    if (btn) btn.disabled = true;
-    showToast(awarded.toastText);
-  });
-
-  window.addEventListener('keydown', function (e) {
-    if (e.code === 'Space') {
-      e.preventDefault();
-      engine.triggerPower();
+    $('shoot-bar').classList.remove('open', 'tap');
+    var big, small = '';
+    m.miss[m.turn] = r.hit === 0;
+    if (r.left === 0) {
+      m.stars[m.turn] += 2; m.towers[m.turn]++;
+      big = 'Tower clear!'; small = '+2 stars. Next: ' + TOWERS[engine.nextTower()] + '!';
+      Audio2.fanfare(); engine.cheer();
     }
+    else if (r.hit > 0) { big = impsWord(r.hit) + (r.hit > 1 ? '! Wow!' : '!'); small = m.extra || r.left + ' to go'; Audio2.cheer(); engine.cheer(); }
+    else if (m.extra) { big = m.extra; small = '+1 star'; Audio2.cheer(); }
+    else { big = 'So close!'; small = m.round < m.rounds ? 'Next time you get more aim dots!' : 'Good try!'; }
+    drawTeams();
+    Audio2.say(big.replace(/^\d+ imps?.*/, 'Great shot!'));
+    banner(big, small, 1900, nextTurn);
+  }
+  function nextTurn() {
+    if (m.turn + 1 < m.teams) { m.turn++; startTurn(); return; }
+    if (m.round >= m.rounds) { showPodium(); return; }
+    m.round++; m.turn = 0; startTurn();
+  }
+
+  /* ---- WINNERS ---- */
+  function showPodium() {
+    clearWaits(); hideAll();
+    phase = 'podium'; setPhaseClass('podium');
+    engine.setCanAim(false);
+    var list = TEAMS.slice(0, m.teams).map(function (t, i) { return { i: i, t: t, s: m.stars[i] }; })
+      .sort(function (a, b) { return b.s - a.s || a.i - b.i; });
+    list.forEach(function (x) { x.place = 1 + list.filter(function (y) { return y.s > x.s; }).length; });
+    var top = list.filter(function (x) { return x.s === list[0].s; }).map(function (x) { return x.t.name; });
+    var title = top.length === m.teams ? 'Everybody wins!' : top.length === 1 ? top[0] + ' team wins!'
+      : top.slice(0, -1).join(', ') + ' and ' + top[top.length - 1] + ' win!';
+    $('podium-title').textContent = title;
+    $('standings').innerHTML = list.map(function (x) {
+      return '<div class="stand' + (x.place === 1 ? ' first' : '') + '" style="--c:' + x.t.color + ';--ink:' + x.t.ink + '"><em>' + x.place + '</em>' +
+        '<img src="' + face(x.i) + '" alt=""><b>' + x.t.name + '</b><span class="n">' + STAR + x.s + '</span></div>';
+    }).join('');
+    var miss = m.missed.slice(0, 3);
+    $('practise').hidden = !miss.length;
+    $('practise').innerHTML = miss.length ? '<h3>Say these again</h3>' + miss.map(function (s, i) {
+      return '<button class="line" data-i="' + i + '"><svg class="ic" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.500 8.500a5 5 0 0 1 0 7"/></svg><span>' + esc(s) + '</span></button>';
+    }).join('') : '';
+    engine.setPodiumMode(true, list.map(function (x) { return x.i; }), list.map(function (x) { return x.place; }));
+    open('podium', true);
+    Audio2.fanfare();
+    later(900, function () { Audio2.say(title); });
+  }
+  $('practise').addEventListener('click', function (e) {
+    var b = e.target.closest('.line'); if (b && m) Audio2.say(m.missed[Number(b.getAttribute('data-i'))]);
   });
 
-  // Boot
-  populateSets();
-  renderLobbyRoster();
-  renderStageGrid();
-  engine.loadLevel(0, 0);
-  var urlParams = new URLSearchParams(window.location.search);
-  var reqSquad = urlParams.get('squad');
-  if (reqSquad === 'monsters' || reqSquad === 'animals' || reqSquad === 'kids') {
-    state.squad = reqSquad;
-    engine.setSquad(reqSquad);
-    $('squad-select').querySelectorAll('.seg-btn').forEach(function (x) {
-      x.classList.toggle('active', x.getAttribute('data-squad') === reqSquad);
-    });
-    renderLobbyRoster();
+  /* ---- PAUSE, MENU ---- */
+  function setPause(on) {
+    paused = on; engine.setPaused(on); open('sheet-pause', on);
+    if (on) Audio2.hush();
   }
-  if (urlParams.get('autostart') === '1') {
-    if (urlParams.get('mode') === 'arcade') state.mode = 'arcade';
-    loadQuestions();
-    startStage(parseInt(urlParams.get('stage') || '0', 10) || 0);
+  function resume() { if (m && phase === 'say' && !m.own && !m.ready) readAlong(); }   // the voice was cut by the pause
+  function toMenu() {
+    clearWaits(); hideAll(); setPause(false); Audio2.hush();
+    phase = 'lobby'; m = null; setPhaseClass('lobby');
+    engine.setPodiumMode(false); engine.setCanAim(false); engine.setWaiting([]); engine.loadLevel(opt.tower, 0);
+    drawLobby();
   }
-  if (urlParams.get('podium') === '1') {
-    state.scores = [4850, 3600, 2900, 2150];
-    document.body.classList.remove('phase-lobby');
-    $('screen-lobby').classList.add('hidden');
-    setTimeout(function () { showPodium(2, 0); }, 900);
-  }
+
+  onPress('btn-play', function () { Audio2.tap(); startMatch(); });
+  onPress('btn-pause', function () { if (m && phase !== 'podium') setPause(true); else toMenu(); });
+  onPress('btn-continue', function () { setPause(false); resume(); });
+  onPress('btn-skip', function () { clearWaits(); hideAll(); setPause(false); engine.setCanAim(false); phase = 'result'; nextTurn(); });
+  onPress('btn-restart', startMatch);
+  onPress('btn-menu', toMenu);
+  onPress('btn-listen', function () { if (m && m.q) Audio2.say(Say.hearLine(m.q)); });
+  onPress('btn-say-listen', function () { if (m && phase === 'say') readAlong(); });
+  onPress('btn-said', function () { said(1); });
+  onPress('btn-because', function () { said(2); });
+  onPress('btn-swap', function () { if (phase === 'question' && !m.locked) { Audio2.tap(); askQuestion(); } });
+  onPress('btn-again', startMatch);
+  onPress('btn-next-tower', function () { opt.tower = (opt.tower + 1) % window.SLING_LEVELS.length; startMatch(); });
+  onPress('btn-xp', function () {
+    if (!m || !window.EAAGameHost) return;
+    $('btn-xp').disabled = true;
+    var r = EAAGameHost.awardClassXp({ source: 'slingshot2d', gameTitle: 'Lantern Slingshot', reason: 'Lantern Slingshot', amount: 15, icon: '🏰', runId: m.id });
+    var ok = r && r.queued > 0;
+    $('btn-xp').textContent = ok ? 'XP given' : 'No class open';
+    toast(ok ? '+15 XP for ' + r.queued + ' pupils' : 'Open a class on the Class Board first.');
+    if (ok) Audio2.win(); else setTimeout(function () { if (m) { $('btn-xp').disabled = false; $('btn-xp').textContent = 'Give class 15 XP'; } }, 3000);
+  });
+  onPress('btn-music', function () { $('btn-music').classList.toggle('on', Audio2.toggleMusic()); });
+  if (window.EAAGameHost) EAAGameHost.bindFullscreenButton($('btn-full'), { syncLabel: false });
+
+  /* ---- KEYBOARD AND CLICKER ---- */
+  document.addEventListener('keydown', function (e) {
+    if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+    var go = e.key === ' ' || e.key === 'Enter' || e.key === 'PageDown' || e.key === 'ArrowRight';
+    var tag = e.target && e.target.tagName;
+    if (tag === 'SELECT' || (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter'))) return;
+    if (e.key === 'Escape' && m && phase !== 'podium' && !document.fullscreenElement) { setPause(!paused); if (!paused) resume(); return; }
+    if (paused || !m) return;
+    if (phase === 'question' && /^[1-4]$/.test(e.key)) {
+      var b = $('q-choices').children[Number(e.key) - 1]; if (b && !b.disabled) b.click();
+    } else if (go && phase === 'say') { e.preventDefault(); if (pressOk()) said(1); }
+    else if (go && phase === 'fly') { e.preventDefault(); engine.triggerPower(); }
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { Audio2.hush(); if (m && phase !== 'podium' && !paused) setPause(true); }
+  });
+
+  /* ---- BOOT ---- */
+  var url = new URLSearchParams(location.search);
+  if (['monsters', 'kids', 'animals'].indexOf(url.get('squad')) >= 0) opt.squad = url.get('squad');
+  if (url.get('teams') === '2') opt.teams = 2;
+  if (url.get('mode') === 'arcade') opt.mode = 'free';
+  opt.tower = Math.min(4, Math.max(0, parseInt(url.get('stage') || '0', 10) || 0));
+  fillSets(); drawLobby();
+  engine.setSquad(opt.squad); engine.setCanAim(false); engine.loadLevel(opt.tower, 0);
+  if (url.get('autostart') === '1') startMatch();
 })();

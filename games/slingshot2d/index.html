@@ -3,176 +3,157 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>Lantern Slingshot 3D Pro · English Adventure Academy</title>
+  <title>Lantern Slingshot · English Adventure Academy</title>
   <link rel="icon" href="../../favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/slingshot.css?v=20261219v21">
+  <link rel="stylesheet" href="css/slingshot.css?v=20261223b">
 </head>
 <body class="phase-lobby">
-  <!-- Full-Viewport True 2.5D Three.js 3D WebGL World + Transparent Smartboard Aim/HUD Overlay -->
-  <canvas id="scene-3d"></canvas>
-  <canvas id="game-canvas"></canvas>
+  <canvas id="scene-3d" aria-hidden="true"></canvas>
+  <canvas id="game-canvas" aria-label="Slingshot. Pull back and let go."></canvas>
 
-  <!-- Pinned Top Smartboard HUD (Paul Fey Glass Pills · Zero Emoji Chrome) -->
-  <header class="hud-top" id="hud-top">
-    <div class="hud-pill hud-left">
-      <button class="icon-btn" id="btn-lobby" title="Back to Lobby" aria-label="Lobby">
-        <svg class="ic" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+  <!-- TOP BAR: round, teams, tools -->
+  <header class="hud" id="hud">
+    <div class="hud-side">
+      <button class="icon-btn" id="btn-pause" aria-label="Pause and menu" title="Pause and menu">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>
       </button>
-      <div class="hud-divider"></div>
-      <span class="stage-pill" id="hud-stage-label">Stage 1 · Timber Outpost</span>
-      <span class="targets-pill" id="hud-targets-label">Targets: 3</span>
-      <span class="targets-pill" id="hud-wind-label" style="background:#EEF9F9;border-color:#1F8A8A;color:#0F5257">Calm</span>
+      <span class="round-pill" id="round-pill">Round 1 of 5</span>
     </div>
-
-    <div class="team-hud" id="team-hud" aria-label="Team Scoreboard"></div>
-
-    <div class="hud-pill hud-right">
-      <button class="icon-btn" id="btn-shuffle-kids" title="Next 4 Class Kids" aria-label="Shuffle Class Kids">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      </button>
-      <button class="icon-btn" id="btn-pan-fort" title="Peek at Fortress" aria-label="Peek Fortress">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-      </button>
-      <button class="icon-btn" id="btn-restart" title="Restart Stage" aria-label="Restart Stage">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-      </button>
-      <button class="icon-btn" id="btn-music" title="Toggle Music" aria-label="Toggle Music">
+    <div class="teams" id="teams" aria-label="Team stars"></div>
+    <div class="hud-side right">
+      <button class="icon-btn" id="btn-music" aria-label="Music on or off" title="Music on or off">
         <svg class="ic" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
       </button>
-      <button class="icon-btn" id="btn-full" title="Fullscreen Smartboard" aria-label="Fullscreen">
+      <button class="icon-btn" id="btn-full" aria-label="Full screen" title="Full screen">
         <svg class="ic" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
       </button>
     </div>
   </header>
 
-  <!-- Active Team Hero Power Bar + 4-Hero Role Switcher + Platform Shop Gear -->
-  <div class="power-bar" id="power-bar" aria-live="polite">
-    <img class="power-avatar" id="power-avatar" src="../../assets/avatars/heads/student-3a-206.webp" alt="">
-    <div class="power-info">
-      <span class="power-team" id="power-team">Pink Hero · FIRE DASH</span>
-      <span class="power-desc" id="power-desc">Drag back &amp; release! Tap mid-air for FIRE DASH!</span>
-    </div>
-    <div class="role-chips" id="role-chips" aria-label="4 Team Hero Powers"></div>
-    <button type="button" class="gear-pill" id="btn-shop-gear" title="Equip Platform Shop Gear">Shop: Phoenix Wings</button>
-    <button class="ui-btn ui-btn-gold ui-btn-sm" id="btn-ask-now" style="display:none">Answer Question</button>
+  <!-- BIG CENTRE MESSAGE: whose turn, what happened -->
+  <div class="banner" id="banner" role="status" aria-live="polite">
+    <img id="banner-img" src="art/team_pink.webp" alt="">
+    <div><strong id="banner-big"></strong><span id="banner-small"></span></div>
   </div>
 
-  <!-- LOBBY OVERLAY -->
-  <section class="overlay-screen" id="screen-lobby">
-    <div class="lobby-card">
-      <div class="lobby-head">
-        <div>
-          <span class="kicker">Flagship 2.5D Three.js 3D Physics Arcade · English Adventure Academy</span>
-          <h1 class="lobby-title">Lantern Slingshot 3D Pro: Castle &amp; Boss Towers</h1>
-          <p class="lobby-sub">Real 3D rigged kids &amp; GLB monsters, Shielded Boss Imps, Treasure Chests, TNT Chains &amp; 4 Mid-Air Powers!</p>
-        </div>
-        <div class="lobby-roster" id="lobby-roster"></div>
-      </div>
+  <!-- BOTTOM HELP: what to do now, and the Power Shot choice -->
+  <footer class="shoot-bar" id="shoot-bar">
+    <div class="powers" id="powers" role="group" aria-label="Choose a power"></div>
+    <div class="wind" id="wind" hidden></div>
+    <div class="shoot-hint" id="shoot-hint">Pull back. Let go!</div>
+  </footer>
 
-      <div class="lobby-grid">
-        <div class="lobby-panel">
-          <h3>1. Playable Squad &amp; Classroom Mode</h3>
-          <div class="seg-row" id="squad-select" style="margin-bottom:8px">
-            <button class="seg-btn active" data-squad="kids">Class Kids</button>
-            <button class="seg-btn" data-squad="monsters">Team Monsters</button>
-            <button class="seg-btn" data-squad="animals">Animals</button>
-          </div>
-          <div class="seg-row" id="mode-select">
-            <button class="seg-btn active" data-mode="classroom">Speaking + Slingshot</button>
-            <button class="seg-btn" data-mode="arcade">Free Arcade Play</button>
-          </div>
-
-          <h3 style="margin-top:12px">2. Teams &amp; Fortress Competition</h3>
-          <div class="seg-row" id="teams-select" style="margin-bottom:8px">
-            <button class="seg-btn" data-teams="2">2 Teams</button>
-            <button class="seg-btn active" data-teams="4">4 Teams</button>
-          </div>
-          <div class="seg-row" id="race-select">
-            <button class="seg-btn active" data-race="1">4 Separate Fortresses (Race!)</button>
-            <button class="seg-btn" data-race="0">1 Shared Fortress</button>
-          </div>
-
-          <h3 style="margin-top:12px">3. Question Bank (99 Curriculum Sets)</h3>
-          <select class="set-select" id="set-select" aria-label="Curriculum Question Set"></select>
-        </div>
-
-        <div class="lobby-panel">
-          <h3>4. Choose Starting Fortress</h3>
-          <div class="stage-grid" id="stage-grid"></div>
-        </div>
-      </div>
-
-      <div class="lobby-foot">
-        <span class="lobby-tip">Smartboard Controls: Drag slingshot anywhere on the left · Tap anywhere mid-air to trigger Monster Power!</span>
-        <button class="ui-btn ui-btn-gold ui-btn-lg" id="btn-start-game">Launch Adventure!</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- SPEAKING QUESTION GATE MODAL -->
-  <section class="q-overlay" id="screen-question" aria-hidden="true">
-    <div class="q-card" id="q-card">
+  <!-- QUESTION, then SAY IT TOGETHER -->
+  <section class="sheet" id="sheet-question" aria-hidden="true">
+    <div class="card q-card" id="q-card">
       <div class="q-head">
-        <div class="q-team-pill" id="q-team-pill">Emberwing’s Turn · Answer to Unlock Slingshot!</div>
-        <button class="ui-btn ui-btn-ivory ui-btn-sm" id="btn-q-speak">Listen</button>
+        <span class="team-tag" id="q-team"></span>
+        <button class="btn btn-white btn-small" id="btn-swap">Another question</button>
+        <button class="btn btn-teal btn-small" id="btn-listen">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.7 5.3a9.5 9.5 0 0 1 0 13.4"/></svg>Listen
+        </button>
       </div>
-      <div class="q-prompt" id="q-prompt">Question loads here...</div>
+      <div class="q-body">
+        <div class="q-pic" id="q-pic" aria-hidden="true"></div>
+        <p class="q-prompt" id="q-prompt"></p>
+      </div>
       <div class="q-choices" id="q-choices"></div>
+      <p class="q-help" id="q-help" role="status" aria-live="polite"></p>
     </div>
-  </section>
 
-  <!-- STAGE CLEAR / VICTORY PODIUM OVERLAY -->
-  <section class="overlay-screen hidden" id="screen-podium">
-    <div class="podium-card">
-      <span class="kicker" id="podium-kicker">Fortress Cleared!</span>
-      <h2 class="podium-title" id="podium-title">Timber Outpost Conquered!</h2>
-      <div class="star-row" id="podium-stars"></div>
-      <div class="podium-standings" id="podium-standings"></div>
-      <div class="podium-actions">
-        <button class="ui-btn ui-btn-ivory" id="btn-podium-replay">Replay Stage</button>
-        <button class="ui-btn ui-btn-green" id="btn-podium-xp">Award Class XP</button>
-        <button class="ui-btn ui-btn-gold ui-btn-lg" id="btn-podium-next">Next Fortress</button>
+    <div class="card say-card" id="say-card">
+      <span class="team-tag" id="say-team"></span>
+      <h2 id="say-title">Say it together!</h2>
+      <p class="say-act" id="say-act"></p>
+      <p class="say-line" id="say-line"></p>
+      <div class="say-ideas" id="say-ideas" hidden></div>
+      <div class="cheer-row" id="cheer" hidden><span>Who was right too? Tap:</span><div id="cheer-teams"></div></div>
+      <div class="say-actions">
+        <button class="btn btn-teal" id="btn-say-listen">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.7 5.3a9.5 9.5 0 0 1 0 13.4"/></svg>Again
+        </button>
+        <button class="btn btn-gold btn-big" id="btn-said">We said it!</button>
+        <button class="btn btn-gold btn-big" id="btn-because" hidden>We said “because”! +2</button>
       </div>
     </div>
   </section>
 
-  <!-- Floating Toast -->
-  <div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
+  <!-- START SCREEN -->
+  <section class="lobby" id="lobby">
+    <div class="lobby-head">
+      <h1>Lantern Slingshot</h1>
+      <ol class="steps">
+        <li><b>1</b>Answer</li><li><b>2</b>Say it</li><li><b>3</b>Shoot the imps!</li>
+      </ol>
+    </div>
+    <div class="towers" id="towers" role="group" aria-label="Choose a tower"></div>
+    <div class="options">
+      <label class="opt opt-wide"><span>Questions</span><select id="set-select"></select></label>
+      <div class="opt"><span>Teams</span><div class="seg" data-key="teams"><button data-v="2">2</button><button data-v="4">4</button></div></div>
+      <div class="opt"><span>Rounds</span><div class="seg" data-key="rounds"><button data-v="3">3</button><button data-v="4">4</button><button data-v="6">6</button></div></div>
+      <div class="opt"><span>Players</span><div class="seg" data-key="squad"><button data-v="monsters">Monsters</button><button data-v="kids">Kids</button><button data-v="animals">Animals</button></div></div>
+      <div class="opt"><span>Game</span><div class="seg" data-key="mode"><button data-v="english">English</button><button data-v="free">Just shoot</button></div></div>
+    </div>
+    <div class="play-row"><div class="crew" id="crew"></div><button class="btn btn-gold btn-play" id="btn-play">Play!</button></div>
+  </section>
 
-  <!-- Shared Curriculum Question Banks (99 Sets) -->
+  <!-- PAUSE -->
+  <section class="sheet" id="sheet-pause" aria-hidden="true">
+    <div class="card pause-card" role="dialog" aria-label="Pause">
+      <h2>Pause</h2>
+      <button class="btn btn-gold btn-big" id="btn-continue">Continue</button>
+      <button class="btn btn-white" id="btn-skip">Next team</button>
+      <button class="btn btn-white" id="btn-restart">Start again</button>
+      <button class="btn btn-white" id="btn-menu">Main menu</button>
+    </div>
+  </section>
+
+  <!-- WINNERS -->
+  <section class="podium" id="podium" aria-hidden="true">
+    <h2 class="podium-title" id="podium-title"></h2>
+    <div class="podium-low">
+      <div class="standings" id="standings"></div>
+      <div class="practise" id="practise"></div>
+      <div class="podium-actions">
+        <button class="btn btn-gold btn-big" id="btn-again">Play again</button>
+        <button class="btn btn-teal" id="btn-next-tower">Next tower</button>
+        <button class="btn btn-white" id="btn-xp">Give class 15 XP</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Question sets -->
   <script src="../../game-maker/js/data.js?v=8"></script>
-  <script src="../../game-maker/js/sets-unit5.js?v=20261218ws1"></script>
+  <script src="../../game-maker/js/sets-unit5.js?v=20261223e1"></script>
   <script src="../../game-maker/js/sets-unit6.js?v=20261220s2"></script>
   <script src="../../game-maker/js/sets-units14.js"></script>
   <script src="../../game-maker/js/sets-unit4.js?v=2"></script>
   <script src="../../game-maker/js/sets-speaking.js?v=3"></script>
 
-  <!-- Official Platform Full-Body Pupil Avatar Engine (Synced with Platform Shop!) -->
-  <script>window.EAA_AVATAR_BASE = '../../assets/avatars/';</script>
-  <script src="../../js/pupil-progression.js?v=20261220_1257"></script>
-  <script src="../../js/pupil-avatars-catalog.js?v=20261220m7"></script>
-  <script src="../../js/pupil-avatars.js?v=20261220m7"></script>
-
-  <!-- 100% Offline Vendored Three.js 0.169 + GameQualityCore Commercial Lighting & Water + Kit3D Rigged GLB Characters -->
+  <!-- 3D library and shared scene parts (all local files) -->
   <script src="../engine3d/vendor/engine3d-deps.min.js?v=20261121d"></script>
   <script src="../kit3d/kit3d.js?v=20261208fs1"></script>
   <script src="../engine3d/SceneAtmosphere.js?v=20261123hd"></script>
   <script src="../engine3d/StylizedWater.js?v=20261214pixar"></script>
 
-  <!-- Shared Game XP Inbox & Universal Game Host Seam -->
+  <!-- XP and full screen -->
   <script src="../../js/game-xp-inbox.js?v=20261220m1"></script>
   <script src="../../js/eaa-game-host.js?v=20261220_1257"></script>
 
-  <!-- Vendored Offline Matter.js 0.20.0 + V21 Pixar 3D Characters & Physics Engine -->
+  <!-- The game -->
   <script src="js/matter.min.js?v=0200"></script>
-  <script src="js/audio.js?v=20261219v21"></script>
-  <script src="js/animator.js?v=20261219v21"></script>
-  <script src="js/scene3d.js?v=20261219v21"></script>
-  <script src="js/levels.js?v=20261219v21"></script>
-  <script src="js/engine.js?v=20261220m1"></script>
-  <script src="js/app.js?v=20261220m5"></script>
+  <script src="js/voice.js?v=20261223b"></script>
+  <script src="js/say.js?v=20261223b"></script>
+  <script src="js/audio.js?v=20261223b"></script>
+  <script src="js/animator.js?v=20261223b"></script>
+  <script src="js/scene3d.js?v=20261223b"></script>
+  <script src="js/levels.js?v=20261223b"></script>
+  <script src="js/engine.js?v=20261223b"></script>
+  <script src="js/app.js?v=20261223b"></script>
 </body>
 </html>
