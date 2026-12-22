@@ -539,7 +539,6 @@
   }
   function avReqLevel(x) {
     if (!x || x.free) return 1;
-    if (typeof x.reqLevel === 'number' && x.reqLevel > 0) return x.reqLevel;
     var PR = root.PupilRanks;
     var byRar = (PR && PR.ITEM_LEVEL_BY_RARITY) || { common: 1, rare: 3, epic: 5, legendary: 7, mythic: 9 };
     var req = byRar[x.rarity] || 1;
@@ -613,10 +612,7 @@
     }
     return 'shop';
   }
-  function avPrice(x) {
-    if (x && typeof x.price === 'number' && x.price > 0) return x.price;
-    return data().config.itemPrices[x.rarity] || data().config.itemPrices.common;
-  }
+  function avPrice(x) { return data().config.itemPrices[x.rarity] || data().config.itemPrices.common; }
   function buyAvatar(studentId, id) {
     var P = PA(), x = P && P.itemInfo ? P.itemInfo(id) : null;
     if (!x) return { success: false, error: 'Item not found' };
@@ -1025,67 +1021,29 @@
   var shopSearchOpen = false;
   var shopSort = 'low'; // 'low' | 'high'
   var AV_PAGE = 15, avLimit = AV_PAGE;
-  var avSlot = 'all', avOwnFilter = 'all', avEmotion = 'smile', avTryId = '', avTryWear = {}, avTrySetId = '', avTrySurprise = null, avPrevSid = '', avPrevTimer = 0;
+  var avSlot = 'all', avOwnFilter = 'all', avEmotion = 'smile', avTryId = '', avTrySetId = '', avTrySurprise = null, avPrevSid = '', avPrevTimer = 0;
   var arrivalSetId = 'lantern-guardian', shopSetFilter = '', shelfExpanded = {};
   var arrivalPrevCache = {}, arrivalPrevKey = '', arrivalPrevTimer = 0;
-  var avColorsOpen = false, avCustomizeOpen = false;
+  var avColorsOpen = false;
   var avTrimmed = {};   // wear pictures sit on a full body-sized canvas: crop them to the item for the shop cards
   var bzBurstActive = false, bzBurstTimer = 0;
   var bzPopActive = false, bzPopTimer = 0;
   var bzAudioCtx = null;
 
-  var REGULAR_WEAR_SLOTS = ['clothing', 'legs', 'shoes', 'hat', 'wig', 'glasses', 'backpack', 'neck', 'accessory'];
-  function avTryEntries() {
-    var out = [];
-    Object.keys(avTryWear || {}).forEach(function (sl) {
-      var id = avTryWear[sl];
-      if (id && id !== 'none') out.push({ slot: sl, id: id });
-    });
-    return out;
-  }
-  function avIsTryingItem(id) {
-    if (!id) return false;
-    var keys = Object.keys(avTryWear || {});
-    for (var i = 0; i < keys.length; i++) {
-      if (avTryWear[keys[i]] === id) return true;
-    }
-    return avTryId === id;
-  }
-  function clearAllTry() {
-    avTryWear = {};
-    avTryId = '';
-    avTrySetId = '';
-    avTrySurprise = null;
-  }
-
   var KID_AISLES = [
-    { id: 'all',       label: 'All',               ico: 'all',       ac: '#141414' },
-    { id: 'sets',      label: 'Dream Sets',        ico: 'sparkle',   ac: '#141414' },
-    { id: 'clothing',  label: 'Tops',              ico: 'clothing',  ac: '#141414' },
-    { id: 'legs',      label: 'Bottoms',           ico: 'legs',      ac: '#141414' },
-    { id: 'shoes',     label: 'Shoes',             ico: 'shoes',     ac: '#141414' },
-    { id: 'hats',      label: 'Hats & Wigs',       ico: 'hat',       ac: '#141414' },
-    { id: 'glasses',   label: 'Glasses',           ico: 'glasses',   ac: '#141414' },
-    { id: 'backpacks', label: 'Backpacks & Wings', ico: 'backpack',  ac: '#141414' },
-    { id: 'gear',      label: 'Held & Neck',       ico: 'accessory', ac: '#141414' },
-    { id: 'pets',      label: 'Pets',              ico: 'pet',       ac: '#141414' },
-    { id: 'auras',     label: 'Auras',             ico: 'aura',      ac: '#141414' },
-    { id: 'flair',     label: 'Board Flair',       ico: 'sound',     ac: '#141414' },
-    { id: 'skins',     label: 'Full Skins',        ico: 'sparkle',   ac: '#141414' }
+    { id: 'all',     label: 'All',               ico: 'all',      ac: '#141414' },
+    { id: 'sets',    label: 'Sets',              ico: 'sparkle',  ac: '#141414' },
+    { id: 'outfits', label: 'Outfits',           ico: 'clothing', ac: '#141414' },
+    { id: 'hats',    label: 'Hats',              ico: 'hat',      ac: '#141414' },
+    { id: 'gear',    label: 'Wings & Toys',      ico: 'backpack', ac: '#141414' },
+    { id: 'magic',   label: 'Pets & Companions', ico: 'pet',      ac: '#141414' },
+    { id: 'flair',   label: 'Flair',             ico: 'sound',    ac: '#141414' }
   ];
   var AISLE_SLOTS = {
-    clothing:  ['clothing'],
-    legs:      ['legs'],
-    shoes:     ['shoes'],
-    hats:      ['hat', 'wig'],
-    glasses:   ['glasses'],
-    backpacks: ['backpack'],
-    gear:      ['accessory', 'neck'],
-    pets:      ['pet'],
-    auras:     ['aura'],
-    skins:     ['skin'],
-    outfits:   ['clothing', 'legs', 'shoes'],
-    magic:     ['pet', 'aura']
+    outfits: ['clothing', 'legs', 'shoes'],
+    hats:    ['hat', 'wig', 'glasses'],
+    gear:    ['backpack', 'accessory', 'neck'],
+    magic:   ['pet', 'aura']
   };
   var SURPRISE_CHEERS = [
     'Ta-da! Looking super cool!',
@@ -1569,20 +1527,6 @@
       '.cs-swtray-lbl{font-size:.72rem;font-weight:800;color:#6B655D;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}' +
       '.cs-swrow{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px}' +
       '.cs-swatch{width:36px;height:36px;border-radius:10px;border:2px solid rgba(20,20,20,.14);border-bottom:4px solid rgba(20,20,20,.28);cursor:pointer}' +
-      '.bz-mh-pstrip{display:flex;align-items:center;gap:8px;background:#FFFFFF;border:1.5px solid #E4D6BA;border-radius:18px;padding:6px 10px;margin:0 0 10px;box-shadow:0 4px 12px rgba(20,20,20,.05)}' +
-      '.bz-mh-cgrp{display:flex;align-items:center;gap:4px;flex:0 0 auto;padding-right:8px;border-right:1.5px solid #ECE3D0}' +
-      '.bz-mh-cbtn{font:inherit;font-weight:900;font-size:.78rem;min-height:36px;padding:0 11px;border-radius:11px;border:1.5px solid #E4D6BA;border-bottom:3px solid #D4C3A3;background:#FAF6EE;color:#3B2A1A;cursor:pointer;transition:transform .12s var(--spring),background-color .12s ease;white-space:nowrap}' +
-      '.bz-mh-cbtn:active{transform:translateY(2px);border-bottom-width:1px}' +
-      '.bz-mh-cbtn.on{background:#141414;border-color:#141414;border-bottom-color:#000000;color:#C8FF00}' +
-      '.bz-mh-plist{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;padding:2px 2px 3px;scrollbar-width:thin}' +
-      '.bz-mh-pchip{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;min-height:38px;padding:3px 10px 3px 4px;border-radius:999px;border:1.5px solid #E4D6BA;border-bottom:3px solid #D6C6A8;background:#FAF6EE;color:#2B1D14;font:inherit;font-weight:800;font-size:.78rem;cursor:pointer;transition:transform .12s var(--spring),border-color .12s ease;white-space:nowrap}' +
-      '.bz-mh-pchip:hover{border-color:#C99A3B;background:#FFFDF8}' +
-      '.bz-mh-pchip:active{transform:translateY(2px);border-bottom-width:1px}' +
-      '.bz-mh-pchip.is-on{background:linear-gradient(180deg,#FEFCE8,#FEF08A);border-color:#C99A3B;border-bottom-color:#A16207;box-shadow:0 0 0 2px #B9F227;color:#172038}' +
-      '.bz-mh-pav{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:center 14%;background:linear-gradient(180deg,#1E54DA,#0B1438);border:1.5px solid #E8C167;flex:0 0 auto}' +
-      '.bz-mh-pname{max-width:86px;overflow:hidden;text-overflow:ellipsis}' +
-      '.bz-mh-pcoin{display:inline-flex;align-items:center;gap:2px;font-size:.73rem;font-weight:900;color:#854D0E;font-variant-numeric:tabular-nums}' +
-      '@media(max-height:820px){.bz-mh-pstrip{padding:4px 8px;margin-bottom:7px}.bz-mh-cbtn,.bz-mh-pchip{min-height:34px}}',
       '.cs-swatch.round{border-radius:50%}' +
       '.cs-wearing-box{margin-top:10px;padding-top:9px;border-top:1px solid rgba(20,20,20,.08);text-align:left}' +
       '.cs-wchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}' +
@@ -1765,11 +1709,10 @@
     ['wig', 'Wigs', 'wig'],
     ['glasses', 'Glasses', 'glasses'],
     ['backpack', 'Wings & Bags', 'backpack'],
-    ['neck', 'Neck', 'neck'],
     ['accessory', 'Held', 'accessory'],
-    ['pet', 'Pets', 'pet'],
+    ['neck', 'Neck', 'neck'],
     ['aura', 'Auras', 'aura'],
-    ['skin', 'Pixar Skins', 'sparkle'],
+    ['pet', 'Pets', 'pet'],
     ['extras', 'Board Flair', 'extras']
   ];
   var AV_STATE_ORDER = { have: 0, level: 1, shop: 2 };
@@ -1996,11 +1939,8 @@
         var id = wearing[k];
         if (id && id !== 'none' && W3[id] && !bySlot[W3[id].slot]) bySlot[W3[id].slot] = id;
       });
-      avTryEntries().forEach(function (e) {
-        if (e.id && W3[e.id]) bySlot[W3[e.id].slot] = e.id;
-      });
       if (avTryId && W3[avTryId]) bySlot[W3[avTryId].slot] = avTryId;
-      if (av3DCrownDemo && !bySlot.headwear && !avTryId && !avTryEntries().length && W3['hat-crown']) bySlot.headwear = 'hat-crown';
+      if (av3DCrownDemo && !bySlot.headwear && !avTryId && W3['hat-crown']) bySlot.headwear = 'hat-crown';
 
       var wantIds = {};
       Object.keys(bySlot).forEach(function (sl) { wantIds[bySlot[sl]] = sl; });
@@ -2080,24 +2020,19 @@
   function renderSetPreviewUrl(sid, setId, opts) {
     var P = PA();
     if (!P || !sid || !setId) return Promise.resolve('');
-    var stObj = getSetById(setId);
-    if (stObj && P.previewLook) {
-      var curWear = {
-        skin: 'none', clothing: 'none', legs: 'none', shoes: 'none', hat: 'none', wig: 'none',
-        glasses: 'none', backpack: 'none', neck: 'none', aura: 'none', accessory: 'none', pet: 'none'
-      };
-      (stObj.items || []).forEach(function (iid) {
-        var inf = P.itemInfo ? P.itemInfo(iid) : null;
-        if (inf && inf.slot && curWear[inf.slot] === 'none') curWear[inf.slot] = iid;
-      });
-      return P.previewLook(sid, Object.assign({ wear: curWear, emotion: 'smile', stance: 'stand' }, opts || {})).catch(function () { return ''; });
-    }
     if (typeof P.previewSet === 'function') {
       try {
         return Promise.resolve(P.previewSet(sid, setId, opts || {})).catch(function () { return ''; });
       } catch (e) { /* fall through */ }
     }
-    return Promise.resolve(P.pictureFor ? P.pictureFor(sid) : '');
+    var stObj = getSetById(setId);
+    if (!stObj || !P.previewLook) return Promise.resolve(P.pictureFor ? P.pictureFor(sid) : '');
+    var curWear = Object.assign({}, (P.wearingOf ? P.wearingOf(sid) : {}) || {});
+    (stObj.items || []).forEach(function (iid) {
+      var inf = P.itemInfo ? P.itemInfo(iid) : null;
+      if (inf && inf.slot) curWear[inf.slot] = iid;
+    });
+    return P.previewLook(sid, Object.assign({ wear: curWear, emotion: 'smile' }, opts || {})).catch(function () { return ''; });
   }
 
   function avRefreshSetThumbs(sid) {
@@ -2134,10 +2069,8 @@
     var P = PA(), el = root.document && document.getElementById('cs-av-preview');
     if (!P || !el || !sid) return;
     var curSt = (P.styleOf && P.styleOf(sid) && P.styleOf(sid).stance) || 'stand';
-    var tryEntries = avTryEntries();
-    var tryWearKey = tryEntries.map(function (e) { return e.slot + ':' + e.id; }).sort().join(',');
     var surpKey = avTrySurprise ? JSON.stringify(avTrySurprise.items || []) : '';
-    var want = sid + '|' + tryWearKey + '|' + avTryId + '|' + avTrySetId + '|' + surpKey + '|' + avEmotion + '|' + curSt;
+    var want = sid + '|' + avTryId + '|' + avTrySetId + '|' + surpKey + '|' + avEmotion + '|' + curSt;
     avPrevSid = want;
     if (avTrySurprise && avTrySurprise.wear && P.previewLook) {
       el.style.opacity = '.76';
@@ -2168,7 +2101,7 @@
       });
       return;
     }
-    if (!tryEntries.length && !avTryId && avEmotion === 'smile' && P.has && P.has(sid)) {
+    if (!avTryId && avEmotion === 'smile' && P.has && P.has(sid)) {
       el.src = P.pictureFor(sid);
       el.style.opacity = '1';
       return;
@@ -2182,24 +2115,7 @@
       return;
     }
     el.style.opacity = '.76';
-    var mergedWear = Object.assign({}, (P.wearingOf ? P.wearingOf(sid) : {}) || {});
-    if (tryEntries.length) {
-      var hasRegularTry = tryEntries.some(function (e) { return REGULAR_WEAR_SLOTS.indexOf(e.slot) !== -1; });
-      if (hasRegularTry) mergedWear.skin = 'none';
-      else if (avTryWear.skin && avTryWear.skin !== 'none') {
-        REGULAR_WEAR_SLOTS.forEach(function (sl) { mergedWear[sl] = 'none'; });
-      }
-      tryEntries.forEach(function (e) { mergedWear[e.slot] = e.id; });
-      P.previewLook(sid, { wear: mergedWear, emotion: avEmotion || 'smile', stance: curSt }).then(function (u) {
-        var el2 = document.getElementById('cs-av-preview');
-        if (el2 && avPrevSid === want && u) { el2.src = u; el2.style.opacity = '1'; }
-      }).catch(function () {
-        var el3 = document.getElementById('cs-av-preview');
-        if (el3) el3.style.opacity = '1';
-      });
-      return;
-    }
-    P.previewLook(sid, { itemId: avTryId || '', emotion: avEmotion || 'smile', stance: curSt }).then(function (u) {
+    P.previewLook(sid, { itemId: avTryId || '', emotion: avEmotion || 'smile' }).then(function (u) {
       var el2 = document.getElementById('cs-av-preview');
       if (el2 && avPrevSid === want && u) { el2.src = u; el2.style.opacity = '1'; }
     }).catch(function () {
@@ -2320,18 +2236,8 @@
     var activeSet = getSetById(arrivalSetId) || sets[0] || null;
     if (activeSet) arrivalSetId = activeSet.id;
     if (avTrySetId && !getSetById(avTrySetId)) avTrySetId = '';
-    Object.keys(avTryWear || {}).forEach(function (sl) {
-      var tid = avTryWear[sl];
-      if (!tid || !items.some(function (x) { return x.id === tid; })) delete avTryWear[sl];
-    });
     if (avTryId && !items.some(function (x) { return x.id === avTryId; })) avTryId = '';
-    var tryEntries = avTryEntries();
-    var tryItems = tryEntries.map(function (e) { return P.itemInfo ? P.itemInfo(e.id) : null; }).filter(Boolean);
-    if (!tryItems.length && avTryId) {
-      var fallbackTry = P.itemInfo(avTryId);
-      if (fallbackTry) tryItems = [fallbackTry];
-    }
-    var tryX = tryItems.length === 1 ? tryItems[0] : (avTryId ? P.itemInfo(avTryId) : null);
+    var tryX = avTryId ? P.itemInfo(avTryId) : null;
     var tryState = tryX ? avState(s.id, tryX.id) : '';
     var trySet = avTrySetId ? getSetById(avTrySetId) : null;
     var isCloset = (studioMode === 'closet');
@@ -2346,7 +2252,7 @@
 
     // Left Hero Controls: Compact Stand · Wave · Cheer · 3D + Full/Half Shape Switcher
     var stanceDefs = [{ id: 'stand', label: 'Stand', ico: 'stand' }, { id: 'wave', label: 'Wave', ico: 'wave' }, { id: 'cheer', label: 'Cheer', ico: 'cheer' }];
-    var hasActiveTry = !!(tryItems.length || avTryId || avTrySetId || avTrySurprise);
+    var hasActiveTry = !!(avTryId || avTrySetId || avTrySurprise);
     var heroShapeRow = '<div class="bz-np-shapes" role="group" aria-label="Avatar Shape">' +
       '<button type="button" class="bz-np-shape-btn' + (avShapeMode !== 'half' ? ' on' : '') + '" onclick="ClassroomStore.ui.avSetShape(\'full\')" title="Full Body (Teams &amp; Podium)">Full Body</button>' +
       '<button type="button" class="bz-np-shape-btn' + (avShapeMode === 'half' ? ' on' : '') + '" onclick="ClassroomStore.ui.avSetShape(\'half\')" title="Half Body (Class Grid)">Half Body</button>' +
@@ -2394,7 +2300,7 @@
         }).join('') + '</div></div>';
     }
 
-    var wearSlots = ['skin', 'clothing', 'legs', 'shoes', 'hat', 'wig', 'glasses', 'backpack', 'neck', 'accessory', 'aura', 'pet'];
+    var wearSlots = ['clothing', 'legs', 'shoes', 'hat', 'wig', 'glasses', 'backpack', 'neck', 'accessory', 'aura', 'pet'];
     var wearChips = [];
     wearSlots.forEach(function (sl) {
       var iid = wearing[sl];
@@ -2415,8 +2321,6 @@
       activeSetRibbon = '<div class="bz-np-set-ribbon">' + BZ_ICO.svg('sparkle', 12) + '<span>Surprise Combo!</span></div>';
     } else if (trySet) {
       activeSetRibbon = '<div class="bz-np-set-ribbon">' + BZ_ICO.svg('sparkle', 12) + '<span>' + esc(trySet.name) + ' Set</span></div>';
-    } else if (tryItems.length >= 2) {
-      activeSetRibbon = '<div class="bz-np-set-ribbon">' + BZ_ICO.svg('sparkle', 12) + '<span>Mix &amp; Match · ' + tryItems.length + ' items</span></div>';
     } else {
       var wornComplete = sets.filter(function (stObj) { return setProgMap[stObj.id] && setProgMap[stObj.id].wearingAll; })[0];
       var ownedComplete = wornComplete || sets.filter(function (stObj) { return setProgMap[stObj.id] && setProgMap[stObj.id].complete; })[0];
@@ -2425,76 +2329,24 @@
       }
     }
 
-    // Compact Live Try-On Action Bar (multi-slot mix & match, single item, full Dream Set, or Surprise Me!)
+    // Compact Try-On Action Bar (single item, full set, or Surprise Me!) — zero bulky Barnaby clutter!
     var tryBar = '';
     if (avTrySurprise) {
-      var surpNames = (avTrySurprise.items || []).map(function (iid) {
-        var inf = P.itemInfo ? P.itemInfo(iid) : null;
-        return inf ? inf.name : '';
-      }).filter(Boolean);
       tryBar = '<div class="bz-np-trybar">' +
         '<span class="bz-np-trybar-name">' + BZ_ICO.svg('sparkle', 13) + '<span>' + esc(avTrySurprise.cheer || 'Surprise Combo!') + '</span></span>' +
         '<div style="display:flex;gap:5px;align-items:center;">' +
           '<button type="button" class="cs-3d-btn gold" style="min-height:32px;padding:4px 11px;font-size:.74rem;" onclick="ClassroomStore.ui.surpriseTry()">' + BZ_ICO.svg('dice', 13) + '<span>Again!</span></button>' +
-          '<button type="button" class="cs-3d-btn ghost" style="min-height:32px;padding:4px 9px;font-size:.74rem;" onclick="ClassroomStore.ui.avResetTry()" aria-label="Reset Try-On">' + BZ_ICO.svg('x', 13) + '</button>' +
+          '<button type="button" class="cs-3d-btn ghost" style="min-height:32px;padding:4px 9px;font-size:.74rem;" onclick="ClassroomStore.ui.avResetTry()" aria-label="Clear preview">' + BZ_ICO.svg('x', 13) + '</button>' +
         '</div>' +
-        (surpNames.length ? '<div class="bz-np-trybar-note">' + esc(surpNames.join(' · ')) + '</div>' : '') +
       '</div>';
     } else if (trySet) {
       var tsProg = setProgMap[trySet.id] || { owned: 0, total: (trySet.items || []).length, complete: false };
-      var setChipsHtml = tryItems.length
-        ? '<div class="bz-try-chips">' + tryItems.map(function (it) {
-            return '<span class="bz-try-chip">' + esc(it.name) +
-              '<button type="button" class="bz-try-chip-x" title="Remove ' + esc(it.name) + '" aria-label="Remove ' + esc(it.name) + '" onclick="ClassroomStore.ui.avUntrySlot(\'' + esc(it.slot) + '\')">' + BZ_ICO.svg('x', 10) + '</button>' +
-            '</span>';
-          }).join('') + '</div>'
-        : '';
-      tryBar = '<div class="bz-np-trybar is-multi">' +
-        '<div class="bz-try-top">' +
-          '<span class="bz-np-trybar-name">' + esc(trySet.name) + ' · ' + tsProg.owned + '/' + tsProg.total + '</span>' +
-          '<div style="display:flex;gap:5px;align-items:center;">' +
-            '<button type="button" class="cs-3d-btn gold" style="min-height:30px;padding:4px 10px;font-size:.73rem;" onclick="ClassroomStore.ui.jumpToSetShelf(\'' + esc(trySet.id) + '\')"><span>Pieces</span>' + BZ_ICO.svg('arrowRight', 13) + '</button>' +
-            '<button type="button" class="cs-3d-btn ghost" style="min-height:30px;padding:4px 9px;font-size:.72rem;" onclick="ClassroomStore.ui.avResetTry()" aria-label="Reset Try-On">Reset</button>' +
-          '</div>' +
+      tryBar = '<div class="bz-np-trybar">' +
+        '<span class="bz-np-trybar-name">' + esc(trySet.name) + ' · ' + tsProg.owned + '/' + tsProg.total + '</span>' +
+        '<div style="display:flex;gap:5px;align-items:center;">' +
+          '<button type="button" class="cs-3d-btn gold" style="min-height:32px;padding:4px 11px;font-size:.74rem;" onclick="ClassroomStore.ui.jumpToSetShelf(\'' + esc(trySet.id) + '\')"><span>Pieces</span>' + BZ_ICO.svg('arrowRight', 13) + '</button>' +
+          '<button type="button" class="cs-3d-btn ghost" style="min-height:32px;padding:4px 9px;font-size:.74rem;" onclick="ClassroomStore.ui.avResetTry()" aria-label="Clear preview">' + BZ_ICO.svg('x', 13) + '</button>' +
         '</div>' +
-        setChipsHtml +
-        '<div class="bz-np-trybar-note">Tap any hat, glasses, or boots to swap right onto this set!</div>' +
-      '</div>';
-    } else if (tryItems.length >= 2) {
-      var buyableTry = tryItems.filter(function (it) { return avState(s.id, it.id) === 'shop'; });
-      var buyTotal = buyableTry.reduce(function (sum, it) { return sum + avPrice(it); }, 0);
-      var ownedUnwornTry = tryItems.filter(function (it) { return avState(s.id, it.id) === 'have' && wearing[it.slot] !== it.id; });
-      var lockedTry = tryItems.filter(function (it) { var stI = avState(s.id, it.id); return stI === 'level' || stI === 'challenge'; });
-      var multiBtns = '';
-      var multiNote = '';
-      if (buyableTry.length) {
-        if (bal >= buyTotal) {
-          multiBtns += '<button type="button" class="cs-3d-btn gold" style="min-height:30px;padding:4px 11px;font-size:.74rem;" onclick="ClassroomStore.ui.avBuyTried()">' + coinImg(13) + '<span>Buy ' + (buyableTry.length > 1 ? ('All (' + buyableTry.length + ') · ') : '') + buyTotal + '</span></button>';
-        } else {
-          multiBtns += '<span class="cs-coin-pill" style="font-size:.73rem;background:rgba(255,255,255,.15);color:#C8FF00;border-color:transparent;">' + coinImg(13) + '<span>' + bal + ' / ' + buyTotal + '</span></span>';
-          multiNote = 'Need ' + (buyTotal - bal) + ' more Gold for ' + buyableTry.length + ' item' + (buyableTry.length > 1 ? 's' : '') + '.';
-        }
-      }
-      if (ownedUnwornTry.length) {
-        multiBtns += '<button type="button" class="cs-3d-btn ok" style="min-height:30px;padding:4px 10px;font-size:.74rem;" onclick="ClassroomStore.ui.avWearTried()"><span>Wear (' + ownedUnwornTry.length + ')</span></button>';
-      }
-      if (lockedTry.length && !multiNote) {
-        multiNote = lockedTry.length + ' dream preview item' + (lockedTry.length > 1 ? 's' : '') + ' locked by level or challenge.';
-      }
-      var tryChipsHtml = '<div class="bz-try-chips">' + tryItems.map(function (it) {
-        return '<span class="bz-try-chip">' + esc(it.name) +
-          '<button type="button" class="bz-try-chip-x" title="Remove ' + esc(it.name) + '" aria-label="Remove ' + esc(it.name) + '" onclick="ClassroomStore.ui.avUntrySlot(\'' + esc(it.slot) + '\')">' + BZ_ICO.svg('x', 10) + '</button>' +
-        '</span>';
-      }).join('') + '</div>';
-      tryBar = '<div class="bz-np-trybar is-multi">' +
-        '<div class="bz-try-top">' +
-          '<span class="bz-np-trybar-name">' + BZ_ICO.svg('sparkle', 13) + '<span>Trying ' + tryItems.length + ' items</span></span>' +
-          '<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">' + multiBtns +
-            '<button type="button" class="cs-3d-btn ghost" style="min-height:30px;padding:4px 9px;font-size:.72rem;" onclick="ClassroomStore.ui.avResetTry()" title="Reset Try-On">Reset</button>' +
-          '</div>' +
-        '</div>' +
-        tryChipsHtml +
-        (multiNote ? '<div class="bz-np-trybar-note">' + esc(multiNote) + '</div>' : '') +
       '</div>';
     } else if (tryX) {
       var p2 = avPrice(tryX), isWorn = wearing[tryX.slot] === tryX.id, actBtn = '', noteLine = '', chT = challengeForItem(tryX.id), chP = chT ? challengeProgress(s.id, chT) : null;
@@ -2517,11 +2369,10 @@
           ? '<button type="button" class="cs-3d-btn ghost" style="min-height:32px;padding:4px 10px;font-size:.74rem;" onclick="ClassroomStore.ui.avWear(\'' + esc(tryX.id) + '\',false,\'' + tryX.slot + '\')"><span>Take Off</span></button>'
           : '<button type="button" class="cs-3d-btn ok" style="min-height:32px;padding:4px 10px;font-size:.74rem;" onclick="ClassroomStore.ui.avWear(\'' + esc(tryX.id) + '\',true,\'' + tryX.slot + '\')"><span>Wear Now</span></button>';
       }
-      if (!noteLine && tryX.slot !== 'skin') noteLine = 'Tip: Tap items in other slots to mix & match!';
       tryBar = '<div class="bz-np-trybar">' +
         '<span class="bz-np-trybar-name">' + esc(tryX.name) + '</span>' +
         '<div style="display:flex;gap:5px;align-items:center;">' + actBtn +
-          '<button type="button" class="cs-3d-btn ghost" style="min-height:32px;padding:4px 9px;font-size:.74rem;" onclick="ClassroomStore.ui.avResetTry()" aria-label="Reset Try-On">' + BZ_ICO.svg('x', 13) + '</button>' +
+          '<button type="button" class="cs-3d-btn ghost" style="min-height:32px;padding:4px 9px;font-size:.74rem;" onclick="ClassroomStore.ui.avResetTry()" aria-label="Clear preview">' + BZ_ICO.svg('x', 13) + '</button>' +
         '</div>' +
         (noteLine ? '<div class="bz-np-trybar-note">' + esc(noteLine) + '</div>' : '') +
       '</div>';
@@ -2543,9 +2394,8 @@
       var chX = challengeForItem(x.id), chPX = chX ? challengeProgress(s.id, chX) : null;
       var isNew = isNewAvItem(x.id) && stX !== 'have';
       var isLockedCard = (stX === 'level' || stX === 'challenge');
-      var isTrying = avIsTryingItem(x.id);
       var cardCls = 'bz-item-card' +
-        (isTrying ? ' is-trying sel' : '') +
+        (avTryId === x.id ? ' is-trying sel' : '') +
         (isOn ? ' is-wearing' : '') +
         (isLockedCard ? ' is-locked' : '');
 
@@ -2554,8 +2404,6 @@
       var actionBtn = '';
       var isLimePill = (price <= 30 || bal >= price);
       var pillToneCls = isLimePill ? ' is-lime' : ' is-orange';
-      var tryLbl = isTrying ? '✓ Trying' : 'Try On';
-      var tryBtnCls = 'bz-mh-cta ' + (isTrying ? 'is-wearing' : 'is-try');
       if (stX === 'have') {
         priceBadge = '<span class="bz-mh-pchip is-owned">' + (isOn ? '✓ Wearing' : '★ Owned') + '</span>';
         actionBtn = isOn
@@ -2563,26 +2411,22 @@
           : '<button type="button" class="bz-mh-cta is-wear" onclick="ClassroomStore.ui.avWear(\'' + esc(x.id) + '\',true,\'' + x.slot + '\')">Wear</button>';
       } else if (stX === 'challenge' && chX) {
         priceBadge = '<span class="bz-mh-pchip is-locked">🏆 ' + chPX.cur + '/' + chPX.goal + '</span>';
-        actionBtn = '<button type="button" class="' + tryBtnCls + '" onclick="ClassroomStore.ui.previewChallenge(\'' + esc(x.id) + '\')">' + tryLbl + '</button>';
+        actionBtn = '<button type="button" class="bz-mh-cta is-try" onclick="ClassroomStore.ui.previewChallenge(\'' + esc(x.id) + '\')">Try On</button>';
       } else if (stX === 'level') {
         priceBadge = '<button type="button" class="bz-mh-pchip is-price' + pillToneCls + '" onclick="ClassroomStore.ui.previewLocked(\'' + esc(x.id) + '\')" title="Opens at Level ' + reqLvl + ' · Tap to Try On">' + shopCoin3dSvg(17) + '<b>' + price + '</b><em class="bz-mh-lvmini">Lv' + reqLvl + '</em></button>';
-        actionBtn = '<button type="button" class="' + tryBtnCls + '" onclick="ClassroomStore.ui.previewLocked(\'' + esc(x.id) + '\')">' + tryLbl + '</button>';
+        actionBtn = '<button type="button" class="bz-mh-cta is-try" onclick="ClassroomStore.ui.previewLocked(\'' + esc(x.id) + '\')">Try On</button>';
       } else if (bal >= price) {
         priceBadge = '<button type="button" class="bz-mh-pchip is-price is-lime" onclick="ClassroomStore.ui.avBuy(\'' + esc(x.id) + '\')" title="Buy ' + esc(x.name) + ' for ' + price + ' coins">' + shopCoin3dSvg(17) + '<b>' + price + '</b></button>';
-        actionBtn = '<button type="button" class="' + tryBtnCls + '" onclick="ClassroomStore.ui.avTry(\'' + esc(x.id) + '\')">' + tryLbl + '</button>';
+        actionBtn = '<button type="button" class="bz-mh-cta is-try" onclick="ClassroomStore.ui.avTry(\'' + esc(x.id) + '\')">Try On</button>';
       } else {
         priceBadge = '<button type="button" class="bz-mh-pchip is-price' + pillToneCls + '" onclick="ClassroomStore.ui.avBuy(\'' + esc(x.id) + '\')" title="' + price + ' coins · Tap to preview">' + shopCoin3dSvg(17) + '<b>' + price + '</b></button>';
-        actionBtn = '<button type="button" class="' + tryBtnCls + '" onclick="ClassroomStore.ui.avTry(\'' + esc(x.id) + '\')">' + tryLbl + '</button>';
+        actionBtn = '<button type="button" class="bz-mh-cta is-try" onclick="ClassroomStore.ui.avTry(\'' + esc(x.id) + '\')">Try On</button>';
       }
 
-      var skinRarCls = x.slot === 'skin' ? (' is-skin-card rarity-' + esc(x.rarity || 'rare')) : '';
-      var skinRarPill = (x.slot === 'skin' && (x.rarity === 'mythic' || x.rarity === 'legendary' || x.rarity === 'epic'))
-        ? '<span class="bz-skin-rar-pill is-' + esc(x.rarity) + '">' + esc(x.rarity.toUpperCase()) + '</span>'
-        : '';
-      return '<div class="' + cardCls + ' bz-mh-item' + skinRarCls + '" data-item-id="' + esc(x.id) + '">' +
+      return '<div class="' + cardCls + ' bz-mh-item" data-item-id="' + esc(x.id) + '">' +
         newTag +
         '<button type="button" class="bz-item-art" onclick="ClassroomStore.ui.' + (stX === 'level' ? 'previewLocked' : (stX === 'challenge' ? 'previewChallenge' : 'avTry')) + '(\'' + esc(x.id) + '\')" title="Try on ' + firstName(s) + '">' +
-          '<span class="bz-item-stage' + (x.slot === 'skin' ? ' is-skin-stage' : '') + '">' + skinRarPill + '<img src="' + esc(x.slot === 'skin' ? x.pic : (avTrimmed[x.pic] || x.pic)) + '" alt="' + esc(x.name) + '" loading="lazy"' + (x.slot === 'skin' ? '' : ' onload="ClassroomStore.ui.avTrim(this)"') + ' onerror="this.style.visibility=\'hidden\'"></span>' +
+          '<span class="bz-item-stage"><img src="' + esc(avTrimmed[x.pic] || x.pic) + '" alt="' + esc(x.name) + '" loading="lazy" onload="ClassroomStore.ui.avTrim(this)" onerror="this.style.visibility=\'hidden\'"></span>' +
         '</button>' +
         '<div class="bz-mh-item-name" title="' + esc(x.name) + '">' + esc(x.name) + '</div>' +
         '<div class="bz-mh-item-foot">' + priceBadge + actionBtn + '</div>' +
@@ -2598,18 +2442,7 @@
       : '<img id="cs-av-preview" src="' + esc(P.pictureFor(s.id)) + '" alt="' + firstName(s) + '"><i></i>';
 
     // Active or previewed Aura for dramatic full-stage Shop preview
-    var setAuraId = '';
-    if (trySet && Array.isArray(trySet.items)) {
-      for (var si = 0; si < trySet.items.length; si++) {
-        var sinf = P.itemInfo ? P.itemInfo(trySet.items[si]) : null;
-        if (sinf && sinf.slot === 'aura') { setAuraId = sinf.id; break; }
-      }
-    }
-    var activeAuraId = (avTryWear && avTryWear.aura && avTryWear.aura !== 'none')
-      ? avTryWear.aura
-      : ((avTrySurprise && avTrySurprise.wear && avTrySurprise.wear.aura && avTrySurprise.wear.aura !== 'none')
-        ? avTrySurprise.wear.aura
-        : (setAuraId || ((tryX && tryX.slot === 'aura') ? tryX.id : ((wearing && wearing.aura && wearing.aura !== 'none') ? wearing.aura : ''))));
+    var activeAuraId = (tryX && tryX.slot === 'aura') ? tryX.id : ((wearing && wearing.aura && wearing.aura !== 'none') ? wearing.aura : '');
     var AURA_SHOP_KIND = {
       'aura-sparkle': 'sparkle', 'aura-star': 'star', 'aura-blossom': 'blossom', 'aura-flame': 'flame',
       'cs-aura-fire': 'blaze', 'aura-ice': 'ice', 'cs-snowflakes': 'snowflake', 'cs-aura-hearts': 'hearts',
@@ -2658,7 +2491,7 @@
           return '<button type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" class="bz-mh-cat' + (on ? ' on' : '') + '" onclick="ClassroomStore.ui.avSlot(\'' + sl[0] + '\')">' +
             BZ_ICO.svg(sl[2], 14) + '<span>' + esc(sl[1]) + '</span></button>';
         }).join('') + '</div>';
-      var customizeDrawer = '<details class="bz-mh-look-fold"' + (avCustomizeOpen ? ' open' : '') + ' ontoggle="ClassroomStore.ui.avCustomizeToggle(this.open)"><summary>✨ Customize Face, Pose, Boy/Girl &amp; Shirt Colour · Wearing (' + wearChips.length + ')</summary>' +
+      var customizeDrawer = '<details class="bz-mh-look-fold"><summary>✨ Customize Face, Pose, Boy/Girl &amp; Shirt Colour · Wearing (' + wearChips.length + ')</summary>' +
         '<div class="bz-mh-look-body">' + emoRow + idRow + colorTray + wearingHtml + '</div></details>';
       var closetGrid = cShown.length
         ? '<div class="bz-mh-grid">' + cShown.slice(0, avLimit).map(function (gx) { return renderItemCard(gx); }).join('') + '</div>' +
@@ -2668,7 +2501,7 @@
       return '<div class="bz-mh-split">' + leftPedestalHtml + '<div class="bz-mh-right">' + closetSlotRow + customizeDrawer + closetGrid + '</div></div>';
     }
 
-    // ---- SHOP RIGHT CATALOG: Full Mix & Match Aisles + Dream Sets + Complete Pixar Skins + Board Flair ----
+    // ---- SHOP RIGHT CATALOG: 1 Clean Category Row + 4 Illustrated Dream Sets + Clean Gear Grid ----
     var catRowHtml = '<div class="bz-mh-cats" role="tablist" aria-label="Shop Categories">' + KID_AISLES.map(function (a) {
       var on = shopAisle === a.id;
       return '<button type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" class="bz-mh-cat' + (on ? ' on' : '') + '" onclick="ClassroomStore.ui.shopAisle(\'' + a.id + '\')">' +
@@ -2683,58 +2516,41 @@
       'sky-explorer':     { bg: 'season2/art/bg_northern_lights.webp', item: 'neck-explorer' }
     };
     var dreamSetsRow = '';
-    if ((shopAisle === 'all' || shopAisle === 'sets') && !qNorm && sets.length) {
-      dreamSetsRow =
-        '<div class="bz-mh-sec-hd"><span>DREAM SETS · MIX &amp; MATCH BUNDLES</span><span class="bz-mh-sec-pill">' + sets.length + ' Collector Sets</span></div>' +
-        '<div class="bz-mh-sets">' + sets.map(function (stObj) {
-          var pr = setProgMap[stObj.id] || { owned: 0, total: (stObj.items || []).length, pct: 0 };
-          var isTrying = avTrySetId === stObj.id;
-          var bd = SET_BACKDROPS[stObj.id] || { bg: 'season2/art/bg_great_lantern.webp', item: (stObj.items || [])[0] };
-          var heroInf = P.itemInfo ? P.itemInfo(bd.item) : null;
-          var lvlTag = stObj.id === 'sky-explorer' ? 'Lv 3–5' : ('Lv ' + (stObj.reqLevel || 9));
-          return '<div class="bz-mh-set-card' + (isTrying ? ' is-trying' : '') + '">' +
-            '<div class="bz-mh-set-banner" style="background-image:url(\'' + esc(bd.bg) + '\');" onclick="ClassroomStore.ui.avTrySet(\'' + esc(stObj.id) + '\')">' +
-              (heroInf && heroInf.pic ? '<img src="' + esc(avTrimmed[heroInf.pic] || heroInf.pic) + '" alt="' + esc(stObj.name) + '" onload="ClassroomStore.ui.avTrim(this)">' : '') +
-            '</div>' +
-            '<div class="bz-mh-set-body">' +
-              '<div class="bz-mh-set-name">' + esc(stObj.name) + '</div>' +
-              '<div class="bz-mh-set-meta">' + esc(lvlTag) + ' · ' + pr.owned + '/' + pr.total + '</div>' +
-              '<button type="button" class="bz-mh-set-btn' + (isTrying ? ' is-on' : '') + '" onclick="ClassroomStore.ui.avTrySet(\'' + esc(stObj.id) + '\')">' +
-                (isTrying ? '✓ Trying Set' : '✨ Try Full Set') +
-              '</button>' +
-            '</div>' +
-          '</div>';
-        }).join('') + '</div>';
-    }
-
-    var skinPool = shopPool.filter(function (x) { return x.slot === 'skin'; }).sort(function (a, b) {
-      return (avPrice(a) - avPrice(b)) || a.name.localeCompare(b.name);
-    });
-    var skinsShowcaseHtml = '';
-    if (shopAisle === 'skins' && !qNorm && skinPool.length) {
-      skinsShowcaseHtml =
-        '<div class="bz-mh-sec-hd"><span>FULL PIXAR SKINS</span><span class="bz-mh-sec-pill">' + skinPool.length + ' Complete Character Skins</span></div>' +
-        '<div class="bz-mh-grid bz-mh-skins-grid">' + skinPool.map(function (sk) { return renderItemCard(sk); }).join('') + '</div>';
+    if ((shopAisle === 'all' || shopAisle === 'sets') && sets.length) {
+      dreamSetsRow = '<div class="bz-mh-sets">' + sets.map(function (stObj) {
+        var pr = setProgMap[stObj.id] || { owned: 0, total: (stObj.items || []).length, pct: 0 };
+        var isTrying = avTrySetId === stObj.id;
+        var bd = SET_BACKDROPS[stObj.id] || { bg: 'season2/art/bg_great_lantern.webp', item: (stObj.items || [])[0] };
+        var heroInf = P.itemInfo ? P.itemInfo(bd.item) : null;
+        var lvlTag = stObj.id === 'sky-explorer' ? 'Lv 3–5' : ('Lv ' + (stObj.reqLevel || 9));
+        return '<div class="bz-mh-set-card' + (isTrying ? ' is-trying' : '') + '">' +
+          '<div class="bz-mh-set-banner" style="background-image:url(\'' + esc(bd.bg) + '\');" onclick="ClassroomStore.ui.avTrySet(\'' + esc(stObj.id) + '\')">' +
+            (heroInf && heroInf.pic ? '<img src="' + esc(avTrimmed[heroInf.pic] || heroInf.pic) + '" alt="' + esc(stObj.name) + '" onload="ClassroomStore.ui.avTrim(this)">' : '') +
+          '</div>' +
+          '<div class="bz-mh-set-body">' +
+            '<div class="bz-mh-set-name">' + esc(stObj.name) + '</div>' +
+            '<div class="bz-mh-set-meta">' + esc(lvlTag) + ' · ' + pr.owned + '/' + pr.total + '</div>' +
+            '<button type="button" class="bz-mh-set-btn' + (isTrying ? ' is-on' : '') + '" onclick="ClassroomStore.ui.avTrySet(\'' + esc(stObj.id) + '\')">' +
+              (isTrying ? '✓ Trying Set' : '✨ Try Set') +
+            '</button>' +
+          '</div>' +
+        '</div>';
+      }).join('') + '</div>';
     }
 
     var rightBody = '';
     if (shopAisle === 'sets') {
       var setsDetail = sets.map(function (stObj) {
         var pieceObjs = (stObj.items || []).map(function (iid) { return P.itemInfo ? P.itemInfo(iid) : null; }).filter(function (x) { return x && !isNotForSaleItem(x); });
-        return '<div class="bz-mh-sec-hd" id="bz-set-' + esc(stObj.id) + '"><span>' + esc(stObj.name) + ' Pieces</span><span class="bz-mh-sec-pill">' + pieceObjs.length + ' items</span></div>' +
+        return '<div class="bz-mh-sec-hd"><span>' + esc(stObj.name) + ' Pieces</span><span class="bz-mh-sec-pill">' + pieceObjs.length + ' items</span></div>' +
           '<div class="bz-mh-grid">' + pieceObjs.map(function (gx) { return renderItemCard(gx); }).join('') + '</div>';
       }).join('');
       rightBody = catRowHtml + dreamSetsRow + setsDetail;
-    } else if (shopAisle === 'skins') {
-      rightBody = catRowHtml + (qNorm
-        ? '<div class="bz-mh-grid bz-mh-skins-grid">' + skinPool.filter(function (sk) { return sk.name.toLowerCase().indexOf(qNorm) >= 0; }).map(function (sk) { return renderItemCard(sk); }).join('') + '</div>'
-        : skinsShowcaseHtml);
     } else if (shopAisle === 'flair') {
       rightBody = catRowHtml + renderExtrasPane(s, bal);
     } else {
       var allowedSlots = AISLE_SLOTS[shopAisle] || null;
       var filteredPool = shopPool.filter(function (x) {
-        if (shopAisle === 'all' && !qNorm && x.slot === 'skin') return false; // Full Skins live cleanly in their own tab
         if (allowedSlots && allowedSlots.indexOf(x.slot) === -1) return false;
         if (qNorm && String(x.name || '').toLowerCase().indexOf(qNorm) === -1 && String(x.slot || '').toLowerCase().indexOf(qNorm) === -1) return false;
         return true;
@@ -2748,11 +2564,11 @@
         if (oa !== ob) return oa - ob;
         return a.name.localeCompare(b.name);
       });
-      var capFlat = (shelfExpanded[0] || qNorm) ? filteredPool.length : 16;
+      var capFlat = (shelfExpanded[0] || qNorm) ? filteredPool.length : 12;
       var shownFlat = filteredPool.slice(0, capFlat);
       var remFlat = Math.max(0, filteredPool.length - shownFlat.length);
-      var secLabel = qNorm ? ('SEARCH · "' + shopSearchQ.trim().toUpperCase() + '"') : (shopAisle === 'all' ? 'MIX & MATCH WEARABLES' : (KID_AISLES.filter(function (k) { return k.id === shopAisle; })[0] || { label: 'GEAR' }).label.toUpperCase());
-      rightBody = catRowHtml + dreamSetsRow +
+      var secLabel = qNorm ? ('SEARCH · "' + shopSearchQ.trim().toUpperCase() + '"') : (shopAisle === 'all' ? 'STARTER & ADVENTURE GEAR' : (KID_AISLES.filter(function (k) { return k.id === shopAisle; })[0] || { label: 'GEAR' }).label.toUpperCase());
+      rightBody = catRowHtml + (qNorm ? '' : dreamSetsRow) +
         '<div class="bz-mh-sec-hd"><span>' + esc(secLabel) + '</span><span class="bz-mh-sec-pill">Open! · ' + filteredPool.length + ' items</span></div>' +
         (shownFlat.length
           ? '<div class="bz-mh-grid">' + shownFlat.map(function (gx) { return renderItemCard(gx); }).join('') + '</div>' +
@@ -2808,33 +2624,32 @@
 
     var controlsHtml = '<div class="bz-mh-ped-actions">' +
       '<div class="bz-mh-ped-mini">' +
-        '<button type="button" class="bz-mh-ctrl-pill" onclick="ClassroomStore.ui.avCyclePose()" title="Cycle Poses (Stand, Wave, Cheer)">' + BZ_ICO.svg('wave', 14) + '<span>' + esc(poseLabel) + '</span></button>' +
-        '<button type="button" class="bz-mh-ctrl-pill" onclick="ClassroomStore.ui.avSetShape(\'' + (effShape === 'half' ? 'full' : 'half') + '\')" title="Switch Half Body / Full Body">' + BZ_ICO.svg('stand', 14) + '<span>' + (effShape === 'half' ? 'Full Body' : 'Half Body') + '</span></button>' +
-        '<button type="button" class="bz-mh-ctrl-pill is-accent" onclick="ClassroomStore.ui.' + (opts.isCloset ? 'avSurprise' : 'surpriseTry') + '()" title="Try a Random Outfit Combo">' + BZ_ICO.svg('dice', 14) + '<span>Surprise</span></button>' +
+        '<button type="button" class="bz-mh-ctrl-pill" onclick="ClassroomStore.ui.avCyclePose()" title="Cycle Poses (Stand, Wave, Cheer)">🕺 ' + esc(poseLabel) + '</button>' +
+        '<button type="button" class="bz-mh-ctrl-pill" onclick="ClassroomStore.ui.avSetShape(\'' + (effShape === 'half' ? 'full' : 'half') + '\')" title="Switch Half Body / Full Body">' + (effShape === 'half' ? '🧍 Full Body' : '🖼️ Half Body') + '</button>' +
+        '<button type="button" class="bz-mh-ctrl-pill is-accent" onclick="ClassroomStore.ui.' + (opts.isCloset ? 'avSurprise' : 'surpriseTry') + '()" title="Try a Random Outfit Combo">🎲 Surprise</button>' +
       '</div>' +
       (opts.stageInner
-        ? '<button type="button" class="bz-mh-360btn' + (av3DMode ? ' on' : '') + '" onclick="ClassroomStore.ui.avToggle3D()">' + BZ_ICO.svg('cube3d', 15) + '<span>' + (av3DMode ? 'Back to 2D Pixar Studio' : '360° 3D View · Spin Hero') + '</span></button>'
+        ? '<button type="button" class="bz-mh-360btn' + (av3DMode ? ' on' : '') + '" onclick="ClassroomStore.ui.avToggle3D()">✨ ' + (av3DMode ? 'Back to 2D Pixar Studio' : '360° 3D View · Spin Hero') + '</button>'
         : '') +
     '</div>';
 
     return '<aside class="bz-mh-left">' +
       '<div class="bz-mh-pedcard' + (opts.shopAuraKind ? (' has-aura aura-k-' + esc(opts.shopAuraKind)) : '') + '">' +
         shopSparklesBackdropSvg() +
-        '<div class="bz-mh-ped-beam" aria-hidden="true"></div>' +
-        (opts.activeSetRibbon || '') +
         '<div class="bz-mh-hero-grid">' +
           '<div class="bz-mh-ped-head">' +
             '<div class="bz-mh-ped-name">' + nameHtml + '</div>' +
             '<div class="bz-mh-ped-rank">Level ' + pLvl + ' &bull; ' + esc(rName) + '</div>' +
             '<div class="bz-mh-mob-quick">' +
-              '<button type="button" class="bz-mh-ctrl-pill" onclick="ClassroomStore.ui.avCyclePose()" title="Cycle Poses (Stand, Wave, Cheer)">' + BZ_ICO.svg('wave', 13) + '<span>' + esc(poseLabel) + '</span></button>' +
+              '<button type="button" class="bz-mh-ctrl-pill" onclick="ClassroomStore.ui.avCyclePose()" title="Cycle Poses (Stand, Wave, Cheer)">🕺 ' + esc(poseLabel) + '</button>' +
               '<button type="button" class="bz-mh-ctrl-pill" onclick="ClassroomStore.ui.avSetShape(\'' + (effShape === 'half' ? 'full' : 'half') + '\')" title="Switch Full / Half Body">' + (effShape === 'half' ? 'Full' : 'Half') + '</button>' +
-              '<button type="button" class="bz-mh-ctrl-pill is-accent" onclick="ClassroomStore.ui.' + (opts.isCloset ? 'avSurprise' : 'surpriseTry') + '()" title="Surprise Outfit">' + BZ_ICO.svg('dice', 13) + '</button>' +
+              '<button type="button" class="bz-mh-ctrl-pill is-accent" onclick="ClassroomStore.ui.' + (opts.isCloset ? 'avSurprise' : 'surpriseTry') + '()" title="Surprise Outfit">🎲</button>' +
             '</div>' +
           '</div>' +
           '<div class="bz-mh-ped-stage">' +
+            (opts.activeSetRibbon || '') +
             stageHtml +
-            '<div class="bz-mh-pedestal" aria-hidden="true"><span class="bz-mh-ped-rim"></span><span class="bz-mh-ped-top"><span class="bz-mh-ped-shadow"></span></span></div>' +
+            '<div class="bz-mh-pedestal" aria-hidden="true"><span class="bz-mh-ped-ring"></span><span class="bz-mh-ped-base"></span></div>' +
           '</div>' +
         '</div>' +
         capsuleHtml +
@@ -2944,7 +2759,6 @@
 
   // ---------------------------------------------------------------- UI actions
   var studioModeHold = false;
-  var studioModePicked = false;
   var teacherGroup = 'approvals', teacherTab = 'prices', histPupil = 'all', histKind = 'buys';
 
   function activeStudentId() {
@@ -3047,15 +2861,19 @@
         }
       } catch (e) {}
       try { if (root.closeModal) root.closeModal('modal-student-detail'); } catch (e2) {}
-      var m = opts.mode || (opts.tab === 'review' ? 'teacher' : 'shop');
-      if (m === 'avatar') m = 'shop';
-      if (m === 'wardrobe') m = 'closet';
-      if (m === 'boxes') m = 'prizes';
-      if (m === 'teacher' && inClassMode()) m = 'shop';
-      studioMode = m;
-      studioModePicked = true;
-      if (m === 'teacher' && opts.tab === 'review') teacherGroup = 'approvals';
-      clearAllTry();
+      if (opts.cls && opts.cls.id && store.setActiveClass) store.setActiveClass(opts.cls.id);
+      if (opts.pick) {
+        var pStu = store.getStudent ? store.getStudent(opts.pick) : null;
+        if (pStu && pStu.classId && store.setActiveClass) {
+          var curC = store.getActiveClass ? store.getActiveClass() : null;
+          if (!curC || curC.id !== pStu.classId) store.setActiveClass(pStu.classId);
+        }
+        shopStudentId = opts.pick;
+        if (store.setActiveStudent) store.setActiveStudent(opts.pick);
+      }
+      avTryId = '';
+      avTrySetId = '';
+      avTrySurprise = null;
       shopSetFilter = '';
       avEmotion = 'smile';
       shopOutfitsSub = 'all';
@@ -3074,25 +2892,13 @@
         else if (opts.tier === 'flair') { shopAisle = 'flair'; shopFlairSub = 'extras'; }
         else if (opts.tier === 'challenges') { shopAisle = 'flair'; shopFlairSub = 'challenges'; }
       }
-      if (opts.cls && opts.cls.id && store.setActiveClass) {
-        studioModeHold = true;
-        store.setActiveClass(opts.cls.id);
-      }
-      if (opts.pick) {
-        var pStu = store.getStudent ? store.getStudent(opts.pick) : null;
-        if (pStu && pStu.classId && store.setActiveClass) {
-          var curC = store.getActiveClass ? store.getActiveClass() : null;
-          if (!curC || curC.id !== pStu.classId) {
-            studioModeHold = true;
-            store.setActiveClass(pStu.classId);
-          }
-        }
-        shopStudentId = opts.pick;
-        if (store.setActiveStudent) {
-          studioModeHold = true;
-          store.setActiveStudent(opts.pick);
-        }
-      }
+      var m = opts.mode || (opts.tab === 'review' ? 'teacher' : 'shop');
+      if (m === 'avatar') m = 'shop';
+      if (m === 'wardrobe') m = 'closet';
+      if (m === 'boxes') m = 'prizes';
+      if (m === 'teacher' && inClassMode()) m = 'shop';
+      studioMode = m;
+      if (m === 'teacher' && opts.tab === 'review') teacherGroup = 'approvals';
       studioModeHold = true;
       var targetView = (m === 'teacher') ? 'store-teacher' : 'store-pupil';
       if (root.switchView) root.switchView(targetView);
@@ -3104,8 +2910,6 @@
       if (m === 'boxes') m = 'prizes';
       if (m === 'teacher' && inClassMode()) m = 'shop';
       studioMode = m || 'shop';
-      studioModePicked = true;
-      if (studioMode === 'closet') clearAllTry();
       avSlot = 'all'; avLimit = AV_PAGE;
       studioModeHold = true;
       rerender();
@@ -3130,7 +2934,6 @@
       if (shopAisle !== 'outfits') shopOutfitsSub = 'all';
       if (shopAisle === 'sets' || shopAisle === 'flair') shopLevelFilter = 0;
       studioMode = 'shop';
-      studioModePicked = true;
       avLimit = AV_PAGE;
       studioModeHold = true;
       rerender();
@@ -3188,29 +2991,14 @@
       rerender();
     },
     avTrySet: function (setId) {
-      if (!setId || avTrySetId === setId) {
-        clearAllTry();
-        studioModeHold = true;
-        rerender();
-        return;
-      }
-      var P = PA(), stObj = getSetById(setId);
+      if (!setId) { avTrySetId = ''; studioModeHold = true; rerender(); return; }
       arrivalSetId = setId;
       avTrySetId = setId;
-      avTryWear = {};
-      if (stObj && Array.isArray(stObj.items)) {
-        stObj.items.forEach(function (iid) {
-          var inf = P && P.itemInfo ? P.itemInfo(iid) : null;
-          if (inf && inf.slot && !avTryWear[inf.slot]) avTryWear[inf.slot] = iid;
-        });
-      }
-      var entries = avTryEntries();
-      avTryId = entries.length ? entries[0].id : '';
+      avTryId = '';
       avTrySurprise = null;
       av3DMode = false;
       triggerPop(true);
       playBoutiqueChime('set');
-      studioModePicked = true;
       studioModeHold = true;
       rerender();
     },
@@ -3218,12 +3006,11 @@
       var sid = activeStudentId(), P = PA();
       if (!sid || !P) return;
       var safePool = avItems(sid).filter(function (x) {
-        return x && x.slot !== 'skin' && !isNotForSaleItem(x) && inSeason(x);
+        return x && !x.free && !isNotForSaleItem(x) && inSeason(x);
       });
       var prevCloth = (avTrySurprise && avTrySurprise.wear && avTrySurprise.wear.clothing) || '';
       function pickFromSlot(slotName, avoidId) {
-        var list = safePool.filter(function (x) { return x.slot === slotName && !x.free; });
-        if (!list.length) list = safePool.filter(function (x) { return x.slot === slotName; });
+        var list = safePool.filter(function (x) { return x.slot === slotName; });
         if (!list.length) return null;
         if (avoidId && list.length > 1) {
           var alt = list.filter(function (x) { return x.id !== avoidId; });
@@ -3232,19 +3019,17 @@
         return pickOne(list);
       }
       var cloth = pickFromSlot('clothing', prevCloth);
-      var legs = pickFromSlot('legs', '');
-      var shoes = pickFromSlot('shoes', '');
-      var hat = Math.random() < 0.78 ? pickFromSlot('hat', '') : null;
-      var glasses = Math.random() < 0.52 ? pickFromSlot('glasses', '') : null;
-      var pack = Math.random() < 0.58 ? pickFromSlot('backpack', '') : null;
-      var pet = Math.random() < 0.55 ? pickFromSlot('pet', '') : null;
-      var aura = Math.random() < 0.45 ? pickFromSlot('aura', '') : null;
+      var hat = pickFromSlot('hat', '');
+      var pack = pickFromSlot('backpack', '');
+      var pets = safePool.filter(function (x) { return x.slot === 'pet'; });
+      var auras = safePool.filter(function (x) { return x.slot === 'aura'; });
+      var magic = (pets.length && (!auras.length || Math.random() < 0.5)) ? pickOne(pets) : (auras.length ? pickOne(auras) : null);
       var wearMap = {
-        skin: 'none', clothing: 'none', legs: 'none', shoes: 'none', hat: 'none', wig: 'none',
+        clothing: 'none', legs: 'none', shoes: 'none', hat: 'none', wig: 'none',
         glasses: 'none', backpack: 'none', neck: 'none', aura: 'none', accessory: 'none', pet: 'none'
       };
       var pickedIds = [];
-      [cloth, legs, shoes, hat, glasses, pack, pet, aura].forEach(function (it) {
+      [cloth, hat, pack, magic].forEach(function (it) {
         if (it && it.slot && !isNotForSaleItem(it)) {
           wearMap[it.slot] = it.id;
           pickedIds.push(it.id);
@@ -3255,7 +3040,6 @@
         items: pickedIds,
         cheer: pickOne(SURPRISE_CHEERS)
       };
-      avTryWear = {};
       avTryId = '';
       avTrySetId = '';
       av3DMode = false;
@@ -3265,20 +3049,11 @@
       rerender();
     },
     avResetTry: function () {
-      clearAllTry();
-      studioModeHold = true;
-      rerender();
-    },
-    avUntrySlot: function (slot) {
+      avTryId = '';
       avTrySetId = '';
-      if (slot && avTryWear[slot]) delete avTryWear[slot];
-      var rem = avTryEntries();
-      avTryId = rem.length ? rem[rem.length - 1].id : '';
+      avTrySurprise = null;
       studioModeHold = true;
       rerender();
-    },
-    avCustomizeToggle: function (isOpen) {
-      avCustomizeOpen = !!isOpen;
     },
     jumpToSetShelf: function (setId) {
       studioMode = 'shop';
@@ -3298,21 +3073,11 @@
         shopSetFilter = '';
         shopAisle = 'all';
       } else {
-        var P2 = PA(), stObj2 = getSetById(setId);
         shopSetFilter = setId;
         arrivalSetId = setId;
         avTrySetId = setId;
-        avTryWear = {};
-        if (stObj2 && Array.isArray(stObj2.items)) {
-          stObj2.items.forEach(function (iid) {
-            var inf = P2 && P2.itemInfo ? P2.itemInfo(iid) : null;
-            if (inf && inf.slot && !avTryWear[inf.slot]) avTryWear[inf.slot] = iid;
-          });
-        }
-        var entries2 = avTryEntries();
-        avTryId = entries2.length ? entries2[0].id : '';
+        avTryId = '';
         avTrySurprise = null;
-        studioModePicked = true;
         av3DMode = false;
         studioMode = 'shop';
         shopAisle = 'sets';
@@ -3358,35 +3123,17 @@
       notify(on ? '🏆 Challenge awarded to ' + studentName(sid) + '!' : 'Challenge award removed.', on ? 'success' : 'info');
       studioModeHold = true; rerender();
     },
-    tGroup: function (g) { teacherGroup = g || 'approvals'; studioMode = 'teacher'; studioModePicked = true; studioModeHold = true; rerender(); },
-    toggleDrawer: function () { studioMode = (studioMode === 'teacher') ? 'shop' : 'teacher'; studioModePicked = true; studioModeHold = true; rerender(); },
-    openDrawer: function () { if (!inClassMode()) { studioMode = 'teacher'; studioModePicked = true; studioModeHold = true; } rerender(); },
-    pickStudent: function (sid) {
-      avLimit = AV_PAGE;
-      shopStudentId = sid; clearAllTry(); shopSetFilter = ''; avEmotion = 'smile';
-      studioModePicked = true;
-      studioModeHold = true;
+    tGroup: function (g) { teacherGroup = g || 'approvals'; studioMode = 'teacher'; studioModeHold = true; rerender(); },
+    toggleDrawer: function () { studioMode = (studioMode === 'teacher') ? 'shop' : 'teacher'; studioModeHold = true; rerender(); },
+    openDrawer: function () { if (!inClassMode()) { studioMode = 'teacher'; studioModeHold = true; } rerender(); },
+    pickStudent: function (sid) { avLimit = AV_PAGE;
       var pStu = sid && store.getStudent ? store.getStudent(sid) : null;
       if (pStu && pStu.classId && store.setActiveClass) {
         var curC = store.getActiveClass ? store.getActiveClass() : null;
-        if (!curC || curC.id !== pStu.classId) {
-          studioModeHold = true;
-          store.setActiveClass(pStu.classId);
-        }
+        if (!curC || curC.id !== pStu.classId) store.setActiveClass(pStu.classId);
       }
-      if (store.setActiveStudent) {
-        studioModeHold = true;
-        store.setActiveStudent(sid);
-      }
-      studioModeHold = true;
-      rerender();
-    },
-    switchClass: function (cid) {
-      if (!cid || !store.setActiveClass) return;
-      shopStudentId = null; clearAllTry(); shopSetFilter = ''; avEmotion = 'smile'; avLimit = AV_PAGE;
-      studioModePicked = true;
-      studioModeHold = true;
-      store.setActiveClass(cid);
+      shopStudentId = sid; avTryId = ''; avTrySetId = ''; avTrySurprise = null; shopSetFilter = ''; avEmotion = 'smile';
+      if (store.setActiveStudent) store.setActiveStudent(sid);
       studioModeHold = true;
       rerender();
     },
@@ -3433,13 +3180,13 @@
     avSurprise: function () {
       var sid = activeStudentId(), P = PA();
       if (!sid || !P || !P.surpriseMe) return;
-      clearAllTry(); avEmotion = 'smile'; studioModeHold = true;
+      avTryId = ''; avTrySetId = ''; avTrySurprise = null; avEmotion = 'smile'; studioModeHold = true;
       P.surpriseMe(sid).then(function () { notify('New outfit on!'); studioModeHold = true; rerender(); });
     },
     avReset: function () {
       var sid = activeStudentId(), P = PA();
       if (!sid || !P || !P.resetLook) return;
-      clearAllTry(); avEmotion = 'smile'; studioModeHold = true;
+      avTryId = ''; avTrySetId = ''; avTrySurprise = null; avEmotion = 'smile'; studioModeHold = true;
       P.resetLook(sid).then(function () { notify('Back to starter outfit.'); studioModeHold = true; rerender(); });
     },
     avTrim: function (im) {
@@ -3470,10 +3217,8 @@
       });
     },
     goTab: function (tab) {
-      studioModePicked = true;
       if (tab === 'prizes' || tab === 'passes' || tab === 'closet' || tab === 'teacher') {
         studioMode = tab;
-        if (tab === 'closet') clearAllTry();
       } else {
         studioMode = 'shop';
         shopAisle = tab || 'all';
@@ -3499,31 +3244,11 @@
     },
     avToggle3DCrown: function () { av3DCrownDemo = !av3DCrownDemo; studioModeHold = true; rerender(); },
     avTry: function (id) {
-      var P = PA(), x = (id && P && P.itemInfo) ? P.itemInfo(id) : null;
       avTrySetId = '';
       avTrySurprise = null;
+      avTryId = id || '';
       av3DMode = false;
-      if (!id || !x || !x.slot) {
-        clearAllTry();
-        studioModeHold = true;
-        rerender();
-        return;
-      }
-      if (avTryWear[x.slot] === id) {
-        delete avTryWear[x.slot];
-        var rem = avTryEntries();
-        avTryId = rem.length ? rem[rem.length - 1].id : '';
-      } else {
-        if (x.slot === 'skin') {
-          REGULAR_WEAR_SLOTS.forEach(function (sl) { delete avTryWear[sl]; });
-          avTryWear.skin = id;
-        } else if (REGULAR_WEAR_SLOTS.indexOf(x.slot) !== -1) {
-          delete avTryWear.skin;
-          avTryWear[x.slot] = id;
-        } else {
-          avTryWear[x.slot] = id;
-        }
-        avTryId = id;
+      if (id) {
         triggerPop(true);
         playBoutiqueChime('try');
       }
@@ -3531,66 +3256,26 @@
       rerender();
     },
     previewLocked: function (id) {
-      return ui.avTry(id);
+      var sid = activeStudentId(), P = PA(), x = P && P.itemInfo ? P.itemInfo(id) : null;
+      if (!sid || !x) return;
+      avTrySetId = '';
+      avTrySurprise = null;
+      avTryId = id;
+      av3DMode = false;
+      triggerPop(true);
+      playBoutiqueChime('try');
+      studioModeHold = true; rerender();
     },
     previewChallenge: function (id) {
-      return ui.avTry(id);
-    },
-    avBuyTried: function () {
-      var sid = activeStudentId(), P = PA();
-      if (!sid || !P || !P.itemInfo) return;
-      var list = avTryEntries().map(function (e) { return P.itemInfo(e.id); }).filter(function (x) { return x && avState(sid, x.id) === 'shop'; });
-      if (!list.length) return;
-      var total = list.reduce(function (sum, x) { return sum + avPrice(x); }, 0);
-      if (balance(sid) < total) {
-        notify('Not enough coins (need ' + total + ')', 'error');
-        return;
-      }
-      var names = list.map(function (x) { return x.name; }).join(' + ');
-      shopConfirm(sid, 'Buy ' + list.length + ' items: ' + names, total, 'Buy & Wear All', function () {
-        var bought = [];
-        list.forEach(function (x) {
-          var r = buyAvatar(sid, x.id);
-          if (r && r.success) {
-            bought.push(x);
-            if (avTryWear[x.slot] === x.id) delete avTryWear[x.slot];
-          }
-        });
-        var rem = avTryEntries();
-        avTryId = rem.length ? rem[rem.length - 1].id : '';
-        if (!bought.length) { studioModeHold = true; rerender(); return; }
-        triggerPop(true);
-        try { if (root.classSoundboard && root.classSoundboard.playCoinReward) root.classSoundboard.playCoinReward(); } catch (e) {}
-        var chain = Promise.resolve();
-        bought.forEach(function (x) {
-          chain = chain.then(function () { return P.wearItem(sid, x.id, x.slot); });
-        });
-        chain.then(function () {
-          notify('Bought & wearing ' + bought.length + ' new item' + (bought.length > 1 ? 's' : '') + '!');
-          studioModeHold = true;
-          rerender();
-        });
-      });
-    },
-    avWearTried: function () {
-      var sid = activeStudentId(), P = PA();
-      if (!sid || !P || !P.itemInfo) return;
-      var list = avTryEntries().map(function (e) { return P.itemInfo(e.id); }).filter(function (x) { return x && avState(sid, x.id) === 'have'; });
-      if (!list.length) return;
-      var chain = Promise.resolve();
-      list.forEach(function (x) {
-        if (avTryWear[x.slot] === x.id) delete avTryWear[x.slot];
-        chain = chain.then(function () { return P.wearItem(sid, x.id, x.slot); });
-      });
-      var rem = avTryEntries();
-      avTryId = rem.length ? rem[rem.length - 1].id : '';
-      chain.then(function () {
-        triggerPop(false);
-        playBoutiqueChime('try');
-        notify('Wearing ' + list.length + ' item' + (list.length > 1 ? 's' : '') + '!');
-        studioModeHold = true;
-        rerender();
-      });
+      var sid = activeStudentId(), P = PA(), x = P && P.itemInfo ? P.itemInfo(id) : null;
+      if (!sid || !x) return;
+      avTrySetId = '';
+      avTrySurprise = null;
+      avTryId = id;
+      av3DMode = false;
+      triggerPop(true);
+      playBoutiqueChime('try');
+      studioModeHold = true; rerender();
     },
     avBuy: function (id) {
       var sid = activeStudentId(), P = PA(), x = P && P.itemInfo ? P.itemInfo(id) : null; if (!sid || !x) return;
@@ -3599,7 +3284,14 @@
       if (stX === 'challenge') { ui.previewChallenge(id); return; }
       var pr = avPrice(x), bal = balance(sid);
       if (bal < pr) {
-        ui.avTry(id);
+        avTrySetId = '';
+        avTrySurprise = null;
+        avTryId = id;
+        av3DMode = false;
+        triggerPop(true);
+        playBoutiqueChime('try');
+        studioModeHold = true;
+        rerender();
         return;
       }
       shopConfirm(sid, 'Buy ' + x.name, pr, 'Buy & Wear', function () {
@@ -3607,9 +3299,7 @@
         notify(r.success ? 'You bought ' + r.item.name + '! Wearing it now.' : r.error, r.success ? 'success' : 'error');
         studioModeHold = true;
         if (r.success) {
-          if (avTryWear[x.slot] === id) delete avTryWear[x.slot];
-          var rem = avTryEntries();
-          avTryId = rem.length ? rem[rem.length - 1].id : '';
+          avTryId = '';
           avTrySetId = '';
           avTrySurprise = null;
           triggerPop(true);
@@ -3628,10 +3318,8 @@
         notify(on && x ? 'Now wearing ' + x.name + '!' : 'Taken off.');
         avTrySetId = '';
         avTrySurprise = null;
-        if (avTryWear[sl] === id) delete avTryWear[sl];
         if (on) { triggerPop(false); playBoutiqueChime('try'); }
-        var rem = avTryEntries();
-        avTryId = rem.length ? rem[rem.length - 1].id : '';
+        if (!on && avTryId === id) avTryId = '';
         studioModeHold = true;
         rerender();
       });
@@ -4023,7 +3711,7 @@
     var role = store.getRole ? store.getRole() : 'teacher';
     var isStudentRole = (role === 'student');
     if (studioMode === 'avatar') studioMode = 'shop';
-    if (!studioModeHold && !studioModePicked && defaultMode) {
+    if (!studioModeHold && defaultMode) {
       if (defaultMode === 'teacher' && !inClassMode() && !isStudentRole) studioMode = 'teacher';
       else if (defaultMode === 'pupil' && studioMode === 'teacher') studioMode = 'shop';
     }
@@ -4034,9 +3722,6 @@
     var cls = P.cls, students = P.students, cur = P.curStu;
     if (isStudentRole) {
       cur = (store.getActiveStudent ? store.getActiveStudent() : null) || students[0] || null;
-    } else if ((!cur || !students.some(function (stu) { return stu && cur && stu.id === cur.id; })) && students.length) {
-      cur = students[0];
-      shopStudentId = cur.id;
     }
     var avPend = (PA() && PA().pendingIds) ? PA().pendingIds().length : 0;
     var badgeN = P.pending.length + avPend;
@@ -4098,7 +3783,7 @@
       ? (searchOpen
           ? '<div class="bz-mh-search-box">' +
               BZ_ICO.svg('search', 15) +
-              '<input id="bz-search-inp" type="search" value="' + esc(shopSearchQ) + '" placeholder="Search hats, glasses, tops, pants, boots, pets…" oninput="ClassroomStore.ui.shopSearch(this.value)" aria-label="Search store items">' +
+              '<input id="bz-search-inp" type="search" value="' + esc(shopSearchQ) + '" placeholder="Search hats, outfits, pets…" oninput="ClassroomStore.ui.shopSearch(this.value)" aria-label="Search store items">' +
               '<button type="button" class="bz-mh-search-x" onclick="ClassroomStore.ui.toggleSearch()" aria-label="Close search">' + BZ_ICO.svg('x', 14) + '</button>' +
             '</div>'
           : '<button type="button" class="bz-mh-icon-btn" onclick="ClassroomStore.ui.toggleSearch()" title="Search Store" aria-label="Search Store">' + BZ_ICO.svg('search', 17) + '</button>')
@@ -4142,47 +3827,7 @@
       mainBody = avatarStudioHtml(cur, balance(cur.id));
     }
 
-    var pupilStripHtml = '';
-    if (!isStudentRole && studioMode !== 'teacher') {
-      var allClasses = (store.getClasses ? store.getClasses() : []) || [];
-      var shortClsLbl = function (c) {
-        var n = String((c && c.name) || '');
-        var m = n.match(/\b([34][AB])\b/i);
-        return m ? m[1].toUpperCase() : n.replace(/^Grade\s*/i, '').slice(0, 6);
-      };
-      var clsPills = allClasses.length > 1
-        ? '<div class="bz-mh-cgrp" role="group" aria-label="Switch Class">' +
-            allClasses.map(function (c) {
-              var on = cls && c.id === cls.id;
-              return '<button type="button" class="bz-mh-cbtn' + (on ? ' on' : '') + '" title="' + esc(c.name) + '" onclick="ClassroomStore.ui.switchClass(\'' + esc(c.id) + '\')">' + esc(shortClsLbl(c)) + '</button>';
-            }).join('') +
-          '</div>'
-        : '';
-      var paApi = PA();
-      var stuChips = '<div class="bz-mh-plist" role="listbox" aria-label="Switch Pupil">' +
-        students.map(function (stu) {
-          var isOn = !!(cur && stu.id === cur.id);
-          var pic = '';
-          try {
-            if (paApi && paApi.portraitFor) pic = paApi.portraitFor(stu.id) || '';
-            if (!pic && paApi && paApi.headFor) pic = paApi.headFor(stu.id) || '';
-            if (!pic && paApi && paApi.imgFor) pic = paApi.imgFor(stu.id) || '';
-          } catch (ePic) {}
-          if (!pic) pic = stu.avatarUrl || '';
-          var avHtml = pic
-            ? '<img class="bz-mh-pav" src="' + esc(pic) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
-            : '<span class="bz-mh-pav" aria-hidden="true"></span>';
-          return '<button type="button" role="option" aria-selected="' + (isOn ? 'true' : 'false') + '" class="bz-mh-pchip' + (isOn ? ' is-on' : '') + '" onclick="ClassroomStore.ui.pickStudent(\'' + esc(stu.id) + '\')">' +
-            avHtml +
-            '<span class="bz-mh-pname">' + esc(firstName(stu)) + '</span>' +
-            '<span class="bz-mh-pcoin">' + shopCoin3dSvg(13) + balance(stu.id) + '</span>' +
-          '</button>';
-        }).join('') +
-      '</div>';
-      pupilStripHtml = '<div class="bz-mh-pstrip">' + clsPills + stuChips + '</div>';
-    }
-
-    container.innerHTML = '<div class="cs-studio cs-bazaar cs-np-shop cs-mh-v3 mode-' + esc(studioMode) + '"><div class="bz-mh-wrap">' + topLimeBar + pupilStripHtml + mainBody + '</div></div>';
+    container.innerHTML = '<div class="cs-studio cs-bazaar cs-np-shop cs-mh-v3 mode-' + esc(studioMode) + '"><div class="bz-mh-wrap">' + topLimeBar + mainBody + '</div></div>';
   }
 
   function renderStudent(container) {
