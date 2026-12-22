@@ -928,7 +928,7 @@
         'quizzes', 'assessments', 'progress', 'reports', 'story', 'messages',
         'portfolios', 'health', 'system-health', 'gamification', 'adventure', 'tasks', 'badges',
         'leaderboard', 'parent-home', 'parent-progress', 'parent-story', 'parent-messages', 'archived', 'settings', 'monster', 'store', 'command', 'board', 'classview', 'shelf', 'rewards', 'closet', 'calendar',
-        'today', 'tools', 'more', 'lesson-archive', 'store-pupil', 'store-teacher'
+        'today', 'buzz', 'tools', 'more', 'lesson-archive', 'store-pupil', 'store-teacher'
       ];
       if (primaryView === 'simon-says' || primaryView === 'simon') {
         if (typeof window.openSimonSaysModal === 'function') {

@@ -384,6 +384,7 @@
     '.cc th{text-align:left;font-size:11px;color:#5C4A38;background:#FAF6EE;font-weight:800;padding:8px 14px;border-bottom:1.5px solid var(--l);white-space:nowrap;user-select:none}' +
     '.cc th button.cc-sort{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px}' +
     '.cc th button.cc-sort:hover{color:#0F6E6E}.cc td{padding:8px 14px;border-bottom:1px solid #EFE6D5;vertical-align:middle;color:#3B2A1A}.cc tbody tr:hover td{background:#FFF8E8}' +
+    '.cc td .cc-nm-btn img{width:36px;height:36px;flex:0 0 36px;border-radius:50%;object-fit:cover;object-position:50% 0;background:#EAF6F5;border:1.5px solid #E4D6BA}.cc-t14 td .cc-nm-btn img,.cc-t30 td .cc-nm-btn img{width:26px;height:26px;flex-basis:26px}' +
     '.cc-nm{display:flex;align-items:center;gap:10px;font-weight:700}.cc-nm-btn{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%}.cc-nm-btn:hover b,.cc-nm-btn:hover span{color:#0F6E6E}.cc-nm img{width:32px;height:32px;object-fit:contain;background:#FAF6EE;border:1px solid #E4D6BA;border-radius:8px;flex:none}' +
     '.cc-lv{color:var(--m)}.cc-bar{height:4px;background:#E4D6BA;border-radius:9px;margin-top:5px;width:90px;overflow:hidden}.cc-bar i{display:block;height:100%;background:#1F8A8A}' +
     '.cc-t{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800;white-space:nowrap}' +
@@ -612,7 +613,7 @@
     var active = current.filter(function (r) { return r.a.last > 0; }).length;
     var wk = sum(current.map(function (r) { return r.a.last; })), pv = sum(current.map(function (r) { return r.a.prev; }));
     var helpN = current.filter(function (r) { return r.d.status === 'help'; }).length, slowN = current.filter(function (r) { return r.d.status === 'slow'; }).length, starN = current.filter(function (r) { return r.d.status === 'star'; }).length;
-    var activeHw = hws.filter(function (h) { return h.kind === 'store' || h.kind === 'floor' || h.kind === 'study'; });
+    var activeHw = hwList().filter(function (h) { return h.kind === 'store' || h.kind === 'floor' || h.kind === 'study'; });
     var latest = activeHw[0], hwTxt = '–<em>no homework active</em>';
     if (latest) hwTxt = current.filter(function (r) { var k = hwState(r, latest).k; return k === 'done' || k === 'part'; }).length + '<em>of ' + current.length + ' · ' + esc(latest.label) + '</em>';
     return '<div><small>Attendance</small><b>' + (attRecs.length ? att + '%' : '–') + '<em>' + (attRecs.length ? 'all days' : 'no roll call yet') + '</em></b></div>' +
@@ -633,6 +634,8 @@
     var k = document.getElementById('cc-kp'); if (k) k.innerHTML = kpiHtml();
     var p = document.getElementById('cc-hwp'); if (p) p.innerHTML = homeworkHtml();
   }
+  /* js/sheet-sync.js answers {} since the Google Sheet homework was retired: that means "no sheet", not "an empty sheet" */
+  function setSheet(d) { sheet.data = d && d.pupils ? d : null; sheet.error = sheet.data ? '' : 'no sheet homework'; }
   function loadSheet() {
     if (!root.SheetSync || !root.SheetSync.snapshot) { sheet.error = 'sheet link not loaded'; refreshAll(); return; }
     var settled = false;
@@ -643,7 +646,7 @@
       sheet.error = 'timed out';
       if (document.getElementById('cc-table')) refreshAll();
     }, 4500);
-    root.SheetSync.snapshot().then(function (d) { if (settled) return; settled = true; clearTimeout(guard); sheet.data = d; sheet.error = ''; }, function (e) { if (settled) return; settled = true; clearTimeout(guard); sheet.data = null; sheet.error = (e && e.message) || 'no answer'; })
+    root.SheetSync.snapshot().then(function (d) { if (settled) return; settled = true; clearTimeout(guard); setSheet(d); }, function (e) { if (settled) return; settled = true; clearTimeout(guard); sheet.data = null; sheet.error = (e && e.message) || 'no answer'; })
       .then(function () { if (!document.getElementById('cc-table')) return; current.forEach(rediagnose); refreshAll(); });
   }
 
@@ -799,7 +802,7 @@
       var cls = st.getClass ? st.getClass(pupil.classId) : null; if (!cls) return null;
       if (!sheet.data && !sheet.error && !sheetLoading && root.SheetSync && root.SheetSync.snapshot) {
         sheetLoading = true;
-        root.SheetSync.snapshot().then(function (d) { sheet.data = d; sheet.error = ''; }, function (e) { sheet.data = null; sheet.error = (e && e.message) || 'no answer'; }).then(function () { sheetLoading = false; if (onSheet) onSheet(); });
+        root.SheetSync.snapshot().then(function (d) { setSheet(d); }, function (e) { sheet.data = null; sheet.error = (e && e.message) || 'no answer'; }).then(function () { sheetLoading = false; if (onSheet) onSheet(); });
       }
       var keep = { g: classGrade, q: classQuiet, pk: pausedKeys, pc: pausedClass, qa: quizAvg, mx: classMedXp };
       try {
