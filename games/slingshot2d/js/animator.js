@@ -357,7 +357,7 @@
     if (heroId) buildArticulatedKidRig(studentId, heroId, gearId || 'none');
   }
 
-  setTimeout(function () {
+  if (!root.THREE) setTimeout(function () { // flat drawings are only needed when 3D is not available
     [
       ['student-3a-206', 'pink', 'wings'],
       ['student-3b-220', 'blue', 'crown'],

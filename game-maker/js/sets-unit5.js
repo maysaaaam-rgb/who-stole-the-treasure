@@ -425,6 +425,54 @@
         q('Which sentence is a complete 3-sentence mini-paragraph starter?', 'First, we packed our warm suitcase. Then we rode up the snowy mountain.', 'Suitcase. Mountain.', 'First packed then mountain.', '✍️'),
         q('Why is a 1-word answer like "Skiing." never enough for Grade 4?', 'Full sentences show grammar, time, reason, and real communication.', 'Because skiing is too cold.', 'Because one word is too long.', '🏆')
       ]
+    },
+    {
+      id: 's2-g3-winter-easy',
+      title: 'G3 Winter Market (EASY)',
+      grade: 3, unit: 5, icon: '🧣', tag: 'Season 2 • Easy Winter Speaking',
+      desc: 'Short A1 sentences: ask for food, ask the price, say what you want and why.',
+      questions: [
+        q('You want hot chocolate. What do you say?', 'Can I have hot chocolate, please?', 'Hot chocolate is brown.', 'I am a cup.', '☕'),
+        q('You want to know the price. What do you ask?', 'How much is the hat?', 'Who is the hat?', 'Where is the hat?', '🪙'),
+        q('I want ____ a red scarf.', 'to buy', 'buy', 'buying', '🧣'),
+        q('How ____ cookies do you want?', 'many', 'much', 'old', '🍪'),
+        q('How ____ is the cake?', 'much', 'many', 'long', '🍰'),
+        q('I wear gloves because it is ____.', 'cold', 'hot', 'yellow', '🧤'),
+        q('The soup ____ good.', 'smells', 'smell', 'smelling', '🍲'),
+        q('There are three ____ on the table.', 'apples', 'apple', 'an apple', '🍎'),
+        q('Yesterday we ____ in the snow.', 'played', 'play', 'playing', '⛄'),
+        q('The seller gives you soup. What do you say?', 'Thank you very much!', 'Good night, soup!', 'No, I am ten.', '🙏'),
+        q('____ is the market? It is next to the school.', 'Where', 'Who', 'When', '🏪'),
+        q('____ is that man? He is the baker.', 'Who', 'What', 'Where', '🧑‍🍳'),
+        q('The cake is too much money. What do you say?', 'It is too expensive for me.', 'It is a very happy cake.', 'I am too expensive.', '💰'),
+        q('I like hot chocolate ____ it is sweet.', 'because', 'but', 'who', '🍫'),
+        q('She ____ a new hat.', 'has', 'have', 'having', '🎩'),
+        q('What do you wear on your hands in winter?', 'I wear gloves on my hands.', 'I wear shoes on my hands.', 'I wear soup on my hands.', '🧤')
+      ]
+    },
+    {
+      id: 's2-g4-winter-easy',
+      title: 'G4 Winter Mystery (EASY)',
+      grade: 4, unit: 5, icon: '🔎', tag: 'Season 2 • Easy Winter Speaking',
+      desc: 'Short A1 sentences: past tense, question words, because, and clues.',
+      questions: [
+        q('____ took the snow globe? The fox took it.', 'Who', 'When', 'Where', '🦊'),
+        q('____ did it happen? It happened at night.', 'When', 'Who', 'What', '🌙'),
+        q('____ is the key? It is under the chair.', 'Where', 'Who', 'Why', '🔑'),
+        q('Yesterday we ____ to the mountain.', 'went', 'go', 'going', '🏔️'),
+        q('The fox ____ the window.', 'opened', 'open', 'opening', '🪟'),
+        q('I ____ snow on the floor.', 'saw', 'see', 'seeing', '👀'),
+        q('It was cold, ____ we stayed inside.', 'so', 'who', 'where', '🏠'),
+        q('I think it was the fox ____ I saw his footprints.', 'because', 'but', 'when', '👣'),
+        q('What will you do on Saturday?', 'I will play in the snow.', 'I played last year.', 'Saturday is a cat.', '📅'),
+        q('The lights go out! What do you say?', 'Let’s find a lamp!', 'I am a lamp.', 'Good morning, lights!', '🏮'),
+        q('First, we find a clue. ____, we tell the class.', 'Then', 'Who', 'Because', '🔍'),
+        q('My friend ____ to go skiing.', 'wants', 'want', 'wanting', '⛷️'),
+        q('____ hat is this? It is the bear’s hat.', 'Whose', 'When', 'Why', '🐻'),
+        q('Ask your friend a good question.', 'What did you see?', 'You see what is?', 'Did see you?', '💬'),
+        q('____ was he wet? Because he fell in the snow.', 'Why', 'Who', 'Where', '❄️'),
+        q('We ____ hot chocolate last night.', 'drank', 'drink', 'drinking', '☕')
+      ]
     }
   ];
 
