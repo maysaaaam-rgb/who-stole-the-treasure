@@ -918,13 +918,20 @@
   function wearSig(studentId) {
     try { return boughtWear(wearingOf(studentId)).sort().join(','); } catch (e) { return ''; }
   }
+  /** Portraits stop at the waist, so shoes, trousers and skirts never make a portrait out of date. */
+  function aboveWaist(sig) {
+    return String(sig || '').split(',').filter(function (id) {
+      var sl = id && slotOf(id);
+      return id && sl !== 'shoes' && sl !== 'legs';
+    }).join(',');
+  }
   function needsDressing(studentId) {
     var ch = studentId && data.approved[studentId];
     if (!studentId || (ch && ch.useBasePixar)) return false;
-    var sig = wearSig(studentId);
+    var sig = aboveWaist(wearSig(studentId));
     if (!sig) return false;
     // A dressed portrait stays until the pupil changes clothes.
-    return !(customPortraits[studentId] && (!ch || ch.customWear === undefined || ch.customWear === sig));
+    return !(customPortraits[studentId] && (!ch || ch.customWear === undefined || aboveWaist(ch.customWear) === sig));
   }
   function isUsingBasePixar(studentId) {
     return !!(studentId && data.approved[studentId] && data.approved[studentId].useBasePixar);
