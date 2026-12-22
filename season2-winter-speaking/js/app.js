@@ -1067,7 +1067,7 @@
               '</div>'
             : '<div class="bonus-box">' + esc(blk.bonus) + '</div>') +
           '<div class="action-row" style="justify-content:space-between">' +
-            '<button class="ui-btn ui-btn-green ui-btn-lg" id="btn-award-xp">' + (state.xpAwarded ? 'Writing XP Awarded · Lantern 100%!' : 'Award Writing XP & Crown Winner!') + '</button>' +
+            '<button class="ui-btn ui-btn-green ui-btn-lg" id="btn-award-xp">' + (state.xpAwarded ? 'Give Writing XP · Lantern 100%!' : 'Award Writing XP & Crown Winner!') + '</button>' +
             '<a class="ui-btn ui-btn-ivory ui-btn-sm" href="../season2/floor.html" target="_blank" rel="noopener" style="text-decoration:none">Lantern Floor Homework</a>' +
           '</div>' +
         '</div>' +
@@ -1092,7 +1092,7 @@
       $('lantern-pct').textContent = '100%';
       WinterAudio.fanfare();
       launchConfetti(120);
-      showToast('Writing XP Awarded! Shared Lantern lit to 100%!');
+      if (window.EAALessonXp) window.EAALessonXp.ask({ grade: state.grade, lesson: 's2-winter', title: 'Winter Speaking Show' });
       try {
         window.dispatchEvent(new CustomEvent('eaa:award-xp', {
           detail: { source: 'season2-winter-speaking', grade: state.grade, skill: 'Writing', amount: 10 }

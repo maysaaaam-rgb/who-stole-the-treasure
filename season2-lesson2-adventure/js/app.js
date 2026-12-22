@@ -193,7 +193,7 @@
       </div>
     `;
     $('ex-wb').onclick = () => { state.wordBankOn = !state.wordBankOn; renderExit(host); };
-    $('ex-xp').onclick = () => { A.playFanfare(); addLantern(100); ['pink','blue','yellow','green'].forEach((t) => addTeamPts(t, 10)); showToast('+10 Writing XP Awarded!'); };
+    $('ex-xp').onclick = () => { A.playFanfare(); addLantern(100); ['pink','blue','yellow','green'].forEach((t) => addTeamPts(t, 10)); if (window.EAALessonXp) window.EAALessonXp.ask({ grade: state.grade, lesson: 's2-lesson2', title: 'Lantern Lesson 2' }); };
     host.querySelectorAll('[data-wb]').forEach((b) => { b.onclick = () => A.speakClip(null, b.dataset.wb); });
     state.completed.exit = true; renderStepRail();
   }

@@ -184,7 +184,7 @@ window.MAKEUP1_DATA = {
         {
           word: 'TIME CAPSULE',
           missingIdx: [1, 6, 9],
-          distractors: ['O', 'I', 'E'],
+          distractors: ['O', 'Y', 'E'],
           img: '../exam-week/media/words/time-capsule.webp',
           hint: 'We put a photo and a letter inside our _______.',
           sentenceFrame: 'We put a photo in our TIME CAPSULE for the future!',

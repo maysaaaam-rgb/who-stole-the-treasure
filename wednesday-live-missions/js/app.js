@@ -38,7 +38,7 @@
   };
 
   /* App State */
-  const STORE_KEY = 'eaa_wed_live_v1';
+  const STORE_KEY = 'eaa_wed_live_v2';
   const params = new URLSearchParams(window.location.search);
   const rawCls = (params.get('class') || '3b').toUpperCase();
   const initialClass = DATA.classes[rawCls] ? rawCls : '3B';
@@ -70,6 +70,7 @@
     missionRunning: false,
     // Stage 4
     spotTeamIdx: 0,
+    spotTeamsDone: [],
     stageSecs: 45,
     stagePreset: 45,
     stageRunning: false,
@@ -87,9 +88,9 @@
     cornerRevealed: false,
     // Persistent scores per class
     scores: {
-      '3B': { pink: 10, blue: 10, yellow: 10, green: 10, lantern: 25 },
-      '4B': { pink: 10, blue: 10, yellow: 10, green: 10, lantern: 25 },
-      '4A': { pink: 10, blue: 10, yellow: 10, green: 10, lantern: 25 }
+      '3B': { pink: 0, blue: 0, yellow: 0, green: 0, lantern: 10 },
+      '4B': { pink: 0, blue: 0, yellow: 0, green: 0, lantern: 10 },
+      '4A': { pink: 0, blue: 0, yellow: 0, green: 0, lantern: 10 }
     }
   };
 
@@ -134,12 +135,12 @@
   }
 
   let toastTimer = null;
-  function showToast(msg) {
+  function showToast(msg, ms) {
     const t = el('xp-toast');
     t.textContent = msg;
     t.classList.add('is-show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('is-show'), 1800);
+    toastTimer = setTimeout(() => t.classList.remove('is-show'), ms || 1800);
   }
 
   function awardTeam(teamId, pts, bumpLantern = 0, label = '') {
@@ -156,7 +157,7 @@
       setTimeout(() => card.classList.remove('is-bump'), 240);
     }
     const team = DATA.teams.find((t) => t.id === teamId);
-    showToast(`${team ? team.name : 'Team'} +${pts} XP${label ? ' · ' + label : ''}`);
+    showToast(`${team ? team.name : 'Team'} +${pts} points${label ? ' · ' + label : ''}`);
   }
 
   function chargeLantern(amount, msg) {
@@ -183,8 +184,7 @@
         if (state.missionRound === 1) {
           openSwitchOverlay();
         } else {
-          showToast('Mission Complete! Freeze & Sit Down!');
-          chargeLantern(10, 'Round 2 Complete! Lantern +10%');
+          chargeLantern(10, 'Round 2 complete! Freeze and sit down! Lantern +10%');
           AUDIO.playSfx('cheer');
         }
         changed = true;
@@ -333,7 +333,7 @@
     if (d.code === '4A' && d.heroVideo) {
       heroHtml = `<div class="hero-media-box${state.videoFrozen ? ' is-frozen' : ''}" id="hero-box">
         <video id="hook-video" src="${d.heroVideo}" poster="${d.heroArt}" playsinline preload="metadata"></video>
-        ${state.videoFrozen ? `<div class="freeze-banner">${IC.freeze} FREEZE! What happens next? Hold up 1, 2, or 3 fingers!</div>` : ''}
+        <div class="freeze-banner" id="freeze-banner"${state.videoFrozen ? '' : ' hidden'}>${IC.freeze} FREEZE! What happens next? Hold up 1, 2, or 3 fingers!</div>
         <div class="hero-caption-bar">
           <span>${esc(d.heroCaption)}</span>
         </div>
@@ -446,6 +446,7 @@
             <h2 class="panel-title">Say It Together Loudly!</h2>
             <div class="cafe-menu-list">
               ${d.cafeHotspots.map((h) => `<button type="button" class="cafe-item-btn${h.id === activeItem.id ? ' is-active' : ''}" data-hotspot="${h.id}">
+                <img class="cafe-item-pic" src="${h.img}" alt="">
                 <span class="cafe-item-name">${h.label}. ${esc(h.name)}</span>
                 <span class="cafe-item-price">${esc(h.price)}</span>
               </button>`).join('')}
@@ -480,6 +481,8 @@
                 let cls = '';
                 if (state.tradeRevealed) {
                   cls = i === r.answer ? ' is-right' : (state.tradePicked === i ? ' is-soft' : '');
+                } else if (state.tradePicked === i) {
+                  cls = ' is-soft';
                 }
                 return `<button type="button" class="trade-opt-card${cls}" data-tradeopt="${i}">
                   <img src="${opt.img}" alt="${esc(opt.label)}">
@@ -487,7 +490,7 @@
                 </button>`;
               }).join('')}
             </div>
-            <div class="cafe-echo-box">${state.tradeRevealed ? esc(r.note) : 'Count 3-2-1 and point together!'}</div>
+            <div class="cafe-echo-box">${state.tradeRevealed ? esc(r.note) : (state.tradePicked === null ? 'Count 3-2-1 and point together!' : 'Good try! Think again and point!')}</div>
             <div style="display:flex;gap:8px;margin-top:8px">
               <button type="button" class="btn-3d btn-cream btn-sm" id="btn-trade-prev">Prev</button>
               <button type="button" class="btn-3d btn-teal btn-sm" style="flex:1" id="btn-trade-rev">${IC.eye}<span>Reveal Answer</span></button>
@@ -500,7 +503,7 @@
 
     // 4A ai Stand / Sit Phonics Arena
     const card = d.aiDeck[state.aiIdx];
-    const wordHtml = card.parts.map((p) => p === 'ai' ? `<span class="ai-hl">ai</span>` : esc(p)).join('');
+    const wordHtml = card.parts.map((p) => p === 'ai' && state.aiRevealed ? `<span class="ai-hl">ai</span>` : esc(p)).join('');
     const bannerCls = state.aiRevealed ? (card.isAi ? ' is-stand' : ' is-sit') : '';
     const bannerTxt = state.aiRevealed
       ? (card.isAi ? `${IC.up} STAND UP! Long /ai/ sound!` : `${IC.down} SIT DOWN! Trick word — no /ai/!`)
@@ -515,10 +518,10 @@
             ${card.img
               ? `<img src="${card.img}" alt="${esc(card.word)}">`
               : (card.icon === 'rain'
-                ? `<div class="ai-symbol-badge is-rain">${IC.cloudRain}<span>Long /ai/ Weather</span></div>`
+                ? `<div class="ai-symbol-badge is-rain">${IC.cloudRain}<span>What is it?</span></div>`
                 : (card.icon === 'chain'
-                  ? `<div class="ai-symbol-badge is-chain">${IC.linkChain}<span>Long /ai/ Object</span></div>`
-                  : `<div class="ai-trick-badge"><span>Trick Word</span><strong>${esc(card.word.toUpperCase())}</strong></div>`))}
+                  ? `<div class="ai-symbol-badge is-chain">${IC.linkChain}<span>What is it?</span></div>`
+                  : `<div class="ai-symbol-badge is-colour" style="background:#e5383b;color:#fff"><span>What colour is it?</span></div>`))}
           </div>
           <div class="ai-big-word">${wordHtml}</div>
           <div class="ai-reveal-banner${bannerCls}">${bannerTxt}</div>
@@ -534,8 +537,8 @@
             ${d.aiDeck.map((w, i) => `<button type="button" class="ai-deck-chip${i === state.aiIdx ? ' is-active' : (state.aiSeen[i] ? ' is-seen' : '')}" data-aiidx="${i}">${esc(w.word)}</button>`).join('')}
           </div>
           <div class="ai-legend-grid">
-            <div class="ai-legend-card is-stand">${IC.up}<div><strong>STAND UP!</strong><span>Long /ai/ sound (rain, paid, train...)</span></div></div>
-            <div class="ai-legend-card is-sit">${IC.down}<div><strong>SIT DOWN!</strong><span>Short trick word (cat, dog, red)</span></div></div>
+            <div class="ai-legend-card is-stand">${IC.up}<div><strong>STAND UP!</strong><span>You can hear the long /ai/ sound.</span></div></div>
+            <div class="ai-legend-card is-sit">${IC.down}<div><strong>SIT DOWN!</strong><span>No long /ai/ sound. It is a trick!</span></div></div>
           </div>
           <div class="cafe-echo-box">${state.aiRevealed ? esc(card.clue) : `Words practiced: ${Object.keys(state.aiSeen).length} / ${d.aiDeck.length}`}</div>
           <div style="display:flex;gap:8px;margin-top:auto;padding-top:10px">
@@ -614,9 +617,9 @@
   function renderStage4(d, st) {
     const team = DATA.teams[state.spotTeamIdx];
     const crit = [
-      { key: 'loud', label: 'Loud & Clear Voice',     pts: '+5 XP' },
-      { key: 'full', label: 'Full 3-Point Sentence',  pts: '+10 XP' },
-      { key: 'kind', label: 'Kind, Polite & Acting',  pts: '+5 XP' }
+      { key: 'loud', label: 'Loud & Clear Voice',     pts: '+5' },
+      { key: 'full', label: 'Full 3-Point Sentence',  pts: '+10' },
+      { key: 'kind', label: 'Kind, Polite & Acting',  pts: '+5' }
     ];
 
     return `<div class="stage-wrap">
@@ -746,7 +749,7 @@
           </div>
           <div style="display:flex;flex-direction:column;gap:8px">
             <button type="button" class="btn-3d btn-green btn-lg" id="btn-award-writing">
-              ${IC.pen}<span>${state.writingXpGiven ? 'Writing XP Awarded!' : 'Award +10 Writing XP & Charge Lantern'}</span>
+              ${IC.pen}<span>${state.writingXpGiven ? 'Writing XP saved!' : 'Give +10 Writing XP to all of ' + d.code}</span>
             </button>
             <a href="../lesson-plans/Wednesday-23-Dec-RolePlay-Kits.html" target="_blank" rel="noopener" class="btn-3d btn-cream btn-sm">
               ${IC.print}<span>Open Exit Slips (Print Kit p.4)</span>
@@ -829,6 +832,16 @@
     renderClassSwitcher();
   }
 
+  /* Trailer buttons and freeze banner follow the video. The video itself is never rebuilt. */
+  function syncTrailer() {
+    const v = el('hook-video');
+    if (!v || !el('btn-vid-play')) return;
+    el('hero-box').classList.toggle('is-frozen', state.videoFrozen);
+    el('freeze-banner').hidden = !state.videoFrozen;
+    el('btn-vid-play').innerHTML = v.paused ? `${IC.play}<span>Play Trailer</span>` : `${IC.pause}<span>Pause Trailer</span>`;
+    el('btn-vid-freeze').innerHTML = `${IC.freeze}<span>${state.videoFrozen ? 'Resume' : 'FREEZE AT CLIMAX'}</span>`;
+  }
+
   function bindStageEvents(d) {
     // Stage 1
     document.querySelectorAll('[data-qw]').forEach((b) => {
@@ -846,15 +859,11 @@
         const v = el('hook-video');
         if (!v) return;
         state.videoFrozen = false;
-        el('hero-box').classList.remove('is-frozen');
-        if (v.paused) {
-          v.play().catch(() => {});
-          vidPlay.innerHTML = `${IC.pause}<span>Pause Trailer</span>`;
-        } else {
-          v.pause();
-          vidPlay.innerHTML = `${IC.play}<span>Play Trailer</span>`;
-        }
+        if (v.paused) { AUDIO.stopVoice(); v.play().catch(() => {}); } else v.pause();
+        syncTrailer();
       });
+      const vid = el('hook-video');
+      if (vid) ['play', 'pause', 'ended'].forEach((n) => vid.addEventListener(n, syncTrailer));
     }
     const vidFreeze = el('btn-vid-freeze');
     if (vidFreeze) {
@@ -866,7 +875,7 @@
           else v.play().catch(() => {});
         }
         AUDIO.playSfx(state.videoFrozen ? 'bell' : 'tap');
-        renderStage();
+        syncTrailer();
       });
     }
     document.querySelectorAll('[data-poll]').forEach((b) => {
@@ -880,6 +889,7 @@
     });
     const zoomBtn = el('btn-hero-zoom');
     if (zoomBtn) {
+      el('hero-box').addEventListener('click', () => zoomBtn.click());
       zoomBtn.addEventListener('click', () => {
         state.heroSpotlight = !state.heroSpotlight;
         AUDIO.playSfx('sparkle');
@@ -906,7 +916,7 @@
         state.cafeActive = b.dataset.hotspot;
         const item = d.cafeHotspots.find((h) => h.id === state.cafeActive);
         AUDIO.playSfx('sparkle');
-        AUDIO.playVoice('', item ? item.phrase : '');
+        AUDIO.playVoice(item ? item.audio : '', item ? item.phrase : '');
         renderStage();
       });
     });
@@ -914,7 +924,7 @@
     if (cafeSp) {
       cafeSp.addEventListener('click', () => {
         const item = d.cafeHotspots.find((h) => h.id === state.cafeActive);
-        AUDIO.playVoice('', item ? item.phrase : '');
+        AUDIO.playVoice(item ? item.audio : '', item ? item.phrase : '');
       });
     }
     const cafeCheer = el('btn-cafe-cheer');
@@ -953,14 +963,13 @@
         if (!guardTap()) return;
         const idx = Number(b.dataset.tradeopt);
         const r = d.tradeRounds[state.tradeIdx];
+        if (state.tradeRevealed) return;
         state.tradePicked = idx;
         if (idx === r.answer) {
           state.tradeRevealed = true;
           AUDIO.playSfx('coin');
-          showToast('Smart Trade! +5 Lantern Energy');
-          chargeLantern(4);
+          chargeLantern(5, 'Smart trade! Lantern +5%');
         } else {
-          state.tradeRevealed = true;
           AUDIO.playSfx('soft');
         }
         renderStage();
@@ -1089,6 +1098,11 @@
         if (!guardTap()) return;
         AUDIO.playSfx('drum');
         let ticks = 0;
+        // every team gets a turn before any team goes twice
+        let left = DATA.teams.map((_, i) => i).filter((i) => !state.spotTeamsDone.includes(i));
+        if (!left.length) { state.spotTeamsDone = []; left = DATA.teams.map((_, i) => i).filter((i) => i !== state.spotTeamIdx); }
+        const target = left[Math.floor(Math.random() * left.length)];
+        pickTeam.disabled = true;
         const spin = setInterval(() => {
           state.spotTeamIdx = (state.spotTeamIdx + 1) % DATA.teams.length;
           ticks++;
@@ -1100,6 +1114,10 @@
           }
           if (ticks >= 7) {
             clearInterval(spin);
+            state.spotTeamIdx = target;
+            state.spotTeamsDone.push(target);
+            state.stageRunning = false;
+            state.stageSecs = state.stagePreset;
             state.judgeChecks = { loud: false, full: false, kind: false };
             renderStage();
           }
@@ -1135,7 +1153,7 @@
         if (state.coachAwarded) return;
         state.coachAwarded = true;
         DATA.teams.forEach((t) => { scoreObj()[t.id] = (scoreObj()[t.id] || 0) + 5; });
-        chargeLantern(8, 'Audience Coach Bonus! All Teams +5 XP');
+        chargeLantern(8, 'Audience Coach Bonus! All teams +5 points');
         AUDIO.playSfx('cheer');
         renderStage();
       });
@@ -1176,9 +1194,21 @@
     if (wrXp) {
       wrXp.addEventListener('click', () => {
         if (state.writingXpGiven) return;
+        const saved = window.EAALessonXp ? window.EAALessonXp.save(state.cls, 'wed-live', 'Live Missions Writing') : { ok: false };
+        if (!saved.ok) {
+          AUDIO.playSfx('soft');
+          showToast('XP not saved. Open the platform, sign in, then tap again.', 5200);
+          return;
+        }
         state.writingXpGiven = true;
+        if (saved.already) {
+          showToast('Class ' + state.cls + ' already has this Writing XP today.', 4200);
+          renderStage();
+          return;
+        }
         DATA.teams.forEach((t) => { scoreObj()[t.id] = (scoreObj()[t.id] || 0) + 10; });
-        chargeLantern(20, '+10 Writing XP! Shared Lantern Glowing!');
+        chargeLantern(20);
+        showToast('+10 Writing XP for ' + saved.n + ' pupils in ' + state.cls + '!', 4200);
         AUDIO.playSfx('fanfare');
         renderStage();
       });
@@ -1209,10 +1239,21 @@
       const win = state.cornerRevealed && i === cur.ans ? ' is-winner' : '';
       return `<div class="corner-tile${win}">
         <span class="c-badge" style="background:${colors[i]}">${letters[i]}</span>
-        <img src="${o.img}" alt="${esc(o.label)}">
-        <strong>${esc(o.label)}</strong>
+        ${o.img ? `<img src="${o.img}" alt="">` : (o.color ? `<span class="corner-colour" style="background:${o.color}"></span>` : '')}
+        <strong class="${o.img || o.color ? '' : 'is-big'}">${esc(o.label)}</strong>
       </div>`;
     }).join('');
+  }
+
+  /* Coming back from a game opens the same step again */
+  function rememberPlace() {
+    try { sessionStorage.setItem('eaa_wed_place', JSON.stringify({ cls: state.cls, stage: state.stage, visited: state.visited })); } catch (_) {}
+  }
+  function restorePlace() {
+    try {
+      const p = JSON.parse(sessionStorage.getItem('eaa_wed_place') || 'null');
+      if (p && p.cls === state.cls && p.stage >= 1 && p.stage <= 6) { state.stage = p.stage; state.visited = p.visited || { [p.stage]: true }; }
+    } catch (_) {}
   }
 
   function goStage(n) {
@@ -1220,6 +1261,7 @@
     state.stage = Math.max(1, Math.min(6, n));
     state.visited[state.stage] = true;
     state.demoActiveIdx = -1;
+    rememberPlace();
     renderStage();
   }
 
@@ -1239,6 +1281,11 @@
     state.aiIdx = 0; state.aiRevealed = false; state.aiSeen = {};
     state.missionChoice = 'A'; state.missionRound = 1; state.missionSecs = 360; state.missionRunning = false;
     state.coachAwarded = false; state.writingXpGiven = false; state.lieRevealed = false;
+    state.spotTeamsDone = []; state.judgeChecks = { loud: false, full: false, kind: false };
+    state.stageRunning = false; state.stageSecs = state.stagePreset;
+    state.exitRunning = false; state.exitSecs = 300; state.exitTab = 'door';
+    state.cafeActive = 'cocoa';
+    rememberPlace();
     const url = new URL(window.location.href);
     url.searchParams.set('class', code.toLowerCase());
     window.history.replaceState({}, '', url.toString());
@@ -1324,6 +1371,12 @@
   // Keyboard / Wireless Clicker Pacing (1-6, ArrowLeft/Right, G, M)
   document.addEventListener('keydown', (e) => {
     if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    // the clicker moves the 4-Corner questions while that game is open
+    if (!el('corners-overlay').hidden && ['ArrowRight', 'PageDown', 'ArrowLeft', 'PageUp'].includes(e.key)) {
+      e.preventDefault();
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') el(state.cornerRevealed ? 'btn-corners-next' : 'btn-corners-reveal').click();
+      return;
+    }
     if (e.key === 'ArrowRight' || e.key === 'PageDown') goStage(state.stage + 1);
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') goStage(state.stage - 1);
     else if (['1', '2', '3', '4', '5', '6'].includes(e.key)) goStage(Number(e.key));
@@ -1337,6 +1390,7 @@
   });
 
   // Initial Boot
+  restorePlace();
   renderTeams();
   renderGuide();
   renderStage();

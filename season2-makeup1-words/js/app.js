@@ -1114,7 +1114,7 @@
       addLantern(100);
       D.teams.forEach((t) => addTeamPts(t.id, 10));
       triggerSparkle($('stage-card'));
-      showToast('+10 Writing XP Celebration!');
+      if (window.EAALessonXp) window.EAALessonXp.ask({ grade: state.grade, lesson: 's2-makeup1', title: 'Make-Up 1 Words' });
       try {
         const hostWin = (window.opener && !window.opener.closed) ? window.opener : (window.parent !== window ? window.parent : null);
         if (hostWin && hostWin.ClassBoard && typeof hostWin.ClassBoard.setWhy === 'function') {

@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <script src="../js/game-xp-inbox.js"></script>
+<script src="../js/lesson-writing-xp.js?v=20261223x1"></script>
 <style>
   :root {
     --bg: #FAF6EE;
@@ -1412,18 +1413,12 @@
       '</div>';
   }
   window.sendClassXp = function (amt) {
-    try {
-      if (window.EAAGameXpInbox && typeof window.EAAGameXpInbox.awardActiveClass === 'function') {
-        window.EAAGameXpInbox.awardActiveClass({
-          runId: 'u2-g4-l' + curLesson + '-' + new Date().toISOString().slice(0, 10),
-          amount: amt,
-          reason: 'Grade 4 Unit 2 Lesson ' + curLesson + ' Team + Writing XP',
-          source: 'unit2-g4-tomorrow'
-        });
-      }
-    } catch (e) {}
-    toneChime([523.25, 659.25, 783.99, 1046.5]);
-    showToast('Sent +' + amt + ' XP to Class Board!');
+    if (!window.EAALessonXp) return;
+    window.EAALessonXp.ask({
+      grade: 'g4', amount: amt, lesson: 'u2-g4-l' + curLesson,
+      title: 'Grade 4 Unit 2 Lesson ' + curLesson,
+      onSaved: function () { toneChime([523.25, 659.25, 783.99, 1046.5]); }
+    });
   };
 
   renderTeams();

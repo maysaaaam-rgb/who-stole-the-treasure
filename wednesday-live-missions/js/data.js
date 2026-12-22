@@ -51,12 +51,12 @@ window.WED_DATA = {
       ],
       drillMode: 'cafe',
       cafeHotspots: [
-        { id: 'cocoa',  x: 19, y: 74, label: '1', name: 'Hot Cocoa',    price: '3 coins', phrase: 'Can I have hot cocoa, please?' },
-        { id: 'soup',   x: 38, y: 71, label: '2', name: 'Hot Soup',     price: '4 coins', phrase: 'Can I have hot soup, please?' },
-        { id: 'cake',   x: 60, y: 66, label: '3', name: 'Berry Cake',   price: '3 coins', phrase: 'Can I have berry cake, please?' },
-        { id: 'cookie', x: 79, y: 65, label: '4', name: 'Star Cookies', price: '2 coins', phrase: 'Can I have star cookies, please?' },
-        { id: 'scarf',  x: 56, y: 42, label: '5', name: 'Warm Scarf',   price: '5 coins', phrase: 'It is freezing! I need a scarf.' },
-        { id: 'sled',   x: 93, y: 47, label: '6', name: 'Red Sled',     price: '6 coins', phrase: 'Look! There is a red sled outside.' }
+        { id: 'cocoa',  x: 19, y: 74, label: '1', img: 'art/cocoa.webp', audio: 'cafe_cocoa', name: 'Hot Cocoa', price: '2 coins', phrase: 'Can I have hot cocoa, please?' },
+        { id: 'soup',   x: 38, y: 71, label: '2', img: 'art/soup.webp', audio: 'cafe_soup', name: 'Warm Soup', price: '3 coins', phrase: 'Can I have warm soup, please?' },
+        { id: 'cake',   x: 60, y: 66, label: '3', img: 'art/cake.webp', audio: 'cafe_cake', name: 'Snow Cake', price: '2 coins', phrase: 'Can I have snow cake, please?' },
+        { id: 'cookie', x: 79, y: 65, label: '4', img: 'art/cookies.webp', audio: 'cafe_cookie', name: 'Star Cookies', price: '1 coin', phrase: 'Can I have star cookies, please?' },
+        { id: 'scarf',  x: 56, y: 42, label: '5', img: 'art/scarf.webp', audio: 'cafe_scarf', name: 'Warm Scarf', price: '5 coins', phrase: 'It is freezing! I need a scarf.' },
+        { id: 'sled',   x: 93, y: 47, label: '6', img: 'art/sled.webp', audio: 'cafe_sled', name: 'Red Sled', price: '6 coins', phrase: 'Look! There is a red sled outside.' }
       ],
       spotSets: {
         easy: {
@@ -97,7 +97,7 @@ window.WED_DATA = {
           artB: '../season2-winter-speaking/art/g3_cafe_menu.webp',
           demo: [
             { audio: '3b_demo_a', speaker: 'A', role: 'Customer', text: 'Excuse me! I am freezing! Can I have one hot cocoa and a warm muffin, please?' },
-            { audio: '3b_demo_b', speaker: 'B', role: 'Chef',     text: 'Of course! Here you are. That is five gold coins, please!' },
+            { audio: '3b_demo_b', speaker: 'B', role: 'Chef',     text: 'Of course! Here you are. That is four gold coins, please!' },
             { audio: '3b_demo_c', speaker: 'A', role: 'Customer', text: 'Thank you very much! Have a happy winter day!' }
           ],
           phrases: [
@@ -115,9 +115,9 @@ window.WED_DATA = {
           artA: '../season2-winter-speaking/art/g3_charades_scene.webp',
           artB: '../season2-winter-speaking/art/g3_cafe_menu.webp',
           demo: [
-            { audio: '', speaker: 'A', role: 'Seeker', text: 'Excuse me! Do you have hot cocoa for three coins?' },
-            { audio: '', speaker: 'B', role: 'Helper', text: 'Yes! Here you are! Let us stand together!' },
-            { audio: '', speaker: 'A', role: 'Seeker', text: 'Thank you very much! Have a happy winter day!' }
+            { audio: '3b_b1', speaker: 'A', role: 'Seeker', text: 'Excuse me! Do you have hot cocoa for two coins?' },
+            { audio: '3b_b2', speaker: 'B', role: 'Helper', text: 'Yes! Here you are! Let us stand together!' },
+            { audio: '3b_b3', speaker: 'A', role: 'Seeker', text: 'Thank you very much! Have a happy winter day!' }
           ],
           phrases: [
             '<strong>Ask:</strong> Do you have ___?',
@@ -134,20 +134,20 @@ window.WED_DATA = {
           artA: '../season2-winter-speaking/art/g3_spot_a.webp',
           artB: '../season2-winter-speaking/art/g3_spot_b.webp',
           demo: [
-            { audio: '', speaker: 'A', role: 'Detective', text: 'I ordered hot cocoa, NOT a cookie!' },
-            { audio: '', speaker: 'B', role: 'Waiter',    text: 'Oops! Here is your warm cocoa. Thank you!' },
-            { audio: '', speaker: 'A', role: 'Detective', text: 'Thank you very much! Have a happy winter day!' }
+            { audio: '3b_c1', speaker: 'A', role: 'Detective', text: 'I ordered hot cocoa, NOT a cookie!' },
+            { audio: '3b_c2', speaker: 'B', role: 'Waiter',    text: 'Oops! Here is your warm cocoa. Thank you!' },
+            { audio: '3b_c3', speaker: 'A', role: 'Detective', text: 'Thank you very much! Have a happy winter day!' }
           ],
           phrases: [
-            '<strong>Check:</strong> Is this hot soup?',
-            '<strong>Fix:</strong> No! That is berry cake!',
+            '<strong>Check:</strong> Is this warm soup?',
+            '<strong>Fix:</strong> No! That is snow cake!',
             '<strong>Say:</strong> We found the impostor!'
           ]
         }
       },
       exit: {
-        doorModel: 'Today I bought hot cocoa and star cookies for five coins.',
-        wordBank: ['hot cocoa', 'hot soup', 'berry cake', 'star cookies', 'please', 'coins', 'freezing', 'scarf'],
+        doorModel: 'Today I bought hot cocoa and star cookies for three coins.',
+        wordBank: ['hot cocoa', 'warm soup', 'snow cake', 'star cookies', 'please', 'coins', 'freezing', 'scarf'],
         lieItems: [
           { text: 'I drank hot cocoa at the winter café.', isLie: false },
           { text: 'A polite customer says "please" and "thank you."', isLie: false },
@@ -155,35 +155,35 @@ window.WED_DATA = {
         ],
         comic: [
           { img: '../season2-winter-speaking/art/g3_hero_market.webp', label: '1. WHO', cap: 'I walked to the winter café.' },
-          { img: '../season2-winter-speaking/art/g3_cafe_menu.webp',   label: '2. ACTION', cap: 'I ordered hot cocoa and cake.' },
-          { img: '../season2-winter-speaking/art/g3_lantern_finish.webp', label: '3. SAY!', cap: '"Thank you! Five coins!"' }
+          { img: '../season2-winter-speaking/art/g3_cafe_menu.webp',   label: '2. ACTION', cap: 'I ordered hot cocoa and snow cake.' },
+          { img: '../season2-winter-speaking/art/g3_lantern_finish.webp', label: '3. SAY!', cap: '"Four coins? Thank you!"' }
         ]
       },
       corners: [
-        { q: 'It is snowing! What do you order to get warm?', ans: 0, opts: [
-          { label: 'Hot cocoa, please!', img: '../season2-winter-speaking/art/g3_cafe_menu.webp' },
-          { label: 'Cold ice cream',     img: '../season2-winter-speaking/art/g3_spot_b.webp' },
-          { label: 'A blue sled',        img: '../season2-winter-speaking/art/g3_spot_a.webp' },
-          { label: 'Nothing today',      img: '../season2-winter-speaking/art/g3_charades_scene.webp' }
+        { q: 'It is snowing! What hot drink do you order?', ans: 0, opts: [
+          { label: 'Hot cocoa, please!', img: 'art/cocoa.webp' },
+          { label: 'Cold ice cream',     img: '../season2/art/words/ice-cream.webp' },
+          { label: 'A blue sled',        img: 'art/sled_blue.webp' },
+          { label: 'A warm scarf',       img: 'art/scarf.webp' }
         ]},
-        { q: 'Which sentence is a POLITE 3-point order?', ans: 1, opts: [
-          { label: 'Cocoa!',                          img: '../season2-winter-speaking/art/g3_spot_a.webp' },
-          { label: 'Can I have hot cocoa, please?',   img: '../season2-winter-speaking/art/g3_hero_market.webp' },
-          { label: 'Give me now',                     img: '../season2-winter-speaking/art/g3_spot_b.webp' },
-          { label: 'Soup soup soup',                  img: '../season2-winter-speaking/art/g3_cafe_menu.webp' }
+        { q: 'Which order is POLITE and a full sentence?', ans: 1, opts: [
+          { label: 'Cocoa!' },
+          { label: 'Can I have hot cocoa, please?' },
+          { label: 'Give me cocoa now!' },
+          { label: 'Soup, soup, soup!' }
         ]},
         { q: 'The café chef gives you soup. What do you say?', ans: 2, opts: [
-          { label: 'Go away!',           img: '../season2-winter-speaking/art/g3_spot_hard_a.webp' },
-          { label: 'Goodbye snow',       img: '../season2-winter-speaking/art/g3_spot_hard_b.webp' },
-          { label: 'Thank you very much!', img: '../season2-winter-speaking/art/g3_lantern_finish.webp' },
-          { label: 'Two cookies!',       img: '../season2-winter-speaking/art/g3_cafe_menu.webp' }
+          { label: 'Go away!' },
+          { label: 'Goodbye, snow!' },
+          { label: 'Thank you very much!' },
+          { label: 'Two cookies!' }
         ]}
       ],
       guide: [
         { t: 'Stage 1 · Hook (4m)', d: 'Lead the 2-min Question Words gesture chant. Spotlight g3_hero_market.webp and play 3b_hook.mp3.' },
-        { t: 'Stage 2 · Action Drill (8m)', d: 'Tap all 6 Café Menu hotspots for whole-class choral echo. Switch to Spot-5 subtab for a fast 2-min team race!' },
+        { t: 'Stage 2 · Action Drill (8m)', d: 'Tap all 6 Café Menu hotspots for whole-class choral echo. Switch to the Spot-6 tab for a fast 2-min team race!' },
         { t: 'Stage 3 · Live Mission (14m)', d: 'Hand out 1-fold Menu Tents & Secret Customer cards (Print Kit p.1). Play demo audio, run 6:00 Round 1, ring bell, SWITCH ROLES for Round 2!' },
-        { t: 'Stage 4 · Showdown (8m)', d: 'Spin random pair spotlight. Seated teams hold up fingers for Loud Voice, Full Sentence, and Kind/Polite (+5 Audience Coach XP!).' },
+        { t: 'Stage 4 · Showdown (8m)', d: 'Spin random pair spotlight. Seated teams hold up fingers for Loud Voice, Full Sentence, and Kind/Polite (+5 Audience Coach points!).' },
         { t: 'Stage 5 · Exit Studio (6m)', d: 'Pick Secret Door, 2 Truths & 1 Lie, or 3-Box Comic. Award +10 Writing XP & charge the Shared Lantern!' },
         { t: 'Block 2 · Lesson 2 (40m)', d: 'Launch Winter Market Slingshot 2D (EASY set), run 4-Corner Body Vote, and open Lantern Floor.' },
         { t: '3-Tier Support', d: 'Explorers: echo Menu Tent frames. Detectives: add coin total + "please/thank you". Star Authors: handle a surprise allergy/sold-out request!' }
@@ -221,7 +221,7 @@ window.WED_DATA = {
           options: [
             { label: 'Heavy Grain',  img: '../unit3-g3-lessons/art/w_grain.webp' },
             { label: 'Gold Coin',    img: '../unit3-g3-lessons/art/w_coin.webp' },
-            { label: 'Cowrie Shell', img: '../unit3-g3-lessons/art/w_cowrie_shells.webp' },
+            { label: 'Hot Pizza',    img: '../unit3-g3-lessons/art/w_pizza.webp' },
             { label: 'Another Goat', img: '../unit3-g3-lessons/art/w_goat.webp' }
           ]
         },
@@ -232,7 +232,7 @@ window.WED_DATA = {
           note: 'Cowrie shells were one of the first kinds of money!',
           options: [
             { label: 'Credit Card',   img: '../unit3-g3-lessons/art/w_credit_card.webp' },
-            { label: 'Pizza Box',     img: '../unit3-g3-lessons/art/w_pizza.webp' },
+            { label: 'Hot Pizza',     img: '../unit3-g3-lessons/art/w_pizza.webp' },
             { label: 'Cowrie Shells', img: '../unit3-g3-lessons/art/w_cowrie_shells.webp' },
             { label: 'Saving Jar',    img: '../unit3-g3-lessons/art/w_jar_saving.webp' }
           ]
@@ -262,7 +262,7 @@ window.WED_DATA = {
           ]
         },
         {
-          prompt: 'You want a bike next month. Where do you keep your valuable money?',
+          prompt: 'You want to buy a bike next month. How do you save your coins?',
           scene: '../unit3-g3-lessons/art/w_wallet.webp',
           answer: 1,
           note: 'Put coins in a saving jar to reach a big goal!',
@@ -296,16 +296,16 @@ window.WED_DATA = {
         },
         B: {
           title: 'Snow Lodge Suspect Interrogation',
-          sub: 'Interview Fox, Owl, Penguin & Bear to catch who moved the golden key!',
+          sub: 'Interview Bear, Fox, Owl & Penguin. Who dropped the lantern?',
           steps: ['READ ALIBI CARD', 'ASK WHERE & WHEN', 'FREEZE ON BELL!'],
           roleA: 'Detective',
           roleB: 'Suspect',
-          artA: '../season2-winter-speaking/art/sus_fox.webp',
-          artB: '../season2-winter-speaking/art/sus_owl.webp',
+          artA: '../unit2-forest-lessons/art/ranger_rosa_wave.webp',
+          artB: '../season2-winter-speaking/art/sus_bear.webp',
           demo: [
-            { audio: '', speaker: 'A', role: 'Detective', text: 'Where were you at five o’clock? What did you see?' },
-            { audio: '', speaker: 'B', role: 'Suspect',   text: 'I was in the kitchen baking pie! I did not touch the key!' },
-            { audio: '', speaker: 'A', role: 'Detective', text: 'Thank you! Now let us compare clues with our team!' }
+            { audio: '4b_b1', speaker: 'A', role: 'Detective', text: 'Where were you at four o’clock? What happened?' },
+            { audio: '4b_b2', speaker: 'B', role: 'Suspect',   text: 'I was in the kitchen. I stirred the hot soup! I did not drop the lantern.' },
+            { audio: '4b_b3', speaker: 'A', role: 'Detective', text: 'Thank you! Now let us compare clues with our team!' }
           ],
           phrases: [
             '<strong>Ask:</strong> Where were you? / What happened?',
@@ -322,9 +322,9 @@ window.WED_DATA = {
           artA: '../unit3-g3-lessons/art/w_cowrie_shells.webp',
           artB: '../unit3-g3-lessons/art/w_credit_card.webp',
           demo: [
-            { audio: '', speaker: 'A', role: 'Time Traveler', text: 'I am from long ago! Can I pay with cowrie shells?' },
-            { audio: '', speaker: 'B', role: 'Cashier',       text: 'Today we use coins, bills, or cards! Here are two coins.' },
-            { audio: '', speaker: 'A', role: 'Time Traveler', text: 'Yes! Here are two coins. Money makes trading so much easier!' }
+            { audio: '4b_c1', speaker: 'A', role: 'Time Traveler', text: 'I am from long ago! Can I pay with cowrie shells?' },
+            { audio: '4b_c2', speaker: 'B', role: 'Cashier',       text: 'Sorry! Today we use coins, bills, or cards. That is two coins, please.' },
+            { audio: '4b_c3', speaker: 'A', role: 'Time Traveler', text: 'Yes! Here are two coins. Money makes trading so much easier!' }
           ],
           phrases: [
             '<strong>Past:</strong> Long ago, people bartered ___.',
@@ -352,7 +352,7 @@ window.WED_DATA = {
           { label: 'A live goat',   img: '../unit3-g3-lessons/art/w_goat.webp' },
           { label: 'Heavy grain',   img: '../unit3-g3-lessons/art/w_grain.webp' },
           { label: 'Paper bill',    img: '../unit3-g3-lessons/art/w_bill.webp' },
-          { label: 'Big pizza box', img: '../unit3-g3-lessons/art/w_pizza.webp' }
+          { label: 'A hot pizza',   img: '../unit3-g3-lessons/art/w_pizza.webp' }
         ]},
         { q: 'Who works at the store counter and takes your payment?', ans: 0, opts: [
           { label: 'Cashier',       img: '../unit3-g3-lessons/art/w_cashier.webp' },
@@ -363,15 +363,15 @@ window.WED_DATA = {
         { q: 'What did people do BEFORE money existed?', ans: 1, opts: [
           { label: 'Tapped credit cards', img: '../unit3-g3-lessons/art/w_credit_card.webp' },
           { label: 'Bartered items',      img: '../unit3-g3-lessons/art/s_barter_farmers.webp' },
-          { label: 'Used phone apps',     img: '../unit3-g3-lessons/art/w_wallet.webp' },
+          { label: 'Used phone apps',     img: '../unit3-g3-lessons/art/w_cell_phone.webp' },
           { label: 'Saved in jars',       img: '../unit3-g3-lessons/art/w_jar_saving.webp' }
         ]}
       ],
       guide: [
         { t: 'Stage 1 · Hook (4m)', d: 'Run Question Words sprint. Show split Barter vs Shell Market reveal and play 4b_hook.mp3.' },
-        { t: 'Stage 2 · Trade Flipper (8m)', d: 'Whole class Stands/Sits to vote on all 5 real trade problems. Tap card to reveal and award +5 XP!' },
+        { t: 'Stage 2 · Trade Flipper (8m)', d: 'Whole class Stands/Sits to vote on all 5 real trade problems. Tap card to reveal and award +5 points!' },
         { t: 'Stage 3 · Live Mission (14m)', d: 'Choice A uses Print Kit p.2 Market Cards + Gold Coins (Round 1 = NO coins! Round 2 = unlock coins!). Choice B uses Snow Lodge Alibi Cards.' },
-        { t: 'Stage 4 · Showdown (8m)', d: 'Spin team spotlight. Reward active audience judges (+5 Coach XP) and optionally open Unit Lab or Voice Actor Showdown.' },
+        { t: 'Stage 4 · Showdown (8m)', d: 'Spin team spotlight. Reward active audience judges (+5 Coach points) and optionally open Unit Lab or Voice Actor Showdown.' },
         { t: 'Stage 5 · Exit Studio (6m)', d: 'Use "because" for Star Authors! Run Secret Door, 2 Truths & 1 Lie, or 3-Box Comic + +10 Writing XP.' },
         { t: 'Block 2 · Lesson 2 (40m)', d: 'Play Winter Mystery Slingshot 2D (EASY set), built-in 4-Corner Vote, and Lantern Floor.' },
         { t: '3-Tier Support', d: 'Explorers: point & say "I want ___." Detectives: "How much is ___?" Star Authors: explain WHY coins beat bartering using "because".' }
@@ -403,13 +403,13 @@ window.WED_DATA = {
       aiDeck: [
         { word: 'rain',  parts: ['r', 'ai', 'n'],   isAi: true,  audio: 'ai_rain',      img: null, icon: 'rain',                                             clue: 'Cold winter rain!' },
         { word: 'paid',  parts: ['p', 'ai', 'd'],   isAi: true,  audio: 'ai_paid',      img: '../unit2-forest-lessons/art/coins.webp',       clue: 'I paid two coins.' },
-        { word: 'cat',   parts: ['c', 'a', 't'],    isAi: false, audio: 'ai_trick_cat', img: null,                                            clue: 'Short a — NOT long ai!' },
-        { word: 'train', parts: ['tr', 'ai', 'n'],  isAi: true,  audio: 'ai_train',     img: '../unit2-forest-lessons/art/train_rain.webp',  clue: 'Catch the fast train!' },
+        { word: 'cat',   parts: ['c', 'a', 't'],    isAi: false, audio: 'ai_cat', img: '../season2/art/words/cat.webp',                                            clue: 'Short a — NOT long ai!' },
+        { word: 'train', parts: ['tr', 'ai', 'n'],  isAi: true,  audio: 'ai_train',     img: '../unit2-forest-lessons/art/train_rain.webp',  clue: 'The fast blue train.' },
         { word: 'snail', parts: ['sn', 'ai', 'l'],  isAi: true,  audio: 'ai_snail',     img: '../unit2-forest-lessons/art/snail_letter.webp', clue: 'Snail brings a letter.' },
-        { word: 'dog',   parts: ['d', 'o', 'g'],    isAi: false, audio: 'ai_trick_dog', img: null,                                            clue: 'Short o — NOT long ai!' },
-        { word: 'tail',  parts: ['t', 'ai', 'l'],   isAi: true,  audio: 'ai_tail',      img: '../unit2-forest-lessons/art/baby_swallow.webp', clue: 'Hurt its little tail.' },
+        { word: 'dog',   parts: ['d', 'o', 'g'],    isAi: false, audio: 'ai_dog', img: '../season2/art/words/dog.webp',                                            clue: 'Short o — NOT long ai!' },
+        { word: 'tail',  parts: ['t', 'ai', 'l'],   isAi: true,  audio: 'ai_tail',      img: '../unit2-forest-lessons/art/baby_swallow.webp', clue: 'The bird hurt its tail.' },
         { word: 'chain', parts: ['ch', 'ai', 'n'],  isAi: true,  audio: 'ai_chain',     img: null, icon: 'chain',                                            clue: 'Strong metal chain!' },
-        { word: 'red',   parts: ['r', 'e', 'd'],    isAi: false, audio: 'ai_trick_red', img: null,                                            clue: 'Short e — NOT long ai!' }
+        { word: 'red',   parts: ['r', 'e', 'd'],    isAi: false, audio: 'ai_red', img: null, icon: 'red',                                            clue: 'Short e — NOT long ai!' }
       ],
       missions: {
         A: {
@@ -440,9 +440,9 @@ window.WED_DATA = {
           artA: '../unit2-forest-lessons/art/ranger_rosa_wave.webp',
           artB: '../unit2-forest-lessons/art/house_roof.webp',
           demo: [
-            { audio: '', speaker: 'A', role: 'Reporter',   text: 'Breaking news! A baby swallow fell in the cold rain!' },
-            { audio: '', speaker: 'B', role: 'Eyewitness', text: 'I saw kind Go-Ne rescue the bird and pay the vet!' },
-            { audio: '', speaker: 'A', role: 'Reporter',   text: 'Now the swallow is safe and brings a golden seed gift!' }
+            { audio: '4a_b1', speaker: 'A', role: 'Reporter',   text: 'Breaking news! A baby swallow fell in the cold rain!' },
+            { audio: '4a_b2', speaker: 'B', role: 'Eyewitness', text: 'I saw kind Go-Ne rescue the bird and pay the vet!' },
+            { audio: '4a_b3', speaker: 'A', role: 'Reporter',   text: 'Now the swallow is safe and brings a golden seed gift!' }
           ],
           phrases: [
             '<strong>Live!</strong> Welcome to Channel 4 Breaking News!',
@@ -459,9 +459,9 @@ window.WED_DATA = {
           artA: '../unit2-forest-lessons/art/go_ne_happy.webp',
           artB: '../unit2-forest-lessons/art/seed_gold.webp',
           demo: [
-            { audio: '', speaker: 'A', role: 'Go-Ne',       text: 'I helped the baby swallow because it needed care!' },
-            { audio: '', speaker: 'B', role: 'Story Coach', text: 'Kind hearts grow golden gifts! Never be greedy!' },
-            { audio: '', speaker: 'A', role: 'Go-Ne',       text: 'I paid the vet because I want the swallow to survive and fly again! Thank you!' }
+            { audio: '4a_c1', speaker: 'A', role: 'Go-Ne',       text: 'I helped the baby swallow because it needed care!' },
+            { audio: '4a_c2', speaker: 'B', role: 'Story Coach', text: 'Kind hearts grow golden gifts! Never be greedy!' },
+            { audio: '4a_c3', speaker: 'A', role: 'Go-Ne',       text: 'I paid the vet because I want the swallow to survive and fly again! Thank you!' }
           ],
           phrases: [
             '<strong>Kind:</strong> Go-Ne helped the swallow because ___.',
@@ -486,20 +486,20 @@ window.WED_DATA = {
       },
       corners: [
         { q: 'Which word has the LONG /ai/ sound like RAIN?', ans: 1, opts: [
-          { label: 'cat',   img: '../unit2-forest-lessons/art/squirrel.webp' },
+          { label: 'cat',   img: '../season2/art/words/cat.webp' },
           { label: 'snail', img: '../unit2-forest-lessons/art/snail_letter.webp' },
-          { label: 'red',   img: '../unit2-forest-lessons/art/house_roof.webp' },
-          { label: 'dog',   img: '../unit2-forest-lessons/art/deer.webp' }
+          { label: 'red',   color: '#e5383b' },
+          { label: 'dog',   img: '../season2/art/words/dog.webp' }
         ]},
         { q: 'Who helped the hurt baby swallow get better?', ans: 0, opts: [
           { label: 'The kind vet',  img: '../unit2-forest-lessons/art/vet.webp' },
           { label: 'A stone',       img: '../unit2-forest-lessons/art/slingshot_stone.webp' },
           { label: 'The cold rain', img: '../unit2-forest-lessons/art/train_rain.webp' },
-          { label: 'A roof tile',   img: '../unit2-forest-lessons/art/house_roof.webp' }
+          { label: 'An old house',  img: '../unit2-forest-lessons/art/house_roof.webp' }
         ]},
         { q: 'What gift did the mother swallow bring to kind Go-Ne?', ans: 3, opts: [
-          { label: 'A red train',   img: '../unit2-forest-lessons/art/train_rain.webp' },
-          { label: 'An empty nest', img: '../unit2-forest-lessons/art/nest_eggs.webp' },
+          { label: 'A train',       img: '../unit2-forest-lessons/art/train_rain.webp' },
+          { label: 'Three eggs',    img: '../unit2-forest-lessons/art/nest_eggs.webp' },
           { label: 'An owl',        img: '../unit2-forest-lessons/art/owl.webp' },
           { label: 'A golden seed', img: '../unit2-forest-lessons/art/seed_gold.webp' }
         ]}
@@ -508,7 +508,7 @@ window.WED_DATA = {
         { t: 'Stage 1 · Freeze-Frame Hook (4m)', d: 'Question Words sprint + Play u2_g4_swallow_trailer.mp4! Hit FREEZE AT CLIMAX and take a 1/2/3 finger prediction poll!' },
         { t: 'Stage 2 · ai Stand/Sit Arena (8m)', d: 'Play each audio word. Whole class STANDS for long ai (rain, paid, train, snail, tail, chain) and SITS for trick words (cat, dog, red)!' },
         { t: 'Stage 3 · Live Mission (14m)', d: 'Choice A uses Vet Clipboards (Print Kit p.3). Choice B uses Channel 4 News Badges + Producer Hold-Up Signs so seated kids stay active!' },
-        { t: 'Stage 4 · Showdown (8m)', d: 'Spotlight news crews / vet pairs. Award Audience Coach +5 XP and launch Unit 2 Bomb 3D or Voice Actor Showdown.' },
+        { t: 'Stage 4 · Showdown (8m)', d: 'Spotlight news crews / vet pairs. Award Audience Coach +5 points and launch Unit 2 Bomb 3D or Voice Actor Showdown.' },
         { t: 'Stage 5 · Exit Studio (6m)', d: 'Target 1–2 "ai" words + "because" in Secret Door / 2 Truths & 1 Lie / 3-Box Comic. Award +10 Writing XP!' },
         { t: 'Block 2 · Lesson 2 (40m)', d: 'Launch Winter Mystery Slingshot 2D (EASY set), built-in 4-Corner Body Vote, and Lantern Floor.' },
         { t: '3-Tier Support', d: 'Explorers: say one "ai" word + point to clipboard box. Detectives: 3-point vet sentence. Star Authors: broadcast a 3-sentence news update with "because"!' }
