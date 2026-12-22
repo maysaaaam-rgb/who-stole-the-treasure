@@ -62,6 +62,7 @@
     aiIdx: 0,
     aiSeen: {},
     aiRevealed: false,
+    aiRevealedMap: {},
     // Stage 3
     missionChoice: 'A',
     demoActiveIdx: -1,
@@ -438,17 +439,17 @@
             <div class="panel-kicker">${IC.spark} Tap Any Counter Item · Whole Class Echo!</div>
             <div class="hotspot-stage">
               <img src="../season2-winter-speaking/art/g3_cafe_menu.webp" alt="Winter Street Café Menu Counter">
-              ${d.cafeHotspots.map((h) => `<button type="button" class="hotspot-pin${h.id === activeItem.id ? ' is-active' : ''}" style="left:${h.x}%;top:${h.y}%" data-hotspot="${h.id}">${h.label}</button>`).join('')}
+              ${d.cafeHotspots.filter((h) => h.x !== null && h.y !== null).map((h) => `<button type="button" class="hotspot-pin${h.id === activeItem.id ? ' is-active' : ''}" style="left:${h.x}%;top:${h.y}%" data-hotspot="${h.id}">${h.label}</button>`).join('')}
             </div>
           </section>
           <section class="panel-card">
             <div class="panel-kicker">${IC.speaker} Polite Ordering Menu</div>
             <h2 class="panel-title">Say It Together Loudly!</h2>
             <div class="cafe-menu-list">
-              ${d.cafeHotspots.map((h) => `<button type="button" class="cafe-item-btn${h.id === activeItem.id ? ' is-active' : ''}" data-hotspot="${h.id}">
-                <img class="cafe-item-pic" src="${h.img}" alt="">
-                <span class="cafe-item-name">${h.label}. ${esc(h.name)}</span>
-                <span class="cafe-item-price">${esc(h.price)}</span>
+              ${d.cafeHotspots.map((h) => `<button type="button" class="cafe-item-btn${h.id === activeItem.id ? ' is-active' : ''}${h.img ? '' : ' no-pic'}${h.isLookSay ? ' is-looksay' : ''}" data-hotspot="${h.id}">
+                ${h.img ? `<img class="cafe-item-pic" src="${h.img}" alt="">` : ''}
+                <span class="cafe-item-name">${h.label ? h.label + '. ' : ''}${esc(h.name)}</span>
+                <span class="cafe-item-price">${h.price ? esc(h.price) : 'Look and say'}</span>
               </button>`).join('')}
             </div>
             <div class="cafe-echo-box" id="cafe-echo-box">"${esc(activeItem.phrase)}"</div>
@@ -503,27 +504,30 @@
 
     // 4A ai Stand / Sit Phonics Arena
     const card = d.aiDeck[state.aiIdx];
-    const wordHtml = card.parts.map((p) => p === 'ai' && state.aiRevealed ? `<span class="ai-hl">ai</span>` : esc(p)).join('');
+    const wordHtml = card.parts.map((p) => p === 'ai' ? `<span class="ai-hl">ai</span>` : esc(p)).join('');
     const bannerCls = state.aiRevealed ? (card.isAi ? ' is-stand' : ' is-sit') : '';
     const bannerTxt = state.aiRevealed
       ? (card.isAi ? `${IC.up} STAND UP! Long /ai/ sound!` : `${IC.down} SIT DOWN! Trick word — no /ai/!`)
-      : 'Listen closely... Should the class STAND or SIT?';
+      : 'Listen! Stand or sit?';
+    const visualHtml = state.aiRevealed
+      ? (card.img
+          ? `<img src="${card.img}" alt="${esc(card.word)}">`
+          : (card.icon === 'rain'
+            ? `<div class="ai-symbol-badge is-rain">${IC.cloudRain}<span>${esc(card.word)}</span></div>`
+            : (card.icon === 'chain'
+              ? `<div class="ai-symbol-badge is-chain">${IC.linkChain}<span>${esc(card.word)}</span></div>`
+              : `<div class="ai-symbol-badge is-colour" style="background:#e5383b;color:#fff"><span>${esc(card.word)}</span></div>`)))
+      : `<div class="ai-mystery-q" aria-label="Hidden word">?</div>`;
 
     return `<div class="stage-wrap">
       ${stageHeadHtml(d, st, `<span class="stage-meta-pill">Word ${state.aiIdx + 1} / ${d.aiDeck.length}</span>`)}
       <div class="stage-body ai-grid">
         <section class="panel-card ai-stage-card">
           <div class="panel-kicker">${IC.spark} Whole-Class Stand / Sit Phonics Arena</div>
-          <div class="ai-visual-wrap${card.img ? ' has-cutout' : ''}">
-            ${card.img
-              ? `<img src="${card.img}" alt="${esc(card.word)}">`
-              : (card.icon === 'rain'
-                ? `<div class="ai-symbol-badge is-rain">${IC.cloudRain}<span>What is it?</span></div>`
-                : (card.icon === 'chain'
-                  ? `<div class="ai-symbol-badge is-chain">${IC.linkChain}<span>What is it?</span></div>`
-                  : `<div class="ai-symbol-badge is-colour" style="background:#e5383b;color:#fff"><span>What colour is it?</span></div>`))}
+          <div class="ai-visual-wrap${state.aiRevealed && card.img ? ' has-cutout' : ''}">
+            ${visualHtml}
           </div>
-          <div class="ai-big-word">${wordHtml}</div>
+          ${state.aiRevealed ? `<div class="ai-big-word">${wordHtml}</div>` : ''}
           <div class="ai-reveal-banner${bannerCls}">${bannerTxt}</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
             <button type="button" class="btn-3d btn-teal" id="btn-ai-play">${IC.speaker}<span>Play Word Audio</span></button>
@@ -534,7 +538,7 @@
           <div class="panel-kicker">${IC.shuffle} Quick Card Deck (6 ai + 3 Trick)</div>
           <h2 class="panel-title">Jump or Shuffle Any Word</h2>
           <div class="ai-deck-pills">
-            ${d.aiDeck.map((w, i) => `<button type="button" class="ai-deck-chip${i === state.aiIdx ? ' is-active' : (state.aiSeen[i] ? ' is-seen' : '')}" data-aiidx="${i}">${esc(w.word)}</button>`).join('')}
+            ${d.aiDeck.map((w, i) => `<button type="button" class="ai-deck-chip${i === state.aiIdx ? ' is-active' : (state.aiRevealedMap[i] ? ' is-seen' : '')}" data-aiidx="${i}">${state.aiRevealedMap[i] ? `${i + 1}. ${esc(w.word)}` : String(i + 1)}</button>`).join('')}
           </div>
           <div class="ai-legend-grid">
             <div class="ai-legend-card is-stand">${IC.up}<div><strong>STAND UP!</strong><span>You can hear the long /ai/ sound.</span></div></div>
@@ -999,13 +1003,14 @@
     if (aiPlay) aiPlay.addEventListener('click', () => {
       const c = d.aiDeck[state.aiIdx];
       state.aiSeen[state.aiIdx] = true;
-      AUDIO.playVoice(c.audio, `${c.word}! ${c.clue}`);
+      AUDIO.playVoice(c.audio, `${c.word}. ${c.word}.`);
     });
     const aiRev = el('btn-ai-reveal');
     if (aiRev) aiRev.addEventListener('click', () => {
       const c = d.aiDeck[state.aiIdx];
       state.aiRevealed = !state.aiRevealed;
       state.aiSeen[state.aiIdx] = true;
+      if (state.aiRevealed) state.aiRevealedMap[state.aiIdx] = true;
       AUDIO.playSfx(state.aiRevealed ? (c.isAi ? 'right' : 'soft') : 'tap');
       renderStage();
     });
@@ -1278,7 +1283,7 @@
     state.cafeTab = 'menu';
     state.spotOpen = {};
     state.tradeIdx = 0; state.tradeRevealed = false; state.tradePicked = null;
-    state.aiIdx = 0; state.aiRevealed = false; state.aiSeen = {};
+    state.aiIdx = 0; state.aiRevealed = false; state.aiSeen = {}; state.aiRevealedMap = {};
     state.missionChoice = 'A'; state.missionRound = 1; state.missionSecs = 360; state.missionRunning = false;
     state.coachAwarded = false; state.writingXpGiven = false; state.lieRevealed = false;
     state.spotTeamsDone = []; state.judgeChecks = { loud: false, full: false, kind: false };

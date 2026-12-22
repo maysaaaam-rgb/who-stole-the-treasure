@@ -6,7 +6,7 @@
     "en-US-AndrewMultilingualNeural"
   ],
   "pitch": "+0Hz",
-  "file_count": 53,
+  "file_count": 55,
   "clips": {
     "cue_3steps": {
       "id": "cue_3steps",
@@ -81,19 +81,22 @@
       "voice": "en-US-AvaMultilingualNeural",
       "rate": "-4%",
       "pitch": "+0Hz",
-      "bytes": 38448,
-      "kb": 37.55,
-      "text": "Excuse me! I am freezing! Can I have one hot cocoa and a warm muffin, please?",
-      "speaker": "Customer"
+      "speaker": "Customer",
+      "text": "Excuse me! I am freezing! Can I have one hot cocoa and one warm soup, please?",
+      "bytes": 38880,
+      "kb": 37.97
     },
     "3b_demo_b": {
       "id": "3b_demo_b",
       "file": "3b_demo_b.mp3",
+      "group": "3b",
       "voice": "en-US-AndrewMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-4%",
       "pitch": "+0Hz",
-      "bytes": 26352,
-      "text": "Of course! Here you are. That is four gold coins, please!"
+      "speaker": "Chef",
+      "text": "Of course! Here you are. That is five gold coins, please!",
+      "bytes": 27072,
+      "kb": 26.44
     },
     "3b_demo_c": {
       "id": "3b_demo_c",
@@ -206,10 +209,10 @@
       "voice": "en-US-AndrewMultilingualNeural",
       "rate": "-4%",
       "pitch": "+0Hz",
-      "bytes": 40752,
-      "kb": 39.8,
-      "text": "Don't worry! Wait right here. I will wrap its wing gently. That will be two coins, please.",
-      "speaker": "Vet"
+      "speaker": "Vet Doctor",
+      "text": "Don't worry! Wait right here. I will wrap its tail gently. That is two coins, please.",
+      "bytes": 38304,
+      "kb": 37.41
     },
     "4a_demo_c": {
       "id": "4a_demo_c",
@@ -239,75 +242,78 @@
       "file": "ai_rain.mp3",
       "group": "4a_phonics",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-22%",
       "pitch": "+0Hz",
-      "bytes": 14832,
-      "kb": 14.48,
-      "text": "Rain! Cold winter rain."
+      "text": "rain ... rain",
+      "bytes": 27308,
+      "kb": 26.67
     },
     "ai_paid": {
       "id": "ai_paid",
       "file": "ai_paid.mp3",
       "group": "4a_phonics",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-22%",
       "pitch": "+0Hz",
-      "bytes": 16992,
-      "kb": 16.59,
-      "text": "Paid! I paid two coins."
+      "text": "paid ... paid",
+      "bytes": 27308,
+      "kb": 26.67
     },
     "ai_train": {
       "id": "ai_train",
       "file": "ai_train.mp3",
       "group": "4a_phonics",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-22%",
       "pitch": "+0Hz",
-      "bytes": 17136,
-      "kb": 16.73,
-      "text": "Train! The fast blue train."
+      "text": "train ... train",
+      "bytes": 27308,
+      "kb": 26.67
     },
     "ai_snail": {
       "id": "ai_snail",
       "file": "ai_snail.mp3",
       "group": "4a_phonics",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-22%",
       "pitch": "+0Hz",
-      "bytes": 19296,
-      "kb": 18.84,
-      "text": "Snail! A tiny garden snail."
+      "text": "snail ... snail",
+      "bytes": 27308,
+      "kb": 26.67
     },
     "ai_tail": {
       "id": "ai_tail",
       "file": "ai_tail.mp3",
       "group": "4a_phonics",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-22%",
       "pitch": "+0Hz",
-      "bytes": 17568,
-      "kb": 17.16,
-      "text": "Tail! A long fluffy tail."
+      "text": "tail ... tail",
+      "bytes": 27308,
+      "kb": 26.67
     },
     "ai_chain": {
       "id": "ai_chain",
       "file": "ai_chain.mp3",
       "group": "4a_phonics",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-22%",
       "pitch": "+0Hz",
-      "bytes": 17136,
-      "kb": 16.73,
-      "text": "Chain! A shiny gold chain."
+      "text": "chain ... chain",
+      "bytes": 27308,
+      "kb": 26.67
     },
     "3b_b1": {
       "id": "3b_b1",
       "file": "3b_b1.mp3",
+      "group": "3b",
       "voice": "en-US-AvaMultilingualNeural",
       "rate": "-6%",
       "pitch": "+0Hz",
-      "bytes": 22176,
-      "text": "Excuse me! Do you have hot cocoa for two coins?"
+      "speaker": "Seeker",
+      "text": "Do you have hot cocoa for two coins?",
+      "bytes": 16128,
+      "kb": 15.75
     },
     "3b_b2": {
       "id": "3b_b2",
@@ -357,56 +363,74 @@
     "4b_b1": {
       "id": "4b_b1",
       "file": "4b_b1.mp3",
+      "group": "4b",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-4%",
       "pitch": "+0Hz",
-      "bytes": 17712,
-      "text": "Where were you at four o’clock? What happened?"
+      "speaker": "Detective",
+      "text": "Where were you at four o'clock?",
+      "bytes": 11232,
+      "kb": 10.97
     },
     "4b_b2": {
       "id": "4b_b2",
       "file": "4b_b2.mp3",
+      "group": "4b",
       "voice": "en-US-AndrewMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-4%",
       "pitch": "+0Hz",
-      "bytes": 28944,
-      "text": "I was in the kitchen. I stirred the hot soup! I did not drop the lantern."
+      "speaker": "Suspect",
+      "text": "I was in the kitchen. I made soup!",
+      "bytes": 14400,
+      "kb": 14.06
     },
     "4b_b3": {
       "id": "4b_b3",
       "file": "4b_b3.mp3",
+      "group": "4b",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-4%",
       "pitch": "+0Hz",
-      "bytes": 25056,
-      "text": "Thank you! Now let us compare clues with our team!"
+      "speaker": "Detective",
+      "text": "Thank you! Let's ask the next suspect.",
+      "bytes": 18288,
+      "kb": 17.86
     },
     "4b_c1": {
       "id": "4b_c1",
       "file": "4b_c1.mp3",
+      "group": "4b",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-4%",
       "pitch": "+0Hz",
-      "bytes": 25056,
-      "text": "I am from long ago! Can I pay with cowrie shells?"
+      "speaker": "Time Traveler",
+      "text": "I am from long ago! Can I pay with shells?",
+      "bytes": 21024,
+      "kb": 20.53
     },
     "4b_c2": {
       "id": "4b_c2",
       "file": "4b_c2.mp3",
+      "group": "4b",
       "voice": "en-US-AndrewMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-4%",
       "pitch": "+0Hz",
-      "bytes": 38592,
-      "text": "Sorry! Today we use coins, bills, or cards. That is two coins, please."
+      "speaker": "Cashier",
+      "text": "Sorry! Today we use coins, bills or cards. It is two coins.",
+      "bytes": 33120,
+      "kb": 32.34
     },
     "4b_c3": {
       "id": "4b_c3",
       "file": "4b_c3.mp3",
+      "group": "4b",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-4%",
       "pitch": "+0Hz",
-      "bytes": 34848,
-      "text": "Yes! Here are two coins. Money makes trading so much easier!"
+      "speaker": "Time Traveler",
+      "text": "OK! Here are two coins. Thank you!",
+      "bytes": 22752,
+      "kb": 22.22
     },
     "4a_b1": {
       "id": "4a_b1",
@@ -519,29 +543,59 @@
     "ai_cat": {
       "id": "ai_cat",
       "file": "ai_cat.mp3",
+      "group": "4a_phonics",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-22%",
       "pitch": "+0Hz",
-      "bytes": 15408,
-      "text": "Cat! My cat is black."
+      "text": "cat ... cat",
+      "bytes": 27308,
+      "kb": 26.67
     },
     "ai_dog": {
       "id": "ai_dog",
       "file": "ai_dog.mp3",
+      "group": "4a_phonics",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-22%",
       "pitch": "+0Hz",
-      "bytes": 13968,
-      "text": "Dog! My dog can run."
+      "text": "dog ... dog",
+      "bytes": 27308,
+      "kb": 26.67
     },
     "ai_red": {
       "id": "ai_red",
       "file": "ai_red.mp3",
+      "group": "4a_phonics",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-22%",
+      "pitch": "+0Hz",
+      "text": "red ... red",
+      "bytes": 27308,
+      "kb": 26.67
+    },
+    "cafe_tea": {
+      "id": "cafe_tea",
+      "file": "cafe_tea.mp3",
+      "group": "3b",
       "voice": "en-US-AvaMultilingualNeural",
       "rate": "-6%",
       "pitch": "+0Hz",
-      "bytes": 14400,
-      "text": "Red! I like red."
+      "speaker": "Voice",
+      "text": "Can I have honey tea, please?",
+      "bytes": 12240,
+      "kb": 11.95
+    },
+    "cafe_muffin": {
+      "id": "cafe_muffin",
+      "file": "cafe_muffin.mp3",
+      "group": "3b",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "speaker": "Voice",
+      "text": "Can I have a cozy muffin, please?",
+      "bytes": 14544,
+      "kb": 14.2
     }
   },
   "files": [
@@ -618,10 +672,10 @@
       "voice": "en-US-AvaMultilingualNeural",
       "rate": "-4%",
       "pitch": "+0Hz",
-      "bytes": 38448,
-      "kb": 37.55,
-      "text": "Excuse me! I am freezing! Can I have one hot cocoa and a warm muffin, please?",
-      "speaker": "Customer"
+      "speaker": "Customer",
+      "text": "Excuse me! I am freezing! Can I have one hot cocoa and one warm soup, please?",
+      "bytes": 38880,
+      "kb": 37.97
     },
     {
       "id": "3b_demo_b",
@@ -630,10 +684,10 @@
       "voice": "en-US-AndrewMultilingualNeural",
       "rate": "-4%",
       "pitch": "+0Hz",
-      "bytes": 27072,
-      "kb": 26.44,
+      "speaker": "Chef",
       "text": "Of course! Here you are. That is five gold coins, please!",
-      "speaker": "Chef"
+      "bytes": 27072,
+      "kb": 26.44
     },
     {
       "id": "3b_demo_c",
@@ -746,10 +800,10 @@
       "voice": "en-US-AndrewMultilingualNeural",
       "rate": "-4%",
       "pitch": "+0Hz",
-      "bytes": 40752,
-      "kb": 39.8,
-      "text": "Don't worry! Wait right here. I will wrap its wing gently. That will be two coins, please.",
-      "speaker": "Vet"
+      "speaker": "Vet Doctor",
+      "text": "Don't worry! Wait right here. I will wrap its tail gently. That is two coins, please.",
+      "bytes": 38304,
+      "kb": 37.41
     },
     {
       "id": "4a_demo_c",
@@ -779,66 +833,66 @@
       "file": "ai_rain.mp3",
       "group": "4a_phonics",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-22%",
       "pitch": "+0Hz",
-      "bytes": 14832,
-      "kb": 14.48,
-      "text": "Rain! Cold winter rain."
+      "text": "rain ... rain",
+      "bytes": 27308,
+      "kb": 26.67
     },
     {
       "id": "ai_paid",
       "file": "ai_paid.mp3",
       "group": "4a_phonics",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-22%",
       "pitch": "+0Hz",
-      "bytes": 16992,
-      "kb": 16.59,
-      "text": "Paid! I paid two coins."
+      "text": "paid ... paid",
+      "bytes": 27308,
+      "kb": 26.67
     },
     {
       "id": "ai_train",
       "file": "ai_train.mp3",
       "group": "4a_phonics",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-22%",
       "pitch": "+0Hz",
-      "bytes": 17136,
-      "kb": 16.73,
-      "text": "Train! The fast blue train."
+      "text": "train ... train",
+      "bytes": 27308,
+      "kb": 26.67
     },
     {
       "id": "ai_snail",
       "file": "ai_snail.mp3",
       "group": "4a_phonics",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-22%",
       "pitch": "+0Hz",
-      "bytes": 19296,
-      "kb": 18.84,
-      "text": "Snail! A tiny garden snail."
+      "text": "snail ... snail",
+      "bytes": 27308,
+      "kb": 26.67
     },
     {
       "id": "ai_tail",
       "file": "ai_tail.mp3",
       "group": "4a_phonics",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-22%",
       "pitch": "+0Hz",
-      "bytes": 17568,
-      "kb": 17.16,
-      "text": "Tail! A long fluffy tail."
+      "text": "tail ... tail",
+      "bytes": 27308,
+      "kb": 26.67
     },
     {
       "id": "ai_chain",
       "file": "ai_chain.mp3",
       "group": "4a_phonics",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-22%",
       "pitch": "+0Hz",
-      "bytes": 17136,
-      "kb": 16.73,
-      "text": "Chain! A shiny gold chain."
+      "text": "chain ... chain",
+      "bytes": 27308,
+      "kb": 26.67
     },
     {
       "id": "ai_trick_cat",
@@ -872,6 +926,147 @@
       "bytes": 18000,
       "kb": 17.58,
       "text": "Red! No long A sound — sit down!"
+    },
+    {
+      "id": "3b_b1",
+      "file": "3b_b1.mp3",
+      "group": "3b",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "speaker": "Seeker",
+      "text": "Do you have hot cocoa for two coins?",
+      "bytes": 16128,
+      "kb": 15.75
+    },
+    {
+      "id": "cafe_tea",
+      "file": "cafe_tea.mp3",
+      "group": "3b",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "speaker": "Voice",
+      "text": "Can I have honey tea, please?",
+      "bytes": 12240,
+      "kb": 11.95
+    },
+    {
+      "id": "cafe_muffin",
+      "file": "cafe_muffin.mp3",
+      "group": "3b",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "speaker": "Voice",
+      "text": "Can I have a cozy muffin, please?",
+      "bytes": 14544,
+      "kb": 14.2
+    },
+    {
+      "id": "4b_b1",
+      "file": "4b_b1.mp3",
+      "group": "4b",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-4%",
+      "pitch": "+0Hz",
+      "speaker": "Detective",
+      "text": "Where were you at four o'clock?",
+      "bytes": 11232,
+      "kb": 10.97
+    },
+    {
+      "id": "4b_b2",
+      "file": "4b_b2.mp3",
+      "group": "4b",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "rate": "-4%",
+      "pitch": "+0Hz",
+      "speaker": "Suspect",
+      "text": "I was in the kitchen. I made soup!",
+      "bytes": 14400,
+      "kb": 14.06
+    },
+    {
+      "id": "4b_b3",
+      "file": "4b_b3.mp3",
+      "group": "4b",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-4%",
+      "pitch": "+0Hz",
+      "speaker": "Detective",
+      "text": "Thank you! Let's ask the next suspect.",
+      "bytes": 18288,
+      "kb": 17.86
+    },
+    {
+      "id": "4b_c1",
+      "file": "4b_c1.mp3",
+      "group": "4b",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-4%",
+      "pitch": "+0Hz",
+      "speaker": "Time Traveler",
+      "text": "I am from long ago! Can I pay with shells?",
+      "bytes": 21024,
+      "kb": 20.53
+    },
+    {
+      "id": "4b_c2",
+      "file": "4b_c2.mp3",
+      "group": "4b",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "rate": "-4%",
+      "pitch": "+0Hz",
+      "speaker": "Cashier",
+      "text": "Sorry! Today we use coins, bills or cards. It is two coins.",
+      "bytes": 33120,
+      "kb": 32.34
+    },
+    {
+      "id": "4b_c3",
+      "file": "4b_c3.mp3",
+      "group": "4b",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-4%",
+      "pitch": "+0Hz",
+      "speaker": "Time Traveler",
+      "text": "OK! Here are two coins. Thank you!",
+      "bytes": 22752,
+      "kb": 22.22
+    },
+    {
+      "id": "ai_cat",
+      "file": "ai_cat.mp3",
+      "group": "4a_phonics",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-22%",
+      "pitch": "+0Hz",
+      "text": "cat ... cat",
+      "bytes": 27308,
+      "kb": 26.67
+    },
+    {
+      "id": "ai_dog",
+      "file": "ai_dog.mp3",
+      "group": "4a_phonics",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-22%",
+      "pitch": "+0Hz",
+      "text": "dog ... dog",
+      "bytes": 27308,
+      "kb": 26.67
+    },
+    {
+      "id": "ai_red",
+      "file": "ai_red.mp3",
+      "group": "4a_phonics",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-22%",
+      "pitch": "+0Hz",
+      "text": "red ... red",
+      "bytes": 27308,
+      "kb": 26.67
     }
   ]
 }
