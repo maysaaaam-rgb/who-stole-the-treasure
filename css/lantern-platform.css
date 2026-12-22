@@ -11964,18 +11964,22 @@ html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc:hover .cb-np-stage img.
 }
 /* Full-body composed Pixar rig (when pupil wears custom shop outfits) cropped waist-up with generous headroom */
 html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-stage img.cb-mon.pa-av:not(.is-pixar-portrait) {
-  width: 100% !important;
-  height: 100% !important;
-  margin-top: 0 !important;
-  object-fit: cover !important;
-  object-position: 50% 10% !important;
-  transform: scale(1.16) !important;
+  align-self: flex-start !important;
+  flex: none !important;
+  width: auto !important;
+  height: 235% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  object-fit: contain !important;
+  object-position: 50% 0 !important;
+  transform: none !important;
   transform-origin: 50% 10% !important;
   filter: drop-shadow(0 12px 18px rgba(7, 14, 42, 0.38)) !important;
   transition: transform 0.2s var(--np-spring) !important;
 }
 html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc:hover .cb-np-stage img.cb-mon.pa-av:not(.is-pixar-portrait) {
-  transform: scale(1.20) !important;
+  transform: scale(1.04) !important;
 }
 
 /* Smooth dark-blue gradient transition at waist edge (zero harsh line, zero shirt overlap) */

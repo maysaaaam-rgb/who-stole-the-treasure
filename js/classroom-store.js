@@ -2600,6 +2600,23 @@
     var qNorm = String(shopSearchQ || '').trim().toLowerCase();
     var isPixarCloset = !!(P && P.pixarFor && P.pixarFor(s.id) && !av3DMode);
     if (isCloset) {
+      // My clothes: everything this pupil owns, with a free Wear / Take Off button. Clothes being worn come first.
+      var wardMap = {}, wardList = [];
+      (P.wearableIds ? P.wearableIds(s.id) : []).concat(avOwnedList(s.id) || []).forEach(function (oid) {
+        if (!oid || oid === 'none' || wardMap[oid]) return;
+        wardMap[oid] = 1;
+        var it = P.itemInfo ? P.itemInfo(oid) : null;
+        if (!it || it.slot === 'pet' || it.slot === 'aura' || it.slot === 'skin' || avState(s.id, oid) !== 'have') return;
+        if (qNorm && String(it.name || '').toLowerCase().indexOf(qNorm) === -1) return;
+        wardList.push(it);
+      });
+      var wardRank = function (it) { return wearing[it.slot] === it.id ? 0 : (it.free ? 2 : 1); };
+      wardList.sort(function (x, y) { return wardRank(x) - wardRank(y) || (rarityRank(y.rarity) - rarityRank(x.rarity)) || x.name.localeCompare(y.name); });
+      var archiveHtml = ((avSlot || 'all') === 'all' && wardList.length)
+        ? '<div class="bz-mh-sec-hd"><span>MY CLOTHES</span><span class="bz-mh-sec-pill">' + wardList.length + ' to wear</span></div>' +
+          '<div class="bz-mh-grid">' + wardList.slice(0, avLimit).map(function (gx) { return renderItemCard(gx); }).join('') + '</div>' +
+          (wardList.length > avLimit ? '<div style="text-align:center;margin:14px 0 4px;"><button type="button" class="bz-mh-cat on" onclick="ClassroomStore.ui.avMore()">Show ' + Math.min(AV_PAGE, wardList.length - avLimit) + ' more</button></div>' : '')
+        : '';
       if (isPixarCloset) {
         var hasCustomCl = !!(P.hasCustomPortrait && P.hasCustomPortrait(s.id));
         var hasBaseCl = !!(P.hasBasePixar && P.hasBasePixar(s.id));
@@ -2676,46 +2693,10 @@
             : '<div class="bz-mh-empty">No owned ' + (avSlot === 'pet' ? 'pets' : avSlot === 'aura' ? 'auras' : 'pets or auras') + ' yet — visit the Shop to pick your first instant companion!</div>';
         }
 
-        // 3. Earned Wardrobe Collection (read-only archive of wearable items with + Studio shortcut)
-        var archMap = {};
-        var archList = [];
-        var pushArch = function (it) {
-          if (!it || !it.id || it.id === 'none' || archMap[it.id]) return;
-          if (it.slot === 'pet' || it.slot === 'aura' || it.slot === 'skin') return;
-          if (qNorm && String(it.name || '').toLowerCase().indexOf(qNorm) === -1) return;
-          archMap[it.id] = 1;
-          archList.push(it);
-        };
-        ownedItems.forEach(pushArch);
-        (avOwnedList(s.id) || []).forEach(function (oid) {
-          if (!oid || oid === 'none') return;
-          var infoO = P.itemInfo ? P.itemInfo(oid) : null;
-          if (infoO) pushArch(infoO);
-        });
-        Object.keys(wearing || {}).forEach(function (slKey) {
-          var wid = wearing[slKey];
-          if (!wid || wid === 'none' || slKey === 'pet' || slKey === 'aura' || slKey === 'skin') return;
-          var info = P.itemInfo ? P.itemInfo(wid) : null;
-          if (info) pushArch(info);
-        });
-        var archiveHtml = archList.length
-          ? '<div class="px-closet-archive">' +
-              '<div class="bz-mh-sec-hd"><span>MY EARNED WARDROBE</span><span class="bz-mh-sec-pill">' + archList.length + ' pieces</span></div>' +
-              '<div class="px-arch-grid">' + archList.map(function (ax) {
-                var aPic = ax.pic || '';
-                return '<div class="px-arch-card">' +
-                  '<div class="px-arch-thumb">' + (aPic ? '<img src="' + esc(avTrimmed[aPic] || aPic) + '" alt="' + esc(ax.name) + '" loading="lazy" onload="ClassroomStore.ui.avTrim(this)" onerror="this.style.visibility=\'hidden\'">' : BZ_ICO.svg('star', 18)) + '</div>' +
-                  '<div class="px-arch-info"><b>' + esc(ax.name) + '</b><span>' + esc(ax.slot || 'gear') + '</span></div>' +
-                  '<button type="button" class="px-arch-btn" onclick="ClassroomStore.ui.addToPixarStudio(\'' + esc(ax.slot || 'prop') + '\',\'' + esc(ax.id) + '\')">+ Studio</button>' +
-                '</div>';
-              }).join('') + '</div>' +
-            '</div>'
-          : '';
-
         return '<div class="bz-mh-split">' + leftPedestalHtml + '<div class="bz-mh-right">' +
           myLooksCard +
           '<div class="bz-mh-sec-hd"><span>ACTIVE INSTANT GEAR</span><span class="bz-mh-sec-pill">Pets · Auras · Flair</span></div>' +
-          closetSlotRowPx + gearSectionHtml + archiveHtml +
+          archiveHtml + closetSlotRowPx + gearSectionHtml +
         '</div></div>';
       }
 
@@ -2743,7 +2724,7 @@
           (cShown.length > avLimit ? '<div style="text-align:center;margin:14px 0 4px;"><button type="button" class="bz-mh-cat on" onclick="ClassroomStore.ui.avMore()">Show ' + Math.min(AV_PAGE, cShown.length - avLimit) + ' more</button></div>' : '')
         : '<div class="bz-mh-empty">No matching gear in your closet yet — try another filter or open Shop!</div>';
 
-      return '<div class="bz-mh-split">' + leftPedestalHtml + '<div class="bz-mh-right">' + closetSlotRow + customizeDrawer + closetGrid + '</div></div>';
+      return '<div class="bz-mh-split">' + leftPedestalHtml + '<div class="bz-mh-right">' + closetSlotRow + customizeDrawer + archiveHtml + (cShown.length || !archiveHtml ? closetGrid : '') + '</div></div>';
     }
 
     // ---- SHOP RIGHT CATALOG: Complete Pixar Skins + Pets & Companions + Auras + Board Flair ----
