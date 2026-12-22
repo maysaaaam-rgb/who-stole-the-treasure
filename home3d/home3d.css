@@ -1201,8 +1201,22 @@ body.h3-high-contrast .h3-wb-stage {
   font-size: 0.86rem;
   white-space: nowrap;
 }
+.h3-goal {
+  max-width: 294px;   /* always ends before the class buttons */
+  box-sizing: border-box;
+}
+.h3-goal .lbl {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.h3-goal .bar,
+.h3-goal b {
+  flex: none;
+}
 .h3-goal .bar {
-  width: 84px;
+  width: 56px;
   height: 10px;
   background: #E2CCA2;
   border: 1.5px solid var(--ln-gold);

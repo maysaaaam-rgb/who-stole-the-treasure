@@ -717,10 +717,10 @@
 
   /* ---------------------------------------------------------------- Neo-Pop Classroom Engagement Hub (Milestones 3 & 4) */
   var DAILY_QUESTS = [
-    { id: 'speak5', title: 'Speak 5 English Phrases', target: 5, xp: 50, icon: 'mic' },
-    { id: 'pixar1', title: 'Watch Unit 1 Pixar Story', target: 1, xp: 50, icon: 'cinema' },
-    { id: 'vocab1', title: 'Play Vocabulary Studio Game', target: 1, xp: 50, icon: 'gamepad' },
-    { id: 'exit1',  title: 'Write Exit Sentence', target: 1, xp: 50, icon: 'pencil' }
+    { id: 'speak5', title: 'Speak 5 English Phrases', target: 5, icon: 'mic' },
+    { id: 'pixar1', title: 'Watch Unit 1 Pixar Story', target: 1, icon: 'cinema' },
+    { id: 'vocab1', title: 'Play Vocabulary Studio Game', target: 1, icon: 'gamepad' },
+    { id: 'exit1',  title: 'Write Exit Sentence', target: 1, icon: 'pencil' }
   ];
   var HUB_TEAM_MASCOTS = {
     'golden eagles': 'assets/monsters/art/emberwing_ultimate.webp',
@@ -862,14 +862,14 @@
 
   function renderEngagementHubHtml() {
     var qMap = readDailyQuests();
-    var doneCount = 0, earnedXp = 0;
+    var doneCount = 0;   /* a checklist only: it never gives XP (the teacher does that on Give XP, with a reason) */
     var questRowsHtml = DAILY_QUESTS.map(function (q) {
       var val = qMap[q.id] || 0;
       var done = val >= q.target;
-      if (done) { doneCount++; earnedXp += q.xp; }
+      if (done) doneCount++;
       var pct = Math.round((val / q.target) * 100);
       var cta = done
-        ? '<span class="np-sticker is-done">MISSION COMPLETED! +' + q.xp + ' XP</span>'
+        ? '<span class="np-sticker is-done">DONE!</span>'
         : '<span class="np-q-cta">' + (q.target > 1 ? '+1 (' + val + '/' + q.target + ')' : 'Complete') + '</span>';
       return '<button type="button" class="np-quest-item' + (done ? ' is-done' : '') + '" aria-pressed="' + (done ? 'true' : 'false') + '" onclick="PlatformNav.advanceQuest(\'' + q.id + '\')">' +
         '<span class="np-quest-ico">' + questSvg(done ? 'check' : q.icon) + '</span>' +
@@ -881,21 +881,16 @@
       '</button>';
     }).join('');
 
-    var questCardHtml = '<article class="np-quest-card" aria-label="Daily Quests and Rewards">' +
+    var questCardHtml = '<article class="np-quest-card" aria-label="Class checklist">' +
       '<header class="np-card-hd np-quest-hd">' +
         '<div class="np-head-copy">' +
-          '<span class="np-kicker">TODAY\'S MISSIONS</span>' +
-          '<h2 class="np-hd-title">DAILY QUESTS &amp; REWARDS</h2>' +
-        '</div>' +
-        '<div class="np-head-badges">' +
-          '<span class="np-sticker">BONUS WEEK!</span>' +
-          '<span class="np-xp-pill">+50 XP</span>' +
-          doodleArrowSvg() +
+          '<span class="np-kicker">TODAY IN CLASS</span>' +
+          '<h2 class="np-hd-title">CLASS CHECKLIST</h2>' +
         '</div>' +
       '</header>' +
       '<div class="np-quest-list">' + questRowsHtml + '</div>' +
       '<div class="np-quest-foot">' +
-        '<span class="np-q-sum"><span>' + doneCount + ' / ' + DAILY_QUESTS.length + ' Missions Done</span><b>+' + earnedXp + ' XP Today</b></span>' +
+        '<span class="np-q-sum"><span>' + doneCount + ' / ' + DAILY_QUESTS.length + ' Done</span></span>' +
         '<button type="button" class="np-mini-reset" onclick="PlatformNav.resetQuests()">Reset Today</button>' +
       '</div>' +
     '</article>';
@@ -915,7 +910,13 @@
       var txp = 0;
       if (st && rawGroups.length) {
         try {
-          if (typeof st.getGroupTotalXP === 'function') txp = Number(st.getGroupTotalXP(g.id)) || 0;
+          /* Season 2 points, the same as the Give XP board and the island (lifetime XP while the season is off) */
+          if (root.EAASeason && root.EAASeason.boardXP && Array.isArray(g.studentIds) && st.getStudent) {
+            txp = g.studentIds.reduce(function (acc, sid) {
+              var p = st.getStudent(sid);
+              return p ? acc + (Number(root.EAASeason.boardXP(p, st.calculateMonsterState ? st.calculateMonsterState(p.id) : null)) || 0) : acc;
+            }, 0);
+          } else if (typeof st.getGroupTotalXP === 'function') txp = Number(st.getGroupTotalXP(g.id)) || 0;
           else if (Array.isArray(g.studentIds) && typeof st.getStudentTotalXP === 'function') {
             txp = g.studentIds.reduce(function (acc, sid) { return acc + (Number(st.getStudentTotalXP(sid)) || 0); }, 0);
           }
@@ -950,11 +951,11 @@
     var ranked = rawPupils.map(function (p) {
       var pxp = 0;
       try {
-        pxp = (st && typeof st.getStudentTotalXP === 'function') ? (Number(st.getStudentTotalXP(p.id)) || 0) : (Number(p.xp) || 0);
-      } catch (e) { pxp = Number(p.xp) || 0; }
+        pxp = (st && typeof st.getStudentWeeklyXP === 'function') ? (Number(st.getStudentWeeklyXP(p.id)) || 0) : 0;   /* since Monday */
+      } catch (e) { pxp = 0; }
       var first = String(p.firstName || '').trim() || String(p.name || '').trim().split(/\s+/)[0] || 'Champion';
       return { id: p.id, name: first, xp: pxp };
-    }).sort(function (a, b) { return b.xp - a.xp; }).slice(0, 3);
+    }).filter(function (p) { return p.xp > 0; }).sort(function (a, b) { return b.xp - a.xp; }).slice(0, 3);
 
     var podiumOrder = ranked.length >= 3 ? [1, 0, 2] : ranked.map(function (_, i) { return i; });
     var podiumHtml = ranked.length
@@ -997,7 +998,7 @@
       '</div>' +
     '</article>';
 
-    return '<section class="np-hub-grid" aria-label="Daily Quests and Team Battle">' + questCardHtml + battleCardHtml + '</section>';
+    return '<section class="np-hub-grid" aria-label="Class checklist and Team Battle">' + questCardHtml + battleCardHtml + '</section>';
   }
 
   function refreshHub() {
@@ -1007,6 +1008,7 @@
   try {
     root.addEventListener('eaa:avatars-ready', refreshHub);
     document.addEventListener('eaa:avatars-ready', refreshHub);
+    root.addEventListener('eaa:season', refreshHub);
   } catch (e) { /* optional */ }
 
   function renderToday(c) {

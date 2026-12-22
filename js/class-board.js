@@ -1878,6 +1878,15 @@ function ensureCss() {
     return false;
   }
   var api = {
+    /** The class goal exactly as this board shows it (the island home reads it from here, so both always match). */
+    goalInfo: function (classId) {
+      var st = S(), cls = null;
+      try { cls = classId && st.getClass ? st.getClass(classId) : null; } catch (e) { cls = null; }
+      cls = cls || viewCls || (st && st.getActiveClass && st.getActiveClass());
+      if (!cls) return null;
+      var g = loadGoal(cls);
+      return { classId: cls.id, name: cls.name || cls.id, label: g.label || 'Class goal', icon: goalIcon(g), got: goalProgress(cls, g), target: Math.max(1, Number(g.target) || 600), daily: isDaily(g) };
+    },
     /** Open the Karaoke Stage with this class: the same names and monsters as the board, away pupils already marked. */
     karaoke: function () {
       var cls = viewCls || S().getActiveClass(); if (!cls) return;
