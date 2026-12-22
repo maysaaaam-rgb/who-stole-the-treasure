@@ -176,20 +176,20 @@
     'cs-my-lantern-robe': 1, 'cs-my-pharaoh-robe': 1
   };
   var DRAPED_ROBES = {
-    'clothing-royal-robe': 1, 'clothing-robe': 1, 'clothing-magic-robe': 1, 'cs-wiz-robe': 1, 'clothing-hero': 1,
-    'clothing-winter': 1, 'clothing-space': 1, 'clothing-scholar': 1, 'cs-hanbok': 1,
+    'clothing-royal-robe': 1, 'clothing-robe': 1, 'clothing-magic-robe': 1, 'cs-wiz-robe': 1,
+    'clothing-winter': 1, 'clothing-scholar': 1, 'cs-hanbok': 1,
     'cs-my-lantern-robe': 1, 'cs-my-pharaoh-robe': 1
   };
-  var TORSO_ONLY_TOPS = { 'clothing-scarf': 1, 'clothing-vest': 1, 'cs-scarf': 1, 'clothing-royal-robe': 1 };
+  var TORSO_ONLY_TOPS = { 'clothing-scarf': 1, 'clothing-vest': 1, 'cs-scarf': 1 };
   var OPEN_FRONT_TOPS = {
     'clothing-scarf': 1, 'cs-scarf': 1, 'clothing-vest': 1,
     'clothing-school-jacket': 1, 'clothing-travel-coat': 1, 'clothing-scholar': 1, 'cs-apron': 1
   };
-  var GLOVED_SUITS = { 'clothing-space': 1, 'clothing-hero': 1, 'cs-hero-suit': 1, 'cs-knight-armor': 1, 'cs-mummy-wrap': 1 };
-  var SHORT_SLEEVES = { 'cs-apron': 1, 'clothing-dragon-armor': 1 };
+  var GLOVED_SUITS = { 'cs-hero-suit': 1 };
+  var SHORT_SLEEVES = { 'cs-apron': 1 };
   var THREE_QUARTER_SLEEVES = { 'clothing-travel-coat': 1, 'clothing-adv-jacket': 1, 'cs-trench': 1, 'cs-hanbok': 1 };
-  var POSED_FULL_HANDS = { 'cs-mummy-wrap': 1, 'clothing-dragon-armor': 1 };
-  var WAVE_LEFT_BAKED_HAND = { 'clothing-robe': 1, 'clothing-space': 1, 'clothing-knight-armor': 1, 'cs-hero-suit': 1, 'cs-mummy-wrap': 1 };
+  var POSED_FULL_HANDS = {};
+  var WAVE_LEFT_BAKED_HAND = { 'clothing-robe': 1, 'cs-hero-suit': 1 };
   var WAVE_LEFT_STAND_BARE = { 'cs-wiz-robe': 1, 'clothing-travel-coat': 1, 'clothing-adv-jacket': 1, 'cs-trench': 1, 'clothing-winter': 1 };
   var NO_ARM_SKIN_GRADE = {
     'cs-trench': 1, 'clothing-travel-coat': 1, 'clothing-adv-jacket': 1, 'clothing-winter': 1,
