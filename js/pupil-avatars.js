@@ -16,7 +16,7 @@
   var BUCKET = 'pupil-avatars';
   var LOOK_KEY = 'eaa_board_look';
   var BASE = (root.EAA_AVATAR_BASE || 'assets/avatars/');   // Practice Island loads this file from island/ and sets '../assets/avatars/'
-  var ASSET_V = '?v=48';
+  var ASSET_V = '?v=49';
   function withVer(u) { return !u ? '' : (u.indexOf('?') >= 0 || /^data:/i.test(u) ? u : (u + ASSET_V)); }
   var IS_LOCAL_DEV = (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || ''));
   var FALLBACK_TONES = [{ id: 'auto', name: 'Match face', bg: '#f4c7a6' }, { id: 'light', name: 'Light', bg: '#f6d2b8' }, { id: 'medium', name: 'Medium', bg: '#e3b289' }, { id: 'tan', name: 'Tan', bg: '#c6895a' }, { id: 'dark', name: 'Dark', bg: '#8a5534' }];
@@ -27,8 +27,7 @@
       DRAPED_ROBES, TORSO_ONLY_TOPS, OPEN_FRONT_TOPS, GLOVED_SUITS, SHORT_SLEEVES, THREE_QUARTER_SLEEVES, POSED_FULL_HANDS,
       WAVE_LEFT_BAKED_HAND, WAVE_LEFT_STAND_BARE, NO_ARM_SKIN_GRADE, RIGHT_HAND_PROPS, STAFF_PROPS, ARM_CUTOUT_ARMORS, UPRIGHT_PROPS,
       FREE_STARTER_ITEMS, SLOT_BY_ITEM, POSED_TOPS, HAND_HELD_PROPS, SHOULDER_COMPANIONS, CAPE_CLASP_ITEMS, STAND_CUTOUT_BACK_ITEMS,
-      MONSTER_TO_AVATAR_EQUIV, AVATAR_TO_MONSTER_EQUIV, AURA_ART, ITEM_NAMES, BUILTIN_HEADS, BUILTIN_EMOTIONS,
-      PIXAR_SKINS, PIXAR_SKIN_BY_ID, ACTIVE_SHOP_SLOTS;
+      MONSTER_TO_AVATAR_EQUIV, AVATAR_TO_MONSTER_EQUIV, AURA_ART, ITEM_NAMES, BUILTIN_HEADS, BUILTIN_EMOTIONS;
 
   function applyCatalog(cat) {
     CAT = cat || root.PupilAvatarsCatalog || {};
@@ -77,12 +76,9 @@
     ITEM_NAMES = CAT.ITEM_NAMES || {};
     BUILTIN_HEADS = Array.isArray(CAT.BUILTIN_HEADS) ? CAT.BUILTIN_HEADS : [];
     BUILTIN_EMOTIONS = CAT.BUILTIN_EMOTIONS || {};
-    PIXAR_SKINS = Array.isArray(CAT.PIXAR_SKINS) ? CAT.PIXAR_SKINS : [];
-    PIXAR_SKIN_BY_ID = CAT.PIXAR_SKIN_BY_ID || {};
-    ACTIVE_SHOP_SLOTS = CAT.ACTIVE_SHOP_SLOTS || { clothing: 1, legs: 1, shoes: 1, hat: 1, wig: 1, glasses: 1, backpack: 1, neck: 1, aura: 1, accessory: 1, pet: 1, skin: 1 };
     if (typeof api !== 'undefined' && api) {
       api.tones = TONES; api.tees = TEES; api.stances = STANCES;
-      api.SETS = AVATAR_SETS; api.SKINS = PIXAR_SKINS; api.NEW_ITEM_IDS = NEW_ITEM_IDS; api.catalog = CATALOG;
+      api.SETS = AVATAR_SETS; api.NEW_ITEM_IDS = NEW_ITEM_IDS; api.catalog = CATALOG;
     }
   }
   applyCatalog(root.PupilAvatarsCatalog);
@@ -125,14 +121,6 @@
   var OUT_SCALE = 0.75;    // final picture is 384 wide
 
   function auraUrl(id) { return id ? (BASE + 'aura/' + (AURA_ART[id] || id) + '.webp' + ASSET_V) : ''; }
-  var CUSTOM_PIXAR_SKINS = {}; // Future per-student unlocked skin overrides: '<studentId>__<skinId>': true
-  function skinUrl(skinId, studentId) {
-    if (!skinId) return '';
-    if (studentId && CUSTOM_PIXAR_SKINS[studentId + '__' + skinId]) {
-      return BASE + 'skins/custom/' + studentId + '__' + skinId + '.webp' + ASSET_V;
-    }
-    return BASE + 'skins/' + skinId + '.webp' + ASSET_V;
-  }
   var EXTRA_PETS = {};
   function petById(id) {
     if (!id || id === 'none') return null;
@@ -546,41 +534,25 @@
     return writeSyncRow().catch(function (e) { saveLocal(); throw e; });
   }
   var LOCAL_DEV_NO_TMP_HEAD = { 'student-3b-212': 1 };
-  var LOCAL_DEV_NO_PIXAR_PORTRAIT = {};
-  function basePrefix() {
-    var mPre = BASE.match(/^(\.\.\/)+/);
-    return mPre ? mPre[0] : '';
-  }
   function fetchHead(id) {
-    var sid = String(id || '');
-    function fromLocalPixar() {
-      if (!IS_LOCAL_DEV || LOCAL_DEV_NO_PIXAR_PORTRAIT[sid] || !/^student-[a-z0-9-]+$/.test(sid)) return Promise.resolve(null);
-      return loadImg(basePrefix() + '_tmp/pixar-v1-draft/portraits/' + sid + '.webp' + ASSET_V).catch(function () {
-        LOCAL_DEV_NO_PIXAR_PORTRAIT[sid] = 1;
-        return null;
-      });
+    if (headB64[id]) {
+      return loadImg(headB64[id]).catch(function () { return null; });
     }
     function fromLocalDev() {
-      if (!IS_LOCAL_DEV || LOCAL_DEV_NO_TMP_HEAD[sid] || !/^student-[a-z0-9-]+$/.test(sid)) return Promise.resolve(null);
-      return loadImg(basePrefix() + '_tmp/k12-avatars/webp/' + sid + '.webp' + ASSET_V).catch(function () { LOCAL_DEV_NO_TMP_HEAD[sid] = 1; return null; });
+      if (!IS_LOCAL_DEV || LOCAL_DEV_NO_TMP_HEAD[id] || !/^student-[a-z0-9-]+$/.test(String(id || ''))) return Promise.resolve(null);
+      var mPre = BASE.match(/^(\.\.\/)+/);
+      var prefix = mPre ? mPre[0] : '';
+      return loadImg(prefix + '_tmp/k12-avatars/webp/' + id + '.webp' + ASSET_V).catch(function () { LOCAL_DEV_NO_TMP_HEAD[id] = 1; return null; });
     }
     function fromCloud() {
-      if (headB64[sid]) return loadImg(headB64[sid]).catch(fromLocalDev);
-      return readHeadRows([sid]).then(function () {
-        if (headB64[sid]) return loadImg(headB64[sid]).catch(fromLocalDev);
+      return readHeadRows([id]).then(function () {
+        if (headB64[id]) return loadImg(headB64[id]).catch(fromLocalDev);
         return fromLocalDev();
       });
     }
-    function fromPublicOrCloud() {
-      if (BUILTIN_HEADS.indexOf(sid) >= 0 || BUILTIN_EMOTIONS[sid + '-laugh']) {
-        return loadImg(BASE + 'heads/' + sid + '.webp' + ASSET_V).catch(fromCloud);
-      }
-      return fromCloud();
-    }
-    if (IS_LOCAL_DEV && /^student-[a-z0-9-]+$/.test(sid) && !LOCAL_DEV_NO_PIXAR_PORTRAIT[sid]) {
-      return fromLocalPixar().then(function (im) { return im || fromPublicOrCloud(); });
-    }
-    return fromPublicOrCloud();
+    // Only pupils with a public face file are looked up on the site; others go straight to the cloud (no 404s).
+    if (!BUILTIN_EMOTIONS[id + '-laugh']) return fromCloud();
+    return loadImg(BASE + 'heads/' + id + '.webp' + ASSET_V).catch(fromCloud);
   }
   function fetchEmotionHead(id, kind) {
     if (!id || (kind !== 'laugh' && kind !== 'wink')) return Promise.resolve(null);
@@ -605,124 +577,8 @@
     return fetch(BASE + 'wear/manifest.json' + ASSET_V, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (m) { wear = m || {}; return wear; });
   }
 
-  /* ---------- Pixar 1:1 Waving Rig & 71-Pupil Auto-Fit Anchors ---------- */
-  var PIXAR_BUILTIN_ANCHORS = {
-    '3a-206': { w: 748, h: 1052, crownTop: 0.0228, headCx: 0.4111, headW: 0.5577, faceW: 0.4505, eyeY: 0.2985, chinY: 0.4753, neckY: 0.5314, neckCx: 0.393, skinRgb: [227, 178, 149] },
-    '3a-209': { w: 749, h: 1069, crownTop: 0.0281, headCx: 0.4252, headW: 0.5231, faceW: 0.4339, eyeY: 0.3106, chinY: 0.4883, neckY: 0.5379, neckCx: 0.3952, skinRgb: [230, 176, 139] },
-    '3a-211': { w: 756, h: 1050, crownTop: 0.0257, headCx: 0.4153, headW: 0.6535, faceW: 0.5847, eyeY: 0.3038, chinY: 0.4667, neckY: 0.541, neckCx: 0.3686, skinRgb: [231, 184, 153] },
-    '3a-219': { w: 749, h: 1046, crownTop: 0.0258, headCx: 0.4232, headW: 0.5529, faceW: 0.4566, eyeY: 0.2983, chinY: 0.4656, neckY: 0.5411, neckCx: 0.4239, skinRgb: [237, 178, 146] },
-    '3a-224': { w: 708, h: 1032, crownTop: 0.0058, headCx: 0.4414, headW: 0.5041, faceW: 0.3969, eyeY: 0.2849, chinY: 0.4719, neckY: 0.5203, neckCx: 0.4096, skinRgb: [230, 178, 145] },
-    '3a-229': { w: 748, h: 1079, crownTop: 0.0389, headCx: 0.4746, headW: 0.5862, faceW: 0.5, eyeY: 0.316, chinY: 0.494, neckY: 0.5422, neckCx: 0.4346, skinRgb: [230, 168, 124] },
-    '3a-354': { w: 749, h: 1050, crownTop: 0.0219, headCx: 0.4139, headW: 0.5561, faceW: 0.4486, eyeY: 0.3, chinY: 0.4695, neckY: 0.5352, neckCx: 0.4032, skinRgb: [221, 162, 122] },
-    '3b-220': { w: 748, h: 1054, crownTop: 0.0228, headCx: 0.4271, headW: 0.5211, faceW: 0.4238, eyeY: 0.3008, chinY: 0.481, neckY: 0.5313, neckCx: 0.3932, skinRgb: [232, 178, 145] },
-    '3b-352': { w: 748, h: 1052, crownTop: 0.0257, headCx: 0.3917, headW: 0.6188, faceW: 0.5401, eyeY: 0.3051, chinY: 0.4791, neckY: 0.5333, neckCx: 0.3763, skinRgb: [234, 178, 144] },
-    '3b-353': { w: 749, h: 1058, crownTop: 0.0293, headCx: 0.4172, headW: 0.5304, faceW: 0.4419, eyeY: 0.2996, chinY: 0.4839, neckY: 0.5331, neckCx: 0.4146, skinRgb: [220, 163, 121] },
-    '4b-208': { w: 748, h: 1072, crownTop: 0.0299, headCx: 0.4258, headW: 0.5219, faceW: 0.4158, eyeY: 0.3116, chinY: 0.4879, neckY: 0.5392, neckCx: 0.3944, skinRgb: [227, 169, 132] },
-    '4b-306': { w: 748, h: 1045, crownTop: 0.0297, headCx: 0.4024, headW: 0.6082, faceW: 0.5321, eyeY: 0.2957, chinY: 0.4766, neckY: 0.5311, neckCx: 0.3797, skinRgb: [232, 177, 143] },
-    '4b-322': { w: 748, h: 1043, crownTop: 0.024, headCx: 0.4087, headW: 0.5552, faceW: 0.4372, eyeY: 0.2886, chinY: 0.4669, neckY: 0.5465, neckCx: 0.4251, skinRgb: [231, 178, 145] },
-    '4b-338': { w: 769, h: 1052, crownTop: 0.0323, headCx: 0.3979, headW: 0.6471, faceW: 0.5878, eyeY: 0.3004, chinY: 0.4734, neckY: 0.5314, neckCx: 0.3509, skinRgb: [231, 177, 142] }
-  };
-  var pixarAnchors = Object.assign({}, PIXAR_BUILTIN_ANCHORS);
-  var pixarAnchorsPromise = null;
-  var pixarHeadCache = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
-  var pixarBodyCache = {};
-  var PIXAR_BASE_SKIN = [228, 167, 132];
-  var PIXAR_DEFAULT_TEE_RGB = [44, 146, 98]; // Emerald explorer uniform matching Class Board portraits
-
-  function fetchPixarAnchors() {
-    if (pixarAnchorsPromise) return pixarAnchorsPromise;
-    if (!IS_LOCAL_DEV || typeof fetch !== 'function') {
-      pixarAnchorsPromise = Promise.resolve(pixarAnchors);
-      return pixarAnchorsPromise;
-    }
-    pixarAnchorsPromise = fetch(basePrefix() + '_tmp/pixar-v1-draft/anchors-71.json' + ASSET_V, { cache: 'no-cache' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        if (j && typeof j === 'object') {
-          Object.keys(j).forEach(function (k) { pixarAnchors[k] = j[k]; });
-        }
-        return pixarAnchors;
-      })
-      .catch(function () { return pixarAnchors; });
-    return pixarAnchorsPromise;
-  }
-  function pixarAnchorKey(studentId) {
-    var s = String(studentId || '').toLowerCase();
-    return s.indexOf('student-') === 0 ? s.slice(8) : s;
-  }
-  function pixarAnchorFor(studentId) {
-    if (!studentId) return null;
-    return pixarAnchors[pixarAnchorKey(studentId)] || null;
-  }
-  function pixarPortraitUrl(studentId) {
-    var sid = String(studentId || '');
-    if (!sid) return '';
-    if (IS_LOCAL_DEV && /^student-[a-z0-9-]+$/.test(sid) && !LOCAL_DEV_NO_PIXAR_PORTRAIT[sid]) {
-      if (pixarAnchorFor(sid) || !pixarAnchorsPromise) {
-        return basePrefix() + '_tmp/pixar-v1-draft/portraits/' + sid + '.webp' + ASSET_V;
-      }
-    }
-    if (BUILTIN_HEADS.indexOf(sid) >= 0) {
-      return BASE + 'heads/' + sid + '.webp' + ASSET_V;
-    }
-    return '';
-  }
-  function hasCustomWearables(studentId) {
-    try {
-      var rawCh = data.approved[studentId] || null;
-      var ch = rawCh ? ownedLook(studentId, rawCh) : null;
-      var eq = equippedOf(studentId);
-      var merged = avatarEquipFromMonster(eq);
-      var cw = (ch && ch.wear) || {};
-      Object.keys(cw).forEach(function (slot) {
-        var v = cw[slot];
-        if (v === 'none') delete merged[slot];
-        else if (v) merged[slot] = MONSTER_TO_AVATAR_EQUIV[v] || v;
-      });
-      var check = ['clothing', 'hat', 'wig', 'glasses', 'backpack', 'neck', 'accessory', 'shoes', 'legs', 'pet', 'aura', 'skin'];
-      for (var i = 0; i < check.length; i++) {
-        var val = merged[check[i]];
-        if (val && val !== 'none') return true;
-      }
-      if (ch && ch.manualTee) return true;
-    } catch (e) {}
-    return false;
-  }
-  function inferPixarAnchor(im) {
-    var w = (im && (im.naturalWidth || im.width)) || 748;
-    var h = (im && (im.naturalHeight || im.height)) || 1052;
-    return { w: w, h: h, crownTop: 0.026, headCx: 0.422, headW: 0.55, faceW: 0.45, eyeY: 0.30, chinY: 0.48, neckY: 0.535, neckCx: 0.40, skinRgb: [228, 174, 140] };
-  }
-  function activeSkinOf(studentId) {
-    try {
-      var ch = data.approved[studentId] || null;
-      var sk = ch && ch.wear && ch.wear.skin;
-      if (sk && PIXAR_SKIN_BY_ID[sk]) return sk;
-    } catch (e) {}
-    return '';
-  }
-  function isPixarPortraitUrl(u) {
-    var s = String(u || '');
-    if (/(_tmp\/pixar-v1-draft\/portraits\/student-|assets\/avatars\/heads\/student-)[^/]+\.webp/i.test(s)) return true;
-    return false;
-  }
-  function portraitFor(studentId) {
-    if (!studentId) return DEFAULT_PIC;
-    // Whenever the pupil has ANY equipped wearable (clothing, legs, shoes, hat, wig, glasses, backpack, neck, accessory, pet, aura, OR skin),
-    // return their live composed dressed-up avatar so it ALWAYS shows on the Class Board!
-    if (activeSkinOf(studentId) || hasCustomWearables(studentId)) {
-      return imgFor(studentId) || pictureFor(studentId);
-    }
-    // On live site, cloud-synced Pixar portrait lives in headB64[studentId]; on local dev, pixarPortraitUrl points to _tmp/pixar-v1-draft/portraits/
-    if (!IS_LOCAL_DEV && headB64[studentId]) return headB64[studentId];
-    var pUrl = pixarPortraitUrl(studentId);
-    if (pUrl) return pUrl;
-    if (headB64[studentId]) return headB64[studentId];
-    return imgFor(studentId) || pictureFor(studentId);
-  }
-
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p37';
+  var PIC_CACHE_VER = 'p38';
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -774,7 +630,7 @@
     state = 'loading';
     activeClassReady = false;
     loadPromise = ensureCatalog().then(function () {
-      return Promise.all([readJson().catch(function () { return {}; }), fetchWear(), fetchPixarAnchors()]);
+      return Promise.all([readJson().catch(function () { return {}; }), fetchWear()]);
     }).then(function (res) {
       var d = res[0] || {};
       // Earned Mode is the default when nothing was chosen; a saved choice (Free or Earned) is respected.
@@ -936,6 +792,11 @@
         merged[slot] = MONSTER_TO_AVATAR_EQUIV[v] || v;
       }
     });
+    if (!cw.legs && !merged.legs && (studentId || (choice && choice.gender))) {
+      var isGirl = genderOf(studentId, choice, headImg) === 'girl';
+      var hasSuit = !!(merged.clothing && FULL_BODY_SUITS[merged.clothing]);
+      if (isGirl && !hasSuit) merged.legs = 'av-legs-skirt';
+    }
     return merged;
   }
 
@@ -1281,39 +1142,24 @@
     if (!legImg || (legId !== 'av-legs-shorts' && legId !== 'av-legs-denim-shorts' && legId !== 'av-legs-skirt')) {
       return legImg;
     }
-    var key = legId + ':v2:' + targetRgb.join(',');
+    var key = legId + ':' + targetRgb.join(',');
     if (gradedLegCache[key]) return gradedLegCache[key];
 
     var c = document.createElement('canvas'); c.width = BODY_W; c.height = BODY_H;
     var g = c.getContext('2d');
     g.drawImage(legImg, 0, 0, BODY_W, BODY_H);
-    var yStart = 478, yH = 204;
-    var idat = g.getImageData(0, yStart, BODY_W, yH), p = idat.data;
-    var refRgb = legId === 'av-legs-skirt' ? [154, 103, 76] : (legId === 'av-legs-denim-shorts' ? [166, 123, 92] : [164, 120, 89]);
-    var kR = Math.max(0.72, Math.min(1.52, targetRgb[0] / refRgb[0]));
-    var kG = Math.max(0.70, Math.min(1.56, targetRgb[1] / refRgb[1]));
-    var kB = Math.max(0.66, Math.min(1.60, targetRgb[2] / refRgb[2]));
-    var isRedShorts = (legId === 'av-legs-shorts');
+    var idat = g.getImageData(0, 495, BODY_W, 175), p = idat.data;
+    var kR = targetRgb[0] / 165.0, kG = targetRgb[1] / 121.0, kB = targetRgb[2] / 90.0;
     for (var i = 0; i < p.length; i += 4) {
-      var a = p[i + 3];
-      if (a === 0) continue;
+      if (p[i + 3] < 80) continue;
       var r = p[i], gr = p[i + 1], b = p[i + 2];
-      var sat = Math.max(r, gr, b) - Math.min(r, gr, b);
-      var lum = (r + gr + b) / 3;
-      // Trim pale/grey studio cutout AA halo along bare knees & shins
-      if (a < 56 || (a < 155 && sat < 22 && lum > 155)) {
-        p[i + 3] = 0;
-        continue;
-      }
-      // Smooth full-range skin-tone detection (shadows through knee specular highlights), excluding bright red shorts fabric
-      var isRedFabric = isRedShorts && (r - gr) > 74 && gr < 98;
-      if (!isRedFabric && r >= 68 && r <= 248 && (r - gr) >= 10 && (gr - b) >= 6 && (r - b) >= 18 && (r - gr) >= (gr - b) * 0.6) {
-        p[i]     = Math.min(255, Math.round(r * kR));
+      if (Math.abs(r - 165) < 46 && Math.abs(gr - 121) < 40 && Math.abs(b - 90) < 38 && (r - gr) > 20 && (gr - b) > 12) {
+        p[i] = Math.min(255, Math.round(r * kR));
         p[i + 1] = Math.min(255, Math.round(gr * kG));
         p[i + 2] = Math.min(255, Math.round(b * kB));
       }
     }
-    g.putImageData(idat, 0, yStart);
+    g.putImageData(idat, 0, 495);
     gradedLegCache[key] = c;
     return c;
   }
@@ -1763,13 +1609,13 @@
 
   // Per-item fit overrides so crowns, clips, visors, backpacks, and held props sit naturally on every avatar
   var HEAD_WEAR_FIT = {
-    'hat-crown':           { scale: 1.18, dx: 0.000,  dy: 0.048, pivotY: 0.28 },
+    'hat-crown':           { scale: 1.32, dx: -0.112, dy: 0.066, pivotY: 0.28 },
     'cs-big-crown':        { scale: 1.16, dx: 0.000,  dy: 0.024, pivotY: 0.32 },
     'cs-my-rainbow-crown': { scale: 1.24, dx: 0.000,  dy: 0.028, pivotY: 0.32 },
     'cs-my-lantern-crown': { scale: 1.16, dx: 0.000,  dy: 0.052, pivotY: 0.32 },
     'cs-my-pharaoh-crown': { scale: 1.08, dx: 0.000,  dy: 0.068, pivotY: 0.44 },
     'cs-leg-heart-crown':  { scale: 1.14, dx: 0.000,  dy: 0.056, pivotY: 0.32 },
-    'hat-flower':          { scale: 1.16, dx: 0.000,  dy: 0.024, pivotY: 0.36 },
+    'hat-flower':          { scale: 1.48, dx: -0.055, dy: 0.008, pivotY: 0.36 },
     'hat-star-clip':       { scale: 1.54, dx: -0.055, dy: 0.005, pivotY: 0.38 },
     'hat-bow':             { scale: 1.24, dx: 0.000,  dy: 0.036, pivotY: 0.30 },
     'hat-wizard':          { scale: 1.14, dx: 0.000,  dy: 0.016, pivotY: 0.32 },
@@ -2382,761 +2228,7 @@
     });
   }
 
-  var REGULAR_WEAR_SLOTS = {
-    clothing: 1, legs: 1, shoes: 1, hat: 1, wig: 1, glasses: 1, backpack: 1, neck: 1, accessory: 1
-  };
-
-  var PIXAR_HEAD_META = {
-    // Wide-brim hats: anatomically brow-anchored (immune to spiky/curly hair height) with upper-hair tuck
-    'hat-explorer':        { cx: 256, seatY: 230, topY: 12, widthFactor: 1.86, browMult: 0.58, tuckHairAbove: true },
-    'cs-ranger-hat':       { cx: 256, seatY: 228, topY: 16, widthFactor: 1.86, browMult: 0.58, tuckHairAbove: true },
-    'cs-pirate-hat':       { cx: 256, seatY: 218, topY: 48, widthFactor: 1.86, browMult: 0.56, tuckHairAbove: true },
-    'hat-wizard':          { cx: 256, seatY: 361, topY: 12, widthFactor: 1.88, browMult: 0.60, tuckHairAbove: true },
-    'cs-wiz-hat':          { cx: 256, seatY: 303, topY: 12, widthFactor: 1.88, browMult: 0.60, tuckHairAbove: true },
-    'cs-witch-hat':        { cx: 256, seatY: 285, topY: 12, widthFactor: 1.88, browMult: 0.60, tuckHairAbove: true },
-    'hat-scholar':         { cx: 256, seatY: 184, topY: 76, widthFactor: 1.84, browMult: 0.64, tuckHairAbove: true },
-    'cs-gat':              { cx: 256, seatY: 220, topY: 54, widthFactor: 1.86, browMult: 0.62, tuckHairAbove: true },
-    // Fitted caps, beanies & chef hat: pull snugly down over upper skull with upper-hair tuck
-    'cs-beanie':           { cx: 256, seatY: 291, topY: 12, widthFactor: 1.88, browMult: 0.55, tuckHairAbove: true },
-    'cs-pumpkin-cap':      { cx: 256, seatY: 296, topY: 14, widthFactor: 1.80, browMult: 0.56, tuckHairAbove: true },
-    'cs-detective-cap':    { cx: 256, seatY: 236, topY: 12, widthFactor: 1.82, browMult: 0.56, tuckHairAbove: true },
-    'cs-chef-hat':         { cx: 256, seatY: 208, topY: 18, widthFactor: 1.80, browMult: 0.64, tuckHairAbove: true },
-    'cs-night-cap':        { cx: 256, seatY: 268, topY: 65, widthFactor: 1.78, browMult: 0.56, tuckHairAbove: true },
-    // Perched crowns, wreaths, bows, antenna & side clips: nestled snugly on hair crown
-    'hat-crown':           { cx: 256, seatY: 180, topY: 18, widthFactor: 1.40, tuckPx: 22 },
-    'hat-flower':          { cx: 256, seatY: 211, topY: 74, widthFactor: 1.58, tuckPx: 42 },
-    'cs-big-crown':        { cx: 256, seatY: 175, topY: 50, widthFactor: 1.52, tuckPx: 22 },
-    'cs-my-rainbow-crown': { cx: 256, seatY: 178, topY: 67, widthFactor: 1.52, tuckPx: 22 },
-    'cs-my-lantern-crown': { cx: 255, seatY: 186, topY: 46, widthFactor: 1.50, tuckPx: 22 },
-    'cs-leg-heart-crown':  { cx: 255, seatY: 186, topY: 48, widthFactor: 1.48, tuckPx: 22 },
-    'hat-bow':             { cx: 256, seatY: 160, topY: 81, widthFactor: 1.54, tuckPx: 22 },
-    'cs-robot-antenna':    { cx: 255, seatY: 170, topY: 64, widthFactor: 1.66, tuckPx: 28 },
-    'hat-star-clip':       { cx: 256, seatY: 206, topY: 172, widthFactor: 1.70, tuckPx: 36 },
-    // Forehead bands & bandanas: anatomically anchored across upper brow cleanly above eyebrows
-    'hat-headband':        { cx: 256, browY: 198, topY: 129, widthFactor: 1.78, browMult: 0.72, isBrowBand: true },
-    'cs-headband':         { cx: 256, browY: 186, topY: 116, widthFactor: 1.78, browMult: 0.70, isBrowBand: true },
-    'cs-ninja-band':       { cx: 256, browY: 200, topY: 125, widthFactor: 1.78, browMult: 0.70, isBrowBand: true },
-    'cs-rock-bandana':     { cx: 262, browY: 204, topY: 122, widthFactor: 1.78, browMult: 0.54, isBrowBand: true },
-    // Full-frame headdresses, helmets & wigs
-    'cs-my-pharaoh-crown': { cx: 255, browY: 146, topY: 36, widthFactor: 1.78, browMult: 0.56, isPharaoh: true, tuckHairAbove: true },
-    'cs-knight-helm':      { cx: 256, eyeY: 302,  topY: 54, widthFactor: 2.38, isHelmet: true },
-    'cs-space-helmet':     { cx: 256, eyeY: 236,  topY: 67, widthFactor: 2.34, isHelmet: true },
-    'cs-vamp-hair':        { cx: 257, seatY: 230, topY: 111, widthFactor: 1.88, browMult: 0.56, tuckHairAbove: true },
-    'av-wig-rainbow':      { cx: 256, eyeY: 278,  topY: 54, widthFactor: 1.88, isWig: true },
-    'av-wig-pink-bob':     { cx: 256, eyeY: 276,  topY: 110, widthFactor: 1.94, isWig: true },
-    'av-wig-blue-spikes':  { cx: 257, seatY: 236, topY: 62, widthFactor: 1.94, browMult: 0.56, tuckHairAbove: true }
-  };
-
-  var PIXAR_GLASSES_META = {
-    'glasses-round':   { cx: 255.5, cy: 281.5, w: 236, faceRatio: 0.94 },
-    'glasses-goggles': { cx: 255.5, cy: 278,   w: 248, faceRatio: 0.96 },
-    'cs-rock-shades':  { cx: 255.5, cy: 277.5, w: 244, faceRatio: 0.95 },
-    'cs-robot-visor':  { cx: 255.5, cy: 275.5, w: 252, faceRatio: 1.02 },
-    'cs-hero-mask':    { cx: 255.5, cy: 290,   w: 218, faceRatio: 0.96 },
-    'cs-binoculars':   { cx: 255.5, cy: 281.5, w: 178, faceRatio: 0.88 },
-    'cs-pirate-patch': { cx: 256,   cy: 270,   w: 217, faceRatio: 1.05 },
-    'cs-diver-mask':   { cx: 248,   cy: 254,   w: 224, faceRatio: 0.96 },
-    'cs-ninja-mask':   { cx: 255.5, cy: 372.5, w: 198, faceRatio: 0.90, lowerFace: true }
-  };
-
-  function resolvePixarHeadMeta(hid) {
-    var meta = PIXAR_HEAD_META[hid];
-    if (meta) return meta;
-    if (CROWN_PERCHED_HATS[hid]) return { cx: 256, seatY: 176, topY: 48, widthFactor: 1.52, tuckPx: 22 };
-    if (FOREHEAD_BANDS[hid]) return { cx: 256, browY: 196, topY: 116, widthFactor: 1.78, browMult: 0.54, isBrowBand: true };
-    if (WIG_LIKE[hid]) return { cx: 256, eyeY: 276, topY: 60, widthFactor: 1.90, isWig: true };
-    if (FITTED_HATS[hid]) return { cx: 256, seatY: 222, topY: 40, widthFactor: 1.84, browMult: 0.58, tuckHairAbove: true };
-    return { cx: 256, seatY: 216, topY: 40, widthFactor: 1.80, browMult: 0.60, tuckHairAbove: true };
-  }
-  function computePixarHatRelPos(hid, rig, hatRefW, crownToEye) {
-    var meta = resolvePixarHeadMeta(hid);
-    var drawS = hatRefW * (meta.widthFactor || 1.76);
-    var sc = drawS / 512;
-    var hx = rig.rigHeadCx - (meta.cx != null ? meta.cx : 256) * sc;
-    var faceH = Math.max(66, Math.min(90, rig.rigChinY - rig.rigEyeY));
-    var relHy;
-    var seatRigY = null;
-    if (meta.isHelmet || meta.isWig) {
-      relHy = rig.rigEyeY - (meta.eyeY || 274) * sc;
-    } else if (meta.isPharaoh || meta.isBrowBand) {
-      seatRigY = rig.rigEyeY - (meta.browMult || 0.54) * faceH;
-      relHy = seatRigY - (meta.browY || 196) * sc;
-    } else if (meta.browMult) {
-      // Anatomical brow-anchored fit: sits snugly on forehead/upper skull regardless of tall spiky/curly hair!
-      seatRigY = rig.rigEyeY - meta.browMult * faceH;
-      relHy = seatRigY - (meta.seatY || 220) * sc;
-    } else {
-      // Perched crowns, wreaths, bows & clips: nestle on clamped hair crown with zero floating gap
-      var clampedCrown = Math.max(rig.rigCrownTop, rig.rigEyeY - 1.52 * faceH);
-      relHy = (clampedCrown + (meta.tuckPx != null ? meta.tuckPx : 22)) - (meta.seatY || 176) * sc;
-    }
-    var topPad = (meta.topY != null ? meta.topY : 12) * sc;
-    return {
-      hx: hx,
-      relHy: relHy,
-      drawS: drawS,
-      topRelY: relHy + topPad,
-      seatRigY: seatRigY,
-      tuckHairAbove: !!meta.tuckHairAbove
-    };
-  }
-
-  function buildPixarBodyCanvas(bodyImg, targetRgb, opts) {
-    opts = opts || {};
-    var teeRgb = opts.teeRgb || PIXAR_DEFAULT_TEE_RGB;
-    var key = [
-      targetRgb.join(','),
-      opts.hasTop ? 1 : 0,
-      opts.hideLower ? 1 : 0,
-      opts.hideShoes ? 1 : 0,
-      opts.hideLeftArm ? 1 : 0,
-      opts.hideRightArm ? 1 : 0,
-      opts.hasTop ? '' : teeRgb.join(',')
-    ].join('|');
-    if (pixarBodyCache[key]) return pixarBodyCache[key];
-
-    var c = document.createElement('canvas');
-    c.width = BODY_W;
-    c.height = BODY_H;
-    var ctx = c.getContext('2d');
-    ctx.drawImage(bodyImg, 0, 0, BODY_W, BODY_H);
-    var id = ctx.getImageData(0, 0, BODY_W, BODY_H);
-    var d = id.data;
-
-    var br = PIXAR_BASE_SKIN[0], bg = PIXAR_BASE_SKIN[1], bb = PIXAR_BASE_SKIN[2];
-    var rr = Math.max(0.76, Math.min(1.18, targetRgb[0] / br));
-    var rg = Math.max(0.72, Math.min(1.18, targetRgb[1] / bg));
-    var rb = Math.max(0.66, Math.min(1.22, targetRgb[2] / bb));
-    var tr = teeRgb[0], tg = teeRgb[1], tb = teeRgb[2];
-
-    for (var y = 0; y < BODY_H; y++) {
-      for (var x = 0; x < BODY_W; x++) {
-        var i = (y * BODY_W + x) * 4;
-        var a = d[i + 3];
-        if (a === 0) continue;
-        var r = d[i], g = d[i + 1], b = d[i + 2];
-        var maxc = Math.max(r, g, b), minc = Math.min(r, g, b);
-        var sat = maxc - minc;
-        var lum = (r + g + b) / 3;
-
-        // 0. Optional arm/hand masking under suits with baked hands/gloves so zero double hands appear
-        if (opts.hideLeftArm && x < 176 && y >= 150 && y <= 468) {
-          d[i + 3] = 0;
-          continue;
-        }
-        if (opts.hideRightArm && x > 346 && y <= 270) {
-          d[i + 3] = 0;
-          continue;
-        }
-        // 1. Base white tee region (y 88..412, low-sat, bright) — wider mask prevents collar/armpit/waist bleed
-        if (y >= 88 && y <= 412 && sat < 34 && lum > 105) {
-          if (opts.hasTop) {
-            d[i + 3] = 0;
-            continue;
-          }
-          if (y >= 92 && y <= 405 && sat < 28 && lum > 118) {
-            // Tint base white tee cleanly to emerald explorer green (or student's custom tee colour) preserving Pixar folds
-            var shade = Math.min(1.18, Math.max(0.45, lum / 215));
-            d[i]     = Math.min(255, Math.round(tr * shade));
-            d[i + 1] = Math.min(255, Math.round(tg * shade));
-            d[i + 2] = Math.min(255, Math.round(tb * shade));
-            continue;
-          }
-        }
-        // 2. Auto-mask jeans under full-length robes/suits/custom legs (bounded strictly to trouser legs so viewer-left hanging hand stays intact!)
-        if (opts.hideLower && y >= 384 && y < 672 && x >= 158 && x <= 354) {
-          d[i + 3] = 0;
-          continue;
-        }
-        // 3. Auto-mask sneakers under equipped boots/shoes
-        if (opts.hideShoes && y >= 668) {
-          d[i + 3] = 0;
-          continue;
-        }
-        // 4. Tint neck, arms & both 5-finger hands to student's exact skinRgb
-        if (y < 480 && r > b + 14 && r >= g - 2 && r > 95 && sat > 18) {
-          d[i]     = Math.min(255, Math.round(r * rr));
-          d[i + 1] = Math.min(255, Math.round(g * rg));
-          d[i + 2] = Math.min(255, Math.round(b * rb));
-        }
-      }
-    }
-    ctx.putImageData(id, 0, 0);
-    if (Object.keys(pixarBodyCache).length > 48) pixarBodyCache = {};
-    pixarBodyCache[key] = c;
-    return c;
-  }
-
-  function extractPixarHeadCanvas(portraitImg, anchor) {
-    if (pixarHeadCache && pixarHeadCache.has(portraitImg)) return pixarHeadCache.get(portraitImg);
-    var w = portraitImg.naturalWidth || portraitImg.width;
-    var h = portraitImg.naturalHeight || portraitImg.height;
-    var c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
-    var ctx = c.getContext('2d');
-    ctx.drawImage(portraitImg, 0, 0, w, h);
-    var id = ctx.getImageData(0, 0, w, h);
-    var d = id.data;
-
-    var chinY = anchor.chinY * h;
-    var neckY = anchor.neckY * h;
-    var neckCx = (anchor.neckCx || anchor.headCx) * w;
-    var headW = anchor.headW * w;
-    var handCutX = Math.max(neckCx + headW * 0.56, w * 0.65);
-    var handCutY = (anchor.eyeY + 0.04) * h;
-    var featherStart = neckY - h * 0.044;
-    var featherEnd   = neckY + h * 0.004;
-
-    for (var y = 0; y < h; y++) {
-      for (var x = 0; x < w; x++) {
-        var i = (y * w + x) * 4;
-        var a = d[i + 3];
-        if (a === 0) continue;
-        var r = d[i], g = d[i + 1], b = d[i + 2];
-
-        // Cut waving hand on viewer-right side
-        if (x > handCutX && y > handCutY) {
-          d[i + 3] = 0;
-          continue;
-        }
-        // Cut emerald green explorer tee below chin
-        if (y > chinY - h * 0.02 && g > r + 10 && g > b + 6 && g > 55) {
-          d[i + 3] = 0;
-          continue;
-        }
-        // Cut everything below collar/shoulders
-        if (y > neckY + h * 0.045) {
-          d[i + 3] = 0;
-          continue;
-        }
-        // Feather neck seam smoothly into pixar_body_wave's matched neck
-        if (y >= featherStart) {
-          var isSkin = r > b + 12 && r >= g - 4 && r > 100;
-          if (isSkin) {
-            var t = Math.max(0, Math.min(1, (featherEnd - y) / Math.max(1, featherEnd - featherStart)));
-            d[i + 3] = Math.round(a * t);
-          } else if (y > neckY + h * 0.012) {
-            var t2 = Math.max(0, Math.min(1, (neckY + h * 0.045 - y) / (h * 0.033)));
-            d[i + 3] = Math.round(a * t2);
-          }
-        }
-      }
-    }
-    ctx.putImageData(id, 0, 0);
-    if (pixarHeadCache) pixarHeadCache.set(portraitImg, c);
-    return c;
-  }
-
-  function computePixarRigLayout(anchor) {
-    var pw = anchor.w, ph = anchor.h;
-    var S = 104 / Math.max(60, (anchor.neckY - anchor.eyeY) * ph);
-    var dispW = pw * S;
-    var dispH = ph * S;
-    var anchorCx = anchor.headCx * 0.65 + (anchor.neckCx || anchor.headCx) * 0.35;
-    var headLeft = 256 - (anchorCx * pw * S);
-    var headTop  = 106 - (anchor.neckY * ph * S);
-    return {
-      headLeft: headLeft,
-      headTop: headTop,
-      dispW: dispW,
-      dispH: dispH,
-      rigHeadCx:   headLeft + anchor.headCx * pw * S,
-      rigHeadW:    anchor.headW * pw * S,
-      rigFaceW:    (anchor.faceW || anchor.headW * 0.82) * pw * S,
-      rigCrownTop: headTop + anchor.crownTop * ph * S,
-      rigEyeY:     headTop + anchor.eyeY * ph * S,
-      rigChinY:    headTop + anchor.chinY * ph * S
-    };
-  }
-
-  function tuckPixarHeadForWear(headCanvas, anchor, headIds, hatEntries, rig) {
-    if (!headCanvas || !headIds || !headIds.length) return headCanvas;
-    var hasWig = headIds.some(function (id) { return !!WIG_LIKE[id]; });
-    var hasKnight = headIds.indexOf('cs-knight-helm') >= 0;
-    var hasSpace = headIds.indexOf('cs-space-helmet') >= 0;
-    var tuckSeatRigY = null;
-    if (Array.isArray(hatEntries) && rig) {
-      hatEntries.forEach(function (hObj) {
-        if (hObj && hObj.pos && hObj.pos.tuckHairAbove && hObj.pos.seatRigY != null) {
-          if (tuckSeatRigY === null || hObj.pos.seatRigY > tuckSeatRigY) {
-            tuckSeatRigY = hObj.pos.seatRigY;
-          }
-        }
-      });
-    }
-    if (!hasWig && !hasKnight && !hasSpace && tuckSeatRigY === null) return headCanvas;
-
-    var w = headCanvas.width, h = headCanvas.height;
-    var c = document.createElement('canvas'); c.width = w; c.height = h;
-    var g = c.getContext('2d');
-    g.drawImage(headCanvas, 0, 0, w, h);
-
-    if (hasWig || hasKnight || hasSpace) {
-      var m = document.createElement('canvas'); m.width = w; m.height = h;
-      var mg = m.getContext('2d');
-      try { mg.filter = 'blur(5px)'; } catch (e) {}
-      mg.fillStyle = '#ffffff';
-      var cx = anchor.headCx * w;
-      var eyeY = anchor.eyeY * h;
-      var chinY = anchor.chinY * h;
-      var faceH = Math.max(60, chinY - eyeY);
-      var faceW = (anchor.faceW || anchor.headW * 0.82) * w;
-      var rx = hasKnight ? Math.min(faceW * 0.44, faceH * 0.84) : (hasSpace ? Math.min(faceW * 0.56, faceH * 1.15) : Math.min(faceW * 0.46, faceH * 0.92));
-      var ry = hasKnight ? faceH * 0.92 : (hasSpace ? faceH * 1.25 : faceH * 1.12);
-      var cy = eyeY + faceH * (hasKnight ? 0.34 : 0.24);
-      mg.beginPath();
-      mg.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-      mg.fill();
-      // Keep neck/lower chin connected seamlessly
-      mg.beginPath();
-      mg.ellipse(cx, chinY + faceH * 0.12, rx * 0.62, faceH * 0.34, 0, 0, Math.PI * 2);
-      mg.fill();
-
-      g.globalCompositeOperation = 'destination-in';
-      g.drawImage(m, 0, 0);
-      return c;
-    }
-
-    // Soft upper-hair tuck for brow-anchored fitted hats/beanies:
-    // Smoothly removes protruding spiky/curly hair tips ABOVE the hat's seated band while preserving lower bangs, side hair, ears & face!
-    var seatPy = ((tuckSeatRigY - rig.headTop) / Math.max(1, rig.dispH)) * h;
-    var cutCenterY = Math.max(0, seatPy - h * 0.014);
-    var cutSideY = Math.max(0, seatPy - h * 0.036);
-    var hcx = anchor.headCx * w;
-    var sideSpan = Math.max(w * 0.24, (anchor.faceW || anchor.headW * 0.82) * w * 0.56);
-    g.save();
-    g.globalCompositeOperation = 'destination-out';
-    try { g.filter = 'blur(6px)'; } catch (e2) {}
-    g.fillStyle = '#ffffff';
-    g.beginPath();
-    g.moveTo(-20, -20);
-    g.lineTo(w + 20, -20);
-    g.lineTo(w + 20, cutSideY);
-    g.lineTo(hcx + sideSpan, cutSideY);
-    g.quadraticCurveTo(hcx, cutCenterY + h * 0.012, hcx - sideSpan, cutSideY);
-    g.lineTo(-20, cutSideY);
-    g.closePath();
-    g.fill();
-    g.restore();
-    return c;
-  }
-
-  function drawHeldPropPixar(ctx, im, tid, P_TOP) {
-    if (!im) return;
-    var fit = HELD_PROP_FIT[tid];
-    ctx.save();
-    ctx.shadowColor = 'rgba(28, 18, 36, 0.24)';
-    ctx.shadowBlur = 6;
-    ctx.shadowOffsetY = 3;
-    if (RIGHT_HAND_PROPS[tid]) {
-      var wOff = (fit && fit.wave) || [26, 4];
-      ctx.translate(wOff[0], P_TOP + wOff[1] - 26);
-      ctx.translate(BODY_W, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(im, 0, 0, BODY_W, BODY_H);
-    } else {
-      ctx.drawImage(im, 0, P_TOP, BODY_W, BODY_H);
-    }
-    ctx.restore();
-  }
-
-  function composePixarFullBody(choice, headImg, anchor, eq, poseKind, studentId) {
-    choice = choice || {};
-    var mergedEq = effectiveWear(choice, eq || {}, studentId, headImg);
-    var tone = TONES.some(function (t) { return t.id === choice.skin; }) ? choice.skin : 'auto';
-    var activeSkinId = (mergedEq.skin && PIXAR_SKIN_BY_ID[mergedEq.skin]) ? mergedEq.skin : '';
-    if (!activeSkinId && !headImg) return Promise.reject(new Error('no-head'));
-    var petUrl = mergedEq.pet ? petImageUrl(mergedEq.pet, 'wave') : '';
-    var L = activeSkinId ? { back: [], legs: [], shoes: [], tops: [], body: [], head: [] } : wearLayers(mergedEq);
-
-    var need = [
-      activeSkinId ? loadImg(skinUrl(activeSkinId, studentId)) : loadImg(BASE + 'pixar_body_wave.webp' + ASSET_V),
-      petUrl ? loadImg(withVer(petUrl)) : Promise.resolve(null),
-      mergedEq.aura ? loadImg(auraUrl(mergedEq.aura)) : Promise.resolve(null)
-    ]
-      .concat(L.back.map(function (id) { return loadImg(BASE + 'wear/' + id + '.webp' + ASSET_V); }))
-      .concat(L.legs.map(function (id) { return loadImg(BASE + 'wear/' + id + '.webp' + ASSET_V); }))
-      .concat(L.shoes.map(function (id) { return loadImg(BASE + 'wear/' + id + '.webp' + ASSET_V); }))
-      .concat(L.tops.map(function (id) {
-        if (POSED_TOPS[id]) {
-          return loadWithFallback(BASE + 'wear/' + id + '__wave.webp' + ASSET_V, BASE + 'wear/' + id + '.webp' + ASSET_V);
-        }
-        return loadImg(BASE + 'wear/' + id + '.webp' + ASSET_V);
-      }))
-      .concat(L.head.map(function (id) { return loadImg(BASE + 'wear/' + id + '.webp' + ASSET_V); }));
-
-    return Promise.all(need.map(function (p) { return p.catch(function () { return null; }); })).then(function (ims) {
-      var primaryImg = ims[0];
-      var petIm = ims[1];
-      var auraIm = ims[2];
-      if (!primaryImg) throw new Error(activeSkinId || 'pixar_body_wave');
-
-      var k = 3;
-      var backIms = L.back.map(function () { return ims[k++]; });
-      var legsIms = L.legs.map(function () { return ims[k++]; });
-      var shoesIms = L.shoes.map(function () { return ims[k++]; });
-      var topsIms = L.tops.map(function () { return ims[k++]; });
-      var headIms = L.head.map(function () { return ims[k++]; });
-      var hasPet = !!(petIm && petIm.width > 0 && petIm.height > 0);
-      var rig = !activeSkinId ? computePixarRigLayout(anchor) : null;
-      var eyeToChin = rig ? Math.max(54, rig.rigChinY - rig.rigEyeY) : 78;
-      var crownToEye = rig ? Math.max(76, rig.rigEyeY - rig.rigCrownTop) : 120;
-      var effFaceW = rig ? Math.max(126, Math.min(156, rig.rigFaceW * 0.55 + eyeToChin * 1.78 * 0.45)) : 140;
-      var hatRefW = rig ? Math.max(158, Math.min(198, rig.rigHeadW * 0.72 + rig.rigFaceW * 0.28)) : 168;
-
-      // Pre-partition head wearables and compute exact dynamic headroom so tall hats never clip at top
-      var glassesList = [];
-      var wigsList = [];
-      var hatsList = [];
-      if (!activeSkinId) {
-        L.head.forEach(function (hid, idx) {
-          var im = headIms[idx];
-          if (!im) return;
-          if (SLOT_BY_ITEM[hid] === 'glasses' || EYE_ALIGNED_WEAR[hid] || hid === 'cs-ninja-mask') {
-            glassesList.push({ id: hid, im: im });
-          } else if (WIG_LIKE[hid]) {
-            wigsList.push({ id: hid, im: im });
-          } else {
-            hatsList.push({ id: hid, im: im });
-          }
-        });
-      }
-      var P_TOP = (wigsList.length || hatsList.length) ? 228 : 160;
-      if (!activeSkinId && rig && (wigsList.length || hatsList.length)) {
-        wigsList.concat(hatsList).forEach(function (hObj) {
-          var pos = computePixarHatRelPos(hObj.id, rig, hatRefW, crownToEye);
-          hObj.pos = pos;
-          var neededTop = Math.ceil(-pos.topRelY + 18);
-          if (neededTop > P_TOP) P_TOP = Math.min(340, neededTop);
-        });
-      }
-      var P_BOT = 12;
-      var W = hasPet ? 690 : BODY_W;
-      var H = BODY_H + P_TOP + P_BOT;
-      var scaleOut = 0.80;
-      var c = document.createElement('canvas');
-      c.width = Math.round(W * scaleOut);
-      c.height = Math.round(H * scaleOut);
-      var ctx = c.getContext('2d');
-      ctx.scale(scaleOut, scaleOut);
-      var auraRarity = mergedEq.aura ? rarityOf(mergedEq.aura) : '';
-
-      // 1. Aura back (if equipped)
-      if (mergedEq.aura) {
-        drawAvatarAuraBack(ctx, mergedEq.aura, auraIm, BODY_W / 2, P_TOP + 24, auraRarity);
-      }
-
-      // 2. Ground contact shadow directly beneath the shoes
-      ctx.save();
-      var gGrad = ctx.createRadialGradient(256, P_TOP + 742, 10, 256, P_TOP + 742, 122);
-      gGrad.addColorStop(0, 'rgba(18, 12, 4, 0.44)');
-      gGrad.addColorStop(0.6, 'rgba(18, 12, 4, 0.16)');
-      gGrad.addColorStop(1, 'rgba(18, 12, 4, 0)');
-      ctx.fillStyle = gGrad;
-      ctx.beginPath();
-      ctx.ellipse(256, P_TOP + 742, 122, 17, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      if (activeSkinId) {
-        // Complete Pixar Skin (optional full-skin slot)
-        ctx.drawImage(primaryImg, 0, P_TOP, BODY_W, BODY_H);
-      } else {
-        var targetRgb = TONE_PRESET_RGB[tone] || anchor.skinRgb || PIXAR_BASE_SKIN;
-        var teeRgb = (choice.manualTee && choice.tee) ? parseHexRgbArr(choice.tee, PIXAR_DEFAULT_TEE_RGB) : PIXAR_DEFAULT_TEE_RGB;
-
-        var hasFullSuit = L.tops.some(function (tid, idx) {
-          return !!topsIms[idx] && !!FULL_BODY_SUITS[tid];
-        });
-        var hasClosedTop = L.tops.some(function (tid, idx) {
-          return !!topsIms[idx] && SLOT_BY_ITEM[tid] === 'clothing' && !OPEN_FRONT_TOPS[tid];
-        });
-        var hasCustomLegs = !hasFullSuit && legsIms.some(Boolean);
-        var hasCustomShoes = shoesIms.some(Boolean);
-        var hideLeftArm = L.tops.some(function (tid, idx) {
-          return !!topsIms[idx] && (!!WAVE_LEFT_BAKED_HAND[tid] || !!POSED_FULL_HANDS[tid]);
-        });
-        var hideRightArm = L.tops.some(function (tid, idx) {
-          return !!topsIms[idx] && !!POSED_FULL_HANDS[tid];
-        });
-
-        var bodyCanvas = buildPixarBodyCanvas(primaryImg, targetRgb, {
-          hasTop: hasClosedTop,
-          hideLower: hasFullSuit || hasCustomLegs,
-          hideShoes: hasCustomShoes,
-          hideLeftArm: hideLeftArm,
-          hideRightArm: hideRightArm,
-          teeRgb: teeRgb
-        });
-
-        // Separate clothing tops, necklaces, held props, shoulder buddies & confetti
-        var clothingTops = [];
-        var neckItems = [];
-        var heldProps = [];
-        var shoulderComps = [];
-        var confettiIm = null;
-        topsIms.forEach(function (im, idx) {
-          if (!im) return;
-          var tid = L.tops[idx];
-          if (tid === 'acc-confetti') { confettiIm = im; return; }
-          if (SHOULDER_COMPANIONS[tid]) { shoulderComps.push({ im: im, tid: tid }); return; }
-          if (HAND_HELD_PROPS[tid]) { heldProps.push({ im: im, tid: tid }); return; }
-          if (SLOT_BY_ITEM[tid] === 'neck' || CHEST_SHADOW_ITEMS[tid]) { neckItems.push({ im: im, tid: tid }); return; }
-          clothingTops.push({ im: getGradedTop(im, tid, targetRgb, 'wave'), tid: tid });
-        });
-
-        // Compose layers 3-9 onto 512x768 bodyComp so backpack straps clip cleanly to torso silhouette
-        var bodyComp = document.createElement('canvas');
-        bodyComp.width = BODY_W;
-        bodyComp.height = BODY_H;
-        var bc = bodyComp.getContext('2d');
-
-        // 3. Backpacks / Capes / Wings behind body (with BACKPACK_FIT positioning)
-        backIms.forEach(function (im, idx) {
-          if (!im) return;
-          var bid = L.back[idx];
-          if (bid === 'cs-fairy-wings') {
-            bc.save();
-            bc.beginPath();
-            bc.rect(0, 0, BODY_W, 395);
-            bc.clip();
-            bc.drawImage(im, 0, 0, BODY_W, BODY_H);
-            bc.restore();
-          } else if (BACKPACK_FIT[bid]) {
-            var bf = BACKPACK_FIT[bid];
-            var bw = Math.round(BODY_W * (bf.sx || 1));
-            var bh2 = Math.round(BODY_H * (bf.sy || 1));
-            var bx = Math.round((BODY_W - bw) / 2);
-            var by = Math.round((BODY_H - bh2) * 0.28 + (bf.dy || 0));
-            bc.drawImage(im, bx, by, bw, bh2);
-          } else {
-            bc.drawImage(im, 0, 0, BODY_W, BODY_H);
-          }
-        });
-
-        // 4. Legs / Bottoms (skin-graded, skipped under full-body suits)
-        if (!hasFullSuit) {
-          legsIms.forEach(function (im, idx) {
-            if (im && L.legs[idx] !== 'av-legs-tutu') {
-              bc.drawImage(getGradedLeg(im, L.legs[idx], targetRgb), 0, 0, BODY_W, BODY_H);
-            }
-          });
-        }
-
-        // 5. Pixar base body
-        bc.drawImage(bodyCanvas, 0, 0, BODY_W, BODY_H);
-        if (!hasFullSuit) {
-          legsIms.forEach(function (im, idx) {
-            if (im && L.legs[idx] === 'av-legs-tutu') {
-              bc.drawImage(im, 0, 0, BODY_W, BODY_H);
-            }
-          });
-        }
-
-        // 6-7. Shoes / Boots + Tops / Jackets / Robes (clip full-body suit ankles at y <= 665 when custom shoes equipped so baked suit boots never double-stack!)
-        var hasDrapedRobe = clothingTops.some(function (tObj) { return !!DRAPED_ROBES[tObj.tid]; });
-        if (hasCustomShoes && hasDrapedRobe) {
-          shoesIms.forEach(function (im) {
-            if (im) bc.drawImage(im, 0, 0, BODY_W, BODY_H);
-          });
-        }
-
-        var torsoRef = null;
-        if (clothingTops.length) {
-          clothingTops.forEach(function (tObj) {
-            if (hasCustomShoes && FULL_BODY_SUITS[tObj.tid]) {
-              bc.save();
-              bc.beginPath();
-              bc.rect(0, 0, BODY_W, 665);
-              bc.clip();
-              bc.drawImage(tObj.im, 0, 0, BODY_W, BODY_H);
-              bc.restore();
-            } else {
-              bc.drawImage(tObj.im, 0, 0, BODY_W, BODY_H);
-            }
-          });
-        }
-
-        if (hasCustomShoes && !hasDrapedRobe) {
-          shoesIms.forEach(function (im) {
-            if (im) bc.drawImage(im, 0, 0, BODY_W, BODY_H);
-          });
-        }
-        bc.save();
-        var chinAo = bc.createRadialGradient(256, 102, 4, 256, 102, 38);
-        chinAo.addColorStop(0, 'rgba(42, 22, 16, 0.24)');
-        chinAo.addColorStop(0.65, 'rgba(42, 22, 16, 0.09)');
-        chinAo.addColorStop(1, 'rgba(42, 22, 16, 0)');
-        bc.fillStyle = chinAo;
-        bc.beginPath();
-        bc.ellipse(256, 102, 38, 16, 0, 0, Math.PI * 2);
-        bc.fill();
-        bc.restore();
-
-        // 8. Cape front clasps & Backpack shoulder straps over shoulders
-        backIms.forEach(function (im, idx) {
-          var bid = L.back[idx];
-          if (!im) return;
-          if (CAPE_CLASP_ITEMS[bid]) {
-            bc.save();
-            bc.beginPath();
-            bc.rect(152, 0, 208, 168);
-            bc.clip();
-            bc.drawImage(im, 0, 0, BODY_W, BODY_H);
-            bc.restore();
-          } else if (BACKPACK_FIT[bid] && BACKPACK_FIT[bid].strap) {
-            if (!torsoRef) {
-              torsoRef = document.createElement('canvas');
-              torsoRef.width = BODY_W;
-              torsoRef.height = BODY_H;
-              var trg = torsoRef.getContext('2d');
-              trg.drawImage(bodyCanvas, 0, 0, BODY_W, BODY_H);
-              clothingTops.forEach(function (tObj) { trg.drawImage(tObj.im, 0, 0, BODY_W, BODY_H); });
-            }
-            drawBackpackStraps(bc, bid, torsoRef);
-          }
-        });
-
-        // 9. Necklaces / Medals with soft chest drop shadow
-        neckItems.forEach(function (nObj) {
-          bc.save();
-          bc.shadowColor = 'rgba(43, 29, 64, 0.24)';
-          bc.shadowBlur = 5;
-          bc.shadowOffsetY = 3;
-          bc.drawImage(nObj.im, 0, 0, BODY_W, BODY_H);
-          bc.restore();
-        });
-
-        ctx.drawImage(bodyComp, 0, P_TOP, BODY_W, BODY_H);
-
-        // 10-12. Pupil's REAL Pixar Head + Glasses/Masks + Hats/Crowns/Wigs (sharing headTiltRad)
-        var loadedHeadIds = [];
-        L.head.forEach(function (hid, idx) { if (headIms[idx]) loadedHeadIds.push(hid); });
-        var rawHeadCanvas = extractPixarHeadCanvas(headImg, anchor);
-        var headCanvas = tuckPixarHeadForWear(rawHeadCanvas, anchor, loadedHeadIds, wigsList.concat(hatsList), rig);
-
-        var headTiltRad = 0;
-        if (poseKind === 'laugh' || poseKind === 'dedicated-laugh') headTiltRad = -0.045;
-        else if (poseKind === 'wink' || poseKind === 'dedicated-wink') headTiltRad = 0.052;
-        else if (choice.stance === 'cheer') headTiltRad = -0.025;
-
-        ctx.save();
-        if (Math.abs(headTiltRad) > 0.001) {
-          var pivX = 256, pivY = P_TOP + 106;
-          ctx.translate(pivX, pivY);
-          ctx.rotate(headTiltRad);
-          ctx.translate(-pivX, -pivY);
-        }
-
-        // 10. Pupil's REAL Pixar Head
-        ctx.drawImage(headCanvas, rig.headLeft, P_TOP + rig.headTop, rig.dispW, rig.dispH);
-
-        // 11. Glasses / Masks aligned accurately to rig.rigEyeY & effFaceW with subtle nose/cheek AO shadow
-        glassesList.forEach(function (gObj) {
-          var gm = PIXAR_GLASSES_META[gObj.id] || { cx: 256, cy: 280, w: 215, faceRatio: 0.94 };
-          var gScale = (effFaceW * (gm.faceRatio || 0.94)) / Math.max(120, gm.w || 215);
-          var drawS = 512 * gScale;
-          var anchorY = gm.lowerFace
-            ? (P_TOP + rig.rigEyeY + eyeToChin * 0.60)
-            : (P_TOP + rig.rigEyeY);
-          var gx = rig.rigHeadCx - (gm.cx || 256) * gScale;
-          var gy = anchorY - (gm.cy || 280) * gScale;
-          ctx.save();
-          ctx.shadowColor = 'rgba(38, 22, 18, 0.26)';
-          ctx.shadowBlur = 5;
-          ctx.shadowOffsetY = 3;
-          ctx.drawImage(gObj.im, gx, gy, drawS, drawS);
-          ctx.restore();
-        });
-
-        // 12. Wigs then Hats/Crowns aligned accurately to rig.rigCrownTop & rig.rigHeadCx + subtle forehead contact shadow
-        wigsList.concat(hatsList).forEach(function (hObj) {
-          var pos = hObj.pos || computePixarHatRelPos(hObj.id, rig, hatRefW, crownToEye);
-          ctx.save();
-          ctx.shadowColor = 'rgba(32, 18, 22, 0.26)';
-          ctx.shadowBlur = 7;
-          ctx.shadowOffsetY = 4;
-          ctx.drawImage(hObj.im, pos.hx, P_TOP + pos.relHy, pos.drawS, pos.drawS);
-          ctx.restore();
-        });
-
-        ctx.restore();
-
-        // 13. Held props (positioned cleanly for wave pose) & Shoulder buddies
-        heldProps.forEach(function (hp) {
-          drawHeldPropPixar(ctx, hp.im, hp.tid, P_TOP);
-        });
-        shoulderComps.forEach(function (scObj) {
-          ctx.save();
-          ctx.shadowColor = 'rgba(43, 29, 64, 0.22)';
-          ctx.shadowBlur = 5;
-          ctx.shadowOffsetY = 2;
-          if (scObj.tid === 'cs-parrot' || scObj.tid === 'acc-companion') {
-            ctx.translate(BODY_W, 0);
-            ctx.scale(-1, 1);
-            ctx.drawImage(scObj.im, 28, P_TOP + 10, BODY_W, BODY_H);
-          } else if (scObj.tid === 'cs-vamp-bat' || scObj.tid === 'cs-my-comet') {
-            ctx.drawImage(scObj.im, -26, P_TOP - 38, BODY_W, BODY_H);
-          } else if (scObj.tid === 'cs-spider-friend') {
-            ctx.drawImage(scObj.im, -26, P_TOP, BODY_W, BODY_H);
-          } else {
-            ctx.drawImage(scObj.im, 0, P_TOP, BODY_W, BODY_H);
-          }
-          ctx.restore();
-        });
-        if (confettiIm) {
-          ctx.drawImage(confettiIm, 0, P_TOP, BODY_W, BODY_H);
-        }
-      }
-
-      // 14. Companion Pet beside the shoes on the right (if equipped)
-      if (hasPet) {
-        var pBox = getPetTightBox(petIm, petUrl) || { sx: 0, sy: 0, sw: petIm.width, sh: petIm.height };
-        var aspect = pBox.sw / Math.max(1, pBox.sh);
-        var maxPW = aspect > 1.15 ? 310 : 280;
-        var maxPH = aspect < 0.62 ? 400 : 330;
-        var pSc = Math.min(maxPW / pBox.sw, maxPH / pBox.sh);
-        var pW = Math.round(pBox.sw * pSc), pH = Math.round(pBox.sh * pSc);
-        var pBottom = P_TOP + BODY_H - 18;
-        var pX = Math.max(320, Math.min(W - pW - 10, Math.round(525 - pW / 2)));
-        var pY = Math.round(pBottom - pH);
-        ctx.save();
-        ctx.fillStyle = 'rgba(18, 12, 4, 0.34)';
-        ctx.beginPath();
-        ctx.ellipse(pX + pW / 2, pBottom - 4, Math.round(pW * 0.38), 10, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowColor = 'rgba(6, 9, 17, 0.42)';
-        ctx.shadowBlur = 12;
-        ctx.shadowOffsetY = 5;
-        ctx.drawImage(petIm, pBox.sx, pBox.sy, pBox.sw, pBox.sh, pX, pY, pW, pH);
-        ctx.restore();
-      }
-
-      // 15. Aura front sparkles (legendary / mythic)
-      if (mergedEq.aura) {
-        drawAvatarAuraFront(ctx, mergedEq.aura, BODY_W / 2, P_TOP + 24, auraRarity);
-      }
-
-      return c.toDataURL('image/webp', 0.9);
-    });
-  }
-
   function compose(choice, headImg, eq, poseKind, studentId) {
-    return Promise.all([fetchWear(), fetchPixarAnchors()]).then(function () {
-      choice = choice || {};
-      var mergedCheck = effectiveWear(choice, eq || {}, studentId, headImg);
-      var hasSkin = !!(mergedCheck.skin && PIXAR_SKIN_BY_ID[mergedCheck.skin]);
-      var isTallPixarHead = !!(headImg && (headImg.naturalHeight || headImg.height) > (headImg.naturalWidth || headImg.width) * 1.12);
-      if (hasSkin || isTallPixarHead) {
-        var pAnchor = pixarAnchorFor(studentId) || inferPixarAnchor(headImg);
-        return composePixarFullBody(choice, headImg, pAnchor, eq, poseKind, studentId).catch(function () {
-          return composeLegacy();
-        });
-      }
-      return composeLegacy();
-    });
-    function composeLegacy() {
     return fetchWear().then(function () {
       choice = choice || {};
       var mergedEq = effectiveWear(choice, eq || {}, studentId, headImg);
@@ -3396,20 +2488,8 @@
             bc.restore();
             return;
           }
-          if (shoesIms.some(Boolean) && FULL_BODY_SUITS[tid]) {
-            bc.save();
-            bc.beginPath();
-            bc.rect(0, 0, BODY_W, 665);
-            bc.clip();
-            bc.drawImage(graded, 0, 0, BODY_W, BODY_H);
-            bc.restore();
-            return;
-          }
           bc.drawImage(graded, 0, 0, BODY_W, BODY_H);
         });
-        if (shoesIms.some(Boolean) && hasFullSuit && !L.tops.some(function (tid, idx) { return topsIms[idx] && DRAPED_ROBES[tid]; })) {
-          shoesIms.forEach(function (im) { if (im) bc.drawImage(im, 0, 0, BODY_W, BODY_H); });
-        }
 
         // Stamp cape front collar clasps AND wearable backpack shoulder straps over the shirt neckline/shoulders
         backIms.forEach(function (im, idx) {
@@ -3524,7 +2604,32 @@
         if (mergedEq.aura) {
           drawAvatarAuraBack(ctx, mergedEq.aura, auraIm, BODY_W / 2, PAD, auraRarity);
         }
-        // 5-7. Stamp composed character directly (ZERO white sticker outline & ZERO cyber-glass ring) + Pet Buddy + Aura
+        // 5. Draw glowing 3D cyber-glass arcade pedestal disc underneath the character
+        drawArcadePedestal(ctx, BODY_W / 2, PAD + Math.round(744 * BODY_VSCALE), pedestalAccent(choice, studentId, mergedEq));
+
+        // 6. Stamp one unified 5.2px pure-white outer sticker border around the character
+        var sil = document.createElement('canvas'); sil.width = W; sil.height = H;
+        var sg = sil.getContext('2d');
+        sg.drawImage(charCanvas, 0, 0);
+        var silData = sg.getImageData(0, 0, W, H), spx = silData.data;
+        for (var si2 = 0, sn2 = W * H; si2 < sn2; si2++) {
+          var sa2 = spx[si2 * 4 + 3];
+          spx[si2 * 4] = 255; spx[si2 * 4 + 1] = 255; spx[si2 * 4 + 2] = 255;
+          spx[si2 * 4 + 3] = sa2 > 48 ? 255 : 0;
+        }
+        sg.putImageData(silData, 0, 0);
+
+        for (var aIdx = 0; aIdx < 20; aIdx++) {
+          var ang = (aIdx / 20) * Math.PI * 2;
+          ctx.drawImage(sil, Math.cos(ang) * 5.2, Math.sin(ang) * 5.2);
+        }
+        for (var aIdx2 = 0; aIdx2 < 12; aIdx2++) {
+          var ang2 = (aIdx2 / 12) * Math.PI * 2;
+          ctx.drawImage(sil, Math.cos(ang2) * 2.6, Math.sin(ang2) * 2.6);
+        }
+        ctx.drawImage(sil, 0, 0);
+
+        // 7. Stamp composed character + large 3D Pet Buddy companion + floating confetti
         ctx.drawImage(charCanvas, 0, 0);
         if (hasPet) {
           var pBox = getPetTightBox(petIm, petUrl) || { sx: 0, sy: 0, sw: petIm.width, sh: petIm.height };
@@ -3570,7 +2675,6 @@
         return c.toDataURL('image/webp', 0.9);
       });
     });
-    }
   }
 
   function composeForPose(id, choice, baseHeadImg, eq, pose) {
@@ -4341,18 +3445,11 @@
   /* ---------- for the shop & unified studio: item facts, try-on, style and wearing ---------- */
   function allStoreItemIds(studentId) {
     var ids = [];
-    pickerCategories(studentId || null).forEach(function (c) {
-      if (!ACTIVE_SHOP_SLOTS[c.key]) return; // Retire legacy 2D paper-doll categories from Shop & Closet
-      (c.items || []).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
-    });
+    pickerCategories(studentId || null).forEach(function (c) { (c.items || []).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); }); });
     return ids;
   }
-  function slotOf(id) {
-    if (PIXAR_SKIN_BY_ID[id]) return 'skin';
-    return petById(id) ? 'pet' : (SLOT_BY_ITEM[id] || '');
-  }
+  function slotOf(id) { return petById(id) ? 'pet' : (SLOT_BY_ITEM[id] || ''); }
   function rarityOf(id) {
-    if (PIXAR_SKIN_BY_ID[id]) return PIXAR_SKIN_BY_ID[id].rarity || 'rare';
     if (EXPLICIT_RARITY[id]) return EXPLICIT_RARITY[id];
     if (String(id).indexOf('cs-my-') === 0) return 'mythic';
     var st = store(), ids = [id].concat(AVATAR_TO_MONSTER_EQUIV[id] || []);
@@ -4369,24 +3466,6 @@
   function setForItem(id) { return SET_BY_ITEM[id] || null; }
   function itemInfo(id) {
     var sl = slotOf(id); if (!sl) return null;
-    if (sl === 'skin') {
-      var sk = PIXAR_SKIN_BY_ID[id];
-      return {
-        id: id,
-        name: sk.name,
-        slot: 'skin',
-        rarity: sk.rarity || 'rare',
-        price: sk.price,
-        reqLevel: sk.reqLevel || 1,
-        theme: sk.theme || '',
-        badge: sk.badge || 'Pixar Skin',
-        bg: sk.bg || '',
-        pic: skinUrl(id),
-        free: false,
-        isNew: true,
-        setId: ''
-      };
-    }
     var pic = sl === 'pet' ? withVer(petImageUrl(id, 'stand')) : sl === 'aura' ? auraUrl(id) : (BASE + 'wear/' + id + '.webp' + ASSET_V);
     var nm = '';
     if (sl === 'aura' && !ITEM_NAMES[id]) { try { var mi = (store() && store().getMonsterItems ? store().getMonsterItems() : []).filter(function (x) { return x.id === id; })[0]; nm = mi && mi.name; } catch (e) { nm = ''; } }
@@ -4433,10 +3512,7 @@
       c.skin = patch.skin || 'auto';
       c.manualSkin = (c.skin !== 'auto');
     }
-    if (patch.tee !== undefined) {
-      c.tee = patch.tee;
-      c.manualTee = true;
-    }
+    if (patch.tee !== undefined) c.tee = patch.tee;
     if (patch.stance !== undefined) c.stance = patch.stance || 'stand';
     if (patch.gender !== undefined) c.gender = (patch.gender === 'girl' || patch.gender === 'boy') ? patch.gender : '';
     return commitLook(id, c);
@@ -4448,27 +3524,11 @@
     var c = isDemoId ? { skin: 'auto', tee: demoHead === 'girl' ? '#ec4899' : '#14b8a6', stance: 'stand', gender: demoHead, wear: {} } : lookOf(id);
     if (opts.stance) c.stance = opts.stance;
     if (opts.gender) c.gender = opts.gender;
-    if (opts.tee) { c.tee = opts.tee; c.manualTee = true; }
+    if (opts.tee) c.tee = opts.tee;
     if (opts.wear) c.wear = Object.assign({}, opts.wear);
-    if (opts.wearMap) c.wear = Object.assign({}, opts.wearMap);
-    if (opts.wearPatch && typeof opts.wearPatch === 'object') {
-      var hasRegularPatch = false;
-      Object.keys(opts.wearPatch).forEach(function (sl) {
-        var val = opts.wearPatch[sl];
-        if (!val || val === 'none') c.wear[sl] = 'none';
-        else {
-          c.wear[sl] = val;
-          if (REGULAR_WEAR_SLOTS[sl]) hasRegularPatch = true;
-        }
-      });
-      if (hasRegularPatch && !opts.wearPatch.skin && c.wear.skin) delete c.wear.skin;
-    }
     if (opts.itemId) {
       var sl = slotOf(opts.itemId);
-      if (sl) {
-        c.wear[sl] = opts.itemId;
-        if (REGULAR_WEAR_SLOTS[sl] && c.wear.skin) delete c.wear.skin;
-      }
+      if (sl) c.wear[sl] = opts.itemId;
     }
     if (opts.clearSlot) {
       c.wear[opts.clearSlot] = 'none';
@@ -4489,7 +3549,7 @@
     }
     if (!set) return previewLook(studentId, opts);
     var wear = {
-      skin: 'none', clothing: 'none', legs: 'none', shoes: 'none', hat: 'none', wig: 'none',
+      clothing: 'none', legs: 'none', shoes: 'none', hat: 'none', wig: 'none',
       glasses: 'none', backpack: 'none', neck: 'none', aura: 'none', accessory: 'none', pet: 'none'
     };
     var items = (set.items || []).slice();
@@ -4517,13 +3577,11 @@
       } catch (ePrev) {}
     }
     var monEq = avatarEquipFromMonster(equippedOf(id));
+    var isGirl = genderOf(id, c, heads[id]) === 'girl';
     if (itemId && itemId !== 'none') {
       c.wear[sl] = itemId;
-      // Auto-clear full Pixar skin when equipping a regular mix-and-match wearable so real face + gear shows immediately!
-      if (REGULAR_WEAR_SLOTS[sl] && c.wear.skin) delete c.wear.skin;
     } else {
-      if (sl === 'skin') delete c.wear.skin;
-      else if (monEq[sl]) c.wear[sl] = 'none';
+      if (monEq[sl] || (sl === 'legs' && isGirl)) c.wear[sl] = 'none';
       else delete c.wear[sl];
     }
     return commitLook(id, c);
@@ -4536,14 +3594,11 @@
     Object.keys(monEq).forEach(function (k) { if (k !== 'pet') w[k] = 'none'; });
     var savedTab = ui.tab; ui.tab = 'make';
     try {
-      var cats = pickerCategories(id);
-      ['clothing', 'legs', 'shoes', 'hat', 'glasses', 'backpack', 'accessory', 'aura', 'pet'].forEach(function (k) {
-        var cat = cats.filter(function (x) { return x.key === k; })[0];
+      ['clothing', 'legs', 'shoes', 'hat', 'glasses', 'backpack', 'accessory'].forEach(function (k) {
+        var cat = CATALOG.filter(function (x) { return x.key === k; })[0];
         if (!cat || !cat.items.length) return;
         var allowed = cat.items.filter(function (itId) { return !itemLockInfo(id, itId).locked; });
-        var mustPick = (k === 'clothing' || k === 'legs' || k === 'shoes');
-        if (k === 'legs' && w.clothing && FULL_BODY_SUITS[w.clothing]) mustPick = false;
-        if (allowed.length && (mustPick || Math.random() < 0.62)) {
+        if (allowed.length && (k === 'clothing' || k === 'legs' || k === 'shoes' || Math.random() < 0.65)) {
           w[k] = allowed[Math.floor(Math.random() * allowed.length)];
         }
       });
@@ -4650,10 +3705,6 @@
   }
   function longHair(headImg) {
     if (!headImg) return false;
-    // Tall Pixar bust portraits include shoulders/torso at the bottom of the frame, which must never be misread as long hair.
-    var nw = headImg.naturalWidth || headImg.width || 0;
-    var nh = headImg.naturalHeight || headImg.height || 0;
-    if (nw > 0 && nh > nw * 1.12) return false;
     try { var bh = analyzeHead(headImg).backHair; return !!(bh && (bh.y2Norm - bh.y1Norm) > 0.12); } catch (e) { return false; }
   }
   function genderOf(id, choice, headImg) {
@@ -4802,7 +3853,7 @@
         var lk = itemLockInfo(ui.pick, itemId);
         var isOwned = !lk.locked && ui.pick && studentOwnsItem(ui.pick, itemId);
         var isOnMonster = ui.pick && monEq[activeCat.key] === itemId;
-        var thumbSrc = activeCat.isPet ? (petImageUrl(itemId, 'stand') + ASSET_V) : activeCat.key === 'aura' ? auraUrl(itemId) : activeCat.key === 'skin' ? skinUrl(itemId) : (BASE + 'wear/' + itemId + '.webp' + ASSET_V);
+        var thumbSrc = activeCat.isPet ? (petImageUrl(itemId, 'stand') + ASSET_V) : activeCat.key === 'aura' ? auraUrl(itemId) : (BASE + 'wear/' + itemId + '.webp' + ASSET_V);
         return '<button class="pa-item ' + (isOn ? 'on ' : '') + (lk.locked ? 'locked' : '') + '" ' +
           (lk.locked ? 'disabled aria-disabled="true"' : 'onclick="PupilAvatars._wear(\'' + activeCat.key + '\',\'' + itemId + '\')"') + '>' +
           (lk.locked ? '<small class="pa-lock">' + esc(lk.label) + '</small>' : (isOwned ? '<small class="pa-own">🎒 Owned</small>' : '')) +
@@ -5003,15 +4054,12 @@
     return compose(ownedLook(id, data.approved[id]), heads[id], eq, 'smile', id).then(function (u) { if (u) composed[id] = u; return u; });
   }
   function updateBoardAvatarDom(id) {
-    if (!on() || !id || typeof document === 'undefined') return;
-    var nextSrc = portraitFor(id) || composed[id];
-    if (!nextSrc) return;
+    if (!on() || !id || !composed[id] || typeof document === 'undefined') return;
     var card = document.getElementById('cb-' + id);
     var img = card ? card.querySelector('img.cb-mon.pa-av') : null;
     if (img) {
       img.classList.remove('is-pending-av');
-      img.classList.toggle('is-pixar-portrait', isPixarPortraitUrl(nextSrc));
-      img.src = nextSrc;
+      img.src = composed[id];
     }
   }
   function syncStudent(id) {
@@ -5074,7 +4122,7 @@
     hasHead: function (id) { return !!(id && (heads[id] || headB64[id] || BUILTIN_HEADS.indexOf(id) >= 0)); },
     pendingIds: function () { return Object.keys(data.pending || {}); },
     pendingChoice: function (id) { return id && data.pending[id] ? JSON.parse(JSON.stringify(data.pending[id])) : null; },
-    pictureFor: pictureFor, portraitFor: portraitFor, hasCustomWearables: hasCustomWearables, isPixarPortraitUrl: isPixarPortraitUrl, hasPixarAnchor: function (id) { return !!pixarAnchorFor(id); }, demoPictureFor: demoPictureFor, headAssetFor: headAssetFor, composePitchRigParts: composePitchRigParts,
+    pictureFor: pictureFor, demoPictureFor: demoPictureFor, headAssetFor: headAssetFor, composePitchRigParts: composePitchRigParts,
     itemInfo: itemInfo, storeItemIds: allStoreItemIds, previewWith: previewWith,
     wearItem: wearItem, wearingOf: wearingOf, monstersHidden: monstersHidden,
     // lock check for the shop (ignores which tab the dress-up window was last on)
@@ -5142,16 +4190,14 @@
       if (!ui.choice.wear) ui.choice.wear = {};
       var monEq = ui.pick ? avatarEquipFromMonster(equippedOf(ui.pick)) : {};
       var eff = effectiveWear(ui.choice, ui.pick ? equippedOf(ui.pick) : {}, ui.pick, ui.pick ? heads[ui.pick] : null);
+      var isGirl = genderOf(ui.pick, ui.choice, ui.pick ? heads[ui.pick] : null) === 'girl';
       if (!itemId || itemId === 'none' || eff[slot] === itemId) {
-        if (slot === 'skin') delete ui.choice.wear.skin;
-        else if (monEq[slot]) ui.choice.wear[slot] = 'none';
+        if (monEq[slot] || (slot === 'legs' && isGirl)) ui.choice.wear[slot] = 'none';
         else delete ui.choice.wear[slot];
       } else if (monEq[slot] === itemId) {
         delete ui.choice.wear[slot];
-        if (REGULAR_WEAR_SLOTS[slot] && ui.choice.wear.skin) delete ui.choice.wear.skin;
       } else {
         ui.choice.wear[slot] = itemId;
-        if (REGULAR_WEAR_SLOTS[slot] && ui.choice.wear.skin) delete ui.choice.wear.skin;
       }
       draw();
     },
