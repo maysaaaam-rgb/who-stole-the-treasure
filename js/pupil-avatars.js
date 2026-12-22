@@ -722,7 +722,7 @@
   }
 
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p36';
+  var PIC_CACHE_VER = 'p37';
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -2404,7 +2404,7 @@
     'cs-night-cap':        { cx: 256, seatY: 268, topY: 65, widthFactor: 1.78, browMult: 0.56, tuckHairAbove: true },
     // Perched crowns, wreaths, bows, antenna & side clips: nestled snugly on hair crown
     'hat-crown':           { cx: 256, seatY: 180, topY: 18, widthFactor: 1.40, tuckPx: 22 },
-    'hat-flower':          { cx: 256, seatY: 211, topY: 74, widthFactor: 1.58, tuckPx: 28 },
+    'hat-flower':          { cx: 256, seatY: 211, topY: 74, widthFactor: 1.58, tuckPx: 42 },
     'cs-big-crown':        { cx: 256, seatY: 175, topY: 50, widthFactor: 1.52, tuckPx: 22 },
     'cs-my-rainbow-crown': { cx: 256, seatY: 178, topY: 67, widthFactor: 1.52, tuckPx: 22 },
     'cs-my-lantern-crown': { cx: 255, seatY: 186, topY: 46, widthFactor: 1.50, tuckPx: 22 },
@@ -2412,10 +2412,10 @@
     'hat-bow':             { cx: 256, seatY: 160, topY: 81, widthFactor: 1.54, tuckPx: 22 },
     'cs-robot-antenna':    { cx: 255, seatY: 170, topY: 64, widthFactor: 1.66, tuckPx: 28 },
     'hat-star-clip':       { cx: 256, seatY: 206, topY: 172, widthFactor: 1.70, tuckPx: 36 },
-    // Forehead bands & bandanas: anatomically anchored across upper brow above eyebrows
-    'hat-headband':        { cx: 256, browY: 198, topY: 129, widthFactor: 1.78, browMult: 0.54, isBrowBand: true },
-    'cs-headband':         { cx: 256, browY: 186, topY: 116, widthFactor: 1.78, browMult: 0.54, isBrowBand: true },
-    'cs-ninja-band':       { cx: 256, browY: 200, topY: 125, widthFactor: 1.78, browMult: 0.54, isBrowBand: true },
+    // Forehead bands & bandanas: anatomically anchored across upper brow cleanly above eyebrows
+    'hat-headband':        { cx: 256, browY: 198, topY: 129, widthFactor: 1.78, browMult: 0.72, isBrowBand: true },
+    'cs-headband':         { cx: 256, browY: 186, topY: 116, widthFactor: 1.78, browMult: 0.70, isBrowBand: true },
+    'cs-ninja-band':       { cx: 256, browY: 200, topY: 125, widthFactor: 1.78, browMult: 0.70, isBrowBand: true },
     'cs-rock-bandana':     { cx: 262, browY: 204, topY: 122, widthFactor: 1.78, browMult: 0.54, isBrowBand: true },
     // Full-frame headdresses, helmets & wigs
     'cs-my-pharaoh-crown': { cx: 255, browY: 146, topY: 36, widthFactor: 1.78, browMult: 0.56, isPharaoh: true, tuckHairAbove: true },
