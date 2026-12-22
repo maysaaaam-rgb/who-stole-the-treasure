@@ -2203,6 +2203,17 @@
   function readGoal() {
     drainGamesInboxToStore();
     var demoBonus = readTodayBridgeBonus();
+    try {   // inside the platform: show the very same goal as the Give XP board (teacher's saved goal, live XP)
+      var pw = window.parent !== window ? window.parent : null;
+      if (pw && pw.ClassBoard && pw.ClassBoard.goalInfo && (pw.__eaa_auth_unlocked === true || sessionStorage.getItem('eaa_auth_unlocked') === 'true')) {
+        var actC = pw.schoolStore && pw.schoolStore.getActiveClass && pw.schoolStore.getActiveClass();
+        var gi = pw.ClassBoard.goalInfo(actC && actC.id);
+        if (gi) {
+          goal = { got: gi.got, target: gi.target, daily: gi.daily, prize: gi.label, icon: gi.icon, cls: gi.name, demo: false };
+          return goal;
+        }
+      }
+    } catch (e) { /* fall back to the saved copy below */ }
     goal = { got: Math.min(600, 165 + demoBonus), target: 600, daily: false, prize: 'Terrace Lesson!', demo: true };
     try {
       var unlocked = sessionStorage.getItem('eaa_auth_unlocked') === 'true';
@@ -2222,17 +2233,29 @@
     return goal;
   }
   var goalEl = null, goalPctLive = 0.55, balloonBonusLive = 0;
+  var goalShownKey = '';
   function updateGoalUI(animate) {
     readGoal();
-    var effGot = Math.min(goal.target || 600, (goal.got || 0) + balloonBonusLive);
+    // real XP is already inside goal.got; the balloon bonus is only for the demo island
+    var effGot = Math.min(goal.target || 600, (goal.got || 0) + (goal.demo ? balloonBonusLive : 0));
+    goalShownKey = goalKeyNow();
     var pct = clamp(goal.target ? effGot / goal.target : 0, 0, 1);
     goalPctLive = pct;
     if (goalEl) {
-      var lbl = goal.demo ? 'Weekly Target' : (goal.daily ? 'Today’s goal' : (goal.prize || 'Weekly Target'));
-      goalEl.innerHTML = '<span>☀️ ' + lbl + '</span><div class="bar"><i style="width:' + Math.round(pct * 100) + '%"></i></div><b>' + effGot + ' / ' + goal.target + ' XP</b>';
+      var lbl = goal.demo ? 'Weekly Target' : (goal.prize || (goal.daily ? 'Today’s goal' : 'Weekly Target'));
+      lbl = String(lbl).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+      goalEl.title = (goal.daily ? 'Today’s goal' : 'This week’s goal') + ' · ' + (goal.prize || '');
+      goalEl.innerHTML = '<span class="lbl">' + (goal.icon || '☀️') + ' ' + lbl + '</span><div class="bar"><i style="width:' + Math.round(pct * 100) + '%"></i></div><b>' + effGot + ' / ' + goal.target + ' XP</b>';
     }
     buildBridge(pct, !!animate);
   }
+  function goalKeyNow() { return [goal.got, goal.target, goal.daily, goal.prize, goal.cls].join('|'); }
+  /* The goal and XP can arrive from the cloud a little after the island opens: repaint only when something changed. */
+  setInterval(function () {
+    if (!goalEl || document.hidden) return;
+    readGoal();
+    if (goalKeyNow() !== goalShownKey) updateGoalUI(true);
+  }, 4000);
   function addBalloonLift(pts) {
     var addPts = Math.max(0, Number(pts) || 0);
     if (!addPts) return;

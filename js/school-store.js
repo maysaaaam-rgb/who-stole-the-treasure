@@ -15282,7 +15282,19 @@ function mergeDuplicateStudents(a, b) {
     }
 
     getStudentMonthlyXP(studentId) {
-      const sinceMs = this.getMonthlyRaceStartMs();
+      return this.getStudentXPSince(studentId, this.getMonthlyRaceStartMs());
+    }
+
+    /** XP earned since Monday 00:00 (local time). */
+    getStudentWeeklyXP(studentId) {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+      return this.getStudentXPSince(studentId, d.getTime());
+    }
+
+    /** XP earned since a moment in time (voided awards and starting baselines are not counted). */
+    getStudentXPSince(studentId, sinceMs) {
       const s = this.getStudent(studentId);
       const seenIds = new Set();
       let sum = 0;
