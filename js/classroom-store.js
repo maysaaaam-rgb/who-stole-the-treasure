@@ -1036,7 +1036,7 @@
 
   var KID_AISLES = [
     { id: 'all',    label: 'All',                ico: 'all',     ac: '#141414' },
-    { id: 'custom', label: 'Pixar Studio',       ico: 'palette', ac: '#141414' },
+    { id: 'custom', label: 'Avatar Studio',      ico: 'palette', ac: '#141414' },
     { id: 'pets',   label: 'Pets & Companions',  ico: 'pet',     ac: '#141414' },
     { id: 'auras',  label: 'Auras',              ico: 'aura',    ac: '#141414' },
     { id: 'flair',  label: 'Board Flair',        ico: 'sound',   ac: '#141414' }
@@ -2364,6 +2364,7 @@
     var tryState = tryX ? avState(s.id, tryX.id) : '';
     var trySet = avTrySetId ? getSetById(avTrySetId) : null;
     var isCloset = (studioMode === 'closet');
+    var goToShopBtn = '<div class="px-empty-shop-act"><button type="button" class="bz-mh-cta is-buy px-empty-shop-btn" onclick="ClassroomStore.ui.mode(\'shop\')">' + BZ_ICO.svg('shop', 18) + '<span>Go to Shop</span></button></div>';
 
     var ownedItems = items.filter(function (x) { return avState(s.id, x.id) === 'have'; });
     var unownedShopItems = shopPool.filter(function (x) { return avState(s.id, x.id) !== 'have'; });
@@ -2641,7 +2642,7 @@
         }
         var myLooksCard = '<div class="px-closet-looks">' +
           '<div class="px-closet-looks-l">' +
-            '<div class="px-closet-looks-hd"><b>My Pixar Portraits</b><span>' + (hasCustomCl ? 'Tap a portrait to switch anytime on the Class Board.' : 'Your waving Pixar explorer look is live on the Class Board!') + '</span></div>' +
+            '<div class="px-closet-looks-hd"><b>My 3D Portraits</b><span>' + (hasCustomCl ? 'Tap a portrait to switch anytime on the Class Board.' : 'Your waving 3D explorer look is live on the Class Board!') + '</span></div>' +
             '<div class="px-look-row">' + looksTilesHtml + '</div>' +
           '</div>' +
           '<div class="px-closet-looks-r">' +
@@ -2674,7 +2675,7 @@
           }
           gearSectionHtml = ownedExtras.length
             ? '<div class="bz-mh-grid">' + ownedExtras.map(function (ex) { return extraCard(s, ex, bal); }).join('') + '</div>'
-            : '<div class="bz-mh-empty">No Board Flair owned yet — open <b>Shop → Board Flair</b> to unlock sounds, titles &amp; plates!</div>';
+            : '<div class="bz-mh-empty">No Board Flair owned yet — open <b>Shop → Board Flair</b> to unlock sounds, titles &amp; plates!' + goToShopBtn + '</div>';
         } else {
           var instantOwned = ownedItems.filter(function (x) {
             if (x.slot !== 'pet' && x.slot !== 'aura') return false;
@@ -2690,7 +2691,7 @@
           gearSectionHtml = instantOwned.length
             ? '<div class="bz-mh-grid">' + instantOwned.slice(0, avLimit).map(function (gx) { return renderItemCard(gx); }).join('') + '</div>' +
               (instantOwned.length > avLimit ? '<div style="text-align:center;margin:14px 0 4px;"><button type="button" class="bz-mh-cat on" onclick="ClassroomStore.ui.avMore()">Show ' + Math.min(AV_PAGE, instantOwned.length - avLimit) + ' more</button></div>' : '')
-            : '<div class="bz-mh-empty">No owned ' + (avSlot === 'pet' ? 'pets' : avSlot === 'aura' ? 'auras' : 'pets or auras') + ' yet — visit the Shop to pick your first instant companion!</div>';
+            : '<div class="bz-mh-empty">No owned ' + (avSlot === 'pet' ? 'pets' : avSlot === 'aura' ? 'auras' : 'pets or auras') + ' yet — visit the Shop to pick your first instant companion!' + goToShopBtn + '</div>';
         }
 
         return '<div class="bz-mh-split">' + leftPedestalHtml + '<div class="bz-mh-right">' +
@@ -2722,7 +2723,7 @@
       var closetGrid = cShown.length
         ? '<div class="bz-mh-grid">' + cShown.slice(0, avLimit).map(function (gx) { return renderItemCard(gx); }).join('') + '</div>' +
           (cShown.length > avLimit ? '<div style="text-align:center;margin:14px 0 4px;"><button type="button" class="bz-mh-cat on" onclick="ClassroomStore.ui.avMore()">Show ' + Math.min(AV_PAGE, cShown.length - avLimit) + ' more</button></div>' : '')
-        : '<div class="bz-mh-empty">No matching gear in your closet yet — try another filter or open Shop!</div>';
+        : '<div class="bz-mh-empty">No matching gear in your closet yet — try another filter or open Shop!' + goToShopBtn + '</div>';
 
       return '<div class="bz-mh-split">' + leftPedestalHtml + '<div class="bz-mh-right">' + closetSlotRow + customizeDrawer + archiveHtml + (cShown.length || !archiveHtml ? closetGrid : '') + '</div></div>';
     }
@@ -2778,7 +2779,7 @@
         var isOwnedPx = (avState(s.id, it.id) === 'have') || (wearing && wearing[slotObj.key] === it.id);
         var badgeHtml = isSel
           ? '<span class="bz-mh-pchip is-owned">' + BZ_ICO.svg('check', 12) + '<span>Picked</span></span>'
-          : (isOwnedPx ? '<span class="bz-mh-pchip is-owned">' + BZ_ICO.svg('star', 12) + '<span>Owned</span></span>' : '<span class="bz-mh-pchip is-lime">Pixar 3D</span>');
+          : (isOwnedPx ? '<span class="bz-mh-pchip is-owned">' + BZ_ICO.svg('star', 12) + '<span>Owned</span></span>' : '<span class="bz-mh-pchip is-lime">3D Look</span>');
         return '<div class="bz-item-card bz-mh-item' + (isSel ? ' is-wearing sel' : '') + '">' +
           '<button type="button" class="bz-item-art" onclick="ClassroomStore.ui.mixPick(\'' + slotObj.key + '\',\'' + esc(isSel ? '' : it.id) + '\')">' +
             '<span class="bz-item-stage"><img src="' + esc(avTrimmed[it.pic] || it.pic) + '" alt="' + esc(it.name) + '" loading="lazy" onload="ClassroomStore.ui.avTrim(this)"></span>' +
@@ -2794,7 +2795,7 @@
       return '<div class="px-mix-wrap">' +
         '<div class="px-mix-tray">' +
           '<div class="px-mix-tray-hd">' +
-            '<div><h3>Pixar Studio</h3><p>Mix hats, outfits, wings &amp; props — we craft 1 seamless portrait!</p></div>' +
+            '<div><h3>Avatar Studio</h3><p>Mix hats, outfits, wings &amp; props — we craft 1 seamless portrait!</p></div>' +
             '<button type="button" class="px-mix-submit" ' + (picked.length ? '' : 'disabled') + ' onclick="ClassroomStore.ui.mixSubmit()">' +
               'Order Look (' + picked.length + ')' + (orderPrice > 0 ? (' · ' + orderPrice + ' Coins') : ' · Free') +
             '</button>' +
@@ -2840,8 +2841,8 @@
       var secLabel = qNorm ? ('SEARCH · "' + shopSearchQ.trim().toUpperCase() + '"') : (shopAisle === 'all' ? 'PETS & MAGICAL AURAS' : (KID_AISLES.filter(function (k) { return k.id === shopAisle; })[0] || { label: 'GEAR' }).label.toUpperCase());
       var studioQuickBanner = (shopAisle === 'all' && !qNorm)
         ? '<div class="px-shop-banner">' +
-            '<div class="px-shop-banner-l"><span class="px-shop-banner-ic">' + BZ_ICO.svg('palette', 18) + '</span><span>Want a new hat, outfit, wings or prop? Order a seamless custom look in Pixar Studio!</span></div>' +
-            '<button type="button" class="px-shop-banner-btn" onclick="ClassroomStore.ui.shopAisle(\'custom\')"><span>Open Pixar Studio</span>' + BZ_ICO.svg('arrowRight', 14) + '</button>' +
+            '<div class="px-shop-banner-l"><span class="px-shop-banner-ic">' + BZ_ICO.svg('palette', 18) + '</span><span>Want a new hat, outfit, wings or prop? Order a seamless custom look in Avatar Studio!</span></div>' +
+            '<button type="button" class="px-shop-banner-btn" onclick="ClassroomStore.ui.shopAisle(\'custom\')"><span>Open Avatar Studio</span>' + BZ_ICO.svg('arrowRight', 14) + '</button>' +
           '</div>'
         : '';
       rightBody = catRowHtml + studioQuickBanner + skinsShowcaseHtml +
@@ -2935,9 +2936,9 @@
       ? '<div class="bz-mh-ped-actions">' +
           '<div class="bz-mh-ped-mini">' +
             (hasCustomPx
-              ? '<button type="button" class="bz-mh-ctrl-pill is-accent" onclick="ClassroomStore.ui.togglePixarBase()" title="Switch between Dressed and Original Pixar Portrait">' + BZ_ICO.svg('sparkle', 13) + '<span>' + (usingBasePx ? 'Dressed' : 'Original') + '</span></button>'
+              ? '<button type="button" class="bz-mh-ctrl-pill is-accent" onclick="ClassroomStore.ui.togglePixarBase()" title="Switch between Dressed and Original 3D Portrait">' + BZ_ICO.svg('sparkle', 13) + '<span>' + (usingBasePx ? 'Dressed' : 'Original') + '</span></button>'
               : '') +
-            '<button type="button" class="bz-mh-ctrl-pill" onclick="ClassroomStore.ui.shopAisle(\'custom\')" title="Order a custom Pixar outfit">' + BZ_ICO.svg('palette', 13) + '<span>Pixar Studio</span></button>' +
+            '<button type="button" class="bz-mh-ctrl-pill" onclick="ClassroomStore.ui.shopAisle(\'custom\')" title="Order a custom 3D outfit">' + BZ_ICO.svg('palette', 13) + '<span>Avatar Studio</span></button>' +
           '</div>' +
         '</div>'
       : '<div class="bz-mh-ped-actions">' +
@@ -2947,7 +2948,7 @@
             '<button type="button" class="bz-mh-ctrl-pill is-accent" onclick="ClassroomStore.ui.' + (opts.isCloset ? 'avSurprise' : 'surpriseTry') + '()" title="Try a Random Outfit Combo">' + BZ_ICO.svg('dice', 14) + '<span>Surprise</span></button>' +
           '</div>' +
           (opts.stageInner
-            ? '<button type="button" class="bz-mh-360btn' + (av3DMode ? ' on' : '') + '" onclick="ClassroomStore.ui.avToggle3D()">' + BZ_ICO.svg('cube3d', 15) + '<span>' + (av3DMode ? 'Back to 2D Pixar Studio' : '360° 3D View · Spin Hero') + '</span></button>'
+            ? '<button type="button" class="bz-mh-360btn' + (av3DMode ? ' on' : '') + '" onclick="ClassroomStore.ui.avToggle3D()">' + BZ_ICO.svg('cube3d', 15) + '<span>' + (av3DMode ? 'Back to 2D Avatar Studio' : '360° 3D View · Spin Hero') + '</span></button>'
             : '') +
         '</div>';
 
@@ -2998,8 +2999,8 @@
     var leftCard = buildLeftPedestalHtml(s, bal, rInfo, ownedN, { shopAuraKind: auraPr.kind, shopAuraBack: auraPr.back, shopAuraFg: auraPr.fg });
     var out = '<div class="bz-mh-pity-banner">' +
       '<div class="bz-mh-pity-top">' +
-        '<div><b>' + BZ_ICO.svg('star', 15) + ' 3-Box Rare Gear Guarantee</b><span>' + (curPity >= 2 ? 'Next chest is 100% GUARANTEED to drop rare 3D gear!' : ('Pity meter: ' + curPity + '/2 chests · ' + boxesLeftThisWeek(s.id) + ' weekly shop chest left')) + '</span></div>' +
-        '<span class="bz-mh-sec-pill">' + (curPity >= 2 ? 'READY!' : ('Pity ' + curPity + ' / 2')) + '</span>' +
+        '<div><b>' + BZ_ICO.svg('star', 15) + ' 3-Box Rare Gear Guarantee</b><span>' + (curPity >= 2 ? 'Next chest is 100% GUARANTEED to drop rare 3D gear!' : ('Lucky meter: ' + curPity + '/2 chests · ' + boxesLeftThisWeek(s.id) + ' weekly shop chest left')) + '</span></div>' +
+        '<span class="bz-mh-sec-pill">' + (curPity >= 2 ? 'READY!' : ('Lucky meter ' + curPity + ' / 2')) + '</span>' +
       '</div>' +
       '<div class="bz-mh-pity-track"><i style="width:' + pityPct + '%;"></i></div>' +
     '</div>';
@@ -3612,18 +3613,18 @@
       CUSTOM_MIX_SLOTS.forEach(function (sl) { if (d[sl.key]) items[sl.key] = d[sl.key]; });
       if (!Object.keys(items).length) { notify('Pick at least one item first!', 'error'); return; }
       var price = (data().config && typeof data().config.pixarOrderPrice === 'number') ? Math.max(0, Math.round(data().config.pixarOrderPrice)) : 150;
-      if (price > 0 && balance(sid) < price) { notify('Need ' + price + ' coins to order a Custom Pixar Look (have ' + balance(sid) + ').', 'error'); return; }
+      if (price > 0 && balance(sid) < price) { notify('Need ' + price + ' coins to order a Custom 3D Look (have ' + balance(sid) + ').', 'error'); return; }
       if (price > 0) {
         var w = wallet(sid);
         w.spent = (Number(w.spent) || 0) + price;
         w.ledger = w.ledger || [];
-        w.ledger.unshift({ id: uid('l'), type: 'pixar_order', amount: -price, note: 'Pixar Studio Custom Look', ts: new Date().toISOString() });
+        w.ledger.unshift({ id: uid('l'), type: 'pixar_order', amount: -price, note: 'Avatar Studio Custom Look', ts: new Date().toISOString() });
         save();
       }
       var sName = studentName(sid) || sid;
       P.submitPixarOrder(sid, sName, items, d.note || '', price).then(function () {
         customMixDraft[sid] = { note: '' };
-        notify('Pixar Studio order saved for ' + sName + '!');
+        notify('Avatar Studio order saved for ' + sName + '!');
         try { if (root.classSoundboard && root.classSoundboard.playTaDa) root.classSoundboard.playTaDa(); } catch (e) {}
         studioModeHold = true; rerender();
       });
@@ -3631,7 +3632,7 @@
     togglePixarBase: function () {
       var sid = activeStudentId(), P = PA(); if (!sid || !P || !P.toggleBasePixar) return;
       P.toggleBasePixar(sid).then(function (isBase) {
-        notify(isBase ? 'Showing original explorer portrait.' : 'Showing dressed Pixar portrait!');
+        notify(isBase ? 'Showing original explorer portrait.' : 'Showing dressed 3D portrait!');
         studioModeHold = true; rerender();
       });
     },
@@ -3640,7 +3641,7 @@
       data().config.pixarOrderPrice = n;
       data().config.updatedAt = Date.now();
       save();
-      notify('Pixar Studio order price set to ' + (n === 0 ? 'Free' : (n + ' coins')) + '.');
+      notify('Avatar Studio order price set to ' + (n === 0 ? 'Free' : (n + ' coins')) + '.');
       studioModeHold = true; rerender();
     },
     importPixarBundle: function (input) {
@@ -3674,7 +3675,7 @@
       avTryId = ''; avTrySetId = ''; avTrySurprise = null;
       if (P.wearItem) {
         P.wearItem(sid, 'none', 'skin').then(function () {
-          notify('✨ Wearing your Custom Pixar Studio Look!');
+          notify('✨ Wearing your Custom Avatar Studio Look!');
           studioModeHold = true; rerender();
         });
       }
@@ -3685,9 +3686,9 @@
       if (!ord) return;
       var prompt = P.buildPixarStudioPrompt(ord);
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(prompt).then(function () { notify('📋 Pixar Studio Prompt copied!'); }).catch(function () { window.prompt('Copy Pixar Prompt:', prompt); });
+        navigator.clipboard.writeText(prompt).then(function () { notify('📋 Avatar Studio Prompt copied!'); }).catch(function () { window.prompt('Copy Avatar Studio Prompt:', prompt); });
       } else {
-        window.prompt('Copy Pixar Prompt:', prompt);
+        window.prompt('Copy Avatar Studio Prompt:', prompt);
       }
     },
     uploadOrderPortrait: function (studentId, orderId, input) {
@@ -3705,7 +3706,7 @@
             c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
             var webpUrl = c.toDataURL('image/webp', 0.90);
             P.uploadCustomPortrait(studentId, webpUrl, orderId).then(function () {
-              notify('🎉 Custom Pixar Look delivered & live on the Class Board!');
+              notify('🎉 Custom 3D Look delivered & live on the Class Board!');
               studioModeHold = true; rerender();
             });
           } catch (e) { notify('Upload failed: ' + e.message, 'error'); }
@@ -4157,7 +4158,7 @@
     var pendN = orders.filter(function (o) { return o && o.status === 'pending'; }).length;
     var ordPrice = (data().config && typeof data().config.pixarOrderPrice === 'number') ? Math.max(0, Math.round(data().config.pixarOrderPrice)) : 150;
     var importerBar = '<div class="px-importer-bar">' +
-      '<div><b>1-Click Pixar Portrait Bundle Uploader</b><span>Import <code>upload-bundle-all71.json</code> to push all 71 base + 60 dressed portraits to their separate Supabase slots.</span></div>' +
+      '<div><b>1-Click 3D Portrait Bundle Uploader</b><span>Import <code>upload-bundle-all71.json</code> to push all 71 base + 60 dressed portraits to their separate Supabase slots.</span></div>' +
       '<div class="px-importer-acts">' +
         '<label class="cs-3d-btn ok" style="padding:7px 13px;font-size:.78rem;cursor:pointer;">Import Bundle (.json)<input type="file" accept="application/json,.json" style="display:none;" onchange="ClassroomStore.ui.importPixarBundle(this)"></label>' +
         '<label style="display:inline-flex;align-items:center;gap:5px;font-size:.76rem;font-weight:800;color:#334155;">Order Price <input class="cs-dark-inp" type="number" min="0" max="500" style="width:68px;padding:4px 7px;" value="' + ordPrice + '" onchange="ClassroomStore.ui.setPixarOrderPrice(this.value)"> coins</label>' +
@@ -4183,8 +4184,8 @@
             '</div>' +
           '</div>';
         }).join('')
-      : '<div style="font-size:.84rem;color:#6B655D;padding:6px 0;">No Pixar Studio orders yet. When a pupil submits a custom look in <b>Pixar Studio</b>, it appears right here.</div>';
-    return card(h2('Pixar Studio Orders' + (pendN ? ' (' + pendN + ' pending)' : ''), 'Separate cloud slots keep every child\'s base and dressed Pixar portraits safe and private. Copy prompts for batch creation and upload the finished whole portraits here.') + importerBar + rows);
+      : '<div style="font-size:.84rem;color:#6B655D;padding:6px 0;">No Avatar Studio orders yet. When a pupil submits a custom look in <b>Avatar Studio</b>, it appears right here.</div>';
+    return card(h2('Avatar Studio Orders' + (pendN ? ' (' + pendN + ' pending)' : ''), 'Separate cloud slots keep every child\'s base and dressed 3D portraits safe and private. Copy prompts for batch creation and upload the finished whole portraits here.') + importerBar + rows);
   }
 
   function teacherModeHtml(P) {
@@ -4193,7 +4194,7 @@
     var pxOrdPend = (PA() && PA().pendingPixarOrdersCount) ? PA().pendingPixarOrdersCount() : 0;
     var reqCount = P.pending.length + avPend + pxOrdPend + handOutCount();
     var groups = [
-      ['approvals', '📬 Approvals & Pixar Studio' + (reqCount ? ' (' + reqCount + ')' : '')],
+      ['approvals', '📬 Approvals & Avatar Studio' + (reqCount ? ' (' + reqCount + ')' : '')],
       ['coins', '🪙 Coins, Boxes & Worksheets'],
       ['challenges', '🏆 Challenge Awards'],
       ['prices', '🏷️ Prices, Sale Rules & Ledger']
@@ -4277,14 +4278,14 @@
       : studioMode === 'passes' ? 'CLASS PASSES'
       : '3D GEAR & OUTFITS';
     var headerSub = studioMode === 'teacher' ? 'Manage gold rewards, shop shelves & pupil requests'
-      : studioMode === 'closet' ? 'Switch Pixar portraits, equip pets & auras, and browse your wardrobe'
+      : studioMode === 'closet' ? 'Switch 3D portraits, equip pets & auras, and browse your wardrobe'
       : studioMode === 'prizes' ? 'Unlock rare 3D gear, badges & class privileges!'
       : studioMode === 'passes' ? 'Trade earned coins for teacher helper passes & classroom perks!'
-      : 'Unlock instant pets, living auras & custom Pixar Studio portraits!';
+      : 'Unlock instant pets, living auras & custom Avatar Studio portraits!';
 
     var pitySticker = (studioMode === 'prizes' && cur)
       ? '<div class="bz-ls-pity-wrap" title="Every 3rd box is guaranteed to contain rare 3D gear!">' +
-          '<div class="bz-ls-pity-sticker"><span>GEAR PITY</span><b>' + curPity + '/2! 🎯</b></div>' +
+          '<div class="bz-ls-pity-sticker"><span>LUCKY METER</span><b>' + curPity + '/2! 🎯</b></div>' +
           '<div class="bz-ls-pity-note">' + (curPity >= 2 ? 'Next box guarantees gear!' : '3rd box guarantees gear!') + '</div>' +
         '</div>'
       : '';

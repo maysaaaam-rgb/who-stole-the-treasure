@@ -1072,8 +1072,96 @@
       store().setCalendarFlag('seedDec22Unit2G4Tomorrow');
     } catch (e) { /* the calendar still works */ }
   }
+  function weekDec23WednesdayLiveMissionsOnce() {
+    if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seedDec23WedMissionsV1')) return;
+    try {
+      var list = customEvents().filter(function (e) {
+        // replace only the planned lessons of that day; notes the teacher added stay
+        return !(e && e.date === '2026-12-23' && /^seed/.test(String(e.id || '')));
+      });
+      var W23 = [
+        {
+          date: '2026-12-23', time: '', classId: '', type: 'task',
+          title: '🌟 Wednesday 23 Dec · Real-Context Live Missions (L1) + NEW Slingshot Pro EASY (L2) across 3B, 4B & 4A!',
+          note: 'Print lesson-plans/Wednesday-23-Dec-RolePlay-Kits.html (and lesson-plans/Wednesday-23-Dec-RolePlay-Kits.pdf) before class! L1 launches the Real-Context Live Missions Studio (3B Café · 4B Barter Market · 4A Vet Clinic & News). L2 plays NEW Monster Slingshot Pro (EASY mode) + class floor duels.',
+          links: [
+            ['🖨️ Print Role-Play Kits (HTML)', 'lesson-plans/Wednesday-23-Dec-RolePlay-Kits.html'],
+            ['📄 Print Role-Play Kits (PDF)', 'lesson-plans/Wednesday-23-Dec-RolePlay-Kits.pdf']
+          ]
+        },
+        {
+          date: '2026-12-23', time: '10:30', classId: 'class-3b', type: 'speaking',
+          title: '☕ L1 · Pop-Up Winter Street Café (3B Real-Context Mission)',
+          note: '40m Real-Context Speaking, 3 Choices & Exit Studio: wednesday-live-missions/index.html?class=3b · Print Role-Play Kit & Exit Slip: lesson-plans/Wednesday-23-Dec-RolePlay-Kits.html',
+          links: [
+            ['☕ Open 3B Café Mission', 'wednesday-live-missions/index.html?class=3b'],
+            ['🖨️ Print Role-Play Kit', 'lesson-plans/Wednesday-23-Dec-RolePlay-Kits.html']
+          ]
+        },
+        {
+          date: '2026-12-23', time: '11:15', classId: 'class-3b', type: 'unit5',
+          title: '🏹 L2 · NEW Monster Slingshot Pro (EASY) + 4-Corner / Lantern Floor (3B)',
+          note: 'NEW Monster Slingshot Pro (EASY mode): games/slingshot2d/index.html?set=s2-g3-winter-market · 4-Corner / Lantern Floor duels: season2/floor.html?class=3B',
+          links: [
+            ['🏹 Slingshot Pro (EASY)', 'games/slingshot2d/index.html?set=s2-g3-winter-market'],
+            ['🏆 Lantern Floor (3B)', 'season2/floor.html?class=3B']
+          ]
+        },
+        {
+          date: '2026-12-23', time: '12:45', classId: 'class-4b', type: 'speaking',
+          title: '🪙 L1 · Real Barter-to-Money Market & Detective (4B Real-Context Mission)',
+          note: '40m Real-Context Mission, 3 Choices & Exit Studio: wednesday-live-missions/index.html?class=4b · Print Role-Play Kit & Exit Slip: lesson-plans/Wednesday-23-Dec-RolePlay-Kits.html',
+          links: [
+            ['🪙 Open 4B Market Mission', 'wednesday-live-missions/index.html?class=4b'],
+            ['🖨️ Print Role-Play Kit', 'lesson-plans/Wednesday-23-Dec-RolePlay-Kits.html']
+          ]
+        },
+        {
+          date: '2026-12-23', time: '13:30', classId: 'class-4b', type: 'unit5',
+          title: '🏹 L2 · NEW Monster Slingshot Pro (EASY) + Lantern Floor (4B)',
+          note: 'NEW Monster Slingshot Pro (EASY mode): games/slingshot2d/index.html?set=s2-g4-winter-mystery · Lantern Floor duels: season2/floor.html?class=4B',
+          links: [
+            ['🏹 Slingshot Pro (EASY)', 'games/slingshot2d/index.html?set=s2-g4-winter-mystery'],
+            ['🏆 Lantern Floor (4B)', 'season2/floor.html?class=4B']
+          ]
+        },
+        {
+          date: '2026-12-23', time: '14:15', classId: 'class-4a', type: 'speaking',
+          title: '🏥 L1 · Animal Rescue Vet Clinic & Channel 4 News (4A Unit 2 L2 Upgraded)',
+          note: "40m Real-Context Mission (Unit 2 L2 Swallow's Gift & 'ai' Phonics): wednesday-live-missions/index.html?class=4a · Print Role-Play Kit & Exit Slip: lesson-plans/Wednesday-23-Dec-RolePlay-Kits.html",
+          links: [
+            ['🏥 Open 4A Vet & News', 'wednesday-live-missions/index.html?class=4a'],
+            ['🖨️ Print Role-Play Kit', 'lesson-plans/Wednesday-23-Dec-RolePlay-Kits.html']
+          ]
+        },
+        {
+          date: '2026-12-23', time: '15:20', classId: 'class-4a', type: 'unit5',
+          title: '🏹 L2 · NEW Monster Slingshot Pro (EASY) + Lantern Floor (4A)',
+          note: 'NEW Monster Slingshot Pro (EASY mode): games/slingshot2d/index.html?set=s2-g4-winter-mystery · Lantern Floor duels: season2/floor.html?class=4A',
+          links: [
+            ['🏹 Slingshot Pro (EASY)', 'games/slingshot2d/index.html?set=s2-g4-winter-mystery'],
+            ['🏆 Lantern Floor (4A)', 'season2/floor.html?class=4A']
+          ]
+        }
+      ];
+      W23.forEach(function (ev, idx) {
+        list.push({
+          id: 'seedDec23WedMissions-' + idx,
+          date: ev.date,
+          time: ev.time,
+          classId: ev.classId,
+          type: ev.type,
+          title: ev.title,
+          note: ev.note,
+          links: ev.links
+        });
+      });
+      saveEvents(list);
+      store().setCalendarFlag('seedDec23WedMissionsV1');
+    } catch (e) { /* the calendar still works */ }
+  }
   function ensureSeeded() {
-    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce(); weekDec22Unit2G4TomorrowOnce();
+    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce(); weekDec22Unit2G4TomorrowOnce(); weekDec23WednesdayLiveMissionsOnce();
   }
   function lessonsOn(date, classId) {
     var wd = date.getDay(); if (wd < 1 || wd > 5) return [];
@@ -1099,7 +1187,7 @@
 
   // ---------------------------------------------------------------- drawing
   var CSS = '' +
-    '.cal{color:#3B2A1A;max-width:1200px;margin:0 auto;padding:6px 8px 90px}.cal h1{margin:0;font-size:1.65rem;color:#3B2A1A}.cal .sub{color:#5A4330;font-size:.92rem;margin-top:2px}' +
+    '.cal{color:#3B2A1A;max-width:1200px;margin:0 auto;padding:6px 8px 130px}.cal h1{margin:0;font-size:1.65rem;color:#3B2A1A}.cal .sub{color:#5A4330;font-size:.92rem;margin-top:2px}' +
     '.cal-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 12px}.cal-b{border:2px solid #C99A3B;border-bottom:4px solid #A87A22;background:#FFF8E8;color:#3B2A1A;font:800 .88rem inherit;border-radius:12px;padding:8px 14px;cursor:pointer}.cal-b:active{transform:translateY(3px);border-bottom-width:1px}' +
     '.cal-b.g{background:#FFF8E8;border-color:#C99A3B;border-bottom-color:#A87A22;color:#3B2A1A}.cal-b.on{background:#F4B860;border-color:#A87A22;border-bottom-color:#8A5A1E;color:#3B2A1A}.cal-b.ok{background:#1F8A8A;border-color:#0F5257;border-bottom-color:#0F5257;color:#FFFFFF}' +
     '.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.cal-dow{color:#5A4330;font-weight:800;font-size:.8rem;text-align:center;padding:4px}' +
@@ -1152,7 +1240,23 @@
     if (root.CatalogIndex && typeof root.CatalogIndex.resolveEventLinks === 'function') {
       return root.CatalogIndex.resolveEventLinks(e);
     }
-    return [];
+    var out = [], seen = {};
+    function push(lab, u) { if (u && !seen[u]) { seen[u] = 1; out.push([lab, u]); } }
+    if (e && Array.isArray(e.links)) {
+      e.links.forEach(function (lk) {
+        if (Array.isArray(lk) && lk[1]) push(lk[0], lk[1]);
+        else if (lk && lk.url) push(lk.label || '▶ Open', lk.url);
+      });
+    }
+    var txt = ((e && e.title) || '') + ' ' + ((e && e.note) || '') + ' ' + ((e && e.url) || '');
+    var re = /(?:^|[\s(:,])((?:wednesday-live-missions|lesson-plans|games|season2)\/[A-Za-z0-9_.\/-]*(?:\.(?:html|pdf))?(?:\?[A-Za-z0-9_=&.-]*)?)/g;
+    var m;
+    while ((m = re.exec(txt))) {
+      var u = m[1].replace(/[.,;]+$/, '');
+      var lab = /^wednesday-live-missions\//i.test(u) ? '▶ Live Mission Studio' : /^lesson-plans\//i.test(u) ? '🖨️ Print Kit' : /^season2\/floor/i.test(u) ? '🏆 Lantern Floor' : '▶ Open';
+      push(lab, u);
+    }
+    return out;
   }
   function k12TextOf(e) {
     if (root.CatalogIndex && typeof root.CatalogIndex.cleanK12Text === 'function') {

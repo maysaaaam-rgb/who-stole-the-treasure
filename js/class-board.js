@@ -1866,7 +1866,7 @@ function ensureCss() {
         (discOn() ? stageBadge(s.id) : '') +
         '<div class="cb-np-badges">' +
           (gem.html || '<span></span>') +
-          (s.hasStudioOrder ? '<span class="cb-studio-pill" title="Pixar Studio order in progress">Studio</span>' : '') +
+          (s.hasStudioOrder ? '<span class="cb-studio-pill" title="Avatar Studio order in progress">Studio</span>' : '') +
           emblemBadge +
         '</div>' +
         '<div class="cb-np-footer">' +

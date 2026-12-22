@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Exit Slips (4-Per-Page) · The Golden Time Capsule | English Adventure Academy</title>
+  <style>
+    @page { size: A4 landscape; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 12px; font-family: 'Nunito', 'Trebuchet MS', sans-serif; color: #2b1d40; background: #fff9ee; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 10px 16px; background: #fff; border: 3px solid #ffb320; border-radius: 16px; }
+    .pbtn { padding: 8px 18px; border-radius: 999px; border: 2px solid #1b9464; border-bottom-width: 5px; background: #2fc58a; color: #fff; font-weight: 900; cursor: pointer; font-size: 15px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; height: calc(100vh - 90px); min-height: 620px; }
+    .slip { background: #ffffff; border: 3px dashed #c88200; border-radius: 18px; padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between; }
+    .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f2e2c4; padding-bottom: 6px; font-weight: 900; font-size: 14px; }
+    .starter { font-size: 16px; font-weight: 800; line-height: 2.1; margin: 8px 0; }
+    .blank { display: inline-block; min-width: 120px; border-bottom: 2px solid #2b1d40; }
+    .bank { display: flex; flex-wrap: wrap; gap: 6px; background: #fff8e6; padding: 7px 10px; border-radius: 12px; border: 1.5px solid #ffb320; font-size: 12.5px; font-weight: 800; }
+    .checks { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: #5c4b73; margin-top: 6px; }
+    @media print { .toolbar { display: none; } body { background: #fff; padding: 0; } .grid { height: 186mm; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div><strong>4-Per-Page Cuttable Exit Sentence Slips</strong> · Grade 3 Unit 5: <em>The Golden Time Capsule</em></div>
+    <button class="pbtn" onclick="window.print()">Print A4 Sheet (4 Slips)</button>
+  </div>
+  <div class="grid" id="slipsGrid"></div>
+  <script>
+    var slipHtml =
+      '<div class="slip">' +
+        '<div class="head"><span>The Golden Time Capsule · Exit Slip</span><span>First Name: __________________ · Class: 3___</span></div>' +
+        '<div class="starter">1. In Ancient Egypt, I saw a <span class="blank"></span>.<br>It was <span class="blank"></span>!</div>' +
+        '<div class="starter" style="font-size:14px;color:#5c4b73">★ Bonus: I put my <span class="blank"></span> in a time capsule for the future.</div>' +
+        '<div class="bank"><span>Word Bank:</span> <span>pharaoh</span> · <span>chariot</span> · <span>pyramid</span> · <span>time capsule</span> · <span>ancient</span> · <span>golden</span> · <span>fast</span></div>' +
+        '<div class="checks"><span>[ ] Capital letter</span><span>[ ] Finger spaces</span><span>[ ] Full stop ( . or ! )</span><span>Homework: Lantern Floor Mic Practice</span></div>' +
+      '</div>';
+    document.getElementById('slipsGrid').innerHTML = slipHtml + slipHtml + slipHtml + slipHtml;
+  </script>
+</body>
+</html>

@@ -54,7 +54,8 @@
       this._realtimeSyncPending = false;
       this._syncInFlightPromise = null;
       this._activeStore = null;
-      this._resourcesTableUnavailable = false;
+      // The library is saved in the shared document. The old 'resources' table has other columns and refuses every row, so it is not used.
+      this._resourcesTableUnavailable = true;
 
       // Automatically capture credentials from URL query parameters if provided (e.g. ?supabase_url=...&supabase_key=...)
       this._detectUrlCredentials();

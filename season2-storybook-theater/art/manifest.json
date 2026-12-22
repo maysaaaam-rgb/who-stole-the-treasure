@@ -1,0 +1,65 @@
+{
+  "lesson": "season2-storybook-theater",
+  "assets": [
+    {
+      "file": "scene_theater_stage.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 117110
+    },
+    {
+      "file": "scene_1_cairo_book.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 100478
+    },
+    {
+      "file": "scene_2_nile_chariot.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 131940
+    },
+    {
+      "file": "scene_3_capsule_vault.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 103634
+    },
+    {
+      "file": "card_pharaoh.webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 41222
+    },
+    {
+      "file": "card_chariot.webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 60810
+    },
+    {
+      "file": "card_ancient_book.webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 32370
+    },
+    {
+      "file": "card_glasses.webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 35906
+    },
+    {
+      "file": "card_time_capsule.webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 25672
+    },
+    {
+      "file": "card_future.webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 87028
+    }
+  ]
+}

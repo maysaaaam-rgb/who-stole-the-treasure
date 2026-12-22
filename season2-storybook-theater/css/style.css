@@ -1,0 +1,374 @@
+/* ==========================================================================
+   ENGLISH ADVENTURE ACADEMY — FIELD JOURNAL & GRAPHIC NOVEL ENGINE
+   Inspired by Wild Guardians (Mongabay Kids) + EAA 2P/3D Interactive Games
+   Strict Global :root Consistency · GPU Transform/Opacity Motion · Zero Stickers
+   ========================================================================== */
+:root {
+  /* Unified Palette */
+  --journal-bg: #fbf6e8;
+  --journal-grid: rgba(14, 61, 50, 0.065);
+  --surface: #ffffff;
+  --surface-mint: #e8fae5;
+  --surface-gold: #fff5d6;
+  --teal-deep: #0e3d32;
+  --teal-mid: #186352;
+  --ink: #1e1b2e;
+  --ink-soft: #4e4a63;
+
+  /* 4 Team Accents */
+  --pink: #ff5fa2;
+  --pink-dark: #c93373;
+  --blue: #4f9dff;
+  --blue-dark: #226ad1;
+  --gold: #ffb320;
+  --gold-dark: #c47d00;
+  --green: #2fc58a;
+  --green-dark: #199162;
+
+  /* Unified Surfaces & Geometry */
+  --border-ink: 3px solid #1e1b2e;
+  --shadow-comic: 0 5px 0 #1e1b2e;
+  --radius-panel: 20px;
+  --radius-pill: 999px;
+
+  /* Hardware-Accelerated Motion */
+  --ease-stage: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --font-display: 'Fredoka', 'Nunito', 'Trebuchet MS', sans-serif;
+  --font-body: 'Nunito', 'Trebuchet MS', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden;
+  font-family: var(--font-body); color: var(--ink);
+  /* Wild Guardians Explorer Graph-Paper Field Journal Canvas */
+  background-color: var(--journal-bg);
+  background-image:
+    linear-gradient(var(--journal-grid) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, var(--journal-grid) 1.5px, transparent 1.5px);
+  background-size: 32px 32px;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#fxCanvas {
+  position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 80;
+}
+
+/* ==========================================================================
+   16:9 COHESIVE APP SHELL (Header · Smooth Stage · Compact Team Footer)
+   ========================================================================== */
+.journal-app {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100vw;
+  height: 100vh;
+  max-width: 1920px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  gap: 10px;
+}
+.journal-app > * { min-width: 0; }
+
+/* Deep Forest-Teal Explorer Header */
+.fj-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--teal-deep); color: #ffffff;
+  border: var(--border-ink); border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-comic);
+  padding: 8px 16px;
+}
+
+.fj-brand {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none; color: #ffffff; white-space: nowrap;
+}
+.fj-badge {
+  background: var(--gold); color: var(--ink);
+  border: 2.5px solid #1e1b2e; border-radius: 10px;
+  padding: 3px 10px; font-weight: 900; font-size: 0.88rem;
+}
+.fj-title {
+  font-family: var(--font-display); font-size: clamp(1.05rem, 1.45vw, 1.38rem);
+  letter-spacing: 0.03em;
+}
+
+.fj-beats {
+  display: flex; align-items: center; gap: 8px; flex: 1; justify-content: center;
+  min-width: 0; overflow-x: auto; scrollbar-width: none;
+}
+.fj-beats::-webkit-scrollbar { display: none; }
+
+.beat-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 14px; border-radius: var(--radius-pill);
+  border: 2.5px solid rgba(255,255,255,0.28);
+  background: rgba(255,255,255,0.1); color: #e2f5ee;
+  font-family: var(--font-body); font-weight: 900; font-size: 0.92rem;
+  cursor: pointer; white-space: nowrap;
+  transition: transform 0.18s var(--spring), background 0.2s ease, color 0.2s ease;
+}
+.beat-pill:hover { transform: translateY(-2px); background: rgba(255,255,255,0.18); }
+.beat-pill.done { background: var(--teal-mid); border-color: var(--green); color: #ffffff; }
+.beat-pill.active {
+  background: var(--gold); border-color: #1e1b2e; color: var(--ink);
+  box-shadow: 0 3px 0 #1e1b2e; transform: translateY(-1px);
+}
+.beat-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(0,0,0,0.22); display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.8rem;
+}
+.beat-pill.active .beat-num { background: var(--ink); color: #fff; }
+
+.fj-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+/* Unified Tactile Push-Buttons */
+.fj-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 46px; padding: 8px 18px; border-radius: var(--radius-pill);
+  border: var(--border-ink); border-bottom-width: 5px;
+  background: var(--surface); color: var(--ink);
+  font-family: var(--font-body); font-weight: 900; font-size: 0.98rem;
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: transform 0.14s var(--spring), filter 0.14s ease;
+}
+.fj-btn:hover { transform: translateY(-2px); filter: brightness(1.03); }
+.fj-btn:active { transform: translateY(3px); }
+.fj-btn.sm { min-height: 40px; padding: 6px 14px; font-size: 0.9rem; }
+.fj-btn.gold  { background: var(--gold); color: var(--ink); }
+.fj-btn.green { background: var(--green); color: #ffffff; }
+.fj-btn.blue  { background: var(--blue); color: #ffffff; }
+.fj-btn.pink  { background: var(--pink); color: #ffffff; }
+.fj-btn:disabled { opacity: 0.35; pointer-events: none; }
+
+.ico { width: 19px; height: 19px; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; fill: none; flex-shrink: 0; }
+
+/* ==========================================================================
+   SMOOTH GPU-ACCELERATED STAGE TRANSITIONS
+   ========================================================================== */
+.fj-stage {
+  position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden;
+}
+
+.beat-pane {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: flex; flex-direction: column; gap: 12px;
+  opacity: 1; transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 0.48s var(--ease-stage), opacity 0.38s ease;
+  will-change: transform, opacity;
+}
+.beat-pane.in-right  { opacity: 0; transform: translate3d(56px, 0, 0) scale(0.985); }
+.beat-pane.in-left   { opacity: 0; transform: translate3d(-56px, 0, 0) scale(0.985); }
+.beat-pane.out-left  { opacity: 0; transform: translate3d(-56px, 0, 0) scale(0.985); pointer-events: none; }
+.beat-pane.out-right { opacity: 0; transform: translate3d(56px, 0, 0) scale(0.985); pointer-events: none; }
+
+/* Unified Comic / Field-Journal Card Surface */
+.comic-card {
+  background: var(--surface);
+  border: var(--border-ink);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-comic);
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   BEAT 1 — WATCH: AUTO-FITTED 16:9 VIDEO CINEMA + CLICKABLE CHAPTERS
+   ========================================================================== */
+.watch-grid {
+  display: grid; grid-template-columns: 1.48fr 0.72fr; gap: 14px;
+  height: 100%; min-height: 0;
+}
+
+.video-cinema {
+  position: relative; height: 100%; min-height: 0;
+  background: #0d221d; display: flex; flex-direction: column;
+}
+.video-cinema video {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.video-chapter-bar {
+  position: absolute; bottom: 14px; left: 14px; right: 14px;
+  display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+}
+
+.hook-panel {
+  padding: 20px 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  background: var(--surface-mint);
+}
+.hook-tag {
+  align-self: flex-start; background: var(--teal-deep); color: #fff;
+  padding: 5px 14px; border-radius: var(--radius-pill);
+  font-weight: 900; font-size: 0.86rem; letter-spacing: 0.04em;
+}
+.hook-heading {
+  margin: 0; font-family: var(--font-display); font-size: clamp(1.5rem, 2.2vw, 2.05rem); line-height: 1.15;
+}
+.pre-watch-list {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.pw-item {
+  background: #ffffff; border: 2.5px solid #1e1b2e; border-radius: 14px;
+  padding: 10px 14px; font-weight: 800; font-size: 1.02rem; cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+  transition: transform 0.16s var(--spring), background 0.18s ease;
+}
+.pw-item:hover { transform: translateX(4px); background: var(--surface-gold); }
+.pw-num {
+  width: 28px; height: 28px; border-radius: 50%; background: var(--gold);
+  border: 2px solid #1e1b2e; font-weight: 900; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* ==========================================================================
+   BEAT 2 — INTERACTIVE 4-PANEL GRAPHIC NOVEL (ZERO STICKERS, ALIVE PANELS!)
+   ========================================================================== */
+.comic-grid-4 {
+  display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr);
+  gap: 14px; height: 100%; min-height: 0;
+}
+
+.novel-panel {
+  position: relative; display: flex; flex-direction: column;
+  cursor: pointer; min-height: 0;
+  transition: transform 0.22s var(--spring), box-shadow 0.22s ease;
+}
+.novel-panel:hover { transform: translateY(-3px); }
+.novel-panel.active {
+  box-shadow: 0 0 0 4px var(--gold), var(--shadow-comic);
+}
+
+.np-art-wrap {
+  position: relative; flex: 1; min-height: 0; overflow: hidden; background: #fdf3d8;
+}
+.np-art-wrap img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  /* Living subtle Ken Burns camera drift — never a dead frozen image! */
+  animation: gentlePan 16s ease-in-out infinite alternate;
+  transition: transform 0.45s var(--ease-stage);
+}
+.novel-panel:hover .np-art-wrap img { transform: scale(1.06); }
+@keyframes gentlePan {
+  0%   { transform: scale(1.01) translate3d(0, 0, 0); }
+  100% { transform: scale(1.05) translate3d(-1%, -0.6%, 0); }
+}
+
+.np-badge {
+  position: absolute; top: 10px; left: 10px;
+  background: var(--gold); color: var(--ink);
+  border: 2.5px solid #1e1b2e; border-radius: var(--radius-pill);
+  padding: 3px 12px; font-family: var(--font-display); font-size: 0.96rem;
+}
+.np-fact-pill {
+  position: absolute; top: 10px; right: 10px;
+  background: var(--teal-deep); color: #fff;
+  border: 2px solid #fff; border-radius: var(--radius-pill);
+  padding: 4px 12px; font-weight: 900; font-size: 0.84rem;
+}
+
+/* Styled Comic Caption Bar Below Art (NEVER covers character faces!) */
+.np-caption {
+  padding: 10px 14px; background: #ffffff; border-top: var(--border-ink);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.np-text {
+  font-size: clamp(1rem, 1.32vw, 1.24rem); font-weight: 900; line-height: 1.28;
+}
+.np-hl {
+  background: var(--surface-gold); border-bottom: 3px solid var(--gold);
+  padding: 0 5px; border-radius: 6px;
+}
+
+/* ==========================================================================
+   BEAT 3 — 60s 2P SPLIT-SCREEN 2D RUNNER & 3D ARENA HUB
+   ========================================================================== */
+.play-wrap { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; }
+.play-tabs { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.play-frame { flex: 1; min-height: 0; width: 100%; background: #78c4ff; }
+.play-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+/* ==========================================================================
+   BEAT 4 — SPEAK & CALM FIELD-NOTE ACTION (ROCK-STILL WRITING TEXT!)
+   ========================================================================== */
+.action-grid {
+  display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 16px;
+  height: 100%; min-height: 0;
+}
+
+.speak-col, .exit-col {
+  padding: 20px 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+}
+.speak-col { background: var(--surface-mint); }
+.exit-col  { background: #fffdf7; }
+
+.obs-card {
+  background: #ffffff; border: 2.5px solid #1e1b2e; border-radius: 16px;
+  padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+  cursor: pointer; transition: transform 0.16s var(--spring), background 0.18s ease;
+}
+.obs-card:hover { transform: translateX(4px); background: var(--surface-gold); }
+.obs-card img {
+  width: 68px; height: 52px; border-radius: 12px; object-fit: cover;
+  border: 2.5px solid #1e1b2e; flex-shrink: 0;
+}
+
+.starter-box {
+  background: var(--surface-gold); border: var(--border-ink); border-radius: 18px;
+  padding: 18px 20px; font-size: clamp(1.32rem, 1.9vw, 1.72rem); font-weight: 900; line-height: 1.4;
+}
+
+.wb-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.wb-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: #ffffff; border: 2.5px solid #1e1b2e; border-bottom-width: 4px;
+  border-radius: var(--radius-pill); padding: 4px 13px 4px 5px;
+  font-weight: 900; font-size: 1.05rem; cursor: pointer;
+  transition: transform 0.14s var(--spring), background 0.16s ease;
+}
+.wb-pill:hover { transform: translateY(-2px); background: var(--surface-gold); }
+.wb-pill img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+
+/* ==========================================================================
+   COMPACT BOTTOM TEAM BAR & TEACHER DRAWER
+   ========================================================================== */
+.fj-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--surface); border: var(--border-ink); border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-comic); padding: 6px 14px;
+}
+.fj-teams { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.t-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px 4px 5px; border-radius: var(--radius-pill);
+  border: 2.5px solid #1e1b2e; border-bottom-width: 4px;
+  background: #fff; font-weight: 900; font-size: 0.94rem; cursor: pointer;
+  transition: transform 0.15s var(--spring);
+}
+.t-chip:active { transform: translateY(2px); }
+.t-chip img { width: 28px; height: 28px; object-fit: contain; }
+.t-chip.pink   { background: #fff0f7; border-color: var(--pink-dark); }
+.t-chip.blue   { background: #eef6ff; border-color: var(--blue-dark); }
+.t-chip.yellow { background: #fff8de; border-color: var(--gold-dark); }
+.t-chip.green  { background: #e8fbf2; border-color: var(--green-dark); }
+.t-chip.turn   { box-shadow: 0 0 0 3px var(--gold); transform: translateY(-2px); }
+
+.fj-nav-acts { display: flex; align-items: center; gap: 8px; }
+
+.drawer-bg {
+  position: fixed; inset: 0; z-index: 90; background: rgba(14, 61, 50, 0.45);
+  display: none; justify-content: flex-end;
+}
+.drawer-bg.open { display: flex; }
+.drawer-panel {
+  width: min(540px, 92vw); height: 100%; background: var(--journal-bg);
+  border-left: 4px solid #1e1b2e; padding: 20px 22px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 14px;
+}
+
+@media (max-width: 1380px) {
+  .fj-title { font-size: 1rem; }
+  .beat-pill { padding: 6px 10px; font-size: 0.84rem; }
+}
