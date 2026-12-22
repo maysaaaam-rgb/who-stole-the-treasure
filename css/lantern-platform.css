@@ -12214,10 +12214,11 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-stage {
   padding-top: 8px !important;
   overflow: visible !important;
 }
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard > .bz-np-set-ribbon,
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-stage .bz-np-set-ribbon {
   position: absolute !important;
-  top: -6px !important;
-  right: 4px !important;
+  top: 12px !important;
+  right: 12px !important;
   left: auto !important;
   transform: none !important;
   z-index: 8 !important;
@@ -12229,11 +12230,11 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-stage .bz-np-set-ribbo
   background: rgba(15, 23, 56, 0.90) !important;
   border: 1.5px solid rgba(253, 224, 71, 0.68) !important;
   color: #FDE68A !important;
-  font-size: 0.70rem !important;
+  font-size: 0.68rem !important;
   font-weight: 900 !important;
   line-height: 1.15 !important;
   white-space: nowrap !important;
-  max-width: 88% !important;
+  max-width: 56% !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   box-shadow: 0 6px 14px rgba(5, 10, 34, 0.36) !important;
@@ -12471,40 +12472,110 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-shell {
     padding: 4px 10px !important;
     font-size: 0.76rem !important;
   }
-  /* When live Try-On bar is active on 1366x768, tighten stage & chips so Pose/Surprise/3D buttons clear the floating dock */
+  /* When live Try-On bar is active on 1366x768, tighten header, stage & chips so Pose/Surprise/360° 3D ALL clear the floating dock */
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) {
+    padding: 9px 12px 10px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) .bz-mh-ped-name {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) .bz-mh-name-l1,
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) .bz-mh-name-num {
+    font-size: 1.48rem !important;
+    line-height: 1 !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) .bz-mh-medal-svg {
+    width: 24px !important;
+    height: 28px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) .bz-mh-ped-rank {
+    font-size: 0.74rem !important;
+    margin-top: 1px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) > .bz-np-set-ribbon {
+    top: 9px !important;
+    right: 10px !important;
+    padding: 3px 8px !important;
+    font-size: 0.64rem !important;
+  }
   html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) .bz-mh-ped-stage {
-    height: 214px !important;
-    margin-top: -8px !important;
+    height: 176px !important;
+    margin-top: -2px !important;
+    padding-top: 2px !important;
   }
   html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) .bz-mh-avwrap {
-    height: 206px !important;
-    margin-bottom: 6px !important;
+    height: 168px !important;
+    margin-bottom: 4px !important;
   }
   html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) .bz-mh-avwrap.is-shape-full img {
-    max-height: 226px !important;
-    margin-top: -20px !important;
+    max-height: 184px !important;
+    margin-top: -12px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) .bz-mh-pedestal {
+    width: 196px !important;
+    height: 36px !important;
+    bottom: 0 !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) .bz-mh-stat-capsule {
+    padding: 4px 8px !important;
+    margin-top: -4px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) .bz-mh-ped-actions {
+    gap: 4px !important;
+    margin-top: 5px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) .bz-mh-ctrl-pill,
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) .bz-mh-360btn {
+    min-height: 28px !important;
+    padding: 3px 8px !important;
+    font-size: 0.72rem !important;
   }
   html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-np-trybar {
-    margin-top: 6px !important;
-    padding: 6px 9px !important;
-    border-radius: 14px !important;
-    gap: 5px !important;
+    margin-top: 5px !important;
+    padding: 5px 8px !important;
+    border-radius: 13px !important;
+    gap: 4px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-try-top {
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-try-top .bz-np-trybar-name {
+    font-size: 0.72rem !important;
+    white-space: nowrap !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-try-top .cs-3d-btn,
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-try-top .cs-coin-pill {
+    min-height: 24px !important;
+    padding: 2px 7px !important;
+    font-size: 0.67rem !important;
   }
   html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-try-chips {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
     gap: 4px !important;
-    max-height: 46px !important;
-    overflow-y: auto !important;
+    max-height: 26px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-try-chips::-webkit-scrollbar {
+    display: none;
   }
   html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-try-chip {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
     padding: 2px 6px 2px 7px !important;
-    font-size: 0.66rem !important;
+    font-size: 0.65rem !important;
   }
   html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-try-chip-x {
     width: 14px !important;
     height: 14px !important;
   }
   html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-np-trybar-note {
-    font-size: 0.68rem !important;
+    font-size: 0.65rem !important;
+    line-height: 1.2 !important;
   }
 }
 

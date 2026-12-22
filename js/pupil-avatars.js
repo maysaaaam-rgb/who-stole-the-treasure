@@ -16,7 +16,7 @@
   var BUCKET = 'pupil-avatars';
   var LOOK_KEY = 'eaa_board_look';
   var BASE = (root.EAA_AVATAR_BASE || 'assets/avatars/');   // Practice Island loads this file from island/ and sets '../assets/avatars/'
-  var ASSET_V = '?v=47';
+  var ASSET_V = '?v=48';
   function withVer(u) { return !u ? '' : (u.indexOf('?') >= 0 || /^data:/i.test(u) ? u : (u + ASSET_V)); }
   var IS_LOCAL_DEV = (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || ''));
   var FALLBACK_TONES = [{ id: 'auto', name: 'Match face', bg: '#f4c7a6' }, { id: 'light', name: 'Light', bg: '#f6d2b8' }, { id: 'medium', name: 'Medium', bg: '#e3b289' }, { id: 'tan', name: 'Tan', bg: '#c6895a' }, { id: 'dark', name: 'Dark', bg: '#8a5534' }];
@@ -722,7 +722,7 @@
   }
 
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p34';
+  var PIC_CACHE_VER = 'p36';
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -1281,24 +1281,39 @@
     if (!legImg || (legId !== 'av-legs-shorts' && legId !== 'av-legs-denim-shorts' && legId !== 'av-legs-skirt')) {
       return legImg;
     }
-    var key = legId + ':' + targetRgb.join(',');
+    var key = legId + ':v2:' + targetRgb.join(',');
     if (gradedLegCache[key]) return gradedLegCache[key];
 
     var c = document.createElement('canvas'); c.width = BODY_W; c.height = BODY_H;
     var g = c.getContext('2d');
     g.drawImage(legImg, 0, 0, BODY_W, BODY_H);
-    var idat = g.getImageData(0, 495, BODY_W, 175), p = idat.data;
-    var kR = targetRgb[0] / 165.0, kG = targetRgb[1] / 121.0, kB = targetRgb[2] / 90.0;
+    var yStart = 478, yH = 204;
+    var idat = g.getImageData(0, yStart, BODY_W, yH), p = idat.data;
+    var refRgb = legId === 'av-legs-skirt' ? [154, 103, 76] : (legId === 'av-legs-denim-shorts' ? [166, 123, 92] : [164, 120, 89]);
+    var kR = Math.max(0.72, Math.min(1.52, targetRgb[0] / refRgb[0]));
+    var kG = Math.max(0.70, Math.min(1.56, targetRgb[1] / refRgb[1]));
+    var kB = Math.max(0.66, Math.min(1.60, targetRgb[2] / refRgb[2]));
+    var isRedShorts = (legId === 'av-legs-shorts');
     for (var i = 0; i < p.length; i += 4) {
-      if (p[i + 3] < 80) continue;
+      var a = p[i + 3];
+      if (a === 0) continue;
       var r = p[i], gr = p[i + 1], b = p[i + 2];
-      if (Math.abs(r - 165) < 46 && Math.abs(gr - 121) < 40 && Math.abs(b - 90) < 38 && (r - gr) > 20 && (gr - b) > 12) {
-        p[i] = Math.min(255, Math.round(r * kR));
+      var sat = Math.max(r, gr, b) - Math.min(r, gr, b);
+      var lum = (r + gr + b) / 3;
+      // Trim pale/grey studio cutout AA halo along bare knees & shins
+      if (a < 56 || (a < 155 && sat < 22 && lum > 155)) {
+        p[i + 3] = 0;
+        continue;
+      }
+      // Smooth full-range skin-tone detection (shadows through knee specular highlights), excluding bright red shorts fabric
+      var isRedFabric = isRedShorts && (r - gr) > 74 && gr < 98;
+      if (!isRedFabric && r >= 68 && r <= 248 && (r - gr) >= 10 && (gr - b) >= 6 && (r - b) >= 18 && (r - gr) >= (gr - b) * 0.6) {
+        p[i]     = Math.min(255, Math.round(r * kR));
         p[i + 1] = Math.min(255, Math.round(gr * kG));
         p[i + 2] = Math.min(255, Math.round(b * kB));
       }
     }
-    g.putImageData(idat, 0, 495);
+    g.putImageData(idat, 0, yStart);
     gradedLegCache[key] = c;
     return c;
   }
@@ -2372,44 +2387,44 @@
   };
 
   var PIXAR_HEAD_META = {
-    // Wide-brim hats (upgraded Pixar Studio renders centered at cx: 256)
-    'hat-explorer':        { cx: 256, seatY: 230, topY: 12, widthFactor: 1.82, tuckPx: 42 },
-    'cs-ranger-hat':       { cx: 256, seatY: 228, topY: 16, widthFactor: 1.82, tuckPx: 42 },
-    'cs-pirate-hat':       { cx: 256, seatY: 218, topY: 48, widthFactor: 1.78, tuckPx: 38 },
-    'hat-wizard':          { cx: 256, seatY: 361, topY: 12, widthFactor: 1.82, tuckPx: 42 },
-    'cs-wiz-hat':          { cx: 256, seatY: 303, topY: 12, widthFactor: 1.82, tuckPx: 42 },
-    'cs-witch-hat':        { cx: 256, seatY: 285, topY: 12, widthFactor: 1.82, tuckPx: 42 },
-    'hat-scholar':         { cx: 256, seatY: 184, topY: 76, widthFactor: 1.80, tuckPx: 36 },
-    'cs-gat':              { cx: 256, seatY: 220, topY: 54, widthFactor: 1.84, tuckPx: 40 },
-    // Fitted caps, beanies & chef hat (upgraded Pixar Studio renders)
-    'cs-beanie':           { cx: 256, seatY: 291, topY: 12, widthFactor: 1.76, tuckPx: 42 },
-    'cs-pumpkin-cap':      { cx: 256, seatY: 296, topY: 14, widthFactor: 1.72, tuckPx: 40 },
-    'cs-detective-cap':    { cx: 256, seatY: 236, topY: 12, widthFactor: 1.74, tuckPx: 38 },
-    'cs-chef-hat':         { cx: 256, seatY: 208, topY: 18, widthFactor: 1.76, tuckPx: 34 },
-    'cs-night-cap':        { cx: 256, seatY: 268, topY: 65, widthFactor: 1.70, tuckPx: 38 },
-    // Crowns, wreaths, bows, antenna & side clips
-    'hat-crown':           { cx: 256, seatY: 180, topY: 18, widthFactor: 1.38, tuckPx: 18 },
-    'hat-flower':          { cx: 256, seatY: 211, topY: 74, widthFactor: 1.56, tuckPx: 24 },
-    'cs-big-crown':        { cx: 256, seatY: 175, topY: 50, widthFactor: 1.52, tuckPx: 18 },
-    'cs-my-rainbow-crown': { cx: 256, seatY: 178, topY: 67, widthFactor: 1.52, tuckPx: 18 },
-    'cs-my-lantern-crown': { cx: 255, seatY: 186, topY: 46, widthFactor: 1.50, tuckPx: 18 },
-    'cs-leg-heart-crown':  { cx: 255, seatY: 186, topY: 48, widthFactor: 1.48, tuckPx: 18 },
-    'hat-bow':             { cx: 256, seatY: 160, topY: 81, widthFactor: 1.54, tuckPx: 18 },
-    'cs-robot-antenna':    { cx: 255, seatY: 170, topY: 64, widthFactor: 1.66, tuckPx: 26 },
+    // Wide-brim hats: anatomically brow-anchored (immune to spiky/curly hair height) with upper-hair tuck
+    'hat-explorer':        { cx: 256, seatY: 230, topY: 12, widthFactor: 1.86, browMult: 0.58, tuckHairAbove: true },
+    'cs-ranger-hat':       { cx: 256, seatY: 228, topY: 16, widthFactor: 1.86, browMult: 0.58, tuckHairAbove: true },
+    'cs-pirate-hat':       { cx: 256, seatY: 218, topY: 48, widthFactor: 1.86, browMult: 0.56, tuckHairAbove: true },
+    'hat-wizard':          { cx: 256, seatY: 361, topY: 12, widthFactor: 1.88, browMult: 0.60, tuckHairAbove: true },
+    'cs-wiz-hat':          { cx: 256, seatY: 303, topY: 12, widthFactor: 1.88, browMult: 0.60, tuckHairAbove: true },
+    'cs-witch-hat':        { cx: 256, seatY: 285, topY: 12, widthFactor: 1.88, browMult: 0.60, tuckHairAbove: true },
+    'hat-scholar':         { cx: 256, seatY: 184, topY: 76, widthFactor: 1.84, browMult: 0.64, tuckHairAbove: true },
+    'cs-gat':              { cx: 256, seatY: 220, topY: 54, widthFactor: 1.86, browMult: 0.62, tuckHairAbove: true },
+    // Fitted caps, beanies & chef hat: pull snugly down over upper skull with upper-hair tuck
+    'cs-beanie':           { cx: 256, seatY: 291, topY: 12, widthFactor: 1.88, browMult: 0.55, tuckHairAbove: true },
+    'cs-pumpkin-cap':      { cx: 256, seatY: 296, topY: 14, widthFactor: 1.80, browMult: 0.56, tuckHairAbove: true },
+    'cs-detective-cap':    { cx: 256, seatY: 236, topY: 12, widthFactor: 1.82, browMult: 0.56, tuckHairAbove: true },
+    'cs-chef-hat':         { cx: 256, seatY: 208, topY: 18, widthFactor: 1.80, browMult: 0.64, tuckHairAbove: true },
+    'cs-night-cap':        { cx: 256, seatY: 268, topY: 65, widthFactor: 1.78, browMult: 0.56, tuckHairAbove: true },
+    // Perched crowns, wreaths, bows, antenna & side clips: nestled snugly on hair crown
+    'hat-crown':           { cx: 256, seatY: 180, topY: 18, widthFactor: 1.40, tuckPx: 22 },
+    'hat-flower':          { cx: 256, seatY: 211, topY: 74, widthFactor: 1.58, tuckPx: 28 },
+    'cs-big-crown':        { cx: 256, seatY: 175, topY: 50, widthFactor: 1.52, tuckPx: 22 },
+    'cs-my-rainbow-crown': { cx: 256, seatY: 178, topY: 67, widthFactor: 1.52, tuckPx: 22 },
+    'cs-my-lantern-crown': { cx: 255, seatY: 186, topY: 46, widthFactor: 1.50, tuckPx: 22 },
+    'cs-leg-heart-crown':  { cx: 255, seatY: 186, topY: 48, widthFactor: 1.48, tuckPx: 22 },
+    'hat-bow':             { cx: 256, seatY: 160, topY: 81, widthFactor: 1.54, tuckPx: 22 },
+    'cs-robot-antenna':    { cx: 255, seatY: 170, topY: 64, widthFactor: 1.66, tuckPx: 28 },
     'hat-star-clip':       { cx: 256, seatY: 206, topY: 172, widthFactor: 1.70, tuckPx: 36 },
-    // Forehead bands & bandanas: anchored cleanly across upper brow above eyes
-    'hat-headband':        { cx: 256, browY: 198, topY: 129, widthFactor: 1.78, isBrowBand: true },
-    'cs-headband':         { cx: 256, browY: 186, topY: 116, widthFactor: 1.78, isBrowBand: true },
-    'cs-ninja-band':       { cx: 256, browY: 200, topY: 125, widthFactor: 1.78, isBrowBand: true },
-    'cs-rock-bandana':     { cx: 262, browY: 204, topY: 122, widthFactor: 1.78, isBrowBand: true },
+    // Forehead bands & bandanas: anatomically anchored across upper brow above eyebrows
+    'hat-headband':        { cx: 256, browY: 198, topY: 129, widthFactor: 1.78, browMult: 0.54, isBrowBand: true },
+    'cs-headband':         { cx: 256, browY: 186, topY: 116, widthFactor: 1.78, browMult: 0.54, isBrowBand: true },
+    'cs-ninja-band':       { cx: 256, browY: 200, topY: 125, widthFactor: 1.78, browMult: 0.54, isBrowBand: true },
+    'cs-rock-bandana':     { cx: 262, browY: 204, topY: 122, widthFactor: 1.78, browMult: 0.54, isBrowBand: true },
     // Full-frame headdresses, helmets & wigs
-    'cs-my-pharaoh-crown': { cx: 255, browY: 146, topY: 36, widthFactor: 1.78, isPharaoh: true },
+    'cs-my-pharaoh-crown': { cx: 255, browY: 146, topY: 36, widthFactor: 1.78, browMult: 0.56, isPharaoh: true, tuckHairAbove: true },
     'cs-knight-helm':      { cx: 256, eyeY: 302,  topY: 54, widthFactor: 2.38, isHelmet: true },
     'cs-space-helmet':     { cx: 256, eyeY: 236,  topY: 67, widthFactor: 2.34, isHelmet: true },
-    'cs-vamp-hair':        { cx: 257, seatY: 230, topY: 111, widthFactor: 1.84, tuckPx: 50 },
+    'cs-vamp-hair':        { cx: 257, seatY: 230, topY: 111, widthFactor: 1.88, browMult: 0.56, tuckHairAbove: true },
     'av-wig-rainbow':      { cx: 256, eyeY: 278,  topY: 54, widthFactor: 1.88, isWig: true },
     'av-wig-pink-bob':     { cx: 256, eyeY: 276,  topY: 110, widthFactor: 1.94, isWig: true },
-    'av-wig-blue-spikes':  { cx: 257, seatY: 236, topY: 62, widthFactor: 1.94, tuckPx: 52 }
+    'av-wig-blue-spikes':  { cx: 257, seatY: 236, topY: 62, widthFactor: 1.94, browMult: 0.56, tuckHairAbove: true }
   };
 
   var PIXAR_GLASSES_META = {
@@ -2417,39 +2432,53 @@
     'glasses-goggles': { cx: 255.5, cy: 278,   w: 248, faceRatio: 0.96 },
     'cs-rock-shades':  { cx: 255.5, cy: 277.5, w: 244, faceRatio: 0.95 },
     'cs-robot-visor':  { cx: 255.5, cy: 275.5, w: 252, faceRatio: 1.02 },
-    'cs-hero-mask':    { cx: 255.5, cy: 279,   w: 218, faceRatio: 0.90 },
-    'cs-binoculars':   { cx: 256,   cy: 282,   w: 178, faceRatio: 0.86 },
-    'cs-pirate-patch': { cx: 264,   cy: 264,   w: 208, faceRatio: 0.92 },
-    'cs-diver-mask':   { cx: 255.5, cy: 265,   w: 224, faceRatio: 0.96 },
-    'cs-ninja-mask':   { cx: 256,   cy: 372,   w: 198, faceRatio: 0.90, lowerFace: true }
+    'cs-hero-mask':    { cx: 255.5, cy: 290,   w: 218, faceRatio: 0.96 },
+    'cs-binoculars':   { cx: 255.5, cy: 281.5, w: 178, faceRatio: 0.88 },
+    'cs-pirate-patch': { cx: 256,   cy: 270,   w: 217, faceRatio: 1.05 },
+    'cs-diver-mask':   { cx: 248,   cy: 254,   w: 224, faceRatio: 0.96 },
+    'cs-ninja-mask':   { cx: 255.5, cy: 372.5, w: 198, faceRatio: 0.90, lowerFace: true }
   };
 
   function resolvePixarHeadMeta(hid) {
     var meta = PIXAR_HEAD_META[hid];
     if (meta) return meta;
-    if (CROWN_PERCHED_HATS[hid]) return { cx: 256, seatY: 176, topY: 48, widthFactor: 1.52, tuckPx: 18 };
-    if (FOREHEAD_BANDS[hid]) return { cx: 256, browY: 196, topY: 116, widthFactor: 1.78, isBrowBand: true };
+    if (CROWN_PERCHED_HATS[hid]) return { cx: 256, seatY: 176, topY: 48, widthFactor: 1.52, tuckPx: 22 };
+    if (FOREHEAD_BANDS[hid]) return { cx: 256, browY: 196, topY: 116, widthFactor: 1.78, browMult: 0.54, isBrowBand: true };
     if (WIG_LIKE[hid]) return { cx: 256, eyeY: 276, topY: 60, widthFactor: 1.90, isWig: true };
-    if (FITTED_HATS[hid]) return { cx: 256, seatY: 222, topY: 40, widthFactor: 1.84, tuckPx: 42 };
-    return { cx: 256, seatY: 216, topY: 40, widthFactor: 1.78, tuckPx: 36 };
+    if (FITTED_HATS[hid]) return { cx: 256, seatY: 222, topY: 40, widthFactor: 1.84, browMult: 0.58, tuckHairAbove: true };
+    return { cx: 256, seatY: 216, topY: 40, widthFactor: 1.80, browMult: 0.60, tuckHairAbove: true };
   }
   function computePixarHatRelPos(hid, rig, hatRefW, crownToEye) {
     var meta = resolvePixarHeadMeta(hid);
     var drawS = hatRefW * (meta.widthFactor || 1.76);
     var sc = drawS / 512;
     var hx = rig.rigHeadCx - (meta.cx != null ? meta.cx : 256) * sc;
+    var faceH = Math.max(66, Math.min(90, rig.rigChinY - rig.rigEyeY));
     var relHy;
+    var seatRigY = null;
     if (meta.isHelmet || meta.isWig) {
       relHy = rig.rigEyeY - (meta.eyeY || 274) * sc;
-    } else if (meta.isPharaoh) {
-      relHy = (rig.rigCrownTop + crownToEye * 0.46) - (meta.browY || 146) * sc;
-    } else if (meta.isBrowBand) {
-      relHy = (rig.rigEyeY - crownToEye * 0.44) - (meta.browY || 196) * sc;
+    } else if (meta.isPharaoh || meta.isBrowBand) {
+      seatRigY = rig.rigEyeY - (meta.browMult || 0.54) * faceH;
+      relHy = seatRigY - (meta.browY || 196) * sc;
+    } else if (meta.browMult) {
+      // Anatomical brow-anchored fit: sits snugly on forehead/upper skull regardless of tall spiky/curly hair!
+      seatRigY = rig.rigEyeY - meta.browMult * faceH;
+      relHy = seatRigY - (meta.seatY || 220) * sc;
     } else {
-      relHy = (rig.rigCrownTop + (meta.tuckPx != null ? meta.tuckPx : 34)) - (meta.seatY || 216) * sc;
+      // Perched crowns, wreaths, bows & clips: nestle on clamped hair crown with zero floating gap
+      var clampedCrown = Math.max(rig.rigCrownTop, rig.rigEyeY - 1.52 * faceH);
+      relHy = (clampedCrown + (meta.tuckPx != null ? meta.tuckPx : 22)) - (meta.seatY || 176) * sc;
     }
     var topPad = (meta.topY != null ? meta.topY : 12) * sc;
-    return { hx: hx, relHy: relHy, drawS: drawS, topRelY: relHy + topPad };
+    return {
+      hx: hx,
+      relHy: relHy,
+      drawS: drawS,
+      topRelY: relHy + topPad,
+      seatRigY: seatRigY,
+      tuckHairAbove: !!meta.tuckHairAbove
+    };
   }
 
   function buildPixarBodyCanvas(bodyImg, targetRgb, opts) {
@@ -2621,40 +2650,75 @@
     };
   }
 
-  function tuckPixarHeadForWear(headCanvas, anchor, headIds) {
+  function tuckPixarHeadForWear(headCanvas, anchor, headIds, hatEntries, rig) {
     if (!headCanvas || !headIds || !headIds.length) return headCanvas;
     var hasWig = headIds.some(function (id) { return !!WIG_LIKE[id]; });
     var hasKnight = headIds.indexOf('cs-knight-helm') >= 0;
     var hasSpace = headIds.indexOf('cs-space-helmet') >= 0;
-    if (!hasWig && !hasKnight && !hasSpace) return headCanvas;
+    var tuckSeatRigY = null;
+    if (Array.isArray(hatEntries) && rig) {
+      hatEntries.forEach(function (hObj) {
+        if (hObj && hObj.pos && hObj.pos.tuckHairAbove && hObj.pos.seatRigY != null) {
+          if (tuckSeatRigY === null || hObj.pos.seatRigY > tuckSeatRigY) {
+            tuckSeatRigY = hObj.pos.seatRigY;
+          }
+        }
+      });
+    }
+    if (!hasWig && !hasKnight && !hasSpace && tuckSeatRigY === null) return headCanvas;
 
     var w = headCanvas.width, h = headCanvas.height;
     var c = document.createElement('canvas'); c.width = w; c.height = h;
     var g = c.getContext('2d');
     g.drawImage(headCanvas, 0, 0, w, h);
 
-    var m = document.createElement('canvas'); m.width = w; m.height = h;
-    var mg = m.getContext('2d');
-    try { mg.filter = 'blur(5px)'; } catch (e) {}
-    mg.fillStyle = '#ffffff';
-    var cx = anchor.headCx * w;
-    var eyeY = anchor.eyeY * h;
-    var chinY = anchor.chinY * h;
-    var faceH = Math.max(60, chinY - eyeY);
-    var faceW = (anchor.faceW || anchor.headW * 0.82) * w;
-    var rx = hasKnight ? Math.min(faceW * 0.44, faceH * 0.84) : (hasSpace ? Math.min(faceW * 0.56, faceH * 1.15) : Math.min(faceW * 0.46, faceH * 0.92));
-    var ry = hasKnight ? faceH * 0.92 : (hasSpace ? faceH * 1.25 : faceH * 1.12);
-    var cy = eyeY + faceH * (hasKnight ? 0.34 : 0.24);
-    mg.beginPath();
-    mg.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-    mg.fill();
-    // Keep neck/lower chin connected seamlessly
-    mg.beginPath();
-    mg.ellipse(cx, chinY + faceH * 0.12, rx * 0.62, faceH * 0.34, 0, 0, Math.PI * 2);
-    mg.fill();
+    if (hasWig || hasKnight || hasSpace) {
+      var m = document.createElement('canvas'); m.width = w; m.height = h;
+      var mg = m.getContext('2d');
+      try { mg.filter = 'blur(5px)'; } catch (e) {}
+      mg.fillStyle = '#ffffff';
+      var cx = anchor.headCx * w;
+      var eyeY = anchor.eyeY * h;
+      var chinY = anchor.chinY * h;
+      var faceH = Math.max(60, chinY - eyeY);
+      var faceW = (anchor.faceW || anchor.headW * 0.82) * w;
+      var rx = hasKnight ? Math.min(faceW * 0.44, faceH * 0.84) : (hasSpace ? Math.min(faceW * 0.56, faceH * 1.15) : Math.min(faceW * 0.46, faceH * 0.92));
+      var ry = hasKnight ? faceH * 0.92 : (hasSpace ? faceH * 1.25 : faceH * 1.12);
+      var cy = eyeY + faceH * (hasKnight ? 0.34 : 0.24);
+      mg.beginPath();
+      mg.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      mg.fill();
+      // Keep neck/lower chin connected seamlessly
+      mg.beginPath();
+      mg.ellipse(cx, chinY + faceH * 0.12, rx * 0.62, faceH * 0.34, 0, 0, Math.PI * 2);
+      mg.fill();
 
-    g.globalCompositeOperation = 'destination-in';
-    g.drawImage(m, 0, 0);
+      g.globalCompositeOperation = 'destination-in';
+      g.drawImage(m, 0, 0);
+      return c;
+    }
+
+    // Soft upper-hair tuck for brow-anchored fitted hats/beanies:
+    // Smoothly removes protruding spiky/curly hair tips ABOVE the hat's seated band while preserving lower bangs, side hair, ears & face!
+    var seatPy = ((tuckSeatRigY - rig.headTop) / Math.max(1, rig.dispH)) * h;
+    var cutCenterY = Math.max(0, seatPy - h * 0.014);
+    var cutSideY = Math.max(0, seatPy - h * 0.036);
+    var hcx = anchor.headCx * w;
+    var sideSpan = Math.max(w * 0.24, (anchor.faceW || anchor.headW * 0.82) * w * 0.56);
+    g.save();
+    g.globalCompositeOperation = 'destination-out';
+    try { g.filter = 'blur(6px)'; } catch (e2) {}
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.moveTo(-20, -20);
+    g.lineTo(w + 20, -20);
+    g.lineTo(w + 20, cutSideY);
+    g.lineTo(hcx + sideSpan, cutSideY);
+    g.quadraticCurveTo(hcx, cutCenterY + h * 0.012, hcx - sideSpan, cutSideY);
+    g.lineTo(-20, cutSideY);
+    g.closePath();
+    g.fill();
+    g.restore();
     return c;
   }
 
@@ -2870,16 +2934,33 @@
           });
         }
 
-        // 6. Shoes / Boots
-        shoesIms.forEach(function (im) {
-          if (im) bc.drawImage(im, 0, 0, BODY_W, BODY_H);
-        });
+        // 6-7. Shoes / Boots + Tops / Jackets / Robes (clip full-body suit ankles at y <= 665 when custom shoes equipped so baked suit boots never double-stack!)
+        var hasDrapedRobe = clothingTops.some(function (tObj) { return !!DRAPED_ROBES[tObj.tid]; });
+        if (hasCustomShoes && hasDrapedRobe) {
+          shoesIms.forEach(function (im) {
+            if (im) bc.drawImage(im, 0, 0, BODY_W, BODY_H);
+          });
+        }
 
-        // 7. Tops / Jackets / Robes + subtle Chin AO shadow under chin/collar
         var torsoRef = null;
         if (clothingTops.length) {
           clothingTops.forEach(function (tObj) {
-            bc.drawImage(tObj.im, 0, 0, BODY_W, BODY_H);
+            if (hasCustomShoes && FULL_BODY_SUITS[tObj.tid]) {
+              bc.save();
+              bc.beginPath();
+              bc.rect(0, 0, BODY_W, 665);
+              bc.clip();
+              bc.drawImage(tObj.im, 0, 0, BODY_W, BODY_H);
+              bc.restore();
+            } else {
+              bc.drawImage(tObj.im, 0, 0, BODY_W, BODY_H);
+            }
+          });
+        }
+
+        if (hasCustomShoes && !hasDrapedRobe) {
+          shoesIms.forEach(function (im) {
+            if (im) bc.drawImage(im, 0, 0, BODY_W, BODY_H);
           });
         }
         bc.save();
@@ -2933,7 +3014,7 @@
         var loadedHeadIds = [];
         L.head.forEach(function (hid, idx) { if (headIms[idx]) loadedHeadIds.push(hid); });
         var rawHeadCanvas = extractPixarHeadCanvas(headImg, anchor);
-        var headCanvas = tuckPixarHeadForWear(rawHeadCanvas, anchor, loadedHeadIds);
+        var headCanvas = tuckPixarHeadForWear(rawHeadCanvas, anchor, loadedHeadIds, wigsList.concat(hatsList), rig);
 
         var headTiltRad = 0;
         if (poseKind === 'laugh' || poseKind === 'dedicated-laugh') headTiltRad = -0.045;
@@ -3315,8 +3396,20 @@
             bc.restore();
             return;
           }
+          if (shoesIms.some(Boolean) && FULL_BODY_SUITS[tid]) {
+            bc.save();
+            bc.beginPath();
+            bc.rect(0, 0, BODY_W, 665);
+            bc.clip();
+            bc.drawImage(graded, 0, 0, BODY_W, BODY_H);
+            bc.restore();
+            return;
+          }
           bc.drawImage(graded, 0, 0, BODY_W, BODY_H);
         });
+        if (shoesIms.some(Boolean) && hasFullSuit && !L.tops.some(function (tid, idx) { return topsIms[idx] && DRAPED_ROBES[tid]; })) {
+          shoesIms.forEach(function (im) { if (im) bc.drawImage(im, 0, 0, BODY_W, BODY_H); });
+        }
 
         // Stamp cape front collar clasps AND wearable backpack shoulder straps over the shirt neckline/shoulders
         backIms.forEach(function (im, idx) {

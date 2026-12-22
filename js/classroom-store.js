@@ -2821,6 +2821,7 @@
       '<div class="bz-mh-pedcard' + (opts.shopAuraKind ? (' has-aura aura-k-' + esc(opts.shopAuraKind)) : '') + '">' +
         shopSparklesBackdropSvg() +
         '<div class="bz-mh-ped-beam" aria-hidden="true"></div>' +
+        (opts.activeSetRibbon || '') +
         '<div class="bz-mh-hero-grid">' +
           '<div class="bz-mh-ped-head">' +
             '<div class="bz-mh-ped-name">' + nameHtml + '</div>' +
@@ -2832,7 +2833,6 @@
             '</div>' +
           '</div>' +
           '<div class="bz-mh-ped-stage">' +
-            (opts.activeSetRibbon || '') +
             stageHtml +
             '<div class="bz-mh-pedestal" aria-hidden="true"><span class="bz-mh-ped-rim"></span><span class="bz-mh-ped-top"><span class="bz-mh-ped-shadow"></span></span></div>' +
           '</div>' +
