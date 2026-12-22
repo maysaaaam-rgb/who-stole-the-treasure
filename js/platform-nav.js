@@ -44,7 +44,7 @@
   var PLACES = [
     { id: 'home', icon: '🏝️', label: 'Island', tip: 'The Class Island: your classroom home', views: ['home'] },
     { id: 'givexp', icon: '⭐', label: 'Give XP', tip: 'Award XP, attendance, timer and fair picker on Class Board', views: ['board', 'classview'] },
-    { id: 'today', icon: '🏰', label: 'Today', tip: "Today's lessons and the Week Plan", views: ['today', 'dashboard', 'calendar'] },
+    { id: 'today', icon: '🏰', label: 'Today', tip: "Today's lessons and the Week Plan", views: ['today', 'dashboard', 'calendar', 'buzz'] },
     { id: 'games', icon: '🎮', label: 'Games', tip: 'The Games shelf', views: ['shelf'] },
     { id: 'tools', icon: '🪄', label: 'Board & Book', tip: 'Smart Board, Magic Book, timer, picker, groups', views: ['tools'] },
     { id: 'shop', icon: '🛍️', label: 'Shop', tip: 'Pupil avatars, outfits, mystery boxes and prizes', views: ['store-pupil', 'store', 'closet', 'rewards', 'monster'] },
@@ -149,6 +149,7 @@
       case 'games': sw('shelf'); return;
       case 'tools': sw('tools'); return;
       case 'more': sw('more'); return;
+      case 'buzz': sw('buzz'); return;
       case 'season': if (root.EAASeason) root.EAASeason.openSheet(); return;
       case 'ceremony': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openCeremony(); else openUrl('season2/launch.html'); return;
       case 'certificates': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openCertificates(); else openUrl('season2/certificates.html'); return;
@@ -317,7 +318,7 @@
     '.td-disc{width:42px;height:42px;border-radius:50%;border:2px solid #C8FF00;background:#C8FF00;display:grid;place-items:center;animation:tdSpin 12s linear infinite;flex-shrink:0}' +
     '.td-disc img{width:26px;height:26px;object-fit:contain}' +
     '@keyframes tdSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}' +
-    '.td-np-eye{font:900 .74rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#C8FF00}' +
+    '.td-np-eye{font:900 .84rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#C8FF00}' +
     '.td-np-title{font:400 1.32rem/1.1 var(--disp);letter-spacing:.025em;text-transform:uppercase;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.td-np-r{display:flex;align-items:center;gap:10px;flex-shrink:0}' +
     '.td-count{font:900 .86rem var(--sans);padding:6px 14px;border-radius:999px;background:#C8FF00;color:#141414;border:1.5px solid #141414;white-space:nowrap;font-variant-numeric:tabular-nums}' +
@@ -327,7 +328,7 @@
     '.td-sleeve{position:relative;border-radius:18px;border:1.5px solid rgba(20,20,20,.10);overflow:hidden;height:106px;background:#8fd2ff;flex-shrink:0}' +
     '.td-sleeve img{width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block}' +
     '.td-sleeve-tag{position:absolute;bottom:8px;left:10px;background:#FFFFFF;border:1.5px solid #141414;border-radius:999px;padding:3px 12px;font:900 .76rem var(--sans);letter-spacing:.04em;text-transform:uppercase;color:#141414}' +
-    '.td-grp-lbl{font:900 .74rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:2px 0 -6px 4px}' +
+    '.td-grp-lbl{font:900 .82rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:2px 0 -6px 4px}' +
     '.td-tracks{display:flex;flex-direction:column;gap:8px;min-width:0}' +
     '.td-track{appearance:none;width:100%;min-width:0;text-align:left;font-family:inherit;background:#FFFFFF;border:1.5px solid rgba(20,20,20,.10);border-bottom:4px solid rgba(20,20,20,.14);border-radius:18px;padding:10px 13px;min-height:58px;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 10px;color:var(--ink);transition:transform .16s var(--spring),background-color .16s,border-color .16s}' +
     '.td-track:hover{background:#FFF8EE;border-color:rgba(20,20,20,.24);transform:translateX(3px)}' +
@@ -342,12 +343,12 @@
     '.td-tr-mid{min-width:0;display:flex;flex-direction:column;gap:2px}' +
     '.td-tr-name{font:800 .95rem/1.2 var(--sans);color:#141414;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
     '.td-tr-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}' +
-    '.td-live-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:#FF5A1F;color:#FFFFFF;font:900 .7rem var(--sans);letter-spacing:.05em;text-transform:uppercase}' +
+    '.td-live-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:#FF5A1F;color:#FFFFFF;font:900 .8rem var(--sans);letter-spacing:.05em;text-transform:uppercase}' +
     '.td-live-tag.next{background:#141414;color:#C8FF00}' +
     '.td-tr-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}' +
     '.td-time-pill{font:900 .86rem var(--sans);font-variant-numeric:tabular-nums;color:#141414;background:#F5F2EB;border:1.5px solid rgba(20,20,20,.10);border-radius:999px;padding:3px 10px;white-space:nowrap}' +
     '.td-track.sel .td-time-pill{background:#141414;color:#FFFFFF;border-color:#141414}' +
-    '.td-mins{font:800 .72rem var(--sans);color:var(--mute)}' +
+    '.td-mins{font:800 .82rem var(--sans);color:var(--mute)}' +
     '.td-track.sel .td-mins{color:#141414}' +
     '.td-notes{display:flex;flex-direction:column;gap:6px}' +
     '.td-note-row{font:800 .92rem/1.35 var(--sans);color:#141414;background:#FFF4D6;border:1.5px solid rgba(20,20,20,.12);border-radius:16px;padding:10px 14px}' +
@@ -357,7 +358,7 @@
     '.td-stat{background:#FAF7F0;border:1.5px solid rgba(20,20,20,.08);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;min-width:0}' +
     '.td-stat-v{font:900 clamp(1.02rem,1.4vw,1.24rem)/1.12 var(--sans);color:#141414;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}' +
     '.td-stat-v.teal{color:#FF5A1F}' +
-    '.td-stat-l{font:800 .72rem var(--sans);color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}' +
+    '.td-stat-l{font:800 .82rem var(--sans);color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}' +
     '.td-hero{border:1.5px solid rgba(20,20,20,.10);border-radius:22px;overflow:hidden;background:#FFFFFF;box-shadow:0 8px 20px rgba(20,20,20,.05);display:flex;flex-direction:column}' +
     '.td-media{position:relative;width:100%;height:clamp(185px,26vh,265px);overflow:hidden;border-bottom:0;background:linear-gradient(155deg,#CBEBFF 0%,#FFF8EE 55%,#F3FFD1 100%);display:flex;align-items:center;justify-content:center}' +
     '.td-media img.cover{width:100%;height:100%;object-fit:cover;object-position:center 34%;display:block;filter:brightness(1.06) saturate(1.06)}' +
@@ -399,16 +400,17 @@
     '.pn-today .pn-tile b{font:900 .98rem var(--sans);color:#141414}' +
     '.pn-today .pn-tile small{font-size:.8rem;color:var(--mute);font-weight:700}' +
     /* Unit 1 Pixar Studio Spotlight (Neo-Pop White Cards) */
-    '.td-u1-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 18px}' +
-    '.td-u1-card{display:flex;flex-direction:column;gap:12px;background:#FFFFFF;border:1.5px solid rgba(20,20,20,.10);border-bottom:5px solid rgba(20,20,20,.14);border-radius:26px;padding:14px;box-shadow:0 10px 26px rgba(20,20,20,.06)}' +
-    '.td-u1-pic{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/7.2;border:1.5px solid rgba(20,20,20,.08);background:#FAF7F0}' +
-    '.td-u1-pic img{width:100%;height:100%;object-fit:cover;display:block}' +
+    '.td-u1-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:10px 0 18px}' +
+    '.td-u1-card{display:grid;grid-template-columns:minmax(150px,34%) minmax(0,1fr);gap:16px;background:#FFFFFF;border:1.5px solid rgba(20,20,20,.10);border-bottom:5px solid rgba(20,20,20,.14);border-radius:26px;padding:14px;box-shadow:0 10px 26px rgba(20,20,20,.06)}' +
+    'html:not(#_b):not(#_c):not(#_d) body .pn-today .np-today-card.td-u1-card{display:grid;padding:14px}' +
+    '.td-u1-pic{position:relative;border-radius:18px;overflow:hidden;min-height:150px;border:1.5px solid rgba(20,20,20,.08);background:#FAF7F0}' +
+    '.td-u1-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}' +
     '.td-u1-tag{position:absolute;top:10px;left:10px;background:#C8FF00;color:#141414;border:1.5px solid #141414;font-size:.72rem;font-weight:900;padding:4px 12px;border-radius:999px;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 4px 10px rgba(20,20,20,.18)}' +
     '.td-u1-body{display:flex;flex-direction:column;gap:6px;min-width:0}' +
     '.td-u1-body h3{margin:0;font:400 1.28rem/1.12 var(--disp);letter-spacing:.02em;text-transform:uppercase;color:#141414}' +
     '.td-u1-body p{margin:0;font-size:.86rem;font-weight:700;color:var(--mute);line-height:1.35}' +
     '.td-u1-acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}' +
-    '.td-u1-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:7px 14px;border-radius:999px;font:800 .82rem var(--sans);text-decoration:none;cursor:pointer;border:1.5px solid rgba(20,20,20,.14);border-bottom:4px solid rgba(20,20,20,.18);background:#FFFFFF;color:#141414;transition:transform .14s var(--spring),background-color .15s}' +
+    '.td-u1-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:7px 14px;border-radius:999px;font:800 .88rem var(--sans);text-decoration:none;cursor:pointer;border:1.5px solid rgba(20,20,20,.14);border-bottom:4px solid rgba(20,20,20,.18);background:#FFFFFF;color:#141414;transition:transform .14s var(--spring),background-color .15s}' +
     '.td-u1-btn:hover{background:#C8FF00;border-color:#141414}' +
     '.td-u1-btn:active{transform:translateY(2px);border-bottom-width:2px}' +
     '.td-u1-btn.main{background:#FF5A1F;color:#FFFFFF;border-color:#CC3C08;border-bottom-color:#CC3C08;font-weight:900;box-shadow:0 5px 14px rgba(255,90,31,.26)}' +
@@ -439,7 +441,7 @@
     '.np-podium-slot{appearance:none;width:100%;font-family:inherit;cursor:pointer;transition:transform .16s var(--spring)}' +
     '.np-podium-slot:hover{transform:translateY(-3px)}' +
     '.np-pod-crown{width:22px;height:18px;color:#FFB800;margin-bottom:-4px;display:inline-flex;align-items:center;justify-content:center}' +
-    '@media(max-width:980px){.td-u1-strip{grid-template-columns:1fr}}' +
+    '@media(max-width:980px){.td-u1-strip{grid-template-columns:1fr}}@media(max-width:600px){.td-u1-card{grid-template-columns:1fr}}' +
     '@media(max-width:940px){.td-sheet{grid-template-columns:minmax(0,1fr)}.td-left{border-right:0;border-bottom:1.5px solid rgba(20,20,20,.08)}}' +
     '@media(max-width:600px){.pn-today{padding:4px 2px 24px;font-size:15.5px}.td-head{margin-bottom:10px;gap:8px}.td-brand-chip{border-radius:20px;padding:7px 12px;width:100%}.pn-today .pn-wkbtn{min-height:44px;padding:7px 14px;font-size:.86rem}.td-gatefold{border-radius:22px}.td-np{padding:10px 14px;gap:8px}.td-disc{width:34px;height:34px}.td-disc img{width:20px;height:20px}.td-np-eye{font-size:.68rem}.td-np-title{font-size:1.05rem;white-space:normal}.td-count{padding:4px 10px;font-size:.78rem}.td-left,.td-right{padding:12px}.td-track{padding:9px 10px;gap:6px 8px;border-radius:15px}.td-track.sel,.td-track:hover{transform:none}.td-cls-chip{padding:3px 7px;font-size:.8rem;gap:4px}.td-dot{width:9px;height:9px}.td-tr-name{font-size:.9rem}.td-time-pill{padding:3px 8px;font-size:.8rem}.td-mins{font-size:.7rem}.td-stats{gap:6px}.td-stat{padding:8px 9px;border-radius:14px}.td-stat-v{font-size:.86rem;white-space:normal;line-height:1.15}.td-stat-l{font-size:.64rem}.td-media{height:175px}.td-tray{padding:13px}.td-start{width:100%;min-height:54px;font-size:.98rem}.td-btn{flex:1 1 auto;min-height:46px;padding:8px 12px;font-size:.86rem}.td-monsters{padding:10px 12px}.td-m-btn{min-height:46px;padding:3px 10px 3px 4px;font-size:.86rem}.td-m-btn img{width:32px;height:32px}.pn-today .pn-tiles.sm{grid-template-columns:1fr 1fr;gap:10px}.pn-today .pn-tile .art img{height:68px}.np-quest-item{flex-wrap:wrap}.np-q-cta,.np-sticker.is-done{margin-left:auto}}' +
     '@media(prefers-reduced-motion:reduce){.pn-today .td-disc,.pn-today .td-m-btn img,.pn-today .td-track.sel .td-dot{animation:none}.pn-today .td-track,.pn-today .td-start,.pn-today .td-btn,.pn-today .pn-wkbtn,.pn-today .pn-tile,.pn-today .td-brand-chip,.np-quest-item,.np-team-box,.np-podium-slot{transition:none}}' +
@@ -624,11 +626,15 @@
   }
   function summaryFor(e) {
     var st = splitTitle(e.title);
-    if (st.rest) return st.rest;
+    var rest = String(st.rest || '').replace(/\s*\(?\b[34][AB]\)?\s*$/i, '').trim();   /* "3B" alone tells the teacher nothing */
+    if (rest.indexOf('(') < 0) rest = rest.replace(/\)/g, '');
+    if (rest) return rest;
     var note = String(e.note || '')
       .replace(/\([^)]*\.(?:html|pdf)[^)]*\)/gi, '')
       .replace(/Plan:\s*[^\s.]+\.?/gi, '')
       .replace(/https?:\/\/\S+/gi, '')
+      .replace(/(?:\s+(?:in|at|from|via))?\s*[\w.\/-]+\.(?:html|pdf)(?:[?#][\w=&%-]*)?/gi, '')   /* file paths are for the computer, not the teacher */
+      .replace(/[^·.!?]*:\s*(?=&|·|$)/g, ' ').replace(/\s+([.,!?])/g, '$1').replace(/^[\s·&]+|[\s·&]+$/g, '').replace(/(?:\s*·\s*){2,}/g, ' · ')
       .replace(/\s{2,}/g, ' ')
       .trim();
     if (note) return note.length > 125 ? note.slice(0, 122).trim() + '…' : note;
@@ -933,7 +939,7 @@
     var maxTeamXp = teams.reduce(function (m, t) { return Math.max(m, t.xp); }, 0);
     var teamsHtml = teams.map(function (t) {
       var isLead = maxTeamXp > 0 && t.xp === maxTeamXp;
-      var pct = maxTeamXp > 0 ? Math.max(12, Math.round((t.xp / maxTeamXp) * 100)) : 18;
+      var pct = t.xp > 0 ? Math.max(12, Math.round((t.xp / maxTeamXp) * 100)) : 0;   /* an empty bar really means 0 XP */
       return '<button type="button" class="np-team-box' + (isLead ? ' is-lead' : '') + '" style="--tc:' + esc(t.color) + '" onclick="PlatformNav.go(\'class\',\'' + jsq(clsId) + '\')" title="Open Class Board">' +
         (isLead ? '<span class="np-team-lead">#1 LEAD</span>' : '') +
         '<span class="np-team-crest"><img src="' + esc(t.mascot) + '" alt="' + esc(t.name) + '" decoding="async" draggable="false"></span>' +
@@ -1042,45 +1048,11 @@
         '</div>' +
         '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
           '<button type="button" class="pn-wkbtn" onclick="PlatformNav.go(\'library\')"><span>Units 1–6 Map</span></button>' +
-          '<button type="button" class="pn-wkbtn" onclick="var el=document.getElementById(\'td-buzz-section\');if(el)el.scrollIntoView({behavior:\'smooth\',block:\'start\'});"><span>Kids Daily Buzz</span></button>' +
+          '<button type="button" class="pn-wkbtn" onclick="PlatformNav.go(\'buzz\')"><span>Kids Daily Buzz</span></button>' +
           '<button type="button" class="pn-wkbtn" onclick="PlatformNav.go(\'calendar\')"><img src="platform-art/dock/more/week-plan.webp" alt="" decoding="async" draggable="false"><span>Week Plan</span></button>' +
         '</div>' +
       '</div>' +
-      '<section class="td-u1-strip" aria-label="Unit 1 Review Studio Launchpad">' +
-        '<article class="td-u1-card np-today-card" style="--uc:#1F8A8A;--ucd:#0F5257">' +
-          '<div class="td-u1-pic"><img src="games/unit1-studio/art/u1_g3_messy.webp" alt="Grade 3 Unit 1 Clara Invention Workshop" decoding="async"><span class="td-u1-tag">Grade 3 · Unit 1</span></div>' +
-          '<div class="td-u1-body">' +
-            '<h3>What Does It Do? · Clara\'s Pixar Workshop</h3>' +
-            '<p>Sequence &amp; cl- blend · Fix the messy room glitches, test Clara\'s robot &amp; invent!</p>' +
-            '<div class="td-u1-acts">' +
-              '<a class="td-u1-btn main" href="games/unit1-studio/index.html?grade=3">Video, Song &amp; 3 Games</a>' +
-              '<a class="td-u1-btn" href="studio/index.html?unit=g3-u1">35-Min Show</a>' +
-              '<a class="td-u1-btn" href="games/motion-arena/index.html?unit=g3-u1">Camera AR</a>' +
-              '<a class="td-u1-btn" href="games/cannon3d/index.html?set=u1-g3-pro">Cannon 3D</a>' +
-              '<a class="td-u1-btn" href="games/bowling3d/index.html?set=u1-g3-pro">Bowling 3D</a>' +
-              '<a class="td-u1-btn" href="lesson-plans/Unit1-Grade3-Kids-Newspaper.html" target="_blank" rel="noopener">Newspaper HW</a>' +
-              '<a class="td-u1-btn" href="studio/home.html?unit=g3-u1">Home Link</a>' +
-            '</div>' +
-          '</div>' +
-        '</article>' +
-        '<article class="td-u1-card np-today-card" style="--uc:#0F766E;--ucd:#115E59">' +
-          '<div class="td-u1-pic"><img src="unit2-forest-lessons/art/bg_village_day.webp" alt="Grade 4 Unit 2 What Lives Here — Forests and The Swallow\'s Gift" decoding="async"><span class="td-u1-tag">Grade 4 · Unit 2 (Tomorrow)</span></div>' +
-          '<div class="td-u1-body">' +
-            '<h3>What Lives Here? · Forests &amp; Swallow\'s Gift</h3>' +
-            '<p>2 × 40-Min Pro Smartboard Pack · Spotlight Reveal, 30s Pixar Trailer, 3-Tier Build &amp; Camera Dubbing!</p>' +
-            '<div class="td-u1-acts">' +
-              '<a class="td-u1-btn main" href="unit2-g4-tomorrow/index.html?lesson=1">L1 · Forests (40m)</a>' +
-              '<a class="td-u1-btn main" href="unit2-g4-tomorrow/index.html?lesson=2">L2 · Swallow\'s Gift (40m)</a>' +
-              '<a class="td-u1-btn" href="lesson-plans/Grade4-Unit2-Tomorrow-Desk-Cards.html" target="_blank" rel="noopener">Print Desk Cards</a>' +
-              '<a class="td-u1-btn" href="games/cannon3d/index.html?set=u2-g4-pro">Cannon 3D</a>' +
-              '<a class="td-u1-btn" href="games/bowling3d/index.html?set=u2-g4-pro">Bowling 3D</a>' +
-              '<a class="td-u1-btn" href="games/bomb3d/index.html?set=u2-g4-pro">Bomb 3D</a>' +
-              '<a class="td-u1-btn" href="games/unit1-studio/index.html?grade=4">Unit 1 Archive</a>' +
-            '</div>' +
-          '</div>' +
-        '</article>' +
-      '</section>' +
-      '<div id="np-hub-slot">' + renderEngagementHubHtml() + '</div>';
+      '';
 
     if (timed.length) {
       var bdays = birthdaysOn(day);
@@ -1140,22 +1112,65 @@
       '</div>';
     }
 
-    if (root.TodayTrends && typeof root.TodayTrends.renderHtml === 'function') {
-      html += root.TodayTrends.renderHtml();
-    }
+    /* the day comes first; unit packs, class progress and shortcuts follow. The magazine has its own page (renderBuzz). */
+    html += '<h2 class="pn-sec">Unit packs</h2>' +
+      '<section class="td-u1-strip" aria-label="Unit packs">' +
+        '<article class="td-u1-card np-today-card" style="--uc:#1F8A8A;--ucd:#0F5257">' +
+          '<div class="td-u1-pic"><img src="games/unit1-studio/art/u1_g3_messy.webp" alt="Grade 3 Unit 1 Clara Invention Workshop" decoding="async"><span class="td-u1-tag">Grade 3 · Unit 1</span></div>' +
+          '<div class="td-u1-body">' +
+            '<h3>What Does It Do? · Clara\'s Pixar Workshop</h3>' +
+            '<p>Sequence &amp; cl- blend · Fix the messy room glitches, test Clara\'s robot &amp; invent!</p>' +
+            '<div class="td-u1-acts">' +
+              '<a class="td-u1-btn main" href="games/unit1-studio/index.html?grade=3">Video, Song &amp; 3 Games</a>' +
+              '<a class="td-u1-btn" href="studio/index.html?unit=g3-u1">35-Min Show</a>' +
+              '<a class="td-u1-btn" href="games/motion-arena/index.html?unit=g3-u1">Camera AR</a>' +
+              '<a class="td-u1-btn" href="games/cannon3d/index.html?set=u1-g3-pro">Cannon 3D</a>' +
+              '<a class="td-u1-btn" href="games/bowling3d/index.html?set=u1-g3-pro">Bowling 3D</a>' +
+              '<a class="td-u1-btn" href="lesson-plans/Unit1-Grade3-Kids-Newspaper.html" target="_blank" rel="noopener">Newspaper HW</a>' +
+              '<a class="td-u1-btn" href="studio/home.html?unit=g3-u1">Home Link</a>' +
+            '</div>' +
+          '</div>' +
+        '</article>' +
+        '<article class="td-u1-card np-today-card" style="--uc:#0F766E;--ucd:#115E59">' +
+          '<div class="td-u1-pic"><img src="unit2-forest-lessons/art/bg_village_day.webp" alt="Grade 4 Unit 2 What Lives Here — Forests and The Swallow\'s Gift" decoding="async"><span class="td-u1-tag">Grade 4 · Unit 2</span></div>' +
+          '<div class="td-u1-body">' +
+            '<h3>What Lives Here? · Forests &amp; Swallow\'s Gift</h3>' +
+            '<p>2 × 40-Min Pro Smartboard Pack · Spotlight Reveal, 30s Pixar Trailer, 3-Tier Build &amp; Camera Dubbing!</p>' +
+            '<div class="td-u1-acts">' +
+              '<a class="td-u1-btn main" href="unit2-g4-tomorrow/index.html?lesson=1">L1 · Forests (40m)</a>' +
+              '<a class="td-u1-btn main" href="unit2-g4-tomorrow/index.html?lesson=2">L2 · Swallow\'s Gift (40m)</a>' +
+              '<a class="td-u1-btn" href="lesson-plans/Grade4-Unit2-Tomorrow-Desk-Cards.html" target="_blank" rel="noopener">Print Desk Cards</a>' +
+              '<a class="td-u1-btn" href="games/cannon3d/index.html?set=u2-g4-pro">Cannon 3D</a>' +
+              '<a class="td-u1-btn" href="games/bowling3d/index.html?set=u2-g4-pro">Bowling 3D</a>' +
+              '<a class="td-u1-btn" href="games/bomb3d/index.html?set=u2-g4-pro">Bomb 3D</a>' +
+              '<a class="td-u1-btn" href="games/unit1-studio/index.html?grade=4">Unit 1 Archive</a>' +
+            '</div>' +
+          '</div>' +
+        '</article>' +
+      '</section>';
+    html += '<div id="np-hub-slot">' + renderEngagementHubHtml() + '</div>';
 
     var gNow = activeGrade();
     html += '<h2 class="pn-sec">Quick Open</h2><div class="pn-tiles sm">' +
       tile('games/slingshot2d/art/prop_slingshot.webp', 'Lantern Slingshot Pro', '4-Fortress Race & Pupil Avatars', "PlatformNav.go('url','games/slingshot2d/index.html')") +
       tile(gNow === 4 ? 'games/unit1-studio/art/u1_g4_wonderland_door.webp' : 'games/unit1-studio/art/u1_g3_story_plan.webp', 'Unit 1 Pixar Studio', 'Grade ' + gNow + ' · Story + 3 Interactive Games', "PlatformNav.go('url','games/unit1-studio/index.html?grade=" + gNow + "')") +
-      tile('platform-art/dock/island.webp', 'Class Island', 'Castle, theatre, market, games', "PlatformNav.go('home')") +
-      tile('platform-art/dock/tools/class-board.webp', 'Class Board', 'Points, timer, shop', "PlatformNav.go('board')") +
+      tile('season2/art/o_great_lantern.webp', 'Kids Daily Buzz', 'Videos, songs and votes', "PlatformNav.go('buzz')") +
       tile('platform-art/dock/more/library.webp', 'Library', 'Lessons and games', "PlatformNav.go('library')") +
       tile('platform-art/dock/tools/smart-board.webp', 'Smart Board', 'Write, cards, pictures', "PlatformNav.go('smartboard')") +
       tile('platform-art/dock/tools/magic-book.webp', 'Magic Book', 'Grade ' + gNow + ', Unit 5', "PlatformNav.go('book')") +
       tile('platform-art/dock/tools/game-maker.webp', 'Game Maker', 'A game from any words', "PlatformNav.go('gm')") +
       '</div></div>';
     c.innerHTML = html;
+  }
+
+  /* ---------------------------------------------------------------- Kids Daily Buzz (the break-time magazine, js/today-trends.js) */
+  function renderBuzz(c) {
+    if (c.querySelector('#td-buzz-section')) return;   /* cloud updates redraw pages: never restart a video or song that is playing */
+    var has = root.TodayTrends && typeof root.TodayTrends.renderHtml === 'function';
+    c.innerHTML = CSS + '<div class="pn pn-today">' +
+      '<div class="td-head"><button type="button" class="pn-wkbtn" onclick="PlatformNav.go(\'today\')"><span>← Today</span></button></div>' +
+      (has ? root.TodayTrends.renderHtml() : '<div class="td-empty"><p class="td-desc">The magazine did not load. Refresh the page and try again.</p></div>') +
+      '</div>';
   }
 
   /* ---------------------------------------------------------------- 3D Island Home (owned by js/island-shell.js) */
@@ -1360,7 +1375,7 @@
     arMove: function (id, back) { var LC = root.LibraryCurate; if (!LC) return; if (back) LC.bringBack(id); else LC.sendToArchive(id); if (root.showNotification) root.showNotification(back ? 'It is back in the Library.' : 'Moved to Old lessons.'); var c = document.getElementById('app-view-container'); if (c) renderLessonArchive(c); }
   };
   root.PlatformNav = api;
-  root.PlatformViews = { home: renderHome, today: renderToday, tools: renderTools, more: renderMore, 'lesson-archive': renderLessonArchive,
+  root.PlatformViews = { home: renderHome, today: renderToday, buzz: renderBuzz, tools: renderTools, more: renderMore, 'lesson-archive': renderLessonArchive,
     'store-pupil': function (c) { if (root.renderPupilShopView) root.renderPupilShopView(c); else c.innerHTML = '<div style="padding:40px;text-align:center">The shop is not loaded.</div>'; },
     'store-teacher': function (c) { if (root.renderClassroomStoreView) root.renderClassroomStoreView(c); else c.innerHTML = '<div style="padding:40px;text-align:center">The store is not loaded.</div>'; } };
 })(typeof window !== 'undefined' ? window : this);

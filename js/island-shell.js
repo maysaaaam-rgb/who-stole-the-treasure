@@ -42,7 +42,7 @@
   var DOCK = [
     { id: 'home', e: '🏝️', img: 'island', t: 'Island', views: ['home'] },
     { id: 'givexp', e: '⭐', img: 'givexp', t: 'Give XP', views: ['board', 'classview'] },
-    { id: 'today', e: '🏰', img: 'today', t: 'Today', views: ['today', 'dashboard', 'calendar'] },
+    { id: 'today', e: '🏰', img: 'today', t: 'Today', views: ['today', 'dashboard', 'calendar', 'buzz'] },
     { id: 'shelf', e: '🎮', img: 'games', t: 'Games', views: ['shelf'] },
     { id: 'tools', e: '🪄', img: 'board', t: 'Board & Book', short: 'Board', views: ['tools'] },
     { id: 'store-pupil', e: '🛍️', img: 'shop', t: 'Shop', views: ['store-pupil', 'store', 'store-teacher', 'closet', 'rewards'] },
@@ -50,14 +50,14 @@
   ];
   /* Page titles & painted Lantern icons for the top bar */
   var TITLES = {
-    today: 'Today', dashboard: 'Today', calendar: 'Week Plan', shelf: 'Games', tools: 'Board & Book',
+    today: 'Today', buzz: 'Kids Daily Buzz', dashboard: 'Today', calendar: 'Week Plan', shelf: 'Games', tools: 'Board & Book',
     board: 'Give XP · Class Board', classview: 'Give XP · Class Board', 'store-pupil': 'Shop', closet: 'Shop', rewards: 'Class Podium',
     more: 'More', command: 'Teacher Hub', 'store-teacher': 'Store settings', library: 'Library & Plans',
     curriculum: 'Library & Plans', 'lesson-archive': 'Old lessons', settings: 'School settings', archived: 'Archived & restore',
     students: 'Pupils', attendance: 'Attendance', classes: 'Classes', homework: 'Homework', reports: 'Reports'
   };
   var TITLE_ICONS = {
-    today: 'platform-art/dock/today.webp', dashboard: 'platform-art/dock/today.webp',
+    today: 'platform-art/dock/today.webp', buzz: 'platform-art/dock/today.webp', dashboard: 'platform-art/dock/today.webp',
     calendar: 'platform-art/dock/more/week-plan.webp', shelf: 'platform-art/dock/games.webp',
     tools: 'platform-art/dock/board.webp', board: 'platform-art/dock/givexp.webp', classview: 'platform-art/dock/givexp.webp',
     'store-pupil': 'platform-art/dock/shop.webp', closet: 'platform-art/dock/shop.webp', rewards: 'platform-art/dock/shop.webp',
@@ -371,7 +371,7 @@
     var tog = topBar && topBar.querySelector('[data-top="stage-toggle"]');
     if (tog) tog.textContent = sheetFull ? '🏝️ 3D Split' : '⤢ Full Width';
     document.body.classList.toggle('eaa-sheet-full', !!sheetFull);
-    var ALL_CLS_VIEWS = { today: 1, dashboard: 1, calendar: 1, shelf: 1, tools: 1, more: 1, library: 1, curriculum: 1, 'lesson-archive': 1, settings: 1, archived: 1, classes: 1, board: 1, classview: 1 };
+    var ALL_CLS_VIEWS = { today: 1, buzz: 1, dashboard: 1, calendar: 1, shelf: 1, tools: 1, more: 1, library: 1, curriculum: 1, 'lesson-archive': 1, settings: 1, archived: 1, classes: 1, board: 1, classview: 1 };
     var sel = document.getElementById('eaa-top-class');
     if (sel) {
       try {
