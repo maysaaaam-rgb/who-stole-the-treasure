@@ -12,7 +12,7 @@
 | [class-mode.css](file:///C:/Users/maysa/Desktop/DV/css/class-mode.css) | 30.5 KB | 408 | Yes (#5, `?v=20261216audit1`) |
 | [eaa-theme.css](file:///C:/Users/maysa/Desktop/DV/css/eaa-theme.css) | 5.3 KB | 104 | Yes (#2, `?v=20261216audit1`) |
 | [glass-theme.css](file:///C:/Users/maysa/Desktop/DV/css/glass-theme.css) | 9.6 KB | 101 | Module / Legacy |
-| [lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | 557.7 KB | 14039 | Yes (#8, `?v=20261222px4`) |
+| [lantern-platform.css](file:///C:/Users/maysa/Desktop/DV/css/lantern-platform.css) | 557.8 KB | 14043 | Yes (#8, `?v=20261223w1`) |
 | [school-platform.css](file:///C:/Users/maysa/Desktop/DV/css/school-platform.css) | 239.6 KB | 9883 | Yes (#1, `?v=20261216audit1`) |
 | [style.css](file:///C:/Users/maysa/Desktop/DV/css/style.css) | 34 KB | 1205 | Yes (#3, `?v=20261216audit1`) |
 | [styles.css](file:///C:/Users/maysa/Desktop/DV/css/styles.css) | 48.2 KB | 2346 | Module / Legacy |
@@ -102,7 +102,7 @@
 | File | Size | Lines | In `index.html` | `window.*` Exports | Summary |
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | [classroom-cosmetics.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-cosmetics.js) | 13 KB | 140 | #19 (`v=20261220np5`) | `ClassroomCosmetics` | Classroom Store extras: the catalog and the sounds. |
-| [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | 310.7 KB | 4447 | #24 (`v=20261222px4`) | `EAA_ILLUSTRATED_MONSTERS`, `renderBoxTierCardsHtml`, `ClassroomStore`, `renderClassroomStoreView` | Classroom Store: coins, buying monster items and mystery boxes, and classroom privileges. |
+| [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | 310.1 KB | 4428 | #24 (`v=20261223w1`) | `EAA_ILLUSTRATED_MONSTERS`, `renderBoxTierCardsHtml`, `ClassroomStore`, `renderClassroomStoreView` | Classroom Store: coins, buying monster items and mystery boxes, and classroom privileges. |
 | [evolution-levels.js](file:///C:/Users/maysa/Desktop/DV/js/evolution-levels.js) | 0.8 KB | 12 | #12 (`v=20261216audit1`) | `EAA_EVOLUTION_XP`, `EAA_RANK_NAMES`, `EAA_NEAR_EVOLVE_XP` | The XP needed for each of the 10 pupil ranks / progression tiers, in ONE place. |
 | [monster-anchors.js](file:///C:/Users/maysa/Desktop/DV/js/monster-anchors.js) | 17.3 KB | 7 | Standalone | `MONSTER_ANCHORS`, `MONSTER_ITEM_BOX` | Generated: positions of the head, eyes, neck, body and paw on every illustrated monster (1024px space), |
 | [monster-closet.js](file:///C:/Users/maysa/Desktop/DV/js/monster-closet.js) | 18.5 KB | 191 | Standalone | `EAA_ILLUSTRATED_MONSTERS`, `MonsterCloset`, `renderMonsterCloset` | Monster Closet: pick a pupil, try things on the 3D monster, save. |
@@ -119,7 +119,7 @@
 | [mystery-box-v2.js](file:///C:/Users/maysa/Desktop/DV/js/mystery-box-v2.js) | 21 KB | 223 | #45 (`v=20261216audit1`) | `MysteryBoxArt` | Mystery box opening, version 2 (9 Nov 2026). Replaces the drawn chest and the "energy surge" texts. |
 | [no-monsters.js](file:///C:/Users/maysa/Desktop/DV/js/no-monsters.js) | 10.1 KB | 176 | #20 (`v=20261220m3`) | `EAA_HIDE_MONSTERS`, `MonsterRenderer`, `renderMonsterSVG`, `renderMonsterLiveStage` | Monsters hidden (11 Nov 2026). |
 | [pupil-avatars-catalog.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars-catalog.js) | 21.5 KB | 378 | #34 (`v=20261222v8`) | `PupilAvatarsCatalog` | ENGLISH ADVENTURE ACADEMY — PUPIL AVATARS CATALOG & WEAR RULES (js/pupil-avatars-catalog.js) |
-| [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) | 265 KB | 5313 | #35 (`v=20261222px4`) | `PupilAvatars` | Pupil avatars (v2) |
+| [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) | 268.3 KB | 5369 | #35 (`v=20261223w1`) | `PupilAvatars` | Pupil avatars (v2) |
 | [pupil-card.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-card.js) | 17.9 KB | 156 | #61 (`v=20261216audit1`) | `PupilCard` | Pupil trading card, laid out like a real Yu-Gi-Oh monster card: a name banner with an attribute orb, level stars, the monster picture in a framed art box |
 | [pupil-profile.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-profile.js) | 19.9 KB | 173 | #60 (`v=20261216audit1`) | `PupilProfile` | Pupil profile: one dark page for the teacher (no tabs). Top: who, status + reason, quick actions. Then the numbers that matter (XP, quiz, homework, |
 | [sleepy-monster.js](file:///C:/Users/maysa/Desktop/DV/js/sleepy-monster.js) | 33.8 KB | 633 | Standalone | `SleepyMonster`, `openSleepyMonster` | Sleepy Monster: a full-screen noise game for the class. |
@@ -387,18 +387,18 @@
 
 ---
 
-### 📦 [js/pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) — 5313 lines (265 KB)
+### 📦 [js/pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) — 5369 lines (268.3 KB)
 
 #### Section Banners (4)
 | Lines | Section Title |
 | :---: | :--- |
-| [L819–L927](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L819-L927) | Pixar 1:1 Waving Rig & 71-Pupil Auto-Fit Anchors ---------- |
-| [L928–L3539](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L928-L3539) | picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- |
-| [L3540–L4209](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L3540-L4209) | Game Maker & 3D Stadium Avatar Bridge ---------- |
-| [L4210–L5313](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L4210-L5313) | for the shop & unified studio: item facts, try-on, style and wearing ---------- |
+| [L820–L960](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L820-L960) | Pixar 1:1 Waving Rig & 71-Pupil Auto-Fit Anchors ---------- |
+| [L961–L3575](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L961-L3575) | picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- |
+| [L3576–L4245](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L3576-L4245) | Game Maker & 3D Stadium Avatar Bridge ---------- |
+| [L4246–L5369](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L4246-L5369) | for the shop & unified studio: item facts, try-on, style and wearing ---------- |
 
 
-#### Key Functions & Methods (showing 60 of 190)
+#### Key Functions & Methods (showing 60 of 196)
 | Line | Function / Method |
 | :---: | :--- |
 | [L20](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L20) | `withVer` |
@@ -438,29 +438,29 @@
 | [L416](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L416) | `readPixarBasePortraits` |
 | [L445](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L445) | `writePixarBaseRow` |
 | [L455](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L455) | `batchUploadPixarPortraits` |
-| [L528](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L528) | `saveCustomLocal` |
-| [L531](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L531) | `readCustomPortraits` |
-| [L559](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L559) | `writeCustomPortraitRow` |
-| [L579](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L579) | `savePixarOrdersLocal` |
-| [L582](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L582) | `loadPixarOrders` |
-| [L605](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L605) | `persistPixarOrders` |
-| [L614](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L614) | `buildPixarStudioPrompt` |
-| [L636](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L636) | `decodeDataUrlToArrayBuffer` |
-| [L648](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L648) | `fetchLocal3dHead` |
-| [L656](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L656) | `getHead3d` |
-| [L680](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L680) | `preloadHeads3d` |
-| [L734](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L734) | `writeSyncRow` |
-| [L762](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L762) | `readJson` |
-| [L773](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L773) | `writeJson` |
-| [L778](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L778) | `basePrefix` |
-| [L782](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L782) | `fetchHead` |
-| [L784](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L784) | `fromCloud` |
-| [L796](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L796) | `fetchEmotionHead` |
-| [L814](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L814) | `fetchWear` |
-| [L843](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L843) | `fetchPixarAnchors` |
-| [L847](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L847) | `pixarAnchorKey` |
-| [L851](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L851) | `pixarAnchorFor` |
-| [L855](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L855) | `pixarPortraitUrl` |
+| [L529](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L529) | `saveCustomLocal` |
+| [L532](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L532) | `readCustomPortraits` |
+| [L560](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L560) | `writeCustomPortraitRow` |
+| [L580](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L580) | `savePixarOrdersLocal` |
+| [L583](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L583) | `loadPixarOrders` |
+| [L606](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L606) | `persistPixarOrders` |
+| [L615](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L615) | `buildPixarStudioPrompt` |
+| [L637](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L637) | `decodeDataUrlToArrayBuffer` |
+| [L649](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L649) | `fetchLocal3dHead` |
+| [L657](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L657) | `getHead3d` |
+| [L681](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L681) | `preloadHeads3d` |
+| [L735](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L735) | `writeSyncRow` |
+| [L763](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L763) | `readJson` |
+| [L774](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L774) | `writeJson` |
+| [L779](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L779) | `basePrefix` |
+| [L783](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L783) | `fetchHead` |
+| [L785](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L785) | `fromCloud` |
+| [L797](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L797) | `fetchEmotionHead` |
+| [L815](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L815) | `fetchWear` |
+| [L844](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L844) | `fetchPixarAnchors` |
+| [L848](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L848) | `pixarAnchorKey` |
+| [L852](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L852) | `pixarAnchorFor` |
+| [L856](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L856) | `pixarPortraitUrl` |
 
 ---
 
@@ -534,7 +534,7 @@
 
 ---
 
-### 📦 [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) — 4447 lines (310.7 KB)
+### 📦 [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) — 4428 lines (310.1 KB)
 
 
 

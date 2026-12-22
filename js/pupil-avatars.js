@@ -495,6 +495,7 @@
               data.approved[e.sid].customPortrait = true;
               data.approved[e.sid].useCustomPortrait = true;
               delete data.approved[e.sid].useBasePixar;
+              data.approved[e.sid].customWear = wearSig(e.sid);
               if (data.approved[e.sid].wear) delete data.approved[e.sid].wear.skin;
               data.approved[e.sid].at = nowIso();
               customOk++;
@@ -784,8 +785,8 @@
     function fromCloud() {
       if (headB64[sid]) return loadImg(headB64[sid]).catch(function () { return null; });
       return readHeadRows([sid]).then(function () {
-        if (headB64[sid]) return loadImg(headB64[sid]).catch(function () { return null; });
-        return null;
+        var src = headB64[sid] || pixarBasePortraits[sid];   // no face picture: take the face from the portrait
+        return src ? loadImg(src).catch(function () { return null; }) : null;
       });
     }
     if (BUILTIN_HEADS.indexOf(sid) >= 0 || BUILTIN_EMOTIONS[sid + '-laugh']) {
@@ -892,7 +893,38 @@
     return !!(studentId && customPortraits[studentId]);
   }
   function hasBasePixar(studentId) {
-    return !!(studentId && (pixarBasePortraits[studentId] || headB64[studentId]));
+    return !!(studentId && (pixarBasePortraits[studentId] || (headB64[studentId] && isTallImg(heads[studentId]))));
+  }
+  function isTallImg(im) {
+    return !!(im && (im.naturalHeight || im.height) > (im.naturalWidth || im.width) * 1.12);
+  }
+  /** Cut the head out of a half-body portrait, so clothes and hats can go on the normal body. */
+  function headFromPortrait(im, a) {
+    var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+    var top = Math.max(0, (a.crownTop - 0.02) * h), side = (a.chinY + 0.035) * h - top;
+    var c = document.createElement('canvas'); c.width = c.height = 512;
+    c.getContext('2d').drawImage(im, a.headCx * w - side / 2, top, side, side, 0, 0, 512, 512);
+    return c;
+  }
+
+  /* ---------- what the pupil bought and wears must always show ----------
+     A finished portrait is one fixed picture. It is used only when it hides nothing the pupil wears. */
+  var dressedReady = {};   // studentId -> 1 when composed[id] shows the items
+  function boughtWear(w) {
+    return ['clothing', 'legs', 'shoes', 'hat', 'wig', 'glasses', 'backpack', 'neck', 'accessory'].map(function (sl) {
+      return w && w[sl];
+    }).filter(function (v) { return v && v !== 'none' && v !== 'av-legs-skirt'; });
+  }
+  function wearSig(studentId) {
+    try { return boughtWear(wearingOf(studentId)).sort().join(','); } catch (e) { return ''; }
+  }
+  function needsDressing(studentId) {
+    var ch = studentId && data.approved[studentId];
+    if (!studentId || (ch && ch.useBasePixar)) return false;
+    var sig = wearSig(studentId);
+    if (!sig) return false;
+    // A dressed portrait stays until the pupil changes clothes.
+    return !(customPortraits[studentId] && (!ch || ch.customWear === undefined || ch.customWear === sig));
   }
   function isUsingBasePixar(studentId) {
     return !!(studentId && data.approved[studentId] && data.approved[studentId].useBasePixar);
@@ -904,11 +936,12 @@
   /** SINGLE canonical Pixar getter — returns finished portrait as-is, never composited onto a body. */
   function pixarFor(studentId) {
     if (!studentId) return '';
+    if (dressedReady[studentId] && composed[studentId] && needsDressing(studentId)) return '';   // the dressed avatar is shown
     var ch = data.approved[studentId] || null;
     var preferBase = !!(ch && ch.useBasePixar);
     if (!preferBase && customPortraits[studentId]) return customPortraits[studentId];
     if (pixarBasePortraits[studentId]) return pixarBasePortraits[studentId];
-    if (headB64[studentId]) return headB64[studentId];
+    if (headB64[studentId] && isTallImg(heads[studentId])) return headB64[studentId];   // a face alone is not a portrait
     if (customPortraits[studentId]) return customPortraits[studentId];
     return '';
   }
@@ -926,7 +959,7 @@
   }
 
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p41';
+  var PIC_CACHE_VER = 'p42';
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -1004,7 +1037,7 @@
       function loadHeadGroup(groupIds) {
         var missBase = groupIds.filter(function (id) { return !pixarBasePortraits[id]; });
         var missCustom = groupIds.filter(function (id) { return !customPortraits[id]; });
-        var missHead = groupIds.filter(function (id) { return !pixarBasePortraits[id] && !headB64[id]; });
+        var missHead = groupIds.filter(function (id) { return !headB64[id] && (!pixarBasePortraits[id] || needsDressing(id)); });
         return Promise.all([
           readPixarBasePortraits(missBase),
           readCustomPortraits(missCustom),
@@ -1012,7 +1045,7 @@
           pixarOrdersLoaded ? Promise.resolve() : loadPixarOrders()
         ]).then(function () {
           return Promise.all(groupIds.map(function (id) {
-            if (pixarFor(id)) return null;
+            if (pixarFor(id) && !needsDressing(id)) return null;
             return heads[id] ? null : fetchHead(id).then(function (im) { if (im) heads[id] = im; });
           }));
         }).then(function () {
@@ -1031,8 +1064,8 @@
         return valid.reduce(function (pr, id) {
           return pr.then(function () {
             // Single clean Pixar pipeline: never composite a body over a finished Pixar portrait!
-            var px = pixarFor(id);
-            if (px) {
+            var dress = needsDressing(id), px = pixarFor(id);
+            if (px && !dress) {
               composed[id] = px;
               return;
             }
@@ -1041,8 +1074,8 @@
               lastEquipSig[id] = JSON.stringify(avatarEquipFromMonster(eq));
               var sig = picSig(id, look, eq);
               return picCacheGet(id, sig).then(function (hit) {
-                if (hit) { composed[id] = hit; return; }
-                return compose(look, heads[id], eq, 'smile', id).then(function (u) { composed[id] = u; picCachePut(id, sig, u); }).catch(function () { /* keep monster */ });
+                if (hit) { composed[id] = hit; dressedReady[id] = 1; return; }
+                return compose(look, heads[id], eq, 'smile', id).then(function (u) { composed[id] = u; dressedReady[id] = 1; picCachePut(id, sig, u); }).catch(function () { /* keep monster */ });
               });
             }
             if (includeDefaults && !composedDefault[id]) {
@@ -2996,7 +3029,11 @@
       choice = choice || {};
       var mergedCheck = effectiveWear(choice, eq || {}, studentId, headImg);
       var hasSkin = !!(mergedCheck.skin && PIXAR_SKIN_BY_ID[mergedCheck.skin]);
-      var isTallPixarHead = !!(headImg && (headImg.naturalHeight || headImg.height) > (headImg.naturalWidth || headImg.width) * 1.12);
+      var isTallPixarHead = isTallImg(headImg);
+      if (boughtWear(mergedCheck).length) {
+        if (isTallPixarHead) headImg = headFromPortrait(headImg, pixarAnchorFor(studentId) || inferPixarAnchor(headImg));
+        return composeLegacy();
+      }
       if (hasSkin || isTallPixarHead) {
         var pAnchor = pixarAnchorFor(studentId) || inferPixarAnchor(headImg);
         return composePixarFullBody(choice, headImg, pAnchor, eq, poseKind, studentId).catch(function () {
@@ -3009,10 +3046,9 @@
     return fetchWear().then(function () {
       choice = choice || {};
       var rawMerged = effectiveWear(choice, eq || {}, studentId, headImg);
-      // Strip all retired legacy 2D paper-doll overlays (only allow active skin/aura/pet)
-      var mergedEq = {};
-      if (rawMerged.aura) mergedEq.aura = rawMerged.aura;
-      if (rawMerged.pet) mergedEq.pet = rawMerged.pet;
+      // Everything the pupil wears is drawn: hats, tops, wings, glasses, shoes and more.
+      var mergedEq = Object.assign({}, rawMerged);
+      delete mergedEq.skin;
       var tone = TONES.some(function (t) { return t.id === choice.skin; }) ? choice.skin : 'auto';
       var L = wearLayers(mergedEq);
       var pose = resolveDrawnPose(choice, studentId, poseKind, L);
@@ -4216,6 +4252,15 @@
     });
     return ids;
   }
+  /** Hats, clothes, glasses and wings: not sold one by one now, but pupils who own them can always wear them. */
+  function wearableIds(studentId) {
+    var ids = [];
+    pickerCategories(studentId || null).forEach(function (c) {
+      if (ACTIVE_SHOP_SLOTS[c.key] || c.key === 'skin') return;
+      (c.items || []).forEach(function (id) { if (id && id !== 'none' && ids.indexOf(id) < 0) ids.push(id); });
+    });
+    return ids;
+  }
   function slotOf(id) {
     if (PIXAR_SKIN_BY_ID[id]) return 'skin';
     return petById(id) ? 'pet' : (SLOT_BY_ITEM[id] || '');
@@ -4285,6 +4330,7 @@
   function commitLook(id, c) {
     if (!id) return Promise.resolve(false);
     c.at = nowIso();
+    delete c.localDevDefault;
     data.approved[id] = c;
     if (data.pending[id]) { delete data.pending[id]; markRemoved('pending', id); }
     delete composedDefault[id];
@@ -4362,6 +4408,8 @@
   /** Put an owned item on (or take a slot off) and save it to the board. */
   function wearItem(id, itemId, slot) {
     var c = lookOf(id), sl = slot || slotOf(itemId); if (!sl) return Promise.resolve(false);
+    if (customPortraits[id] && c.customWear === undefined) c.customWear = wearSig(id);   // what the dressed portrait shows
+    delete c.useBasePixar;
     var prevId = c.wear && c.wear[sl];
     if (prevId && prevId !== 'none' && !FREE_STARTER_ITEMS[prevId]) {
       try {
@@ -4844,7 +4892,12 @@
     if (!data.approved[id]) { delete composed[id]; return Promise.resolve(); }
     var eq = equippedOf(id);
     lastEquipSig[id] = JSON.stringify(avatarEquipFromMonster(eq));
-    return compose(ownedLook(id, data.approved[id]), heads[id], eq, 'smile', id).then(function (u) { if (u) composed[id] = u; return u; });
+    if (!needsDressing(id)) {
+      delete dressedReady[id];
+      var px = pixarFor(id);
+      if (px) { composed[id] = px; return Promise.resolve(px); }   // a finished portrait is never redrawn
+    }
+    return compose(ownedLook(id, data.approved[id]), heads[id], eq, 'smile', id).then(function (u) { if (u) { composed[id] = u; dressedReady[id] = 1; } return u; });
   }
   function updateBoardAvatarDom(id) {
     if (!on() || !id || !composed[id] || typeof document === 'undefined') return;
@@ -4924,7 +4977,8 @@
       data.approved[studentId].useBasePixar = nextBase;
       data.approved[studentId].at = nowIso();
       var px = pixarFor(studentId);
-      if (px) composed[studentId] = px;
+      if (px) { composed[studentId] = px; delete dressedReady[studentId]; }
+      if (needsDressing(studentId)) recompose(studentId).then(rerender).catch(function () {});
       saveLocal();
       if (on()) rerender();
       return save().catch(function () {}).then(function () { return nextBase; });
@@ -4942,7 +4996,9 @@
       delete data.approved[studentId].useBasePixar;
       if (data.approved[studentId].wear) delete data.approved[studentId].wear.skin;
       data.approved[studentId].at = nowIso();
+      data.approved[studentId].customWear = wearSig(studentId);
       composed[studentId] = dataUrl;
+      delete dressedReady[studentId];
       if (orderId) {
         pixarOrders.forEach(function (o) { if (o && o.id === orderId) { o.status = 'delivered'; o.deliveredAt = Date.now(); } });
       } else {
@@ -4992,7 +5048,7 @@
       return persistPixarOrders();
     },
     buildPixarStudioPrompt: buildPixarStudioPrompt,
-    itemInfo: itemInfo, storeItemIds: allStoreItemIds, previewWith: previewWith,
+    itemInfo: itemInfo, storeItemIds: allStoreItemIds, wearableIds: wearableIds, previewWith: previewWith,
     wearItem: wearItem, wearingOf: wearingOf, monstersHidden: monstersHidden,
     // lock check for the shop (ignores which tab the dress-up window was last on)
     levelFor: function (id) { return reqLevelForItem(id); },
