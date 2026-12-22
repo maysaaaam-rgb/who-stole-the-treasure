@@ -6,7 +6,7 @@
  */
 
 window.WED_AUDIO = (function () {
-  const AUDIO_VER = '20261223fix1';
+  const AUDIO_VER = '20261223fix2';
   const BGM_SRC = '../season2/audio/music/lf_theme_loop.mp3';
   const BGM_NORMAL = 0.28;
   const BGM_DUCKED = 0.07;

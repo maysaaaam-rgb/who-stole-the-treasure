@@ -6,7 +6,7 @@
     "en-US-AndrewMultilingualNeural"
   ],
   "pitch": "+0Hz",
-  "file_count": 55,
+  "file_count": 61,
   "clips": {
     "cue_3steps": {
       "id": "cue_3steps",
@@ -163,10 +163,10 @@
       "voice": "en-US-AvaMultilingualNeural",
       "rate": "-4%",
       "pitch": "+0Hz",
-      "bytes": 35856,
-      "kb": 35.02,
-      "text": "Yes! Here are two coins. Money makes trading so much easier!",
-      "speaker": "Buyer"
+      "speaker": "Buyer",
+      "text": "Yes! Here are two coins. Money is easier!",
+      "bytes": 27648,
+      "kb": 27.0
     },
     "4b_rule_mission": {
       "id": "4b_rule_mission",
@@ -221,10 +221,10 @@
       "voice": "en-US-AvaMultilingualNeural",
       "rate": "-4%",
       "pitch": "+0Hz",
-      "bytes": 36576,
-      "kb": 35.72,
-      "text": "I paid the vet because I want the swallow to survive and fly again! Thank you!",
-      "speaker": "Rescuer"
+      "speaker": "Rescuer",
+      "text": "Thank you! I paid the vet because I love my bird!",
+      "bytes": 25200,
+      "kb": 24.61
     },
     "4a_rule_mission": {
       "id": "4a_rule_mission",
@@ -480,11 +480,14 @@
     "4a_c3": {
       "id": "4a_c3",
       "file": "4a_c3.mp3",
+      "group": "4a",
       "voice": "en-US-AvaMultilingualNeural",
-      "rate": "-6%",
+      "rate": "-4%",
       "pitch": "+0Hz",
-      "bytes": 37296,
-      "text": "I paid the vet because I want the swallow to survive and fly again! Thank you!"
+      "speaker": "Go-Ne",
+      "text": "Thank you! I paid the vet because I love my bird!",
+      "bytes": 25200,
+      "kb": 24.61
     },
     "cafe_cocoa": {
       "id": "cafe_cocoa",
@@ -596,6 +599,78 @@
       "text": "Can I have a cozy muffin, please?",
       "bytes": 14544,
       "kb": 14.2
+    },
+    "3b_rule_b": {
+      "id": "3b_rule_b",
+      "file": "3b_rule_b.mp3",
+      "group": "3b",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "speaker": "Host",
+      "text": "Find Your Café Match. Step one: Read your card. Step two: Ask and match a friend. Step three: Freeze on bell!",
+      "bytes": 62208,
+      "kb": 60.75
+    },
+    "3b_rule_c": {
+      "id": "3b_rule_c",
+      "file": "3b_rule_c.mp3",
+      "group": "3b",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "speaker": "Host",
+      "text": "Spot the Impostor Order. Step one: Listen closely. Step two: Check the menu. Step three: Freeze on bell!",
+      "bytes": 54144,
+      "kb": 52.88
+    },
+    "4b_rule_b": {
+      "id": "4b_rule_b",
+      "file": "4b_rule_b.mp3",
+      "group": "4b",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "speaker": "Host",
+      "text": "Snow Lodge Detectives. Step one: Read your alibi card. Step two: Ask where and when. Step three: Freeze on bell!",
+      "bytes": 65376,
+      "kb": 63.84
+    },
+    "4b_rule_c": {
+      "id": "4b_rule_c",
+      "file": "4b_rule_c.mp3",
+      "group": "4b",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "speaker": "Host",
+      "text": "Time-Travel Cashiers. Step one: Spot the era. Step two: Choose the right payment. Step three: Freeze on bell!",
+      "bytes": 56736,
+      "kb": 55.41
+    },
+    "4a_rule_b": {
+      "id": "4a_rule_b",
+      "file": "4a_rule_b.mp3",
+      "group": "4a",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "speaker": "Host",
+      "text": "Channel 4 Live Breaking News. Step one: Roll camera! Step two: Report what happened. Step three: Hold up your producer sign!",
+      "bytes": 66960,
+      "kb": 65.39
+    },
+    "4a_rule_c": {
+      "id": "4a_rule_c",
+      "file": "4a_rule_c.mp3",
+      "group": "4a",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "speaker": "Host",
+      "text": "Kind versus Greedy Partner Hunt. Step one: Compare characters. Step two: Share kind advice. Step three: Freeze on bell!",
+      "bytes": 62784,
+      "kb": 61.31
     }
   },
   "files": [
@@ -754,10 +829,10 @@
       "voice": "en-US-AvaMultilingualNeural",
       "rate": "-4%",
       "pitch": "+0Hz",
-      "bytes": 35856,
-      "kb": 35.02,
-      "text": "Yes! Here are two coins. Money makes trading so much easier!",
-      "speaker": "Buyer"
+      "speaker": "Buyer",
+      "text": "Yes! Here are two coins. Money is easier!",
+      "bytes": 27648,
+      "kb": 27.0
     },
     {
       "id": "4b_rule_mission",
@@ -812,10 +887,10 @@
       "voice": "en-US-AvaMultilingualNeural",
       "rate": "-4%",
       "pitch": "+0Hz",
-      "bytes": 36576,
-      "kb": 35.72,
-      "text": "I paid the vet because I want the swallow to survive and fly again! Thank you!",
-      "speaker": "Rescuer"
+      "speaker": "Rescuer",
+      "text": "Thank you! I paid the vet because I love my bird!",
+      "bytes": 25200,
+      "kb": 24.61
     },
     {
       "id": "4a_rule_mission",
@@ -1067,6 +1142,90 @@
       "text": "red ... red",
       "bytes": 27308,
       "kb": 26.67
+    },
+    {
+      "id": "4a_c3",
+      "file": "4a_c3.mp3",
+      "group": "4a",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-4%",
+      "pitch": "+0Hz",
+      "speaker": "Go-Ne",
+      "text": "Thank you! I paid the vet because I love my bird!",
+      "bytes": 25200,
+      "kb": 24.61
+    },
+    {
+      "id": "3b_rule_b",
+      "file": "3b_rule_b.mp3",
+      "group": "3b",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "speaker": "Host",
+      "text": "Find Your Café Match. Step one: Read your card. Step two: Ask and match a friend. Step three: Freeze on bell!",
+      "bytes": 62208,
+      "kb": 60.75
+    },
+    {
+      "id": "3b_rule_c",
+      "file": "3b_rule_c.mp3",
+      "group": "3b",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "speaker": "Host",
+      "text": "Spot the Impostor Order. Step one: Listen closely. Step two: Check the menu. Step three: Freeze on bell!",
+      "bytes": 54144,
+      "kb": 52.88
+    },
+    {
+      "id": "4b_rule_b",
+      "file": "4b_rule_b.mp3",
+      "group": "4b",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "speaker": "Host",
+      "text": "Snow Lodge Detectives. Step one: Read your alibi card. Step two: Ask where and when. Step three: Freeze on bell!",
+      "bytes": 65376,
+      "kb": 63.84
+    },
+    {
+      "id": "4b_rule_c",
+      "file": "4b_rule_c.mp3",
+      "group": "4b",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "speaker": "Host",
+      "text": "Time-Travel Cashiers. Step one: Spot the era. Step two: Choose the right payment. Step three: Freeze on bell!",
+      "bytes": 56736,
+      "kb": 55.41
+    },
+    {
+      "id": "4a_rule_b",
+      "file": "4a_rule_b.mp3",
+      "group": "4a",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "speaker": "Host",
+      "text": "Channel 4 Live Breaking News. Step one: Roll camera! Step two: Report what happened. Step three: Hold up your producer sign!",
+      "bytes": 66960,
+      "kb": 65.39
+    },
+    {
+      "id": "4a_rule_c",
+      "file": "4a_rule_c.mp3",
+      "group": "4a",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "speaker": "Host",
+      "text": "Kind versus Greedy Partner Hunt. Step one: Compare characters. Step two: Share kind advice. Step three: Freeze on bell!",
+      "bytes": 62784,
+      "kb": 61.31
     }
   ]
 }

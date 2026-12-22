@@ -5,12 +5,12 @@
 
 window.WED_DATA = {
   stages: [
-    { id: 1, short: 'Hook',      title: 'Hook & Question Sprint',       mins: '4m' },
-    { id: 2, short: 'Drill',     title: 'Whole-Class Action Drill',     mins: '8m' },
-    { id: 3, short: 'Mission',   title: 'Real-Context Live Mission',    mins: '14m' },
-    { id: 4, short: 'Showdown',  title: 'Showdown & Judge Stage',       mins: '8m' },
-    { id: 5, short: 'Exit',      title: 'Real-Context Exit Studio',     mins: '6m' },
-    { id: 6, short: 'Lesson 2',  title: 'Lesson 2 Launchpad',           mins: '40m' }
+    { id: 1, short: 'Hook',      title: 'Hook & Question Sprint',       mins: '3m' },
+    { id: 2, short: 'Drill',     title: 'Whole-Class Action Drill',     mins: '6m' },
+    { id: 3, short: 'Mission',   title: 'Real-Context Live Mission',    mins: '12m' },
+    { id: 4, short: 'Showdown',  title: 'Showdown & Judge Stage',       mins: '7m' },
+    { id: 5, short: 'Exit',      title: 'Real-Context Exit Studio',     mins: '5m' },
+    { id: 6, short: 'Lesson 2',  title: 'Lesson 2 Launchpad',           mins: '35m' }
   ],
 
   teams: [
@@ -93,8 +93,15 @@ window.WED_DATA = {
           title: 'Pop-Up Winter Street Café',
           sub: 'Chefs stand ready · Customers order politely with coins!',
           steps: ['LOOK & ORDER', 'SERVE & COUNT COINS', 'FREEZE ON BELL!'],
+          ruleAudio: '3b_rule_mission',
+          ruleText: 'Fold your menu tent! Chefs stand ready, customers check your secret mission card, and order politely in English!',
           roleA: 'Customer',
           roleB: 'Chef',
+          roleHelps: [
+            { role: 'Customer', line: 'Can I have ___, please?' },
+            { role: 'Chef', line: 'That is ___ coins, please!' }
+          ],
+          showMenuRef: true,
           artA: '../season2-winter-speaking/art/g3_hero_market.webp',
           artB: '../season2-winter-speaking/art/g3_cafe_menu.webp',
           demo: [
@@ -112,8 +119,14 @@ window.WED_DATA = {
           title: 'Find Your Café Match',
           sub: 'Swap mission cards across the room to match drink + price!',
           steps: ['READ YOUR CARD', 'ASK & MATCH FRIEND', 'FREEZE ON BELL!'],
+          ruleAudio: '3b_rule_b',
+          ruleText: 'Find Your Café Match. Step one: Read your card. Step two: Ask and match a friend. Step three: Freeze on bell!',
           roleA: 'Seeker',
           roleB: 'Helper',
+          roleHelps: [
+            { role: 'Seeker', line: 'Do you have ___ for ___ coins?' },
+            { role: 'Helper', line: 'Yes, I do! / Sorry, try again!' }
+          ],
           artA: '../season2-winter-speaking/art/g3_charades_scene.webp',
           artB: '../season2-winter-speaking/art/g3_cafe_menu.webp',
           demo: [
@@ -131,8 +144,14 @@ window.WED_DATA = {
           title: 'Spot the Impostor Order',
           sub: 'Table teams spot which customer order does NOT match the menu!',
           steps: ['LISTEN CLOSELY', 'CHECK THE MENU', 'FREEZE ON BELL!'],
+          ruleAudio: '3b_rule_c',
+          ruleText: 'Spot the Impostor Order. Step one: Listen closely. Step two: Check the menu. Step three: Freeze on bell!',
           roleA: 'Detective',
           roleB: 'Waiter',
+          roleHelps: [
+            { role: 'Detective', line: 'Is this warm soup?' },
+            { role: 'Waiter', line: 'No! That is snow cake!' }
+          ],
           artA: '../season2-winter-speaking/art/g3_spot_a.webp',
           artB: '../season2-winter-speaking/art/g3_spot_b.webp',
           demo: [
@@ -182,12 +201,12 @@ window.WED_DATA = {
         ]}
       ],
       guide: [
-        { t: 'Stage 1 · Hook (4m)', d: 'Lead the 2-min Question Words gesture chant. Spotlight g3_hero_market.webp and play 3b_hook.mp3.' },
-        { t: 'Stage 2 · Action Drill (8m)', d: 'Tap all 6 Café menu items (Hot Cocoa 2, Warm Soup 3, Snow Cake 2, Star Cookies 1, Honey Tea 1, Cozy Muffin 2) plus Look and say words (Warm Scarf, Red Sled). Switch to Spot-6 for a fast team race!' },
-        { t: 'Stage 3 · Live Mission (14m)', d: 'Hand out 1-fold Menu Tents & Secret Customer cards (Print Kit p.1). Play demo audio, run 6:00 Round 1, ring bell, SWITCH ROLES for Round 2!' },
-        { t: 'Stage 4 · Showdown (8m)', d: 'Spin random pair spotlight. Seated teams hold up fingers for Loud Voice, Full Sentence, and Kind/Polite (+5 Audience Coach points!).' },
-        { t: 'Stage 5 · Exit Studio (6m)', d: 'Pick Secret Door, 2 Truths & 1 Lie, or 3-Box Comic. Award +10 Writing XP & charge the Shared Lantern!' },
-        { t: 'Block 2 · Lesson 2 (40m)', d: 'Launch Winter Market Slingshot 2D (EASY set), run 4-Corner Body Vote, and open Lantern Floor.' },
+        { t: 'Stage 1 · Hook (3m)', d: 'Lead the 2-min Question Words gesture chant. Spotlight g3_hero_market.webp and play 3b_hook.mp3.' },
+        { t: 'Stage 2 · Action Drill (6m)', d: 'Tap all 6 Café menu items (Hot Cocoa 2, Warm Soup 3, Snow Cake 2, Star Cookies 1, Honey Tea 1, Cozy Muffin 2) plus Look and say words (Warm Scarf, Red Sled). Switch to Spot-6 for a fast team race!' },
+        { t: 'Stage 3 · Live Mission (12m)', d: 'Hand out 1-fold Menu Tents & Secret Customer cards (Print Kit p.1). Play demo audio, run 5:00 Round 1, ring bell, SWITCH ROLES for Round 2 (5:00)!' },
+        { t: 'Stage 4 · Showdown (7m)', d: 'Spin random pair spotlight. Seated teams hold up fingers for Loud Voice, Full Sentence, and Kind/Polite (+5 Audience Coach points!).' },
+        { t: 'Stage 5 · Exit Studio (5m)', d: 'Pick Secret Door, 2 Truths & 1 Lie, or 3-Box Comic. Run the 4:00 writing timer and read your sentence at the door!' },
+        { t: 'Block 2 · Lesson 2 (35m)', d: 'Launch Winter Market Slingshot 2D (EASY set), run 4-Corner Body Vote, and open Lantern Floor.' },
         { t: '3-Tier Support', d: 'Explorers: echo Menu Tent frames. Detectives: add coin total + "please/thank you". Star Authors: handle a surprise allergy/sold-out request!' }
       ]
     },
@@ -281,27 +300,40 @@ window.WED_DATA = {
           title: 'Barter Chaos → Gold Coin Market',
           sub: 'Round 1: Barter only (no money!) · Round 2: Unlock 3 gold coins!',
           steps: ['CHECK YOUR WISH', 'BARTER OR PAY COINS', 'FREEZE ON BELL!'],
+          ruleAudio: '4b_rule_mission',
+          ruleText: 'Round one: no money allowed! Try to barter for your secret wish item. When the bell rings, grab your three gold coins for Round two!',
           roleA: 'Buyer',
           roleB: 'Seller',
+          roleHelps: [
+            { role: 'Buyer', line: 'I have ___. Money is easier!' },
+            { role: 'Seller', line: 'It costs ___ coins, please!' }
+          ],
           artA: '../unit3-g3-lessons/art/w_bartered.webp',
           artB: '../unit3-g3-lessons/art/w_coin.webp',
           demo: [
             { audio: '4b_demo_a', speaker: 'A', role: 'Buyer',  text: 'Hello! I have fresh fish, but I really need warm boots. Do you want to barter?' },
             { audio: '4b_demo_b', speaker: 'B', role: 'Seller', text: 'Sorry, I do not need fish! Do you have gold coins? The boots cost two coins!' },
-            { audio: '4b_demo_c', speaker: 'A', role: 'Buyer',  text: 'Yes! Here are two coins. Money makes trading so much easier!' }
+            { audio: '4b_demo_c', speaker: 'A', role: 'Buyer',  text: 'Yes! Here are two coins. Money is easier!' }
           ],
           phrases: [
             '<strong>Round 1:</strong> I have ___. Do you want to barter?',
             '<strong>Round 2:</strong> How much does ___ cost?',
-            '<strong>Smart idea:</strong> Money is easier than trading!'
+            '<strong>Easy:</strong> Money is easier!'
           ]
         },
         B: {
-          title: 'Snow Lodge Suspect Interrogation',
+          title: 'Snow Lodge Detectives',
           sub: 'Interview Bear, Fox, Owl and Penguin. Who dropped the lantern?',
           steps: ['READ ALIBI CARD', 'ASK WHERE & WHEN', 'FREEZE ON BELL!'],
+          ruleAudio: '4b_rule_b',
+          ruleText: 'Snow Lodge Detectives. Step one: Read your alibi card. Step two: Ask where and when. Step three: Freeze on bell!',
           roleA: 'Detective',
           roleB: 'Suspect',
+          roleHelps: [
+            { role: 'Detective', line: 'Where were you?' },
+            { role: 'Suspect', line: 'I was in the ___.' },
+            { role: 'Guess', line: 'I think it was ___!' }
+          ],
           artA: '../unit2-forest-lessons/art/ranger_rosa_wave.webp',
           artB: '../season2-winter-speaking/art/sus_bear.webp',
           demo: [
@@ -319,8 +351,14 @@ window.WED_DATA = {
           title: 'Time-Travel Cashiers',
           sub: 'Serve Ancient Shell shoppers, Gold Coin buyers, and modern Card tappers!',
           steps: ['SPOT THE ERA', 'CHOOSE RIGHT PAYMENT', 'FREEZE ON BELL!'],
+          ruleAudio: '4b_rule_c',
+          ruleText: 'Time-Travel Cashiers. Step one: Spot the era. Step two: Choose the right payment. Step three: Freeze on bell!',
           roleA: 'Time Traveler',
           roleB: 'Cashier',
+          roleHelps: [
+            { role: 'Time Traveler', line: 'Can I pay with shells?' },
+            { role: 'Cashier', line: 'Today we use coins, bills or cards!' }
+          ],
           artA: '../unit3-g3-lessons/art/w_cowrie_shells.webp',
           artB: '../unit3-g3-lessons/art/w_credit_card.webp',
           demo: [
@@ -331,7 +369,7 @@ window.WED_DATA = {
           phrases: [
             '<strong>Past:</strong> Long ago, people bartered ___.',
             '<strong>Now:</strong> Today we pay with ___.',
-            '<strong>Why?</strong> Because it is light and valuable!'
+            '<strong>Easy:</strong> Money is easier!'
           ]
         }
       },
@@ -370,12 +408,12 @@ window.WED_DATA = {
         ]}
       ],
       guide: [
-        { t: 'Stage 1 · Hook (4m)', d: 'Run Question Words sprint. Show split Barter vs Shell Market reveal and play 4b_hook.mp3.' },
-        { t: 'Stage 2 · Trade Flipper (8m)', d: 'Whole class Stands/Sits to vote on all 5 real trade problems. Tap card to reveal and award +5 points!' },
-        { t: 'Stage 3 · Live Mission (14m)', d: 'Choice A uses Print Kit p.2 Market Cards + Gold Coins (Round 1 = NO coins! Round 2 = unlock coins!). Choice B uses Snow Lodge Alibi Cards (Answer: Ski Penguin dropped the lantern).' },
-        { t: 'Stage 4 · Showdown (8m)', d: 'Spin team spotlight. Reward active audience judges (+5 Coach points) and optionally open Unit Lab or Voice Actor Showdown.' },
-        { t: 'Stage 5 · Exit Studio (6m)', d: 'Use "because" for Star Authors! Run Secret Door, 2 Truths & 1 Lie, or 3-Box Comic + +10 Writing XP.' },
-        { t: 'Block 2 · Lesson 2 (40m)', d: 'Play Winter Mystery Slingshot 2D (EASY set), built-in 4-Corner Vote, and Lantern Floor.' },
+        { t: 'Stage 1 · Hook (3m)', d: 'Run Question Words sprint. Show split Barter vs Shell Market reveal and play 4b_hook.mp3.' },
+        { t: 'Stage 2 · Trade Flipper (6m)', d: 'Whole class Stands/Sits to vote on all 5 real trade problems. Tap card to reveal and award +5 points!' },
+        { t: 'Stage 3 · Live Mission (12m)', d: 'Choice A uses Print Kit p.2 Market Cards + Gold Coins (Round 1 = NO coins! Round 2 = unlock coins!). Run 5:00 per round. Choice B uses Snow Lodge Alibi Cards (Answer: Ski Penguin dropped the lantern).' },
+        { t: 'Stage 4 · Showdown (7m)', d: 'Spin team spotlight. Reward active audience judges (+5 Coach points) and optionally open Unit Lab or Voice Actor Showdown.' },
+        { t: 'Stage 5 · Exit Studio (5m)', d: 'Use "because" for Star Authors! Run the 4:00 writing timer with Secret Door, 2 Truths & 1 Lie, or 3-Box Comic.' },
+        { t: 'Block 2 · Lesson 2 (35m)', d: 'Play Winter Mystery Slingshot 2D (EASY set), built-in 4-Corner Vote, and Lantern Floor.' },
         { t: '3-Tier Support', d: 'Explorers: point & say "I want ___." Detectives: "How much is ___?" Star Authors: explain WHY coins beat bartering using "because".' }
       ]
     },
@@ -418,14 +456,20 @@ window.WED_DATA = {
           title: 'Animal Rescue Vet Clinic',
           sub: 'Vets hold clipboards · Rescuers report what happened using "ai" words!',
           steps: ['REPORT THE INJURY', 'TREAT & PAY COINS', 'FREEZE ON BELL!'],
+          ruleAudio: '4a_rule_mission',
+          ruleText: "Vets, hold your rescue clipboard! Rescuers, tell the vet what happened using an 'ai' word like rain, tail, paid, or wait. Switch roles when the bell rings!",
           roleA: 'Rescuer',
           roleB: 'Vet Doctor',
+          roleHelps: [
+            { role: 'Rescuer', line: 'My bird hurt its tail in the rain!' },
+            { role: 'Vet Doctor', line: 'I will wrap its tail. Two coins, please!' }
+          ],
           artA: '../unit2-forest-lessons/art/baby_swallow.webp',
           artB: '../unit2-forest-lessons/art/vet.webp',
           demo: [
             { audio: '4a_demo_a', speaker: 'A', role: 'Rescuer',    text: 'Help, Doctor! My baby swallow fell in the rain and hurt its tail!' },
             { audio: '4a_demo_b', speaker: 'B', role: 'Vet Doctor', text: "Don't worry! Wait right here. I will wrap its tail gently. That is two coins, please." },
-            { audio: '4a_demo_c', speaker: 'A', role: 'Rescuer',    text: 'I paid the vet because I want the swallow to survive and fly again! Thank you!' }
+            { audio: '4a_demo_c', speaker: 'A', role: 'Rescuer',    text: 'Thank you! I paid the vet because I love my bird!' }
           ],
           phrases: [
             '<strong>Rescuer:</strong> My ___ fell in the rain and hurt its tail!',
@@ -437,8 +481,14 @@ window.WED_DATA = {
           title: 'Channel 4 Live Breaking News',
           sub: 'Reporter, Cameraman, Eyewitness & Sound FX broadcast the swallow rescue!',
           steps: ['ROLL CAMERA!', 'REPORT WHAT HAPPENED', 'HOLD UP PRODUCER SIGN!'],
+          ruleAudio: '4a_rule_b',
+          ruleText: 'Channel 4 Live Breaking News. Step one: Roll camera! Step two: Report what happened. Step three: Hold up your producer sign!',
           roleA: 'Reporter',
           roleB: 'Eyewitness',
+          roleHelps: [
+            { role: 'Reporter', line: 'What happened to the baby bird?' },
+            { role: 'Eyewitness', line: 'Kind Go-Ne helped it in the rain!' }
+          ],
           artA: '../unit2-forest-lessons/art/ranger_rosa_wave.webp',
           artB: '../unit2-forest-lessons/art/house_roof.webp',
           demo: [
@@ -456,14 +506,20 @@ window.WED_DATA = {
           title: 'Kind vs. Greedy Partner Hunt',
           sub: 'Compare Go-Ne and Wen-Shu — give advice for a happy village!',
           steps: ['COMPARE CHARACTERS', 'SHARE KIND ADVICE', 'FREEZE ON BELL!'],
+          ruleAudio: '4a_rule_c',
+          ruleText: 'Kind versus Greedy Partner Hunt. Step one: Compare characters. Step two: Share kind advice. Step three: Freeze on bell!',
           roleA: 'Go-Ne',
           roleB: 'Story Coach',
+          roleHelps: [
+            { role: 'Go-Ne', line: 'I paid the vet because I love my bird!' },
+            { role: 'Story Coach', line: 'Kind hearts grow golden gifts!' }
+          ],
           artA: '../unit2-forest-lessons/art/go_ne_happy.webp',
           artB: '../unit2-forest-lessons/art/seed_gold.webp',
           demo: [
             { audio: '4a_c1', speaker: 'A', role: 'Go-Ne',       text: 'I helped the baby swallow because it needed care!' },
             { audio: '4a_c2', speaker: 'B', role: 'Story Coach', text: 'Kind hearts grow golden gifts! Never be greedy!' },
-            { audio: '4a_c3', speaker: 'A', role: 'Go-Ne',       text: 'I paid the vet because I want the swallow to survive and fly again! Thank you!' }
+            { audio: '4a_c3', speaker: 'A', role: 'Go-Ne',       text: 'Thank you! I paid the vet because I love my bird!' }
           ],
           phrases: [
             '<strong>Kind:</strong> Go-Ne helped the swallow because ___.',
@@ -507,12 +563,12 @@ window.WED_DATA = {
         ]}
       ],
       guide: [
-        { t: 'Stage 1 · Freeze-Frame Hook (4m)', d: 'Question Words sprint + Play u2_g4_swallow_trailer.mp4! Hit FREEZE AT CLIMAX and take a 1/2/3 finger prediction poll!' },
-        { t: 'Stage 2 · ai Stand/Sit Arena (8m)', d: 'Play each audio word. Whole class STANDS for long ai (rain, paid, train, snail, tail, chain) and SITS for trick words (cat, dog, red)!' },
-        { t: 'Stage 3 · Live Mission (14m)', d: 'Choice A uses Vet Clipboards (Print Kit p.3). Choice B uses Channel 4 News Badges + Producer Hold-Up Signs so seated kids stay active!' },
-        { t: 'Stage 4 · Showdown (8m)', d: 'Spotlight news crews / vet pairs. Award Audience Coach +5 points and launch Unit 2 Bomb 3D or Voice Actor Showdown.' },
-        { t: 'Stage 5 · Exit Studio (6m)', d: 'Target 1–2 "ai" words + "because" in Secret Door / 2 Truths & 1 Lie / 3-Box Comic. Award +10 Writing XP!' },
-        { t: 'Block 2 · Lesson 2 (40m)', d: 'Launch Winter Mystery Slingshot 2D (EASY set), built-in 4-Corner Body Vote, and Lantern Floor.' },
+        { t: 'Stage 1 · Freeze-Frame Hook (3m)', d: 'Question Words sprint + Play u2_g4_swallow_trailer.mp4! Hit FREEZE AT CLIMAX and take a 1/2/3 finger prediction poll!' },
+        { t: 'Stage 2 · ai Stand/Sit Arena (6m)', d: 'Play each audio word. Whole class STANDS for long ai (rain, paid, train, snail, tail, chain) and SITS for trick words (cat, dog, red)!' },
+        { t: 'Stage 3 · Live Mission (12m)', d: 'Choice A uses Vet Clipboards (Print Kit p.3). Choice B uses Channel 4 News Badges + Producer Hold-Up Signs so seated kids stay active! Run 5:00 per round.' },
+        { t: 'Stage 4 · Showdown (7m)', d: 'Spotlight news crews / vet pairs. Award Audience Coach +5 points and launch Unit 2 Bomb 3D or Voice Actor Showdown.' },
+        { t: 'Stage 5 · Exit Studio (5m)', d: 'Target 1–2 "ai" words + "because" in Secret Door / 2 Truths & 1 Lie / 3-Box Comic. Run the 4:00 writing timer!' },
+        { t: 'Block 2 · Lesson 2 (35m)', d: 'Launch Winter Mystery Slingshot 2D (EASY set), built-in 4-Corner Body Vote, and Lantern Floor.' },
         { t: '3-Tier Support', d: 'Explorers: say one "ai" word + point to clipboard box. Detectives: 3-point vet sentence. Star Authors: broadcast a 3-sentence news update with "because"!' }
       ]
     }

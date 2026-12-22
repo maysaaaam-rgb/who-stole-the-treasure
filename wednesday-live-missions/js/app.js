@@ -38,6 +38,8 @@
   };
 
   /* App State */
+  const MISSION_ROUND_SECS = 300; // 5:00 per round (B1)
+  const EXIT_TIMER_SECS = 240;    // 4:00 calm writing timer (B1)
   const STORE_KEY = 'eaa_wed_live_v2';
   const params = new URLSearchParams(window.location.search);
   const rawCls = (params.get('class') || '3b').toUpperCase();
@@ -67,7 +69,7 @@
     missionChoice: 'A',
     demoActiveIdx: -1,
     missionRound: 1,
-    missionSecs: 360,
+    missionSecs: MISSION_ROUND_SECS,
     missionRunning: false,
     // Stage 4
     spotTeamIdx: 0,
@@ -81,7 +83,7 @@
     exitTab: 'door',
     lieRevealed: false,
     showWordBank: true,
-    exitSecs: 300,
+    exitSecs: EXIT_TIMER_SECS,
     exitRunning: false,
     writingXpGiven: false,
     // Stage 6 Corners
@@ -298,6 +300,10 @@
       <div class="guide-block">
         <h3>${esc(d.themeTitle)}</h3>
         <p>Keep all speaking whole-class first, then pair/table missions with 2-round role switching. Never leave one pupil standing while 25 watch passively.</p>
+      </div>
+      <div class="guide-block is-xp-note">
+        <h3>Points &amp; XP</h3>
+        <p>Lesson points stay here. Give real XP on the Give XP page.</p>
       </div>
       ${d.guide.map((g) => `<div class="guide-block"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p></div>`).join('')}
     `;
@@ -609,9 +615,16 @@
               <button type="button" class="btn-3d btn-cream btn-sm" id="btn-m-reset" aria-label="Reset Timer">${IC.reset}</button>
             </div>
           </div>
+          ${m.showMenuRef ? `<div class="mission-menu-strip" aria-label="Café Menu Reference">
+            ${d.cafeHotspots.filter((h) => h.isMenu).map((h) => `<div class="mission-menu-item${h.img ? '' : ' is-text-only'}">
+              ${h.img ? `<img src="${h.img}" alt="">` : ''}
+              <span class="mm-name">${esc(h.name)}</span>
+              <strong class="mm-price">${esc(h.price.replace(' coins', '').replace(' coin', ''))}</strong>
+            </div>`).join('')}
+          </div>` : ''}
           <div class="phrase-bank">
-            <div class="panel-kicker">${IC.spark} On-Screen Phrase Helpers</div>
-            ${m.phrases.map((p) => `<div class="phrase-pill">${p}</div>`).join('')}
+            <div class="panel-kicker">${IC.spark} Role Helper Sentences</div>
+            ${(m.roleHelps || []).map((rh) => `<div class="phrase-pill role-help-line"><strong>${esc(rh.role)}:</strong> ${esc(rh.line)}</div>`).join('')}
           </div>
         </section>
       </div>
@@ -741,7 +754,7 @@
             <div class="panel-kicker" style="justify-content:center">${IC.check} Calm Writing Timer</div>
             <div class="big-clock exit-big-clock${state.exitSecs <= 30 ? ' is-low' : ''}" id="exit-clock">${fmtTime(state.exitSecs)}</div>
             <div class="timer-btn-row">
-              <button type="button" class="btn-3d btn-gold" id="btn-e-toggle">${state.exitRunning ? IC.pause : IC.play}<span>${state.exitRunning ? 'Pause' : 'Start 5:00'}</span></button>
+              <button type="button" class="btn-3d btn-gold" id="btn-e-toggle">${state.exitRunning ? IC.pause : IC.play}<span>${state.exitRunning ? 'Pause' : 'Start 4:00'}</span></button>
               <button type="button" class="btn-3d btn-cream btn-sm" id="btn-e-reset" aria-label="Reset Exit Timer">${IC.reset}</button>
             </div>
           </div>
@@ -766,7 +779,7 @@
 
   function renderStage6(d, st) {
     return `<div class="stage-wrap">
-      ${stageHeadHtml(d, st, `<span class="stage-meta-pill">Block 2 · 40 min</span>`)}
+      ${stageHeadHtml(d, st, `<span class="stage-meta-pill">Block 2 · 35 min</span>`)}
       <div class="stage-body s6-grid">
         <article class="launch-card is-hero">
           <div class="launch-art"><img src="${d.slingshotArt}" alt="${esc(d.slingshotLabel)}"></div>
@@ -1050,7 +1063,11 @@
       });
     });
     const playRules = el('btn-play-rules');
-    if (playRules) playRules.addEventListener('click', () => AUDIO.playVoice(d.ruleAudio, 'Step one: look and say. Step two: do your mission. Step three: freeze on bell!'));
+    if (playRules) playRules.addEventListener('click', () => {
+      const m = d.missions[state.missionChoice];
+      const fallback = m.ruleText || `${m.title}. Step one: ${m.steps[0]}. Step two: ${m.steps[1]}. Step three: ${m.steps[2]}.`;
+      AUDIO.playVoice(m.ruleAudio || d.ruleAudio, fallback);
+    });
     const playDemo = el('btn-play-demo');
     if (playDemo) {
       playDemo.addEventListener('click', () => {
@@ -1085,14 +1102,14 @@
         openSwitchOverlay();
       } else {
         state.missionRound = 1;
-        state.missionSecs = 360;
-        showToast('Back to Round 1 (6:00)');
+        state.missionSecs = MISSION_ROUND_SECS;
+        showToast('Back to Round 1 (5:00)');
         renderStage();
       }
     });
     const mRes = el('btn-m-reset');
     if (mRes) mRes.addEventListener('click', () => {
-      state.missionRunning = false; state.missionRound = 1; state.missionSecs = 360;
+      state.missionRunning = false; state.missionRound = 1; state.missionSecs = MISSION_ROUND_SECS;
       AUDIO.playSfx('tap'); renderStage();
     });
 
@@ -1194,7 +1211,7 @@
     const eTog = el('btn-e-toggle');
     if (eTog) eTog.addEventListener('click', () => { state.exitRunning = !state.exitRunning; AUDIO.playSfx('tap'); renderStage(); });
     const eRes = el('btn-e-reset');
-    if (eRes) eRes.addEventListener('click', () => { state.exitRunning = false; state.exitSecs = 300; renderStage(); });
+    if (eRes) eRes.addEventListener('click', () => { state.exitRunning = false; state.exitSecs = EXIT_TIMER_SECS; renderStage(); });
     const wrXp = el('btn-award-writing');
     if (wrXp) {
       wrXp.addEventListener('click', () => {
@@ -1284,11 +1301,11 @@
     state.spotOpen = {};
     state.tradeIdx = 0; state.tradeRevealed = false; state.tradePicked = null;
     state.aiIdx = 0; state.aiRevealed = false; state.aiSeen = {}; state.aiRevealedMap = {};
-    state.missionChoice = 'A'; state.missionRound = 1; state.missionSecs = 360; state.missionRunning = false;
+    state.missionChoice = 'A'; state.missionRound = 1; state.missionSecs = MISSION_ROUND_SECS; state.missionRunning = false;
     state.coachAwarded = false; state.writingXpGiven = false; state.lieRevealed = false;
     state.spotTeamsDone = []; state.judgeChecks = { loud: false, full: false, kind: false };
     state.stageRunning = false; state.stageSecs = state.stagePreset;
-    state.exitRunning = false; state.exitSecs = 300; state.exitTab = 'door';
+    state.exitRunning = false; state.exitSecs = EXIT_TIMER_SECS; state.exitTab = 'door';
     state.cafeActive = 'cocoa';
     rememberPlace();
     const url = new URL(window.location.href);
@@ -1353,7 +1370,7 @@
   el('btn-celeb-go').addEventListener('click', () => {
     el('celebration-overlay').hidden = true;
     state.missionRound = 2;
-    state.missionSecs = 360;
+    state.missionSecs = MISSION_ROUND_SECS;
     state.missionRunning = true;
     AUDIO.playSfx('bell');
     renderStage();
