@@ -48,7 +48,7 @@
   ];
   var PIXAR_SKIN_BY_ID = {};
   PIXAR_SKINS.forEach(function (sk) { PIXAR_SKIN_BY_ID[sk.id] = sk; });
-  var ACTIVE_SHOP_SLOTS = { skin: 1, aura: 1, pet: 1 };
+  var ACTIVE_SHOP_SLOTS = { clothing: 1, legs: 1, shoes: 1, hat: 1, wig: 1, glasses: 1, backpack: 1, neck: 1, aura: 1, accessory: 1, pet: 1, skin: 1 };
 
   var CATALOG = [
     { key: 'skin', label: '✨ Pixar Skins', items: PIXAR_SKINS.map(function (sk) { return sk.id; }) },

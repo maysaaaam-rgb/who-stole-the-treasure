@@ -10562,6 +10562,53 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-np-trybar {
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-np-trybar-name {
   color: #D5FC3E !important;
 }
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-np-trybar.is-multi {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 7px !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-try-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-try-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-try-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-try-chip-x {
+  appearance: none;
+  border: 0;
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-try-chip-x:hover {
+  background: #FF5A1F;
+}
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-actions {
   width: 100%;
   display: flex;
@@ -10756,11 +10803,19 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-right {
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cats {
   display: flex;
   align-items: center;
-  gap: 9px;
-  overflow-x: auto;
-  overflow-y: visible;
+  flex-wrap: wrap;
+  gap: 7px;
+  overflow: visible;
   scrollbar-width: none;
-  padding: 9px 6px !important;
+  padding: 6px 2px !important;
+}
+@media (max-width: 767px) {
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cats {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: visible;
+    padding: 8px 4px !important;
+  }
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cats::-webkit-scrollbar { display: none; }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cat {
@@ -10771,15 +10826,15 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cat {
   border-radius: 999px;
   background: #FFFFFF !important;
   color: #172038 !important;
-  padding: 9px 17px;
-  min-height: 44px;
-  font-size: 0.85rem;
+  padding: 7px 13px;
+  min-height: 36px;
+  font-size: 0.80rem;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   cursor: pointer;
-  box-shadow: 0 5px 14px rgba(59, 42, 26, 0.06);
+  box-shadow: 0 4px 12px rgba(59, 42, 26, 0.06);
   transition: transform 0.14s var(--np-spring), box-shadow 0.14s ease, background-color 0.14s ease;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-cat:hover:not(.on) {
@@ -11962,20 +12017,24 @@ html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-stage img.cb-mon
 html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc:hover .cb-np-stage img.cb-mon.is-pixar-portrait {
   transform: translateY(8px) scale(1.035) !important;
 }
-/* Full-body composed Pixar rig (when pupil wears custom shop outfits) cropped waist-up with generous headroom */
+/* Full-body composed Pixar rig (when pupil wears ANY hat, glasses, outfit, pet, aura, or skin) framed head-to-toe cleanly with ZERO hat/crown clipping */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc.is-dressed-av .cb-np-stage {
+  padding-top: 6px !important;
+}
 html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-stage img.cb-mon.pa-av:not(.is-pixar-portrait) {
-  width: 100% !important;
+  width: auto !important;
+  max-width: 96% !important;
   height: 100% !important;
   margin-top: 0 !important;
-  object-fit: cover !important;
-  object-position: 50% 10% !important;
-  transform: scale(1.16) !important;
-  transform-origin: 50% 10% !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  transform: translateY(2px) !important;
+  transform-origin: 50% 85% !important;
   filter: drop-shadow(0 12px 18px rgba(7, 14, 42, 0.38)) !important;
   transition: transform 0.2s var(--np-spring) !important;
 }
 html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc:hover .cb-np-stage img.cb-mon.pa-av:not(.is-pixar-portrait) {
-  transform: scale(1.20) !important;
+  transform: translateY(0) scale(1.04) !important;
 }
 
 /* Smooth dark-blue gradient transition at waist edge (zero harsh line, zero shirt overlap) */
@@ -12156,11 +12215,29 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-stage {
   overflow: visible !important;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-ped-stage .bz-np-set-ribbon {
-  top: -16px !important;
-  right: 2px !important;
+  position: absolute !important;
+  top: -6px !important;
+  right: 4px !important;
   left: auto !important;
   transform: none !important;
-  z-index: 6 !important;
+  z-index: 8 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 56, 0.90) !important;
+  border: 1.5px solid rgba(253, 224, 71, 0.68) !important;
+  color: #FDE68A !important;
+  font-size: 0.70rem !important;
+  font-weight: 900 !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+  max-width: 88% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-shadow: 0 6px 14px rgba(5, 10, 34, 0.36) !important;
+  pointer-events: none !important;
 }
 html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-avwrap {
   height: 344px !important;
@@ -12393,6 +12470,41 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-shell {
     min-height: 32px !important;
     padding: 4px 10px !important;
     font-size: 0.76rem !important;
+  }
+  /* When live Try-On bar is active on 1366x768, tighten stage & chips so Pose/Surprise/3D buttons clear the floating dock */
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) .bz-mh-ped-stage {
+    height: 214px !important;
+    margin-top: -8px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) .bz-mh-avwrap {
+    height: 206px !important;
+    margin-bottom: 6px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard:has(.bz-np-trybar) .bz-mh-avwrap.is-shape-full img {
+    max-height: 226px !important;
+    margin-top: -20px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-np-trybar {
+    margin-top: 6px !important;
+    padding: 6px 9px !important;
+    border-radius: 14px !important;
+    gap: 5px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-try-chips {
+    gap: 4px !important;
+    max-height: 46px !important;
+    overflow-y: auto !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-try-chip {
+    padding: 2px 6px 2px 7px !important;
+    font-size: 0.66rem !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-try-chip-x {
+    width: 14px !important;
+    height: 14px !important;
+  }
+  html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-np-trybar-note {
+    font-size: 0.68rem !important;
   }
 }
 

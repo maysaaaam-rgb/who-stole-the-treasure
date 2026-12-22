@@ -129,9 +129,11 @@
 
   function ownedPetFor(sRec, prof, x) {
     try {
+      var paW = (sRec && sRec.id && root.PupilAvatars && root.PupilAvatars.wearingOf) ? root.PupilAvatars.wearingOf(sRec.id) : null;
       var mcEq = (sRec && sRec.monster_customization && sRec.monster_customization.equipped) || {};
       var pEq = (prof && prof.equipped) || {};
-      var petId = (pEq.pet && pEq.pet !== 'none') ? pEq.pet : ((mcEq.pet && mcEq.pet !== 'none') ? mcEq.pet : '');
+      var petId = (paW && paW.pet && paW.pet !== 'none') ? paW.pet
+        : ((pEq.pet && pEq.pet !== 'none') ? pEq.pet : ((mcEq.pet && mcEq.pet !== 'none') ? mcEq.pet : ''));
       if (petId) {
         var p = (root.MonsterPets && root.MonsterPets.byId) ? root.MonsterPets.byId(petId) : null;
         var src = (p && ((p.poses && p.poses.idle) || p.imageSrc)) || (String(petId).indexOf('pet-') === 0 ? 'assets/monsters/pets/' + petId + '.png' : '');
@@ -166,6 +168,8 @@
   };
   function equippedAuraFor(sRec, prof, x) {
     try {
+      var paW = (sRec && sRec.id && root.PupilAvatars && root.PupilAvatars.wearingOf) ? root.PupilAvatars.wearingOf(sRec.id) : null;
+      if (paW && paW.aura && paW.aura !== 'none') return String(paW.aura);
       var mcEq = (sRec && sRec.monster_customization && sRec.monster_customization.equipped) || {};
       var pEq = (prof && prof.equipped) || {};
       var raw = (pEq.aura && pEq.aura !== 'none') ? pEq.aura
@@ -211,11 +215,25 @@
       try { av = (root.MilestoneCeremony && root.MilestoneCeremony.pictureOf) ? root.MilestoneCeremony.pictureOf(s) : (s.avatarUrl || s.av || s.avatar || ''); } catch (e) { av = s.avatarUrl || s.av || s.avatar || ''; }
       var x = {};
       try { x = (root.ClassroomStore && root.ClassroomStore.cosmetics) ? root.ClassroomStore.cosmetics.equipped(s.id) : {}; } catch (e) { x = {}; }
-      var pa = '', monsterImg = img, portraitImg = '', isPixarPortrait = false;
+      var pa = '', monsterImg = img, portraitImg = '', isPixarPortrait = false, hasWear = false;
       try { pa = root.PupilAvatars ? root.PupilAvatars.imgFor(s.id) : ''; } catch (e) { pa = ''; }
       try {
+        if (root.PupilAvatars && typeof root.PupilAvatars.hasCustomWearables === 'function') {
+          hasWear = !!root.PupilAvatars.hasCustomWearables(s.id);
+        } else {
+          var paWear = (root.PupilAvatars && root.PupilAvatars.wearingOf) ? root.PupilAvatars.wearingOf(s.id) : null;
+          if (paWear) {
+            var wKeys = Object.keys(paWear);
+            for (var wi = 0; wi < wKeys.length; wi++) {
+              if (paWear[wKeys[wi]] && paWear[wKeys[wi]] !== 'none') { hasWear = true; break; }
+            }
+          }
+        }
+      } catch (eW) { hasWear = false; }
+      try {
         portraitImg = (root.PupilAvatars && root.PupilAvatars.portraitFor) ? root.PupilAvatars.portraitFor(s.id) : '';
-        isPixarPortrait = !!(portraitImg && root.PupilAvatars && root.PupilAvatars.isPixarPortraitUrl && root.PupilAvatars.isPixarPortraitUrl(portraitImg));
+        if (hasWear && pa) portraitImg = pa;
+        isPixarPortrait = !hasWear && !!(portraitImg && root.PupilAvatars && root.PupilAvatars.isPixarPortraitUrl && root.PupilAvatars.isPixarPortraitUrl(portraitImg));
       } catch (eP) { portraitImg = ''; isPixarPortrait = false; }
       if (pa) img = pa;
       if (!img) img = 'assets/avatars/head_demo.webp';
@@ -231,7 +249,7 @@
       if (!(lvPct >= 0 && lvPct <= 100)) lvPct = xpVal > 0 ? Math.min(100, Math.max(16, (xpVal % 100) || 100)) : 10;
       var pet = ownedPetFor(s, prof, x) || teamMascotByStudent[s.id] || null;
       var auraId = equippedAuraFor(s, prof, x);
-      return { id: s.id, name: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), xp: xpVal, level: lv, rankName: rankName, rankXp: rankXp, rankNextXp: rankNextXp, levelPct: lvPct, teamName: teamByStudent[s.id] || '', classShort: clsShort, img: img, portraitImg: portraitImg, isPixarPortrait: isPixarPortrait, monsterImg: monsterImg, av: av, x: x, pa: !!pa, pet: pet, auraId: auraId, auraKind: auraKindFor(auraId) };
+      return { id: s.id, name: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), xp: xpVal, level: lv, rankName: rankName, rankXp: rankXp, rankNextXp: rankNextXp, levelPct: lvPct, teamName: teamByStudent[s.id] || '', classShort: clsShort, img: img, portraitImg: portraitImg, isPixarPortrait: isPixarPortrait, hasWear: hasWear, monsterImg: monsterImg, av: av, x: x, pa: !!pa, pet: pet, auraId: auraId, auraKind: auraKindFor(auraId) };
     }).sort(function (a, b) { return b.xp - a.xp; });
   }
   function goalProgress(cls, g) {
@@ -1829,10 +1847,14 @@ function ensureCss() {
         : '';
       if (sceneOn) {
         var sceneImgSrc = s.portraitImg || s.img;
-        return '<div class="cb-st cb-np-card cb-np-tc cb-scene-card ' + (absent[s.id] ? 'off' : '') + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + stStyle + '>' +
+        var sceneAuraCls = s.auraKind ? (' has-aura aura-k-' + esc(s.auraKind)) : '';
+        var sceneDressedCls = (s.hasWear || !s.isPixarPortrait) ? ' is-dressed-av' : '';
+        return '<div class="cb-st cb-np-card cb-np-tc cb-scene-card' + sceneDressedCls + (absent[s.id] ? ' off' : '') + sceneAuraCls + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + stStyle + '>' +
+          auraBackHtml(s.auraKind) +
           '<div class="cb-np-stage" aria-hidden="false" style="cursor:pointer" title="Tap to award +' + curAmt + ' XP to ' + esc(s.name) + '" onclick="ClassBoard.award(\'' + esc(s.id) + '\')">' +
             '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + (s.isPixarPortrait ? ' is-pixar-portrait' : '') + '" src="' + esc(sceneImgSrc) + '" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'assets/avatars/head_demo.webp\';}">' +
           '</div>' +
+          auraFrontHtml(s.auraKind) +
           '<div class="cb-np-fade" aria-hidden="true"></div>' +
           '<span class="cb-pt cb-np-pt" id="cb-pt-' + esc(s.id) + '">' + CB_STAR_DARK_SVG + '<span>' + s.xp.toLocaleString('en-US') + ' XP</span></span>' +
           '<button type="button" class="cb-att" title="Tap to mark here or away" onclick="event.stopPropagation();ClassBoard.toggleAbsent(\'' + esc(s.id) + '\')">' + (absent[s.id] ? 'Away' : CB_CHECK_SVG) + '</button>' +
@@ -1850,7 +1872,8 @@ function ensureCss() {
       var cardImgSrc = s.portraitImg || s.img;
       var pendingGridAv = (s.pa && !s.isPixarPortrait && /head_demo\.webp/i.test(cardImgSrc)) ? ' is-pending-av' : '';
       var pixarCls = s.isPixarPortrait ? ' is-pixar-portrait' : '';
-      return '<div class="cb-st cb-np-card cb-np-tc pa-shape-half' + (absent[s.id] ? ' off' : '') + (bgOnlyCss ? ' has-banner' : '') + auraCls + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + cardBgStyle + '>' +
+      var dressedCls = (s.hasWear || !s.isPixarPortrait) ? ' is-dressed-av' : '';
+      return '<div class="cb-st cb-np-card cb-np-tc pa-shape-half' + dressedCls + (absent[s.id] ? ' off' : '') + (bgOnlyCss ? ' has-banner' : '') + auraCls + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + cardBgStyle + '>' +
         auraBackHtml(s.auraKind) +
         '<div class="cb-np-stage" aria-hidden="false" style="cursor:pointer" title="Tap to award +' + curAmt + ' XP to ' + esc(s.name) + '" onclick="ClassBoard.award(\'' + esc(s.id) + '\')">' +
           '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + pixarCls + pendingGridAv + '" src="' + esc(cardImgSrc) + '" alt="" onload="this.classList.toggle(\'is-pending-av\',/head_demo\\.webp/i.test(this.src))" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.classList.add(\'is-pending-av\');this.src=\'assets/avatars/head_demo.webp\';}">' +
