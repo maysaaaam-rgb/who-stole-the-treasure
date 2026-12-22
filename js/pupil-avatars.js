@@ -16,7 +16,7 @@
   var BUCKET = 'pupil-avatars';
   var LOOK_KEY = 'eaa_board_look';
   var BASE = (root.EAA_AVATAR_BASE || 'assets/avatars/');   // Practice Island loads this file from island/ and sets '../assets/avatars/'
-  var ASSET_V = '?v=49';
+  var ASSET_V = '?v=52';
   function withVer(u) { return !u ? '' : (u.indexOf('?') >= 0 || /^data:/i.test(u) ? u : (u + ASSET_V)); }
   var IS_LOCAL_DEV = (typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || ''));
   var FALLBACK_TONES = [{ id: 'auto', name: 'Match face', bg: '#f4c7a6' }, { id: 'light', name: 'Light', bg: '#f6d2b8' }, { id: 'medium', name: 'Medium', bg: '#e3b289' }, { id: 'tan', name: 'Tan', bg: '#c6895a' }, { id: 'dark', name: 'Dark', bg: '#8a5534' }];
@@ -27,7 +27,8 @@
       DRAPED_ROBES, TORSO_ONLY_TOPS, OPEN_FRONT_TOPS, GLOVED_SUITS, SHORT_SLEEVES, THREE_QUARTER_SLEEVES, POSED_FULL_HANDS,
       WAVE_LEFT_BAKED_HAND, WAVE_LEFT_STAND_BARE, NO_ARM_SKIN_GRADE, RIGHT_HAND_PROPS, STAFF_PROPS, ARM_CUTOUT_ARMORS, UPRIGHT_PROPS,
       FREE_STARTER_ITEMS, SLOT_BY_ITEM, POSED_TOPS, HAND_HELD_PROPS, SHOULDER_COMPANIONS, CAPE_CLASP_ITEMS, STAND_CUTOUT_BACK_ITEMS,
-      MONSTER_TO_AVATAR_EQUIV, AVATAR_TO_MONSTER_EQUIV, AURA_ART, ITEM_NAMES, BUILTIN_HEADS, BUILTIN_EMOTIONS;
+      MONSTER_TO_AVATAR_EQUIV, AVATAR_TO_MONSTER_EQUIV, AURA_ART, ITEM_NAMES, BUILTIN_HEADS, BUILTIN_EMOTIONS,
+      PIXAR_SKINS, PIXAR_SKIN_BY_ID, ACTIVE_SHOP_SLOTS;
 
   function applyCatalog(cat) {
     CAT = cat || root.PupilAvatarsCatalog || {};
@@ -76,9 +77,12 @@
     ITEM_NAMES = CAT.ITEM_NAMES || {};
     BUILTIN_HEADS = Array.isArray(CAT.BUILTIN_HEADS) ? CAT.BUILTIN_HEADS : [];
     BUILTIN_EMOTIONS = CAT.BUILTIN_EMOTIONS || {};
+    PIXAR_SKINS = Array.isArray(CAT.PIXAR_SKINS) ? CAT.PIXAR_SKINS : [];
+    PIXAR_SKIN_BY_ID = CAT.PIXAR_SKIN_BY_ID || {};
+    ACTIVE_SHOP_SLOTS = { aura: 1, pet: 1 };
     if (typeof api !== 'undefined' && api) {
       api.tones = TONES; api.tees = TEES; api.stances = STANCES;
-      api.SETS = AVATAR_SETS; api.NEW_ITEM_IDS = NEW_ITEM_IDS; api.catalog = CATALOG;
+      api.SETS = AVATAR_SETS; api.SKINS = PIXAR_SKINS; api.NEW_ITEM_IDS = NEW_ITEM_IDS; api.catalog = CATALOG;
     }
   }
   applyCatalog(root.PupilAvatarsCatalog);
@@ -121,6 +125,14 @@
   var OUT_SCALE = 0.75;    // final picture is 384 wide
 
   function auraUrl(id) { return id ? (BASE + 'aura/' + (AURA_ART[id] || id) + '.webp' + ASSET_V) : ''; }
+  var CUSTOM_PIXAR_SKINS = {}; // Future per-student unlocked skin overrides: '<studentId>__<skinId>': true
+  function skinUrl(skinId, studentId) {
+    if (!skinId) return '';
+    if (studentId && CUSTOM_PIXAR_SKINS[studentId + '__' + skinId]) {
+      return BASE + 'skins/custom/' + studentId + '__' + skinId + '.webp' + ASSET_V;
+    }
+    return BASE + 'skins/' + skinId + '.webp' + ASSET_V;
+  }
   var EXTRA_PETS = {};
   function petById(id) {
     if (!id || id === 'none') return null;
@@ -389,6 +401,234 @@
       }).catch(function () { /* faces fall back to the built-in pictures */ });
     }));
   }
+  // Private Pixar Base Portraits (all 71 children, cloud-only — NEVER committed to public git):
+  var PIXAR_BASE_PREFIX = 'class-pupil-pixar-';
+  var PIXAR_BASE_LOCAL_KEY = 'eaa_pixar_base_v1';
+  var pixarBasePortraits = {}; // studentId -> data:image/webp;base64,...
+  var pixarFetchTried = {};    // studentId -> true once cloud lookup attempted in this session
+  try {
+    var _pbSaved = root.localStorage && root.localStorage.getItem(PIXAR_BASE_LOCAL_KEY);
+    if (_pbSaved) { var _pbObj = JSON.parse(_pbSaved); if (_pbObj && typeof _pbObj === 'object') pixarBasePortraits = _pbObj; }
+  } catch (ePB) {}
+  function savePixarBaseLocal() {
+    try { if (root.localStorage) root.localStorage.setItem(PIXAR_BASE_LOCAL_KEY, JSON.stringify(pixarBasePortraits)); } catch (e) {}
+  }
+  function readPixarBasePortraits(stems) {
+    var d = docs();
+    var sb = client();
+    var ids = (stems || []).filter(function (st) { return st && !pixarBasePortraits[st]; });
+    if ((!d && !sb) || !ids.length) return Promise.resolve();
+    var chunks = [];
+    for (var i = 0; i < ids.length; i += 16) chunks.push(ids.slice(i, i + 16));
+    return chunks.reduce(function (pr, part) {
+      return pr.then(function () {
+        var rowIds = part.map(function (st) { return PIXAR_BASE_PREFIX + st; });
+        part.forEach(function (st) { pixarFetchTried[st] = 1; });
+        if (d && typeof d.loadRawBatch === 'function') {
+          return d.loadRawBatch(rowIds).then(function (map) {
+            Object.keys(map || {}).forEach(function (rid) {
+              var val = map[rid];
+              if (val && String(val).indexOf('data:image') === 0) pixarBasePortraits[rid.slice(PIXAR_BASE_PREFIX.length)] = val;
+            });
+          }).catch(function () {});
+        }
+        return sb.from('classes').select('id,description').in('id', rowIds).then(function (r) {
+          (r.data || []).forEach(function (row) {
+            if (row && row.description && String(row.description).indexOf('data:image') === 0) {
+              pixarBasePortraits[row.id.slice(PIXAR_BASE_PREFIX.length)] = row.description;
+            }
+          });
+        }).catch(function () {});
+      });
+    }, Promise.resolve()).then(savePixarBaseLocal);
+  }
+  function writePixarBaseRow(studentId, dataUrl) {
+    var d = docs();
+    var sb = client();
+    if (!d && !sb) return Promise.resolve();
+    var rid = PIXAR_BASE_PREFIX + studentId;
+    if (d && typeof d.saveRawBatch === 'function') {
+      return d.saveRawBatch([{ id: rid, name: 'Pupil Pixar Base Portrait', raw: dataUrl }]).catch(function () {});
+    }
+    return Promise.resolve(sb.from('classes').upsert([hiddenRow(rid, 'Pupil Pixar Base Portrait', dataUrl)], { onConflict: 'id' })).catch(function () {});
+  }
+  function batchUploadPixarPortraits(bundleObj, onProgress) {
+    var d = docs();
+    var sb = client();
+    var baseMap = (bundleObj && bundleObj.base && typeof bundleObj.base === 'object') ? bundleObj.base : {};
+    var customMap = (bundleObj && bundleObj.custom && typeof bundleObj.custom === 'object') ? bundleObj.custom : {};
+    var tasks = [];
+    Object.keys(baseMap).forEach(function (sid) {
+      var u = baseMap[sid];
+      if (sid && u && String(u).indexOf('data:image') === 0) tasks.push({ kind: 'base', sid: sid, id: PIXAR_BASE_PREFIX + sid, name: 'Pupil Pixar Base Portrait', raw: u });
+    });
+    Object.keys(customMap).forEach(function (sid) {
+      var u = customMap[sid];
+      if (sid && u && String(u).indexOf('data:image') === 0) tasks.push({ kind: 'custom', sid: sid, id: CUSTOM_PORTRAIT_PREFIX + sid, name: 'Pupil Custom Pixar Look', raw: u });
+    });
+    if (!tasks.length) return Promise.resolve({ baseOk: 0, customOk: 0, total: 0, errors: ['Bundle contains no valid data:image portraits.'] });
+    var baseOk = 0, customOk = 0, errors = [];
+    var total = tasks.length;
+    var chunks = [];
+    for (var i = 0; i < tasks.length; i += 5) chunks.push(tasks.slice(i, i + 5));
+    if (onProgress) { try { onProgress(0, total, 'Starting upload…'); } catch (e) {} }
+    return chunks.reduce(function (pr, part, idx) {
+      return pr.then(function () {
+        var upP;
+        if (d && typeof d.saveRawBatch === 'function') {
+          upP = d.saveRawBatch(part.map(function (e) { return { id: e.id, name: e.name, raw: e.raw }; }));
+        } else if (sb) {
+          upP = Promise.resolve(sb.from('classes').upsert(part.map(function (e) { return hiddenRow(e.id, e.name, e.raw); }), { onConflict: 'id' })).then(function (r) {
+            if (r && r.error) throw r.error;
+          });
+        } else {
+          upP = Promise.reject(new Error('Cloud connection is locked — sign in as teacher first.'));
+        }
+        return upP.then(function () {
+          part.forEach(function (e) {
+            if (e.kind === 'base') {
+              pixarBasePortraits[e.sid] = e.raw;
+              baseOk++;
+            } else {
+              customPortraits[e.sid] = e.raw;
+              if (!data.approved[e.sid]) data.approved[e.sid] = { skin: 'auto', tee: TEES[0], wear: {}, head: true, at: nowIso() };
+              data.approved[e.sid].customPortrait = true;
+              data.approved[e.sid].useCustomPortrait = true;
+              delete data.approved[e.sid].useBasePixar;
+              if (data.approved[e.sid].wear) delete data.approved[e.sid].wear.skin;
+              data.approved[e.sid].at = nowIso();
+              customOk++;
+            }
+          });
+          if (onProgress) { try { onProgress(baseOk + customOk, total, 'Uploaded ' + (baseOk + customOk) + ' / ' + total + ' portraits…'); } catch (e2) {} }
+        }).catch(function (err) {
+          errors.push('Batch ' + (idx + 1) + ': ' + String(err && err.message || err));
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      savePixarBaseLocal();
+      saveCustomLocal();
+      saveLocal();
+      return (sb || d) ? writeSyncRow().catch(function () {}) : Promise.resolve();
+    }).then(function () {
+      if (on()) rerender();
+      return { baseOk: baseOk, customOk: customOk, total: total, errors: errors };
+    });
+  }
+
+  // Private Custom Crafted Pixar Studio Portraits (single-image 10/10 AI renders delivered from Mix & Match Orders):
+  var CUSTOM_PORTRAIT_PREFIX = 'class-pupil-avatar-custom-';
+  var CUSTOM_LOCAL_KEY = 'eaa_pixar_custom_v1';
+  var customPortraits = {}; // studentId -> data:image/webp;base64,...
+  var customImgCache = {};  // studentId -> HTMLImageElement
+  try {
+    var _cSaved = root.localStorage && root.localStorage.getItem(CUSTOM_LOCAL_KEY);
+    if (_cSaved) { var _cObj = JSON.parse(_cSaved); if (_cObj && typeof _cObj === 'object') customPortraits = _cObj; }
+  } catch (eCP) {}
+  function saveCustomLocal() {
+    try { if (root.localStorage) root.localStorage.setItem(CUSTOM_LOCAL_KEY, JSON.stringify(customPortraits)); } catch (e) {}
+  }
+  function readCustomPortraits(stems) {
+    var d = docs();
+    var sb = client();
+    var ids = (stems || []).filter(function (st) { return st && !customPortraits[st]; });
+    if ((!d && !sb) || !ids.length) return Promise.resolve();
+    var chunks = [];
+    for (var i = 0; i < ids.length; i += 16) chunks.push(ids.slice(i, i + 16));
+    return chunks.reduce(function (pr, part) {
+      return pr.then(function () {
+        var rowIds = part.map(function (st) { return CUSTOM_PORTRAIT_PREFIX + st; });
+        if (d && typeof d.loadRawBatch === 'function') {
+          return d.loadRawBatch(rowIds).then(function (map) {
+            Object.keys(map || {}).forEach(function (rid) {
+              var val = map[rid];
+              if (val && String(val).indexOf('data:image') === 0) customPortraits[rid.slice(CUSTOM_PORTRAIT_PREFIX.length)] = val;
+            });
+          }).catch(function () {});
+        }
+        return sb.from('classes').select('id,description').in('id', rowIds).then(function (r) {
+          (r.data || []).forEach(function (row) {
+            if (row && row.description && String(row.description).indexOf('data:image') === 0) {
+              customPortraits[row.id.slice(CUSTOM_PORTRAIT_PREFIX.length)] = row.description;
+            }
+          });
+        }).catch(function () {});
+      });
+    }, Promise.resolve()).then(saveCustomLocal);
+  }
+  function writeCustomPortraitRow(studentId, dataUrl) {
+    var d = docs();
+    var sb = client();
+    if (!d && !sb) return Promise.resolve();
+    var rid = CUSTOM_PORTRAIT_PREFIX + studentId;
+    if (d && typeof d.saveRawBatch === 'function') {
+      return d.saveRawBatch([{ id: rid, name: 'Pupil Custom Pixar Look', raw: dataUrl }]).catch(function () {});
+    }
+    return Promise.resolve(sb.from('classes').upsert([hiddenRow(rid, 'Pupil Custom Pixar Look', dataUrl)], { onConflict: 'id' })).catch(function () {});
+  }
+
+  // Pixar Studio Custom Mix & Match Order Queue (free $0 workflow — saved to Supabase classes table + localStorage)
+  var PIXAR_ORDERS_ROW_ID = 'class-pixar-orders';
+  var PIXAR_ORDERS_LOCAL_KEY = 'eaa_pixar_orders_v1';
+  var pixarOrders = [];
+  var pixarOrdersLoaded = false;
+  try {
+    var _oSaved = root.localStorage && root.localStorage.getItem(PIXAR_ORDERS_LOCAL_KEY);
+    if (_oSaved) { var _oArr = JSON.parse(_oSaved); if (Array.isArray(_oArr)) pixarOrders = _oArr; }
+  } catch (ePO) {}
+  function savePixarOrdersLocal() {
+    try { if (root.localStorage) root.localStorage.setItem(PIXAR_ORDERS_LOCAL_KEY, JSON.stringify(pixarOrders)); } catch (e) {}
+  }
+  function loadPixarOrders() {
+    var d = docs();
+    var sb = client();
+    if (!d && !sb) { pixarOrdersLoaded = true; return Promise.resolve(pixarOrders); }
+    var p = d
+      ? d.load(PIXAR_ORDERS_ROW_ID).catch(function () { return null; })
+      : sb.from('classes').select('description').eq('id', PIXAR_ORDERS_ROW_ID).maybeSingle().then(function (r) {
+          if (r.error || !r.data || !r.data.description) return null;
+          try { return JSON.parse(r.data.description); } catch (e) { return null; }
+        }).catch(function () { return null; });
+    return p.then(function (obj) {
+      if (obj && Array.isArray(obj.orders)) {
+        // Merge cloud + any unsynced local orders by id
+        var byId = {};
+        obj.orders.forEach(function (o) { if (o && o.id) byId[o.id] = o; });
+        pixarOrders.forEach(function (o) { if (o && o.id && !byId[o.id]) byId[o.id] = o; });
+        pixarOrders = Object.keys(byId).map(function (k) { return byId[k]; }).sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+        savePixarOrdersLocal();
+      }
+      pixarOrdersLoaded = true;
+      return pixarOrders;
+    });
+  }
+  function persistPixarOrders() {
+    savePixarOrdersLocal();
+    var payload = { orders: pixarOrders, updatedAt: Date.now() };
+    var d = docs();
+    var sb = client();
+    if (d && typeof d.save === 'function') return d.save(PIXAR_ORDERS_ROW_ID, payload).catch(function () {});
+    if (sb) return Promise.resolve(sb.from('classes').upsert([hiddenRow(PIXAR_ORDERS_ROW_ID, 'Pixar Studio Orders', JSON.stringify(payload))], { onConflict: 'id' })).catch(function () {});
+    return Promise.resolve();
+  }
+  function buildPixarStudioPrompt(order) {
+    if (!order) return '';
+    var pieces = [];
+    var slots = order.items || {};
+    Object.keys(slots).forEach(function (k) {
+      var id = slots[k];
+      if (!id || id === 'none') return;
+      var nm = (ITEM_NAMES && ITEM_NAMES[id]) || id.replace(/^(cs-|av-|hat-|glasses-|clothing-|bp-)/, '').replace(/-/g, ' ');
+      pieces.push(k.toUpperCase() + ': ' + nm);
+    });
+    return 'Create ONE seamless Disney/Pixar 3D animated movie half-body portrait of pupil ' + (order.studentId || order.studentName) +
+      ' (use their base Pixar portrait as Reference Image 1), keeping their exact face, eyes, hair, smile, and skin tone 100% identical. ' +
+      'Pose: half-body facing forward, waving friendly with one hand, warm Pixar studio lighting, plain solid light background, NO text, NO sticker outline. ' +
+      'Wearing: ' + (pieces.length ? pieces.join(', ') : 'Explorer outfit') +
+      (order.note ? '. Extra note: ' + order.note : '') +
+      '. Seamless natural fabric folds and soft contact shadows.';
+  }
+
   // Private 3D Pupil Heads (.glb): stored ONLY in teacher-only table "classes" (hidden System rows),
   // cached strictly in memory (never written to localStorage/IndexedDB or public git).
   var HEAD3D_ROW_PREFIX = 'class-pupil-avatar-head3d-';
@@ -534,25 +774,24 @@
     return writeSyncRow().catch(function (e) { saveLocal(); throw e; });
   }
   var LOCAL_DEV_NO_TMP_HEAD = { 'student-3b-212': 1 };
+  var LOCAL_DEV_NO_PIXAR_PORTRAIT = {};
+  function basePrefix() {
+    var mPre = BASE.match(/^(\.\.\/)+/);
+    return mPre ? mPre[0] : '';
+  }
   function fetchHead(id) {
-    if (headB64[id]) {
-      return loadImg(headB64[id]).catch(function () { return null; });
-    }
-    function fromLocalDev() {
-      if (!IS_LOCAL_DEV || LOCAL_DEV_NO_TMP_HEAD[id] || !/^student-[a-z0-9-]+$/.test(String(id || ''))) return Promise.resolve(null);
-      var mPre = BASE.match(/^(\.\.\/)+/);
-      var prefix = mPre ? mPre[0] : '';
-      return loadImg(prefix + '_tmp/k12-avatars/webp/' + id + '.webp' + ASSET_V).catch(function () { LOCAL_DEV_NO_TMP_HEAD[id] = 1; return null; });
-    }
+    var sid = String(id || '');
     function fromCloud() {
-      return readHeadRows([id]).then(function () {
-        if (headB64[id]) return loadImg(headB64[id]).catch(fromLocalDev);
-        return fromLocalDev();
+      if (headB64[sid]) return loadImg(headB64[sid]).catch(function () { return null; });
+      return readHeadRows([sid]).then(function () {
+        if (headB64[sid]) return loadImg(headB64[sid]).catch(function () { return null; });
+        return null;
       });
     }
-    // Only pupils with a public face file are looked up on the site; others go straight to the cloud (no 404s).
-    if (!BUILTIN_EMOTIONS[id + '-laugh']) return fromCloud();
-    return loadImg(BASE + 'heads/' + id + '.webp' + ASSET_V).catch(fromCloud);
+    if (BUILTIN_HEADS.indexOf(sid) >= 0 || BUILTIN_EMOTIONS[sid + '-laugh']) {
+      return loadImg(BASE + 'heads/' + sid + '.webp' + ASSET_V).catch(fromCloud);
+    }
+    return fromCloud();
   }
   function fetchEmotionHead(id, kind) {
     if (!id || (kind !== 'laugh' && kind !== 'wink')) return Promise.resolve(null);
@@ -577,8 +816,117 @@
     return fetch(BASE + 'wear/manifest.json' + ASSET_V, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (m) { wear = m || {}; return wear; });
   }
 
+  /* ---------- Pixar 1:1 Waving Rig & 71-Pupil Auto-Fit Anchors ---------- */
+  var PIXAR_BUILTIN_ANCHORS = {
+    '3a-206': { w: 748, h: 1052, crownTop: 0.0228, headCx: 0.4111, headW: 0.5577, faceW: 0.4505, eyeY: 0.2985, chinY: 0.4753, neckY: 0.5314, neckCx: 0.393, skinRgb: [227, 178, 149] },
+    '3a-209': { w: 749, h: 1069, crownTop: 0.0281, headCx: 0.4252, headW: 0.5231, faceW: 0.4339, eyeY: 0.3106, chinY: 0.4883, neckY: 0.5379, neckCx: 0.3952, skinRgb: [230, 176, 139] },
+    '3a-211': { w: 756, h: 1050, crownTop: 0.0257, headCx: 0.4153, headW: 0.6535, faceW: 0.5847, eyeY: 0.3038, chinY: 0.4667, neckY: 0.541, neckCx: 0.3686, skinRgb: [231, 184, 153] },
+    '3a-219': { w: 749, h: 1046, crownTop: 0.0258, headCx: 0.4232, headW: 0.5529, faceW: 0.4566, eyeY: 0.2983, chinY: 0.4656, neckY: 0.5411, neckCx: 0.4239, skinRgb: [237, 178, 146] },
+    '3a-224': { w: 708, h: 1032, crownTop: 0.0058, headCx: 0.4414, headW: 0.5041, faceW: 0.3969, eyeY: 0.2849, chinY: 0.4719, neckY: 0.5203, neckCx: 0.4096, skinRgb: [230, 178, 145] },
+    '3a-229': { w: 748, h: 1079, crownTop: 0.0389, headCx: 0.4746, headW: 0.5862, faceW: 0.5, eyeY: 0.316, chinY: 0.494, neckY: 0.5422, neckCx: 0.4346, skinRgb: [230, 168, 124] },
+    '3a-354': { w: 749, h: 1050, crownTop: 0.0219, headCx: 0.4139, headW: 0.5561, faceW: 0.4486, eyeY: 0.3, chinY: 0.4695, neckY: 0.5352, neckCx: 0.4032, skinRgb: [221, 162, 122] },
+    '3b-220': { w: 748, h: 1054, crownTop: 0.0228, headCx: 0.4271, headW: 0.5211, faceW: 0.4238, eyeY: 0.3008, chinY: 0.481, neckY: 0.5313, neckCx: 0.3932, skinRgb: [232, 178, 145] },
+    '3b-352': { w: 748, h: 1052, crownTop: 0.0257, headCx: 0.3917, headW: 0.6188, faceW: 0.5401, eyeY: 0.3051, chinY: 0.4791, neckY: 0.5333, neckCx: 0.3763, skinRgb: [234, 178, 144] },
+    '3b-353': { w: 749, h: 1058, crownTop: 0.0293, headCx: 0.4172, headW: 0.5304, faceW: 0.4419, eyeY: 0.2996, chinY: 0.4839, neckY: 0.5331, neckCx: 0.4146, skinRgb: [220, 163, 121] },
+    '4b-208': { w: 748, h: 1072, crownTop: 0.0299, headCx: 0.4258, headW: 0.5219, faceW: 0.4158, eyeY: 0.3116, chinY: 0.4879, neckY: 0.5392, neckCx: 0.3944, skinRgb: [227, 169, 132] },
+    '4b-306': { w: 748, h: 1045, crownTop: 0.0297, headCx: 0.4024, headW: 0.6082, faceW: 0.5321, eyeY: 0.2957, chinY: 0.4766, neckY: 0.5311, neckCx: 0.3797, skinRgb: [232, 177, 143] },
+    '4b-322': { w: 748, h: 1043, crownTop: 0.024, headCx: 0.4087, headW: 0.5552, faceW: 0.4372, eyeY: 0.2886, chinY: 0.4669, neckY: 0.5465, neckCx: 0.4251, skinRgb: [231, 178, 145] },
+    '4b-338': { w: 769, h: 1052, crownTop: 0.0323, headCx: 0.3979, headW: 0.6471, faceW: 0.5878, eyeY: 0.3004, chinY: 0.4734, neckY: 0.5314, neckCx: 0.3509, skinRgb: [231, 177, 142] }
+  };
+  var pixarAnchors = Object.assign({}, PIXAR_BUILTIN_ANCHORS);
+  var pixarAnchorsPromise = null;
+  var pixarHeadCache = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  var pixarBodyCache = {};
+  var PIXAR_BASE_SKIN = [228, 167, 132];
+  var PIXAR_DEFAULT_TEE_RGB = [44, 146, 98]; // Emerald explorer uniform matching Class Board portraits
+
+  function fetchPixarAnchors() {
+    if (!pixarAnchorsPromise) pixarAnchorsPromise = Promise.resolve(pixarAnchors);
+    return pixarAnchorsPromise;
+  }
+  function pixarAnchorKey(studentId) {
+    var s = String(studentId || '').toLowerCase();
+    return s.indexOf('student-') === 0 ? s.slice(8) : s;
+  }
+  function pixarAnchorFor(studentId) {
+    if (!studentId) return null;
+    return pixarAnchors[pixarAnchorKey(studentId)] || null;
+  }
+  function pixarPortraitUrl(studentId) {
+    return pixarFor(studentId);
+  }
+  function hasCustomWearables(studentId) {
+    try {
+      var ch = data.approved[studentId] || null;
+      var eq = equippedOf(studentId);
+      var merged = avatarEquipFromMonster(eq);
+      var cw = (ch && ch.wear) || {};
+      Object.keys(cw).forEach(function (slot) {
+        var v = cw[slot];
+        if (v === 'none') delete merged[slot];
+        else if (v) merged[slot] = MONSTER_TO_AVATAR_EQUIV[v] || v;
+      });
+      var check = ['clothing', 'hat', 'wig', 'glasses', 'backpack', 'neck', 'accessory', 'shoes', 'legs'];
+      for (var i = 0; i < check.length; i++) {
+        var val = merged[check[i]];
+        if (val && val !== 'none') return true;
+      }
+      if (ch && ch.manualTee) return true;
+    } catch (e) {}
+    return false;
+  }
+  function inferPixarAnchor(im) {
+    var w = (im && (im.naturalWidth || im.width)) || 748;
+    var h = (im && (im.naturalHeight || im.height)) || 1052;
+    return { w: w, h: h, crownTop: 0.026, headCx: 0.422, headW: 0.55, faceW: 0.45, eyeY: 0.30, chinY: 0.48, neckY: 0.535, neckCx: 0.40, skinRgb: [228, 174, 140] };
+  }
+  function activeSkinOf(studentId) {
+    try {
+      var ch = data.approved[studentId] || null;
+      var sk = ch && ch.wear && ch.wear.skin;
+      if (sk && PIXAR_SKIN_BY_ID[sk]) return sk;
+    } catch (e) {}
+    return '';
+  }
+  function hasCustomPortrait(studentId) {
+    return !!(studentId && customPortraits[studentId]);
+  }
+  function hasBasePixar(studentId) {
+    return !!(studentId && (pixarBasePortraits[studentId] || headB64[studentId]));
+  }
+  function isUsingBasePixar(studentId) {
+    return !!(studentId && data.approved[studentId] && data.approved[studentId].useBasePixar);
+  }
+  function hasPendingPixarOrder(studentId) {
+    if (!studentId || !Array.isArray(pixarOrders)) return false;
+    return pixarOrders.some(function (o) { return o && o.studentId === studentId && o.status === 'pending'; });
+  }
+  /** SINGLE canonical Pixar getter — returns finished portrait as-is, never composited onto a body. */
+  function pixarFor(studentId) {
+    if (!studentId) return '';
+    var ch = data.approved[studentId] || null;
+    var preferBase = !!(ch && ch.useBasePixar);
+    if (!preferBase && customPortraits[studentId]) return customPortraits[studentId];
+    if (pixarBasePortraits[studentId]) return pixarBasePortraits[studentId];
+    if (headB64[studentId]) return headB64[studentId];
+    if (customPortraits[studentId]) return customPortraits[studentId];
+    return '';
+  }
+  function isPixarPortraitUrl(u) {
+    var s = String(u || '');
+    if (/^data:image\//i.test(s)) return true;
+    if (/assets\/avatars\/heads\/student-[^/]+\.webp/i.test(s)) return true;
+    return false;
+  }
+  function portraitFor(studentId) {
+    if (!studentId) return DEFAULT_PIC;
+    var px = pixarFor(studentId);
+    if (px) return px;
+    return imgFor(studentId) || pictureFor(studentId);
+  }
+
   /* ---------- picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- */
-  var PIC_CACHE_VER = 'p38';
+  var PIC_CACHE_VER = 'p41';
   var picDb = null, picDbTried = false;
   function picCacheOpen() {
     if (picDbTried) return Promise.resolve(picDb);
@@ -594,10 +942,12 @@
     });
   }
   function headKey(id) {
+    var c = customPortraits[id];
+    var cp = c ? ('|cp' + c.length + ':' + c.slice(-16)) : '';
     var h = headB64[id];
-    if (h) return 'b' + h.length + ':' + h.slice(-24);
+    if (h) return 'b' + h.length + ':' + h.slice(-24) + cp;
     var im = heads[id];
-    return 'u' + (im && (im.currentSrc || im.src || '') || '').slice(-60);
+    return 'u' + (im && (im.currentSrc || im.src || '') || '').slice(-60) + cp;
   }
   function picSig(id, look, eq) {
     try { return PIC_CACHE_VER + ASSET_V + '|' + JSON.stringify(look || {}) + '|' + JSON.stringify(avatarEquipFromMonster(eq)) + '|' + headKey(id) + '|' + lockMode(); } catch (e) { return ''; }
@@ -630,7 +980,7 @@
     state = 'loading';
     activeClassReady = false;
     loadPromise = ensureCatalog().then(function () {
-      return Promise.all([readJson().catch(function () { return {}; }), fetchWear()]);
+      return Promise.all([readJson().catch(function () { return {}; }), fetchWear(), fetchPixarAnchors()]);
     }).then(function (res) {
       var d = res[0] || {};
       // Earned Mode is the default when nothing was chosen; a saved choice (Free or Earned) is respected.
@@ -652,15 +1002,23 @@
       ids.forEach(function (id) { (activeId && classOf[id] === activeId ? firstHeadIds : restHeadIds).push(id); });
 
       function loadHeadGroup(groupIds) {
-        var miss = groupIds.filter(function (id) { return !headB64[id]; });
-        return readHeadRows(miss).then(function () {
+        var missBase = groupIds.filter(function (id) { return !pixarBasePortraits[id]; });
+        var missCustom = groupIds.filter(function (id) { return !customPortraits[id]; });
+        var missHead = groupIds.filter(function (id) { return !pixarBasePortraits[id] && !headB64[id]; });
+        return Promise.all([
+          readPixarBasePortraits(missBase),
+          readCustomPortraits(missCustom),
+          readHeadRows(missHead),
+          pixarOrdersLoaded ? Promise.resolve() : loadPixarOrders()
+        ]).then(function () {
           return Promise.all(groupIds.map(function (id) {
+            if (pixarFor(id)) return null;
             return heads[id] ? null : fetchHead(id).then(function (im) { if (im) heads[id] = im; });
           }));
         }).then(function () {
           if (IS_LOCAL_DEV) {
             groupIds.forEach(function (sid) {
-              if (data.approved[sid] && data.approved[sid].localDevDefault && !heads[sid]) {
+              if (data.approved[sid] && data.approved[sid].localDevDefault && !heads[sid] && !pixarFor(sid)) {
                 delete data.approved[sid];
               }
             });
@@ -672,6 +1030,12 @@
         var valid = includeDefaults ? groupIds.slice() : groupIds.filter(function (id) { return !!data.approved[id]; });
         return valid.reduce(function (pr, id) {
           return pr.then(function () {
+            // Single clean Pixar pipeline: never composite a body over a finished Pixar portrait!
+            var px = pixarFor(id);
+            if (px) {
+              composed[id] = px;
+              return;
+            }
             if (data.approved[id]) {
               var eq = equippedOf(id), look = ownedLook(id, data.approved[id]);
               lastEquipSig[id] = JSON.stringify(avatarEquipFromMonster(eq));
@@ -2228,10 +2592,427 @@
     });
   }
 
+  var PIXAR_HEAD_META = {
+    // Wide-brim hats: ~1.18x wider and ~3% lower so the brim hugs the upper brow naturally
+    'hat-explorer':        { cx: 256, seatY: 228, widthFactor: 1.82, tuckPx: 44 },
+    'hat-wizard':          { cx: 256, seatY: 224, widthFactor: 1.82, tuckPx: 42 },
+    'hat-witch':           { cx: 256, seatY: 224, widthFactor: 1.82, tuckPx: 42 },
+    'hat-pirate':          { cx: 256, seatY: 220, widthFactor: 1.78, tuckPx: 38 },
+    'hat-safari':          { cx: 256, seatY: 228, widthFactor: 1.82, tuckPx: 44 },
+    'hat-cowboy':          { cx: 256, seatY: 226, widthFactor: 1.82, tuckPx: 42 },
+    'hat-sun':             { cx: 256, seatY: 226, widthFactor: 1.82, tuckPx: 42 },
+    'cs-bucket-hat':       { cx: 256, seatY: 224, widthFactor: 1.76, tuckPx: 38 },
+    'cs-gat':              { cx: 256, seatY: 226, widthFactor: 1.84, tuckPx: 40 },
+    // Crowns & tiaras: crisp flush crown seat across bobs, spiky curls & curly ringlets
+    'hat-crown':           { cx: 312, seatY: 162, widthFactor: 1.42, tuckPx: 18 },
+    'cs-my-lantern-crown': { cx: 255, seatY: 186, widthFactor: 1.42, tuckPx: 18 },
+    'cs-leg-heart-crown':  { cx: 255, seatY: 186, widthFactor: 1.40, tuckPx: 18 },
+    // Sun Pharaoh open Nemes headdress: seated cleanly on upper forehead above eyes (0% eye/cheek occlusion)
+    'cs-my-pharaoh-crown': { cx: 255, browY: 140, widthFactor: 1.72, isPharaoh: true },
+    'cs-beanie':           { cx: 256, seatY: 224, widthFactor: 1.56, tuckPx: 38 },
+    'cs-chef-hat':         { cx: 256, seatY: 222, widthFactor: 1.58, tuckPx: 30 },
+    'hat-chef':            { cx: 256, seatY: 222, widthFactor: 1.58, tuckPx: 30 },
+    'cs-knight-helm':      { cx: 256, browY: 168, widthFactor: 1.68, isPharaoh: true }
+  };
+
+  function buildPixarBodyCanvas(bodyImg, targetRgb, opts) {
+    opts = opts || {};
+    var teeRgb = opts.teeRgb || PIXAR_DEFAULT_TEE_RGB;
+    var key = [
+      targetRgb.join(','),
+      opts.hasTop ? 1 : 0,
+      opts.hideLower ? 1 : 0,
+      opts.hideShoes ? 1 : 0,
+      opts.hasTop ? '' : teeRgb.join(',')
+    ].join('|');
+    if (pixarBodyCache[key]) return pixarBodyCache[key];
+
+    var c = document.createElement('canvas');
+    c.width = BODY_W;
+    c.height = BODY_H;
+    var ctx = c.getContext('2d');
+    ctx.drawImage(bodyImg, 0, 0, BODY_W, BODY_H);
+    var id = ctx.getImageData(0, 0, BODY_W, BODY_H);
+    var d = id.data;
+
+    var br = PIXAR_BASE_SKIN[0], bg = PIXAR_BASE_SKIN[1], bb = PIXAR_BASE_SKIN[2];
+    var rr = Math.max(0.76, Math.min(1.18, targetRgb[0] / br));
+    var rg = Math.max(0.72, Math.min(1.18, targetRgb[1] / bg));
+    var rb = Math.max(0.66, Math.min(1.22, targetRgb[2] / bb));
+    var tr = teeRgb[0], tg = teeRgb[1], tb = teeRgb[2];
+
+    for (var y = 0; y < BODY_H; y++) {
+      for (var x = 0; x < BODY_W; x++) {
+        var i = (y * BODY_W + x) * 4;
+        var a = d[i + 3];
+        if (a === 0) continue;
+        var r = d[i], g = d[i + 1], b = d[i + 2];
+        var maxc = Math.max(r, g, b), minc = Math.min(r, g, b);
+        var sat = maxc - minc;
+        var lum = (r + g + b) / 3;
+
+        // 1. Base white tee region (y 88..412, low-sat, bright) — wider mask prevents collar/armpit/waist bleed
+        if (y >= 88 && y <= 412 && sat < 34 && lum > 105) {
+          if (opts.hasTop) {
+            d[i + 3] = 0;
+            continue;
+          }
+          if (y >= 92 && y <= 405 && sat < 28 && lum > 118) {
+            // Tint base white tee cleanly to emerald explorer green (or student's custom tee colour) preserving Pixar folds
+            var shade = Math.min(1.18, Math.max(0.45, lum / 215));
+            d[i]     = Math.min(255, Math.round(tr * shade));
+            d[i + 1] = Math.min(255, Math.round(tg * shade));
+            d[i + 2] = Math.min(255, Math.round(tb * shade));
+            continue;
+          }
+        }
+        // 2. Auto-mask jeans under full-length robes/suits/custom legs
+        if (opts.hideLower && y >= 384 && y < 672) {
+          d[i + 3] = 0;
+          continue;
+        }
+        // 3. Auto-mask sneakers under equipped boots/shoes
+        if (opts.hideShoes && y >= 668) {
+          d[i + 3] = 0;
+          continue;
+        }
+        // 4. Tint neck, arms & both 5-finger hands to student's exact skinRgb
+        if (y < 480 && r > b + 14 && r >= g - 2 && r > 95 && sat > 18) {
+          d[i]     = Math.min(255, Math.round(r * rr));
+          d[i + 1] = Math.min(255, Math.round(g * rg));
+          d[i + 2] = Math.min(255, Math.round(b * rb));
+        }
+      }
+    }
+    ctx.putImageData(id, 0, 0);
+    if (Object.keys(pixarBodyCache).length > 36) pixarBodyCache = {};
+    pixarBodyCache[key] = c;
+    return c;
+  }
+
+  var headlessSkinCache = {};
+  function tintHeadlessSkinCanvas(skinImg, skinId, targetRgb) {
+    var rgb = targetRgb || PIXAR_BASE_SKIN;
+    var key = skinId + '|' + Math.round(rgb[0]) + ',' + Math.round(rgb[1]) + ',' + Math.round(rgb[2]);
+    if (headlessSkinCache[key]) return headlessSkinCache[key];
+    var w = skinImg.naturalWidth || skinImg.width || BODY_W;
+    var h = skinImg.naturalHeight || skinImg.height || BODY_H;
+    var c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    var ctx = c.getContext('2d');
+    ctx.drawImage(skinImg, 0, 0, w, h);
+    var id = ctx.getImageData(0, 0, w, h);
+    var d = id.data;
+    var dr = (rgb[0] - PIXAR_BASE_SKIN[0]) * 0.70;
+    var dg = (rgb[1] - PIXAR_BASE_SKIN[1]) * 0.70;
+    var db = (rgb[2] - PIXAR_BASE_SKIN[2]) * 0.70;
+    for (var i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 10) continue;
+      var r = d[i], g = d[i + 1], b = d[i + 2];
+      if (r > b + 18 && r > g + 8 && r > 115 && (g - b) < (r - g) + 30) {
+        d[i]     = Math.max(0, Math.min(255, Math.round(r + dr)));
+        d[i + 1] = Math.max(0, Math.min(255, Math.round(g + dg)));
+        d[i + 2] = Math.max(0, Math.min(255, Math.round(b + db)));
+      }
+    }
+    ctx.putImageData(id, 0, 0);
+    if (Object.keys(headlessSkinCache).length > 48) headlessSkinCache = {};
+    headlessSkinCache[key] = c;
+    return c;
+  }
+
+  function extractPixarHeadCanvas(portraitImg, anchor) {
+    if (pixarHeadCache && pixarHeadCache.has(portraitImg)) return pixarHeadCache.get(portraitImg);
+    var w = portraitImg.naturalWidth || portraitImg.width;
+    var h = portraitImg.naturalHeight || portraitImg.height;
+    var c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    var ctx = c.getContext('2d');
+    ctx.drawImage(portraitImg, 0, 0, w, h);
+    var id = ctx.getImageData(0, 0, w, h);
+    var d = id.data;
+
+    var headCx = anchor.headCx * w;
+    var neckCx = (anchor.neckCx || anchor.headCx) * w;
+    var headW = anchor.headW * w;
+    var faceW = (anchor.faceW || anchor.headW * 0.82) * w;
+    var eyeY = anchor.eyeY * h;
+    var chinY = anchor.chinY * h;
+    var neckY = anchor.neckY * h;
+    var sr = (anchor.skinRgb && anchor.skinRgb[0]) || 228;
+    var sg = (anchor.skinRgb && anchor.skinRgb[1]) || 178;
+    var sb = (anchor.skinRgb && anchor.skinRgb[2]) || 145;
+
+    var jawRx = Math.max(1, faceW * 0.51);
+    var jawCy = eyeY + (chinY - eyeY) * 0.28;
+    var jawRy = Math.max(1, (chinY - jawCy) + 0.008 * h);
+    var invRx2 = 1 / (jawRx * jawRx);
+    var invRy2 = 1 / (jawRy * jawRy);
+
+    var handCutX = Math.max(headCx + headW * 0.55, w * 0.715);
+    var handSoftX = Math.max(headCx + headW * 0.49, w * 0.68);
+    var handCutY = chinY - 0.06 * h;
+    var featherStart = neckY - h * 0.040;
+    var featherEnd   = neckY + h * 0.008;
+
+    for (var y = 0; y < h; y++) {
+      var dy = y - jawCy;
+      var dy2 = dy * dy * invRy2;
+      for (var x = 0; x < w; x++) {
+        var i = (y * w + x) * 4;
+        var a = d[i + 3];
+        if (a === 0) continue;
+        var r = d[i], g = d[i + 1], b = d[i + 2];
+
+        // Exact skin check that does NOT clip warm golden-blonde hair
+        var dr = r - sr, dg = g - sg, db = b - sb;
+        var isSkinExact = (dr * dr + dg * dg + db * db < 2800) && ((g - b) < (r - g) + 28);
+
+        // Cut waving hand on viewer-right side (keeping wide wavy hair intact)
+        if (y > handCutY && (x > handCutX || (x > handSoftX && isSkinExact))) {
+          d[i + 3] = 0;
+          continue;
+        }
+        // Cut emerald green explorer tee below chin
+        if (y > chinY - h * 0.025 && ((g > r + 8 && g > b + 5 && g > 35) || (y > chinY && g > r + 4 && g > b + 2 && g > 25))) {
+          d[i + 3] = 0;
+          continue;
+        }
+        // Cut everything below collar/shoulders
+        if (y > neckY + h * 0.055) {
+          d[i + 3] = 0;
+          continue;
+        }
+        // Feather narrow central neck cleanly below jawline while preserving full side hair
+        var dx = x - headCx;
+        var inJaw = (dx * dx * invRx2 + dy2) <= 1.0;
+        var absNx = Math.abs(x - neckCx);
+        if (!inJaw && y >= featherStart) {
+          if (absNx < faceW * 0.28 && isSkinExact) {
+            var t = Math.max(0, Math.min(1, (featherEnd - y) / Math.max(1, featherEnd - featherStart)));
+            d[i + 3] = Math.round(a * t);
+          } else if (y > neckY + h * 0.018 && absNx < faceW * 0.42) {
+            var t2 = Math.max(0, Math.min(1, (neckY + h * 0.052 - y) / (h * 0.034)));
+            d[i + 3] = Math.round(a * t2);
+          }
+        }
+        // Despill subtle green tee reflection on bottom hair tips
+        if (y > chinY - h * 0.02 && d[i + 3] > 0) {
+          var mx = r > b ? r : b;
+          if (g > mx + 5) d[i + 1] = Math.round(g - (g - mx) * 0.8);
+        }
+      }
+    }
+    ctx.putImageData(id, 0, 0);
+    if (pixarHeadCache) pixarHeadCache.set(portraitImg, c);
+    return c;
+  }
+
+  function computePixarRigLayout(anchor) {
+    var pw = anchor.w, ph = anchor.h;
+    var S = 104 / Math.max(60, (anchor.neckY - anchor.eyeY) * ph);
+    var dispW = pw * S;
+    var dispH = ph * S;
+    var anchorCx = anchor.headCx * 0.65 + (anchor.neckCx || anchor.headCx) * 0.35;
+    var headLeft = 256 - (anchorCx * pw * S);
+    var headTop  = 106 - (anchor.neckY * ph * S);
+    return {
+      headLeft: headLeft,
+      headTop: headTop,
+      dispW: dispW,
+      dispH: dispH,
+      rigHeadCx:   headLeft + anchor.headCx * pw * S,
+      rigHeadW:    anchor.headW * pw * S,
+      rigFaceW:    (anchor.faceW || anchor.headW * 0.82) * pw * S,
+      rigCrownTop: headTop + anchor.crownTop * ph * S,
+      rigEyeY:     headTop + anchor.eyeY * ph * S,
+      rigChinY:    headTop + anchor.chinY * ph * S
+    };
+  }
+
+  function composePixarFullBody(choice, headImg, anchor, eq, poseKind, studentId) {
+    choice = choice || {};
+    var mergedEq = effectiveWear(choice, eq || {}, studentId, headImg);
+    var tone = TONES.some(function (t) { return t.id === choice.skin; }) ? choice.skin : 'auto';
+    var activeSkinId = (mergedEq.skin && PIXAR_SKIN_BY_ID[mergedEq.skin]) ? mergedEq.skin : '';
+    var useCustom = !!(studentId && customPortraits[studentId] && !activeSkinId && choice.useCustomPortrait !== false);
+    var petUrl = mergedEq.pet ? petImageUrl(mergedEq.pet, 'wave') : '';
+
+    var primaryP = useCustom
+      ? loadImg(customPortraits[studentId])
+      : (activeSkinId ? loadImg(skinUrl(activeSkinId, studentId)) : loadImg(BASE + 'pixar_body_wave.webp' + ASSET_V));
+
+    var need = [
+      primaryP,
+      petUrl ? loadImg(withVer(petUrl)) : Promise.resolve(null),
+      mergedEq.aura ? loadImg(auraUrl(mergedEq.aura)) : Promise.resolve(null)
+    ];
+
+    return Promise.all(need.map(function (p) { return p.catch(function () { return null; }); })).then(function (ims) {
+      var primaryImg = ims[0];
+      var petIm = ims[1];
+      var auraIm = ims[2];
+      if (!primaryImg) throw new Error(activeSkinId || 'pixar_body_wave');
+      var hasPet = !!(petIm && petIm.width > 0 && petIm.height > 0);
+
+      var P_TOP = 160;
+      var P_BOT = 12;
+      var W = hasPet ? 690 : BODY_W;
+      var H = BODY_H + P_TOP + P_BOT;
+      var scaleOut = 0.80;
+      var c = document.createElement('canvas');
+      c.width = Math.round(W * scaleOut);
+      c.height = Math.round(H * scaleOut);
+      var ctx = c.getContext('2d');
+      ctx.scale(scaleOut, scaleOut);
+
+      // 1. Aura behind avatar (strictly scoped to equipped aura items only)
+      if (mergedEq.aura) {
+        if (auraIm) {
+          ctx.save();
+          ctx.globalAlpha = 0.88;
+          ctx.drawImage(auraIm, -128, P_TOP - 88, 768, 768);
+          ctx.restore();
+        } else {
+          drawAvatarAuraBack(ctx, mergedEq.aura, null, BODY_W / 2, P_TOP, rarityOf(mergedEq.aura));
+        }
+      }
+
+      // 2. Grounded radial contact shadow directly beneath the shoes on the locked floor baseline
+      ctx.save();
+      var gGrad = ctx.createRadialGradient(256, P_TOP + 748, 10, 256, P_TOP + 748, 122);
+      gGrad.addColorStop(0, 'rgba(18, 12, 4, 0.44)');
+      gGrad.addColorStop(0.6, 'rgba(18, 12, 4, 0.16)');
+      gGrad.addColorStop(1, 'rgba(18, 12, 4, 0)');
+      ctx.fillStyle = gGrad;
+      ctx.beginPath();
+      ctx.ellipse(256, P_TOP + 748, 122, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      var targetRgb = TONE_PRESET_RGB[tone] || anchor.skinRgb || PIXAR_BASE_SKIN;
+      var headTiltRad = 0;
+      if (poseKind === 'laugh' || poseKind === 'dedicated-laugh') headTiltRad = -0.045;
+      else if (poseKind === 'wink' || poseKind === 'dedicated-wink') headTiltRad = 0.052;
+      else if (choice.stance === 'cheer') headTiltRad = -0.025;
+
+      // 3. Priority 0: Single-Image 10/10 Custom Crafted Pixar Studio Portrait
+      if (useCustom) {
+        var cw0 = primaryImg.naturalWidth || primaryImg.width || BODY_W;
+        var ch0 = primaryImg.naturalHeight || primaryImg.height || BODY_H;
+        var maxH0 = BODY_H + P_TOP - 28;
+        var maxW0 = BODY_W - 8;
+        var sc0 = Math.min(maxW0 / cw0, maxH0 / ch0);
+        var dw0 = Math.round(cw0 * sc0), dh0 = Math.round(ch0 * sc0);
+        var dx0 = Math.round(256 - dw0 / 2);
+        var dy0 = Math.round(P_TOP + 744 - dh0);
+        ctx.drawImage(primaryImg, dx0, dy0, dw0, dh0);
+      } else if (activeSkinId) {
+        // Priority 1: Headless Pixar Whole-Body Skin (tinted to student's exact skinRgb) + Student's OWN Real Pixar 3D Head!
+        var skinCanvas = tintHeadlessSkinCanvas(primaryImg, activeSkinId, targetRgb);
+        var headCanvas1 = extractPixarHeadCanvas(headImg, anchor);
+        // Composite onto a clean 512x768 skin-space buffer, then draw scaled to exact pedestal floor baseline (y = P_TOP + 744)
+        var sb = document.createElement('canvas');
+        sb.width = BODY_W;
+        sb.height = BODY_H;
+        var sctx = sb.getContext('2d');
+        sctx.drawImage(skinCanvas, 0, 0, BODY_W, BODY_H);
+
+        var pw1 = anchor.w, ph1 = anchor.h;
+        var eyeToChin1 = Math.max(60, (anchor.chinY - anchor.eyeY) * ph1);
+        var hSc1 = 88 / eyeToChin1;
+        var hDw1 = pw1 * hSc1, hDh1 = ph1 * hSc1;
+        var acx1 = anchor.headCx * 0.72 + (anchor.neckCx || anchor.headCx) * 0.28;
+        var hx1 = 256 - acx1 * pw1 * hSc1;
+        var hy1 = 290 - anchor.chinY * ph1 * hSc1;
+
+        sctx.save();
+        if (Math.abs(headTiltRad) > 0.001) {
+          sctx.translate(256, 290);
+          sctx.rotate(headTiltRad);
+          sctx.translate(-256, -290);
+        }
+        sctx.drawImage(headCanvas1, hx1, hy1, hDw1, hDh1);
+        sctx.restore();
+
+        // Scale whole dressed Pixar figure cleanly so feet land on exact pedestal floor (P_TOP + 742)
+        var skinScale = (activeSkinId === 'skin-lantern' || activeSkinId === 'skin-pharaoh') ? 1.06 : 1.14;
+        var outW1 = BODY_W * skinScale;
+        var outH1 = BODY_H * skinScale;
+        var outX1 = 256 - outW1 / 2;
+        var outY1 = (P_TOP + 742) - (737 * skinScale);
+        ctx.drawImage(sb, outX1, outY1, outW1, outH1);
+      } else {
+        // Priority 2: Clean Pixar Explorer Waving Base + T-Shirt Color + Student's OWN Real Pixar 3D Head
+        var teeRgb = (choice.manualTee && choice.tee) ? parseHexRgbArr(choice.tee, PIXAR_DEFAULT_TEE_RGB) : PIXAR_DEFAULT_TEE_RGB;
+        var bodyCanvas = buildPixarBodyCanvas(primaryImg, targetRgb, {
+          hasTop: false,
+          hideLower: false,
+          hideShoes: false,
+          teeRgb: teeRgb
+        });
+        var headCanvas = extractPixarHeadCanvas(headImg, anchor);
+        var rig = computePixarRigLayout(anchor);
+        ctx.drawImage(bodyCanvas, 0, P_TOP, BODY_W, BODY_H);
+
+        ctx.save();
+        if (Math.abs(headTiltRad) > 0.001) {
+          var pivX = 256, pivY = P_TOP + 106;
+          ctx.translate(pivX, pivY);
+          ctx.rotate(headTiltRad);
+          ctx.translate(-pivX, -pivY);
+        }
+        ctx.drawImage(headCanvas, rig.headLeft, P_TOP + rig.headTop, rig.dispW, rig.dispH);
+        ctx.restore();
+      }
+
+      // 4. Companion Pet beside the shoes on the right (if equipped)
+      if (hasPet) {
+        var pBox = getPetTightBox(petIm, petUrl) || { sx: 0, sy: 0, sw: petIm.width, sh: petIm.height };
+        var aspect = pBox.sw / Math.max(1, pBox.sh);
+        var maxPW = aspect > 1.15 ? 310 : 280;
+        var maxPH = aspect < 0.62 ? 400 : 330;
+        var pSc = Math.min(maxPW / pBox.sw, maxPH / pBox.sh);
+        var pW = Math.round(pBox.sw * pSc), pH = Math.round(pBox.sh * pSc);
+        var pBottom = P_TOP + BODY_H - 18;
+        var pX = Math.max(320, Math.min(W - pW - 10, Math.round(525 - pW / 2)));
+        var pY = Math.round(pBottom - pH);
+        ctx.save();
+        ctx.shadowColor = 'rgba(6, 9, 17, 0.42)';
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetY = 5;
+        ctx.drawImage(petIm, pBox.sx, pBox.sy, pBox.sw, pBox.sh, pX, pY, pW, pH);
+        ctx.restore();
+      }
+
+      return c.toDataURL('image/webp', 0.9);
+    });
+  }
+
   function compose(choice, headImg, eq, poseKind, studentId) {
+    return Promise.all([fetchWear(), fetchPixarAnchors()]).then(function () {
+      choice = choice || {};
+      var mergedCheck = effectiveWear(choice, eq || {}, studentId, headImg);
+      var hasSkin = !!(mergedCheck.skin && PIXAR_SKIN_BY_ID[mergedCheck.skin]);
+      var isTallPixarHead = !!(headImg && (headImg.naturalHeight || headImg.height) > (headImg.naturalWidth || headImg.width) * 1.12);
+      if (hasSkin || isTallPixarHead) {
+        var pAnchor = pixarAnchorFor(studentId) || inferPixarAnchor(headImg);
+        return composePixarFullBody(choice, headImg, pAnchor, eq, poseKind, studentId).catch(function () {
+          return composeLegacy();
+        });
+      }
+      return composeLegacy();
+    });
+    function composeLegacy() {
     return fetchWear().then(function () {
       choice = choice || {};
-      var mergedEq = effectiveWear(choice, eq || {}, studentId, headImg);
+      var rawMerged = effectiveWear(choice, eq || {}, studentId, headImg);
+      // Strip all retired legacy 2D paper-doll overlays (only allow active skin/aura/pet)
+      var mergedEq = {};
+      if (rawMerged.aura) mergedEq.aura = rawMerged.aura;
+      if (rawMerged.pet) mergedEq.pet = rawMerged.pet;
       var tone = TONES.some(function (t) { return t.id === choice.skin; }) ? choice.skin : 'auto';
       var L = wearLayers(mergedEq);
       var pose = resolveDrawnPose(choice, studentId, poseKind, L);
@@ -2604,32 +3385,7 @@
         if (mergedEq.aura) {
           drawAvatarAuraBack(ctx, mergedEq.aura, auraIm, BODY_W / 2, PAD, auraRarity);
         }
-        // 5. Draw glowing 3D cyber-glass arcade pedestal disc underneath the character
-        drawArcadePedestal(ctx, BODY_W / 2, PAD + Math.round(744 * BODY_VSCALE), pedestalAccent(choice, studentId, mergedEq));
-
-        // 6. Stamp one unified 5.2px pure-white outer sticker border around the character
-        var sil = document.createElement('canvas'); sil.width = W; sil.height = H;
-        var sg = sil.getContext('2d');
-        sg.drawImage(charCanvas, 0, 0);
-        var silData = sg.getImageData(0, 0, W, H), spx = silData.data;
-        for (var si2 = 0, sn2 = W * H; si2 < sn2; si2++) {
-          var sa2 = spx[si2 * 4 + 3];
-          spx[si2 * 4] = 255; spx[si2 * 4 + 1] = 255; spx[si2 * 4 + 2] = 255;
-          spx[si2 * 4 + 3] = sa2 > 48 ? 255 : 0;
-        }
-        sg.putImageData(silData, 0, 0);
-
-        for (var aIdx = 0; aIdx < 20; aIdx++) {
-          var ang = (aIdx / 20) * Math.PI * 2;
-          ctx.drawImage(sil, Math.cos(ang) * 5.2, Math.sin(ang) * 5.2);
-        }
-        for (var aIdx2 = 0; aIdx2 < 12; aIdx2++) {
-          var ang2 = (aIdx2 / 12) * Math.PI * 2;
-          ctx.drawImage(sil, Math.cos(ang2) * 2.6, Math.sin(ang2) * 2.6);
-        }
-        ctx.drawImage(sil, 0, 0);
-
-        // 7. Stamp composed character + large 3D Pet Buddy companion + floating confetti
+        // 5-7. Stamp composed character directly (ZERO white sticker outline & ZERO cyber-glass ring) + Pet Buddy + Aura
         ctx.drawImage(charCanvas, 0, 0);
         if (hasPet) {
           var pBox = getPetTightBox(petIm, petUrl) || { sx: 0, sy: 0, sw: petIm.width, sh: petIm.height };
@@ -2675,6 +3431,7 @@
         return c.toDataURL('image/webp', 0.9);
       });
     });
+    }
   }
 
   function composeForPose(id, choice, baseHeadImg, eq, pose) {
@@ -2741,7 +3498,12 @@
     ctx.restore();
   }
 
-  function imgFor(id) { return on() ? (composed[id] || (monstersHidden() ? pictureFor(id) : '')) : ''; }
+  function imgFor(id) {
+    if (!on()) return '';
+    var px = pixarFor(id);
+    if (px) return px;
+    return composed[id] || (monstersHidden() ? pictureFor(id) : '');
+  }
   var DEFAULT_PIC = BASE + 'head_demo.webp' + ASSET_V;
   var composedDefault = {}, pendingDefault = {}, defaultTimer = 0;
   function defaultChoice(id) { return { skin: 'auto', tee: TEES[hashId(String(id || '')) % TEES.length], stance: 'stand', wear: {} }; }
@@ -2753,6 +3515,8 @@
   function pictureFor(id) {
     if (!id) return DEFAULT_PIC;
     try {
+      var px = pixarFor(id);
+      if (px) return px;
       if (composed[id]) return composed[id];
       if (composedDefault[id]) return composedDefault[id];
       if (state === 'idle') load();
@@ -2762,6 +3526,7 @@
         var dEq = equippedOf(id), dLook = defaultChoice(id), dKey = 'def:' + id;
         var dSig = picSig(dKey, dLook, dEq);
         picCacheGet(dKey, dSig).then(function (hit) {
+          if (pixarFor(id)) return;
           if (hit) { composedDefault[id] = hit; scheduleRerender(); return; }
           var headP = heads[id] ? Promise.resolve(heads[id]) : fetchHead(id).then(function (im) { if (im) heads[id] = im; return im || defaultHeadFor(id); });
           return headP.then(function (h) { return compose(dLook, h, dEq, 'smile', id); })
@@ -3445,11 +4210,18 @@
   /* ---------- for the shop & unified studio: item facts, try-on, style and wearing ---------- */
   function allStoreItemIds(studentId) {
     var ids = [];
-    pickerCategories(studentId || null).forEach(function (c) { (c.items || []).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); }); });
+    pickerCategories(studentId || null).forEach(function (c) {
+      if (!ACTIVE_SHOP_SLOTS[c.key]) return; // Retire legacy 2D paper-doll categories from Shop & Closet
+      (c.items || []).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
+    });
     return ids;
   }
-  function slotOf(id) { return petById(id) ? 'pet' : (SLOT_BY_ITEM[id] || ''); }
+  function slotOf(id) {
+    if (PIXAR_SKIN_BY_ID[id]) return 'skin';
+    return petById(id) ? 'pet' : (SLOT_BY_ITEM[id] || '');
+  }
   function rarityOf(id) {
+    if (PIXAR_SKIN_BY_ID[id]) return PIXAR_SKIN_BY_ID[id].rarity || 'rare';
     if (EXPLICIT_RARITY[id]) return EXPLICIT_RARITY[id];
     if (String(id).indexOf('cs-my-') === 0) return 'mythic';
     var st = store(), ids = [id].concat(AVATAR_TO_MONSTER_EQUIV[id] || []);
@@ -3466,6 +4238,24 @@
   function setForItem(id) { return SET_BY_ITEM[id] || null; }
   function itemInfo(id) {
     var sl = slotOf(id); if (!sl) return null;
+    if (sl === 'skin') {
+      var sk = PIXAR_SKIN_BY_ID[id];
+      return {
+        id: id,
+        name: sk.name,
+        slot: 'skin',
+        rarity: sk.rarity || 'rare',
+        price: sk.price,
+        reqLevel: sk.reqLevel || 1,
+        theme: sk.theme || '',
+        badge: sk.badge || 'Pixar Skin',
+        bg: sk.bg || '',
+        pic: skinUrl(id),
+        free: false,
+        isNew: true,
+        setId: ''
+      };
+    }
     var pic = sl === 'pet' ? withVer(petImageUrl(id, 'stand')) : sl === 'aura' ? auraUrl(id) : (BASE + 'wear/' + id + '.webp' + ASSET_V);
     var nm = '';
     if (sl === 'aura' && !ITEM_NAMES[id]) { try { var mi = (store() && store().getMonsterItems ? store().getMonsterItems() : []).filter(function (x) { return x.id === id; })[0]; nm = mi && mi.name; } catch (e) { nm = ''; } }
@@ -3512,7 +4302,10 @@
       c.skin = patch.skin || 'auto';
       c.manualSkin = (c.skin !== 'auto');
     }
-    if (patch.tee !== undefined) c.tee = patch.tee;
+    if (patch.tee !== undefined) {
+      c.tee = patch.tee;
+      c.manualTee = true;
+    }
     if (patch.stance !== undefined) c.stance = patch.stance || 'stand';
     if (patch.gender !== undefined) c.gender = (patch.gender === 'girl' || patch.gender === 'boy') ? patch.gender : '';
     return commitLook(id, c);
@@ -3594,11 +4387,11 @@
     Object.keys(monEq).forEach(function (k) { if (k !== 'pet') w[k] = 'none'; });
     var savedTab = ui.tab; ui.tab = 'make';
     try {
-      ['clothing', 'legs', 'shoes', 'hat', 'glasses', 'backpack', 'accessory'].forEach(function (k) {
-        var cat = CATALOG.filter(function (x) { return x.key === k; })[0];
+      ['skin', 'aura', 'pet'].forEach(function (k) {
+        var cat = pickerCategories(id).filter(function (x) { return x.key === k; })[0];
         if (!cat || !cat.items.length) return;
         var allowed = cat.items.filter(function (itId) { return !itemLockInfo(id, itId).locked; });
-        if (allowed.length && (k === 'clothing' || k === 'legs' || k === 'shoes' || Math.random() < 0.65)) {
+        if (allowed.length && (k === 'skin' || Math.random() < 0.65)) {
           w[k] = allowed[Math.floor(Math.random() * allowed.length)];
         }
       });
@@ -4122,7 +4915,83 @@
     hasHead: function (id) { return !!(id && (heads[id] || headB64[id] || BUILTIN_HEADS.indexOf(id) >= 0)); },
     pendingIds: function () { return Object.keys(data.pending || {}); },
     pendingChoice: function (id) { return id && data.pending[id] ? JSON.parse(JSON.stringify(data.pending[id])) : null; },
-    pictureFor: pictureFor, demoPictureFor: demoPictureFor, headAssetFor: headAssetFor, composePitchRigParts: composePitchRigParts,
+    pictureFor: pictureFor, portraitFor: portraitFor, pixarFor: pixarFor, hasBasePixar: hasBasePixar,
+    isUsingBasePixar: isUsingBasePixar, hasPendingPixarOrder: hasPendingPixarOrder,
+    toggleBasePixar: function (studentId) {
+      if (!studentId) return Promise.resolve(false);
+      if (!data.approved[studentId]) data.approved[studentId] = { skin: 'auto', tee: TEES[0], wear: {}, head: true, at: nowIso() };
+      var nextBase = !data.approved[studentId].useBasePixar;
+      data.approved[studentId].useBasePixar = nextBase;
+      data.approved[studentId].at = nowIso();
+      var px = pixarFor(studentId);
+      if (px) composed[studentId] = px;
+      saveLocal();
+      if (on()) rerender();
+      return save().catch(function () {}).then(function () { return nextBase; });
+    },
+    batchUploadPixarPortraits: batchUploadPixarPortraits,
+    isPixarPortraitUrl: isPixarPortraitUrl, hasPixarAnchor: function (id) { return !!pixarAnchorFor(id); }, demoPictureFor: demoPictureFor, headAssetFor: headAssetFor, composePitchRigParts: composePitchRigParts,
+    hasCustomPortrait: hasCustomPortrait,
+    uploadCustomPortrait: function (studentId, dataUrl, orderId) {
+      if (!studentId || !dataUrl) return Promise.resolve(false);
+      customPortraits[studentId] = dataUrl;
+      saveCustomLocal();
+      if (!data.approved[studentId]) data.approved[studentId] = { skin: 'auto', tee: TEES[6], wear: {}, head: true, at: nowIso() };
+      data.approved[studentId].customPortrait = true;
+      data.approved[studentId].useCustomPortrait = true;
+      delete data.approved[studentId].useBasePixar;
+      if (data.approved[studentId].wear) delete data.approved[studentId].wear.skin;
+      data.approved[studentId].at = nowIso();
+      composed[studentId] = dataUrl;
+      if (orderId) {
+        pixarOrders.forEach(function (o) { if (o && o.id === orderId) { o.status = 'delivered'; o.deliveredAt = Date.now(); } });
+      } else {
+        pixarOrders.forEach(function (o) { if (o && o.studentId === studentId && o.status === 'pending') { o.status = 'delivered'; o.deliveredAt = Date.now(); } });
+      }
+      return Promise.all([
+        writeCustomPortraitRow(studentId, dataUrl),
+        persistPixarOrders()
+      ]).then(function () {
+        return save().catch(function () {});
+      }).then(function () {
+        if (on()) rerender();
+        return true;
+      });
+    },
+    clearCustomPortrait: function (studentId) {
+      if (!studentId) return Promise.resolve(false);
+      delete customPortraits[studentId];
+      saveCustomLocal();
+      if (data.approved[studentId]) {
+        delete data.approved[studentId].customPortrait;
+        delete data.approved[studentId].useCustomPortrait;
+        data.approved[studentId].at = nowIso();
+      }
+      return recompose(studentId).then(function () { return save().catch(function () {}); }).then(function () { if (on()) rerender(); return true; });
+    },
+    loadPixarOrders: loadPixarOrders,
+    getPixarOrders: function () { return pixarOrders.slice(); },
+    pendingPixarOrdersCount: function () { return pixarOrders.filter(function (o) { return o && o.status === 'pending'; }).length; },
+    submitPixarOrder: function (studentId, studentName, items, note, cost) {
+      if (!studentId) return Promise.resolve(null);
+      var order = {
+        id: 'pxo-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        studentId: studentId,
+        studentName: studentName || studentId,
+        items: Object.assign({}, items || {}),
+        note: String(note || '').trim().slice(0, 180),
+        cost: Number(cost || 0),
+        status: 'pending',
+        at: Date.now()
+      };
+      pixarOrders.unshift(order);
+      return persistPixarOrders().then(function () { return order; });
+    },
+    deletePixarOrder: function (orderId) {
+      pixarOrders = pixarOrders.filter(function (o) { return !o || o.id !== orderId; });
+      return persistPixarOrders();
+    },
+    buildPixarStudioPrompt: buildPixarStudioPrompt,
     itemInfo: itemInfo, storeItemIds: allStoreItemIds, previewWith: previewWith,
     wearItem: wearItem, wearingOf: wearingOf, monstersHidden: monstersHidden,
     // lock check for the shop (ignores which tab the dress-up window was last on)
@@ -4429,65 +5298,13 @@
     state = 'idle';
     load();
   }
-  function autoSyncLocalDevNewHeads() {
-    if (!IS_LOCAL_DEV) return;
-    var sb = client();
-    if (!sb || !sb.auth || !sb.auth.getSession) return;
-    sb.auth.getSession().then(function (s) {
-      if (!s || !s.data || !s.data.session) return;
-      var targets = [
-        { id: 'student-3a-207', gender: 'girl', tee: '#ec4899' },
-        { id: 'student-4b-305', gender: 'boy',  tee: '#3b82f6' }
-      ];
-      readSyncRow().then(function (remote) {
-        var remApp = (remote && remote.approved) || {};
-        var todo = targets.filter(function (t) { return !remApp[t.id] || !remApp[t.id].head; });
-        if (!todo.length) return;
-        var mPre = BASE.match(/^(\.\.\/)+/);
-        var prefix = mPre ? mPre[0] : '';
-        function fetchAsDataUrl(url, mime) {
-          return fetch(url).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) {
-            if (!b) return null;
-            return new Promise(function (res) {
-              var fr = new FileReader();
-              fr.onload = function () {
-                var str = String(fr.result || ''), ix = str.indexOf('base64,');
-                res(ix >= 0 ? ('data:' + mime + ';base64,' + str.slice(ix + 7)) : str);
-              };
-              fr.onerror = function () { res(null); };
-              fr.readAsDataURL(b);
-            });
-          }).catch(function () { return null; });
-        }
-        return Promise.all(todo.map(function (t) {
-          return Promise.all([
-            fetchAsDataUrl(prefix + '_tmp/k12-avatars/webp/' + t.id + '.webp' + ASSET_V, 'image/webp'),
-            fetchAsDataUrl(prefix + '_tmp/pupil-heads-3d/glb/' + t.id + '.glb' + ASSET_V, 'model/gltf-binary')
-          ]).then(function (pair) { return { t: t, h2d: pair[0], h3d: pair[1] }; });
-        })).then(function (items) {
-          var entries = [];
-          items.forEach(function (it) {
-            if (it.h2d) { headB64[it.t.id] = it.h2d; entries.push({ id: HEAD_ROW_PREFIX + it.t.id, name: 'Pupil Avatar Face', raw: it.h2d }); }
-            if (it.h3d) { entries.push({ id: HEAD3D_ROW_PREFIX + it.t.id, name: 'Pupil 3D Head', raw: it.h3d }); }
-            if (it.h2d) {
-              data.approved[it.t.id] = { skin: 'auto', tee: it.t.tee, gender: it.t.gender, wear: {}, head: true, at: nowIso() };
-            }
-          });
-          if (!entries.length) return;
-          var d = docs();
-          var upP = (d && typeof d.saveRawBatch === 'function')
-            ? d.saveRawBatch(entries)
-            : sb.from('classes').upsert(entries.map(function (e) { return hiddenRow(e.id, e.name, e.raw); }), { onConflict: 'id' });
-          return upP.then(function () { return writeSyncRow(); });
-        });
-      }).catch(function () {});
-    }).catch(function () {});
-  }
+  // Disabled: production never fetches local _tmp/ paths. Teacher uses 1-click Import Pixar Portrait Bundle instead.
+  function autoSyncLocalDevNewHeads() { return Promise.resolve(); }
   api.refreshFaces = function () { refreshAfterUnlock(0); };
   try {
     root.addEventListener('eaa:teacher-unlocked', function (e) {
       if (e && e.detail && e.detail.offline) return;   // offline unlock: the cloud is paused, nothing new to read
-      setTimeout(function () { autoSyncLocalDevNewHeads(); refreshAfterUnlock(0); }, 700);
+      setTimeout(function () { refreshAfterUnlock(0); }, 700);
     });
   } catch (e) { /* no window events (tests) */ }
 
