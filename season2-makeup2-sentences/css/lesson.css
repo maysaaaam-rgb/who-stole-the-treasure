@@ -1122,3 +1122,12 @@ body.theme-railway .stage-title { color: #0B4F7C; }
   transition: transform 0.16s var(--bounce);
 }
 .native-plank-btn:hover { transform: translateY(-4px); }
+
+/* Smartboard (1920x1080): the lesson card is bigger, so the back row can read it.
+   Full-screen game steps keep their own size. */
+@media (min-width: 1700px) and (min-height: 850px) {
+  body:not(.real-game-mode) .stage-card:not(.is-game3d):not(:has(iframe)) { zoom: 1.22; }
+}
+
+/* The ribbon label must not cover the Full Screen button in game steps */
+body.theme-railway .stage-card:has(iframe)::before { display: none; }

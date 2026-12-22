@@ -6,9 +6,7 @@
     "en-US-AndrewMultilingualNeural"
   ],
   "pitch": "+0Hz",
-  "file_count": 29,
-  "total_bytes": 1167984,
-  "total_kb": 1140.61,
+  "file_count": 53,
   "clips": {
     "cue_3steps": {
       "id": "cue_3steps",
@@ -91,14 +89,11 @@
     "3b_demo_b": {
       "id": "3b_demo_b",
       "file": "3b_demo_b.mp3",
-      "group": "3b",
       "voice": "en-US-AndrewMultilingualNeural",
-      "rate": "-4%",
+      "rate": "-6%",
       "pitch": "+0Hz",
-      "bytes": 27072,
-      "kb": 26.44,
-      "text": "Of course! Here you are. That is five gold coins, please!",
-      "speaker": "Chef"
+      "bytes": 26352,
+      "text": "Of course! Here you are. That is four gold coins, please!"
     },
     "3b_demo_c": {
       "id": "3b_demo_c",
@@ -305,38 +300,248 @@
       "kb": 16.73,
       "text": "Chain! A shiny gold chain."
     },
-    "ai_trick_cat": {
-      "id": "ai_trick_cat",
-      "file": "ai_trick_cat.mp3",
-      "group": "4a_phonics_trick",
+    "3b_b1": {
+      "id": "3b_b1",
+      "file": "3b_b1.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 22176,
+      "text": "Excuse me! Do you have hot cocoa for two coins?"
+    },
+    "3b_b2": {
+      "id": "3b_b2",
+      "file": "3b_b2.mp3",
       "voice": "en-US-AndrewMultilingualNeural",
       "rate": "-6%",
       "pitch": "+0Hz",
-      "bytes": 28368,
-      "kb": 27.7,
-      "text": "Cat! Wait — does cat have the long A sound? Sit down!"
+      "bytes": 21888,
+      "text": "Yes! Here you are! Let us stand together!"
     },
-    "ai_trick_dog": {
-      "id": "ai_trick_dog",
-      "file": "ai_trick_dog.mp3",
-      "group": "4a_phonics_trick",
+    "3b_b3": {
+      "id": "3b_b3",
+      "file": "3b_b3.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 21888,
+      "text": "Thank you very much! Have a happy winter day!"
+    },
+    "3b_c1": {
+      "id": "3b_c1",
+      "file": "3b_c1.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 17856,
+      "text": "I ordered hot cocoa, NOT a cookie!"
+    },
+    "3b_c2": {
+      "id": "3b_c2",
+      "file": "3b_c2.mp3",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 20592,
+      "text": "Oops! Here is your warm cocoa. Thank you!"
+    },
+    "3b_c3": {
+      "id": "3b_c3",
+      "file": "3b_c3.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 21888,
+      "text": "Thank you very much! Have a happy winter day!"
+    },
+    "4b_b1": {
+      "id": "4b_b1",
+      "file": "4b_b1.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 17712,
+      "text": "Where were you at four o’clock? What happened?"
+    },
+    "4b_b2": {
+      "id": "4b_b2",
+      "file": "4b_b2.mp3",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 28944,
+      "text": "I was in the kitchen. I stirred the hot soup! I did not drop the lantern."
+    },
+    "4b_b3": {
+      "id": "4b_b3",
+      "file": "4b_b3.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 25056,
+      "text": "Thank you! Now let us compare clues with our team!"
+    },
+    "4b_c1": {
+      "id": "4b_c1",
+      "file": "4b_c1.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 25056,
+      "text": "I am from long ago! Can I pay with cowrie shells?"
+    },
+    "4b_c2": {
+      "id": "4b_c2",
+      "file": "4b_c2.mp3",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 38592,
+      "text": "Sorry! Today we use coins, bills, or cards. That is two coins, please."
+    },
+    "4b_c3": {
+      "id": "4b_c3",
+      "file": "4b_c3.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 34848,
+      "text": "Yes! Here are two coins. Money makes trading so much easier!"
+    },
+    "4a_b1": {
+      "id": "4a_b1",
+      "file": "4a_b1.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 27360,
+      "text": "Breaking news! A baby swallow fell in the cold rain!"
+    },
+    "4a_b2": {
+      "id": "4a_b2",
+      "file": "4a_b2.mp3",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 20304,
+      "text": "I saw kind Go-Ne rescue the bird and pay the vet!"
+    },
+    "4a_b3": {
+      "id": "4a_b3",
+      "file": "4a_b3.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 24624,
+      "text": "Now the swallow is safe and brings a golden seed gift!"
+    },
+    "4a_c1": {
+      "id": "4a_c1",
+      "file": "4a_c1.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 20736,
+      "text": "I helped the baby swallow because it needed care!"
+    },
+    "4a_c2": {
+      "id": "4a_c2",
+      "file": "4a_c2.mp3",
       "voice": "en-US-AndrewMultilingualNeural",
       "rate": "-6%",
       "pitch": "+0Hz",
       "bytes": 23760,
-      "kb": 23.2,
-      "text": "Dog! Does dog have the long A sound? Sit down!"
+      "text": "Kind hearts grow golden gifts! Never be greedy!"
     },
-    "ai_trick_red": {
-      "id": "ai_trick_red",
-      "file": "ai_trick_red.mp3",
-      "group": "4a_phonics_trick",
-      "voice": "en-US-AndrewMultilingualNeural",
+    "4a_c3": {
+      "id": "4a_c3",
+      "file": "4a_c3.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
       "rate": "-6%",
       "pitch": "+0Hz",
-      "bytes": 18000,
-      "kb": 17.58,
-      "text": "Red! No long A sound — sit down!"
+      "bytes": 37296,
+      "text": "I paid the vet because I want the swallow to survive and fly again! Thank you!"
+    },
+    "cafe_cocoa": {
+      "id": "cafe_cocoa",
+      "file": "cafe_cocoa.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 14112,
+      "text": "Can I have hot cocoa, please?"
+    },
+    "cafe_soup": {
+      "id": "cafe_soup",
+      "file": "cafe_soup.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 13104,
+      "text": "Can I have warm soup, please?"
+    },
+    "cafe_cake": {
+      "id": "cafe_cake",
+      "file": "cafe_cake.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 12672,
+      "text": "Can I have snow cake, please?"
+    },
+    "cafe_cookie": {
+      "id": "cafe_cookie",
+      "file": "cafe_cookie.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 13968,
+      "text": "Can I have star cookies, please?"
+    },
+    "cafe_scarf": {
+      "id": "cafe_scarf",
+      "file": "cafe_scarf.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 17136,
+      "text": "It is freezing! I need a scarf."
+    },
+    "cafe_sled": {
+      "id": "cafe_sled",
+      "file": "cafe_sled.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 19584,
+      "text": "Look! There is a red sled outside."
+    },
+    "ai_cat": {
+      "id": "ai_cat",
+      "file": "ai_cat.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 15408,
+      "text": "Cat! My cat is black."
+    },
+    "ai_dog": {
+      "id": "ai_dog",
+      "file": "ai_dog.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 13968,
+      "text": "Dog! My dog can run."
+    },
+    "ai_red": {
+      "id": "ai_red",
+      "file": "ai_red.mp3",
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "bytes": 14400,
+      "text": "Red! I like red."
     }
   },
   "files": [

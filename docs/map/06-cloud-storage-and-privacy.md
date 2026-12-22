@@ -77,7 +77,7 @@
 | `eaa_island_weak_v1` | [island-apply.js](file:///C:/Users/maysa/Desktop/DV/js/island-apply.js), [parent-report.js](file:///C:/Users/maysa/Desktop/DV/js/parent-report.js) |
 | `eaa_karaoke_roster` | [class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) |
 | `eaa_layout` | [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) |
-| `eaa_master_school_v6` | [gamification-milestones.js](file:///C:/Users/maysa/Desktop/DV/js/gamification-milestones.js), [school-store.js](file:///C:/Users/maysa/Desktop/DV/js/school-store.js) |
+| `eaa_master_school_v6` | [gamification-milestones.js](file:///C:/Users/maysa/Desktop/DV/js/gamification-milestones.js), [lesson-writing-xp.js](file:///C:/Users/maysa/Desktop/DV/js/lesson-writing-xp.js), [school-store.js](file:///C:/Users/maysa/Desktop/DV/js/school-store.js) |
 | `eaa_merge_backup_` | [command-center.js](file:///C:/Users/maysa/Desktop/DV/js/command-center.js) |
 | `eaa_merge_backup_stale_` | [command-center.js](file:///C:/Users/maysa/Desktop/DV/js/command-center.js) |
 | `eaa_monthly_race_start` | [school-store.js](file:///C:/Users/maysa/Desktop/DV/js/school-store.js) |
@@ -149,7 +149,7 @@
 | `classroom-instructions-challenge/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `courtside-to-curtain/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `creature-cafe/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `css/` | Platform Infrastructure | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `css/` | Platform Infrastructure | ✅ | — | — | **LIVE** | Tracked & safe |
 | `detectives/` | Lesson / Game Module | ✅ | — | ✅ | **LIVE** | Tracked & safe |
 | `dino-arena/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `dino-dig/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -178,13 +178,13 @@
 | `home-view/` | Core App / World | ✅ | — | — | **LIVE** | Tracked & safe |
 | `home3d/` | Lesson / Game Module | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `hq2.out` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
-| `index.html` | HTML Entry Page | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `index.html` | HTML Entry Page | ✅ | — | — | **LIVE** | Tracked & safe |
 | `inventor-forge/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `inventor-lab/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `inventors-odyssey/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `island/` | Core App / World | ✅ | — | ✅ | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `island-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
-| `js/` | Platform Infrastructure | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `js/` | Platform Infrastructure | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `karaoke-stage/` | Core App / World | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `kenney-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `lesson-plans/` | Folder | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
@@ -235,16 +235,16 @@
 | `scratch/` | Folder | ✅ | — | — | **LIVE** | Tracked & safe |
 | `season2/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `season2-lesson1-rescue/` | Lesson / Game Module | ✅ | ✅ | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
-| `season2-lesson2-adventure/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `season2-makeup1-words/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `season2-makeup2-sentences/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `season2-makeup3-stories/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `season2-storybook-theater/` | Lesson / Game Module | ✅ | ✅ | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
-| `season2-winter-speaking/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
+| `season2-lesson2-adventure/` | Lesson / Game Module | ✅ | ✅ | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `season2-makeup1-words/` | Lesson / Game Module | ✅ | ✅ | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `season2-makeup2-sentences/` | Lesson / Game Module | ✅ | ✅ | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `season2-makeup3-stories/` | Lesson / Game Module | ✅ | ✅ | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `season2-storybook-theater/` | Lesson / Game Module | ✅ | ✅ | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `season2-winter-speaking/` | Lesson / Game Module | ✅ | ✅ | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `season2-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `simon-says/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `SITE_MAP.md` | Documentation / Rule | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
-| `site-map/` | Platform Infrastructure | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `SITE_MAP.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
+| `site-map/` | Platform Infrastructure | ✅ | — | — | **LIVE** | Tracked & safe |
 | `skills-lock.json` | Root File | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `small-inventor/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `smart-board/` | Core App / World | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -260,7 +260,7 @@
 | `store-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `story/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `studio/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
-| `study-home/` | Lesson / Game Module | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
+| `study-home/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `supabase/` | Platform Infrastructure | ✅ | — | — | **LIVE** | Tracked & safe |
 | `sw.js` | Root File | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `talk-show/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -279,7 +279,7 @@
 | `unit2-forest-lessons/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `unit2-g3-cooking/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `unit2-g3-lessons/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `unit2-g4-tomorrow/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
+| `unit2-g4-tomorrow/` | Lesson / Game Module | ✅ | ✅ | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `unit2-print/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `unit2-revision/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `unit2-throw/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |

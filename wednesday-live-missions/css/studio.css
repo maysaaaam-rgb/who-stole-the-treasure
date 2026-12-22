@@ -2008,7 +2008,7 @@ button {
 }
 
 .corners-modal {
-  width: min(1040px, 96vw);
+  width: min(1480px, 94vw);
   max-height: 92dvh;
   padding: 22px;
   border-radius: 28px;
@@ -2266,4 +2266,37 @@ button {
   .nav-btn { height: 46px; }
   .team-card { height: 46px; }
   .lantern-chip { height: 46px; }
+}
+
+/* Real food pictures on the menu */
+.cafe-item-btn { position: relative; padding-left: 92px; min-height: 76px; }
+.cafe-item-pic {
+  position: absolute; left: 10px; top: 50%; width: 70px; height: 70px;
+  transform: translateY(-50%); border-radius: 14px; object-fit: cover;
+}
+.ai-symbol-badge.is-colour span { font-size: 22px; }
+.freeze-banner[hidden] { display: none; }
+/* 4-Corner answers: big pictures and words, readable from the back of the room */
+.corner-tile { min-height: 168px; }
+.corner-tile img, .corner-colour { width: 140px; height: 140px; border-radius: 18px; flex-shrink: 0; }
+.corner-tile strong { font-size: clamp(1.4rem, 2.1vw, 2.1rem); }
+.corner-tile strong.is-big { font-size: clamp(1.5rem, 2.3vw, 2.3rem); }
+@media (max-width: 700px) {
+  .corner-tile { min-height: 0; }
+  .corner-tile img, .corner-colour { width: 64px; height: 64px; }
+}
+
+/* Smartboard: small text made bigger, so the back row can read it */
+@media (min-width: 1500px) {
+  .qw-card .qw-word { font-size: 2.7rem; }
+  .qw-card .qw-gesture, .qw-card .qw-answer, .qw-card .qw-ex { font-size: 1.35rem; }
+  .cafe-item-btn { padding-left: 128px; }
+  .cafe-item-pic { width: 104px; height: 104px; }
+  .cafe-item-name { font-size: 1.5rem; }
+  .cafe-item-price { font-size: 1.25rem; }
+  .ai-deck-chip, .audience-strip, .judge-pts { font-size: 1.15rem; }
+  .kid-step-txt, .mission-sub-note { font-size: 1.3rem; }
+  .team-names b { font-size: 15px; }
+  .corner-tile { min-height: 230px; }
+  .corner-tile img, .corner-colour { width: 200px; height: 200px; }
 }

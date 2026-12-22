@@ -1615,3 +1615,9 @@ body.theme-theatre .check-chip {
   font-size: clamp(14.5px, 1.2vw, 17px);
   font-weight: 900;
 }
+
+/* Smartboard (1920x1080): the lesson card is bigger, so the back row can read it.
+   Full-screen game steps keep their own size. */
+@media (min-width: 1700px) and (min-height: 850px) {
+  body:not(.real-game-mode) .stage-card:not(.is-game3d):not(:has(iframe)) { zoom: 1.18; }
+}

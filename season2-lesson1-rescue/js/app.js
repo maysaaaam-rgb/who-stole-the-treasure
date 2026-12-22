@@ -34,8 +34,7 @@
     spellIdx: 0,
     spellProg: [],
     spellTiles: [],
-    wordBankOn: true,
-    pulseSent: {}
+    wordBankOn: true
   };
 
   const $ = (id) => document.getElementById(id);
@@ -424,88 +423,10 @@
     });
   }
 
-  function sendExitRosterPulse(amount) {
-    const gradeNum = state.grade === 'g4' ? 4 : 3;
-    const pts = Number(amount) || 10;
-    const reason = `Season 2 Lesson 1 Exit Roster Pulse (Grade ${gradeNum})`;
-    let queuedCount = 0;
-
-    try {
-      const store = (window.parent && window.parent !== window && window.parent.schoolStore)
-        || (window.opener && window.opener !== window && window.opener.schoolStore)
-        || window.schoolStore
-        || null;
-      let classes = [];
-      let studentsByClass = {};
-
-      if (store && typeof store.getClasses === 'function' && typeof store.getStudentsByClass === 'function') {
-        classes = (store.getClasses() || []).filter((c) => c && !c.archived);
-        classes.forEach((c) => { studentsByClass[c.id] = store.getStudentsByClass(c.id) || []; });
-      } else {
-        const raw = JSON.parse(localStorage.getItem('eaa_master_school_v6') || '{}') || {};
-        classes = (Array.isArray(raw.classes) ? raw.classes : []).filter((c) => c && !c.archived);
-        const allSt = Array.isArray(raw.students) ? raw.students : [];
-        classes.forEach((c) => {
-          studentsByClass[c.id] = allSt.filter((s) => s && !s.archived && (s.classId === c.id || s.class_id === c.id));
-        });
-      }
-
-      const targetClasses = classes.filter((c) => {
-        const nm = String(c.name || c.id || '');
-        return gradeNum === 4 ? /4/.test(nm) : /3/.test(nm);
-      });
-
-      const stamp = Date.now().toString(36);
-      const inbox = JSON.parse(localStorage.getItem('eaa_games_points_inbox') || '[]') || [];
-      const seen = {};
-      inbox.forEach((e) => { if (e && e.id) seen[e.id] = 1; });
-
-      targetClasses.forEach((c) => {
-        (studentsByClass[c.id] || []).forEach((stu) => {
-          if (!stu || !stu.id) return;
-          const id = `s2l1_exit_${state.grade}_${stamp}_${stu.id}`;
-          if (seen[id]) return;
-          seen[id] = 1;
-          inbox.push({
-            id,
-            studentId: stu.id,
-            classId: c.id,
-            amount: pts,
-            reason,
-            gameTitle: 'Lantern Rescue Lesson 1',
-            icon: '✏️',
-            ts: Date.now()
-          });
-          queuedCount++;
-        });
-      });
-
-      if (queuedCount > 0) {
-        localStorage.setItem('eaa_games_points_inbox', JSON.stringify(inbox));
-        if (typeof BroadcastChannel !== 'undefined') {
-          const bc = new BroadcastChannel('eaa_games_xp');
-          bc.postMessage({ type: 'XP_QUEUED', count: queuedCount });
-          bc.close();
-        }
-      }
-    } catch (_) {}
-
-    try {
-      const detail = { grade: gradeNum, amount: pts, skill: 'writing', reason, queuedCount };
-      window.dispatchEvent(new CustomEvent('eaa:award-xp', { detail }));
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'eaa:award-xp', ...detail }, '*');
-      }
-    } catch (_) {}
-
-    return queuedCount;
-  }
-
-  /* BLOCK 7: 5-Minute Exit Sentence + Speaking Echo + Writing XP + Roster Pulse */
+  /* BLOCK 7: 5-Minute Exit Sentence + Speaking Echo + Writing XP */
   function renderExit(host) {
     const ex = g().exit;
     const spk = g().speaking || [];
-    const pulsed = !!state.pulseSent[state.grade];
     host.innerHTML = `
       <div class="stage-head">
         <div>
@@ -515,7 +436,6 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="ui-btn ui-btn-ghost ui-btn-sm" id="ex-wb">${state.wordBankOn ? 'Hide Word Bank' : 'Show Word Bank'}</button>
           <button class="ui-btn ui-btn-coral ui-btn-sm" id="ex-xp">Award Writing XP</button>
-          <button class="ui-btn ${pulsed ? 'ui-btn-teal' : 'ui-btn-gold'} ui-btn-sm" id="ex-pulse" ${pulsed ? 'disabled' : ''}>${pulsed ? '✓ Roster Pulse Sent' : '📡 Exit Roster Pulse (+10 XP)'}</button>
           <a class="ui-btn ui-btn-teal ui-btn-sm" href="printable-exit-slip.html?grade=${state.grade}" target="_blank">Printable Exit Slip</a>
         </div>
       </div>
@@ -548,17 +468,7 @@
     $('ex-xp').onclick = () => {
       A.playFanfare(); addLantern(100);
       ['pink', 'blue', 'yellow', 'green'].forEach((t) => addTeamPts(t, 10));
-      showToast('+10 Writing XP Awarded!');
-    };
-    $('ex-pulse').onclick = () => {
-      if (state.pulseSent[state.grade]) return;
-      state.pulseSent[state.grade] = true;
-      const n = sendExitRosterPulse(10);
-      A.playFanfare();
-      addLantern(100);
-      ['pink', 'blue', 'yellow', 'green'].forEach((t) => addTeamPts(t, 10));
-      showToast(n ? `✓ Sent +10 XP Pulse to ${n} pupils!` : '✓ Exit Roster Pulse Sent!');
-      renderExit(host);
+      if (window.EAALessonXp) window.EAALessonXp.ask({ grade: state.grade, lesson: 's2-lesson1', title: 'Lantern Rescue Lesson 1' });
     };
     host.querySelectorAll('[data-spk-idx]').forEach((b) => {
       b.onclick = () => {

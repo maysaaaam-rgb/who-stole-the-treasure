@@ -15,6 +15,7 @@
     { id: 'action', num: '4', label: 'Speak & Field Note', mins: 8 }
   ];
 
+  var writingDone = false; // the +25 team points are given once
   var TEAMS = [
     { id: 'pink',   name: 'Emberwing',   avatar: '../season2/art/m_emberwing.webp',   score: 0 },
     { id: 'blue',   name: 'Aquafind',    avatar: '../season2/art/m_aquafind.webp',    score: 0 },
@@ -367,10 +368,12 @@
       };
     });
     pane.querySelector('#celebrateWritingBtn').onclick = function () {
-      TEAMS.forEach(function (t) { t.score += 25; });
+      if (!writingDone) TEAMS.forEach(function (t) { t.score += 25; });
+      writingDone = true;
       AudioEng.fanfare();
       burstConfetti(100);
       renderTeams();
+      if (window.EAALessonXp) window.EAALessonXp.ask({ grade: 'g3', lesson: 's2-theater', title: 'Storybook Theater' });
     };
   }
 

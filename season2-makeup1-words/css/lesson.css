@@ -1002,3 +1002,13 @@ body.theme-vault .story-beat.active {
   0% { transform: translateY(0px); }
   100% { transform: translateY(-8px); }
 }
+
+/* Smartboard (1920x1080): the lesson card is bigger, so the back row can read it.
+   Full-screen game steps keep their own size. */
+@media (min-width: 1700px) and (min-height: 850px) {
+  body:not(.real-game-mode) .stage-card:not(.is-game3d):not(:has(iframe)) { zoom: 1.25; }
+}
+
+/* The ribbon label must not cover the Full Screen button in game steps */
+body.theme-vault .stage-card:has(iframe)::before,
+body.theme-vault.real-game-mode .stage-card::before { display: none; }
