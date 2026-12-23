@@ -21,7 +21,7 @@
   var ALL_TEAMS = K.TEAMS.map(function (t) {
     return Object.assign({ score: 0, wins: 0, place: 0, rank: 0 }, t);
   });
-  var TEAMS = ALL_TEAMS.slice(0, nTeams);
+  var TEAMS = ALL_TEAMS.slice(0, nTeams); K._activeTeams = TEAMS;
   var QS = K.questions('g3-u5-vocab');
 
   /* ---------------- meadow, mud pit, lines & Tripo props (GameQualityCore Festival Meadow) ---------------- */
@@ -1114,7 +1114,7 @@
   var BRACKET = [];
   var results = [];
   function rebuildBracket() {
-    TEAMS = ALL_TEAMS.slice(0, nTeams);
+    TEAMS = ALL_TEAMS.slice(0, nTeams); K._activeTeams = TEAMS;
     BRACKET = nTeams === 4 ? [[0, 1], [2, 3], ['W0', 'W1']] : nTeams === 3 ? [[0, 1], ['W0', 2]] : [[0, 1]];
     results = [];
   }

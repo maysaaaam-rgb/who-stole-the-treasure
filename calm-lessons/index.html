@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calm lesson</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+<main id="stage" aria-live="polite"></main>
+<header id="top">
+  <ol id="parts"></ol>
+  <button id="help" class="round" type="button" aria-label="Teacher help">?</button>
+</header>
+<footer id="bar">
+  <button id="back" class="round" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="quiet" type="button">Quiet</button>
+  <button id="next" type="button">Next</button>
+</footer>
+<aside id="tip" hidden></aside>
+<div id="hush" hidden><div class="breath"></div><h1>Stop.<br>Hands down. Eyes here.</h1><button id="unhush" type="button">Thank you. Go on.</button></div>
+<script>
+/* ?l=g3-snow or ?l=extra opens another lesson. Only the names in this list can open. */
+(function () {
+  var l = new URLSearchParams(location.search).get('l');
+  if (['g4-bill', 'g3-snow', 'extra'].indexOf(l) < 0) l = 'g4-bill';
+  [l + '/lesson.js?v=5', 'app.js?v=5'].forEach(function (src) { var s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s); });
+})();
+</script>
+</body>
+</html>

@@ -594,3 +594,28 @@
   bottom: 14px !important;
   background: linear-gradient(180deg, rgba(255, 250, 240, 0.80) 0%, rgba(255, 253, 248, 0.95) 100%) !important;
 }
+
+/* 23 Dec 2026: the whole class writes (mystery square in Calm Mode) */
+.bd-write { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 3vh 3vw; background: rgba(43, 29, 64, 0.45); pointer-events: auto; }
+.bd-write-card { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: center; width: min(1500px, 94vw); max-height: 88dvh; padding: 24px; border-radius: 30px; background: #fffdf7; border: 6px solid #9b7bff; box-shadow: 0 16px 40px rgba(43, 29, 64, 0.35); box-sizing: border-box; }
+.bd-write-card img { width: 100%; max-height: 76dvh; object-fit: cover; border-radius: 20px; display: block; }
+.bd-write-side { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; font-family: 'Nunito', 'Trebuchet MS', sans-serif; color: #2b1d40; }
+.bd-write-side h2 { margin: 0; font-size: clamp(1.7rem, 2.9vw, 3.1rem); font-weight: 900; line-height: 1.12; }
+.bd-write-s { margin: 0; font-size: clamp(1.3rem, 2vw, 2.1rem); font-weight: 800; color: #6e5590; }
+.bd-write-s.is-ans { font-size: clamp(1.7rem, 2.7vw, 3rem); color: #0f5257; background: #dff3ee; border-radius: 18px; padding: 14px 20px; }
+.bd-write-t { min-width: 96px; text-align: center; font-size: clamp(2.2rem, 3.6vw, 3.8rem); font-weight: 900; font-variant-numeric: tabular-nums; color: #6b45d6; background: #efe8ff; border-radius: 20px; padding: 4px 18px; }
+.bd-write-side .btn { min-height: 64px; font-size: clamp(1.15rem, 1.6vw, 1.6rem); }
+@media (max-width: 760px) { .bd-write-card { grid-template-columns: 1fr; gap: 12px; padding: 14px; } .bd-write-card img { max-height: 38dvh; } }
+/* The start menu and the turn line can be read from the back of the room */
+.bd-title-dock { max-height: none !important; }
+@media (min-width: 1200px) and (min-height: 700px) {
+  .bd-title-dock .bd-pill { min-width: 52px; min-height: 48px; font-size: 1.15rem; }
+  .bd-title-dock .bd-setup-grp, .bd-title-dock .setpick-cur, .bd-title-dock .setbtn { font-size: 1.05rem; }
+  .bd-title-cta .btn { min-height: 60px; padding: 10px 34px !important; font-size: 1.4rem !important; }
+}
+@media (min-width: 1600px) and (min-height: 850px) {
+  .bd-title-dock { zoom: 1.35; width: auto; max-width: 70vw; }
+  .bd-turn-banner { top: 96px; font-size: 1.6rem; padding: 9px 28px; }
+  .bd-roll-bar { font-size: 1.8rem; padding: 14px 20px 14px 30px; }
+  .bd-roll-bar .btn { min-height: 76px; font-size: 1.75rem; padding: 12px 34px; }
+}

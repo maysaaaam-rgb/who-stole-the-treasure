@@ -260,3 +260,20 @@ button:focus-visible, select:focus-visible { outline: 4px solid #1b57a8; outline
   .podium { padding: 6px 70px 8px; } .podium-title { font-size: 26px; padding: 4px 24px; } .practise { display: none; } .standings { display: flex; }
 }
 @media (prefers-reduced-motion: reduce) { .tap .shoot-hint, .choice.no, .crew img { animation: none; } }
+
+/* Calm class: everyone writes first, the answers open after that */
+.q-ready { min-height: 60px; padding: 6px 22px; border: 0; border-radius: 18px; background: #E9F3F1; color: #0F5257; font: inherit; cursor: pointer; }
+.q-ready u { margin-left: 14px; padding: 6px 18px; border-radius: 12px; background: #1F8A8A; color: #fff; text-decoration: none; }
+.q-choices.locked .choice { cursor: default; }
+/* a real picture beside the question */
+@media (min-width: 900px) and (min-height: 560px) {
+  .q-card.photo { display: grid; grid-template-columns: 38% 1fr; column-gap: 24px; align-items: center; }
+  .q-card.photo[hidden] { display: none; }
+  .q-card.photo > * { grid-column: 2; }
+  .q-card.photo .q-body { display: contents; }
+  .q-card.photo .q-pic { grid-column: 1; grid-row: 1 / 6; align-self: stretch; position: relative; min-height: 280px; }
+  .q-card.photo .q-prompt { grid-column: 2; margin: 10px 0; }
+}
+.q-pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 20px; display: block; }
+@media (min-width: 900px) and (min-height: 560px) { .q-pic img { position: absolute; inset: 0; } }
+@media (max-width: 899px), (max-height: 559px) { .q-pic img { width: 110px; height: 82px; } }

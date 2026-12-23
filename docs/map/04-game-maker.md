@@ -34,12 +34,12 @@
 | [sets-unit4.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit4.js) | 9.3 KB | 162 | `2` |
 | [sets-unit5.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit5.js) | 40.2 KB | 491 | `20261208m3` |
 | [sets-unit6.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit6.js) | 6.9 KB | 96 | `20261220s2` |
-| [sets-units14.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-units14.js) | 15.2 KB | 217 | `2` |
+| [sets-units14.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-units14.js) | 19.9 KB | 266 | `2` |
 | [teacher-tools.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/teacher-tools.js) | 10.5 KB | 153 | `2` |
 
 ---
 
-## 3. All 106 Built-In Question & Speaking Sets (`GM.sets`)
+## 3. All 108 Built-In Question & Speaking Sets (`GM.sets`)
 
 | Set ID | Grade | Questions | Title |
 | :--- | :---: | :---: | :--- |
@@ -87,6 +87,8 @@
 | `g4-u6-mega` | `4` | **18** | G4 Unit 6 · That Looks Good (Little Chef & Young Chefs) |
 | `u14-g3` | `3` | **40** | Units 1–4 Mix · Grade 3 (All 4 Units) |
 | `u14-g4` | `4` | **40** | Units 1–4 Mix · Grade 4 (All 4 Units) |
+| `calm-g4-bill` | `4` | **12** | Calm Lesson · The $100 Bill |
+| `calm-g3-snow` | `3` | **12** | Calm Lesson · The Snow Day |
 | `speak-g3` | `3` | **30** | Grade 3 · Units 1–5 Easy Speaking & Acting |
 | `speak-g4` | `4` | **30** | Grade 4 · Units 1–5 Easy Speaking & Acting |
 | `speak-choice-g3` | `3` | **30** | Grade 3 · Units 1–5 Speaking Choice (All Units) |

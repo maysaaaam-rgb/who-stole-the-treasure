@@ -387,7 +387,7 @@
   function frame(dt) {
     var rawDt = dt;
     // Wall-clock failsafe so hitstop / slow-mo can never stick K.timeScale < 1 forever
-    if (K.timeScale < 0.99) {
+    if (K.timeScale < 0.99 && !K.hushed) {
       var wNow = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
       if (!_lowTsSince) _lowTsSince = wNow;
       else if (wNow - _lowTsSince > 650) { K.timeScale = 1; _lowTsSince = 0; }
@@ -396,8 +396,9 @@
     }
     // Advance K.now up to 0.12s/frame so K.after() timers stay faithful to wall-clock even on 8-15 FPS boards,
     // while clamping physics/animation dt to 1/20s so springs and projectiles never overshoot!
-    var clockDt = Math.min(rawDt, 0.12) * K.timeScale;
-    dt = Math.min(rawDt, 1 / 20) * K.timeScale;
+    var tScale = K.hushed ? 0 : K.timeScale;   // the teacher's Quiet screen stops the game
+    var clockDt = Math.min(rawDt, 0.12) * tScale;
+    dt = Math.min(rawDt, 1 / 20) * tScale;
     K.now += clockDt;
     K.uTime.value = K.now;
     if (rawDt > 0 && rawDt < 0.5) {
@@ -723,7 +724,7 @@
   K.sfx = function (name, vol) {
     if (K.muted || K.CAPTURE || !name) return;
     var a = K.audio();
-    var gainVal = (vol == null ? 1 : vol);
+    var gainVal = (vol == null ? 1 : vol) * (K.calm && K.calm() ? .5 : 1);
     if (a && BUF[name]) {
       try {
         var s = a.createBufferSource(), g = a.createGain();
@@ -2038,6 +2039,7 @@
     _recorded: false,
     backHref: function () {
       var f = K.island.from;
+      if (f === 'lesson') return K.ROOT + 'calm-lessons/index.html?l=' + encodeURIComponent(Q.get('lesson') || '');   // back to the calm lesson
       if (f === 'games3d' || f === 'home3d') {
         return K.ROOT + 'index.html?island=games&returned=' + encodeURIComponent(K.island.gameId) + '#home';   // back to the platform with the island open (29 Nov 2026)
       }
@@ -2052,6 +2054,7 @@
     },
     backLabel: function () {
       var f = K.island.from;
+      if (f === 'lesson') return '← Lesson';
       if (f === 'games3d' || f === 'home3d') return '🕹️ ← Games Island';
       if (f === 'island' || f === 'practice-island') return '🏝️ ← Practice Island';
       if (/\/games\/[^/]+3d\//i.test(location.pathname)) return '🕹️ ← Games Island';
@@ -2119,6 +2122,11 @@
         pBtn.href = K.island.backHref();
         pBtn.onclick = autoSendPendingXp;
         nav.appendChild(pBtn);
+      } else if (f === 'lesson') {
+        var lBtn = K.el('a', 'btn isl-return', '← Back to the lesson');
+        lBtn.href = K.island.backHref();
+        lBtn.onclick = autoSendPendingXp;
+        nav.appendChild(lBtn);
       } else {
         var gBtn = K.el('a', 'btn isl-return', '🕹️ Back to Games Island');
         gBtn.href = K.ROOT + 'index.html?island=games&returned=' + encodeURIComponent(gid) + '#home';
@@ -2284,6 +2292,10 @@
     exBtn.onclick = function () { if (K.gm && K._qs) K.gm.exitTicket(K._qs.allItems ? K._qs.allItems() : []); };
     var mu = K.el('button', 'ibtn', K.muted ? '🔇' : '🔊'); mu.title = 'Sound on/off';
     mu.onclick = function () { K.muted = !K.muted; mu.textContent = K.muted ? '🔇' : '🔊'; K.loopVol('music', .25); K.loopVol('crowd', .18); };
+    if (K.calm()) {
+      var hb = K.el('button', 'ibtn k3-quietb', 'Quiet'); hb.type = 'button'; hb.title = 'Stop the game and wait for silence';
+      hb.onclick = K.ui.quiet; tb.appendChild(hb);
+    }
     // Append grpBtn right at the front of topbtns below!
     tb._grpBtn = grpBtn;
     var de = document.documentElement;
@@ -2408,11 +2420,41 @@
   var GM_CFG_KEY = 'eaa_k3_gm_cfg_v1';
   var REV_KEY = 'eaa_revision_v1';
   var VID_KEY = 'eaa_k3_rev_videos_v1';
-  var gmCfg = { rem: 1, timer: 0, pics: 'off', judge: 'off', cards: 0 };
+  var gmCfg = { rem: 1, timer: 0, pics: 'off', judge: 'off', cards: 0, calm: 1 };
   try {
     var savedCfg = JSON.parse(localStorage.getItem(GM_CFG_KEY) || 'null');
     if (savedCfg && typeof savedCfg === 'object') Object.assign(gmCfg, savedCfg);
   } catch (e) {}
+  /* CALM MODE (default ON): every pupil writes first, then all teams show fingers, and quiet teams get a star. */
+  K.calm = function () { return !!gmCfg.calm && !K.DEMO; };
+  function paintCalm() { document.documentElement.classList.toggle('k3-calm', K.calm()); }
+  paintCalm();
+  var WRITE_SEC = 10;
+  K.ui.quiet = function () {          // one tap: the game stops, a silent screen, no shouting
+    if (document.querySelector('.k3-hush')) return;
+    var ov = K.el('div', 'k3-hush', '<i></i><h1>Stop.<br>Hands down. Eyes here.</h1>');
+    var b = K.el('button', 'k3-hush-go', 'Thank you. Go on.'); b.type = 'button';
+    b.onclick = function () { ov.remove(); K.hushed = false; K.loopVol('music', .25); K.loopVol('crowd', .18); };
+    K.hushed = true; K.loopVol('music', 0); K.loopVol('crowd', 0);
+    ov.appendChild(b); document.body.appendChild(ov);
+  };
+  /* After the answer: the teacher taps the teams that all wrote AND were quiet. */
+  function quietStars() {
+    var teams = K._activeTeams || [];
+    if (!K.calm() || !teams.length) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var ov = K.el('div', 'k3-gm-ov k3-quiet'), card = K.el('div', 'k3-gm-card', '<h2>Quiet and ready? Star!</h2>'), row = K.el('div', 'k3-qs-row');
+      teams.forEach(function (t) {
+        var b = K.el('button', 'k3-qs', '<b>' + K.esc(t.name) + '</b><span>★ ' + (t.quiet || 0) + '</span>'), on = false;
+        b.type = 'button'; b.style.setProperty('--c', t.c); b.setAttribute('aria-pressed', 'false');
+        b.onclick = function () { on = !on; t.quiet = (t.quiet || 0) + (on ? 1 : -1); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.lastChild.textContent = '★ ' + t.quiet; };
+        row.appendChild(b);
+      });
+      var go = K.el('button', 'k3-gm-sbtn green bigbtn', 'Go on'); go.type = 'button';
+      go.onclick = function () { ov.remove(); resolve(); };
+      card.appendChild(row); card.appendChild(go); ov.appendChild(card); document.body.appendChild(ov);
+    });
+  }
   function saveGmCfg() { try { localStorage.setItem(GM_CFG_KEY, JSON.stringify(gmCfg)); } catch (e) {} }
 
   function revHash(s) { var x = 5381, i; for (i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return (x >>> 0).toString(36); }
@@ -2874,6 +2916,7 @@
           target.appendChild(b);
           return b;
         }
+        pill(bar, gmCfg.calm ? '🤫 Calm Mode: ON' : '🤫 Calm Mode: OFF', !!gmCfg.calm, function () { gmCfg.calm = gmCfg.calm ? 0 : 1; paintCalm(); }, 'Everyone writes, all teams show fingers, quiet teams get a star');
         // Row 1 (always visible): Warm-Up toggle + Tablet Smooth Mode + Class Tools toggle
         pill(bar, gmCfg.rem ? '🔁 Warm-Up: ON' : '⏭️ Warm-Up: OFF', !!gmCfg.rem, function () { gmCfg.rem = gmCfg.rem ? 0 : 1; }, 'Show or skip Remember First flashcards before Round 1');
         var isLow = K.qualityPref === 'low';
@@ -3064,7 +3107,7 @@
         if (ok && item.speakChoice) K.say(item.a);
         K.wallAfter(isAiTurn ? .42 : (ok ? .42 : .85), function () {
           wrap.remove();
-          K.gm.tally(item, ok).then(function () {
+          (isAiTurn ? Promise.resolve() : quietStars()).then(function () { return K.gm.tally(item, ok); }).then(function () {
             return K.gm.judge(team, ok);
           }).then(function (finalOk) {
             if (opts.onAnswer) opts.onAnswer(finalOk);
@@ -3103,7 +3146,7 @@
       } else {
         // MULTIPLE-CHOICE & SPEAKING-CHOICE CARD UI
         var choices = K.shuffle([item.a].concat(item.w.slice(0, 2)));
-        var grid = K.el('div', 'opts');
+        var grid = K.el('div', 'opts'), writing = K.calm() && !isAiTurn;
         function finishAnswer(b, o) {
           if (done) return;
           var ok = o === item.a;
@@ -3120,12 +3163,29 @@
           spk.title = 'Hear this answer';
           spk.onclick = function (ev) { ev.stopPropagation(); K.say(o); };
           b.appendChild(kbd); b.appendChild(lbl); b.appendChild(spk);
-          b.onclick = function () { if (!isAiTurn) finishAnswer(b, o); };
+          b.onclick = function () { if (!isAiTurn && !writing) finishAnswer(b, o); };
           if (isAiTurn) b.style.cursor = 'default';
           grid.appendChild(b);
         });
         card.appendChild(grid);
-        if (!isAiTurn) keyFn = function (e) { var n = +e.key; if (n >= 1 && n <= 3 && grid.children[n - 1]) grid.children[n - 1].click(); };
+        if (writing) {
+          grid.classList.add('k3-locked');
+          var calmBar = K.el('div', 'k3-calmbar', '<i class="k3-cfill"></i><b>Everyone: write 1, 2 or 3. No talking.</b>');
+          var showB = K.el('button', 'k3-showb', 'Show me'); showB.type = 'button'; calmBar.appendChild(showB); card.appendChild(calmBar);
+          var leftMs = WRITE_SEC * 1000, writeId = setInterval(function () {
+            if (!wrap.isConnected) { clearInterval(writeId); return; }
+            if (K.hushed) return;
+            leftMs -= 100; calmBar.firstChild.style.width = Math.max(0, leftMs / (WRITE_SEC * 10)) + '%';
+            if (leftMs <= 0) showFingers();
+          }, 100);
+          var showFingers = function () {
+            if (!writing) return;
+            writing = false; clearInterval(writeId); grid.classList.remove('k3-locked'); calmBar.classList.add('show');
+            calmBar.querySelector('b').textContent = 'Show fingers! Then ' + team.name + ' answers.'; showB.remove();
+          };
+          showB.onclick = showFingers;
+        }
+        if (!isAiTurn) keyFn = function (e) { if (writing) return; var n = +e.key; if (n >= 1 && n <= 3 && grid.children[n - 1]) grid.children[n - 1].click(); };
         if (isAiTurn) {
           K.wallAfter(0.85, function () {
             var aiRight = Math.random() < 0.72;

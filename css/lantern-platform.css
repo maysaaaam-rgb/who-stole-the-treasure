@@ -14314,3 +14314,67 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .px-empty-shop-btn {
 @media (min-width: 761px) and (max-width: 1500px) {
   html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-top .cb-np-brand { display: none !important; }
 }
+
+/* 23 Dec 2026: the pupil's own pet stands beside the pupil, and a small calm −10 sits next to the big + button. */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card .cb-np-stage img.cb-np-pet {
+  position: absolute !important;
+  left: 5% !important;
+  right: auto !important;
+  bottom: 2px !important;
+  width: 38% !important;
+  height: 66% !important;
+  max-width: 98px !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  filter: drop-shadow(0 6px 6px rgba(5, 10, 34, 0.45)) !important;
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  pointer-events: none;
+  z-index: 3 !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card .cb-add,
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st .cb-sb-xprow {
+  display: flex !important;
+  gap: 6px !important;
+  align-items: stretch !important;
+  width: 100% !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card .cb-add button.cb-addb { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; }
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st .cb-sb-xprow { justify-content: center !important; position: relative; z-index: 6; }
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb .cb-st[data-id] button.cb-minus {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-height: 0 !important;
+  min-width: 52px !important;
+  padding: 4px 8px !important;
+  border: 0 !important;
+  border-bottom: 5px solid #A9B6CF !important;
+  border-radius: 12px !important;
+  background: #E9EEF8 !important;
+  color: #22304F !important;
+  font: 900 0.94rem/1 "Plus Jakarta Sans", system-ui, sans-serif !important;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform 0.12s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb .cb-st[data-id] button.cb-minus:active { transform: translateY(4px); border-bottom-width: 1px !important; }
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb.is-camps .cb-st[data-id] .cb-sb-xprow button.cb-minus { min-width: 40px !important; font-size: 0.78rem !important; border-bottom-width: 3px !important; border-radius: 10px !important; }
+html:not(#_b):not(#_c):not(#_d) body .cb.is-camps .cb-st .cb-hero-pet { object-fit: contain !important; }
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb.is-camps .cb-st[data-id] .cb-sb-xprow { padding: 0 6px !important; gap: 5px !important; box-sizing: border-box !important; }
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb.is-camps .cb-st[data-id] .cb-sb-xprow button.cb-sb-add { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; margin: 0 !important; }
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb.is-camps .cb-st[data-id] .cb-hero-pet-btn { width: 40% !important; height: 34% !important; max-width: 74px !important; }
+html:not(#_b):not(#_c):not(#_d) body #cb-root.cb.is-camps .cb-st[data-id] .cb-hero-pet-btn img.cb-hero-pet { width: 100% !important; height: 100% !important; max-width: none !important; }
+/* Bigger pupils on the big board: use the empty space under the cards, slimmer + button, easier ✓ and ⋯ */
+@media (min-width: 1501px) and (min-height: 821px) {
+  html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-card.cb-np-tc { height: 254px !important; }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st.cb-np-tc .cb-att,
+  html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st.cb-np-tc .cb-mn { width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important; border-radius: 10px !important; }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root .cb-mg:not(.scene) .cb-st.cb-np-tc .cb-att { right: 49px !important; }
+}
+@media (max-width: 1500px) {
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb.is-camps .cb-st[data-id] .cb-sb-xprow button.cb-sb-add { white-space: nowrap !important; padding: 4px 2px !important; font-size: 0.72rem !important; }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb.is-camps .cb-st[data-id] .cb-sb-xprow button.cb-minus { min-width: 34px !important; padding: 4px !important; }
+}

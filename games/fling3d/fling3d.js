@@ -49,7 +49,7 @@
   var ALL_TEAMS = K.TEAMS.map(function (t) {
     return Object.assign({ score: 0, hp: 100, ko: 0 }, t);
   });
-  var TEAMS = ALL_TEAMS.slice(0, nTeams);
+  var TEAMS = ALL_TEAMS.slice(0, nTeams); K._activeTeams = TEAMS;
   var QS = K.questions('g3-u5-mega');
 
   /* ---------------- 3D Arena Constants (Cat on Left -X, Dog on Right +X) ---------------- */
@@ -1300,7 +1300,7 @@
       var b = K.el('button', 'fl-pill' + (cnt === nTeams ? ' on' : ''), String(cnt));
       b.onclick = function () {
         nTeams = cnt;
-        TEAMS = ALL_TEAMS.slice(0, nTeams);
+        TEAMS = ALL_TEAMS.slice(0, nTeams); K._activeTeams = TEAMS;
         tGrp.querySelectorAll('.fl-pill').forEach(function (x) { x.classList.remove('on'); });
         b.classList.add('on');
         box.querySelectorAll('.setpick, .clsbox').forEach(function (x) { x.remove(); });
