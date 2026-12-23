@@ -14299,3 +14299,18 @@ html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .px-empty-shop-btn {
     width: 100%;
   }
 }
+
+/* Board top bar: the class buttons always stay in one row and nothing may cover them.
+   The left group keeps its width; if the bar is too full, a group moves to a second row. */
+@media (min-width: 761px) {
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-top { flex-wrap: wrap !important; row-gap: 8px !important; }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-top-left { flex: 0 0 auto !important; flex-wrap: nowrap !important; max-width: 100%; }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-classes { flex: 0 0 auto !important; flex-wrap: nowrap !important; }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-views { flex: 0 0 auto !important; }
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-season { flex: 0 0 auto !important; white-space: nowrap !important; }
+  /* Scene adds the theme menu, so the page name (already shown above) makes room for it */
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np.scene-on .cb-np-top .cb-np-brand { display: none !important; }
+}
+@media (min-width: 761px) and (max-width: 1500px) {
+  html:not(#_b):not(#_c):not(#_d) body #cb-root.cb-np .cb-np-top .cb-np-brand { display: none !important; }
+}
