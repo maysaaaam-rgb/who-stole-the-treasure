@@ -54,7 +54,7 @@ English Adventure Academy features **two complementary companion/character pipel
 | Module | Lines / Size | Exports | Purpose |
 | :--- | :---: | :--- | :--- |
 | [classroom-cosmetics.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-cosmetics.js) | 140L (13 KB) | `ClassroomCosmetics` | Classroom Store extras: the catalog and the sounds. |
-| [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | 4429L (310.4 KB) | `EAA_ILLUSTRATED_MONSTERS`, `renderBoxTierCardsHtml`, `ClassroomStore`, `renderClassroomStoreView`, `renderPupilShopView` | Classroom Store: coins, buying monster items and mystery boxes, and classroom privileges. |
+| [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | 4433L (306.4 KB) | `EAA_ILLUSTRATED_MONSTERS`, `renderBoxTierCardsHtml`, `ClassroomStore`, `renderClassroomStoreView`, `renderPupilShopView` | Classroom Store: coins, buying monster items and mystery boxes, and classroom privileges. |
 | [evolution-levels.js](file:///C:/Users/maysa/Desktop/DV/js/evolution-levels.js) | 12L (0.8 KB) | `EAA_EVOLUTION_XP`, `EAA_RANK_NAMES`, `EAA_NEAR_EVOLVE_XP` | The XP needed for each of the 10 pupil ranks / progression tiers, in ONE place. |
 | [monster-anchors.js](file:///C:/Users/maysa/Desktop/DV/js/monster-anchors.js) | 7L (17.3 KB) | `MONSTER_ANCHORS`, `MONSTER_ITEM_BOX` | Generated: positions of the head, eyes, neck, body and paw on every illustrated monster (1024px space), |
 | [monster-closet.js](file:///C:/Users/maysa/Desktop/DV/js/monster-closet.js) | 191L (18.5 KB) | `EAA_ILLUSTRATED_MONSTERS`, `MonsterCloset`, `renderMonsterCloset` | Monster Closet: pick a pupil, try things on the 3D monster, save. |

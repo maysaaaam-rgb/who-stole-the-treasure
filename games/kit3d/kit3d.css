@@ -706,3 +706,43 @@ body.preview .hud { top: 76px; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---- Calm Mode: write, show fingers, quiet star ---- */
+.k3-calm .k3-gm-topbtn,.k3-calm .qkhint,.k3-calm .q-pick-btn{display:none!important}
+.ibtn.k3-quietb{width:auto;padding:0 20px;font:900 19px Nunito,sans-serif}
+.k3-locked .opt{cursor:default;pointer-events:none}
+.k3-locked .osay{pointer-events:auto}
+.k3-calmbar{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;min-height:72px;padding:8px 10px 8px 22px;border-radius:20px;background:#e9f3f1;color:#0F5257;text-align:left}
+.k3-calmbar b{position:relative;font-size:clamp(19px,1.9vw,34px);font-weight:900;line-height:1.15}
+.k3-calmbar.show{background:#ffe9b8}
+.k3-cfill{position:absolute;left:0;top:0;bottom:0;width:100%;background:#bfe0db}
+.k3-calmbar.show .k3-cfill{display:none}
+.k3-showb{position:relative;flex:none;min-height:56px;padding:0 26px;border:0;border-bottom:5px solid #0F5257;border-radius:16px;background:#1F8A8A;color:#fff;font:900 22px Nunito,sans-serif;cursor:pointer}
+.k3-quiet .k3-gm-card{text-align:center}
+.k3-quiet h2{font-size:clamp(28px,3vw,52px);margin:0 0 18px}
+.k3-qs-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.k3-qs{min-width:150px;min-height:104px;padding:12px 18px;border:5px solid var(--c);border-radius:22px;background:#fff;color:#3B2A1A;font:900 24px Nunito,sans-serif;cursor:pointer}
+.k3-qs span{display:block;font-size:30px;color:#c07f0c}
+.k3-qs.on{background:var(--c);color:#fff}.k3-qs.on span{color:#fff}
+.k3-hush{position:fixed;inset:0;z-index:99999;background:#17323a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;text-align:center;font-family:Nunito,sans-serif}
+.k3-hush h1{font-size:clamp(40px,5.4vw,100px);font-weight:900;line-height:1.15;margin:0}
+.k3-hush i{width:18vh;height:18vh;border-radius:50%;background:#7fc8c4;animation:k3breath 8s ease-in-out infinite}
+@keyframes k3breath{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.15);opacity:1}}
+.k3-hush-go{min-height:70px;padding:0 34px;border:0;border-radius:22px;background:#ffffff24;color:#fff;font:800 25px Nunito,sans-serif;cursor:pointer}
+/* bigger for the back row, with a real picture beside the question */
+.k3-calm .osay{display:none!important}
+.k3-calm .qcard{width:min(1720px,95vw)!important;max-width:none!important;max-height:none!important;padding:18px 22px 20px!important;background:#fff!important}
+.k3-calm .qhead{font-size:clamp(17px,1.4vw,26px)!important;margin:0 0 4px!important}
+.k3-calm .qtext{font-size:clamp(1.3rem,2.7vw,3.3rem)!important;margin:0 0 12px!important}
+.k3-calm .opt{min-height:clamp(60px,9vh,108px)!important;font-size:clamp(1.1rem,2.1vw,2.5rem)!important}
+.k3-calm .opt .okbd{width:1.7em;height:1.7em;font-size:.95em}
+.k3-calm .k3-calmbar{margin-top:12px}
+@media (min-width:761px){
+.k3-calm .qcard:has(.qimg){display:grid;grid-template-columns:34% 1fr auto;column-gap:20px;align-items:center}
+.k3-calm .qcard:has(.qimg)>*{grid-column:2/4}
+.k3-calm .qcard:has(.qimg)>.qtext{display:contents}
+.k3-calm .qcard:has(.qimg) .k3-picwrap{grid-column:1;grid-row:1/7;align-self:stretch;position:relative;min-height:230px}
+.k3-calm .qcard .k3-picwrap .qimg{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:cover!important;border-radius:20px}
+.k3-calm .qcard:has(.qimg) .qtext>span:not(.k3-picwrap){grid-column:2;font-size:clamp(1.3rem,2.7vw,3.3rem);margin:4px 0 12px;font-weight:900;line-height:1.15;color:#2b1d40}
+.k3-calm .qcard:has(.qimg) .qsay{grid-column:3}
+}

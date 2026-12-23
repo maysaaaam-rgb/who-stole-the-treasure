@@ -213,4 +213,53 @@
     e: '🔁',
     items: rows(R[4].u1, 4, 1).concat(rows(R[4].u2, 4, 2), rows(R[4].u3, 4, 3), takeNonListening(itemsOf('u4-g4'), 10))
   });
+
+  /* Calm lesson "The $100 Bill" (calm-lessons/): short questions with the story pictures. */
+  GM.sets.push({
+    id: 'calm-g4-bill',
+    title: 'Calm Lesson · The $100 Bill',
+    sub: 'Easy story questions with pictures',
+    grade: 4,
+    unit: 3,
+    skill: 'Reading',
+    e: '💵',
+    items: [
+      { q: "What did Paige find?", a: "money", w: ["a dog", "a hat"], img: 'calm-lessons/g4-bill/art/s_find_bill.webp', skill: 'Reading', g: 4, u: 3 },
+      { q: "Where was Paige?", a: "in the park", w: ["at school", "in bed"], img: 'calm-lessons/g4-bill/art/s_find_bill.webp', skill: 'Reading', g: 4, u: 3 },
+      { q: "She put it in her ___.", a: "pocket", w: ["pizza", "park"], img: 'calm-lessons/g4-bill/art/s_pocket_it.webp', skill: 'Reading', g: 4, u: 3 },
+      { q: "What did Paige want?", a: "a phone", w: ["a cake", "a cat"], img: 'calm-lessons/g4-bill/art/s_phone_window.webp', skill: 'Reading', g: 4, u: 3 },
+      { q: "Did she buy the phone?", a: "No, she didn't.", w: ["Yes, she did.", "She bought two."], img: 'calm-lessons/g4-bill/art/s_cashier_no.webp', skill: 'Reading', g: 4, u: 3 },
+      { q: "How was Dad?", a: "tired", w: ["happy", "angry"], img: 'calm-lessons/g4-bill/art/s_dad_kitchen.webp', skill: 'Reading', g: 4, u: 3 },
+      { q: "Who gave the money?", a: "Paige", w: ["Dad", "Jodie"], img: 'calm-lessons/g4-bill/art/s_show_money.webp', skill: 'Reading', g: 4, u: 3 },
+      { q: "What did they eat?", a: "pizza", w: ["soup", "cake"], img: 'calm-lessons/g4-bill/art/s_pizza_dinner.webp', skill: 'Reading', g: 4, u: 3 },
+      { q: "How did they feel at the end?", a: "happy", w: ["sad", "tired"], img: 'calm-lessons/g4-bill/art/s_pizza_dinner.webp', skill: 'Reading', g: 4, u: 3 },
+      { q: "Paige ___ in the park.", a: "walked", w: ["walk", "walking"], img: 'calm-lessons/g4-bill/art/s_find_bill.webp', skill: 'Reading', g: 4, u: 3 },
+      { q: "They ___ pizza.", a: "ate", w: ["eat", "eating"], img: 'calm-lessons/g4-bill/art/s_pizza_dinner.webp', skill: 'Reading', g: 4, u: 3 },
+      { q: "Dad ___ tired.", a: "was", w: ["were", "are"], img: 'calm-lessons/g4-bill/art/s_dad_kitchen.webp', skill: 'Reading', g: 4, u: 3 }
+    ]
+  });
+  /* Calm Lesson · The Snow Day (Grade 3) */
+  GM.sets.push({
+    id: 'calm-g3-snow',
+    title: 'Calm Lesson · The Snow Day',
+    sub: 'Easy story questions with pictures',
+    grade: 3,
+    unit: 5,
+    skill: 'Reading',
+    e: '⛄',
+    items: [
+      { q: "What was on the house?", a: "snow", w: ["soup", "a cat"], sent: "There was snow on the house.", img: 'season2-winter-speaking/art/g4_hero_weekend.webp', skill: 'Reading', g: 3, u: 5 },
+      { q: "How was the day?", a: "cold", w: ["hot", "rainy"], sent: "It was a cold day.", img: 'season2-winter-speaking/art/g4_hero_weekend.webp', skill: 'Reading', g: 3, u: 5 },
+      { q: "What did they make?", a: "a snowman", w: ["a cake", "a house"], sent: "They made a snowman.", img: 'season2-winter-speaking/art/g3_charades_scene.webp', skill: 'Reading', g: 3, u: 5 },
+      { q: "The children ___ outside.", a: "played", w: ["play", "playing"], sent: "The children played outside.", img: 'season2-winter-speaking/art/g3_charades_scene.webp', skill: 'Reading', g: 3, u: 5 },
+      { q: "What did Sam have?", a: "a red hat", w: ["a green bag", "a blue dog"], sent: "Sam had a red hat.", img: 'season2-winter-speaking/art/g3_spot_a.webp', skill: 'Reading', g: 3, u: 5 },
+      { q: "Who sat next to Sam?", a: "a cat", w: ["a girl", "a bear"], sent: "A cat sat next to Sam.", img: 'season2-winter-speaking/art/g3_spot_a.webp', skill: 'Reading', g: 3, u: 5 },
+      { q: "Where did they walk?", a: "to the town", w: ["to school", "to bed"], sent: "They walked to the town.", img: 'season2-winter-speaking/art/g3_hero_market.webp', skill: 'Reading', g: 3, u: 5 },
+      { q: "They ___ many people.", a: "saw", w: ["see", "seeing"], sent: "They saw many people.", img: 'season2-winter-speaking/art/g3_hero_market.webp', skill: 'Reading', g: 3, u: 5 },
+      { q: "What did they eat?", a: "soup and cookies", w: ["pizza", "apples"], sent: "They ate soup and cookies.", img: 'season2-winter-speaking/art/g3_cafe_menu.webp', skill: 'Reading', g: 3, u: 5 },
+      { q: "They ___ cold.", a: "were", w: ["was", "is"], sent: "They were cold.", img: 'season2-winter-speaking/art/g3_cafe_menu.webp', skill: 'Reading', g: 3, u: 5 },
+      { q: "What was in the sky?", a: "a big lantern", w: ["a snowman", "a sled"], sent: "There was a big lantern in the sky.", img: 'season2-winter-speaking/art/g3_lantern_finish.webp', skill: 'Reading', g: 3, u: 5 },
+      { q: "How did they feel at night?", a: "happy", w: ["sad", "angry"], sent: "They were happy.", img: 'season2-winter-speaking/art/g3_lantern_finish.webp', skill: 'Reading', g: 3, u: 5 }
+    ]
+  });
 })(typeof window !== 'undefined' ? window : this);

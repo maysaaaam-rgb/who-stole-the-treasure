@@ -251,12 +251,24 @@
     $('q-team').textContent = t.name + ' team';
     var listening = typeof q.speak === 'string';
     $('q-pic').textContent = listening ? '' : (q.pic || ''); $('q-pic').hidden = listening || !q.pic;
+    if (q.img && !listening) { $('q-pic').innerHTML = '<img src="../../' + esc(q.img) + '" alt="">'; $('q-pic').hidden = false; }
+    $('q-card').classList.toggle('photo', !!q.img && !listening);
     $('q-prompt').textContent = listening ? 'Listen. Tap the right picture.' : Say.clean(q.q || q.prompt || q.question);
     $('q-prompt').classList.toggle('long', $('q-prompt').textContent.length > 70);
-    $('q-help').textContent = 'All teams: show ' + (opts.length > 3 ? '1, 2, 3 or 4' : opts.length === 3 ? '1, 2 or 3' : '1 or 2') + ' fingers!';
+    var nums = opts.length > 3 ? '1, 2, 3 or 4' : opts.length === 3 ? '1, 2 or 3' : '1 or 2';
+    // Calm class: everyone writes first. The answers open after 10 seconds, or when the teacher taps the line.
+    var asked = q; m.writing = true;
+    $('q-help').innerHTML = '<button type="button" class="q-ready">Everyone: write ' + nums + '. No talking. <u>Ready</u></button>';
+    function fingers() {
+      if (!m || m.q !== asked || !m.writing || phase !== 'question') return;
+      if (paused) { later(1000, fingers); return; }
+      m.writing = false; $('q-choices').classList.remove('locked');
+      $('q-help').textContent = 'All teams: show ' + nums + ' fingers!';
+    }
+    $('q-help').firstChild.addEventListener('click', fingers); later(10000, fingers);
     var pics = opts.every(function (o) { return !Say.hasWords(o) && o.length < 9 && !/\d/.test(o); });
     var box = $('q-choices');
-    box.className = 'q-choices n' + opts.length + (pics ? ' pics' : '');
+    box.className = 'q-choices locked n' + opts.length + (pics ? ' pics' : '');
     box.innerHTML = opts.map(function (o, i) {
       return '<button class="choice" data-i="' + i + '"><b>' + (i + 1) + '</b><span>' + esc(pics ? o : (Say.clean(o) || o)) + '</span></button>';
     }).join('');
@@ -268,7 +280,7 @@
     Audio2.say(Say.hearLine(q));
   }
   function answer(btn, good) {
-    if (phase !== 'question' || m.locked || paused || btn.disabled) return;
+    if (phase !== 'question' || m.locked || m.writing || paused || btn.disabled) return;
     if (!good) {
       if (m.firstTry) {
         m.firstTry = false;
@@ -298,7 +310,7 @@
     open('sheet-question', true);
   }
   function sayIt(act, others) {
-    openSay('Say it together!', act);
+    openSay(TEAMS[m.turn].name + ' team says it!', act);
     $('say-line').innerHTML = m.line.split(' ').map(function (w) { return '<span>' + esc(w) + '</span>'; }).join(' ');
     $('say-line').classList.toggle('long', m.line.length > 60);
     // The waiting teams answered with their fingers: the teacher taps the teams that were right.
@@ -322,7 +334,7 @@
     function live() { return m && m.read === read && phase === 'say'; }
     Audio2.say(m.line, function () {
       if (!live()) return;
-      $('say-title').textContent = 'Say it together!';
+      $('say-title').textContent = 'Only ' + TEAMS[m.turn].name + ' team: say it!';
       later(350, step);
     });
     function step() {

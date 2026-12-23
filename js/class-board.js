@@ -127,15 +127,26 @@
   }
   function saveAbsent(cls) { try { sessionStorage.setItem('eaa_board_absent_' + cls.id, JSON.stringify(absent)); } catch (e) { /* ignore */ } }
 
+  /* 23 Dec 2026: pets and auras are bought for the pupil's avatar, so the avatar look decides. The old monster clothes are only a fallback. */
+  function wornOnAvatar(sRec) {
+    try { return (sRec && root.PupilAvatars && root.PupilAvatars.wearingOf && root.PupilAvatars.wearingOf(sRec.id)) || {}; } catch (e) { return {}; }
+  }
   function ownedPetFor(sRec, prof, x) {
     try {
+      var wornPet = wornOnAvatar(sRec).pet;
+      if (wornPet && wornPet !== 'none') {
+        var inf = root.PupilAvatars.itemInfo ? root.PupilAvatars.itemInfo(wornPet) : null;
+        var mp = (root.MonsterPets && root.MonsterPets.byId) ? root.MonsterPets.byId(wornPet) : null;
+        var wSrc = (mp && ((mp.poses && mp.poses.idle) || mp.imageSrc)) || (inf && inf.pic) || (String(wornPet).indexOf('pet-') === 0 ? 'assets/monsters/pets/' + wornPet + '.png' : '');
+        if (wSrc) return { src: wSrc, name: (inf && inf.name) || (mp && mp.name) || 'Pet', own: true };
+      }
       var mcEq = (sRec && sRec.monster_customization && sRec.monster_customization.equipped) || {};
       var pEq = (prof && prof.equipped) || {};
       var petId = (pEq.pet && pEq.pet !== 'none') ? pEq.pet : ((mcEq.pet && mcEq.pet !== 'none') ? mcEq.pet : '');
       if (petId) {
         var p = (root.MonsterPets && root.MonsterPets.byId) ? root.MonsterPets.byId(petId) : null;
         var src = (p && ((p.poses && p.poses.idle) || p.imageSrc)) || (String(petId).indexOf('pet-') === 0 ? 'assets/monsters/pets/' + petId + '.png' : '');
-        if (src) return { src: src, name: (p && p.name) || 'Pet Companion' };
+        if (src) return { src: src, name: (p && p.name) || 'Pet Companion', own: true };
       }
       if (x && x.pack && x.pack.animal) {
         return { src: 'bamboozle/memes/' + x.pack.animal + '_celebrate.webp', name: x.pack.name || 'Animal Companion' };
@@ -166,6 +177,8 @@
   };
   function equippedAuraFor(sRec, prof, x) {
     try {
+      var wornAura = wornOnAvatar(sRec).aura;
+      if (wornAura && wornAura !== 'none') return String(wornAura);
       var mcEq = (sRec && sRec.monster_customization && sRec.monster_customization.equipped) || {};
       var pEq = (prof && prof.equipped) || {};
       var raw = (pEq.aura && pEq.aura !== 'none') ? pEq.aura
@@ -177,6 +190,14 @@
   function auraKindFor(auraId) {
     if (!auraId) return '';
     return AURA_KIND_MAP[auraId] || 'sparkle';
+  }
+  /* The pupil's own pet stands beside the pupil */
+  function bigPetHtml(s) {
+    if (!s.pet || !s.pet.own) return '';
+    return '<img class="cb-np-pet" src="' + esc(s.pet.src) + '" alt="' + esc(s.pet.name) + '" onerror="this.remove()">';
+  }
+  function minusBtnHtml(s) {
+    return '<button type="button" class="cb-minus" aria-label="Take 10 XP from ' + esc(s.name) + '" title="Take 10 XP (Undo brings it back)" onclick="event.stopPropagation();ClassBoard.minus(\'' + esc(s.id) + '\')">\u221210</button>';
   }
   function auraBackHtml(kind) {
     if (!kind) return '';
@@ -1307,6 +1328,8 @@ function ensureCss() {
     return Math.abs(h);
   }
   function petImgForHero(s) {
+    if (s && s.pet && s.pet.own) return s.pet.src;
+    if (s && s.pet && s.pet.src) return s.pet.src;   // the team mascot
     if (s && s.monsterImg && s.monsterImg !== s.img) return s.monsterImg;
     return HERO_PET_FALLBACKS[hashStr(s && s.id) % HERO_PET_FALLBACKS.length];
   }
@@ -1592,7 +1615,7 @@ function ensureCss() {
                   '</div>' +
                   auraFrontHtml(s.auraKind) +
                   '<b class="n cb-sb-name">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' +
-                  '<button type="button" class="cb-sb-add" onclick="event.stopPropagation();ClassBoard.award(\'' + esc(s.id) + '\')">+' + amt + ' XP</button>' +
+                  '<div class="cb-sb-xprow"><button type="button" class="cb-sb-add" onclick="event.stopPropagation();ClassBoard.award(\'' + esc(s.id) + '\')">+' + amt + ' XP</button>' + minusBtnHtml(s) + '</div>' +
                   (discOn() ? '<div class="cb-dis" style="width:94%;z-index:6"><button type="button" onclick="event.stopPropagation();ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Behavior stage (1 to 6)">🪜 Stage</button></div>' : '') +
                 '</div>';
               }).join('') +
@@ -1827,7 +1850,7 @@ function ensureCss() {
       // Keep only background declarations for full-bleed card backdrop so the gleaming gold outer frame stays pristine
       var bgOnlyCss = rawPlateCss.replace(/(?:^|;)\s*(?:border[^:]*|color)\s*:[^;]*/gi, '').trim();
       var cardBgStyle = ' style="--i:' + Math.min(idx, 12) + (bgOnlyCss ? ';' + esc(bgOnlyCss) : '') + '"';
-      var emblemBadge = s.pet
+      var emblemBadge = (s.pet && !s.pet.own)
         ? '<button type="button" class="cb-np-emblem" title="' + esc(s.pet.name) + ' · tap to customize" onclick="event.stopPropagation();ClassBoard.act(\'avatar\',\'' + esc(s.id) + '\')"><img src="' + esc(s.pet.src) + '" alt="" onerror="this.parentNode.style.display=\'none\'"></button>'
         : '';
       if (sceneOn) {
@@ -1835,6 +1858,7 @@ function ensureCss() {
         return '<div class="cb-st cb-np-card cb-np-tc cb-scene-card ' + (absent[s.id] ? 'off' : '') + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + stStyle + '>' +
           '<div class="cb-np-stage" aria-hidden="false" style="cursor:pointer" title="Tap to award +' + curAmt + ' XP to ' + esc(s.name) + '" onclick="ClassBoard.award(\'' + esc(s.id) + '\')">' +
             '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + (s.isPixarPortrait ? ' is-pixar-portrait' : '') + '" src="' + esc(sceneImgSrc) + '" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'assets/avatars/head_demo.webp\';}">' +
+            bigPetHtml(s) +
           '</div>' +
           '<div class="cb-np-fade" aria-hidden="true"></div>' +
           '<span class="cb-pt cb-np-pt" id="cb-pt-' + esc(s.id) + '">' + CB_STAR_DARK_SVG + '<span>' + s.xp.toLocaleString('en-US') + ' XP</span></span>' +
@@ -1844,7 +1868,7 @@ function ensureCss() {
           '<div class="cb-np-footer">' +
             '<b class="n">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' +
             rankChipHtml(s) +
-            '<div class="cb-add"><button type="button" onclick="ClassBoard.award(\'' + esc(s.id) + '\')" class="cb-addb">' + addLabel() + '</button></div>' +
+            '<div class="cb-add"><button type="button" onclick="ClassBoard.award(\'' + esc(s.id) + '\')" class="cb-addb">' + addLabel() + '</button>' + minusBtnHtml(s) + '</div>' +
             (discOn() ? '<div class="cb-dis"><button type="button" class="fl" onclick="ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Move this pupil up one stage (1 to 6)">🪜 Stage' + (flagOf(s.id) ? ' ' + flagOf(s.id) : '') + '</button></div>' : '') +
           '</div>' +
         '</div>';
@@ -1857,6 +1881,7 @@ function ensureCss() {
         auraBackHtml(s.auraKind) +
         '<div class="cb-np-stage" aria-hidden="false" style="cursor:pointer" title="Tap to award +' + curAmt + ' XP to ' + esc(s.name) + '" onclick="ClassBoard.award(\'' + esc(s.id) + '\')">' +
           '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + pixarCls + pendingGridAv + '" src="' + esc(cardImgSrc) + '" alt="" onload="this.classList.toggle(\'is-pending-av\',/head_demo\\.webp/i.test(this.src))" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.classList.add(\'is-pending-av\');this.src=\'assets/avatars/head_demo.webp\';}">' +
+          bigPetHtml(s) +
         '</div>' +
         auraFrontHtml(s.auraKind) +
         '<div class="cb-np-fade" aria-hidden="true"></div>' +
@@ -1872,7 +1897,7 @@ function ensureCss() {
         '<div class="cb-np-footer">' +
           '<b class="n">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' +
           rankChipHtml(s) +
-          '<div class="cb-add"><button type="button" onclick="ClassBoard.award(\'' + esc(s.id) + '\')" class="cb-addb">' + addLabel() + '</button></div>' +
+          '<div class="cb-add"><button type="button" onclick="ClassBoard.award(\'' + esc(s.id) + '\')" class="cb-addb">' + addLabel() + '</button>' + minusBtnHtml(s) + '</div>' +
           (discOn() ? '<div class="cb-dis"><button type="button" class="fl" onclick="ClassBoard.flag(\'' + esc(s.id) + '\', event)" title="Move this pupil up one stage (1 to 6)">🪜 Stage' + (flagOf(s.id) ? ' ' + flagOf(s.id) : '') + '</button></div>' : '') +
         '</div>' +
       '</div>';
@@ -2038,8 +2063,21 @@ function ensureCss() {
       show(n);
     },
     disc: function () { disc = !discOn(); try { sessionStorage.setItem('cb_disc', disc ? '1' : '0'); } catch (e) { /* ignore */ } if (root.renderCurrentView) root.renderCurrentView(); },
-    minus: function () {
-      showBoardToast('Zero-shame mode: XP deductions are disabled. Use Behavior Ladder stages if needed.');
+    /* 23 Dec 2026, teacher's request: take 10 XP from one pupil. Quiet (no sound, no red effect), never below 0, and Undo brings it back.
+       Coins already earned are not touched (the shop keeps the highest XP). */
+    minus: function (id) {
+      var st = S(); if (!st || !st.giveXP || !id) return;
+      var me = totals().filter(function (s) { return s.id === id; })[0]; if (!me) return;
+      var have = Math.max(0, Number((st.getStudent && st.getStudent(id) || {}).xp) || 0), n = Math.min(10, have);
+      if (!n) { showBoardToast(me.name + ' has 0 XP. Nothing was taken.'); return; }
+      inPlaceUntil = Date.now() + 450;
+      var res = st.giveXP(id, -n, 'Class rule reminder', 'Teacher', { category: 'needs_work', icon: '\ud83d\udcad' });
+      var tx = (res && (res.transaction && res.transaction.id || res.id)) || lastTxFor(id);
+      if (tx) { awardHist.push({ txIds: [tx], ids: [id], label: me.name, n: -n }); paintUndoBtn(); }
+      var now = totals().filter(function (s) { return s.id === id; })[0];
+      if (now) updatePtBadge(id, now.xp, false);
+      paintGoal();
+      showBoardToast('\u2212' + n + ' XP \u00b7 ' + me.name, '\u21b6 Undo', function () { api.undo(); });
     },
     openTodayMenu: function (ev) {
       if (ev) ev.stopPropagation();
@@ -2198,7 +2236,7 @@ function ensureCss() {
         updatePtBadge(s.id, s.xp, false);
       });
       paintGoal();
-      showBoardToast('↩️ Undone: +' + last.n + ' XP (' + last.label + ')');
+      showBoardToast('↩️ Undone: ' + (last.n < 0 ? '\u2212' + (-last.n) : '+' + last.n) + ' XP (' + last.label + ')');
     },
     setWhy: function (k) {
       try { localStorage.setItem('cb_why', k); } catch (e) { /* ignore */ }

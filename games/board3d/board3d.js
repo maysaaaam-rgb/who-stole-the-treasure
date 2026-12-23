@@ -48,7 +48,7 @@
     if (hit) K.sfx(hit[0], hit[1]);
   }
 
-  var nTeams = clamp(+K.Q.get('teams') || 4, 2, 4), MAX_ROUNDS = clamp(+K.Q.get('rounds') || 8, 1, 12);
+  var nTeams = clamp(+K.Q.get('teams') || 4, 2, 4), MAX_ROUNDS = clamp(+K.Q.get('rounds') || (K.calm && K.calm() ? 3 : 8), 1, 12);
   var TEAMS = [];
   function initTeams() {
     TEAMS = K.TEAMS.slice(0, nTeams).map(function (t) {
@@ -134,7 +134,35 @@
     return g;
   })();
 
+  /* Pictures from the chosen question set go on the empty squares, so the board tells the lesson's story */
+  var PICS = [], picKey = '';
+  function lessonPics() {
+    var list = (QS && QS.rawItems) ? QS.rawItems() : [], seen = {};
+    return list.filter(function (q) { return q && q.img && !/^data:/.test(q.img) && !seen[q.img] && (seen[q.img] = 1); }).map(function (q) {
+      var sent = q.sent || (/_+/.test(q.q) ? String(q.q).replace(/_+/g, q.a) : '');
+      return { src: '../../' + String(q.img).replace(/^(\.\.\/)+/, ''), sentence: sent, img: null };
+    });
+  }
+  function loadPics() {
+    PICS = lessonPics();
+    return Promise.all(PICS.map(function (p) {
+      return new Promise(function (ok) {
+        var im = new Image(), done = false, end = function (good) { if (!done) { done = true; p.img = good ? im : null; ok(); } };
+        im.onload = function () { end(true); }; im.onerror = function () { end(false); }; setTimeout(function () { end(im.complete && im.naturalWidth > 0); }, 6000); im.src = p.src;
+      });
+    })).then(function () { PICS = PICS.filter(function (p) { return p.img; }); });
+  }
+  /* A square with no picture: one big, clear number in a soft team colour */
+  function bigNumber(c, W, H, txt, fill, line) {
+    c.fillStyle = fill; c.fillRect(21, 21, W - 42, H - 42);
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '900 118px "Nunito", "Trebuchet MS", sans-serif';
+    c.lineWidth = 14; c.lineJoin = 'round'; c.strokeStyle = '#ffffff'; c.strokeText(txt, W / 2, H / 2 + 6);
+    c.fillStyle = '#3a2a18'; c.fillText(txt, W / 2, H / 2 + 6);
+  }
+  var PLAIN = [['#ffd9e8', 0xff5fa2], ['#d6e8ff', 0x4f9dff], ['#fff0c2', 0xffb320], ['#d3f5e3', 0x2fc58a]];
   function buildBoard() {
+    var plainI = -1;
     while (boardGroup.children.length) boardGroup.remove(boardGroup.children[0]);
     tiles = [];
     starCrystals = [];
@@ -189,21 +217,27 @@
         : special === 'slide' ? '#ff9ebb'
         : special === 'star' ? '#ffe45e'
         : special === 'mystery' ? '#cdb3ff'
-        : (n % 2 === 1 ? '#fff9ec' : '#f3ead8');
+        : PLAIN[n % 4][0];
       var rimHex = n === 0 ? 0x1fb878
         : n === N ? 0xd98a00
         : special === 'ladder' ? 0x169c62
         : special === 'slide' ? 0xe03372
         : special === 'star' ? 0xe09600
         : special === 'mystery' ? 0x7342e0
-        : (n % 2 === 1 ? 0xdcb882 : 0xc8a272);
+        : PLAIN[n % 4][1];
       var dest = LADDERS[n] || SLIDES[n] || 0;
 
-      var face = K.canvasTex(256, 256, (function (n, special, fillHex, rimHex, dest) {
+      if (n > 0 && n < N && !special) plainI++;
+      var pic = (n > 0 && n < N && !special && PICS.length && plainI % 2 === 0) ? PICS[(plainI / 2) % PICS.length].img : null;
+      var face = K.canvasTex(256, 256, (function (n, special, fillHex, rimHex, dest, pic) {
         return function (c, W, H) {
           var hexStr = '#' + ('000000' + rimHex.toString(16)).slice(-6);
           c.fillStyle = fillHex;
           c.fillRect(0, 0, W, H);
+          if (pic) {                                  // lesson picture, cropped to the square
+            var sd = Math.min(pic.naturalWidth, pic.naturalHeight);
+            c.drawImage(pic, (pic.naturalWidth - sd) / 2, (pic.naturalHeight - sd) / 2, sd, sd, 10, 10, W - 20, H - 20);
+          }
           // Warm rounded border frame on tile top
           c.lineWidth = 18;
           c.strokeStyle = hexStr;
@@ -212,9 +246,9 @@
           // Top-left corner square number on every numbered tile (1..30) so characters/props never cover digits!
           if (n > 0) {
             var numStr = String(n);
-            var badgeW = numStr.length > 1 ? 74 : 56;
-            c.fillStyle = special || n === N ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.72)';
-            K.roundRect(c, 22, 22, badgeW, 52, 14);
+            var badgeW = numStr.length > 1 ? 92 : 68;
+            c.fillStyle = 'rgba(255,255,255,0.95)';
+            K.roundRect(c, 20, 20, badgeW, 64, 16);
             c.fill();
             c.lineWidth = 3;
             c.strokeStyle = hexStr;
@@ -227,8 +261,9 @@
               : special === 'mystery' ? '#4d23a8'
               : n === N ? '#8f5900'
               : '#4a3520';
-            c.font = '900 36px "Nunito", "Trebuchet MS", sans-serif';
-            c.fillText(numStr, 22 + badgeW / 2, 49);
+            c.font = '900 52px "Nunito", "Trebuchet MS", sans-serif';
+            if (!special && n !== N && !pic) return bigNumber(c, W, H, numStr, fillHex, hexStr);
+            c.fillText(numStr, 20 + badgeW / 2, 55);
           }
 
           c.textAlign = 'center';
@@ -272,14 +307,9 @@
             c.font = '900 32px "Nunito", "Trebuchet MS", sans-serif';
             c.fillText('SLIDE → ' + dest, W / 2, H - 42, maxW);
           } else {
-            // Clean neutral center with subtle warm emblem so monsters pop clearly
-            c.fillStyle = 'rgba(180, 148, 102, 0.22)';
-            c.beginPath();
-            c.arc(W / 2 + 14, H / 2 + 16, 36, 0, Math.PI * 2);
-            c.fill();
           }
         };
-      })(n, special, fillHex, rimHex, dest));
+      })(n, special, fillHex, rimHex, dest, pic));
 
       var sideMat = new T3.MeshStandardMaterial({ color: rimHex, roughness: .42 });
       var topMat = new T3.MeshStandardMaterial({ color: 0xffffff, map: face, roughness: .35 });
@@ -338,23 +368,43 @@
       var rawA = tilePos(+a), rawB = tilePos(destSq);
       var dirAB = rawB.clone().sub(rawA).setY(0).normalize();
       var side = V(-dirAB.z, 0, dirAB.x).normalize();
-      var A = rawA.clone().addScaledVector(dirAB, 0.52).addScaledVector(side, 0.36);
-      var B = rawB.clone().addScaledVector(dirAB, -0.56).addScaledVector(side, 0.32);
+      var A = rawA.clone().addScaledVector(dirAB, 0.52).addScaledVector(side, 0.62);
+      var B = rawB.clone().addScaledVector(dirAB, -0.56).addScaledVector(side, 0.62);
       // Push characters standing on destSq slightly away from the slide mouth B
       var away = rawB.clone().sub(B).setY(0);
       if (away.lengthSq() > 0.0001) {
         slideExitPush[destSq] = away.normalize().multiplyScalar(0.38);
       }
-      var mid = A.clone().lerp(B, .5);
-      var curve = new T3.CatmullRomCurve3([V(A.x, 1.48, A.z), V(mid.x + side.x * .68, 1.04, mid.z + side.z * .68), V(B.x, .60, B.z)]);
+      // a real playground slide: flat at the top, a smooth drop, flat at the bottom
+      var at = function (u, y) { return V(A.x + (B.x - A.x) * u, y, A.z + (B.z - A.z) * u); };
+      var curve = new T3.CatmullRomCurve3([at(-.10, 1.52), at(.12, 1.48), at(.42, 1.08), at(.74, .74), at(1.0, .64), at(1.14, .63)]);
       slideCurves[+a] = curve;
-      var sCol = [0xe8437f, 0xff6b8b, 0xd6336c][si % 3];
-      var tube = new T3.Mesh(new T3.TubeGeometry(curve, 44, .19, 12, false), new T3.MeshStandardMaterial({ color: sCol, roughness: .25 }));
-      tube.castShadow = true;
-      boardGroup.add(tube);
-      var post = new T3.Mesh(new T3.CylinderGeometry(.07, .085, 1.08, 10), K.mat(0xffffff));
-      post.position.set(A.x, .92, A.z);
-      boardGroup.add(post);
+      var sCol = [0xff5b8f, 0xff8a3d, 0x7a5cff][si % 3], half = .30, wall = .17, segs = 30;
+      var prof = [[-half, wall], [-half * .86, .03], [-half * .4, 0], [half * .4, 0], [half * .86, .03], [half, wall]];
+      var pos = [], idx = [], k, q;
+      for (k = 0; k <= segs; k++) {
+        var cp = curve.getPoint(k / segs);
+        for (q = 0; q < prof.length; q++) pos.push(cp.x + side.x * prof[q][0], cp.y + prof[q][1], cp.z + side.z * prof[q][0]);
+      }
+      for (k = 0; k < segs; k++) for (q = 0; q < prof.length - 1; q++) {
+        var o = k * prof.length + q, o2 = o + prof.length;
+        idx.push(o, o2, o + 1, o + 1, o2, o2 + 1);
+      }
+      var cg = new T3.BufferGeometry();
+      cg.setAttribute('position', new T3.Float32BufferAttribute(pos, 3));
+      cg.setIndex(idx); cg.computeVertexNormals();
+      var chute = new T3.Mesh(cg, new T3.MeshStandardMaterial({ color: sCol, roughness: .3, side: T3.DoubleSide }));
+      chute.castShadow = true;
+      boardGroup.add(chute);
+      [-1, 1].forEach(function (sd) {                      // yellow hand rails and white legs
+        var rail = new T3.CatmullRomCurve3(curve.points.map(function (pt) { return V(pt.x + side.x * half * sd, pt.y + wall, pt.z + side.z * half * sd); }));
+        var rm = new T3.Mesh(new T3.TubeGeometry(rail, 30, .045, 8, false), K.mat(0xffd84a));
+        rm.castShadow = true; boardGroup.add(rm);
+        var tp = curve.getPoint(.06);
+        var leg = new T3.Mesh(new T3.CylinderGeometry(.045, .055, tp.y - .5, 8), K.mat(0xffffff));
+        leg.position.set(tp.x + side.x * half * sd, (tp.y - .5) / 2 + .52, tp.z + side.z * half * sd);
+        leg.castShadow = true; boardGroup.add(leg);
+      });
     });
 
     // Giant Dice monument seated squarely on the wooden Start Deck beside START square
@@ -975,7 +1025,7 @@
 
     var rGrp = K.el('div', 'bd-setup-grp', '<span>🔄 Rounds:</span>');
     var roundBtns = [];
-    [4, 6, 8, 10].forEach(function (nr) {
+    [3, 4, 6, 8].forEach(function (nr) {
       var b = K.el('button', 'bd-pill' + (nr === MAX_ROUNDS ? ' on' : ''), String(nr));
       b.type = 'button';
       b.dataset.val = String(nr);
@@ -1012,7 +1062,13 @@
       K.loop('music', .22);
       K.loop('crowd', .14);
       K.cls.assign(TEAMS);
-      start();
+      // the teacher may have changed the questions: put the new pictures on the board first
+      go.disabled = true;
+      loadPics().then(function () {
+        var k2 = PICS.map(function (p) { return p.src; }).join();
+        if (k2 !== picKey) { picKey = k2; buildBoard(); }
+        start();
+      });
     };
     cta.appendChild(howBtn);
     cta.appendChild(go);
@@ -1032,7 +1088,7 @@
     });
 
     var seenHowTo = false;
-    try { seenHowTo = localStorage.getItem('eaa_howto_board3d_v1') === '1'; } catch (e) {}
+    try { seenHowTo = K.Q.get('from') === 'lesson' || localStorage.getItem('eaa_howto_board3d_v1') === '1'; } catch (e) {}
     if (K.Q.has('howto') || (!seenHowTo && !K.DEMO && !K.CAPTURE)) {
       K.after(.35, function () { if (phase === 'title') openHowTo(); });
     }
@@ -1186,6 +1242,39 @@
     });
   }
 
+  /* Calm Mode, mystery square: the whole class works, not only the team that is playing.
+     Everyone writes one sentence about a picture, then sees a good sentence. The team moves 2 steps. */
+  var picTurn = 0;
+  function everyoneWrites(ti, done) {
+    var t = TEAMS[ti], pool = PICS.filter(function (p) { return p.sentence; });
+    var pic = pool[picTurn++ % pool.length], left = 25, shown = false;
+    var veil = K.ui.add(K.el('div', 'bd-write'));
+    veil.innerHTML = '<div class="bd-write-card"><img alt="" src="' + pic.src + '"><div class="bd-write-side"><h2>Everyone: write 1 sentence.</h2><p class="bd-write-s">Look at the picture. No talking.</p><div class="bd-write-t">' + left + '</div></div></div>';
+    var btn = K.el('button', 'btn green', 'Show a sentence'); btn.type = 'button';
+    veil.querySelector('.bd-write-side').appendChild(btn);
+    var openAt = performance.now();
+    var tm = setInterval(function () {
+      if (K.hushed || shown) return;
+      left--; veil.querySelector('.bd-write-t').textContent = Math.max(0, left);
+      if (left <= 0) reveal();
+    }, 1000);
+    function reveal() {
+      if (shown) return; shown = true; clearInterval(tm); openAt = performance.now();
+      veil.querySelector('h2').textContent = 'Check your sentence.';
+      veil.querySelector('.bd-write-s').textContent = pic.sentence;
+      veil.querySelector('.bd-write-s').classList.add('is-ans');
+      veil.querySelector('.bd-write-t').textContent = '✓';
+      btn.textContent = 'Team ' + t.name + ' moves +2';
+      K.say(pic.sentence);
+    }
+    btn.onclick = function () {
+      if (performance.now() - openAt < 600) return;
+      if (!shown) return reveal();
+      btn.onclick = null; veil.remove(); done();
+    };
+    if (K.DEMO) { K.after(1.2, reveal); K.after(2.6, function () { if (veil.parentNode) { veil.remove(); done(); } }); }
+  }
+
   function land(ti) {
     var t = TEAMS[ti], n = t.pos, at = tilePos(n).add(V(0, 2, 0));
     if (n >= N) {
@@ -1218,6 +1307,13 @@
       return rideSlide(ti, n, SLIDES[n], function () {
         refresh(ti);
         after();
+      });
+    }
+    if (MYSTERY[n] && K.calm && K.calm() && PICS.some(function (p) { return p.sentence; })) {
+      return everyoneWrites(ti, function () {
+        var mPath = [];
+        for (var mk = 1; mk <= 2; mk++) if (t.pos + mk <= N) mPath.push(t.pos + mk);
+        walk(ti, mPath, function () { if (t.pos === N) return land(ti); placeAll(); after(); });
       });
     }
     if (MYSTERY[n]) {
@@ -1477,7 +1573,7 @@
         location.href = K.island ? K.island.backHref() : '../index.html';
       };
       rows.appendChild(again);
-      rows.appendChild(back);
+      if (K.Q.get('from') !== 'lesson') rows.appendChild(back);
       box.appendChild(rows);
       K.cls.pointsPanel(box, TEAMS, { game: 'board3d', title: 'Board Game 3D', scoreOf: function (t) { return t.pos * 10 + t.rights; } });
     });
@@ -1486,6 +1582,8 @@
   /* ---------------- boot ---------------- */
   var loading = K.ui.add(K.el('div', 'loading', '<span>Setting up the board…</span>'));
   var worldP = IN_WORLD ? K.World.load({ zone: 'board', clear: true, skip: ['goal', 'bleachers', 'scoreboard', 'school', 'cottage', 'castle'] }).catch(function (e) { console.warn('world', e); K.world.ground(0x8fdc7a); return null; }) : Promise.resolve(null);
+  var picsP = loadPics();
+  worldP = Promise.all([worldP, picsP]).then(function (x) { picKey = PICS.map(function (p) { return p.src; }).join(); return x[0]; });
   var closedP = K.tryGLB('models/chest-closed.glb').then(function (g) { return g ? K.fitModel(g.scene, 1.75) : null; });
   var openP = K.tryGLB('models/chest-open.glb').then(function (g) { return g ? K.fitModel(g.scene, 1.88) : null; });
   var diceP = K.tryGLB('models/giant-dice.glb').then(function (g) { return g ? K.fitModel(g.scene, 1.75) : null; });

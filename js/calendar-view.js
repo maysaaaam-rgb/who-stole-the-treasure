@@ -1160,8 +1160,33 @@
       store().setCalendarFlag('seedDec23WedMissionsV1');
     } catch (e) { /* the calendar still works */ }
   }
+  /* Thu 24 Dec 2026: calm lessons, the picture board game and quiet extras (instead of the outdoor hunt) */
+  function weekDec24CalmLessonsOnce() {
+    if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seedDec24CalmV1')) return;
+    try {
+      var list = customEvents().filter(function (e) {
+        return !(e && e.date === '2026-12-24' && /^seed/.test(String(e.id || '')));   // notes the teacher added stay
+      });
+      var SNOW = ['⛄ Open the lesson', 'calm-lessons/index.html?l=g3-snow'], BILL = ['💵 Open the lesson', 'calm-lessons/index.html?l=g4-bill'];
+      var EXTRA = ['✏️ Quiet extra time', 'calm-lessons/index.html?l=extra'];
+      var SNOWP = ['🖨️ Print the paper', 'calm-lessons/g3-snow/The-Snow-Day-Paper.pdf'], BILLP = ['🖨️ Print the paper', 'calm-lessons/g4-bill/The-100-Dollar-Bill-Paper.pdf'];
+      var G3 = ['🎲 3D board game', 'games/board3d/index.html?set=calm-g3-snow&rounds=3&norev=1'], G4 = ['🎲 3D board game', 'games/board3d/index.html?set=calm-g4-bill&rounds=3&norev=1'];
+      [
+        ['', '', 'task', '🖨️ Print for today: The Snow Day (3A, 3B) and The $100 Bill (4A)', 'Print both sides, one paper for each child. The last page is for you. Extra paper for children who finish early: Quiet extra time.', [SNOWP, BILLP, ['🖨️ Extra paper', 'calm-lessons/extra/Quiet-Extra-Paper.pdf']]],
+        ['09:45', 'class-3a', 'lesson', '⛄ The Snow Day · Lesson 1 + 3D board game (3A)', 'Start, film, read, board game (3 rounds), write one sentence. Press the big button for the next step. Time left? Quiet extra time.', [SNOW, G3, EXTRA, SNOWP]],
+        ['10:30', 'class-3b', 'lesson', '⛄ The Snow Day · Lesson 1 + 3D board game (3B)', 'Start, film, read, board game (3 rounds), write one sentence. Keep the papers for the next lesson.', [SNOW, G3, EXTRA, SNOWP]],
+        ['11:15', 'class-3b', 'lesson', '⛄ The Snow Day · Lesson 2 (3B)', 'Back of the paper: story in order, listening, quiet team game, three sentences. Time left? Quiet extra time.', [SNOW, EXTRA, SNOWP]],
+        ['16:05', 'class-4a', 'lesson', '💵 The $100 Bill · Lesson 1 (4A)', 'Start, film, read, quiet team game, one sentence. Everybody writes, then shows fingers. Keep the papers.', [BILL, EXTRA, BILLP]],
+        ['16:55', 'class-4a', 'lesson', '💵 The $100 Bill · Lesson 2 + 3D board game (4A)', 'Back of the paper. In the last 10 minutes: the 3D board game, 3 rounds, Calm Mode on. Noisy class? Use Quiet extra time instead.', [BILL, G4, EXTRA, BILLP]]
+      ].forEach(function (r, i) {
+        list.push({ id: 'seedDec24Calm-' + i, date: '2026-12-24', time: r[0], classId: r[1], type: r[2], title: r[3], note: r[4], links: r[5] });
+      });
+      saveEvents(list);
+      store().setCalendarFlag('seedDec24CalmV1');
+    } catch (e) { /* the calendar still works */ }
+  }
   function ensureSeeded() {
-    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce(); weekDec22Unit2G4TomorrowOnce(); weekDec23WednesdayLiveMissionsOnce();
+    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce(); weekDec22Unit2G4TomorrowOnce(); weekDec23WednesdayLiveMissionsOnce(); weekDec24CalmLessonsOnce();
   }
   function lessonsOn(date, classId) {
     var wd = date.getDay(); if (wd < 1 || wd > 5) return [];

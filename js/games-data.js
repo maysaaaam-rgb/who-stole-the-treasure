@@ -7,6 +7,130 @@
  */
 const GAMES_REGISTRY = [
   {
+    "id": "calm-g3-snow",
+    "title": "⛄ The Snow Day · Calm lesson (Grade 3)",
+    "description": "Two calm lessons: film, reading, picture board game and writing. Every child works on paper.",
+    "type": "lesson",
+    "gameKind": "lesson",
+    "gameOrder": 0,
+    "category": "Flagship Real Unit Games",
+    "categoryLabel": "⛄ Calm lesson",
+    "level": "A1",
+    "cefrLevel": "A1",
+    "age": "Ages 8–10",
+    "ageGroup": "8-10",
+    "grade": "Grade 3",
+    "grades": [
+      "Grade 3"
+    ],
+    "duration": 35,
+    "durationText": "35 min",
+    "estimatedMinutes": 35,
+    "xp": 150,
+    "skills": [
+      "Reading",
+      "Listening",
+      "Writing"
+    ],
+    "topic": "The Snow Day",
+    "topics": [
+      "The Snow Day"
+    ],
+    "route": "calm-lessons/index.html?l=g3-snow",
+    "url": "calm-lessons/index.html?l=g3-snow",
+    "worksheet": "calm-lessons/g3-snow/paper.html",
+    "worksheetRoute": "calm-lessons/g3-snow/paper.html",
+    "worksheetUrl": "calm-lessons/g3-snow/paper.html",
+    "featured": true,
+    "categoryGroup": "Lessons & Stories",
+    "status": "active",
+    "thumbnailIcon": "⛄",
+    "gradient": "linear-gradient(135deg, #1f8a8a 0%, #f4b860 100%)"
+  },
+  {
+    "id": "calm-g4-bill",
+    "title": "💵 The $100 Bill · Calm lesson (Grade 4)",
+    "description": "Two calm lessons: film, reading, quiet team game and writing. Every child works on paper.",
+    "type": "lesson",
+    "gameKind": "lesson",
+    "gameOrder": 0,
+    "category": "Flagship Real Unit Games",
+    "categoryLabel": "💵 Calm lesson",
+    "level": "A1",
+    "cefrLevel": "A1",
+    "age": "Ages 8–10",
+    "ageGroup": "8-10",
+    "grade": "Grade 4",
+    "grades": [
+      "Grade 4"
+    ],
+    "duration": 35,
+    "durationText": "35 min",
+    "estimatedMinutes": 35,
+    "xp": 150,
+    "skills": [
+      "Reading",
+      "Listening",
+      "Writing"
+    ],
+    "topic": "The $100 Bill",
+    "topics": [
+      "The $100 Bill"
+    ],
+    "route": "calm-lessons/index.html?l=g4-bill",
+    "url": "calm-lessons/index.html?l=g4-bill",
+    "worksheet": "calm-lessons/paper.html",
+    "worksheetRoute": "calm-lessons/paper.html",
+    "worksheetUrl": "calm-lessons/paper.html",
+    "featured": true,
+    "categoryGroup": "Lessons & Stories",
+    "status": "active",
+    "thumbnailIcon": "💵",
+    "gradient": "linear-gradient(135deg, #1f8a8a 0%, #f4b860 100%)"
+  },
+  {
+    "id": "calm-extra",
+    "title": "✏️ Quiet extra time (Grades 3 & 4)",
+    "description": "Six quiet activities, 5 to 8 minutes each, for when a lesson finishes early.",
+    "type": "lesson",
+    "gameKind": "lesson",
+    "gameOrder": 0,
+    "category": "Flagship Real Unit Games",
+    "categoryLabel": "✏️ Calm lesson",
+    "level": "A1",
+    "cefrLevel": "A1",
+    "age": "Ages 8–10",
+    "ageGroup": "8-10",
+    "grade": "Grades 3 & 4",
+    "grades": [
+      "Grade 3",
+      "Grade 4"
+    ],
+    "duration": 35,
+    "durationText": "35 min",
+    "estimatedMinutes": 35,
+    "xp": 150,
+    "skills": [
+      "Reading",
+      "Listening",
+      "Writing"
+    ],
+    "topic": "Quiet extra time",
+    "topics": [
+      "Quiet extra time"
+    ],
+    "route": "calm-lessons/index.html?l=extra",
+    "url": "calm-lessons/index.html?l=extra",
+    "worksheet": "calm-lessons/extra/paper.html",
+    "worksheetRoute": "calm-lessons/extra/paper.html",
+    "worksheetUrl": "calm-lessons/extra/paper.html",
+    "featured": true,
+    "categoryGroup": "Lessons & Stories",
+    "status": "active",
+    "thumbnailIcon": "✏️",
+    "gradient": "linear-gradient(135deg, #1f8a8a 0%, #f4b860 100%)"
+  },
+  {
     "id": "wed23-3b-cafe",
     "aliases": ["wednesday-3b-cafe", "winter-street-cafe-3b"],
     "title": "☕ Wed 23 Dec L1 · Pop-Up Winter Street Café (3B · Real-Context Mission)",
@@ -10500,9 +10624,9 @@ const GAMES_REGISTRY = [
     "type": "game",
     "gameKind": "team",
     "gameOrder": 12,
-    "title": "🎲 3D Park Board Game · 24-Tile Trail",
-    "subtitle": "Roll the 3D Die · Hop Around the Park · Bridges & Chests!",
-    "description": "Four 3D team avatars hop tile-by-tile around the 24-tile Adventure Park island board with shortcut bridges, star tiles, and mystery chests!",
+    "title": "🎲 3D Park Board Game · 30 Squares",
+    "subtitle": "Roll the die · Climb ladders · Everybody writes!",
+    "description": "Four 3D team avatars hop tile-by-tile along 30 picture squares with ladders, slides, stars and mystery squares where the whole class writes!",
     "grades": [
       3,
       4

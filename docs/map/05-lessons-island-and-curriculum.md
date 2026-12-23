@@ -163,11 +163,13 @@
 
 ---
 
-## 3. Registered `GAMES_DATA` Modules (154 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
+## 3. Registered `GAMES_DATA` Modules (157 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
 
-### Grade 3 Modules (97)
+### Grade 3 Modules (99)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
+| `calm-g3-snow` | ⛄ ⛄ The Snow Day · Calm lesson (Grade 3) | `calm-lessons/index.html?l=g3-snow` | 🖨️ Yes | ✅ Present | — |
+| `calm-extra` | ✏️ ✏️ Quiet extra time (Grades 3 & 4) | `calm-lessons/index.html?l=extra` | 🖨️ Yes | ✅ Present | — |
 | `wed23-3b-cafe` | ☕ ☕ Wed 23 Dec L1 · Pop-Up Winter Street Café (3B · Real-Context Mission) | `wednesday-live-missions/index.html?class=3b` | 🖨️ Yes | ✅ Present | — |
 | `gaudi-studio` | 🏛️ 🏛️ Gaudí Mosaic Architect & Statue Sculptor (Grade 3 · Unit 6) | `games/gaudi-studio/index.html` | — | ✅ Present | — |
 | `s2-g3-winter-speaking` | ☕ ☕ Winter Market & Café Adventure • 60-Min Speaking Show (Grade 3) | `season2-winter-speaking/index.html?grade=g3` | — | ✅ Present | — |
@@ -246,7 +248,7 @@
 | `keep-or-give-3d` | 🎁 🎁 3D Keep or Give · Bluff Show | `games/bomb3d/index.html?mode=keepgive` | — | ✅ Present | — |
 | `tug-of-war-3d` | 🪢 🪢 3D Tug of War · Class Pull | `games/tug3d/index.html` | — | ✅ Present | — |
 | `bowling-3d` | 🎳 🎳 3D Monster Bowling · Park Alley | `games/bowling3d/index.html` | — | ✅ Present | — |
-| `board-game-3d` | 🎲 🎲 3D Park Board Game · 24-Tile Trail | `games/board3d/index.html` | — | ✅ Present | — |
+| `board-game-3d` | 🎲 🎲 3D Park Board Game · 30 Squares | `games/board3d/index.html` | — | ✅ Present | — |
 | `speaking-quiz-u15` | 🎤 🎤 Units 1–5 Speaking Quiz Studio (Grades 3 & 4) | `speaking-quiz/index.html` | 🖨️ Yes | ✅ Present | — |
 | `foley-studio` | 🎬 🎬 Foley Sound Engineer Studio (Interactive 35-Min Lesson) | `foley-studio/index.html` | 🖨️ Yes | ✅ Present | — |
 | `build-the-bridge` | 🌉 🌉 Build the Bridge 3D (Full-Sentence Speaking Game) | `build-the-bridge/index.html` | 🖨️ Yes | ✅ Present | — |
@@ -266,9 +268,10 @@
 | `s2-g3-anime-mystery` | 🪲 🕵️ Pharaoh Tuti & the Runaway Scarab · Anime Mystery & Smartboard (3A / 3B) | `portfolio-pack/smartboard.html?class=3A` | 🖨️ Yes | ✅ Present | — |
 | `voice-actor-showdown` | 🎙️ 🎙️ Voice Actor Showdown · Viral Video Dubbing Arena (G3 & G4) | `voice-actor-showdown/index.html` | — | ✅ Present | — |
 
-### Grade 4 Modules (54)
+### Grade 4 Modules (55)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
+| `calm-g4-bill` | 💵 💵 The $100 Bill · Calm lesson (Grade 4) | `calm-lessons/index.html?l=g4-bill` | 🖨️ Yes | ✅ Present | — |
 | `wed23-4b-market` | 🪙 🪙 Wed 23 Dec L1 · Barter-to-Money Market & Detective (4B · Real-Context Mission) | `wednesday-live-missions/index.html?class=4b` | 🖨️ Yes | ✅ Present | — |
 | `wed23-4a-vet` | 🏥 🏥 Wed 23 Dec L1 · Animal Rescue Vet Clinic & Channel 4 News (4A · Unit 2 L2) | `wednesday-live-missions/index.html?class=4a` | 🖨️ Yes | ✅ Present | — |
 | `u2-g4-tomorrow-l1` | 📘 🌲 Grade 4 Unit 2 Lesson 1 · Forests (40-Min Pro Smartboard Pack) | `unit2-g4-tomorrow/index.html?lesson=1` | 🖨️ Yes | ✅ Present | — |

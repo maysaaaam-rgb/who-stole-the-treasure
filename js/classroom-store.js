@@ -829,6 +829,10 @@
       d.boxPity[studentId] = 0;
     }
     box.isOpened = true; box.openedAt = new Date().toISOString();
+    // 23 Dec 2026: keep what was inside, so the teacher and the pupil can look it up later
+    box.prize = String((res.item && res.item.name) || '').slice(0, 60);
+    var boughtRow = d.purchases.filter(function (p) { return p.refId === box.id; })[0];
+    if (boughtRow) boughtRow.prize = box.prize;
     save();
     return { success: true, boxId: box.id, boxTier: box.boxTier, item: res.item, isDuplicate: false, bonusXp: 0, bonusCoins: res.type === 'coins' ? res.amount : 0,
       pityCount: d.boxPity[studentId], pityTriggered: pity >= 2 && res.type !== 'coins',
@@ -1519,7 +1523,7 @@
     var recent = d.purchases.slice(0, 15);
     drawerHtml += card(h2('🧾 Recent purchases', 'Undo refunds the coins and removes the item or unopened box.') +
       (recent.length ? recent.map(function (p) {
-        return '<div class="cs-row-line"><span style="font-size:1.2rem;">' + esc(p.icon) + '</span><div style="flex:1;min-width:180px;"><b>' + esc(p.name) + '</b> <span style="color:#7A6248;">· ' + esc(studentName(p.studentId)) + ' · ' + when(p.ts) + '</span></div>' + coinPill(p.price) +
+        return '<div class="cs-row-line"><span style="font-size:1.2rem;">' + esc(p.icon) + '</span><div style="flex:1;min-width:180px;"><b>' + esc(p.name) + (p.prize ? ' → ' + esc(p.prize) : '') + '</b> <span style="color:#7A6248;">· ' + esc(studentName(p.studentId)) + ' · ' + when(p.ts) + '</span></div>' + coinPill(p.price) +
           (p.status === 'done' ? btn('Undo', "ClassroomStore.ui.undo('" + p.id + "')", 'ghost') : '<span style="font-size:.75rem;color:#7A6248;">refunded</span>') + '</div>';
       }).join('') : '<div style="font-size:.85rem;color:#7A6248;">Nothing bought yet.</div>'));
 
