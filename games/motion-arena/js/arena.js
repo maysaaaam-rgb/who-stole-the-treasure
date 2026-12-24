@@ -1,6 +1,6 @@
 /* ==========================================================================
-   LANTERN MOTION ARENA — 60fps AR Physics, Hand-Slice Frenzy & Catch-Sort
-   Milestone 1: Mode 1 (Hand-Slice Frenzy 1P/2P) + Mode 2 (Magic Catch & Sort)
+   LANTERN MOTION ARENA 2 — "Lantern Keepers" + 4 Free-Play Motion Modes
+   Stages 1 (15 fixes), 2 (Pro Engine), & 3 (5 Lanterns, Grumble, Teaching)
    ========================================================================== */
 (function (root) {
   'use strict';
@@ -8,6 +8,10 @@
   const AU = root.MotionAudio;
   const DK = root.MotionDecks;
   const VI = root.MotionVision;
+  const VC = root.MotionVisionCore;
+  const TE = root.MotionTeachingEngine;
+  const WA = root.MotionWorldArt;
+
   const appEl = document.getElementById('maApp');
   const videoEl = document.getElementById('maVideo');
   const toastEl = document.getElementById('maToast');
@@ -20,55 +24,106 @@
     toastEl.textContent = msg;
     toastEl.classList.remove('hidden');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+    toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2800);
   }
 
   /* ------------------------------------------------------------------
      1. GAME STATE
      ------------------------------------------------------------------ */
-  const G = {
-    screen: 'lobby',          // 'lobby' | 'stage' | 'podium'
-    mode: 'slice',            // 'slice' | 'sort' | 'tilt' | 'pose'
-    players: 1,               // 1 (Team Turns / Solo) | 2 (Split-Screen Battle)
-    viewMode: 'mirror',       // 'mirror' | 'backdrop' | 'spotlight'
-    sliceDeckId: 'egypt',
-    sortPackId: 'animals_vs_things',
-    tiltDeckId: 'tilt_mix',
-    durationSec: 60,
-    activeTeamIdx: 0,         // For 1P team turn (0..3)
+  const LANTERNS = [
+    { id: 'cloud_cutter', num: 1, name: 'Cloud Cutter',    place: 'beach',      sub: 'Cut the cloud that matches the clue!',    tracker: 'hand' },
+    { id: 'word_bridge',  num: 2, name: 'Word Bridge',     place: 'forest',     sub: 'Catch word stones in order to build a bridge!', tracker: 'hand' },
+    { id: 'two_paths',    num: 3, name: 'Two Paths',       place: 'mountain',   sub: 'Listen and lean toward the right path!',  tracker: 'pose' },
+    { id: 'act_it_out',   num: 4, name: 'Act It Out',      place: 'village',    sub: 'Move your body to act out real verbs!',   tracker: 'pose' },
+    { id: 'talk_grumble', num: 5, name: 'Talk to Grumble', place: 'lighthouse', sub: 'Answer Grumble together and rain stars!', tracker: 'hand' }
+  ];
 
-    // Live Stage state
+  const G = {
+    screen: 'lobby',            // 'lobby' | 'stage' | 'podium'
+    tab: 'adventure',           // 'adventure' (Lantern Keepers) | 'freeplay' (4 legacy modes)
+    lanternIdx: 0,              // 0..4 in Lantern Keepers
+    litLanterns: 0,             // 0..5 across the adventure (warms the island!)
+    unitId: 'g3_u5',            // Default: Grade 3 Unit 5 (Beach + Cloud Cutter!)
+    difficulty: 'middle',       // 'easy' | 'middle' | 'hard'
+    practiseSubset: null,       // Optional 3-word replay subset from teacher summary
+
+    // Free Play settings (all 4 legacy modes preserved)
+    mode: 'slice',              // 'slice' | 'sort' | 'tilt' | 'pose'
+    players: 1,
+    viewMode: 'world',          // 'world' (body cutout) | 'mirror' | 'backdrop'
+    sliceDeckId: 'g3_u5',
+    sortPackId: 'u5_g3_sort',
+    tiltDeckId: 'g3_u5_tilt',
+    durationSec: 60,
+    activeTeamIdx: 0,
+    calmMode: false,
+    micGlow: false,
+    showDiag: false,
+    showSkeleton: false,
+
+    // Stage lifecycle (Fix #2: clock NEVER starts until readyToPlay is true!)
+    readyToPlay: false,         // false during AI loading & Get Ready
+    trackingReady: false,
+    getReadyStartMs: 0,
     running: false,
-    countdown: 0,             // 3, 2, 1, 0
+    pausedMissing: false,
     remainingSec: 60,
-    scores: [0, 0],           // [Team A / Left, Team B / Right]
+    turnSec: 20,
+    beat: 'hear',               // 'hear' | 'move' | 'see' | 'say' | 'swap'
+    beatTimer: 0,
+    swapSec: 5,
+    pupilIdx: 0,
+    pupils: Array.from({ length: 16 }, (_, i) => 'P' + (i + 1)),
+    playedPupils: [],
+
+    // Teaching & scoring
+    session: null,
+    curQ: null,
+    scores: [0, 0],
     combo: [0, 0],
     bestCombo: 0,
     hits: 0,
-    mastered: [],             // unique word objects sliced/sorted
-    targetWord: null,
-    lastSentence: 'Wave your hand (or drag) to slice glowing English orbs!',
+    answersInLantern: 0,
+    targetAnswersPerLantern: 3,
+    mastered: [],
+    lastSentence: 'Listen to the clue and move to light the lantern!',
+    grumbleMood: 'grumpy',      // 'grumpy' | 'curious' | 'surprised' | 'giggling' | 'happy'
+    camZoom: 1.0,
+    camPanX: 0,
 
-    // Mode 3 (Body Tilt) & Mode 4 (Magic Mirror Pose) state
-    tiltQ: null,
-    tiltGateY: 0,
-    tiltQueue: [],
-    tiltPlayerX: 0.5,         // 0.15 .. 0.85
-    tiltCool: 0,
-    tiltWrongSide: '',
-    poseAction: null,
-    poseQueue: [],
-    poseCharge: 0,            // 0 .. 1
-    poseCool: 0,
-
-    // Physics entities
+    // Lantern-specific entities
     orbs: [],
     halves: [],
     particles: [],
     rings: [],
     popups: [],
-    fireflies: [],
-    grabbedByHand: new Map(), // handId -> orbId (for Mode 2)
+    skyLanterns: [],
+    grabbedByHand: new Map(),
+
+    // Word Bridge (Lantern 2)
+    bridgeQ: null,
+    bridgePlaced: [],
+    bridgeStones: [],
+    bridgeWalkT: -1,
+
+    // Two Paths (Lantern 3) & Free Play Tilt
+    tiltQ: null,
+    tiltGateY: 130,
+    tiltQueue: [],
+    tiltPlayerX: 0.5,
+    tiltCool: 0,
+    tiltWrongSide: '',
+
+    // Act It Out (Lantern 4) & Free Play Pose
+    verbIdx: 0,
+    verbProgress: 0,
+    verbMoving: false,
+    poseAction: null,
+    poseQueue: [],
+    poseCharge: 0,
+    poseCool: 0,
+
+    // FX & timing
     portalFlash: { left: 0, right: 0 },
     hitStopUntil: 0,
     shakeMag: 0,
@@ -77,9 +132,16 @@
     rafId: 0,
     canvasW: 1280,
     canvasH: 720,
-    nextOrbId: 1
+    nextOrbId: 1,
+    roundSeq: 0
   };
 
+  function currentUnit() {
+    return DK.LANTERN_UNITS.find((u) => u.id === G.unitId) || DK.LANTERN_UNITS[0];
+  }
+  function currentLantern() {
+    return LANTERNS[G.lanternIdx] || LANTERNS[0];
+  }
   function currentSliceDeck() {
     return DK.SLICE_DECKS.find((d) => d.id === G.sliceDeckId) || DK.SLICE_DECKS[0];
   }
@@ -89,13 +151,17 @@
   function currentTiltDeck() {
     return DK.TILT_DECKS.find((d) => d.id === G.tiltDeckId) || DK.TILT_DECKS[0];
   }
-  function currentBackdrop() {
-    const key = G.mode === 'slice' ? currentSliceDeck().backdrop
-      : (G.mode === 'sort' ? currentSortPack().backdrop
-      : (G.mode === 'tilt' ? currentTiltDeck().backdrop : 'wonderland'));
-    return DK.BACKDROPS[key] || DK.BACKDROPS.lantern;
+  function activePlaceId() {
+    if (G.tab === 'adventure') {
+      if (G.lanternIdx === 0) return currentUnit().defaultPlace || 'beach';
+      return currentLantern().place;
+    }
+    return 'beach';
   }
-
+  function activeTrackerKind() {
+    if (G.tab === 'adventure') return currentLantern().tracker;
+    return (G.mode === 'tilt' || G.mode === 'pose') ? 'pose' : 'hand';
+  }
   function shuffle(arr) {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -105,238 +171,661 @@
     return a;
   }
 
-  function initFireflies() {
-    G.fireflies = [];
-    for (let i = 0; i < 24; i++) {
-      G.fireflies.push({
-        x: Math.random(), y: Math.random(),
-        r: 2 + Math.random() * 3.5,
-        vx: (Math.random() - 0.5) * 0.025,
-        vy: -0.01 - Math.random() * 0.02,
-        phase: Math.random() * Math.PI * 2
-      });
+  /* ------------------------------------------------------------------
+     2. TEACHER DIAGNOSTIC TEST PANEL (Hold Logo for 2s — Stage 2 #5)
+     ------------------------------------------------------------------ */
+  let logoHoldTimer = 0;
+  function bindLogoHold(el) {
+    if (!el) return;
+    const startHold = () => {
+      clearTimeout(logoHoldTimer);
+      logoHoldTimer = setTimeout(() => {
+        G.showDiag = !G.showDiag;
+        showToast(G.showDiag ? 'Teacher Test Panel ON (nothing is recorded)' : 'Teacher Test Panel OFF');
+        renderDiagPanel();
+      }, 2000);
+    };
+    const endHold = () => clearTimeout(logoHoldTimer);
+    el.addEventListener('pointerdown', startHold);
+    el.addEventListener('pointerup', endHold);
+    el.addEventListener('pointerleave', endHold);
+    el.addEventListener('pointercancel', endHold);
+  }
+
+  function renderDiagPanel() {
+    let el = document.getElementById('maDiagPanel');
+    if (!G.showDiag) {
+      if (el) el.remove();
+      return;
     }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'maDiagPanel';
+      el.className = 'ma-diag-panel';
+      document.body.appendChild(el);
+    }
+    const st = VI.state;
+    el.innerHTML = `
+      <h4>Teacher Test Panel (No Recording)</h4>
+      <div class="ma-diag-row"><span>Camera</span><b>${esc(st.cameraName || (st.useCamera ? 'Active' : 'Off'))}</b></div>
+      <div class="ma-diag-row"><span>Drawing FPS</span><b>${Math.round(st.renderFps)} fps (Tier ${st.qualityTier})</b></div>
+      <div class="ma-diag-row"><span>Tracking Speed</span><b>${st.lastTrackCostMs} ms (${esc(st.delegate || 'OFF')})</b></div>
+      <div class="ma-diag-row"><span>Light Level</span><b>${st.lightLevel} / 255 ${st.lightLevel < 55 ? '(Low!)' : '(OK)'}</b></div>
+      <div class="ma-diag-row"><span>Player Lock</span><b>${VI.playerLock.isLocked() ? 'Locked' : 'Waiting'}</b></div>
+      <div style="display:flex;gap:6px;margin-top:10px;">
+        <button type="button" class="ma-btn" id="maDiagSkel" style="padding:4px 10px;font-size:.8rem;">${G.showSkeleton ? 'Skeleton ON' : 'Skeleton OFF'}</button>
+        <button type="button" class="ma-btn" id="maDiagClose" style="padding:4px 10px;font-size:.8rem;">Close</button>
+      </div>
+    `;
+    el.querySelector('#maDiagSkel').addEventListener('click', () => { G.showSkeleton = !G.showSkeleton; renderDiagPanel(); });
+    el.querySelector('#maDiagClose').addEventListener('click', () => { G.showDiag = false; renderDiagPanel(); });
   }
 
   /* ------------------------------------------------------------------
-     2. LOBBY VIEW
+     3. LOBBY VIEW (Lantern Keepers Adventure + Free Play 4 Modes)
      ------------------------------------------------------------------ */
   function renderLobby() {
-    const bg = currentBackdrop();
-    const isSlice = G.mode === 'slice';
-    const isSort  = G.mode === 'sort';
-    const isTilt  = G.mode === 'tilt';
-    const isPose  = G.mode === 'pose';
-    const deck = isSlice ? currentSliceDeck() : (isSort ? currentSortPack() : (isTilt ? currentTiltDeck() : { name: '8 Action Verb Poses', id: 'pose_all' }));
+    // Fix #15: Camera turns OFF in the lobby!
+    VI.stopCamera();
+    AU.stopMicMeter();
+    VI.listCameras().then(() => {
+      const sel = appEl.querySelector('#maCamSelect');
+      if (sel && VI.state.cameras.length) {
+        sel.innerHTML = `<option value="">Default Camera</option>` + VI.state.cameras.map((c) =>
+          `<option value="${esc(c.deviceId)}" ${VI.state.selectedDeviceId === c.deviceId ? 'selected' : ''}>${esc(c.label)}</option>`
+        ).join('');
+      }
+    });
 
-    let previewItems = [];
-    if (isSlice) previewItems = deck.words.slice(0, 8);
-    else if (isSort) previewItems = deck.items.slice(0, 8);
-    else if (isTilt) previewItems = deck.questions.slice(0, 4).flatMap((q) => [q.left, q.right]);
-    else previewItems = DK.POSE_ACTIONS.slice(0, 8).map((p) => ({ id: p.artId, label: p.label, emoji: p.icon }));
-
-    const packList = isSlice ? DK.SLICE_DECKS : (isSort ? DK.SORT_PACKS : (isTilt ? DK.TILT_DECKS : [
-      { id: 'pose_all', icon: '🪄', name: 'Action Verbs Simon Says', sub: '8 Full-Body Poses · A1 English' }
-    ]));
-    const activePackId = isSlice ? G.sliceDeckId : (isSort ? G.sortPackId : (isTilt ? G.tiltDeckId : 'pose_all'));
-    const packHeading = isSlice ? 'Slice Words' : (isSort ? '2-Portal Sort' : (isTilt ? 'Left/Right Gates' : 'Action Poses'));
-    const howTip = isSlice
-      ? '⚔️ <b>How to Play:</b> Swing your hand through the air (or drag on the smartboard) to slice the called word — wrong orbs bounce gently with zero point loss!'
-      : (isSort
-        ? '✋ <b>How to Play:</b> Move your hand onto a floating treasure orb to grab it, then carry it into the matching Left or Right Magic Portal!'
-        : (isTilt
-          ? '🤸 <b>How to Play:</b> Lean your body Left or Right (or press ◀ ▶ / tap) to steer your Monster Mascot into the right gate — raise both hands to Boost-Lock!'
-          : '🪄 <b>How to Play:</b> Copy the action verb pose in front of the camera until the glowing green Magic Ring fills to 100% — or tap "✓ Pose Held!" on the board!'));
+    const isAdv = G.tab === 'adventure';
+    const unit = currentUnit();
+    const previewWords = isAdv ? unit.words.slice(0, 7) : (G.mode === 'slice' ? currentSliceDeck().words.slice(0, 7) : (G.mode === 'sort' ? currentSortPack().items.slice(0, 7) : []));
 
     appEl.innerHTML = `
-      <div class="ma-lobby" style="background-image:url('${esc(bg.img)}')">
+      <div class="ma-lobby">
         <header class="ma-topbar">
-          <div class="ma-brand">
-            <div class="ma-logo">🖐️</div>
+          <div class="ma-brand" id="maLogoHold" title="Hold 2 seconds for Teacher Test Panel">
+            <div class="ma-logo-badge">LK</div>
             <div>
-              <h1>Lantern Motion Arena</h1>
-              <p>Live Webcam Hand-Tracking &amp; Body Pose Arcade (Grade 3 &amp; 4 English)</p>
+              <h1>Lantern Motion Arena 2</h1>
+              <p>Lantern Keepers Adventure &amp; Local Camera Arcade (Grades 3 &amp; 4)</p>
             </div>
           </div>
           <div class="ma-top-right">
-            <span class="ma-privacy-pill">🔒 100% Local Camera · Zero Video Saved</span>
-            <button type="button" class="ma-btn" id="maBtnMute">${AU.isMuted() ? '🔕 Muted' : '🔊 Sound On'}</button>
-            <a class="ma-btn" href="../../index.html">🏝️ Platform</a>
+            <span class="ma-privacy-pill">100% Local AI · Zero Video or Audio Saved</span>
+            <button type="button" class="ma-btn ${G.calmMode ? 'is-on' : ''}" id="maBtnCalm">${G.calmMode ? 'Calm Mode ON' : 'Calm Mode'}</button>
+            <button type="button" class="ma-btn" id="maBtnMute">${AU.isMuted() ? 'Sound OFF' : 'Sound ON'}</button>
+            <a class="ma-btn" href="../../index.html">Platform</a>
           </div>
         </header>
 
+        <div class="ma-tabs-row">
+          <div class="ma-tab-group">
+            <button type="button" class="ma-tab ${isAdv ? 'active' : ''}" data-tab="adventure">Lantern Keepers (5 Lanterns)</button>
+            <button type="button" class="ma-tab ${!isAdv ? 'active' : ''}" data-tab="freeplay">Free Play (4 Modes)</button>
+          </div>
+          <div class="ma-cam-row">
+            <label for="maCamSelect">Camera:</label>
+            <select id="maCamSelect" class="ma-select">
+              <option value="">Default Camera</option>
+              ${VI.state.cameras.map((c) => `<option value="${esc(c.deviceId)}" ${VI.state.selectedDeviceId === c.deviceId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
         <div class="ma-lobby-grid">
           <section class="ma-card">
-            <h2>1. Choose Your Camera Arcade Mode (All 4 Live!)</h2>
-            <div class="ma-modes-grid">
-              <button type="button" class="ma-mode-card ${isSlice ? 'active' : ''}" data-mode="slice">
-                <span class="ma-mode-ico">⚔️</span>
-                <div>
-                  <b>Hand-Slice Frenzy</b>
-                  <p>Wave your real hand to slice flying 3D picture &amp; word orbs with a golden starlight blade!</p>
-                </div>
-              </button>
-              <button type="button" class="ma-mode-card ${isSort ? 'active' : ''}" data-mode="sort">
-                <span class="ma-mode-ico">✋</span>
-                <div>
-                  <b>Magic Catch &amp; Sort</b>
-                  <p>Catch floating treasure orbs in mid-air and carry them into the Left or Right Magic Portal!</p>
-                </div>
-              </button>
-              <button type="button" class="ma-mode-card ${isTilt ? 'active' : ''}" data-mode="tilt">
-                <span class="ma-mode-ico">🤸</span>
-                <div>
-                  <b>Body Tilt &amp; Jump</b>
-                  <p>Lean Left or Right to steer your Monster Mascot into the right gate &amp; raise hands to boost!</p>
-                </div>
-              </button>
-              <button type="button" class="ma-mode-card ${isPose ? 'active' : ''}" data-mode="pose">
-                <span class="ma-mode-ico">🪄</span>
-                <div>
-                  <b>Magic Mirror Pose</b>
-                  <p>Full-body Simon Says action verb judge ("Hands UP!", "Airplane Arms!", "Star Pose!").</p>
-                </div>
-              </button>
-            </div>
+            ${isAdv ? `
+              <div class="ma-story-banner">
+                <b>The Story:</b> Grumble, a grumpy little storm cloud, blew out the five lanterns of Lantern Island because nobody talked to him. Light all five lanterns together — at the end, talk to Grumble, make him giggle, and rain stars!
+              </div>
+              <h2>1. Choose Your Lantern (${G.litLanterns}/5 Lit)</h2>
+              <div class="ma-lantern-list">
+                ${LANTERNS.map((lt, idx) => `
+                  <button type="button" class="ma-lantern-card ${G.lanternIdx === idx ? 'active' : ''}" data-lantern="${idx}">
+                    <span class="ma-lantern-num">Lantern ${lt.num} · ${esc(lt.place)}</span>
+                    <b>${esc(lt.name)}</b>
+                    <small>${esc(lt.sub)}</small>
+                  </button>
+                `).join('')}
+              </div>
 
-            <h2>2. Players &amp; Camera Privacy View</h2>
-            <div class="ma-options-row cols-2">
-              <button type="button" class="ma-pill ${G.players === 1 ? 'active' : ''}" data-players="1">
-                <span>🌟 1 Player / Team Turn</span>
-                <small>Whole screen · Big arcs</small>
-              </button>
-              <button type="button" class="ma-pill ${G.players === 2 ? 'active' : ''}" data-players="2" ${!isSlice ? 'disabled title="2P Split-Screen is available in Hand-Slice Frenzy"' : ''}>
-                <span>⚡ 2-Team Split-Screen</span>
-                <small>Left vs. Right live battle!</small>
-              </button>
-            </div>
+              <h2>2. Clue Level &amp; Camera World View</h2>
+              <div class="ma-options-row">
+                <button type="button" class="ma-pill ${G.difficulty === 'easy' ? 'active' : ''}" data-diff="easy">
+                  <span>Easy · Word</span><small>Hear word + see label</small>
+                </button>
+                <button type="button" class="ma-pill ${G.difficulty === 'middle' ? 'active' : ''}" data-diff="middle">
+                  <span>Middle · Clue</span><small>Hear clue first, then move</small>
+                </button>
+                <button type="button" class="ma-pill ${G.difficulty === 'hard' ? 'active' : ''}" data-diff="hard">
+                  <span>Hard · NOT Clue</span><small>Meaning &amp; NOT challenges</small>
+                </button>
+              </div>
+            ` : `
+              <h2>1. Free Play Arcade Mode (All 15 Fixes Active)</h2>
+              <div class="ma-lantern-list">
+                <button type="button" class="ma-lantern-card ${G.mode === 'slice' ? 'active' : ''}" data-mode="slice">
+                  <span class="ma-lantern-num">Mode 1</span><b>Hand-Slice Frenzy</b><small>Real arm swings slice flying word clouds (1P or 2P)</small>
+                </button>
+                <button type="button" class="ma-lantern-card ${G.mode === 'sort' ? 'active' : ''}" data-mode="sort">
+                  <span class="ma-lantern-num">Mode 2</span><b>Magic Catch &amp; Sort</b><small>Carry floating orbs into Left or Right portals</small>
+                </button>
+                <button type="button" class="ma-lantern-card ${G.mode === 'tilt' ? 'active' : ''}" data-mode="tilt">
+                  <span class="ma-lantern-num">Mode 3</span><b>Body Tilt &amp; Jump</b><small>Calibrated shoulder-vs-hip lean (own left/right)</small>
+                </button>
+                <button type="button" class="ma-lantern-card ${G.mode === 'pose' ? 'active' : ''}" data-mode="pose">
+                  <span class="ma-lantern-num">Mode 4</span><b>Magic Mirror Pose</b><small>Side instruction card · child fully visible</small>
+                </button>
+              </div>
+              <div class="ma-options-row cols-2">
+                <button type="button" class="ma-pill ${G.players === 1 ? 'active' : ''}" data-players="1"><span>1 Player / Class Turn</span><small>Locked single player</small></button>
+                <button type="button" class="ma-pill ${G.players === 2 ? 'active' : ''}" data-players="2" ${G.mode !== 'slice' ? 'disabled' : ''}><span>2-Team Split-Screen</span><small>Left vs Right lock</small></button>
+              </div>
+            `}
 
             <div class="ma-options-row">
-              <button type="button" class="ma-pill ${G.viewMode === 'mirror' ? 'active' : ''}" data-view="mirror">
-                <span>🪞 Live AR Mirror</span>
-                <small>Kids see themselves + trails</small>
+              <button type="button" class="ma-pill ${G.viewMode === 'world' ? 'active' : ''}" data-view="world">
+                <span>Child in World</span><small>Local cutout + painted island</small>
               </button>
-              <button type="button" class="ma-pill ${G.viewMode === 'spotlight' ? 'active' : ''}" data-view="spotlight">
-                <span>✨ Spotlight AR</span>
-                <small>Cinema contrast camera</small>
+              <button type="button" class="ma-pill ${G.viewMode === 'mirror' ? 'active' : ''}" data-view="mirror">
+                <span>Live AR Mirror</span><small>Full classroom mirror</small>
               </button>
               <button type="button" class="ma-pill ${G.viewMode === 'backdrop' ? 'active' : ''}" data-view="backdrop">
-                <span>🌅 Magic Stage</span>
-                <small>No faces · Scenic world</small>
+                <span>Magic Stage</span><small>No camera video shown</small>
               </button>
-            </div>
-
-            <div class="ma-options-row">
-              <button type="button" class="ma-pill ${G.durationSec === 45 ? 'active' : ''}" data-dur="45"><span>⚡ 45s Sprint</span><small>Quick warm-up</small></button>
-              <button type="button" class="ma-pill ${G.durationSec === 60 ? 'active' : ''}" data-dur="60"><span>🔥 60s Arcade</span><small>Best balance</small></button>
-              <button type="button" class="ma-pill ${G.durationSec === 90 ? 'active' : ''}" data-dur="90"><span>🏆 90s Showdown</span><small>Full relay</small></button>
             </div>
           </section>
 
           <section class="ma-card">
-            <h2>3. Choose Curriculum Pack (${packHeading})</h2>
+            <h2>3. Real Global Readings Unit (Units 1–5 · Grade 3 &amp; 4)</h2>
             <div class="ma-decks-grid">
-              ${packList.map((d) => `
-                <button type="button" class="ma-deck-btn ${activePackId === d.id ? 'active' : ''}" data-deck="${esc(d.id)}">
-                  <span class="ma-deck-ico">${d.icon}</span>
-                  <span><b>${esc(d.name)}</b><small>${esc(d.sub)}</small></span>
+              ${DK.LANTERN_UNITS.map((u) => `
+                <button type="button" class="ma-deck-btn ${G.unitId === u.id ? 'active' : ''}" data-unit="${esc(u.id)}">
+                  <span class="ma-deck-badge">${esc(u.grade)} U${u.unit}</span>
+                  <span><b>${esc(u.name.replace(/^G[34] Unit \d · /, ''))}</b><small>${esc(u.sub)}</small></span>
                 </button>
               `).join('')}
             </div>
 
-            <div class="ma-preview-panel">
-              <div class="ma-prev-title">
-                <span>🎨 Real 3D Art Preview (${esc(deck.name)})</span>
-                <span>👆 Works with Webcam OR Touch/Keys!</span>
+            ${previewWords.length ? `
+              <div>
+                <div style="font-size:.82rem;font-weight:800;color:var(--ink-soft);margin-bottom:4px;">3D Picture Preview (${esc(unit.name)}):</div>
+                <div class="ma-prev-art-row">
+                  ${previewWords.map((w) => {
+                    const art = DK.resolveArt(w.id);
+                    return `<div class="ma-prev-orb">
+                      ${art ? `<img src="${esc(art)}" alt="${esc(w.label)}" loading="lazy">` : `<div style="height:52px;line-height:52px;font-weight:900;">${esc(w.label.slice(0,2))}</div>`}
+                      <span>${esc(w.label)}</span>
+                    </div>`;
+                  }).join('')}
+                </div>
               </div>
-              <div class="ma-prev-art-row">
-                ${previewItems.map((w) => {
-                  const art = DK.resolveArt(w.id);
-                  return `<div class="ma-prev-orb">
-                    ${art ? `<img src="${esc(art)}" alt="${esc(w.label)}" loading="lazy" decoding="async">` : `<span style="font-size:2rem">${esc(w.emoji)}</span>`}
-                    <span>${esc(w.label)}</span>
-                  </div>`;
-                }).join('')}
-              </div>
-              <div class="ma-prev-tip">${howTip}</div>
-            </div>
+            ` : ''}
 
-            <div class="ma-teams-bar">
-              <div class="ma-mon-row">
-                ${DK.TEAMS.map((t, i) => `
-                  <button type="button" class="ma-mon-chip" data-team="${i}" style="--tc:${t.color};--ts:${t.soft};opacity:${G.players === 1 && G.activeTeamIdx === i ? 1 : (G.players === 2 && i < 2 ? 1 : 0.65)}">
-                    <img src="${esc(t.img)}" alt="${esc(t.name)}" loading="lazy" decoding="async">
-                    <b>${esc(t.name)}</b>
-                  </button>
-                `).join('')}
-              </div>
-              <button type="button" class="ma-start-btn" id="maBtnStart">▶ Enter Motion Arena!</button>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:6px;">
+              <label style="font-size:.82rem;font-weight:800;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="maChkMic" ${G.micGlow ? 'checked' : ''}>
+                Mic Lantern Glow (loudness only · no recording)
+              </label>
+              <button type="button" class="ma-start-btn" id="maBtnStart">
+                ${isAdv ? `Start Lantern ${currentLantern().num}: ${esc(currentLantern().name)}` : 'Enter Motion Arena'}
+              </button>
             </div>
           </section>
         </div>
       </div>
     `;
 
-    appEl.querySelector('#maBtnMute').addEventListener('click', () => {
-      AU.setMuted(!AU.isMuted());
-      renderLobby();
-    });
-    appEl.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
-      G.mode = b.dataset.mode;
-      if (G.mode !== 'slice') G.players = 1;
-      AU.unlock(); AU.pop();
-      renderLobby();
+    bindLogoHold(appEl.querySelector('#maLogoHold'));
+    appEl.querySelector('#maBtnMute').addEventListener('click', () => { AU.setMuted(!AU.isMuted()); renderLobby(); });
+    appEl.querySelector('#maBtnCalm').addEventListener('click', () => { G.calmMode = !G.calmMode; AU.setCalmMode(G.calmMode); renderLobby(); });
+    appEl.querySelector('#maCamSelect').addEventListener('change', (e) => { VI.setCameraDevice(e.target.value); });
+    appEl.querySelector('#maChkMic').addEventListener('change', (e) => { G.micGlow = !!e.target.checked; });
+    appEl.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { G.tab = b.dataset.tab; AU.unlock(); AU.pop(); renderLobby(); }));
+    appEl.querySelectorAll('[data-lantern]').forEach((b) => b.addEventListener('click', () => { G.lanternIdx = Number(b.dataset.lantern) || 0; AU.unlock(); AU.pop(); renderLobby(); }));
+    appEl.querySelectorAll('[data-diff]').forEach((b) => b.addEventListener('click', () => { G.difficulty = b.dataset.diff; AU.unlock(); AU.pop(); renderLobby(); }));
+    appEl.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { G.mode = b.dataset.mode; if (G.mode !== 'slice') G.players = 1; AU.unlock(); AU.pop(); renderLobby(); }));
+    appEl.querySelectorAll('[data-players]').forEach((b) => b.addEventListener('click', () => { if (!b.disabled) { G.players = Number(b.dataset.players) || 1; renderLobby(); } }));
+    appEl.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { G.viewMode = b.dataset.view; AU.unlock(); AU.pop(); renderLobby(); }));
+    appEl.querySelectorAll('[data-unit]').forEach((b) => b.addEventListener('click', () => {
+      G.unitId = b.dataset.unit;
+      G.sliceDeckId = b.dataset.unit;
+      G.tiltDeckId = b.dataset.unit + '_tilt';
+      G.practiseSubset = null;
+      AU.unlock(); AU.pop(); renderLobby();
     }));
-    appEl.querySelectorAll('[data-players]').forEach((b) => b.addEventListener('click', () => {
-      if (b.disabled) return;
-      G.players = Number(b.dataset.players) || 1;
-      AU.unlock(); AU.pop();
-      renderLobby();
-    }));
-    appEl.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
-      G.viewMode = b.dataset.view;
-      AU.unlock(); AU.pop();
-      renderLobby();
-    }));
-    appEl.querySelectorAll('[data-dur]').forEach((b) => b.addEventListener('click', () => {
-      G.durationSec = Number(b.dataset.dur) || 60;
-      AU.unlock(); AU.pop();
-      renderLobby();
-    }));
-    appEl.querySelectorAll('[data-deck]').forEach((b) => b.addEventListener('click', () => {
-      if (G.mode === 'slice') G.sliceDeckId = b.dataset.deck;
-      else if (G.mode === 'sort') G.sortPackId = b.dataset.deck;
-      else if (G.mode === 'tilt') G.tiltDeckId = b.dataset.deck;
-      AU.unlock(); AU.pop();
-      renderLobby();
-    }));
-    appEl.querySelectorAll('[data-team]').forEach((b) => b.addEventListener('click', () => {
-      G.activeTeamIdx = Number(b.dataset.team) || 0;
-      AU.unlock(); AU.pop();
-      renderLobby();
-    }));
-    appEl.querySelector('#maBtnStart').addEventListener('click', () => {
-      AU.unlock();
-      startArena();
-    });
+    appEl.querySelector('#maBtnStart').addEventListener('click', () => { AU.unlock(); startArena(); });
+    renderDiagPanel();
   }
 
   /* ------------------------------------------------------------------
-     3. LIVE ARENA ENGINE (60fps Canvas + Physics + Hit-Stop + Particles)
+     4. STAGE STARTUP, GET READY SCREEN (STAGE 2 #3) & 5-BEAT TURN ENGINE
      ------------------------------------------------------------------ */
-  function pickNextSliceTarget() {
-    const deck = currentSliceDeck();
-    const list = deck.words;
-    let candidate = list[Math.floor(Math.random() * list.length)];
-    if (G.targetWord && list.length > 1 && candidate.id === G.targetWord.id) {
-      candidate = list[(list.indexOf(candidate) + 1) % list.length];
-    }
-    G.targetWord = candidate;
-    updateTargetHud();
-    if (deck.isQuestionMode && candidate.prompt) {
-      AU.speakWord(candidate.prompt, candidate.prompt);
+  let stageKeyHandler = null;
+  function unbindStageKeys() {
+    if (stageKeyHandler) { root.removeEventListener('keydown', stageKeyHandler); stageKeyHandler = null; }
+  }
+  function stopArenaLoop() {
+    G.running = false;
+    G.readyToPlay = false;
+    unbindStageKeys();
+    if (G.rafId) { cancelAnimationFrame(G.rafId); G.rafId = 0; }
+  }
+
+  function startArena() {
+    stopArenaLoop();
+    G.screen = 'stage';
+    G.readyToPlay = false;
+    G.trackingReady = false;
+    G.running = false;
+    G.pausedMissing = false;
+    G.getReadyStartMs = performance.now();
+    G.remainingSec = G.durationSec;
+    G.scores = [0, 0];
+    G.combo = [0, 0];
+    G.bestCombo = 0;
+    G.hits = 0;
+    G.answersInLantern = 0;
+    G.mastered = [];
+    G.orbs = [];
+    G.halves = [];
+    G.particles = [];
+    G.rings = [];
+    G.popups = [];
+    G.skyLanterns = [];
+    G.grabbedByHand.clear();
+    G.portalFlash = { left: 0, right: 0 };
+    G.hitStopUntil = 0;
+    G.shakeMag = 0;
+    G.camZoom = 1.0;
+    G.bridgePlaced = [];
+    G.bridgeStones = [];
+    G.bridgeWalkT = -1;
+    G.verbIdx = 0;
+    G.verbProgress = 0;
+    G.verbMoving = false;
+    G.poseCharge = 0;
+    G.poseCool = 0;
+    G.tiltCool = 0;
+    G.tiltPlayerX = 0.5;
+    G.tiltWrongSide = '';
+    G.roundSeq += 1;
+    G.grumbleMood = G.litLanterns >= 4 ? 'giggling' : (G.litLanterns >= 2 ? 'curious' : 'grumpy');
+    VI.setManualControl(0, false);
+    VI.playerLock.reset();
+    VI.poseTracker.reset();
+    VI.verbRec.clear();
+
+    const unit = currentUnit();
+    const deckWords = (G.practiseSubset && G.practiseSubset.length) ? G.practiseSubset : unit.words;
+    G.session = TE.createSession(deckWords, { choicesCount: 3, difficulty: G.difficulty });
+    deckWords.forEach((w) => { const u = DK.resolveArt(w.id); if (u) DK.getImage(u); });
+    DK.TEAMS.forEach((t) => DK.getImage(t.img));
+
+    const teamA = DK.TEAMS[G.players === 2 ? 0 : G.activeTeamIdx];
+    const teamB = DK.TEAMS[1];
+    const isMirrorSide = (G.tab === 'adventure' && currentLantern().id === 'act_it_out') || (G.tab === 'freeplay' && G.mode === 'pose');
+
+    appEl.innerHTML = `
+      <div class="ma-stage">
+        <canvas id="maCanvas" class="ma-canvas"></canvas>
+
+        <header class="ma-stage-hud">
+          <div class="ma-hud-group">
+            <div class="ma-score-pill" id="maLogoStageHold" title="Hold 2s for Teacher Test Panel">
+              <img src="${esc(teamA.img)}" alt="">
+              <span>${G.tab === 'adventure' ? esc(G.pupils[G.pupilIdx] || 'P1') : esc(teamA.name)}</span>
+              <b id="maScore0">0</b>
+            </div>
+            ${G.tab === 'freeplay' && G.players === 2 ? `
+              <div class="ma-score-pill"><img src="${esc(teamB.img)}" alt=""><span>${esc(teamB.name)}</span><b id="maScore1">0</b></div>
+            ` : ''}
+          </div>
+
+          <div class="ma-target-pill">
+            <span class="ma-target-tag" id="maTargetTag">READY</span>
+            <strong class="ma-target-word" id="maTargetWord">Get Ready!</strong>
+            <button type="button" class="ma-say-btn" id="maBtnRepeat" title="Hear clue again">Hear</button>
+          </div>
+
+          <div class="ma-hud-group">
+            <div class="ma-clock-pill" id="maClockPill"><b id="maClockVal">${G.tab === 'adventure' ? '20s' : (G.durationSec + 's')}</b></div>
+            <button type="button" class="ma-btn" id="maBtnCycleView">${G.viewMode === 'world' ? 'World' : (G.viewMode === 'mirror' ? 'Mirror' : 'Stage')}</button>
+            <button type="button" class="ma-btn" id="maBtnEndNow" title="Finish & Summary">Finish</button>
+            <button type="button" class="ma-btn ma-btn-exit" id="maBtnBackLobby" title="Leave at any moment (turns camera off)">✕</button>
+          </div>
+        </header>
+
+        ${isMirrorSide ? `
+          <aside class="ma-side-card" id="maSideCard">
+            <span class="ma-lantern-num" id="maSideBadge">ACT IT OUT</span>
+            <h3 id="maSideTitle">Get Ready!</h3>
+            <p id="maSideCue">Stand in view so we can see your whole body.</p>
+            <div class="ma-charge-bar"><div class="ma-charge-fill" id="maSideFill"></div></div>
+            <button type="button" class="ma-action-btn" id="maBtnTeacherYes">Teacher: Yes! (Space)</button>
+          </aside>
+        ` : ''}
+
+        <div class="ma-say-banner hidden" id="maSayBanner">
+          <div style="font-size:.82rem;font-weight:900;color:var(--teal-deep);letter-spacing:.04em;">WHOLE CLASS — SAY IT TOGETHER!</div>
+          <div class="ma-say-sent" id="maSayText"></div>
+          <div class="ma-say-row">
+            <button type="button" class="ma-start-btn" id="maBtnClassSaid" style="padding:10px 22px;font-size:1.05rem;">Light the Lantern! (Class Said It)</button>
+            <div id="maMicWrap" class="${G.micGlow ? '' : 'hidden'}">
+              <div class="ma-mic-bar"><div class="ma-mic-fill" id="maMicFill"></div></div>
+            </div>
+          </div>
+          ${G.micGlow ? `<div class="ma-mic-note">Mic measures loudness only, not correct English · No sound is recorded.</div>` : ''}
+        </div>
+
+        <div class="ma-comeback hidden" id="maComeBack">Come back! Step into view to keep playing!</div>
+
+        <div class="ma-stage-bottom">
+          <span class="ma-cam-chip" id="maCamChip">Loading local AI…</span>
+          <div class="ma-sentence-pill" id="maSentencePill">${esc(G.lastSentence)}</div>
+          ${(G.tab === 'adventure' && currentLantern().id === 'two_paths') || (G.tab === 'freeplay' && G.mode === 'tilt')
+            ? `<button type="button" class="ma-action-btn" id="maBtnTiltLock">Lock Path (Space)</button>` : ''}
+        </div>
+
+        <div class="ma-getready-overlay" id="maGetReady">
+          <div class="ma-getready-card">
+            <h3 id="maGrTitle">Loading Local Camera AI…</h3>
+            <p id="maGrHint">Clock waits until tracking is ready and the player raises one hand, or tap Play by touch.</p>
+            <div class="ma-error-box hidden" id="maGrErr"></div>
+            <div class="ma-getready-actions">
+              <button type="button" class="ma-btn hidden" id="maBtnRetryCam">Try again</button>
+              <button type="button" class="ma-start-btn" id="maBtnPlayTouch" style="padding:10px 20px;font-size:1.02rem;">Play by touch</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    bindLogoHold(appEl.querySelector('#maLogoStageHold'));
+    const canvas = appEl.querySelector('#maCanvas');
+    bindStageInput(canvas);
+
+    // Fix #13: Exit button works at ANY moment (even mid-camera-init) and stops camera immediately!
+    appEl.querySelector('#maBtnBackLobby').addEventListener('click', () => {
+      stopArenaLoop();
+      VI.stopCamera();
+      AU.stopMicMeter();
+      G.screen = 'lobby';
+      renderLobby();
+    });
+    appEl.querySelector('#maBtnEndNow').addEventListener('click', () => finishArena());
+    appEl.querySelector('#maBtnCycleView').addEventListener('click', (e) => {
+      const order = ['world', 'mirror', 'backdrop'];
+      G.viewMode = order[(order.indexOf(G.viewMode) + 1) % order.length];
+      e.currentTarget.textContent = G.viewMode === 'world' ? 'World' : (G.viewMode === 'mirror' ? 'Mirror' : 'Stage');
+      AU.pop();
+    });
+    appEl.querySelector('#maBtnRepeat').addEventListener('click', () => speakCurrentPrompt());
+    appEl.querySelector('#maBtnPlayTouch').addEventListener('click', () => {
+      AU.unlock();
+      VI.fallbackToTouch('Touch / Keyboard Mode active');
+      beginLiveGameplay();
+    });
+    appEl.querySelector('#maBtnRetryCam').addEventListener('click', () => {
+      AU.unlock();
+      bootVisionForStage();
+    });
+    const btnYes = appEl.querySelector('#maBtnTeacherYes');
+    if (btnYes) btnYes.addEventListener('click', () => { AU.unlock(); completeCurrentActOrPose(); });
+    const btnTilt = appEl.querySelector('#maBtnTiltLock');
+    if (btnTilt) btnTilt.addEventListener('click', () => { AU.unlock(); evaluateTiltChoice(G.tiltPlayerX < 0.5 ? 'left' : 'right'); });
+    appEl.querySelector('#maBtnClassSaid').addEventListener('click', () => { AU.unlock(); completeSayBeat(); });
+
+    stageKeyHandler = (e) => {
+      if (G.screen !== 'stage' || !G.running) return;
+      if (G.beat === 'say' && (e.key === ' ' || e.key === 'Enter')) {
+        e.preventDefault(); completeSayBeat(); return;
+      }
+      const isTiltNow = (G.tab === 'adventure' && currentLantern().id === 'two_paths') || (G.tab === 'freeplay' && G.mode === 'tilt');
+      const isActNow  = (G.tab === 'adventure' && currentLantern().id === 'act_it_out') || (G.tab === 'freeplay' && G.mode === 'pose');
+      if (isTiltNow) {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); VI.setManualControl(-0.85, false); }
+        else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); VI.setManualControl(0.85, false); }
+        else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); evaluateTiltChoice(G.tiltPlayerX < 0.5 ? 'left' : 'right'); }
+      } else if (isActNow && (e.key === ' ' || e.key === 'Enter')) {
+        e.preventDefault(); completeCurrentActOrPose();
+      }
+    };
+    root.addEventListener('keydown', stageKeyHandler);
+
+    if (G.micGlow) AU.startMicMeter();
+    bootVisionForStage();
+
+    G.lastFramePerf = performance.now();
+    G.rafId = requestAnimationFrame(loopFrame);
+  }
+
+  function bootVisionForStage() {
+    const trackerKind = activeTrackerKind();
+    const errEl = appEl.querySelector('#maGrErr');
+    const retryBtn = appEl.querySelector('#maBtnRetryCam');
+    const titleEl = appEl.querySelector('#maGrTitle');
+    const hintEl = appEl.querySelector('#maGrHint');
+    if (errEl) errEl.classList.add('hidden');
+    if (retryBtn) retryBtn.classList.add('hidden');
+
+    VI.initCamera(videoEl, trackerKind, (status, text, st) => {
+      const chip = appEl.querySelector('#maCamChip');
+      if (chip) {
+        chip.classList.toggle('is-cam', status === 'camera');
+        chip.textContent = text;
+      }
+      if (status === 'camera') {
+        G.trackingReady = true;
+        if (titleEl) titleEl.textContent = 'Get Ready! Raise One Hand to Start!';
+        if (hintEl) hintEl.textContent = 'Stand inside the glowing outline. Raising one hand locks onto YOU and ignores classmates behind.';
+      } else if (status === 'touch' && st && st.errorKind) {
+        if (titleEl) titleEl.textContent = 'Camera Could Not Start';
+        if (errEl) { errEl.textContent = st.errorDetail || text; errEl.classList.remove('hidden'); }
+        if (retryBtn) retryBtn.classList.remove('hidden');
+      }
+    }, { wantCutout: G.viewMode === 'world' });
+  }
+
+  function beginLiveGameplay() {
+    if (G.readyToPlay) return;
+    G.readyToPlay = true;
+    G.running = true;
+    const ov = appEl.querySelector('#maGetReady');
+    if (ov) ov.classList.add('hidden');
+    AU.countdown(true);
+
+    if (G.tab === 'adventure') {
+      startNextAdventureTurn();
     } else {
-      AU.speakWord(candidate.id, null);
+      if (G.mode === 'slice') { pickFreeSliceTarget(); spawnFreeSliceWave(); G.spawnTimer = 2.4; }
+      else if (G.mode === 'sort') { updateTargetHud(); spawnFreeSortOrb(); spawnFreeSortOrb(); G.spawnTimer = 2.0; }
+      else if (G.mode === 'tilt') { pickNextTiltQuestion(); }
+      else { pickNextFreePose(); }
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     5. STAGE 3: 5-BEAT TURN ENGINE (HEAR -> MOVE -> SEE -> SAY -> SWAP)
+     ------------------------------------------------------------------ */
+  function startNextAdventureTurn() {
+    const lt = currentLantern();
+    const pupilId = G.pupils[G.pupilIdx % G.pupils.length];
+    if (!G.playedPupils.includes(pupilId)) G.playedPupils.push(pupilId);
+
+    const sayEl = appEl.querySelector('#maSayBanner');
+    if (sayEl) sayEl.classList.add('hidden');
+    G.turnSec = 20;
+    G.beat = 'hear';
+    G.beatTimer = 1.6; // Beat 1: Hear clue FIRST (no text yet!)
+    G.orbs = [];
+    G.bridgeStones = [];
+    G.bridgePlaced = [];
+    G.bridgeWalkT = -1;
+    G.grabbedByHand.clear();
+
+    const pillScore = appEl.querySelector('#maLogoStageHold span');
+    if (pillScore) pillScore.textContent = pupilId;
+
+    if (lt.id === 'cloud_cutter' || lt.id === 'talk_grumble') {
+      G.curQ = G.session.nextQuestion({ pupilId });
+      // Spawn the 3 clouds immediately so target is NEVER absent (>0.5s check!)
+      const slots = [0.22, 0.50, 0.78];
+      const cols = ['#7fd8f2', '#ffe074', '#fbcfe8'];
+      G.curQ.choices.forEach((w, idx) => {
+        const r = Math.max(66, Math.min(84, Math.round(G.canvasW * 0.056)));
+        G.orbs.push({
+          id: G.nextOrbId++,
+          word: w,
+          artUrl: DK.resolveArt(w.id),
+          x: G.canvasW * slots[idx],
+          y: G.canvasH * 0.44 + (idx === 1 ? -32 : 16),
+          baseY: G.canvasH * 0.44 + (idx === 1 ? -32 : 16),
+          vx: (idx - 1) * 14,
+          vy: 0,
+          r,
+          color: cols[idx % cols.length],
+          rot: 0, vrot: 0, wobble: 0, wrongCool: 0, scale: 0.1, targetScale: 1,
+          phase: idx * 2.1
+        });
+      });
+      G.lastSentence = `Listen! Desk job: point to the right cloud! (Next up: ${G.pupils[(G.pupilIdx + 1) % G.pupils.length]})`;
+      speakCurrentPrompt();
+    } else if (lt.id === 'word_bridge') {
+      const sents = currentUnit().bridgeSentences || [];
+      G.bridgeQ = sents[G.answersInLantern % Math.max(1, sents.length)] || { words: ['The', 'cat', 'sleeps'], full: 'The cat sleeps.', action: 'sparkle' };
+      const shuffled = shuffle(G.bridgeQ.words.map((txt, idx) => ({ idx, text: txt })));
+      shuffled.forEach((item, i) => {
+        const frac = (i + 1) / (shuffled.length + 1);
+        G.bridgeStones.push({
+          id: G.nextOrbId++,
+          text: item.text,
+          orderIdx: item.idx,
+          x: G.canvasW * (0.14 + frac * 0.72),
+          y: G.canvasH * (0.28 + (i % 2) * 0.14),
+          homeX: G.canvasW * (0.14 + frac * 0.72),
+          homeY: G.canvasH * (0.28 + (i % 2) * 0.14),
+          w: Math.max(115, item.text.length * 16 + 34),
+          h: 58,
+          held: false, wobble: 0, swingAngle: 0, placed: false
+        });
+      });
+      G.lastSentence = 'Build the bridge in order! Listen first!';
+      speakCurrentPrompt();
+    } else if (lt.id === 'two_paths') {
+      const qs = currentUnit().twoPaths || [];
+      G.tiltQ = qs[G.answersInLantern % Math.max(1, qs.length)];
+      G.tiltGateY = 140;
+      G.tiltCool = 0.25;
+      G.tiltWrongSide = '';
+      G.lastSentence = 'Listen to the question and lean Left or Right!';
+      speakCurrentPrompt();
+    } else if (lt.id === 'act_it_out') {
+      const v = DK.ACT_IT_OUT_VERBS[G.verbIdx % DK.ACT_IT_OUT_VERBS.length];
+      G.verbProgress = 0;
+      G.verbMoving = false;
+      VI.verbRec.clear();
+      G.lastSentence = `Desk job: do a mini "${v.label}" at your desk!`;
+      updateSideCard(v.label, v.story + ' (' + v.cue + ')', 0);
+      AU.speakWord(v.story, v.story);
+    }
+
+    updateTargetHud();
+    updateScoreHud();
+  }
+
+  function speakCurrentPrompt() {
+    if (G.tab === 'adventure') {
+      const lt = currentLantern();
+      if ((lt.id === 'cloud_cutter' || lt.id === 'talk_grumble') && G.curQ) {
+        AU.speakWord(G.curQ.spokenPrompt, G.curQ.spokenPrompt);
+      } else if (lt.id === 'word_bridge' && G.bridgeQ) {
+        AU.speakWord(G.bridgeQ.full, G.bridgeQ.full);
+      } else if (lt.id === 'two_paths' && G.tiltQ) {
+        AU.speakWord(G.tiltQ.q, G.tiltQ.q);
+      } else if (lt.id === 'act_it_out') {
+        const v = DK.ACT_IT_OUT_VERBS[G.verbIdx % DK.ACT_IT_OUT_VERBS.length];
+        if (v) AU.speakWord(v.story, v.story);
+      }
+    } else if (G.mode === 'slice' && G.targetWord) {
+      AU.speakWord(G.targetWord.label, G.targetWord.label);
+    } else if (G.mode === 'tilt' && G.tiltQ) {
+      AU.speakWord(G.tiltQ.q, G.tiltQ.q);
+    } else if (G.mode === 'pose' && G.poseAction) {
+      AU.speakWord(G.poseAction.command, G.poseAction.command);
+    }
+  }
+
+  function enterSayBeat(sentence) {
+    G.beat = 'say';
+    G.lastSentence = sentence;
+    G.camZoom = G.calmMode ? 1.0 : 1.045; // Subtle camera push forward on success!
+    const sayEl = appEl.querySelector('#maSayBanner');
+    const txtEl = appEl.querySelector('#maSayText');
+    if (txtEl) txtEl.textContent = sentence;
+    if (sayEl) sayEl.classList.remove('hidden');
+    AU.speakWord(sentence, sentence);
+    updateScoreHud();
+  }
+
+  function completeSayBeat() {
+    if (G.beat !== 'say') return;
+    const sayEl = appEl.querySelector('#maSayBanner');
+    if (sayEl) sayEl.classList.add('hidden');
+    G.answersInLantern += 1;
+    G.pupilIdx += 1;
+
+    // Check if this lantern is now LIT!
+    if (G.answersInLantern >= G.targetAnswersPerLantern) {
+      G.litLanterns = Math.min(5, Math.max(G.litLanterns, G.lanternIdx + 1));
+      if (G.lanternIdx === 4) {
+        // Grand Finale: Grumble laughs & rains stars + pupil ID lanterns float up!
+        G.grumbleMood = 'happy';
+        if (!G.calmMode) G.shakeMag = 11;
+        AU.celebrateGrand();
+        spawnStarRain();
+        G.playedPupils.forEach((pid, i) => {
+          G.skyLanterns.push({
+            label: pid,
+            x: G.canvasW * (0.12 + ((i + 0.5) / Math.max(1, G.playedPupils.length)) * 0.76),
+            y: G.canvasH + 40 + (i % 3) * 48,
+            vy: -48 - (i % 3) * 14
+          });
+        });
+        setTimeout(() => { if (G.screen === 'stage') finishArena(); }, 3400);
+      } else {
+        G.grumbleMood = G.litLanterns >= 3 ? 'giggling' : 'curious';
+        AU.celebrateMedium();
+        burstParticles(G.canvasW * 0.5, G.canvasH * 0.65, '#ffc93c', G.calmMode ? 14 : 36);
+        showToast(`Lantern ${G.lanternIdx + 1} LIT! Island grows warmer!`);
+        setTimeout(() => { if (G.screen === 'stage') finishArena(); }, 1800);
+      }
+      return;
+    }
+
+    // Beat 5: Quick Swap (4.5s — total turn + swap <= 26s!)
+    G.beat = 'swap';
+    G.swapSec = 4.5;
+    G.grumbleMood = G.litLanterns >= 3 ? 'giggling' : 'curious';
+    const nextP = G.pupils[G.pupilIdx % G.pupils.length];
+    G.lastSentence = `Next up: ${nextP}! Step into the spot — get ready!`;
+    updateTargetHud();
+    updateScoreHud();
+  }
+
+  function spawnStarRain() {
+    const count = G.calmMode ? 24 : 70;
+    for (let i = 0; i < count; i++) {
+      G.particles.push({
+        x: Math.random() * G.canvasW,
+        y: -20 - Math.random() * 260,
+        vx: (Math.random() - 0.5) * 40,
+        vy: 120 + Math.random() * 140,
+        size: 7 + Math.random() * 8,
+        color: ['#ffc93c', '#fff7d1', '#39b6e8', '#ff5fa2', '#2fc58a'][i % 5],
+        life: 3.0, maxLife: 3.0
+      });
     }
   }
 
@@ -344,26 +833,55 @@
     const tagEl = appEl.querySelector('#maTargetTag');
     const wordEl = appEl.querySelector('#maTargetWord');
     if (!tagEl || !wordEl) return;
-    if (G.mode === 'slice') {
-      const deck = currentSliceDeck();
-      if (deck.isQuestionMode && G.targetWord) {
-        tagEl.textContent = 'SLICE ANSWER:';
-        wordEl.textContent = G.targetWord.prompt;
-      } else if (G.targetWord) {
-        tagEl.textContent = 'SLICE THIS:';
-        wordEl.textContent = `${G.targetWord.emoji} ${G.targetWord.label}`;
+
+    if (G.tab === 'adventure') {
+      const lt = currentLantern();
+      if (G.beat === 'hear') {
+        tagEl.textContent = 'LISTEN FIRST';
+        wordEl.textContent = 'Listen carefully to the clue…';
+      } else if (G.beat === 'swap') {
+        tagEl.textContent = 'SWAP PLAYER';
+        wordEl.textContent = `Next up: ${G.pupils[G.pupilIdx % G.pupils.length]} (${Math.ceil(G.swapSec)}s)`;
+      } else if ((lt.id === 'cloud_cutter' || lt.id === 'talk_grumble') && G.curQ) {
+        tagEl.textContent = lt.id === 'talk_grumble' ? 'GRUMBLE ASKS' : (G.curQ.isHardNot ? 'CUT NOT:' : 'CLUE');
+        wordEl.textContent = G.curQ.spokenPrompt;
+      } else if (lt.id === 'word_bridge' && G.bridgeQ) {
+        tagEl.textContent = 'WORD BRIDGE';
+        wordEl.textContent = G.bridgePlaced.length ? G.bridgePlaced.join(' ') + ' …' : 'Catch the first word stone!';
+      } else if (lt.id === 'two_paths' && G.tiltQ) {
+        tagEl.textContent = 'TWO PATHS';
+        wordEl.textContent = G.tiltQ.q;
+      } else if (lt.id === 'act_it_out') {
+        const v = DK.ACT_IT_OUT_VERBS[G.verbIdx % DK.ACT_IT_OUT_VERBS.length];
+        tagEl.textContent = 'ACT IT OUT';
+        wordEl.textContent = v ? v.story : 'Act it out!';
       }
+      return;
+    }
+
+    if (G.mode === 'slice' && G.targetWord) {
+      tagEl.textContent = 'SLICE';
+      wordEl.textContent = G.targetWord.label;
     } else if (G.mode === 'sort') {
       const pack = currentSortPack();
-      tagEl.textContent = 'CATCH & SORT:';
-      wordEl.textContent = `${pack.left.emoji} ${pack.left.label}  ⇄  ${pack.right.emoji} ${pack.right.label}`;
-    } else if (G.mode === 'tilt') {
-      tagEl.textContent = 'LEAN LEFT OR RIGHT:';
-      wordEl.textContent = G.tiltQ ? G.tiltQ.q : 'Get Ready!';
-    } else {
-      tagEl.textContent = 'STRIKE THE POSE:';
-      wordEl.textContent = G.poseAction ? `${G.poseAction.icon} ${G.poseAction.label}` : 'Get Ready!';
+      tagEl.textContent = 'SORT';
+      wordEl.textContent = `${pack.left.label}  |  ${pack.right.label}`;
+    } else if (G.mode === 'tilt' && G.tiltQ) {
+      tagEl.textContent = 'LEAN';
+      wordEl.textContent = G.tiltQ.q;
+    } else if (G.mode === 'pose' && G.poseAction) {
+      tagEl.textContent = 'POSE';
+      wordEl.textContent = G.poseAction.label;
     }
+  }
+
+  function updateSideCard(title, cue, progress01) {
+    const tEl = appEl.querySelector('#maSideTitle');
+    const cEl = appEl.querySelector('#maSideCue');
+    const fEl = appEl.querySelector('#maSideFill');
+    if (tEl) tEl.textContent = title;
+    if (cEl) cEl.textContent = cue;
+    if (fEl) fEl.style.width = Math.round(Math.max(0, Math.min(1, progress01)) * 100) + '%';
   }
 
   function updateScoreHud() {
@@ -372,293 +890,222 @@
     if (s0) s0.textContent = String(G.scores[0]);
     if (s1) s1.textContent = String(G.scores[1]);
     const sent = appEl.querySelector('#maSentencePill');
-    if (sent) sent.textContent = '🗣️ ' + G.lastSentence;
+    if (sent) sent.textContent = G.lastSentence;
+  }
+
+  /* ------------------------------------------------------------------
+     6. FREE PLAY HELPERS (Fixes #6 target <= 0.5s, #1, #3, #5, #7)
+     ------------------------------------------------------------------ */
+  function pickFreeSliceTarget() {
+    const deck = currentSliceDeck();
+    const res = TE.ensureTargetAvailable(G.targetWord, G.orbs, deck.words, { maxOrbs: G.players === 2 ? 6 : 4 });
+    G.targetWord = res.target;
+    if (G.targetWord && !G.orbs.some((o) => o.word.id === G.targetWord.id)) {
+      const x = G.canvasW * (0.28 + Math.random() * 0.44);
+      G.orbs.push(makeFreeOrb(G.targetWord, x, G.canvasH + 64, 0, -G.canvasH * 1.05, 'any', null));
+    }
+    updateTargetHud();
+    if (G.targetWord) AU.speakWord(G.targetWord.label, G.targetWord.label);
+  }
+
+  function makeFreeOrb(wordObj, x, y, vx, vy, sideLock, sortSide) {
+    const r = Math.max(58, Math.min(76, Math.round(G.canvasW * 0.046)));
+    const palette = ['#4f9dff', '#ff5fa2', '#ffb320', '#2fc58a', '#9b7bff'];
+    return {
+      id: G.nextOrbId++,
+      word: wordObj, artUrl: DK.resolveArt(wordObj.id),
+      x, y, vx, vy, r, color: palette[G.nextOrbId % palette.length],
+      sideLock: sideLock || 'any', sortSide: sortSide || null,
+      rot: 0, vrot: (Math.random() - 0.5) * 0.5, wobble: 0, wrongCool: 0, scale: 1, targetScale: 1
+    };
+  }
+
+  function spawnFreeSliceWave() {
+    const deck = currentSliceDeck();
+    if (!G.targetWord) pickFreeSliceTarget();
+    const maxOrbs = G.players === 2 ? 6 : 4;
+    if (G.orbs.length >= maxOrbs) return;
+    const others = shuffle(deck.words.filter((w) => w.id !== G.targetWord.id));
+    const slots = [0.18, 0.39, 0.61, 0.82];
+    const picks = shuffle([G.targetWord, others[0], others[1], others[2]].filter(Boolean));
+    picks.forEach((w, idx) => {
+      const x = G.canvasW * slots[idx];
+      G.orbs.push(makeFreeOrb(w, x, G.canvasH + 64 + idx * 54, (G.canvasW * 0.5 - x) * 0.1, -(G.canvasH * (1.02 + (idx % 2) * 0.08)), G.players === 2 ? (idx < 2 ? 'left' : 'right') : 'any', null));
+    });
+  }
+
+  function spawnFreeSortOrb() {
+    if (G.orbs.length >= 4) return;
+    const pack = currentSortPack();
+    const item = pack.items[Math.floor(Math.random() * pack.items.length)];
+    G.orbs.push(makeFreeOrb(item, G.canvasW * (0.34 + Math.random() * 0.32), 96, (Math.random() - 0.5) * 32, 42, 'any', item.side));
   }
 
   function pickNextTiltQuestion() {
-    if (!G.tiltQueue.length) {
-      G.tiltQueue = shuffle(currentTiltDeck().questions);
-    }
+    if (!G.tiltQueue.length) G.tiltQueue = shuffle(currentTiltDeck().questions);
     G.tiltQ = G.tiltQueue.shift();
-    G.tiltGateY = 128;
+    G.tiltGateY = 132;
     G.tiltCool = 0.25;
     G.tiltWrongSide = '';
     updateTargetHud();
-    if (G.tiltQ && G.tiltQ.q) {
-      AU.speakWord(G.tiltQ.q, G.tiltQ.q);
-    }
+    if (G.tiltQ) AU.speakWord(G.tiltQ.q, G.tiltQ.q);
   }
 
-  function pickNextPoseAction() {
-    if (!G.poseQueue.length) {
-      G.poseQueue = shuffle(DK.POSE_ACTIONS);
-    }
+  function pickNextFreePose() {
+    if (!G.poseQueue.length) G.poseQueue = shuffle(DK.POSE_ACTIONS);
     G.poseAction = G.poseQueue.shift();
     G.poseCharge = 0;
     G.poseCool = 0.25;
     updateTargetHud();
     if (G.poseAction) {
+      updateSideCard(G.poseAction.label, G.poseAction.command, 0);
       AU.speakWord(G.poseAction.command, G.poseAction.command);
     }
   }
 
-  let stageKeyHandler = null;
-  let stageKeyUpHandler = null;
-
-  function unbindStageKeys() {
-    if (stageKeyHandler) {
-      root.removeEventListener('keydown', stageKeyHandler);
-      stageKeyHandler = null;
-    }
-    if (stageKeyUpHandler) {
-      root.removeEventListener('keyup', stageKeyUpHandler);
-      stageKeyUpHandler = null;
-    }
-  }
-
-  function startArena() {
-    stopArenaLoop();
-    G.screen = 'stage';
-    G.running = false;
-    G.countdown = 3;
-    G.remainingSec = G.durationSec;
-    G.scores = [0, 0];
-    G.combo = [0, 0];
-    G.bestCombo = 0;
-    G.hits = 0;
-    G.mastered = [];
-    G.orbs = [];
-    G.halves = [];
-    G.particles = [];
-    G.rings = [];
-    G.popups = [];
-    G.grabbedByHand.clear();
-    G.portalFlash = { left: 0, right: 0 };
-    G.hitStopUntil = 0;
-    G.shakeMag = 0;
-    G.spawnTimer = 0.25;
-    G.tiltQ = null;
-    G.tiltQueue = [];
-    G.tiltGateY = 128;
-    G.tiltPlayerX = 0.5;
-    G.tiltCool = 0;
-    G.tiltWrongSide = '';
-    G.poseAction = null;
-    G.poseQueue = [];
-    G.poseCharge = 0;
-    G.poseCool = 0;
-    VI.setManualControl(0, false);
-
-    G.lastSentence = G.mode === 'slice'
-      ? 'Swing your hand (or drag) across the glowing target word!'
-      : (G.mode === 'sort'
-        ? 'Catch a floating orb and steer it into the Left or Right Magic Portal!'
-        : (G.mode === 'tilt'
-          ? 'Lean Left or Right (or press ← / → / tap a gate) to steer your Monster!'
-          : 'Match the glowing pose in the Magic Mirror — or tap Pose Held!'));
-    G.roundSeq = (G.roundSeq || 0) + 1;
-    initFireflies();
-
-    // Preload backdrop, team mascots & deck images cleanly
-    const bg = currentBackdrop();
-    DK.getImage(bg.img);
-    DK.TEAMS.forEach((tm) => DK.getImage(tm.img));
-    if (G.mode === 'slice') {
-      currentSliceDeck().words.forEach((w) => { const u = DK.resolveArt(w.id); if (u) DK.getImage(u); });
-    } else if (G.mode === 'sort') {
-      currentSortPack().items.forEach((w) => { const u = DK.resolveArt(w.id); if (u) DK.getImage(u); });
-    } else if (G.mode === 'tilt') {
-      currentTiltDeck().questions.forEach((q) => {
-        const ul = DK.resolveArt(q.left.id); if (ul) DK.getImage(ul);
-        const ur = DK.resolveArt(q.right.id); if (ur) DK.getImage(ur);
+  /* ------------------------------------------------------------------
+     7. INTERACTIONS & HIT RESPONSE (4 ANSWERS IN THE SAME INSTANT!)
+     Picture + Movement + Sound + Light + 60ms Hit-Stop
+     ------------------------------------------------------------------ */
+  function burstParticles(x, y, color, count) {
+    const n = G.calmMode ? Math.min(10, count || 12) : (count || 26);
+    const colors = [color, '#ffc93c', '#ffffff', '#2fc58a', '#39b6e8'];
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 110 + Math.random() * 340;
+      G.particles.push({
+        x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 80,
+        size: 5 + Math.random() * 7, color: colors[i % colors.length],
+        life: 0.55 + Math.random() * 0.3, maxLife: 0.85
       });
-    } else {
-      DK.POSE_ACTIONS.forEach((p) => { const u = DK.resolveArt(p.artId); if (u) DK.getImage(u); });
     }
-
-    const teamA = DK.TEAMS[G.players === 2 ? 0 : G.activeTeamIdx];
-    const teamB = DK.TEAMS[1];
-    const cdHeading = G.mode === 'slice' ? '⚔️ Raise Your Slicing Hand!'
-      : (G.mode === 'sort' ? '✋ Hold Up Your Catching Hand!'
-      : (G.mode === 'tilt' ? '🤸 Stand Ready to Lean Left or Right!'
-      : '🪞 Stand Back & Get Ready to Pose!'));
-    const cdSub = (G.mode === 'tilt' || G.mode === 'pose')
-      ? 'Stand 1.5–2m back so the camera sees your shoulders — or use ←/→, Space, or tap!'
-      : 'Stand 1.5m back from the camera — or slice right on the board with your finger!';
-
-    appEl.innerHTML = `
-      <div class="ma-stage">
-        <canvas id="maCanvas" class="ma-canvas"></canvas>
-
-        <header class="ma-stage-hud">
-          <div class="ma-hud-group">
-            <div class="ma-score-pill" style="--tc:${teamA.color}">
-              <img src="${esc(teamA.img)}" alt="">
-              <span>${esc(teamA.name)}</span>
-              <b id="maScore0">0</b>
-            </div>
-            ${G.players === 2 ? `
-              <div class="ma-score-pill" style="--tc:${teamB.color}">
-                <img src="${esc(teamB.img)}" alt="">
-                <span>${esc(teamB.name)}</span>
-                <b id="maScore1">0</b>
-              </div>
-            ` : ''}
-          </div>
-
-          <div class="ma-target-pill">
-            <span class="ma-target-tag" id="maTargetTag">READY:</span>
-            <strong class="ma-target-word" id="maTargetWord">Get Ready!</strong>
-            <button type="button" class="ma-say-btn" id="maBtnRepeat" title="Hear prompt again">🔊</button>
-          </div>
-
-          <div class="ma-hud-group">
-            <div class="ma-clock-pill" id="maClockPill">
-              <span>⏱️</span><b id="maClockVal">${G.durationSec}s</b>
-            </div>
-            <button type="button" class="ma-btn" id="maBtnCycleView" title="Switch Mirror / Privacy Backdrop">
-              ${G.viewMode === 'mirror' ? '🪞 Mirror' : (G.viewMode === 'spotlight' ? '✨ Spot' : '🌅 Stage')}
-            </button>
-            <button type="button" class="ma-btn" id="maBtnEndNow" title="Finish & See Podium">🏆</button>
-            <button type="button" class="ma-btn" id="maBtnBackLobby" title="Back to Lobby">✕</button>
-          </div>
-        </header>
-
-        <div class="ma-stage-bottom">
-          <span class="ma-cam-chip" id="maCamChip">📷 Starting Vision…</span>
-          ${G.mode === 'pose' ? `<button type="button" class="ma-pose-done-btn" id="maBtnPoseDone">✓ Pose Held! (Space)</button>` : ''}
-          ${G.mode === 'tilt' ? `<button type="button" class="ma-pose-done-btn" id="maBtnTiltLock">⚡ Lock Answer (Space)</button>` : ''}
-          <div class="ma-sentence-pill" id="maSentencePill">🗣️ ${esc(G.lastSentence)}</div>
-        </div>
-
-        <div class="ma-countdown-overlay" id="maCountdown">
-          <div class="ma-cd-card">
-            <div class="ma-cd-num" id="maCdNum">3</div>
-            <h3>${cdHeading}</h3>
-            <p id="maCdSub">${cdSub}</p>
-          </div>
-        </div>
-      </div>
-    `;
-
-    const canvas = appEl.querySelector('#maCanvas');
-    bindStageInput(canvas);
-
-    // Keyboard controls for Mode 3 (Left/Right/Up/Space) & Mode 4 (Space)
-    stageKeyHandler = (e) => {
-      if (G.screen !== 'stage' || !G.running) return;
-      if (G.mode === 'tilt') {
-        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-          e.preventDefault();
-          VI.setManualControl(-0.85, false);
-        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-          e.preventDefault();
-          VI.setManualControl(0.85, false);
-        } else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'Enter') {
-          e.preventDefault();
-          evaluateTiltChoice(G.tiltPlayerX < 0.5 ? 'left' : 'right');
-        }
-      } else if (G.mode === 'pose') {
-        if (e.key === ' ' || e.key === 'Enter') {
-          e.preventDefault();
-          completeCurrentPose();
-        }
-      }
-    };
-    stageKeyUpHandler = (e) => {
-      if (G.mode === 'tilt' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'a' || e.key === 'A' || e.key === 'd' || e.key === 'D')) {
-        // Keep chosen lane smoothly so pupils don't snap back to center mid-decision
-      }
-    };
-    root.addEventListener('keydown', stageKeyHandler);
-    root.addEventListener('keyup', stageKeyUpHandler);
-
-    const btnPoseDone = appEl.querySelector('#maBtnPoseDone');
-    if (btnPoseDone) btnPoseDone.addEventListener('click', () => { AU.unlock(); completeCurrentPose(); });
-    const btnTiltLock = appEl.querySelector('#maBtnTiltLock');
-    if (btnTiltLock) btnTiltLock.addEventListener('click', () => { AU.unlock(); evaluateTiltChoice(G.tiltPlayerX < 0.5 ? 'left' : 'right'); });
-
-    appEl.querySelector('#maBtnRepeat').addEventListener('click', () => {
-      if (G.mode === 'slice' && G.targetWord) {
-        const deck = currentSliceDeck();
-        AU.speakWord(deck.isQuestionMode ? G.targetWord.prompt : G.targetWord.id, deck.isQuestionMode ? G.targetWord.prompt : null);
-      } else if (G.mode === 'sort') {
-        const pack = currentSortPack();
-        AU.speakWord(`${pack.left.label} on the left. ${pack.right.label} on the right.`, `${pack.left.label} on the left. ${pack.right.label} on the right.`);
-      } else if (G.mode === 'tilt' && G.tiltQ) {
-        AU.speakWord(G.tiltQ.q, G.tiltQ.q);
-      } else if (G.mode === 'pose' && G.poseAction) {
-        AU.speakWord(G.poseAction.command, G.poseAction.command);
-      }
-    });
-
-    appEl.querySelector('#maBtnCycleView').addEventListener('click', (e) => {
-      const order = ['mirror', 'spotlight', 'backdrop'];
-      G.viewMode = order[(order.indexOf(G.viewMode) + 1) % order.length];
-      e.currentTarget.textContent = G.viewMode === 'mirror' ? '🪞 Mirror' : (G.viewMode === 'spotlight' ? '✨ Spot' : '🌅 Stage');
-      AU.pop();
-    });
-
-    appEl.querySelector('#maBtnEndNow').addEventListener('click', () => finishArena());
-    appEl.querySelector('#maBtnBackLobby').addEventListener('click', () => {
-      stopArenaLoop();
-      VI.stopCamera();
-      G.screen = 'lobby';
-      renderLobby();
-    });
-
-    // Boot Camera / MediaPipe Hand or Pose Tracker cleanly (never blocks game if no camera!)
-    const setCamChip = (status, text) => {
-      const el = appEl.querySelector('#maCamChip');
-      if (!el) return;
-      el.classList.toggle('is-cam', status === 'camera');
-      el.textContent = (status === 'camera' ? '🟢 ' : '👆 ') + text;
-    };
-    const trackerKind = (G.mode === 'tilt' || G.mode === 'pose') ? 'pose' : 'hand';
-    VI.initCamera(videoEl, trackerKind, setCamChip);
-
-    // Start 60fps canvas loop immediately so camera/backdrop + hand trails appear during countdown!
-    G.lastFramePerf = performance.now();
-    G.rafId = requestAnimationFrame(loopFrame);
-
-    // Run snappy 3-2-1-GO countdown
-    let cd = 3;
-    AU.countdown(false);
-    const cdInterval = setInterval(() => {
-      if (G.screen !== 'stage') { clearInterval(cdInterval); return; }
-      cd -= 1;
-      const numEl = appEl.querySelector('#maCdNum');
-      if (cd > 0) {
-        if (numEl) numEl.textContent = String(cd);
-        AU.countdown(false);
-      } else {
-        clearInterval(cdInterval);
-        const ov = appEl.querySelector('#maCountdown');
-        if (ov) ov.classList.add('hidden');
-        AU.countdown(true);
-        G.running = true;
-        if (G.mode === 'slice') {
-          pickNextSliceTarget();
-          spawnSliceWave();
-          G.spawnTimer = G.players === 2 ? 3.0 : 2.7;
-        } else if (G.mode === 'sort') {
-          updateTargetHud();
-          spawnSortOrb();
-          spawnSortOrb();
-          G.spawnTimer = 2.0;
-        } else if (G.mode === 'tilt') {
-          pickNextTiltQuestion();
-        } else {
-          pickNextPoseAction();
-        }
-      }
-    }, 850);
+    G.rings.push({ x, y, r: 24, maxR: 165, color: color || '#ffc93c', life: 0.36, maxLife: 0.36 });
   }
 
-  function stopArenaLoop() {
-    G.running = false;
-    unbindStageKeys();
-    if (G.rafId) { cancelAnimationFrame(G.rafId); G.rafId = 0; }
+  function addPopup(x, y, text, color) {
+    G.popups.push({ x, y, text, color: color || '#ffe074', life: 0.95, maxLife: 0.95 });
+  }
+
+  function segHitsCircle(x1, y1, x2, y2, cx, cy, r) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const l2 = dx * dx + dy * dy;
+    if (l2 < 1) return Math.hypot(cx - x1, cy - y1) <= r;
+    const t = Math.max(0, Math.min(1, ((cx - x1) * dx + (cy - y1) * dy) / l2));
+    return Math.hypot(cx - (x1 + t * dx), cy - (y1 + t * dy)) <= r;
+  }
+
+  function handleCloudOrOrbCut(orb, hand, teamSlot) {
+    const targetObj = G.tab === 'adventure' ? (G.curQ && G.curQ.target) : G.targetWord;
+    const isTarget = targetObj && orb.word.id === targetObj.id;
+
+    if (isTarget) {
+      G.combo[teamSlot] += 1;
+      G.bestCombo = Math.max(G.bestCombo, G.combo[teamSlot]);
+      const pts = 10 + Math.min(10, (G.combo[teamSlot] - 1) * 2);
+      G.scores[teamSlot] += pts;
+      G.hits += 1;
+      G.hitStopUntil = performance.now() + 60; // Stage 3: crisp 60ms hit-stop on cut!
+      if (!G.calmMode) G.shakeMag = 6;
+      AU.celebrateSmall(G.combo[teamSlot]);
+      burstParticles(orb.x, orb.y, '#ffc93c', 28);
+      addPopup(orb.x, orb.y - 26, `+${pts}!`, '#ffe074');
+
+      // Two weighted spinning cloud halves + small cloud droplets!
+      [-1, 1].forEach((dir) => {
+        G.halves.push({
+          x: orb.x, y: orb.y, vx: dir * (160 + Math.random() * 80), vy: -130,
+          r: orb.r, color: orb.color, artUrl: orb.artUrl, word: orb.word, label: orb.word.label,
+          dir, rot: 0, vrot: dir * 4.6, life: 0.78, maxLife: 0.78
+        });
+      });
+
+      if (G.tab === 'adventure') {
+        G.session.recordAnswer(targetObj.id, true, { pupilId: G.pupils[G.pupilIdx % G.pupils.length] });
+        G.grumbleMood = G.litLanterns >= 3 ? 'giggling' : 'surprised';
+        G.orbs = [];
+        enterSayBeat(G.curQ.saySentence);
+      } else {
+        G.lastSentence = orb.word.sentence || `Great! It is ${orb.word.label}!`;
+        if (!G.mastered.some((m) => m.id === orb.word.id)) G.mastered.push(orb.word);
+        G.orbs = G.orbs.filter((o) => o.id !== orb.id);
+        updateScoreHud();
+        setTimeout(() => { if (G.running && G.screen === 'stage' && G.mode === 'slice') pickFreeSliceTarget(); }, 180);
+      }
+    } else if (orb.wrongCool <= 0) {
+      // Informative mistake feedback (Stage 3 #4): wrong cloud speaks its own name!
+      orb.wrongCool = 1.1;
+      orb.wobble = 0.42;
+      G.combo[teamSlot] = 0;
+      AU.softBounce();
+      if (G.tab === 'adventure' && targetObj) {
+        const res = G.session.recordAnswer(targetObj.id, false, { wrongId: orb.word.id, pupilId: G.pupils[G.pupilIdx % G.pupils.length] });
+        G.lastSentence = res.feedback;
+        addPopup(orb.x, orb.y - 22, `That is ${orb.word.label}!`, '#bae6fd');
+        AU.speakWord(res.feedback, res.feedback);
+        updateScoreHud();
+      } else {
+        addPopup(orb.x, orb.y - 22, `That is ${orb.word.label}!`, '#bae6fd');
+      }
+    }
+  }
+
+  function evaluateTiltChoice(side) {
+    if (!G.running || !G.tiltQ || G.tiltCool > 0) return false;
+    const q = G.tiltQ;
+    const gx = side === 'left' ? G.canvasW * 0.27 : G.canvasW * 0.73;
+    const gy = G.canvasH * 0.50;
+    if (side === q.ans) {
+      G.combo[0] += 1;
+      G.bestCombo = Math.max(G.bestCombo, G.combo[0]);
+      G.scores[0] += 15;
+      G.hits += 1;
+      G.tiltCool = 0.7;
+      G.hitStopUntil = performance.now() + 50;
+      AU.celebrateSmall(G.combo[0]);
+      burstParticles(gx, gy, '#ffc93c', 30);
+      addPopup(gx, gy - 30, 'YES! +15', '#ffe074');
+      if (G.tab === 'adventure') {
+        enterSayBeat(q.sentence);
+      } else {
+        G.lastSentence = q.sentence;
+        updateScoreHud();
+        setTimeout(() => { if (G.running && G.screen === 'stage') pickNextTiltQuestion(); }, 420);
+      }
+      return true;
+    } else {
+      G.tiltCool = 0.75;
+      G.tiltWrongSide = side;
+      G.tiltGateY = Math.max(150, G.tiltGateY - 120);
+      G.combo[0] = 0;
+      AU.softBounce();
+      const wrongLbl = q[side] ? q[side].label : 'that path';
+      G.lastSentence = `That path goes to ${wrongLbl}! Try the other path!`;
+      addPopup(gx, gy - 26, `Not ${wrongLbl}!`, '#bae6fd');
+      updateScoreHud();
+      return false;
+    }
+  }
+
+  function completeCurrentActOrPose() {
+    if (!G.running) return false;
+    G.combo[0] += 1;
+    G.bestCombo = Math.max(G.bestCombo, G.combo[0]);
+    G.scores[0] += 15;
+    G.hits += 1;
+    G.hitStopUntil = performance.now() + 50;
+    AU.celebrateSmall(G.combo[0]);
+    burstParticles(G.canvasW * 0.42, G.canvasH * 0.5, '#2fc58a', 32);
+    if (G.tab === 'adventure') {
+      const v = DK.ACT_IT_OUT_VERBS[G.verbIdx % DK.ACT_IT_OUT_VERBS.length];
+      G.verbIdx += 1;
+      enterSayBeat(v ? v.sentence : 'Great acting!');
+    } else if (G.poseAction) {
+      G.poseCool = 0.7;
+      G.lastSentence = G.poseAction.sentence;
+      updateScoreHud();
+      setTimeout(() => { if (G.running && G.screen === 'stage') pickNextFreePose(); }, 480);
+    }
+    return true;
   }
 
   function bindStageInput(canvas) {
@@ -671,20 +1118,17 @@
       AU.unlock();
       try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
       const p = norm(e);
-      VI.pointerDown(e.pointerId, p.x, p.y, performance.now());
-      if (G.running && G.mode === 'tilt' && G.tiltQ) {
-        // Steer immediately toward tapped side; if tapping directly on the gate band, lock answer!
+      VI.pointerDown(e.pointerId, p.x, p.y, performance.now(), G.canvasW, G.canvasH);
+      if (G.running && ((G.tab === 'adventure' && currentLantern().id === 'two_paths') || (G.tab === 'freeplay' && G.mode === 'tilt'))) {
         const side = p.x < 0.5 ? 'left' : 'right';
         VI.setManualControl(side === 'left' ? -0.82 : 0.82, false);
-        if (p.y < 0.68) {
-          evaluateTiltChoice(side);
-        }
+        if (p.y < 0.72) evaluateTiltChoice(side);
       }
     });
     canvas.addEventListener('pointermove', (e) => {
       if (!VI.state.touchPointers.has(e.pointerId)) return;
       const p = norm(e);
-      VI.pointerMove(e.pointerId, p.x, p.y, performance.now());
+      VI.pointerMove(e.pointerId, p.x, p.y, performance.now(), G.canvasW, G.canvasH);
     });
     const end = (e) => {
       if (!VI.state.touchPointers.has(e.pointerId)) return;
@@ -696,246 +1140,7 @@
   }
 
   /* ------------------------------------------------------------------
-     4. ORB SPAWNERS & GAMEPLAY MECHANICS
-     ------------------------------------------------------------------ */
-  function createOrb(wordObj, x, y, vx, vy, sideLock, sortSide) {
-    const r = Math.max(58, Math.min(76, Math.round(G.canvasW * 0.044)));
-    const palette = ['#4f9dff', '#ff5fa2', '#ffb320', '#2fc58a', '#9b7bff'];
-    const col = palette[G.nextOrbId % palette.length];
-    return {
-      id: G.nextOrbId++,
-      word: wordObj,
-      artUrl: DK.resolveArt(wordObj.id),
-      x, y, vx, vy, r,
-      color: col,
-      sideLock: sideLock || 'any', // 'left' | 'right' | 'any' (for 2P split)
-      sortSide: sortSide || null,  // 'left' | 'right' (for Mode 2)
-      rot: (Math.random() - 0.5) * 0.25,
-      vrot: (Math.random() - 0.5) * 0.7,
-      wobble: 0,
-      wrongCool: 0,
-      scale: 1
-    };
-  }
-
-  function spawnSliceWave() {
-    const deck = currentSliceDeck();
-    if (!G.targetWord) pickNextSliceTarget();
-    const maxOrbs = G.players === 2 ? 6 : 4;
-    if (G.orbs.length >= maxOrbs) return;
-    const others = shuffle(deck.words.filter((w) => w.id !== G.targetWord.id));
-
-    if (G.players === 2) {
-      // Spawn symmetric Left & Right waves (3 well-spaced orbs per side!)
-      ['left', 'right'].forEach((half) => {
-        const curSide = G.orbs.filter((o) => o.sideLock === half).length;
-        if (curSide >= 3) return;
-        const slots = half === 'left' ? [0.13, 0.27, 0.40] : [0.60, 0.73, 0.87];
-        const picks = shuffle([G.targetWord, others[0], others[1]].filter(Boolean));
-        picks.forEach((w, idx) => {
-          const x = G.canvasW * slots[idx];
-          const y = G.canvasH + 72 + idx * 72;
-          const vy = -(G.canvasH * (1.02 + (idx % 2) * 0.08));
-          const vx = (half === 'left' ? (G.canvasW * 0.26 - x) : (G.canvasW * 0.74 - x)) * 0.14;
-          G.orbs.push(createOrb(w, x, y, vx, vy, half, null));
-        });
-      });
-    } else {
-      const slots = [0.18, 0.39, 0.61, 0.82];
-      const picks = shuffle([G.targetWord, others[0], others[1], others[2]].filter(Boolean));
-      picks.forEach((w, idx) => {
-        const x = G.canvasW * slots[idx];
-        const y = G.canvasH + 74 + idx * 64;
-        const vy = -(G.canvasH * (1.03 + (idx % 2) * 0.09));
-        const vx = ((G.canvasW * 0.5) - x) * 0.12;
-        G.orbs.push(createOrb(w, x, y, vx, vy, 'any', null));
-      });
-    }
-  }
-
-  function spawnSortOrb() {
-    if (G.orbs.length >= 4) return;
-    const pack = currentSortPack();
-    const item = pack.items[Math.floor(Math.random() * pack.items.length)];
-    const x = G.canvasW * (0.34 + Math.random() * 0.32);
-    const y = 92;
-    const vx = (Math.random() - 0.5) * 36;
-    const vy = 44 + Math.random() * 24;
-    G.orbs.push(createOrb(item, x, y, vx, vy, 'any', item.side));
-  }
-
-  function burstParticles(x, y, color, count) {
-    const colors = [color, '#ffe074', '#ffffff', '#2fc58a', '#ff5fa2'];
-    for (let i = 0; i < (count || 24); i++) {
-      const a = Math.random() * Math.PI * 2;
-      const spd = 120 + Math.random() * 380;
-      G.particles.push({
-        x, y,
-        vx: Math.cos(a) * spd,
-        vy: Math.sin(a) * spd - 90,
-        size: 5 + Math.random() * 8,
-        color: colors[i % colors.length],
-        life: 0.55 + Math.random() * 0.35,
-        maxLife: 0.9,
-        star: i % 2 === 0
-      });
-    }
-    G.rings.push({ x, y, r: 22, maxR: 155, color, life: 0.38, maxLife: 0.38 });
-  }
-
-  function addPopup(x, y, text, color) {
-    G.popups.push({ x, y, text, color: color || '#ffd166', life: 0.95, maxLife: 0.95 });
-  }
-
-  function recordMastered(wordObj, sentence) {
-    if (!G.mastered.some((m) => m.id === wordObj.id)) {
-      G.mastered.push({
-        id: wordObj.id,
-        label: wordObj.label,
-        emoji: wordObj.emoji,
-        artUrl: DK.resolveArt(wordObj.id),
-        sentence: sentence || wordObj.sentence || `It is ${wordObj.label}!`
-      });
-    }
-  }
-
-  function segHitsCircle(x1, y1, x2, y2, cx, cy, r) {
-    const dx = x2 - x1, dy = y2 - y1;
-    const l2 = dx * dx + dy * dy;
-    if (l2 < 1) return Math.hypot(cx - x1, cy - y1) <= r;
-    let t = ((cx - x1) * dx + (cy - y1) * dy) / l2;
-    t = Math.max(0, Math.min(1, t));
-    return Math.hypot(cx - (x1 + t * dx), cy - (y1 + t * dy)) <= r;
-  }
-
-  function handleSliceHit(orb, hand, teamSlot) {
-    const isTarget = G.targetWord && orb.word.id === G.targetWord.id;
-    if (isTarget) {
-      G.combo[teamSlot] += 1;
-      G.bestCombo = Math.max(G.bestCombo, G.combo[teamSlot]);
-      const pts = 10 + Math.min(10, (G.combo[teamSlot] - 1) * 2);
-      G.scores[teamSlot] += pts;
-      G.hits += 1;
-      G.hitStopUntil = performance.now() + 42;
-      G.shakeMag = 9;
-      AU.sliceWin(G.combo[teamSlot]);
-
-      const teamCol = DK.TEAMS[G.players === 2 ? teamSlot : G.activeTeamIdx].color;
-      burstParticles(orb.x, orb.y, teamCol, 28);
-      addPopup(orb.x, orb.y - 24, `+${pts}${G.combo[teamSlot] >= 2 ? ` · COMBO ×${G.combo[teamSlot]}!` : '!'}`, '#ffe074');
-
-      // Spawn two spinning physics halves of the sliced crystal orb!
-      [-1, 1].forEach((dir) => {
-        G.halves.push({
-          x: orb.x, y: orb.y,
-          vx: orb.vx + dir * (160 + Math.random() * 90),
-          vy: orb.vy - 120,
-          r: orb.r,
-          color: orb.color,
-          artUrl: orb.artUrl,
-          label: orb.word.label,
-          dir,
-          rot: orb.rot,
-          vrot: dir * 5.2,
-          life: 0.72, maxLife: 0.72
-        });
-      });
-
-      G.lastSentence = orb.word.sentence || `Awesome! It is ${orb.word.label}!`;
-      recordMastered(orb.word, G.lastSentence);
-      updateScoreHud();
-
-      // Remove this orb & pick fresh target word so pacing stays electric!
-      G.orbs = G.orbs.filter((o) => o.id !== orb.id);
-      setTimeout(() => {
-        if (G.running && G.screen === 'stage' && G.mode === 'slice') {
-          pickNextSliceTarget();
-        }
-      }, 320);
-    } else if (orb.wrongCool <= 0) {
-      // Zero-shame soft bounce (NEVER lose points or flash red!)
-      orb.wrongCool = 0.7;
-      orb.wobble = 0.36;
-      orb.vx = (orb.x < hand.x * G.canvasW ? -1 : 1) * 180;
-      orb.vy = Math.min(orb.vy, -220);
-      G.combo[teamSlot] = 0;
-      AU.softBounce();
-      addPopup(orb.x, orb.y - 20, 'Try again!', '#bae6fd');
-    }
-  }
-
-  function evaluateTiltChoice(side) {
-    if (!G.running || G.mode !== 'tilt' || !G.tiltQ || G.tiltCool > 0) return false;
-    const q = G.tiltQ;
-    const gateX = side === 'left' ? G.canvasW * 0.27 : G.canvasW * 0.73;
-    const gateY = Math.min(G.canvasH * 0.62, Math.max(210, G.tiltGateY));
-    if (side === q.ans) {
-      G.combo[0] += 1;
-      G.bestCombo = Math.max(G.bestCombo, G.combo[0]);
-      const pts = 15 + Math.min(10, (G.combo[0] - 1) * 2);
-      G.scores[0] += pts;
-      G.hits += 1;
-      G.hitStopUntil = performance.now() + 42;
-      G.shakeMag = 8;
-      G.tiltCool = 0.55;
-      G.tiltWrongSide = '';
-      AU.sliceWin(G.combo[0]);
-      const winCard = q[side];
-      const teamCol = DK.TEAMS[G.activeTeamIdx].color;
-      burstParticles(gateX, gateY, teamCol, 34);
-      addPopup(gateX, gateY - 34, `+${pts}! ${winCard.emoji} YES!`, '#ffe074');
-      G.lastSentence = q.sentence;
-      recordMastered(winCard, q.sentence);
-      AU.speakWord(winCard.id, q.sentence);
-      updateScoreHud();
-      setTimeout(() => {
-        if (G.running && G.screen === 'stage' && G.mode === 'tilt') {
-          pickNextTiltQuestion();
-        }
-      }, 420);
-      return true;
-    } else {
-      // Zero-shame gentle bounce: lift gate slightly so pupil can lean to the right side!
-      G.tiltCool = 0.65;
-      G.tiltWrongSide = side;
-      G.tiltGateY = Math.max(150, G.tiltGateY - 125);
-      G.combo[0] = 0;
-      AU.softBounce();
-      addPopup(gateX, gateY - 26, 'Try the other gate!', '#bae6fd');
-      return false;
-    }
-  }
-
-  function completeCurrentPose() {
-    if (!G.running || G.mode !== 'pose' || !G.poseAction || G.poseCool > 0) return false;
-    const act = G.poseAction;
-    G.combo[0] += 1;
-    G.bestCombo = Math.max(G.bestCombo, G.combo[0]);
-    const pts = 15 + Math.min(10, (G.combo[0] - 1) * 2);
-    G.scores[0] += pts;
-    G.hits += 1;
-    G.poseCharge = 1;
-    G.poseCool = 0.65;
-    G.hitStopUntil = performance.now() + 44;
-    G.shakeMag = 9;
-    AU.sliceWin(G.combo[0]);
-    const cx = G.canvasW * 0.5, cy = G.canvasH * 0.5;
-    burstParticles(cx, cy, '#2fc58a', 38);
-    addPopup(cx, cy - 64, `🌟 SUPER POSE! +${pts}`, '#ffe074');
-    G.lastSentence = act.sentence;
-    recordMastered({ id: act.artId, label: act.label, emoji: act.icon, sentence: act.sentence }, act.sentence);
-    AU.speakWord(act.sentence, act.sentence);
-    updateScoreHud();
-    setTimeout(() => {
-      if (G.running && G.screen === 'stage' && G.mode === 'pose') {
-        pickNextPoseAction();
-      }
-    }, 520);
-    return true;
-  }
-
-  /* ------------------------------------------------------------------
-     5. MAIN 60fps LOOP & CANVAS RENDERER
+     8. MAIN 60fps LOOP & CANVAS RENDERER
      ------------------------------------------------------------------ */
   function loopFrame(nowMs) {
     if (G.screen !== 'stage') return;
@@ -944,215 +1149,58 @@
 
     const rawDt = Math.min(0.05, Math.max(0.001, (nowMs - G.lastFramePerf) / 1000));
     G.lastFramePerf = nowMs;
+    VI.reportFrameTiming(nowMs, rawDt);
 
-    // Resize canvas crisply to viewport DPR
     const rect = canvas.getBoundingClientRect();
     const cw = Math.max(320, Math.round(rect.width));
     const ch = Math.max(240, Math.round(rect.height));
     const dpr = Math.min(root.devicePixelRatio || 1, 2);
     if (G.canvasW !== cw || G.canvasH !== ch || canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
-      G.canvasW = cw;
-      G.canvasH = ch;
-      canvas.width = Math.round(cw * dpr);
-      canvas.height = Math.round(ch * dpr);
+      G.canvasW = cw; G.canvasH = ch;
+      canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
     }
 
-    const hands = (G.mode === 'slice' || G.mode === 'sort') ? VI.getActiveHands(nowMs) : [];
-    const pose = (G.mode === 'tilt' || G.mode === 'pose') ? VI.getActivePose(nowMs) : null;
-    const inHitStop = nowMs < G.hitStopUntil;
-    const dt = inHitStop ? rawDt * 0.08 : rawDt;
+    const trackerKind = activeTrackerKind();
+    const hands = trackerKind === 'hand' ? VI.getActiveHands(nowMs, cw, ch) : [];
+    const pose  = trackerKind === 'pose' ? VI.getActivePose(nowMs, cw, ch) : null;
 
-    if (G.running) {
-      G.remainingSec = Math.max(0, G.remainingSec - rawDt);
-      const cVal = appEl.querySelector('#maClockVal');
-      const cPill = appEl.querySelector('#maClockPill');
-      if (cVal) cVal.textContent = Math.ceil(G.remainingSec) + 's';
-      if (cPill) cPill.classList.toggle('is-urgent', G.remainingSec <= 10);
-      if (G.remainingSec <= 0) {
-        finishArena();
-        return;
+    // Stage 2 #3: Get Ready screen check (raise one hand to lock & start!)
+    if (!G.readyToPlay && G.trackingReady && VI.state.useCamera) {
+      VI.sampleLightLevel(videoEl);
+      const hintEl = appEl.querySelector('#maGrHint');
+      if (VI.state.lightLevel < 48 && hintEl) {
+        hintEl.textContent = 'More light needed! Open blinds or turn on a classroom light.';
+      } else if (pose && pose.detected) {
+        if (hintEl) hintEl.textContent = VI.playerLock.placementHint(pose.landmarks);
+        if (pose.leftHandUp || pose.rightHandUp || pose.bothHandsUp) {
+          VI.playerLock.lockFromPose(pose.landmarks, nowMs);
+          beginLiveGameplay();
+        }
+      } else if (hands.length > 0 && hands[0].y < 0.45) {
+        VI.playerLock.lockFromHand(hands[0], nowMs);
+        beginLiveGameplay();
       }
+    }
 
-      if (G.mode === 'tilt') {
-        G.tiltCool = Math.max(0, G.tiltCool - dt);
-        const lean = pose ? pose.leanX : 0;
-        const targetX = Math.max(0.16, Math.min(0.84, 0.5 + lean * 0.34));
-        G.tiltPlayerX += (targetX - G.tiltPlayerX) * Math.min(1, dt * 9);
-        if (G.tiltQ && G.tiltCool <= 0) {
-          // Smoothly descend the two magic answer gates
-          G.tiltGateY += Math.max(46, ch * 0.095) * dt;
-          const hitY = ch * 0.69;
-          const chosenSide = G.tiltPlayerX < 0.5 ? 'left' : 'right';
-          if (pose && pose.detected && pose.bothHandsUp && G.tiltGateY > 195) {
-            evaluateTiltChoice(chosenSide);
-          } else if (G.tiltGateY >= hitY) {
-            evaluateTiltChoice(chosenSide);
-          }
-        }
-      } else if (G.mode === 'pose') {
-        G.poseCool = Math.max(0, G.poseCool - dt);
-        if (G.poseAction && G.poseCool <= 0 && pose) {
-          const matched = Boolean(pose.detected && pose[G.poseAction.id]);
-          if (matched) {
-            G.poseCharge = Math.min(1, G.poseCharge + dt / 0.85);
-            if (G.poseCharge >= 1) {
-              completeCurrentPose();
-            }
-          } else {
-            G.poseCharge = Math.max(0, G.poseCharge - dt * 0.45);
-          }
-        }
+    // Stage 2 #4: Player missing > 2s -> pause clock & show "Come back!"
+    const isMissing = G.running && VI.state.useCamera && VI.playerLock.isLocked() && VI.playerLock.isMissing(nowMs);
+    if (isMissing !== G.pausedMissing) {
+      G.pausedMissing = isMissing;
+      const cb = appEl.querySelector('#maComeBack');
+      if (cb) cb.classList.toggle('hidden', !isMissing);
+    }
+
+    const inHitStop = nowMs < G.hitStopUntil;
+    const dt = (inHitStop || G.pausedMissing) ? rawDt * 0.05 : rawDt;
+
+    if (G.running && !G.pausedMissing) {
+      G.camZoom += (1.0 - G.camZoom) * Math.min(1, rawDt * 2.5);
+      G.camPanX = Math.sin(nowMs * 0.0005) * 0.6;
+
+      if (G.tab === 'adventure') {
+        updateAdventureFrame(dt, rawDt, cw, ch, hands, pose, nowMs);
       } else {
-        // Spawner (Modes 1 & 2)
-        G.spawnTimer -= dt;
-        if (G.mode === 'slice') {
-          const hasTargetOnScreen = G.targetWord && G.orbs.some((o) => o.word.id === G.targetWord.id);
-          if (G.spawnTimer <= 0 || (!hasTargetOnScreen && G.orbs.length < 2)) {
-            spawnSliceWave();
-            G.spawnTimer = G.players === 2 ? 2.8 : 2.55;
-          }
-        } else {
-          if (G.spawnTimer <= 0 && G.orbs.length < 3) {
-            spawnSortOrb();
-            G.spawnTimer = 1.9;
-          }
-        }
-
-        // Physics update (Modes 1 & 2)
-        const gravity = G.mode === 'slice' ? (G.canvasH * 0.78) : 0;
-        for (let i = G.orbs.length - 1; i >= 0; i--) {
-          const o = G.orbs[i];
-          o.wrongCool = Math.max(0, o.wrongCool - dt);
-          o.wobble = Math.max(0, o.wobble - dt);
-
-          if (G.mode === 'slice') {
-            o.vy += gravity * dt;
-            o.x += o.vx * dt;
-            o.y += o.vy * dt;
-            o.rot += o.vrot * dt;
-            if (o.sideLock === 'left') {
-              if (o.x < o.r + 12) { o.x = o.r + 12; o.vx = Math.abs(o.vx); }
-              if (o.x > cw * 0.5 - o.r - 14) { o.x = cw * 0.5 - o.r - 14; o.vx = -Math.abs(o.vx); }
-            } else if (o.sideLock === 'right') {
-              if (o.x < cw * 0.5 + o.r + 14) { o.x = cw * 0.5 + o.r + 14; o.vx = Math.abs(o.vx); }
-              if (o.x > cw - o.r - 12) { o.x = cw - o.r - 12; o.vx = -Math.abs(o.vx); }
-            }
-            if (o.y > ch + 130 && o.vy > 0) {
-              G.orbs.splice(i, 1);
-            }
-          } else {
-            let heldBy = null;
-            for (const h of hands) {
-              if (G.grabbedByHand.get(h.id) === o.id) { heldBy = h; break; }
-            }
-            if (heldBy) {
-              o.x += (heldBy.x * cw - o.x) * Math.min(1, dt * 18);
-              o.y += (heldBy.y * ch - o.y) * Math.min(1, dt * 18);
-              o.scale = 1.12;
-            } else {
-              o.scale += (1 - o.scale) * Math.min(1, dt * 10);
-              o.x += o.vx * dt;
-              o.y += o.vy * dt;
-              if (o.x < cw * 0.24) { o.x = cw * 0.24; o.vx = Math.abs(o.vx); }
-              if (o.x > cw * 0.76) { o.x = cw * 0.76; o.vx = -Math.abs(o.vx); }
-              if (o.y > ch - 70) { o.y = 95; o.x = cw * (0.35 + Math.random() * 0.30); }
-            }
-          }
-        }
-
-        // Soft orb-to-orb repulsion so orbs stay separated and 100% readable from 4 meters!
-        for (let i = 0; i < G.orbs.length; i++) {
-          for (let j = i + 1; j < G.orbs.length; j++) {
-            const a = G.orbs[i], b = G.orbs[j];
-            const dx = b.x - a.x, dy = b.y - a.y;
-            const dist = Math.hypot(dx, dy) || 1;
-            const minDist = (a.r + b.r) * 1.12;
-            if (dist < minDist) {
-              const push = (minDist - dist) * 0.45;
-              const nx = dx / dist, ny = dy / dist;
-              a.x -= nx * push; a.y -= ny * push * 0.3;
-              b.x += nx * push; b.y += ny * push * 0.3;
-            }
-          }
-        }
-
-        // Hand interactions!
-        const activeHandIds = new Set(hands.map((h) => h.id));
-        for (const hid of Array.from(G.grabbedByHand.keys())) {
-          if (!activeHandIds.has(hid)) G.grabbedByHand.delete(hid);
-        }
-
-        for (const h of hands) {
-          const hx = h.x * cw, hy = h.y * ch;
-          if (h.speed > 1.15 && G.mode === 'slice') AU.whoosh();
-
-          if (G.mode === 'slice') {
-            const tLen = h.trail.length;
-            const prev = tLen >= 2 ? h.trail[tLen - 2] : { x: h.x, y: h.y };
-            const px = prev.x * cw, py = prev.y * ch;
-            const teamSlot = (G.players === 2 && h.x >= 0.5) ? 1 : 0;
-
-            for (let i = G.orbs.length - 1; i >= 0; i--) {
-              const o = G.orbs[i];
-              if (G.players === 2 && o.sideLock === 'left' && teamSlot !== 0) continue;
-              if (G.players === 2 && o.sideLock === 'right' && teamSlot !== 1) continue;
-              if (segHitsCircle(px, py, hx, hy, o.x, o.y, o.r * 1.06)) {
-                handleSliceHit(o, h, teamSlot);
-                break;
-              }
-            }
-          } else {
-            let grabbedId = G.grabbedByHand.get(h.id);
-            let orb = grabbedId ? G.orbs.find((o) => o.id === grabbedId) : null;
-            if (!orb) {
-              for (const o of G.orbs) {
-                if (Math.hypot(o.x - hx, o.y - hy) <= o.r * 1.15) {
-                  G.grabbedByHand.set(h.id, o.id);
-                  orb = o;
-                  AU.pop();
-                  break;
-                }
-              }
-            }
-            if (orb) {
-              const leftPortalX = cw * 0.125;
-              const rightPortalX = cw * 0.875;
-              const hitLeft = orb.x <= leftPortalX + 68;
-              const hitRight = orb.x >= rightPortalX - 68;
-              if (hitLeft || hitRight) {
-                const chosenSide = hitLeft ? 'left' : 'right';
-                const pack = currentSortPack();
-                if (orb.sortSide === chosenSide) {
-                  G.combo[0] += 1;
-                  G.bestCombo = Math.max(G.bestCombo, G.combo[0]);
-                  const pts = 10 + Math.min(10, (G.combo[0] - 1) * 2);
-                  G.scores[0] += pts;
-                  G.hits += 1;
-                  G.portalFlash[chosenSide] = 0.45;
-                  G.hitStopUntil = performance.now() + 36;
-                  AU.portalCatch(G.combo[0]);
-                  const pMeta = chosenSide === 'left' ? pack.left : pack.right;
-                  burstParticles(chosenSide === 'left' ? leftPortalX : rightPortalX, orb.y, pMeta.color, 30);
-                  addPopup(orb.x, orb.y - 26, `+${pts}!`, '#ffe074');
-                  G.lastSentence = `${orb.word.label} ${pMeta.sentenceFrame}`;
-                  AU.speakWord(orb.word.id, G.lastSentence);
-                  recordMastered(orb.word, G.lastSentence);
-                  updateScoreHud();
-                  G.grabbedByHand.delete(h.id);
-                  G.orbs = G.orbs.filter((o) => o.id !== orb.id);
-                } else {
-                  G.grabbedByHand.delete(h.id);
-                  orb.x = cw * 0.5;
-                  orb.vx = (chosenSide === 'left' ? 1 : -1) * 90;
-                  orb.wobble = 0.4;
-                  G.combo[0] = 0;
-                  AU.softBounce();
-                  addPopup(orb.x, orb.y - 24, 'Try the other portal!', '#bae6fd');
-                }
-              }
-            }
-          }
-        }
+        updateFreePlayFrame(dt, rawDt, cw, ch, hands, pose, nowMs);
       }
     }
 
@@ -1160,778 +1208,657 @@
     G.portalFlash.left = Math.max(0, G.portalFlash.left - rawDt);
     G.portalFlash.right = Math.max(0, G.portalFlash.right - rawDt);
     G.shakeMag *= Math.pow(0.001, rawDt);
-
     for (let i = G.halves.length - 1; i >= 0; i--) {
-      const h = G.halves[i];
-      h.vy += ch * 0.9 * rawDt;
-      h.x += h.vx * rawDt;
-      h.y += h.vy * rawDt;
-      h.rot += h.vrot * rawDt;
-      h.life -= rawDt;
+      const h = G.halves[i]; h.vy += ch * 0.85 * rawDt; h.x += h.vx * rawDt; h.y += h.vy * rawDt; h.rot += h.vrot * rawDt; h.life -= rawDt;
       if (h.life <= 0) G.halves.splice(i, 1);
     }
     for (let i = G.particles.length - 1; i >= 0; i--) {
-      const p = G.particles[i];
-      p.vy += 420 * rawDt;
-      p.x += p.vx * rawDt;
-      p.y += p.vy * rawDt;
-      p.life -= rawDt;
+      const p = G.particles[i]; p.vy += 320 * rawDt; p.x += p.vx * rawDt; p.y += p.vy * rawDt; p.life -= rawDt;
       if (p.life <= 0) G.particles.splice(i, 1);
     }
     for (let i = G.rings.length - 1; i >= 0; i--) {
-      const rg = G.rings[i];
-      rg.life -= rawDt;
-      rg.r += (rg.maxR - rg.r) * Math.min(1, rawDt * 12);
+      const rg = G.rings[i]; rg.life -= rawDt; rg.r += (rg.maxR - rg.r) * Math.min(1, rawDt * 11);
       if (rg.life <= 0) G.rings.splice(i, 1);
     }
     for (let i = G.popups.length - 1; i >= 0; i--) {
-      const pp = G.popups[i];
-      pp.y -= 72 * rawDt;
-      pp.life -= rawDt;
+      const pp = G.popups[i]; pp.y -= 64 * rawDt; pp.life -= rawDt;
       if (pp.life <= 0) G.popups.splice(i, 1);
     }
-    for (const f of G.fireflies) {
-      f.x = (f.x + f.vx * rawDt + 1) % 1;
-      f.y = (f.y + f.vy * rawDt + 1) % 1;
-      f.phase += rawDt * 2.8;
-    }
+    for (const sl of G.skyLanterns) sl.y += sl.vy * rawDt;
 
-    // Draw frame
+    // Draw 60fps canvas frame
     const ctx = canvas.getContext('2d');
     if (ctx) {
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (G.shakeMag > 0.4) {
+      if (G.shakeMag > 0.4 && !G.calmMode) {
         ctx.translate((Math.random() - 0.5) * G.shakeMag * 2, (Math.random() - 0.5) * G.shakeMag * 2);
       }
       drawStageFrame(ctx, cw, ch, hands, pose, nowMs);
       ctx.restore();
     }
 
+    if (G.showDiag && Math.floor(nowMs / 400) !== Math.floor((nowMs - rawDt * 1000) / 400)) renderDiagPanel();
     G.rafId = requestAnimationFrame(loopFrame);
   }
 
-  function drawCoverImage(ctx, img, cw, ch, mirrorX) {
-    const iw = img.videoWidth || img.naturalWidth || 1;
-    const ih = img.videoHeight || img.naturalHeight || 1;
-    const sc = Math.max(cw / iw, ch / ih);
-    const dw = iw * sc, dh = ih * sc;
-    const dx = (cw - dw) * 0.5, dy = (ch - dh) * 0.5;
-    ctx.save();
-    if (mirrorX) {
-      ctx.translate(cw, 0);
-      ctx.scale(-1, 1);
-    }
-    ctx.drawImage(img, dx, dy, dw, dh);
-    ctx.restore();
-  }
+  function updateAdventureFrame(dt, rawDt, cw, ch, hands, pose, nowMs) {
+    const lt = currentLantern();
+    const cVal = appEl.querySelector('#maClockVal');
 
-  function drawOrbBody(ctx, o, halfDir) {
-    ctx.save();
-    const wobX = o.wobble > 0 ? Math.sin(o.wobble * 48) * 7 : 0;
-    ctx.translate(o.x + wobX, o.y);
-    ctx.rotate(o.rot || 0);
-    const sc = o.scale || 1;
-    ctx.scale(sc, sc);
-
-    if (halfDir) {
-      ctx.beginPath();
-      ctx.rect(halfDir < 0 ? -o.r - 8 : 0, -o.r - 8, o.r + 8, (o.r + 8) * 2);
-      ctx.clip();
+    if (G.beat === 'hear') {
+      G.beatTimer -= rawDt;
+      if (G.beatTimer <= 0) {
+        G.beat = 'move';
+        updateTargetHud();
+      }
+    } else if (G.beat === 'swap') {
+      G.swapSec = Math.max(0, G.swapSec - rawDt);
+      if (cVal) cVal.textContent = Math.ceil(G.swapSec) + 's';
+      updateTargetHud();
+      if (G.swapSec <= 0) startNextAdventureTurn();
+      return;
+    } else if (G.beat === 'say') {
+      if (G.micGlow) {
+        const lvl = AU.getMicLevel();
+        const mf = appEl.querySelector('#maMicFill');
+        if (mf) mf.style.width = Math.round(lvl * 100) + '%';
+        if (lvl > 0.48) completeSayBeat();
+      }
+      return;
     }
 
-    // Glowing luminous aura + glossy crystal orb
-    const grad = ctx.createRadialGradient(-o.r * 0.25, -o.r * 0.28, o.r * 0.1, 0, 0, o.r);
-    grad.addColorStop(0, '#ffffff');
-    grad.addColorStop(0.72, '#fffaf0');
-    grad.addColorStop(1, o.color);
-    ctx.beginPath();
-    ctx.arc(0, 0, o.r, 0, Math.PI * 2);
-    ctx.fillStyle = grad;
-    ctx.fill();
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = o.color;
-    ctx.stroke();
+    // 20-second turn timer during Move beat
+    G.turnSec = Math.max(0, G.turnSec - rawDt);
+    if (cVal) cVal.textContent = Math.ceil(G.turnSec) + 's';
 
-    // Real Pixar-3D .webp artwork (65% visual anchor!)
-    const im = o.artUrl ? DK.getImage(o.artUrl) : null;
-    if (im && im.complete && im.naturalWidth > 0) {
-      const sz = o.r * 1.24;
-      ctx.drawImage(im, -sz * 0.5, -sz * 0.58, sz, sz);
-    } else {
-      ctx.font = `${Math.round(o.r * 0.85)}px "Segoe UI Emoji", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText((o.word && o.word.emoji) || '⭐', 0, -o.r * 0.12);
-    }
-
-    // High-contrast 4-meter word pill at bottom of orb
-    const lbl = (o.word && o.word.label) || o.label || '';
-    if (lbl) {
-      ctx.font = `900 ${Math.max(18, Math.round(o.r * 0.30))}px "Baloo 2", "Nunito", sans-serif`;
-      const tw = ctx.measureText(lbl).width;
-      const pw = Math.max(o.r * 1.25, tw + 22);
-      const ph = Math.max(28, Math.round(o.r * 0.44));
-      const py = o.r * 0.42;
-      ctx.fillStyle = 'rgba(43, 29, 64, 0.92)';
-      ctx.beginPath();
-      ctx.roundRect(-pw * 0.5, py - ph * 0.5, pw, ph, 12);
-      ctx.fill();
-      ctx.strokeStyle = '#ffe074';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(lbl, 0, py + 1);
-    }
-    ctx.restore();
-  }
-
-  function drawPortals(ctx, cw, ch, nowMs) {
-    const pack = currentSortPack();
-    const t = nowMs * 0.0022;
-    [
-      { meta: pack.left,  cx: cw * 0.115, flash: G.portalFlash.left },
-      { meta: pack.right, cx: cw * 0.885, flash: G.portalFlash.right }
-    ].forEach(({ meta, cx, flash }) => {
-      const cy = ch * 0.52;
-      const rx = Math.min(130, cw * 0.105);
-      const ry = Math.min(240, ch * 0.30);
-      ctx.save();
-      ctx.translate(cx, cy);
-
-      // Pulsing outer vortex glow
-      const glow = ctx.createRadialGradient(0, 0, rx * 0.15, 0, 0, ry * 1.15);
-      glow.addColorStop(0, flash > 0 ? 'rgba(255, 224, 116, 0.85)' : 'rgba(255, 255, 255, 0.42)');
-      glow.addColorStop(0.55, meta.color + (flash > 0 ? 'cc' : '66'));
-      glow.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, rx * 1.22, ry * 1.12, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Rotating dashed magic ring
-      ctx.strokeStyle = flash > 0 ? '#ffe074' : '#ffffff';
-      ctx.lineWidth = 5;
-      ctx.setLineDash([16, 12]);
-      ctx.lineDashOffset = -t * 36;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, rx * 0.88, ry * 0.85, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Big 4m readable portal label badge (razor-sharp even over live camera video!)
-      ctx.font = '46px "Segoe UI Emoji", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(meta.emoji, 0, -28);
-
-      ctx.font = '900 25px "Baloo 2", "Nunito", sans-serif';
-      const lw = ctx.measureText(meta.label).width;
-      const bw = Math.max(126, lw + 28);
-      ctx.fillStyle = 'rgba(22, 16, 40, 0.84)';
-      ctx.beginPath();
-      ctx.roundRect(-bw * 0.5, 10, bw, 42, 16);
-      ctx.fill();
-      ctx.strokeStyle = flash > 0 ? '#ffe074' : meta.color;
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(meta.label, 0, 32);
-      ctx.restore();
-    });
-  }
-
-  function drawTiltStage(ctx, cw, ch, pose, nowMs) {
-    // Center dashed golden sky-lane divider
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255, 224, 116, 0.72)';
-    ctx.lineWidth = 4;
-    ctx.setLineDash([14, 14]);
-    ctx.beginPath();
-    ctx.moveTo(cw * 0.5, 92);
-    ctx.lineTo(cw * 0.5, ch - 76);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.restore();
-
-    const activeSide = G.tiltPlayerX < 0.5 ? 'left' : 'right';
-
-    // Subtle highlighted lane glow under the selected half
-    ctx.save();
-    const laneGrad = ctx.createLinearGradient(0, 100, 0, ch - 70);
-    laneGrad.addColorStop(0, 'rgba(255, 224, 116, 0.04)');
-    laneGrad.addColorStop(1, 'rgba(255, 224, 116, 0.22)');
-    ctx.fillStyle = laneGrad;
-    ctx.fillRect(activeSide === 'left' ? 16 : cw * 0.5 + 4, 96, cw * 0.5 - 20, ch - 170);
-    ctx.restore();
-
-    // Two Descending Pixar-3D Magic Answer Gates
-    if (G.tiltQ) {
-      const cardW = Math.min(340, cw * 0.34);
-      const cardH = Math.min(230, ch * 0.28);
-      const gateY = Math.min(ch * 0.58, Math.max(122, G.tiltGateY));
-      const gates = [
-        { side: 'left',  item: G.tiltQ.left,  cx: cw * 0.27, accent: '#38bdf8', dark: '#0284c7', tag: '⬅ LEFT GATE' },
-        { side: 'right', item: G.tiltQ.right, cx: cw * 0.73, accent: '#ff5fa2', dark: '#be185d', tag: 'RIGHT GATE ➡' }
-      ];
-      gates.forEach(({ side, item, cx, accent, dark, tag }) => {
-        const isSel = activeSide === side;
-        const wobbleX = (G.tiltWrongSide === side && G.tiltCool > 0) ? Math.sin(nowMs * 0.05) * 10 : 0;
-        ctx.save();
-        ctx.translate(cx + wobbleX, gateY);
-        const sc = isSel ? 1.05 : 0.96;
-        ctx.scale(sc, sc);
-
-        // Soft glowing aura behind selected gate
-        if (isSel) {
-          ctx.shadowColor = '#ffe074';
-          ctx.shadowBlur = 26;
+    // Cloud Cutter & Talk to Grumble
+    if (lt.id === 'cloud_cutter' || lt.id === 'talk_grumble') {
+      for (const o of G.orbs) {
+        o.wrongCool = Math.max(0, o.wrongCool - dt);
+        o.wobble = Math.max(0, o.wobble - dt);
+        o.scale += (o.targetScale - o.scale) * Math.min(1, dt * 8);
+        o.y = o.baseY + Math.sin(nowMs * 0.0024 + o.phase) * 14;
+      }
+      if (G.beat === 'move') {
+        for (const h of hands) {
+          // Fix #3: Motionless hand NEVER cuts a cloud!
+          if (!VC.isSliceMotion(h)) continue;
+          AU.whoosh();
+          const tr = h.trail || [];
+          const prev = tr.length >= 2 ? tr[tr.length - 2] : h;
+          for (let i = G.orbs.length - 1; i >= 0; i--) {
+            const o = G.orbs[i];
+            if (segHitsCircle(prev.sx || prev.x * cw, prev.sy || prev.y * ch, h.sx || h.x * cw, h.sy || h.y * ch, o.x, o.y, o.r * 1.04)) {
+              handleCloudOrOrbCut(o, h, 0);
+              break;
+            }
+          }
         }
-        // Glossy Adventure-Park Card (4-6px border + 6px 3D lip)
-        ctx.fillStyle = dark;
-        ctx.beginPath();
-        ctx.roundRect(-cardW * 0.5, -cardH * 0.5 + 7, cardW, cardH, 26);
-        ctx.fill();
-        ctx.shadowBlur = 0;
+      }
+    } else if (lt.id === 'word_bridge' && G.bridgeQ) {
+      const nextSlotIdx = G.bridgePlaced.length;
+      const bridgeY = ch * 0.58;
+      const slotW = Math.min(148, (cw * 0.72) / Math.max(1, G.bridgeQ.words.length));
+      const startX = cw * 0.5 - (slotW * G.bridgeQ.words.length) * 0.5 + slotW * 0.5;
+      const targetSlotX = startX + nextSlotIdx * slotW;
 
-        ctx.fillStyle = isSel ? '#fffdf5' : 'rgba(255, 255, 255, 0.94)';
-        ctx.beginPath();
-        ctx.roundRect(-cardW * 0.5, -cardH * 0.5, cardW, cardH, 26);
-        ctx.fill();
-        ctx.lineWidth = isSel ? 6 : 4;
-        ctx.strokeStyle = isSel ? '#ffb320' : accent;
-        ctx.stroke();
-
-        // Top side tag badge
-        ctx.fillStyle = isSel ? '#ffb320' : accent;
-        ctx.beginPath();
-        ctx.roundRect(-84, -cardH * 0.5 - 15, 168, 30, 15);
-        ctx.fill();
-        ctx.fillStyle = isSel ? '#2b1d40' : '#ffffff';
-        ctx.font = '900 15px "Baloo 2", "Nunito", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(tag, 0, -cardH * 0.5);
-
-        // 65% Real Pixar-3D .webp Artwork
-        const artUrl = DK.resolveArt(item.id);
-        const im = artUrl ? DK.getImage(artUrl) : null;
-        const imgSz = Math.min(cardW * 0.50, cardH * 0.62);
-        if (im && im.complete && im.naturalWidth > 0) {
-          ctx.drawImage(im, -imgSz * 0.5, -cardH * 0.40, imgSz, imgSz);
+      for (const st of G.bridgeStones) {
+        st.wobble = Math.max(0, st.wobble - dt);
+        if (st.placed) continue;
+        let holder = null;
+        for (const h of hands) { if (G.grabbedByHand.get(h.id) === st.id) { holder = h; break; } }
+        if (holder) {
+          st.held = true;
+          const hx = holder.sx || holder.x * cw;
+          const hy = holder.sy || holder.y * ch;
+          const dx = hx - st.x;
+          st.x += dx * Math.min(1, dt * 15);
+          st.y += (hy - st.y) * Math.min(1, dt * 15);
+          st.swingAngle = Math.max(-0.26, Math.min(0.26, -dx * 0.004)); // Pendulum swing behind hand!
+          if (Math.hypot(st.x - targetSlotX, st.y - bridgeY) < 92) {
+            if (st.orderIdx === nextSlotIdx) {
+              st.placed = true; st.held = false; st.x = targetSlotX; st.y = bridgeY; st.swingAngle = 0;
+              G.grabbedByHand.delete(holder.id);
+              G.bridgePlaced.push(st.text);
+              G.scores[0] += 5;
+              AU.pop();
+              burstParticles(targetSlotX, bridgeY, '#ffc93c', 16);
+              updateTargetHud();
+              if (G.bridgePlaced.length >= G.bridgeQ.words.length) {
+                G.hits += 1;
+                G.bridgeWalkT = 0;
+                AU.celebrateSmall(G.combo[0] + 1);
+                enterSayBeat(G.bridgeQ.full);
+              }
+            } else {
+              st.wobble = 0.45; st.held = false;
+              st.x = st.homeX; st.y = st.homeY; st.swingAngle = 0;
+              G.grabbedByHand.delete(holder.id);
+              AU.softBounce();
+              addPopup(targetSlotX, bridgeY - 36, 'Try the next word in order!', '#bae6fd');
+            }
+          }
         } else {
-          ctx.font = `${Math.round(imgSz * 0.72)}px "Segoe UI Emoji", sans-serif`;
-          ctx.fillText(item.emoji || '⭐', 0, -cardH * 0.08);
+          st.held = false;
+          st.swingAngle *= Math.pow(0.05, dt);
+          for (const h of hands) {
+            if (G.grabbedByHand.has(h.id)) continue;
+            const hx = h.sx || h.x * cw, hy = h.sy || h.y * ch;
+            if (Math.hypot(st.x - hx, st.y - hy) < 76) {
+              G.grabbedByHand.set(h.id, st.id);
+              AU.pop();
+              break;
+            }
+          }
         }
-
-        // 35% High-Contrast 4-Meter Label Pill
-        ctx.font = `900 ${Math.max(22, Math.round(cardW * 0.085))}px "Baloo 2", "Nunito", sans-serif`;
-        const pw = cardW - 28;
-        const ph = 42;
-        const py = cardH * 0.5 - ph * 0.5 - 12;
-        ctx.fillStyle = '#2b1d40';
-        ctx.beginPath();
-        ctx.roundRect(-pw * 0.5, py - ph * 0.5, pw, ph, 14);
-        ctx.fill();
-        ctx.strokeStyle = isSel ? '#ffe074' : accent;
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(item.label, 0, py + 1);
-        ctx.restore();
-      });
+      }
+      if (G.bridgeWalkT >= 0 && G.bridgeWalkT < 1) G.bridgeWalkT = Math.min(1, G.bridgeWalkT + rawDt * 0.6);
+    } else if (lt.id === 'two_paths') {
+      G.tiltCool = Math.max(0, G.tiltCool - dt);
+      const lean = pose ? pose.leanX : 0;
+      G.tiltPlayerX += (Math.max(0.18, Math.min(0.82, 0.5 + lean * 0.34)) - G.tiltPlayerX) * Math.min(1, dt * 8);
+      if (G.tiltQ && G.tiltCool <= 0 && G.beat === 'move') {
+        G.tiltGateY += Math.max(40, ch * 0.085) * dt;
+        const side = G.tiltPlayerX < 0.5 ? 'left' : 'right';
+        if ((pose && pose.detected && pose.bothHandsUp && G.tiltGateY > 190) || G.tiltGateY >= ch * 0.65) {
+          evaluateTiltChoice(side);
+        }
+      }
+    } else if (lt.id === 'act_it_out') {
+      const v = DK.ACT_IT_OUT_VERBS[G.verbIdx % DK.ACT_IT_OUT_VERBS.length];
+      if (v && pose && pose.detected && pose.landmarks) {
+        const res = VI.verbRec.evaluate(v.id, pose.landmarks, nowMs);
+        G.verbMoving = res.progress > 0.06;
+        G.verbProgress = res.progress;
+        updateSideCard(v.label, v.story + ' — ' + v.cue, res.progress);
+        if (res.matched) completeCurrentActOrPose();
+      } else {
+        G.verbMoving = false;
+      }
     }
-
-    // Cheering 3D Team Monster Mascot surfing along the bottom safe-zone track!
-    const team = DK.TEAMS[G.activeTeamIdx];
-    const px = G.tiltPlayerX * cw;
-    const py = ch * 0.785;
-    const monSz = Math.min(136, ch * 0.16);
-    const bob = Math.sin(nowMs * 0.007) * 5;
-    const tiltAngle = (G.tiltPlayerX - 0.5) * 0.22;
-
-    ctx.save();
-    ctx.translate(px, py + bob);
-    // Glowing hover-board shadow & ring
-    ctx.fillStyle = 'rgba(20, 30, 56, 0.34)';
-    ctx.beginPath();
-    ctx.ellipse(0, monSz * 0.42, monSz * 0.54, 15, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = '#ffe074';
-    ctx.lineWidth = 5;
-    ctx.fillStyle = team.color + '44';
-    ctx.beginPath();
-    ctx.ellipse(0, monSz * 0.34, monSz * 0.52, 18, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.rotate(tiltAngle);
-    const monIm = DK.getImage(team.img);
-    if (monIm && monIm.complete && monIm.naturalWidth > 0) {
-      ctx.drawImage(monIm, -monSz * 0.5, -monSz * 0.56, monSz, monSz);
-    }
-    ctx.restore();
   }
 
-  function drawPoseStage(ctx, cw, ch, pose, nowMs) {
-    // Subtle Golden Constellation Skeleton Overlay when live camera detects body pose!
-    if (pose && pose.detected && pose.landmarks) {
-      const lm = pose.landmarks;
-      const pairs = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24]];
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255, 224, 116, 0.85)';
-      ctx.lineWidth = 7;
-      ctx.lineCap = 'round';
-      pairs.forEach(([a, b]) => {
-        const pa = lm[a], pb = lm[b];
-        if (!pa || !pb) return;
-        ctx.beginPath();
-        ctx.moveTo((1 - pa.x) * cw, pa.y * ch);
-        ctx.lineTo((1 - pb.x) * cw, pb.y * ch);
-        ctx.stroke();
-      });
-      [0, 11, 12, 13, 14, 15, 16].forEach((idx) => {
-        const pt = lm[idx];
-        if (!pt) return;
-        ctx.fillStyle = '#2fc58a';
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc((1 - pt.x) * cw, pt.y * ch, idx === 0 ? 11 : 9, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      });
-      ctx.restore();
+  function updateFreePlayFrame(dt, rawDt, cw, ch, hands, pose, nowMs) {
+    G.remainingSec = Math.max(0, G.remainingSec - rawDt);
+    const cVal = appEl.querySelector('#maClockVal');
+    const cPill = appEl.querySelector('#maClockPill');
+    if (cVal) cVal.textContent = Math.ceil(G.remainingSec) + 's';
+    if (cPill) cPill.classList.toggle('is-urgent', G.remainingSec <= 10);
+    if (G.remainingSec <= 0) { finishArena(); return; }
+
+    if (G.mode === 'tilt') {
+      G.tiltCool = Math.max(0, G.tiltCool - dt);
+      const lean = pose ? pose.leanX : 0;
+      G.tiltPlayerX += (Math.max(0.16, Math.min(0.84, 0.5 + lean * 0.34)) - G.tiltPlayerX) * Math.min(1, dt * 9);
+      if (G.tiltQ && G.tiltCool <= 0) {
+        G.tiltGateY += Math.max(46, ch * 0.095) * dt;
+        const side = G.tiltPlayerX < 0.5 ? 'left' : 'right';
+        if ((pose && pose.detected && pose.bothHandsUp && G.tiltGateY > 195) || G.tiltGateY >= ch * 0.68) {
+          evaluateTiltChoice(side);
+        }
+      }
+    } else if (G.mode === 'pose') {
+      G.poseCool = Math.max(0, G.poseCool - dt);
+      if (G.poseAction && G.poseCool <= 0 && pose) {
+        const matched = Boolean(pose.detected && pose[G.poseAction.id]);
+        G.poseCharge = matched ? Math.min(1, G.poseCharge + dt / 0.85) : Math.max(0, G.poseCharge - dt * 0.45);
+        updateSideCard(G.poseAction.label, G.poseAction.command, G.poseCharge);
+        if (G.poseCharge >= 1) completeCurrentActOrPose();
+      }
+    } else {
+      G.spawnTimer -= dt;
+      if (G.mode === 'slice') {
+        const hasT = G.targetWord && G.orbs.some((o) => o.word.id === G.targetWord.id);
+        if (G.spawnTimer <= 0 || !hasT) { spawnFreeSliceWave(); G.spawnTimer = 2.4; }
+      } else if (G.spawnTimer <= 0 && G.orbs.length < 3) {
+        spawnFreeSortOrb(); G.spawnTimer = 1.9;
+      }
+
+      const gravity = G.mode === 'slice' ? ch * 0.78 : 0;
+      for (let i = G.orbs.length - 1; i >= 0; i--) {
+        const o = G.orbs[i];
+        o.wrongCool = Math.max(0, o.wrongCool - dt);
+        o.wobble = Math.max(0, o.wobble - dt);
+        if (G.mode === 'slice') {
+          o.vy += gravity * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.rot += o.vrot * dt;
+          if (o.y > ch + 130 && o.vy > 0) G.orbs.splice(i, 1);
+        } else {
+          let heldBy = null;
+          for (const h of hands) { if (G.grabbedByHand.get(h.id) === o.id) { heldBy = h; break; } }
+          if (heldBy) {
+            o.x += ((heldBy.sx || heldBy.x * cw) - o.x) * Math.min(1, dt * 18);
+            o.y += ((heldBy.sy || heldBy.y * ch) - o.y) * Math.min(1, dt * 18);
+            o.scale = 1.1;
+          } else {
+            o.x += o.vx * dt; o.y += o.vy * dt;
+            if (o.x < cw * 0.24) { o.x = cw * 0.24; o.vx = Math.abs(o.vx); }
+            if (o.x > cw * 0.76) { o.x = cw * 0.76; o.vx = -Math.abs(o.vx); }
+            if (o.y > ch - 70) { o.y = 95; o.x = cw * (0.35 + Math.random() * 0.30); }
+          }
+        }
+      }
+
+      const activeHandIds = new Set(hands.map((h) => h.id));
+      for (const hid of Array.from(G.grabbedByHand.keys())) {
+        if (!activeHandIds.has(hid)) G.grabbedByHand.delete(hid);
+      }
+
+      for (const h of hands) {
+        const hx = h.sx || h.x * cw, hy = h.sy || h.y * ch;
+        if (G.mode === 'slice') {
+          if (!VC.isSliceMotion(h)) continue; // Fix #3
+          AU.whoosh();
+          const tr = h.trail || [];
+          const prev = tr.length >= 2 ? tr[tr.length - 2] : h;
+          const teamSlot = (G.players === 2 && h.x >= 0.5) ? 1 : 0;
+          for (let i = G.orbs.length - 1; i >= 0; i--) {
+            const o = G.orbs[i];
+            if (segHitsCircle(prev.sx || prev.x * cw, prev.sy || prev.y * ch, hx, hy, o.x, o.y, o.r * 1.05)) {
+              handleCloudOrOrbCut(o, h, teamSlot);
+              break;
+            }
+          }
+        } else {
+          let gid = G.grabbedByHand.get(h.id);
+          let orb = gid ? G.orbs.find((o) => o.id === gid) : null;
+          if (!orb) {
+            for (const o of G.orbs) {
+              if (Math.hypot(o.x - hx, o.y - hy) <= o.r * 1.15) { G.grabbedByHand.set(h.id, o.id); orb = o; AU.pop(); break; }
+            }
+          }
+          if (orb && (orb.x <= cw * 0.17 || orb.x >= cw * 0.83)) {
+            const side = orb.x <= cw * 0.17 ? 'left' : 'right';
+            const pack = currentSortPack();
+            if (orb.sortSide === side) {
+              G.scores[0] += 10; G.hits += 1; G.portalFlash[side] = 0.45;
+              AU.celebrateSmall(1); burstParticles(orb.x, orb.y, '#ffc93c', 24);
+              G.lastSentence = `${orb.word.label} ${pack[side].sentenceFrame}`;
+              G.grabbedByHand.delete(h.id); G.orbs = G.orbs.filter((o) => o.id !== orb.id);
+              updateScoreHud();
+            } else {
+              G.grabbedByHand.delete(h.id); orb.x = cw * 0.5; orb.wobble = 0.4; AU.softBounce();
+              addPopup(orb.x, orb.y - 24, 'Try the other portal!', '#bae6fd');
+            }
+          }
+        }
+      }
     }
+  }
 
-    // Center Magic Mirror Pose Medallion + Circular Hold-Charge Ring
-    if (!G.poseAction) return;
-    const act = G.poseAction;
-    const cx = cw * 0.5;
-    const cy = ch * 0.50;
-    const rad = Math.min(cw, ch) * 0.255;
-    const matched = Boolean(pose && pose.detected && pose[act.id]);
-    const pulse = 1 + Math.sin(nowMs * 0.006) * (matched ? 0.035 : 0.014);
-
+  function drawCoverVideo(ctx, v, cw, ch) {
+    const m = VC.coverMetrics(v.videoWidth, v.videoHeight, cw, ch);
     ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(pulse, pulse);
-
-    // Outer translucent frost medallion
-    const halo = ctx.createRadialGradient(0, 0, rad * 0.3, 0, 0, rad * 1.24);
-    halo.addColorStop(0, matched ? 'rgba(47, 197, 138, 0.35)' : 'rgba(255, 224, 116, 0.28)');
-    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(0, 0, rad * 1.24, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = 'rgba(255, 253, 246, 0.90)';
-    ctx.beginPath();
-    ctx.arc(0, 0, rad, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Base ring track
-    ctx.strokeStyle = 'rgba(203, 213, 225, 0.9)';
-    ctx.lineWidth = 14;
-    ctx.beginPath();
-    ctx.arc(0, 0, rad + 8, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Active emerald-gold circular Charge Arc (0 -> 1)
-    if (G.poseCharge > 0.01) {
-      const startA = -Math.PI * 0.5;
-      const endA = startA + Math.PI * 2 * Math.min(1, G.poseCharge);
-      ctx.strokeStyle = G.poseCharge > 0.7 ? '#2fc58a' : '#ffb320';
-      ctx.lineWidth = 15;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(0, 0, rad + 8, startA, endA);
-      ctx.stroke();
-    }
-
-    // Real Pixar-3D art emblem + neatly separated floating pose icon badge
-    const artUrl = DK.resolveArt(act.artId);
-    const artIm = artUrl ? DK.getImage(artUrl) : null;
-    if (artIm && artIm.complete && artIm.naturalWidth > 0) {
-      const sz = rad * 0.68;
-      ctx.drawImage(artIm, -sz * 0.58, -rad * 0.72, sz, sz);
-    }
-    const bx = rad * 0.46, by = -rad * 0.44, br = Math.max(28, rad * 0.19);
-    ctx.fillStyle = '#fff8e6';
-    ctx.beginPath();
-    ctx.arc(bx, by, br, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#ffb320';
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    ctx.font = `${Math.round(br * 1.15)}px "Segoe UI Emoji", sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(act.icon, bx, by + 2);
-
-    // Big 4m readable Action Label & Command
-    ctx.fillStyle = '#2b1d40';
-    ctx.font = `900 ${Math.max(28, Math.round(rad * 0.20))}px "Baloo 2", "Nunito", sans-serif`;
-    ctx.fillText(act.label, 0, rad * 0.14);
-
-    ctx.fillStyle = '#5b4a75';
-    ctx.font = `800 ${Math.max(17, Math.round(rad * 0.105))}px "Nunito", sans-serif`;
-    ctx.fillText(act.command, 0, rad * 0.36);
-
-    // Live Match Status Pill
-    const pct = Math.round(G.poseCharge * 100);
-    const pillTxt = matched ? `HOLD IT! ${pct}% ✨` : 'MAKE THE POSE!';
-    const pw = rad * 1.15;
-    ctx.fillStyle = matched ? '#15803d' : '#2b1d40';
-    ctx.beginPath();
-    ctx.roundRect(-pw * 0.5, rad * 0.52, pw, 36, 18);
-    ctx.fill();
-    ctx.fillStyle = '#ffe074';
-    ctx.font = '900 18px "Baloo 2", "Nunito", sans-serif';
-    ctx.fillText(pillTxt, 0, rad * 0.52 + 19);
+    ctx.translate(cw, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(v, m.dx, m.dy, m.dw, m.dh);
     ctx.restore();
   }
 
   function drawStageFrame(ctx, cw, ch, hands, pose, nowMs) {
-    const bg = currentBackdrop();
-    const bgImg = DK.getImage(bg.img);
+    const placeId = activePlaceId();
     const camLive = VI.state.useCamera && videoEl && videoEl.readyState >= 2 && G.viewMode !== 'backdrop';
 
-    if (camLive) {
-      drawCoverImage(ctx, videoEl, cw, ch, true);
-      if (G.viewMode === 'spotlight') {
-        ctx.fillStyle = 'rgba(18, 28, 52, 0.46)';
-        ctx.fillRect(0, 0, cw, ch);
-      } else {
-        ctx.fillStyle = 'rgba(255, 248, 232, 0.08)';
-        ctx.fillRect(0, 0, cw, ch);
-      }
-    } else if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
-      drawCoverImage(ctx, bgImg, cw, ch, false);
-      ctx.fillStyle = bg.tint;
+    // 1. Background layers (5-layer parallax world OR live mirror)
+    if (camLive && G.viewMode === 'mirror') {
+      drawCoverVideo(ctx, videoEl, cw, ch);
+      ctx.fillStyle = 'rgba(255, 248, 232, 0.08)';
       ctx.fillRect(0, 0, cw, ch);
     } else {
-      const sky = ctx.createLinearGradient(0, 0, 0, ch);
-      sky.addColorStop(0, '#5bb5ff');
-      sky.addColorStop(0.55, '#bae2ff');
-      sky.addColorStop(1, '#fff3d6');
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, cw, ch);
+      WA.drawWorldBackLayers(ctx, placeId, cw, ch, G.litLanterns, nowMs, G.camPanX, G.camZoom);
+      // "The child in the world": local body cutout composited smoothly BEFORE front grass/waves!
+      if (camLive && G.viewMode === 'world') {
+        const mask = VI.getBodyCutoutCanvas(nowMs);
+        if (mask) {
+          WA.drawChildInWorld(ctx, videoEl, mask, cw, ch, G.litLanterns);
+        }
+      }
+      // Layer 5 FRONT (waves & grass IN FRONT OF child's feet!)
+      WA.drawWorldFrontLayer(ctx, placeId, cw, ch, G.litLanterns, nowMs);
     }
 
-    // Floating golden lantern fireflies for Sky: Children of the Light warmth
-    for (const f of G.fireflies) {
-      const a = 0.28 + 0.45 * (0.5 + 0.5 * Math.sin(f.phase));
-      ctx.fillStyle = `rgba(255, 234, 148, ${a.toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(f.x * cw, f.y * ch, f.r, 0, Math.PI * 2);
-      ctx.fill();
+    // 2. Articulated Grumble character watching the child's active hand!
+    if (G.tab === 'adventure') {
+      const lookH = hands[0];
+      const gx = currentLantern().id === 'talk_grumble' ? cw * 0.50 : cw * 0.13;
+      const gy = currentLantern().id === 'talk_grumble' ? ch * 0.27 : ch * 0.23;
+      WA.drawGrumble(ctx, gx, gy, currentLantern().id === 'talk_grumble' ? 1.15 : 0.78, {
+        nowMs,
+        mood: G.grumbleMood,
+        litCount: G.litLanterns,
+        talking: AU.isSpeaking(),
+        lookX: lookH ? (lookH.sx || lookH.x * cw) : cw * 0.5,
+        lookY: lookH ? (lookH.sy || lookH.y * ch) : ch * 0.5
+      });
     }
 
-    // 2P Split-Screen Golden Energy Divider
-    if (G.mode === 'slice' && G.players === 2) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255, 224, 116, 0.85)';
-      ctx.lineWidth = 4;
-      ctx.setLineDash([14, 12]);
-      ctx.beginPath();
-      ctx.moveTo(cw * 0.5, 76);
-      ctx.lineTo(cw * 0.5, ch - 56);
-      ctx.stroke();
-      ctx.restore();
+    // 3. Mode-specific painted props
+    const isBridge = G.tab === 'adventure' && currentLantern().id === 'word_bridge';
+    const isTilt   = (G.tab === 'adventure' && currentLantern().id === 'two_paths') || (G.tab === 'freeplay' && G.mode === 'tilt');
+    const isAct    = G.tab === 'adventure' && currentLantern().id === 'act_it_out';
+
+    if (isBridge && G.bridgeQ) {
+      // Draw wooden/stone bridge slots cleanly above the 5 island lanterns
+      const bridgeY = ch * 0.58;
+      const n = G.bridgeQ.words.length;
+      const slotW = Math.min(148, (cw * 0.72) / Math.max(1, n));
+      const startX = cw * 0.5 - (slotW * n) * 0.5 + slotW * 0.5;
+      for (let i = 0; i < n; i++) {
+        const sx = startX + i * slotW;
+        ctx.save();
+        ctx.strokeStyle = i === G.bridgePlaced.length ? '#ffc93c' : 'rgba(255,255,255,0.55)';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath(); ctx.roundRect(sx - slotW * 0.45, bridgeY - 30, slotW * 0.9, 60, 14); ctx.stroke();
+        ctx.restore();
+      }
+      for (const st of G.bridgeStones) WA.drawWordStone(ctx, st, nowMs);
+      if (G.bridgeWalkT >= 0) {
+        const wx = startX + G.bridgeWalkT * (slotW * Math.max(1, n - 1));
+        WA.drawActorCharacter(ctx, wx, bridgeY - 70, 0.75, 'jump', 1, G.bridgeWalkT < 1, nowMs);
+      }
     }
 
-    // Mode 2 Left & Right Magic Portals
-    if (G.mode === 'sort') {
-      drawPortals(ctx, cw, ch, nowMs);
-    }
-    // Mode 3 Body Tilt & Jump Gates
-    if (G.mode === 'tilt') {
-      drawTiltStage(ctx, cw, ch, pose, nowMs);
-    }
-    // Mode 4 Magic Mirror Action Pose
-    if (G.mode === 'pose') {
-      drawPoseStage(ctx, cw, ch, pose, nowMs);
+    if (isTilt && G.tiltQ) {
+      const cardW = Math.min(320, cw * 0.34);
+      const cardH = Math.min(210, ch * 0.28);
+      const gy = Math.min(ch * 0.56, Math.max(130, G.tiltGateY));
+      const activeSide = G.tiltPlayerX < 0.5 ? 'left' : 'right';
+      [['left', G.tiltQ.left, cw * 0.27, '#39b6e8'], ['right', G.tiltQ.right, cw * 0.73, '#ff5fa2']].forEach(([side, item, cx, col]) => {
+        const sel = activeSide === side;
+        ctx.save();
+        ctx.translate(cx, gy);
+        ctx.scale(sel ? 1.05 : 0.96, sel ? 1.05 : 0.96);
+        ctx.fillStyle = '#fffaf0';
+        ctx.strokeStyle = sel ? '#ffc93c' : col;
+        ctx.lineWidth = sel ? 6 : 4;
+        ctx.beginPath(); ctx.roundRect(-cardW * 0.5, -cardH * 0.5, cardW, cardH, 24); ctx.fill(); ctx.stroke();
+        const u = DK.resolveArt(item.id);
+        const im = u ? DK.getImage(u) : null;
+        if (im && im.complete && im.naturalWidth > 0) {
+          const sz = Math.min(cardW * 0.48, cardH * 0.56);
+          ctx.drawImage(im, -sz * 0.5, -cardH * 0.42, sz, sz);
+        } else {
+          WA.drawPaintedFallbackIcon(ctx, item.label, 52);
+        }
+        ctx.fillStyle = '#2b1d40';
+        ctx.font = '900 24px "Baloo 2", "Nunito", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(item.label, 0, cardH * 0.36);
+        ctx.restore();
+      });
+      // Team mascot surfer at bottom
+      const team = DK.TEAMS[G.activeTeamIdx];
+      const monIm = DK.getImage(team.img);
+      const px = G.tiltPlayerX * cw, py = ch * 0.78;
+      if (monIm && monIm.complete && monIm.naturalWidth > 0) ctx.drawImage(monIm, px - 58, py - 58, 116, 116);
     }
 
-    // Shockwave rings
-    for (const rg of G.rings) {
-      const alpha = Math.max(0, rg.life / rg.maxLife);
-      ctx.save();
-      ctx.strokeStyle = rg.color;
-      ctx.globalAlpha = alpha * 0.85;
-      ctx.lineWidth = 6 * alpha + 2;
-      ctx.beginPath();
-      ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
+    if (isAct) {
+      const v = DK.ACT_IT_OUT_VERBS[G.verbIdx % DK.ACT_IT_OUT_VERBS.length];
+      WA.drawActorCharacter(ctx, cw * 0.24, ch * 0.62, 1.15, v ? v.id : 'climb', G.verbProgress, G.verbMoving, nowMs);
     }
 
-    // Sliced orb halves
+    // Free Play Sort portals
+    if (G.tab === 'freeplay' && G.mode === 'sort') {
+      const pack = currentSortPack();
+      [[pack.left, cw * 0.11], [pack.right, cw * 0.89]].forEach(([meta, px]) => {
+        ctx.save();
+        ctx.translate(px, ch * 0.52);
+        ctx.fillStyle = meta.color + '44';
+        ctx.strokeStyle = meta.color;
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.ellipse(0, 0, 96, 170, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#2b1d40';
+        ctx.beginPath(); ctx.roundRect(-84, -22, 168, 44, 14); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 20px "Baloo 2", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(meta.label, 0, 1);
+        ctx.restore();
+      });
+    }
+
+    // 4. Clouds / Word Orbs & Split Halves
+    const showLbl = G.tab === 'adventure' ? (G.curQ ? G.curQ.showWordLabels : true) : true;
+    const showPic = G.tab === 'adventure' ? (G.curQ ? G.curQ.showPictures : true) : true;
     for (const hf of G.halves) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, hf.life / hf.maxLife);
-      drawOrbBody(ctx, hf, hf.dir);
+      WA.drawCloudTarget(ctx, hf, hf.artUrl ? DK.getImage(hf.artUrl) : null, { halfDir: hf.dir, showLabel: showLbl, showPicture: showPic });
       ctx.restore();
     }
-
-    // Active floating orbs
     for (const o of G.orbs) {
-      drawOrbBody(ctx, o, 0);
+      WA.drawCloudTarget(ctx, o, o.artUrl ? DK.getImage(o.artUrl) : null, { showLabel: showLbl, showPicture: showPic });
     }
 
-    // Starlight particles
+    // 5. Sky Lanterns (Finale) & Particles & Rings
+    for (const sl of G.skyLanterns) {
+      WA.drawLantern(ctx, sl.x, sl.y, 24, 'bright', 1, nowMs);
+      ctx.fillStyle = '#2b1d40';
+      ctx.font = '900 16px "Baloo 2", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(sl.label, sl.x, sl.y + 42);
+    }
+    for (const rg of G.rings) {
+      const a = Math.max(0, rg.life / rg.maxLife);
+      ctx.save(); ctx.strokeStyle = rg.color; ctx.globalAlpha = a * 0.85; ctx.lineWidth = 5 * a + 2;
+      ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
     for (const p of G.particles) {
       const a = Math.max(0, p.life / p.maxLife);
+      ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * a, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+
+    // 6. Optional Skeleton Debug Overlay (uses exact shared cameraToScreen — Fix #4!)
+    if ((G.showSkeleton || (G.tab === 'freeplay' && G.mode === 'pose')) && pose && pose.detected && pose.landmarks) {
+      const dims = VI.currentDims(cw, ch);
+      const lm = pose.landmarks;
+      const pairs = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]];
       ctx.save();
-      ctx.globalAlpha = a;
-      ctx.fillStyle = p.color;
-      ctx.translate(p.x, p.y);
-      ctx.beginPath();
-      ctx.arc(0, 0, p.size * a, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 224, 116, 0.9)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      pairs.forEach(([a, b]) => {
+        const pa = VC.cameraToScreen(lm[a].x, lm[a].y, dims.videoW, dims.videoH, cw, ch, true);
+        const pb = VC.cameraToScreen(lm[b].x, lm[b].y, dims.videoW, dims.videoH, cw, ch, true);
+        ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+      });
       ctx.restore();
     }
 
-    // Glowing Hand Comet Trails & Palm Halos
+    // 7. Hand Trails & Exact Palm Ring (Fix #4 exact cover coords!)
     for (const h of hands) {
-      const teamIdx = (G.players === 2 && h.x >= 0.5) ? 1 : (G.players === 2 ? 0 : G.activeTeamIdx);
-      const bladeColor = DK.TEAMS[teamIdx].color;
       const tr = h.trail || [];
+      const speedGlow = Math.min(1, (h.normSpeed || 0) / 3.0);
       if (tr.length >= 2) {
         for (let i = 1; i < tr.length; i++) {
           const frac = i / tr.length;
           ctx.save();
           ctx.lineCap = 'round';
-          ctx.strokeStyle = bladeColor;
-          ctx.globalAlpha = frac * 0.85;
-          ctx.lineWidth = 6 + frac * 16;
+          ctx.strokeStyle = speedGlow > 0.55 ? '#ffc93c' : '#39b6e8';
+          ctx.globalAlpha = frac * (0.45 + speedGlow * 0.45);
+          ctx.lineWidth = 5 + frac * (10 + speedGlow * 10);
           ctx.beginPath();
-          ctx.moveTo(tr[i - 1].x * cw, tr[i - 1].y * ch);
-          ctx.lineTo(tr[i].x * cw, tr[i].y * ch);
-          ctx.stroke();
-
-          ctx.strokeStyle = '#ffffff';
-          ctx.globalAlpha = frac * 0.95;
-          ctx.lineWidth = 2 + frac * 6;
-          ctx.beginPath();
-          ctx.moveTo(tr[i - 1].x * cw, tr[i - 1].y * ch);
-          ctx.lineTo(tr[i].x * cw, tr[i].y * ch);
+          ctx.moveTo(tr[i - 1].sx || tr[i - 1].x * cw, tr[i - 1].sy || tr[i - 1].y * ch);
+          ctx.lineTo(tr[i].sx || tr[i].x * cw, tr[i].sy || tr[i].y * ch);
           ctx.stroke();
           ctx.restore();
         }
       }
-
-      // Luminous Magic Palm Ring
-      const hx = h.x * cw, hy = h.y * ch;
+      const hx = h.sx || h.x * cw, hy = h.sy || h.y * ch;
       ctx.save();
-      ctx.strokeStyle = '#ffe074';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(hx, hy, G.mode === 'sort' ? 28 : 20, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = bladeColor;
-      ctx.beginPath();
-      ctx.arc(hx, hy, 9, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.strokeStyle = '#ffc93c'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(hx, hy, 22, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(hx, hy, 7, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
-    // Floating score popups
+    // 8. Popups
     for (const pp of G.popups) {
       const a = Math.max(0, pp.life / pp.maxLife);
-      ctx.save();
-      ctx.globalAlpha = a;
-      ctx.font = '900 32px "Baloo 2", "Nunito", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = '#2b1d40';
-      ctx.strokeText(pp.text, pp.x, pp.y);
-      ctx.fillStyle = pp.color;
-      ctx.fillText(pp.text, pp.x, pp.y);
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.font = '900 30px "Baloo 2", "Nunito", sans-serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 6; ctx.strokeStyle = '#2b1d40'; ctx.strokeText(pp.text, pp.x, pp.y);
+      ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
       ctx.restore();
     }
   }
 
   /* ------------------------------------------------------------------
-     6. CHAMPION PODIUM & CLASS BOARD XP SYNC
+     9. TEACHER END SCREEN & PODIUM (Fix #15: Camera stays WARM here!)
      ------------------------------------------------------------------ */
   function finishArena() {
     stopArenaLoop();
-    VI.stopCamera();
+    // Fix #15: Keep camera & AI warm here for instant Next Round / Next Lantern (only lobby/exit turns camera off).
     G.screen = 'podium';
-    AU.fanfare();
-
-    const teamA = DK.TEAMS[G.players === 2 ? 0 : G.activeTeamIdx];
-    const teamB = DK.TEAMS[1];
-    let winTeam = teamA;
-    let headline = `${teamA.name} Shines in Motion Arena!`;
-    if (G.players === 2) {
-      if (G.scores[1] > G.scores[0]) { winTeam = teamB; headline = `👑 ${teamB.name} Wins the Split-Screen Battle!`; }
-      else if (G.scores[0] > G.scores[1]) { winTeam = teamA; headline = `👑 ${teamA.name} Wins the Split-Screen Battle!`; }
-      else { headline = `🤝 Incredible Draw! Both Teams Win!`; }
-    }
+    AU.celebrateMedium();
 
     const totalPts = G.scores[0] + G.scores[1];
+    // XP formula unchanged per rules!
     const xpAward = Math.max(10, Math.min(50, Math.round(totalPts / 4) || 10));
-    const reviewDeck = G.mode === 'slice' ? currentSliceDeck().words
-      : (G.mode === 'sort' ? currentSortPack().items
-      : (G.mode === 'tilt' ? currentTiltDeck().questions.map((q) => {
-          const ansCard = q[q.ans];
-          return { id: ansCard.id, label: ansCard.label, emoji: ansCard.emoji, sentence: q.sentence };
-        })
-      : DK.POSE_ACTIONS.map((p) => ({ id: p.artId, label: p.label, emoji: p.icon, sentence: p.sentence }))));
-    const reviewList = G.mastered.slice();
-    for (let i = 0; i < reviewDeck.length && reviewList.length < 6; i++) {
-      const w = reviewDeck[i];
-      if (!reviewList.some((x) => x.id === w.id)) {
-        reviewList.push({
-          id: w.id,
-          label: w.label,
-          emoji: w.emoji,
-          artUrl: DK.resolveArt(w.id),
-          sentence: w.sentence || `Look! It is ${w.label}!`,
-          bonus: true
-        });
+    const sum = G.session ? G.session.getTeacherSummary() : { mastered: G.mastered.slice(0, 3), toPractise: [] };
+    const masteredList = (sum.mastered && sum.mastered.length) ? sum.mastered.slice(0, 3) : currentUnit().words.slice(0, 3);
+    const masteredIds = new Set(masteredList.map((w) => w.id));
+    const practiseList = (sum.toPractise || []).filter((w) => !masteredIds.has(w.id)).slice(0, 3);
+    if (practiseList.length < 3) {
+      for (const w of currentUnit().words) {
+        if (practiseList.length >= 3) break;
+        if (!masteredIds.has(w.id) && !practiseList.some((x) => x.id === w.id)) practiseList.push(w);
       }
     }
-    const masteredLabel = G.mastered.length === 1 ? '1 Word Mastered' : `${G.mastered.length} Words Mastered`;
+    const nextLanternIdx = (G.lanternIdx + 1) % LANTERNS.length;
 
     appEl.innerHTML = `
-      <div class="ma-podium" style="background-image:url('../../season2/art/bg_studio_podium.webp')">
+      <div class="ma-podium">
         <header class="ma-topbar">
           <div class="ma-brand">
-            <div class="ma-logo">🏆</div>
+            <div class="ma-logo-badge">LK</div>
             <div>
-              <h1>Champion Podium — Lantern Motion Arena</h1>
-              <p>Tap any word card below so the whole class shouts the 3-Point English Sentence together!</p>
+              <h1>Lantern Keepers · Class Summary</h1>
+              <p>${esc(currentUnit().name)} · ${G.litLanterns}/5 Island Lanterns Lit</p>
             </div>
           </div>
           <div class="ma-top-right">
-            <button type="button" class="ma-btn" id="maBtnPlayAgain">🔄 Play Again</button>
-            <a class="ma-btn" href="../../index.html">🏝️ Platform</a>
+            <button type="button" class="ma-btn" id="maBtnLobby">Back to Lobby (Camera Off)</button>
+            <a class="ma-btn" href="../../index.html">Platform</a>
           </div>
         </header>
 
         <div class="ma-pod-grid">
-          <section class="ma-pod-hero">
-            <img class="ma-pod-mascot" src="${esc(winTeam.img)}" alt="${esc(winTeam.name)}">
-            <h2>${esc(headline)}</h2>
+          <section class="ma-pod-card">
+            <h2>Class Celebration</h2>
             <div class="ma-pod-stats">
-              <div class="ma-stat-box"><b>${G.scores[0]}</b><small>${esc(teamA.name)} Score</small></div>
-              ${G.players === 2 ? `<div class="ma-stat-box"><b>${G.scores[1]}</b><small>${esc(teamB.name)} Score</small></div>` : ''}
-              <div class="ma-stat-box"><b>${G.hits}</b><small>Words Solved</small></div>
-              <div class="ma-stat-box"><b>×${G.bestCombo}</b><small>Best Combo</small></div>
+              <div class="ma-stat-box"><b>${G.scores[0]}</b><small>Class Score</small></div>
+              <div class="ma-stat-box"><b>${G.hits}</b><small>Solved</small></div>
+              <div class="ma-stat-box"><b>${G.litLanterns}/5</b><small>Lanterns Lit</small></div>
             </div>
-            <div class="ma-pod-actions">
-              <button type="button" class="ma-xp-btn" id="maBtnAwardXP">⭐ Celebrate &amp; Send +${xpAward} XP</button>
-              <button type="button" class="ma-start-btn" id="maBtnNextRound">▶ New Round</button>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+              <button type="button" class="ma-action-btn" id="maBtnAwardXP">Celebrate &amp; Send +${xpAward} XP</button>
+              <button type="button" class="ma-start-btn" id="maBtnNextLantern" style="padding:10px 20px;font-size:1.05rem;">
+                ${G.tab === 'adventure' ? `Next: Lantern ${LANTERNS[nextLanternIdx].num} (${esc(LANTERNS[nextLanternIdx].name)})` : 'Play Again'}
+              </button>
             </div>
           </section>
 
-          <section class="ma-words-review">
-            <h3>🗣️ Choral Speaking Review (${masteredLabel})</h3>
-            <div class="ma-review-grid">
-              ${reviewList.map((m) => `
-                <button type="button" class="ma-word-chip ${m.bonus ? 'is-bonus' : ''}" data-say="${esc(m.label + '. ' + m.sentence)}">
-                  ${m.artUrl ? `<img src="${esc(m.artUrl)}" alt="">` : `<span style="font-size:2rem">${esc(m.emoji)}</span>`}
-                  <span><b>${esc(m.label)} 🔊</b><small>${esc(m.sentence)}</small></span>
-                </button>
-              `).join('')}
+          <section class="ma-pod-card">
+            <h2>3 Words the Class Knows Well</h2>
+            <div class="ma-summary-list">
+              ${masteredList.map((w) => {
+                const u = DK.resolveArt(w.id);
+                return `<button type="button" class="ma-word-chip" data-say="${esc(w.label + '. ' + (w.sentence || ''))}">
+                  ${u ? `<img src="${esc(u)}" alt="">` : ''}
+                  <span><b>${esc(w.label)}</b><small>${esc(w.sentence || '')}</small></span>
+                </button>`;
+              }).join('')}
             </div>
-            <div class="ma-review-tip">👏 Whole class: Tap 3 cards and shout each 3-Point English Sentence together for a Bonus Star!</div>
+
+            <h2>3 Words to Practise Tomorrow</h2>
+            <div class="ma-summary-list">
+              ${practiseList.map((w) => {
+                const u = DK.resolveArt(w.id);
+                return `<button type="button" class="ma-word-chip" data-say="${esc(w.label + '. ' + (w.sentence || ''))}">
+                  ${u ? `<img src="${esc(u)}" alt="">` : ''}
+                  <span><b>${esc(w.label)}</b><small>${esc(w.clue || '')}</small></span>
+                </button>`;
+              }).join('')}
+            </div>
+            <div>
+              <button type="button" class="ma-btn" id="maBtnPractise3">Play Only Those 3 Words Again</button>
+            </div>
           </section>
         </div>
       </div>
     `;
 
-    appEl.querySelector('#maBtnPlayAgain').addEventListener('click', () => { G.screen = 'lobby'; AU.pop(); renderLobby(); });
-    appEl.querySelector('#maBtnNextRound').addEventListener('click', () => { AU.unlock(); startArena(); });
+    appEl.querySelector('#maBtnLobby').addEventListener('click', () => { G.screen = 'lobby'; renderLobby(); });
+    appEl.querySelector('#maBtnNextLantern').addEventListener('click', () => {
+      if (G.tab === 'adventure') G.lanternIdx = nextLanternIdx;
+      G.practiseSubset = null;
+      AU.unlock(); startArena();
+    });
+    appEl.querySelector('#maBtnPractise3').addEventListener('click', () => {
+      G.practiseSubset = (sum.toPractise.length ? sum.toPractise : currentUnit().words.slice(3, 6)).slice(0, 3);
+      G.tab = 'adventure'; G.lanternIdx = 0;
+      AU.unlock(); startArena();
+    });
+    appEl.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => AU.speakWord(b.dataset.say, b.dataset.say)));
     appEl.querySelector('#maBtnAwardXP').addEventListener('click', (e) => {
-      let awarded = { queued: 0, amount: xpAward, toastText: `⭐ Celebrated +${xpAward} XP for Lantern Motion Arena!` };
+      let awarded = { queued: 0, amount: xpAward, toastText: `Celebrated +${xpAward} XP for Lantern Motion Arena!` };
       try {
-        const runId = root.EAAGameHost
-          ? root.EAAGameHost.createRunId('motion-arena', G.mode || 'arena', G.roundSeq || 1)
-          : (String(G.mode || 'arena') + '-r' + String(G.roundSeq || 1) + '-' + String(Date.now()));
+        const runId = root.EAAGameHost ? root.EAAGameHost.createRunId('motion-arena', G.tab, G.roundSeq) : ('ma-' + Date.now());
         if (root.EAAGameHost && typeof root.EAAGameHost.awardClassXp === 'function') {
-          awarded = root.EAAGameHost.awardClassXp({
-            source: 'motion-arena',
-            gameTitle: 'Lantern Motion Arena',
-            reason: 'Lantern Motion Arena',
-            amount: xpAward,
-            icon: '🎥',
-            runId: runId
-          });
+          awarded = root.EAAGameHost.awardClassXp({ source: 'motion-arena', gameTitle: 'Lantern Motion Arena', reason: 'Lantern Motion Arena', amount: xpAward, icon: '🎥', runId });
         } else if (root.EAAGameXpInbox && typeof root.EAAGameXpInbox.awardActiveClass === 'function') {
-          awarded = root.EAAGameXpInbox.awardActiveClass({
-            source: 'motion-arena',
-            gameTitle: 'Lantern Motion Arena',
-            reason: 'Lantern Motion Arena',
-            amount: xpAward,
-            icon: '🎥',
-            runId: runId
-          });
+          awarded = root.EAAGameXpInbox.awardActiveClass({ source: 'motion-arena', gameTitle: 'Lantern Motion Arena', reason: 'Lantern Motion Arena', amount: xpAward, icon: '🎥', runId });
         }
       } catch (err) {}
-      AU.fanfare();
+      AU.celebrateMedium();
       e.currentTarget.disabled = true;
-      e.currentTarget.textContent = awarded.queued > 0
-        ? `✓ +${xpAward} XP Sent (${awarded.queued} pupils)!`
-        : `✓ +${xpAward} XP Celebrated!`;
-      showToast(awarded.toastText || `⭐ Celebrated +${xpAward} XP for Lantern Motion Arena!`);
+      e.currentTarget.textContent = awarded.queued > 0 ? `+${xpAward} XP Sent (${awarded.queued} pupils)` : `+${xpAward} XP Celebrated`;
+      showToast(awarded.toastText || `Celebrated +${xpAward} XP!`);
     });
-    appEl.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => {
-      AU.speakWord(b.dataset.say, b.dataset.say);
-    }));
   }
 
-  /* Expose clean state for safe-cdp automated testing */
+  /* Test & QA API */
   root.MotionArena = {
     state: () => G,
     startArena,
+    beginLiveGameplay,
     finishArena,
+    completeSayBeat,
+    completeCurrentActOrPose,
+    setLantern: (idx) => { G.tab = 'adventure'; G.lanternIdx = idx; },
+    setFreeMode: (m) => { G.tab = 'freeplay'; G.mode = m; },
     sliceTargetNow() {
-      if (!G.running || G.mode !== 'slice' || !G.targetWord) return false;
-      const orb = G.orbs.find((o) => o.word.id === G.targetWord.id);
+      if (!G.running) return false;
+      const target = G.tab === 'adventure' ? (G.curQ && G.curQ.target) : G.targetWord;
+      const orb = target && G.orbs.find((o) => o.word.id === target.id);
       if (!orb) return false;
-      handleSliceHit(orb, { x: orb.x / Math.max(1, G.canvasW), y: orb.y / Math.max(1, G.canvasH) }, 0);
+      G.beat = 'move';
+      handleCloudOrOrbCut(orb, { x: orb.x / G.canvasW, y: orb.y / G.canvasH, sx: orb.x, sy: orb.y, normSpeed: 4, speed: 1.5, stepDisp: 0.08 }, 0);
       return true;
     },
     triggerTiltAnswer() {
-      if (!G.running || G.mode !== 'tilt' || !G.tiltQ) return false;
+      if (!G.running || !G.tiltQ) return false;
+      G.beat = 'move';
       const side = G.tiltQ.ans;
-      VI.setManualControl(side === 'left' ? -0.82 : 0.82, false);
       G.tiltPlayerX = side === 'left' ? 0.25 : 0.75;
       G.tiltCool = 0;
       return evaluateTiltChoice(side);
-    },
-    triggerPoseWin() {
-      if (!G.running || G.mode !== 'pose' || !G.poseAction) return false;
-      G.poseCool = 0;
-      return completeCurrentPose();
     }
   };
 
-  /* Support direct launch from Today / Calendar: ?unit=g3-u1 or ?unit=g4-u1 (+ optional &mode=slice|sort|tilt|pose) */
   (function applyUrlParams() {
     try {
       const q = new URLSearchParams(root.location.search || '');
       const u = String(q.get('unit') || '').toLowerCase();
       const m = String(q.get('mode') || '').toLowerCase();
-      if (u === 'g3-u1' || u === 'u1-g3' || u === '3') {
-        G.sliceDeckId = 'u1_g3';
-        G.sortPackId  = 'u1_g3_sort';
-        G.tiltDeckId  = 'u1_g3_tilt';
-      } else if (u === 'g4-u1' || u === 'u1-g4' || u === '4') {
-        G.sliceDeckId = 'u1_g4';
-        G.sortPackId  = 'u1_g4_sort';
-        G.tiltDeckId  = 'u1_g4_tilt';
-      }
-      if (['slice', 'sort', 'tilt', 'pose'].includes(m)) G.mode = m;
+      if (u === 'g3-u1' || u === 'u1-g3') G.unitId = 'g3_u1';
+      else if (u === 'g4-u1' || u === 'u1-g4') G.unitId = 'g4_u1';
+      else if (u === 'g4-u5') G.unitId = 'g4_u5';
+      else if (u === 'g3-u5') G.unitId = 'g3_u5';
+      if (['slice', 'sort', 'tilt', 'pose'].includes(m)) { G.tab = 'freeplay'; G.mode = m; }
     } catch (e) {}
   })();
 

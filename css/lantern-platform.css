@@ -14378,3 +14378,151 @@ html:not(#_b):not(#_c):not(#_d) body #cb-root.cb.is-camps .cb-st[data-id] .cb-he
   html:not(#_b):not(#_c):not(#_d) body #cb-root.cb.is-camps .cb-st[data-id] .cb-sb-xprow button.cb-sb-add { white-space: nowrap !important; padding: 4px 2px !important; font-size: 0.72rem !important; }
   html:not(#_b):not(#_c):not(#_d) body #cb-root.cb.is-camps .cb-st[data-id] .cb-sb-xprow button.cb-minus { min-width: 34px !important; padding: 4px !important; }
 }
+
+/* 24 Dec 2026: the pupil's pet snuggles in behind the pupil's shoulder, sized with the portrait on every screen. */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-stage .cb-np-duo {
+  position: relative !important;
+  display: block !important;
+  flex: 0 0 auto !important;
+  align-self: stretch !important;
+  margin-left: 15% !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-stage .cb-np-duo img.cb-mon.is-pixar-portrait {
+  position: relative !important;
+  z-index: 2 !important;
+  display: block !important;
+  max-width: none !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-stage .cb-np-duo img.cb-np-buddy {
+  position: absolute !important;
+  z-index: 1 !important;
+  right: 77% !important;
+  bottom: 0 !important;
+  width: 74% !important;
+  height: 74% !important;
+  max-width: none !important;
+  object-fit: contain !important;
+  object-position: right bottom !important;
+  transform: rotate(5deg) !important;
+  transform-origin: 60% 100% !important;
+  filter: drop-shadow(0 6px 7px rgba(5, 10, 34, 0.42)) !important;
+  pointer-events: none;
+}
+
+/* 24 Dec 2026: square painted pet portraits never crop child or pet on grid, teams, scene, Shop, Rewards, or small round chips. */
+html:not(#_b):not(#_c):not(#_d) body .cb .cb-st.cb-np-tc .cb-np-stage img.cb-mon.is-pixar-portrait.is-pet-painted,
+html:not(#_b):not(#_c):not(#_d) body #cb-root.is-camps .cb-hero-stage img.cb-mon.is-pet-painted {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+}
+html:not(#_b):not(#_c):not(#_d) body .cs-mh-v3 .bz-mh-pedcard.is-pixar-spotlight .bz-mh-avwrap.is-pixar-spot.is-pet-painted > img#cs-av-preview {
+  width: 100%;
+  height: 100%;
+  max-width: 98%;
+  max-height: 98%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.bz-mh-pav {
+  object-fit: cover;
+  object-position: 56% 18%;
+}
+
+/* 24 Dec 2026: Teacher Approve screen ("New pictures"), Wish List, and Avatar Studio order save-error banner */
+.px-order-err {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: #FEF2F2;
+  border: 2px solid #F87171;
+  color: #991B1B;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+.px-ready-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #FAF6EE;
+  border: 1.5px solid #E4D6BA;
+}
+.px-ready-bar > div > b { display: block; color: #3B2A1A; font-size: 0.92rem; }
+.px-ready-bar span { font-size: 0.78rem; color: #6B655D; }
+.px-ready-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.px-ready-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  gap: 14px;
+  max-height: 540px;
+  overflow-y: auto;
+  padding: 8px 4px;
+  margin-top: 8px;
+}
+@media (max-width: 520px) {
+  .px-ready-list { grid-template-columns: 1fr; }
+}
+.px-ready-pair {
+  background: #FFFFFF;
+  border: 2px solid #E4D6BA;
+  border-radius: 18px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.px-ready-pair.is-approved { border-color: #10B981; background: #F0FDF4; }
+.px-ready-pair.is-again { border-color: #F59E0B; background: #FFFBEB; }
+.px-ready-pair.is-mismatch, .px-ready-pair.is-error { border-color: #EF4444; background: #FEF2F2; }
+.px-ready-pair-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.px-ready-pair-hd b { font-size: 0.96rem; color: #3B2A1A; }
+.px-ready-meta { font-size: 0.74rem; color: #64748B; font-weight: 700; }
+.px-ready-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.px-ready-col { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.px-ready-tag { font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
+.px-ready-tag.new { color: #0F766E; }
+.px-ready-stage {
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #1D4FD8 0%, #0B2A7A 100%);
+  border: 2px solid #E6B848;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  color: #CBD5E1;
+  font-size: 0.78rem;
+}
+.px-ready-stage img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.px-ready-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.px-ready-warn { font-size: 0.78rem; font-weight: 800; color: #B91C1C; background: #FEE2E2; padding: 6px 10px; border-radius: 10px; }
+.px-ready-st { font-size: 0.8rem; font-weight: 900; padding: 6px 10px; border-radius: 10px; text-align: center; }
+.px-ready-st.is-approved { background: #DCFCE7; color: #166534; }
+.px-ready-st.is-again { background: #FEF3C7; color: #92400E; }
+.px-ready-st.is-mismatch, .px-ready-st.is-error { background: #FEE2E2; color: #991B1B; }
+.px-wish-list { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+.px-wish-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(110px, 1.4fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #FAF6EE;
+  border: 1px solid #E4D6BA;
+  font-size: 0.8rem;
+  color: #3B2A1A;
+}
+.px-wish-reason { font-style: normal; font-weight: 800; color: #9A3412; background: #FFEDD5; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; }
+.px-wish-row small { color: #64748B; font-variant-numeric: tabular-nums; }

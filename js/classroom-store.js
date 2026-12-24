@@ -1123,6 +1123,14 @@
     if (!customMixDraft[sid]) customMixDraft[sid] = { note: '' };
     return customMixDraft[sid];
   }
+  /** Avatar Studio price: free when the pupil already owns every piece picked, so a new picture of bought clothes costs nothing. */
+  function studioOrderPrice(sid, items) {
+    var c = data().config;
+    var full = (c && typeof c.pixarOrderPrice === 'number') ? Math.max(0, Math.round(c.pixarOrderPrice)) : 150;
+    var ids = Object.keys(items || {}).map(function (k) { return items[k]; }).filter(Boolean);
+    if (!ids.length) return full;
+    return ids.every(function (id) { return avState(sid, id) === 'have'; }) ? 0 : full;
+  }
   function hydrateSkinThumbs(sid, skinIds) {
     var P = PA();
     if (!P || !P.previewLook || !sid || !skinIds || !skinIds.length) return;
@@ -2742,7 +2750,6 @@
 
     // Option D skins shelf removed cleanly — Shop is now B (Instant Pets/Auras/Flair) + C (Pixar Studio Orders)
     var skinsShowcaseHtml = '';
-    var orderPrice = (data().config && typeof data().config.pixarOrderPrice === 'number') ? Math.max(0, Math.round(data().config.pixarOrderPrice)) : 150;
 
     function renderCustomMixPane() {
       var draft = getCustomDraft(s.id);
@@ -2754,6 +2761,9 @@
         var it = sl.items.filter(function (x) { return x.id === pid; })[0];
         if (it) picked.push({ slot: sl.key, item: it });
       });
+      var pickedIds = {};
+      picked.forEach(function (p) { pickedIds[p.slot] = p.item.id; });
+      var orderPrice = studioOrderPrice(s.id, pickedIds);
       var myOrders = (P && P.getPixarOrders) ? P.getPixarOrders().filter(function (o) { return o && o.studentId === s.id; }) : [];
       var myPending = myOrders.filter(function (o) { return o.status === 'pending'; })[0] || null;
 
@@ -2799,7 +2809,7 @@
       return '<div class="px-mix-wrap">' +
         '<div class="px-mix-tray">' +
           '<div class="px-mix-tray-hd">' +
-            '<div><h3>Avatar Studio</h3><p>Mix hats, outfits, wings &amp; props — we craft 1 seamless portrait!</p></div>' +
+            '<div><h3>Avatar Studio</h3><p>Mix hats, outfits, wings &amp; props — we craft 1 seamless portrait! Free when you own every piece.</p></div>' +
             '<button type="button" class="px-mix-submit" ' + (picked.length ? '' : 'disabled') + ' onclick="ClassroomStore.ui.mixSubmit()">' +
               'Order Look (' + picked.length + ')' + (orderPrice > 0 ? (' · ' + orderPrice + ' Coins') : ' · Free') +
             '</button>' +
@@ -2878,18 +2888,22 @@
     var poseName = String(opts.stance || (stCur && stCur.stance) || 'stand');
     var poseLabel = poseName.charAt(0).toUpperCase() + poseName.slice(1);
     var effShape = opts.effectiveShape || ((avShapeMode === 'half') ? 'half' : 'full');
-    var pxPic = (P && P.pixarFor) ? P.pixarFor(s.id) : '';
+    var wCur = {};
+    try { wCur = (P && P.wearingOf) ? P.wearingOf(s.id) : {}; } catch (eW0) {}
+    var wornPetId = (wCur && wCur.pet && wCur.pet !== 'none') ? String(wCur.pet) : '';
+    var isPetPreview = !!(opts.previewPetId && String(opts.previewPetId) !== wornPetId);
+    var isPaintedPet = !!(P && P.petPainted && P.petPainted(s.id));
+    var showPaintedPet = isPaintedPet && !isPetPreview;
+    var pxPic = (P && P.pixarFor) ? P.pixarFor(s.id, isPetPreview ? { skipPetPainted: true } : null) : '';
     var isPixarSpot = !!pxPic && !av3DMode;
     var hasCustomPx = !!(P && P.hasCustomPortrait && P.hasCustomPortrait(s.id));
     var usingBasePx = !!(P && P.isUsingBasePixar && P.isUsingBasePixar(s.id));
     var hasPendingPx = !!(P && P.hasPendingPixarOrder && P.hasPendingPixarOrder(s.id));
     var avPic = pxPic || ((P && P.pictureFor) ? P.pictureFor(s.id) : 'assets/avatars/head_demo.webp');
     var spotPetSrc = '';
-    var isPetPreview = !!opts.previewPetId;
     try {
-      var wCur = (P && P.wearingOf) ? P.wearingOf(s.id) : {};
-      var petIdSpot = opts.previewPetId || ((wCur && wCur.pet && wCur.pet !== 'none') ? wCur.pet : '');
-      if (petIdSpot) {
+      var petIdSpot = opts.previewPetId || wornPetId;
+      if (petIdSpot && !showPaintedPet) {
         var petInfoSpot = (P && P.itemInfo) ? P.itemInfo(petIdSpot) : null;
         if (petInfoSpot && petInfoSpot.pic) {
           spotPetSrc = petInfoSpot.pic;
@@ -2899,22 +2913,22 @@
         }
       }
     } catch (ePetS) {}
-    var petOverlayHtml = (spotPetSrc && isPixarSpot)
+    var petOverlayHtml = (spotPetSrc && isPixarSpot && !showPaintedPet)
       ? '<span class="bz-mh-spot-pet' + (isPetPreview ? ' is-preview' : '') + '"><img src="' + esc(spotPetSrc) + '" alt="" onerror="this.parentNode.style.display=\'none\'">' + (isPetPreview ? '<em>PREVIEW</em>' : '') + '</span>'
       : '';
     var pendingRibbonHtml = (isPixarSpot && hasPendingPx)
       ? '<div class="bz-mh-spot-pending">' + BZ_ICO.svg('clock', 12) + '<span>Studio Ordered</span></div>'
       : '';
     var stageHtml = opts.stageInner
-      ? ('<div class="bz-mh-avwrap is-shape-' + (isPixarSpot ? 'half is-pixar-spot' : effShape) + (opts.shopAuraKind ? (' has-aura aura-k-' + esc(opts.shopAuraKind)) : '') + (bzPopActive ? ' is-popping' : '') + '">' +
+      ? ('<div class="bz-mh-avwrap is-shape-' + (isPixarSpot ? 'half is-pixar-spot' : effShape) + (showPaintedPet ? ' is-pet-painted' : '') + (opts.shopAuraKind ? (' has-aura aura-k-' + esc(opts.shopAuraKind)) : '') + (bzPopActive ? ' is-popping' : '') + '">' +
           (opts.shopAuraBack || '') + opts.stageInner +
           petOverlayHtml +
           (opts.shopAuraFg || '') +
           '<div id="bz-burst" class="bz-burst' + (bzBurstActive ? ' is-active' : '') + '" aria-hidden="true">' + burstSparksHtml() + '</div>' +
         '</div>')
-      : ('<div class="bz-mh-avwrap is-shape-' + (isPixarSpot ? 'half is-pixar-spot' : effShape) + (opts.shopAuraKind ? (' has-aura aura-k-' + esc(opts.shopAuraKind)) : '') + '">' +
+      : ('<div class="bz-mh-avwrap is-shape-' + (isPixarSpot ? 'half is-pixar-spot' : effShape) + (showPaintedPet ? ' is-pet-painted' : '') + (opts.shopAuraKind ? (' has-aura aura-k-' + esc(opts.shopAuraKind)) : '') + '">' +
           (opts.shopAuraBack || '') +
-          '<img id="cs-av-preview" src="' + esc(avPic) + '" alt="' + esc(firstName(s)) + '">' +
+          '<img id="cs-av-preview"' + (showPaintedPet ? ' class="is-pet-painted"' : '') + ' src="' + esc(avPic) + '" alt="' + esc(firstName(s)) + '">' +
           petOverlayHtml +
           (opts.shopAuraFg || '') +
         '</div>');
@@ -3607,6 +3621,8 @@
     },
     mixClear: function () {
       var sid = activeStudentId(); if (!sid) return;
+      var d = getCustomDraft(sid);
+      CUSTOM_MIX_SLOTS.forEach(function (sl) { if (d[sl.key]) recordShopWish(sid, d[sl.key], 'did_not_press_order'); });
       customMixDraft[sid] = { note: '' };
       studioModeHold = true; rerender();
     },
@@ -3616,8 +3632,12 @@
       var items = {};
       CUSTOM_MIX_SLOTS.forEach(function (sl) { if (d[sl.key]) items[sl.key] = d[sl.key]; });
       if (!Object.keys(items).length) { notify('Pick at least one item first!', 'error'); return; }
-      var price = (data().config && typeof data().config.pixarOrderPrice === 'number') ? Math.max(0, Math.round(data().config.pixarOrderPrice)) : 150;
-      if (price > 0 && balance(sid) < price) { notify('Need ' + price + ' coins to order a Custom 3D Look (have ' + balance(sid) + ').', 'error'); return; }
+      var price = studioOrderPrice(sid, items);
+      if (price > 0 && balance(sid) < price) {
+        Object.keys(items).forEach(function (k) { recordShopWish(sid, items[k], 'not_enough_coins'); });
+        notify('Need ' + price + ' coins to order a Custom 3D Look (have ' + balance(sid) + ').', 'error');
+        return;
+      }
       if (price > 0) {
         var w = wallet(sid);
         w.spent = (Number(w.spent) || 0) + price;
@@ -3630,6 +3650,111 @@
         customMixDraft[sid] = { note: '' };
         notify('Avatar Studio order saved for ' + sName + '!');
         try { if (root.classSoundboard && root.classSoundboard.playTaDa) root.classSoundboard.playTaDa(); } catch (e) {}
+        studioModeHold = true; rerender();
+      }).catch(function (err) {
+        notify('Order kept on this device, but cloud save failed: ' + String(err && err.message || err) + '. Tap Try again in Teacher Mode.', 'error');
+        studioModeHold = true; rerender();
+      });
+    },
+    retryOrderSave: function () {
+      var P = PA(); if (!P || !P.retryPersistPixarOrders) return;
+      P.retryPersistPixarOrders().then(function () {
+        notify('Avatar Studio orders saved to cloud!');
+        studioModeHold = true; rerender();
+      }).catch(function (err) {
+        notify('Still could not save orders: ' + String(err && err.message || err), 'error');
+        studioModeHold = true; rerender();
+      });
+    },
+    loadReadyBundle: function (input) {
+      var f = input && input.files && input.files[0];
+      if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        try {
+          var obj = JSON.parse(String(fr.result || '{}'));
+          var arr = Array.isArray(obj) ? obj : (Array.isArray(obj.items) ? obj.items : (Array.isArray(obj.pictures) ? obj.pictures : []));
+          readyBundleItems = arr.filter(function (x) { return x && x.studentId && x.dataUrl; });
+          readyBundleName = f.name || 'ready-bundle.json';
+          readySeenIds = {};
+          readyStatuses = {};
+          if (readyBundleItems.length <= 1) {
+            readyBundleItems.forEach(function (x) { readySeenIds[readyItemKey(x)] = true; });
+          }
+          notify(readyBundleItems.length ? ('Loaded ' + readyBundleItems.length + ' new pictures for review.') : 'No valid pictures found in that bundle.', readyBundleItems.length ? 'success' : 'error');
+          studioModeHold = true; rerender();
+          setTimeout(wireReadyScrollCheck, 80);
+        } catch (e) {
+          notify('Could not read bundle JSON: ' + e.message, 'error');
+        }
+      };
+      fr.readAsText(f);
+    },
+    readyMarkSeen: function (key) {
+      if (!key || readySeenIds[key]) return;
+      readySeenIds[key] = true;
+      updateApproveAllButton();
+    },
+    approveReadyOne: function (key) {
+      var P = PA(); if (!P || !P.approveReadyPicture) return;
+      var entry = readyBundleItems.filter(function (x) { return x && (readyItemKey(x) === key || x.studentId === key); })[0];
+      if (!entry || readyBusyId) return;
+      var k = readyItemKey(entry);
+      var sid = entry.studentId;
+      readyBusyId = k;
+      studioModeHold = true; rerender();
+      P.approveReadyPicture(entry).then(function (res) {
+        readyBusyId = '';
+        if (res && res.ok) {
+          readyStatuses[k] = { kind: 'approved', msg: 'Approved & live!' };
+          notify('Approved picture for ' + (studentName(sid) || sid) + '!');
+        } else if (res && res.mismatch) {
+          readyStatuses[k] = { kind: 'mismatch', msg: 'Look changed since this picture was made — kept on the automatic list.' };
+          notify('Look changed for ' + (studentName(sid) || sid) + ' — kept on the list.', 'error');
+        } else {
+          readyStatuses[k] = { kind: 'error', msg: (res && res.error) || 'Could not save picture.' };
+          notify('Could not approve: ' + ((res && res.error) || 'save failed'), 'error');
+        }
+        studioModeHold = true; rerender();
+        setTimeout(wireReadyScrollCheck, 80);
+      });
+    },
+    makeAgainReadyOne: function (key) {
+      var P = PA(); if (!P || !P.markTodoAgain) return;
+      if (readyBusyId) return;
+      var entry = readyBundleItems.filter(function (x) { return x && (readyItemKey(x) === key || x.studentId === key); })[0];
+      var k = entry ? readyItemKey(entry) : key;
+      var sid = entry ? entry.studentId : key;
+      readyBusyId = k;
+      studioModeHold = true; rerender();
+      P.markTodoAgain(sid).then(function (res) {
+        readyBusyId = '';
+        readyStatuses[k] = { kind: 'again', msg: 'Marked Make again — nothing saved.' };
+        notify('Marked Make again for ' + (studentName(sid) || sid) + (res && res.saved === false ? ' (cloud offline)' : '.'));
+        studioModeHold = true; rerender();
+        setTimeout(wireReadyScrollCheck, 80);
+      });
+    },
+    approveAllReady: function () {
+      var P = PA(); if (!P || !P.approveReadyPicture || !allReadyPairsSeen()) return;
+      var pending = readyBundleItems.filter(function (x) { return x && !readyStatuses[readyItemKey(x)]; });
+      if (!pending.length || readyBusyId) return;
+      var okN = 0, misN = 0, errN = 0;
+      var chain = Promise.resolve();
+      pending.forEach(function (entry) {
+        chain = chain.then(function () {
+          var k = readyItemKey(entry);
+          readyBusyId = k;
+          return P.approveReadyPicture(entry).then(function (res) {
+            if (res && res.ok) { okN++; readyStatuses[k] = { kind: 'approved', msg: 'Approved & live!' }; }
+            else if (res && res.mismatch) { misN++; readyStatuses[k] = { kind: 'mismatch', msg: 'Look changed since this picture was made — kept on list.' }; }
+            else { errN++; readyStatuses[k] = { kind: 'error', msg: (res && res.error) || 'Save failed.' }; }
+          });
+        });
+      });
+      chain.then(function () {
+        readyBusyId = '';
+        notify('Approved ' + okN + ' picture(s)' + (misN ? (' · ' + misN + ' changed look') : '') + (errN ? (' · ' + errN + ' failed') : '') + '.', errN ? 'error' : 'success');
         studioModeHold = true; rerender();
       });
     },
@@ -3712,6 +3837,9 @@
             P.uploadCustomPortrait(studentId, webpUrl, orderId).then(function () {
               notify('🎉 Custom 3D Look delivered & live on the Class Board!');
               studioModeHold = true; rerender();
+            }).catch(function (err) {
+              notify('Portrait uploaded or order save failed: ' + String(err && err.message || err) + '. Tap Try again.', 'error');
+              studioModeHold = true; rerender();
             });
           } catch (e) { notify('Upload failed: ' + e.message, 'error'); }
         };
@@ -3721,7 +3849,10 @@
     },
     deletePixarOrder: function (orderId) {
       var P = PA(); if (!P || !P.deletePixarOrder) return;
-      P.deletePixarOrder(orderId).then(function () { notify('Order removed.'); studioModeHold = true; rerender(); });
+      P.deletePixarOrder(orderId).then(function () { notify('Order removed.'); studioModeHold = true; rerender(); }).catch(function (err) {
+        notify('Could not sync deleted order: ' + String(err && err.message || err) + '. Tap Try again.', 'error');
+        studioModeHold = true; rerender();
+      });
     },
     avToggle3D: function () { av3DMode = !av3DMode; studioModeHold = true; rerender(); },
     avSetShape: function (sh) { avShapeMode = (sh === 'half') ? 'half' : 'full'; av3DMode = false; studioModeHold = true; rerender(); },
@@ -3739,6 +3870,10 @@
     },
     avToggle3DCrown: function () { av3DCrownDemo = !av3DCrownDemo; studioModeHold = true; rerender(); },
     avTry: function (id) {
+      var sid = activeStudentId();
+      if (sid && avTryId && avTryId !== id && avState(sid, avTryId) !== 'have') {
+        recordShopWish(sid, avTryId, 'did_not_press_order');
+      }
       avTrySetId = '';
       avTrySurprise = null;
       avTryId = id || '';
@@ -3753,6 +3888,7 @@
     previewLocked: function (id) {
       var sid = activeStudentId(), P = PA(), x = P && P.itemInfo ? P.itemInfo(id) : null;
       if (!sid || !x) return;
+      recordShopWish(sid, id, 'locked_level');
       avTrySetId = '';
       avTrySurprise = null;
       avTryId = id;
@@ -3764,6 +3900,7 @@
     previewChallenge: function (id) {
       var sid = activeStudentId(), P = PA(), x = P && P.itemInfo ? P.itemInfo(id) : null;
       if (!sid || !x) return;
+      recordShopWish(sid, id, 'locked_level');
       avTrySetId = '';
       avTrySurprise = null;
       avTryId = id;
@@ -3779,6 +3916,7 @@
       if (stX === 'challenge') { ui.previewChallenge(id); return; }
       var pr = avPrice(x), bal = balance(sid);
       if (bal < pr) {
+        recordShopWish(sid, id, 'not_enough_coins');
         avTrySetId = '';
         avTrySurprise = null;
         avTryId = id;
@@ -4156,11 +4294,196 @@
     return card(h2('🧒 Avatar Closet Mode, Approvals &amp; Face Photos', 'Manage Earned vs Free Dress-Up mode, approve pupil-submitted looks, or update 3D head portraits.') + pendHtml + controls + rosterFaces);
   }
 
+  // ---- 2E New Pictures Approve Screen + Pupil Wish List (class-shop-wishes, 14-day retention) ----
+  var WISHES_ROW_ID = 'class-shop-wishes';
+  var WISHES_LOCAL_KEY = 'eaa_shop_wishes_v1';
+  var shopWishes = [];
+  var shopWishesLoaded = false;
+  var shopWishesSaveTimer = null;
+  var readyBundleItems = [];
+  var readyBundleName = '';
+  var readySeenIds = {};
+  var readyStatuses = {};
+  var readyBusyId = '';
+
+  try {
+    var _wSaved = root.localStorage && root.localStorage.getItem(WISHES_LOCAL_KEY);
+    if (_wSaved) { var _wArr = JSON.parse(_wSaved); if (Array.isArray(_wArr)) shopWishes = _wArr; }
+  } catch (eWS) {}
+
+  function pruneWishes(list, nowMs) {
+    var cutoff = (nowMs || Date.now()) - 14 * 86400000;
+    return (Array.isArray(list) ? list : []).filter(function (w) {
+      if (!w || !w.studentId || !w.itemId || !w.date || !w.reason) return false;
+      var t = Date.parse(w.date);
+      return !isNaN(t) && t >= cutoff;
+    });
+  }
+  function saveWishesLocal() {
+    try { if (root.localStorage) root.localStorage.setItem(WISHES_LOCAL_KEY, JSON.stringify(shopWishes)); } catch (e) {}
+  }
+  function loadShopWishes() {
+    if (shopWishesLoaded) return Promise.resolve(shopWishes);
+    shopWishesLoaded = true;
+    var docs = (root.cloudDocuments && typeof root.cloudDocuments.load === 'function' && (!root.cloudDocuments.isAvailable || root.cloudDocuments.isAvailable())) ? root.cloudDocuments : null;
+    if (!docs) { shopWishes = pruneWishes(shopWishes); return Promise.resolve(shopWishes); }
+    return docs.load(WISHES_ROW_ID).then(function (obj) {
+      if (obj && Array.isArray(obj.wishes)) {
+        var seen = {};
+        var merged = [];
+        obj.wishes.concat(shopWishes).forEach(function (w) {
+          if (!w || !w.studentId || !w.itemId) return;
+          var k = w.studentId + '|' + w.itemId + '|' + w.date + '|' + w.reason;
+          if (!seen[k]) { seen[k] = 1; merged.push({ studentId: String(w.studentId), itemId: String(w.itemId), date: String(w.date), reason: String(w.reason) }); }
+        });
+        shopWishes = pruneWishes(merged);
+        saveWishesLocal();
+      }
+      return shopWishes;
+    }).catch(function () { return shopWishes; });
+  }
+  function flushShopWishes() {
+    shopWishesSaveTimer = null;
+    shopWishes = pruneWishes(shopWishes);
+    saveWishesLocal();
+    var docs = (root.cloudDocuments && typeof root.cloudDocuments.save === 'function' && (!root.cloudDocuments.isAvailable || root.cloudDocuments.isAvailable())) ? root.cloudDocuments : null;
+    if (!docs) return;
+    docs.save(WISHES_ROW_ID, { wishes: shopWishes, updatedAt: new Date().toISOString() }, { name: 'Shop Wish List (14 days)' }).catch(function () {});
+  }
+  function recordShopWish(studentId, itemId, reason) {
+    if (!studentId || !itemId || !reason) return;
+    var dateStr = new Date().toISOString().slice(0, 10);
+    var entry = { studentId: String(studentId), itemId: String(itemId), date: dateStr, reason: String(reason) };
+    shopWishes = pruneWishes(shopWishes);
+    var exists = shopWishes.some(function (w) {
+      return w.studentId === entry.studentId && w.itemId === entry.itemId && w.date === entry.date && w.reason === entry.reason;
+    });
+    if (exists) return;
+    shopWishes.unshift(entry);
+    if (shopWishes.length > 400) shopWishes = shopWishes.slice(0, 400);
+    saveWishesLocal();
+    if (shopWishesSaveTimer) clearTimeout(shopWishesSaveTimer);
+    shopWishesSaveTimer = setTimeout(flushShopWishes, 1500);
+  }
+  function readyItemKey(entry) {
+    if (!entry) return '';
+    return String(entry.studentId || '') + '::' + String(entry.kind || (entry.petId ? 'pet' : 'custom'));
+  }
+  function allReadyPairsSeen() {
+    var pending = readyBundleItems.filter(function (x) { return x && !readyStatuses[readyItemKey(x)]; });
+    if (!pending.length) return false;
+    return pending.every(function (x) { return !!readySeenIds[readyItemKey(x)]; });
+  }
+  function updateApproveAllButton() {
+    var btn = document.getElementById('px-ready-approve-all');
+    if (!btn) return;
+    var show = allReadyPairsSeen();
+    btn.style.display = show ? 'inline-flex' : 'none';
+    var hint = document.getElementById('px-ready-scroll-hint');
+    if (hint) hint.style.display = show ? 'none' : 'inline';
+  }
+  function wireReadyScrollCheck() {
+    var listEl = document.getElementById('px-ready-list');
+    if (!listEl) return;
+    function scan() {
+      var box = listEl.getBoundingClientRect();
+      var cards = listEl.querySelectorAll('.px-ready-pair[data-rkey]');
+      for (var i = 0; i < cards.length; i++) {
+        var r = cards[i].getBoundingClientRect();
+        if (r.top < box.bottom - 20 && r.bottom > box.top + 20) {
+          readySeenIds[cards[i].getAttribute('data-rkey')] = true;
+        }
+      }
+      if (listEl.scrollTop + listEl.clientHeight >= listEl.scrollHeight - 16) {
+        readyBundleItems.forEach(function (x) { if (x && x.studentId) readySeenIds[readyItemKey(x)] = true; });
+      }
+      updateApproveAllButton();
+    }
+    listEl.onscroll = scan;
+    scan();
+  }
+
+  function newPicturesApproveCard() {
+    var P = PA();
+    var todoCount = (P && P.pictureTodo) ? P.pictureTodo().length : 0;
+    var pendingCount = readyBundleItems.filter(function (x) { return x && !readyStatuses[readyItemKey(x)]; }).length;
+    var header = '<div class="px-ready-bar">' +
+      '<div><b>New pictures</b><span>Load <code>ready-bundle.json</code> (with pets) or <code>ready-bundle-shirts.json</code> (T-shirt colours) to review and approve before they go live.' +
+        (todoCount ? (' · <b>' + todoCount + '</b> pupil(s) on automatic todo list.') : '') +
+      '</span></div>' +
+      '<div class="px-ready-acts">' +
+        '<label class="cs-3d-btn ok" style="padding:7px 14px;font-size:.8rem;cursor:pointer;">Load new pictures<input type="file" accept="application/json,.json" style="display:none;" onchange="ClassroomStore.ui.loadReadyBundle(this)"></label>' +
+        '<button type="button" id="px-ready-approve-all" class="cs-3d-btn ok" style="padding:7px 14px;font-size:.8rem;display:' + (allReadyPairsSeen() ? 'inline-flex' : 'none') + ';" onclick="ClassroomStore.ui.approveAllReady()">Approve all (' + pendingCount + ')</button>' +
+      '</div>' +
+    '</div>';
+
+    if (!readyBundleItems.length) {
+      return card(h2('New pictures', 'Nothing goes live without your tap. Load ready-bundle.json or ready-bundle-shirts.json to compare each pupil side-by-side.') + header);
+    }
+
+    var hintHtml = pendingCount
+      ? '<div style="font-size:.78rem;color:#64748b;margin:8px 0 6px;">Loaded <b>' + esc(readyBundleName) + '</b> (' + readyBundleItems.length + ' pictures). <span id="px-ready-scroll-hint" style="display:' + (allReadyPairsSeen() ? 'none' : 'inline') + ';">Scroll through every pair to unlock <b>Approve all</b>.</span></div>'
+      : '<div style="font-size:.8rem;color:#047857;font-weight:800;margin:8px 0;">All loaded pictures reviewed!</div>';
+
+    var pairsHtml = '<div id="px-ready-list" class="px-ready-list">' +
+      readyBundleItems.map(function (entry) {
+        var sid = entry.studentId;
+        var k = readyItemKey(entry);
+        var kind = String(entry.kind || (entry.petId ? 'pet' : 'custom'));
+        var curPic = (P && P.pictureNowFor)
+          ? P.pictureNowFor(sid, kind)
+          : ((P && P.pixarFor) ? (P.pixarFor(sid) || (P.portraitFor ? P.portraitFor(sid) : '')) : '');
+        var curLk = (P && P.currentLookKey) ? P.currentLookKey(sid) : '';
+        var changed = !entry.shirtRecolor && kind !== 'base' && !!(entry.lookKey && curLk && entry.lookKey !== curLk);
+        var st = readyStatuses[k] || null;
+        var busy = (readyBusyId === k);
+        var kindLbl = kind === 'base' ? 'Plain T-shirt' : (kind === 'pet' ? ('With pet: ' + String(entry.petId || '')) : 'Dressed look');
+        var extraTxt = entry.shirtColour ? ('Shirt: ' + entry.shirtColour) : ((entry.clothesIds && entry.clothesIds.length) ? entry.clothesIds.join(', ') : 'Plain T-shirt');
+        return '<div class="px-ready-pair' + (st ? (' is-' + st.kind) : '') + '" data-sid="' + esc(sid) + '" data-rkey="' + esc(k) + '">' +
+          '<div class="px-ready-pair-hd"><b>' + esc(studentName(sid) || sid) + '</b><span class="px-ready-meta">' + esc(sid) + ' · ' + esc(kindLbl) + ' · ' + esc(extraTxt) + '</span></div>' +
+          '<div class="px-ready-imgs">' +
+            '<div class="px-ready-col"><span class="px-ready-tag old">Picture now</span><div class="px-ready-stage">' + (curPic ? '<img src="' + esc(curPic) + '" alt="Current">' : '<span>No picture</span>') + '</div></div>' +
+            '<div class="px-ready-col"><span class="px-ready-tag new">New picture</span><div class="px-ready-stage"><img src="' + esc(entry.dataUrl) + '" alt="New"></div></div>' +
+          '</div>' +
+          (changed ? '<div class="px-ready-warn">Look changed since this picture was made — tapping Approve will keep this pupil on the list.</div>' : '') +
+          (st ? '<div class="px-ready-st is-' + esc(st.kind) + '">' + esc(st.msg) + '</div>' : (
+            '<div class="px-ready-btns">' +
+              '<button type="button" class="cs-3d-btn ok" ' + (busy ? 'disabled' : '') + ' onclick="ClassroomStore.ui.approveReadyOne(\'' + esc(k) + '\')">' + (busy ? 'Saving…' : 'Approve') + '</button>' +
+              '<button type="button" class="cs-3d-btn ghost" ' + (busy ? 'disabled' : '') + ' onclick="ClassroomStore.ui.makeAgainReadyOne(\'' + esc(k) + '\')">Make again</button>' +
+            '</div>'
+          )) +
+        '</div>';
+      }).join('') +
+    '</div>';
+
+    setTimeout(wireReadyScrollCheck, 60);
+    return card(h2('New pictures (' + readyBundleItems.length + ')', 'Compare every pupil side-by-side before approving.') + header + hintHtml + pairsHtml);
+  }
+
+  function wishListTeacherCard() {
+    loadShopWishes();
+    var recent = pruneWishes(shopWishes);
+    var reasonLbl = { not_enough_coins: 'Not enough coins', locked_level: 'Locked level', did_not_press_order: 'Did not press Order' };
+    var P = PA();
+    var body = recent.length
+      ? '<div class="px-wish-list">' + recent.slice(0, 30).map(function (w) {
+          var info = (P && P.itemInfo) ? P.itemInfo(w.itemId) : null;
+          var itemName = (info && info.name) || w.itemId;
+          return '<div class="px-wish-row"><b>' + esc(studentName(w.studentId) || w.studentId) + '</b><span>' + esc(itemName) + '</span><em class="px-wish-reason">' + esc(reasonLbl[w.reason] || w.reason) + '</em><small>' + esc(w.date) + '</small></div>';
+        }).join('') + '</div>'
+      : '<div style="font-size:.82rem;color:#6B655D;padding:4px 0;">No wish-list items recorded in the last 14 days yet.</div>';
+    return card(h2('Pupil Wish List (last 14 days)' + (recent.length ? ' · ' + recent.length : ''), 'Items pupils tried on or picked in Avatar Studio but did not get yet. Saved privately in class-shop-wishes.') + body);
+  }
+
   function pixarOrdersTeacherCard() {
     var P = PA();
     var orders = (P && P.getPixarOrders) ? P.getPixarOrders() : [];
     var pendN = orders.filter(function (o) { return o && o.status === 'pending'; }).length;
+    var saveErr = (P && P.lastPixarOrdersSaveError) ? P.lastPixarOrdersSaveError() : '';
     var ordPrice = (data().config && typeof data().config.pixarOrderPrice === 'number') ? Math.max(0, Math.round(data().config.pixarOrderPrice)) : 150;
+    var errBanner = saveErr
+      ? '<div class="px-order-err" role="alert"><span>Could not save Avatar Studio orders to cloud: ' + esc(saveErr) + '</span><button type="button" class="cs-3d-btn ok" style="padding:5px 11px;font-size:.76rem;" onclick="ClassroomStore.ui.retryOrderSave()">Try again</button></div>'
+      : '';
     var importerBar = '<div class="px-importer-bar">' +
       '<div><b>1-Click 3D Portrait Bundle Uploader</b><span>Import <code>upload-bundle-all71.json</code> to push all 71 base + 60 dressed portraits to their separate Supabase slots.</span></div>' +
       '<div class="px-importer-acts">' +
@@ -4189,7 +4512,7 @@
           '</div>';
         }).join('')
       : '<div style="font-size:.84rem;color:#6B655D;padding:6px 0;">No Avatar Studio orders yet. When a pupil submits a custom look in <b>Avatar Studio</b>, it appears right here.</div>';
-    return card(h2('Avatar Studio Orders' + (pendN ? ' (' + pendN + ' pending)' : ''), 'Separate cloud slots keep every child\'s base and dressed 3D portraits safe and private. Copy prompts for batch creation and upload the finished whole portraits here.') + importerBar + rows);
+    return card(h2('Avatar Studio Orders' + (pendN ? ' (' + pendN + ' pending)' : ''), 'Separate cloud slots keep every child\'s base and dressed 3D portraits safe and private. Copy prompts for batch creation and upload the finished whole portraits here.') + errBanner + importerBar + rows) + newPicturesApproveCard() + wishListTeacherCard();
   }
 
   function teacherModeHtml(P) {
@@ -4416,6 +4739,8 @@
       tierOf: tierOfItem, reqLevel: avReqLevel, sets: avatarSets, isNotForSale: isNotForSaleItem,
       wear: function (sid, id, slot) { var P = PA(); return P ? P.wearItem(sid, id, slot) : Promise.resolve(false); } },
     openBox: openBox2, BOX_ODDS: BOX_ODDS, TIERS: TIERS, BOX_INFO: BOX_INFO,
+    wishes: { list: function () { return pruneWishes(shopWishes); }, record: recordShopWish, load: loadShopWishes, prune: pruneWishes },
+    readyReview: { setItems: function (arr, name) { readyBundleItems = Array.isArray(arr) ? arr : []; readyBundleName = name || 'ready-bundle.json'; readySeenIds = {}; readyStatuses = {}; }, items: function () { return readyBundleItems.slice(); } },
     ui: ui, findUnearned: findUnearned, getTimetable: ui.getTimetable, setTimetable: ui.setTimetable, getCalendar: ui.getCalendar, setCalendar: ui.setCalendar, getCalendarFlag: ui.getCalendarFlag, setCalendarFlag: ui.setCalendarFlag, getBoardGoal: ui.getBoardGoal, setBoardGoal: ui.setBoardGoal, data: data, wallet: wallet, balance: balance, grant: grant, hasGrant: hasGrant, buyItem: buyItem, buyBox: buyBox,
     requestPrivilege: requestPrivilege, decide: decide, cloud: { pull: cloudPull, push: cloudPush, bundleFor: bundleFor, adoptDoc: adoptDoc, stampOf: stampOf, id: CLOUD_ID, state: function () { return cloudState; } }, undoPurchase: undoPurchase, shopItems: shopItems, usedThisWeek: usedThisWeek, realPrizesUsedThisWeek: realPrizesUsedThisWeek, DEFAULTS: DEFAULTS
   };

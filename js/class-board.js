@@ -138,7 +138,7 @@
         var inf = root.PupilAvatars.itemInfo ? root.PupilAvatars.itemInfo(wornPet) : null;
         var mp = (root.MonsterPets && root.MonsterPets.byId) ? root.MonsterPets.byId(wornPet) : null;
         var wSrc = (mp && ((mp.poses && mp.poses.idle) || mp.imageSrc)) || (inf && inf.pic) || (String(wornPet).indexOf('pet-') === 0 ? 'assets/monsters/pets/' + wornPet + '.png' : '');
-        if (wSrc) return { src: wSrc, name: (inf && inf.name) || (mp && mp.name) || 'Pet', own: true };
+        if (wSrc) return { id: wornPet, src: wSrc, name: (inf && inf.name) || (mp && mp.name) || 'Pet', own: true };
       }
       var mcEq = (sRec && sRec.monster_customization && sRec.monster_customization.equipped) || {};
       var pEq = (prof && prof.equipped) || {};
@@ -146,7 +146,7 @@
       if (petId) {
         var p = (root.MonsterPets && root.MonsterPets.byId) ? root.MonsterPets.byId(petId) : null;
         var src = (p && ((p.poses && p.poses.idle) || p.imageSrc)) || (String(petId).indexOf('pet-') === 0 ? 'assets/monsters/pets/' + petId + '.png' : '');
-        if (src) return { src: src, name: (p && p.name) || 'Pet Companion', own: true };
+        if (src) return { id: petId, src: src, name: (p && p.name) || 'Pet Companion', own: true };
       }
       if (x && x.pack && x.pack.animal) {
         return { src: 'bamboozle/memes/' + x.pack.animal + '_celebrate.webp', name: x.pack.name || 'Animal Companion' };
@@ -192,8 +192,16 @@
     return AURA_KIND_MAP[auraId] || 'sparkle';
   }
   /* The pupil's own pet stands beside the pupil */
+  /* 24 Dec 2026: with a Pixar portrait the pet cuddles in behind the pupil's shoulder. When petPainted is true, the pet is already painted in — never draw a second pet. */
+  function duoHtml(s, monImgHtml) {
+    if (s.petPainted) return monImgHtml;
+    if (!s.isPixarPortrait || !s.pet || !s.pet.own || !s.pet.id) return monImgHtml + bigPetHtml(s);
+    return '<span class="cb-np-duo">' +
+      '<img class="cb-np-buddy" src="assets/monsters/pets/card/' + esc(s.pet.id) + '.webp" data-full="' + esc(s.pet.src) + '" alt="' + esc(s.pet.name) + '" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=this.dataset.full;}else{this.remove();}">' +
+      monImgHtml + '</span>';
+  }
   function bigPetHtml(s) {
-    if (!s.pet || !s.pet.own) return '';
+    if (s.petPainted || !s.pet || !s.pet.own) return '';
     return '<img class="cb-np-pet" src="' + esc(s.pet.src) + '" alt="' + esc(s.pet.name) + '" onerror="this.remove()">';
   }
   function minusBtnHtml(s) {
@@ -232,14 +240,15 @@
       try { av = (root.MilestoneCeremony && root.MilestoneCeremony.pictureOf) ? root.MilestoneCeremony.pictureOf(s) : (s.avatarUrl || s.av || s.avatar || ''); } catch (e) { av = s.avatarUrl || s.av || s.avatar || ''; }
       var x = {};
       try { x = (root.ClassroomStore && root.ClassroomStore.cosmetics) ? root.ClassroomStore.cosmetics.equipped(s.id) : {}; } catch (e) { x = {}; }
-      var pa = '', monsterImg = img, portraitImg = '', isPixarPortrait = false, hasStudioOrder = false;
+      var pa = '', monsterImg = img, portraitImg = '', isPixarPortrait = false, isPetPainted = false, hasStudioOrder = false;
       try {
         portraitImg = (root.PupilAvatars && root.PupilAvatars.pixarFor)
           ? root.PupilAvatars.pixarFor(s.id)
           : ((root.PupilAvatars && root.PupilAvatars.portraitFor) ? root.PupilAvatars.portraitFor(s.id) : '');
         isPixarPortrait = !!(portraitImg && root.PupilAvatars && root.PupilAvatars.isPixarPortraitUrl && root.PupilAvatars.isPixarPortraitUrl(portraitImg));
+        isPetPainted = !!(root.PupilAvatars && root.PupilAvatars.petPainted && root.PupilAvatars.petPainted(s.id));
         hasStudioOrder = !!(root.PupilAvatars && root.PupilAvatars.hasPendingPixarOrder && root.PupilAvatars.hasPendingPixarOrder(s.id));
-      } catch (eP) { portraitImg = ''; isPixarPortrait = false; hasStudioOrder = false; }
+      } catch (eP) { portraitImg = ''; isPixarPortrait = false; isPetPainted = false; hasStudioOrder = false; }
       try { pa = portraitImg || (root.PupilAvatars ? root.PupilAvatars.imgFor(s.id) : ''); } catch (e) { pa = ''; }
       if (pa) img = pa;
       if (!img) img = 'assets/avatars/head_demo.webp';
@@ -255,7 +264,7 @@
       if (!(lvPct >= 0 && lvPct <= 100)) lvPct = xpVal > 0 ? Math.min(100, Math.max(16, (xpVal % 100) || 100)) : 10;
       var pet = ownedPetFor(s, prof, x) || teamMascotByStudent[s.id] || null;
       var auraId = equippedAuraFor(s, prof, x);
-      return { id: s.id, name: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), xp: xpVal, level: lv, rankName: rankName, rankXp: rankXp, rankNextXp: rankNextXp, levelPct: lvPct, teamName: teamByStudent[s.id] || '', classShort: clsShort, img: img, portraitImg: portraitImg, isPixarPortrait: isPixarPortrait, hasStudioOrder: hasStudioOrder, monsterImg: monsterImg, av: av, x: x, pa: !!pa, pet: pet, auraId: auraId, auraKind: auraKindFor(auraId) };
+      return { id: s.id, name: (window.EAAPupilName ? window.EAAPupilName(s) : (s.firstName || s.name || 'Student')), xp: xpVal, level: lv, rankName: rankName, rankXp: rankXp, rankNextXp: rankNextXp, levelPct: lvPct, teamName: teamByStudent[s.id] || '', classShort: clsShort, img: img, portraitImg: portraitImg, isPixarPortrait: isPixarPortrait, petPainted: isPetPainted, hasStudioOrder: hasStudioOrder, monsterImg: monsterImg, av: av, x: x, pa: !!pa, pet: pet, auraId: auraId, auraKind: auraKindFor(auraId) };
     }).sort(function (a, b) { return b.xp - a.xp; });
   }
   function goalProgress(cls, g) {
@@ -1610,8 +1619,8 @@ function ensureCss() {
                   '<span class="cb-pt cb-sb-score" id="cb-pt-' + esc(s.id) + '">' + s.xp.toLocaleString('en-US') + '</span>' +
                   '<div class="cb-hero-stage">' +
                     '<i class="cb-hero-podium"></i>' +
-                    '<img class="cb-mon pa-full-img' + (s.pa ? ' pa-av' : '') + pendingTeamAv + '" src="' + esc(s.img) + '" alt="" onload="this.classList.toggle(\'is-pending-av\',/head_demo\\.webp/i.test(this.src))" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.classList.add(\'is-pending-av\');this.src=\'assets/avatars/head_demo.webp\';}">' +
-                    (petSrc ? '<button type="button" class="cb-hero-pet-btn" title="Customize companion / avatar" onclick="event.stopPropagation();ClassBoard.act(\'avatar\',\'' + esc(s.id) + '\')"><img class="cb-hero-pet" src="' + esc(petSrc) + '" alt=""></button>' : '') +
+                    '<img class="cb-mon pa-full-img' + (s.pa ? ' pa-av' : '') + (s.petPainted ? ' is-pet-painted' : '') + pendingTeamAv + '" src="' + esc(s.img) + '" alt="" onload="this.classList.toggle(\'is-pending-av\',/head_demo\\.webp/i.test(this.src))" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.classList.add(\'is-pending-av\');this.src=\'assets/avatars/head_demo.webp\';}">' +
+                    (!s.petPainted && petSrc ? '<button type="button" class="cb-hero-pet-btn" title="Customize companion / avatar" onclick="event.stopPropagation();ClassBoard.act(\'avatar\',\'' + esc(s.id) + '\')"><img class="cb-hero-pet" src="' + esc(petSrc) + '" alt=""></button>' : '') +
                   '</div>' +
                   auraFrontHtml(s.auraKind) +
                   '<b class="n cb-sb-name">' + esc(s.name) + (absent[s.id] ? ' · away' : '') + '</b>' +
@@ -1674,8 +1683,13 @@ function ensureCss() {
   }
   var lastBoardAnimKey = '';
   var inPlaceUntil = 0;
+  var boardTodoSynced = false;
   function render(container) {
     ensureCss();
+    if (!boardTodoSynced && root.PupilAvatars && root.PupilAvatars.syncPixarTodo) {
+      boardTodoSynced = true;
+      setTimeout(function () { try { root.PupilAvatars.syncPixarTodo(false).catch(function () {}); } catch (e) {} }, 1200);
+    }
     var curCls = S().getActiveClass();
     if (Date.now() < inPlaceUntil && viewCls && curCls && viewCls.id === curCls.id && container && container.querySelector && container.querySelector('#cb-root')) {
       totals(); paintGoal(true); paintClock(); paintHat();
@@ -1857,8 +1871,7 @@ function ensureCss() {
         var sceneImgSrc = s.portraitImg || s.img;
         return '<div class="cb-st cb-np-card cb-np-tc cb-scene-card ' + (absent[s.id] ? 'off' : '') + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + stStyle + '>' +
           '<div class="cb-np-stage" aria-hidden="false" style="cursor:pointer" title="Tap to award +' + curAmt + ' XP to ' + esc(s.name) + '" onclick="ClassBoard.award(\'' + esc(s.id) + '\')">' +
-            '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + (s.isPixarPortrait ? ' is-pixar-portrait' : '') + '" src="' + esc(sceneImgSrc) + '" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'assets/avatars/head_demo.webp\';}">' +
-            bigPetHtml(s) +
+            duoHtml(s, '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + (s.isPixarPortrait ? ' is-pixar-portrait' : '') + (s.petPainted ? ' is-pet-painted' : '') + '" src="' + esc(sceneImgSrc) + '" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'assets/avatars/head_demo.webp\';}">') +
           '</div>' +
           '<div class="cb-np-fade" aria-hidden="true"></div>' +
           '<span class="cb-pt cb-np-pt" id="cb-pt-' + esc(s.id) + '">' + CB_STAR_DARK_SVG + '<span>' + s.xp.toLocaleString('en-US') + ' XP</span></span>' +
@@ -1876,12 +1889,11 @@ function ensureCss() {
       var auraCls = s.auraKind ? (' has-aura aura-k-' + esc(s.auraKind)) : '';
       var cardImgSrc = s.portraitImg || s.img;
       var pendingGridAv = (s.pa && !s.isPixarPortrait && /head_demo\.webp/i.test(cardImgSrc)) ? ' is-pending-av' : '';
-      var pixarCls = s.isPixarPortrait ? ' is-pixar-portrait' : '';
+      var pixarCls = (s.isPixarPortrait ? ' is-pixar-portrait' : '') + (s.petPainted ? ' is-pet-painted' : '');
       return '<div class="cb-st cb-np-card cb-np-tc pa-shape-half' + (absent[s.id] ? ' off' : '') + (bgOnlyCss ? ' has-banner' : '') + auraCls + seasonCardCls + '" id="cb-' + esc(s.id) + '" data-id="' + esc(s.id) + '"' + cardBgStyle + '>' +
         auraBackHtml(s.auraKind) +
         '<div class="cb-np-stage" aria-hidden="false" style="cursor:pointer" title="Tap to award +' + curAmt + ' XP to ' + esc(s.name) + '" onclick="ClassBoard.award(\'' + esc(s.id) + '\')">' +
-          '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + pixarCls + pendingGridAv + '" src="' + esc(cardImgSrc) + '" alt="" onload="this.classList.toggle(\'is-pending-av\',/head_demo\\.webp/i.test(this.src))" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.classList.add(\'is-pending-av\');this.src=\'assets/avatars/head_demo.webp\';}">' +
-          bigPetHtml(s) +
+          duoHtml(s, '<img class="cb-mon' + (s.pa ? ' pa-av' : '') + pixarCls + pendingGridAv + '" src="' + esc(cardImgSrc) + '" alt="" onload="this.classList.toggle(\'is-pending-av\',/head_demo\\.webp/i.test(this.src))" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.classList.add(\'is-pending-av\');this.src=\'assets/avatars/head_demo.webp\';}">') +
         '</div>' +
         auraFrontHtml(s.auraKind) +
         '<div class="cb-np-fade" aria-hidden="true"></div>' +
