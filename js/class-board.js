@@ -2617,3 +2617,15 @@ function ensureCss() {
   root.ClassBoard = api;
   root.renderClassBoardView = render;
 })(typeof window !== 'undefined' ? window : this);
+
+/* 24 Dec 2026: the 560 x 560 portraits already have the pet painted in, so the small pet picture beside the pupil is hidden (board and shop). */
+(function () {
+  if (typeof document === 'undefined' || !document.addEventListener) return;
+  document.addEventListener('load', function (e) {
+    var im = e.target;
+    if (!im || im.tagName !== 'IMG' || im.naturalWidth !== 560 || im.naturalHeight !== 560 || String(im.src).indexOf('data:image/webp') !== 0) return;
+    var box = im.closest && im.closest('.cb-np-stage, .bz-mh-avwrap');
+    var pet = box && box.querySelector('img.cb-np-pet, .bz-mh-spot-pet:not(.is-preview)');
+    if (pet) pet.style.setProperty('display', 'none', 'important');
+  }, true);
+})();
