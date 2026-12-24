@@ -126,7 +126,7 @@
 | `.github/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `.gitignore` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
 | `.nojekyll` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
-| `404.html` | HTML Entry Page | ✅ | — | — | **LIVE** | Tracked & safe |
+| `404.html` | HTML Entry Page | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `adventure-engine/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `advice/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `AGENTS.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
@@ -141,7 +141,7 @@
 | `brain-hackers/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `build/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `build-the-bridge/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `calm-lessons/` | Lesson / Game Module | ✅ | ✅ | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
+| `calm-lessons/` | Lesson / Game Module | ✅ | ✅ | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `camp-mystery/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `cat-meme-posters/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `cat-vs-dog/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -180,7 +180,7 @@
 | `home-view/` | Core App / World | ✅ | — | — | **LIVE** | Tracked & safe |
 | `home3d/` | Lesson / Game Module | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `hq2.out` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
-| `index.html` | HTML Entry Page | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `index.html` | HTML Entry Page | ✅ | — | — | **LIVE** | Tracked & safe |
 | `inventor-forge/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `inventor-lab/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `inventors-odyssey/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
@@ -249,7 +249,7 @@
 | `site-map/` | Platform Infrastructure | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `skills-lock.json` | Root File | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `small-inventor/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
-| `smart-board/` | Core App / World | ✅ | ✅ | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `smart-board/` | Core App / World | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `smart-farm/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `solar-system/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `sound-detective/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |

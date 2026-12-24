@@ -31,7 +31,7 @@
 | `slingshot2d` | All | `2026-12-18` | `games/slingshot2d/index.html` | 🏹 Monster Slingshot 2D · Lantern Towers (Flagship 2D Physics, 4 Monster Powers, 5 Fortresses & 99 Sets) |
 | `s2-g3-winter-speaking` | Grade 3 | `2026-12-18` | `season2-winter-speaking/index.html?grade=g3` | ☕ Winter Market & Café Adventure (Grade 3 · 60-Min Speaking Show: Pair Spinner, Charades, 3D Cannon & Spot 5) |
 | `s2-g4-winter-speaking` | Grade 4 | `2026-12-18` | `season2-winter-speaking/index.html?grade=g4` | ❄️ My Dream Winter Weekend & Snow Mystery (Grade 4 · 60-Min Speaking Show: Mingle Interview, Mystery, 3D Bowling & Scenes) |
-| `motion-arena` | All | `2026-12-17` | `games/motion-arena/index.html` | 🖐️ Lantern Motion Arena · 4-Mode Webcam Hand-Slice, Catch & Body Pose Arcade |
+| `motion-arena` | All | `2026-12-25` | `games/motion-arena/index.html` | 🖐️ Lantern Motion Arena 2 · Lantern Keepers (5 Worlds) & Camera Arcade (Units 1–6) |
 | `smart-board` | All | `2026-12-15` | `smart-board/index.html` | 🧭 Smart Board · Live Whiteboard, Timer, Question Words & Speaking Tools |
 | `bomb3d` | All | `2026-12-15` | `games/bomb3d/index.html` | 💥 Bomb or Bonus 3D · Pirate Island Risk-Reward Team Showdown |
 | `bowling3d` | All | `2026-12-15` | `games/bowling3d/index.html` | 🎳 Strike Club Bowling 3D · 4-Team Alley Physics & Speaking Showdown |
@@ -261,7 +261,7 @@
 | `season2-makeup1-words` | 🔦 🔦 Make-Up 1: Lantern Treasure Vault (Picture & Missing-Letter Rescue) | `season2-makeup1-words/index.html` | 🖨️ Yes | ✅ Present | — |
 | `season2-makeup2-sentences` | 🚂 🚂 Make-Up 2: Express Sentence Train & Sky Bridge | `season2-makeup2-sentences/index.html` | 🖨️ Yes | ✅ Present | — |
 | `season2-makeup3-stories` | 🎭 🎭 Make-Up 3: Lantern Mystery Theatre & Detective Board | `season2-makeup3-stories/index.html` | 🖨️ Yes | ✅ Present | — |
-| `lantern-motion-arena` | 🖐️ 🖐️ Lantern Motion Arena · 4-Mode Camera & Body AR Arcade | `games/motion-arena/index.html` | — | ✅ Present | — |
+| `lantern-motion-arena` | 🖐️ 🖐️ Lantern Motion Arena 2 · Lantern Keepers & Camera Arcade | `games/motion-arena/index.html` | — | ✅ Present | — |
 | `arcade2d-lantern-catch` | 🏮 🏮 Lantern Word Catcher (2D Arcade) | `games/arcade2d/lantern-catch.html` | — | ✅ Present | — |
 | `arcade2d-bridge-builder` | 🌉 🌉 Sky Bridge Builder (2D Arcade) | `games/arcade2d/bridge-builder.html` | — | ✅ Present | — |
 | `arcade2d-clue-spinner` | 🔍 🔍 Detective Clue Spinner (2D Arcade) | `games/arcade2d/clue-spinner.html` | — | ✅ Present | — |
