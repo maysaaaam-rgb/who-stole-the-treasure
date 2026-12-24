@@ -1,7 +1,6 @@
 /* ==========================================================================
-   LANTERN MOTION ARENA 2 — Real Global Readings Units 1-5 Curriculum Decks
-   Grade 3 & Grade 4 (Real platform content ONLY — Unit 6 not yet in platform)
-   Keeps all legacy Free Play decks + adds Lantern Keepers 5-Lantern units.
+   LANTERN MOTION ARENA 2 — Real Global Readings Units 1-6 + Story Decks
+   Grade 3 & Grade 4 (Units 1–6 + The Missing Blue Cup + Free Play Packs)
    ========================================================================== */
 (function (root) {
   'use strict';
@@ -165,7 +164,26 @@
     u5_keys: '../../foley-studio/art/prop-keys.webp',
     u5_boots: '../../foley-studio/art/prop-boots.webp',
     u5_metal: '../../foley-studio/art/prop-metal-sheet.webp',
-    u5_studio: '../../foley-studio/art/studio-backdrop.webp'
+    u5_studio: '../../foley-studio/art/studio-backdrop.webp',
+    // Unit 6 (G3 Gaudí Architect & G4 Pablo Statue Sculptor + Little Chef)
+    u6_batllo: '../gaudi-studio/art/casa_batllo.webp',
+    u6_mila: '../gaudi-studio/art/casa_mila.webp',
+    u6_guell: '../gaudi-studio/art/park_guell.webp',
+    u6_block: '../gaudi-studio/art/statue_block.webp',
+    u6_original: '../gaudi-studio/art/statue_original.webp',
+    u6_beard: '../gaudi-studio/art/statue_beard.webp',
+    u6_arms: '../gaudi-studio/art/statue_giant_arms.webp',
+    // Bonus Story: The Missing Blue Cup (Clay Mystery)
+    bc_momo: '../../calm-lessons/clay-cup/art/c_momo.webp',
+    bc_bobo: '../../calm-lessons/clay-cup/art/c_bobo.webp',
+    bc_fifi: '../../calm-lessons/clay-cup/art/c_fifi.webp',
+    bc_pip: '../../calm-lessons/clay-cup/art/c_pip.webp',
+    bc_dot: '../../calm-lessons/clay-cup/art/c_dot.webp',
+    bc_kiki: '../../calm-lessons/clay-cup/art/c_kiki.webp',
+    bc_shelf: '../../calm-lessons/clay-cup/art/shelf.webp',
+    bc_crack: '../../calm-lessons/clay-cup/art/crack.webp',
+    bc_gold: '../../calm-lessons/clay-cup/art/gold.webp',
+    bc_end: '../../calm-lessons/clay-cup/art/end.webp'
   };
 
   function resolveArt(id) {
@@ -176,10 +194,117 @@
   }
 
   /* ------------------------------------------------------------------
-     STAGE 3: LANTERN KEEPERS REAL CURRICULUM UNITS (G3 & G4, UNITS 1-5)
-     Note: Unit 6 is not in the platform yet (listed as missing, not invented!)
+     STAGE 3: LANTERN KEEPERS REAL CURRICULUM UNITS (G3 & G4, UNITS 1-6 + STORY)
      ------------------------------------------------------------------ */
   const LANTERN_UNITS = [
+    {
+      id: 'g3_u6',
+      grade: 'G3', unit: 6,
+      name: 'G3 Unit 6 · Art & Food (Gaudí & Chef)',
+      sub: 'Antoni Gaudí Buildings & Little Chef',
+      defaultPlace: 'village',
+      words: [
+        { id: 'u6_batllo', label: 'Casa Batlló', topic: 'art', confusers: ['u6_mila', 'u6_guell'],
+          clue: 'A colourful Gaudí house shaped like a shimmering dragon.',
+          sentence: 'Casa Batlló has colourful mosaic tiles like a dragon!' },
+        { id: 'u6_mila', label: 'Casa Milà', topic: 'art', confusers: ['u6_batllo', 'u6_guell'],
+          clue: 'A wavy stone building designed by Antoni Gaudí with no straight lines.',
+          sentence: 'Casa Milà has wavy stone walls inspired by nature.' },
+        { id: 'u6_guell', label: 'Park Güell', topic: 'art', confusers: ['u6_batllo', 'u6_mila'],
+          clue: 'A bright mosaic park in Barcelona with curving benches and a lizard.',
+          sentence: 'Visitors love the colourful mosaic tiles at Park Güell.' },
+        { id: 'pizza', label: 'Pizza', topic: 'food', confusers: ['cake', 'carrot'],
+          clue: 'A warm round dish baked with cheese and toppings in the kitchen.',
+          sentence: 'The little chef bakes a delicious pizza.' },
+        { id: 'cake', label: 'Cake', topic: 'food', confusers: ['pizza', 'teacup'],
+          clue: 'A sweet dessert baked for birthdays and celebrations.',
+          sentence: 'We decorate the sweet cake with fruit.' },
+        { id: 'carrot', label: 'Carrot', topic: 'food', confusers: ['pizza', 'cake'],
+          clue: 'A crunchy orange vegetable used in soup and salad.',
+          sentence: 'The chef chops a fresh orange carrot.' }
+      ],
+      bridgeSentences: [
+        { words: ['Gaudí', 'used', 'shapes', 'from', 'nature'], full: 'Gaudí used shapes from nature.', action: 'sparkle', art: 'u6_batllo' },
+        { words: ['The', 'little', 'chef', 'bakes', 'a', 'cake'], full: 'The little chef bakes a cake.', action: 'cheer', art: 'cake' }
+      ],
+      twoPaths: [
+        { q: 'What inspired Antoni Gaudí\'s wavy buildings?', left: { id: 'u6_guell', label: 'Nature' }, right: { id: 'pizza', label: 'Boxes' }, ans: 'left', sentence: 'Gaudí loved curves and shapes from nature!' },
+        { q: 'Which one do you bake in a kitchen?', left: { id: 'u6_mila', label: 'Stone Wall' }, right: { id: 'cake', label: 'Sweet Cake' }, ans: 'right', sentence: 'A chef bakes a sweet cake in the kitchen!' }
+      ]
+    },
+    {
+      id: 'g4_u6',
+      grade: 'G4', unit: 6,
+      name: 'G4 Unit 6 · Sculptor & Little Chef',
+      sub: 'Pablo\'s Statue Studio & Creative Cooking',
+      defaultPlace: 'village',
+      words: [
+        { id: 'u6_block', label: 'Stone Block', topic: 'art', confusers: ['u6_original', 'u6_beard'],
+          clue: 'A big heavy piece of stone before the sculptor starts carving.',
+          sentence: 'Pablo starts with a giant block of stone.' },
+        { id: 'u6_original', label: 'Statue', topic: 'art', confusers: ['u6_block', 'u6_arms'],
+          clue: 'A 3D figure carved carefully from stone or clay by an artist.',
+          sentence: 'The sculptor carves a proud statue for the square.' },
+        { id: 'u6_beard', label: 'Long Beard', topic: 'art', confusers: ['u6_arms', 'u6_original'],
+          clue: 'A curly detail carved on the statue\'s chin.',
+          sentence: 'Look at the statue\'s long curly beard!' },
+        { id: 'u6_arms', label: 'Giant Arms', topic: 'art', confusers: ['u6_beard', 'u6_block'],
+          clue: 'Strong wide arms sculpted to make the statue look brave.',
+          sentence: 'The statue has giant strong arms.' },
+        { id: 'cake', label: 'Dessert', topic: 'food', confusers: ['pizza', 'teacup'],
+          clue: 'A sweet treat served at the end of a special meal.',
+          sentence: 'The little chef prepares a creative dessert.' },
+        { id: 'teacup', label: 'Teacup', topic: 'food', confusers: ['cake', 'carrot'],
+          clue: 'A small cup with a handle for warm tea.',
+          sentence: 'Pour the warm tea carefully into the teacup.' }
+      ],
+      bridgeSentences: [
+        { words: ['Pablo', 'carves', 'a', 'stone', 'statue'], full: 'Pablo carves a stone statue.', action: 'sparkle', art: 'u6_original' },
+        { words: ['Artists', 'share', 'ideas', 'with', 'everyone'], full: 'Artists share ideas with everyone.', action: 'cheer', art: 'u6_arms' }
+      ],
+      twoPaths: [
+        { q: 'What does a sculptor carve a statue from?', left: { id: 'u6_block', label: 'Stone Block' }, right: { id: 'teacup', label: 'Warm Tea' }, ans: 'left', sentence: 'A sculptor carves a statue from a stone block!' },
+        { q: 'Which detail did Pablo carve on the statue?', left: { id: 'u6_arms', label: 'Giant Arms' }, right: { id: 'pizza', label: 'Pepperoni' }, ans: 'left', sentence: 'Pablo carved giant arms on the statue!' }
+      ]
+    },
+    {
+      id: 'story_blue_cup',
+      grade: 'G3/4', unit: 6,
+      name: 'Story · The Missing Blue Cup',
+      sub: 'Clay Mystery · Six Friends & Gold Repair',
+      defaultPlace: 'beach',
+      words: [
+        { id: 'bc_pip', label: 'Pip Rabbit', topic: 'friends', confusers: ['bc_momo', 'bc_fifi'],
+          clue: 'A cream rabbit with long ears, a red scarf, and long feet.',
+          sentence: 'Pip has a red scarf and long feet!' },
+        { id: 'bc_momo', label: 'Momo Mouse', topic: 'friends', confusers: ['bc_pip', 'bc_kiki'],
+          clue: 'A small grey mouse wearing a red scarf with short feet.',
+          sentence: 'Momo made soup in the kitchen.' },
+        { id: 'bc_bobo', label: 'Bobo Bear', topic: 'friends', confusers: ['bc_fifi', 'bc_dot'],
+          clue: 'A big brown bear with a yellow hat watering garden flowers.',
+          sentence: 'Bobo watered flowers in the garden.' },
+        { id: 'bc_fifi', label: 'Fifi Fox', topic: 'friends', confusers: ['bc_pip', 'bc_bobo'],
+          clue: 'An orange fox with a green scarf painting a plate.',
+          sentence: 'Fifi painted a pretty plate at the table.' },
+        { id: 'bc_dot', label: 'Dot Duck', topic: 'friends', confusers: ['bc_kiki', 'bc_momo'],
+          clue: 'A soft yellow duck with a white scarf sitting by the pond.',
+          sentence: 'Dot sat peacefully next to the pond.' },
+        { id: 'bc_kiki', label: 'Kiki Cat', topic: 'friends', confusers: ['bc_momo', 'bc_dot'],
+          clue: 'A black cat with green eyes and a red hat making a clay fish.',
+          sentence: 'Kiki made a little clay fish.' },
+        { id: 'bc_gold', label: 'Gold Repair', topic: 'story', confusers: ['bc_crack', 'bc_shelf'],
+          clue: 'Pip painted the thin crack with shining gold to fix the blue cup!',
+          sentence: 'Pip fixed the blue cup with shining gold!' }
+      ],
+      bridgeSentences: [
+        { words: ['The', 'blue', 'cup', 'was', 'missing'], full: 'The blue cup was missing.', action: 'sparkle', art: 'bc_shelf' },
+        { words: ['Pip', 'fixed', 'it', 'with', 'gold'], full: 'Pip fixed it with gold!', action: 'cheer', art: 'bc_gold' }
+      ],
+      twoPaths: [
+        { q: 'Who has a RED scarf AND LONG feet?', left: { id: 'bc_pip', label: 'Pip Rabbit' }, right: { id: 'bc_momo', label: 'Momo Mouse' }, ans: 'left', sentence: 'Pip is the only friend with a red scarf and long feet!' },
+        { q: 'How did Pip repair the cracked blue cup?', left: { id: 'bc_crack', label: 'Hid it' }, right: { id: 'bc_gold', label: 'Gold paint' }, ans: 'right', sentence: 'Pip repaired the crack with gleaming gold paint!' }
+      ]
+    },
     {
       id: 'g3_u5',
       grade: 'G3', unit: 5,
@@ -512,6 +637,34 @@
         { id: 'u5_disc', label: 'Gold Disc', side: 'right' },
         { id: 'u5_spacecraft', label: 'Spacecraft', side: 'right' },
         { id: 'u5_newspapers', label: 'Newspapers', side: 'right' }
+      ]
+    },
+    {
+      id: 'u6_art_food_sort', icon: 'U6', name: 'Unit 6 · Art Studio vs. Kitchen', sub: 'Left: Art & Architecture · Right: Kitchen & Food', backdrop: 'lantern',
+      left:  { id: 'left',  label: 'ART STUDIO', color: '#ff5fa2', dark: '#be185d', sentenceFrame: 'belongs in the art studio!' },
+      right: { id: 'right', label: 'KITCHEN',    color: '#2fc58a', dark: '#15803d', sentenceFrame: 'belongs in the kitchen!' },
+      items: [
+        { id: 'u6_batllo', label: 'Casa Batlló', side: 'left' },
+        { id: 'u6_mila', label: 'Casa Milà', side: 'left' },
+        { id: 'u6_original', label: 'Statue', side: 'left' },
+        { id: 'u6_block', label: 'Stone Block', side: 'left' },
+        { id: 'pizza', label: 'Pizza', side: 'right' },
+        { id: 'cake', label: 'Cake', side: 'right' },
+        { id: 'carrot', label: 'Carrot', side: 'right' },
+        { id: 'teacup', label: 'Teacup', side: 'right' }
+      ]
+    },
+    {
+      id: 'blue_cup_sort', icon: 'STORY', name: 'Missing Blue Cup · Short vs. Long Feet', sub: 'Left: Short Feet · Right: Long Feet', backdrop: 'lantern',
+      left:  { id: 'left',  label: 'SHORT FEET', color: '#ffb320', dark: '#b45309', sentenceFrame: 'has short feet!' },
+      right: { id: 'right', label: 'LONG FEET',  color: '#39b6e8', dark: '#0e7490', sentenceFrame: 'has long feet!' },
+      items: [
+        { id: 'bc_momo', label: 'Momo', side: 'left' },
+        { id: 'bc_dot', label: 'Dot', side: 'left' },
+        { id: 'bc_kiki', label: 'Kiki', side: 'left' },
+        { id: 'bc_bobo', label: 'Bobo', side: 'right' },
+        { id: 'bc_fifi', label: 'Fifi', side: 'right' },
+        { id: 'bc_pip', label: 'Pip', side: 'right' }
       ]
     },
     {

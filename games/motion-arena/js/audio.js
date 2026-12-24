@@ -10,6 +10,38 @@
   let calmMode = false;
   let lastWhoosh = 0;
   let speakingUntil = 0;
+  let musicOn = false;
+  let bgmEl = null;
+  const BGM_VOL_NORMAL = 0.22;
+  const BGM_VOL_DUCKED = 0.05;
+
+  function ensureBgm() {
+    if (bgmEl || typeof Audio === 'undefined') return bgmEl;
+    try {
+      bgmEl = new Audio('../../season2/audio/music/lf_theme_loop.mp3');
+      bgmEl.loop = true;
+      bgmEl.volume = BGM_VOL_NORMAL;
+    } catch (e) { bgmEl = null; }
+    return bgmEl;
+  }
+
+  function syncBgmVolume() {
+    if (!bgmEl) return;
+    if (muted || !musicOn) {
+      try { bgmEl.pause(); } catch (e) {}
+      return;
+    }
+    const isDuck = performance.now() < speakingUntil;
+    const target = (isDuck ? BGM_VOL_DUCKED : BGM_VOL_NORMAL) * (calmMode ? 0.6 : 1);
+    bgmEl.volume = Math.max(0.01, Math.min(0.4, target));
+    if (bgmEl.paused) bgmEl.play().catch(() => {});
+  }
+
+  function setMusic(on) {
+    musicOn = !!on;
+    if (musicOn) ensureBgm();
+    syncBgmVolume();
+  }
 
   // Optional classroom mic loudness meter (RMS loudness only — NEVER records audio!)
   let micStream = null;
@@ -110,15 +142,16 @@
     const text = String(fallbackText || wordId || '').replace(/_/g, ' ').trim();
     if (!text) return;
     speakingUntil = performance.now() + Math.max(900, Math.min(4200, text.length * 68));
+    syncBgmVolume();
     try {
       if (root.speechSynthesis) {
         root.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = 'en-US';
-        u.rate = 0.90;
-        u.pitch = 1.06;
-        u.onend = () => { speakingUntil = 0; };
-        u.onerror = () => { speakingUntil = 0; };
+        u.rate = 0.88;
+        u.pitch = 1.05;
+        u.onend = () => { speakingUntil = 0; syncBgmVolume(); };
+        u.onerror = () => { speakingUntil = 0; syncBgmVolume(); };
         root.speechSynthesis.speak(u);
       }
     } catch (e) {}
@@ -177,9 +210,11 @@
 
   root.MotionAudio = {
     unlock: ensure,
-    setMuted: (m) => { muted = !!m; if (muted && root.speechSynthesis) try { root.speechSynthesis.cancel(); } catch (e) {} },
+    setMuted: (m) => { muted = !!m; if (muted && root.speechSynthesis) try { root.speechSynthesis.cancel(); } catch (e) {} syncBgmVolume(); },
     isMuted: () => muted,
-    setCalmMode: (c) => { calmMode = !!c; },
+    setMusic,
+    isMusicOn: () => musicOn,
+    setCalmMode: (c) => { calmMode = !!c; syncBgmVolume(); },
     isCalmMode: () => calmMode,
     isSpeaking: () => performance.now() < speakingUntil,
     whoosh,
