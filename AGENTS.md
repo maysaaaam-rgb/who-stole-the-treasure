@@ -127,3 +127,4 @@ Read the matching skill in `.agent/skills/<skill>/SKILL.md` before starting spec
 | Safe local browser testing (Supabase write-blocked) | `.agent/skills/safe-test/SKILL.md` |
 | Push to `main` & `gh-pages` (ONLY after teacher says `"push"`) | `.agent/skills/push-live/SKILL.md` |
 | Daily 18:00 K12NET check or WhatsApp Web helper | `.agent/skills/daily-school-check/SKILL.md`, `.agent/skills/whatsapp-helper/SKILL.md` |
+| Daily platform routine when teacher writes `"حدث المنصة"` | `.agent/skills/update-platform/SKILL.md` |

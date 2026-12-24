@@ -1,37 +1,49 @@
 /* ==========================================================================
-   LANTERN MOTION ARENA — Polyphonic Web Audio & Neural Word Voice Engine
-   Zero single-oscillator buzzers · Warm chords · 231 Neural Word MP3 support
+   LANTERN MOTION ARENA 2 — Polyphonic Web Audio, 3-Tier Fanfare & Mic Loudness
+   Zero audio recorded or uploaded. Optional mic measures loudness ONLY.
    ========================================================================== */
 (function (root) {
   'use strict';
 
   let ctx = null;
   let muted = false;
-  let lastWhooshPerf = 0;
-  let currentAudioEl = null;
+  let calmMode = false;
+  let lastWhoosh = 0;
+  let speakingUntil = 0;
 
-  function ensureCtx() {
+  // Optional classroom mic loudness meter (RMS loudness only — NEVER records audio!)
+  let micStream = null;
+  let micAnalyser = null;
+  let micData = null;
+  let micEnabled = false;
+  let micError = '';
+
+  function ensure() {
     if (muted) return null;
     if (!ctx) {
       const AC = root.AudioContext || root.webkitAudioContext;
       if (AC) ctx = new AC();
     }
     if (ctx && ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
+      try { ctx.resume(); } catch (e) {}
     }
     return ctx;
   }
 
-  function playTone(freq, startOffset, dur, gainPeak, type) {
-    const c = ensureCtx();
+  function volScale() { return calmMode ? 0.55 : 1.0; }
+
+  function tone(freq, dur, type, vol, delay, slideTo) {
+    const c = ensure();
     if (!c) return;
-    const t0 = c.currentTime + (startOffset || 0);
+    const t0 = c.currentTime + (delay || 0);
     const osc = c.createOscillator();
     const g = c.createGain();
     osc.type = type || 'triangle';
     osc.frequency.setValueAtTime(freq, t0);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t0 + dur);
+    const peak = Math.max(0.001, (vol || 0.14) * volScale());
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.001, gainPeak || 0.14), t0 + 0.018);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(g);
     g.connect(c.destination);
@@ -39,132 +51,152 @@
     osc.stop(t0 + dur + 0.02);
   }
 
-  /* Polyphonic ascending C-major pentatonic chime that climbs with combo streak! */
-  function playSliceWin(combo) {
-    const scale = [523.25, 659.25, 783.99, 880.0, 1046.5]; // C5 E5 G5 A5 C6
-    const shift = Math.pow(1.06, Math.min(6, Math.max(0, (combo || 1) - 1)));
-    playTone(scale[0] * shift, 0.00, 0.22, 0.14, 'triangle');
-    playTone(scale[1] * shift, 0.045, 0.24, 0.13, 'triangle');
-    playTone(scale[2] * shift, 0.09, 0.28, 0.14, 'sine');
-    playTone(scale[4] * shift, 0.13, 0.36, 0.12, 'sine');
-  }
-
-  /* Warm harp shimmer for portal catches */
-  function playPortalCatch(combo) {
-    const notes = [587.33, 739.99, 880.0, 1174.66]; // D5 F#5 A5 D6
-    const mult = Math.pow(1.05, Math.min(5, Math.max(0, (combo || 1) - 1)));
-    notes.forEach((n, i) => playTone(n * mult, i * 0.055, 0.30, 0.11, 'sine'));
-  }
-
-  /* Zero-shame soft rubber bounce (warm 246.94 -> 220 Hz, NEVER harsh buzzers!) */
-  function playSoftBounce() {
-    playTone(246.94, 0.00, 0.16, 0.11, 'sine');
-    playTone(220.00, 0.09, 0.20, 0.10, 'sine');
-  }
-
-  /* Filtered-noise air-slash whoosh when a pupil swings fast */
-  function playWhoosh() {
+  function whoosh() {
     const now = performance.now();
-    if (now - lastWhooshPerf < 210) return;
-    lastWhooshPerf = now;
-    const c = ensureCtx();
-    if (!c) return;
-    const dur = 0.16;
-    const len = Math.floor(c.sampleRate * dur);
-    const buf = c.createBuffer(1, len, c.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-    const src = c.createBufferSource();
-    src.buffer = buf;
-    const flt = c.createBiquadFilter();
-    flt.type = 'bandpass';
-    flt.frequency.setValueAtTime(620, c.currentTime);
-    flt.frequency.exponentialRampToValueAtTime(1900, c.currentTime + dur);
-    flt.Q.value = 1.6;
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.001, c.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.09, c.currentTime + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
-    src.connect(flt);
-    flt.connect(g);
-    g.connect(c.destination);
-    src.start();
+    if (now - lastWhoosh < 220) return;
+    lastWhoosh = now;
+    tone(calmMode ? 240 : 320, 0.14, 'sine', 0.075, 0, calmMode ? 480 : 720);
   }
 
-  function playPop() {
-    playTone(520, 0.00, 0.09, 0.09, 'sine');
-    playTone(680, 0.03, 0.09, 0.07, 'triangle');
+  function pop() {
+    tone(480, 0.08, 'sine', 0.12, 0, 740);
   }
 
-  function playCountdown(go) {
-    if (go) {
-      playTone(523.25, 0.00, 0.18, 0.14, 'triangle');
-      playTone(659.25, 0.06, 0.20, 0.14, 'triangle');
-      playTone(1046.5, 0.12, 0.36, 0.16, 'sine');
+  /* Tier 1 Celebration (Small): one right answer */
+  function celebrateSmall(combo) {
+    const c = Math.min(8, Math.max(0, (combo || 1) - 1));
+    const semi = Math.pow(2, c / 12);
+    tone(523.25 * semi, 0.14, 'triangle', 0.16, 0.00);
+    tone(659.25 * semi, 0.16, 'triangle', 0.14, 0.05);
+    tone(783.99 * semi, 0.22, 'sine',     0.15, 0.10);
+  }
+
+  /* Tier 2 Celebration (Medium): lighting one island lantern */
+  function celebrateMedium() {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      tone(f, 0.28, i % 2 ? 'sine' : 'triangle', 0.15, i * 0.07);
+    });
+  }
+
+  /* Tier 3 Celebration (Grand): final star rain when Grumble laughs */
+  function celebrateGrand() {
+    [523.25, 659.25, 783.99, 1046.5, 1174.66, 1318.5, 1567.98].forEach((f, i) => {
+      tone(f, 0.38, 'triangle', 0.16, i * 0.075);
+      tone(f * 0.5, 0.36, 'sine', 0.09, i * 0.075);
+    });
+  }
+
+  function sliceWin(combo) { celebrateSmall(combo); }
+  function portalCatch(combo) { celebrateSmall(combo); }
+  function fanfare() { celebrateMedium(); }
+
+  /* Friendly gentle falling two-tone chime (NEVER harsh buzzer!) */
+  function softBounce() {
+    tone(360, 0.14, 'sine', 0.10, 0.00, 270);
+    tone(270, 0.16, 'sine', 0.08, 0.09, 230);
+  }
+
+  function countdown(isGo) {
+    if (isGo) {
+      tone(587.33, 0.14, 'triangle', 0.16, 0.00);
+      tone(880.00, 0.28, 'triangle', 0.18, 0.08);
     } else {
-      playTone(440, 0.00, 0.12, 0.11, 'triangle');
-      playTone(554.37, 0.02, 0.12, 0.07, 'sine');
+      tone(440.00, 0.12, 'sine', 0.13, 0.00);
     }
   }
 
-  function playFanfare() {
-    const chord = [
-      [523.25, 0.00, 0.24], [659.25, 0.10, 0.24], [783.99, 0.20, 0.28],
-      [1046.5, 0.32, 0.55], [783.99, 0.32, 0.55], [659.25, 0.32, 0.55]
-    ];
-    chord.forEach(([f, o, d]) => playTone(f, o, d, 0.12, 'triangle'));
-  }
-
-  function stopVoice() {
-    if (currentAudioEl) {
-      try { currentAudioEl.pause(); } catch (e) {}
-      currentAudioEl = null;
-    }
-    try { if (root.speechSynthesis) root.speechSynthesis.cancel(); } catch (e) {}
-  }
-
-  /* Plays real neural MP3 from season2/audio/words/<slug>.mp3 if single word exists, else warm US English TTS */
-  function speakWord(wordText, fallbackSentence) {
+  function speakWord(wordId, fallbackText) {
     if (muted) return;
-    stopVoice();
-    const raw = String(wordText || '').trim();
-    const slug = raw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    const speakTts = (txt) => {
-      try {
-        if (!root.speechSynthesis || !txt) return;
-        const u = new SpeechSynthesisUtterance(txt);
+    const text = String(fallbackText || wordId || '').replace(/_/g, ' ').trim();
+    if (!text) return;
+    speakingUntil = performance.now() + Math.max(900, Math.min(4200, text.length * 68));
+    try {
+      if (root.speechSynthesis) {
+        root.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
         u.lang = 'en-US';
-        u.rate = 0.88;
-        u.pitch = 1.05;
+        u.rate = 0.90;
+        u.pitch = 1.06;
+        u.onend = () => { speakingUntil = 0; };
+        u.onerror = () => { speakingUntil = 0; };
         root.speechSynthesis.speak(u);
-      } catch (e) {}
-    };
+      }
+    } catch (e) {}
+  }
 
-    if (slug && !fallbackSentence) {
-      const a = new Audio(`../../season2/audio/words/${slug}.mp3`);
-      currentAudioEl = a;
-      a.volume = 0.95;
-      a.play().catch(() => {
-        if (currentAudioEl === a) currentAudioEl = null;
-        speakTts(raw);
-      });
-      return;
+  async function startMicMeter() {
+    micError = '';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      micError = 'No microphone available on this device.';
+      return false;
     }
-    speakTts(fallbackSentence || raw);
+    try {
+      const c = ensure();
+      if (!c) return false;
+      if (!micStream) {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      }
+      const src = c.createMediaStreamSource(micStream);
+      micAnalyser = c.createAnalyser();
+      micAnalyser.fftSize = 256;
+      micData = new Uint8Array(micAnalyser.fftSize);
+      src.connect(micAnalyser);
+      micEnabled = true;
+      return true;
+    } catch (e) {
+      micError = 'Microphone permission was refused or unavailable.';
+      micEnabled = false;
+      return false;
+    }
+  }
+
+  function stopMicMeter() {
+    micEnabled = false;
+    if (micStream) {
+      micStream.getTracks().forEach((tr) => { try { tr.stop(); } catch (e) {} });
+      micStream = null;
+    }
+    micAnalyser = null;
+    micData = null;
+  }
+
+  function getMicLevel() {
+    if (!micEnabled || !micAnalyser || !micData) return 0;
+    try {
+      micAnalyser.getByteTimeDomainData(micData);
+      let sum = 0;
+      for (let i = 0; i < micData.length; i++) {
+        const v = (micData[i] - 128) / 128;
+        sum += v * v;
+      }
+      return Math.min(1, Math.sqrt(sum / micData.length) * 4.2);
+    } catch (e) {
+      return 0;
+    }
   }
 
   root.MotionAudio = {
-    unlock: ensureCtx,
-    setMuted(v) { muted = !!v; if (muted) stopVoice(); },
-    isMuted() { return muted; },
-    sliceWin: playSliceWin,
-    portalCatch: playPortalCatch,
-    softBounce: playSoftBounce,
-    whoosh: playWhoosh,
-    pop: playPop,
-    countdown: playCountdown,
-    fanfare: playFanfare,
+    unlock: ensure,
+    setMuted: (m) => { muted = !!m; if (muted && root.speechSynthesis) try { root.speechSynthesis.cancel(); } catch (e) {} },
+    isMuted: () => muted,
+    setCalmMode: (c) => { calmMode = !!c; },
+    isCalmMode: () => calmMode,
+    isSpeaking: () => performance.now() < speakingUntil,
+    whoosh,
+    pop,
+    sliceWin,
+    portalCatch,
+    celebrateSmall,
+    celebrateMedium,
+    celebrateGrand,
+    softBounce,
+    countdown,
+    fanfare,
     speakWord,
-    stopVoice
+    startMicMeter,
+    stopMicMeter,
+    getMicLevel,
+    isMicOn: () => micEnabled,
+    micError: () => micError
   };
 })(window);

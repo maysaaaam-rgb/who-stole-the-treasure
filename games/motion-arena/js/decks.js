@@ -1,6 +1,7 @@
 /* ==========================================================================
-   LANTERN MOTION ARENA — Real Pixar-3D Curriculum Decks & Sort Packs
-   Grade 3 (Ancient Egypt / Lantern Island) & Grade 4 (Wonderland / Unit 5)
+   LANTERN MOTION ARENA 2 — Real Global Readings Units 1-5 Curriculum Decks
+   Grade 3 & Grade 4 (Real platform content ONLY — Unit 6 not yet in platform)
+   Keeps all legacy Free Play decks + adds Lantern Keepers 5-Lantern units.
    ========================================================================== */
 (function (root) {
   'use strict';
@@ -20,72 +21,151 @@
     u1_wonderland: { name: 'Wonderland Brain Door',  img: '../unit1-studio/art/u1_g4_wonderland_door.webp', tint: 'rgba(30, 18, 56, 0.22)' }
   };
 
-  /* Verified local Pixar-3D .webp paths from SMART_ART_INDEX & repo assets */
+  /* Verified local 3D .webp / .png paths across the platform (NO emoji as pictures!) */
   const ART_MAP = {
-    cat:       '../../assets/alice-cut/characters/c_cat.webp',
-    dog:       '../../game-maker/art/c_dog_cheer.webp',
-    rabbit:    '../../assets/alice-cut/characters/c_rabbit.webp',
-    dragon:    '../../assets/alice-cut/characters/c_dragon.webp',
-    owl:       '../../unit2-forest-lessons/art/owl.webp',
-    fish:      '../../island/art/clean/z2/o_fish.webp',
-    bird:      '../../island/art/flat/o_bird.webp',
-    turtle:    '../../island/art/flat/r_turtle.webp',
-    frog:      '../../island/art/flat/o_frog.webp',
+    // Core & Unit 1
+    cat: '../../assets/alice-cut/characters/c_cat.webp',
+    dog: '../../game-maker/art/c_dog_cheer.webp',
+    rabbit: '../../assets/alice-cut/characters/c_rabbit.webp',
+    dragon: '../../assets/alice-cut/characters/c_dragon.webp',
+    owl: '../../unit2-forest-lessons/art/owl.webp',
+    fish: '../../island/art/clean/z2/o_fish.webp',
+    bird: '../../island/art/flat/o_bird.webp',
+    turtle: '../../island/art/flat/r_turtle.webp',
+    frog: '../../island/art/flat/o_frog.webp',
     butterfly: '../../island/art/flat/o_butterfly.webp',
-    bear:      '../../unit3-g3-arctic-words/art/c_bear.webp',
-    pizza:     '../../unit3-g3-lessons/art/w_pizza.webp',
-    carrot:    '../../assets/alice-cut/props/prop_carrot.webp',
-    book:      '../../assets/alice-cut/props/prop_book.webp',
-    clock:     '../../review-g4-show/art/o_clock.webp',
-    key:       '../../assets/alice-cut/props/prop_key.webp',
-    hat:       '../../assets/alice-cut/props/prop_hat_big.webp',
-    mushroom:  '../../assets/alice-cut/props/prop_mushroom.webp',
-    flower:    '../../assets/alice-cut/props/prop_flower.webp',
-    teacup:    '../../assets/alice-cut/props/prop_teacup.webp',
-    castle:    '../../island/art/flat/h_castle.webp',
-    lantern:   '../../island/art/flat/o_lantern.webp',
-    compass:   '../../island/art/flat/o_compass.webp',
-    ship:      '../../island/art/z4/w_ship.webp',
-    boat:      '../../assets/egypt-book/egypt_boat.webp',
-    pyramid:   '../../assets/egypt-book/egypt_pyramid.webp',
-    star:      '../../island/art/flat/r_star.webp',
-    moon:      '../../island/art/z2/w_moon.webp',
-    tree:      '../../island/art/clean/world/forest/o_tree_big.webp',
-    island:    '../../island/art/z4/w_island.webp',
-    rainbow:   '../../island/art/flat/r_rainbow.webp',
-    house:     '../../island/art/flat/o_house.webp',
-    rocket:    '../../island/art/clean/z4/o_rocket.webp',
-    planet:    '../../unit3-g4-lessons/art/w_planet.webp',
-    robot:     '../../island/art/clean/z1/o_robot.webp',
-    bell:      '../../assets/alice-cut/props/prop_bell.webp',
-    chair:     '../../island/art/flat/f_chair.webp',
-    crown:     '../../assets/alice-cut/props/prop_crown_red.webp',
-    alice:     '../../assets/alice-cut/characters/c_alice.webp',
-    hatter:    '../../assets/alice-cut/characters/c_hatter.webp',
-    guard:     '../../assets/egypt-book/egypt_guard.webp',
-    cake:      '../../assets/alice-cut/props/prop_cake_plate.webp',
-    library:   '../../week4-g3-daphne/art/p_library.webp',
-    gym:       '../../week4-g3-daphne/art/p_gym.webp',
-    music:     '../../week4-g3-daphne/art/p_music_room.webp',
-    /* Unit 1 Pixar-3D Workshop & Wonderland Brain Renders */
-    u1_plan:    '../unit1-studio/art/part_plan.webp',
-    u1_wheels:  '../unit1-studio/art/part_wheels.webp',
-    u1_broom:   '../unit1-studio/art/part_broom.webp',
-    u1_mirror:  '../unit1-studio/art/part_mirror.webp',
+    bear: '../../unit2-forest-lessons/art/bear_awake.webp',
+    pizza: '../../unit3-g3-lessons/art/w_pizza.webp',
+    carrot: '../../assets/alice-cut/props/prop_carrot.webp',
+    book: '../../assets/alice-cut/props/prop_book.webp',
+    clock: '../../review-g4-show/art/o_clock.webp',
+    key: '../../assets/alice-cut/props/prop_key.webp',
+    hat: '../../assets/alice-cut/props/prop_hat_big.webp',
+    mushroom: '../../assets/alice-cut/props/prop_mushroom.webp',
+    flower: '../../assets/alice-cut/props/prop_flower.webp',
+    teacup: '../../assets/alice-cut/props/prop_teacup.webp',
+    castle: '../../island/art/flat/h_castle.webp',
+    lantern: '../../unit2-g3-lessons/art/lantern.webp',
+    compass: '../../island/art/flat/o_compass.webp',
+    ship: '../../island/art/z4/w_ship.webp',
+    boat: '../../assets/egypt-book/egypt_boat.webp',
+    pyramid: '../../assets/egypt-book/egypt_pyramid.webp',
+    star: '../../island/art/flat/r_star.webp',
+    moon: '../../unit2-g3-lessons/art/moon_full.webp',
+    tree: '../../unit2-forest-lessons/art/tree_oak_summer.webp',
+    island: '../../island/art/z4/w_island.webp',
+    rainbow: '../../island/art/flat/r_rainbow.webp',
+    house: '../../island/art/flat/o_house.webp',
+    rocket: '../../island/art/clean/z4/o_rocket.webp',
+    planet: '../../unit3-g4-lessons/art/w_planet.webp',
+    robot: '../../island/art/clean/z1/o_robot.webp',
+    bell: '../../assets/alice-cut/props/prop_bell.webp',
+    chair: '../../foley-studio/art/prop-chair.webp',
+    crown: '../../assets/alice-cut/props/prop_crown_red.webp',
+    alice: '../../assets/alice-cut/characters/c_alice.webp',
+    hatter: '../../assets/alice-cut/characters/c_hatter.webp',
+    guard: '../../assets/egypt-book/egypt_guard.webp',
+    cake: '../../assets/alice-cut/props/prop_cake_plate.webp',
+    library: '../../week4-g3-daphne/art/p_library.webp',
+    gym: '../../week4-g3-daphne/art/p_gym.webp',
+    music: '../../week4-g3-daphne/art/p_music_room.webp',
+    u1_plan: '../unit1-studio/art/part_plan.webp',
+    u1_wheels: '../unit1-studio/art/part_wheels.webp',
+    u1_broom: '../unit1-studio/art/part_broom.webp',
+    u1_mirror: '../unit1-studio/art/part_mirror.webp',
     u1_bubbles: '../unit1-studio/art/part_bubbles.webp',
-    u1_mud:     '../unit1-studio/art/part_mud.webp',
-    u1_clara:   '../unit1-studio/art/u1_g3_story_plan.webp',
-    u1_tidy:    '../unit1-studio/art/u1_g3_tidy.webp',
-    u1_messy:   '../unit1-studio/art/u1_g3_messy.webp',
-    u1_glitch:  '../unit1-studio/art/u1_g3_glitch.webp',
-    u1_vision:  '../unit1-studio/art/part_vision.webp',
-    u1_memory:  '../unit1-studio/art/part_memory.webp',
-    u1_key:     '../unit1-studio/art/part_key.webp',
-    u1_potion:  '../unit1-studio/art/part_potion.webp',
-    u1_sleep:   '../unit1-studio/art/part_sleep.webp',
-    u1_hammer:  '../unit1-studio/art/part_hammer.webp',
-    u1_brain:   '../unit1-studio/art/u1_g4_brain_awake.webp',
-    u1_door:    '../unit1-studio/art/u1_g4_wonderland_door.webp'
+    u1_mud: '../unit1-studio/art/part_mud.webp',
+    u1_clara: '../unit1-studio/art/u1_g3_story_plan.webp',
+    u1_tidy: '../unit1-studio/art/u1_g3_tidy.webp',
+    u1_messy: '../unit1-studio/art/u1_g3_messy.webp',
+    u1_glitch: '../unit1-studio/art/u1_g3_glitch.webp',
+    u1_vision: '../unit1-studio/art/part_vision.webp',
+    u1_memory: '../unit1-studio/art/part_memory.webp',
+    u1_key: '../unit1-studio/art/part_key.webp',
+    u1_potion: '../unit1-studio/art/part_potion.webp',
+    u1_sleep: '../unit1-studio/art/part_sleep.webp',
+    u1_hammer: '../unit1-studio/art/part_hammer.webp',
+    u1_brain: '../unit1-studio/art/u1_g4_brain_awake.webp',
+    u1_door: '../unit1-studio/art/u1_g4_wonderland_door.webp',
+    // Unit 2 (G3 Chuseok / Mars & G4 Forest)
+    u2_moon: '../../unit2-g3-lessons/art/moon_full.webp',
+    u2_feast: '../../unit2-g3-lessons/art/feast_table.webp',
+    u2_lantern: '../../unit2-g3-lessons/art/lantern.webp',
+    u2_potatoes: '../../unit2-g3-lessons/art/pink_potatoes.webp',
+    u2_corn: '../../unit2-g3-lessons/art/purple_corn.webp',
+    u2_carrots: '../../unit2-g3-lessons/art/purple_carrots.webp',
+    u2_mars: '../../unit2-g3-lessons/art/planet_mars.webp',
+    u2_spacesuit: '../../unit2-g3-lessons/art/august_spacesuit.webp',
+    u2_bear: '../../unit2-forest-lessons/art/bear_sleeping.webp',
+    u2_hare: '../../unit2-forest-lessons/art/hare_white.webp',
+    u2_wolf: '../../unit2-forest-lessons/art/wolf.webp',
+    u2_pine: '../../unit2-forest-lessons/art/tree_pine_snow.webp',
+    u2_nest: '../../unit2-forest-lessons/art/nest_eggs.webp',
+    u2_swallow: '../../unit2-forest-lessons/art/mother_swallow.webp',
+    u2_seed: '../../unit2-forest-lessons/art/seed_gold.webp',
+    u2_squirrel: '../../unit2-forest-lessons/art/squirrel.webp',
+    // Unit 3 (G3 Money & G4 Arctic)
+    u3_bartered: '../../unit3-g3-lessons/art/w_bartered.webp',
+    u3_shells: '../../unit3-g3-lessons/art/w_cowrie_shells.webp',
+    u3_coin: '../../unit3-g3-lessons/art/w_coin.webp',
+    u3_card: '../../unit3-g3-lessons/art/w_credit_card.webp',
+    u3_bill: '../../unit3-g3-lessons/art/w_bill.webp',
+    u3_cashier: '../../unit3-g3-lessons/art/w_cashier.webp',
+    u3_polar: '../../unit3-g4-lessons/art/w_polar_bear.webp',
+    u3_ice: '../../unit3-g4-lessons/art/w_ice.webp',
+    u3_hole: '../../unit3-g4-lessons/art/w_hole.webp',
+    u3_melting: '../../unit3-g4-lessons/art/w_melting.webp',
+    u3_rod: '../../unit3-g4-lessons/art/w_fishing_rod.webp',
+    u3_crack: '../../unit3-g4-lessons/art/w_crack.webp',
+    u3_solar: '../../unit3-g4-lessons/art/w_solar_panel.webp',
+    u3_clean_air: '../../unit3-g4-lessons/art/w_clean_air.webp',
+    // Unit 4 (G3 Detective & G4 Team Players)
+    u4_plan: '../../unit4-g3-lessons/art/o_plan.webp',
+    u4_steal: '../../unit4-g3-lessons/art/o_steal.webp',
+    u4_lifted: '../../unit4-g3-lessons/art/o_lifted.webp',
+    u4_robbery: '../../unit4-g3-lessons/art/o_robbery.webp',
+    u4_arrested: '../../unit4-g3-lessons/art/o_arrested.webp',
+    u4_painting: '../../unit4-g3-lessons/art/o_mona_frame.webp',
+    u4_police: '../../unit4-g3-lessons/art/o_police.webp',
+    u4_newspaper: '../../unit4-g3-lessons/art/o_newspaper.webp',
+    u4_league: '../../unit4-g4-lessons/art/o_league.webp',
+    u4_court: '../../unit4-g4-lessons/art/o_court.webp',
+    u4_basket: '../../unit4-g4-lessons/art/o_basket.webp',
+    u4_score: '../../unit4-g4-lessons/art/o_score.webp',
+    u4_shooting: '../../unit4-g4-lessons/art/o_shooting.webp',
+    u4_dancers: '../../unit4-g4-lessons/art/o_dancers.webp',
+    u4_orchestra: '../../unit4-g4-lessons/art/o_orchestra.webp',
+    u4_team: '../../unit4-g4-lessons/art/o_team_hands.webp',
+    // Unit 5 (G3 Let's Go Back & G4 Make Some Noise — Real platform art!)
+    u5_timebook: '../../unit5-work/art-scenes/o_g3_timebook.png',
+    u5_chariot: '../../unit5-work/art-scenes/o_g3_chariot.png',
+    u5_capsule: '../../unit5-work/art-scenes/o_g3_timecapsule.png',
+    u5_jannah: '../../unit5-work/art-scenes/c_g3_jannah.png',
+    u5_oldwoman: '../../unit5-work/art-scenes/c_g3_oldwoman.png',
+    u5_disc: '../../unit5-work/extras/pics/g3_disc.png',
+    u5_future: '../../unit5-work/extras/pics/g3_future.png',
+    u5_newspapers: '../../unit5-work/extras/pics/g3_newspapers.png',
+    u5_objects: '../../unit5-work/extras/pics/g3_objects.png',
+    u5_scared: '../../unit5-work/extras/pics/g3_scared.png',
+    u5_strange: '../../unit5-work/extras/pics/g3_strange.png',
+    u5_earth: '../../unit2-g3-lessons/art/planet_earth.webp',
+    u5_spacecraft: '../../island/art/clean/z4/o_rocket.webp',
+    u5_pharaoh: '../../assets/egypt-book/egypt_guard.webp',
+    // G4 Unit 5 Make Some Noise
+    u5_artist: '../../unit5-work/extras/pics/g4_artist.png',
+    u5_audience: '../../unit5-work/extras/pics/g4_audience.png',
+    u5_bends: '../../unit5-work/extras/pics/g4_bends.png',
+    u5_knees: '../../unit5-work/extras/pics/g4_knees.png',
+    u5_realistic: '../../unit5-work/extras/pics/g4_realistic.png',
+    u5_voices: '../../unit5-work/extras/pics/g4_voices.png',
+    u5_drum: '../../unit5-work/art-scenes/o_g4_bigdrum.png',
+    u5_props: '../../unit5-work/art-scenes/o_g4_soundprops.png',
+    u5_coconuts: '../../foley-studio/art/prop-coconuts.webp',
+    u5_lettuce: '../../foley-studio/art/prop-lettuce.webp',
+    u5_keys: '../../foley-studio/art/prop-keys.webp',
+    u5_boots: '../../foley-studio/art/prop-boots.webp',
+    u5_metal: '../../foley-studio/art/prop-metal-sheet.webp',
+    u5_studio: '../../foley-studio/art/studio-backdrop.webp'
   };
 
   function resolveArt(id) {
@@ -95,315 +175,372 @@
     return '';
   }
 
-  /* Mode 1 (Hand-Slice Frenzy) Vocabulary & Question Words Decks */
-  const SLICE_DECKS = [
+  /* ------------------------------------------------------------------
+     STAGE 3: LANTERN KEEPERS REAL CURRICULUM UNITS (G3 & G4, UNITS 1-5)
+     Note: Unit 6 is not in the platform yet (listed as missing, not invented!)
+     ------------------------------------------------------------------ */
+  const LANTERN_UNITS = [
     {
-      id: 'u1_g3',
-      icon: '🤖',
+      id: 'g3_u5',
+      grade: 'G3', unit: 5,
+      name: 'G3 Unit 5 · Let\'s Go Back',
+      sub: 'The Time Book & Time Capsules (-nt)',
+      defaultPlace: 'beach',
+      words: [
+        { id: 'u5_chariot', label: 'Chariot', topic: 'egypt', confusers: ['u5_pharaoh', 'u5_spacecraft'],
+          clue: 'It is a huge wheeled cart in an ancient parade.',
+          notClue: 'Cut the one that is NOT from modern space.',
+          sentence: 'Jannah saw the huge chariot in the ancient city.' },
+        { id: 'u5_timebook', label: 'Time Book', topic: 'egypt', confusers: ['u5_newspapers', 'u5_capsule'],
+          clue: 'When Jannah opens it, she travels to the past.',
+          notClue: 'Cut the one you CANNOT dig out of the ground.',
+          sentence: 'Jannah opened the Time Book and visited ancient Egypt.' },
+        { id: 'u5_capsule', label: 'Time Capsule', topic: 'capsule', confusers: ['u5_objects', 'u5_timebook'],
+          clue: 'People put letters and objects inside this box for the future.',
+          sentence: 'People put a time capsule in the ground for the future.' },
+        { id: 'u5_disc', label: 'Gold Disc', topic: 'space', confusers: ['u5_spacecraft', 'u5_earth'],
+          clue: 'This round shiny record on Voyager says hello in 55 languages.',
+          sentence: 'The gold disc has sounds of the sea, birds, and whales.' },
+        { id: 'u5_spacecraft', label: 'Spacecraft', topic: 'space', confusers: ['u5_disc', 'u5_earth'],
+          clue: 'Voyager 1 and Voyager 2 are vehicles that travel in space.',
+          sentence: 'The spacecraft went into space in 1977.' },
+        { id: 'u5_earth', label: 'Earth', topic: 'space', confusers: ['u5_spacecraft', 'u5_future'],
+          clue: 'It is the blue and green planet where we all live.',
+          sentence: 'The gold disc has photos of people and animals on Earth.' },
+        { id: 'u5_newspapers', label: 'Newspapers', topic: 'capsule', confusers: ['u5_objects', 'u5_timebook'],
+          clue: 'Printed papers with news found in the 1795 time capsule.',
+          sentence: 'The 1795 time capsule had coins and newspapers in it.' },
+        { id: 'u5_objects', label: 'Objects', topic: 'capsule', confusers: ['u5_capsule', 'u5_newspapers'],
+          clue: 'Everyday things you can see, hold, and put in a box.',
+          sentence: 'People put letters, pictures, and objects in time capsules.' },
+        { id: 'u5_scared', label: 'Scared', topic: 'feelings', confusers: ['u5_strange', 'u5_oldwoman'],
+          clue: 'How Jannah felt when the guards shouted and chased her.',
+          sentence: 'Jannah was scared, so she turned and ran.' },
+        { id: 'u5_strange', label: 'Strange', topic: 'feelings', confusers: ['u5_scared', 'u5_future'],
+          clue: 'Unusual or surprising, like modern pajamas in ancient Egypt.',
+          sentence: 'The pharaoh thought Jannah wore strange clothes.' }
+      ],
+      bridgeSentences: [
+        { words: ['Jannah', 'opened', 'the', 'Time', 'Book'], full: 'Jannah opened the Time Book.', action: 'sparkle', art: 'u5_timebook' },
+        { words: ['The', 'gold', 'disc', 'says', 'hello'], full: 'The gold disc says hello.', action: 'wave', art: 'u5_disc' },
+        { words: ['The', 'old', 'woman', 'was', 'surprised'], full: 'The old woman was surprised.', action: 'cheer', art: 'u5_oldwoman' },
+        { words: ['Voyager', 'went', 'into', 'space'], full: 'Voyager went into space.', action: 'fly', art: 'u5_spacecraft' }
+      ],
+      twoPaths: [
+        { q: 'What did ancient Egyptians NOT have yet?', left: { id: 'u5_chariot', label: 'Chariot' }, right: { id: 'u5_oldwoman', label: 'Glasses' }, ans: 'right', sentence: 'Ancient Egyptians did not have eyeglasses yet!' },
+        { q: 'What was inside the 1795 time capsule?', left: { id: 'u5_newspapers', label: 'Coins & Newspapers' }, right: { id: 'u5_spacecraft', label: 'Spacecraft' }, ans: 'left', sentence: 'It had coins and newspapers in it!' },
+        { q: 'Where are Voyager 1 and Voyager 2 today?', left: { id: 'u5_earth', label: 'Underground' }, right: { id: 'u5_spacecraft', label: 'In space' }, ans: 'right', sentence: 'They are still in space today!' },
+        { q: 'Which word ends with the -nt blend?', left: { id: 'u5_future', label: 'Ancient' }, right: { id: 'u5_disc', label: 'Gold Disc' }, ans: 'left', sentence: 'Ancient ends with the -nt blend!' }
+      ]
+    },
+    {
+      id: 'g4_u5',
+      grade: 'G4', unit: 5,
+      name: 'G4 Unit 5 · Make Some Noise',
+      sub: 'The Art of Sound & Beethoven\'s 9th (ou)',
+      defaultPlace: 'lighthouse',
+      words: [
+        { id: 'u5_artist', label: 'Foley Artist', topic: 'sound', confusers: ['u5_voices', 'u5_audience'],
+          clue: 'A creative person who makes special sound effects for movies.',
+          sentence: 'A Foley artist records new sounds that are louder and clearer.' },
+        { id: 'u5_coconuts', label: 'Coconuts', topic: 'props', confusers: ['u5_lettuce', 'u5_keys'],
+          clue: 'Two pieces banged together make the sound of a horse walking.',
+          sentence: 'Two pieces of coconut sound like a horse walking.' },
+        { id: 'u5_keys', label: 'Keys', topic: 'props', confusers: ['u5_boots', 'u5_metal'],
+          clue: 'Shaking these metal things sounds like a knight marching in armor.',
+          sentence: 'Keys can make the sound of a knight marching.' },
+        { id: 'u5_lettuce', label: 'Lettuce', topic: 'props', confusers: ['u5_coconuts', 'u5_boots'],
+          clue: 'Squeezing this crisp green vegetable makes a soft crunch sound.',
+          sentence: 'A head of lettuce can make a soft crunch.' },
+        { id: 'u5_metal', label: 'Thin Metal', topic: 'props', confusers: ['u5_keys', 'u5_drum'],
+          clue: 'Moving this thin sheet makes the loud sound of thunder.',
+          sentence: 'A thin piece of metal makes the sound of thunder.' },
+        { id: 'u5_drum', label: 'Big Drum', topic: 'music', confusers: ['u5_audience', 'u5_voices'],
+          clue: 'Which orchestra instrument goes boom in Beethoven\'s 9th?',
+          sentence: 'Trumpets play loudly and the drums go boom!' },
+        { id: 'u5_audience', label: 'Audience', topic: 'music', confusers: ['u5_voices', 'u5_artist'],
+          clue: 'The crowd in the theater who clapped, shouted, and cheered.',
+          sentence: 'The audience clapped and threw flowers for Beethoven.' },
+        { id: 'u5_voices', label: 'Voices', topic: 'music', confusers: ['u5_audience', 'u5_realistic'],
+          clue: 'The sounds actors and choir singers make when they speak or sing.',
+          sentence: 'Movie crews record the actors\' voices first.' }
+      ],
+      bridgeSentences: [
+        { words: ['Foley', 'artists', 'work', 'in', 'a', 'studio'], full: 'Foley artists work in a studio.', action: 'sparkle', art: 'u5_studio' },
+        { words: ['Beethoven', 'lifts', 'his', 'arms', 'high'], full: 'Beethoven lifts his arms high.', action: 'fly', art: 'u5_bends' },
+        { words: ['Keys', 'sound', 'like', 'a', 'knight'], full: 'Keys sound like a knight.', action: 'cheer', art: 'u5_keys' }
+      ],
+      twoPaths: [
+        { q: 'What makes a horse walking sound in a Foley studio?', left: { id: 'u5_coconuts', label: 'Coconuts' }, right: { id: 'u5_lettuce', label: 'Lettuce' }, ans: 'left', sentence: 'Two pieces of coconut sound like a horse walking!' },
+        { q: 'Which instruments go BOOM in Beethoven\'s 9th?', left: { id: 'u5_voices', label: 'Flutes' }, right: { id: 'u5_drum', label: 'Drums' }, ans: 'right', sentence: 'The drums go boom!' },
+        { q: 'Why did the kind singer turn Beethoven around?', left: { id: 'u5_audience', label: 'To see the cheers' }, right: { id: 'u5_knees', label: 'To take a nap' }, ans: 'left', sentence: 'She turned him so he could see the crowd cheering!' }
+      ]
+    },
+    {
+      id: 'g3_u4',
+      grade: 'G3', unit: 4,
+      name: 'G3 Unit 4 · What Happened?',
+      sub: 'Detective Academy · Past Tense',
+      defaultPlace: 'village',
+      words: [
+        { id: 'u4_plan', label: 'Plan', topic: 'case', clue: 'An idea of what you will do first, next, and last.', sentence: 'Peruggia had a sneaky plan.' },
+        { id: 'u4_steal', label: 'Steal', topic: 'case', clue: 'To take something that does not belong to you.', sentence: 'He wanted to steal the painting.' },
+        { id: 'u4_lifted', label: 'Lifted', topic: 'case', clue: 'Took something heavy up off the museum wall.', sentence: 'He lifted the painting off the wall.' },
+        { id: 'u4_robbery', label: 'Robbery', topic: 'case', clue: 'When someone steals something valuable from a place.', sentence: 'The robbery was in the newspaper.' },
+        { id: 'u4_arrested', label: 'Arrested', topic: 'case', clue: 'When the police catch and take away someone who stole.', sentence: 'In 1913, the police arrested Peruggia.' },
+        { id: 'u4_painting', label: 'Painting', topic: 'case', clue: 'The famous Mona Lisa artwork Leonardo painted in 1503.', sentence: 'The police found the painting and brought it home.' }
+      ],
+      bridgeSentences: [
+        { words: ['Leonardo', 'painted', 'the', 'Mona', 'Lisa'], full: 'Leonardo painted the Mona Lisa.', action: 'sparkle', art: 'u4_painting' },
+        { words: ['The', 'police', 'found', 'the', 'painting'], full: 'The police found the painting.', action: 'cheer', art: 'u4_police' }
+      ],
+      twoPaths: [
+        { q: 'What is the past tense of FIND?', left: { id: 'u4_painting', label: 'Found' }, right: { id: 'u4_steal', label: 'Finded' }, ans: 'left', sentence: 'In 1913, the police found the painting!' },
+        { q: 'Who caught Peruggia in 1913?', left: { id: 'u4_robbery', label: 'A thief' }, right: { id: 'u4_police', label: 'The police' }, ans: 'right', sentence: 'The police arrested Peruggia!' }
+      ]
+    },
+    {
+      id: 'g4_u4',
+      grade: 'G4', unit: 4,
+      name: 'G4 Unit 4 · We Can Do It',
+      sub: 'Team Players & Basketball',
+      defaultPlace: 'village',
+      words: [
+        { id: 'u4_league', label: 'League', topic: 'sport', clue: 'A big group of twelve teams that play each other.', sentence: 'Twelve teams play in the league.' },
+        { id: 'u4_court', label: 'Court', topic: 'sport', clue: 'The special floor where ten basketball players play.', sentence: 'Ten players are on the court.' },
+        { id: 'u4_basket', label: 'Basket', topic: 'sport', clue: 'The hoop and net where players throw the ball.', sentence: 'She throws the ball into the basket.' },
+        { id: 'u4_score', label: 'Score', topic: 'sport', clue: 'To earn two or three points for your team.', sentence: 'Our team can score three points!' },
+        { id: 'u4_shooting', label: 'Shooting', topic: 'sport', clue: 'Throwing the basketball up toward the hoop.', sentence: 'Chelsea Gray is shooting from far away.' },
+        { id: 'u4_orchestra', label: 'Orchestra', topic: 'team', clue: 'A team of musicians playing music together.', sentence: 'The musicians are playing together.' }
+      ],
+      bridgeSentences: [
+        { words: ['Teams', 'work', 'together', 'to', 'score'], full: 'Teams work together to score.', action: 'cheer', art: 'u4_team' },
+        { words: ['Ten', 'players', 'are', 'on', 'the', 'court'], full: 'Ten players are on the court.', action: 'sparkle', art: 'u4_court' }
+      ],
+      twoPaths: [
+        { q: 'How many points is a basket from far away?', left: { id: 'u4_score', label: 'Three points' }, right: { id: 'u4_basket', label: 'Four points' }, ans: 'left', sentence: 'A basket from far away is worth three points!' },
+        { q: 'How do teams win championships?', left: { id: 'u4_team', label: 'Working together' }, right: { id: 'u4_court', label: 'Playing alone' }, ans: 'left', sentence: 'Working together is part of the game!' }
+      ]
+    },
+    {
+      id: 'g3_u3',
+      grade: 'G3', unit: 3,
+      name: 'G3 Unit 3 · How Much Is It?',
+      sub: 'Before Money Was Money',
+      defaultPlace: 'mountain',
+      words: [
+        { id: 'u3_bartered', label: 'Bartered', topic: 'money', clue: 'Swapped a goat for grain without using money.', sentence: 'Long ago, people bartered at the market.' },
+        { id: 'u3_shells', label: 'Cowrie Shells', topic: 'money', clue: 'Small sea shells people used as money in 1200 BCE.', sentence: 'Cowrie shells are easier to carry than goats.' },
+        { id: 'u3_coin', label: 'First Coin', topic: 'money', clue: 'Round metal money first made in Lydia around 600 BCE.', sentence: 'Coins are made of shiny metal.' },
+        { id: 'u3_card', label: 'Credit Card', topic: 'money', clue: 'A small plastic card people use to pay today.', sentence: 'My mom pays with a credit card.' },
+        { id: 'u3_bill', label: 'Paper Money', topic: 'money', clue: 'Light paper bills that are easy to carry.', sentence: 'Paper money is easier to carry than metal coins.' },
+        { id: 'u3_cashier', label: 'Cashier', topic: 'money', clue: 'The person at the shop who takes your payment.', sentence: 'We ask the cashier: How much is it?' }
+      ],
+      bridgeSentences: [
+        { words: ['Shells', 'are', 'easy', 'to', 'carry'], full: 'Shells are easy to carry.', action: 'sparkle', art: 'u3_shells' },
+        { words: ['People', 'bartered', 'long', 'ago'], full: 'People bartered long ago.', action: 'cheer', art: 'u3_bartered' }
+      ],
+      twoPaths: [
+        { q: 'Which money came FIRST in history?', left: { id: 'u3_shells', label: 'Cowrie Shells' }, right: { id: 'u3_coin', label: 'Metal Coins' }, ans: 'left', sentence: 'Shells came first in 1200 BCE!' },
+        { q: 'Where were the first true metal coins made?', left: { id: 'u3_coin', label: 'Lydia (Turkey)' }, right: { id: 'u3_card', label: 'On Mars' }, ans: 'left', sentence: 'Lydia is part of modern-day Turkey!' }
+      ]
+    },
+    {
+      id: 'g4_u3',
+      grade: 'G4', unit: 3,
+      name: 'G4 Unit 3 · It Keeps Changing',
+      sub: 'The Arctic & The Bear and I',
+      defaultPlace: 'mountain',
+      words: [
+        { id: 'u3_polar', label: 'Polar Bear', topic: 'arctic', clue: 'A huge white animal twice a man\'s size in the Arctic.', sentence: 'The polar bear has thick white fur.' },
+        { id: 'u3_melting', label: 'Melting', topic: 'arctic', clue: 'What happens to Arctic ice when winters get warmer.', sentence: 'The Arctic ice is thin and melting.' },
+        { id: 'u3_hole', label: 'Fishing Hole', topic: 'arctic', clue: 'An opening in the ice where the man catches fish.', sentence: 'Each morning there were fish at his fishing hole.' },
+        { id: 'u3_rod', label: 'Fishing Rod', topic: 'arctic', clue: 'The long pole used to pull fish from icy water.', sentence: 'He catches fish with his fishing rod.' },
+        { id: 'u3_solar', label: 'Solar Panel', topic: 'energy', clue: 'It turns warm sunlight into clean electricity.', sentence: 'Solar panels make clean energy!' },
+        { id: 'u3_clean_air', label: 'Clean Air', topic: 'energy', clue: 'Fresh sky without dirty factory smoke.', sentence: 'We can plant trees for clean air.' }
+      ],
+      bridgeSentences: [
+        { words: ['The', 'Arctic', 'ice', 'is', 'melting'], full: 'The Arctic ice is melting.', action: 'wave', art: 'u3_melting' },
+        { words: ['We', 'can', 'make', 'good', 'changes'], full: 'We can make good changes.', action: 'cheer', art: 'u3_clean_air' }
+      ],
+      twoPaths: [
+        { q: 'Which is a GOOD change for Earth?', left: { id: 'u3_clean_air', label: 'Planting trees' }, right: { id: 'u3_melting', label: 'Melting ice' }, ans: 'left', sentence: 'Planting trees is a good change!' },
+        { q: 'What animal lived near the fishing hole?', left: { id: 'u3_polar', label: 'Polar Bear' }, right: { id: 'u3_rod', label: 'Fishing Rod' }, ans: 'left', sentence: 'A giant polar bear lived near the fishing hole!' }
+      ]
+    },
+    {
+      id: 'g3_u2',
+      grade: 'G3', unit: 2,
+      name: 'G3 Unit 2 · Thank You',
+      sub: 'Chuseok Moon Feast & First Harvest (-st)',
+      defaultPlace: 'forest',
+      words: [
+        { id: 'u2_moon', label: 'Full Moon', topic: 'chuseok', clue: 'It grows big and round in the night sky at Chuseok.', sentence: 'The moon is big and round tonight.' },
+        { id: 'u2_feast', label: 'Harvest Feast', topic: 'chuseok', clue: 'A big happy meal where families say thank you.', sentence: 'There is a big feast for Chuseok!' },
+        { id: 'u2_lantern', label: 'Lantern', topic: 'chuseok', clue: 'A glowing light you carry at the autumn festival.', sentence: 'There are three glowing lanterns.' },
+        { id: 'u2_potatoes', label: 'Pink Potatoes', topic: 'mars', clue: 'Strange pink vegetables growing on a farm on Mars.', sentence: 'There are pink potatoes on the Mars farm!' },
+        { id: 'u2_mars', label: 'Mars', topic: 'mars', clue: 'The red desert planet where children wear space suits.', sentence: 'The strange farm is on Mars!' },
+        { id: 'u2_spacesuit', label: 'Space Suit', topic: 'mars', clue: 'You must check this and your air before going outside on Mars.', sentence: 'Check your space suit before you play outside!' }
+      ],
+      bridgeSentences: [
+        { words: ['I', 'am', 'thankful', 'for', 'family'], full: 'I am thankful for family.', action: 'cheer', art: 'u2_feast' },
+        { words: ['There', 'are', 'purple', 'carrots'], full: 'There are purple carrots.', action: 'sparkle', art: 'u2_carrots' }
+      ],
+      twoPaths: [
+        { q: 'Where do people wear space suits outside?', left: { id: 'u2_mars', label: 'On Mars' }, right: { id: 'u2_feast', label: 'On Earth' }, ans: 'left', sentence: 'People wear space suits on Mars!' },
+        { q: 'Which word ends with the -st sound?', left: { id: 'u2_feast', label: 'Harvest' }, right: { id: 'u2_moon', label: 'Moon' }, ans: 'left', sentence: 'Harvest ends with the -st sound!' }
+      ]
+    },
+    {
+      id: 'g4_u2',
+      grade: 'G4', unit: 2,
+      name: 'G4 Unit 2 · What Lives Here?',
+      sub: 'Forest Rangers & The Swallow\'s Gift',
+      defaultPlace: 'forest',
+      words: [
+        { id: 'u2_bear', label: 'Bear', topic: 'forest', clue: 'It eats a lot in autumn so it can sleep all winter.', sentence: 'The bear eats a lot so it can sleep all winter.' },
+        { id: 'u2_hare', label: 'White Hare', topic: 'forest', clue: 'It turns white so it can hide in the winter snow.', sentence: 'The hare turns white so it can hide in the snow.' },
+        { id: 'u2_pine', label: 'Pine Tree', topic: 'forest', clue: 'It has thin green needles instead of broad leaves.', sentence: 'Pine trees have needles instead of leaves.' },
+        { id: 'u2_owl', label: 'Owl', topic: 'forest', clue: 'It has big eyes so it can see clearly at night.', sentence: 'The owl has big eyes so it can see at night.' },
+        { id: 'u2_swallow', label: 'Swallow', topic: 'story', clue: 'The kind mother bird who gave Go Ne a gold seed.', sentence: 'The mother swallow gave Go Ne a gold seed.' },
+        { id: 'u2_nest', label: 'Nest', topic: 'story', clue: 'The cozy home the swallow built under the roof.', sentence: 'Every spring, a swallow built a nest under the roof.' }
+      ],
+      bridgeSentences: [
+        { words: ['The', 'hare', 'turns', 'white', 'in', 'winter'], full: 'The hare turns white in winter.', action: 'sparkle', art: 'u2_hare' },
+        { words: ['Pine', 'trees', 'have', 'green', 'needles'], full: 'Pine trees have green needles.', action: 'cheer', art: 'u2_pine' }
+      ],
+      twoPaths: [
+        { q: 'Why does the hare turn white in winter?', left: { id: 'u2_hare', label: 'To hide in snow' }, right: { id: 'u2_bear', label: 'To swim fast' }, ans: 'left', sentence: 'The hare turns white so it can hide in the snow!' },
+        { q: 'What did the mother swallow give Go Ne?', left: { id: 'u2_seed', label: 'A gold seed' }, right: { id: 'u2_wolf', label: 'A big wolf' }, ans: 'left', sentence: 'The swallow gave Go Ne a gold seed!' }
+      ]
+    },
+    {
+      id: 'g3_u1',
+      grade: 'G3', unit: 1,
       name: 'G3 Unit 1 · Clara\'s Workshop',
       sub: 'Inventions, Sequence & cl-',
-      backdrop: 'u1_workshop',
+      defaultPlace: 'beach',
       words: [
-        { id: 'u1_plan',   label: 'Plan',    emoji: '📐', sentence: 'First, Clara draws a clever plan.' },
-        { id: 'u1_wheels', label: 'Wheels',  emoji: '🛞', sentence: 'Next, she snaps on rolling wheels.' },
-        { id: 'u1_broom',  label: 'Broom',   emoji: '🧹', sentence: 'Then, she adds a soft broom to sweep.' },
-        { id: 'u1_mirror', label: 'Mirror',  emoji: '🪞', sentence: 'The shiny mirror reflects bright light.' },
-        { id: 'u1_clara',  label: 'Invent',  emoji: '💡', sentence: 'Clara loves to invent clever machines!' },
-        { id: 'u1_tidy',   label: 'Tidy',    emoji: '✨', sentence: 'Last, her bedroom sparkles clean and tidy!' },
-        { id: 'u1_messy',  label: 'Problem', emoji: '🧦', sentence: 'A messy room is a problem we can solve!' },
-        { id: 'u1_glitch', label: 'Improve', emoji: '🔧', sentence: 'Smart inventors test and improve their plan!' }
+        { id: 'u1_plan', label: 'Plan', topic: 'inv', clue: 'What Clara draws FIRST before building her robot.', sentence: 'First, Clara draws a clever plan.' },
+        { id: 'u1_wheels', label: 'Wheels', topic: 'inv', clue: 'Round parts that help heavy machines roll smoothly.', sentence: 'Next, she snaps on rolling wheels.' },
+        { id: 'u1_broom', label: 'Broom', topic: 'inv', clue: 'A soft brush part that sweeps messy socks off the floor.', sentence: 'Then, she adds a soft broom to sweep.' },
+        { id: 'u1_mirror', label: 'Mirror', topic: 'inv', clue: 'Shiny glass that reflects bright light and shows your face.', sentence: 'The shiny mirror reflects bright light.' },
+        { id: 'u1_tidy', label: 'Tidy', topic: 'inv', clue: 'Sparkling clean and neat at the end of Clara\'s story.', sentence: 'Last, her bedroom sparkles clean and tidy!' },
+        { id: 'u1_messy', label: 'Problem', topic: 'inv', clue: 'A messy room full of socks that Clara wants to solve.', sentence: 'A messy room is a problem we can solve!' }
+      ],
+      bridgeSentences: [
+        { words: ['First', 'Clara', 'draws', 'a', 'plan'], full: 'First, Clara draws a plan.', action: 'sparkle', art: 'u1_plan' },
+        { words: ['Her', 'room', 'is', 'clean', 'and', 'tidy'], full: 'Her room is clean and tidy!', action: 'cheer', art: 'u1_tidy' }
+      ],
+      twoPaths: [
+        { q: 'What does Clara draw FIRST?', left: { id: 'u1_plan', label: 'A Plan' }, right: { id: 'u1_mud', label: 'Mud' }, ans: 'left', sentence: 'First, Clara draws a clever plan!' },
+        { q: 'Which word starts with the cl- blend?', left: { id: 'u1_tidy', label: 'Clean' }, right: { id: 'u1_broom', label: 'Broom' }, ans: 'left', sentence: 'Clean starts with the cl- blend!' }
       ]
     },
     {
-      id: 'u1_g4',
-      icon: '🗝️',
+      id: 'g4_u1',
+      grade: 'G4', unit: 1,
       name: 'G4 Unit 1 · Brain & Wonderland',
       sub: 'Reading, Brain Lobes & -er',
-      backdrop: 'u1_wonderland',
+      defaultPlace: 'lighthouse',
       words: [
-        { id: 'u1_vision', label: 'Visualize', emoji: '🔭', sentence: 'When I read, I visualize a movie in my mind!' },
-        { id: 'u1_memory', label: 'Memory',    emoji: '📖', sentence: 'My memory stores every story and new word.' },
-        { id: 'u1_key',    label: 'Gold Key',  emoji: '🗝️', sentence: 'Alice finds the tiny golden key!' },
-        { id: 'u1_potion', label: 'Potion',    emoji: '🧪', sentence: 'A glowing potion sits on the glass table.' },
-        { id: 'u1_brain',  label: 'Brain Lobes',emoji: '🧠', sentence: 'Reading gives your brain lobes a workout!' },
-        { id: 'u1_door',   label: 'Wonderland',emoji: '🚪', sentence: 'The golden door opens into Wonderland!' },
-        { id: 'u1_sleep',  label: 'Sleepy',    emoji: '😴', sentence: 'Sleepy Alice woke up when she saw the rabbit!' },
-        { id: 'alice',     label: 'Reader',    emoji: '👧', sentence: 'Every book makes you a faster reader and thinker!' }
-      ]
-    },
-    {
-      id: 'animals',
-      icon: '🐾',
-      name: 'Animals & Creatures',
-      sub: 'Grade 3 & 4 A1',
-      backdrop: 'lantern',
-      words: [
-        { id: 'cat',       label: 'Cat',       emoji: '🐱', sentence: 'The friendly cat sleeps on the warm mat.' },
-        { id: 'dog',       label: 'Dog',       emoji: '🐶', sentence: 'My happy dog loves to run and jump.' },
-        { id: 'rabbit',    label: 'Rabbit',    emoji: '🐰', sentence: 'The white rabbit hops across the garden.' },
-        { id: 'dragon',    label: 'Dragon',    emoji: '🐉', sentence: 'The brave dragon flies over Lantern Island.' },
-        { id: 'owl',       label: 'Owl',       emoji: '🦉', sentence: 'The wise owl wakes up at night.' },
-        { id: 'fish',      label: 'Fish',      emoji: '🐟', sentence: 'The bright fish swims in the blue sea.' },
-        { id: 'turtle',    label: 'Turtle',    emoji: '🐢', sentence: 'The little turtle walks slowly with its shell.' },
-        { id: 'frog',      label: 'Frog',      emoji: '🐸', sentence: 'The green frog jumps very high.' },
-        { id: 'butterfly', label: 'Butterfly', emoji: '🦋', sentence: 'A colourful butterfly flies over the flowers.' },
-        { id: 'bear',      label: 'Bear',      emoji: '🐻', sentence: 'The big polar bear walks on the white ice.' }
-      ]
-    },
-    {
-      id: 'egypt',
-      icon: '🏺',
-      name: 'Ancient Egypt & Island',
-      sub: 'Grade 3 World',
-      backdrop: 'egypt',
-      words: [
-        { id: 'pyramid', label: 'Pyramid', emoji: '🔺', sentence: 'The golden pyramid stands in Ancient Egypt.' },
-        { id: 'boat',    label: 'Boat',    emoji: '⛵', sentence: 'The wooden boat sails down the Nile River.' },
-        { id: 'crown',   label: 'Crown',   emoji: '👑', sentence: 'The pharaoh wears a shiny golden crown.' },
-        { id: 'lantern', label: 'Lantern', emoji: '🏮', sentence: 'Our magic lantern glows in the dark.' },
-        { id: 'compass', label: 'Compass', emoji: '🧭', sentence: 'The golden compass points north.' },
-        { id: 'book',    label: 'Book',    emoji: '📖', sentence: 'I open the Time Book to read a story.' },
-        { id: 'key',     label: 'Key',     emoji: '🔑', sentence: 'This secret key opens the treasure vault.' },
-        { id: 'star',    label: 'Star',    emoji: '⭐', sentence: 'A bright gold star shines in the desert sky.' },
-        { id: 'ship',    label: 'Ship',    emoji: '🚢', sentence: 'The adventure ship sails to Lantern Island.' },
-        { id: 'guard',   label: 'Guard',   emoji: '🛡️', sentence: 'The brave palace guard protects the pyramid.' }
-      ]
-    },
-    {
-      id: 'wonderland',
-      icon: '🎩',
-      name: 'Wonderland Adventure',
-      sub: 'Grade 4 World',
-      backdrop: 'wonderland',
-      words: [
-        { id: 'alice',    label: 'Alice',    emoji: '👧', sentence: 'Alice steps through the magic mirror portal.' },
-        { id: 'rabbit',   label: 'Rabbit',   emoji: '🐰', sentence: 'The White Rabbit checks his pocket watch!' },
-        { id: 'hat',      label: 'Hat',      emoji: '🎩', sentence: 'The Hatter wears a tall green hat.' },
-        { id: 'teacup',   label: 'Teacup',   emoji: '☕', sentence: 'Pour warm tea into the tiny teacup.' },
-        { id: 'mushroom', label: 'Mushroom', emoji: '🍄', sentence: 'A tall red mushroom grows in Wonderland.' },
-        { id: 'clock',    label: 'Clock',    emoji: '🕰️', sentence: 'The clock ticks loudly before the show.' },
-        { id: 'castle',   label: 'Castle',   emoji: '🏰', sentence: 'The Queen lives inside the grand castle.' },
-        { id: 'flower',   label: 'Flower',   emoji: '🌸', sentence: 'A bright pink flower blooms in the garden.' },
-        { id: 'bell',     label: 'Bell',     emoji: '🔔', sentence: 'Ring the golden bell to start the concert!' },
-        { id: 'cake',     label: 'Cake',     emoji: '🎂', sentence: 'We share sweet cake at the tea party.' }
-      ]
-    },
-    {
-      id: 'qwords',
-      icon: '❓',
-      name: 'Question Words Sprint',
-      sub: 'What · Where · Who · When',
-      backdrop: 'lantern',
-      isQuestionMode: true,
-      words: [
-        { id: 'library', label: 'In the library', emoji: '📚', prompt: 'WHERE do we read quiet books?',     sentence: 'We read quiet books in the library.' },
-        { id: 'gym',     label: 'In the gym',     emoji: '🏀', prompt: 'WHERE do we play basketball?',      sentence: 'We play basketball in the gym.' },
-        { id: 'alice',   label: 'Alice',          emoji: '👧', prompt: 'WHO goes to Wonderland?',           sentence: 'Alice goes to Wonderland.' },
-        { id: 'owl',     label: 'The wise owl',   emoji: '🦉', prompt: 'WHO wakes up at night?',            sentence: 'The wise owl wakes up at night.' },
-        { id: 'pizza',   label: 'Cheese pizza',   emoji: '🍕', prompt: 'WHAT do we eat for dinner?',        sentence: 'We eat warm cheese pizza for dinner.' },
-        { id: 'rocket',  label: 'A space rocket', emoji: '🚀', prompt: 'WHAT flies to the moon?',           sentence: 'A space rocket flies to the moon.' },
-        { id: 'moon',    label: 'At night',       emoji: '🌙', prompt: 'WHEN do the stars shine?',          sentence: 'The stars shine brightly at night.' },
-        { id: 'castle',  label: 'At the castle',  emoji: '🏰', prompt: 'WHERE does the Queen live?',        sentence: 'The Queen lives at the castle.' }
+        { id: 'u1_vision', label: 'Visualize', topic: 'brain', clue: 'To picture a movie inside your mind while reading.', sentence: 'When I read, I visualize a movie in my mind!' },
+        { id: 'u1_memory', label: 'Memory', topic: 'brain', clue: 'The part of your brain that stores stories and new words.', sentence: 'My memory stores every story and new word.' },
+        { id: 'u1_key', label: 'Gold Key', topic: 'alice', clue: 'The tiny shiny object that unlocks Alice\'s Wonderland door.', sentence: 'Alice finds the tiny golden key!' },
+        { id: 'u1_potion', label: 'Potion', topic: 'alice', clue: 'A glowing bottle labelled DRINK ME on the glass table.', sentence: 'A glowing potion sits on the glass table.' },
+        { id: 'u1_brain', label: 'Brain Lobes', topic: 'brain', clue: 'They wake up and get a workout whenever you read.', sentence: 'Reading gives your brain lobes a workout!' },
+        { id: 'u1_door', label: 'Wonderland', topic: 'alice', clue: 'The magical garden behind the tiny locked door.', sentence: 'The golden door opens into Wonderland!' }
+      ],
+      bridgeSentences: [
+        { words: ['Alice', 'finds', 'the', 'gold', 'key'], full: 'Alice finds the gold key.', action: 'sparkle', art: 'u1_key' },
+        { words: ['Reading', 'wakes', 'up', 'your', 'brain'], full: 'Reading wakes up your brain!', action: 'cheer', art: 'u1_brain' }
+      ],
+      twoPaths: [
+        { q: 'What unlocks Alice\'s tiny door?', left: { id: 'u1_hammer', label: 'Hammer' }, right: { id: 'u1_key', label: 'Gold Key' }, ans: 'right', sentence: 'The tiny golden key unlocks Wonderland!' },
+        { q: 'Which word ends with -er?', left: { id: 'alice', label: 'Reader' }, right: { id: 'u1_sleep', label: 'Sleepy' }, ans: 'left', sentence: 'Reader ends with -er!' }
       ]
     }
   ];
 
-  /* Mode 2 (Magic Catch & Sort) Two-Portal Classification Packs */
+  /* Stage 3 Lantern 4: Act It Out — 8 Real Action Verbs in a Mini Story */
+  const ACT_IT_OUT_VERBS = [
+    { id: 'climb',  label: 'Climb!',  story: 'Climb the sunny mountain!',      sentence: 'I can climb the mountain!',  cue: 'Move your hands up in turns!' },
+    { id: 'row',    label: 'Row!',    story: 'Row the boat across the bay!',   sentence: 'I can row the boat!',        cue: 'Move both arms in big circles!' },
+    { id: 'fly',    label: 'Fly!',    story: 'Fly like a bird over the sea!',  sentence: 'I can fly high in the sky!', cue: 'Flap both arms up and down!' },
+    { id: 'knock',  label: 'Knock!',  story: 'Knock on the lighthouse door!',  sentence: 'I knock on the door!',       cue: 'Knock near your face: tap, tap!' },
+    { id: 'push',   label: 'Push!',   story: 'Push open the big heavy door!',  sentence: 'I push the door open!',      cue: 'Push both hands forward!' },
+    { id: 'sleep',  label: 'Sleep!',  story: 'Shh! Sleep peacefully now!',     sentence: 'Shh! It is time to sleep!',  cue: 'Both hands beside your tilted head!' },
+    { id: 'jump',   label: 'Jump!',   story: 'Jump over the sparkling wave!',  sentence: 'I can jump very high!',      cue: 'Jump up and land softly!' },
+    { id: 'freeze', label: 'Freeze!', story: 'Freeze like a golden statue!',   sentence: 'Freeze! Nobody move!',       cue: 'Stay super still for 2 seconds!' }
+  ];
+
+  /* Legacy Free Play Decks (100% preserved so all 4 original modes stay playable!) */
+  const SLICE_DECKS = LANTERN_UNITS.map((u) => ({
+    id: u.id,
+    icon: u.grade,
+    name: u.name,
+    sub: u.sub,
+    backdrop: u.grade === 'G3' ? 'egypt' : 'wonderland',
+    words: u.words
+  })).concat([
+    {
+      id: 'animals', icon: 'A1', name: 'Animals & Creatures', sub: 'Grade 3 & 4 A1', backdrop: 'lantern',
+      words: [
+        { id: 'cat', label: 'Cat', clue: 'A small furry pet that sleeps on a mat.', sentence: 'The friendly cat sleeps on the warm mat.' },
+        { id: 'dog', label: 'Dog', clue: 'A happy pet that loves to run and bark.', sentence: 'My happy dog loves to run and jump.' },
+        { id: 'rabbit', label: 'Rabbit', clue: 'A white furry animal with long ears.', sentence: 'The white rabbit hops across the garden.' },
+        { id: 'dragon', label: 'Dragon', clue: 'A magical creature that flies over Lantern Island.', sentence: 'The brave dragon flies over Lantern Island.' },
+        { id: 'owl', label: 'Owl', clue: 'A wise bird that wakes up at night.', sentence: 'The wise owl wakes up at night.' },
+        { id: 'fish', label: 'Fish', clue: 'It lives and swims in the blue sea.', sentence: 'The bright fish swims in the blue sea.' },
+        { id: 'turtle', label: 'Turtle', clue: 'It walks slowly with a hard shell on its back.', sentence: 'The little turtle walks slowly with its shell.' },
+        { id: 'frog', label: 'Frog', clue: 'A green animal that jumps very high.', sentence: 'The green frog jumps very high.' }
+      ]
+    }
+  ]);
+
   const SORT_PACKS = [
     {
-      id: 'u1_g3_sort',
-      icon: '🤖',
-      name: 'G3 Unit 1 · Real Robot Parts vs. Silly Mess!',
-      sub: 'Left: Robot Parts · Right: Silly Mess',
-      backdrop: 'u1_workshop',
-      left:  { id: 'left',  label: 'ROBOT PARTS', emoji: '🤖', color: '#2fc58a', dark: '#15803d', sentenceFrame: 'helps build Clara\'s robot!' },
-      right: { id: 'right', label: 'SILLY MESS',  emoji: '🫧', color: '#ff5fa2', dark: '#be185d', sentenceFrame: 'makes a silly mess!' },
+      id: 'u5_g3_sort', icon: 'G3 U5', name: 'G3 Unit 5 · Ancient Egypt vs. Space Capsule', sub: 'Left: Ancient Egypt · Right: Space & Future', backdrop: 'egypt',
+      left:  { id: 'left',  label: 'ANCIENT EGYPT', color: '#ffb320', dark: '#b45309', sentenceFrame: 'is from Ancient Egypt!' },
+      right: { id: 'right', label: 'TIME CAPSULE',  color: '#4f9dff', dark: '#1d4ed8', sentenceFrame: 'is in the Time Capsules reading!' },
       items: [
-        { id: 'u1_plan',    label: 'Plan',    emoji: '📐', side: 'left' },
-        { id: 'u1_wheels',  label: 'Wheels',  emoji: '🛞', side: 'left' },
-        { id: 'u1_broom',   label: 'Broom',   emoji: '🧹', side: 'left' },
-        { id: 'u1_mirror',  label: 'Mirror',  emoji: '🪞', side: 'left' },
-        { id: 'u1_clara',   label: 'Invent',  emoji: '💡', side: 'left' },
-        { id: 'u1_tidy',    label: 'Tidy',    emoji: '✨', side: 'left' },
-        { id: 'u1_bubbles', label: 'Bubbles', emoji: '🫧', side: 'right' },
-        { id: 'u1_mud',     label: 'Mud',     emoji: '🪣', side: 'right' },
-        { id: 'u1_messy',   label: 'Messy',   emoji: '🧦', side: 'right' },
-        { id: 'u1_sleep',   label: 'Pillow',  emoji: '🛏️', side: 'right' }
+        { id: 'u5_chariot', label: 'Chariot', side: 'left' },
+        { id: 'u5_timebook', label: 'Time Book', side: 'left' },
+        { id: 'u5_oldwoman', label: 'Old Woman', side: 'left' },
+        { id: 'u5_pharaoh', label: 'Guard', side: 'left' },
+        { id: 'u5_capsule', label: 'Time Capsule', side: 'right' },
+        { id: 'u5_disc', label: 'Gold Disc', side: 'right' },
+        { id: 'u5_spacecraft', label: 'Spacecraft', side: 'right' },
+        { id: 'u5_newspapers', label: 'Newspapers', side: 'right' }
       ]
     },
     {
-      id: 'u1_g4_sort',
-      icon: '🧠',
-      name: 'G4 Unit 1 · Brain Powers vs. Sleepy Traps!',
-      sub: 'Left: Wake Your Brain · Right: Sleepy Traps',
-      backdrop: 'u1_wonderland',
-      left:  { id: 'left',  label: 'BRAIN POWER', emoji: '✨', color: '#4f9dff', dark: '#1d4ed8', sentenceFrame: 'wakes up your brain!' },
-      right: { id: 'right', label: 'SLEEPY TRAP', emoji: '💤', color: '#ffb320', dark: '#b45309', sentenceFrame: 'makes the brain sleepy!' },
+      id: 'animals_vs_things', icon: 'A1', name: 'Animals vs. Magic Objects', sub: 'Left: Animals · Right: Objects', backdrop: 'lantern',
+      left:  { id: 'left',  label: 'ANIMALS', color: '#2fc58a', dark: '#15803d', sentenceFrame: 'is an animal!' },
+      right: { id: 'right', label: 'OBJECTS', color: '#4f9dff', dark: '#1d4ed8', sentenceFrame: 'is a magic object!' },
       items: [
-        { id: 'u1_vision',  label: 'Visualize', emoji: '🔭', side: 'left' },
-        { id: 'u1_memory',  label: 'Memory',    emoji: '📖', side: 'left' },
-        { id: 'u1_key',     label: 'Gold Key',  emoji: '🗝️', side: 'left' },
-        { id: 'u1_potion',  label: 'Potion',    emoji: '🧪', side: 'left' },
-        { id: 'u1_brain',   label: 'Lobes',     emoji: '🧠', side: 'left' },
-        { id: 'u1_door',    label: 'Wonderland',emoji: '🚪', side: 'left' },
-        { id: 'u1_sleep',   label: 'Pillow',    emoji: '😴', side: 'right' },
-        { id: 'u1_hammer',  label: 'Toy Mallet',emoji: '🔨', side: 'right' },
-        { id: 'u1_mud',     label: 'Mud',       emoji: '🪣', side: 'right' },
-        { id: 'u1_bubbles', label: 'Bubbles',   emoji: '🫧', side: 'right' }
-      ]
-    },
-    {
-      id: 'animals_vs_things',
-      icon: '🐾',
-      name: 'Animals vs. Magic Objects',
-      sub: 'Left: Animals · Right: Objects',
-      backdrop: 'lantern',
-      left:  { id: 'left',  label: 'ANIMALS', emoji: '🐾', color: '#2fc58a', dark: '#15803d', sentenceFrame: 'is an animal!' },
-      right: { id: 'right', label: 'OBJECTS', emoji: '🗝️', color: '#4f9dff', dark: '#1d4ed8', sentenceFrame: 'is a magic object!' },
-      items: [
-        { id: 'cat', label: 'Cat', emoji: '🐱', side: 'left' },
-        { id: 'rabbit', label: 'Rabbit', emoji: '🐰', side: 'left' },
-        { id: 'owl', label: 'Owl', emoji: '🦉', side: 'left' },
-        { id: 'turtle', label: 'Turtle', emoji: '🐢', side: 'left' },
-        { id: 'frog', label: 'Frog', emoji: '🐸', side: 'left' },
-        { id: 'butterfly', label: 'Butterfly', emoji: '🦋', side: 'left' },
-        { id: 'lantern', label: 'Lantern', emoji: '🏮', side: 'right' },
-        { id: 'compass', label: 'Compass', emoji: '🧭', side: 'right' },
-        { id: 'key', label: 'Key', emoji: '🔑', side: 'right' },
-        { id: 'book', label: 'Book', emoji: '📖', side: 'right' },
-        { id: 'crown', label: 'Crown', emoji: '👑', side: 'right' },
-        { id: 'clock', label: 'Clock', emoji: '🕰️', side: 'right' }
-      ]
-    },
-    {
-      id: 'who_vs_where',
-      icon: '❓',
-      name: 'WHO (People/Creatures) vs. WHERE (Places)',
-      sub: 'Question Words Mastery',
-      backdrop: 'egypt',
-      left:  { id: 'left',  label: 'WHO?',   emoji: '👤', color: '#ff5fa2', dark: '#be185d', sentenceFrame: 'answers WHO!' },
-      right: { id: 'right', label: 'WHERE?', emoji: '🗺️', color: '#ffb320', dark: '#b45309', sentenceFrame: 'answers WHERE!' },
-      items: [
-        { id: 'alice', label: 'Alice', emoji: '👧', side: 'left' },
-        { id: 'hatter', label: 'The Hatter', emoji: '🎩', side: 'left' },
-        { id: 'guard', label: 'Palace Guard', emoji: '🛡️', side: 'left' },
-        { id: 'robot', label: 'Helper Robot', emoji: '🤖', side: 'left' },
-        { id: 'dragon', label: 'Dragon', emoji: '🐉', side: 'left' },
-        { id: 'dog', label: 'Puppy', emoji: '🐶', side: 'left' },
-        { id: 'castle', label: 'Castle', emoji: '🏰', side: 'right' },
-        { id: 'pyramid', label: 'Pyramid', emoji: '🔺', side: 'right' },
-        { id: 'island', label: 'Island', emoji: '🏝️', side: 'right' },
-        { id: 'library', label: 'Library', emoji: '📚', side: 'right' },
-        { id: 'gym', label: 'School Gym', emoji: '🏀', side: 'right' },
-        { id: 'house', label: 'House', emoji: '🏠', side: 'right' }
-      ]
-    },
-    {
-      id: 'food_vs_nature',
-      icon: '🍕',
-      name: 'Food & Treats vs. Sky & Nature',
-      sub: 'Grade 3 & 4 Vocabulary',
-      backdrop: 'wonderland',
-      left:  { id: 'left',  label: 'FOOD',   emoji: '🍕', color: '#ff5fa2', dark: '#be185d', sentenceFrame: 'is delicious food!' },
-      right: { id: 'right', label: 'NATURE', emoji: '🌈', color: '#2fc58a', dark: '#15803d', sentenceFrame: 'is in nature!' },
-      items: [
-        { id: 'pizza', label: 'Pizza', emoji: '🍕', side: 'left' },
-        { id: 'cake', label: 'Cake', emoji: '🎂', side: 'left' },
-        { id: 'carrot', label: 'Carrot', emoji: '🥕', side: 'left' },
-        { id: 'teacup', label: 'Tea', emoji: '☕', side: 'left' },
-        { id: 'fish', label: 'Fish', emoji: '🐟', side: 'left' },
-        { id: 'mushroom', label: 'Mushroom', emoji: '🍄', side: 'left' },
-        { id: 'flower', label: 'Flower', emoji: '🌸', side: 'right' },
-        { id: 'tree', label: 'Tree', emoji: '🌳', side: 'right' },
-        { id: 'rainbow', label: 'Rainbow', emoji: '🌈', side: 'right' },
-        { id: 'star', label: 'Star', emoji: '⭐', side: 'right' },
-        { id: 'moon', label: 'Moon', emoji: '🌙', side: 'right' },
-        { id: 'planet', label: 'Planet', emoji: '🪐', side: 'right' }
+        { id: 'cat', label: 'Cat', side: 'left' }, { id: 'rabbit', label: 'Rabbit', side: 'left' },
+        { id: 'owl', label: 'Owl', side: 'left' }, { id: 'turtle', label: 'Turtle', side: 'left' },
+        { id: 'lantern', label: 'Lantern', side: 'right' }, { id: 'compass', label: 'Compass', side: 'right' },
+        { id: 'key', label: 'Key', side: 'right' }, { id: 'book', label: 'Book', side: 'right' }
       ]
     }
   ];
 
-  /* Mode 3 (Body Tilt & Jump) Visual Binary Gate Questions */
-  const TILT_DECKS = [
-    {
-      id: 'u1_g3_tilt',
-      icon: '🤖',
-      name: 'G3 Unit 1 · Clara\'s Workshop Gates',
-      sub: 'Lean Left or Right! Sequence & cl-',
-      backdrop: 'u1_workshop',
-      questions: [
-        { q: 'What does Clara draw FIRST?',           left: { id: 'u1_plan', label: 'Blueprint Plan', emoji: '📐' },   right: { id: 'u1_mud', label: 'Mud Bucket', emoji: '🪣' },    ans: 'left',  sentence: 'First, Clara draws a clever blueprint plan!' },
-        { q: 'Which part sweeps socks off the floor?',left: { id: 'u1_bubbles', label: 'Bubbles', emoji: '🫧' },       right: { id: 'u1_broom', label: 'Soft Broom', emoji: '🧹' },  ans: 'right', sentence: 'A soft broom sweeps socks off the floor!' },
-        { q: 'Which parts help heavy machines roll?', left: { id: 'u1_wheels', label: 'Rolling Wheels', emoji: '🛞' }, right: { id: 'u1_sleep', label: 'Pillow', emoji: '🛏️' },      ans: 'left',  sentence: 'Rolling wheels help heavy machines move!' },
-        { q: 'Which shiny glass reflects light?',     left: { id: 'u1_mud', label: 'Mud', emoji: '🪣' },               right: { id: 'u1_mirror', label: 'Mirror', emoji: '🪞' },     ans: 'right', sentence: 'A shiny mirror reflects bright light!' },
-        { q: 'Which word starts with the cl- blend?', left: { id: 'u1_tidy', label: 'CLEAN!', emoji: '✨' },           right: { id: 'u1_broom', label: 'BROOM', emoji: '🧹' },       ans: 'left',  sentence: 'Clean starts with the cl- blend!' },
-        { q: 'What happens LAST in Clara\'s story?',  left: { id: 'u1_messy', label: 'Messy Room', emoji: '🧦' },      right: { id: 'u1_tidy', label: 'Tidy Room!', emoji: '✨' },   ans: 'right', sentence: 'Last, Clara\'s room sparkles clean and tidy!' }
-      ]
-    },
-    {
-      id: 'u1_g4_tilt',
-      icon: '🗝️',
-      name: 'G4 Unit 1 · Brain & Wonderland Gates',
-      sub: 'Lean Left or Right! Brain & -er',
-      backdrop: 'u1_wonderland',
-      questions: [
-        { q: 'What helps you VISUALIZE stories?',     left: { id: 'u1_vision', label: 'Vision Telescope', emoji: '🔭' }, right: { id: 'u1_sleep', label: 'Sleepy Pillow', emoji: '😴' }, ans: 'left',  sentence: 'Vision helps you visualize stories in your mind!' },
-        { q: 'What unlocks Alice\'s tiny door?',      left: { id: 'u1_hammer', label: 'Toy Mallet', emoji: '🔨' },       right: { id: 'u1_key', label: 'Golden Key', emoji: '🗝️' },      ans: 'right', sentence: 'The tiny golden key unlocks Wonderland!' },
-        { q: 'What wakes up your brain lobes?',       left: { id: 'u1_memory', label: 'Reading Books', emoji: '📖' },    right: { id: 'u1_sleep', label: 'Taking a Nap', emoji: '💤' },  ans: 'left',  sentence: 'Reading books gives your brain a workout!' },
-        { q: 'What glowing bottle did Alice find?',   left: { id: 'u1_mud', label: 'Mud Bucket', emoji: '🪣' },          right: { id: 'u1_potion', label: 'DRINK ME Potion', emoji: '🧪' }, ans: 'right', sentence: 'Alice found a glowing DRINK ME potion!' },
-        { q: 'Which word ends with -er?',             left: { id: 'alice', label: 'READER!', emoji: '👧' },              right: { id: 'u1_sleep', label: 'SLEEPY', emoji: '😴' },        ans: 'left',  sentence: 'Reader ends with -er!' },
-        { q: 'WHO did Alice chase down the hole?',    left: { id: 'u1_broom', label: 'A Broom', emoji: '🧹' },           right: { id: 'rabbit', label: 'White Rabbit', emoji: '🐰' },    ans: 'right', sentence: 'Alice chased the White Rabbit down the hole!' }
-      ]
-    },
-    {
-      id: 'tilt_mix',
-      icon: '🤸',
-      name: 'Egypt & Wonderland Gates',
-      sub: 'Lean Left or Right to Choose!',
-      backdrop: 'egypt',
-      questions: [
-        { q: 'WHERE do we read quiet books?',           left: { id: 'library', label: 'Library', emoji: '📚' }, right: { id: 'gym', label: 'Gym', emoji: '🏀' }, ans: 'left',  sentence: 'We read quiet books in the library!' },
-        { q: 'WHO steps through the magic mirror?',     left: { id: 'guard', label: 'Guard', emoji: '🛡️' },    right: { id: 'alice', label: 'Alice', emoji: '👧' }, ans: 'right', sentence: 'Alice steps through the magic mirror!' },
-        { q: 'WHAT stands tall in Ancient Egypt?',      left: { id: 'pyramid', label: 'Pyramid', emoji: '🔺' }, right: { id: 'pizza', label: 'Pizza', emoji: '🍕' }, ans: 'left',  sentence: 'The golden pyramid stands in Ancient Egypt!' },
-        { q: 'Which animal can swim fast in the sea?',  left: { id: 'cat', label: 'Cat', emoji: '🐱' },         right: { id: 'fish', label: 'Fish', emoji: '🐟' }, ans: 'right', sentence: 'The bright fish can swim fast in the sea!' },
-        { q: 'WHAT wears a royal crown?',               left: { id: 'crown', label: 'Pharaoh Crown', emoji: '👑' }, right: { id: 'chair', label: 'Chair', emoji: '🪑' }, ans: 'left', sentence: 'The pharaoh wears a golden crown!' },
-        { q: 'WHO wakes up at night and says hoot?',    left: { id: 'turtle', label: 'Turtle', emoji: '🐢' },   right: { id: 'owl', label: 'Owl', emoji: '🦉' }, ans: 'right', sentence: 'The wise owl wakes up at night!' },
-        { q: 'WHAT opens a secret locked vault?',       left: { id: 'key', label: 'Golden Key', emoji: '🔑' },  right: { id: 'carrot', label: 'Carrot', emoji: '🥕' }, ans: 'left', sentence: 'The golden key opens the secret vault!' },
-        { q: 'WHAT flies high into outer space?',       left: { id: 'boat', label: 'Boat', emoji: '⛵' },       right: { id: 'rocket', label: 'Rocket', emoji: '🚀' }, ans: 'right', sentence: 'The silver rocket flies into space!' },
-        { q: 'WHAT grows bright pink in the garden?',   left: { id: 'flower', label: 'Flower', emoji: '🌸' },   right: { id: 'clock', label: 'Clock', emoji: '🕰️' }, ans: 'left', sentence: 'A bright pink flower blooms in the garden!' },
-        { q: 'WHO hops fast in Wonderland?',            left: { id: 'bear', label: 'Polar Bear', emoji: '🐻' }, right: { id: 'rabbit', label: 'White Rabbit', emoji: '🐰' }, ans: 'right', sentence: 'The White Rabbit hops fast in Wonderland!' }
-      ]
-    },
-    {
-      id: 'tilt_qwords',
-      icon: '❓',
-      name: 'Question Words Gate Dash',
-      sub: 'WHO · WHERE · WHAT · WHEN',
-      backdrop: 'lantern',
-      questions: [
-        { q: 'Which card answers WHERE?', left: { id: 'castle', label: 'At the castle', emoji: '🏰' }, right: { id: 'hatter', label: 'The Hatter', emoji: '🎩' }, ans: 'left',  sentence: 'At the castle answers WHERE!' },
-        { q: 'Which card answers WHO?',   left: { id: 'compass', label: 'A compass', emoji: '🧭' },    right: { id: 'dragon', label: 'A brave dragon', emoji: '🐉' }, ans: 'right', sentence: 'A brave dragon answers WHO!' },
-        { q: 'Which card answers WHAT?',  left: { id: 'lantern', label: 'A lantern', emoji: '🏮' },    right: { id: 'island', label: 'On the island', emoji: '🏝️' }, ans: 'left',  sentence: 'A lantern answers WHAT!' },
-        { q: 'Which card answers WHEN?',  left: { id: 'book', label: 'A red book', emoji: '📖' },      right: { id: 'moon', label: 'At night', emoji: '🌙' }, ans: 'right', sentence: 'At night answers WHEN!' },
-        { q: 'Which card answers WHERE?', left: { id: 'house', label: 'In my house', emoji: '🏠' },    right: { id: 'cake', label: 'Sweet cake', emoji: '🎂' }, ans: 'left',  sentence: 'In my house answers WHERE!' },
-        { q: 'Which card answers WHO?',   left: { id: 'teacup', label: 'A teacup', emoji: '☕' },      right: { id: 'alice', label: 'Alice', emoji: '👧' }, ans: 'right', sentence: 'Alice answers WHO!' }
-      ]
-    }
-  ];
+  const TILT_DECKS = LANTERN_UNITS.map((u) => ({
+    id: u.id + '_tilt', icon: u.grade, name: u.name + ' Gates', sub: u.sub, backdrop: u.grade === 'G3' ? 'egypt' : 'wonderland',
+    questions: u.twoPaths
+  }));
 
-  /* Mode 4 (Magic Mirror Action Pose) Classroom Action Verbs */
   const POSE_ACTIONS = [
-    { id: 'bothHandsUp',  icon: '🙌', label: 'Hands UP!',       command: 'Raise BOTH hands high!',      sentence: 'I can raise both hands!',       artId: 'star' },
-    { id: 'tPose',        icon: '✈️', label: 'Airplane Arms!',  command: 'Stretch your arms out wide!', sentence: 'I can fly like an airplane!',   artId: 'bird' },
-    { id: 'leftHandUp',   icon: '✋', label: 'Left Hand UP!',   command: 'Raise ONLY your left hand!',  sentence: 'I raise my left hand!',         artId: 'lantern' },
-    { id: 'rightHandUp',  icon: '🤚', label: 'Right Hand UP!',  command: 'Raise ONLY your right hand!', sentence: 'I raise my right hand!',        artId: 'compass' },
-    { id: 'handsOnHead',  icon: '🙆', label: 'Touch Your Head!',command: 'Put both hands on your head!',sentence: 'I touch my head!',              artId: 'crown' },
-    { id: 'leanLeft',     icon: '⬅️', label: 'Lean LEFT!',      command: 'Lean your body to the LEFT!', sentence: 'I lean to the left!',           artId: 'boat' },
-    { id: 'leanRight',    icon: '➡️', label: 'Lean RIGHT!',     command: 'Lean your body to the RIGHT!',sentence: 'I lean to the right!',          artId: 'ship' },
-    { id: 'starPose',     icon: '⭐', label: 'Super Star Pose!',command: 'Make a BIG STAR with arms!',  sentence: 'I am a shining star!',          artId: 'rainbow' }
+    { id: 'leftHandUp',  label: 'Left Hand UP!',    command: 'Raise ONLY your own left hand!',  sentence: 'I raise my left hand!',       artId: 'lantern' },
+    { id: 'rightHandUp', label: 'Right Hand UP!',   command: 'Raise ONLY your own right hand!', sentence: 'I raise my right hand!',      artId: 'compass' },
+    { id: 'bothHandsUp', label: 'Both Hands UP!',   command: 'Raise BOTH hands high!',          sentence: 'I can raise both hands!',     artId: 'star' },
+    { id: 'handsOnHead', label: 'Hands on Head!',   command: 'Put both hands on your head!',    sentence: 'I touch my head!',            artId: 'crown' },
+    { id: 'leanLeft',    label: 'Lean LEFT!',       command: 'Lean to your own left side!',     sentence: 'I lean to my left!',          artId: 'boat' },
+    { id: 'leanRight',   label: 'Lean RIGHT!',      command: 'Lean to your own right side!',    sentence: 'I lean to my right!',         artId: 'ship' }
   ];
 
-  /* Preload Image cache for 60fps canvas rendering */
   const imgCache = new Map();
   function getImage(url) {
     if (!url) return null;
@@ -418,6 +555,9 @@
   root.MotionDecks = {
     TEAMS,
     BACKDROPS,
+    ART_MAP,
+    LANTERN_UNITS,
+    ACT_IT_OUT_VERBS,
     SLICE_DECKS,
     SORT_PACKS,
     TILT_DECKS,

@@ -404,43 +404,81 @@
   // Private Pixar Base Portraits (all 71 children, cloud-only — NEVER committed to public git):
   var PIXAR_BASE_PREFIX = 'class-pupil-pixar-';
   var PIXAR_BASE_LOCAL_KEY = 'eaa_pixar_base_v1';
+  var PIXAR_BASE_VER_KEY = 'eaa_pixar_base_ver_v1';
   var pixarBasePortraits = {}; // studentId -> data:image/webp;base64,...
+  var pixarBaseVer = {};       // studentId -> baseAt string currently held in memory
   var pixarFetchTried = {};    // studentId -> true once cloud lookup attempted in this session
   try {
     var _pbSaved = root.localStorage && root.localStorage.getItem(PIXAR_BASE_LOCAL_KEY);
     if (_pbSaved) { var _pbObj = JSON.parse(_pbSaved); if (_pbObj && typeof _pbObj === 'object') pixarBasePortraits = _pbObj; }
+    var _pbvSaved = root.localStorage && root.localStorage.getItem(PIXAR_BASE_VER_KEY);
+    if (_pbvSaved) { var _pbvObj = JSON.parse(_pbvSaved); if (_pbvObj && typeof _pbvObj === 'object') pixarBaseVer = _pbvObj; }
   } catch (ePB) {}
   function savePixarBaseLocal() {
-    try { if (root.localStorage) root.localStorage.setItem(PIXAR_BASE_LOCAL_KEY, JSON.stringify(pixarBasePortraits)); } catch (e) {}
+    try {
+      if (root.localStorage) {
+        root.localStorage.setItem(PIXAR_BASE_LOCAL_KEY, JSON.stringify(pixarBasePortraits));
+        root.localStorage.setItem(PIXAR_BASE_VER_KEY, JSON.stringify(pixarBaseVer));
+      }
+    } catch (e) {}
+  }
+  function baseVerOf(sid) {
+    var ch = sid && data.approved[sid];
+    return String((ch && ch.baseAt) || '');
   }
   function readPixarBasePortraits(stems) {
     var d = docs();
     var sb = client();
-    var ids = (stems || []).filter(function (st) { return st && !pixarBasePortraits[st]; });
-    if ((!d && !sb) || !ids.length) return Promise.resolve();
-    var chunks = [];
-    for (var i = 0; i < ids.length; i += 16) chunks.push(ids.slice(i, i + 16));
-    return chunks.reduce(function (pr, part) {
-      return pr.then(function () {
-        var rowIds = part.map(function (st) { return PIXAR_BASE_PREFIX + st; });
-        part.forEach(function (st) { pixarFetchTried[st] = 1; });
-        if (d && typeof d.loadRawBatch === 'function') {
-          return d.loadRawBatch(rowIds).then(function (map) {
-            Object.keys(map || {}).forEach(function (rid) {
-              var val = map[rid];
-              if (val && String(val).indexOf('data:image') === 0) pixarBasePortraits[rid.slice(PIXAR_BASE_PREFIX.length)] = val;
+    var list = (stems || []).filter(Boolean);
+    if (!list.length) return Promise.resolve();
+    var toFetch = [];
+    return Promise.all(list.map(function (st) {
+      var want = baseVerOf(st);
+      if (pixarBasePortraits[st] && (!want || pixarBaseVer[st] === want)) return null;
+      return picAssetGet('base:' + st, want || 'v1').then(function (hit) {
+        if (hit) {
+          pixarBasePortraits[st] = hit;
+          if (want) pixarBaseVer[st] = want;
+        } else {
+          toFetch.push(st);
+        }
+      });
+    })).then(function () {
+      if ((!d && !sb) || !toFetch.length) return;
+      var chunks = [];
+      for (var i = 0; i < toFetch.length; i += 16) chunks.push(toFetch.slice(i, i + 16));
+      return chunks.reduce(function (pr, part) {
+        return pr.then(function () {
+          var rowIds = part.map(function (st) { return PIXAR_BASE_PREFIX + st; });
+          part.forEach(function (st) { pixarFetchTried[st] = 1; });
+          if (d && typeof d.loadRawBatch === 'function') {
+            return d.loadRawBatch(rowIds).then(function (map) {
+              Object.keys(map || {}).forEach(function (rid) {
+                var val = map[rid];
+                var sid = rid.slice(PIXAR_BASE_PREFIX.length);
+                if (val && String(val).indexOf('data:image') === 0) {
+                  var wv = baseVerOf(sid);
+                  pixarBasePortraits[sid] = val;
+                  pixarBaseVer[sid] = wv || 'v1';
+                  picAssetPut('base:' + sid, pixarBaseVer[sid], val);
+                }
+              });
+            }).catch(function () {});
+          }
+          return sb.from('classes').select('id,description').in('id', rowIds).then(function (r) {
+            (r.data || []).forEach(function (row) {
+              if (row && row.description && String(row.description).indexOf('data:image') === 0) {
+                var sid = row.id.slice(PIXAR_BASE_PREFIX.length);
+                var wv = baseVerOf(sid);
+                pixarBasePortraits[sid] = row.description;
+                pixarBaseVer[sid] = wv || 'v1';
+                picAssetPut('base:' + sid, pixarBaseVer[sid], row.description);
+              }
             });
           }).catch(function () {});
-        }
-        return sb.from('classes').select('id,description').in('id', rowIds).then(function (r) {
-          (r.data || []).forEach(function (row) {
-            if (row && row.description && String(row.description).indexOf('data:image') === 0) {
-              pixarBasePortraits[row.id.slice(PIXAR_BASE_PREFIX.length)] = row.description;
-            }
-          });
-        }).catch(function () {});
-      });
-    }, Promise.resolve()).then(savePixarBaseLocal);
+        });
+      }, Promise.resolve()).then(savePixarBaseLocal);
+    });
   }
   function writePixarBaseRow(studentId, dataUrl) {
     var d = docs();
@@ -448,9 +486,13 @@
     if (!d && !sb) return Promise.resolve();
     var rid = PIXAR_BASE_PREFIX + studentId;
     if (d && typeof d.saveRawBatch === 'function') {
-      return d.saveRawBatch([{ id: rid, name: 'Pupil Pixar Base Portrait', raw: dataUrl }]).catch(function () {});
+      return d.saveRawBatch([{ id: rid, name: 'Pupil Pixar Base Portrait', raw: dataUrl }]).then(function (r) {
+        if (r && r.saved === false) throw new Error(r.error || 'base portrait save failed');
+      });
     }
-    return Promise.resolve(sb.from('classes').upsert([hiddenRow(rid, 'Pupil Pixar Base Portrait', dataUrl)], { onConflict: 'id' })).catch(function () {});
+    return Promise.resolve(sb.from('classes').upsert([hiddenRow(rid, 'Pupil Pixar Base Portrait', dataUrl)], { onConflict: 'id' })).then(function (r) {
+      if (r && r.error) throw new Error(r.error.message || 'base portrait save failed');
+    });
   }
   function batchUploadPixarPortraits(bundleObj, onProgress) {
     var d = docs();
@@ -487,17 +529,26 @@
         return upP.then(function () {
           part.forEach(function (e) {
             if (e.kind === 'base') {
+              var bat = nowIso();
               pixarBasePortraits[e.sid] = e.raw;
+              pixarBaseVer[e.sid] = bat;
+              if (!data.approved[e.sid]) data.approved[e.sid] = { skin: 'auto', tee: TEES[0], wear: {}, head: true, at: bat };
+              data.approved[e.sid].baseAt = bat;
+              picAssetPut('base:' + e.sid, bat, e.raw);
               baseOk++;
             } else {
+              var cat = nowIso();
               customPortraits[e.sid] = e.raw;
-              if (!data.approved[e.sid]) data.approved[e.sid] = { skin: 'auto', tee: TEES[0], wear: {}, head: true, at: nowIso() };
+              customPortraitsVer[e.sid] = cat;
+              if (!data.approved[e.sid]) data.approved[e.sid] = { skin: 'auto', tee: TEES[0], wear: {}, head: true, at: cat };
               data.approved[e.sid].customPortrait = true;
               data.approved[e.sid].useCustomPortrait = true;
               delete data.approved[e.sid].useBasePixar;
               data.approved[e.sid].customWear = wearSig(e.sid);
+              data.approved[e.sid].customAt = cat;
               if (data.approved[e.sid].wear) delete data.approved[e.sid].wear.skin;
-              data.approved[e.sid].at = nowIso();
+              data.approved[e.sid].at = cat;
+              picAssetPut('custom:' + e.sid, cat, e.raw);
               customOk++;
             }
           });
@@ -520,42 +571,81 @@
   // Private Custom Crafted Pixar Studio Portraits (single-image 10/10 AI renders delivered from Mix & Match Orders):
   var CUSTOM_PORTRAIT_PREFIX = 'class-pupil-avatar-custom-';
   var CUSTOM_LOCAL_KEY = 'eaa_pixar_custom_v1';
-  var customPortraits = {}; // studentId -> data:image/webp;base64,...
-  var customImgCache = {};  // studentId -> HTMLImageElement
+  var CUSTOM_VER_KEY = 'eaa_pixar_custom_ver_v1';
+  var customPortraits = {};    // studentId -> data:image/webp;base64,...
+  var customPortraitsVer = {}; // studentId -> customAt version string currently cached
+  var customImgCache = {};     // studentId -> HTMLImageElement
   try {
     var _cSaved = root.localStorage && root.localStorage.getItem(CUSTOM_LOCAL_KEY);
     if (_cSaved) { var _cObj = JSON.parse(_cSaved); if (_cObj && typeof _cObj === 'object') customPortraits = _cObj; }
+    var _cvSaved = root.localStorage && root.localStorage.getItem(CUSTOM_VER_KEY);
+    if (_cvSaved) { var _cvObj = JSON.parse(_cvSaved); if (_cvObj && typeof _cvObj === 'object') customPortraitsVer = _cvObj; }
   } catch (eCP) {}
   function saveCustomLocal() {
-    try { if (root.localStorage) root.localStorage.setItem(CUSTOM_LOCAL_KEY, JSON.stringify(customPortraits)); } catch (e) {}
+    try {
+      if (root.localStorage) {
+        root.localStorage.setItem(CUSTOM_LOCAL_KEY, JSON.stringify(customPortraits));
+        root.localStorage.setItem(CUSTOM_VER_KEY, JSON.stringify(customPortraitsVer));
+      }
+    } catch (e) {}
+  }
+  function customVerOf(sid) {
+    var ch = sid && data.approved[sid];
+    if (!ch) return '';
+    return String(ch.customAt || (ch.customPortrait ? (ch.at || '') : '') || '');
   }
   function readCustomPortraits(stems) {
     var d = docs();
     var sb = client();
-    var ids = (stems || []).filter(function (st) { return st && !customPortraits[st]; });
-    if ((!d && !sb) || !ids.length) return Promise.resolve();
-    var chunks = [];
-    for (var i = 0; i < ids.length; i += 16) chunks.push(ids.slice(i, i + 16));
-    return chunks.reduce(function (pr, part) {
-      return pr.then(function () {
-        var rowIds = part.map(function (st) { return CUSTOM_PORTRAIT_PREFIX + st; });
-        if (d && typeof d.loadRawBatch === 'function') {
-          return d.loadRawBatch(rowIds).then(function (map) {
-            Object.keys(map || {}).forEach(function (rid) {
-              var val = map[rid];
-              if (val && String(val).indexOf('data:image') === 0) customPortraits[rid.slice(CUSTOM_PORTRAIT_PREFIX.length)] = val;
+    var list = (stems || []).filter(Boolean);
+    if (!list.length) return Promise.resolve();
+    var toFetch = [];
+    return Promise.all(list.map(function (st) {
+      var want = customVerOf(st);
+      if (customPortraits[st] && (!want || customPortraitsVer[st] === want)) return null;
+      return picAssetGet('custom:' + st, want || 'v1').then(function (hit) {
+        if (hit) {
+          customPortraits[st] = hit;
+          if (want) customPortraitsVer[st] = want;
+        } else {
+          toFetch.push(st);
+        }
+      });
+    })).then(function () {
+      if ((!d && !sb) || !toFetch.length) return;
+      var chunks = [];
+      for (var i = 0; i < toFetch.length; i += 16) chunks.push(toFetch.slice(i, i + 16));
+      return chunks.reduce(function (pr, part) {
+        return pr.then(function () {
+          var rowIds = part.map(function (st) { return CUSTOM_PORTRAIT_PREFIX + st; });
+          if (d && typeof d.loadRawBatch === 'function') {
+            return d.loadRawBatch(rowIds).then(function (map) {
+              Object.keys(map || {}).forEach(function (rid) {
+                var val = map[rid];
+                var sid = rid.slice(CUSTOM_PORTRAIT_PREFIX.length);
+                if (val && String(val).indexOf('data:image') === 0) {
+                  var wv = customVerOf(sid) || 'v1';
+                  customPortraits[sid] = val;
+                  customPortraitsVer[sid] = wv;
+                  picAssetPut('custom:' + sid, wv, val);
+                }
+              });
+            }).catch(function () {});
+          }
+          return sb.from('classes').select('id,description').in('id', rowIds).then(function (r) {
+            (r.data || []).forEach(function (row) {
+              if (row && row.description && String(row.description).indexOf('data:image') === 0) {
+                var sid = row.id.slice(CUSTOM_PORTRAIT_PREFIX.length);
+                var wv = customVerOf(sid) || 'v1';
+                customPortraits[sid] = row.description;
+                customPortraitsVer[sid] = wv;
+                picAssetPut('custom:' + sid, wv, row.description);
+              }
             });
           }).catch(function () {});
-        }
-        return sb.from('classes').select('id,description').in('id', rowIds).then(function (r) {
-          (r.data || []).forEach(function (row) {
-            if (row && row.description && String(row.description).indexOf('data:image') === 0) {
-              customPortraits[row.id.slice(CUSTOM_PORTRAIT_PREFIX.length)] = row.description;
-            }
-          });
-        }).catch(function () {});
-      });
-    }, Promise.resolve()).then(saveCustomLocal);
+        });
+      }, Promise.resolve()).then(saveCustomLocal);
+    });
   }
   function writeCustomPortraitRow(studentId, dataUrl) {
     var d = docs();
@@ -563,9 +653,139 @@
     if (!d && !sb) return Promise.resolve();
     var rid = CUSTOM_PORTRAIT_PREFIX + studentId;
     if (d && typeof d.saveRawBatch === 'function') {
-      return d.saveRawBatch([{ id: rid, name: 'Pupil Custom Pixar Look', raw: dataUrl }]).catch(function () {});
+      return d.saveRawBatch([{ id: rid, name: 'Pupil Custom Pixar Look', raw: dataUrl }]).then(function (r) {
+        if (r && r.saved === false) throw new Error(r.error || 'custom portrait save failed');
+      });
     }
-    return Promise.resolve(sb.from('classes').upsert([hiddenRow(rid, 'Pupil Custom Pixar Look', dataUrl)], { onConflict: 'id' })).catch(function () {});
+    return Promise.resolve(sb.from('classes').upsert([hiddenRow(rid, 'Pupil Custom Pixar Look', dataUrl)], { onConflict: 'id' })).then(function (r) {
+      if (r && r.error) throw new Error(r.error.message || 'custom portrait save failed');
+    });
+  }
+
+  // Private Pixar Pet Portraits (child + pet painted as one scene — NEVER overwrites custom/base rows,
+  // cached strictly in IndexedDB keyed by petPic.at, NEVER stored in localStorage):
+  var PET_PORTRAIT_PREFIX = 'class-pupil-pixar-pet-';
+  var petPortraits = {};  // studentId -> data:image/webp;base64,...
+  var petLoadedAt = {};   // studentId -> petPic.at currently held in memory
+  function petAtOf(sid) {
+    var ch = sid && data.approved[sid];
+    return String((ch && ch.petPic && ch.petPic.at) || '');
+  }
+  function readPetPortraits(stems) {
+    var d = docs();
+    var sb = client();
+    var list = (stems || []).filter(function (st) { return !!(st && petAtOf(st)); });
+    if (!list.length) return Promise.resolve();
+    var toFetch = [];
+    return Promise.all(list.map(function (st) {
+      var wantAt = petAtOf(st);
+      if (petPortraits[st] && petLoadedAt[st] === wantAt) return null;
+      return picAssetGet('pet:' + st, wantAt).then(function (hit) {
+        if (hit) {
+          petPortraits[st] = hit;
+          petLoadedAt[st] = wantAt;
+        } else {
+          toFetch.push(st);
+        }
+      });
+    })).then(function () {
+      if ((!d && !sb) || !toFetch.length) return;
+      var chunks = [];
+      for (var i = 0; i < toFetch.length; i += 16) chunks.push(toFetch.slice(i, i + 16));
+      return chunks.reduce(function (pr, part) {
+        return pr.then(function () {
+          var rowIds = part.map(function (st) { return PET_PORTRAIT_PREFIX + st; });
+          if (d && typeof d.loadRawBatch === 'function') {
+            return d.loadRawBatch(rowIds).then(function (map) {
+              Object.keys(map || {}).forEach(function (rid) {
+                var val = map[rid];
+                var sid = rid.slice(PET_PORTRAIT_PREFIX.length);
+                if (val && String(val).indexOf('data:image') === 0) {
+                  var at = petAtOf(sid);
+                  petPortraits[sid] = val;
+                  petLoadedAt[sid] = at;
+                  if (at) picAssetPut('pet:' + sid, at, val);
+                }
+              });
+            }).catch(function () {});
+          }
+          return sb.from('classes').select('id,description').in('id', rowIds).then(function (r) {
+            (r.data || []).forEach(function (row) {
+              if (row && row.description && String(row.description).indexOf('data:image') === 0) {
+                var sid = row.id.slice(PET_PORTRAIT_PREFIX.length);
+                var at = petAtOf(sid);
+                petPortraits[sid] = row.description;
+                petLoadedAt[sid] = at;
+                if (at) picAssetPut('pet:' + sid, at, row.description);
+              }
+            });
+          }).catch(function () {});
+        });
+      }, Promise.resolve());
+    });
+  }
+  function writePetPortraitRow(studentId, dataUrl) {
+    var d = docs();
+    var sb = client();
+    if (!d && !sb) return Promise.reject(new Error('Cloud connection is locked — sign in as teacher first.'));
+    var rid = PET_PORTRAIT_PREFIX + studentId;
+    if (d && typeof d.saveRawBatch === 'function') {
+      return d.saveRawBatch([{ id: rid, name: 'Pupil Pixar Pet Portrait', raw: dataUrl }]).then(function (r) {
+        if (r && r.saved === false) throw new Error(r.error || 'pet portrait save failed');
+      });
+    }
+    return Promise.resolve(sb.from('classes').upsert([hiddenRow(rid, 'Pupil Pixar Pet Portrait', dataUrl)], { onConflict: 'id' })).then(function (r) {
+      if (r && r.error) throw new Error(r.error.message || 'pet portrait save failed');
+    });
+  }
+
+  // Automatic Portrait Todo List (IDs only — ZERO pupil names, faces, or personal notes):
+  var PIXAR_TODO_ROW_ID = 'class-pixar-todo';
+  var pixarTodoState = { v: 1, seededAll: false, updatedAt: '', items: [] };
+  var pixarTodoLoaded = false;
+  var pixarTodoTimer = null;
+  function loadPixarTodo() {
+    var d = docs();
+    var sb = client();
+    if (!d && !sb) { pixarTodoLoaded = true; return Promise.resolve(pixarTodoState); }
+    var p = d
+      ? d.load(PIXAR_TODO_ROW_ID).catch(function () { return null; })
+      : sb.from('classes').select('description').eq('id', PIXAR_TODO_ROW_ID).maybeSingle().then(function (r) {
+          if (r.error || !r.data || !r.data.description) return null;
+          try { return JSON.parse(r.data.description); } catch (e) { return null; }
+        }).catch(function () { return null; });
+    return p.then(function (obj) {
+      if (obj && Array.isArray(obj.items)) {
+        pixarTodoState = {
+          v: 1,
+          seededAll: !!obj.seededAll,
+          updatedAt: String(obj.updatedAt || ''),
+          items: obj.items.filter(function (x) { return x && x.studentId; })
+        };
+      }
+      pixarTodoLoaded = true;
+      return pixarTodoState;
+    });
+  }
+  function persistPixarTodo(items, seededAll) {
+    var payload = {
+      v: 1,
+      seededAll: !!(seededAll || pixarTodoState.seededAll),
+      updatedAt: nowIso(),
+      items: Array.isArray(items) ? items : []
+    };
+    pixarTodoState = payload;
+    var d = docs();
+    var sb = client();
+    if (!d && !sb) return Promise.resolve({ saved: false, localOnly: true, items: payload.items });
+    if (d && typeof d.save === 'function') {
+      return d.save(PIXAR_TODO_ROW_ID, payload, { name: 'Automatic Avatar Todo' }).then(function (r) {
+        return { saved: !!(r && r.saved), error: (r && r.error) || '', items: payload.items };
+      }).catch(function (e) { return { saved: false, error: String(e && e.message || e), items: payload.items }; });
+    }
+    return Promise.resolve(sb.from('classes').upsert([hiddenRow(PIXAR_TODO_ROW_ID, 'Automatic Avatar Todo', JSON.stringify(payload))], { onConflict: 'id' })).then(function (r) {
+      return { saved: !(r && r.error), error: (r && r.error && r.error.message) || '', items: payload.items };
+    }).catch(function (e) { return { saved: false, error: String(e && e.message || e), items: payload.items }; });
   }
 
   // Pixar Studio Custom Mix & Match Order Queue (free $0 workflow — saved to Supabase classes table + localStorage)
@@ -603,14 +823,30 @@
       return pixarOrders;
     });
   }
+  var lastPixarOrdersSaveError = '';
   function persistPixarOrders() {
     savePixarOrdersLocal();
+    lastPixarOrdersSaveError = '';
     var payload = { orders: pixarOrders, updatedAt: Date.now() };
     var d = docs();
     var sb = client();
-    if (d && typeof d.save === 'function') return d.save(PIXAR_ORDERS_ROW_ID, payload).catch(function () {});
-    if (sb) return Promise.resolve(sb.from('classes').upsert([hiddenRow(PIXAR_ORDERS_ROW_ID, 'Pixar Studio Orders', JSON.stringify(payload))], { onConflict: 'id' })).catch(function () {});
-    return Promise.resolve();
+    if (!d && !sb) {
+      lastPixarOrdersSaveError = 'Cloud sync is locked or offline — saved on this device only. Sign in as teacher and press Try again.';
+      return Promise.reject(new Error(lastPixarOrdersSaveError));
+    }
+    var p = (d && typeof d.save === 'function')
+      ? d.save(PIXAR_ORDERS_ROW_ID, payload, { name: 'Pixar Studio Orders' }).then(function (r) {
+          if (!r || !r.saved) throw new Error((r && r.error) || 'Could not save Avatar Studio orders to cloud.');
+          return r;
+        })
+      : Promise.resolve(sb.from('classes').upsert([hiddenRow(PIXAR_ORDERS_ROW_ID, 'Pixar Studio Orders', JSON.stringify(payload))], { onConflict: 'id' })).then(function (r) {
+          if (r && r.error) throw new Error(r.error.message || 'Could not save Avatar Studio orders to cloud.');
+          return r;
+        });
+    return p.catch(function (err) {
+      lastPixarOrdersSaveError = String(err && err.message || err || 'Could not save Avatar Studio orders.');
+      throw err;
+    });
   }
   function buildPixarStudioPrompt(order) {
     if (!order) return '';
@@ -918,16 +1154,52 @@
   function wearSig(studentId) {
     try { return boughtWear(wearingOf(studentId)).sort().join(','); } catch (e) { return ''; }
   }
-  /** Portraits stop at the waist, so shoes, trousers and skirts never make a portrait out of date. */
+  /** Portraits stop at the waist and auras render live, so shoes, trousers, skirts and auras never make a portrait out of date. */
   function aboveWaist(sig) {
     return String(sig || '').split(',').filter(function (id) {
-      var sl = id && slotOf(id);
-      return id && sl !== 'shoes' && sl !== 'legs';
-    }).join(',');
+      if (!id) return false;
+      var sl = slotOf(id);
+      if (sl === 'shoes' || sl === 'legs' || sl === 'aura') return false;
+      if (/^(?:av-)?(?:shoes|legs|aura)-/i.test(id)) return false;
+      return true;
+    }).sort().join(',');
+  }
+  function wornPetOf(studentId) {
+    if (!studentId) return '';
+    try {
+      var w = wearingOf(studentId) || {};
+      var p = (w.pet && w.pet !== 'none') ? String(w.pet) : '';
+      if (p) return p;
+      var ch = data.approved[studentId];
+      if (ch && ch.wear && ch.wear.pet === 'none') return '';
+      var eq = equippedOf(studentId) || {};
+      return (eq.pet && eq.pet !== 'none') ? String(eq.pet) : '';
+    } catch (e) { return ''; }
+  }
+  function lookKeyFor(petId, wearAbove) {
+    return String(petId || '') + '|' + aboveWaist(wearAbove || '');
+  }
+  function currentLookKey(studentId) {
+    if (!studentId) return '|';
+    return lookKeyFor(wornPetOf(studentId), aboveWaist(wearSig(studentId)));
+  }
+  /** True ONLY when the painted pet portrait is loaded, matches worn pet + above-waist clothes, and useBasePixar is off. */
+  function petPainted(studentId) {
+    if (!studentId) return false;
+    var pic = petPortraits[studentId];
+    if (!pic || String(pic).indexOf('data:image') !== 0) return false;
+    var ch = data.approved[studentId] || null;
+    if (!ch || ch.useBasePixar || !ch.petPic || !ch.petPic.pet) return false;
+    var curPet = wornPetOf(studentId);
+    if (!curPet || curPet !== ch.petPic.pet) return false;
+    var curWear = aboveWaist(wearSig(studentId));
+    var picWear = aboveWaist(ch.petPic.wear || '');
+    return curWear === picWear;
   }
   function needsDressing(studentId) {
     var ch = studentId && data.approved[studentId];
     if (!studentId || (ch && ch.useBasePixar)) return false;
+    if (petPainted(studentId)) return false;
     var sig = aboveWaist(wearSig(studentId));
     if (!sig) return false;
     // A dressed portrait stays until the pupil changes clothes.
@@ -941,8 +1213,10 @@
     return pixarOrders.some(function (o) { return o && o.studentId === studentId && o.status === 'pending'; });
   }
   /** SINGLE canonical Pixar getter — returns finished portrait as-is, never composited onto a body. */
-  function pixarFor(studentId) {
+  function pixarFor(studentId, opts) {
     if (!studentId) return '';
+    var skipPet = !!(opts && opts.skipPetPainted);
+    if (!skipPet && petPainted(studentId)) return petPortraits[studentId];
     if (dressedReady[studentId] && composed[studentId] && needsDressing(studentId)) return '';   // the dressed avatar is shown
     var ch = data.approved[studentId] || null;
     var preferBase = !!(ch && ch.useBasePixar);
@@ -1006,6 +1280,272 @@
     if (!picDb || !sig || !url) return;
     try { picDb.transaction('pics', 'readwrite').objectStore('pics').put({ sig: sig, url: url }, id); } catch (e) {}
   }
+  function picAssetGet(key, ver) {
+    if (!picDb || !key || !ver) return Promise.resolve(null);
+    return new Promise(function (res) {
+      try {
+        var rq = picDb.transaction('pics', 'readonly').objectStore('pics').get(key);
+        rq.onsuccess = function () { var v = rq.result; res(v && v.ver === ver && v.url ? v.url : null); };
+        rq.onerror = function () { res(null); };
+      } catch (e) { res(null); }
+    });
+  }
+  function picAssetPut(key, ver, url) {
+    if (!picDb || !key || !ver || !url) return;
+    try { picDb.transaction('pics', 'readwrite').objectStore('pics').put({ ver: ver, url: url }, key); } catch (e) {}
+  }
+
+  /** Build the deterministic automatic portrait todo list across every pupil (no AI, no pupil names/faces/notes). */
+  function computePictureTodoFromSnapshot(snap) {
+    snap = snap || {};
+    var studentIds = snap.studentIds || [];
+    var approved = snap.approved || {};
+    var orders = snap.orders || [];
+    var prevItems = snap.prevItems || [];
+    var getPet = snap.getPet || function () { return ''; };
+    var getWear = snap.getWear || function () { return ''; };
+    var hasCustom = snap.hasCustom || function () { return false; };
+    var nowStr = snap.nowIso || nowIso();
+
+    var prevById = {};
+    prevItems.forEach(function (it) { if (it && it.studentId) prevById[it.studentId] = it; });
+
+    var pendOrderById = {};
+    orders.forEach(function (o) {
+      if (o && o.status === 'pending' && o.studentId && !pendOrderById[o.studentId]) pendOrderById[o.studentId] = o;
+    });
+
+    var seen = {};
+    var allIds = [];
+    studentIds.forEach(function (id) { if (id && !seen[id]) { seen[id] = 1; allIds.push(id); } });
+    Object.keys(approved).forEach(function (id) { if (id && !seen[id]) { seen[id] = 1; allIds.push(id); } });
+    Object.keys(pendOrderById).forEach(function (id) { if (id && !seen[id]) { seen[id] = 1; allIds.push(id); } });
+
+    var list = [];
+    allIds.forEach(function (id) {
+      var ch = approved[id] || null;
+      var ord = pendOrderById[id] || null;
+      if (ch && ch.useBasePixar && !ord) return;
+
+      var pet = String(getPet(id) || '');
+      var wear = aboveWaist(getWear(id) || '');
+      var clothesIds = wear ? wear.split(',').filter(Boolean) : [];
+      var lk = lookKeyFor(pet, wear);
+      var prev = prevById[id] || null;
+      var samePrev = !!(prev && prev.lookKey === lk);
+
+      if (ord) {
+        var oItems = {};
+        Object.keys(ord.items || {}).forEach(function (k) {
+          if (ord.items[k] && ord.items[k] !== 'none') oItems[k] = String(ord.items[k]);
+        });
+        var ordKey = lk + '|ord:' + String(ord.id || '');
+        var sameOrd = !!(prev && prev.lookKey === ordKey);
+        var oEntry = {
+          studentId: id,
+          petId: pet,
+          clothesIds: clothesIds,
+          reason: 'studio-order',
+          since: (sameOrd && prev.since) ? prev.since : (ord.at ? new Date(ord.at).toISOString() : nowStr),
+          lookKey: ordKey,
+          orderId: String(ord.id || ''),
+          orderItems: oItems
+        };
+        if (ord.note) oEntry.orderNote = String(ord.note).slice(0, 180);
+        if (sameOrd && prev.again) oEntry.again = true;
+        list.push(oEntry);
+        return;
+      }
+
+      if (pet) {
+        var pic = ch && ch.petPic;
+        var matchesPetPic = !!(pic && pic.pet === pet && aboveWaist(pic.wear || '') === wear);
+        if (matchesPetPic && !(samePrev && prev.again)) return;
+        var reason = (samePrev && prev.again)
+          ? 'make-again'
+          : (!pic ? 'new-pet' : (pic.pet !== pet ? 'pet-changed' : 'clothes-changed'));
+        var pEntry = {
+          studentId: id,
+          petId: pet,
+          clothesIds: clothesIds,
+          reason: reason,
+          since: (samePrev && prev.since) ? prev.since : nowStr,
+          lookKey: lk
+        };
+        if (samePrev && prev.again) pEntry.again = true;
+        list.push(pEntry);
+        return;
+      }
+
+      // No pet worn: only add if pupil wears above-waist clothes that do not match customWear
+      if (!wear) return;
+      var matchesCustom = !!(hasCustom(id) && ch && ch.customWear !== undefined && aboveWaist(ch.customWear) === wear);
+      if (matchesCustom && !(samePrev && prev.again)) return;
+      var cEntry = {
+        studentId: id,
+        petId: '',
+        clothesIds: clothesIds,
+        reason: (samePrev && prev.again) ? 'make-again' : 'clothes-changed',
+        since: (samePrev && prev.since) ? prev.since : nowStr,
+        lookKey: lk
+      };
+      if (samePrev && prev.again) cEntry.again = true;
+      list.push(cEntry);
+    });
+
+    list.sort(function (a, b) {
+      return String(a.since || '').localeCompare(String(b.since || '')) || String(a.studentId).localeCompare(String(b.studentId));
+    });
+    return list;
+  }
+
+  function pictureTodo() {
+    var st = store();
+    var rosterIds = [];
+    try {
+      var arr = (st && st.getStudents && st.getStudents()) || (st && st.state && st.state.students) || [];
+      arr.forEach(function (s) { if (s && s.id && !s.archived) rosterIds.push(s.id); });
+    } catch (e) {}
+    return computePictureTodoFromSnapshot({
+      studentIds: rosterIds,
+      approved: data.approved || {},
+      orders: pixarOrders || [],
+      prevItems: pixarTodoState.items || [],
+      getPet: wornPetOf,
+      getWear: wearSig,
+      hasCustom: function (sid) { return !!(customPortraits[sid] || (data.approved[sid] && data.approved[sid].customPortrait)); },
+      nowIso: nowIso()
+    });
+  }
+
+  function syncPixarTodo(forceFull) {
+    var loadP = pixarTodoLoaded ? Promise.resolve() : loadPixarTodo();
+    return loadP.then(function () {
+      var list = pictureTodo();
+      var prevJson = JSON.stringify(pixarTodoState.items || []);
+      var nextJson = JSON.stringify(list);
+      if (!forceFull && pixarTodoState.seededAll && prevJson === nextJson) {
+        return { saved: true, unchanged: true, items: list };
+      }
+      return persistPixarTodo(list, true);
+    });
+  }
+
+  function scheduleTodoSync(delayMs) {
+    if (pixarTodoTimer) clearTimeout(pixarTodoTimer);
+    var ms = (typeof delayMs === 'number' && delayMs >= 0) ? delayMs : 5000;
+    pixarTodoTimer = setTimeout(function () {
+      pixarTodoTimer = null;
+      syncPixarTodo(false).catch(function () {});
+    }, ms);
+  }
+
+  function approveReadyPicture(entry) {
+    if (!entry || !entry.studentId || !entry.dataUrl) {
+      return Promise.resolve({ ok: false, error: 'Missing studentId or picture data.' });
+    }
+    var sid = String(entry.studentId);
+    var kind = String(entry.kind || '');
+    var isBasePic = (kind === 'base');
+    var isShirtRecolor = !!(entry.shirtRecolor || isBasePic);
+    var curPet = wornPetOf(sid);
+    var curWear = aboveWaist(wearSig(sid));
+    var curLk = lookKeyFor(curPet, curWear);
+    if (!isShirtRecolor && entry.lookKey && entry.lookKey !== curLk) {
+      return Promise.resolve({
+        ok: false,
+        mismatch: true,
+        expectedLookKey: entry.lookKey,
+        currentLookKey: curLk,
+        error: 'Look changed since this picture was made — kept on the automatic list.'
+      });
+    }
+    var at = nowIso();
+    var isPetPic = !isBasePic && !!(entry.petId || (curPet && kind !== 'custom'));
+    var petId = String(entry.petId || curPet || '');
+    var wearStr = aboveWaist(Array.isArray(entry.clothesIds) ? entry.clothesIds.join(',') : (entry.wear !== undefined ? entry.wear : curWear));
+    var writeP = isBasePic
+      ? writePixarBaseRow(sid, entry.dataUrl)
+      : (isPetPic ? writePetPortraitRow(sid, entry.dataUrl) : writeCustomPortraitRow(sid, entry.dataUrl));
+    return writeP.then(function () {
+      if (!data.approved[sid]) data.approved[sid] = { skin: 'auto', tee: TEES[6], wear: {}, head: true, at: at };
+      data.approved[sid].at = at;
+      if (isBasePic) {
+        pixarBasePortraits[sid] = entry.dataUrl;
+        pixarBaseVer[sid] = at;
+        data.approved[sid].baseAt = at;
+        picAssetPut('base:' + sid, at, entry.dataUrl);
+        savePixarBaseLocal();
+        if (!petPainted(sid) && !customPortraits[sid]) composed[sid] = entry.dataUrl;
+      } else if (isPetPic) {
+        delete data.approved[sid].useBasePixar;
+        petPortraits[sid] = entry.dataUrl;
+        petLoadedAt[sid] = at;
+        data.approved[sid].petPic = { pet: petId, wear: wearStr, at: at };
+        picAssetPut('pet:' + sid, at, entry.dataUrl);
+        composed[sid] = entry.dataUrl;
+      } else {
+        if (!entry.shirtRecolor) delete data.approved[sid].useBasePixar;
+        customPortraits[sid] = entry.dataUrl;
+        customPortraitsVer[sid] = at;
+        data.approved[sid].customPortrait = true;
+        data.approved[sid].useCustomPortrait = true;
+        if (!entry.shirtRecolor || wearStr) data.approved[sid].customWear = wearStr;
+        data.approved[sid].customAt = at;
+        picAssetPut('custom:' + sid, at, entry.dataUrl);
+        saveCustomLocal();
+        if (!petPainted(sid)) composed[sid] = entry.dataUrl;
+      }
+      delete dressedReady[sid];
+      // Clear any again flag for this pupil when approving their current look (not plain shirt recolor)
+      if (!isShirtRecolor) {
+        pixarTodoState.items = (pixarTodoState.items || []).filter(function (x) { return !x || x.studentId !== sid; });
+      }
+      if (entry.orderId) {
+        pixarOrders.forEach(function (o) { if (o && o.id === entry.orderId) { o.status = 'delivered'; o.deliveredAt = Date.now(); } });
+      }
+      return save().then(function () {
+        if (entry.orderId) return persistPixarOrders().catch(function () {});
+      }).then(function () {
+        return isShirtRecolor ? Promise.resolve() : syncPixarTodo(true);
+      }).then(function () {
+        updateBoardAvatarDom(sid);
+        if (on()) rerender();
+        return { ok: true, studentId: sid, at: at, kind: isBasePic ? 'base' : (isPetPic ? 'pet' : 'custom'), isPetPic: isPetPic };
+      });
+    }).catch(function (err) {
+      return { ok: false, error: String(err && err.message || err || 'Could not save approved picture.') };
+    });
+  }
+
+  function markTodoAgain(studentId) {
+    if (!studentId) return Promise.resolve({ saved: false, error: 'Missing studentId' });
+    var sid = String(studentId);
+    var pet = wornPetOf(sid);
+    var wear = aboveWaist(wearSig(sid));
+    var lk = lookKeyFor(pet, wear);
+    var found = false;
+    var items = (pixarTodoState.items || []).map(function (it) {
+      if (it && it.studentId === sid) {
+        found = true;
+        return Object.assign({}, it, { petId: pet, clothesIds: wear ? wear.split(',').filter(Boolean) : [], lookKey: lk, reason: 'make-again', again: true });
+      }
+      return it;
+    });
+    if (!found) {
+      items.push({
+        studentId: sid,
+        petId: pet,
+        clothesIds: wear ? wear.split(',').filter(Boolean) : [],
+        reason: 'make-again',
+        since: nowIso(),
+        lookKey: lk,
+        again: true
+      });
+    }
+    pixarTodoState.items = items;
+    return syncPixarTodo(true);
+  }
 
   var loadPromise = null;
   var activeClassReady = false;
@@ -1042,14 +1582,14 @@
       ids.forEach(function (id) { (activeId && classOf[id] === activeId ? firstHeadIds : restHeadIds).push(id); });
 
       function loadHeadGroup(groupIds) {
-        var missBase = groupIds.filter(function (id) { return !pixarBasePortraits[id]; });
-        var missCustom = groupIds.filter(function (id) { return !customPortraits[id]; });
         var missHead = groupIds.filter(function (id) { return !headB64[id] && (!pixarBasePortraits[id] || needsDressing(id)); });
         return Promise.all([
-          readPixarBasePortraits(missBase),
-          readCustomPortraits(missCustom),
+          readPetPortraits(groupIds),
+          readPixarBasePortraits(groupIds),
+          readCustomPortraits(groupIds),
           readHeadRows(missHead),
-          pixarOrdersLoaded ? Promise.resolve() : loadPixarOrders()
+          pixarOrdersLoaded ? Promise.resolve() : loadPixarOrders(),
+          pixarTodoLoaded ? Promise.resolve() : loadPixarTodo()
         ]).then(function () {
           return Promise.all(groupIds.map(function (id) {
             if (pixarFor(id) && !needsDressing(id)) return null;
@@ -1128,6 +1668,9 @@
         }
         setTimeout(syncAllChanged, 2500);
         setTimeout(syncAllChanged, 6500);
+        if (!pixarTodoState.seededAll) {
+          setTimeout(function () { syncPixarTodo(true).catch(function () {}); }, 1500);
+        }
       });
     }).catch(function (e) {
       lastError = String(e && e.message || e);
@@ -4346,7 +4889,7 @@
       updateBoardAvatarDom(id);
       rerender();
       return save().catch(function () { return null; });
-    }).then(function () { return true; });
+    }).then(function () { scheduleTodoSync(5000); return true; });
   }
   function setStyle(id, patch) {
     if (!id || !patch) return Promise.resolve(false);
@@ -4944,7 +5487,10 @@
       var origUpdate = st.updateMonsterProfile;
       st.updateMonsterProfile = function (studentId) {
         var res = origUpdate.apply(this, arguments);
-        if (studentId) setTimeout(function () { syncStudent(studentId); }, 40);
+        if (studentId) {
+          setTimeout(function () { syncStudent(studentId); }, 40);
+          scheduleTodoSync(5000);
+        }
         return res;
       };
     }
@@ -4976,6 +5522,20 @@
     pendingIds: function () { return Object.keys(data.pending || {}); },
     pendingChoice: function (id) { return id && data.pending[id] ? JSON.parse(JSON.stringify(data.pending[id])) : null; },
     pictureFor: pictureFor, portraitFor: portraitFor, pixarFor: pixarFor, hasBasePixar: hasBasePixar,
+    petPainted: petPainted, wornPetOf: wornPetOf, wearSig: wearSig, aboveWaist: aboveWaist,
+    lookKeyFor: lookKeyFor, currentLookKey: currentLookKey,
+    pictureTodo: pictureTodo, syncPixarTodo: syncPixarTodo, scheduleTodoSync: scheduleTodoSync,
+    approveReadyPicture: approveReadyPicture, markTodoAgain: markTodoAgain,
+    pictureNowFor: function (sid, kind) {
+      if (!sid) return '';
+      if (kind === 'base') return pixarBasePortraits[sid] || portraitFor(sid) || '';
+      if (kind === 'custom') return customPortraits[sid] || pixarBasePortraits[sid] || portraitFor(sid) || '';
+      return pixarFor(sid) || portraitFor(sid) || '';
+    },
+    getPixarTodoCached: function () { return (pixarTodoState.items || []).slice(); },
+    lastPixarOrdersSaveError: function () { return lastPixarOrdersSaveError; },
+    retryPersistPixarOrders: persistPixarOrders,
+    _computePictureTodoFromSnapshot: computePictureTodoFromSnapshot,
     isUsingBasePixar: isUsingBasePixar, hasPendingPixarOrder: hasPendingPixarOrder,
     toggleBasePixar: function (studentId) {
       if (!studentId) return Promise.resolve(false);
@@ -4987,6 +5547,7 @@
       if (px) { composed[studentId] = px; delete dressedReady[studentId]; }
       if (needsDressing(studentId)) recompose(studentId).then(rerender).catch(function () {});
       saveLocal();
+      scheduleTodoSync(5000);
       if (on()) rerender();
       return save().catch(function () {}).then(function () { return nextBase; });
     },
@@ -4995,14 +5556,18 @@
     hasCustomPortrait: hasCustomPortrait,
     uploadCustomPortrait: function (studentId, dataUrl, orderId) {
       if (!studentId || !dataUrl) return Promise.resolve(false);
+      var cat = nowIso();
       customPortraits[studentId] = dataUrl;
+      customPortraitsVer[studentId] = cat;
+      picAssetPut('custom:' + studentId, cat, dataUrl);
       saveCustomLocal();
-      if (!data.approved[studentId]) data.approved[studentId] = { skin: 'auto', tee: TEES[6], wear: {}, head: true, at: nowIso() };
+      if (!data.approved[studentId]) data.approved[studentId] = { skin: 'auto', tee: TEES[6], wear: {}, head: true, at: cat };
       data.approved[studentId].customPortrait = true;
       data.approved[studentId].useCustomPortrait = true;
       delete data.approved[studentId].useBasePixar;
       if (data.approved[studentId].wear) delete data.approved[studentId].wear.skin;
-      data.approved[studentId].at = nowIso();
+      data.approved[studentId].at = cat;
+      data.approved[studentId].customAt = cat;
       data.approved[studentId].customWear = wearSig(studentId);
       composed[studentId] = dataUrl;
       delete dressedReady[studentId];
@@ -5017,6 +5582,7 @@
       ]).then(function () {
         return save().catch(function () {});
       }).then(function () {
+        scheduleTodoSync(200);
         if (on()) rerender();
         return true;
       });
@@ -5048,7 +5614,7 @@
         at: Date.now()
       };
       pixarOrders.unshift(order);
-      return persistPixarOrders().then(function () { return order; });
+      return persistPixarOrders().then(function () { scheduleTodoSync(5000); return order; });
     },
     deletePixarOrder: function (orderId) {
       pixarOrders = pixarOrders.filter(function (o) { return !o || o.id !== orderId; });
