@@ -422,7 +422,8 @@
     var big = !!Kit.pref('big'); doc.body.classList.toggle('big', big);
     var bar = el('header', { class: 'topbar' });
     var isSubGame = !o.home || o.home === '../index.html' || o.home === 'index.html';
-    var homeHref = isSubGame ? ((root.KIT_ROOT || '../../') + 'game-maker/index.html') : o.home;
+    var fromShelf = param('from') === 'shelf';   // opened from the Games & Library page: go back there
+    var homeHref = fromShelf ? ((root.KIT_ROOT || '../../') + 'index.html#shelf') : isSubGame ? ((root.KIT_ROOT || '../../') + 'game-maker/index.html') : o.home;
     var homeLbl  = isSubGame ? '🎮 All Games' : (o.homeLabel || 'Games');
     bar.appendChild(el('a', { class: 'brand', href: homeHref, title: 'Back to All Games' }, [
       el('i', { text: '🎮' }),

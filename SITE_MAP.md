@@ -13,11 +13,11 @@
 | **Top-Level Navigation Places** | **7** | [platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L11-L28) |
 | **Dynamic `switchView()` Views** | **43** | [school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L10109-L10168) |
 | **Reusable Modals in `index.html`** | **65** | [index.html](file:///C:/Users/maysa/Desktop/DV/index.html#L480-L4390) |
-| **Platform JS Modules (`js/*.js`)** | **94** (73 in `index.html`) | [02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md) |
+| **Platform JS Modules (`js/*.js`)** | **96** (73 in `index.html`) | [02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md) |
 | **Platform Stylesheets (`css/*.css`)** | **10** (8 in `index.html`) | [01-platform-screens-and-dom.md](file:///C:/Users/maysa/Desktop/DV/docs/map/01-platform-screens-and-dom.md) |
 | **Game Maker 2.0 Arcade Modes** | **3 modes** + **108 question sets** | [04-game-maker.md](file:///C:/Users/maysa/Desktop/DV/docs/map/04-game-maker.md) |
 | **Registered `GAMES_DATA` Modules** | **158** | [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) |
-| **Printable Lesson Plans (Word/PDF)** | **84 lessons** | [05-lessons-island-and-curriculum.md](file:///C:/Users/maysa/Desktop/DV/docs/map/05-lessons-island-and-curriculum.md) |
+| **Printable Lesson Plans (Word/PDF)** | **72 lessons** | [05-lessons-island-and-curriculum.md](file:///C:/Users/maysa/Desktop/DV/docs/map/05-lessons-island-and-curriculum.md) |
 | **Supabase Cloud Tables / Storage Keys** | **17 tables** / **32 keys** | [06-cloud-storage-and-privacy.md](file:///C:/Users/maysa/Desktop/DV/docs/map/06-cloud-storage-and-privacy.md) |
 
 ---
@@ -25,7 +25,7 @@
 ## 📂 2. Modular Deep-Dive Map Index (`docs/map/`)
 
 1. **[01-platform-screens-and-dom.md](file:///C:/Users/maysa/Desktop/DV/docs/map/01-platform-screens-and-dom.md)** — Entry HTML pages, 7-place sidebar/rail, all 43 `switchView` routes, all 65 modals, toolkit tabs, and exact CSS/JS load order.
-2. **[02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md)** — All 94 `js/*.js` & 10 `css/*.css` files, plus full line-range chapters inside `school-app.js` (16033 lines) and `school-store.js` (17029 lines).
+2. **[02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md)** — All 96 `js/*.js` & 10 `css/*.css` files, plus full line-range chapters inside `school-app.js` (16033 lines) and `school-store.js` (17029 lines).
 3. **[03-avatars-monsters-and-store.md](file:///C:/Users/maysa/Desktop/DV/docs/map/03-avatars-monsters-and-store.md)** — `PupilAvatars` (2D + 3D extruded rig), Unified `ClassroomStore`, `MonsterRenderer` 8-layer stage, Mystery Boxes, and `assets/avatars/` layout.
 4. **[04-game-maker.md](file:///C:/Users/maysa/Desktop/DV/docs/map/04-game-maker.md)** — All 3 Game Maker arcade modes (including 3D Penalty Shootout), 108 question sets, engine & audio architecture.
 5. **[05-lessons-island-and-curriculum.md](file:///C:/Users/maysa/Desktop/DV/docs/map/05-lessons-island-and-curriculum.md)** — All Grade 3 & Grade 4 lessons, `GAMES_DATA`, `Timetable` catalog, `lesson-plans/`, `island/`, `passport/`, `home-view/`, and `404.html` routes.
@@ -89,7 +89,7 @@ flowchart TB
 
 ## 🏛️ 5. Giant Monolith Quick-Jump (`school-app.js` & `school-store.js`)
 
-### A. [school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js) (16033 lines · 985.1 KB)
+### A. [school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js) (16033 lines · 969.4 KB)
 | Line Range | Chapter / Section |
 | :---: | :--- |
 | [L127–L411](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L127-L411) | 1. INITIALIZATION & GLOBAL EVENT LISTENERS |
@@ -143,7 +143,7 @@ flowchart TB
 | [L15641–L15735](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15641-L15735) | SCOPE & SEQUENCE MODAL CONTROLLER |
 | [L15736–L16033](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15736-L16033) | LESSON ATTACHMENT MODALS (Games, Worksheets, Assignments) |
 
-### B. [school-store.js](file:///C:/Users/maysa/Desktop/DV/js/school-store.js) (17029 lines · 736.3 KB)
+### B. [school-store.js](file:///C:/Users/maysa/Desktop/DV/js/school-store.js) (17029 lines · 719.6 KB)
 | Line Range | Chapter / Section |
 | :---: | :--- |
 | [L958–L961](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L958-L961) | GLOBAL READINGS 2 — LEVEL 2 STUDENT'S BOOK (MACMILLAN EDUCATION) |

@@ -45,7 +45,7 @@
     { id: 'home', icon: '🏝️', label: 'Island', tip: 'The Class Island: your classroom home', views: ['home'] },
     { id: 'givexp', icon: '⭐', label: 'Give XP', tip: 'Award XP, attendance, timer and fair picker on Class Board', views: ['board', 'classview'] },
     { id: 'today', icon: '🏰', label: 'Today', tip: "Today's lessons and the Week Plan", views: ['today', 'dashboard', 'calendar', 'buzz'] },
-    { id: 'games', icon: '🎮', label: 'Games', tip: 'The Games shelf', views: ['shelf'] },
+    { id: 'games', icon: '🎮', label: 'Games', tip: 'Games, lessons and worksheets in one place', views: ['shelf'] },
     { id: 'tools', icon: '🪄', label: 'Board & Book', tip: 'Smart Board, Magic Book, timer, picker, groups', views: ['tools'] },
     { id: 'shop', icon: '🛍️', label: 'Shop', tip: 'Pupil avatars, outfits, mystery boxes and prizes', views: ['store-pupil', 'store', 'closet', 'rewards', 'monster'] },
     { id: 'more', icon: '☰', label: 'More', tip: 'Planning, Teacher Hub, Library, settings and backups', views: ['more', 'command', 'library', 'curriculum', 'lesson-archive', 'settings', 'archived', 'students', 'attendance', 'classes', 'homework', 'reports', 'store-teacher'] }
@@ -53,7 +53,7 @@
   /* More, in two groups: planning (laptop at home) and settings */
   var MORE = [
     { g: 'plan', v: 'calendar', icon: svgIcon('calendar', 22), label: 'Week Plan', tip: 'Timetable and school calendar' },
-    { g: 'plan', v: 'library', icon: svgIcon('library', 22), label: 'Library & Lessons', tip: 'All lessons, worksheets and games by unit' },
+    { g: 'plan', v: 'library', icon: svgIcon('library', 22), label: 'Library & Lessons', tip: 'Lessons, games and worksheets by unit' },
     { g: 'plan', v: 'plans', icon: svgIcon('plans', 22), label: 'Lesson Plans', tip: 'Word and PDF lesson plans' },
     { g: 'plan', v: 'command', icon: svgIcon('teacher', 22), label: 'Teacher Hub', tip: 'Pupils, XP history, homework, logs' },
     { g: 'plan', v: 'store-teacher', icon: svgIcon('coin', 22), label: 'Store settings', tip: 'Prices, sales, coins, who bought what' },
@@ -61,8 +61,7 @@
     { g: 'plan', v: 'hwmod', icon: svgIcon('hwmod', 22), label: 'Homework Monitor', tip: 'Live read-only 4-class Lantern Floor Homework leaderboard' },
     { g: 'plan', v: 'mystery', icon: svgIcon('mystery', 22), label: 'The Missing Light', tip: 'Season 2 4-class weekly mystery board & clues' },
     { g: 'plan', v: 'show', icon: svgIcon('mic', 22), label: 'The Lantern Show', tip: 'Weekly TV show: weather, jokes & Star Chair' },
-    { g: 'plan', v: 'lesson-archive', icon: svgIcon('box', 22), label: 'Old lessons', tip: 'Units 1–4 archive' },
-    { g: 'set', v: 'settings', icon: svgIcon('settings', 22), label: 'School settings', tip: 'Classes, school, devices' },
+        { g: 'set', v: 'settings', icon: svgIcon('settings', 22), label: 'School settings', tip: 'Classes, school, devices' },
     { g: 'set', v: 'archived', icon: svgIcon('archived', 22), label: 'Archived & restore', tip: 'Restore classes, pupils and files' },
     { g: 'set', v: 'season', icon: svgIcon('star', 22), label: 'Seasons', tip: 'Start Season 2, Launch Show & Season 1 Certificates' },
     { g: 'set', v: 'backups', icon: svgIcon('backups', 22), label: 'Backups', tip: 'Daily XP and coins backup' },
@@ -1258,11 +1257,16 @@
     var LC = root.LibraryCurate;
     (root.GAMES_DATA || []).forEach(function (g) {
       if (!g || !g.id) return;
+      var sc = root.ShelfCatalog && g.route ? root.ShelfCatalog.status(g.route) : '';
+      if (sc === 'removed' || sc === 'same') return;   // off the platform, or a second link to the same page
       var old = LC && LC.isArchived && LC.isArchived(g.id);
       out.push({ k: old ? 'Old lessons' : 'Lessons & games', icon: old ? '📦' : '🎲', t: g.title, s: [g.grade, g.category].filter(Boolean).join(' · '), extra: (g.tags || []).join(' ') + ' ' + g.id + ' ' + (g.description || ''), a: ['game', g.id] });
     });
     if (LC && LC.archivedList) LC.archivedList().forEach(function (g) { if (g.url) out.push({ k: 'Old lessons', icon: '📦', t: g.title, a: ['url', g.url] }); });
     SETS.forEach(function (s) { out.push({ k: 'Game Maker', icon: '🎮', t: s[1], extra: s[0], a: ['gm', s[0]] }); });
+    if (root.ShelfCatalog) {
+      root.ShelfCatalog.GAMES.forEach(function (x) { var o = x[5] || {}; out.push({ k: 'Lessons & games', icon: '🎮', t: x[1] + (o.g ? ' (Grade ' + o.g + ')' : ''), s: 'Game · ' + x[2] + ' min', extra: x[3], a: ['url', root.ShelfCatalog.launch(x, activeGrade() === 4 ? 4 : 3, 0)] }); });
+    }
     (root.LESSON_PLANS || []).forEach(function (p) {
       out.push({ k: 'Lesson plans', icon: '📋', t: p.title, s: p.grade + (p.date ? ' · ' + p.date : ''), extra: p.file, a: ['url', 'lesson-plans/' + p.file + '.pdf'] });
     });
