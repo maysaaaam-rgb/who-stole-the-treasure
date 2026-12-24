@@ -1582,12 +1582,30 @@
       ids.forEach(function (id) { (activeId && classOf[id] === activeId ? firstHeadIds : restHeadIds).push(id); });
 
       function loadHeadGroup(groupIds) {
-        var missHead = groupIds.filter(function (id) { return !headB64[id] && (!pixarBasePortraits[id] || needsDressing(id)); });
+        // Egress optimization: fetch ONLY the single active portrait each pupil actually displays
+        // (pet -> custom -> base -> legacy head), instead of downloading all 4 sets per pupil!
+        var needPet = [], needCustom = [], needBase = [], missHead = [];
+        groupIds.forEach(function (id) {
+          var ch = data.approved[id];
+          var wantBase = !!(ch && ch.useBasePixar);
+          var hasPet = !!(!wantBase && petAtOf(id));
+          var hasCustom = !!(!wantBase && !hasPet && ch && ch.customPortrait);
+          if (hasPet) {
+            needPet.push(id);
+          } else if (hasCustom) {
+            needCustom.push(id);
+          } else {
+            needBase.push(id);
+          }
+          if (!headB64[id] && !hasPet && !hasCustom && !(ch && ch.baseAt) && (!pixarBasePortraits[id] || needsDressing(id))) {
+            missHead.push(id);
+          }
+        });
         return Promise.all([
-          readPetPortraits(groupIds),
-          readPixarBasePortraits(groupIds),
-          readCustomPortraits(groupIds),
-          readHeadRows(missHead),
+          needPet.length ? readPetPortraits(needPet) : Promise.resolve(),
+          needBase.length ? readPixarBasePortraits(needBase) : Promise.resolve(),
+          needCustom.length ? readCustomPortraits(needCustom) : Promise.resolve(),
+          missHead.length ? readHeadRows(missHead) : Promise.resolve(),
           pixarOrdersLoaded ? Promise.resolve() : loadPixarOrders(),
           pixarTodoLoaded ? Promise.resolve() : loadPixarTodo()
         ]).then(function () {
@@ -5543,13 +5561,21 @@
       var nextBase = !data.approved[studentId].useBasePixar;
       data.approved[studentId].useBasePixar = nextBase;
       data.approved[studentId].at = nowIso();
-      var px = pixarFor(studentId);
-      if (px) { composed[studentId] = px; delete dressedReady[studentId]; }
-      if (needsDressing(studentId)) recompose(studentId).then(rerender).catch(function () {});
-      saveLocal();
-      scheduleTodoSync(5000);
-      if (on()) rerender();
-      return save().catch(function () {}).then(function () { return nextBase; });
+      var ensureP = nextBase
+        ? (pixarBasePortraits[studentId] ? Promise.resolve() : readPixarBasePortraits([studentId]))
+        : Promise.all([
+            petAtOf(studentId) && !petPortraits[studentId] ? readPetPortraits([studentId]) : Promise.resolve(),
+            data.approved[studentId].customPortrait && !customPortraits[studentId] ? readCustomPortraits([studentId]) : Promise.resolve()
+          ]);
+      return ensureP.then(function () {
+        var px = pixarFor(studentId);
+        if (px) { composed[studentId] = px; delete dressedReady[studentId]; }
+        if (needsDressing(studentId)) recompose(studentId).then(rerender).catch(function () {});
+        saveLocal();
+        scheduleTodoSync(5000);
+        if (on()) rerender();
+        return save().catch(function () {}).then(function () { return nextBase; });
+      });
     },
     batchUploadPixarPortraits: batchUploadPixarPortraits,
     isPixarPortraitUrl: isPixarPortraitUrl, hasPixarAnchor: function (id) { return !!pixarAnchorFor(id); }, demoPictureFor: demoPictureFor, headAssetFor: headAssetFor, composePitchRigParts: composePitchRigParts,
