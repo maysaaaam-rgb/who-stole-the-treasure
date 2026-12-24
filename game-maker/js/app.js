@@ -953,6 +953,7 @@
     document.getElementById('gm-teams').style.display = 'none';
     var snd = document.getElementById('gm-snd'); snd.addEventListener('click', function () { A.setMuted(!A.isMuted()); snd.textContent = A.isMuted() ? '🔇' : '🔊'; if (!A.isMuted()) A.play('tap'); });
     var homeB = document.getElementById('gm-home'), armed = false;
+    if (/[?&]from=shelf/.test(location.search)) { var brand = document.querySelector('.gm-brand'); if (brand) brand.href = '../index.html#shelf'; }
     homeB.addEventListener('click', function () { if (S.playing && !armed) { armed = true; homeB.textContent = '⚠ Tap again to leave'; setTimeout(function () { armed = false; homeB.textContent = '☰ Games'; }, 3000); return; } armed = false; homeB.textContent = '☰ Games'; goHome(); });
     var tb = h('button', { type: 'button', class: 'gm-btn sm ghost', id: 'gm-tbtn', title: 'Who is in which team', text: '👥 Teams' });
     tb.addEventListener('click', function () { A.play('tap'); showTeams(); }); homeB.parentNode.insertBefore(tb, homeB);

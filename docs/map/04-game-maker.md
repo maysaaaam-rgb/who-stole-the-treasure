@@ -19,22 +19,22 @@
 
 | File | Size | Lines | Cache `?v=` |
 | :--- | :---: | :---: | :---: |
-| [app.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/app.js) | 67.8 KB | 966 | `20261207p` |
-| [audio.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/audio.js) | 17.1 KB | 218 | `20261121b` |
-| [bank.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/bank.js) | 8.8 KB | 253 | `2` |
-| [core.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/core.js) | 38.7 KB | 651 | `18` |
-| [data.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/data.js) | 15.8 KB | 143 | `8` |
-| [juice.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/juice.js) | 13.2 KB | 223 | `5` |
-| [mode-baseball.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-baseball.js) | 17.5 KB | 440 | `8` |
-| [mode-jigsaw.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-jigsaw.js) | 19.8 KB | 508 | `8` |
-| [mode-tower.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-tower.js) | 15 KB | 378 | `8` |
-| [monsters.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/monsters.js) | 6.8 KB | 161 | `9` |
-| [revision.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/revision.js) | 19.7 KB | 249 | `6` |
-| [sets-speaking.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-speaking.js) | 27.7 KB | 349 | `4` |
-| [sets-unit4.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit4.js) | 9.3 KB | 162 | `2` |
-| [sets-unit5.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit5.js) | 40.2 KB | 491 | `20261208m3` |
-| [sets-unit6.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit6.js) | 6.9 KB | 96 | `20261220s2` |
-| [sets-units14.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-units14.js) | 19.9 KB | 266 | `2` |
+| [app.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/app.js) | 67.1 KB | 967 | `20261225s` |
+| [audio.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/audio.js) | 16.9 KB | 218 | `20261121b` |
+| [bank.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/bank.js) | 8.6 KB | 253 | `2` |
+| [core.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/core.js) | 38 KB | 651 | `18` |
+| [data.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/data.js) | 15.6 KB | 143 | `8` |
+| [juice.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/juice.js) | 13 KB | 223 | `5` |
+| [mode-baseball.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-baseball.js) | 17 KB | 440 | `8` |
+| [mode-jigsaw.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-jigsaw.js) | 19.3 KB | 508 | `8` |
+| [mode-tower.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/mode-tower.js) | 14.7 KB | 378 | `8` |
+| [monsters.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/monsters.js) | 6.6 KB | 161 | `9` |
+| [revision.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/revision.js) | 19.4 KB | 249 | `6` |
+| [sets-speaking.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-speaking.js) | 27.3 KB | 349 | `4` |
+| [sets-unit4.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit4.js) | 9.1 KB | 162 | `2` |
+| [sets-unit5.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit5.js) | 39.7 KB | 491 | `20261208m3` |
+| [sets-unit6.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit6.js) | 6.8 KB | 96 | `20261220s2` |
+| [sets-units14.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-units14.js) | 19.6 KB | 266 | `2` |
 | [teacher-tools.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/teacher-tools.js) | 10.5 KB | 153 | `2` |
 
 ---

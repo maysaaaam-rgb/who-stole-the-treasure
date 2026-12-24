@@ -2039,6 +2039,7 @@
     _recorded: false,
     backHref: function () {
       var f = K.island.from;
+      if (f === 'shelf') return K.ROOT + 'index.html#shelf';   // opened from the Games & Library page
       if (f === 'lesson') return K.ROOT + 'calm-lessons/index.html?l=' + encodeURIComponent(Q.get('lesson') || '');   // back to the calm lesson
       if (f === 'games3d' || f === 'home3d') {
         return K.ROOT + 'index.html?island=games&returned=' + encodeURIComponent(K.island.gameId) + '#home';   // back to the platform with the island open (29 Nov 2026)
@@ -2054,6 +2055,7 @@
     },
     backLabel: function () {
       var f = K.island.from;
+      if (f === 'shelf') return '← Games';
       if (f === 'lesson') return '← Lesson';
       if (f === 'games3d' || f === 'home3d') return '🕹️ ← Games Island';
       if (f === 'island' || f === 'practice-island') return '🏝️ ← Practice Island';
@@ -3252,7 +3254,7 @@
   K.qlib = function () {
     if (qlibP) return qlibP;
     kitShim();
-    qlibP = (root.Kit && root.Kit.questions ? Promise.resolve() : loadOnce(K.ROOT + 'games/kit/questions.js?v=5'))
+    qlibP = (root.Kit && root.Kit.questions ? Promise.resolve() : loadOnce(K.ROOT + 'games/kit/questions.js?v=20261225s'))
       .then(function () { return root.Kit && root.Kit.questions && root.Kit.questions.picker ? root.Kit.questions : null; })
       .catch(function () { return null; });
     return qlibP;
