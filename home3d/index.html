@@ -5,26 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Adventure Island · English Adventure Academy</title>
   <link rel="icon" href="../favicon.ico">
-  <link rel="stylesheet" href="../games/kit3d/kit3d.css?v=20261207b">
-  <link rel="stylesheet" href="home3d.css?v=20261222xp1">
-  <link rel="stylesheet" href="phase3-mechanics.css?v=20261129f">
-  <link rel="stylesheet" href="quiet.css?v=20261129qi">
-  <link rel="stylesheet" href="tools.css?v=20261129qi">
+  <link rel="preload" as="font" type="font/woff2" href="../island/lantern/fonts/nunito-extrabold.woff2" crossorigin>
+  <link rel="stylesheet" href="home-island.css?v=20261225a">
 </head>
 <body>
-  <canvas id="scene"></canvas>
+  <!-- the picture and the board show at once; the 3D island loads after them -->
+  <div id="hi-poster" aria-hidden="true"></div>
+  <canvas id="scene" content="drawable"></canvas>
+  <main id="hi-layer"><section id="hi-board" aria-label="Lessons today" drawable></section></main>
   <div id="ui"></div>
-  <script src="../game-maker/js/vendor/three.min.js"></script>
-  <script src="../game-maker/js/vendor/BufferGeometryUtils.js"></script>
-  <script src="../game-maker/js/vendor/GLTFLoader.js"></script>
-  <script src="../js/classroom-sounds.js?v=20261216audit1"></script>
-  <script src="../js/timetable.js?v=20261216audit1"></script>
-  <script src="../games/kit3d/kit3d.js?v=20261217m1"></script>
-  <script src="home3d.js?v=20261222xp1"></script>
-  <script src="quiet.js?v=20261129qi"></script>
-  <script src="tools.js?v=20261216audit1"></script>
-  <script src="tools/tools-pack.js?v=20261129qi"></script>
-  <script src="classroom-hub.js?v=20261205m3"></script>
-  <script src="phase3-mechanics.js?v=20261216audit1"></script>
+  <script src="home-island.js?v=20261225a"></script>
 </body>
 </html>

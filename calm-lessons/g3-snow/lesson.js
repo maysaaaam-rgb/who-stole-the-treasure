@@ -1,12 +1,15 @@
-/* Calm lesson: The Snow Day (Grade 3). Same rules as The $100 Bill: one screen = one job.
+/* Calm lesson: The Snow Day (Grade 3). One screen = one job. Partners: paper A and paper B are different.
    Film clips: put s1.mp4 ... s6.mp4 in g3-snow/video/. With no clip, the picture is shown. */
 (function () {
   var W = '../season2-winter-speaking/art/';
   window.LESSON = {
     id: 'g3-snow', title: 'The Snow Day', cover: 's2',
     names: { 1: 'Lesson 1', 2: 'Lesson 2' },
-    game: '../games/board3d/index.html?set=calm-g3-snow&rounds=3&norev=1&from=lesson&lesson=g3-snow', paper: 'g3-snow/paper.html',
-    parts: ['Start', 'Film', 'Read', 'Game', 'Write'],
+    game: '../games/board3d/index.html?set=calm-g3-snow&rounds=3&norev=1&from=lesson&lesson=g3-snow', paper: 'pair-paper.html?l=g3-snow',
+    parts: ['Start', 'Film', 'Partners', 'Game', 'Write'], partsOf: { 2: ['Start', 'Draw', 'Partners', 'Team', 'Write'] },
+    /* the paper: words each partner is missing, and the questions for the partner */
+    gaps: { s1: ['cold', 'house'], s2: ['outside', 'snowman'], s3: ['hat', 'cat'], s4: ['town', 'people'], s5: ['soup', 'cookies'], s6: ['night', 'happy'] },
+    questions: ['Did you play outside?', 'Did you make a cake?', 'Did you eat soup?', 'Did you see a cat?', 'What did you do on Sunday?'],
     src: {
       house: W + 'g4_hero_weekend.webp', pond: W + 'g3_charades_scene.webp', sam: W + 'g3_spot_a.webp', sam2: W + 'g3_spot_b.webp',
       town: W + 'g3_hero_market.webp', food: W + 'g3_cafe_menu.webp', lantern: W + 'g3_lantern_finish.webp'
@@ -25,40 +28,36 @@
     },
     lessons: {
       1: [
-        { k: 'job', part: 0, art: 'house', say: 'Paper and pencil. Sit. No talking.', guide: 'Give out the paper. Wait until every pencil is ready. Do not start before it is quiet.' },
-        { k: 'ask', part: 0, scene: 's1', q: 'How was the day?', o: ['hot', 'cold', 'rainy'], a: 1, first: true, guide: 'Do this one WITH them. Say: "I write 2. Now I show two fingers." This teaches the rule for the whole lesson.' },
-        { k: 'ask', part: 0, scene: 's3', q: 'What is on his head?', o: ['a cat', 'a bag', 'a hat'], a: 2, guide: 'They write, then show fingers. Praise a quiet table.' },
+        { k: 'job', part: 0, art: 'house', say: 'Find your partner. Paper A, paper B. Sit.', guide: 'Give A to one child and B to the other child in each pair. Three children? Two share A. Start only when it is quiet. (3 minutes)' },
+        { k: 'zoom', part: 0, n: '1 / 4', art: 'sam', x: 18, y: 50, z: 9, word: 'a snowman', guide: 'Every child writes the word. Spelling mistakes are fine. (4 minutes for all four)' },
+        { k: 'zoom', part: 0, n: '2 / 4', art: 'sam', x: 64, y: 47, z: 11, word: 'a hat', guide: 'No calling out. They write first.' },
+        { k: 'zoom', part: 0, n: '3 / 4', art: 'sam', x: 42, y: 52, z: 10, word: 'a cat', guide: 'Same again.' },
+        { k: 'zoom', part: 0, n: '4 / 4', art: 'food', x: 40, y: 66, z: 6, word: 'soup', guide: 'Same again. Then: pencils down.' },
         { k: 'job', part: 1, art: 'pond', say: 'Just watch. No talking.', guide: 'The film plays by itself. Stand at the side of the room.' },
         { k: 'film', part: 1, scenes: ['s1', 's2', 's3', 's4', 's5', 's6'], guide: 'Let it play to the end. Do not stop it to explain.' },
-        { k: 'job', part: 1, art: 'town', say: 'Now write 1, 2 or 3.', guide: 'Four questions about the film. Each time: write, then show fingers.' },
-        { k: 'ask', part: 1, scene: 's2', q: 'What did they make?', o: ['a snowman', 'a cake', 'a house'], a: 0, guide: 'After the answer, one quiet child says: They made a snowman.' },
-        { k: 'ask', part: 1, scene: 's3', q: 'Who sat next to Sam?', o: ['a dog', 'a cat', 'a girl'], a: 1, guide: 'After the answer, one child says: A cat sat next to Sam.' },
-        { k: 'ask', part: 1, scene: 's4', q: 'Where did they walk?', o: ['to school', 'to the park', 'to the town'], a: 2, guide: 'After the answer, one child says: They walked to the town.' },
-        { k: 'ask', part: 1, scene: 's5', q: 'What did they eat?', o: ['soup and cookies', 'pizza', 'apples'], a: 0, guide: 'Easy one. Everybody should be right.' },
-        { k: 'job', part: 2, art: 'sam', say: 'Finger on line 1. Listen.', guide: 'Walk around. Check the fingers on the paper. The voice reads and the line lights up.' },
-        { k: 'read', part: 2, lines: ['s1', 's2', 's3'], guide: 'Fingers follow the lines. Nobody reads aloud yet.' },
-        { k: 'read', part: 2, lines: ['s4', 's5', 's6'], guide: 'Then choose 2 or 3 quiet children. Each reads ONE line from their chair.' },
-        { k: 'write', part: 2, art: 'pond', say: 'Find 3 words. Underline them.', words: ['snow', 'hat', 'town'], sec: 75, guide: 'Walk around and look. A tick from you on the paper is enough reward.' },
+        { k: 'pair', part: 2, say: 'Your partner reads. You write the missing words.', model: [['A', 'Line 1. It was a cold day.'], ['B', 'Again, please.'], ['A', 'It was a cold day.']],
+          turns: [{ w: 'A', say: 'A reads. B writes.', sec: 170, words: ['line 1', 'line 3', 'line 5'], todo: 'Write the missing words.' }, { w: 'B', say: 'Change. B reads. A writes.', sec: 170, words: ['line 2', 'line 4', 'line 6'], todo: 'Write the missing words.', model: [['B', 'Line 2. The children played outside.'], ['A', 'Again, please.'], ['B', 'The children played outside.']] }],
+          guide: 'Each paper has the words that the partner needs. They read, they do not show. Weak readers can say one word at a time. (7 minutes)' },
+        { k: 'duo', part: 2, say: 'Read and check your words.', lines: ['s1', 's2', 's3', 's4', 's5', 's6'], sec: 14, guide: 'Now all the words are on the board. They read in a whisper and correct their spelling.' },
         { k: 'game', part: 3, art: 'town', say: 'Quiet board game. Everybody writes.', guide: 'The 3D board game opens with questions about this story. 3 rounds, about 10 minutes. When it ends, close the game and press Go on.' },
-        { k: 'write', part: 4, art: 'pond', say: 'Write about the picture.', frame: 'They made a ______ .', words: ['snowman', 'big', 'happy'], sec: 180, guide: 'Silent writing. Capital letter, finger spaces, full stop. Fast children write one more sentence.' },
-        { k: 'end', part: 4, art: 'lantern', say: 'Show your paper at the door.', guide: 'They show you the sentence when they leave. 3B: keep the papers, lesson 2 is on the back.' }
+        { k: 'write', part: 4, art: 'pond', say: 'Write about the picture.', frame: 'They made a ___ . They played ___ .', words: ['snowman', 'outside', 'happy'], sec: 270, star: true, guide: 'Two sentences for everybody. Capital letter, finger spaces, full stop. (5 minutes)' },
+        { k: 'end', part: 4, art: 'lantern', say: 'Read one sentence to me at the door.', guide: 'Keep the papers. Lesson 2 is on the back.' }
       ],
       2: [
-        { k: 'job', part: 0, art: 'lantern', say: 'Turn your paper over. Sit. No talking.', guide: 'Page 2 is on the back of the same paper.' },
-        { k: 'ask', part: 0, scene: 's1', q: 'There was ___ on the house.', o: ['snow', 'soup', 'a cat'], a: 0, guide: 'Remember the story. Write, then show fingers.' },
-        { k: 'film', part: 1, scenes: ['s1', 's2', 's3', 's4', 's5', 's6'], guide: 'One more time. They will put the story in order after it.' },
-        { k: 'order', part: 1, say: 'Put the story in order. Write 1 to 6.', scenes: ['s4', 's1', 's6', 's3', 's5', 's2'], sec: 100, guide: 'They write a number in each box on the paper. Then press the button and they check with a tick.' },
-        { k: 'job', part: 2, art: 'food', say: 'Listen. Choose picture 1, 2 or 3.', guide: 'The voice says one sentence two times. They write the number.' },
-        { k: 'listen', part: 2, line: 's5', pics: ['s2', 's6', 's5'], a: 2, guide: 'Press the main button only after everybody wrote.' },
-        { k: 'listen', part: 2, line: 's3', pics: ['s3', 's1', 's4'], a: 0, guide: 'Same again.' },
-        { k: 'listen', part: 2, line: 's6', pics: ['s4', 's6', 's2'], a: 1, guide: 'Same again.' },
-        { k: 'job', part: 3, art: 'town', say: 'Quiet team game. Noise = no star.', guide: 'A team gets a star only when ALL of them wrote an answer AND they are quiet. Be strict with the first question.' },
-        { k: 'ask', part: 3, team: true, scene: 's2', q: 'The children ___ outside.', o: ['play', 'played', 'playing'], a: 1, guide: 'After the answer, tap the teams that were ready and quiet.' },
-        { k: 'ask', part: 3, team: true, scene: 's5', q: 'They ___ soup.', o: ['ate', 'eat', 'eating'], a: 0, guide: 'Tap the teams that were ready and quiet.' },
-        { k: 'ask', part: 3, team: true, scene: 's6', q: 'What was in the sky?', o: ['a cat', 'a snowman', 'a lantern'], a: 2, guide: 'Tap the teams that were ready and quiet.' },
-        { k: 'ask', part: 3, team: true, scene: 's6', q: 'How did they feel?', o: ['sad', 'happy', 'angry'], a: 1, guide: 'Last question. Every quiet team is a winner.' },
-        { k: 'write', part: 4, art: 'sam', say: 'Write the story. 3 sentences.', frame: 'They made ___ .  They ate ___ .  They saw ___ .', words: ['a snowman', 'soup', 'a lantern'], sec: 360, guide: 'Silent writing. The weaker ones copy and fill. The strong ones write their own ending.' },
-        { k: 'end', part: 4, art: 'lantern', say: 'Read your story to me at the door.', guide: 'If there is time left, open the Extra activities.' }
+        { k: 'job', part: 0, art: 'lantern', say: 'Same partner. Turn your paper over.', guide: 'Page 2 is on the back of the same paper. (2 minutes)' },
+        { k: 'film', part: 0, scenes: ['s1', 's2', 's3', 's4', 's5', 's6'], guide: 'One more time. They will put the story in order after it.' },
+        { k: 'order', part: 0, say: 'Put the story in order. Write 1 to 6.', scenes: ['s4', 's1', 's6', 's3', 's5', 's2'], sec: 100, guide: 'They write a number in each box on the paper. Then press the button and they check with a tick.' },
+        { k: 'dictate', part: 1, say: 'Listen and draw.', steps: ['Draw a big snowman on the left.', 'Draw a cat in the middle.', 'Draw a boy on the right.', 'The boy has a hat.'], art: 'sam', then: 'Is it the same?', after: 'Tell your partner one difference.', sec: 45, guide: 'The voice says each line two times. Fast drawing, no colours. (5 minutes)' },
+        { k: 'pair', part: 2, say: 'Ask your partner five questions.', model: [['A', 'Did you play outside?'], ['B', 'Yes, I did.'], ['A', 'Did you make a cake?'], ['B', 'No, I didn\'t.']],
+          turns: [{ w: 'A', say: 'A asks. B answers.', sec: 170, words: ['Yes, I did.', 'No, I didn\'t.'], todo: 'A writes B\'s answers.' }, { w: 'B', say: 'Change. B asks. A answers.', sec: 170, words: ['Yes, I did.', 'No, I didn\'t.'], todo: 'B writes A\'s answers.', model: [['B', 'Did you play outside?'], ['A', 'No, I didn\'t.'], ['B', 'What did you do on Sunday?'], ['A', 'I played football.']] }],
+          guide: 'The questions are on the paper. Real answers about last week. (7 minutes)' },
+        { k: 'write', part: 2, art: 'pond', say: 'Write about your partner.', frame: 'My partner played ___ . My partner ate ___ .', words: ['outside', 'football', 'soup', 'pizza'], sec: 150, guide: 'Then two calm children read their sentence from the chair.' },
+        { k: 'fix', part: 3, team: true, n: '1 / 4', scene: 's2', q: 'The children made a *cake*.', right: 'snowman', guide: 'Every child writes the right word. A team gets a star when ALL wrote and ALL are quiet.' },
+        { k: 'fix', part: 3, team: true, n: '2 / 4', scene: 's3', q: 'A *dog* sat next to Sam.', right: 'cat', guide: 'Tap the teams that were ready and quiet.' },
+        { k: 'fix', part: 3, team: true, n: '3 / 4', scene: 's5', q: 'They ate *pizza* and cookies.', right: 'soup', guide: 'Tap the teams that were ready and quiet.' },
+        { k: 'fix', part: 3, team: true, n: '4 / 4', scene: 's6', q: 'At night, they saw a big *car*.', right: 'lantern', guide: 'Last one. Every quiet team is a winner.' },
+        { k: 'write', part: 4, art: 'sam', say: 'Write the story. 3 sentences.', frame: 'They made ___ .  They ate ___ .  They saw ___ .', words: ['a snowman', 'soup', 'a lantern'], sec: 480, star: true, guide: 'Silent writing. The weaker ones copy and fill. The strong ones write their own ending. (8 minutes)' },
+        { k: 'end', part: 4, art: 'lantern', say: 'Read your story to your partner. Then to me.', guide: 'If there is time left, open the Extra activities.' }
       ]
     }
   };
