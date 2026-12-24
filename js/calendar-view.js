@@ -1185,8 +1185,35 @@
       store().setCalendarFlag('seedDec24CalmV1');
     } catch (e) { /* the calendar still works */ }
   }
+  /* Fri 25 Dec 2026: the clay mystery, two double lessons for 3B, 3A and 4B (instead of the outdoor hunt) */
+  function friDec25ClayOnce() {
+    if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seedDec25ClayV1')) return;
+    try {
+      var list = customEvents().filter(function (e) {
+        return !(e && e.date === '2026-12-25' && /^seed/.test(String(e.id || '')));   // notes the teacher added stay
+      });
+      var D = 'calm-lessons/clay-cup/', G3 = ['🏺 Open the lesson', 'calm-lessons/index.html?l=clay-cup&g=3'], G4 = ['🏺 Open the lesson', 'calm-lessons/index.html?l=clay-cup&g=4'];
+      var P3 = ['🖨️ Papers A and B', D + 'Grade-3-Papers-A-and-B.pdf'], P4 = ['🖨️ Papers A and B', D + 'Grade-4-Papers-A-and-B.pdf'];
+      var T = ['📄 My page', D + 'Teacher-Page.pdf'], EXTRA = ['✏️ Quiet extra time', 'calm-lessons/index.html?l=extra'];
+      var ONE = 'Partners: one child has paper A, one has paper B. Words, film, reading in pairs, listening, partner mission, detective notes. Keep the papers.';
+      var TWO = 'Back of the paper. Partner mission, find 8 changes, two clues to draw, the secret answer, the end of the film, draw and write about a cup.';
+      [
+        ['', '', 'task', '🖨️ Print for today: The Missing Blue Cup, paper A and paper B', 'Colour, both sides, ONE copy for each PAIR: sheet 1 is paper A, sheet 2 is paper B. Grade 3 papers for 3A and 3B, Grade 4 papers for 4B. My page has the minutes and the answers.', [['🖨️ Grade 3 papers', P3[1]], ['🖨️ Grade 4 papers', P4[1]], T]],
+        ['09:00', 'class-3b', 'lesson', '🏺 The Missing Blue Cup · Lesson 1 (3B)', ONE, [G3, P3, T]],
+        ['09:45', 'class-3b', 'lesson', '🏺 The Missing Blue Cup · Lesson 2 (3B)', TWO, [G3, EXTRA, P3, T]],
+        ['10:30', 'class-3a', 'lesson', '🏺 The Missing Blue Cup · Lesson 1 (3A)', ONE, [G3, P3, T]],
+        ['11:15', 'class-3a', 'lesson', '🏺 The Missing Blue Cup · Lesson 2 (3A)', TWO, [G3, EXTRA, P3, T]],
+        ['14:15', 'class-4b', 'lesson', '🏺 The Missing Blue Cup · Lesson 1 (4B)', ONE, [G4, P4, T]],
+        ['15:20', 'class-4b', 'lesson', '🏺 The Missing Blue Cup · Lesson 2 (4B)', TWO, [G4, EXTRA, P4, T]]
+      ].forEach(function (r, i) {
+        list.push({ id: 'seedDec25Clay-' + i, date: '2026-12-25', time: r[0], classId: r[1], type: r[2], title: r[3], note: r[4], links: r[5] });
+      });
+      saveEvents(list);
+      store().setCalendarFlag('seedDec25ClayV1');
+    } catch (e) { /* the calendar still works */ }
+  }
   function ensureSeeded() {
-    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce(); weekDec22Unit2G4TomorrowOnce(); weekDec23WednesdayLiveMissionsOnce(); weekDec24CalmLessonsOnce();
+    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce(); weekDec22Unit2G4TomorrowOnce(); weekDec23WednesdayLiveMissionsOnce(); weekDec24CalmLessonsOnce(); friDec25ClayOnce();
   }
   function lessonsOn(date, classId) {
     var wd = date.getDay(); if (wd < 1 || wd > 5) return [];

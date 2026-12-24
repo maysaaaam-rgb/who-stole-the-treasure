@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calm lesson</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <main id="stage" aria-live="polite"></main>
@@ -16,6 +16,7 @@
 <footer id="bar">
   <button id="back" class="round" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="quiet" type="button">Quiet</button>
+  <button id="more" type="button" hidden>+1 min</button>
   <button id="next" type="button">Next</button>
 </footer>
 <aside id="tip" hidden></aside>
@@ -24,8 +25,8 @@
 /* ?l=g3-snow or ?l=extra opens another lesson. Only the names in this list can open. */
 (function () {
   var l = new URLSearchParams(location.search).get('l');
-  if (['g4-bill', 'g3-snow', 'extra'].indexOf(l) < 0) l = 'g4-bill';
-  [l + '/lesson.js?v=5', 'app.js?v=5'].forEach(function (src) { var s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s); });
+  if (['g4-bill', 'g3-snow', 'extra', 'clay-cup'].indexOf(l) < 0) l = 'g4-bill';
+  [l + '/lesson.js?v=9', 'app.js?v=9'].forEach(function (src) { var s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s); });
 })();
 </script>
 </body>

@@ -16,7 +16,7 @@
 | **Platform JS Modules (`js/*.js`)** | **94** (73 in `index.html`) | [02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md) |
 | **Platform Stylesheets (`css/*.css`)** | **10** (8 in `index.html`) | [01-platform-screens-and-dom.md](file:///C:/Users/maysa/Desktop/DV/docs/map/01-platform-screens-and-dom.md) |
 | **Game Maker 2.0 Arcade Modes** | **3 modes** + **108 question sets** | [04-game-maker.md](file:///C:/Users/maysa/Desktop/DV/docs/map/04-game-maker.md) |
-| **Registered `GAMES_DATA` Modules** | **157** | [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) |
+| **Registered `GAMES_DATA` Modules** | **158** | [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) |
 | **Printable Lesson Plans (Word/PDF)** | **84 lessons** | [05-lessons-island-and-curriculum.md](file:///C:/Users/maysa/Desktop/DV/docs/map/05-lessons-island-and-curriculum.md) |
 | **Supabase Cloud Tables / Storage Keys** | **17 tables** / **32 keys** | [06-cloud-storage-and-privacy.md](file:///C:/Users/maysa/Desktop/DV/docs/map/06-cloud-storage-and-privacy.md) |
 
@@ -47,7 +47,7 @@ flowchart TB
   Nav --> More["⚙️ More / Teacher Hub (command-center.js)"]
 
   Lib --> GM["🎮 Game Maker 2.0 (3 Modes + 108 Sets)"]
-  Lib --> Lessons["📚 157 Curriculum Modules & Worksheets"]
+  Lib --> Lessons["📚 158 Curriculum Modules & Worksheets"]
   More --> Island["🏝️ Lantern Island (island/lantern.html)"]
   More --> Passport["🛂 My Passport & Home View"]
 
@@ -183,6 +183,6 @@ flowchart TB
 ## 🛡️ 6. Non-Negotiable Safety & Operating Rules
 
 1. **Mirror Every Edit (`AGENTS.md` §2.1):** Copy every modified/created file to `monster day/story/mouse/pokemon/firefighter/NH/<same-path>` and run `node --check` on both copies.
-2. **Never Use `git add -A` or `git add .` (`AGENTS.md` §2.3):** **0 published folders** are intentionally absent on local disk (see [06-cloud-storage-and-privacy.md](file:///C:/Users/maysa/Desktop/DV/docs/map/06-cloud-storage-and-privacy.md)). Stage ONLY the exact files you changed, and push to `main` + `gh-pages` ONLY when the teacher explicitly says **"push"**.
+2. **Never Use `git add -A` or `git add .` (`AGENTS.md` §2.3):** **1 published folders** are intentionally absent on local disk (see [06-cloud-storage-and-privacy.md](file:///C:/Users/maysa/Desktop/DV/docs/map/06-cloud-storage-and-privacy.md)). Stage ONLY the exact files you changed, and push to `main` + `gh-pages` ONLY when the teacher explicitly says **"push"**.
 3. **Pupil Privacy (`AGENTS.md` §8):** Never commit real pupil names, photos, survey answers, or non-`student-*` files in `assets/avatars/` (0 local untracked file(s) currently flagged & redacted by privacy guard).
 4. **Safe Local Testing:** Always test `index.html` via `_tmp/safe-cdp.js` (blocks live Supabase writes). `site-map/index.html` is 100% standalone & cloud-free.

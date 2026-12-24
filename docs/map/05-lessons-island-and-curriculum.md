@@ -163,11 +163,12 @@
 
 ---
 
-## 3. Registered `GAMES_DATA` Modules (157 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
+## 3. Registered `GAMES_DATA` Modules (158 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
 
-### Grade 3 Modules (99)
+### Grade 3 Modules (100)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
+| `calm-clay-cup` | 🏺 🏺 The Missing Blue Cup · Partner mystery (Grades 3 & 4) | `calm-lessons/index.html?l=clay-cup` | 🖨️ Yes | ✅ Present | — |
 | `calm-g3-snow` | ⛄ ⛄ The Snow Day · Calm lesson (Grade 3) | `calm-lessons/index.html?l=g3-snow` | 🖨️ Yes | ✅ Present | — |
 | `calm-extra` | ✏️ ✏️ Quiet extra time (Grades 3 & 4) | `calm-lessons/index.html?l=extra` | 🖨️ Yes | ✅ Present | — |
 | `wed23-3b-cafe` | ☕ ☕ Wed 23 Dec L1 · Pop-Up Winter Street Café (3B · Real-Context Mission) | `wednesday-live-missions/index.html?class=3b` | 🖨️ Yes | ✅ Present | — |

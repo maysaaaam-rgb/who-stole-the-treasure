@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<!-- Used only when the island is opened on its own, outside the platform. Runs the platform's own calendar on an empty store kept in memory:
+     it gives the weekly timetable and the lesson plan written in js/calendar-view.js. No cloud, nothing saved, no pupils. -->
+<meta charset="UTF-8"><title>Lesson plan source</title>
+<script>
+  (function () {
+    var tt = {}, cal = [], flags = {}, ids = ['class-3a', 'class-3b', 'class-4a', 'class-4b'];
+    function cls(id) { return { id: id, name: 'Grade ' + id.slice(6).toUpperCase() }; }
+    window.schoolStore = { getClasses: function () { return ids.map(cls); }, getClass: function (id) { return ids.indexOf(id) < 0 ? null : cls(id); } };
+    window.ClassroomStore = { getTimetable: function () { return tt; }, setTimetable: function (v) { tt = v || {}; }, getCalendar: function () { return cal; }, setCalendar: function (v) { cal = v || []; },
+      getCalendarFlag: function (k) { return !!flags[k]; }, setCalendarFlag: function (k) { flags[k] = 1; } };
+  })();
+</script>
+<script src="../js/timetable.js"></script>
+<script src="../js/calendar-view.js"></script>
+<script src="../js/class-journey.js"></script>
+<script src="../js/catalog-index.js"></script>
+<script>CalendarView.ensureSeeded(); window.lessonPlanReady = true;</script>

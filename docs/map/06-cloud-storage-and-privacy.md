@@ -41,6 +41,7 @@
 | SQL File | Size | Tables Created |
 | :--- | :---: | :--- |
 | [sql/add_resources_table.sql](file:///C:/Users/maysa/Desktop/DV/sql/add_resources_table.sql) | 2.2 KB | `resources` |
+| [sql/pixar-todo-read.sql](file:///C:/Users/maysa/Desktop/DV/sql/pixar-todo-read.sql) | 2.1 KB | Policies / Storage / Functions |
 | [sql/supabase-mystery-boxes.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase-mystery-boxes.sql) | 12.7 KB | `catalog_items`, `student_inventory`, `mystery_boxes`, `trades` |
 | [sql/supabase_schema.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase_schema.sql) | 11.8 KB | `private_bundle_key`, `classes`, `students`, `xp_transactions`, `teacher_notes`, `assessment_results`, `attendance_records`, `resources` |
 | [sql/supabase_term2_migration.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase_term2_migration.sql) | 1.5 KB | Policies / Storage / Functions |
@@ -125,7 +126,7 @@
 | `.github/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `.gitignore` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
 | `.nojekyll` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
-| `404.html` | HTML Entry Page | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `404.html` | HTML Entry Page | ✅ | — | — | **LIVE** | Tracked & safe |
 | `adventure-engine/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `advice/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `AGENTS.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
@@ -150,7 +151,7 @@
 | `classroom-instructions-challenge/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `courtside-to-curtain/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `creature-cafe/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `css/` | Platform Infrastructure | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `css/` | Platform Infrastructure | ✅ | — | — | **LIVE** | Tracked & safe |
 | `detectives/` | Lesson / Game Module | ✅ | — | ✅ | **LIVE** | Tracked & safe |
 | `dino-arena/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `dino-dig/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -170,7 +171,7 @@
 | `forest-adaptation/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `forest-safari/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `freeze-game/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `game-maker/` | Core App / World | ✅ | ✅ | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `game-maker/` | Core App / World | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `games/` | Lesson / Game Module | ✅ | ✅ | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `GLOSSARY.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
 | `good-ideas-lab/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -248,7 +249,7 @@
 | `site-map/` | Platform Infrastructure | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `skills-lock.json` | Root File | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `small-inventor/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
-| `smart-board/` | Core App / World | ✅ | ✅ | — | **LIVE** | Tracked & safe |
+| `smart-board/` | Core App / World | ✅ | ✅ | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `smart-farm/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `solar-system/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `sound-detective/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
@@ -263,7 +264,7 @@
 | `studio/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `study-home/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `supabase/` | Platform Infrastructure | ✅ | — | — | **LIVE** | Tracked & safe |
-| `sw.js` | Root File | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `sw.js` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
 | `talk-show/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `tea-party-cards/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `teams/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |

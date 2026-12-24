@@ -44,7 +44,7 @@
     shimStore();
     loading = (async () => {
       if (!root.GAMES_DATA) await loadScript('../js/games-data.js?v=sb1');
-      if (!root.CalendarView) await loadScript('../js/calendar-view.js?v=sb1');
+      if (!root.CalendarView) await loadScript('../js/calendar-view.js?v=sb2');
       if (!root.Timetable) await loadScript('../js/timetable.js?v=sb1');
       return true;
     })();

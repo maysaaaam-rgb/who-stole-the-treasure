@@ -439,6 +439,7 @@
       var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
       return t * t * (3 - 2 * t);
     }
+    var lo = [], hi = []; for (var kk = 0; kk < nIsl; kk++) { var ee = seaU.uIsl.value[kk], yy = Math.abs(seaU.uIslW.value[kk].y); lo.push(Math.min(ee.z, ee.w) * (1 - yy) + 0.82); hi.push(Math.max(ee.z, ee.w) * (1 + yy) + 0.82); }   // islands too far away to matter are skipped
     var cosA = new Float32Array(nIsl), sinA = new Float32Array(nIsl);
     for (var k0 = 0; k0 < nIsl; k0++) {
       var rot = seaU.uIslW.value[k0].w;
@@ -451,7 +452,7 @@
         var dist = 999.0, sandNear = 0.0;
         for (var k = 0; k < nIsl; k++) {
           var e = seaU.uIsl.value[k], ew = seaU.uIslW.value[k];
-          var d0x = wx - e.x, d0y = wz - e.y;
+          var d0x = wx - e.x, d0y = wz - e.y; if (k) { var far = (Math.sqrt(d0x * d0x + d0y * d0y) / hi[k] - 1) * lo[k]; if (far > dist + 2.21 && far > 7.6) continue; }
           var dx = d0x * cosA[k] + d0y * sinA[k];
           var dy = -d0x * sinA[k] + d0y * cosA[k];
           var a = Math.atan2(-dy, dx);
@@ -1690,7 +1691,7 @@
 
   // 6 Smartboard Camera Presets (0.45s smooth cubic ease-out, zero manual zoom pill!)
   var CAM_PRESETS = [
-    { id: 'overview',     ico: '🗺️', label: 'Overview',     c: '#2fc58a', d: '#1b8f61', lightTxt: false, zone: 'both',  yaw: 0,     pitch: 0.50, zoom: 1.00, target: null },
+    { id: 'overview',     ico: '🗺️', label: 'Overview',     c: '#2fc58a', d: '#1b8f61', lightTxt: false, zone: 'home',  yaw: 0,     pitch: 0.50, zoom: 1.00, target: null },
     { id: 'castle',       ico: '🏰', label: 'Castle',       c: '#9b7bff', d: '#6b4ce0', lightTxt: false, zone: 'both',  yaw: 0.08,  pitch: 0.36, zoom: 0.35, target: { x: 0.0,   z: -22.2 } },
     { id: 'shop',         ico: '🛍️', label: 'Pupil Shop',   c: '#ffb320', d: '#c98200', lightTxt: true,  zone: 'both',  yaw: -0.22, pitch: 0.36, zoom: 0.23, target: { x: -22.2, z: 11.4 } },
     { id: 'amphitheater', ico: '🏛️', label: 'Amphitheater', c: '#ff5fa2', d: '#c93776', lightTxt: false, zone: 'both',  yaw: 0.08,  pitch: 0.38, zoom: 0.24, target: { x: -18.2, z: -6.2 } },
@@ -4057,7 +4058,7 @@
       K: K, T3: T3, scene: scene, seaU: seaU, seaMesh: seaMesh, hemiLight: _qProxyHemi, sun: _qProxySun,
       cloudCv: window.__home3dCloudCv, places: places, homes: homes, mons: mons, kids: kids,
       kidStates: kidStates, extrasByModel: extrasByModel, curves: curves, DOCK: DOCK, TI: TI,
-      groundAt: groundAt, quietHooks: quietHooks, layout: LAYOUT, ship: ship, home: home,
+      stageFrac: function () { return _stageOffsetTarget || (Math.abs(_stageOffsetFrac) > 0.0008 ? _stageOffsetFrac : 0); }, zoomNow: function () { return activeIsland === "games" ? 0 : view.zoom; }, groundAt: groundAt, quietHooks: quietHooks, layout: LAYOUT, ship: ship, home: home,
       animClips: animClips, respawnClassPupils: respawnClassPupils, updateGoalUI: updateGoalUI,
       switchIsland: switchIsland, setCameraLock: setCameraLock, flyToPreset: flyToPreset,
       playShortChime: playShortChime, buildPadGroups: buildPadGroups, addBalloonLift: addBalloonLift,

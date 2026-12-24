@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Partner papers</title>
+<style>
+@font-face{font-family:Nunito;font-weight:600 900;src:url(../island/lantern/fonts/nunito-extrabold.woff2) format("woff2")}
+@page{size:A4;margin:0}*{box-sizing:border-box;margin:0}
+body{font-family:Nunito,Arial,sans-serif;font-weight:800;color:#2b211a;background:#ddd;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:210mm;height:297mm;padding:9mm 12mm 8mm;background:#fff;margin:0 auto 6mm;page-break-after:always;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}
+.A{--c:#B9573A;--l:#fbe9e1}.B{--c:#5E7F56;--l:#e8f0e3}
+.hd{display:flex;align-items:center;gap:4mm;border-bottom:.8mm solid var(--c);padding-bottom:2mm}
+.hd .ab{width:15mm;height:15mm;border-radius:46% 54% 50% 50%/52% 48% 54% 46%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:26pt;flex:none}
+h1{font-size:18pt;line-height:1}.nm{font-size:11pt;flex:1;display:flex;gap:2mm;align-items:end}.nm i{flex:1;border-bottom:.35mm solid #2b211a}
+h2{font-size:13pt;display:flex;align-items:center;gap:2mm;margin-bottom:1.6mm}h2 b{flex:none;width:7mm;height:7mm;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:11pt}
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:4mm}.five p{border-bottom:.35mm solid #777;height:9.5mm;font-size:11pt}
+.tx{background:var(--l);border-radius:3mm;padding:2mm 4mm}.tx p{font-size:12.2pt;line-height:1.5;display:flex;gap:2.5mm}.tx b{color:var(--c);width:5mm;flex:none}
+.six{display:grid;grid-template-columns:repeat(6,1fr);gap:2.5mm}.six div{text-align:center;position:relative}.six img{width:100%;height:31mm;object-fit:cover;border-radius:3mm;display:block;border:.35mm solid #cbb99b}.six b{position:absolute;left:1mm;top:1mm;background:#fff;border-radius:50%;width:6mm;height:6mm;display:grid;place-items:center;font-size:10pt}.six u{display:block;height:9mm;border-bottom:.35mm solid #777;text-decoration:none}
+table{width:100%;border-collapse:separate;border-spacing:0 1.1mm}td{height:8.6mm;font-size:12.2pt;padding:0 3mm;background:#faf6ee}td:first-child{width:24mm;border-radius:2.5mm 0 0 2.5mm}td:last-child{border-radius:0 2.5mm 2.5mm 0}
+.tight td{height:6.9mm;font-size:11.5pt}.tight table{border-spacing:0 .8mm}.tight .bx{height:33mm}.tight .mug{height:43mm}.tight .ln{height:9mm}
+tr.ask td{background:#fff;border-top:.35mm solid var(--c);border-bottom:.35mm solid var(--c)}tr.ask td:first-child{border-left:.35mm solid var(--c);color:var(--c)}tr.ask td:last-child{border-right:.35mm solid var(--c)}
+.q{font-size:11.5pt;color:var(--c);margin-bottom:.6mm}.ln{height:9.6mm;border-bottom:.35mm solid #777}.fr{font-size:12pt;color:#6b5a48}
+.star{border:.5mm dashed #d99a4a;border-radius:3mm;padding:1.8mm 3.5mm;font-size:11pt;min-height:17mm}
+.tab{position:relative}.tab img{width:100%;display:block;border-radius:3mm;border:.35mm solid #cbb99b}
+.duo{display:grid;grid-template-columns:118mm 1fr;gap:4mm}.ch{display:grid;gap:0}.ch p{height:8mm;border-bottom:.35mm solid #777;font-size:10pt;color:var(--c)}
+.boxes{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:4mm}.bx{border:.45mm solid var(--c);border-radius:3mm;height:37mm;padding:1.4mm 3mm;font-size:11pt}.bx.s{border-style:dashed;background:linear-gradient(225deg,var(--l) 11mm,#fff 11.2mm)}
+.mine{display:grid;grid-template-columns:62mm 1fr;gap:5mm}.mug{height:46mm;border:.45mm solid var(--c);border-radius:3mm;position:relative}.mug i{position:absolute;left:11mm;top:10mm;width:31mm;height:29mm;border:.7mm solid #2b211a;border-radius:2mm 2mm 8mm 8mm}.mug em{position:absolute;left:42mm;top:15mm;width:10mm;height:14mm;border:.7mm solid #2b211a;border-left:0;border-radius:0 7mm 7mm 0}
+.g{justify-content:flex-start;gap:3mm}.g li,.g p{font-size:10.8pt;line-height:1.38}.g li{margin-left:5mm}.g table{border-collapse:collapse;border-spacing:0}.g td,.g th{border:.3mm solid #b9a88c;background:#fff;border-radius:0!important;height:auto;padding:1.2mm 2.4mm;font-size:10.2pt;text-align:left;width:auto!important}
+@media print{body{background:#fff}.pg{margin:0}.pg:last-child{page-break-after:auto}}
+.gp u{display:inline-block;width:27mm;border-bottom:.4mm solid #2b211a;text-decoration:none}.tx.gp p{line-height:1.72;font-size:12pt}
+.pics{display:grid;grid-template-columns:repeat(6,1fr);gap:2.5mm}.pics div{position:relative}.pics img{width:100%;height:24mm;object-fit:cover;border-radius:2.5mm;display:block;border:.35mm solid #cbb99b}.pics b{position:absolute;left:1mm;top:1mm;width:6mm;height:6mm;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:10pt}.pics u{display:block;height:9mm;border:.45mm solid var(--c);border-radius:2mm;margin-top:1mm;text-decoration:none}
+.bxs{display:flex;gap:2mm;flex-wrap:wrap}.bxs span{display:flex;align-items:center;gap:1.4mm;font-size:11pt}.bxs u{width:8.6mm;height:9mm;border:.45mm solid var(--c);border-radius:2mm}
+.two{display:grid;grid-template-columns:72mm 1fr;gap:5mm}.dr{height:62mm;border:.45mm solid var(--c);border-radius:3mm}
+.qa p{font-size:11.5pt;border-bottom:.35mm solid #777;height:12.2mm;display:flex;align-items:end;padding-bottom:1mm;color:var(--c)}
+</style></head><body>
+<script>
+/* ?l=g3-snow or g4-bill, ?p=A, B or T for one part only */
+(function () {
+  var q = new URLSearchParams(location.search), id = ['g3-snow', 'g4-bill'].indexOf(q.get('l')) >= 0 ? q.get('l') : 'g3-snow', only = q.get('p');
+  var js = document.createElement('script'); js.src = id + '/lesson.js?v=6'; js.onload = draw; document.head.appendChild(js);
+  function draw() {
+    var L = window.LESSON, S = L.scenes, keys = Object.keys(S), one = L.lessons[1], two = L.lessons[2], out = '', snow = id === 'g3-snow'; document.title = L.title + ' · Partner papers';
+    function find(a, k) { return a.filter(function (s) { return s.k === k; }); }
+    function h2(n, t) { return '<h2><b>' + n + '</b>' + t + '</h2>'; }
+    function lines(n) { return new Array(n + 1).join('<div class="ln"></div>'); }
+    function head(w, n) { return '<div class="hd"><div class="ab">' + w + '</div><h1>' + L.title + ' · ' + n + '</h1><p class="nm">Name <i></i> Class <i style="flex:.3"></i></p></div>'; }
+    function cells(n) { return '<div class="five" style="grid-template-columns:repeat(' + n + ',1fr)">' + Array.apply(0, Array(n)).map(function (_, i) { return '<p>' + (i + 1) + '</p>'; }).join('') + '</div>'; }
+    function img(k) { var a = S[k].art; return id + '/art/p_' + a.replace('s_', '') + '.jpg'; }
+    function text(w) { return keys.map(function (k, i) { var t = S[k].text, mine = (i % 2 === 0) === (w === 'A'); if (!mine) L.gaps[k].forEach(function (g) { t = t.replace(new RegExp('\\b' + g + '\\b'), '<u></u>'); }); return '<p><b>' + (i + 1) + '</b><span>' + t + '</span></p>'; }).join(''); }
+    var ord = find(two, 'order')[0], sorted = ord.scenes.slice().sort(), w1 = find(one, 'write')[0], ws = find(two, 'write');
+    ['A', 'B'].forEach(function (w) {
+      if (only && only !== w) return;
+      out += '<section class="pg ' + w + '">' + head(w, 1) + '<div>' + h2(1, 'What is it? Write the words.') + cells(4) + '</div>' +
+        '<div>' + h2(2, 'Your partner reads. Write the missing words.') + '<p class="q">' + (w === 'A' ? 'You read lines ' + (snow ? '1, 3, 5' : '1, 3, 5, 7') : 'You read lines ' + (snow ? '2, 4, 6' : '2, 4, 6, 8')) + '. &nbsp; Say: Again, please.</p><div class="tx gp">' + text(w) + '</div></div>' +
+        '<div>' + (snow ? h2(3, 'Board game. Write every answer.') + '<div class="bxs">' + Array.apply(0, Array(12)).map(function (_, i) { return '<span>' + (i + 1) + '<u></u></span>'; }).join('') + '</div>' : h2(3, 'One word is wrong. Write the right word.') + cells(5)) + '</div>' +
+        '<div>' + h2(4, w1.say) + '<p class="fr">' + w1.frame.replace(/___/g, '____') + '</p>' + lines(5) + '</div>' +
+        '<div class="star" style="min-height:30mm">★ Finished? ' + (snow ? 'Draw your snowman. Write three words about it.' : 'What can you buy with $100? Write five things.') + '</div></section>';
+      out += '<section class="pg ' + w + '">' + head(w, 2) + '<div>' + h2(1, 'Put the story in order. Write 1 to 6.') + '<div class="pics">' + ord.scenes.map(function (k, i) { return '<div><img src="' + img(k) + '" alt=""><b>' + 'ABCDEF'[i] + '</b><u></u></div>'; }).join('') + '</div></div>' +
+        '<div class="two"><div>' + h2(2, 'Listen and draw.') + '<div class="dr"></div></div><div>' + h2(3, 'Ask. Write your partner\'s answers.') + '<div class="qa">' + L.questions.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div></div></div>' +
+        '<div>' + h2(4, ws[0].say) + '<p class="fr">' + ws[0].frame.replace(/___/g, '____') + '</p>' + lines(2) + '</div>' +
+        '<div>' + h2(5, 'One word is wrong. Write the right word.') + cells(4) + '</div>' +
+        '<div>' + h2(6, ws[1].say) + '<p class="fr">' + ws[1].frame.replace(/___/g, '____') + '</p>' + lines(5) + '</div>' +
+        '<div class="star">★ Finished? ' + (snow ? 'What happened the next day? Write one more sentence.' : 'What did Dad say? Write it.') + '</div></section>';
+    });
+    function rows(a) { return '<table><tr><th>Part</th><th>Min</th><th>Every child</th></tr>' + a.map(function (r) { return '<tr><td>' + r.join('</td><td>') + '</td></tr>'; }).join('') + '</table>'; }
+    if (!only || only === 'T') out += '<section class="pg g A"><div class="hd"><h1>' + L.title + ' · For the teacher</h1></div>' +
+      '<div><h2>Before class</h2><ul><li>Print pages 1 to 4 once for each pair, both sides. Sheet 1 is paper A, sheet 2 is paper B. Three children: two share A.</li><li>Partners sit side by side and whisper. They read to the partner, they do not show the paper.</li><li>The big button or a clicker goes on. <b>+1 min</b> gives more time. <b>Quiet</b> stops everything. <b>?</b> tells you what to do.</li></ul></div>' +
+      '<div><h2>Lesson 1 (about ' + (snow ? 39 : 38) + ' minutes)</h2>' + rows([['Pairs, papers', 3, 'sits with a partner'], ['What is it?', 4, 'writes 4 words'], ['Film', 2, 'watches'], ['Partner reading', snow ? 7 : 9, 'reads to the partner, writes the missing words'], ['Read and check', snow ? 3 : 4, 'whispers every second line, fixes the spelling']].concat(snow ? [['3D board game', 12, 'writes every answer']] : [['One word is wrong', 7, 'writes 5 words, teams get stars']]).concat([['Write', snow ? 6 : 7, 'writes 2 sentences'], ['Door', 2, 'reads one sentence to you']])) + '</div>' +
+      '<div><h2>Lesson 2 (about 39 minutes)</h2>' + rows([['Film, story order', 6, 'puts 6 pictures in order'], ['Listen and draw', 5, 'draws, then compares with the partner'], ['Ask your partner', 8, 'asks 5 questions, writes the answers'], ['About my partner', 4, 'writes 2 sentences'], ['One word is wrong', 5, 'writes 4 words, teams get stars'], ['Write the story', 9, 'writes 3 sentences or more'], ['Door', 2, 'reads the story']]) + '</div>' +
+      '<div><h2>Answers</h2><ul><li>Words: ' + find(one, 'zoom').map(function (s) { return s.word; }).join(', ') + '.</li><li>Missing words: ' + keys.map(function (k, i) { return (i + 1) + ' ' + L.gaps[k].join(', '); }).join(' · ') + '.</li>' + (snow ? '' : '<li>Wrong word, lesson 1: ' + find(one, 'fix').map(function (s) { return s.right; }).join(', ') + '.</li>') + '<li>Story order: ' + ord.scenes.map(function (k, i) { return 'ABCDEF'[i] + ' ' + (sorted.indexOf(k) + 1); }).join(', ') + '.</li><li>Wrong word, lesson 2: ' + find(two, 'fix').map(function (s) { return s.right; }).join(', ') + '.</li></ul></div>' +
+      '<div><h2>If you finish early</h2><p>The star box on the paper, then Extra on the first page of the lesson.</p></div></section>';
+    document.body.insertAdjacentHTML('beforeend', out);
+  }
+})();
+</script></body></html>

@@ -7,9 +7,52 @@
  */
 const GAMES_REGISTRY = [
   {
+    "id": "calm-clay-cup",
+    "title": "🏺 The Missing Blue Cup · Partner mystery (Grades 3 & 4)",
+    "description": "A clay mystery for two lessons. Children work in pairs with different papers: ask, listen, draw, find the changes, write.",
+    "type": "lesson",
+    "gameKind": "lesson",
+    "gameOrder": 0,
+    "category": "Flagship Real Unit Games",
+    "categoryLabel": "🏺 Calm lesson",
+    "level": "A1",
+    "cefrLevel": "A1",
+    "age": "Ages 8–10",
+    "ageGroup": "8-10",
+    "grade": "Grade 3",
+    "grades": [
+      "Grade 3",
+      "Grade 4"
+    ],
+    "duration": 40,
+    "durationText": "2 × 40 min",
+    "estimatedMinutes": 40,
+    "xp": 150,
+    "skills": [
+      "Speaking",
+      "Listening",
+      "Writing",
+      "Reading"
+    ],
+    "topic": "The Missing Blue Cup",
+    "topics": [
+      "The Missing Blue Cup"
+    ],
+    "route": "calm-lessons/index.html?l=clay-cup",
+    "url": "calm-lessons/index.html?l=clay-cup",
+    "worksheet": "calm-lessons/clay-cup/paper.html",
+    "worksheetRoute": "calm-lessons/clay-cup/paper.html",
+    "worksheetUrl": "calm-lessons/clay-cup/paper.html",
+    "featured": true,
+    "categoryGroup": "Lessons & Stories",
+    "status": "active",
+    "thumbnailIcon": "🏺",
+    "gradient": "linear-gradient(135deg, #b9573a 0%, #ead6b4 100%)"
+  },
+  {
     "id": "calm-g3-snow",
     "title": "⛄ The Snow Day · Calm lesson (Grade 3)",
-    "description": "Two calm lessons: film, reading, picture board game and writing. Every child works on paper.",
+    "description": "Two calm lessons with a partner: film, reading for each other, 3D board game, listen and draw, questions, writing.",
     "type": "lesson",
     "gameKind": "lesson",
     "gameOrder": 0,
@@ -50,7 +93,7 @@ const GAMES_REGISTRY = [
   {
     "id": "calm-g4-bill",
     "title": "💵 The $100 Bill · Calm lesson (Grade 4)",
-    "description": "Two calm lessons: film, reading, quiet team game and writing. Every child works on paper.",
+    "description": "Two calm lessons with a partner: film, reading for each other, one word is wrong, listen and draw, questions, writing.",
     "type": "lesson",
     "gameKind": "lesson",
     "gameOrder": 0,
