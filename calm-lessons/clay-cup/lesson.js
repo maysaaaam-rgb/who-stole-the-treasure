@@ -16,11 +16,11 @@
     var ask1 = G4 ? 'What did Momo do at four o\'clock?' : 'Where was Momo?', ans1 = G4 ? 'Momo made soup in the kitchen.' : 'Momo was in the kitchen.';
     return [[
       { k: 'job', part: 0, art: 'make', say: 'Find your partner. Paper A, paper B. Sit.', guide: 'Give A to the child on the left and B to the child on the right. Three children? Two share paper A. Start only when it is quiet. (3 minutes)' },
-      { k: 'zoom', part: 0, n: '1 / 5', art: 'shelf', x: 59, y: 33, z: 7, word: 'a cup', guide: 'Every child writes the word. Spelling mistakes are fine. (5 minutes for all five)' },
-      { k: 'zoom', part: 0, n: '2 / 5', art: 'cast', x: 25, y: 26, z: 9, word: 'a hat', guide: 'No hands up, no calling out. They write first.' },
-      { k: 'zoom', part: 0, n: '3 / 5', art: 'diffa', x: 15, y: 47, z: 5, word: 'a brush', guide: 'Point to the brush after the answer.' },
-      { k: 'zoom', part: 0, n: '4 / 5', art: 'out', x: 56, y: 24, z: 6, word: 'a clock', guide: 'Ask one quiet child: What time is it? Four o\'clock. This is important in the story.' },
-      { k: 'zoom', part: 0, n: '5 / 5', art: 'empty', x: 31, y: 43, z: 5, word: 'glasses', guide: 'New word for many children. Say it once together, quietly.' },
+      { k: 'zoom', part: 0, n: '1 / 5', art: 'shelf', x: 51, y: 27, z: 7, word: 'a cup', guide: 'Every child writes the word. Spelling mistakes are fine. (5 minutes for all five)' },
+      { k: 'zoom', part: 0, n: '2 / 5', art: 'cast', x: 30, y: 24, z: 9, word: 'a hat', guide: 'No hands up, no calling out. They write first.' },
+      { k: 'zoom', part: 0, n: '3 / 5', art: 'table', x: 15, y: 33, z: 5, word: 'a brush', guide: 'Point to the brush after the answer.' },
+      { k: 'zoom', part: 0, n: '4 / 5', art: 'out', x: 59.5, y: 21, z: 6, word: 'a clock', guide: 'Ask one quiet child: What time is it? Four o\'clock. This is important in the story.' },
+      { k: 'zoom', part: 0, n: '5 / 5', art: 'empty', x: 35, y: 28, z: 8.5, word: 'glasses', guide: 'New word for many children. Say it once together, quietly.' },
       { k: 'job', part: 1, art: 'table', say: 'Just watch. No talking.', guide: 'The story plays by itself. Stand at the side of the room.' },
       { k: 'film', part: 1, scenes: film, guide: 'Let it play to the end. Do not explain it. (2 minutes)' },
       { k: 'duo', part: 1, say: 'Read with your partner.', lines: film, sec: G4 ? 16 : 13, guide: 'All pairs read at the same time, in a whisper. A reads one line, B reads the next. Walk around and listen.' },
