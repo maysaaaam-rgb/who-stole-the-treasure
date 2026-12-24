@@ -31,19 +31,20 @@
      1. GAME STATE
      ------------------------------------------------------------------ */
   const LANTERNS = [
-    { id: 'cloud_cutter', num: 1, name: 'Cloud Cutter',    place: 'beach',      sub: 'Cut the cloud that matches the clue!',    tracker: 'hand' },
-    { id: 'word_bridge',  num: 2, name: 'Word Bridge',     place: 'forest',     sub: 'Catch word stones in order to build a bridge!', tracker: 'hand' },
-    { id: 'two_paths',    num: 3, name: 'Two Paths',       place: 'mountain',   sub: 'Listen and lean toward the right path!',  tracker: 'pose' },
-    { id: 'act_it_out',   num: 4, name: 'Act It Out',      place: 'village',    sub: 'Move your body to act out real verbs!',   tracker: 'pose' },
-    { id: 'talk_grumble', num: 5, name: 'Talk to Grumble', place: 'lighthouse', sub: 'Answer Grumble together and rain stars!', tracker: 'hand' }
+    { id: 'cloud_cutter', num: 1, name: 'Cloud Cutter',    place: 'beach',      img: './art/world_beach.webp',      sub: 'Cut the cloud that matches the clue!',    tracker: 'hand' },
+    { id: 'word_bridge',  num: 2, name: 'Word Bridge',     place: 'forest',     img: './art/world_forest.webp',     sub: 'Catch word stones in order to build a bridge!', tracker: 'hand' },
+    { id: 'two_paths',    num: 3, name: 'Two Paths',       place: 'mountain',   img: './art/world_mountain.webp',   sub: 'Listen and lean toward the right path!',  tracker: 'pose' },
+    { id: 'act_it_out',   num: 4, name: 'Act It Out',      place: 'village',    img: './art/world_village.webp',    sub: 'Move your body to act out real verbs!',   tracker: 'pose' },
+    { id: 'talk_grumble', num: 5, name: 'Talk to Grumble', place: 'lighthouse', img: './art/world_lighthouse.webp', sub: 'Answer Grumble together and rain stars!', tracker: 'hand' }
   ];
 
   const G = {
     screen: 'lobby',            // 'lobby' | 'stage' | 'podium'
     tab: 'adventure',           // 'adventure' (Lantern Keepers) | 'freeplay' (4 legacy modes)
+    gradeFilter: 'all',         // 'all' | 'G3' | 'G4' | 'story'
     lanternIdx: 0,              // 0..4 in Lantern Keepers
     litLanterns: 0,             // 0..5 across the adventure (warms the island!)
-    unitId: 'g3_u5',            // Default: Grade 3 Unit 5 (Beach + Cloud Cutter!)
+    unitId: 'g3_u6',            // Default: Latest Grade 3 Unit 6 (Units 1-6 + Blue Cup)
     difficulty: 'middle',       // 'easy' | 'middle' | 'hard'
     practiseSubset: null,       // Optional 3-word replay subset from teacher summary
 
@@ -51,9 +52,9 @@
     mode: 'slice',              // 'slice' | 'sort' | 'tilt' | 'pose'
     players: 1,
     viewMode: 'world',          // 'world' (body cutout) | 'mirror' | 'backdrop'
-    sliceDeckId: 'g3_u5',
-    sortPackId: 'u5_g3_sort',
-    tiltDeckId: 'g3_u5_tilt',
+    sliceDeckId: 'g3_u6',
+    sortPackId: 'u6_art_food_sort',
+    tiltDeckId: 'g3_u6_tilt',
     durationSec: 60,
     activeTeamIdx: 0,
     calmMode: false,
@@ -238,22 +239,32 @@
     });
 
     const isAdv = G.tab === 'adventure';
+    const isSortFree = !isAdv && G.mode === 'sort';
     const unit = currentUnit();
-    const previewWords = isAdv ? unit.words.slice(0, 7) : (G.mode === 'slice' ? currentSliceDeck().words.slice(0, 7) : (G.mode === 'sort' ? currentSortPack().items.slice(0, 7) : []));
+    const filteredUnits = DK.LANTERN_UNITS.filter((u) => {
+      if (G.gradeFilter === 'all') return true;
+      if (G.gradeFilter === 'story') return u.id.startsWith('story_');
+      return u.grade === G.gradeFilter;
+    });
+    const previewWords = isAdv
+      ? unit.words.slice(0, 7)
+      : (G.mode === 'slice' ? currentSliceDeck().words.slice(0, 7) : (G.mode === 'sort' ? currentSortPack().items.slice(0, 7) : []));
+    const grumbleArt = G.litLanterns >= 3 ? './art/char_grumble_happy.webp' : './art/char_grumble_grumpy.webp';
 
     appEl.innerHTML = `
       <div class="ma-lobby">
         <header class="ma-topbar">
           <div class="ma-brand" id="maLogoHold" title="Hold 2 seconds for Teacher Test Panel">
-            <div class="ma-logo-badge">LK</div>
+            <div class="ma-logo-badge"><img src="./art/prop_lantern_lit.webp" alt="Lantern"></div>
             <div>
               <h1>Lantern Motion Arena 2</h1>
-              <p>Lantern Keepers Adventure &amp; Local Camera Arcade (Grades 3 &amp; 4)</p>
+              <p>Lantern Keepers Adventure &amp; Local Camera Arcade · Grades 3 &amp; 4 (Units 1–6)</p>
             </div>
           </div>
           <div class="ma-top-right">
-            <span class="ma-privacy-pill">100% Local AI · Zero Video or Audio Saved</span>
-            <button type="button" class="ma-btn ${G.calmMode ? 'is-on' : ''}" id="maBtnCalm">${G.calmMode ? 'Calm Mode ON' : 'Calm Mode'}</button>
+            <span class="ma-privacy-pill">100% Local AI · Zero Video Saved</span>
+            <button type="button" class="ma-btn ${AU.isMusicOn() ? 'is-on' : ''}" id="maBtnMusic">${AU.isMusicOn() ? 'Music ON' : 'Music OFF'}</button>
+            <button type="button" class="ma-btn ${G.calmMode ? 'is-on' : ''}" id="maBtnCalm">${G.calmMode ? 'Calm ON' : 'Calm Mode'}</button>
             <button type="button" class="ma-btn" id="maBtnMute">${AU.isMuted() ? 'Sound OFF' : 'Sound ON'}</button>
             <a class="ma-btn" href="../../index.html">Platform</a>
           </div>
@@ -277,20 +288,33 @@
           <section class="ma-card">
             ${isAdv ? `
               <div class="ma-story-banner">
-                <b>The Story:</b> Grumble, a grumpy little storm cloud, blew out the five lanterns of Lantern Island because nobody talked to him. Light all five lanterns together — at the end, talk to Grumble, make him giggle, and rain stars!
+                <img src="${grumbleArt}" alt="Grumble">
+                <div>
+                  <b>Lantern Keepers Story:</b> Grumble blew out all 5 island lanterns because nobody talked to him. Light every lantern together — at the end, make Grumble giggle and rain stars!
+                </div>
               </div>
-              <h2>1. Choose Your Lantern (${G.litLanterns}/5 Lit)</h2>
+              <h2>
+                <span>1. Choose Your Lantern</span>
+                <span class="ma-lantern-pips" title="${G.litLanterns}/5 Lanterns Lit">
+                  ${[0,1,2,3,4].map((i) => `<span class="ma-pip ${i < G.litLanterns ? 'lit' : ''}"></span>`).join('')}
+                </span>
+              </h2>
               <div class="ma-lantern-list">
                 ${LANTERNS.map((lt, idx) => `
                   <button type="button" class="ma-lantern-card ${G.lanternIdx === idx ? 'active' : ''}" data-lantern="${idx}">
-                    <span class="ma-lantern-num">Lantern ${lt.num} · ${esc(lt.place)}</span>
-                    <b>${esc(lt.name)}</b>
-                    <small>${esc(lt.sub)}</small>
+                    <div class="ma-lantern-thumb">
+                      <img src="${lt.img}" alt="${esc(lt.name)}" loading="eager">
+                      <span class="ma-lantern-num">Lantern ${lt.num}</span>
+                    </div>
+                    <div class="ma-lantern-body">
+                      <b>${esc(lt.name)}</b>
+                      <small>${esc(lt.sub)}</small>
+                    </div>
                   </button>
                 `).join('')}
               </div>
 
-              <h2>2. Clue Level &amp; Camera World View</h2>
+              <h2>2. Clue Level &amp; Camera View</h2>
               <div class="ma-options-row">
                 <button type="button" class="ma-pill ${G.difficulty === 'easy' ? 'active' : ''}" data-diff="easy">
                   <span>Easy · Word</span><small>Hear word + see label</small>
@@ -303,19 +327,23 @@
                 </button>
               </div>
             ` : `
-              <h2>1. Free Play Arcade Mode (All 15 Fixes Active)</h2>
-              <div class="ma-lantern-list">
+              <h2>1. Choose Free Play Mode</h2>
+              <div class="ma-lantern-list cols-2">
                 <button type="button" class="ma-lantern-card ${G.mode === 'slice' ? 'active' : ''}" data-mode="slice">
-                  <span class="ma-lantern-num">Mode 1</span><b>Hand-Slice Frenzy</b><small>Real arm swings slice flying word clouds (1P or 2P)</small>
+                  <div class="ma-lantern-thumb"><img src="./art/world_beach.webp" alt="Hand-Slice"><span class="ma-lantern-num">Mode 1</span></div>
+                  <div class="ma-lantern-body"><b>Hand-Slice Frenzy</b><small>Swing your arm to slice flying word clouds (1P / 2P)</small></div>
                 </button>
                 <button type="button" class="ma-lantern-card ${G.mode === 'sort' ? 'active' : ''}" data-mode="sort">
-                  <span class="ma-lantern-num">Mode 2</span><b>Magic Catch &amp; Sort</b><small>Carry floating orbs into Left or Right portals</small>
+                  <div class="ma-lantern-thumb"><img src="./art/world_forest.webp" alt="Catch & Sort"><span class="ma-lantern-num">Mode 2</span></div>
+                  <div class="ma-lantern-body"><b>Magic Catch &amp; Sort</b><small>Carry floating orbs into Left or Right portals</small></div>
                 </button>
                 <button type="button" class="ma-lantern-card ${G.mode === 'tilt' ? 'active' : ''}" data-mode="tilt">
-                  <span class="ma-lantern-num">Mode 3</span><b>Body Tilt &amp; Jump</b><small>Calibrated shoulder-vs-hip lean (own left/right)</small>
+                  <div class="ma-lantern-thumb"><img src="./art/world_mountain.webp" alt="Body Tilt"><span class="ma-lantern-num">Mode 3</span></div>
+                  <div class="ma-lantern-body"><b>Body Tilt &amp; Jump</b><small>Lean left or right through glowing answer gates</small></div>
                 </button>
                 <button type="button" class="ma-lantern-card ${G.mode === 'pose' ? 'active' : ''}" data-mode="pose">
-                  <span class="ma-lantern-num">Mode 4</span><b>Magic Mirror Pose</b><small>Side instruction card · child fully visible</small>
+                  <div class="ma-lantern-thumb"><img src="./art/world_village.webp" alt="Magic Mirror"><span class="ma-lantern-num">Mode 4</span></div>
+                  <div class="ma-lantern-body"><b>Magic Mirror Pose</b><small>Strike action poses with side-card prompts</small></div>
                 </button>
               </div>
               <div class="ma-options-row cols-2">
@@ -326,7 +354,7 @@
 
             <div class="ma-options-row">
               <button type="button" class="ma-pill ${G.viewMode === 'world' ? 'active' : ''}" data-view="world">
-                <span>Child in World</span><small>Local cutout + painted island</small>
+                <span>Child in World</span><small>Local cutout + Pixar island</small>
               </button>
               <button type="button" class="ma-pill ${G.viewMode === 'mirror' ? 'active' : ''}" data-view="mirror">
                 <span>Live AR Mirror</span><small>Full classroom mirror</small>
@@ -338,24 +366,55 @@
           </section>
 
           <section class="ma-card">
-            <h2>3. Real Global Readings Unit (Units 1–5 · Grade 3 &amp; 4)</h2>
-            <div class="ma-decks-grid">
-              ${DK.LANTERN_UNITS.map((u) => `
-                <button type="button" class="ma-deck-btn ${G.unitId === u.id ? 'active' : ''}" data-unit="${esc(u.id)}">
-                  <span class="ma-deck-badge">${esc(u.grade)} U${u.unit}</span>
-                  <span><b>${esc(u.name.replace(/^G[34] Unit \d · /, ''))}</b><small>${esc(u.sub)}</small></span>
+            <h2>
+              <span>${isSortFree ? '3. Choose Sort Pack' : '3. Curriculum Unit'}</span>
+              ${!isSortFree ? `
+                <div class="ma-filter-row">
+                  <button type="button" class="ma-filter-chip ${G.gradeFilter === 'all' ? 'active' : ''}" data-gfilter="all">All</button>
+                  <button type="button" class="ma-filter-chip ${G.gradeFilter === 'G3' ? 'active' : ''}" data-gfilter="G3">G3</button>
+                  <button type="button" class="ma-filter-chip ${G.gradeFilter === 'G4' ? 'active' : ''}" data-gfilter="G4">G4</button>
+                  <button type="button" class="ma-filter-chip ${G.gradeFilter === 'story' ? 'active' : ''}" data-gfilter="story">Stories</button>
+                </div>
+              ` : ''}
+            </h2>
+
+            ${isSortFree ? `
+              <div class="ma-decks-grid">
+                ${DK.SORT_PACKS.map((p) => `
+                  <button type="button" class="ma-deck-btn ${G.sortPackId === p.id ? 'active' : ''}" data-sortpack="${esc(p.id)}">
+                    <span class="ma-deck-badge">${esc(p.icon)}</span>
+                    <span><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="ma-decks-grid">
+                ${filteredUnits.map((u) => `
+                  <button type="button" class="ma-deck-btn ${G.unitId === u.id ? 'active' : ''}" data-unit="${esc(u.id)}">
+                    <span class="ma-deck-badge ${u.id.startsWith('story_') ? 'is-story' : ''}">${u.id.startsWith('story_') ? 'STORY' : `${esc(u.grade)} U${u.unit}`}</span>
+                    <span><b>${esc(u.name.replace(/^(G[34] Unit \d|Story) · /, ''))}</b><small>${esc(u.sub)}</small></span>
+                  </button>
+                `).join('')}
+              </div>
+            `}
+
+            <div class="ma-team-row">
+              ${DK.TEAMS.map((tm, idx) => `
+                <button type="button" class="ma-team-chip ${G.activeTeamIdx === idx ? 'active' : ''}" data-team="${idx}" style="${G.activeTeamIdx === idx ? `border-color:${tm.color};box-shadow:0 3px 0 ${tm.dark};` : ''}">
+                  <img src="${esc(tm.img)}" alt="${esc(tm.name)}">
+                  <span>${esc(tm.name)}</span>
                 </button>
               `).join('')}
             </div>
 
             ${previewWords.length ? `
               <div>
-                <div style="font-size:.82rem;font-weight:800;color:var(--ink-soft);margin-bottom:4px;">3D Picture Preview (${esc(unit.name)}):</div>
+                <div style="font-size:.78rem;font-weight:800;color:var(--ink-soft);margin-bottom:3px;">3D Picture Preview (${esc(isSortFree ? currentSortPack().name : unit.name)}):</div>
                 <div class="ma-prev-art-row">
                   ${previewWords.map((w) => {
                     const art = DK.resolveArt(w.id);
                     return `<div class="ma-prev-orb">
-                      ${art ? `<img src="${esc(art)}" alt="${esc(w.label)}" loading="lazy">` : `<div style="height:52px;line-height:52px;font-weight:900;">${esc(w.label.slice(0,2))}</div>`}
+                      ${art ? `<img src="${esc(art)}" alt="${esc(w.label)}" loading="lazy">` : `<div style="height:48px;line-height:48px;font-weight:900;">${esc(w.label.slice(0,2))}</div>`}
                       <span>${esc(w.label)}</span>
                     </div>`;
                   }).join('')}
@@ -363,10 +422,10 @@
               </div>
             ` : ''}
 
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:6px;">
-              <label style="font-size:.82rem;font-weight:800;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:4px;">
+              <label style="font-size:.8rem;font-weight:800;display:flex;align-items:center;gap:6px;cursor:pointer;">
                 <input type="checkbox" id="maChkMic" ${G.micGlow ? 'checked' : ''}>
-                Mic Lantern Glow (loudness only · no recording)
+                Mic Lantern Glow (loudness only)
               </label>
               <button type="button" class="ma-start-btn" id="maBtnStart">
                 ${isAdv ? `Start Lantern ${currentLantern().num}: ${esc(currentLantern().name)}` : 'Enter Motion Arena'}
@@ -378,11 +437,15 @@
     `;
 
     bindLogoHold(appEl.querySelector('#maLogoHold'));
+    appEl.querySelector('#maBtnMusic').addEventListener('click', () => { AU.unlock(); AU.setMusic(!AU.isMusicOn()); renderLobby(); });
     appEl.querySelector('#maBtnMute').addEventListener('click', () => { AU.setMuted(!AU.isMuted()); renderLobby(); });
     appEl.querySelector('#maBtnCalm').addEventListener('click', () => { G.calmMode = !G.calmMode; AU.setCalmMode(G.calmMode); renderLobby(); });
     appEl.querySelector('#maCamSelect').addEventListener('change', (e) => { VI.setCameraDevice(e.target.value); });
     appEl.querySelector('#maChkMic').addEventListener('change', (e) => { G.micGlow = !!e.target.checked; });
     appEl.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { G.tab = b.dataset.tab; AU.unlock(); AU.pop(); renderLobby(); }));
+    appEl.querySelectorAll('[data-gfilter]').forEach((b) => b.addEventListener('click', () => { G.gradeFilter = b.dataset.gfilter; AU.unlock(); AU.pop(); renderLobby(); }));
+    appEl.querySelectorAll('[data-team]').forEach((b) => b.addEventListener('click', () => { G.activeTeamIdx = Number(b.dataset.team) || 0; AU.unlock(); AU.pop(); renderLobby(); }));
+    appEl.querySelectorAll('[data-sortpack]').forEach((b) => b.addEventListener('click', () => { G.sortPackId = b.dataset.sortpack; AU.unlock(); AU.pop(); renderLobby(); }));
     appEl.querySelectorAll('[data-lantern]').forEach((b) => b.addEventListener('click', () => { G.lanternIdx = Number(b.dataset.lantern) || 0; AU.unlock(); AU.pop(); renderLobby(); }));
     appEl.querySelectorAll('[data-diff]').forEach((b) => b.addEventListener('click', () => { G.difficulty = b.dataset.diff; AU.unlock(); AU.pop(); renderLobby(); }));
     appEl.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { G.mode = b.dataset.mode; if (G.mode !== 'slice') G.players = 1; AU.unlock(); AU.pop(); renderLobby(); }));
@@ -564,7 +627,9 @@
     appEl.querySelector('#maBtnRepeat').addEventListener('click', () => speakCurrentPrompt());
     appEl.querySelector('#maBtnPlayTouch').addEventListener('click', () => {
       AU.unlock();
-      VI.fallbackToTouch('Touch / Keyboard Mode active');
+      VI.fallbackToTouch('Touch / Smartboard Mode');
+      const chip = appEl.querySelector('#maCamChip');
+      if (chip) { chip.classList.remove('is-cam'); chip.textContent = 'Touch / Smartboard Mode'; }
       beginLiveGameplay();
     });
     appEl.querySelector('#maBtnRetryCam').addEventListener('click', () => {
@@ -968,7 +1033,9 @@
      Picture + Movement + Sound + Light + 60ms Hit-Stop
      ------------------------------------------------------------------ */
   function burstParticles(x, y, color, count) {
-    const n = G.calmMode ? Math.min(10, count || 12) : (count || 26);
+    const maxP = 45;
+    const avail = Math.max(0, maxP - G.particles.length);
+    const n = Math.min(avail, G.calmMode ? Math.min(10, count || 12) : (count || 24));
     const colors = [color, '#ffc93c', '#ffffff', '#2fc58a', '#39b6e8'];
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
@@ -1154,7 +1221,7 @@
     const rect = canvas.getBoundingClientRect();
     const cw = Math.max(320, Math.round(rect.width));
     const ch = Math.max(240, Math.round(rect.height));
-    const dpr = Math.min(root.devicePixelRatio || 1, 2);
+    const dpr = VI.state.qualityTier >= 1 ? 1 : Math.min(root.devicePixelRatio || 1, 1.5);
     if (G.canvasW !== cw || G.canvasH !== ch || canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
       G.canvasW = cw; G.canvasH = ch;
       canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
@@ -1166,7 +1233,7 @@
 
     // Stage 2 #3: Get Ready screen check (raise one hand to lock & start!)
     if (!G.readyToPlay && G.trackingReady && VI.state.useCamera) {
-      VI.sampleLightLevel(videoEl);
+      VI.sampleLightLevel(videoEl, nowMs);
       const hintEl = appEl.querySelector('#maGrHint');
       if (VI.state.lightLevel < 48 && hintEl) {
         hintEl.textContent = 'More light needed! Open blinds or turn on a classroom light.';
@@ -1733,7 +1800,7 @@
       <div class="ma-podium">
         <header class="ma-topbar">
           <div class="ma-brand">
-            <div class="ma-logo-badge">LK</div>
+            <div class="ma-logo-badge"><img src="./art/prop_lantern_lit.webp" alt="Lantern"></div>
             <div>
               <h1>Lantern Keepers · Class Summary</h1>
               <p>${esc(currentUnit().name)} · ${G.litLanterns}/5 Island Lanterns Lit</p>
@@ -1852,12 +1919,22 @@
   (function applyUrlParams() {
     try {
       const q = new URLSearchParams(root.location.search || '');
-      const u = String(q.get('unit') || '').toLowerCase();
+      const u = String(q.get('unit') || '').toLowerCase().replace(/-/g, '_');
       const m = String(q.get('mode') || '').toLowerCase();
-      if (u === 'g3-u1' || u === 'u1-g3') G.unitId = 'g3_u1';
-      else if (u === 'g4-u1' || u === 'u1-g4') G.unitId = 'g4_u1';
-      else if (u === 'g4-u5') G.unitId = 'g4_u5';
-      else if (u === 'g3-u5') G.unitId = 'g3_u5';
+      const map = {
+        g3_u1: 'g3_u1', u1_g3: 'g3_u1', g4_u1: 'g4_u1', u1_g4: 'g4_u1',
+        g3_u2: 'g3_u2', u2_g3: 'g3_u2', g4_u2: 'g4_u2', u2_g4: 'g4_u2',
+        g3_u3: 'g3_u3', u3_g3: 'g3_u3', g4_u3: 'g4_u3', u3_g4: 'g4_u3',
+        g3_u4: 'g3_u4', u4_g3: 'g3_u4', g4_u4: 'g4_u4', u4_g4: 'g4_u4',
+        g3_u5: 'g3_u5', u5_g3: 'g3_u5', g4_u5: 'g4_u5', u5_g4: 'g4_u5',
+        g3_u6: 'g3_u6', u6_g3: 'g3_u6', g4_u6: 'g4_u6', u6_g4: 'g4_u6',
+        blue_cup: 'story_blue_cup', story_blue_cup: 'story_blue_cup', clay_cup: 'story_blue_cup'
+      };
+      if (map[u]) {
+        G.unitId = map[u];
+        G.sliceDeckId = map[u];
+        G.tiltDeckId = map[u] + '_tilt';
+      }
       if (['slice', 'sort', 'tilt', 'pose'].includes(m)) { G.tab = 'freeplay'; G.mode = m; }
     } catch (e) {}
   })();

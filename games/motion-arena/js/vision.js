@@ -49,7 +49,9 @@
     segEnabled: true,
     segMaskCanvas: null,
     segMaskCtx: null,
+    segImgData: null,
     lastSegMs: 0,
+    lastLightMs: 0,
     lastTrackMs: 0,
     lastTrackCostMs: 0,
     lastVideoTime: -1,
@@ -358,8 +360,11 @@
 
   /* Light level estimator for Get Ready screen & teacher test panel (nothing saved) */
   let lightCanvas = null;
-  function sampleLightLevel(v) {
+  function sampleLightLevel(v, nowMs) {
     if (!v || v.readyState < 2 || !v.videoWidth) return state.lightLevel;
+    const t = nowMs || performance.now();
+    if (t - state.lastLightMs < 420) return state.lightLevel;
+    state.lastLightMs = t;
     try {
       if (!lightCanvas && root.document) {
         lightCanvas = root.document.createElement('canvas');
@@ -399,8 +404,10 @@
       if (state.segMaskCanvas.width !== mw || state.segMaskCanvas.height !== mh) {
         state.segMaskCanvas.width = mw;
         state.segMaskCanvas.height = mh;
+        state.segImgData = state.segMaskCtx.createImageData(mw, mh);
       }
-      const imgData = state.segMaskCtx.createImageData(mw, mh);
+      if (!state.segImgData) state.segImgData = state.segMaskCtx.createImageData(mw, mh);
+      const imgData = state.segImgData;
       const d = imgData.data;
       for (let i = 0; i < floats.length; i++) {
         const conf = floats[i];
