@@ -112,6 +112,7 @@
     }
     out += tricky();
     if (fresh.length) out += head('New', 'Added since the last clean-up') + grid(fresh);
+    var sat = ls.filter(function (x) { return x.group === 'Saturday speaking'; }); if (sat.length) out += head('Saturday speaking', '30 minutes each') + grid(sat);
     out += head('Units 1 to 6', 'Grade ' + st.grade) + '<div class="os-units">' + unitsOf(st.grade).map(function (x) { return unitCard(x); }).join('') + '</div>';
     ['Any week', 'Season 2', 'Review and checks'].forEach(function (g) { var l = ls.filter(function (x) { return x.group === g; }); if (l.length) out += head(g) + grid(l); });
     return out + '<p class="os-note"><button type="button" class="os-btn" data-tab="older">Older lessons (' + byState('older').length + ')</button></p>';
@@ -127,7 +128,7 @@
   }
   function printBody() {
     var l = PRINT.concat(byState('new').filter(function (x) { return x.kind === 'print'; })).filter(fits).filter(function (x) { return !st.unit || x.u === st.unit; }), out = '';
-    ['New', 'Homework', 'Worksheets', 'Quizzes', 'Booklets', 'Class papers'].forEach(function (g) { var m = l.filter(function (x) { return x.group === g; }); if (m.length) out += head(g) + rows(m); });
+    ['New', 'Saturday speaking', 'Homework', 'Worksheets', 'Quizzes', 'Booklets', 'Class papers'].forEach(function (g) { var m = l.filter(function (x) { return x.group === g; }); if (m.length) out += head(g) + rows(m); });
     var pl = plans(); if (pl.length) out += '<div id="os-plans"></div>' + head('Lesson plans', 'PDF and Word') + '<div class="os-rows">' + pl.map(planRow).join('') + '</div>';
     if (!st.unit && root.openTextbookViewer) out += head('Textbook') + '<p class="os-note"><button type="button" class="os-btn" data-book="' + st.grade + '">Open Global Readings ' + (st.grade === 4 ? 3 : 2) + '</button></p>';
     return out || '<p class="os-empty">Nothing to print for Unit ' + st.unit + ' yet. Choose All units to see every paper.</p>';

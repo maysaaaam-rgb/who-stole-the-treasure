@@ -168,9 +168,9 @@
 ### Grade 3 Modules (100)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `calm-clay-cup` | 🏺 🏺 The Missing Blue Cup · Partner mystery (Grades 3 & 4) | `calm-lessons/index.html?l=clay-cup` | 🖨️ Yes | ✅ Present | — |
-| `calm-g3-snow` | ⛄ ⛄ The Snow Day · Calm lesson (Grade 3) | `calm-lessons/index.html?l=g3-snow` | 🖨️ Yes | ✅ Present | — |
-| `calm-extra` | ✏️ ✏️ Quiet extra time (Grades 3 & 4) | `calm-lessons/index.html?l=extra` | 🖨️ Yes | ✅ Present | — |
+| `calm-clay-cup` | 🏺 🏺 The Missing Blue Cup · Partner mystery (Grades 3 & 4) | `calm-lessons/index.html?l=clay-cup` | 🖨️ Yes | ✅ Present | ✅ |
+| `calm-g3-snow` | ⛄ ⛄ The Snow Day · Calm lesson (Grade 3) | `calm-lessons/index.html?l=g3-snow` | 🖨️ Yes | ✅ Present | ✅ |
+| `calm-extra` | ✏️ ✏️ Quiet extra time (Grades 3 & 4) | `calm-lessons/index.html?l=extra` | 🖨️ Yes | ✅ Present | ✅ |
 | `wed23-3b-cafe` | ☕ ☕ Wed 23 Dec L1 · Pop-Up Winter Street Café (3B · Real-Context Mission) | `wednesday-live-missions/index.html?class=3b` | 🖨️ Yes | ✅ Present | — |
 | `gaudi-studio` | 🏛️ 🏛️ Gaudí Mosaic Architect & Statue Sculptor (Grade 3 · Unit 6) | `games/gaudi-studio/index.html` | — | ✅ Present | — |
 | `s2-g3-winter-speaking` | ☕ ☕ Winter Market & Café Adventure • 60-Min Speaking Show (Grade 3) | `season2-winter-speaking/index.html?grade=g3` | — | ✅ Present | — |
@@ -272,7 +272,7 @@
 ### Grade 4 Modules (55)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `calm-g4-bill` | 💵 💵 The $100 Bill · Calm lesson (Grade 4) | `calm-lessons/index.html?l=g4-bill` | 🖨️ Yes | ✅ Present | — |
+| `calm-g4-bill` | 💵 💵 The $100 Bill · Calm lesson (Grade 4) | `calm-lessons/index.html?l=g4-bill` | 🖨️ Yes | ✅ Present | ✅ |
 | `wed23-4b-market` | 🪙 🪙 Wed 23 Dec L1 · Barter-to-Money Market & Detective (4B · Real-Context Mission) | `wednesday-live-missions/index.html?class=4b` | 🖨️ Yes | ✅ Present | — |
 | `wed23-4a-vet` | 🏥 🏥 Wed 23 Dec L1 · Animal Rescue Vet Clinic & Channel 4 News (4A · Unit 2 L2) | `wednesday-live-missions/index.html?class=4a` | 🖨️ Yes | ✅ Present | — |
 | `u2-g4-tomorrow-l1` | 📘 🌲 Grade 4 Unit 2 Lesson 1 · Forests (40-Min Pro Smartboard Pack) | `unit2-g4-tomorrow/index.html?lesson=1` | 🖨️ Yes | ✅ Present | — |
@@ -337,10 +337,11 @@
 
 ---
 
-## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 72 plans)
+## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 84 plans)
 
 | Lesson Plan Stem | Grade | Word (`.docx`) | PDF (`.pdf`) |
 | :--- | :---: | :---: | :---: |
+| `Grade3-Ancient-Egypt-Wall-Cutouts-A3` | Grade 3 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade3-Ancient-Egypt-Wall-Cutouts-A3.pdf) |
 | `Grade3-Egypt-Kingdom-Project-Plan` | Grade 3 | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade3-Egypt-Kingdom-Project-Plan.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade3-Egypt-Kingdom-Project-Plan.pdf) |
 | `Grade3-Egypt-Lesson-1-The-Pharaohs-Message` | Grade 3 | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade3-Egypt-Lesson-1-The-Pharaohs-Message.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade3-Egypt-Lesson-1-The-Pharaohs-Message.pdf) |
 | `Grade3-Egypt-Lesson-2-The-Nile` | Grade 3 | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade3-Egypt-Lesson-2-The-Nile.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade3-Egypt-Lesson-2-The-Nile.pdf) |
@@ -391,21 +392,32 @@
 | `Grade4-Unit5-Revision-Lessons-1-2-Lesson-Plan` | Grade 4 | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Unit5-Revision-Lessons-1-2-Lesson-Plan.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Unit5-Revision-Lessons-1-2-Lesson-Plan.pdf) |
 | `Grade4-Units1-4-Quiz-Lesson-Plan` | Grade 4 | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Units1-4-Quiz-Lesson-Plan.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Units1-4-Quiz-Lesson-Plan.pdf) |
 | `Grade4-Units1-4-Revision-Games-Lesson-Plan` | Grade 4 | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Units1-4-Revision-Games-Lesson-Plan.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Units1-4-Revision-Games-Lesson-Plan.pdf) |
+| `Grade4-Wonderland-Wall-Cutouts-A3` | Grade 4 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4-Wonderland-Wall-Cutouts-A3.pdf) |
 | `Grade4A-Revision-1-Reading-and-Writing-Lesson-Plan` | Grade 4 | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4A-Revision-1-Reading-and-Writing-Lesson-Plan.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4A-Revision-1-Reading-and-Writing-Lesson-Plan.pdf) |
 | `Grade4B-Unit4-Book-Revision-Lesson-Plan` | Grade 4 | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4B-Unit4-Book-Revision-Lesson-Plan.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4B-Unit4-Book-Revision-Lesson-Plan.pdf) |
+| `Lantern-Island-3D-Wall-Cutouts-A4` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Lantern-Island-3D-Wall-Cutouts-A4.pdf) |
+| `Lantern-Island-Educational-Wall-Cutouts-A4` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Lantern-Island-Educational-Wall-Cutouts-A4.pdf) |
 | `Monday-26-October-Order` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Monday-26-October-Order.pdf) |
 | `Mystery-Missing-Light-Ch1-Grade3` | Grade 3 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Mystery-Missing-Light-Ch1-Grade3.pdf) |
 | `Mystery-Missing-Light-Ch1-Grade4` | Grade 4 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Mystery-Missing-Light-Ch1-Grade4.pdf) |
+| `Mystery-Missing-Light-Ch1-MiniBook-Grade3` | Grade 3 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Mystery-Missing-Light-Ch1-MiniBook-Grade3.pdf) |
+| `Mystery-Missing-Light-Ch1-MiniBook-Grade4` | Grade 4 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Mystery-Missing-Light-Ch1-MiniBook-Grade4.pdf) |
 | `Season2-MakeUp1-Guide` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-MakeUp1-Guide.pdf) |
 | `Season2-MakeUp2-Guide` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-MakeUp2-Guide.pdf) |
 | `Season2-MakeUp3-Guide` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-MakeUp3-Guide.pdf) |
 | `Season2-Mystery-Booklet-Ch1-Grade3-Egypt` | Grade 3 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Mystery-Booklet-Ch1-Grade3-Egypt.pdf) |
 | `Season2-Mystery-Booklet-Ch1-Grade4-Wonderland` | Grade 4 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Mystery-Booklet-Ch1-Grade4-Wonderland.pdf) |
+| `Season2-Storybook-Theater-Golden-Time-Capsule-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Storybook-Theater-Golden-Time-Capsule-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Storybook-Theater-Golden-Time-Capsule-Guide.pdf) |
 | `Season2-Week1-Lesson2-Unit5-Adventure-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Lesson2-Unit5-Adventure-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Lesson2-Unit5-Adventure-Guide.pdf) |
 | `Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup1-Picture-Spelling-Rescue-Guide.pdf) |
 | `Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup2-Sentence-Grammar-Rescue-Guide.pdf) |
 | `Season2-Week1-Makeup3-Full-Sentences-Story-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup3-Full-Sentences-Story-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Makeup3-Full-Sentences-Story-Guide.pdf) |
 | `Season2-Week1-Monday-Exam-Rescue-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Monday-Exam-Rescue-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Season2-Week1-Monday-Exam-Rescue-Guide.pdf) |
+| `Starlight-Express-Ch1-MiniBook-3A` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Starlight-Express-Ch1-MiniBook-3A.pdf) |
+| `Starlight-Express-Ch1-MiniBook-3B` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Starlight-Express-Ch1-MiniBook-3B.pdf) |
+| `Starlight-Express-Ch1-MiniBook-4A` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Starlight-Express-Ch1-MiniBook-4A.pdf) |
+| `Starlight-Express-Ch1-MiniBook-4B` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Starlight-Express-Ch1-MiniBook-4B.pdf) |
+| `Starlight-Express-Ch1-Teacher-Key` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Starlight-Express-Ch1-Teacher-Key.pdf) |
 | `Unit1-Grade3-Kids-Newspaper` | Grade 3 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit1-Grade3-Kids-Newspaper.pdf) |
 | `Unit1-Grade4-Kids-Newspaper` | Grade 4 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit1-Grade4-Kids-Newspaper.pdf) |
 | `Unit3-Games-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit3-Games-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit3-Games-Guide.pdf) |
