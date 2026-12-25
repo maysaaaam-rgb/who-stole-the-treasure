@@ -617,6 +617,13 @@
     if (x && typeof x.price === 'number' && x.price > 0) return x.price;
     return data().config.itemPrices[x.rarity] || data().config.itemPrices.common;
   }
+  /** Honest words for the pupil: is the item on the picture already? */
+  var petFreeAsked = {};
+  function wearNote(P, sid, x) {
+    if (x.slot === 'shoes' || x.slot === 'legs') return 'It is in your closet.';
+    var wait = P.notPaintedYet ? P.notPaintedYet(sid) : [];
+    return wait.indexOf(x.id) >= 0 ? 'It is in your closet. Your new picture is coming.' : 'Wearing it now.';
+  }
   function buyAvatar(studentId, id) {
     var P = PA(), x = P && P.itemInfo ? P.itemInfo(id) : null;
     if (!x) return { success: false, error: 'Item not found' };
@@ -2175,7 +2182,10 @@
     var P = PA(), el = root.document && document.getElementById('cs-av-preview');
     if (!P || !el || !sid) return;
     if (P.pixarFor && P.pixarFor(sid)) {
-      el.src = P.pixarFor(sid);
+      // trying on another pet: the picture without the painted pet, so there is never a second one
+      var tryPet = avTryId && String(avTryId).indexOf('pet-') === 0 && P.wornPetOf && P.wornPetOf(sid) !== avTryId;
+      var pxNow = (tryPet && P.pixarFor(sid, { skipPetPainted: true })) || P.pixarFor(sid);
+      if (el.getAttribute('src') !== pxNow) el.src = pxNow;
       el.style.opacity = '1';
       return;
     }
@@ -2895,6 +2905,10 @@
     var isPaintedPet = !!(P && P.petPainted && P.petPainted(s.id));
     var showPaintedPet = isPaintedPet && !isPetPreview;
     var pxPic = (P && P.pixarFor) ? P.pixarFor(s.id, isPetPreview ? { skipPetPainted: true } : null) : '';
+    if (isPetPreview && !pxPic && isPaintedPet) {   // the picture without the old pet is still on its way: keep this one, no second pet
+      pxPic = P.pixarFor(s.id); showPaintedPet = true;
+      if (P.ensurePetFree && !petFreeAsked[s.id]) { petFreeAsked[s.id] = 1; P.ensurePetFree(s.id).then(function (ok) { if (ok) { studioModeHold = true; rerender(); } }); }
+    }
     var isPixarSpot = !!pxPic && !av3DMode;
     var hasCustomPx = !!(P && P.hasCustomPortrait && P.hasCustomPortrait(s.id));
     var usingBasePx = !!(P && P.isUsingBasePixar && P.isUsingBasePixar(s.id));
@@ -2916,7 +2930,10 @@
     var petOverlayHtml = (spotPetSrc && isPixarSpot && !showPaintedPet)
       ? '<span class="bz-mh-spot-pet' + (isPetPreview ? ' is-preview' : '') + '"><img src="' + esc(spotPetSrc) + '" alt="" onerror="this.parentNode.style.display=\'none\'">' + (isPetPreview ? '<em>PREVIEW</em>' : '') + '</span>'
       : '';
-    var pendingRibbonHtml = (isPixarSpot && hasPendingPx)
+    var waitPx = !!((root.innerWidth || 1000) >= 600 && isPixarSpot && !usingBasePx && P && P.notPaintedYet && P.notPaintedYet(s.id).length);
+    var pendingRibbonHtml = (isPixarSpot && !hasPendingPx && waitPx)
+      ? '<div class="bz-mh-spot-pending">' + BZ_ICO.svg('clock', 12) + '<span>New picture soon</span></div>'
+      : (isPixarSpot && hasPendingPx)
       ? '<div class="bz-mh-spot-pending">' + BZ_ICO.svg('clock', 12) + '<span>Studio Ordered</span></div>'
       : '';
     var stageHtml = opts.stageInner
@@ -3929,7 +3946,7 @@
       }
       shopConfirm(sid, 'Buy ' + x.name, pr, 'Buy & Wear', function () {
         var r = buyAvatar(sid, id);
-        notify(r.success ? 'You bought ' + r.item.name + '! Wearing it now.' : r.error, r.success ? 'success' : 'error');
+        if (!r.success) notify(r.error, 'error');
         studioModeHold = true;
         if (r.success) {
           avTryId = '';
@@ -3937,7 +3954,7 @@
           avTrySurprise = null;
           triggerPop(true);
           try { if (root.classSoundboard && root.classSoundboard.playCoinReward) root.classSoundboard.playCoinReward(); } catch (e) { /* optional */ }
-          P.wearItem(sid, id, x.slot).then(function () { studioModeHold = true; rerender(); });
+          P.wearItem(sid, id, x.slot).then(function () { notify('You bought ' + r.item.name + '! ' + wearNote(P, sid, x)); studioModeHold = true; rerender(); });
         } else rerender();
       });
     },
@@ -3948,7 +3965,7 @@
       if (on && id && avState(sid, id) === 'shop') { notify('Buy it first!', 'error'); return; }
       studioModeHold = true;
       P.wearItem(sid, on ? id : null, sl).then(function () {
-        notify(on && x ? 'Now wearing ' + x.name + '!' : 'Taken off.');
+        notify(on && x ? x.name + ': ' + wearNote(P, sid, x) : 'Taken off.');
         avTrySetId = '';
         avTrySurprise = null;
         if (on) { triggerPop(false); playBoutiqueChime('try'); }
@@ -4560,6 +4577,36 @@
     return nav + body;
   }
 
+  /* 25 Dec 2026: the shop page is no longer thrown away and built again after every tap (that was the screen jump).
+     The new page is compared with the last one, and only the parts that are different are changed. Everything else
+     on the screen (pictures, scroll position, the 3D stage) is left alone. */
+  function patchNode(live, was, now) {
+    if (was.isEqualNode(now)) return;
+    if (live.nodeType !== now.nodeType || was.nodeName !== now.nodeName || live.nodeName !== now.nodeName || live.id !== (now.id || '')) { live.parentNode.replaceChild(now.cloneNode(true), live); return; }
+    if (now.nodeType !== 1) { if (live.nodeValue !== now.nodeValue) live.nodeValue = now.nodeValue; return; }
+    Array.prototype.slice.call(was.attributes).forEach(function (a) { if (!now.hasAttribute(a.name)) live.removeAttribute(a.name); });
+    Array.prototype.slice.call(now.attributes).forEach(function (a) {
+      if (was.getAttribute(a.name) === a.value) return;
+      if (live.getAttribute(a.name) !== a.value) live.setAttribute(a.name, a.value);
+      if (a.name === 'value' && 'value' in live) live.value = a.value;
+    });
+    var L = Array.prototype.slice.call(live.childNodes), W = Array.prototype.slice.call(was.childNodes), N = Array.prototype.slice.call(now.childNodes), i;
+    if (L.length !== W.length) { if (was.innerHTML !== now.innerHTML) { live.innerHTML = now.innerHTML; } return; }   // a script changed this part: start it fresh
+    for (i = 0; i < Math.min(W.length, N.length); i++) patchNode(L[i], W[i], N[i]);
+    for (i = N.length; i < L.length; i++) live.removeChild(L[i]);
+    for (i = W.length; i < N.length; i++) live.appendChild(N[i].cloneNode(true));
+  }
+  function paintStudio(container, html) {
+    var live = container.firstElementChild, last = container._csLast;
+    var tpl = root.document.createElement('template'); tpl.innerHTML = html;
+    var now = tpl.content.firstElementChild;
+    if (live && last && now && container._csLive === live && container.children.length === 1 && last.className === now.className) {
+      try { patchNode(live, last, now); container._csLast = now; return; } catch (e) { /* draw the whole page instead */ }
+    }
+    container.innerHTML = html;
+    container._csLive = container.firstElementChild; container._csLast = now;
+  }
+
   function renderUnifiedStudio(container, defaultMode) {
     ensureStudioStyle();
     try { var cp = root.document && document.getElementById('cb-pop'); if (cp) cp.remove(); } catch (e) {}
@@ -4717,7 +4764,7 @@
       pupilStripHtml = '<div class="bz-mh-pstrip">' + clsPills + stuChips + '</div>';
     }
 
-    container.innerHTML = '<div class="cs-studio cs-bazaar cs-np-shop cs-mh-v3 mode-' + esc(studioMode) + '"><div class="bz-mh-wrap">' + topLimeBar + pupilStripHtml + mainBody + '</div></div>';
+    paintStudio(container, '<div class="cs-studio cs-bazaar cs-np-shop cs-mh-v3 mode-' + esc(studioMode) + '"><div class="bz-mh-wrap">' + topLimeBar + pupilStripHtml + mainBody + '</div></div>');
   }
 
   function renderStudent(container) {
