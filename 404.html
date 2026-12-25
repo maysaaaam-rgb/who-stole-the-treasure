@@ -333,6 +333,34 @@
         return dest;
       }
 
+      /* Calm lessons: a short, old or slightly wrong address still opens the right lesson.
+         Files that end in .pdf etc. are left alone, and index.html itself never loops. */
+      function resolveCalmLesson() {
+        const CALM = [
+          ['clay-cup', ['clay-cup', 'blue-cup', 'bluecup', 'missing-cup']],
+          ['g3-snow', ['g3-snow', 'snow-day']],
+          ['g4-bill', ['g4-bill', '100-dollar-bill', '100-bill', 'dollar-bill']],
+          ['extra', ['quiet-extra']]
+        ];
+        let text = relPath;
+        try { text = decodeURIComponent(relPath); } catch (e) { /* keep the raw path */ }
+        text = text.toLowerCase().replace(/[\s_]+/g, '-');
+        const inFolder = text.indexOf('calm-lesson') === 0;
+        const hit = CALM.filter(function (c) { return c[1].some(function (k) { return text.indexOf(k) !== -1; }) || (inFolder && text.split('/').indexOf(c[0]) !== -1); })[0];
+        if (!hit && !inFolder) return null;
+        const q = new URLSearchParams(window.location.search);
+        const g = q.get('g') || (/(?:^|[^0-9])g(?:rade)?-?([34])(?![0-9])/.exec(text) || [])[1];
+        const lesson = hit ? hit[0] : (q.get('l') || 'clay-cup');
+        return basePrefix + 'calm-lessons/index.html?l=' + encodeURIComponent(lesson) + (lesson === 'clay-cup' && /^[34]$/.test(g || '') ? '&g=' + g : '');
+      }
+
+      const calm = resolveCalmLesson();
+      if (calm) {
+        statusEl.textContent = 'Opening your lesson...';
+        window.location.replace(calm);
+        return;
+      }
+
       const match = resolveRoute();
       if (match) {
         const finalUrl = buildDestination(match.target);
