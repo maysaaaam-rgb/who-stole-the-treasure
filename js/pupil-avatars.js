@@ -1183,27 +1183,59 @@
     if (!studentId) return '|';
     return lookKeyFor(wornPetOf(studentId), aboveWaist(wearSig(studentId)));
   }
-  /** True ONLY when the painted pet portrait is loaded, matches worn pet + above-waist clothes, and useBasePixar is off. */
-  function petPainted(studentId) {
-    if (!studentId) return false;
-    var pic = petPortraits[studentId];
-    if (!pic || String(pic).indexOf('data:image') !== 0) return false;
-    var ch = data.approved[studentId] || null;
-    if (!ch || ch.useBasePixar || !ch.petPic || !ch.petPic.pet) return false;
-    var curPet = wornPetOf(studentId);
-    if (!curPet || curPet !== ch.petPic.pet) return false;
-    var curWear = aboveWaist(wearSig(studentId));
-    var picWear = aboveWaist(ch.petPic.wear || '');
-    return curWear === picWear;
+  /* ---------- 25 Dec 2026: a pupil never loses a finished Pixar picture ----------
+     Buying or changing something used to make the picture "out of date", and the old avatar came back until a
+     new picture was approved. Now the best finished picture always stays; js/pupil-avatars.js only builds the
+     old avatar for a pupil who has no finished picture at all. pictureTodo() still lists what needs painting. */
+  function goodPic(u) { return !!u && String(u).indexOf('data:image') === 0; }
+  /** 'pet' | 'custom' | 'base' | 'head' | '' : the finished picture to show now. */
+  function shownKind(studentId, skipPet) {
+    if (!studentId) return '';
+    var ch = data.approved[studentId] || null, preferBase = !!(ch && ch.useBasePixar);
+    var petPic = !preferBase && ch && ch.petPic && ch.petPic.pet && goodPic(petPortraits[studentId]) ? ch.petPic : null;
+    if (petPic && !skipPet && wornPetOf(studentId) === petPic.pet) return 'pet';   // same pet: the picture stays, also with new clothes
+    if (!preferBase && customPortraits[studentId]) return 'custom';
+    if (pixarBasePortraits[studentId]) return 'base';
+    if (headB64[studentId] && isTallImg(heads[studentId])) return 'head';          // a face alone is not a portrait
+    if (customPortraits[studentId]) return 'custom';
+    return petPic && !skipPet ? 'pet' : '';                                               // better than the old avatar
   }
+  /** True when the picture on the screen already has a pet painted in, so a second pet is never drawn. */
+  function petPainted(studentId) { return shownKind(studentId) === 'pet'; }
+  /** The old layered avatar is only for a pupil without any finished picture. */
   function needsDressing(studentId) {
     var ch = studentId && data.approved[studentId];
     if (!studentId || (ch && ch.useBasePixar)) return false;
-    if (petPainted(studentId)) return false;
-    var sig = aboveWaist(wearSig(studentId));
-    if (!sig) return false;
-    // A dressed portrait stays until the pupil changes clothes.
-    return !(customPortraits[studentId] && (!ch || ch.customWear === undefined || aboveWaist(ch.customWear) === sig));
+    if (shownKind(studentId)) return false;
+    return !!aboveWaist(wearSig(studentId));
+  }
+  /** Things the pupil wears that the finished picture does not show yet (IDs). */
+  function notPaintedYet(studentId) {
+    var k = shownKind(studentId), ch = data.approved[studentId] || null;
+    if (!k || !ch || ch.useBasePixar) return [];
+    var has = aboveWaist(k === 'pet' ? (ch.petPic.wear || '') : k === 'custom' ? (ch.customWear === undefined ? wearSig(studentId) : ch.customWear) : '').split(',');
+    return aboveWaist(wearSig(studentId)).split(',').filter(function (id) { return id && has.indexOf(id) < 0; });
+  }
+  /** Only one picture per pupil is downloaded at the start. When the look changes, get the right other one first. */
+  var ensuring = {};
+  function ensurePicture(studentId) {
+    if (!studentId) return Promise.resolve();
+    if (ensuring[studentId]) return ensuring[studentId];
+    var ch = data.approved[studentId] || null, preferBase = !!(ch && ch.useBasePixar), one = [studentId];
+    var wantPet = !preferBase && ch && ch.petPic && ch.petPic.pet && wornPetOf(studentId) === ch.petPic.pet;
+    var pr = Promise.resolve();
+    if (wantPet && !goodPic(petPortraits[studentId])) pr = readPetPortraits(one);
+    ensuring[studentId] = pr.then(function () {
+      if (shownKind(studentId) === 'pet' && wantPet) return;
+      if (!preferBase && ch && ch.customPortrait && !customPortraits[studentId]) return readCustomPortraits(one);
+    }).then(function () {
+      var k = shownKind(studentId);
+      if ((k === 'pet' && wantPet) || k === 'base' || (k === 'custom' && !preferBase)) return;
+      return readPixarBasePortraits(one);
+    }).then(function () {
+      if (!shownKind(studentId) && petAtOf(studentId)) return readPetPortraits(one);
+    }).catch(function () { /* the picture already on the screen stays */ }).then(function () { delete ensuring[studentId]; });
+    return ensuring[studentId];
   }
   function isUsingBasePixar(studentId) {
     return !!(studentId && data.approved[studentId] && data.approved[studentId].useBasePixar);
@@ -1215,16 +1247,45 @@
   /** SINGLE canonical Pixar getter — returns finished portrait as-is, never composited onto a body. */
   function pixarFor(studentId, opts) {
     if (!studentId) return '';
-    var skipPet = !!(opts && opts.skipPetPainted);
-    if (!skipPet && petPainted(studentId)) return petPortraits[studentId];
-    if (dressedReady[studentId] && composed[studentId] && needsDressing(studentId)) return '';   // the dressed avatar is shown
-    var ch = data.approved[studentId] || null;
-    var preferBase = !!(ch && ch.useBasePixar);
-    if (!preferBase && customPortraits[studentId]) return customPortraits[studentId];
-    if (pixarBasePortraits[studentId]) return pixarBasePortraits[studentId];
-    if (headB64[studentId] && isTallImg(heads[studentId])) return headB64[studentId];   // a face alone is not a portrait
-    if (customPortraits[studentId]) return customPortraits[studentId];
-    return '';
+    var k = shownKind(studentId, !!(opts && opts.skipPetPainted));
+    if (!opts && k && k !== 'head' && k !== wantedKind(studentId)) healLater(studentId);
+    return k === 'pet' ? petPortraits[studentId] : k === 'custom' ? customPortraits[studentId]
+      : k === 'base' ? pixarBasePortraits[studentId] : k === 'head' ? headB64[studentId] : '';
+  }
+  /** Which picture should be shown, whatever is downloaded so far. */
+  function wantedKind(studentId) {
+    var ch = data.approved[studentId]; if (!ch) return '';
+    if (ch.useBasePixar) return 'base';
+    if (ch.petPic && ch.petPic.pet && wornPetOf(studentId) === ch.petPic.pet) return 'pet';
+    return ch.customPortrait ? 'custom' : 'base';
+  }
+  /** The look (or what the pupil owns) can arrive after the pictures. When a better picture is known, fetch it once and show it. */
+  var healTimer = 0, healIds = {}, healTried = {};
+  function healLater(studentId) {
+    if (healIds[studentId] || state !== 'ready') return;
+    healIds[studentId] = 1;
+    if (healTimer) return;
+    healTimer = setTimeout(function () {
+      healTimer = 0; var ids = Object.keys(healIds); healIds = {};
+      var todo = ids.filter(function (id) {
+        var w = wantedKind(id), key = id + '|' + w + '|' + petAtOf(id);
+        if (!w || shownKind(id) === w || healTried[key]) return false;
+        healTried[key] = 1; return true;
+      });
+      if (!todo.length) return;
+      Promise.all(todo.map(function (id) {
+        var before = pixarFor(id);
+        return ensurePicture(id).then(function () { var px = pixarFor(id); if (!px || px === before) return false; composed[id] = px; delete dressedReady[id]; return true; });
+      })).then(function (r) { if (r.some(Boolean) && on()) rerender(); }).catch(function () {});
+    }, 1200);
+  }
+  /** For trying on another pet: the finished picture without a painted pet. Resolves true when it is ready. */
+  function ensurePetFree(studentId) {
+    if (!studentId || shownKind(studentId, true)) return Promise.resolve(!!studentId);
+    var ch = data.approved[studentId], one = [studentId];
+    return (ch && ch.customPortrait && !ch.useBasePixar ? readCustomPortraits(one) : Promise.resolve()).then(function () {
+      return shownKind(studentId, true) ? null : readPixarBasePortraits(one);
+    }).catch(function () {}).then(function () { return !!shownKind(studentId, true); });
   }
   function isPixarPortraitUrl(u) {
     var s = String(u || '');
@@ -1588,7 +1649,8 @@
         groupIds.forEach(function (id) {
           var ch = data.approved[id];
           var wantBase = !!(ch && ch.useBasePixar);
-          var hasPet = !!(!wantBase && petAtOf(id));
+          var wornNow = wornPetOf(id);   // '' can also mean: what the pupil owns has not arrived yet
+          var hasPet = !!(!wantBase && petAtOf(id) && (!wornNow || wornNow === ch.petPic.pet));
           var hasCustom = !!(!wantBase && !hasPet && ch && ch.customPortrait);
           if (hasPet) {
             needPet.push(id);
@@ -1609,6 +1671,12 @@
           pixarOrdersLoaded ? Promise.resolve() : loadPixarOrders(),
           pixarTodoLoaded ? Promise.resolve() : loadPixarTodo()
         ]).then(function () {
+          // a picture that did not arrive must not bring the old avatar back
+          var left = groupIds.filter(function (id) { return !pixarFor(id) && needBase.indexOf(id) < 0; });
+          return left.length ? readPixarBasePortraits(left) : null;
+        }).then(function () {
+          return readPetPortraits(groupIds.filter(function (id) { return !pixarFor(id) && petAtOf(id); }));
+        }).then(function () {
           return Promise.all(groupIds.map(function (id) {
             if (pixarFor(id) && !needsDressing(id)) return null;
             return heads[id] ? null : fetchHead(id).then(function (im) { if (im) heads[id] = im; });
@@ -4902,7 +4970,10 @@
     data.approved[id] = c;
     if (data.pending[id]) { delete data.pending[id]; markRemoved('pending', id); }
     delete composedDefault[id];
-    var headP = heads[id] ? Promise.resolve(heads[id]) : fetchHead(id).then(function (im) { if (im) heads[id] = im; return im; });
+    // the old face is only needed when there is no finished picture
+    var headP = ensurePicture(id).then(function () {
+      return (heads[id] || pixarFor(id)) ? heads[id] : fetchHead(id).then(function (im) { if (im) heads[id] = im; return im; });
+    });
     return headP.then(function () { return recompose(id); }).then(function () {
       updateBoardAvatarDom(id);
       rerender();
@@ -5460,11 +5531,13 @@
     if (!data.approved[id]) { delete composed[id]; return Promise.resolve(); }
     var eq = equippedOf(id);
     lastEquipSig[id] = JSON.stringify(avatarEquipFromMonster(eq));
-    if (!needsDressing(id)) {
-      delete dressedReady[id];
+    return ensurePicture(id).then(function () {
       var px = pixarFor(id);
-      if (px) { composed[id] = px; return Promise.resolve(px); }   // a finished portrait is never redrawn
-    }
+      if (px) { delete dressedReady[id]; composed[id] = px; return px; }   // a finished portrait is never redrawn
+      return composeOld(id, eq);
+    });
+  }
+  function composeOld(id, eq) {
     return compose(ownedLook(id, data.approved[id]), heads[id], eq, 'smile', id).then(function (u) { if (u) { composed[id] = u; dressedReady[id] = 1; } return u; });
   }
   function updateBoardAvatarDom(id) {
@@ -5540,7 +5613,7 @@
     pendingIds: function () { return Object.keys(data.pending || {}); },
     pendingChoice: function (id) { return id && data.pending[id] ? JSON.parse(JSON.stringify(data.pending[id])) : null; },
     pictureFor: pictureFor, portraitFor: portraitFor, pixarFor: pixarFor, hasBasePixar: hasBasePixar,
-    petPainted: petPainted, wornPetOf: wornPetOf, wearSig: wearSig, aboveWaist: aboveWaist,
+    petPainted: petPainted, notPaintedYet: notPaintedYet, ensurePicture: ensurePicture, ensurePetFree: ensurePetFree, wornPetOf: wornPetOf, wearSig: wearSig, aboveWaist: aboveWaist,
     lookKeyFor: lookKeyFor, currentLookKey: currentLookKey,
     pictureTodo: pictureTodo, syncPixarTodo: syncPixarTodo, scheduleTodoSync: scheduleTodoSync,
     approveReadyPicture: approveReadyPicture, markTodoAgain: markTodoAgain,
