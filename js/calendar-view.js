@@ -1212,8 +1212,26 @@
       store().setCalendarFlag('seedDec25ClayV1');
     } catch (e) { /* the calendar still works */ }
   }
+  /* Sat 26 Dec 2026: four 30-minute speaking lessons for the Saturday course (times not known, so none are set) */
+  function satDec26SpeakingOnce() {
+    if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seedDec26SpeakingV1')) return;
+    try {
+      var D = 'saturday-speaking/', GUIDE = ['📄 My guides', D + 'TEACHER-GUIDES.pdf'];
+      var list = customEvents().filter(function (e) { return !/^seedDec26Speaking-/.test(String((e && e.id) || '')); });
+      [
+        ['Grade 3 · Lesson 1: Superheroes', 'Guess the hero, then draw a hero. 30 minutes. Print one paper for each child.', 'heroes', 'Grade-3-Lesson-1-Superheroes-PAPER.pdf'],
+        ['Grade 3 · Lesson 2: Pirates and Treasure', 'Find the treasure, then draw the same island. 30 minutes. Print one paper for each child.', 'pirates', 'Grade-3-Lesson-2-Pirates-PAPER.pdf'],
+        ['Grade 4 · Lesson 1: Be a YouTuber', 'Plan a channel, then make a paper plane. 30 minutes. Print one paper and take 2 empty papers for each child.', 'youtuber', 'Grade-4-Lesson-1-YouTuber-PAPER.pdf'],
+        ['Grade 4 · Lesson 2: Lost on an Island', 'Choose 5 things together, then draw a home. 30 minutes. Print one paper for each child.', 'island', 'Grade-4-Lesson-2-Island-PAPER.pdf']
+      ].forEach(function (r, i) {
+        list.push({ id: 'seedDec26Speaking-' + i, date: '2026-12-26', time: '', classId: '', type: 'lesson', title: '💬 ' + r[0], note: r[1], links: [['▶ Open the lesson', D + 'index.html?lesson=' + r[2]], ['🖨️ Children\'s paper', D + r[3]], GUIDE] });
+      });
+      saveEvents(list);
+      store().setCalendarFlag('seedDec26SpeakingV1');
+    } catch (e) { /* the calendar still works */ }
+  }
   function ensureSeeded() {
-    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce(); weekDec22Unit2G4TomorrowOnce(); weekDec23WednesdayLiveMissionsOnce(); weekDec24CalmLessonsOnce(); friDec25ClayOnce();
+    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce(); weekDec22Unit2G4TomorrowOnce(); weekDec23WednesdayLiveMissionsOnce(); weekDec24CalmLessonsOnce(); friDec25ClayOnce(); satDec26SpeakingOnce();
   }
   function lessonsOn(date, classId) {
     var wd = date.getDay(); if (wd < 1 || wd > 5) return [];
