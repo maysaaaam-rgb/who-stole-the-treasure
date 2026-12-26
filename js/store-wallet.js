@@ -188,6 +188,7 @@
   function createWalletService(deps) {
     var getState = deps.getState;
     var getStudentTotalXP = deps.getStudentTotalXP || function () { return 0; };
+    var getExtraCoins = deps.getExtraCoins || function () { return 0; };
     var onSave = deps.onSave || function () {};
 
     function data() {
@@ -206,7 +207,7 @@
 
     function balance(studentId) {
       var w = wallet(studentId);
-      return Math.max(0, w.earnedHigh + w.grants - w.spent);
+      return Math.max(0, w.earnedHigh + w.grants - w.spent + (Number(getExtraCoins(studentId)) || 0));   // extra = clubhouse lines (js/club-lines.js)
     }
 
     function log(w, delta, type, reason, ref) {

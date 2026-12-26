@@ -1835,6 +1835,7 @@
 
   function studentOwnsItem(studentId, itemId) {
     if (!studentId || !itemId || itemId === 'none') return false;
+    if (root.ClubLines && root.ClubLines.owns(studentId, itemId)) return true;   // bought at home in the clubhouse
     var st = store();
     var equiv = AVATAR_TO_MONSTER_EQUIV[itemId] || [];
     var apw = data.approved && data.approved[studentId] && data.approved[studentId].wear;
@@ -4963,9 +4964,9 @@
       rawGender: c.gender || ''
     };
   }
-  function commitLook(id, c) {
+  function commitLook(id, c, at) {
     if (!id) return Promise.resolve(false);
-    c.at = nowIso();
+    c.at = at || nowIso();
     delete c.localDevDefault;
     data.approved[id] = c;
     if (data.pending[id]) { delete data.pending[id]; markRemoved('pending', id); }
@@ -5050,7 +5051,7 @@
     if (customPortraits[id] && c.customWear === undefined) c.customWear = wearSig(id);   // what the dressed portrait shows
     delete c.useBasePixar;
     var prevId = c.wear && c.wear[sl];
-    if (prevId && prevId !== 'none' && !FREE_STARTER_ITEMS[prevId]) {
+    if (prevId && prevId !== 'none' && !FREE_STARTER_ITEMS[prevId] && !(root.ClubLines && root.ClubLines.had(id, prevId))) {
       try {
         var csE = root.ClassroomStore && root.ClassroomStore.cosmetics && root.ClassroomStore.cosmetics.entry ? root.ClassroomStore.cosmetics.entry(id) : null;
         if (csE) { if (!Array.isArray(csE.avatar)) csE.avatar = []; if (csE.avatar.indexOf(prevId) < 0) csE.avatar.push(prevId); }
@@ -5065,6 +5066,26 @@
       else delete c.wear[sl];
     }
     return commitLook(id, c);
+  }
+  /** Clothes chosen at home in the clubhouse. Used only when they are newer than the look here; keeps the child's own time. */
+  function isNewer(id, at) { var t = new Date(at), old = data.approved[id]; return !!id && !isNaN(t) && !(old && old.at && new Date(old.at) >= t); }
+  function adoptLook(id, look, at) {
+    var t = new Date(at);
+    if (!look || !isNewer(id, at)) return Promise.resolve(false);
+    var c = lookOf(id), monEq = avatarEquipFromMonster(equippedOf(id)), w = look.wear || {};
+    if (customPortraits[id] && c.customWear === undefined) c.customWear = wearSig(id);
+    delete c.useBasePixar;
+    CATALOG.forEach(function (cat) {
+      var k = cat.key, v = w[k], was = c.wear[k];
+      // a thing the pupil only had because it was on: keep it in the closet before it comes off
+      if (was && was !== 'none' && was !== v && !FREE_STARTER_ITEMS[was] && !root.ClubLines.had(id, was) && studentOwnsItem(id, was) && root.ClassroomStore && root.ClassroomStore.avatar.keep) root.ClassroomStore.avatar.keep(id, was);
+      if (v && studentOwnsItem(id, v)) c.wear[k] = v;
+      else if (monEq[k]) c.wear[k] = 'none';
+      else delete c.wear[k];
+    });
+    if (look.tee) { c.tee = look.tee; c.manualTee = true; }
+    if (look.stance) c.stance = look.stance;
+    return commitLook(id, c, t.toISOString());
   }
   function surpriseMe(id) {
     if (!id) return Promise.resolve(false);
@@ -5721,7 +5742,7 @@
     },
     buildPixarStudioPrompt: buildPixarStudioPrompt,
     itemInfo: itemInfo, storeItemIds: allStoreItemIds, wearableIds: wearableIds, previewWith: previewWith,
-    wearItem: wearItem, wearingOf: wearingOf, monstersHidden: monstersHidden,
+    wearItem: wearItem, adoptLook: adoptLook, isNewer: isNewer, wearingOf: wearingOf, monstersHidden: monstersHidden,
     // lock check for the shop (ignores which tab the dress-up window was last on)
     levelFor: function (id) { return reqLevelForItem(id); },
     lockFor: function (sid, id) { var t = ui.tab; ui.tab = 'make'; try { return itemLockInfo(sid, id); } finally { ui.tab = t; } },

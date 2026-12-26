@@ -21,91 +21,92 @@
 
 ---
 
-## 2. All `js/*.js` Modules Grouped by Subsystem (96 files)
+## 2. All `js/*.js` Modules Grouped by Subsystem (97 files)
 
-### Utilities & Helpers (27)
+### Utilities & Helpers (28)
 | File | Size | Lines | In `index.html` | `window.*` Exports | Summary |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| [academy-audio.js](file:///C:/Users/maysa/Desktop/DV/js/academy-audio.js) | 4.2 KB | 121 | #43 (`v=20261216audit1`) | `AcademySoundEngine`, `academyAudio` | Adventure Academy - Global Sound System (Harmonic Web Audio) |
+| [academy-audio.js](file:///C:/Users/maysa/Desktop/DV/js/academy-audio.js) | 4.2 KB | 121 | #44 (`v=20261216audit1`) | `AcademySoundEngine`, `academyAudio` | Adventure Academy - Global Sound System (Harmonic Web Audio) |
 | [app.js](file:///C:/Users/maysa/Desktop/DV/js/app.js) | 58.7 KB | 1580 | Standalone | `app`, `addQuickXP`, `syncSingleStudentXP`, `openDirectXPEdit` | Main Application Engine: State, Transitions, Interactions, Responsive Stage Scaling |
 | [audio.js](file:///C:/Users/maysa/Desktop/DV/js/audio.js) | 11.6 KB | 402 | Standalone | `soundEngine` | Audio Engine for "Who Stole the Treasure?" |
 | [avatar-3d-engine.js](file:///C:/Users/maysa/Desktop/DV/js/avatar-3d-engine.js) | 78.9 KB | 1847 | Standalone | `Avatar3DEngine` | ENGLISH ADVENTURE ACADEMY — 3D .GLB AVATAR, AUTO-RIGGER & BONE-SOCKET ENGINE (v2) |
 | [catalog-index.js](file:///C:/Users/maysa/Desktop/DV/js/catalog-index.js) | 13.8 KB | 250 | #2 (`v=20261220u7`) | `CatalogIndex` | ENGLISH ADVENTURE ACADEMY — DEEP CATALOG INDEX MODULE (js/catalog-index.js) |
-| [classroom-toolkit.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-toolkit.js) | 43.5 KB | 696 | #67 (`v=20261220m7`) | `ClassroomToolkit`, `showNotification`, `renderToolkitRandomView`, `openClassroomToolkitModal` | ENGLISH ADVENTURE ACADEMY — CLASSROOM TEACHER TOOLKIT (js/classroom-toolkit.js) |
+| [classroom-toolkit.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-toolkit.js) | 43.5 KB | 696 | #68 (`v=20261220m7`) | `ClassroomToolkit`, `showNotification`, `renderToolkitRandomView`, `openClassroomToolkitModal` | ENGLISH ADVENTURE ACADEMY — CLASSROOM TEACHER TOOLKIT (js/classroom-toolkit.js) |
 | [cloud-document.js](file:///C:/Users/maysa/Desktop/DV/js/cloud-document.js) | 14 KB | 336 | #8 (`v=20261220m7`) | `CloudDocument`, `cloudDocuments` | ENGLISH ADVENTURE ACADEMY — DEEP CLOUD DOCUMENT ADAPTER (js/cloud-document.js) |
+| [club-lines.js](file:///C:/Users/maysa/Desktop/DV/js/club-lines.js) | 8.2 KB | 101 | #23 (`v=20261226c1`) | `ClubLines` | Mender Clubhouse lines (js/club-lines.js) |
 | [data.js](file:///C:/Users/maysa/Desktop/DV/js/data.js) | 36.4 KB | 965 | Standalone | — | Game Data for "Who Stole the Treasure?" & "Detective Preparation" |
 | [doc-camera.js](file:///C:/Users/maysa/Desktop/DV/js/doc-camera.js) | 67.9 KB | 1391 | Standalone | `DocCamera` | ═══════════════════════════════════════════════════════════════════════════ |
 | [eaa-game-host.js](file:///C:/Users/maysa/Desktop/DV/js/eaa-game-host.js) | 6.9 KB | 199 | Standalone | `EAAGameHost` | ENGLISH ADVENTURE ACADEMY — UNIVERSAL THREE.JS-FREE GAME HOST (js/eaa-game-host.js) |
-| [game-xp-inbox.js](file:///C:/Users/maysa/Desktop/DV/js/game-xp-inbox.js) | 13.3 KB | 390 | #68 (`v=20261220m1`) | `EAAGameXpInbox` | ENGLISH ADVENTURE ACADEMY — GAME XP INBOX & ACTIVE ROSTER MODULE |
-| [games-points-bridge.js](file:///C:/Users/maysa/Desktop/DV/js/games-points-bridge.js) | 5.5 KB | 145 | #69 (`v=20261220m1`) | `GamesPointsBridge` | ENGLISH ADVENTURE ACADEMY — GAMES COLLECTION XP BRIDGE (js/games-points-bridge.js) |
+| [game-xp-inbox.js](file:///C:/Users/maysa/Desktop/DV/js/game-xp-inbox.js) | 13.3 KB | 390 | #69 (`v=20261220m1`) | `EAAGameXpInbox` | ENGLISH ADVENTURE ACADEMY — GAME XP INBOX & ACTIVE ROSTER MODULE |
+| [games-points-bridge.js](file:///C:/Users/maysa/Desktop/DV/js/games-points-bridge.js) | 5.5 KB | 145 | #70 (`v=20261220m1`) | `GamesPointsBridge` | ENGLISH ADVENTURE ACADEMY — GAMES COLLECTION XP BRIDGE (js/games-points-bridge.js) |
 | [journey-library.js](file:///C:/Users/maysa/Desktop/DV/js/journey-library.js) | 23.7 KB | 398 | Standalone | `PlatformViews`, `EAAJourneyLibrary` | ENGLISH ADVENTURE ACADEMY — UNITS 1–6 JOURNEY LIBRARY (js/journey-library.js) |
 | [lesson-writing-xp.js](file:///C:/Users/maysa/Desktop/DV/js/lesson-writing-xp.js) | 4.7 KB | 106 | Standalone | `EAALessonXp` | LESSON WRITING XP: one shared way for every lesson page to save "+10 Writing XP". |
-| [one-shelf.js](file:///C:/Users/maysa/Desktop/DV/js/one-shelf.js) | 24.7 KB | 242 | #63 (`v=20261225sat`) | `PlatformViews`, `renderGameShelf`, `LibraryShelf`, `EAAJourneyLibrary` | ONE SHELF — the Games & Library page. One page, one search, one place. |
+| [one-shelf.js](file:///C:/Users/maysa/Desktop/DV/js/one-shelf.js) | 24.7 KB | 242 | #64 (`v=20261225sat`) | `PlatformViews`, `renderGameShelf`, `LibraryShelf`, `EAAJourneyLibrary` | ONE SHELF — the Games & Library page. One page, one search, one place. |
 | [platform-router.js](file:///C:/Users/maysa/Desktop/DV/js/platform-router.js) | 3.1 KB | 104 | #13 (`v=20261220_1257`) | `PlatformRouter`, `platformRouter` | ENGLISH ADVENTURE ACADEMY — DEEP PLATFORM ROUTER (js/platform-router.js) |
 | [pupil-progression.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-progression.js) | 6.6 KB | 170 | #14 (`v=20261220_1257`) | `PupilProgression` | ENGLISH ADVENTURE ACADEMY — DEEP PUPIL PROGRESSION & OWNERSHIP MODULE (js/pupil-progression.js) |
 | [pupil-ranks.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-ranks.js) | 25.3 KB | 421 | #21 (`v=20261221v2old`) | `EAAPupilName`, `PupilRanks` | ═══════════════════════════════════════════════════════════════ |
 | [season.js](file:///C:/Users/maysa/Desktop/DV/js/season.js) | 19.9 KB | 310 | #22 (`v=20261220m6`) | `EAASeason` | ═══════════════════════════════════════════════════════════════ |
-| [season1-report.js](file:///C:/Users/maysa/Desktop/DV/js/season1-report.js) | 19.6 KB | 227 | #57 (`v=20261216audit1`) | `Season1Report` | ═══════════════════════════════════════════════════════════════ |
-| [shelf-catalog.js](file:///C:/Users/maysa/Desktop/DV/js/shelf-catalog.js) | 22.6 KB | 251 | #32 (`v=20261225sat`) | `ShelfCatalog` | ONE SHELF — the single list behind the Games & Library page (js/one-shelf.js). |
+| [season1-report.js](file:///C:/Users/maysa/Desktop/DV/js/season1-report.js) | 19.6 KB | 227 | #58 (`v=20261216audit1`) | `Season1Report` | ═══════════════════════════════════════════════════════════════ |
+| [shelf-catalog.js](file:///C:/Users/maysa/Desktop/DV/js/shelf-catalog.js) | 22.6 KB | 251 | #33 (`v=20261225sat`) | `ShelfCatalog` | ONE SHELF — the single list behind the Games & Library page (js/one-shelf.js). |
 | [sound-engine.js](file:///C:/Users/maysa/Desktop/DV/js/sound-engine.js) | 17 KB | 537 | Standalone | `AcademySoundEngine`, `academyAudio` | Adventure Academy - Global Sound System (Harmonic Web Audio Engine) |
-| [store-wallet.js](file:///C:/Users/maysa/Desktop/DV/js/store-wallet.js) | 16.5 KB | 282 | #23 (`v=20261221p5`) | `StoreWallet`, `boxTierInfo` | ENGLISH ADVENTURE ACADEMY — DEEP STORE WALLET & ECONOMY ENGINE (js/store-wallet.js) |
-| [today-trends.js](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js) | 74.5 KB | 1302 | #61 (`v=20261220np1`) | `TodayTrends` | LANTERN KIDS DAILY — LIVING INTERACTIVE CLASSROOM MAGAZINE (A1 · G3–G4) |
+| [store-wallet.js](file:///C:/Users/maysa/Desktop/DV/js/store-wallet.js) | 16.6 KB | 283 | #24 (`v=20261226c1`) | `StoreWallet`, `boxTierInfo` | ENGLISH ADVENTURE ACADEMY — DEEP STORE WALLET & ECONOMY ENGINE (js/store-wallet.js) |
+| [today-trends.js](file:///C:/Users/maysa/Desktop/DV/js/today-trends.js) | 74.5 KB | 1302 | #62 (`v=20261220np1`) | `TodayTrends` | LANTERN KIDS DAILY — LIVING INTERACTIVE CLASSROOM MAGAZINE (A1 · G3–G4) |
 | [voice.js](file:///C:/Users/maysa/Desktop/DV/js/voice.js) | 5.9 KB | 128 | Standalone | `EAAVoice` | EAA shared voice module (window.EAAVoice) |
-| [weekly-check.js](file:///C:/Users/maysa/Desktop/DV/js/weekly-check.js) | 12.5 KB | 187 | #38 (`v=20261220m6`) | `WeeklyCheck` | js/weekly-check.js — 5-minute Weekly Check (teacher request, 25 Nov 2026) |
+| [weekly-check.js](file:///C:/Users/maysa/Desktop/DV/js/weekly-check.js) | 12.5 KB | 187 | #39 (`v=20261220m6`) | `WeeklyCheck` | js/weekly-check.js — 5-minute Weekly Check (teacher request, 25 Nov 2026) |
 | [xp-ledger.js](file:///C:/Users/maysa/Desktop/DV/js/xp-ledger.js) | 18.5 KB | 499 | #4 (`v=20261220m1`) | `EAAXpLedger`, `EAAXpIntents`, `markXpIntent` | ENGLISH ADVENTURE ACADEMY — DEEP XP LEDGER & CLOUD RECONCILIATION MODULE |
 
 ### Assessments, Quizzes & Reports (11)
 | File | Size | Lines | In `index.html` | `window.*` Exports | Summary |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| [all-about-me-data.js](file:///C:/Users/maysa/Desktop/DV/js/all-about-me-data.js) | 6.2 KB | 250 | #50 (`v=20261216audit1`) | `ALL_ABOUT_ME_TEAMS`, `AllAboutMeData` | ALL ABOUT ME: classroom teams (public, ids and team names only) + survey answers. |
-| [all-about-me-profile.js](file:///C:/Users/maysa/Desktop/DV/js/all-about-me-profile.js) | 16.3 KB | 422 | #51 (`v=20261216audit1`) | `AllAboutMeProfile` | All About Me (AAM) Student Profile View Component |
-| [gamification-milestones.js](file:///C:/Users/maysa/Desktop/DV/js/gamification-milestones.js) | 24.9 KB | 552 | #44 (`v=20261216audit1`) | `playHarmonicChime`, `renderCurrentView`, `EVOLUTION_TIERS`, `getStageFromXP` | ENGLISH ADVENTURE ACADEMY — GAMIFICATION & EVOLUTION MILESTONES ENGINE |
-| [milestone-ceremony.js](file:///C:/Users/maysa/Desktop/DV/js/milestone-ceremony.js) | 26.8 KB | 350 | #70 (`v=20261216audit1`) | `openMonsterLevelUpModal`, `updateHeaderBadges`, `openStudentDetail`, `MilestoneCeremony` | 1,000 XP Grand Ceremony: a big full-screen celebration for a pupil who reaches Level 5 (Adventurer), |
-| [parent-report.js](file:///C:/Users/maysa/Desktop/DV/js/parent-report.js) | 46.6 KB | 425 | #56 (`v=20261220m6`) | `ParentReport` | Parent report cards. One clean A4 card per pupil: parents' names, the 4 skills, Unit 3 quiz in words, homework, XP, attendance and a short teacher comment in En |
+| [all-about-me-data.js](file:///C:/Users/maysa/Desktop/DV/js/all-about-me-data.js) | 6.2 KB | 250 | #51 (`v=20261216audit1`) | `ALL_ABOUT_ME_TEAMS`, `AllAboutMeData` | ALL ABOUT ME: classroom teams (public, ids and team names only) + survey answers. |
+| [all-about-me-profile.js](file:///C:/Users/maysa/Desktop/DV/js/all-about-me-profile.js) | 16.3 KB | 422 | #52 (`v=20261216audit1`) | `AllAboutMeProfile` | All About Me (AAM) Student Profile View Component |
+| [gamification-milestones.js](file:///C:/Users/maysa/Desktop/DV/js/gamification-milestones.js) | 24.9 KB | 552 | #45 (`v=20261216audit1`) | `playHarmonicChime`, `renderCurrentView`, `EVOLUTION_TIERS`, `getStageFromXP` | ENGLISH ADVENTURE ACADEMY — GAMIFICATION & EVOLUTION MILESTONES ENGINE |
+| [milestone-ceremony.js](file:///C:/Users/maysa/Desktop/DV/js/milestone-ceremony.js) | 26.8 KB | 350 | #71 (`v=20261216audit1`) | `openMonsterLevelUpModal`, `updateHeaderBadges`, `openStudentDetail`, `MilestoneCeremony` | 1,000 XP Grand Ceremony: a big full-screen celebration for a pupil who reaches Level 5 (Adventurer), |
+| [parent-report.js](file:///C:/Users/maysa/Desktop/DV/js/parent-report.js) | 46.6 KB | 425 | #57 (`v=20261220m6`) | `ParentReport` | Parent report cards. One clean A4 card per pupil: parents' names, the 4 skills, Unit 3 quiz in words, homework, XP, attendance and a short teacher comment in En |
 | [progress-check.js](file:///C:/Users/maysa/Desktop/DV/js/progress-check.js) | 108.2 KB | 1595 | Standalone | `setProgressCheckViewMode`, `triggerManualCloudSync`, `switchProgressCheckSelection`, `switchProgressCheckClass` | ENGLISH ADVENTURE ACADEMY — FOUR-SKILL WHOLE-CLASS PROGRESS CHECK |
-| [quiz-engine.js](file:///C:/Users/maysa/Desktop/DV/js/quiz-engine.js) | 18.7 KB | 521 | #73 (`v=20261216audit1`) | `ClassroomSoundboard`, `classSoundboard`, `playCoinChime`, `playPartyHorn` | Adventure Academy - Quiz & Task-by-Task Worksheet Grading Engine |
-| [quiz-results.js](file:///C:/Users/maysa/Desktop/DV/js/quiz-results.js) | 22.1 KB | 177 | #54 (`v=20261216audit1`) | `QuizResults` | Unit 3 paper quiz results (Grade 3, Form B, 15 Oct 2026). Opens from the library card "Unit 3 Quiz Results". |
-| [quiz-skills.js](file:///C:/Users/maysa/Desktop/DV/js/quiz-skills.js) | 11 KB | 133 | #55 (`v=20261216audit1`) | `QuizSkills` | Unit 3 quiz -> the pupil's 4 skills (listening, reading, writing, speaking) -> saved as an assessment, so the report generator, the Progress & CEFR page and the |
-| [sheet-sync.js](file:///C:/Users/maysa/Desktop/DV/js/sheet-sync.js) | 15 KB | 172 | #52 (`v=20261216audit1`) | `SheetSync` | Google Sheet sync for the Assignments page. |
-| [worksheet-sync.js](file:///C:/Users/maysa/Desktop/DV/js/worksheet-sync.js) | 10.1 KB | 100 | #53 (`v=20261216audit1`) | `WorksheetSync` | Worksheet sync: shows this grade's worksheets at the top of the Assignments page, checks that each worksheet file opens, |
+| [quiz-engine.js](file:///C:/Users/maysa/Desktop/DV/js/quiz-engine.js) | 18.7 KB | 521 | #74 (`v=20261216audit1`) | `ClassroomSoundboard`, `classSoundboard`, `playCoinChime`, `playPartyHorn` | Adventure Academy - Quiz & Task-by-Task Worksheet Grading Engine |
+| [quiz-results.js](file:///C:/Users/maysa/Desktop/DV/js/quiz-results.js) | 22.1 KB | 177 | #55 (`v=20261216audit1`) | `QuizResults` | Unit 3 paper quiz results (Grade 3, Form B, 15 Oct 2026). Opens from the library card "Unit 3 Quiz Results". |
+| [quiz-skills.js](file:///C:/Users/maysa/Desktop/DV/js/quiz-skills.js) | 11 KB | 133 | #56 (`v=20261216audit1`) | `QuizSkills` | Unit 3 quiz -> the pupil's 4 skills (listening, reading, writing, speaking) -> saved as an assessment, so the report generator, the Progress & CEFR page and the |
+| [sheet-sync.js](file:///C:/Users/maysa/Desktop/DV/js/sheet-sync.js) | 15 KB | 172 | #53 (`v=20261216audit1`) | `SheetSync` | Google Sheet sync for the Assignments page. |
+| [worksheet-sync.js](file:///C:/Users/maysa/Desktop/DV/js/worksheet-sync.js) | 10.1 KB | 100 | #54 (`v=20261216audit1`) | `WorksheetSync` | Worksheet sync: shows this grade's worksheets at the top of the Assignments page, checks that each worksheet file opens, |
 
 ### Live Classroom & Smartboard (11)
 | File | Size | Lines | In `index.html` | `window.*` Exports | Summary |
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | [bathroom-pass.js](file:///C:/Users/maysa/Desktop/DV/js/bathroom-pass.js) | 12.2 KB | 109 | Standalone | `BathroomPass` | Bathroom pass: a pupil signs out and back in on the Class Board, the teacher gets the times. |
-| [birthday.js](file:///C:/Users/maysa/Desktop/DV/js/birthday.js) | 17.5 KB | 192 | #42 (`v=20261216audit1`) | `Birthday` | Birthday Star: press a birthday pupil's monster or name (roster card or Class Board) and a full-screen birthday |
-| [board-scenes.js](file:///C:/Users/maysa/Desktop/DV/js/board-scenes.js) | 9.6 KB | 76 | #34 (`v=20261216audit1`) | `BoardScenes` | Class Board scenes: the roster becomes a place where the monsters live. The scene changes with the class and the date |
-| [class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) | 231.3 KB | 2644 | #37 (`v=20261224a2`) | `ClassBoard`, `renderClassBoardView` | Class Board: a full-screen projector view. Every monster with its points and quick +1/+5/+10, |
-| [class-journey.js](file:///C:/Users/maysa/Desktop/DV/js/class-journey.js) | 22.9 KB | 249 | #30 (`v=20261220m6`) | `ClassJourney` | Where we are (teacher only): for each class the last lesson (done or not), what the class still finds hard, the next lesson with what to print, |
-| [class-mode.js](file:///C:/Users/maysa/Desktop/DV/js/class-mode.js) | 28.2 KB | 483 | #40 (`v=20261225shelf`) | `openGameMaker`, `ClassMode`, `renderGameShelf` | Class Mode: a bright, picture-first skin for the whole platform, used on the smartboard. |
-| [class-rewards.js](file:///C:/Users/maysa/Desktop/DV/js/class-rewards.js) | 19.6 KB | 156 | #39 (`v=20261222px2`) | `EAA_ILLUSTRATED_MONSTERS`, `ClassRewards`, `renderRewardsHall` | Rewards Hall: the smartboard Podium & Badges view inside the unified Store & Podium Hub. |
+| [birthday.js](file:///C:/Users/maysa/Desktop/DV/js/birthday.js) | 17.5 KB | 192 | #43 (`v=20261216audit1`) | `Birthday` | Birthday Star: press a birthday pupil's monster or name (roster card or Class Board) and a full-screen birthday |
+| [board-scenes.js](file:///C:/Users/maysa/Desktop/DV/js/board-scenes.js) | 9.6 KB | 76 | #35 (`v=20261216audit1`) | `BoardScenes` | Class Board scenes: the roster becomes a place where the monsters live. The scene changes with the class and the date |
+| [class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) | 231.3 KB | 2644 | #38 (`v=20261224a2`) | `ClassBoard`, `renderClassBoardView` | Class Board: a full-screen projector view. Every monster with its points and quick +1/+5/+10, |
+| [class-journey.js](file:///C:/Users/maysa/Desktop/DV/js/class-journey.js) | 22.9 KB | 249 | #31 (`v=20261220m6`) | `ClassJourney` | Where we are (teacher only): for each class the last lesson (done or not), what the class still finds hard, the next lesson with what to print, |
+| [class-mode.js](file:///C:/Users/maysa/Desktop/DV/js/class-mode.js) | 28.2 KB | 483 | #41 (`v=20261225shelf`) | `openGameMaker`, `ClassMode`, `renderGameShelf` | Class Mode: a bright, picture-first skin for the whole platform, used on the smartboard. |
+| [class-rewards.js](file:///C:/Users/maysa/Desktop/DV/js/class-rewards.js) | 19.6 KB | 156 | #40 (`v=20261222px2`) | `EAA_ILLUSTRATED_MONSTERS`, `ClassRewards`, `renderRewardsHall` | Rewards Hall: the smartboard Podium & Badges view inside the unified Store & Podium Hub. |
 | [class-view.js](file:///C:/Users/maysa/Desktop/DV/js/class-view.js) | 20.1 KB | 203 | Standalone | `ClassView`, `renderClassView` | Class view: one simple smartboard screen for the classroom. Big 3D picture buttons only. |
-| [classroom-sounds.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-sounds.js) | 35.4 KB | 577 | #72 (`v=20261216audit1`) | `EaaAudioBus`, `ClassroomSoundboard`, `ClassroomSoundList`, `classSoundboard` | English Adventure Academy - Classroom Soundboard Engine v2 |
-| [simon-says-game.js](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js) | 58.1 KB | 1223 | #71 (`v=20261216audit1`) | `renderMonsterAvatar`, `closeModal`, `SimonSaysController`, `simonGame` | ENGLISH ADVENTURE ACADEMY — SIMON SAYS CLASSROOM GAME |
+| [classroom-sounds.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-sounds.js) | 35.4 KB | 577 | #73 (`v=20261216audit1`) | `EaaAudioBus`, `ClassroomSoundboard`, `ClassroomSoundList`, `classSoundboard` | English Adventure Academy - Classroom Soundboard Engine v2 |
+| [simon-says-game.js](file:///C:/Users/maysa/Desktop/DV/js/simon-says-game.js) | 58.1 KB | 1223 | #72 (`v=20261216audit1`) | `renderMonsterAvatar`, `closeModal`, `SimonSaysController`, `simonGame` | ENGLISH ADVENTURE ACADEMY — SIMON SAYS CLASSROOM GAME |
 | [voice-fx.js](file:///C:/Users/maysa/Desktop/DV/js/voice-fx.js) | 35.1 KB | 436 | Standalone | `VoiceFX` | Voice Changer (teacher toolkit): speak into the microphone and the speakers play your voice as a character. |
 
 ### Curriculum, Library & Island (13)
 | File | Size | Lines | In `index.html` | `window.*` Exports | Summary |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| [calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) | 180.8 KB | 1433 | #28 (`v=20261225sat`) | `renderCalendarView`, `CalendarView` | Teacher calendar (sidebar: 📅 Calendar). Month and Week views of: the lessons of every class (from the weekly timetable, or the k12 timetable until it is set), |
+| [calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) | 180.8 KB | 1433 | #29 (`v=20261225sat`) | `renderCalendarView`, `CalendarView` | Teacher calendar (sidebar: 📅 Calendar). Month and Week views of: the lessons of every class (from the weekly timetable, or the k12 timetable until it is set), |
 | [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) | 437.1 KB | 11224 | #1 (`v=20261225ma5`) | `GAMES_DATA` | English Adventure Academy — Curriculum & Games Registry |
 | [homework-data.js](file:///C:/Users/maysa/Desktop/DV/js/homework-data.js) | 15.3 KB | 392 | #11 (`v=20261216audit1`) | `ALICE_HOMEWORK_ASSIGNMENTS`, `ALICE_WONDERLAND_XP_QUEST`, `AdventureAcademy`, `openMonsterLevelUpModal` | ADVENTURE ACADEMY — DISCRETE HOMEWORK XP TASKS DATA |
 | [island-apply.js](file:///C:/Users/maysa/Desktop/DV/js/island-apply.js) | 14.2 KB | 340 | #16 (`v=20261220m7`) | `IslandApply` | Practice Island — Platform XP & Monster Look Auto-Applier (js/island-apply.js) |
-| [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) | 40.5 KB | 613 | #64 (`v=20261225a`) | `IslandShell`, `lockPlatformSession`, `switchView` | ═══════════════════════════════════════════════════════════════ |
-| [library-curate.js](file:///C:/Users/maysa/Desktop/DV/js/library-curate.js) | 7.6 KB | 82 | #33 (`v=20261225shelf`) | `LibraryCurate` | Library clean-up: hide the lessons and games you do not want, star the best ones. |
+| [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) | 40.5 KB | 613 | #65 (`v=20261225a`) | `IslandShell`, `lockPlatformSession`, `switchView` | ═══════════════════════════════════════════════════════════════ |
+| [library-curate.js](file:///C:/Users/maysa/Desktop/DV/js/library-curate.js) | 7.6 KB | 82 | #34 (`v=20261225shelf`) | `LibraryCurate` | Library clean-up: hide the lessons and games you do not want, star the best ones. |
 | [library-shelf.js](file:///C:/Users/maysa/Desktop/DV/js/library-shelf.js) | 19.6 KB | 333 | Standalone | `LibraryShelf` | Library shelf: Unified Hub 2 ("Lessons & Games"). |
-| [library.js](file:///C:/Users/maysa/Desktop/DV/js/library.js) | 26.4 KB | 657 | #47 (`v=20261216audit1`) | `getFilteredLibraryLessons`, `launchGame`, `LibraryController`, `CurriculumLibraryController` | ENGLISH ADVENTURE ACADEMY — LESSON LIBRARY ARCHITECTURE (V3.0) |
-| [retired-themes.js](file:///C:/Users/maysa/Desktop/DV/js/retired-themes.js) | 1.6 KB | 32 | #25 (`v=20261216audit1`) | `RetiredThemes` | Retired themes (2 Nov 2026): Alice in Wonderland and the Chuseok / Korean festival are gone from the platform. |
-| [revision-board.js](file:///C:/Users/maysa/Desktop/DV/js/revision-board.js) | 10.3 KB | 107 | #29 (`v=20261220m6`) | `RevisionBoard` | Revision board (teacher only): what the class missed, each pupil's level, suggested groups and pairs, and the cloud copy. |
-| [theme-badges.js](file:///C:/Users/maysa/Desktop/DV/js/theme-badges.js) | 1.9 KB | 38 | #49 (`v=20261216audit1`) | `updateClassroomTheme`, `resolveStudentCompanion`, `getStudentBadge`, `renderStudentThemeBadge` | ENGLISH ADVENTURE ACADEMY: class themes and companion badges (neutral version, 2 Nov 2026) |
-| [timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) | 52.7 KB | 402 | #26 (`v=20261225ma5`) | `Timetable` | Weekly timetable: the teacher sets it once (per class, Monday to Friday) and the dashboard and the Class Board |
-| [unit2-content.js](file:///C:/Users/maysa/Desktop/DV/js/unit2-content.js) | 53.1 KB | 128 | #27 (`v=20261216audit1`) | `Unit2Content` | Unit 2 content for Grade 3 (Global Readings 2, Thank You) and Grade 4 (Global Readings 3, What Lives Here?). |
+| [library.js](file:///C:/Users/maysa/Desktop/DV/js/library.js) | 26.4 KB | 657 | #48 (`v=20261216audit1`) | `getFilteredLibraryLessons`, `launchGame`, `LibraryController`, `CurriculumLibraryController` | ENGLISH ADVENTURE ACADEMY — LESSON LIBRARY ARCHITECTURE (V3.0) |
+| [retired-themes.js](file:///C:/Users/maysa/Desktop/DV/js/retired-themes.js) | 1.6 KB | 32 | #26 (`v=20261216audit1`) | `RetiredThemes` | Retired themes (2 Nov 2026): Alice in Wonderland and the Chuseok / Korean festival are gone from the platform. |
+| [revision-board.js](file:///C:/Users/maysa/Desktop/DV/js/revision-board.js) | 10.3 KB | 107 | #30 (`v=20261220m6`) | `RevisionBoard` | Revision board (teacher only): what the class missed, each pupil's level, suggested groups and pairs, and the cloud copy. |
+| [theme-badges.js](file:///C:/Users/maysa/Desktop/DV/js/theme-badges.js) | 1.9 KB | 38 | #50 (`v=20261216audit1`) | `updateClassroomTheme`, `resolveStudentCompanion`, `getStudentBadge`, `renderStudentThemeBadge` | ENGLISH ADVENTURE ACADEMY: class themes and companion badges (neutral version, 2 Nov 2026) |
+| [timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) | 52.7 KB | 402 | #27 (`v=20261225ma5`) | `Timetable` | Weekly timetable: the teacher sets it once (per class, Monday to Friday) and the dashboard and the Class Board |
+| [unit2-content.js](file:///C:/Users/maysa/Desktop/DV/js/unit2-content.js) | 53.1 KB | 128 | #28 (`v=20261216audit1`) | `Unit2Content` | Unit 2 content for Grade 3 (Global Readings 2, Thank You) and Grade 4 (Global Readings 3, What Lives Here?). |
 
 ### Avatars, Monsters & Store (22)
 | File | Size | Lines | In `index.html` | `window.*` Exports | Summary |
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | [classroom-cosmetics.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-cosmetics.js) | 13 KB | 140 | #19 (`v=20261220np5`) | `ClassroomCosmetics` | Classroom Store extras: the catalog and the sounds. |
-| [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | 333.3 KB | 4805 | #24 (`v=20261225k1`) | `EAA_ILLUSTRATED_MONSTERS`, `renderBoxTierCardsHtml`, `ClassroomStore`, `renderClassroomStoreView` | Classroom Store: coins, buying monster items and mystery boxes, and classroom privileges. |
+| [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | 335.5 KB | 4828 | #25 (`v=20261226c1`) | `EAA_ILLUSTRATED_MONSTERS`, `renderBoxTierCardsHtml`, `ClassroomStore`, `renderClassroomStoreView` | Classroom Store: coins, buying monster items and mystery boxes, and classroom privileges. |
 | [evolution-levels.js](file:///C:/Users/maysa/Desktop/DV/js/evolution-levels.js) | 0.8 KB | 12 | #12 (`v=20261216audit1`) | `EAA_EVOLUTION_XP`, `EAA_RANK_NAMES`, `EAA_NEAR_EVOLVE_XP` | The XP needed for each of the 10 pupil ranks / progression tiers, in ONE place. |
 | [monster-anchors.js](file:///C:/Users/maysa/Desktop/DV/js/monster-anchors.js) | 17.3 KB | 7 | Standalone | `MONSTER_ANCHORS`, `MONSTER_ITEM_BOX` | Generated: positions of the head, eyes, neck, body and paw on every illustrated monster (1024px space), |
 | [monster-closet.js](file:///C:/Users/maysa/Desktop/DV/js/monster-closet.js) | 18.5 KB | 191 | Standalone | `EAA_ILLUSTRATED_MONSTERS`, `MonsterCloset`, `renderMonsterCloset` | Monster Closet: pick a pupil, try things on the 3D monster, save. |
@@ -118,33 +119,33 @@
 | [monster-outfits.js](file:///C:/Users/maysa/Desktop/DV/js/monster-outfits.js) | 19.8 KB | 211 | Standalone | `MonsterOutfits` | Monster outfits, redrawn 10 Nov 2026 to match the 3D shop pictures (colour, collar, buttons, belts, emblems). |
 | [monster-pets.js](file:///C:/Users/maysa/Desktop/DV/js/monster-pets.js) | 271.6 KB | 1211 | #18 (`v=20261216shop3`) | `MonsterPets` | Monster Pets & 3D Character Buddies Pack |
 | [monster-renderer.js](file:///C:/Users/maysa/Desktop/DV/js/monster-renderer.js) | 272.8 KB | 4614 | Standalone | `currentEvolutionBannerSpecies`, `switchEvolutionBannerSpecies`, `MonsterRenderer`, `getMonsterAsset` | ENGLISH ADVENTURE ACADEMY — PROCEDURAL MONSTER RENDERER |
-| [mystery-box-modal.js](file:///C:/Users/maysa/Desktop/DV/js/mystery-box-modal.js) | 46.4 KB | 995 | #45 (`v=20261216audit1`) | `MysteryBoxModal`, `TradingCabinet`, `openMysteryBoxModal`, `openTradingCabinet` | ENGLISH ADVENTURE ACADEMY — MYSTERY BOX UNBOXING & TRADING ENGINE |
-| [mystery-box-v2.js](file:///C:/Users/maysa/Desktop/DV/js/mystery-box-v2.js) | 21 KB | 223 | #46 (`v=20261216audit1`) | `MysteryBoxArt` | Mystery box opening, version 2 (9 Nov 2026). Replaces the drawn chest and the "energy surge" texts. |
+| [mystery-box-modal.js](file:///C:/Users/maysa/Desktop/DV/js/mystery-box-modal.js) | 46.4 KB | 995 | #46 (`v=20261216audit1`) | `MysteryBoxModal`, `TradingCabinet`, `openMysteryBoxModal`, `openTradingCabinet` | ENGLISH ADVENTURE ACADEMY — MYSTERY BOX UNBOXING & TRADING ENGINE |
+| [mystery-box-v2.js](file:///C:/Users/maysa/Desktop/DV/js/mystery-box-v2.js) | 21 KB | 223 | #47 (`v=20261216audit1`) | `MysteryBoxArt` | Mystery box opening, version 2 (9 Nov 2026). Replaces the drawn chest and the "energy surge" texts. |
 | [no-monsters.js](file:///C:/Users/maysa/Desktop/DV/js/no-monsters.js) | 10.1 KB | 176 | #20 (`v=20261220m3`) | `EAA_HIDE_MONSTERS`, `MonsterRenderer`, `renderMonsterSVG`, `renderMonsterLiveStage` | Monsters hidden (11 Nov 2026). |
-| [pupil-avatars-catalog.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars-catalog.js) | 21.5 KB | 378 | #35 (`v=20261222v8`) | `PupilAvatarsCatalog` | ENGLISH ADVENTURE ACADEMY — PUPIL AVATARS CATALOG & WEAR RULES (js/pupil-avatars-catalog.js) |
-| [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) | 299.7 KB | 6041 | #36 (`v=20261225k1`) | `PupilAvatars` | Pupil avatars (v2) |
-| [pupil-card.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-card.js) | 17.9 KB | 156 | #60 (`v=20261216audit1`) | `PupilCard` | Pupil trading card, laid out like a real Yu-Gi-Oh monster card: a name banner with an attribute orb, level stars, the monster picture in a framed art box |
-| [pupil-profile.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-profile.js) | 19.9 KB | 173 | #59 (`v=20261216audit1`) | `PupilProfile` | Pupil profile: one dark page for the teacher (no tabs). Top: who, status + reason, quick actions. Then the numbers that matter (XP, quiz, homework, |
+| [pupil-avatars-catalog.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars-catalog.js) | 21.5 KB | 378 | #36 (`v=20261222v8`) | `PupilAvatarsCatalog` | ENGLISH ADVENTURE ACADEMY — PUPIL AVATARS CATALOG & WEAR RULES (js/pupil-avatars-catalog.js) |
+| [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) | 301.3 KB | 6062 | #37 (`v=20261226c1`) | `PupilAvatars` | Pupil avatars (v2) |
+| [pupil-card.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-card.js) | 17.9 KB | 156 | #61 (`v=20261216audit1`) | `PupilCard` | Pupil trading card, laid out like a real Yu-Gi-Oh monster card: a name banner with an attribute orb, level stars, the monster picture in a framed art box |
+| [pupil-profile.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-profile.js) | 19.9 KB | 173 | #60 (`v=20261216audit1`) | `PupilProfile` | Pupil profile: one dark page for the teacher (no tabs). Top: who, status + reason, quick actions. Then the numbers that matter (XP, quiz, homework, |
 | [sleepy-monster.js](file:///C:/Users/maysa/Desktop/DV/js/sleepy-monster.js) | 33.8 KB | 633 | Standalone | `SleepyMonster`, `openSleepyMonster` | Sleepy Monster: a full-screen noise game for the class. |
 
 ### Core Platform & State (6)
 | File | Size | Lines | In `index.html` | `window.*` Exports | Summary |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| [command-center.js](file:///C:/Users/maysa/Desktop/DV/js/command-center.js) | 133 KB | 1246 | #31 (`v=20261222td1`) | `EAAOpenExamReport`, `CommandCenter`, `renderCommandCenterView` | Command Center: a dense, calm teacher overview (class stats, the XP each pupil earned day by day, homework of the last two weeks from the Google Sheets, activit |
-| [daily-backup.js](file:///C:/Users/maysa/Desktop/DV/js/daily-backup.js) | 11.9 KB | 171 | #65 (`v=20261216audit1`) | `DailyBackup` | Daily backup of the classroom data (XP, coins, shop, attendance) on this device. |
-| [daily-report.js](file:///C:/Users/maysa/Desktop/DV/js/daily-report.js) | 4.2 KB | 38 | #58 (`v=20261216audit1`) | `DailyReport` | Daily report page. The 18:00 school-day check (a scheduled task that reads the school's k12 site and the platform in the teacher's own Chrome) writes its summar |
-| [platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) | 112.7 KB | 1386 | #62 (`v=20261225shelf`) | `loadScriptOnce`, `VoiceFX`, `openProgressCheckForClass`, `renderProgressCheckView` | Platform layout (29 Nov 2026, docs/PLATFORM_REPLAN.md): ONE menu = the Dock (js/island-shell.js). |
-| [school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js) | 985.1 KB | 16033 | #66 (`v=20261222td1`) | `escapeHtml`, `showNotification`, `updateClassroomTheme`, `prevTextbookPage` | ENGLISH ADVENTURE ACADEMY — MASTER APPLICATION CONTROLLER & ROUTER |
+| [command-center.js](file:///C:/Users/maysa/Desktop/DV/js/command-center.js) | 133 KB | 1246 | #32 (`v=20261222td1`) | `EAAOpenExamReport`, `CommandCenter`, `renderCommandCenterView` | Command Center: a dense, calm teacher overview (class stats, the XP each pupil earned day by day, homework of the last two weeks from the Google Sheets, activit |
+| [daily-backup.js](file:///C:/Users/maysa/Desktop/DV/js/daily-backup.js) | 11.9 KB | 171 | #66 (`v=20261216audit1`) | `DailyBackup` | Daily backup of the classroom data (XP, coins, shop, attendance) on this device. |
+| [daily-report.js](file:///C:/Users/maysa/Desktop/DV/js/daily-report.js) | 4.2 KB | 38 | #59 (`v=20261216audit1`) | `DailyReport` | Daily report page. The 18:00 school-day check (a scheduled task that reads the school's k12 site and the platform in the teacher's own Chrome) writes its summar |
+| [platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js) | 112.7 KB | 1386 | #63 (`v=20261225shelf`) | `loadScriptOnce`, `VoiceFX`, `openProgressCheckForClass`, `renderProgressCheckView` | Platform layout (29 Nov 2026, docs/PLATFORM_REPLAN.md): ONE menu = the Dock (js/island-shell.js). |
+| [school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js) | 985.1 KB | 16033 | #67 (`v=20261226c1`) | `escapeHtml`, `showNotification`, `updateClassroomTheme`, `prevTextbookPage` | ENGLISH ADVENTURE ACADEMY — MASTER APPLICATION CONTROLLER & ROUTER |
 | [school-store.js](file:///C:/Users/maysa/Desktop/DV/js/school-store.js) | 736.3 KB | 17029 | #15 (`v=20261222xp1`) | `renderStudentRoster`, `renderCurrentView`, `safeBackgroundSupabaseSync`, `AdventureAcademy` | ENGLISH ADVENTURE ACADEMY — RELATIONAL PERSISTENT SCHOOL DATA ENGINE |
 
 ### Cloud, Auth & Privacy (6)
 | File | Size | Lines | In `index.html` | `window.*` Exports | Summary |
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | [offline.js](file:///C:/Users/maysa/Desktop/DV/js/offline.js) | 2.7 KB | 62 | #3 (`v=20261216audit1`) | `EAAOffline` | Turns on the offline safety net (sw.js) and shows a small note when the internet is down. |
-| [private-data.js](file:///C:/Users/maysa/Desktop/DV/js/private-data.js) | 123.2 KB | 80 | #41 (`v=20261216audit1`) | `EAAPrivate` | PRIVATE DATA BUNDLE (encrypted). |
+| [private-data.js](file:///C:/Users/maysa/Desktop/DV/js/private-data.js) | 123.2 KB | 80 | #42 (`v=20261216audit1`) | `EAAPrivate` | PRIVATE DATA BUNDLE (encrypted). |
 | [school-cloud-sync.js](file:///C:/Users/maysa/Desktop/DV/js/school-cloud-sync.js) | 0.6 KB | 14 | #10 (`v=20261220m1`) | `SchoolCloudSync` | ENGLISH ADVENTURE ACADEMY — CLOUD SYNC COMPATIBILITY ALIAS (js/school-cloud-sync.js) |
 | [supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js) | 91.9 KB | 2060 | #7 (`v=20261223h1`) | `createClient`, `supabaseClient`, `addEventListener`, `pushStudentXPBatch` | ENGLISH ADVENTURE ACADEMY — SUPABASE POSTGRESQL DATABASE CLIENT (v2.0) |
-| [supabase-config.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-config.js) | 1.1 KB | 28 | #6 (`v=20261216audit1`) | `SUPABASE_CONFIG` | ENGLISH ADVENTURE ACADEMY — PRODUCTION SUPABASE CONFIGURATION |
+| [supabase-config.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-config.js) | 1.2 KB | 29 | #6 (`v=20261226c1`) | `SUPABASE_CONFIG` | ENGLISH ADVENTURE ACADEMY — PRODUCTION SUPABASE CONFIGURATION |
 | [teacher-auth.js](file:///C:/Users/maysa/Desktop/DV/js/teacher-auth.js) | 77.5 KB | 1690 | #9 (`v=20261216audit1`) | `lockPlatformSession`, `openSecurityCenterModal`, `openSmartboardCodeModal`, `TeacherAuth` | ENGLISH ADVENTURE ACADEMY — UNIFIED TEACHER VERIFICATION & SECURITY ENGINE (v2.1) |
 
 
@@ -390,18 +391,18 @@
 
 ---
 
-### 📦 [js/pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) — 6041 lines (299.7 KB)
+### 📦 [js/pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) — 6062 lines (301.3 KB)
 
 #### Section Banners (4)
 | Lines | Section Title |
 | :---: | :--- |
 | [L1056–L1302](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L1056-L1302) | Pixar 1:1 Waving Rig & 71-Pupil Auto-Fit Anchors ---------- |
-| [L1303–L4211](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L1303-L4211) | picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- |
-| [L4212–L4881](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L4212-L4881) | Game Maker & 3D Stadium Avatar Bridge ---------- |
-| [L4882–L6041](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L4882-L6041) | for the shop & unified studio: item facts, try-on, style and wearing ---------- |
+| [L1303–L4212](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L1303-L4212) | picture cache (IndexedDB): finished avatar pictures survive a page reload ---------- |
+| [L4213–L4882](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L4213-L4882) | Game Maker & 3D Stadium Avatar Bridge ---------- |
+| [L4883–L6062](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L4883-L6062) | for the shop & unified studio: item facts, try-on, style and wearing ---------- |
 
 
-#### Key Functions & Methods (showing 60 of 224)
+#### Key Functions & Methods (showing 60 of 226)
 | Line | Function / Method |
 | :---: | :--- |
 | [L20](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js#L20) | `withVer` |
@@ -467,11 +468,11 @@
 
 ---
 
-### 📦 [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) — 4805 lines (333.3 KB)
+### 📦 [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) — 4828 lines (335.5 KB)
 
 
 
-#### Key Functions & Methods (showing 60 of 218)
+#### Key Functions & Methods (showing 60 of 222)
 | Line | Function / Method |
 | :---: | :--- |
 | [L25](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L25) | `clone` |
@@ -481,59 +482,59 @@
 | [L29](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L29) | `rerender` |
 | [L33](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L33) | `flushSave` |
 | [L34](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L34) | `save` |
-| [L53](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L53) | `allItems` |
-| [L54](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L54) | `findItem` |
-| [L55](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L55) | `levelOf` |
-| [L56](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L56) | `reqLevel` |
-| [L60](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L60) | `isLevelReward` |
-| [L61](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L61) | `shopLevel` |
-| [L68](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L68) | `isOwned` |
-| [L74](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L74) | `isAvailable` |
-| [L81](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L81) | `inSeason` |
-| [L88](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L88) | `canSell` |
-| [L97](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L97) | `isOff` |
-| [L98](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L98) | `shopItems` |
-| [L104](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L104) | `buyItem` |
-| [L132](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L132) | `boxesBoughtThisWeek` |
-| [L136](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L136) | `boxesLeftThisWeek` |
-| [L137](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L137) | `buyBox` |
-| [L153](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L153) | `weekStart` |
-| [L155](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L155) | `isRealPrizePriv` |
-| [L159](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L159) | `realPrizesUsedThisWeek` |
-| [L168](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L168) | `usedThisWeek` |
-| [L172](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L172) | `privilege` |
-| [L173](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L173) | `requestPrivilege` |
-| [L186](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L186) | `decide` |
-| [L197](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L197) | `isRealPrizeReq` |
-| [L201](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L201) | `handOutCount` |
-| [L202](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L202) | `undoPurchase` |
-| [L242](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L242) | `CCo` |
-| [L243](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L243) | `cosEntry` |
-| [L250](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L250) | `ownedMonsterIds` |
-| [L257](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L257) | `setTitleFor` |
-| [L269](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L269) | `setTitleItems` |
-| [L287](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L287) | `findExtra` |
-| [L292](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L292) | `extraOwned` |
-| [L296](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L296) | `extraPrice` |
-| [L297](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L297) | `touchCos` |
-| [L298](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L298) | `buyExtra` |
-| [L314](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L314) | `giveExtra` |
-| [L322](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L322) | `equipExtra` |
-| [L332](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L332) | `equippedExtras` |
-| [L358](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L358) | `challengeEntry` |
-| [L365](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L365) | `xpLogFor` |
-| [L376](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L376) | `challengeProgress` |
-| [L401](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L401) | `challengeForItem` |
-| [L405](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L405) | `challengeForExtra` |
-| [L408](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L408) | `toggleChallengeAward` |
-| [L416](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L416) | `claimChallengeTrophy` |
-| [L449](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L449) | `avatarSets` |
-| [L453](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L453) | `getSetById` |
-| [L458](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L458) | `setOfItem` |
-| [L465](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L465) | `isNewAvItem` |
-| [L474](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L474) | `isNotForSaleItem` |
-| [L489](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L489) | `studentOwnsAvItem` |
-| [L498](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L498) | `setProgressFor` |
+| [L54](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L54) | `allItems` |
+| [L55](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L55) | `findItem` |
+| [L56](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L56) | `levelOf` |
+| [L57](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L57) | `reqLevel` |
+| [L61](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L61) | `isLevelReward` |
+| [L62](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L62) | `shopLevel` |
+| [L69](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L69) | `isOwned` |
+| [L75](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L75) | `isAvailable` |
+| [L82](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L82) | `inSeason` |
+| [L89](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L89) | `canSell` |
+| [L98](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L98) | `isOff` |
+| [L99](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L99) | `shopItems` |
+| [L105](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L105) | `buyItem` |
+| [L133](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L133) | `boxesBoughtThisWeek` |
+| [L137](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L137) | `boxesLeftThisWeek` |
+| [L138](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L138) | `buyBox` |
+| [L154](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L154) | `weekStart` |
+| [L156](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L156) | `isRealPrizePriv` |
+| [L161](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L161) | `allRequests` |
+| [L162](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L162) | `allPurchases` |
+| [L163](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L163) | `isClub` |
+| [L164](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L164) | `realPrizesUsedThisWeek` |
+| [L173](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L173) | `usedThisWeek` |
+| [L177](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L177) | `privilege` |
+| [L178](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L178) | `requestPrivilege` |
+| [L191](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L191) | `decide` |
+| [L203](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L203) | `undoClub` |
+| [L214](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L214) | `isRealPrizeReq` |
+| [L218](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L218) | `handOutCount` |
+| [L219](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L219) | `undoPurchase` |
+| [L260](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L260) | `CCo` |
+| [L261](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L261) | `cosEntry` |
+| [L268](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L268) | `ownedMonsterIds` |
+| [L275](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L275) | `setTitleFor` |
+| [L287](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L287) | `setTitleItems` |
+| [L305](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L305) | `findExtra` |
+| [L310](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L310) | `extraOwned` |
+| [L314](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L314) | `extraPrice` |
+| [L315](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L315) | `touchCos` |
+| [L316](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L316) | `buyExtra` |
+| [L332](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L332) | `giveExtra` |
+| [L340](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L340) | `equipExtra` |
+| [L350](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L350) | `equippedExtras` |
+| [L376](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L376) | `challengeEntry` |
+| [L383](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L383) | `xpLogFor` |
+| [L394](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L394) | `challengeProgress` |
+| [L419](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L419) | `challengeForItem` |
+| [L423](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L423) | `challengeForExtra` |
+| [L426](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L426) | `toggleChallengeAward` |
+| [L434](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L434) | `claimChallengeTrophy` |
+| [L467](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L467) | `avatarSets` |
+| [L471](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L471) | `getSetById` |
+| [L476](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js#L476) | `setOfItem` |
 
 ---
 

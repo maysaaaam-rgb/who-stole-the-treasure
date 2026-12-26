@@ -37,6 +37,7 @@
   var walletSvc = SW.createWalletService({
     getState: function () { return store.state; },
     getStudentTotalXP: function (sid) { return (store.getStudentTotalXP ? store.getStudentTotalXP(sid) : 0) || 0; },
+    getExtraCoins: function (sid) { return root.ClubLines ? root.ClubLines.sum(sid) : 0; },
     onSave: save
   });
   var data = walletSvc.data;
@@ -156,9 +157,13 @@
     if (!p || p.boxOnly) return false;
     return !!(p.coinsOnly || /REAL PRIZE|REAL 3D|GRAND PRIZE|KEEP IT/i.test(String(p.badge || '')) || /sticker|topper|eraser|pouch|phone|shaker|pen\b|highlighter|toy/i.test(String(p.name || '')));
   }
+  /** The class shop's requests and purchases, together with the ones from the clubhouse at home. */
+  function allRequests() { return data().requests.concat(root.ClubLines ? root.ClubLines.requests() : []); }
+  function allPurchases() { return data().purchases.concat(root.ClubLines ? root.ClubLines.purchases() : []).sort(function (a, b) { return String(b.ts).localeCompare(String(a.ts)); }); }
+  function isClub(id) { return /^club:/.test(String(id)); }
   function realPrizesUsedThisWeek(studentId) {
     var ws = weekStart(new Date());
-    return data().requests.filter(function (r) {
+    return allRequests().filter(function (r) {
       if (r.studentId !== studentId || r.status === 'declined' || new Date(r.createdAt).getTime() < ws) return false;
       if ((Number(r.price) || 0) <= 0) return false;   // box-won prizes don't consume the weekly shop purchase slot
       var pv = privilege(r.privilegeId);
@@ -167,7 +172,7 @@
   }
   function usedThisWeek(studentId, privId) {
     var ws = weekStart(new Date());
-    return data().requests.filter(function (r) { return r.studentId === studentId && r.privilegeId === privId && r.status !== 'declined' && new Date(r.createdAt).getTime() >= ws; }).length;
+    return allRequests().filter(function (r) { return r.studentId === studentId && r.privilegeId === privId && r.status !== 'declined' && new Date(r.createdAt).getTime() >= ws; }).length;
   }
   function privilege(id) { return data().config.privileges.filter(function (p) { return p.id === id; })[0] || null; }
   function requestPrivilege(studentId, privId) {
@@ -184,6 +189,7 @@
     return { success: true, request: data().requests[0], balance: balance(studentId) };
   }
   function decide(requestId, status, note) {
+    if (isClub(requestId)) return root.ClubLines ? root.ClubLines.decide(requestId, status, note) : { success: false, error: 'Request not found' };
     var r = data().requests.filter(function (x) { return x.id === requestId; })[0];
     if (!r) return { success: false, error: 'Request not found' };
     if (r.status !== 'pending' && !(status === 'used' && r.status === 'approved')) return { success: false, error: 'Already decided' };
@@ -193,13 +199,25 @@
     return { success: true, request: r };
   }
 
+  /** Money back for a thing bought in the clubhouse. If the pupil wears it, it comes off. */
+  function undoClub(id) {
+    var C = root.ClubLines, r = C ? C.undo(id) : { success: false, error: 'Purchase not found' };
+    if (r.success && r.line.kind === 'wear') {
+      try {
+        var P = PA(), inf = P && P.itemInfo ? P.itemInfo(r.line.ref) : null;
+        if (inf && (P.wearingOf(r.line.student_id) || {})[inf.slot] === r.line.ref) P.wearItem(r.line.student_id, null, inf.slot);
+      } catch (e) { /* the avatar can be changed by hand */ }
+    }
+    return r;
+  }
   /** A real thing to give by hand (sticker, toy, pen): from a privilege with a picture, or a prize won in a box. */
   function isRealPrizeReq(r) {
     var p = privilege(r.privilegeId);
     return !!((p && (p.coinsOnly || p.image || p.boxOnly)) || /sticker|topper|pen\b|highlighter|toy/i.test(String(r.name || '')));
   }
-  function handOutCount() { return data().requests.filter(function (r) { return r.status === 'approved' && isRealPrizeReq(r); }).length; }
+  function handOutCount() { return allRequests().filter(function (r) { return r.status === 'approved' && isRealPrizeReq(r); }).length; }
   function undoPurchase(purchaseId) {
+    if (isClub(purchaseId)) return undoClub(purchaseId);
     var p = data().purchases.filter(function (x) { return x.id === purchaseId; })[0];
     if (!p || p.status !== 'done') return { success: false, error: 'Purchase not found' };
     if (p.kind === 'box') {
@@ -1438,8 +1456,9 @@
     var d = data(), cfg = d.config;
     var cls = store.getActiveClass ? store.getActiveClass() : null;
     var students = (cls && store.getStudentsByClass ? store.getStudentsByClass(cls.id) : (store.getStudents ? store.getStudents() : [])) || [];
-    var pending = d.requests.filter(function (r) { return r.status === 'pending'; });
-    var approved = d.requests.filter(function (r) { return r.status === 'approved'; });
+    if (root.ClubLines) root.ClubLines.soon();
+    var pending = allRequests().filter(function (r) { return r.status === 'pending'; });
+    var approved = allRequests().filter(function (r) { return r.status === 'approved'; });
 
     var activeStu = store.getActiveStudent ? store.getActiveStudent() : null;
     var curStu = (shopStudentId && students.filter(function (x) { return x.id === shopStudentId; })[0]) ||
@@ -1535,7 +1554,7 @@
       }).join('') + '</tbody></table></div>');
 
     mark('history');
-    var recent = d.purchases.slice(0, 15);
+    var recent = allPurchases().slice(0, 15);
     drawerHtml += card(h2('🧾 Recent purchases', 'Undo refunds the coins and removes the item or unopened box.') +
       (recent.length ? recent.map(function (p) {
         return '<div class="cs-row-line"><span style="font-size:1.2rem;">' + esc(p.icon) + '</span><div style="flex:1;min-width:180px;"><b>' + esc(p.name) + (p.prize ? ' → ' + esc(p.prize) : '') + '</b> <span style="color:#7A6248;">· ' + esc(studentName(p.studentId)) + ' · ' + when(p.ts) + '</span></div>' + coinPill(p.price) +
@@ -4253,8 +4272,8 @@
     function who(id) { return histPupil !== 'all' ? (histPupil === id) : !!ids[id]; }
     var rows = [];
     if (histKind === 'buys') {
-      d.purchases.filter(function (p) { return who(p.studentId); }).forEach(function (p) { rows.push({ ts: new Date(p.ts).getTime(), sid: p.studentId, icon: p.icon, text: p.name, n: -p.price, undo: p.status === 'done' ? p.id : null, refunded: p.status !== 'done' }); });
-      d.requests.filter(function (r) { return who(r.studentId); }).forEach(function (r) { rows.push({ ts: new Date(r.createdAt).getTime(), sid: r.studentId, icon: r.icon, text: r.name + ' (reward · ' + r.status + ')', n: r.status === 'declined' ? 0 : -r.price }); });
+      allPurchases().filter(function (p) { return who(p.studentId); }).forEach(function (p) { rows.push({ ts: new Date(p.ts).getTime(), sid: p.studentId, icon: p.icon, text: p.name, n: -p.price, undo: p.status === 'done' ? p.id : null, refunded: p.status !== 'done' }); });
+      allRequests().filter(function (r) { return who(r.studentId); }).forEach(function (r) { rows.push({ ts: new Date(r.createdAt).getTime(), sid: r.studentId, icon: r.icon, text: r.name + ' (reward · ' + r.status + ')', n: r.status === 'declined' ? 0 : -r.price }); });
     } else {
       students.forEach(function (s) {
         if (!who(s.id)) return;
@@ -4263,6 +4282,10 @@
           rows.push({ ts: l.ts, sid: s.id, icon: l.delta > 0 ? '➕' : '➖', text: l.reason || l.type, n: l.delta });
         });
       });
+      if (root.ClubLines) {
+        root.ClubLines.pay().filter(function (l) { return who(l.studentId); }).forEach(function (l) { rows.push({ ts: new Date(l.ts).getTime(), sid: l.studentId, icon: '🏠', text: l.reason, n: l.delta }); });
+        if (histKind === 'all') root.ClubLines.purchases().concat(root.ClubLines.requests()).filter(function (p) { return who(p.studentId); }).forEach(function (p) { var back = p.status === 'declined' || p.status === 'refunded'; rows.push({ ts: new Date(p.ts || p.createdAt).getTime(), sid: p.studentId, icon: '🏠', text: p.name + (back ? ' (coins given back)' : ''), n: back ? 0 : -p.price }); });
+      }
     }
     rows.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
     var total = rows.length; rows = rows.slice(0, 80);
@@ -4782,7 +4805,7 @@
     cosmetics: { equipped: equippedExtras, equip: equipExtra, buy: buyExtra, give: giveExtra, owned: extraOwned, entry: cosEntry, find: findExtra, setTitles: setTitleItems },
     fund: { get: fundFor, set: setFund, donate: donate, reset: resetFund },
     itemPic: itemPicHtml, refundRetired: refundRetired,
-    avatar: { owns: avOwns, state: avState, buy: buyAvatar, items: avItems, price: avPrice, gift: giftBoxes,
+    avatar: { keep: function (sid, id) { var l = avOwnedList(sid); if (l.indexOf(id) < 0) { l.push(id); touchCos(sid); save(); } }, owns: avOwns, state: avState, buy: buyAvatar, items: avItems, price: avPrice, gift: giftBoxes,
       tierOf: tierOfItem, reqLevel: avReqLevel, sets: avatarSets, isNotForSale: isNotForSaleItem,
       wear: function (sid, id, slot) { var P = PA(); return P ? P.wearItem(sid, id, slot) : Promise.resolve(false); } },
     openBox: openBox2, BOX_ODDS: BOX_ODDS, TIERS: TIERS, BOX_INFO: BOX_INFO,
