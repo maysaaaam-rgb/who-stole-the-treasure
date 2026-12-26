@@ -1,6 +1,6 @@
 /* The way to the real platform. Only when the link has the child's code: .../living/#CODE. No code = the demo, nothing is sent.
    The cloud decides everything about coins, clothes, toys, prizes and homework pay. This page only asks and shows the answer.
-   The drawing's photo and the child's voice never leave the device. */
+   The drawing's photo never leaves the device. We never save or send the child's voice; but the browser's own listening (Chrome: Google, Safari: Apple) hears it to find the words. */
 window.LivingCloud = (() => {
   const LIVE = window.SUPABASE_CONFIG ? SUPABASE_CONFIG.url : ''; // the real address and the public key come from the platform's own settings file
   const L = LivingThings, CODE = L.CODE, here = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), Q = new URLSearchParams(location.search), URL0 = (here && Q.get('cloud')) || LIVE, KEY = window.SUPABASE_CONFIG ? SUPABASE_CONFIG.anonKey : 'pretend';
@@ -24,7 +24,7 @@ window.LivingCloud = (() => {
   }
   async function open() { // hello: who am I, what do I have
     if (going) return going; return going = (async () => {
-      const o = await call('club_open'); going = null; if (!o) { if (S.known) { live = false; done(); } else gate('Try again later.', true); return false; } if (o.error) { live = false; gate(o.error === 'wait' ? 'Let us wait ten minutes.' : 'This code is not right.', false); return false; }
+      const o = await call('club_open'); going = null; if (!o) { if (S.known) { live = false; done(); } else gate('Try again later.', true); return false; } if (o.error) { live = false; gate(o.error === 'wait' ? 'Let\'s wait ten minutes.' : 'This code is not right.', false); return false; }
       gate(''); live = true; opened = Date.now(); Object.assign(C, { items: o.items, toys: o.toy_prices, prizes: o.prizes, free: o.free_levels, name: o.first_name, grade: o.grade });
       if (!S.dirty && o.room) { for (const k of ROOM) if (o.room[k] !== undefined) S[k] = o.room[k]; if (o.room.hw) S.hw = { ...S.hw, ...o.room.hw, part: S.hw.part, photo: S.hw.photo, xp: S.hw.xp }; }
       S.known = 1; apply(o); done(); if (api.fresh) api.fresh(); if (S.dirty || S.wears) push(); pay(); return true;

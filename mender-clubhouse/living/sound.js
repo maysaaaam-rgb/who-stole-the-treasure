@@ -3,7 +3,7 @@ window.LivingSound = (() => {
   const FX = ['wind', 'note', 'bell', 'bell_sleepy', 'flump', 'crunch', 'door', 'flutter', 'click', 'whistle', 'strum', 'meow', 'paper', 'bounce', 'robot', 'clock', 'drum', 'bubble', 'coin', 'clap', 'crackle'];
   let ac = null, master, wind, talk = null, asked = 0, off = false; const B = {}, V = {}, log = [];
   try { off = localStorage.getItem('mender_sound') === 'off'; } catch (e) {}
-  const get = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(() => null);
+  const get = u => livingGet(u).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).catch(() => null);
   function start() { // browsers allow sound only after the first touch
     if (ac) { if (ac.state === 'suspended' && !document.hidden) ac.resume(); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); master = ac.createGain(); master.gain.value = off ? 0 : 1; master.connect(ac.destination);
@@ -20,7 +20,7 @@ window.LivingSound = (() => {
   function speak(t, end) { // a new sentence softly replaces the old one
     const id = ++asked; if (talk) { const o = talk; talk = null; o.g.gain.setTargetAtTime(0, ac.currentTime, .03); o.s.stop(ac.currentTime + .15); level(); }
     log.push('voice:' + key(t)); const guess = () => setTimeout(end, 700 + t.length * 62); if (!ac || off) { if (end) guess(); return; } (V[t] = V[t] || get('voice/' + key(t) + '.mp3')).then(b => {
-      if (!b || off || id !== asked) { if (end) id === asked ? guess() : end(); return; } const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 1; s.connect(g); g.connect(master); talk = { s, g }; const me = talk; level(); s.onended = () => { if (talk === me) { talk = null; level(); } if (end) end(); }; s.start(ac.currentTime + .12); });
+      if (!b) delete V[t]; if (!b || off || id !== asked) { if (end) id === asked ? guess() : end(); return; } const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 1; s.connect(g); g.connect(master); talk = { s, g }; const me = talk; level(); s.onended = () => { if (talk === me) { talk = null; level(); } if (end) end(); }; s.start(ac.currentTime + .12); });
   }
   function say(t) {
     if (!t) return; const e = document.getElementById('say'); e.textContent = t; e.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => e.classList.remove('on'), Math.max(2600, t.length * 95)); speak(t);
