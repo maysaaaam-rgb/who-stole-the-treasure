@@ -27,7 +27,7 @@ window.LivingCloud = (() => {
       const o = await call('club_open'); going = null; if (!o) { if (S.known) { live = false; done(); } else gate('Try again later.', true); return false; } if (o.error) { live = false; gate(o.error === 'wait' ? 'Let\'s wait ten minutes.' : 'This code is not right.', false); return false; }
       gate(''); live = true; opened = Date.now(); Object.assign(C, { items: o.items, toys: o.toy_prices, prizes: o.prizes, free: o.free_levels, name: o.first_name, grade: o.grade });
       if (!S.dirty && o.room) { for (const k of ROOM) if (o.room[k] !== undefined) S[k] = o.room[k]; if (o.room.hw) S.hw = { ...S.hw, ...o.room.hw, part: S.hw.part, photo: S.hw.photo, xp: S.hw.xp }; }
-      S.known = 1; apply(o); done(); if (api.fresh) api.fresh(); if (S.dirty || S.wears) push(); pay(); return true;
+      S.known = 1; apply(o); done(); if (api.fresh) api.fresh(); if (S.dirty || S.wears) push(); pay(); board(); return true;
     })();
   }
   /* my room and my clothes: saved a moment after the last change */
@@ -43,12 +43,14 @@ window.LivingCloud = (() => {
     return paying = paying || (async () => { await null; for (let i = 1; i <= S.hw.part; i++) { if ((C.paid || []).includes(i) || no[i]) continue; const o = await call('club_homework', { p_part: UNIT + i }); if (!o) { paying = null; return false; } apply(o); if (!o.ok) no[i] = 1; } paying = null; return !no[S.hw.part]; })();
   }
   const part = () => Promise.race([(async () => { if (paying) await paying; return pay(); })(), new Promise(r => setTimeout(r, 5000, false))]);
+  /* the lantern wall: the ten best of my class, with nicknames. When it cannot come, only my own lantern hangs there. */
+  let boardAt = 0; async function board() { if (C.board && Date.now() - boardAt < 20000) return C.board; const o = await call('club_board'); if (o && o.ok) { C.board = o; boardAt = Date.now(); } return C.board; }
   /* my own face, from my portrait on the platform */
   const getFace = () => face = face || (async () => { const u = await call('club_picture'); if (!/^data:image\//.test(u || '')) { if (u === null && !live) face = null; return null; } const i = new Image(); i.src = u; await i.decode(); const w = i.naturalWidth, h = i.naturalHeight; if (h <= w * 1.12) return i;
     const c = document.createElement('canvas'), top = .006 * h, s = .515 * h - top; c.width = c.height = 512; c.getContext('2d').drawImage(i, .422 * w - s / 2, top, s, s, 0, 0, 512, 512); return c; })().catch(() => null);
   /* one paper with one line, when I cannot come in */
   function gate(t, again) { let g = document.getElementById('gate'); if (!t) { if (g) g.remove(); return; } if (!g) { g = document.createElement('div'); g.id = 'gate'; document.body.appendChild(g); } g.innerHTML = '<div><p></p><button class="blk gold"><span></span></button></div>'; g.querySelector('p').textContent = t; g.querySelector('span').textContent = again ? 'Try again' : 'Ask my teacher'; g.querySelector('button').onclick = () => { LivingSound.voice(t); if (again) open(); }; }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S.dirty || S.wears) push(true); } else if (Date.now() - opened > 20000) open(); }); addEventListener('online', () => open());
-  const api = { on: true, C, ready, open, touch, push, buy, ask, part, face: getFace, live: () => live, state: () => ({ live, name: C.name, coins: S.coins, xp: C.xp, dirty: S.dirty, wears: S.wears, part: S.hw.part, paid: C.paid }), changed: null, fresh: null };
+  const api = { on: true, C, ready, open, touch, push, buy, ask, part, board, face: getFace, live: () => live, state: () => ({ live, name: C.name, coins: S.coins, xp: C.xp, dirty: S.dirty, wears: S.wears, part: S.hw.part, paid: C.paid }), changed: null, fresh: null };
   setTimeout(open, 0); return api;
 })();
