@@ -536,5 +536,6 @@ function end() {
   var q = (location.search.match(/grade=([34])/) || [])[1]; if (q) { document.querySelectorAll('.gcard').forEach(function (x) { x.classList.toggle('sel', x.dataset.g === q); }); cfg.g = q; } })();
 drawCats(); fillClasses();
 </script>
+<script>/* opened from the Games & Library page: go back there */if(/[?&]from=shelf/.test(location.search))document.querySelectorAll('a[href*="game-maker/index.html"]').forEach(function(a){a.href='../index.html#shelf'});</script>
 </body>
 </html>

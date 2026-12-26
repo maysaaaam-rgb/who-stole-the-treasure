@@ -17,6 +17,7 @@
     projectId: 'raraoopavipwypvgpuhe',
     environment: 'production',
     authMode: 'email-otp-v2',
+    clubhouse: true,    // true: count what pupils buy and earn at home in the Mender Clubhouse (js/club-lines.js). false = off
     cloudLocked: true   // true: cloud RLS + client sync strictly require a verified teacher session (js/teacher-auth.js)
   };
 

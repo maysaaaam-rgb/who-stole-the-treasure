@@ -515,7 +515,7 @@
       title: 'What Lives Here?',
       theme: 'Two Forests & Swallow\'s Gift',
       accent: '#16A34A', accentDark: '#166534', bgTint: '#F0FDF4',
-      cover: 'assets/shelf/biome-crafter.webp',
+      cover: 'unit2-forest-lessons/art/bg_decid_autumn.webp',
       bigQuestion: 'How are plants, animals, and humans connected?',
       readings: [
         { type: 'Nonfiction', title: 'Two Different Forests', summary: 'Compare deciduous forests (leaves change color & fall; bears hibernate) with coniferous evergreen forests (sharp needles stay green all winter).' },

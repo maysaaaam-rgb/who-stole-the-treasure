@@ -15,7 +15,7 @@
 
 ---
 
-## 2. Supabase PostgreSQL Tables (17 referenced across JS & SQL)
+## 2. Supabase PostgreSQL Tables (19 referenced across JS & SQL)
 
 | Table Name | Referenced In |
 | :--- | :--- |
@@ -24,6 +24,8 @@
 | `attendance_records` | [supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js), [supabase_schema.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase_schema.sql) |
 | `catalog_items` | [supabase-mystery-boxes.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase-mystery-boxes.sql) |
 | `classes` | [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js), [cloud-document.js](file:///C:/Users/maysa/Desktop/DV/js/cloud-document.js), [island-apply.js](file:///C:/Users/maysa/Desktop/DV/js/island-apply.js), [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js), [supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js), [supabase_schema.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase_schema.sql) |
+| `club_lines` | [club-lines.js](file:///C:/Users/maysa/Desktop/DV/js/club-lines.js) |
+| `club_rooms` | [club-lines.js](file:///C:/Users/maysa/Desktop/DV/js/club-lines.js) |
 | `island_wall` | [class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) |
 | `mystery_boxes` | [supabase-mystery-boxes.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase-mystery-boxes.sql) |
 | `private_bundle_key` | [private-data.js](file:///C:/Users/maysa/Desktop/DV/js/private-data.js), [supabase_schema.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase_schema.sql) |
@@ -105,7 +107,7 @@
 | `eaa:avatars-ready` | [platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js), [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js) |
 | `eaa:party-bonus` | [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) |
 | `eaa:private-loaded` | [private-data.js](file:///C:/Users/maysa/Desktop/DV/js/private-data.js) |
-| `eaa:ready` | [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js), [journey-library.js](file:///C:/Users/maysa/Desktop/DV/js/journey-library.js), [library-shelf.js](file:///C:/Users/maysa/Desktop/DV/js/library-shelf.js) |
+| `eaa:ready` | [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js), [journey-library.js](file:///C:/Users/maysa/Desktop/DV/js/journey-library.js), [library-shelf.js](file:///C:/Users/maysa/Desktop/DV/js/library-shelf.js), [one-shelf.js](file:///C:/Users/maysa/Desktop/DV/js/one-shelf.js) |
 | `eaa:season` | [platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js), [season.js](file:///C:/Users/maysa/Desktop/DV/js/season.js) |
 | `eaa:store-ready` | [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) |
 | `eaa:teacher-unlocked` | [games-points-bridge.js](file:///C:/Users/maysa/Desktop/DV/js/games-points-bridge.js), [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js), [teacher-auth.js](file:///C:/Users/maysa/Desktop/DV/js/teacher-auth.js) |
@@ -113,7 +115,7 @@
 
 ---
 
-## 5. Complete Root Directory & Git Safety Classification (202 entries)
+## 5. Complete Root Directory & Git Safety Classification (204 entries)
 
 > **Why `git add -A` is forbidden:** Entries marked `MISSING LOCALLY (GIT DELETED)` exist on the live published site (`main` / `gh-pages`) but were cleaned from this local disk. Running `git add -A` would delete them from the live school website!
 
@@ -126,7 +128,7 @@
 | `.github/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `.gitignore` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
 | `.nojekyll` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
-| `404.html` | HTML Entry Page | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `404.html` | HTML Entry Page | ✅ | — | — | **LIVE** | Tracked & safe |
 | `adventure-engine/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `advice/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `AGENTS.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
@@ -141,7 +143,7 @@
 | `brain-hackers/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `build/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `build-the-bridge/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `calm-lessons/` | Lesson / Game Module | ✅ | ✅ | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `calm-lessons/` | Lesson / Game Module | ✅ | ✅ | ✅ | **LIVE** | Tracked & safe |
 | `camp-mystery/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `cat-meme-posters/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `cat-vs-dog/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -180,13 +182,13 @@
 | `home-view/` | Core App / World | ✅ | — | — | **LIVE** | Tracked & safe |
 | `home3d/` | Lesson / Game Module | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `hq2.out` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
-| `index.html` | HTML Entry Page | ✅ | — | — | **LIVE** | Tracked & safe |
+| `index.html` | HTML Entry Page | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `inventor-forge/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `inventor-lab/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `inventors-odyssey/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `island/` | Core App / World | ✅ | — | ✅ | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `island-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
-| `js/` | Platform Infrastructure | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `js/` | Platform Infrastructure | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `karaoke-stage/` | Core App / World | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `kenney-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `lesson-plans/` | Folder | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
@@ -196,6 +198,7 @@
 | `magic-book/` | Core App / World | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `manifest.json` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
 | `meme-rules/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
+| `mender-clubhouse/` | Lesson / Game Module | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `monster day/` | Lesson / Game Module | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Required local mirror clone (`monster day/.../NH`) — gitignored, never push |
 | `monster-day/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `monster-evolution/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -233,6 +236,7 @@
 | `revision-pack/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `revision-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `robots/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
+| `saturday-speaking/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `school-subjects-challenge/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `scratch/` | Folder | ✅ | — | — | **LIVE** | Tracked & safe |
 | `season2/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |

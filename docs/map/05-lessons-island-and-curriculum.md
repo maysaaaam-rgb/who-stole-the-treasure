@@ -168,9 +168,9 @@
 ### Grade 3 Modules (100)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `calm-clay-cup` | 🏺 🏺 The Missing Blue Cup · Partner mystery (Grades 3 & 4) | `calm-lessons/index.html?l=clay-cup` | 🖨️ Yes | ✅ Present | — |
-| `calm-g3-snow` | ⛄ ⛄ The Snow Day · Calm lesson (Grade 3) | `calm-lessons/index.html?l=g3-snow` | 🖨️ Yes | ✅ Present | — |
-| `calm-extra` | ✏️ ✏️ Quiet extra time (Grades 3 & 4) | `calm-lessons/index.html?l=extra` | 🖨️ Yes | ✅ Present | — |
+| `calm-clay-cup` | 🏺 🏺 The Missing Blue Cup · Partner mystery (Grades 3 & 4) | `calm-lessons/index.html?l=clay-cup` | 🖨️ Yes | ✅ Present | ✅ |
+| `calm-g3-snow` | ⛄ ⛄ The Snow Day · Calm lesson (Grade 3) | `calm-lessons/index.html?l=g3-snow` | 🖨️ Yes | ✅ Present | ✅ |
+| `calm-extra` | ✏️ ✏️ Quiet extra time (Grades 3 & 4) | `calm-lessons/index.html?l=extra` | 🖨️ Yes | ✅ Present | ✅ |
 | `wed23-3b-cafe` | ☕ ☕ Wed 23 Dec L1 · Pop-Up Winter Street Café (3B · Real-Context Mission) | `wednesday-live-missions/index.html?class=3b` | 🖨️ Yes | ✅ Present | — |
 | `gaudi-studio` | 🏛️ 🏛️ Gaudí Mosaic Architect & Statue Sculptor (Grade 3 · Unit 6) | `games/gaudi-studio/index.html` | — | ✅ Present | — |
 | `s2-g3-winter-speaking` | ☕ ☕ Winter Market & Café Adventure • 60-Min Speaking Show (Grade 3) | `season2-winter-speaking/index.html?grade=g3` | — | ✅ Present | — |
@@ -272,7 +272,7 @@
 ### Grade 4 Modules (55)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| `calm-g4-bill` | 💵 💵 The $100 Bill · Calm lesson (Grade 4) | `calm-lessons/index.html?l=g4-bill` | 🖨️ Yes | ✅ Present | — |
+| `calm-g4-bill` | 💵 💵 The $100 Bill · Calm lesson (Grade 4) | `calm-lessons/index.html?l=g4-bill` | 🖨️ Yes | ✅ Present | ✅ |
 | `wed23-4b-market` | 🪙 🪙 Wed 23 Dec L1 · Barter-to-Money Market & Detective (4B · Real-Context Mission) | `wednesday-live-missions/index.html?class=4b` | 🖨️ Yes | ✅ Present | — |
 | `wed23-4a-vet` | 🏥 🏥 Wed 23 Dec L1 · Animal Rescue Vet Clinic & Channel 4 News (4A · Unit 2 L2) | `wednesday-live-missions/index.html?class=4a` | 🖨️ Yes | ✅ Present | — |
 | `u2-g4-tomorrow-l1` | 📘 🌲 Grade 4 Unit 2 Lesson 1 · Forests (40-Min Pro Smartboard Pack) | `unit2-g4-tomorrow/index.html?lesson=1` | 🖨️ Yes | ✅ Present | — |

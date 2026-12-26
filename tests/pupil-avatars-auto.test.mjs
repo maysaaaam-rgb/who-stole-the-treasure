@@ -151,7 +151,7 @@ test('pictureTodo removes pupil when they change back to a look that already mat
   assert.equal(afterBack.length, 0, 'changing back to matching petPic removes pupil from todo');
 });
 
-test('petPainted is true only when painted pet portrait matches worn pet + above-waist clothes and useBasePixar is off', async () => {
+test('petPainted follows the picture on the screen, and the todo list still sees every change', async () => {
   const sb = loadAvatarsSandbox({
     students: [{ id: 'student-4a-319', firstName: 'Pupil 319', classId: 'class-4a' }],
     profiles: {
@@ -195,8 +195,13 @@ test('petPainted is true only when painted pet portrait matches worn pet + above
   sb.schoolStore.state.students[0].aura = 'aura-fire';
   assert.equal(PA.petPainted('student-4a-319'), true);
 
-  // Changing pet turns petPainted false and puts pupil back in todo
+  // Changing pet: the picture without a pet is fetched, petPainted turns false, and the pupil is back in todo
+  const baseImg = fakeImg + 'BASE';
+  sb.cloudDocuments.loadRawBatch = async (ids) => Object.fromEntries(ids.filter((i) => i === 'class-pupil-pixar-student-4a-319').map((i) => [i, baseImg]));
   sb.schoolStore.getMonsterProfile = () => ({ equipped: { pet: 'pet-crew-orange', hat: 'hat-star-clip' } });
+  assert.equal(PA.pixarFor('student-4a-319'), fakeImg, 'never an empty picture while the other one loads');
+  await PA.ensurePicture('student-4a-319');
+  assert.equal(PA.pixarFor('student-4a-319'), baseImg, 'still a finished picture');
   assert.equal(PA.petPainted('student-4a-319'), false);
   assert.equal(PA.pictureTodo().some((x) => x.studentId === 'student-4a-319'), true);
 
@@ -260,4 +265,43 @@ test('approveReadyPicture supports ready-bundle-shirts.json (base and custom shi
   assert.equal(rCust.kind, 'custom');
   assert.equal(savedRows['class-pupil-avatar-custom-student-4a-313'], customImg);
   assert.equal(PA.pictureNowFor('student-4a-313', 'custom'), customImg);
+});
+
+test('buying clothes or a pet never brings the old avatar back', async () => {
+  const id = 'student-4a-319', img = (k) => 'data:image/webp;base64,' + k;
+  const worn = { pet: 'pet-hal-cat', hat: 'hat-star-clip' };
+  const sb = loadAvatarsSandbox({ students: [{ id, firstName: 'Pupil 319', classId: 'class-4a' }], profiles: { [id]: { equipped: worn } } });
+  const PA = sb.PupilAvatars, asked = [];
+  sb.cloudDocuments = {
+    isAvailable: () => true, load: async () => null, save: async () => ({ saved: true }), saveRawBatch: async () => ({ saved: true }),
+    loadRawBatch: async (ids) => { asked.push(...ids); return Object.fromEntries(ids.filter((i) => /pixar-student|custom/.test(i)).map((i) => [i, img(/custom/.test(i) ? 'CUSTOM' : 'BASE')])); }
+  };
+  await PA.approveReadyPicture({ studentId: id, petId: 'pet-hal-cat', clothesIds: ['hat-star-clip'], lookKey: PA.currentLookKey(id), dataUrl: img('PET') });
+
+  worn.hat = 'cs-pirate-hat';                       // new clothes, same pet
+  assert.equal(PA.pixarFor(id), img('PET'));
+  assert.equal(PA.petPainted(id), true, 'no second pet');
+  assert.deepEqual([...PA.notPaintedYet(id)], ['cs-pirate-hat']);
+  await PA.ensurePicture(id);
+  assert.equal(asked.length, 0, 'nothing extra is downloaded');
+  assert.equal(PA.pictureTodo().some((x) => x.studentId === id), true);
+
+  worn.pet = 'pet-crew-orange';                     // new pet
+  await PA.ensurePicture(id);
+  assert.equal(PA.pixarFor(id), img('BASE'));
+  assert.equal(PA.petPainted(id), false);
+  delete worn.pet; await PA.ensurePicture(id);      // pet taken off
+  assert.equal(PA.pixarFor(id), img('BASE'));
+});
+
+test('when the cloud does not answer, the last finished picture stays', async () => {
+  const id = 'student-4a-319', worn = { pet: 'pet-hal-cat' }, pic = 'data:image/webp;base64,PET';
+  const sb = loadAvatarsSandbox({ students: [{ id, firstName: 'Pupil 319', classId: 'class-4a' }], profiles: { [id]: { equipped: worn } } });
+  const PA = sb.PupilAvatars;
+  sb.cloudDocuments = { isAvailable: () => true, load: async () => null, save: async () => ({ saved: true }), saveRawBatch: async () => ({ saved: true }), loadRawBatch: async () => { throw new Error('offline'); } };
+  await PA.approveReadyPicture({ studentId: id, petId: 'pet-hal-cat', clothesIds: [], lookKey: PA.currentLookKey(id), dataUrl: pic });
+  worn.pet = 'pet-crew-orange';
+  await PA.ensurePicture(id);
+  assert.equal(PA.pixarFor(id), pic);
+  assert.equal(PA.petPainted(id), true, 'one pet only');
 });

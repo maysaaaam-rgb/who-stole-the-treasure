@@ -37,6 +37,7 @@
   var walletSvc = SW.createWalletService({
     getState: function () { return store.state; },
     getStudentTotalXP: function (sid) { return (store.getStudentTotalXP ? store.getStudentTotalXP(sid) : 0) || 0; },
+    getExtraCoins: function (sid) { return root.ClubLines ? root.ClubLines.sum(sid) : 0; },
     onSave: save
   });
   var data = walletSvc.data;
@@ -156,9 +157,13 @@
     if (!p || p.boxOnly) return false;
     return !!(p.coinsOnly || /REAL PRIZE|REAL 3D|GRAND PRIZE|KEEP IT/i.test(String(p.badge || '')) || /sticker|topper|eraser|pouch|phone|shaker|pen\b|highlighter|toy/i.test(String(p.name || '')));
   }
+  /** The class shop's requests and purchases, together with the ones from the clubhouse at home. */
+  function allRequests() { return data().requests.concat(root.ClubLines ? root.ClubLines.requests() : []); }
+  function allPurchases() { return data().purchases.concat(root.ClubLines ? root.ClubLines.purchases() : []).sort(function (a, b) { return String(b.ts).localeCompare(String(a.ts)); }); }
+  function isClub(id) { return /^club:/.test(String(id)); }
   function realPrizesUsedThisWeek(studentId) {
     var ws = weekStart(new Date());
-    return data().requests.filter(function (r) {
+    return allRequests().filter(function (r) {
       if (r.studentId !== studentId || r.status === 'declined' || new Date(r.createdAt).getTime() < ws) return false;
       if ((Number(r.price) || 0) <= 0) return false;   // box-won prizes don't consume the weekly shop purchase slot
       var pv = privilege(r.privilegeId);
@@ -167,7 +172,7 @@
   }
   function usedThisWeek(studentId, privId) {
     var ws = weekStart(new Date());
-    return data().requests.filter(function (r) { return r.studentId === studentId && r.privilegeId === privId && r.status !== 'declined' && new Date(r.createdAt).getTime() >= ws; }).length;
+    return allRequests().filter(function (r) { return r.studentId === studentId && r.privilegeId === privId && r.status !== 'declined' && new Date(r.createdAt).getTime() >= ws; }).length;
   }
   function privilege(id) { return data().config.privileges.filter(function (p) { return p.id === id; })[0] || null; }
   function requestPrivilege(studentId, privId) {
@@ -184,6 +189,7 @@
     return { success: true, request: data().requests[0], balance: balance(studentId) };
   }
   function decide(requestId, status, note) {
+    if (isClub(requestId)) return root.ClubLines ? root.ClubLines.decide(requestId, status, note) : { success: false, error: 'Request not found' };
     var r = data().requests.filter(function (x) { return x.id === requestId; })[0];
     if (!r) return { success: false, error: 'Request not found' };
     if (r.status !== 'pending' && !(status === 'used' && r.status === 'approved')) return { success: false, error: 'Already decided' };
@@ -193,13 +199,25 @@
     return { success: true, request: r };
   }
 
+  /** Money back for a thing bought in the clubhouse. If the pupil wears it, it comes off. */
+  function undoClub(id) {
+    var C = root.ClubLines, r = C ? C.undo(id) : { success: false, error: 'Purchase not found' };
+    if (r.success && r.line.kind === 'wear') {
+      try {
+        var P = PA(), inf = P && P.itemInfo ? P.itemInfo(r.line.ref) : null;
+        if (inf && (P.wearingOf(r.line.student_id) || {})[inf.slot] === r.line.ref) P.wearItem(r.line.student_id, null, inf.slot);
+      } catch (e) { /* the avatar can be changed by hand */ }
+    }
+    return r;
+  }
   /** A real thing to give by hand (sticker, toy, pen): from a privilege with a picture, or a prize won in a box. */
   function isRealPrizeReq(r) {
     var p = privilege(r.privilegeId);
     return !!((p && (p.coinsOnly || p.image || p.boxOnly)) || /sticker|topper|pen\b|highlighter|toy/i.test(String(r.name || '')));
   }
-  function handOutCount() { return data().requests.filter(function (r) { return r.status === 'approved' && isRealPrizeReq(r); }).length; }
+  function handOutCount() { return allRequests().filter(function (r) { return r.status === 'approved' && isRealPrizeReq(r); }).length; }
   function undoPurchase(purchaseId) {
+    if (isClub(purchaseId)) return undoClub(purchaseId);
     var p = data().purchases.filter(function (x) { return x.id === purchaseId; })[0];
     if (!p || p.status !== 'done') return { success: false, error: 'Purchase not found' };
     if (p.kind === 'box') {
@@ -616,6 +634,13 @@
   function avPrice(x) {
     if (x && typeof x.price === 'number' && x.price > 0) return x.price;
     return data().config.itemPrices[x.rarity] || data().config.itemPrices.common;
+  }
+  /** Honest words for the pupil: is the item on the picture already? */
+  var petFreeAsked = {};
+  function wearNote(P, sid, x) {
+    if (x.slot === 'shoes' || x.slot === 'legs') return 'It is in your closet.';
+    var wait = P.notPaintedYet ? P.notPaintedYet(sid) : [];
+    return wait.indexOf(x.id) >= 0 ? 'It is in your closet. Your new picture is coming.' : 'Wearing it now.';
   }
   function buyAvatar(studentId, id) {
     var P = PA(), x = P && P.itemInfo ? P.itemInfo(id) : null;
@@ -1431,8 +1456,9 @@
     var d = data(), cfg = d.config;
     var cls = store.getActiveClass ? store.getActiveClass() : null;
     var students = (cls && store.getStudentsByClass ? store.getStudentsByClass(cls.id) : (store.getStudents ? store.getStudents() : [])) || [];
-    var pending = d.requests.filter(function (r) { return r.status === 'pending'; });
-    var approved = d.requests.filter(function (r) { return r.status === 'approved'; });
+    if (root.ClubLines) root.ClubLines.soon();
+    var pending = allRequests().filter(function (r) { return r.status === 'pending'; });
+    var approved = allRequests().filter(function (r) { return r.status === 'approved'; });
 
     var activeStu = store.getActiveStudent ? store.getActiveStudent() : null;
     var curStu = (shopStudentId && students.filter(function (x) { return x.id === shopStudentId; })[0]) ||
@@ -1528,7 +1554,7 @@
       }).join('') + '</tbody></table></div>');
 
     mark('history');
-    var recent = d.purchases.slice(0, 15);
+    var recent = allPurchases().slice(0, 15);
     drawerHtml += card(h2('🧾 Recent purchases', 'Undo refunds the coins and removes the item or unopened box.') +
       (recent.length ? recent.map(function (p) {
         return '<div class="cs-row-line"><span style="font-size:1.2rem;">' + esc(p.icon) + '</span><div style="flex:1;min-width:180px;"><b>' + esc(p.name) + (p.prize ? ' → ' + esc(p.prize) : '') + '</b> <span style="color:#7A6248;">· ' + esc(studentName(p.studentId)) + ' · ' + when(p.ts) + '</span></div>' + coinPill(p.price) +
@@ -2175,7 +2201,10 @@
     var P = PA(), el = root.document && document.getElementById('cs-av-preview');
     if (!P || !el || !sid) return;
     if (P.pixarFor && P.pixarFor(sid)) {
-      el.src = P.pixarFor(sid);
+      // trying on another pet: the picture without the painted pet, so there is never a second one
+      var tryPet = avTryId && String(avTryId).indexOf('pet-') === 0 && P.wornPetOf && P.wornPetOf(sid) !== avTryId;
+      var pxNow = (tryPet && P.pixarFor(sid, { skipPetPainted: true })) || P.pixarFor(sid);
+      if (el.getAttribute('src') !== pxNow) el.src = pxNow;
       el.style.opacity = '1';
       return;
     }
@@ -2895,6 +2924,10 @@
     var isPaintedPet = !!(P && P.petPainted && P.petPainted(s.id));
     var showPaintedPet = isPaintedPet && !isPetPreview;
     var pxPic = (P && P.pixarFor) ? P.pixarFor(s.id, isPetPreview ? { skipPetPainted: true } : null) : '';
+    if (isPetPreview && !pxPic && isPaintedPet) {   // the picture without the old pet is still on its way: keep this one, no second pet
+      pxPic = P.pixarFor(s.id); showPaintedPet = true;
+      if (P.ensurePetFree && !petFreeAsked[s.id]) { petFreeAsked[s.id] = 1; P.ensurePetFree(s.id).then(function (ok) { if (ok) { studioModeHold = true; rerender(); } }); }
+    }
     var isPixarSpot = !!pxPic && !av3DMode;
     var hasCustomPx = !!(P && P.hasCustomPortrait && P.hasCustomPortrait(s.id));
     var usingBasePx = !!(P && P.isUsingBasePixar && P.isUsingBasePixar(s.id));
@@ -2916,7 +2949,10 @@
     var petOverlayHtml = (spotPetSrc && isPixarSpot && !showPaintedPet)
       ? '<span class="bz-mh-spot-pet' + (isPetPreview ? ' is-preview' : '') + '"><img src="' + esc(spotPetSrc) + '" alt="" onerror="this.parentNode.style.display=\'none\'">' + (isPetPreview ? '<em>PREVIEW</em>' : '') + '</span>'
       : '';
-    var pendingRibbonHtml = (isPixarSpot && hasPendingPx)
+    var waitPx = !!((root.innerWidth || 1000) >= 600 && isPixarSpot && !usingBasePx && P && P.notPaintedYet && P.notPaintedYet(s.id).length);
+    var pendingRibbonHtml = (isPixarSpot && !hasPendingPx && waitPx)
+      ? '<div class="bz-mh-spot-pending">' + BZ_ICO.svg('clock', 12) + '<span>New picture soon</span></div>'
+      : (isPixarSpot && hasPendingPx)
       ? '<div class="bz-mh-spot-pending">' + BZ_ICO.svg('clock', 12) + '<span>Studio Ordered</span></div>'
       : '';
     var stageHtml = opts.stageInner
@@ -3929,7 +3965,7 @@
       }
       shopConfirm(sid, 'Buy ' + x.name, pr, 'Buy & Wear', function () {
         var r = buyAvatar(sid, id);
-        notify(r.success ? 'You bought ' + r.item.name + '! Wearing it now.' : r.error, r.success ? 'success' : 'error');
+        if (!r.success) notify(r.error, 'error');
         studioModeHold = true;
         if (r.success) {
           avTryId = '';
@@ -3937,7 +3973,7 @@
           avTrySurprise = null;
           triggerPop(true);
           try { if (root.classSoundboard && root.classSoundboard.playCoinReward) root.classSoundboard.playCoinReward(); } catch (e) { /* optional */ }
-          P.wearItem(sid, id, x.slot).then(function () { studioModeHold = true; rerender(); });
+          P.wearItem(sid, id, x.slot).then(function () { notify('You bought ' + r.item.name + '! ' + wearNote(P, sid, x)); studioModeHold = true; rerender(); });
         } else rerender();
       });
     },
@@ -3948,7 +3984,7 @@
       if (on && id && avState(sid, id) === 'shop') { notify('Buy it first!', 'error'); return; }
       studioModeHold = true;
       P.wearItem(sid, on ? id : null, sl).then(function () {
-        notify(on && x ? 'Now wearing ' + x.name + '!' : 'Taken off.');
+        notify(on && x ? x.name + ': ' + wearNote(P, sid, x) : 'Taken off.');
         avTrySetId = '';
         avTrySurprise = null;
         if (on) { triggerPop(false); playBoutiqueChime('try'); }
@@ -4236,8 +4272,8 @@
     function who(id) { return histPupil !== 'all' ? (histPupil === id) : !!ids[id]; }
     var rows = [];
     if (histKind === 'buys') {
-      d.purchases.filter(function (p) { return who(p.studentId); }).forEach(function (p) { rows.push({ ts: new Date(p.ts).getTime(), sid: p.studentId, icon: p.icon, text: p.name, n: -p.price, undo: p.status === 'done' ? p.id : null, refunded: p.status !== 'done' }); });
-      d.requests.filter(function (r) { return who(r.studentId); }).forEach(function (r) { rows.push({ ts: new Date(r.createdAt).getTime(), sid: r.studentId, icon: r.icon, text: r.name + ' (reward · ' + r.status + ')', n: r.status === 'declined' ? 0 : -r.price }); });
+      allPurchases().filter(function (p) { return who(p.studentId); }).forEach(function (p) { rows.push({ ts: new Date(p.ts).getTime(), sid: p.studentId, icon: p.icon, text: p.name, n: -p.price, undo: p.status === 'done' ? p.id : null, refunded: p.status !== 'done' }); });
+      allRequests().filter(function (r) { return who(r.studentId); }).forEach(function (r) { rows.push({ ts: new Date(r.createdAt).getTime(), sid: r.studentId, icon: r.icon, text: r.name + ' (reward · ' + r.status + ')', n: r.status === 'declined' ? 0 : -r.price }); });
     } else {
       students.forEach(function (s) {
         if (!who(s.id)) return;
@@ -4246,6 +4282,10 @@
           rows.push({ ts: l.ts, sid: s.id, icon: l.delta > 0 ? '➕' : '➖', text: l.reason || l.type, n: l.delta });
         });
       });
+      if (root.ClubLines) {
+        root.ClubLines.pay().filter(function (l) { return who(l.studentId); }).forEach(function (l) { rows.push({ ts: new Date(l.ts).getTime(), sid: l.studentId, icon: '🏠', text: l.reason, n: l.delta }); });
+        if (histKind === 'all') root.ClubLines.purchases().concat(root.ClubLines.requests()).filter(function (p) { return who(p.studentId); }).forEach(function (p) { var back = p.status === 'declined' || p.status === 'refunded'; rows.push({ ts: new Date(p.ts || p.createdAt).getTime(), sid: p.studentId, icon: '🏠', text: p.name + (back ? ' (coins given back)' : ''), n: back ? 0 : -p.price }); });
+      }
     }
     rows.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
     var total = rows.length; rows = rows.slice(0, 80);
@@ -4560,6 +4600,36 @@
     return nav + body;
   }
 
+  /* 25 Dec 2026: the shop page is no longer thrown away and built again after every tap (that was the screen jump).
+     The new page is compared with the last one, and only the parts that are different are changed. Everything else
+     on the screen (pictures, scroll position, the 3D stage) is left alone. */
+  function patchNode(live, was, now) {
+    if (was.isEqualNode(now)) return;
+    if (live.nodeType !== now.nodeType || was.nodeName !== now.nodeName || live.nodeName !== now.nodeName || live.id !== (now.id || '')) { live.parentNode.replaceChild(now.cloneNode(true), live); return; }
+    if (now.nodeType !== 1) { if (live.nodeValue !== now.nodeValue) live.nodeValue = now.nodeValue; return; }
+    Array.prototype.slice.call(was.attributes).forEach(function (a) { if (!now.hasAttribute(a.name)) live.removeAttribute(a.name); });
+    Array.prototype.slice.call(now.attributes).forEach(function (a) {
+      if (was.getAttribute(a.name) === a.value) return;
+      if (live.getAttribute(a.name) !== a.value) live.setAttribute(a.name, a.value);
+      if (a.name === 'value' && 'value' in live) live.value = a.value;
+    });
+    var L = Array.prototype.slice.call(live.childNodes), W = Array.prototype.slice.call(was.childNodes), N = Array.prototype.slice.call(now.childNodes), i;
+    if (L.length !== W.length) { if (was.innerHTML !== now.innerHTML) { live.innerHTML = now.innerHTML; } return; }   // a script changed this part: start it fresh
+    for (i = 0; i < Math.min(W.length, N.length); i++) patchNode(L[i], W[i], N[i]);
+    for (i = N.length; i < L.length; i++) live.removeChild(L[i]);
+    for (i = W.length; i < N.length; i++) live.appendChild(N[i].cloneNode(true));
+  }
+  function paintStudio(container, html) {
+    var live = container.firstElementChild, last = container._csLast;
+    var tpl = root.document.createElement('template'); tpl.innerHTML = html;
+    var now = tpl.content.firstElementChild;
+    if (live && last && now && container._csLive === live && container.children.length === 1 && last.className === now.className) {
+      try { patchNode(live, last, now); container._csLast = now; return; } catch (e) { /* draw the whole page instead */ }
+    }
+    container.innerHTML = html;
+    container._csLive = container.firstElementChild; container._csLast = now;
+  }
+
   function renderUnifiedStudio(container, defaultMode) {
     ensureStudioStyle();
     try { var cp = root.document && document.getElementById('cb-pop'); if (cp) cp.remove(); } catch (e) {}
@@ -4717,7 +4787,7 @@
       pupilStripHtml = '<div class="bz-mh-pstrip">' + clsPills + stuChips + '</div>';
     }
 
-    container.innerHTML = '<div class="cs-studio cs-bazaar cs-np-shop cs-mh-v3 mode-' + esc(studioMode) + '"><div class="bz-mh-wrap">' + topLimeBar + pupilStripHtml + mainBody + '</div></div>';
+    paintStudio(container, '<div class="cs-studio cs-bazaar cs-np-shop cs-mh-v3 mode-' + esc(studioMode) + '"><div class="bz-mh-wrap">' + topLimeBar + pupilStripHtml + mainBody + '</div></div>');
   }
 
   function renderStudent(container) {
@@ -4735,7 +4805,7 @@
     cosmetics: { equipped: equippedExtras, equip: equipExtra, buy: buyExtra, give: giveExtra, owned: extraOwned, entry: cosEntry, find: findExtra, setTitles: setTitleItems },
     fund: { get: fundFor, set: setFund, donate: donate, reset: resetFund },
     itemPic: itemPicHtml, refundRetired: refundRetired,
-    avatar: { owns: avOwns, state: avState, buy: buyAvatar, items: avItems, price: avPrice, gift: giftBoxes,
+    avatar: { keep: function (sid, id) { var l = avOwnedList(sid); if (l.indexOf(id) < 0) { l.push(id); touchCos(sid); save(); } }, owns: avOwns, state: avState, buy: buyAvatar, items: avItems, price: avPrice, gift: giftBoxes,
       tierOf: tierOfItem, reqLevel: avReqLevel, sets: avatarSets, isNotForSale: isNotForSaleItem,
       wear: function (sid, id, slot) { var P = PA(); return P ? P.wearItem(sid, id, slot) : Promise.resolve(false); } },
     openBox: openBox2, BOX_ODDS: BOX_ODDS, TIERS: TIERS, BOX_INFO: BOX_INFO,

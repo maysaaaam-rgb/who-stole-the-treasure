@@ -4577,7 +4577,7 @@
     });
     const names = (list) => { const n = list.map(x => esc(x.firstName || x.name || '')); return n.length > 6 ? n.slice(0, 6).join(', ') + ' and ' + (n.length - 6) + ' more' : n.join(', '); };
     let pendingRewards = 0;
-    try { pendingRewards = ((window.ClassroomStore && window.ClassroomStore.data().requests) || []).filter(r => r.status === 'pending').length; } catch (e) { pendingRewards = 0; }
+    try { pendingRewards = ((window.ClassroomStore && window.ClassroomStore.data().requests) || []).filter(r => r.status === 'pending').length + (window.ClubLines ? window.ClubLines.pending() : 0); } catch (e) { pendingRewards = 0; }
 
     const asg = (store.getAssignments(cls.id) || []).filter(a => !a.archived && String(a.status || 'ACTIVE').toUpperCase() !== 'COMPLETED')[0];
 

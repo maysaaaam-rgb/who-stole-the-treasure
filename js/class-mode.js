@@ -21,6 +21,8 @@
   ];
   function openGameMaker(opts) {
     opts = opts || {};
+    /* No game or question set asked for: open the one Games page (js/one-shelf.js) */
+    if (!opts.setId && !opts.modeId && root.OneShelf && root.switchView) { root.OneShelf.open('games'); return; }
     var cls = null;
     try { cls = S().getActiveClass && S().getActiveClass(); } catch (e) { cls = null; }
     var cid = opts.classId || (cls && cls.id) || '';
