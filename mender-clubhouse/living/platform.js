@@ -7,7 +7,7 @@ window.LivingPlatform = (() => {
   const GONE = ['cs-gat', 'cs-hanbok', 'cs-lantern'], quietStore = { getItem: () => null, setItem() {}, removeItem() {} };
   const inside = { document, location, EAA_AVATAR_BASE: ROOT + 'assets/avatars/', EAA_HIDE_MONSTERS: false, addEventListener() {}, removeEventListener() {}, setTimeout: (f, t) => setTimeout(f, t), localStorage: quietStore, navigator };
   let ready = null, P = null, C = null, W = null, G = null;
-  const run = async f => { const r = await fetch(ROOT + 'js/' + f + '.js'); if (!r.ok) throw new Error(f); new Function('window', 'localStorage', await r.text())(inside, quietStore); };
+  const run = async f => { const r = await livingGet(ROOT + 'js/' + f + '.js'); new Function('window', 'localStorage', await r.text())(inside, quietStore); };
   const load = () => ready = ready || (async () => { await run('pupil-avatars-catalog'); await Promise.all(['store-wallet', 'pupil-progression'].map(run)); await run('pupil-avatars'); C = inside.PupilAvatarsCatalog; W = inside.StoreWallet; G = inside.PupilProgression; P = inside.PupilAvatars; if (REAL) await N.ready; return true; })().catch(e => { ready = null; console.warn('avatar', e); return false; });
 
   /* what this child has */
@@ -25,7 +25,7 @@ window.LivingPlatform = (() => {
   function wear(id) { const s = S(), k = slotOf(id); if (s.look.wear[k] === id) delete s.look.wear[k]; else s.look.wear[k] = id; L.save(); }
 
   /* the picture of me: the platform's own painter */
-  const pic = {}, getImg = u => pic[u] = pic[u] || new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
+  const pic = {}, getImg = u => pic[u] = pic[u] || new Promise((ok, no) => livingPic(u, ok, () => { delete pic[u]; no(new Error('picture')); }, true));
   const HEAD = { boy: 'head_demo.webp', girl: 'head_demo_girl.webp' }, myHead = async h => (h === 'own' && await N.face()) || getImg(inside.EAA_AVATAR_BASE + (HEAD[h] || HEAD[S().look.gender] || HEAD.boy));
   async function paint(look, extra) { // a canvas with the dressed avatar
     if (!await load()) return null; const l = look || S().look, w = { ...l.wear }; if (extra) w[slotOf(extra)] = extra; const head = await myHead(l.head); const r = await P._compose({ skin: 'auto', tee: l.tee, stance: l.stance, gender: l.gender || l.head, wear: w }, head, {}, 'smile', '');

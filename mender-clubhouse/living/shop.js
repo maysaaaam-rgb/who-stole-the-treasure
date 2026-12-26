@@ -4,7 +4,7 @@ window.LivingShop = api => {
   const pic = id => L.COLOURS[id] ? PIC[L.COLOURS[id].k][L.COLOURS[id].v] : id, G = [];
   [['robot', 582, 0], ['star', 692, 0], ['boat', 760, 0, 70], ['clock', 829, 0, 64], ['globe', 932, 0], ['fish', 1034, 0], ['drum', 582, 1], ['cactus', 692, 1], ['bed_red', 760, 1, 62], ['bed_stars', 829, 1, 62], ['rug_stars', 938, 1], ['rug_leaf', 1032, 1]].forEach(g => G.push({ id: g[0], x: g[1], y: g[2] ? 522 : 377, w: g[3] || 90, h: L.TOYS[g[0]] ? Math.min(92, L.TOYS[g[0]].h) : 62, d: .34, s: 0, sv: 0 }));
   ['wall_blue', 'wall_green', 'wall_coral', 'wall_night'].forEach((id, i) => G.push({ id, x: 610 + i * 96, y: 622, w: 90, h: 62, d: .74, s: 0, sv: 0 }));
-  const load = () => Promise.all([...G.map(g => pic(g.id)), 'cat_calm', 'cat_sleep', 'cat_happy', 'tag', 'bag', 'coin'].map(n => new Promise(ok => { const i = new Image(); i.onload = () => { I[n] = i; ok(); }; i.onerror = ok; i.src = 'room/' + n + '.webp'; })));
+  const load = () => Promise.all([...G.map(g => pic(g.id)), 'cat_calm', 'cat_sleep', 'cat_happy', 'tag', 'bag', 'coin'].map(n => new Promise(ok => { livingPic('room/' + n + '.webp', i => { I[n] = i; ok(); }, ok); })));
   let cat = 'sleep', catT = 0, bell = 0, sel = null, bag = null, hop = 0;
   const wake = () => { if (cat === 'sleep') { cat = 'calm'; hop = 1; } catT = 0; }, sold = id => L.has(id), poor = id => L.price(id) > L.me().coins;
   function fit(g, i) { const r = i.width / i.height, w = Math.min(g.w, g.h * r); return [w, w / r]; }
@@ -44,7 +44,7 @@ window.LivingShop = api => {
     if (Math.abs(x - 1003) < 48 && y > 545 && y < 635) { bell = 1; snd.play('note', .6, 2); wake(); setTimeout(() => snd.say('Hello! What would you like?'), 350); return; }
     if (x > 1080 && x < 1270 && y > 460 && y < 625) { snd.play('coin', .4); snd.say('You get coins for your homework.'); return; }
     if (x > 385 && x < 535 && y > 390 && y < 610) { if (cat === 'sleep') snd.say('Shh! Ring the bell to wake the cat.'); else { hop = 1; snd.play('meow', .5); snd.say('Hello! What would you like?'); } catT = 0; return; }
-    if (x > 100 && x < 235 && y > 140 && y < 540) { snd.say('It is snowing!'); snd.play('flump', .4); }
+    if (x > 100 && x < 235 && y > 140 && y < 540) { snd.say((() => { const s = LivingThings.me().sky || 'snowy'; return s === 'snowy' ? 'It is snowing!' : 'It is a ' + s + ' night.'; })()); snd.play('flump', .4); }
   }
   return { load, draw, tap, buy, close, reset: () => { cat = 'sleep'; catT = 0; sel = bag = null; }, sel: () => sel && { id: sel.id, price: L.price(sel.id), poor: poor(sel.id), need: L.price(sel.id) - L.me().coins }, bagged: () => !!bag, state: () => ({ cat, sel: sel && sel.id, coins: L.me().coins, missing: [...new Set(G.map(g => pic(g.id)))].concat('cat_calm', 'cat_sleep', 'cat_happy', 'tag', 'bag', 'coin').filter(n => !I[n]) }), find: id => { const g = G.find(q => q.id === id); return [g.x, g.y - 30]; } };
 };

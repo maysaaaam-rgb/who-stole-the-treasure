@@ -3,14 +3,15 @@
 (() => {
   const I = {}, WANT = {}; // pictures, loaded once
   const path = n => /^(\.\.|https?:|data:|blob:)/.test(n) ? n : (n.includes('/') ? n : 'craft/' + n) + (/\.\w{3,4}(\?|$)/.test(n) ? '' : '.webp');
-  const need = n => WANT[n] = WANT[n] || new Promise(ok => { const i = new Image(); i.onload = () => { I[n] = i; ok(i); }; i.onerror = () => { delete WANT[n]; ok(null); }; i.src = path(n); });
-  const all = list => Promise.all(['hw/block', 'hw/block_gold', 'hw/star', 'room/coin', ...list].map(need)), wait = ms => new Promise(r => setTimeout(r, ms));
+  const need = n => WANT[n] = WANT[n] || new Promise(ok => livingPic(path(n), i => { I[n] = i; ok(i); }, () => { delete WANT[n]; ok(null); }, true));
+  const all = async list => { const L = ['hw/block', 'hw/block_gold', 'hw/star', 'room/coin', ...list]; for (let k = 0; ; k++) { const r = await Promise.all(L.map(need)); if (k > 1 || r.every(Boolean)) return r; await wait(1500); } }, wait = ms => new Promise(r => setTimeout(r, ms));
   const ease = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }, back = v => { v = Math.max(0, Math.min(1, v)); const c = 1.9; return 1 + (c + 1) * Math.pow(v - 1, 3) + c * Math.pow(v - 1, 2); };
 
   function Kit(api) {
     const { fx } = api, vw = () => api.vw(), vh = () => api.vh(), INK = '#3b2a1a';
     const tall = () => vw() < vh() * 1.05, low = () => vh() < 480;
-    const area = () => tall() ? { x: 10, y: 98, w: vw() - 20, h: vh() - 98 - 104 } : low() ? { x: 98, y: 8, w: vw() - 196, h: vh() - 8 - 78 } : { x: 104, y: 16, w: vw() - 208, h: vh() - 16 - 112 };
+    const big = () => vw() >= 1600 && vh() >= 900 ? 1.35 : 1; // the class board: everything is read from 4 metres
+    const area = () => tall() ? { x: 10, y: 98, w: vw() - 20, h: vh() - 98 - 104 } : big() > 1 ? { x: 136, y: 20, w: vw() - 272, h: vh() - 20 - 146 } : low() ? { x: 98, y: 8, w: vw() - 196, h: vh() - 8 - 78 } : { x: 104, y: 16, w: vw() - 208, h: vh() - 16 - 112 };
     const im = n => typeof n === 'string' ? I[n] : n;
     function put(n, x, y, w, h, o = {}) { // centred on x,y
       const i = im(n); if (!i || (o.al ?? 1) <= .01) return; fx.save(); fx.globalAlpha = (o.al ?? 1) * api.dim(); fx.translate(x, y); if (o.rot) fx.rotate(o.rot); if (o.sx || o.sy) fx.scale(o.sx ?? 1, o.sy ?? 1); if (o.add) fx.globalCompositeOperation = 'lighter';
@@ -28,7 +29,7 @@
     const paper = (s, x, y, size, max, o = {}) => { // words on the small wooden sign
       fx.font = `900 ${size}px Nunito,sans-serif`; const w = Math.min(max, fx.measureText(s).width + size * 2.4), h = o.h || size * 2.1; put(o.gold ? 'hw/block_gold' : 'hw/block', x, y, w, h, { al: o.al }); text(s, x, y - h * .04, size, w - size * 1.5, o); return w; };
     let hits = []; const clear = () => { hits = []; }, hot = (x, y, w, h, f, id) => hits.push({ x: x - w / 2, y: y - h / 2, w, h, f, id }), find = (x, y) => { for (let k = hits.length; k--;) { const q = hits[k]; if (x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h) return q; } return null; };
-    return { put, fit, cover, glow, shade, text, paper, area, tall, low, vw, vh, clear, hot, find, hits: () => hits, INK, I, need, all, wait, ease, back };
+    return { put, fit, cover, glow, shade, text, paper, area, tall, low, big, vw, vh, clear, hot, find, hits: () => hits, INK, I, need, all, wait, ease, back };
   }
 
   /* ---- one open pop-up book ---- */
@@ -65,10 +66,10 @@
       const wd = g.T ? K.vw() * .94 : Math.min(g.a.w, g.room * 1.62), s = Math.min(wd / 3, g.room / 2) * .96; q.quiz.forEach((w, k) => { const x = g.x + (k % 3 - 1) * s * 1.02, y = g.fold - s * 1.5 + (k > 2 ? s : 0) - 4, i = I[w.pic]; if (!i) return; const ok = quiz && quiz.ok === k, no = quiz && quiz.miss === k && quiz.mt > 0, z = s * .93 * (ok ? 1.09 : 1); if (ok) K.glow(x, y, s * 1.9, s * 1.9, .8); K.put(i, x + (no ? Math.sin(quiz.mt * 26) * 7 * quiz.mt : 0), y, z, z * back(v * 1.4 - k * .06), { al: quiz && quiz.ok >= 0 && !ok ? .45 : 1 }); K.hot(x, y, s, s, () => pick(k), 'card' + k); });
     }
     function words(q, g, al) { // ink on the two pages
-      if (al <= 0 || !q) return; const T = g.T, y = g.top + g.h * .56, max = g.w * (T ? .37 : .34), L = g.x - g.w * (T ? .22 : .213), R = g.x + g.w * (T ? .22 : .213), big = T ? 24 : Math.max(20, Math.min(40, g.h * .15)), o = { al };
+      if (al <= 0 || !q) return; const T = g.T, y = g.top + g.h * .56, max = g.w * (T ? .37 : .34), L = g.x - g.w * (T ? .22 : .213), R = g.x + g.w * (T ? .22 : .213), big = T ? 24 : Math.max(20, Math.min(40 * K.big(), g.h * .15)), rows = Math.max(1, Math.min(6, Math.floor(g.h * .66 / (big * 1.2)))), o = { al };
       if (q.quiz) { const c = quiz && !quiz.done ? q.quiz[quiz.list[quiz.k]] : null; if (quiz && quiz.done) { K.text('You read this book!', L, y, big, max, { ...o, lines: 3 }); K.text(quiz.n + ' of ' + q.quiz.length + ' the first time', R, y, big * .85, max, { ...o, lines: 3, c: '#1f6f78' }); } else if (c) { K.text(c.q, L, y, big * .92, max, { ...o, lines: 5 }); K.text(quiz.ok >= 0 ? c.s : 'Tap the picture.', R, y, big * .92, max, { ...o, lines: 5, c: quiz.ok >= 0 ? '#1f6f78' : '#9a7a55' }); } return; }
       if (hush) { K.text('Now you tell the story.', L, y, big, max, { ...o, lines: 4, c: '#9a7a55' }); return; }
-      if (q.big) K.text(q.big, L, y, big * 1.35, max, { ...o, lines: 2 }); else K.text(q.a, L, y, big, max, { ...o, lines: 6 }); K.text(q.b, R, y, big, max, { ...o, lines: 6, c: q.big ? K.INK : '#1f6f78' });
+      if (q.big) K.text(q.big, L, y, big * 1.35, max, { ...o, lines: 2 }); else K.text(q.a, L, y, big, max, { ...o, lines: rows }); K.text(q.b, R, y, big, max, { ...o, lines: rows, c: q.big ? K.INK : '#1f6f78' });
     }
     function draw(t, dt) {
       now += dt; jump = Math.max(0, jump - dt * 2.2); if (quiz) quiz.mt = Math.max(0, quiz.mt - dt * 1.6); K.clear(); K.cover('b_book', { x: -api.look()[0] * 200 }); if (!ready) return; const was = tt; tt = Math.min(1, tt + dt / 1.15); if (was < .5 && tt >= .5) t0 = now; const g = geo(), bk = I.s_book; if (!bk) return;
@@ -91,8 +92,8 @@
     function open(s) { S = s; on = true; tab = s.tab || 0; t0 = now; load(list()); snd.play('paper', .5); if (s.say) snd.read(s.say); api.changed(); }
     const list = () => S.tabs ? S.tabs[tab].list : S.list;
     function draw(t, dt) {
-      now += dt; K.clear(); K.cover('b_book', { x: -api.look()[0] * 200 }); const a = K.area(), T = K.tall(), L = list(), n = L.length, title = Math.max(22, Math.min(36, K.vh() * .042)); K.text(S.title, K.vw() / 2, T ? a.y + 8 : a.y + title * .7, title, K.vw() - (T ? 40 : 230), { c: '#fff8ec', lines: 2 }); const y0 = a.y + title * (T ? 1.5 : 1.6), H = a.y + a.h - y0;
-      const cols = T ? 2 : n, rows = Math.ceil(n / cols), cw = Math.min(a.w / cols, T ? 220 : 250), ch = H / rows, fs = Math.max(15, Math.min(22, cw * .092)), sg = fs * 2.9, bh = Math.min(ch - sg - 6, (cw - 14) / .662), bw = bh * .662;
+      now += dt; K.clear(); K.cover('b_book', { x: -api.look()[0] * 200 }); const a = K.area(), T = K.tall(), L = list(), n = L.length, title = Math.max(22, Math.min(36 * K.big(), K.vh() * .046)); K.text(S.title, K.vw() / 2, T ? a.y + 8 : a.y + title * .7, title, K.vw() - (T ? 40 : 230), { c: '#fff8ec', lines: 2 }); const y0 = a.y + title * (T ? 1.5 : 1.6), H = a.y + a.h - y0;
+      const cols = T ? 2 : n, rows = Math.ceil(n / cols), cw = Math.min(a.w / cols, T ? 220 : 250 * K.big()), ch = H / rows, fs = Math.max(15, Math.min(22 * K.big(), cw * .092)), sg = fs * 2.9, bh = Math.min(ch - sg - 6, (cw - 14) / .662), bw = bh * .662;
       L.forEach((b, i) => { const r = Math.floor(i / cols), inRow = r === rows - 1 ? n - r * cols : cols, x = K.vw() / 2 + (i % cols - (inRow - 1) / 2) * cw, v = back((now - t0) * 2.2 - i * .14), y = y0 + ch * r + (ch - sg) / 2 + (1 - v) * 60, rot = [-.025, .018, -.012, .024, -.02][i % 5], C = I['cover' + b.cover]; if (!C || v <= 0) return; K.shade(x, y + bh * .48, bw * 1.3, bh * .22, .6); api.fx.save(); api.fx.translate(x, y); api.fx.rotate(rot);
         K.put(C, 0, 0, bw, bh, { al: Math.min(1, v * 2) }); const i2 = typeof b.pic === 'string' ? I[b.pic] : b.pic; if (i2) { const k = Math.min(bw * .5 / i2.width, bh * .42 / i2.height); K.shade(bw * .12, bh * .06, i2.width * k * 1.3, i2.height * k * 1.3, .5); K.put(i2, bw * .12, bh * .05, i2.width * k, i2.height * k); }
         if (b.star) for (let s = 0; s < Math.min(3, b.star); s++) K.put('hw/star', -bw * .295, -bh * .36 + s * bw * .19, bw * .17, bw * .17); api.fx.restore(); K.put('hw/block', x, y + bh / 2 + sg * .5, cw - 8, sg, { al: Math.min(1, v * 2) }); K.text(b.title, x, y + bh / 2 + sg * .47, fs, cw - 40, { lines: 2 }); K.hot(x, y + sg / 2, bw, bh + sg, () => { snd.play('click', .5); b.f(); }, 'book' + i); });

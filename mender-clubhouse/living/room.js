@@ -10,7 +10,7 @@ window.LivingRoom = api => {
   for (const id in TOYS) obj(id, { h: TOYS[id].h, toy: 1, spin: 0 });
   const CARS = ['engine', 'wagon1', 'wagon2', 'wagon3', 'wagon4', 'wagon5'], FURN = ['bookshelf', 'tv', 'desk'];
   const names = [...Object.keys(O).filter(n => n !== 'train'), ...CARS, 'fridge_open', 'tvscreen', 'bed_red', 'bed_stars', 'rug_stars', 'rug_leaf', 'pot_blue', 'pot_green', 'pot_coral', 'pot_night', 'fold_red', 'fold_stars', 'roll_stars', 'roll_leaf', 'coin', 'tag', 'bag'], pic = n => n === 'me' ? 'figure' : n;
-  const load = () => Promise.all(names.map(n => new Promise(ok => { const i = new Image(); i.onload = () => { I[n] = i; ok(); }; i.onerror = ok; i.src = 'room/' + pic(n) + '.webp'; })))
+  const load = () => Promise.all(names.map(n => new Promise(ok => { livingPic('room/' + pic(n) + '.webp', i => { I[n] = i; ok(); }, ok); })))
     .then(() => { for (const n in I) if (!/^(tvscreen|pot|fold|roll|coin|tag|bag)/.test(n)) { const c = document.createElement('canvas'), i = I[n]; c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = NIGHT; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(i, 0, 0); N[n] = c; } });
 
   const setMe = i => { I.me = i; const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = NIGHT; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(i, 0, 0); N.me = c; }; // dressed in the shop
@@ -188,7 +188,7 @@ window.LivingRoom = api => {
       else if (o.n === 'ceiling') { o.av += 1; api.lamp(); say(api.lampOn() ? 'The light is on.' : 'The light is off.'); }
       return true;
     }
-    if (x > 740 && x < 1065 && y > 140 && y < 455) { if (mine) { api.magic(); return true; } for (let i = 0; i < 6; i++) parts.push({ n: 'roofsnow', g: 3, f: i, x: x + rnd(-16, 16), y: y + rnd(-10, 10), vx: rnd(-14, 14), vy: rnd(-10, 10), l: rnd(.7, 1.2), r: rnd(20, 40), a: rnd(0, 6), w: .4 }); say('It is snowing!'); play('flump', .5); return true; }
+    if (x > 740 && x < 1065 && y > 140 && y < 455) { if (mine) { api.magic(); return true; } for (let i = 0; i < 6; i++) parts.push({ n: 'roofsnow', g: 3, f: i, x: x + rnd(-16, 16), y: y + rnd(-10, 10), vx: rnd(-14, 14), vy: rnd(-10, 10), l: rnd(.7, 1.2), r: rnd(20, 40), a: rnd(0, 6), w: .4 }); say((() => { const s = LivingThings.me().sky || 'snowy'; return s === 'snowy' ? 'It is snowing!' : 'It is a ' + s + ' night.'; })()); play('flump', .5); return true; }
   }
   const setBuild = v => { build = v; if (v) train = null; }, drive = w => { build = false; train = { v: 0, words: w }; play('whistle', .6); }, wake = () => { pet = 'awake'; petT = 0; quiet = 0; O.emberwing.jv = 230; };
   const setWatch = v => { watch = v; O.tv.t = 0; if (v) deco = false; };

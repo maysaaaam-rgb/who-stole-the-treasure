@@ -1,7 +1,8 @@
 /* The words of our lessons, in our own easy sentences: for the library books and for all four games.
    Each word: w = the word, s = a sentence, q = a clue question. Its picture is craft/<unit>_<0-5>.webp (painted by Gemini). */
 window.LivingWords = (() => {
-  const U = (id, title, list) => ({ id, g: +id[1], u: +id[3], title, words: list.map(([w, s, q], i) => ({ w, s, q, pic: id + '_' + i })) });
+  const MANY = new Set(['wheels', 'footprints', 'leaves', 'coins', 'shells', 'solar panels', 'lights']); // Where ARE the ...?
+  const U = (id, title, list) => ({ id, g: +id[1], u: +id[3], title, words: list.map(([w, s, q], i) => ({ w, s, q, pic: id + '_' + i, many: MANY.has(w) })) });
   const UNITS = [
     U('g3u1', 'What does it do?', [
       ['machine', 'This machine cleans the room.', 'What can clean your room for you?'],
@@ -12,7 +13,7 @@ window.LivingWords = (() => {
       ['toolbox', 'My tools are in the toolbox.', 'Where do you keep your tools?']]),
     U('g3u2', 'Thank you', [
       ['farmer', 'The farmer grows our food.', 'Who grows our food?'],
-      ['harvest', 'The harvest is in autumn.', 'What do farmers do in autumn?'],
+      ['harvest', 'The harvest is in autumn.', 'What do we call it when farmers pick their fruit?'],
       ['moon', 'The moon is big and round tonight.', 'What is round and bright at night?'],
       ['basket', 'The basket is full of fruit.', 'What can you carry fruit in?'],
       ['feast', 'We eat a big feast with our family.', 'What is a very big dinner?'],
@@ -31,7 +32,7 @@ window.LivingWords = (() => {
       ['volcano', 'The volcano was hot and loud.', 'Which mountain can be very hot inside?'],
       ['boat', 'They went home by boat.', 'What can you ride on the sea?'],
       ['footprints', 'There were footprints on the floor.', 'What do wet shoes leave on the floor?']]),
-    U('g3u5', 'Let us go back', [
+    U('g3u5', 'Let\'s go back', [
       ['pyramid', 'The pyramid is very, very old.', 'What did people build in old Egypt?'],
       ['pharaoh', 'The pharaoh was the king of Egypt.', 'Who was the king of old Egypt?'],
       ['chariot', 'A horse pulled the chariot.', 'What did a horse pull long ago?'],
@@ -76,12 +77,12 @@ window.LivingWords = (() => {
   const PICS = p => [0, 1, 2, 3, 4, 5].map(i => p + '_' + i);
   // stories: each page has a picture and two short sentences; act = what the paper crane does
   const CRANE = { id: 'crane', title: 'The Little Paper Crane', cover: 0, wide: 1, pages: [
-    ['c_1', 'Mio makes a little paper crane.', 'Fly, little crane!', 'sit'],
+    ['c_1', 'Mio makes a little paper crane.', '“Fly, little crane!”', 'sit'],
     ['c_2', 'The crane flies over the snowy town.', 'It is cold and very windy.', 'fly'],
-    ['c_3', 'It sees a sad little lantern.', 'I have no light, says the lantern.', 'low'],
-    ['c_4', 'The crane flies up to the moon.', 'Can I have some light, please?', 'up'],
-    ['c_5', 'It carries the light home very slowly.', 'Thank you! says the lantern.', 'light'],
-    ['c_6', 'Now every window is bright.', 'Good night, little crane.', 'home']].map(p => ({ pic: p[0], a: p[1], b: p[2], act: p[3] })) };
+    ['c_3', 'It sees a sad little lantern.', '“I have no light,” says the lantern.', 'low'],
+    ['c_4', 'The crane flies up to the moon.', '“Can I have some light, please?”', 'up'],
+    ['c_5', 'It carries the light home very slowly.', '“Thank you!” says the lantern.', 'light'],
+    ['c_6', 'Now every window is bright.', '“Good night, little crane.”', 'home']].map(p => ({ pic: p[0], a: p[1], b: p[2], act: p[3] })) };
   const STORY = { id: 'ours', title: 'Our Story', cover: 3, pages: [
     ['In September, every child had an egg.', 'What was inside?'],
     ['The eggs opened.', 'Our four monsters were born!'],
