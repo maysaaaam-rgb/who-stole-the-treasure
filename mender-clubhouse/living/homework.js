@@ -1,19 +1,34 @@
 /* Homework in the world: the book on my desk, the word train on my rug, my drawing on my fridge, the magic window.
-   Grade 3 Unit 1 "What Does It Do?". Three parts of about 5 minutes. No red X, no lost points; a missed word comes back once. */
+   Grade 3 Unit 1 "What does it do?" and Grade 4 Unit 1 "I love reading". Three parts of about 5 minutes. No red X, no lost points; a missed word comes back once. */
 (() => {
-  const WORDS = { mirror: 'It is a mirror.', parachute: 'It is a parachute.', machine: 'It is a machine.', hexagon: 'It is a hexagon.', mess: 'It is a mess.', plan: 'It is a plan.', tidy: 'The room is tidy.', eraser: 'It is an eraser.' };
-  const FIND = { mess: 'Find the mess.', plan: 'Find the plan.', tidy: 'Find the tidy room.', eraser: 'Find the eraser.', mirror: 'Find the mirror.', parachute: 'Find the parachute.', machine: 'Find the machine.', hexagon: 'Find the hexagon.' };
-  const WIPE = ['mirror', 'parachute', 'machine', 'hexagon'], LOOK = ['mess', 'plan', 'tidy', 'eraser'];
-  const TRAIN = [{ pic: 's_clean', q: 'What does it do?', w: ['It', 'cleans', 'my', 'messy', 'room.'] }, { pic: 's_mess', q: 'What is the problem?', w: ['The', 'robot', 'makes', 'a', 'mess.'] }, { pic: 's_plan', q: 'What do we do now?', w: ['We', 'make', 'a', 'new', 'plan.'] }];
-  const DO = ['cleans', 'makes', 'finds', 'carries'], WHAT = ['my room', 'my lunch', 'my shoes', 'my bag'], idea = (a, b) => 'My machine ' + a + ' ' + b + '.';
+  /* One pack for each grade. Pictures are names for the craft kit: 'hw/w_mess' or 'g4u1_0' (= craft/g4u1_0). Grade 4 uses the same words as its library book and games. */
+  const PACK = {
+    g3u1: {
+      WORDS: { mirror: 'It is a mirror.', parachute: 'It is a parachute.', machine: 'It is a machine.', hexagon: 'It is a hexagon.', mess: 'It is a mess.', plan: 'It is a plan.', tidy: 'The room is tidy.', eraser: 'It is an eraser.' },
+      FIND: { mess: 'Find the mess.', plan: 'Find the plan.', tidy: 'Find the tidy room.', eraser: 'Find the eraser.', mirror: 'Find the mirror.', parachute: 'Find the parachute.', machine: 'Find the machine.', hexagon: 'Find the hexagon.' },
+      WIPE: ['mirror', 'parachute', 'machine', 'hexagon'], LOOK: ['mess', 'plan', 'tidy', 'eraser'], pic: w => 'hw/w_' + w, say: w => cap(w) + '.',
+      TRAIN: [{ pic: 'hw/s_clean', q: 'What does it do?', w: ['It', 'cleans', 'my', 'messy', 'room.'] }, { pic: 'hw/s_mess', q: 'What is the problem?', w: ['The', 'robot', 'makes', 'a', 'mess.'] }, { pic: 'hw/s_plan', q: 'What do we do now?', w: ['We', 'make', 'a', 'new', 'plan.'] }],
+      DO: ['cleans', 'makes', 'finds', 'carries'], WHAT: ['my room', 'my lunch', 'my shoes', 'my bag'], idea: (a, b) => 'My machine ' + a + ' ' + b + '.', ideaPic: 'hw/s_plan',
+      T: { idea: 'What does your machine do?', draw: 'Draw your machine on paper.', fridge: 'My machine is on my fridge!' } },
+    g4u1: {
+      WORDS: { brain: 'Your brain works when you read.', eye: 'Your eye sees the letters first.', muscle: 'Your brain gets strong, like a muscle.', library: 'The library is quiet and full of books.', notebook: 'I write new words in my notebook.', key: 'The small key opens the door.' },
+      FIND: { brain: 'Which part of your body thinks?', eye: 'Which part of your body sees?', muscle: 'What gets stronger when you do sport?', library: 'Where can you borrow books?', notebook: 'Where can you write new words?', key: 'What do you need to open a locked door?' },
+      WIPE: ['brain', 'library', 'key'], LOOK: ['muscle', 'eye', 'notebook', 'library', 'brain'], pic: w => 'g4u1_' + ['brain', 'eye', 'muscle', 'library', 'notebook', 'key'].indexOf(w), long: 1, say: w => PACK.g4u1.WORDS[w],
+      TRAIN: [{ pic: 'g4u1_0', q: 'What happens when you read?', w: ['My brain', 'gets', 'stronger', 'when', 'I read.'] }, { pic: 'g4u1_3', q: 'Where do you read?', w: ['I read', 'in the', 'library', 'after', 'school.'] }, { pic: 'g4u1_4', q: 'What do you do with new words?', w: ['I write', 'new words', 'in', 'my', 'notebook.'] }],
+      DO: ['funny stories', 'animal books', 'comic books', 'adventure stories'], WHAT: ['they are exciting', 'they make me laugh', 'I learn new words', 'they help my brain'], idea: (a, b) => 'I like ' + a + ' because ' + b + '.', ideaPic: 'g4u1_4',
+      T: { idea: 'What do you like to read? Why?', draw: 'Draw your favourite book on paper.', fridge: 'My favourite book is on my fridge!' } } };
+  const cap = w => w[0].toUpperCase() + w.slice(1), src = n => (n.includes('/') ? n : 'craft/' + n) + '.webp'; let P = PACK.g3u1;
   const SKY = ['snowy', 'rainy', 'windy', 'foggy', 'starry'], night = w => 'It is a ' + w + ' night.';
-  const T = { menu: 'This is my homework book.', wipe: 'Wipe the window with your finger.', what: 'What is it?', again: 'Listen again.', say: 'Now you say it.', hear: 'I am listening.', retry: 'Good try! Say it one more time.', good: 'Very good!', tried: 'Good try!', train: 'Put the words on the train.', idea: 'What does your machine do?', draw: 'Draw your machine on paper.', fridge: 'My machine is on my fridge!', coins: 'You get ten coins!', more: 'You get more coins!', light: 'Look! My room is brighter.', look: 'Look! Here comes the train!', all: 'My homework is finished. Good morning, Emberwing!', magic: 'Now my window is magic. Tap the window!', sky: 'Tap the yellow word.', next: 'All my homework is finished!', book: 'My homework book is on the desk.', later: 'Finish your homework. Then the window is magic.', open: 'Tap the letter.' };
-  const lines = () => [...Object.values(T), ...Object.values(WORDS), ...Object.values(FIND), ...Object.keys(WORDS).map(w => w[0].toUpperCase() + w.slice(1) + '.'), ...TRAIN.flatMap(t => [t.q, t.w.join(' ')]), ...DO.flatMap(a => WHAT.map(b => idea(a, b))), ...SKY.map(night)];
+  const T = { menu: 'This is my homework book.', wipe: 'Wipe the window with your finger.', what: 'What is it?', again: 'Listen again.', say: 'Now you say it.', hear: 'I am listening.', retry: 'Good try! Say it one more time.', good: 'Very good!', tried: 'Good try!', train: 'Put the words on the train.', coins: 'You get ten coins!', more: 'You get more coins!', light: 'Look! My room is brighter.', look: 'Look! Here comes the train!', all: 'My homework is finished. Good morning, Emberwing!', magic: 'Now my window is magic. Tap the window!', sky: 'Tap the yellow word.', next: 'All my homework is finished!', book: 'My homework book is on the desk.', later: 'Finish your homework. Then the window is magic.', open: 'Tap the letter.', write: 'Write your sentence, too.', faces: 'Only your drawing, please. No faces!' }, COMMON = Object.values(T); for (const k in PACK.g3u1.T) Object.defineProperty(T, k, { get: () => P.T[k] }); // the three lines that change with the grade
+  const lines = () => [...COMMON, ...Object.values(PACK).flatMap(p => [...Object.values(p.T), ...Object.values(p.WORDS), ...Object.values(p.FIND), ...Object.keys(p.WORDS).map(w => cap(w) + '.'), ...p.TRAIN.flatMap(t => [t.q, t.w.join(' ')]), ...p.DO.flatMap(a => p.WHAT.map(b => p.idea(a, b)))]), ...SKY.map(night)];
 
   /* the browser listens (it may send the sound to Google or Apple to find the words); our app saves no voice */
   const plain = s => s.toLowerCase().replace(/[^a-z ]/g, '').trim(), dist = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[b.length]; };
-  const near = (a, b) => a === b || dist(a, b) <= (b.length > 7 ? 3 : b.length > 4 ? 2 : b.length > 2 ? 1 : 0);
-  function heard(text, want) { const h = plain(text).split(/\s+/), w = plain(want).split(/\s+/), joined = h.join(''); if (w.length === 1) return h.some(x => near(x, w[0])) || near(joined, w[0]); return w.filter(x => h.some(y => near(y, x))).length >= Math.ceil(w.length * .6); }
+  const near = (a, b) => a === b || a[0] === b[0] && dist(a, b) <= (b.length > 7 ? 3 : b.length > 5 ? 2 : b.length > 2 ? 1 : 0), SMALL = new Set('i it is a an the my me your in on to of and they are'.split(' '));
+  function heard(text, want) { // a word I said can match only one word of the sentence, and half of the important words must be there
+    const h = plain(text).split(/\s+/), w = plain(want).split(/\s+/); if (w.length === 1) return h.some(x => near(x, w[0])) || near(h.join(''), w[0]);
+    const left = h.slice(), hit = w.filter(x => { const i = left.findIndex(y => near(y, x)); if (i < 0) return false; left.splice(i, 1); return true; }), big = w.filter(x => !SMALL.has(x)); return hit.length >= Math.ceil(w.length * .6) && hit.filter(x => !SMALL.has(x)).length >= Math.ceil(big.length / 2);
+  }
   let rec = null; const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
   function listen(want) { // 'yes', 'no' or 'off' (no microphone here)
     return new Promise(done => {
@@ -24,8 +39,8 @@
 
   function LivingHomework(api) {
     const { snd } = api, $ = id => document.getElementById(id), hw = $('hw'), page = $('in'), dock = $('dock'), L = LivingThings;
-    const H = () => { const s = L.me(); return s.hw = s.hw || { part: 0, at: [0, 0, 0], xp: 0, words: {}, idea: '', photo: '' }; };
-    let mode = '', run = 0, train = null, sky = false; // mode: '', 'book', 'train', 'sky'
+    const H = () => { const s = L.me(); P = PACK[s.hw && s.hw.unit] || PACK.g3u1; return s.hw = s.hw || { part: 0, at: [0, 0, 0], xp: 0, words: {}, idea: '', photo: '' }; };
+    const early = []; let mode = '', run = 0, train = null, sky = false; // mode: '', 'book', 'train', 'sky'
     const wait = ms => new Promise(r => setTimeout(r, ms)), img = n => 'hw/' + n + '.webp', el = (h, box) => { box.innerHTML = h; return box; };
     const line = (t, quiet) => { const e = $('line'); if (e) e.textContent = t; if (!quiet) snd.voice(t); };
     const block = (t, extra) => `<button class="blk ${extra || ''}" data-w="${t}"><span>${t}</span></button>`, mix = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(v => v[1]);
@@ -35,51 +50,57 @@
     const pay = (key, spoken) => { const h = H(); if (h.words[key]) return 0; h.words[key] = 1; const n = spoken ? 2 : 1; h.xp += n; L.save(); return n; }, plus = (n, box) => { if (!n || LivingCloud.on) return; const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+' + n + ' XP'; box.appendChild(p); setTimeout(() => p.remove(), 1500); };
 
     /* say it: the microphone, or "I said it" */
-    function speak(r, want, key, box) {
+    function speak(r, want, key, box, vo) {
       return new Promise(async done => {
-        el(`<button class="rnd" id="mic" aria-label="Speak"></button>${block('I said it', 'soft')}`, box); const mic = $('mic'), said = box.querySelector('.blk'); let tries = 0, busy = false, closed = false; said.style.opacity = .35; setTimeout(() => said.style.opacity = '', 1800); const t0 = Date.now();
+        el(`<button class="rnd" id="mic" aria-label="Speak"></button>${block('I said it', 'soft')}<button class="rnd small" id="ear2" aria-label="Listen again"></button>`, box); $('ear2').onclick = () => { if (!busy) snd.voice(vo || want); }; if (SR() && !L.me().mic) $('micnote').textContent = 'The phone\'s own speech service hears the words. We save no voice.'; const mic = $('mic'), said = box.querySelector('.blk'); let tries = 0, busy = false, closed = false; said.style.opacity = .35; setTimeout(() => said.style.opacity = '', 1800); const t0 = Date.now();
         const fin = async ok => { if (closed || !alive(r)) return; closed = true; listen.stop && listen.stop(); plus(pay(key, ok === true), box); snd.play('note', .5, 1.5); if (ok) { line(ok === true ? T.good : T.tried); await wait(1100); } else await wait(650); done(); };
         said.onclick = () => { if (Date.now() - t0 > 1500) fin(false); };
-        mic.onclick = async () => { if (busy || closed) return; busy = true; snd.hush(); mic.classList.add('on'); line(T.hear, true); const v = await listen(want); mic.classList.remove('on'); busy = false; if (closed || !alive(r) || v === 'stop') return; if (v === 'yes') fin(true); else if (v === 'off') { line('Say it, then tap "I said it".', true); $('micnote').textContent = SR() ? 'The microphone is off here.' : 'To use the microphone, open this page in Chrome.'; mic.classList.add('dim'); } else if (++tries > 1) fin('tried'); else line(T.retry); };
+        mic.onclick = async () => { if (busy || closed) return; busy = true; if (!L.me().mic) { L.me().mic = 1; L.save(); } snd.hush(); mic.classList.add('on'); line(T.hear, true); const v = await listen(want); mic.classList.remove('on'); busy = false; if (closed || !alive(r) || v === 'stop') return; if (v === 'yes') fin(true); else if (v === 'off') { line('Say it, then tap "I said it".', true); $('micnote').textContent = SR() ? 'The microphone is off here.' : 'To use the microphone, open this page in Chrome.'; mic.classList.add('dim'); } else if (++tries > 1) fin('tried'); else line(T.retry); };
       });
     }
 
     /* ---- the book ---- */
     const paper = (mid, foot) => el(`<div id="line"></div><div id="mid">${mid}</div><div id="foot">${foot || ''}</div><div id="micnote"></div>`, page);
     function menu() {
-      const r = ++run, h = H(), N = ['Words', 'Sentences', 'My idea']; paper('<div class="list">' + N.map((n, i) => `<button class="row ${i < h.part ? 'done' : i === h.part ? 'now' : 'zz'}" data-i="${i}"><b>${i + 1}</b><span>${n}</span><img src="${img('star')}" alt=""></button>`).join('') + '</div>', ''); line(h.part > 2 ? T.next : T.menu);
+      const r = ++run, h = H(), N = ['Words', 'Sentences', 'My idea'], gBtn = LivingCloud.on ? '' : block(P === PACK.g4u1 ? 'Grade 4' : 'Grade 3', 'soft'); paper('<div class="list">' + N.map((n, i) => `<button class="row ${i < h.part ? 'done' : i === h.part ? 'now' : 'zz'}" data-i="${i}"><b>${i + 1}</b><span>${n}</span><img src="${img('star')}" alt=""></button>`).join('') + '</div>', gBtn + block('For parents', 'soft')); line(h.part > 2 ? T.next : T.menu); if (h.part > 2 && h.done) $('micnote').textContent = 'Finished on ' + new Date(h.done).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) + '.';
+      const fb = page.querySelectorAll('#foot .blk'); fb[fb.length - 1].onclick = () => { snd.play('paper', .6); parents(); }; if (!LivingCloud.on && fb.length > 1) fb[0].onclick = () => { const g4 = P !== PACK.g4u1; L.unit(g4 ? 'g4u1' : 'g3u1'); L.me().grade = g4 ? 1 : 0; L.save(); snd.play('paper', .6); menu(); };
       press(page, '.row', r, b => { const i = +b.dataset.i; if (i > h.part) { wrong(b); return; } snd.play('paper', .6); [words, sentences, myIdea][i](); });
+    }
+    function parents() { // words only: what is done, what the phone keeps, and a way to clean it
+      const r = ++run, h = H(), N = ['Words', 'Sentences', 'My idea']; paper(`<div class="grown"><p><b>This homework:</b> ${N.map((n, i) => n + (i < h.part ? ': finished' : ': not yet')).join(' · ')}</p><p><b>Microphone:</b> the phone's own speech service (Google or Apple) hears the words. We save no voice. "I said it" works without it.</p><p><b>Photo:</b> the drawing stays on this phone. We do not send it.</p><p><b>Real prizes:</b> the teacher says yes or no. If it is no, the coins come back.</p></div>`, block('Clean this phone', 'soft')); line('For parents', true); let sure = false;
+      page.querySelector('#foot .blk').onclick = async e => { if (!alive(r)) return; const b = e.currentTarget, t = b.querySelector('span'); if (!sure) { sure = true; t.textContent = 'Yes, clean it'; b.classList.add('gold'); $('micnote').textContent = LivingCloud.on ? 'The room and coins stay safe with the teacher. The photo goes away.' : 'The room, coins and photo on this phone go away.'; return; } sure = false; if (LivingCloud.on) { await LivingCloud.push(); if (L.me().dirty || L.me().wears) { t.textContent = 'Try again later'; b.classList.remove('gold'); return; } } L.forget(); LivingCloud.gate ? LivingCloud.gate('This phone is clean.', true, true) : location.reload(); };
     }
     const starts = i => { const h = H(); if (h.at[i] >= 99) h.at[i] = 0; return h.at[i]; }, mark = (i, n) => { H().at[i] = n; L.save(); };
     async function words() {
-      const r = ++run, miss = [], steps = [...WIPE.map(w => ['wipe', w]), ...LOOK.map(w => ['find', w]), ...Object.keys(WORDS).map(w => ['say', w])];
+      const r = ++run, miss = [], steps = [...P.WIPE.map(w => ['wipe', w]), ...P.LOOK.map(w => ['find', w]), ...Object.keys(P.WORDS).map(w => ['say', w])];
       for (let i = starts(0); i < steps.length; i++) { const [k, w] = steps[i]; mark(0, i); if (k === 'say' && miss.length) { for (const m of miss.splice(0)) { await find(r, m, true); if (!alive(r)) return; } } await (k === 'wipe' ? wipe : k === 'find' ? find : sayWord)(r, w, miss); if (!alive(r)) return; }
       mark(0, 99); finish(0);
     }
-    const dots = () => { const n = H().at[0]; return `<div class="dots">${Array.from({ length: 16 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`; };
+    const dots = () => { const n = H().at[0]; return `<div class="dots">${Array.from({ length: P.WIPE.length + P.LOOK.length + Object.keys(P.WORDS).length }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`; };
     function wipe(r, w, miss) {
       return new Promise(done => {
-        paper(`<div class="pic big"><img src="${img('w_' + w)}" alt=""><canvas id="ice" width="480" height="480"></canvas></div>`, dots()); line(T.wipe); const c = $('ice'), g = c.getContext('2d', { willReadFrequently: true }), ice = i => g.drawImage(i, 0, 0, 480, 480); let lastP = null, open = false, rub = 0; livingPic(img('frost_pane'), ice);
+        paper(`<div class="pic big"><img src="${src(P.pic(w))}" alt=""><canvas id="ice" width="480" height="480"></canvas></div>`, dots()); line(T.wipe); let shown = 0; const c = $('ice'), g = c.getContext('2d', { willReadFrequently: true }), ice = i => g.drawImage(i, 0, 0, 480, 480); let lastP = null, open = false, rub = 0; livingPic(img('frost_pane'), ice);
         const at = e => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * 480, (e.clientY - b.top) / b.height * 480]; };
         const clear = () => { if (open) return; const d = g.getImageData(0, 0, 480, 480).data; let n = 0, k = 0; for (let y = 12; y < 480; y += 24) for (let x = 12; x < 480; x += 24) { k++; if (d[(y * 480 + x) * 4 + 3] < 90) n++; } if (n / k > .5) { open = true; c.style.opacity = 0; snd.play('note', .5, 1.25); setTimeout(() => alive(r) && choose(), 550); } };
         const move = e => { if (!lastP || open) return; const p = at(e); g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round'; for (const [q, a] of [[96, .35], [70, 1]]) { g.globalAlpha = a; g.lineWidth = q; g.beginPath(); g.moveTo(...lastP); g.lineTo(p[0] + .1, p[1]); g.stroke(); } lastP = p; if (++rub % 14 === 1) snd.play('flutter', .18, 1.6); if (rub % 5 === 0) clear(); };
-        c.onpointerdown = e => { try { c.setPointerCapture(e.pointerId); } catch (x) {} lastP = at(e); move(e); }; c.onpointermove = move; c.onpointerup = c.onpointercancel = () => { lastP = null; clear(); };
-        function choose() { const o = mix(Object.keys(WORDS).filter(x => x !== w)).slice(0, 1); line(T.what); el(mix([w, ...o]).map(x => block(x)).join(''), $('foot')); let ok = false; press(page, '#foot .blk', r, async b => { if (ok) return; if (b.dataset.w !== w) { wrong(b); if (!miss.includes(w)) miss.push(w); snd.voice(WORDS[w]); page.querySelector(`#foot [data-w="${w}"]`).classList.add('gold'); return; } ok = true; b.classList.add('gold'); snd.play('note', .5, 1.5); line(WORDS[w]); await wait(2100); done(); }); }
+        setTimeout(async () => { for (let i = 0; i < 26 && alive(r) && !rub && !shown && !open; i++) { g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round'; g.lineWidth = 60; g.globalAlpha = .5; const f = u => [110 + u * 10, 150 + Math.sin(u * .9) * 34]; g.beginPath(); g.moveTo(...f(i)); g.lineTo(...f(i + 1)); g.stroke(); await wait(36); } }, 2600);
+        c.onpointerdown = e => { shown = 1; try { c.setPointerCapture(e.pointerId); } catch (x) {} lastP = at(e); move(e); }; c.onpointermove = move; c.onpointerup = c.onpointercancel = () => { lastP = null; clear(); };
+        function choose() { const o = mix(Object.keys(P.WORDS).filter(x => x !== w)).slice(0, 1); line(T.what); el(mix([w, ...o]).map(x => block(x)).join(''), $('foot')); let ok = false; press(page, '#foot .blk', r, async b => { if (ok) return; if (b.dataset.w !== w) { wrong(b); if (!miss.includes(w)) miss.push(w); snd.voice(P.WORDS[w]); page.querySelector(`#foot [data-w="${w}"]`).classList.add('gold'); return; } ok = true; b.classList.add('gold'); snd.play('note', .5, 1.5); line(P.WORDS[w]); await wait(2100); done(); }); }
       });
     }
     function find(r, w, back) {
       return new Promise(done => {
-        const o = mix([w, ...mix(Object.keys(WORDS).filter(x => x !== w && !(w === 'mess' && x === 'tidy' && back === true))).slice(0, back === true ? 1 : 3)]); paper(`<div class="four ${o.length < 3 ? 'two' : ''}">${o.map(x => `<button class="pic" data-w="${x}"><img src="${img('w_' + x)}" alt=""></button>`).join('')}</div>`, '<button class="rnd" id="ear" aria-label="Listen again"></button>'); line(FIND[w]); $('ear').onclick = () => snd.voice(FIND[w]); let ok = false;
-        press(page, '.pic', r, async b => { if (ok) return; if (b.dataset.w !== w) { wrong(b); b.style.opacity = .45; if (back !== true && !back.includes(w)) back.push(w); snd.voice(FIND[w]); return; } ok = true; b.classList.add('yes'); snd.play('note', .5, 1.5); line(WORDS[w]); await wait(2000); done(); });
+        const o = mix([w, ...mix(Object.keys(P.WORDS).filter(x => x !== w && !(w === 'mess' && x === 'tidy' && back === true))).slice(0, back === true ? 1 : 3)]); paper(`<div class="four ${o.length < 3 ? 'two' : ''}">${o.map(x => `<button class="pic" data-w="${x}"><img src="${src(P.pic(x))}" alt=""></button>`).join('')}</div>`, '<button class="rnd" id="ear" aria-label="Listen again"></button>'); line(P.FIND[w]); $('ear').onclick = () => snd.voice(P.FIND[w]); let ok = false;
+        press(page, '.pic', r, async b => { if (ok) return; if (b.dataset.w !== w) { wrong(b); b.style.opacity = .45; if (back !== true && !back.includes(w)) back.push(w); snd.read(cap(b.dataset.w) + '.').then(() => wait(250)).then(() => { if (alive(r) && !ok) snd.voice(P.FIND[w]); }); return; } ok = true; b.classList.add('yes'); snd.play('note', .5, 1.5); line(P.WORDS[w]); await wait(2000); done(); });
       });
     }
-    async function sayWord(r, w) { paper(`<div class="pic big"><img src="${img('w_' + w)}" alt=""></div><div class="word">${w}</div>`, '<div id="mouth"></div>'); line(T.say, true); snd.voice(w[0].toUpperCase() + w.slice(1) + '.'); await speak(r, w, 'w_' + w, $('mouth')); }
+    async function sayWord(r, w) { const t = P.say(w); paper(`<div class="pic big"><img src="${src(P.pic(w))}" alt=""></div><div class="word ${P.long ? 'long' : ''}">${P.long ? t : w}</div>`, '<div id="mouth"></div>'); line(T.say, true); snd.voice(t); await speak(r, P.long ? t : w, 'w_' + w, $('mouth'), t); }
 
     /* ---- the word train: the real toy train on my rug ---- */
     async function sentences() {
       const r = ++run; mode = 'train'; hw.classList.remove('on'); api.mode('train'); await wait(700); el('', page); if (!alive(r)) return; dock.classList.add('on');
-      for (let i = starts(1); i < TRAIN.length; i++) {
-        mark(1, i); const S = TRAIN[i]; train = { long: Math.max(...S.w.map(x => x.length)), words: Array(5).fill(''), i: 0, hop: 0 }; api.wagon(0); el(`<div id="line"></div><div class="pic card"><img src="${img(S.pic)}" alt=""></div><div id="mid2"></div><div id="micnote"></div>`, dock); line(S.q); await wait(1900); if (!alive(r)) return; if (i === 0) { line(T.train); await wait(2300); if (!alive(r)) return; } line(S.q, true); snd.voice(S.w.join(' ')); await build(r, S); if (!alive(r)) return;
+      for (let i = starts(1); i < P.TRAIN.length; i++) {
+        mark(1, i); const S = P.TRAIN[i]; train = { long: Math.max(...S.w.map(x => x.length)), words: Array(5).fill(''), i: 0, hop: 0 }; api.wagon(0); el(`<div id="line"></div><div class="pic card"><img src="${src(S.pic)}" alt=""></div><div id="mid2"></div><div id="micnote"></div>`, dock); line(S.q); await wait(1900); if (!alive(r)) return; if (i === 0) { line(T.train); await wait(2300); if (!alive(r)) return; } line(S.q, true); snd.voice(S.w.join(' ')); await build(r, S); if (!alive(r)) return;
         await wait(500); line(T.say, true); snd.voice(S.w.join(' ')); await speak(r, S.w.join(' '), 't_' + i, $('mid2')); if (!alive(r)) return; train.hop = 1.2; snd.play('whistle', .5); await wait(1300); if (!alive(r)) return;
       }
       mark(1, 99); dock.classList.remove('on'); el('', dock); api.go(); await wait(2600); if (!alive(r)) return; finish(1);
@@ -99,21 +120,21 @@
     async function myIdea() {
       const r = ++run; mode = 'book'; let a = '', b = '';
       const choose = (list, f) => new Promise(done => { el(list.map(x => block(x)).join(''), $('foot')); press(page, '#foot .blk', r, x => { snd.play('click', .6); done(x.dataset.w); }); });
-      paper(`<img class="crayon" src="${img('crayon')}" alt=""><div class="mine">My machine <u id="ga"></u> <u id="gb"></u>.</div>`, ''); line(T.idea); a = await choose(DO); $('ga').textContent = a; b = await choose(WHAT); $('gb').textContent = b; const s = idea(a, b); await wait(500); if (!alive(r)) return;
-      paper(`<div class="ink"><span>${s}</span><img src="${img('crayon')}" alt=""></div>`, '<div id="mouth"></div>'); snd.voice(s); snd.play('paper', .4); await wait(3000); if (!alive(r)) return; line(T.say, true); await speak(r, s, 'idea', $('mouth')); if (!alive(r)) return; H().idea = s; L.save();
-      paper(`<div class="sheet"><img src="${img('sheet')}" alt=""><img id="shot" alt=""></div><div class="tip">Then take a photo. Only the drawing, please: no faces.</div>`, `<label class="rnd" id="cam" aria-label="Take a photo or choose one"><input type="file" accept="image/*"></label>${block('I drew it', 'soft')}`); line(T.draw); if (H().photo) $('shot').src = H().photo; setTimeout(() => { if (alive(r) && $('cam')) snd.voice('Only your drawing, please. No faces!'); }, 4200);
+      paper(`<img class="crayon" src="${img('crayon')}" alt=""><div class="mine ${P.long ? 'long' : ''}">${P.idea('<u id="ga"></u>', '<u id="gb"></u>')}</div>`, ''); line(T.idea); a = await choose(P.DO); $('ga').textContent = a; b = await choose(P.WHAT); $('gb').textContent = b; const s = P.idea(a, b); await wait(500); if (!alive(r)) return;
+      paper(`<div class="ink ${P.long ? 'long' : ''}"><span>${s}</span><img src="${img('crayon')}" alt=""></div>`, '<div id="mouth"></div>'); snd.voice(s); snd.play('paper', .4); await wait(3000); if (!alive(r)) return; line(T.say, true); await speak(r, s, 'idea', $('mouth')); if (!alive(r)) return; H().idea = s; L.save();
+      paper(`<div class="sheet"><img src="${img('sheet')}" alt=""><img id="shot" alt=""></div><div class="tip">Write your sentence, too: a capital letter, finger spaces, a full stop. Then take a photo of the paper only.</div>`, `<label class="rnd" id="cam" aria-label="Take a photo or choose one"><input type="file" accept="image/*"></label>${block('I drew it', 'soft')}`); line(T.draw, true); if (H().photo) $('shot').src = H().photo; (async () => { for (const t of [T.draw, T.write, T.faces]) { if (!alive(r) || !$('cam')) return; await snd.read(t); await wait(300); } })();
       await new Promise(done => { page.querySelector('#cam input').onchange = async e => { const f = e.target.files[0]; if (!f || !alive(r)) return; const u = URL.createObjectURL(f), i = new Image(); i.onload = () => { const k = Math.min(1, 640 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); H().photo = c.toDataURL('image/jpeg', .78); URL.revokeObjectURL(u); L.save(); $('shot').src = H().photo; snd.play('note', .5, 1.5); page.querySelector('#foot .blk span').textContent = 'Put it up'; page.querySelector('#foot .blk').classList.add('gold'); }; i.onerror = () => URL.revokeObjectURL(u); i.src = u; }; press(page, '#foot .blk', r, () => done()); });
       if (!alive(r)) return; mark(2, 99); hide(); api.fridge(); await wait(1500); if (!alive(r)) return; snd.play('click', .7); snd.say(T.fridge); await wait(2800); if (!alive(r)) return; finish(2);
     }
 
     /* ---- the end of a part: coins, light, and something new in the world ---- */
     async function finish(p) {
-      const h = H(), first = h.part === p; const r = run; if (first) { h.part = p + 1; if (!LivingCloud.on) L.me().coins += 10; saved(); }
+      const h = H(), first = h.part === p; const r = run; if (first) { h.part = p + 1; if (p === 2) h.done = Date.now(); if (!LivingCloud.on) L.me().coins += 10; saved(); }
       hide(); train = null; mode = ''; const paid = first && (!LivingCloud.on || await LivingCloud.part()); if (r !== run) return; if (paid) api.reward(); else api.mode(''); if (!first) return; if (paid) { snd.play('coin', .6); snd.say(LivingCloud.on ? T.more : T.coins); await wait(2300); } if (r !== run) return; api.light();
       if (p === 1) { await api.show(); return; } if (p === 2) { api.wake(); snd.say(T.all); await wait(4200); if (r === run && api.inRoom()) snd.say(T.magic); return; } snd.say(T.light);
     }
     const hide = () => { hw.classList.remove('on'); dock.classList.remove('on'); };
-    async function open() { if (mode) return; mode = 'book'; const r = ++run; api.mode('book'); snd.play('paper', .6); await wait(650); if (!alive(r)) return; hw.classList.add('on'); menu(); }
+    async function open() { if (mode) return; mode = 'book'; const r = ++run; api.mode('book'); snd.play('paper', .6); await wait(650); if (!alive(r)) return; hw.classList.add('on'); H(); [...Object.keys(P.WORDS).map(P.pic), ...P.TRAIN.map(t => t.pic)].forEach(n => livingPic(src(n), i => { early.push(i); })); menu(); }
     function back() { if (!mode) return false; listen.stop && listen.stop(); run++; if (mode === 'book' && !page.querySelector('.list')) { menu(); snd.play('paper', .5); return true; } const was = mode; hide(); el('', dock); train = null; mode = ''; api.mode(''); if (was === 'train') { mode = 'book'; const r = run; api.mode('book'); setTimeout(() => { if (alive(r)) { hw.classList.add('on'); menu(); } }, 450); } return true; }
 
     /* ---- the magic window ---- */
@@ -123,5 +144,5 @@
     }
     return { open, back, magic, mode: () => mode, train: () => train, part: () => H().part, idea: () => H(), sky: () => L.me().sky || 'snowy', T, leave: () => { if (mode) { run++; listen.stop && listen.stop(); hide(); el('', dock); train = null; mode = ''; } } };
   }
-  window.LivingHomework = Object.assign(LivingHomework, { lines, heard });
+  window.LivingHomework = Object.assign(LivingHomework, { lines, heard, UNIT: { 3: 'g3u1', 4: 'g4u1' }, pack: () => PACK[(LivingThings.me().hw || {}).unit] || PACK.g3u1 });
 })();
