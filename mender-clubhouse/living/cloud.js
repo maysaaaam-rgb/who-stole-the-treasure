@@ -34,7 +34,7 @@ window.LivingCloud = (() => {
   /* my room and my clothes: saved a moment after the last change */
   function touch() { S.dirty = 1; if (S.known && S.look && look() !== sent) S.wears = 1; clearTimeout(timer); timer = setTimeout(push, 1500); }
   async function push(keep) {
-    clearTimeout(timer); if (!S.known) return; const was = S.look && look(), doc = {}; for (const k of ROOM) if (S[k] !== undefined) doc[k] = S[k]; doc.hw = { unit: S.hw.unit, done: S.hw.done, at: S.hw.at, words: S.hw.words, idea: S.hw.idea };
+    clearTimeout(timer); if (!S.known) return; const was = S.look && look(), doc = {}; for (const k of ROOM) if (S[k] !== undefined) doc[k] = S[k]; doc.hw = { unit: S.hw.unit, done: S.hw.done, at: S.hw.at, words: S.hw.words, idea: S.hw.idea, miss: S.hw.miss, got: S.hw.part };
     if (S.dirty) { S.dirty = 0; const r = await call('club_save', { p_doc: doc }, keep); if (!r || !r.ok) S.dirty = 1; } if (S.wears) { const r = await call('club_wear', { p_look: { wear: S.look.wear, tee: S.look.tee, stance: S.look.stance } }, keep); if (r && r.ok) { if (look() === was) { S.wears = 0; sent = was; } else timer = setTimeout(push, 800); } } L.keep();
   }
   /* one try has one number: if the internet stops in the middle, the next try cannot pay twice */

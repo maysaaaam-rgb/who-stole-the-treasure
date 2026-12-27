@@ -150,6 +150,13 @@
         gap: 10mm;
         padding: 8mm;
       }
+      /* Mender Clubhouse cards: 8 on one A4 page, Gemini's picture, the QR code in the cream square */
+      #tch-print-area.club { grid-template-columns: 96mm 96mm; gap: 5mm 6mm; padding: 6mm 0; justify-content: center; }
+      .club-card { position: relative; width: 96mm; height: 64mm; overflow: hidden; border-radius: 3mm; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .club-card img { width: 100%; height: 100%; display: block; }
+      .club-qr { position: absolute; left: 34.05%; top: 27.28%; width: 31.81%; height: 43.03%; display: flex; align-items: center; justify-content: center; background: #fff; }
+      .club-qr svg { height: 100%; aspect-ratio: 1; }
+      .club-name { position: absolute; left: 34%; top: 71.15%; width: 32%; height: 5.89%; display: flex; align-items: center; justify-content: center; font: 800 8.5pt Nunito, sans-serif; color: #2b1d40; white-space: nowrap; }
       .print-card {
         border: 2px solid #0f172a;
         border-radius: 12px;
@@ -219,6 +226,7 @@
             <button type="button" class="isl-btn amber" id="tch-btn-make-codes" onclick="IslandTeacher.makeCodesForClass()">🔑 Make codes</button>
             <button type="button" class="isl-btn cyan" id="tch-btn-copy-class" onclick="IslandTeacher.copyClassListForK12()">📋 Copy class list for k12</button>
             <button type="button" class="isl-btn violet" id="tch-btn-print" onclick="IslandTeacher.printClassCards()">🖨️ Print link cards (8 / A4)</button>
+            <button type="button" class="isl-btn violet" id="tch-btn-print-club" onclick="IslandTeacher.printClubCards()">🏮 Print clubhouse cards (QR)</button>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <button type="button" class="isl-btn emerald" id="tch-btn-save" onclick="IslandTeacher.saveSyncDoc()">💾 Save Settings</button>
@@ -233,6 +241,14 @@
           <span style="color:#94a3b8;font-size:0.92rem">⭐ Star Path is a private tick per pupil (6 extra golden stepping-stone missions per zone).</span>
         </div>
         <div class="tch-grid-cards" id="tch-roster-grid"></div>
+      </section>
+
+      <section class="tch-panel" id="tch-club-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <h2 style="margin:0;font-size:1.35rem" id="tch-club-heading">🏮 Mender Clubhouse homework</h2>
+          <button type="button" class="isl-btn cyan" onclick="ClubView.again()">Read again</button>
+        </div>
+        <div id="tch-club"></div>
       </section>
 
       <section class="tch-panel" id="tch-wall-panel">
@@ -303,6 +319,8 @@
   <script src="js/data.js?v=1"></script>
   <script src="js/sync.js?v=2"></script>
   <script src="js/teacher-wall.js?v=1"></script>
-  <script src="js/teacher.js?v=rg-20261114d-weak"></script>
+  <script src="js/qr.js?v=1"></script>
+  <script src="js/teacher.js?v=rg-20261227-club"></script>
+  <script src="js/club-view.js?v=1"></script>
 </body>
 </html>

@@ -744,8 +744,24 @@
     var list = (state.studentsByClass[state.activeClass] || []).slice().sort(function (a, b) {
       return String(a.name || '').localeCompare(String(b.name || ''));
     });
+    document.getElementById('tch-print-area').classList.remove('club');
     renderPrintSheet(list, studentCodeMap());
     root.print();
+  }
+
+  /* Mender Clubhouse: a paper card for each pupil. The QR code opens the clubhouse with this pupil's private code. */
+  var CLUB_URL = 'https://maysaaaam-rgb.github.io/who-stole-the-treasure/mender-clubhouse/living/#';
+  function printClubCards() {
+    var printArea = document.getElementById('tch-print-area'), rev = studentCodeMap();
+    var list = (state.studentsByClass[state.activeClass] || []).slice().sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || '')); });
+    var ready = list.filter(function (s) { return rev[s.id]; });
+    if (!ready.length) { toast('Press "Make codes" first, then "Save Settings".'); return; }
+    if (ready.length < list.length) toast((list.length - ready.length) + ' pupils have no code yet, so they have no card.');
+    printArea.classList.add('club');
+    printArea.innerHTML = ready.map(function (s) {
+      return '<div class="club-card"><img src="art/club-card.webp" alt=""><div class="club-qr">' + root.EAAQr.svg(CLUB_URL + rev[s.id]) + '</div><div class="club-name" style="font-size:' + (s.name.length > 22 ? 6.2 : s.name.length > 16 ? 7.2 : 9) + 'pt">' + esc(s.name) + '</div></div>';
+    }).join('');
+    Promise.all(Array.prototype.map.call(printArea.querySelectorAll('img'), function (i) { return i.decode().catch(function () {}); })).then(function () { root.print(); });
   }
 
   function ensureLoadedAndRender() {
@@ -814,7 +830,8 @@
       try { navigator.clipboard.writeText(txt).then(function () { toast('Copied ' + state.weakList.length + ' words'); }, function () { toast('Could not copy'); }); } catch (e) { toast('Could not copy'); }
     },
     copyClassListForK12: copyClassListForK12,
-    printClassCards: printClassCards
+    printClassCards: printClassCards,
+    printClubCards: printClubCards
   };
 
   if (document.readyState === 'loading') {
