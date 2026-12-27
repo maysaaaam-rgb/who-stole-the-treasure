@@ -9,8 +9,12 @@ window.LivingStreet = api => { const HOUSE = [176, 466, 262, 582]; // the small 
   const cat = { i: 0, x: 925, y: 657, d: .8, f: 0, next: 2, run: 0, ask: 0 };
   const cells = (n, f, g, x, y, h, z, al, sx, sy, rot) => { const i = ART[n]; if (!i) return; const w = h * i.width / g / i.height; fx.save(); fx.translate(x, y); if (rot) fx.rotate(rot); fx.scale(sx || 1, sy || 1); spr(n, f, [g, 1], 0, -h * z / 2, w * z, h * z, al); fx.restore(); };
   const ground = (o, w, z) => { const g = api.shadow(); if (!g) return; const p = at(o.x, o.y - 2, o.d); fx.globalAlpha = .5 * api.dim(); fx.drawImage(g, p[0] - w * z, p[1] - 9 * z, w * 2 * z, 18 * z); };
+  // not open yet (living.js, OPEN): the light is off behind the glass; a knock wakes a light for a moment
+  const knock = { games: 0, home: 0 }, off = (n, x0, y0, x1, y1, d, arch, dt) => { const k = knock[n] = Math.max(0, knock[n] - dt), a = at(x0, y0, d), b = at(x1, y1, d), w = b[0] - a[0], r = arch * (b[1] - a[1]); fx.save(); fx.globalAlpha = api.dim() * (.8 - .55 * Math.min(1, k * 1.2) * (.85 + .15 * Math.sin(k * 23))); fx.fillStyle = '#0b1238'; fx.beginPath(); fx.moveTo(a[0], b[1]); fx.lineTo(a[0], a[1] + r); if (r) fx.quadraticCurveTo(a[0] + w / 2, a[1] - r, b[0], a[1] + r); else fx.lineTo(b[0], a[1]); fx.lineTo(b[0], b[1]); fx.closePath(); fx.fill(); fx.restore(); };
+  function closed(n) { if (knock[n] > .4) return; knock[n] = 2.6; if (n === 'home') { snd.play('wood', .7); setTimeout(() => snd.play('wood', .7), 230); setTimeout(() => snd.say('A new friend is coming soon!'), 700); } else { snd.play('bell_sleepy', .5); setTimeout(() => snd.say('The games open soon!'), 350); } }
   function back(t, dt, z) { // things behind the snow and the cat
-    const HS = ART.home_sign; if (HS) { const p = at(219, 488, .33), h = 43 * z, d = at(200, 552, .33); spr('home_sign', 0, 1, p[0], p[1], h * HS.width / HS.height, h, 1); spr('glow', 0, 2, d[0], d[1], 130 * z, 130 * z, .3 + .05 * Math.sin(t * 1.3), 1); }
+    if (!api.open2('games')) off('games', 757, 512, 871, 597, .56, .13, dt); const homeOn = api.open2('home'); if (!homeOn) off('home', 181.5, 523.5, 218.5, 558, .33, 0, dt);
+    const HS = ART.home_sign; if (HS) { const p = at(219, 488, .33), h = 43 * z, d = at(200, 552, .33); spr('home_sign', 0, 1, p[0], p[1], h * HS.width / HS.height, h, 1); if (homeOn || knock.home) spr('glow', 0, 2, d[0], d[1], 130 * z, 130 * z, homeOn ? .3 + .05 * Math.sin(t * 1.3) : .3 * Math.min(1, knock.home), 1); }
     const ice = ART.icicles; if (ice) for (let i = 0; i < 4; i++) { const p = at(612 + i * 90, 377.5 - i * 3.75, .5); fx.save(); fx.globalAlpha = .8 * api.dim(); fx.translate(p[0], p[1]); fx.rotate(-.042); fx.scale(i % 2 ? -1 : 1, 1); const w = 90 * z; fx.drawImage(ice, 0, ice.height * .235, ice.width, ice.height * .765, i % 2 ? -w : 0, 0, w, 20 * z); fx.restore(); }
     // the bell in its little tower
     bell.v += (-34 * bell.a - (bell.ring > 0 ? .25 : 1.6) * bell.v) * dt; bell.a += bell.v * dt; if (bell.ring > 0) { bell.ring -= dt; bell.v += Math.sin(t * 5.8) * dt * 5; }
@@ -52,7 +56,7 @@ window.LivingStreet = api => { const HOUSE = [176, 466, 262, 582]; // the small 
   const hit = (x, y, o, w, pad) => Math.abs(x - o.x) < w / 2 + pad && y < o.y + pad && y > o.y - o.h - pad;
   function tap(x, y, pad, sx, sy) { // small things first
     if (box.t > 1.3 && api.waiting() && Math.hypot(sx - spot[0], sy - spot[1]) < Math.max(70, spot[2] * .95)) { box.t = -1; api.open(); return true; }
-    if (x > HOUSE[0] - pad && x < HOUSE[2] + pad && y > HOUSE[1] && y < HOUSE[3] + pad) { api.visit(); return true; }
+    if (x > HOUSE[0] - pad && x < HOUSE[2] + pad && y > HOUSE[1] && y < HOUSE[3] + pad) { if (api.open2('home')) api.visit(); else closed('home'); return true; }
     const R = api.DOOR; if (x > R[0] - 8 && x < R[2] + 1 && y > R[1] - 4 && y < R[3] + 8) { if (!door.on) { door.on = 1; door.t = 5; api.hold(500); snd.play('door', .6); setTimeout(() => api.go('hall'), 450); } return true; }
     if (hit(x, y, box, 44, pad)) { if (box.t < 0) { box.t = 0; box.s = .12; snd.play('click', .7); } return true; }
     if (hit(x, y, snow, 84, pad)) { if (snow.m === 0) { snow.m = 1; snow.t = 0; snd.play('crunch', .7); } else if (snow.m === 2) give(); return true; }
@@ -63,6 +67,6 @@ window.LivingStreet = api => { const HOUSE = [176, 466, 262, 582]; // the small 
     return false;
   }
   const pass = w => { rail = { t: 0, w }; door.on = 1; door.t = 4; snd.play('door', .6); setTimeout(() => snd.play('whistle', .6), 900); };
-  function place(x, y) { const S = [[757, 436, 880, 610, 'games'], [579, 462, 704, 518, 'hall']].find(r => x > r[0] && x < r[2] && y > r[1] && y < r[3]); if (!S) return false; snd.play('click', .5); api.go(S[4]); return true; }
+  function place(x, y) { const S = [[757, 436, 880, 610, 'games'], [579, 462, 704, 518, 'hall']].find(r => x > r[0] && x < r[2] && y > r[1] && y < r[3]); if (!S) return false; if (S[4] === 'games' && !api.open2('games')) { closed('games'); return true; } snd.play('click', .5); api.go(S[4]); return true; }
   return { pass, railX: () => rail ? 676 + Math.max(0, Math.min(620, (rail.t - .9) * 92 - 80)) : 0, back, front, letter, tap, place, morning, state: () => ({ box: box.t, snowman: snow.m, bell: +bell.a.toFixed(2), ring: bell.ring > 0, door: +door.k.toFixed(2), cat: cat.run ? 'run' : cat.i }) };
 };
