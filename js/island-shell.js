@@ -151,6 +151,8 @@
     '.eaa-dk .eaa-dk-sm{display:none}' +
     '.eaa-dk i{font-style:normal;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;height:32px}' +
     '.eaa-dk i img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));transition:transform .16s cubic-bezier(.175,.885,.32,1.275)}' +
+    '.eaa-dk-dot{position:absolute;top:4px;right:8px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#F4B860;color:#2D2014;font:900 10px/18px inherit;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35);border:1.5px solid #2D2014;display:none;pointer-events:none}' +
+    '.eaa-dk.has-dot{position:relative}.eaa-dk.has-dot .eaa-dk-dot{display:inline-block}' +
     '.eaa-dk:hover i img,.eaa-dk.on i img{transform:translateY(-2px) scale(1.08)}' +
     '.eaa-dk:hover{background:rgba(255,255,255,.11);color:#FFFFFF}' +
     '.eaa-dk:active{transform:translateY(2px) scale(.97)}' +
@@ -324,7 +326,7 @@
     dock.setAttribute('aria-label', 'Main menu');
     dock.innerHTML = DOCK.map(function (d) {
       var lbl = d.short ? '<span class="eaa-dk-full">' + esc(d.t) + '</span><span class="eaa-dk-sm">' + esc(d.short) + '</span>' : '<span>' + esc(d.t) + '</span>';
-      return '<button type="button" class="eaa-dk' + (d.id === 'givexp' ? ' xp' : '') + '" data-dk="' + d.id + '" title="' + esc(d.t) + '"><i aria-hidden="true">' + (d.img ? '<img src="platform-art/dock/' + d.img + '.webp?v=1" alt="" decoding="async" draggable="false" onerror="this.parentNode.textContent=\'' + d.e + '\'">' : d.e) + '</i>' + lbl + '</button>';
+      return '<button type="button" class="eaa-dk' + (d.id === 'givexp' ? ' xp' : '') + '" data-dk="' + d.id + '" title="' + esc(d.t) + '"><i aria-hidden="true">' + (d.img ? '<img src="platform-art/dock/' + d.img + '.webp?v=1" alt="" decoding="async" draggable="false" onerror="this.parentNode.textContent=\'' + d.e + '\'">' : d.e) + '</i>' + lbl + (d.id === 'store-pupil' ? '<b class="eaa-dk-dot" id="eaa-shop-dot" aria-label="New looks ready"></b>' : '') + '</button>';
     }).join('');
     document.body.appendChild(dock);
     dock.querySelectorAll('[data-dk]').forEach(function (b) {
@@ -356,6 +358,20 @@
       b.classList.toggle('on', isOn);
       b.setAttribute('aria-current', isOn ? 'page' : 'false');
     });
+    try {
+      var shopBtn = dock.querySelector('[data-dk="store-pupil"]');
+      var shopDot = document.getElementById('eaa-shop-dot');
+      if (shopBtn && shopDot) {
+        var pa = root.PupilAvatars;
+        var todoN = (pa && typeof pa.pictureTodo === 'function') ? pa.pictureTodo().length : 0;
+        var cs = root.ClassroomStore;
+        var rdyN = (cs && cs.readyReview && typeof cs.readyReview.getItems === 'function') ? cs.readyReview.getItems().length : 0;
+        var badgeN = todoN + rdyN;
+        shopBtn.classList.toggle('has-dot', badgeN > 0);
+        shopDot.textContent = badgeN > 99 ? '99+' : (badgeN > 0 ? ('✨' + badgeN) : '');
+        if (badgeN > 0) shopBtn.title = 'Shop · ' + badgeN + ' new look(s) ready or waiting';
+      }
+    } catch (e) { /* optional */ }
     document.body.classList.toggle('eaa-v-board', curView === 'board' || curView === 'classview');
     var t = document.getElementById('eaa-top-title');
     if (t) {

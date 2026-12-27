@@ -4559,7 +4559,9 @@
     var S = P.sections, cls = P.cls, students = P.students;
     var avPend = (PA() && PA().pendingIds) ? PA().pendingIds().length : 0;
     var pxOrdPend = (PA() && PA().pendingPixarOrdersCount) ? PA().pendingPixarOrdersCount() : 0;
-    var reqCount = P.pending.length + avPend + pxOrdPend + handOutCount();
+    var todoPend = (PA() && PA().pictureTodo) ? PA().pictureTodo().length : 0;
+    var readyPend = readyBundleItems.filter(function (x) { return x && !readyStatuses[readyItemKey(x)]; }).length;
+    var reqCount = P.pending.length + avPend + pxOrdPend + todoPend + readyPend + handOutCount();
     var groups = [
       ['approvals', '📬 Approvals & Avatar Studio' + (reqCount ? ' (' + reqCount + ')' : '')],
       ['coins', '🪙 Coins, Boxes & Worksheets'],

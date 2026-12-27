@@ -1230,61 +1230,59 @@
       store().setCalendarFlag('seedDec26SpeakingV1');
     } catch (e) { /* the calendar still works */ }
   }
-  /* Mon 28 Dec – Thu 31 Dec 2026 (+ Fri 1 Jan Holiday): Full Week Plan — Grade 3 Unit 2 (Thank You: Chuseok & First Harvest on Mars) & Grade 4 Unit 3 (How Much Is It?: History of Money & The $100 Bill) + Outdoor Speaking #3 (Pop-Up Market & Café) */
+  /* Mon 28 Dec – Thu 31 Dec 2026 (+ Fri 1 Jan Holiday): Pro Sequenced Calm-Style Lessons with Videos & Partner Papers — Grade 3 Unit 2 (First Harvest on Mars) & Grade 4 Unit 4 (Late for the Show! — NOT Unit 3 Money) + Outdoor Speaking #3 */
   function weekDec28to31PlanOnce() {
-    if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seedDec28WeekPlanV1')) return;
+    if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seedDec28WeekPlanV2')) return;
     try {
       var list = customEvents().filter(function (e) {
         return !/^seedDec28Week-/.test(String((e && e.id) || '')) &&
                !(e && (e.date === '2026-12-28' || e.date === '2026-12-29') && /^seed/.test(String(e.id || '')));
       });
-      var G3_SHOW = ['🌕 G3 U2 Show', 'studio/index.html?unit=g3-u2'];
+      var G3_CALM = ['🚀 Open Mars Lesson', 'calm-lessons/index.html?l=g3-mars'];
+      var G3_PDF  = ['🖨️ Mars Papers A&B', 'calm-lessons/g3-mars/First-Harvest-on-Mars-Papers.pdf'];
+      var G3_B3D  = ['🎲 Mars 3D Board', 'games/board3d/index.html?set=calm-g3-mars&rounds=3&norev=1'];
       var G3_LAB  = ['🎎 Harvest Lab', 'games/unit-lab/index.html?unit=g3-u2'];
-      var G3_AR   = ['🖐️ Camera AR', 'games/motion-arena/index.html?unit=g3_u2'];
-      var G3_CAN  = ['🏴‍☠️ Cannon 3D', 'games/cannon3d/index.html?set=u2-g3-pro'];
-      var G3_BMB  = ['💥 Bomb 3D', 'games/bomb3d/index.html?set=u2-g3-pro'];
       var G3_SLG  = ['🏹 Slingshot Pro', 'games/slingshot2d/index.html?set=u2-g3-pro'];
       var G3_NEW  = ['📰 G3 Newspaper', 'lesson-plans/Unit2-Grade3-Kids-Newspaper.html'];
-      var G3_HOME = ['📱 Home Link', 'studio/home.html?unit=g3-u2'];
 
-      var G4_SHOW = ['🪙 G4 U3 Show', 'studio/index.html?unit=g4-u3'];
-      var G4_LAB  = ['🏪 Money Lab', 'games/unit-lab/index.html?unit=g4-u3'];
-      var G4_AR   = ['🖐️ Camera AR', 'games/motion-arena/index.html?unit=g4_u3'];
-      var G4_BWL  = ['🎳 Bowling 3D', 'games/bowling3d/index.html?set=u3-g4-pro'];
-      var G4_BMB  = ['💥 Bomb 3D', 'games/bomb3d/index.html?set=u3-g4-pro'];
-      var G4_SLG  = ['🏹 Slingshot Pro', 'games/slingshot2d/index.html?set=u3-g4-pro'];
-      var G4_NEW  = ['📰 G4 Newspaper', 'lesson-plans/Unit3-Grade4-Kids-Newspaper.html'];
-      var G4_HOME = ['📱 Home Link', 'studio/home.html?unit=g4-u3'];
+      var G4_CALM = ['🎭 Open Show Lesson', 'calm-lessons/index.html?l=g4-show'];
+      var G4_PDF  = ['🖨️ Show Papers A&B', 'calm-lessons/g4-show/Late-for-the-Show-Papers.pdf'];
+      var G4_B3D  = ['🎲 Show 3D Board', 'games/board3d/index.html?set=calm-g4-show&rounds=3&norev=1'];
+      var G4_LAB  = ['🏀 Team Players Lab', 'games/unit-lab/index.html?unit=g4-u4'];
+      var G4_SLG  = ['🏹 Slingshot Pro', 'games/slingshot2d/index.html?set=u4-g4'];
+      var G4_AR   = ['🖐️ Camera AR', 'games/motion-arena/index.html?unit=g4_u4'];
+
+      var EXTRA   = ['✏️ Quiet Extra Time', 'calm-lessons/index.html?l=extra'];
       var REP     = ['📊 Last Week Report', 'lesson-plans/Weekly-Report-21-26-Dec-2026.html'];
       var SB      = ['🧭 Smart Board', 'smart-board/index.html'];
 
       var W28 = [
         /* Monday 28 Dec 2026 (6 lessons: 4B 1L, 4A 2L, 3A 2L, 3B 1L) */
-        ['2026-12-28', '', '', 'task', '📋 Week of 28–31 Dec (Fri 1 Jan Holiday) · Print G3 Unit 2 & G4 Unit 3 Kids Newspapers + Last Week Report', 'Print lesson-plans/Unit2-Grade3-Kids-Newspaper.html (3A/3B) & lesson-plans/Unit3-Grade4-Kids-Newspaper.html (4A/4B). Open Last Week Full Report (21–26 Dec) anytime for coordinator review.', [REP, G3_NEW, G4_NEW]],
-        ['2026-12-28', '09:45', 'class-4b', 'lesson', '🪙 L1 Pack · Unit 3 How Much Is It?: Show, Money Lab, Camera AR & Bowling 3D (4B)', '40m Single Pack: 1) Studio Show (Barter → Coins → Bills) · 2) Time-Travel Money Market Lab · 3) Motion Arena AR (g4_u3) · 4) Bowling 3D (u3-g4-pro) · 5) Hand out The Market Times A4 Newspaper.', [G4_SHOW, G4_LAB, G4_AR, G4_BWL, G4_NEW]],
-        ['2026-12-28', '10:30', 'class-4a', 'lesson', '🪙 L1 of 2 · Unit 3 How Much Is It?: Show, Money Market Lab & Camera AR (4A)', 'First 40m: Polaroid Discovery, History of Money & Problem→Solution, Time-Travel Money Market Lab, and stand-up Motion Arena Camera AR (g4_u3).', [G4_SHOW, G4_LAB, G4_AR]],
-        ['2026-12-28', '11:15', 'class-4a', 'unit5', '🎳 L2 of 2 · Unit 3 Bowling 3D, Bomb 3D, Slingshot Pro & Market Newspaper HW (4A)', 'Second 40m: 18-Q Unit 3 Pro Games (Bowling 3D + Bomb 3D), 5-min Exit Sentence, hand out The Market Times A4 Newspaper & share Home Mission link.', [G4_BWL, G4_BMB, G4_NEW, G4_HOME]],
-        ['2026-12-28', '13:30', 'class-3a', 'lesson', '🌕 L1 of 2 · Unit 2 Thank You (Chuseok & Mars): Show, Harvest Lab & Camera AR (3A)', 'First 40m: Polaroid Discovery (Korea vs. Mars setting), -st phonics, Harvest Festival & Hanbok Lab, and stand-up Motion Arena Camera AR (g3_u2).', [G3_SHOW, G3_LAB, G3_AR]],
-        ['2026-12-28', '14:15', 'class-3a', 'unit5', '🏴‍☠️ L2 of 2 · Unit 2 Cannon 3D, Bomb 3D, Slingshot Pro & Harvest Newspaper HW (3A)', 'Second 40m: 18-Q Unit 2 Pro Games (Cannon 3D + Bomb 3D), 5-min Exit Sentence, hand out The Harvest Gazette A4 Newspaper & share Home Mission link.', [G3_CAN, G3_BMB, G3_NEW, G3_HOME]],
-        ['2026-12-28', '16:05', 'class-3b', 'lesson', '🌕 L1 Pack · Unit 2 Thank You: Show, Harvest Lab, Camera AR & Cannon 3D (3B)', '40m Single Pack: 1) Studio Show (Chuseok & First Harvest on Mars) · 2) Harvest Festival Lab · 3) Motion Arena AR (g3_u2) · 4) Cannon 3D (u2-g3-pro) · 5) Hand out The Harvest Gazette Newspaper.', [G3_SHOW, G3_LAB, G3_AR, G3_CAN, G3_NEW]],
+        ['2026-12-28', '', '', 'task', '🖨️ Mon 28 Dec · Print Partner Papers A&B: First Harvest on Mars (3A, 3B) & Late for the Show! (4A, 4B)', 'Print pages 1–4 double-sided (1 set per pair: Sheet 1 = Paper A, Sheet 2 = Paper B; Page 5 = Teacher Guide). Both lessons include 6 narrated story videos, contextual partner missions, 3D Board Game & writing!', [G3_PDF, G4_PDF, REP]],
+        ['2026-12-28', '09:45', 'class-4b', 'lesson', '🎭 Late for the Show! · Lesson 1 + 3D Board Game (4B · Unit 4)', 'Sequenced 40m: Mystery Zoom Words → 6-Scene Story Film → Partner A/B Missing-Words Mission → Whisper Check → 3D Board Game (calm-g4-show) → Guided Writing. Keep papers for Lesson 2!', [G4_CALM, G4_B3D, G4_PDF, EXTRA]],
+        ['2026-12-28', '10:30', 'class-4a', 'lesson', '🎭 Late for the Show! · Lesson 1 + 3D Board Game (4A · Unit 4)', 'First 40m: Mystery Zoom Words → 6-Scene Story Film → Partner A/B Missing-Words Mission → Whisper Check → 3D Board Game (calm-g4-show) → Guided Writing. Keep papers for Lesson 2!', [G4_CALM, G4_B3D, G4_PDF]],
+        ['2026-12-28', '11:15', 'class-4a', 'unit5', '🎭 Late for the Show! · Lesson 2: Order, Draw, Interview & Team Fix (4A · Unit 4)', 'Second 40m (back of paper): Re-watch Film → Story Order 1–6 → Listen & Draw → 5 Partner Questions → Quiet Team Fix-the-Word Game (4-Team Stars) → 3-Sentence Story!', [G4_CALM, EXTRA, G4_PDF]],
+        ['2026-12-28', '13:30', 'class-3a', 'lesson', '🚀 First Harvest on Mars · Lesson 1 + 3D Board Game (3A · Unit 2)', 'First 40m: Mystery Zoom Words → 6-Scene Story Film → Partner A/B Missing-Words Mission → Whisper Check → 3D Board Game (calm-g3-mars) → Guided Writing. Keep papers for Lesson 2!', [G3_CALM, G3_B3D, G3_PDF]],
+        ['2026-12-28', '14:15', 'class-3a', 'unit5', '🚀 First Harvest on Mars · Lesson 2: Order, Draw, Interview & Team Fix (3A · Unit 2)', 'Second 40m (back of paper): Re-watch Film → Story Order 1–6 → Listen & Draw → 5 Partner Questions → Quiet Team Fix-the-Word Game (4-Team Stars) → 3-Sentence Story!', [G3_CALM, EXTRA, G3_PDF, G3_NEW]],
+        ['2026-12-28', '16:05', 'class-3b', 'lesson', '🚀 First Harvest on Mars · Lesson 1 + 3D Board Game (3B · Unit 2)', 'Sequenced 40m: Mystery Zoom Words → 6-Scene Story Film → Partner A/B Missing-Words Mission → Whisper Check → 3D Board Game (calm-g3-mars) → Guided Writing. Keep papers for Lesson 2!', [G3_CALM, G3_B3D, G3_PDF, EXTRA]],
 
         /* Tuesday 29 Dec 2026 (5 lessons: 4B 2L, 3A 2L, 4A 1L) */
-        ['2026-12-29', '09:00', 'class-4b', 'lesson', '🏪 L1 of 2 · Unit 3 Time-Travel Money Market Lab & Problem→Solution Drama (4B)', 'Deep-dive into History of Money & The $100 Bill: Money Market Stall challenges, ar phonics sprint, and 3-sentence Problem→Solution speaking.', [G4_LAB, G4_SHOW, SB]],
-        ['2026-12-29', '09:45', 'class-4b', 'unit5', '🏹 L2 of 2 · Unit 3 Slingshot Pro, Bomb 3D & Lantern Floor (4B)', 'Team battles in Slingshot Pro & Bomb 3D (u3-g4-pro) + Lantern Floor duels (4B) + check Mender Clubhouse homework progress.', [G4_SLG, G4_BMB, ['🏆 Lantern Floor (4B)', 'season2/floor.html?class=4B']]],
-        ['2026-12-29', '10:30', 'class-3a', 'lesson', '🚀 L1 of 2 · Unit 2 First Harvest on Mars: Setting Clues & Harvest Lab (3A)', 'Deep-dive into Chuseok vs. Mars dome setting, -st phonics words, and Harvest Festival & Hanbok Lab team missions.', [G3_LAB, G3_SHOW, SB]],
-        ['2026-12-29', '11:15', 'class-3a', 'unit5', '🏹 L2 of 2 · Unit 2 Slingshot Pro & Lantern Floor Duels (3A)', '4-Team Slingshot Pro (u2-g3-pro) + Lantern Floor championship duels (3A) + 5-min Exit Sentence ("I am thankful for... because...").', [G3_SLG, ['🏆 Lantern Floor (3A)', 'season2/floor.html?class=3A']]],
-        ['2026-12-29', '15:20', 'class-4a', 'speaking', '🏪 Unit 3 Money Market Role-Play, Camera AR & Slingshot Pro (4A)', 'Real-life price & change dialogues ("How much is it?"), Motion Arena AR (g4_u3), and Slingshot Pro (u3-g4-pro).', [G4_LAB, G4_AR, G4_SLG]],
+        ['2026-12-29', '09:00', 'class-4b', 'lesson', '🎭 Late for the Show! · Lesson 2: Order, Draw, Interview & Team Fix (4B · Unit 4)', 'Back of Paper A & B: Story Order 1–6 → Listen & Draw → 5 Partner Questions → Quiet Team Fix-the-Word Game → 3-Sentence Story!', [G4_CALM, G4_PDF, EXTRA]],
+        ['2026-12-29', '09:45', 'class-4b', 'unit5', '🏀 Unit 4 Team Players Lab, Camera AR & Slingshot Pro (4B)', 'Gamified extension: Team Players Studio Lab + Motion Arena Camera AR (g4_u4) + Slingshot Pro + Lantern Floor duels!', [G4_LAB, G4_AR, G4_SLG, ['🏆 Lantern Floor (4B)', 'season2/floor.html?class=4B']]],
+        ['2026-12-29', '10:30', 'class-3a', 'lesson', '🎎 Unit 2 Harvest Festival & Hanbok Lab + Camera AR (3A)', 'Gamified extension: Harvest Festival & Hanbok Studio Lab + Motion Arena Camera AR (g3_u2) + The Harvest Gazette check!', [G3_LAB, ['🖐️ Camera AR', 'games/motion-arena/index.html?unit=g3_u2'], G3_NEW]],
+        ['2026-12-29', '11:15', 'class-3a', 'unit5', '🏹 Unit 2 Slingshot Pro & Lantern Floor Duels (3A)', '4-Team Slingshot Pro (u2-g3-pro) + Lantern Floor championship duels (3A) + 5-min Exit Sentence!', [G3_SLG, ['🏆 Lantern Floor (3A)', 'season2/floor.html?class=3A']]],
+        ['2026-12-29', '15:20', 'class-4a', 'speaking', '🏀 Unit 4 Team Players Lab, Camera AR & Voice Showdown (4A)', 'Team Players Studio Lab + Motion Arena AR (g4_u4) + Voice Actor Showdown dubbing rounds!', [G4_LAB, G4_AR, ['🎬 Voice Showdown', 'voice-actor-showdown/index.html']]],
 
         /* Wednesday 30 Dec 2026 (6 lessons: 3B 2L, 4B 2L [12:45 Outdoor already seeded], 4A 2L) */
-        ['2026-12-30', '10:30', 'class-3b', 'lesson', '🚀 L1 of 2 · Unit 2 First Harvest on Mars: Setting Clues & Harvest Lab (3B)', 'Deep-dive into Chuseok & Mars dome setting, -st phonics words, and Harvest Festival & Hanbok Lab team missions.', [G3_LAB, G3_SHOW, SB]],
-        ['2026-12-30', '11:15', 'class-3b', 'unit5', '🏹 L2 of 2 · Unit 2 Slingshot Pro, Bomb 3D & Lantern Floor (3B)', '4-Team Slingshot Pro & Bomb 3D (u2-g3-pro) + Lantern Floor duels (3B) + 5-min Exit Sentence.', [G3_SLG, G3_BMB, ['🏆 Lantern Floor (3B)', 'season2/floor.html?class=3B']]],
-        ['2026-12-30', '13:30', 'class-4b', 'unit5', '🏆 L2 of 2 · New Year Eve Eve Lantern Floor & Mender Clubhouse Showcase (4B)', 'Follow up Outdoor Pop-Up Market with 4B Lantern Floor finals, Writing XP awards, and Mender Clubhouse homework check-in!', [['🏆 Lantern Floor (4B)', 'season2/floor.html?class=4B'], G4_SLG, G4_HOME]],
-        ['2026-12-30', '14:15', 'class-4a', 'speaking', '💬 L1 of 2 · Unit 3 Market & $100 Bill Speaking Showdown (4A)', 'Prep polite market & café requests ("Can I have..., please?", "How much is it?") for tomorrow\'s Outdoor Speaking #3 + Voice Actor Showdown!', [G4_SHOW, ['🎬 Voice Showdown', 'voice-actor-showdown/index.html'], SB]],
-        ['2026-12-30', '15:20', 'class-4a', 'unit5', '🏆 L2 of 2 · Unit 3 Slingshot Pro Finals & Lantern Floor (4A)', 'Slingshot Pro championship (u3-g4-pro) + Lantern Floor duels (4A) + 5-min Exit Sentence.', [G4_SLG, ['🏆 Lantern Floor (4A)', 'season2/floor.html?class=4A']]],
+        ['2026-12-30', '10:30', 'class-3b', 'lesson', '🚀 First Harvest on Mars · Lesson 2: Order, Draw, Interview & Team Fix (3B · Unit 2)', 'Back of Paper A & B: Story Order 1–6 → Listen & Draw → 5 Partner Questions → Quiet Team Fix-the-Word Game → 3-Sentence Story!', [G3_CALM, G3_PDF, EXTRA]],
+        ['2026-12-30', '11:15', 'class-3b', 'unit5', '🏹 Unit 2 Harvest Lab, Slingshot Pro & Lantern Floor (3B)', 'Harvest Festival Lab + 4-Team Slingshot Pro (u2-g3-pro) + Lantern Floor duels (3B)!', [G3_LAB, G3_SLG, ['🏆 Lantern Floor (3B)', 'season2/floor.html?class=3B']]],
+        ['2026-12-30', '13:30', 'class-4b', 'unit5', '🏆 L2 of 2 · 2026 Finale: Lantern Floor & Mender Clubhouse Showcase (4B)', 'Follow up Outdoor Pop-Up Market with 4B Lantern Floor finals, Writing XP awards, and Mender Clubhouse homework check-in!', [['🏆 Lantern Floor (4B)', 'season2/floor.html?class=4B'], G4_SLG]],
+        ['2026-12-30', '14:15', 'class-4a', 'speaking', '🎬 Unit 4 Backstage Speaking Showdown & Slingshot Pro (4A)', 'Prep polite market & café requests for tomorrow\'s Outdoor Speaking #3 + Voice Actor Showdown & Slingshot Pro!', [G4_SLG, ['🎬 Voice Showdown', 'voice-actor-showdown/index.html'], SB]],
+        ['2026-12-30', '15:20', 'class-4a', 'unit5', '🏆 Unit 4 Bowling 3D & Lantern Floor (4A)', 'Unit 4 Bowling 3D + Lantern Floor duels (4A) + 5-min Exit Sentence!', [['🎳 Bowling 3D', 'games/bowling3d/index.html?set=u4-g4'], ['🏆 Lantern Floor (4A)', 'season2/floor.html?class=4A']]],
 
         /* Thursday 31 Dec 2026 (5 lessons: 3A 09:45, 3B 10:30, 4A 16:05 Outdoor #3 already seeded; add L2 blocks for 3B 11:15 & 4A 16:55) */
-        ['2026-12-31', '11:15', 'class-3b', 'unit5', '🎉 L2 of 2 · 2026 Finale: Lantern Floor Celebration & 3D Game Choice (3B)', 'Celebrate the last school day of 2026! 3B picks their favorite 3D game (Cannon/Bowling/Bomb) with Unit 2 words + Lantern Floor Finale!', [['🏆 Lantern Floor (3B)', 'season2/floor.html?class=3B'], G3_CAN, G3_BMB]],
-        ['2026-12-31', '16:55', 'class-4a', 'unit5', '🎉 L2 of 2 · 2026 Finale: Lantern Floor Celebration & 3D Game Choice (4A)', 'Celebrate the last school day of 2026! 4A picks their favorite 3D game (Bowling/Bomb/Slingshot) with Unit 3 words + Lantern Floor Finale!', [['🏆 Lantern Floor (4A)', 'season2/floor.html?class=4A'], G4_BWL, G4_SLG]],
+        ['2026-12-31', '11:15', 'class-3b', 'unit5', '🎉 L2 of 2 · 2026 Finale: Lantern Floor Celebration & 3D Game Choice (3B)', 'Celebrate the last school day of 2026! 3B picks their favorite 3D game with Unit 2 Mars words + Lantern Floor Finale!', [['🏆 Lantern Floor (3B)', 'season2/floor.html?class=3B'], G3_B3D, G3_SLG]],
+        ['2026-12-31', '16:55', 'class-4a', 'unit5', '🎉 L2 of 2 · 2026 Finale: Lantern Floor Celebration & 3D Game Choice (4A)', 'Celebrate the last school day of 2026! 4A picks their favorite 3D game with Unit 4 Show words + Lantern Floor Finale!', [['🏆 Lantern Floor (4A)', 'season2/floor.html?class=4A'], G4_B3D, G4_SLG]],
 
         /* Friday 1 Jan 2027 Holiday */
         ['2027-01-01', '', '', 'task', '🎆 New Year\'s Day Holiday — No School (Welcome 2027!)', 'Official holiday. Next school week begins Monday 4 January 2027 (Outdoor Speaking #4: Freeze-Frame Action Theatre).', []]
@@ -1294,7 +1292,7 @@
         list.push({ id: 'seedDec28Week-' + idx, date: r[0], time: r[1], classId: r[2], type: r[3], title: r[4], note: r[5], links: r[6] });
       });
       saveEvents(list);
-      store().setCalendarFlag('seedDec28WeekPlanV1');
+      store().setCalendarFlag('seedDec28WeekPlanV2');
     } catch (e) { /* the calendar still works */ }
   }
   function ensureSeeded() {
