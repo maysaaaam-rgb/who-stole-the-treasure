@@ -4,7 +4,7 @@ window.LivingShop = api => {
   const pic = id => L.COLOURS[id] ? PIC[L.COLOURS[id].k][L.COLOURS[id].v] : id, G = [];
   [['robot', 582, 0], ['star', 692, 0], ['boat', 760, 0, 70], ['clock', 829, 0, 64], ['globe', 932, 0], ['fish', 1034, 0], ['drum', 582, 1], ['cactus', 692, 1], ['bed_red', 760, 1, 62], ['bed_stars', 829, 1, 62], ['rug_stars', 938, 1], ['rug_leaf', 1032, 1]].forEach(g => G.push({ id: g[0], x: g[1], y: g[2] ? 522 : 377, w: g[3] || 90, h: L.TOYS[g[0]] ? Math.min(92, L.TOYS[g[0]].h) : 62, d: .34, s: 0, sv: 0 }));
   ['wall_blue', 'wall_green', 'wall_coral', 'wall_night'].forEach((id, i) => G.push({ id, x: 610 + i * 96, y: 622, w: 90, h: 62, d: .74, s: 0, sv: 0 }));
-  const load = () => Promise.all([...G.map(g => pic(g.id)), 'cat_calm', 'cat_sleep', 'cat_happy', 'tag', 'bag', 'coin'].map(n => new Promise(ok => { livingPic('room/' + n + '.webp', i => { I[n] = i; ok(); }, ok); })));
+  const load = first => Promise.all([...G.map(g => pic(g.id)), 'cat_calm', 'cat_sleep', 'cat_happy', 'tag', 'bag', 'coin'].filter(n => !I[n]).map(n => new Promise(ok => { livingPic('room/' + n + '.webp', i => { I[n] = i; ok(); }, ok, first); })));
   let cat = 'sleep', catT = 0, bell = 0, sel = null, bag = null, hop = 0;
   const wake = () => { if (cat === 'sleep') { cat = 'calm'; hop = 1; } catT = 0; }, sold = id => L.has(id), poor = id => L.price(id) > L.me().coins;
   function fit(g, i) { const r = i.width / i.height, w = Math.min(g.w, g.h * r); return [w, w / r]; }
@@ -29,15 +29,15 @@ window.LivingShop = api => {
   const MIR = { x: 206, y: 738, h: 356, d: .8 }, TIC = { x: 768, y: 104, h: 104, d: .3 }; // the mirror leads to my clothes, the golden ticket to the real prizes
   function doors(t, z) { const A = LivingCraft.I, M = A.s_mirror, K = A.s_ticket, me = api.me && api.me(); if (M) { const p = at(MIR.x, MIR.y, MIR.d), h = MIR.h * z, w = h * M.width / M.height, s = api.shadow(); fx.globalAlpha = .6 * api.dim(); if (s) fx.drawImage(s, p[0] - w * .8, p[1] - 14 * z, w * 1.6, 26 * z); img(M, p[0], p[1], w, h, 1); if (me) { const q = h * .6; img(me, p[0], p[1] - h * .19, q * me.width / me.height, q, .92); } spr('glow', 0, 2, p[0], p[1] - h * .5, w * 1.7, h * 1.2, .12 + .03 * Math.sin(t * 1.4), 1); }
     if (K) { const p = at(TIC.x, TIC.y, TIC.d), h = TIC.h * z, w = h * K.width / K.height; spr('glow', 0, 2, p[0], p[1] + h * .5, w * 1.8, h * 2, .3 + .06 * Math.sin(t * 1.7), 1); fx.save(); fx.translate(p[0], p[1]); fx.rotate(Math.sin(t * 1.1) * .035); fx.globalAlpha = api.dim(); fx.drawImage(K, -w / 2, 0, w, h); const i = LivingCraft.I['hw/gift']; if (i) fx.drawImage(i, -h * .28, h * .34, h * .56, h * .56 * i.height / i.width); fx.restore(); } }
-  function pick(g) { wake(); sel = { id: g.id, g, t: 0 }; g.sv = 3; snd.play('paper', .6); snd.say(L.ask(g.id)); api.changed(); }
-  function close(quiet) { if (!sel) return; sel = null; if (!quiet) { snd.play('bounce', .3); snd.say('No, thank you.'); } api.changed(); }
+  let picked = 0; function pick(g) { picked = performance.now(); wake(); sel = { id: g.id, g, t: 0 }; g.sv = 3; snd.play('paper', .6); snd.say(L.ask(g.id)); api.changed(); }
+  function close(quiet) { if (quiet) bag = null; if (!sel) return; sel = null; if (!quiet) { snd.play('bounce', .3); snd.say('No, thank you.'); } api.changed(); }
   let paying = false; async function buy() { // the thing's name when it is mine
     if (!sel || bag || paying) return false; const id = sel.id, g0 = sel.g; if (poor(id)) { sel.g.sv = 3; snd.say('I need more coins.'); return false; }
     const S = L.me(); if (LivingCloud.on) { paying = true; const no = await LivingCloud.buy(id); paying = false; if (no) { g0.sv = 3; snd.say(no === 'coins' ? 'I need more coins.' : 'Try again later.'); api.changed(); return false; } } else { S.coins -= L.price(id); S.own.push(id); if (L.TOYS[id]) S.at[id] = 'box'; L.save(); } bag = { g: g0, t: 0 }; sel = null; cat = 'happy'; catT = 0; hop = 1; snd.play('coin', .6); snd.say('Here you are!'); setTimeout(() => snd.play('paper', .6), 500);
     for (let i = 0; i < 8; i++) parts.push({ n: 'glow', g: 2, f: 3, x: 1180 + rnd(-40, 40), y: 520 + rnd(-30, 30), vx: 0, vy: -20, grav: 0, l: rnd(.6, 1.3), r: rnd(18, 36), a: 0, w: 0, add: 1 }); api.changed(); return id;
   }
   function tap(x, y) {
-    if (bag) return; if (sel) { close(); return; }
+    if (bag) return; if (sel) { if (performance.now() - picked > 380) close(); return; }
     if (Math.abs(x - MIR.x) < 95 && y > MIR.y - MIR.h) { api.closet(); return; } if (Math.abs(x - TIC.x) < 85 && y > TIC.y - 15 && y < TIC.y + TIC.h) { api.prizes(); return; }
     let best = null, bd = 1e9; for (const g of G) if (!sold(g.id) && Math.abs(x - g.x) < 50 && y < g.y + 38 && y > g.y - Math.max(70, g.h) - 8) { const d = Math.abs(x - g.x); if (d < bd) { bd = d; best = g; } }
     if (best) { pick(best); return; }

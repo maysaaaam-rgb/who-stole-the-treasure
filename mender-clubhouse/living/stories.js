@@ -6,11 +6,11 @@
     { id: 'm_robot', r: [363, 193, 523, 305], title: 'My robot', word: 'My robot can clean my room.', talk: [g('This is a very important robot.'), g('It has three arms. Why three?'), g('One arm is for cleaning.', [.25, .5]), g('Two arms are for cake.', [.75, .45]), SAYS, c('My robot can clean my room.'), g('I need this robot.')] },
     { id: 'm_boat', r: [618, 193, 782, 305], title: 'The boat', word: 'My boat can float.', talk: [g('Please look at this boat.', [.5, .3]), g('The fish is bigger than the boat.', [.5, .7]), g('The boat is not afraid. I am afraid.'), SAYS, c('My boat can float.'), g('Very good. I hope the fish is not hungry.')] },
     { id: 'm_car', r: [875, 193, 1038, 305], title: 'The old car', word: 'This car is noisy because it is very old.', talk: [g('Shh. Can you hear this picture? I can.'), SAYS, c('This car is noisy because it is very old.'), g('I am also old.'), g('I am not noisy.')] },
-    { id: 'm_moon', r: [379, 392, 504, 556], title: 'Sleepy moon', word: 'The moon is round and sleepy.', talk: [g('The moon is wearing pyjamas.', [.5, .6]), g('This is correct. It works all night.'), SAYS, c('The moon is round and sleepy.'), g('Please be quiet. Do not wake the moon.', [.5, .35])] },
+    { id: 'm_moon', r: [379, 392, 504, 556], title: 'Sleepy moon', word: 'The moon is round and sleepy.', talk: [g('The moon is wearing pyjamas.', [.5, .6]), g('That is right. It works all night.'), SAYS, c('The moon is round and sleepy.'), g('Please be quiet. Do not wake the moon.', [.5, .35])] },
     { id: 'm_bear', r: [637, 392, 761, 556], title: 'The bear', word: 'Bears hibernate because winter is cold.', talk: [g('This bear is sleeping.', [.5, .6]), g('We asked him one question. He did not answer.'), SAYS, c('Bears hibernate because winter is cold.'), g('I like this bear. He is very clever.')] },
     { id: 'm_potato', r: [895, 392, 1020, 556], title: 'Big potato', word: 'Potatoes grow in the soil.', talk: [g('This is a potato. It is bigger than the house.', [.5, .55]), g('The museum is very proud.'), SAYS, c('Potatoes grow in the soil.'), g('Yes. This one needs a lot of soil.'), g('And a lot of butter.')] }
   ];
-  const M = { hello: g('Good evening. Welcome to the museum.'), tap: 'Tap a picture.', tour: g('Please follow me. Be very quiet.'), cheer: g('Thank you. The artist is happy.'), end: g('The tour is finished. I need a small sleep.'), sign: 'Messy drawings are welcome!', easel: 'This place is for your drawing.', easel2: 'Your teacher chooses one drawing.' };
+  const M = { hello: g('Good evening. Welcome to the museum.'), tap: 'Tap a picture.', tour: g('Please follow me. Be very quiet.'), cheer: g('Thank you. The artist is happy.'), end: g('The tour is finished. I need a nap.'), sign: 'Messy drawings are welcome!', easel: 'This place is for your drawing.', easel2: 'Show your drawing to your teacher.' };
   const n = t => ({ v: 'child', t }), s = t => ({ v: 'snow', t });
   const STORY = { title: 'The Hungry Snowman', by: 'A story by Lumi', scenes: [
     { bg: 't_night', say: [n('One cold night, a snowman was hungry.'), s('I want hot soup!')] },
@@ -24,13 +24,13 @@
   const PUZ = [...ART6.map(a => ({ id: a.id, word: a.word, c: CUT[a.id] })), { id: 't_snowin', word: 'The cold snow came in.' }, { id: 't_day', word: 'It is a sunny day.' }];
   const all = [...ART6.flatMap(a => a.talk), M.hello, M.tour, M.cheer, M.end, TV.title, ...STORY.scenes.flatMap(q => q.say)];
   const lines = () => [...new Set([...all.map(q => q.t), M.tap, M.sign, M.easel, M.easel2, ...Object.values(PL), ...PUZ.map(p => p.word)])], voices = () => Object.fromEntries(all.map(q => [q.t, q.v]));
-  const I = {}, wait = ms => new Promise(r => setTimeout(r, ms)), img = k => new Promise(ok => { if (I[k]) { ok(); return; } livingPic('art/' + k + '.webp', i => { I[k] = i; ok(); }, ok); });
+  const I = {}, wait = ms => new Promise(r => setTimeout(r, ms)), img = (k, first) => new Promise(ok => { if (I[k]) { ok(); return; } livingPic('art/' + k + '.webp', i => { I[k] = i; ok(); }, ok, first); });
   const ease = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
 
   /* ---- the museum ---- */
   function LivingMuseum(api) {
     const { fx, at, spr, snd, parts, rnd } = api, F = ART6; let foc = -1, run = 0, guide = 'sleep', gT = 0, tour = false, hop = 0, base = null, warm = F.map(() => 0), sw = F.map(() => [0, 0]), side = 0;
-    const load = () => Promise.all([...F.map(a => a.id), 'plate', 'easel', 'sign', 'guide1', 'guide2', 'guide3', 'guide4'].map(img)), POSE = { sleep: 'guide1', calm: 'guide2', talk: 'guide3', up: 'guide4' };
+    const load = first => Promise.all([...F.map(a => a.id), 'plate', 'easel', 'sign', 'guide1', 'guide2', 'guide3', 'guide4'].map(k => img(k, first))), POSE = { sleep: 'guide1', calm: 'guide2', talk: 'guide3', up: 'guide4' };
     const pose = p => { if (guide === 'sleep' && p !== 'sleep') hop = 1; guide = p; gT = 0; };
     function pic(i, x, y, h, al, rot, sy) { if (!i) return; const w = h * i.width / i.height; fx.save(); fx.globalAlpha = al * api.dim(); fx.translate(x, y); if (rot) fx.rotate(rot); if (sy) fx.scale(1, sy); fx.drawImage(i, -w / 2, -h, w, h); fx.restore(); }
     function foot(x, y, w, z) { const k = api.shadow(); if (k) { fx.globalAlpha = .6 * api.dim(); fx.drawImage(k, x - w * .62 * z, y - 12 * z, w * 1.24 * z, 24 * z); } }
@@ -49,7 +49,7 @@
     }
     function big(t) { if (side > .02) { const nap = guide === 'sleep', vw = api.vw(), vh = api.vh(), tall = vw < vh, h = vh * (tall ? .3 : .6), G = I[POSE[nap ? 'calm' : guide]], x = tall ? Math.min(vw * .17, vh * .1) : Math.max(vw * .13, h * .24); pic(G, x - (1 - ease(side)) * vw * .4, vh + h * (tall ? .04 : .1) - Math.sin(hop * Math.PI) * 14, h, 1, /talk|up/.test(guide) ? Math.sin(t * 3.1) * .012 : 0, 1 + (/talk|up/.test(guide) ? .008 : .003) * Math.sin(t * 9)); }
     }
-    const look = (i, p) => { const r = F[i].r, vw = api.vw(), vh = api.vh(), tall = vw < vh, W = r[2] - r[0] + 46, H = r[3] - r[1] + 60, px = Math.min(vw * (tall ? .94 : .6) / W, vh * (tall ? .5 : .66) / H) * (p ? 1.12 : 1); api.cam((r[0] + r[2]) / 2 + (p ? (p[0] - .5) * (r[2] - r[0]) * .45 : 0), (r[1] + r[3]) / 2 + (p ? (p[1] - .5) * (r[3] - r[1]) * .4 : 0), px, tall ? 0 : .06, tall ? -.05 : .02); };
+    const look = (i, p) => { const r = F[i].r, vw = api.vw(), vh = api.vh(), tall = vw < vh, W = r[2] - r[0] + 46, H = r[3] - r[1] + 60, px = Math.min(vw * (tall ? .94 : .6) / W, vh * (tall ? .5 : .66) / H) * (p ? 1.12 : 1); api.cam((r[0] + r[2]) / 2 + (p ? (p[0] - .5) * (r[2] - r[0]) * .45 : 0), (r[1] + r[3]) / 2 + (p ? (p[1] - .5) * (r[3] - r[1]) * .4 : 0), px, tall ? 0 : .06, tall ? -.05 : -.02); };
     async function open(i, inTour) { // the guide speaks about one drawing; true when nobody stopped him
       const r = ++run; foc = i; look(i); if (guide === 'sleep') pose('calm'); snd.play('click', .4); api.changed(); await wait(1100); if (r !== run) return false; let k = 0;
       for (const l of F[i].talk) { if (l === F[i].talk[F[i].talk.length - 1]) await wait(650); if (r !== run) return false; look(i, l.p); if (l.v === 'child') { pose('calm'); sw[i][1] = .5; } else pose(k++ % 2 ? 'up' : 'talk'); await snd.tell(l.t); if (r !== run) return false; pose('calm'); await wait(380); if (r !== run) return false; }

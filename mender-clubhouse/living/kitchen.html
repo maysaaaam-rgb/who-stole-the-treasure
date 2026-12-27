@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Monster Café</title>
+<style>
+@font-face{font-family:Nunito;font-weight:900;font-display:swap;src:url(../../island/lantern/fonts/nunito-extrabold.woff2) format('woff2')}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#261912;touch-action:none;font:900 18px Nunito,system-ui,sans-serif;color:#3b2a1a;user-select:none;-webkit-user-select:none}
+#back3{position:fixed;inset:0 0 auto 0;height:calc(var(--desk,70dvh) + 20px);background:url(cafe/b_cafe.webp) center 40%/cover no-repeat}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#guest{inset:auto;left:0;top:0;will-change:transform;pointer-events:none}
+button{box-sizing:border-box;border:0;cursor:pointer;font:inherit;color:inherit;touch-action:manipulation;transition:transform .15s cubic-bezier(.175,.885,.32,1.275)}
+button:active{transform:translateY(4px) scale(.95)}
+.ic{position:fixed;top:14px;width:72px;height:72px;padding:0;background:center/contain no-repeat;z-index:9}
+#back{left:14px;background-image:url(room/back.webp)}#sound{right:14px;background-image:url(room/sound_on.webp)}#sound.off{background-image:url(room/sound_off.webp)}
+#mic{right:14px;top:98px;background-image:url(hw/mic.webp)}#mic[hidden]{display:none}#mic.on{animation:beat 1s infinite;filter:drop-shadow(0 0 16px #ffb84d)}@keyframes beat{50%{transform:scale(1.13)}}
+#say{position:fixed;left:50%;top:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 190px);box-sizing:border-box;padding:8px 26px;border-radius:26px;background:#fff8ec;box-shadow:0 6px 18px #0005;font-size:clamp(1.25rem,2.4vw,2.6rem);line-height:1.15;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;z-index:8}#say.on{opacity:1}
+#bub{position:fixed;transform:translate(-50%,-100%);width:max-content;max-width:min(430px,74vw);box-sizing:border-box;padding:10px 22px;border-radius:24px;background:#fff;box-shadow:0 8px 22px #0004;font-size:clamp(1.15rem,1.9vw,2rem);line-height:1.2;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;z-index:7}#bub.on{opacity:1}
+#bub::after{content:'';position:absolute;left:50%;bottom:-9px;border:10px solid transparent;border-top-color:#fff;border-bottom:0;transform:translateX(-50%)}
+#bub.side::after{left:-9px;top:50%;bottom:auto;border:10px solid transparent;border-right-color:#fff;border-left:0;transform:translateY(-50%)}
+#dock{align-content:center;position:fixed;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));display:grid;gap:7px;justify-content:center;padding:0 6px;z-index:7}
+.foods{display:grid;grid-template-columns:repeat(10,clamp(56px,8.6vw,130px));gap:6px}
+.f{height:clamp(66px,11.5dvh,122px);padding:0 4px 5px;border-radius:18px;background:var(--p) center 7px/auto 58% no-repeat,#fff8ec;box-shadow:0 5px 0 #d9c096,0 8px 14px #0004;display:flex;align-items:flex-end;justify-content:center;font-size:clamp(.72rem,1.12vw,1.26rem);line-height:1.1;white-space:nowrap}
+.words{display:flex;gap:8px;justify-content:center}
+.w{min-width:clamp(56px,9vw,150px);min-height:clamp(56px,8.4dvh,88px);padding:4px 12px 9px;background:url(hw/block.webp) center/100% 100% no-repeat;font-size:clamp(1.1rem,2vw,2.1rem)}.w.gold{background-image:url(hw/block_gold.webp)}.wide{min-width:220px}
+@media(max-aspect-ratio:8/10){.ic{width:62px;height:62px}#mic{top:84px}#say{max-width:calc(100vw - 150px)}.foods{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:calc(100vw - 12px)}.f{height:62px;border-radius:14px;font-size:clamp(.7rem,3.05vw,.8rem);letter-spacing:-.03em;background-position:center 5px,0 0;box-shadow:0 4px 0 #d9c096}.words{gap:4px}.w{min-width:0;flex:1;padding:2px 2px 8px;min-height:56px}}
+@media(max-height:480px){.ic{width:58px;height:58px;top:8px}#mic{top:74px}#dock{gap:4px;bottom:4px;grid-auto-flow:row}.foods{grid-template-columns:repeat(10,minmax(56px,76px));gap:4px}.f{height:56px;font-size:.74rem;background-size:auto 56%,auto}.w{min-height:56px;padding:0 10px 6px;min-width:84px;font-size:1.05rem}#bub{font-size:1rem;padding:6px 14px}#say{top:8px;font-size:1.1rem}}
+</style></head><body><div id="back3"></div><canvas id="c"></canvas>
+<button id="back" class="ic" aria-label="Back to the games"></button><button id="sound" class="ic" aria-label="Sound"></button><button id="mic" class="ic" aria-label="Speak"></button>
+<div id="say" role="status"></div><div id="bub"></div><div id="dock"></div>
+<script src="load.js?v=20261227p6"></script><script src="sound.js?v=20261227p6"></script><script src="things.js?v=20261227p6"></script><script src="../../games/engine3d/vendor/engine3d-deps.min.js?v=20261227p6"></script><script src="cafe-sim.js?v=20261227p6"></script><script src="kitchen-words.js?v=20261227p6"></script><script src="puppet.js?v=20261227p6"></script><script src="kitchen.js?v=20261227p6"></script></body></html>

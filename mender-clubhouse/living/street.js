@@ -1,5 +1,5 @@
 /* Street things: every picture is painted by Gemini (living/fx). This file only places and moves them. */
-window.LivingStreet = api => {
+window.LivingStreet = api => { const HOUSE = [176, 466, 262, 582]; // the small house on the left: he lives there
   const { at, spr, ART, parts, rnd, snd, glow } = api, fx = api.fx;
   const box = { x: 724, y: 642, h: 84, d: .57, t: -1, s: 0 }, snow = { x: 232, y: 730, h: 128, d: .85, m: 0, t: 0 }, bell = { x: 822, y: 176, h: 84, d: .5, a: 0, v: 0, ring: 0 };
   const door = { t: 0, on: 0, k: 0 }, wake = { t: 0 }, bright = Array(15).fill(0); let rail = null;
@@ -10,6 +10,7 @@ window.LivingStreet = api => {
   const cells = (n, f, g, x, y, h, z, al, sx, sy, rot) => { const i = ART[n]; if (!i) return; const w = h * i.width / g / i.height; fx.save(); fx.translate(x, y); if (rot) fx.rotate(rot); fx.scale(sx || 1, sy || 1); spr(n, f, [g, 1], 0, -h * z / 2, w * z, h * z, al); fx.restore(); };
   const ground = (o, w, z) => { const g = api.shadow(); if (!g) return; const p = at(o.x, o.y - 2, o.d); fx.globalAlpha = .5 * api.dim(); fx.drawImage(g, p[0] - w * z, p[1] - 9 * z, w * 2 * z, 18 * z); };
   function back(t, dt, z) { // things behind the snow and the cat
+    const HS = ART.home_sign; if (HS) { const p = at(219, 488, .33), h = 43 * z, d = at(200, 552, .33); spr('home_sign', 0, 1, p[0], p[1], h * HS.width / HS.height, h, 1); spr('glow', 0, 2, d[0], d[1], 130 * z, 130 * z, .3 + .05 * Math.sin(t * 1.3), 1); }
     const ice = ART.icicles; if (ice) for (let i = 0; i < 4; i++) { const p = at(612 + i * 90, 377.5 - i * 3.75, .5); fx.save(); fx.globalAlpha = .8 * api.dim(); fx.translate(p[0], p[1]); fx.rotate(-.042); fx.scale(i % 2 ? -1 : 1, 1); const w = 90 * z; fx.drawImage(ice, 0, ice.height * .235, ice.width, ice.height * .765, i % 2 ? -w : 0, 0, w, 20 * z); fx.restore(); }
     // the bell in its little tower
     bell.v += (-34 * bell.a - (bell.ring > 0 ? .25 : 1.6) * bell.v) * dt; bell.a += bell.v * dt; if (bell.ring > 0) { bell.ring -= dt; bell.v += Math.sin(t * 5.8) * dt * 5; }
@@ -26,9 +27,10 @@ window.LivingStreet = api => {
     if (box.t >= 0) { box.t += dt; if (box.t >= .8 && box.t - dt < .8) { snd.play('paper', .6); snd.say('You have a letter!'); if (api.waiting()) setTimeout(() => { if (box.t > 0) snd.say('Tap the letter.'); }, 2300); } if (box.t > (api.waiting() ? 8.5 : 5.2)) box.t = -1; } box.s *= Math.exp(-dt * 6);
     ground(box, 26, z); const c = box.t < 0 ? (api.waiting() ? 1 : 0) : box.t < .45 ? 1 : 2, p = at(box.x, box.y, box.d); cells('postbox', c, 3, p[0], p[1], box.h, z, 1, 1 + box.s, 1 - box.s);
   }
+  let spot = [0, 0, 0]; // where the letter is on the screen
   function letter(t, z) { // drawn last, over the snow
     if (box.t < .9 || !ART.letter) return; const v = box.t - .9, L = api.waiting() ? 7.6 : 4.3, k = 1 - Math.pow(1 - Math.min(1, v / .7), 3), o = Math.min(1, Math.max(0, (L - v) / .5)), p = at(box.x, box.y - 50, box.d), big = Math.min(api.vw(), api.vh()) * .29, h = 12 * z + (big - 12 * z) * k * (.6 + .4 * o);
-    const x = p[0] + (api.vw() / 2 - p[0]) * k, y = p[1] + (api.vh() * .46 - p[1]) * k + Math.sin(t * 2) * 6 * k; spr('glow', 0, 2, x, y, h * 2.6, h * 2.2, .4 * k * o, 1); spr('letter', 0, 1, x, y, h * ART.letter.width / ART.letter.height, h, o, 0, Math.sin(t * 1.4) * .05 + (1 - k) * -.5);
+    const x = p[0] + (api.vw() / 2 - p[0]) * k, y = p[1] + (api.vh() * .46 - p[1]) * k + Math.sin(t * 2) * 6 * k; spot = [x, y, h]; spr('glow', 0, 2, x, y, h * 2.6, h * 2.2, .4 * k * o, 1); spr('letter', 0, 1, x, y, h * ART.letter.width / ART.letter.height, h, o, 0, Math.sin(t * 1.4) * .05 + (1 - k) * -.5);
   }
   function front(t, dt, z) {
     snow.t += dt; if (snow.m === 1 && snow.t > .75) { snow.m = 2; snow.t = 0; snd.say('I am cold!'); } else if (snow.m === 2 && snow.t > 9) give(); else if (snow.m === 3 && snow.t > 3.4) { snow.m = 0; snow.t = 0; }
@@ -48,9 +50,10 @@ window.LivingStreet = api => {
   function ring() { bell.ring = 3.2; bell.v = 4; snd.play('bell', .75); }
   function morning() { wake.t = 6; setTimeout(ring, 700); setTimeout(() => snd.say('Good morning, clubhouse!'), 1500); for (let i = 0; i < 6; i++) setTimeout(() => api.slide(420 + i * 95, 250 + (i % 2) * 20), 900 + i * 180); api.fly(); }
   const hit = (x, y, o, w, pad) => Math.abs(x - o.x) < w / 2 + pad && y < o.y + pad && y > o.y - o.h - pad;
-  function tap(x, y, pad) { // small things first
-    if (box.t > 1.3 && api.waiting()) { box.t = -1; api.open(); return true; }
-    const R = api.DOOR; if (x > R[0] - 8 && x < R[2] + 1 && y > R[1] - 4 && y < R[3] + 8) { if (!door.on) { door.on = 1; door.t = 5; snd.play('door', .6); setTimeout(() => api.go('hall'), 450); } return true; }
+  function tap(x, y, pad, sx, sy) { // small things first
+    if (box.t > 1.3 && api.waiting() && Math.hypot(sx - spot[0], sy - spot[1]) < Math.max(70, spot[2] * .95)) { box.t = -1; api.open(); return true; }
+    if (x > HOUSE[0] - pad && x < HOUSE[2] + pad && y > HOUSE[1] && y < HOUSE[3] + pad) { api.visit(); return true; }
+    const R = api.DOOR; if (x > R[0] - 8 && x < R[2] + 1 && y > R[1] - 4 && y < R[3] + 8) { if (!door.on) { door.on = 1; door.t = 5; api.hold(500); snd.play('door', .6); setTimeout(() => api.go('hall'), 450); } return true; }
     if (hit(x, y, box, 44, pad)) { if (box.t < 0) { box.t = 0; box.s = .12; snd.play('click', .7); } return true; }
     if (hit(x, y, snow, 84, pad)) { if (snow.m === 0) { snow.m = 1; snow.t = 0; snd.play('crunch', .7); } else if (snow.m === 2) give(); return true; }
     if (hit(x, y, bell, 50, pad * .6)) { if (api.allLit()) ring(); else { bell.v = 1.5; snd.play('bell_sleepy', .6); snd.say('Shh! The bell is sleepy. Light all the windows.'); } return true; }

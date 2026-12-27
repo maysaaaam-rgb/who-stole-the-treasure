@@ -2,7 +2,8 @@
    Each word: w = the word, s = a sentence, q = a clue question. Its picture is craft/<unit>_<0-5>.webp (painted by Gemini). */
 window.LivingWords = (() => {
   const MANY = new Set(['wheels', 'footprints', 'leaves', 'coins', 'shells', 'solar panels', 'lights']); // Where ARE the ...?
-  const U = (id, title, list) => ({ id, g: +id[1], u: +id[3], title, words: list.map(([w, s, q], i) => ({ w, s, q, pic: id + '_' + i, many: MANY.has(w) })) });
+  const U = (id, title, list) => ({ id, g: +id[1], u: +id[3], title, words: list.map(([w, s, q, pic], i) => ({ w, s, q, pic: pic || id + '_' + i, many: MANY.has(w), not: NOT[w] || [] })) });
+  const NOT = { machine: ['broom'], broom: ['machine'], battery: ['solar panels'], scroll: ['newspaper'], newspaper: ['scroll'], cave: ['forest', 'nest'], museum: ['volcano'], coins: ['shells'], shells: ['coins'] }; // this one could be right too, so it never stands next to the answer
   const UNITS = [
     U('g3u1', 'What does it do?', [
       ['machine', 'This machine cleans the room.', 'What can clean your room for you?'],
@@ -39,6 +40,13 @@ window.LivingWords = (() => {
       ['scroll', 'Long ago, people wrote on a scroll.', 'What did people write on long ago?'],
       ['time capsule', 'We put a letter in the time capsule.', 'What do you open after many years?'],
       ['newspaper', 'My grandfather kept an old newspaper.', 'What can you read news in?']]),
+    U('g3u0', 'Homework words', [
+      ['parachute', 'The parachute falls slowly.', 'What helps you fall slowly from the sky?', 'hw/w_parachute'],
+      ['hexagon', 'A hexagon has six sides.', 'Which shape has six sides?', 'hw/w_hexagon'],
+      ['mess', 'There is a big mess on the floor.', 'What do you see when toys are everywhere?', 'hw/w_mess'],
+      ['tidy room', 'I like my tidy room.', 'Which room is clean and has no mess?', 'hw/w_tidy'],
+      ['eraser', 'I need an eraser for my drawing.', 'What do you use when you draw something wrong?', 'hw/w_eraser'],
+      ['mirror', 'The mirror is on the wall.', 'Where can you see your face?', 'hw/w_mirror']]),
     U('g4u1', 'I love reading', [
       ['brain', 'Your brain works when you read.', 'Which part of your body thinks?'],
       ['eye', 'Your eye sees the letters first.', 'Which part of your body sees?'],
