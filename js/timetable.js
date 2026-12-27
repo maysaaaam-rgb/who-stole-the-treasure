@@ -10,6 +10,10 @@
     // =========================================================================
     // FLAGSHIP 3D SMARTBOARD GAMES & SMART BOARD (Upgraded Dec 2026)
     // =========================================================================
+    { id: 'calm-g3-mars', icon: '🚀', title: 'First Harvest on Mars · Pro Calm Lesson (Grade 3 Unit 2 · 6 Story Videos, Partner A/B Mission, 3D Board & Writing)', route: 'calm-lessons/index.html?l=g3-mars', g: 3, unit: 2, kind: 'lesson', order: 0, added: '2026-12-28' },
+    { id: 'calm-g3-mars-paper', icon: '🖨️', title: 'First Harvest on Mars · Printable Partner Papers A & B + Teacher Page (Grade 3 Unit 2)', route: 'calm-lessons/g3-mars/First-Harvest-on-Mars-Papers.pdf', g: 3, unit: 2, kind: 'printable', order: 0, added: '2026-12-28' },
+    { id: 'calm-g4-show', icon: '🎭', title: 'Late for the Show! · Pro Calm Lesson (Grade 4 Unit 4 · 6 Story Videos, Partner A/B Mission, 3D Board & Writing)', route: 'calm-lessons/index.html?l=g4-show', g: 4, unit: 4, kind: 'lesson', order: 0, added: '2026-12-28' },
+    { id: 'calm-g4-show-paper', icon: '🖨️', title: 'Late for the Show! · Printable Partner Papers A & B + Teacher Page (Grade 4 Unit 4)', route: 'calm-lessons/g4-show/Late-for-the-Show-Papers.pdf', g: 4, unit: 4, kind: 'printable', order: 0, added: '2026-12-28' },
     { id: 'weekly-report-dec21-26', icon: '📊', title: 'Weekly Teaching & Platform Report · 21–26 Dec 2026 (Print / Coordinator View)', route: 'lesson-plans/Weekly-Report-21-26-Dec-2026.html', g: 0, unit: 0, kind: 'printable', order: 0, added: '2026-12-27' },
     { id: 'u2-g3-studio-dec28', icon: '🌕', title: 'Unit 2 Pro Show · Thank You (Grade 3 · Chuseok & First Harvest on Mars, -st Phonics & Harvest Lab)', route: 'studio/index.html?unit=g3-u2', g: 3, unit: 2, kind: 'lesson', order: 0, added: '2026-12-27' },
     { id: 'u2-g3-newspaper', icon: '📰', title: 'The Harvest Gazette · Unit 2 Kids Newspaper Homework (Grade 3 · A4 Double-Sided)', route: 'lesson-plans/Unit2-Grade3-Kids-Newspaper.html', g: 3, unit: 2, kind: 'printable', order: 0, added: '2026-12-27' },

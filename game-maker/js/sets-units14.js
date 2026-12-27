@@ -326,4 +326,52 @@
       { q: "How did they feel at night?", a: "happy", w: ["sad", "angry"], sent: "They were happy.", img: 'season2-winter-speaking/art/g3_lantern_finish.webp', skill: 'Reading', g: 3, u: 5 }
     ]
   });
+  /* Calm Lesson · First Harvest on Mars (Grade 3 Unit 2) */
+  GM.sets.push({
+    id: 'calm-g3-mars',
+    title: 'Calm Lesson · First Harvest on Mars',
+    sub: 'Grade 3 Unit 2 story questions with Pixar pictures',
+    grade: 3,
+    unit: 2,
+    skill: 'Reading',
+    e: '🚀',
+    items: [
+      { q: "Where did Ruth and August live?", a: "on Mars", w: ["in a boat", "at a zoo"], sent: "They lived on Mars.", img: 'unit2-g3-lessons/art/planet_mars.webp', skill: 'Reading', g: 3, u: 2 },
+      { q: "What colour was the ground on Mars?", a: "red", w: ["blue", "green"], sent: "The ground was red.", img: 'unit2-g3-lessons/art/planet_mars.webp', skill: 'Reading', g: 3, u: 2 },
+      { q: "What did they build to grow plants?", a: "a glass dome", w: ["a snowman", "a train"], sent: "They built a glass dome.", img: 'unit2-g3-lessons/art/dome_greenhouse.webp', skill: 'Reading', g: 3, u: 2 },
+      { q: "What did they plant inside the dome?", a: "green crops", w: ["gold coins", "red hats"], sent: "They planted green crops.", img: 'unit2-g3-lessons/art/dome_greenhouse.webp', skill: 'Reading', g: 3, u: 2 },
+      { q: "How did everyone feel at first?", a: "worried", w: ["bored", "sleepy"], sent: "Everyone was worried.", img: 'unit2-g3-lessons/art/dad_worried.webp', skill: 'Reading', g: 3, u: 2 },
+      { q: "What did they give the seeds every day?", a: "water and warm light", w: ["ice cream", "heavy rocks"], sent: "They gave the seeds water and warm light.", img: 'unit2-g3-lessons/art/seedling_sun.webp', skill: 'Reading', g: 3, u: 2 },
+      { q: "What grew fast inside the dome?", a: "tomatoes and carrots", w: ["cookies and soup", "shoes and coats"], sent: "Tomatoes and carrots grew fast.", img: 'unit2-g3-lessons/art/striped_tomatoes.webp', skill: 'Reading', g: 3, u: 2 },
+      { q: "What did they share at the end?", a: "a big harvest feast", w: ["a quiet nap", "a broken box"], sent: "They shared a big harvest feast.", img: 'unit2-g3-lessons/art/feast_table.webp', skill: 'Reading', g: 3, u: 2 },
+      { q: "How did everyone feel at the feast?", a: "thankful", w: ["angry", "worried"], sent: "Everyone was thankful.", img: 'unit2-g3-lessons/art/feast_table.webp', skill: 'Reading', g: 3, u: 2 },
+      { q: "Which word ends with -st?", a: "harvest", w: ["dome", "moon"], sent: "Harvest ends with -st.", img: 'unit2-g3-lessons/art/bg_festival_yard.webp', skill: 'Phonics', g: 3, u: 2 },
+      { q: "They ___ green crops on Mars.", a: "planted", w: ["plant", "planting"], sent: "They planted green crops on Mars.", img: 'unit2-g3-lessons/art/dome_greenhouse.webp', skill: 'Sentences', g: 3, u: 2 },
+      { q: "Everyone ___ thankful for the feast.", a: "was", w: ["were", "are"], sent: "Everyone was thankful for the feast.", img: 'unit2-g3-lessons/art/feast_table.webp', skill: 'Sentences', g: 3, u: 2 }
+    ]
+  });
+  /* Calm Lesson · Late for the Show! (Grade 4 Unit 4) */
+  GM.sets.push({
+    id: 'calm-g4-show',
+    title: 'Calm Lesson · Late for the Show!',
+    sub: 'Grade 4 Unit 4 story questions with Pixar pictures',
+    grade: 4,
+    unit: 4,
+    skill: 'Reading',
+    e: '🎭',
+    items: [
+      { q: "What big event did Harry have?", a: "a school play", w: ["a snow day", "a boat race"], sent: "Harry had a big school play.", img: 'review-g4-show/art/c_harry_tree.webp', skill: 'Reading', g: 4, u: 4 },
+      { q: "How did Harry feel at the start?", a: "excited", w: ["sleepy", "angry"], sent: "He was excited.", img: 'review-g4-show/art/c_harry_tree.webp', skill: 'Reading', g: 4, u: 4 },
+      { q: "Why was the car stuck on the road?", a: "slow traffic", w: ["heavy snow", "a giant cat"], sent: "The traffic was very slow.", img: 'review-g4-show/art/o_traffic.webp', skill: 'Reading', g: 4, u: 4 },
+      { q: "Where did they run next?", a: "to the platform", w: ["to the beach", "to the kitchen"], sent: "They ran to the platform.", img: 'review-g4-show/art/bg_platform.webp', skill: 'Reading', g: 4, u: 4 },
+      { q: "What did they want to catch?", a: "the train", w: ["a fish", "a kite"], sent: "They wanted to catch the train.", img: 'review-g4-show/art/o_train.webp', skill: 'Reading', g: 4, u: 4 },
+      { q: "What did Harry look at?", a: "the clock", w: ["a menu", "a coin"], sent: "Harry looked at the clock.", img: 'review-g4-show/art/o_clock.webp', skill: 'Reading', g: 4, u: 4 },
+      { q: "What happened when Harry saw the time?", a: "His heart sank.", w: ["He fell asleep.", "He ate pizza."], sent: "His heart sank!", img: 'review-g4-show/art/o_clock.webp', skill: 'Reading', g: 4, u: 4 },
+      { q: "How did his team act backstage?", a: "calm and together", w: ["loud and angry", "slow and bored"], sent: "His team stayed calm and worked together.", img: 'review-g4-show/art/c_mr_williams.webp', skill: 'Reading', g: 4, u: 4 },
+      { q: "What opened on the stage?", a: "the red curtain", w: ["a glass dome", "a wooden door"], sent: "The red curtain opened.", img: 'review-g4-show/art/o_curtain.webp', skill: 'Reading', g: 4, u: 4 },
+      { q: "What did everyone do at the end?", a: "cheered loudly", w: ["went home early", "cried"], sent: "Everyone cheered loudly!", img: 'review-g4-show/art/bg_stage.webp', skill: 'Reading', g: 4, u: 4 },
+      { q: "They ___ to the platform.", a: "ran", w: ["run", "running"], sent: "They ran to the platform.", img: 'review-g4-show/art/bg_platform.webp', skill: 'Sentences', g: 4, u: 4 },
+      { q: "The red curtain ___ and everyone cheered.", a: "opened", w: ["open", "opening"], sent: "The red curtain opened.", img: 'review-g4-show/art/bg_stage.webp', skill: 'Sentences', g: 4, u: 4 }
+    ]
+  });
 })(typeof window !== 'undefined' ? window : this);

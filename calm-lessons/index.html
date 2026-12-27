@@ -25,8 +25,8 @@
 /* ?l=g3-snow or ?l=extra opens another lesson. Only the names in this list can open. */
 (function () {
   var l = new URLSearchParams(location.search).get('l');
-  if (['g4-bill', 'g3-snow', 'extra', 'clay-cup'].indexOf(l) < 0) l = 'g4-bill';
-  [l + '/lesson.js?v=10', 'app.js?v=10'].forEach(function (src) { var s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s); });
+  if (['g4-bill', 'g3-snow', 'extra', 'clay-cup', 'g3-mars', 'g4-show'].indexOf(l) < 0) l = 'g4-bill';
+  [l + '/lesson.js?v=11', 'app.js?v=11'].forEach(function (src) { var s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s); });
 })();
 </script>
 </body>
