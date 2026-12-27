@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weekly Teaching & Platform Report · 21–26 December 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800;9..144,900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4 portrait; margin: 9mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 16px;
+      background: #EFE7D4; color: #2D2014;
+      font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .print-bar {
+      max-width: 210mm; margin: 0 auto 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: #FFFFFF; border: 2px solid #C99A3B; border-radius: 14px; padding: 10px 16px;
+    }
+    .print-btn {
+      background: #1F8A8A; color: #FFFFFF; border: 2px solid #0F5257; border-bottom: 4px solid #083438;
+      border-radius: 11px; padding: 8px 16px; font: 900 0.92rem inherit; cursor: pointer; text-decoration: none;
+    }
+    .sheet {
+      width: 210mm; min-height: 278mm; margin: 0 auto 16px;
+      background: #FFFDF8; border: 2.5px solid #C99A3B; border-radius: 14px;
+      padding: 9mm 10mm; box-shadow: 0 10px 26px rgba(45,32,20,0.12);
+      display: flex; flex-direction: column; gap: 9px;
+      page-break-after: always; break-after: page;
+    }
+    .sheet:last-of-type { page-break-after: auto; break-after: auto; }
+    .banner {
+      background: linear-gradient(135deg, #0F5257 0%, #1F8A8A 100%);
+      color: #FFFFFF; border-radius: 14px; padding: 11px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      border-bottom: 4px solid #C99A3B;
+    }
+    .banner h1 { margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 18pt; line-height: 1.1; }
+    .banner .sub { font-size: 9.5pt; color: #E2F8F6; font-weight: 800; margin-top: 3px; }
+    .badge-pill {
+      background: #F4B860; color: #2D2014; font-weight: 900; font-size: 9pt;
+      padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .kpi {
+      background: #FFF8E8; border: 1.8px solid #E4D6BA; border-radius: 12px;
+      padding: 8px 10px; text-align: center;
+    }
+    .kpi b { display: block; font-size: 18pt; font-family: 'Fraunces', Georgia, serif; color: #0F5257; font-variant-numeric: tabular-nums; }
+    .kpi span { font-size: 8.5pt; font-weight: 800; color: #5A4330; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .sec-title {
+      font-family: 'Fraunces', Georgia, serif; font-size: 12.5pt; color: #0F5257;
+      border-bottom: 2px solid #E4D6BA; padding-bottom: 3px; margin: 2px 0 4px;
+      display: flex; justify-content: space-between; align-items: baseline;
+    }
+    .sec-title small { font-family: 'Nunito', sans-serif; font-size: 8.5pt; color: #7A6248; font-weight: 800; }
+
+    table.log { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
+    table.log th {
+      background: #F3E5C8; color: #2D2014; text-align: left; font-weight: 900;
+      padding: 5px 7px; border: 1.4px solid #D9C398;
+    }
+    table.log td {
+      padding: 5px 7px; border: 1.2px solid #E6D8BC; vertical-align: top; line-height: 1.32; font-weight: 700;
+    }
+    table.log tr:nth-child(even) td { background: #FFFBF2; }
+    .cls-tag {
+      display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 8pt; font-weight: 900; color: #FFFFFF; margin-right: 3px;
+    }
+    .c3a { background: #E11D48; } .c3b { background: #2563EB; } .c4a { background: #D97706; } .c4b { background: #16A34A; } .csat { background: #7C3AED; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card {
+      background: #FFFFFF; border: 1.8px solid #E4D6BA; border-radius: 12px; padding: 9px 11px;
+    }
+    .card.mint { background: #F0FDF4; border-color: #86EFAC; }
+    .card.sky  { background: #F0F9FF; border-color: #93C5FD; }
+    .card.warm { background: #FFF8E8; border-color: #F4B860; }
+    .card h3 { margin: 0 0 5px; font-size: 10.5pt; font-weight: 900; color: #2D2014; }
+    .card ul { margin: 0; padding-left: 16px; font-size: 8.8pt; line-height: 1.42; font-weight: 700; }
+    .card li { margin-bottom: 3px; }
+
+    .footer {
+      margin-top: auto; text-align: center; font-size: 8.5pt; font-weight: 800; color: #7A6248;
+      border-top: 1.5px solid #E4D6BA; padding-top: 5px;
+    }
+    @media print {
+      body { background: #FFFFFF; padding: 0; }
+      .print-bar { display: none !important; }
+      .sheet { width: auto; min-height: 0; margin: 0; border-radius: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <div><strong>Weekly Teacher Report · 21–26 December 2026</strong> — Ready to print or share with school leadership</div>
+    <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <section class="sheet">
+    <div class="banner">
+      <div>
+        <h1>Weekly Teaching &amp; Platform Report</h1>
+        <div class="sub">English Adventure Academy · Grades 3 &amp; 4 (3A, 3B, 4A, 4B) + Saturday Speaking Course</div>
+      </div>
+      <div class="badge-pill">21 – 26 Dec 2026</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><b>28</b><span>Weekday Lessons</span></div>
+      <div class="kpi"><b>4</b><span>Saturday Speaking</span></div>
+      <div class="kpi"><b>4</b><span>Classes (3A·3B·4A·4B)</span></div>
+      <div class="kpi"><b>53</b><span>Pupil Portraits Ready</span></div>
+    </div>
+
+    <div class="sec-title">
+      <span>1. Day-by-Day Curriculum Delivery (Mon 21 – Sat 26 Dec)</span>
+      <small>Aligned with Macmillan Global Readings 2 &amp; 3 + K12 Timetable</small>
+    </div>
+
+    <table class="log">
+      <thead>
+        <tr>
+          <th style="width:14%;">Day</th>
+          <th style="width:17%;">Classes &amp; Blocks</th>
+          <th style="width:39%;">Lessons Delivered &amp; Interactive Media</th>
+          <th style="width:30%;">Skills &amp; Printable Outputs</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Mon 21 Dec</strong><br><small>6 lessons</small></td>
+          <td><span class="cls-tag c4b">4B</span> 1L<br><span class="cls-tag c4a">4A</span> 2L<br><span class="cls-tag c3a">3A</span> 2L<br><span class="cls-tag c3b">3B</span> 1L</td>
+          <td><strong>Unit 1 Complete Pro Pack:</strong> G3 <em>What Does It Do?</em> (Clara's Robot + Good Ideas) &amp; G4 <em>I Love Reading</em> (Alice + Brain). Story video, theme song, Polaroid Show, Camera AR &amp; 3D Cannon/Bowling/Bomb.</td>
+          <td>Phonics (<code>cl-</code> &amp; <code>-er</code>), sequencing (First–Next–Then–Last), 3-point full sentences + <strong>Unit 1 Kids Newspapers (A4)</strong>.</td>
+        </tr>
+        <tr>
+          <td><strong>Tue 22 Dec</strong><br><small>5 lessons</small></td>
+          <td><span class="cls-tag c4b">4B</span> 2L<br><span class="cls-tag c3a">3A</span> 2L<br><span class="cls-tag c4a">4A</span> 1L</td>
+          <td><strong>G4 Unit 2 Pro Pack:</strong> <em>Forests</em> (4B, 4A) &amp; <em>The Swallow's Gift</em> (4B) with Magic Spotlight, 3-Tier Build &amp; 3D Games. <strong>3A:</strong> Winter Market Live Café Showdown + Lantern Slingshot Pro &amp; Lantern Floor.</td>
+          <td>Habitat vocabulary, <code>ai</code> phonics, 60s dubbing, polite café ordering + <strong>G4 Unit 2 Desk Cards (A4)</strong>.</td>
+        </tr>
+        <tr>
+          <td><strong>Wed 23 Dec</strong><br><small>6 lessons</small></td>
+          <td><span class="cls-tag c3b">3B</span> 2L<br><span class="cls-tag c4b">4B</span> 2L<br><span class="cls-tag c4a">4A</span> 2L</td>
+          <td><strong>Real-Context Live Missions (L1) + Monster Slingshot Pro EASY (L2):</strong> 3B Pop-Up Winter Street Café · 4B Barter-to-Money Market · 4A Animal Rescue Vet Clinic &amp; Channel 4 News (Unit 2 L2).</td>
+          <td>Real-life dialogue fluency, 3-choice speaking prompts, Exit Studio writing + <strong>Zero-Cut Role-Play Kits (A4)</strong>.</td>
+        </tr>
+        <tr>
+          <td><strong>Thu 24 Dec</strong><br><small>5 lessons</small></td>
+          <td><span class="cls-tag c3a">3A</span> 1L<br><span class="cls-tag c3b">3B</span> 2L<br><span class="cls-tag c4a">4A</span> 2L</td>
+          <td><strong>Calm Lessons + 3D Board Game:</strong> 3A &amp; 3B <em>The Snow Day</em> · 4A <em>The $100 Bill</em> (Unit 3 preview). Film, guided reading, listening, quiet team game &amp; 3-round Calm Mode 3D Board Game.</td>
+          <td>Calm focus routine, past tense (<code>walked / ate / was / were</code>), 1-to-3 sentence writing + <strong>Double-Sided Story Papers</strong>.</td>
+        </tr>
+        <tr>
+          <td><strong>Fri 25 Dec</strong><br><small>6 lessons</small></td>
+          <td><span class="cls-tag c3b">3B</span> 2L<br><span class="cls-tag c3a">3A</span> 2L<br><span class="cls-tag c4b">4B</span> 2L</td>
+          <td><strong>Pair Detective Mystery — <em>The Missing Blue Cup</em>:</strong> Information-gap partner mission (Paper A &amp; Paper B), film, pair reading, listening, spot 8 changes, draw &amp; write clues.</td>
+          <td>Pair-work communication, describing details, detective deduction + <strong>Grade 3 &amp; Grade 4 Pair Papers A/B</strong>.</td>
+        </tr>
+        <tr>
+          <td><strong>Sat 26 Dec</strong><br><small>4 lessons</small></td>
+          <td><span class="cls-tag csat">Sat G3</span> 2L<br><span class="cls-tag csat">Sat G4</span> 2L</td>
+          <td><strong>Saturday Speaking Course (30 min each):</strong> G3 <em>Superheroes</em> &amp; <em>Pirates and Treasure</em> · G4 <em>Be a YouTuber</em> &amp; <em>Lost on an Island</em>.</td>
+          <td>Spontaneous speaking, collaborative design, drawing + speaking presentations + <strong>4 Printable Papers &amp; Teacher Guides</strong>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer">Page 1 of 2 · English Adventure Academy · Weekly Teaching Report (21–26 Dec 2026)</div>
+  </section>
+
+  <section class="sheet">
+    <div class="sec-title">
+      <span>2. Platform, Home Study &amp; Pupil Avatar Updates</span>
+      <small>System Status: Healthy (0 fails across 23,848 files · 57/57 tests passing)</small>
+    </div>
+
+    <div class="two-col">
+      <div class="card mint">
+        <h3>Home App &amp; Platform Milestones</h3>
+        <ul>
+          <li><strong>Mender Clubhouse v1 Live:</strong> Opened the 3D Boy's Home (bedroom &amp; kitchen played with English sentences), speaking-first microphone UX, daily surprises, homework list &amp; QR login cards.</li>
+          <li><strong>Game &amp; Smartboard Upgrades:</strong> Launched <em>Lantern Motion Arena 2</em> (all Units 1–6 camera AR decks), <em>Monster Slingshot Pro</em> (EASY mode), and <em>Calm Lessons</em> engine.</li>
+          <li><strong>Shop &amp; Avatar Protection:</strong> Fixed avatar persistence so purchases never revert a pupil's portrait.</li>
+        </ul>
+      </div>
+      <div class="card warm">
+        <h3>Pupil Picture Queue &amp; Teacher Actions</h3>
+        <ul>
+          <li><strong>53 Pupil Portraits Ready:</strong> Generated and bundled in <code>_tmp/pixar-pets/ready/ready-bundle.json</code> — ready for 1-click load &amp; approval in the Shop.</li>
+          <li><strong>Live Request Sync Note:</strong> The read-only <code>pixar_todo</code> Supabase RPC returned <code>404</code> because <code>sql/pixar-todo-read.sql</code> has not been run in Supabase SQL Editor yet. Run it once to enable automatic nightly portrait queues.</li>
+          <li><strong>No Private Pupil Data Exposed:</strong> Public repository verified clean (IDs only).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec-title">
+      <span>3. Next Week Preview (Mon 28 – Thu 31 Dec 2026 · Fri 1 Jan New Year Holiday)</span>
+      <small>22 lessons across 4 school days</small>
+    </div>
+
+    <div class="card sky">
+      <ul>
+        <li><strong>Monday 28 Dec (6L — Ready Tomorrow):</strong> <strong>Grade 3 (3A double, 3B single)</strong> launches <em>Unit 2: Thank You</em> (Chuseok + First Harvest on Mars, <code>-st</code> phonics, NEW 18-Q 3D set <code>u2-g3-pro</code> &amp; <em>The Harvest Gazette</em> A4 Newspaper). <strong>Grade 4 (4B single, 4A double)</strong> launches <em>Unit 3: How Much Is It?</em> (History of Money + The $100 Bill, <code>ar</code> phonics, NEW 18-Q 3D set <code>u3-g4-pro</code> &amp; <em>The Market Times</em> A4 Newspaper).</li>
+        <li><strong>Tuesday 29 &amp; Wednesday 30 Dec (11L):</strong> Deep-dive Unit Labs (Harvest Festival &amp; Time-Travel Money Market), 3D Cannon/Bowling/Bomb &amp; Slingshot Pro rounds, Camera AR, plus <strong>4B Outdoor Speaking #3 (Pop-Up Market &amp; Café)</strong> on Wed 30 Dec.</li>
+        <li><strong>Thursday 31 Dec (5L — Final Day of 2026):</strong> <strong>Outdoor Speaking #3 (Pop-Up Market &amp; Café)</strong> for 3A, 3B &amp; 4A + New Year Lantern Floor Celebration. <strong>Friday 1 Jan 2027:</strong> New Year's Day Holiday.</li>
+      </ul>
+    </div>
+
+    <div class="footer">English Adventure Academy · Prepared 27 December 2026 · Ready for Teacher &amp; Coordinator Review</div>
+  </section>
+</body>
+</html>
