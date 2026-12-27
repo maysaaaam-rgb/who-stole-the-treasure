@@ -35,7 +35,7 @@
   gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, 'p'); const loc = gl.getAttribLocation(P, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = {}; ['A','B','M','cam','look','zoom','t','room','dim','lamp','span','win','g'].forEach(n => U[n] = gl.getUniformLocation(P, n));
   // what is not open yet is painted closed (a curtain, a dark door), in the light street and in the sleeping one
-  const OPEN = { games: 0, home: 0 }, open2 = n => !!OPEN[n] || /[?&]all\b/.test(location.search); // 1 = open for the children. The teacher sees everything with ?all in the link.
+  const OPEN = { games: 0, home: 1 }, open2 = n => !!OPEN[n] || /[?&]all\b/.test(location.search); // 1 = open for the children. The teacher sees everything with ?all in the link.
   const SHUT = { games: [.555272, .665155, .09949, .134543], sign: [.560374, .568405, .088435, .083144], home: [.120748, .559335, .091837, .204082] }, SHUTF = { games: 'games_shut', sign: 'games_sign_off', home: 'home_shut' }, shutPic = {}, shutImg = n => shutPic[n] = shutPic[n] || new Promise(ok => livingPic('fx/' + SHUTF[n] + '.webp', ok, () => ok(null), 1));
   async function closing(src, im) {
     const L = /exterior_|street_(lit|sleep)\.webp/.test(src) ? Object.keys(SHUT).filter(n => !open2(n === 'sign' ? 'games' : n)) : []; if (!L.length) return im; const c = document.createElement('canvas'), g = c.getContext('2d'), w = c.width = im.width, h = c.height = im.height; g.drawImage(im, 0, 0);
