@@ -173,6 +173,70 @@
     e: '🌲',
     items: rows(U2_G4_PRO, 4, 2)
   });
+  /* Dedicated Unit 2 Grade 3 Pro Pack (18 rich questions) & Unit 3 Grade 4 Pro Pack (18 rich questions) for Cannon 3D, Bowling 3D, Bomb 3D & Slingshot Pro! */
+  var U2_G3_PRO = [
+    ['When do families in Korea celebrate Chuseok?', 'in autumn under the full moon', 'in winter snow', 'on a rainy Monday', '🌕', 'Reading'],
+    ['What does "HARVEST" mean?', 'gathering ripe crops from the field', 'going to sleep early', 'painting a wall', '🌾', 'Words'],
+    ['What is a "FEAST"?', 'a huge special meal shared with family', 'a tiny snack box', 'a pair of shoes', '🍲', 'Words'],
+    ['During Chuseok, families thank their ___.', 'ancestors', 'robots', 'penguins', '🙏', 'Reading'],
+    ['To make cloth on a loom, people ___ threads over and under.', 'weave', 'kick', 'drop', '🧵', 'Words'],
+    ['What sweet half-moon rice cakes do families make for Chuseok?', 'songpyeon', 'ice cream cones', 'pizza slices', '🥟', 'Reading'],
+    ['Where does the story "First Harvest" take place?', 'inside a glass dome on Mars', 'in a deep ocean submarine', 'at a winter ski lodge', '🚀', 'Reading'],
+    ['Ruth and August feel ___ that their crops might not grow on Mars.', 'worried', 'sleepy', 'bored', '😟', 'Words'],
+    ['What are "CROPS"?', 'plants grown by farmers for food', 'metal coins in a bank', 'heavy wooden chairs', '🍅', 'Words'],
+    ['Which word ends with the -st blend?', 'harvest', 'moon', 'cloth', '🔤', 'Phonics'],
+    ['Which word ALSO ends with the -st blend?', 'feast', 'weave', 'grain', '✨', 'Phonics'],
+    ['What two clues tell us the SETTING of a story?', 'Where and When it happens', 'How fast you run', 'Who has the biggest hat', '🗺️', 'Reading'],
+    ['Choose the right sentence: "I am thankful ___ my family."', 'for', 'at', 'under', '💛', 'Sentences'],
+    ['Choose the right verb: "There ___ a bright full moon tonight."', 'is', 'are', 'were', '🌙', 'Sentences'],
+    ['Choose the right verb: "There ___ fresh green crops in the dome!"', 'are', 'is', 'am', '🌱', 'Sentences'],
+    ['What grew at last inside the Mars space dome?', 'fresh red tomatoes and crisp crops', 'giant snowmen', 'wooden boats', '🥗', 'Reading'],
+    ['Why do both Chuseok and First Harvest have a big celebration?', 'Because everyone is thankful for the harvest!', 'Because it is bedtime', 'Because school is closed', '🎉', 'Reading'],
+    ['Complete the full sentence: "We celebrate Chuseok ___ we are thankful."', 'because', 'under', 'fast', '🗣️', 'Sentences']
+  ];
+
+  var U3_G4_PRO = [
+    ['What does "BARTER" mean?', 'trade goods directly without money', 'hide coins in a jar', 'draw a picture', '🤝', 'Words'],
+    ['Why was bartering fish for grain a PROBLEM?', 'Maybe the baker did not want your fish!', 'Fish are too colorful', 'Grain is invisible', '🐟', 'Reading'],
+    ['What SOLUTION fixed the barter problem long ago?', 'round metal coins', 'giant rocks', 'paper planes', '🪙', 'Reading'],
+    ['Why were bags of metal coins a PROBLEM for travelers?', 'They were too heavy to carry far!', 'They melted in the rain', 'They flew away', '🎒', 'Reading'],
+    ['What lighter SOLUTION did people invent after metal coins?', 'paper bills', 'stone wheels', 'glass jars', '💵', 'Reading'],
+    ['What is a bank or credit card made of today?', 'plastic', 'wood', 'shells', '💳', 'Words'],
+    ['Who do you pay at the shop counter?', 'the cashier', 'the pilot', 'the gardener', '🧾', 'Words'],
+    ['If a gold watch costs a lot of money, it is very ___.', 'expensive', 'sleepy', 'tiny', '💎', 'Words'],
+    ['What does "VALUABLE" mean?', 'worth a lot or very important', 'broken and old', 'cold and wet', '⭐', 'Words'],
+    ['What does "SAVE" mean?', 'keep money safely for a bigger goal later', 'spend every coin today', 'drop money on the road', '🏦', 'Words'],
+    ['Which word has the r-controlled "ar" sound?', 'market', 'coin', 'bill', '🔤', 'Phonics'],
+    ['Which word ALSO has the r-controlled "ar" sound?', 'card', 'save', 'shop', '✨', 'Phonics'],
+    ['In "The $100 Bill", where did Paige find the bill?', 'in the park', 'on a spaceship', 'under her bed', '🌳', 'Reading'],
+    ['What did Paige want to buy in the shop window?', 'a new black phone', 'a red bicycle', 'a giant drum', '📱', 'Reading'],
+    ['Did Paige buy the phone with the $100 bill?', 'No, she did not.', 'Yes, she bought two.', 'She threw it away.', '💭', 'Reading'],
+    ['Choose the right comparison: "Paper bills are lighter ___ metal coins."', 'than', 'then', 'that', '⚖️', 'Sentences'],
+    ['Choose the right past tense: "Paige ___ through the park yesterday."', 'walked', 'walk', 'walking', '🚶‍♀️', 'Sentences'],
+    ['Which is a Problem → Solution pair?', 'Heavy coins → Paper bills', 'Red apple → Blue sky', 'Fast train → Loud drum', '💡', 'Reading']
+  ];
+
+  GM.sets.unshift({
+    id: 'u3-g4-pro',
+    title: 'Unit 3 Pro · Grade 4: How Much Is It? Money Market (18 Qs)',
+    sub: 'History of Money + The $100 Bill + Problem & Solution + ar Phonics',
+    grade: 4,
+    unit: 3,
+    skill: 'Reading & Words',
+    e: '🪙',
+    items: rows(U3_G4_PRO, 4, 3)
+  });
+  GM.sets.unshift({
+    id: 'u2-g3-pro',
+    title: 'Unit 2 Pro · Grade 3: Thank You! Chuseok & Mars Harvest (18 Qs)',
+    sub: 'Chuseok Festival + First Harvest on Mars + Setting + -st Blend',
+    grade: 3,
+    unit: 2,
+    skill: 'Reading & Words',
+    e: '🌕',
+    items: rows(U2_G3_PRO, 3, 2)
+  });
+
   GM.sets.unshift({
     id: 'u1-g4-pro',
     title: 'Unit 1 Pro · Grade 4: Brain Hub & Wonderland (18 Qs)',

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Harvest Gazette · Grade 3 Unit 2 Kids Newspaper Homework</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800;9..144,900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 18px;
+      background: #E8DFC8; color: #1F1812;
+      font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .print-bar {
+      max-width: 210mm; margin: 0 auto 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: #FFFFFF; border: 2px solid #16A34A; border-radius: 16px; padding: 10px 16px;
+    }
+    .print-btn {
+      background: #16A34A; color: #FFFFFF; border: 2px solid #166534; border-bottom: 5px solid #14532D;
+      border-radius: 12px; padding: 9px 18px; font: 900 0.96rem inherit; cursor: pointer; text-decoration: none;
+    }
+    .sheet {
+      width: 210mm; min-height: 277mm; margin: 0 auto 18px;
+      background: #FFFDF7; border: 3px solid #2B1D12; padding: 9mm 10mm;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.16);
+      display: flex; flex-direction: column; gap: 8px;
+      page-break-after: always; break-after: page;
+    }
+    .sheet:last-of-type { page-break-after: auto; break-after: auto; }
+    .masthead { border-top: 4px double #1F1812; border-bottom: 4px double #1F1812; padding: 6px 0 5px; text-align: center; }
+    .mast-top { display: flex; justify-content: space-between; font-size: 9.2pt; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: #166534; border-bottom: 1.5px solid #BBF7D0; padding-bottom: 3px; margin-bottom: 4px; }
+    .mast-title { margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 27pt; line-height: 1; color: #1F1812; }
+    .mast-sub { font-size: 10pt; font-weight: 900; color: #166534; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .reporter-strip {
+      display: grid; grid-template-columns: 1.5fr 0.8fr 0.7fr; gap: 8px;
+      background: #F0FDF4; border: 2px solid #16A34A; border-radius: 10px; padding: 6px 10px;
+      font-size: 10pt; font-weight: 900;
+    }
+    .blank-line { display: inline-block; border-bottom: 2px dotted #3B2A1A; min-width: 90px; }
+    .news-grid { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 10px; }
+    .box { border: 2px solid #2B1D12; border-radius: 12px; padding: 8px 10px; background: #FFFFFF; }
+    .box.cream { background: #FFF9EA; border-color: #C99A3B; }
+    .box.mint  { background: #F0FDF4; border-color: #16A34A; }
+    .box-tag {
+      display: inline-block; background: #1F1812; color: #FFFFFF;
+      font-size: 8.4pt; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 2px 8px; border-radius: 6px; margin-bottom: 4px;
+    }
+    .box-tag.green { background: #16A34A; }
+    .box-tag.gold  { background: #B45309; }
+    .box-tag.teal  { background: #0F5257; }
+    h2.hl { margin: 2px 0 5px; font-family: 'Fraunces', Georgia, serif; font-size: 15pt; line-height: 1.12; color: #1F1812; }
+    .hero-pic { width: 100%; height: 47mm; object-fit: cover; border-radius: 8px; border: 2px solid #2B1D12; display: block; margin-bottom: 5px; }
+    .scoop { font-size: 9.8pt; line-height: 1.38; margin: 0 0 6px; font-weight: 700; }
+    .q-list { margin: 0; padding-left: 16px; font-size: 9.4pt; font-weight: 800; line-height: 1.44; }
+    .q-list li { margin-bottom: 3px; }
+    .maze-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 6px; }
+    .mz { border: 2px solid #94A3B8; border-radius: 8px; padding: 6px 2px; text-align: center; font-size: 9.2pt; font-weight: 900; background: #FFFFFF; }
+    .mz.start { background: #DCFCE7; border-color: #16A34A; color: #166534; }
+    .mz.goal  { background: #FEF3C7; border-color: #D97706; color: #92400E; }
+    .match-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
+    .m-card { text-align: center; border: 2px solid #E4D6BA; border-radius: 10px; padding: 5px; background: #FFFDF8; }
+    .m-card img { width: 100%; height: 26mm; object-fit: cover; border-radius: 7px; display: block; }
+    .m-card b { display: block; margin-top: 3px; font-size: 9.5pt; text-transform: uppercase; }
+    .clue-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 7px; }
+    .c-pill { border: 2px dashed #16A34A; border-radius: 10px; padding: 5px 6px; font-size: 8.6pt; font-weight: 800; text-align: center; background: #F0FDF4; }
+    .p2-top { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 10px; }
+    .ws-table { width: 100%; border-collapse: collapse; margin-top: 5px; table-layout: fixed; }
+    .ws-table td { border: 1.5px solid #3B2A1A; text-align: center; height: 8mm; font-size: 10.8pt; font-weight: 900; background: #FFFFFF; }
+    .word-bank { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .wb { background: #DCFCE7; border: 1.5px solid #16A34A; border-radius: 999px; padding: 2px 9px; font-size: 8.8pt; font-weight: 900; color: #166534; }
+    .code-key { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 8px; }
+    .ck { background: #FFF8E8; border: 1.5px solid #C99A3B; border-radius: 6px; padding: 2px 6px; font-size: 8.6pt; font-weight: 900; }
+    .code-slots { display: flex; flex-wrap: wrap; gap: 5px; align-items: flex-end; margin: 6px 0; }
+    .cs { width: 22px; text-align: center; }
+    .cs .box-in { height: 22px; border-bottom: 2.2px solid #1F1812; font-weight: 900; }
+    .cs small { font-size: 8pt; font-weight: 900; color: #166534; }
+    .draw-box {
+      border: 2.5px dashed #16A34A; border-radius: 12px; height: 52mm; background: #FAFFF8;
+      display: flex; align-items: flex-end; justify-content: flex-end; padding: 6px 10px; color: #64748B; font-size: 8.5pt; font-weight: 800;
+    }
+    .write-lines { margin-top: 6px; display: flex; flex-direction: column; gap: 7px; font-size: 9.8pt; font-weight: 800; }
+    .wline { border-bottom: 2px dotted #475569; padding-bottom: 2px; }
+    .parent-bar {
+      margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: #FEF3C7; border: 2px solid #D97706; border-radius: 12px; padding: 7px 12px; font-size: 9.2pt; font-weight: 800;
+    }
+    @media print {
+      body { background: #FFFFFF; padding: 0; }
+      .print-bar { display: none !important; }
+      .sheet { width: auto; min-height: 0; margin: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <div><strong>The Harvest Gazette · Grade 3 Unit 2 (Thank You)</strong> — Print double-sided on 1 A4 sheet!</div>
+    <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <!-- PAGE 1 -->
+  <section class="sheet">
+    <div class="masthead">
+      <div class="mast-top">
+        <span>English Adventure Academy · Grade 3</span>
+        <span>Unit 2 · Thank You (pp. 24–39)</span>
+        <span>Issue #2 · Dec 2026</span>
+      </div>
+      <h1 class="mast-title">THE HARVEST GAZETTE</h1>
+      <div class="mast-sub">Chuseok Under the Full Moon &amp; First Harvest on Mars!</div>
+    </div>
+
+    <div class="reporter-strip">
+      <div>Reporter: <span class="blank-line" style="min-width:120px;"></span></div>
+      <div>Class: 3A / 3B</div>
+      <div>Reward: +20 Home XP</div>
+    </div>
+
+    <div class="news-grid">
+      <div class="box">
+        <span class="box-tag green">Breaking News</span>
+        <h2 class="hl">Two Amazing Harvest Feasts: Korea &amp; Mars!</h2>
+        <img class="hero-pic" src="../unit2-g3-lessons/art/bg_festival_yard.webp" alt="Chuseok harvest festival" />
+        <p class="scoop">
+          In autumn, families in Korea celebrate <strong>Chuseok</strong> under the full moon. They weave bright cloth, share a delicious <strong>feast</strong>, and thank their <strong>ancestors</strong>. Far away in a science fiction story, Ruth and August grow fresh green <strong>crops</strong> inside a glowing dome on Mars. They feel <strong>worried</strong> at first, but at last they enjoy the very best <strong>first harvest</strong>!
+        </p>
+        <ol class="q-list">
+          <li><strong>Where</strong> do families celebrate Chuseok? ________________________</li>
+          <li><strong>Why</strong> were Ruth and August worried on Mars? __________________</li>
+          <li>Circle the two <strong>SETTING</strong> clues: &nbsp; <strong>WHERE</strong> &nbsp;·&nbsp; <strong>WHEN</strong> &nbsp;·&nbsp; <strong>SHOE SIZE</strong></li>
+        </ol>
+      </div>
+
+      <div class="box mint">
+        <span class="box-tag teal">Paper Game 1 · -st Blend Maze</span>
+        <p class="scoop" style="margin-bottom:4px;">Draw a path from <strong>START</strong> to <strong>FEAST</strong>! Step ONLY on words ending in <strong>-st</strong>.</p>
+        <div class="maze-grid">
+          <div class="mz start">START<br>first</div>
+          <div class="mz">moon</div>
+          <div class="mz">cloth</div>
+          <div class="mz">rice</div>
+          <div class="mz">dome</div>
+
+          <div class="mz">harvest</div>
+          <div class="mz">fast</div>
+          <div class="mz">best</div>
+          <div class="mz">bowl</div>
+          <div class="mz">crop</div>
+
+          <div class="mz">tree</div>
+          <div class="mz">soup</div>
+          <div class="mz">last</div>
+          <div class="mz">nest</div>
+          <div class="mz">star</div>
+
+          <div class="mz">farm</div>
+          <div class="mz">seed</div>
+          <div class="mz">cake</div>
+          <div class="mz">west</div>
+          <div class="mz goal">GOAL<br>feast</div>
+        </div>
+        <div style="margin-top:8px; font-size:8.8pt; font-weight:800; color:#166534;">
+          Write 3 <strong>-st</strong> words you stepped on:<br>
+          1. _____________ &nbsp; 2. _____________ &nbsp; 3. _____________
+        </div>
+      </div>
+    </div>
+
+    <div class="box cream">
+      <span class="box-tag gold">Paper Game 2 · Picture Wire-Match</span>
+      <span style="font-size:9pt; font-weight:800; margin-left:6px;">Draw a line from each picture to its matching clue below!</span>
+      <div class="match-row">
+        <div class="m-card"><img src="../unit2-g3-lessons/art/feast_table.webp" alt="Feast" /><b>A. Feast</b></div>
+        <div class="m-card"><img src="../unit2-g3-lessons/art/loom_weaving.webp" alt="Weave" /><b>B. Weave</b></div>
+        <div class="m-card"><img src="../unit2-g3-lessons/art/dome_greenhouse.webp" alt="Mars Dome" /><b>C. Crops</b></div>
+        <div class="m-card"><img src="../unit2-g3-lessons/art/moon_full.webp" alt="Full Moon" /><b>D. Festival</b></div>
+      </div>
+      <div class="clue-row">
+        <div class="c-pill">1. Plants grown by farmers for food ( ___ )</div>
+        <div class="c-pill">2. A joyful celebration with music &amp; moon ( ___ )</div>
+        <div class="c-pill">3. Cross threads to make bright cloth ( ___ )</div>
+        <div class="c-pill">4. A huge special meal with family ( ___ )</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 2 -->
+  <section class="sheet">
+    <div class="p2-top">
+      <div class="box">
+        <span class="box-tag green">Paper Game 3 · 8×8 Word Search</span>
+        <table class="ws-table">
+          <tr><td>H</td><td>A</td><td>R</td><td>V</td><td>E</td><td>S</td><td>T</td><td>M</td></tr>
+          <tr><td>F</td><td>E</td><td>A</td><td>S</td><td>T</td><td>B</td><td>C</td><td>O</td></tr>
+          <tr><td>W</td><td>E</td><td>A</td><td>V</td><td>E</td><td>L</td><td>R</td><td>O</td></tr>
+          <tr><td>C</td><td>L</td><td>O</td><td>T</td><td>H</td><td>K</td><td>O</td><td>N</td></tr>
+          <tr><td>F</td><td>I</td><td>R</td><td>S</td><td>T</td><td>P</td><td>P</td><td>R</td></tr>
+          <tr><td>M</td><td>A</td><td>R</td><td>S</td><td>D</td><td>O</td><td>S</td><td>U</td></tr>
+          <tr><td>B</td><td>E</td><td>S</td><td>T</td><td>F</td><td>A</td><td>S</td><td>T</td></tr>
+          <tr><td>T</td><td>H</td><td>A</td><td>N</td><td>K</td><td>Y</td><td>O</td><td>U</td></tr>
+        </table>
+        <div class="word-bank">
+          <span class="wb">HARVEST</span><span class="wb">FEAST</span><span class="wb">WEAVE</span><span class="wb">CLOTH</span>
+          <span class="wb">FIRST</span><span class="wb">MARS</span><span class="wb">CROPS</span><span class="wb">MOON</span>
+        </div>
+      </div>
+
+      <div class="box cream">
+        <span class="box-tag gold">Paper Game 4 · Secret Code Cracker</span>
+        <div class="code-key">
+          <span class="ck">1=T</span><span class="ck">2=H</span><span class="ck">3=A</span><span class="ck">4=N</span><span class="ck">5=K</span>
+          <span class="ck">6=Y</span><span class="ck">7=O</span><span class="ck">8=U</span><span class="ck">9=F</span><span class="ck">10=R</span>
+        </div>
+        <p class="scoop" style="margin-bottom:4px;">Crack the secret harvest message:</p>
+        <div class="code-slots" style="gap:12px;">
+          <span style="display:inline-flex;gap:4px;">
+            <div class="cs"><div class="box-in"></div><small>1</small></div>
+            <div class="cs"><div class="box-in"></div><small>2</small></div>
+            <div class="cs"><div class="box-in"></div><small>3</small></div>
+            <div class="cs"><div class="box-in"></div><small>4</small></div>
+            <div class="cs"><div class="box-in"></div><small>5</small></div>
+          </span>
+          <span style="display:inline-flex;gap:4px;">
+            <div class="cs"><div class="box-in"></div><small>6</small></div>
+            <div class="cs"><div class="box-in"></div><small>7</small></div>
+            <div class="cs"><div class="box-in"></div><small>8</small></div>
+          </span>
+          <span style="display:inline-flex;gap:4px;">
+            <div class="cs"><div class="box-in"></div><small>9</small></div>
+            <div class="cs"><div class="box-in"></div><small>7</small></div>
+            <div class="cs"><div class="box-in"></div><small>10</small></div>
+          </span>
+        </div>
+        <p class="scoop" style="margin-top:8px;">Complete YOUR thank-you sentence:</p>
+        <div class="write-lines">
+          <div class="wline">I am thankful for __________________________________</div>
+          <div class="wline">because _________________________________________.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box mint">
+      <span class="box-tag teal">Designer Challenge · My Mars Harvest Dome</span>
+      <p class="scoop" style="margin-bottom:5px;">Draw 2 crops you would grow inside a space dome on Mars, then write 2 full sentences!</p>
+      <div class="draw-box">Draw your Mars dome &amp; label your crops here!</div>
+      <div class="write-lines">
+        <div class="wline">1. My dome is on Mars. I grow _____________________________________________.</div>
+        <div class="wline">2. We celebrate a big harvest feast because _________________________________.</div>
+      </div>
+    </div>
+
+    <div class="parent-bar">
+      <div><strong>3-Min Home Mission:</strong> Read the Breaking News aloud to a parent + play <strong>Unit 2 Home Mission</strong> on the phone!</div>
+      <div style="white-space:nowrap;">Parent Star: &#9734; &#9734; &#9734; &nbsp; Sign: __________</div>
+    </div>
+  </section>
+</body>
+</html>

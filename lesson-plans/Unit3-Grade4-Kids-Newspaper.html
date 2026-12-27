@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Market Times · Grade 4 Unit 3 Kids Newspaper Homework</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800;9..144,900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 18px;
+      background: #E8DFC8; color: #1F1812;
+      font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .print-bar {
+      max-width: 210mm; margin: 0 auto 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: #FFFFFF; border: 2px solid #7C3AED; border-radius: 16px; padding: 10px 16px;
+    }
+    .print-btn {
+      background: #7C3AED; color: #FFFFFF; border: 2px solid #5B21B6; border-bottom: 5px solid #4C1D95;
+      border-radius: 12px; padding: 9px 18px; font: 900 0.96rem inherit; cursor: pointer; text-decoration: none;
+    }
+    .sheet {
+      width: 210mm; min-height: 277mm; margin: 0 auto 18px;
+      background: #FFFDF7; border: 3px solid #2B1D12; padding: 9mm 10mm;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.16);
+      display: flex; flex-direction: column; gap: 8px;
+      page-break-after: always; break-after: page;
+    }
+    .sheet:last-of-type { page-break-after: auto; break-after: auto; }
+    .masthead { border-top: 4px double #1F1812; border-bottom: 4px double #1F1812; padding: 6px 0 5px; text-align: center; }
+    .mast-top { display: flex; justify-content: space-between; font-size: 9.2pt; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: #5B21B6; border-bottom: 1.5px solid #DDD6FE; padding-bottom: 3px; margin-bottom: 4px; }
+    .mast-title { margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 27pt; line-height: 1; color: #1F1812; }
+    .mast-sub { font-size: 10pt; font-weight: 900; color: #5B21B6; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .reporter-strip {
+      display: grid; grid-template-columns: 1.5fr 0.8fr 0.7fr; gap: 8px;
+      background: #F5F3FF; border: 2px solid #7C3AED; border-radius: 10px; padding: 6px 10px;
+      font-size: 10pt; font-weight: 900;
+    }
+    .blank-line { display: inline-block; border-bottom: 2px dotted #3B2A1A; min-width: 90px; }
+    .news-grid { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 10px; }
+    .box { border: 2px solid #2B1D12; border-radius: 12px; padding: 8px 10px; background: #FFFFFF; }
+    .box.cream  { background: #FFF9EA; border-color: #C99A3B; }
+    .box.violet { background: #F5F3FF; border-color: #7C3AED; }
+    .box-tag {
+      display: inline-block; background: #1F1812; color: #FFFFFF;
+      font-size: 8.4pt; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 2px 8px; border-radius: 6px; margin-bottom: 4px;
+    }
+    .box-tag.violet { background: #7C3AED; }
+    .box-tag.gold   { background: #B45309; }
+    .box-tag.teal   { background: #0F5257; }
+    h2.hl { margin: 2px 0 5px; font-family: 'Fraunces', Georgia, serif; font-size: 15pt; line-height: 1.12; color: #1F1812; }
+    .hero-pic { width: 100%; height: 47mm; object-fit: cover; border-radius: 8px; border: 2px solid #2B1D12; display: block; margin-bottom: 5px; }
+    .scoop { font-size: 9.8pt; line-height: 1.38; margin: 0 0 6px; font-weight: 700; }
+    .q-list { margin: 0; padding-left: 16px; font-size: 9.4pt; font-weight: 800; line-height: 1.44; }
+    .q-list li { margin-bottom: 3px; }
+    .maze-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 6px; }
+    .mz { border: 2px solid #94A3B8; border-radius: 8px; padding: 6px 2px; text-align: center; font-size: 9.2pt; font-weight: 900; background: #FFFFFF; }
+    .mz.start { background: #EDE9FE; border-color: #7C3AED; color: #5B21B6; }
+    .mz.goal  { background: #FEF3C7; border-color: #D97706; color: #92400E; }
+    .match-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
+    .m-card { text-align: center; border: 2px solid #E4D6BA; border-radius: 10px; padding: 5px; background: #FFFDF8; }
+    .m-card img { width: 100%; height: 26mm; object-fit: cover; border-radius: 7px; display: block; }
+    .m-card b { display: block; margin-top: 3px; font-size: 9.5pt; text-transform: uppercase; }
+    .clue-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 7px; }
+    .c-pill { border: 2px dashed #7C3AED; border-radius: 10px; padding: 5px 6px; font-size: 8.6pt; font-weight: 800; text-align: center; background: #F5F3FF; }
+    .p2-top { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 10px; }
+    .ws-table { width: 100%; border-collapse: collapse; margin-top: 5px; table-layout: fixed; }
+    .ws-table td { border: 1.5px solid #3B2A1A; text-align: center; height: 8mm; font-size: 10.8pt; font-weight: 900; background: #FFFFFF; }
+    .word-bank { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .wb { background: #EDE9FE; border: 1.5px solid #7C3AED; border-radius: 999px; padding: 2px 9px; font-size: 8.8pt; font-weight: 900; color: #5B21B6; }
+    .code-key { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 8px; }
+    .ck { background: #FFF8E8; border: 1.5px solid #C99A3B; border-radius: 6px; padding: 2px 6px; font-size: 8.6pt; font-weight: 900; }
+    .code-slots { display: flex; flex-wrap: wrap; gap: 5px; align-items: flex-end; margin: 6px 0; }
+    .cs { width: 22px; text-align: center; }
+    .cs .box-in { height: 22px; border-bottom: 2.2px solid #1F1812; font-weight: 900; }
+    .cs small { font-size: 8pt; font-weight: 900; color: #5B21B6; }
+    .draw-box {
+      border: 2.5px dashed #7C3AED; border-radius: 12px; height: 52mm; background: #FAF8FF;
+      display: flex; align-items: flex-end; justify-content: flex-end; padding: 6px 10px; color: #64748B; font-size: 8.5pt; font-weight: 800;
+    }
+    .write-lines { margin-top: 6px; display: flex; flex-direction: column; gap: 7px; font-size: 9.8pt; font-weight: 800; }
+    .wline { border-bottom: 2px dotted #475569; padding-bottom: 2px; }
+    .parent-bar {
+      margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: #FEF3C7; border: 2px solid #D97706; border-radius: 12px; padding: 7px 12px; font-size: 9.2pt; font-weight: 800;
+    }
+    @media print {
+      body { background: #FFFFFF; padding: 0; }
+      .print-bar { display: none !important; }
+      .sheet { width: auto; min-height: 0; margin: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <div><strong>The Market Times · Grade 4 Unit 3 (How Much Is It?)</strong> — Print double-sided on 1 A4 sheet!</div>
+    <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <!-- PAGE 1 -->
+  <section class="sheet">
+    <div class="masthead">
+      <div class="mast-top">
+        <span>English Adventure Academy · Grade 4</span>
+        <span>Unit 3 · How Much Is It? (pp. 40–55)</span>
+        <span>Issue #3 · Dec 2026</span>
+      </div>
+      <h1 class="mast-title">THE MARKET TIMES</h1>
+      <div class="mast-sub">From Ancient Barter &amp; Gold Coins to Paper Bills &amp; Plastic Cards!</div>
+    </div>
+
+    <div class="reporter-strip">
+      <div>Reporter: <span class="blank-line" style="min-width:120px;"></span></div>
+      <div>Class: 4A / 4B</div>
+      <div>Reward: +20 Home XP</div>
+    </div>
+
+    <div class="news-grid">
+      <div class="box">
+        <span class="box-tag violet">Breaking News</span>
+        <h2 class="hl">Why Did Money Change Four Times?</h2>
+        <img class="hero-pic" src="../unit3-g3-lessons/art/bg_ancient_market.webp" alt="Ancient market barter" />
+        <p class="scoop">
+          Long ago, people used <strong>barter</strong> — trading fish for grain! <em>Problem:</em> What if the baker didn't want fish? <em>Solution:</em> Round metal <strong>coins</strong>! Later, heavy bags of coins were hard to carry, so people invented lightweight paper <strong>bills</strong> and <strong>plastic</strong> bank cards. Now paying the <strong>cashier</strong> is fast, and we can <strong>save</strong> money in a jar!
+        </p>
+        <ol class="q-list">
+          <li>What <strong>PROBLEM</strong> did heavy metal coins cause? _________________</li>
+          <li>What <strong>SOLUTION</strong> fixed that problem? ____________________________</li>
+          <li>In <em>The $100 Bill</em>, where did Paige find the bill? ___________________</li>
+        </ol>
+      </div>
+
+      <div class="box violet">
+        <span class="box-tag teal">Paper Game 1 · "ar" Phonics Maze</span>
+        <p class="scoop" style="margin-bottom:4px;">Draw a path from <strong>START</strong> to <strong>JAR</strong>! Step ONLY on words with <strong>ar</strong>.</p>
+        <div class="maze-grid">
+          <div class="mz start">START<br>start</div>
+          <div class="mz">coin</div>
+          <div class="mz">bill</div>
+          <div class="mz">shop</div>
+          <div class="mz">pay</div>
+
+          <div class="mz">market</div>
+          <div class="mz">card</div>
+          <div class="mz">park</div>
+          <div class="mz">gold</div>
+          <div class="mz">save</div>
+
+          <div class="mz">fish</div>
+          <div class="mz">cash</div>
+          <div class="mz">hard</div>
+          <div class="mz">smart</div>
+          <div class="mz">bag</div>
+
+          <div class="mz">buy</div>
+          <div class="mz">sell</div>
+          <div class="mz">bank</div>
+          <div class="mz">cart</div>
+          <div class="mz goal">GOAL<br>jar</div>
+        </div>
+        <div style="margin-top:8px; font-size:8.8pt; font-weight:800; color:#5B21B6;">
+          Write 3 <strong>ar</strong> words you stepped on:<br>
+          1. _____________ &nbsp; 2. _____________ &nbsp; 3. _____________
+        </div>
+      </div>
+    </div>
+
+    <div class="box cream">
+      <span class="box-tag gold">Paper Game 2 · Picture Wire-Match</span>
+      <span style="font-size:9pt; font-weight:800; margin-left:6px;">Draw a line from each picture to its matching clue below!</span>
+      <div class="match-row">
+        <div class="m-card"><img src="../unit3-g3-lessons/art/w_bartered.webp" alt="Barter" /><b>A. Barter</b></div>
+        <div class="m-card"><img src="../unit3-g3-lessons/art/w_lydia_coin.webp" alt="Coin" /><b>B. Coin</b></div>
+        <div class="m-card"><img src="../unit3-g3-lessons/art/w_credit_card.webp" alt="Plastic Card" /><b>C. Plastic Card</b></div>
+        <div class="m-card"><img src="../unit3-g3-lessons/art/w_cashier.webp" alt="Cashier" /><b>D. Cashier</b></div>
+      </div>
+      <div class="clue-row">
+        <div class="c-pill">1. The shop helper you pay at the counter ( ___ )</div>
+        <div class="c-pill">2. Trade goods directly without money ( ___ )</div>
+        <div class="c-pill">3. A round piece of metal money ( ___ )</div>
+        <div class="c-pill">4. Modern tap-to-pay bank card ( ___ )</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 2 -->
+  <section class="sheet">
+    <div class="p2-top">
+      <div class="box">
+        <span class="box-tag violet">Paper Game 3 · 8×8 Word Search</span>
+        <table class="ws-table">
+          <tr><td>B</td><td>A</td><td>R</td><td>T</td><td>E</td><td>R</td><td>K</td><td>C</td></tr>
+          <tr><td>M</td><td>A</td><td>R</td><td>K</td><td>E</td><td>T</td><td>P</td><td>O</td></tr>
+          <tr><td>C</td><td>A</td><td>S</td><td>H</td><td>I</td><td>E</td><td>R</td><td>I</td></tr>
+          <tr><td>P</td><td>L</td><td>A</td><td>S</td><td>T</td><td>I</td><td>C</td><td>N</td></tr>
+          <tr><td>S</td><td>A</td><td>V</td><td>E</td><td>B</td><td>I</td><td>L</td><td>L</td></tr>
+          <tr><td>C</td><td>A</td><td>R</td><td>D</td><td>P</td><td>A</td><td>R</td><td>K</td></tr>
+          <tr><td>V</td><td>A</td><td>L</td><td>U</td><td>A</td><td>B</td><td>L</td><td>E</td></tr>
+          <tr><td>H</td><td>A</td><td>R</td><td>D</td><td>J</td><td>A</td><td>R</td><td>S</td></tr>
+        </table>
+        <div class="word-bank">
+          <span class="wb">BARTER</span><span class="wb">MARKET</span><span class="wb">CASHIER</span><span class="wb">PLASTIC</span>
+          <span class="wb">SAVE</span><span class="wb">BILL</span><span class="wb">COIN</span><span class="wb">CARD</span>
+        </div>
+      </div>
+
+      <div class="box cream">
+        <span class="box-tag gold">Paper Game 4 · Secret Code Cracker</span>
+        <div class="code-key">
+          <span class="ck">1=S</span><span class="ck">2=A</span><span class="ck">3=V</span><span class="ck">4=E</span><span class="ck">5=M</span>
+          <span class="ck">6=O</span><span class="ck">7=N</span><span class="ck">8=Y</span><span class="ck">9=I</span><span class="ck">10=R</span>
+        </div>
+        <p class="scoop" style="margin-bottom:4px;">Crack the wise money motto:</p>
+        <div class="code-slots">
+          <div class="cs"><div class="box-in"></div><small>1</small></div>
+          <div class="cs"><div class="box-in"></div><small>2</small></div>
+          <div class="cs"><div class="box-in"></div><small>3</small></div>
+          <div class="cs"><div class="box-in"></div><small>4</small></div>
+          <div style="width:12px;"></div>
+          <div class="cs"><div class="box-in"></div><small>5</small></div>
+          <div class="cs"><div class="box-in"></div><small>6</small></div>
+          <div class="cs"><div class="box-in"></div><small>7</small></div>
+          <div class="cs"><div class="box-in"></div><small>4</small></div>
+          <div class="cs"><div class="box-in"></div><small>8</small></div>
+        </div>
+        <p class="scoop" style="margin-top:8px;">Write YOUR wise choice:</p>
+        <div class="write-lines">
+          <div class="wline">If I find a $100 bill, I will _________________________</div>
+          <div class="wline">because _________________________________________.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box violet">
+      <span class="box-tag teal">Designer Challenge · Invent the Money of Year 2050!</span>
+      <p class="scoop" style="margin-bottom:5px;">Draw what money will look like in the future, then write 2 full sentences!</p>
+      <div class="draw-box">Draw your Year 2050 coin, bill, or smart bracelet here!</div>
+      <div class="write-lines">
+        <div class="wline">1. My future money is made of ________________________ and it is easy to carry.</div>
+        <div class="wline">2. It is better than heavy coins because ____________________________________.</div>
+      </div>
+    </div>
+
+    <div class="parent-bar">
+      <div><strong>3-Min Home Mission:</strong> Read the Breaking News aloud to a parent + play <strong>Unit 3 Home Mission</strong> on the phone!</div>
+      <div style="white-space:nowrap;">Parent Star: &#9734; &#9734; &#9734; &nbsp; Sign: __________</div>
+    </div>
+  </section>
+</body>
+</html>

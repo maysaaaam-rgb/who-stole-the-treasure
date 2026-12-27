@@ -10,6 +10,11 @@
     // =========================================================================
     // FLAGSHIP 3D SMARTBOARD GAMES & SMART BOARD (Upgraded Dec 2026)
     // =========================================================================
+    { id: 'weekly-report-dec21-26', icon: '📊', title: 'Weekly Teaching & Platform Report · 21–26 Dec 2026 (Print / Coordinator View)', route: 'lesson-plans/Weekly-Report-21-26-Dec-2026.html', g: 0, unit: 0, kind: 'printable', order: 0, added: '2026-12-27' },
+    { id: 'u2-g3-studio-dec28', icon: '🌕', title: 'Unit 2 Pro Show · Thank You (Grade 3 · Chuseok & First Harvest on Mars, -st Phonics & Harvest Lab)', route: 'studio/index.html?unit=g3-u2', g: 3, unit: 2, kind: 'lesson', order: 0, added: '2026-12-27' },
+    { id: 'u2-g3-newspaper', icon: '📰', title: 'The Harvest Gazette · Unit 2 Kids Newspaper Homework (Grade 3 · A4 Double-Sided)', route: 'lesson-plans/Unit2-Grade3-Kids-Newspaper.html', g: 3, unit: 2, kind: 'printable', order: 0, added: '2026-12-27' },
+    { id: 'u3-g4-studio-dec28', icon: '🪙', title: 'Unit 3 Pro Show · How Much Is It? (Grade 4 · History of Money, $100 Bill, ar Phonics & Money Lab)', route: 'studio/index.html?unit=g4-u3', g: 4, unit: 3, kind: 'lesson', order: 0, added: '2026-12-27' },
+    { id: 'u3-g4-newspaper', icon: '📰', title: 'The Market Times · Unit 3 Kids Newspaper Homework (Grade 4 · A4 Double-Sided)', route: 'lesson-plans/Unit3-Grade4-Kids-Newspaper.html', g: 4, unit: 3, kind: 'printable', order: 0, added: '2026-12-27' },
     { id: 'wed23-3b-cafe', icon: '☕', title: 'Wed 23 Dec L1 · Pop-Up Winter Street Café (3B · Real-Context Speaking, 3 Choices & Exit Studio)', route: 'wednesday-live-missions/index.html?class=3b', g: 3, unit: 5, kind: 'lesson', order: 0, added: '2026-12-23' },
     { id: 'wed23-4b-market', icon: '🪙', title: 'Wed 23 Dec L1 · Barter-to-Money Market & Detective (4B · Real-Context Mission, 3 Choices & Exit Studio)', route: 'wednesday-live-missions/index.html?class=4b', g: 4, unit: 3, kind: 'lesson', order: 0, added: '2026-12-23' },
     { id: 'wed23-4a-vet', icon: '🏥', title: "Wed 23 Dec L1 · Animal Rescue Vet Clinic & Channel 4 News (4A · Unit 2 L2 Swallow's Gift & 'ai' Phonics)", route: 'wednesday-live-missions/index.html?class=4a', g: 4, unit: 2, kind: 'lesson', order: 0, added: '2026-12-23' },
