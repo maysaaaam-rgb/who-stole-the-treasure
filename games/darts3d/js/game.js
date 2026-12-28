@@ -19,6 +19,7 @@
     mode: Q.get('mode') || 'targets', // 'english' | 'targets' | 'free'
     teams: Number(Q.get('teams')) === 2 ? 2 : 4,
     rounds: Number(Q.get('rounds')) || 3,
+    level: Q.get('level') === 'easy' ? 'easy' : 'hard',
     ctrl: Q.get('ctrl') === 'tap' ? 'tap' : 'swipe',
     setId: Q.get('set') || 'u2-g3-pro'
   };
@@ -159,7 +160,7 @@
     $('turn-name').textContent = t.name + ' · ' + t.monster;
     $('turn-tier').textContent = TIER_NAMES[t.tier] || TIER_NAMES[0];
     $('turn-pts').textContent = String(st.turnPts);
-    $('hint-main').textContent = cfg.ctrl === 'tap' ? 'Tap 1: Left-Right · Tap 2: Throw!' : 'Slide up & let go!';
+    $('hint-main').textContent = restHint();
 
     var slots = $('dart-slots');
     slots.innerHTML = '';
@@ -181,10 +182,6 @@
   }
 
   function syncCtrlButton() {
-    var btn = $('btn-ctrl');
-    btn.classList.toggle('is-tap', cfg.ctrl === 'tap');
-    $('ctrl-label').textContent = cfg.ctrl === 'tap' ? '1-Tap' : 'Swipe';
-    if (scene3d) scene3d.setAimControl(cfg.ctrl);
     renderThrowDock();
   }
 
@@ -222,13 +219,16 @@
     });
   }
 
+  function restHint() { return cfg.mode === 'targets' ? 'Slide to the word!' : 'Slide up & let go!'; }
+
   function repositionTargetBadges() {
-    if (cfg.mode !== 'targets' || st.phase !== 'throw' || !scene3d) return;
+    if (cfg.mode !== 'targets' || !scene3d) return;
     var pos = scene3d.getTargetScreenPositions();
     var badges = $('target-layer').querySelectorAll('.target-badge');
     badges.forEach(function (b, idx) {
       if (pos[idx]) {
-        b.style.left = pos[idx].x + 'px';
+        var half = b.offsetWidth / 2 + 4; // a moving word never leaves the screen
+        b.style.left = Math.max(half, Math.min(window.innerWidth - half, pos[idx].x)) + 'px';
         b.style.top = pos[idx].y + 'px';
       }
     });
@@ -261,7 +261,14 @@
     beginTurn();
   }
 
+  /* Hard: round 1 small targets, round 2 the words move, round 3 smaller and faster (each team the other way round) */
+  function setChallenge() {
+    var r = Math.min(3, st.round), way = st.activeTeam % 2 ? -1 : 1;
+    scene3d.setChallenge({ on: cfg.mode === 'targets' && cfg.level === 'hard', r: [0, 0.62, 0.58, 0.52][r], speed: [0, 0, 0.32, 0.55][r] * way });
+  }
+
   function beginTurn() {
+    setChallenge();
     clearTimeout(turnNextTimer);
     document.body.classList.toggle('mode-targets', cfg.mode === 'targets');
     st.turnShots = [];
@@ -390,6 +397,7 @@
   }
 
   function handleDartLanded(res) {
+    $('release-badge').classList.remove('show');
     var t = st.teams[st.activeTeam];
     var earned = res.pts;
     var callBig = res.label;
@@ -426,7 +434,7 @@
       } else {
         earned = 5;
         callBig = 'CLOSE THROW!';
-        callSub = '+5 Effort · Try the right wedge!';
+        callSub = res.wedgeIdx < 0 ? '+5 · Aim inside the circle!' : '+5 · Read it again!';
         callKind = 'is-soft';
         DartsAudio.hitCork('rim');
         DartsAudio.playVoice('target_try');
@@ -585,14 +593,20 @@
     $('btn-play').addEventListener('click', startMatch);
   }
 
-  function wireHudAndSheets() {
-    $('btn-ctrl').addEventListener('click', function () {
-      DartsAudio.unlock(); DartsAudio.tap();
-      cfg.ctrl = cfg.ctrl === 'swipe' ? 'tap' : 'swipe';
-      syncCtrlButton();
-      toast(cfg.ctrl === 'tap' ? 'Easy 1-Tap Aim ON' : 'Swipe-and-Flick ON');
-    });
+  /* the words stay on their places on the board, also while the camera moves */
+  (function follow() { requestAnimationFrame(follow); if ($('target-layer').firstChild) repositionTargetBadges(); })();
 
+  var relTimer = null;
+  function showReleaseBadge(txt, kind) {
+    var el = $('release-badge');
+    if (!el) return;
+    el.textContent = txt;
+    el.className = 'release-badge show' + (kind ? ' ' + kind : '');
+    clearTimeout(relTimer);
+    relTimer = setTimeout(function () { el.classList.remove('show'); }, 880);
+  }
+
+  function wireHudAndSheets() {
     $('btn-music').addEventListener('click', function () {
       DartsAudio.unlock();
       var on = DartsAudio.toggleMusic();
@@ -673,6 +687,22 @@
           $('gesture-guide').classList.remove('show');
         }
       },
+      onAimUpdate: function (info) {
+        var fill = $('pm-fill');
+        if (fill) fill.style.width = Math.round((info.power || 0) * 100) + '%';
+        var hint = $('hint-main');
+        if (hint) {
+          if (!info.dragging) hint.textContent = restHint();
+          else if (info.sweet) hint.textContent = 'SWEET SPOT! Let go!';
+          else hint.textContent = 'Aim & release!';
+        }
+      },
+      onNeedAim: function () { toast('Hold the dart, slide, let go!'); },
+      onSlowMo: function (on) {
+        var fx = $('slowmo-fx');
+        if (fx) fx.classList.toggle('on', !!on);
+      },
+      onReleaseFeedback: showReleaseBadge,
       onDartLaunched: function () {
         DartsAudio.whoosh();
       },
@@ -695,8 +725,10 @@
     // Expose clean test hooks for headless verification & teacher inspection
     root.DartsGame = {
       startMatch: startMatch,
-      throwAt: function (x, y) { scene3d.throwAt(x, y); },
-      getState: function () { return { phase: st.phase, round: st.round, activeTeam: st.activeTeam, dartsLeft: st.dartsLeft, teams: st.teams, mode: cfg.mode, arena: cfg.arena }; },
+      demoAim: function (x, y, power, curve, holdSec) { scene3d.demoAim(x, y, power, curve, holdSec); },
+      throwAt: function (x, y, opts) { scene3d.throwAt(x, y, opts); },
+      getState: function () { return { phase: st.phase, round: st.round, activeTeam: st.activeTeam, dartsLeft: st.dartsLeft, teams: st.teams, mode: cfg.mode, level: cfg.level, arena: cfg.arena }; },
+      setRound: function (n) { st.round = n; setChallenge(); },
       setMode: function (m) { cfg.mode = m; },
       setArena: function (a) { cfg.arena = a; scene3d.setArena(a); },
       openPodium: openPodium

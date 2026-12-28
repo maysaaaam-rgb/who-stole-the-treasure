@@ -867,3 +867,94 @@ body.phase-lobby .lobby { opacity: 1; pointer-events: auto; }
   .seg button { min-width: 0; min-height: 48px; }
 }
 @media (max-width: 600px) { .target-prompt { top: 112px; width: calc(100vw - 20px); max-width: none; } .tp-swap { flex: none; } }
+
+/* ---------- MILESTONE 1: PRO FLICK SPLIT DOCK, POWER METER & SLOW-MO CHASE FX ---------- */
+.slowmo-fx {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  background: radial-gradient(circle at 50% 48%, rgba(255, 224, 130, 0) 36%, rgba(244, 176, 72, 0.36) 78%, rgba(25, 14, 6, 0.70) 100%);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.slowmo-fx.on { opacity: 1; }
+
+.release-badge {
+  position: fixed;
+  left: 50%;
+  bottom: 24%;
+  transform: translateX(-50%) translateY(10px) scale(0.84);
+  z-index: 25;
+  padding: 7px 20px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFF7CC 0%, #FFB320 100%);
+  border: 3px solid #B8620B;
+  color: #3B2207;
+  font: 900 1.02rem/1 'Nunito', sans-serif;
+  letter-spacing: 0.05em;
+  box-shadow: 0 8px 20px rgba(20, 10, 4, 0.42);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 140ms ease, transform 180ms var(--spring);
+}
+.release-badge.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+.release-badge.is-curve {
+  background: linear-gradient(180deg, #E0F7FA 0%, #7DD3FC 100%);
+  border-color: #0369A1;
+  color: #0C4A6E;
+}
+
+.throw-dock {
+  left: 16px;
+  right: 16px;
+  transform: none;
+  max-width: none;
+  justify-content: space-between;
+  align-items: flex-end;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.dock-left, .dock-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: rgba(255, 248, 232, 0.94);
+  border: 3px solid #D9AE62;
+  border-bottom: 5px solid #9A6B26;
+  box-shadow: 0 10px 26px rgba(18, 10, 4, 0.34);
+}
+.power-meter { display: flex; flex-direction: column; gap: 4px; width: 102px; }
+.pm-label { font-size: 0.68rem; font-weight: 900; letter-spacing: 0.07em; color: var(--ink-soft); }
+.pm-track { position: relative; height: 12px; border-radius: 999px; background: #E8D9BC; border: 2px solid #C9AE7E; overflow: hidden; }
+.pm-sweet { position: absolute; left: 50%; width: 30%; top: 0; bottom: 0; background: rgba(34, 197, 94, 0.42); }
+.pm-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #1F8A8A 0%, #22C55E 65%, #F59E0B 100%); transition: width 45ms linear; }
+.gesture-guide { bottom: 20%; }
+
+@media (max-width: 600px) {
+  .throw-dock { left: 8px; right: 8px; padding: 0; gap: 6px; }
+  .dock-left, .dock-right { gap: 6px; padding: 5px 8px; border-radius: 15px; }
+  .power-meter { width: 58px; }
+  .turn-chip img { width: 30px; height: 30px; }
+  .turn-meta strong { font-size: 0.78rem; }
+  .turn-meta span { font-size: 0.64rem; }
+  .dart-pip { width: 24px; height: 24px; font-size: 0.68rem; }
+}
+
+/* the hint never covers a word; the last row can read the corners */
+body.mode-targets .gesture-guide { bottom: 9%; }
+body.mode-targets .gesture-arrow { height: 54px; }
+@media (min-width: 1500px) {
+  .turn-chip img { width: 60px; height: 60px; }
+  .turn-meta strong, .throw-hint strong { font-size: 1.35rem; }
+  .turn-meta span, .throw-hint span { font-size: 1.05rem; }
+  .dart-pip { width: 48px; height: 48px; font-size: 1.1rem; }
+  .pm-label { font-size: 0.95rem; } .power-meter { width: 150px; } .pm-track { height: 18px; }
+  .target-badge { font-size: 1.7rem; }
+  .release-badge { font-size: 1.6rem; }
+  #tp-question { font-size: 2rem; } #tp-tag { font-size: 1.05rem; }
+}
