@@ -71,7 +71,7 @@
 
   /* ---- the TV: a paper theatre ---- */
   function LivingTV(api) {
-    const { snd } = api, C = document.createElement('canvas'), G = C.getContext('2d'); C.width = 960; C.height = 690; let on = false, run = 0, sc = -1, t0 = 0, now = 0, prev = null, noise = 0, over = false; const W = 960, H = 690;
+    const { snd } = api, C = document.createElement('canvas'), G = C.getContext('2d'); C.width = 960; C.height = 690; let on = false, run = 0, sc = -1, t0 = 0, now = 0, prev = null, noise = 0, over = false, ask = null; const W = 960, H = 690;
     const load = () => Promise.all(['t_night', 't_kitchen', 't_snowin', 't_day', 'man1', 'man2', 'man3', 'man4', 'pot', 'cat', 'star', 'steam'].map(img));
     const pic = (k, x, y, h, rot, sx, sy, al) => { const i = I[k]; if (!i) return; const w = h * i.width / i.height; G.save(); G.globalAlpha = al ?? 1; G.translate(x, y); G.rotate(rot || 0); G.scale(sx ?? 1, sy ?? 1); G.shadowColor = '#0006'; G.shadowBlur = 14; G.shadowOffsetX = 7; G.shadowOffsetY = 9; G.drawImage(i, -w / 2, -h, w, h); G.restore(); }; // a paper figure throws a small shadow
     const walk = (v, a, b) => a + (b - a) * ease(v), bob = v => Math.abs(Math.sin(v * 6)) * 16, tilt = v => Math.sin(v * 6) * .07;
@@ -89,9 +89,40 @@
       G.globalAlpha = 1; return C;
     }
     const go = k => { prev = prev || document.createElement('canvas'); prev.width = W; prev.height = H; prev.getContext('2d').drawImage(C, 0, 0); sc = k; t0 = now; };
-    async function play() { const r = ++run; on = true; over = false; sc = -1; t0 = now; prev = null; noise = 1.3; api.watch(true); snd.quiet(); snd.play('click', .6); snd.play('crackle', .5); api.changed(); await Promise.all([Promise.race([load(), wait(9000)]), wait(1700)]); if (r !== run) return; await snd.tell(TV.title.t); await wait(500); for (let k = 0; k < STORY.scenes.length; k++) { if (r !== run) return; go(k); snd.play('paper', .5); await wait(k === 0 ? 1500 : 1100); for (const l of STORY.scenes[k].say) { if (r !== run) return; await snd.tell(l.t); if (r !== run) return; await wait(420); } await wait(k === 3 ? 1200 : 350); } if (r !== run) return; over = true; LivingThings.me().story = 1; LivingThings.save(); snd.play('note', .5, 1.5); api.changed(); }
-    function stop() { if (!on) return false; run++; on = false; over = false; snd.quiet(); snd.play('click', .5); api.watch(false); api.changed(); return true; }
-    return { load, play, stop, back: stop, paint, on: () => on, leave: () => { run++; on = false; over = false; }, bar: () => over ? [['ear', 'Watch again', play]] : [], isNew: () => !LivingThings.me().story, state: () => ({ on, sc, over, run }), jump: (k, v) => { sc = k; t0 = now - (v || 3); prev = null; noise = 0; } };
+    function promptTV(r, opts) {
+      return new Promise(done => {
+        ask = {
+          opts: opts.map(([label, good]) => ['', label, () => {
+            if (r !== run) return;
+            if (good) {
+              ask = null; snd.play('note', .6, 1.4); snd.say('Very good!'); api.changed();
+              setTimeout(() => { if (r === run) done(true); }, 900);
+            } else {
+              snd.play('bounce', .45, .85); snd.say('Good try!');
+            }
+          }, ''])
+        };
+        api.changed();
+      });
+    }
+    async function play() {
+      const r = ++run; on = true; over = false; ask = null; sc = -1; t0 = now; prev = null; noise = 1.3; api.watch(true); snd.quiet(); snd.play('click', .6); snd.play('crackle', .5); api.changed();
+      await Promise.all([Promise.race([load(), wait(9000)]), wait(1400)]); if (r !== run) return;
+      await snd.tell(TV.title.t); await wait(450);
+      for (let k = 0; k < STORY.scenes.length; k++) {
+        if (r !== run) return; go(k); snd.play('paper', .5); await wait(k === 0 ? 1300 : 950);
+        for (const l of STORY.scenes[k].say) { if (r !== run) return; await snd.tell(l.t); if (r !== run) return; await wait(380); }
+        if (k === 2) { await promptTV(r, [['Open the window!', true], ['More soup!', false]]); if (r !== run) return; }
+        else if (k === 4) { await promptTV(r, [['Cold ice cream', true], ['Hot soup', false]]); if (r !== run) return; }
+        else await wait(k === 3 ? 900 : 300);
+      }
+      if (r !== run) return; over = true; ask = null;
+      const S = LivingThings.me();
+      if (!S.story) { S.story = 1; if (!LivingCloud.on) S.coins = (S.coins || 0) + 2; LivingThings.save(); }
+      snd.play('clap', .6); api.changed();
+    }
+    function stop() { if (!on) return false; run++; on = false; over = false; ask = null; snd.quiet(); snd.play('click', .5); api.watch(false); api.changed(); return true; }
+    return { load, play, stop, back: stop, paint, on: () => on, leave: () => { run++; on = false; over = false; ask = null; }, bar: () => ask ? ask.opts : over ? [['ear', 'Watch again', play]] : [], isNew: () => !LivingThings.me().story, state: () => ({ on, sc, over, ask: !!(ask && ask.opts), run }), jump: (k, v) => { sc = k; t0 = now - (v || 3); prev = null; noise = 0; } };
   }
 
   /* ---- the puzzle box: 12 big pieces ---- */

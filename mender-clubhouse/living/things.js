@@ -29,6 +29,23 @@ window.LivingThings = (() => {
   let gone = false; const forget = () => { gone = true; try { for (const k of Object.keys(localStorage)) if (k === KEY || k === 'mender_figure' + TAIL || k === TOY_KEY) localStorage.removeItem(k); } catch (e) {} };
   const keep = () => { if (gone) return; const put = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }; if (put(S)) return; try { for (const k of Object.keys(localStorage)) if (k.startsWith('mender_figure')) localStorage.removeItem(k); } catch (e) {} const no = h => ({ ...h, photo: '' }), past = Object.fromEntries(Object.entries(S.past || {}).map(([u, h]) => [u, no(h)])); if (!put({ ...S, past })) put({ ...S, past, hw: no(S.hw) }); }, // the phone is full: first the small figure goes, then the photo; never the homework
      save = () => { keep(); if (window.LivingCloud) LivingCloud.touch(); };
+  const DAILY_GAME_COIN_CAP = 15;
+  function earnGameCoins(n) {
+    const amt = Math.max(0, Math.floor(+n || 0));
+    if (!amt) return { added: 0, total: S.coins || 0, left: DAILY_GAME_COIN_CAP };
+    const now = new Date(), day = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+    S.play = S.play || {};
+    if (S.play.coinDay !== day) { S.play.coinDay = day; S.play.coinToday = 0; }
+    const left0 = Math.max(0, DAILY_GAME_COIN_CAP - (+S.play.coinToday || 0));
+    const added = Math.min(amt, left0);
+    if (added > 0) {
+      S.play.coinToday = (+S.play.coinToday || 0) + added;
+      S.coins = (+S.coins || 0) + added;
+      S.dirty = 1;
+      save();
+    }
+    return { added, total: S.coins || 0, left: Math.max(0, DAILY_GAME_COIN_CAP - (+S.play.coinToday || 0)) };
+  }
   const price = id => (window.LivingCloud && LivingCloud.on && LivingCloud.C.toys[id]) || (TOYS[id] || COLOURS[id]).price, has = id => S.own.includes(id);
-  return { TOYS, COLOURS, FREE, START, where, fits, ask, like, furn, lines, price, has, save, keep, unit, forget, CODE, TAIL, MINE, TOY_KEY, me: () => S, set: v => { S = v; save(); } };
+  return { TOYS, COLOURS, FREE, START, where, fits, ask, like, furn, lines, price, has, save, keep, unit, forget, earnGameCoins, DAILY_GAME_COIN_CAP, CODE, TAIL, MINE, TOY_KEY, me: () => S, set: v => { S = v; save(); } };
 })();

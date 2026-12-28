@@ -5,9 +5,7 @@
   /* One pack for each grade. Pictures are names for the craft kit: 'hw/w_mess' or 'g4u1_0' (= craft/g4u1_0). Grade 4 uses the same words as its library book and games. */
   const PACK = {
     g3u1: { title: 'Unit 1: What does it do?',
-      WORDS: { mirror: 'It is a mirror.', parachute: 'It is a parachute.', machine: 'It is a machine.', hexagon: 'It is a hexagon.', mess: 'It is a mess.', plan: 'It is a plan.', tidy: 'The room is tidy.', eraser: 'It is an eraser.' },
-      FIND: { mess: 'Find the mess.', plan: 'Find the plan.', tidy: 'Find the tidy room.', eraser: 'Find the eraser.', mirror: 'Find the mirror.', parachute: 'Find the parachute.', machine: 'Find the machine.', hexagon: 'Find the hexagon.' },
-      WIPE: ['mirror', 'parachute', 'machine', 'hexagon'], LOOK: ['mess', 'plan', 'tidy', 'eraser'], pic: w => 'hw/w_' + w, say: w => cap(w) + '.',
+      ...book('g3u1'), WIPE: ['machine', 'mirror', 'broom'], LOOK: ['wheels', 'plan', 'toolbox', 'machine', 'mirror'], say: w => cap(w) + '.',
       TRAIN: [{ pic: 'hw/s_clean', q: 'What does it do?', w: ['It', 'cleans', 'my', 'messy', 'room.'] }, { pic: 'hw/s_mess', q: 'What is the problem?', w: ['The', 'robot', 'makes', 'a', 'mess.'] }, { pic: 'hw/s_plan', q: 'What do we do now?', w: ['We', 'make', 'a', 'new', 'plan.'] }],
       DO: ['cleans', 'makes', 'finds', 'carries'], WHAT: ['my room', 'my lunch', 'my shoes', 'my bag'], idea: (a, b) => 'My machine ' + a + ' ' + b + '.', ideaPic: 'hw/s_plan',
       T: { idea: 'What does your machine do?', draw: 'Draw your machine on paper.', fridge: 'My machine is on my fridge!' } },
@@ -35,18 +33,48 @@
   const T = { menu: 'This is my homework book.', wipe: 'Wipe the window with your finger.', what: 'What is it?', again: 'Listen again.', say: 'Now you say it.', hear: 'I am listening.', mic: 'Tap the microphone and say it.', retry: 'Good try! Say it one more time.', good: 'Very good!', tried: 'Good try!', train: 'Put the words on the train.', coins: 'You get ten coins!', more: 'You get more coins!', light: 'Look! My room is brighter.', look: 'Look! Here comes the train!', all: 'My homework is finished. Good morning, Emberwing!', magic: 'Now my window is magic. Tap the window!', sky: 'Tap the yellow word.', next: 'All my homework is finished!', book: 'My homework book is on the desk.', later: 'Finish your homework. Then the window is magic.', open: 'Tap the letter.', write: 'Write your sentence, too.', faces: 'Only your drawing, please. No faces!' }, COMMON = Object.values(T); for (const k in PACK.g3u1.T) Object.defineProperty(T, k, { get: () => P.T[k] }); // the three lines that change with the grade
   const lines = () => [...COMMON, ...Object.values(PACK).flatMap(p => [...Object.values(p.T), ...Object.values(p.WORDS), ...Object.values(p.FIND), ...Object.keys(p.WORDS).map(w => cap(w) + '.'), ...(p.STORY || []).flatMap(s => s.t), ...(p.tip ? [p.tip] : []), ...p.TRAIN.flatMap(t => [t.q, t.w.join(' ')]), ...p.DO.flatMap(a => p.WHAT.map(b => p.idea(a, b)))]), ...SKY.map(night)];
 
-  /* the browser listens (it may send the sound to Google or Apple to find the words); our app saves no voice */
+  /* L2 phonetic-forgiving ASR matcher (transplanted from ears-l2.js philosophy for Turkish/Arabic A1 learners; zero voice saved) */
   const plain = s => s.toLowerCase().replace(/[^a-z ]/g, '').trim(), dist = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[b.length]; };
-  const near = (a, b) => a === b || a[0] === b[0] && dist(a, b) <= (b.length > 7 ? 3 : b.length > 5 ? 2 : b.length > 2 ? 1 : 0), SMALL = new Set('i it is a an the my me your in on to of and they are'.split(' '));
-  function heard(text, want) { // a word I said can match only one word of the sentence, and half of the important words must be there
-    const h = plain(text).split(/\s+/), w = plain(want).split(/\s+/); if (w.length === 1) return h.some(x => near(x, w[0])) || near(h.join(''), w[0]);
-    const left = h.slice(), hit = w.filter(x => { const i = left.findIndex(y => near(y, x)); if (i < 0) return false; left.splice(i, 1); return true; }), big = w.filter(x => !SMALL.has(x)); return hit.length >= Math.ceil(w.length * .6) && hit.filter(x => !SMALL.has(x)).length >= Math.ceil(big.length / 2);
+  const L2_ALIASES = {
+    eye: ['i', 'hi', 'aye', 'eyes', 'ice'], brain: ['brane', 'rain', 'train', 'brine', 'plain'], muscle: ['mussel', 'mussle', 'masel', 'marcel', 'much'],
+    library: ['lieberry', 'liberry', 'liberary', 'libre', 'libra'], notebook: ['notbook', 'note', 'notebuk'], key: ['ki', 'tea', 'kee', 'keys', 'he'],
+    machine: ['masheen', 'macheen', 'mashin', 'mashing', 'machines'], mirror: ['miror', 'mirrer', 'mera', 'miro', 'mirrors'],
+    broom: ['bloom', 'room', 'brum', 'boom', 'brooms'], wheels: ['wheel', 'weels', 'feels', 'wills', 'veels'],
+    plan: ['plane', 'plant', 'plen', 'pan'], toolbox: ['tool', 'tools', 'tulbox', 'toolboks'],
+    farmer: ['farma', 'former', 'farm', 'farmers'], harvest: ['harvist', 'harbest', 'harves'], moon: ['mun', 'noon', 'move', 'moons'],
+    basket: ['baskit', 'bascet', 'biscuit', 'baskets'], feast: ['fist', 'east', 'fast', 'feet', 'feasts'], card: ['car', 'cart', 'guard', 'cards'],
+    swallow: ['shallow', 'follow', 'sallow', 'swallows'], forest: ['forrest', 'first', 'force', 'forests'], nest: ['next', 'best', 'west', 'nests'],
+    bear: ['beer', 'pear', 'bare', 'pair', 'bears'], leaves: ['leaf', 'lives', 'leves', 'leave'], cave: ['gave', 'save', 'wave', 'caves'],
+    cleans: ['clean', 'queens', 'clins'], messy: ['massy', 'mercy', 'mess'], robot: ['robet', 'robott', 'robots']
+  };
+  const normL2 = s => s.replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/ee|ea/g, 'i').replace(/oo/g, 'u').replace(/sh/g, 's').replace(/th/g, 't').replace(/(.)\1+/g, '$1');
+  const near = (a, b) => {
+    if (!a || !b) return false;
+    if (a === b) return true;
+    const al = L2_ALIASES[b]; if (al && al.includes(a)) return true;
+    if (normL2(a) === normL2(b)) return true;
+    const maxD = b.length > 7 ? 3 : b.length > 4 ? 2 : b.length > 2 ? 1 : 0;
+    return dist(a, b) <= maxD;
+  };
+  const SMALL = new Set('i it is a an the my me your in on to of and they are for with can all'.split(' '));
+  function heard(text, want, focusWord) {
+    const h = plain(text).split(/\s+/).filter(Boolean), w = plain(want).split(/\s+/).filter(Boolean);
+    if (!h.length || !w.length) return false;
+    const joined = h.join('');
+    if (focusWord) {
+      const fw = plain(focusWord);
+      if (fw && (h.some(x => near(x, fw)) || near(joined, fw))) return true;
+    }
+    if (w.length === 1) return h.some(x => near(x, w[0])) || near(joined, w[0]);
+    const left = h.slice(), hit = w.filter(x => { const i = left.findIndex(y => near(y, x)); if (i < 0) return false; left.splice(i, 1); return true; });
+    const big = w.filter(x => !SMALL.has(x)), hitBig = hit.filter(x => !SMALL.has(x));
+    return (big.length && hitBig.length >= Math.max(1, Math.ceil(big.length * 0.45))) || hit.length >= Math.ceil(w.length * 0.52);
   }
   let rec = null; const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
-  function listen(want) { // 'yes', 'no' or 'off' (no microphone here)
+  function listen(want, focusWord) { // 'yes', 'no' or 'off' (no microphone here)
     return new Promise(done => {
-      const C = SR(); if (!C) { done('off'); return; } let over = false; const end = v => { if (over) return; over = true; clearTimeout(clock); try { rec && rec.abort(); } catch (e) {} rec = null; done(v); }, clock = setTimeout(() => end('no'), 9000), t0 = Date.now(); listen.stop = () => end('stop');
-      const go = () => { if (over) return; const r = rec = new C(); r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 5; r.onresult = e => { for (const g of e.results) for (const a of g) if (heard(a.transcript, want)) { end('yes'); return; } if ([...e.results].some(g => g.isFinal)) end('no'); }; r.onerror = e => { if (/not-allowed|service|audio-capture|network/.test(e.error)) end('off'); }; r.onend = () => { if (!over) { if (Date.now() - t0 < 8500) setTimeout(go, 250); else end('no'); } }; try { r.start(); } catch (e) { end('off'); } }; go();
+      const C = SR(); if (!C) { done('off'); return; } let over = false; const end = v => { if (over) return; over = true; clearTimeout(clock); try { rec && rec.abort(); } catch (e) {} rec = null; done(v); }, clock = setTimeout(() => end('no'), 7500), t0 = Date.now(); listen.stop = () => end('stop');
+      const go = () => { if (over) return; const r = rec = new C(); r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 5; r.onresult = e => { for (const g of e.results) for (const a of g) if (heard(a.transcript, want, focusWord)) { end('yes'); return; } if ([...e.results].some(g => g.isFinal)) end('no'); }; r.onerror = e => { if (/not-allowed|service|audio-capture|network/.test(e.error)) end('off'); }; r.onend = () => { if (!over) { if (Date.now() - t0 < 7000) setTimeout(go, 250); else end('no'); } }; try { r.start(); } catch (e) { end('off'); } }; go();
     });
   }
 
@@ -73,13 +101,13 @@
     const slip = w => { const m = H().miss = H().miss || {}; m[w] = Math.min(99, (m[w] || 0) + 1); L.save(); }; // the teacher sees which words were hard
     const pay = (key, spoken) => { const h = H(); if (h.words[key]) return 0; h.words[key] = 1; const n = spoken ? 2 : 1; h.xp += n; L.save(); return n; }, plus = (n, box) => { if (!n || LivingCloud.on) return; const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+' + n + ' XP'; box.appendChild(p); setTimeout(() => p.remove(), 1500); };
 
-    /* say it: the microphone, or "I said it" */
-    function speak(r, want, key, box, vo) {
+    /* say it: the microphone, or "I said it" (reveals after 5s or 1 retry — never traps shy A1 kids!) */
+    function speak(r, want, key, box, vo, focusWord) {
       return new Promise(async done => {
-        el(`<button class="rnd" id="mic" aria-label="Speak"></button>${block('I said it', 'soft')}<button class="rnd small" id="ear2" aria-label="Listen again"></button>`, box); $('ear2').onclick = () => { if (!busy) snd.voice(vo || want); }; if (SR() && !L.me().mic) $('micnote').textContent = 'The phone\'s own speech service hears the words. We save no voice.'; const mic = $('mic'), said = box.querySelector('.blk'); let tries = 0, busy = false, closed = false; const help = () => { if (!closed) said.hidden = false; }; said.hidden = !!SR(); setTimeout(help, 25000);
-        const fin = async ok => { if (closed || !alive(r)) return; closed = true; listen.stop && listen.stop(); plus(pay(key, ok === true), box); snd.play('note', .5, 1.5); if (ok) { line(ok === true ? T.good : T.tried); await wait(1100); } else await wait(650); done(); };
+        el(`<button class="rnd" id="mic" aria-label="Speak"></button>${block('I said it', 'soft')}<button class="rnd small" id="ear2" aria-label="Listen again"></button>`, box); $('ear2').onclick = () => { if (!busy) snd.voice(vo || want); }; if (SR() && !L.me().mic) $('micnote').textContent = 'The phone\'s own speech service hears the words. We save no voice.'; const mic = $('mic'), said = box.querySelector('.blk'); let tries = 0, busy = false, closed = false; const help = () => { if (!closed) said.hidden = false; }; said.hidden = !!SR(); setTimeout(help, 5000);
+        const fin = async ok => { if (closed || !alive(r)) return; closed = true; listen.stop && listen.stop(); plus(pay(key, ok === true), box); snd.play('note', .5, 1.5); if (ok) { line(ok === true ? T.good : T.tried); await wait(1000); } else await wait(550); done(); };
         said.onclick = () => fin(false);
-        mic.onclick = async () => { if (busy || closed) return; busy = true; if (!L.me().mic) { L.me().mic = 1; L.save(); } snd.hush(); mic.classList.add('on'); line(T.hear, true); const v = await listen(want); mic.classList.remove('on'); busy = false; if (closed || !alive(r) || v === 'stop') return; if (v === 'yes') fin(true); else if (v === 'off') { help(); line('Say it, then tap "I said it".', true); $('micnote').textContent = SR() ? 'The microphone is off here.' : 'To use the microphone, open this page in Chrome.'; mic.classList.add('dim'); } else if (++tries > 1) { slip(key.replace(/^w_/, '')); fin('tried'); } else line(T.retry); };
+        mic.onclick = async () => { if (busy || closed) return; busy = true; if (!L.me().mic) { L.me().mic = 1; L.save(); } snd.hush(); mic.classList.add('on'); line(T.hear, true); const v = await listen(want, focusWord); mic.classList.remove('on'); busy = false; if (closed || !alive(r) || v === 'stop') return; if (v === 'yes') fin(true); else if (v === 'off') { help(); line('Say it, then tap "I said it".', true); $('micnote').textContent = SR() ? 'The microphone is off here.' : 'To use the microphone, open this page in Chrome.'; mic.classList.add('dim'); } else if (++tries > 1) { slip(key.replace(/^w_/, '')); fin('tried'); } else { help(); line(T.retry); } };
       });
     }
 
@@ -90,7 +118,7 @@
       const r = ++run, h = H(), N = ['Words', 'Sentences', 'My idea'], g = h.unit[1] === '4' ? 4 : 3, u = h.unit[3] === '2' ? 2 : 1;
       const foot = TEACHER
         ? block('Grade ' + g, 'soft') + block('Unit ' + u, 'soft') + block('How it works', 'gold') + block('For parents', 'soft')
-        : (LivingCloud.on ? '' : block('Grade ' + g, 'soft')) + block('For parents', 'soft');
+        : (LivingCloud.on ? '' : block('Grade ' + g, 'soft')) + block(h.part > 2 ? 'Receipt ✓' : 'For parents', h.part > 2 ? 'gold' : 'soft');
       paper('<div class="list">' + N.map((n, i) => `<button class="row ${i < h.part ? 'done' : i === h.part ? 'now' : TEACHER ? '' : 'zz'}" data-i="${i}"><b>${i + 1}</b><span>${n}</span><img src="${img('star')}" alt=""></button>`).join('') + '</div>', foot);
       if (TEACHER) $('foot').classList.add('tfoot');
       line(h.part > 2 ? T.next : T.menu);
@@ -125,9 +153,73 @@
       fb[0].onclick = () => { if (!alive(r)) return; snd.play('paper', .6); hide(); magic(); };
       fb[1].onclick = () => { if (!alive(r)) return; snd.play('paper', .6); menu(); };
     }
-    function parents() { // words only: what is done, what the phone keeps, and a way to clean it
-      const r = ++run, h = H(), N = ['Words', 'Sentences', 'My idea']; paper(`<div class="grown"><p><b>This homework:</b> ${N.map((n, i) => n + (i < h.part ? ': finished' : ': not yet')).join(' · ')}</p><p><b>Microphone:</b> the phone's own speech service (Google or Apple) hears the words. We save no voice. "I said it" works without it.</p><p><b>Photo:</b> The drawing stays on this phone. If the child taps "Send to the museum", the teacher sees it first. If the teacher says yes, the class can see it with the child's first name.</p><p><b>The teacher sees:</b> what is finished, the hard words and the sentence.</p><p><b>Real prizes:</b> the teacher says yes or no. If it is no, the coins come back.</p></div>`, block('Clean this phone', 'soft')); line('For parents', true); let sure = false;
-      page.querySelector('#foot .blk').onclick = async e => { if (!alive(r)) return; const b = e.currentTarget, t = b.querySelector('span'); if (!sure) { sure = true; t.textContent = 'Yes, clean it'; b.classList.add('gold'); $('micnote').textContent = LivingCloud.on ? 'The room and coins stay safe with the teacher. The photo goes away.' : 'The room, coins and photo on this phone go away.'; return; } sure = false; if (LivingCloud.on) { await LivingCloud.push(); if (L.me().dirty || L.me().wears) { t.textContent = 'Try again later'; b.classList.remove('gold'); return; } } L.forget(); LivingCloud.gate ? LivingCloud.gate('This phone is clean.', true, true) : location.reload(); };
+    function parents() { // Bezos Trilingual Parent Receipt (EN / AR / TR): Done Today badge + exact privacy clarity + Clean button
+      const r = ++run, h = H(), doneAll = h.part > 2;
+      let lang = 'en'; try { lang = localStorage.getItem('mender_parent_lang') || 'en'; } catch (e) {}
+      if (!/^(en|ar|tr)$/.test(lang)) lang = 'en';
+      const hard = Object.entries(h.miss || {}).filter(([, c]) => c > 0).map(([w]) => w).slice(0, 5);
+      const dtStr = h.done ? new Date(h.done).toLocaleDateString(lang === 'tr' ? 'tr-TR' : lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }) : '';
+      const COPY = {
+        en: {
+          dir: 'ltr', title: doneAll ? "Today's 5-Min English: DONE ✓" : `5-Min English Progress: ${h.part} / 3`,
+          parts: ['Words', 'Sentences', 'My idea'],
+          hard: hard.length ? `Words to review together: ${hard.join(', ')}` : 'Great work — all practised words are clear!',
+          mic: `<b>Microphone:</b> the phone's own speech service (Google or Apple) hears the words. We save no voice. "I said it" works without it.`,
+          photo: `<b>Photo:</b> The drawing stays on this phone. If the child taps "Send to the museum", the teacher sees it first. If the teacher says yes, the class can see it with the child's first name.`,
+          teacher: `<b>The teacher sees:</b> what is finished, the hard words and the sentence. <b>Real prizes:</b> the teacher says yes or no; if no, the coins come back.`,
+          clean: 'Clean this phone', sure: 'Yes, clean it'
+        },
+        ar: {
+          dir: 'rtl', title: doneAll ? 'واجب الإنجليزية (5 دقائق): مكتمل ✓' : `تقدّم الواجب: ${h.part} من 3`,
+          parts: ['الكلمات', 'الجمل', 'فكرتي'],
+          hard: hard.length ? `كلمات مفيدة للمراجعة معاً: ${hard.join(' ، ')}` : 'عمل رائع! جميع الكلمات واضحة وممتازة.',
+          mic: `<b>الميكروفون:</b> خدمة النطق في الهاتف فقط تسمع الكلمات. لا نحفظ أي صوت أبداً، وزر "I said it" يعمل بدون ميكروفون.`,
+          photo: `<b>صورة الرسمة:</b> تبقى على هذا الهاتف. إذا ضغط الطفل "Send to the museum"، تراها المعلمة أولاً، وإن وافقت تظهر للصف باسمه الأول فقط.`,
+          teacher: `<b>ما تراه المعلمة:</b> ما تم إنجازه، الكلمات الصعبة، والجملة. <b>الجوائز الحقيقية:</b> توافق عليها المعلمة، وإن لم توافق تعود العملات للطفل.`,
+          clean: 'تنظيف هذا الهاتف', sure: 'نعم، نظّف الهاتف'
+        },
+        tr: {
+          dir: 'ltr', title: doneAll ? 'Bugünkü 5 Dk İngilizce: TAMAMLANDI ✓' : `İngilizce Ödev İlerlemesi: ${h.part} / 3`,
+          parts: ['Kelimeler', 'Cümleler', 'Benim Fikrim'],
+          hard: hard.length ? `Birlikte tekrar edilecek kelimeler: ${hard.join(', ')}` : 'Harika çalışma — tüm kelimeler net!',
+          mic: `<b>Mikrofon:</b> Kelimeleri yalnızca telefonun kendi konuşma servisi duyar. Ses kaydı tutulmaz. "I said it" butonu mikrofonsuz çalışır.`,
+          photo: `<b>Çizim fotoğrafı:</b> Çizim bu telefonda kalır. Çocuk "Send to the museum" derse önce öğretmen görür; onaylarsa sınıf sadece ilk isimle görebilir.`,
+          teacher: `<b>Öğretmen şunları görür:</b> tamamlanan bölümler, zor kelimeler ve cümle. <b>Gerçek ödüller:</b> öğretmen onaylar; reddedilirse jetonlar geri döner.`,
+          clean: 'Bu telefonu temizle', sure: 'Evet, temizle'
+        }
+      };
+      const render = () => {
+        const c = COPY[lang];
+        const pills = c.parts.map((n, i) => `<span class="rcpt-pill ${i < h.part ? 'ok' : ''}">${i < h.part ? '✓ ' : ''}${n}</span>`).join('');
+        paper(
+          `<div class="receipt" dir="${c.dir}">` +
+            `<div class="rcpt-langs">` +
+              `<button class="rlang ${lang === 'en' ? 'on' : ''}" data-l="en">English</button>` +
+              `<button class="rlang ${lang === 'ar' ? 'on' : ''}" data-l="ar">العربية</button>` +
+              `<button class="rlang ${lang === 'tr' ? 'on' : ''}" data-l="tr">Türkçe</button>` +
+            `</div>` +
+            `<div class="rcpt-badge ${doneAll ? 'done' : ''}"><span>${c.title}</span>${dtStr ? `<small>${dtStr}</small>` : ''}</div>` +
+            `<div class="rcpt-grid">${pills}</div>` +
+            `<div class="rcpt-note">${c.hard}</div>` +
+            `<div class="grown"><p>${c.mic}</p><p>${c.photo}</p><p>${c.teacher}</p></div>` +
+          `</div>`,
+          block(c.clean, 'soft')
+        );
+        line(lang === 'ar' ? 'إيصال الأهل' : lang === 'tr' ? 'Veli Özeti' : 'For parents', true);
+        page.querySelectorAll('.rlang').forEach(btn => {
+          btn.onclick = () => { if (!alive(r)) return; lang = btn.dataset.l; try { localStorage.setItem('mender_parent_lang', lang); } catch (e) {} snd.play('click', .4); render(); };
+        });
+        let sure = false;
+        page.querySelector('#foot .blk').onclick = async e => {
+          if (!alive(r)) return;
+          const b = e.currentTarget, t = b.querySelector('span');
+          if (!sure) { sure = true; t.textContent = c.sure; b.classList.add('gold'); $('micnote').textContent = LivingCloud.on ? 'The room and coins stay safe with the teacher. The photo goes away.' : 'The room, coins and photo on this phone go away.'; return; }
+          sure = false;
+          if (LivingCloud.on) { await LivingCloud.push(); if (L.me().dirty || L.me().wears) { t.textContent = 'Try again later'; b.classList.remove('gold'); return; } }
+          L.forget(); LivingCloud.gate ? LivingCloud.gate('This phone is clean.', true, true) : location.reload();
+        };
+      };
+      render();
     }
     function scene(r, i) { // one page of the story: a picture and short lines, one after the other
       const s = P.STORY && P.STORY[i]; if (!s) return Promise.resolve();
@@ -136,13 +228,17 @@
     }
     const starts = i => { const h = H(); if (h.at[i] >= 99) h.at[i] = 0; return h.at[i]; }, mark = (i, n) => { H().at[i] = n; L.save(); };
     async function words() {
-      const r = ++run, miss = [], steps = [...P.WIPE.map(w => ['wipe', w]), ...P.LOOK.map(w => ['find', w]), ...Object.keys(P.WORDS).map(w => ['say', w])]; if (!starts(0)) await scene(r, 0); if (!alive(r)) return;
+      const r = ++run, miss = [];
+      // Cross-day SRS: automatically pull up to 2 previously missed words from H().miss into today's review!
+      const srsDue = Object.entries(H().miss || {}).filter(([w, c]) => c > 0 && P.WORDS[w]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([w]) => w);
+      const steps = [...P.WIPE.map(w => ['wipe', w]), ...P.LOOK.map(w => ['find', w]), ...srsDue.map(w => ['srs', w]), ...Object.keys(P.WORDS).map(w => ['say', w])];
+      if (!starts(0)) await scene(r, 0); if (!alive(r)) return;
       for (let i = starts(0); i < steps.length; i++) {
         const [k, w] = steps[i]; mark(0, i);
         if (k === 'say' && miss.length) { for (const m of miss.splice(0)) { await find(r, m, true); if (!alive(r)) return; } }
         let jump = false;
         skipFn = () => { jump = true; };
-        await (k === 'wipe' ? wipe : k === 'find' ? find : sayWord)(r, w, miss);
+        await (k === 'wipe' ? wipe : k === 'find' ? find : k === 'srs' ? ((rr, ww) => find(rr, ww, 'srs')) : sayWord)(r, w, miss);
         skipFn = null;
         if (!alive(r)) return;
         if (jump) { const nxt = steps.findIndex((s, j) => j > i && s[0] !== k); if (nxt < 0) break; i = nxt - 1; }
@@ -158,25 +254,37 @@
         const move = e => { if (!lastP || open) return; const p = at(e); g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round'; for (const [q, a] of [[96, .35], [70, 1]]) { g.globalAlpha = a; g.lineWidth = q; g.beginPath(); g.moveTo(...lastP); g.lineTo(p[0] + .1, p[1]); g.stroke(); } lastP = p; if (++rub % 14 === 1) snd.play('flutter', .18, 1.6); if (rub % 5 === 0) clear(); };
         setTimeout(async () => { for (let i = 0; i < 26 && alive(r) && !rub && !shown && !open; i++) { g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round'; g.lineWidth = 60; g.globalAlpha = .5; const f = u => [110 + u * 10, 150 + Math.sin(u * .9) * 34]; g.beginPath(); g.moveTo(...f(i)); g.lineTo(...f(i + 1)); g.stroke(); await wait(36); } }, 2600);
         c.onpointerdown = e => { shown = 1; try { c.setPointerCapture(e.pointerId); } catch (x) {} lastP = at(e); move(e); }; c.onpointermove = move; c.onpointerup = c.onpointercancel = () => { lastP = null; clear(); };
-        function choose() { // speak first: the word cards come after two tries
-          if (!SR()) { cards(); return; } line(T.what); el('<button class="rnd" id="mic" aria-label="Speak"></button>', $('foot')); addSkip($('foot'), 'Next step →', () => { over = true; skipFn && skipFn(); done(); }); const mic = $('mic'), t = P.long ? P.WORDS[w] : w; let tries = 0, busy = false, over = false; const help = () => { if (over || !alive(r) || !mic.isConnected) return; over = true; cards(); };
-          setTimeout(() => { if (!over && !busy && !tries && alive(r) && mic.isConnected) line(T.mic); }, 5000); const late = () => setTimeout(() => busy ? late() : help(), 25000); late();
+        function choose() { // speak first, with 5s soft "Words" fallback so shy kids are never stuck for 25s
+          if (!SR()) { cards(); return; } line(T.what); el('<button class="rnd" id="mic" aria-label="Speak"></button>' + block('Words', 'soft'), $('foot')); addSkip($('foot'), 'Next step →', () => { over = true; skipFn && skipFn(); done(); }); const mic = $('mic'), showW = $('foot').querySelector('.blk:not(.tskip)'); showW.hidden = true; let tries = 0, busy = false, over = false; const help = () => { if (over || !alive(r) || !mic.isConnected) return; over = true; cards(); };
+          showW.onclick = () => { if (!over && alive(r)) help(); };
+          setTimeout(() => { if (!over && alive(r) && showW.isConnected) showW.hidden = false; if (!over && !busy && !tries && alive(r) && mic.isConnected) line(T.mic); }, 5000);
           if (!L.me().mic) $('micnote').textContent = 'The phone\'s own speech service hears the words. We save no voice.';
-          mic.onclick = async () => { if (busy || over || !alive(r)) return; busy = true; if (!L.me().mic) { L.me().mic = 1; L.save(); } snd.hush(); mic.classList.add('on'); line(T.hear, true); const v = await listen(w); mic.classList.remove('on'); busy = false; if (over || !alive(r) || v === 'stop') return; $('micnote').textContent = '';
-            if (v === 'yes') { over = true; mic.style.visibility = 'hidden'; snd.play('note', .5, 1.5); line(P.WORDS[w]); await wait(P.long ? 3000 : 2100); if (alive(r)) done(); } else if (v === 'off') help(); else if (++tries > 1) { if (!miss.includes(w)) { miss.push(w); slip(w); } help(); } else { line(T.retry); } };
+          mic.onclick = async () => { if (busy || over || !alive(r)) return; busy = true; if (!L.me().mic) { L.me().mic = 1; L.save(); } snd.hush(); mic.classList.add('on'); line(T.hear, true); const v = await listen(w, w); mic.classList.remove('on'); busy = false; if (over || !alive(r) || v === 'stop') return; $('micnote').textContent = '';
+            if (v === 'yes') { over = true; mic.style.visibility = 'hidden'; snd.play('note', .5, 1.5); line(P.WORDS[w]); await wait(P.long ? 2600 : 1900); if (alive(r)) done(); } else if (v === 'off') help(); else if (++tries > 1) { if (!miss.includes(w)) { miss.push(w); slip(w); } help(); } else { showW.hidden = false; line(T.retry); } };
         }
         function cards() { const o = mix(Object.keys(P.WORDS).filter(x => x !== w)).slice(0, 1); line(T.what); el(mix([w, ...o]).map(x => block(x)).join(''), $('foot')); addSkip($('foot'), 'Next step →', () => { skipFn && skipFn(); done(); }); let ok = false; press(page, '#foot .blk:not(.tskip)', r, async b => { if (ok) return; if (b.dataset.w !== w) { wrong(b); if (!miss.includes(w)) { miss.push(w); slip(w); } snd.voice(P.WORDS[w]); page.querySelector(`#foot [data-w="${w}"]`).classList.add('gold'); return; } ok = true; b.classList.add('gold'); snd.play('note', .5, 1.5); line(P.WORDS[w]); await wait(2100); done(); }); }
       });
     }
     function find(r, w, back) {
       return new Promise(done => {
-        const o = mix([w, ...mix(Object.keys(P.WORDS).filter(x => x !== w && !(w === 'mess' && x === 'tidy' && back === true) && !((P.NOT || {})[w] || []).includes(x))).slice(0, back === true ? 1 : 3)]); paper(`<div class="four ${o.length < 3 ? 'two' : ''}">${o.map(x => `<button class="pic" data-w="${x}"><img src="${src(P.pic(x))}" alt=""></button>`).join('')}</div>`, '<button class="rnd" id="ear" aria-label="Listen again"></button>'); line(P.FIND[w]); $('ear').onclick = () => snd.voice(P.FIND[w]); addSkip($('foot'), 'Next step →', () => { skipFn && skipFn(); done(); }); let ok = false;
-        press(page, '.pic', r, async b => { if (ok) return; if (b.dataset.w !== w) { wrong(b); b.style.opacity = .45; if (back !== true && !back.includes(w)) { back.push(w); slip(w); } snd.read(cap(b.dataset.w) + '.').then(() => wait(250)).then(() => { if (alive(r) && !ok) snd.voice(P.FIND[w]); }); return; } ok = true; b.classList.add('yes'); snd.play('note', .5, 1.5); line(P.WORDS[w]); await wait(2000); done(); });
+        const isReview = back === true || back === 'srs';
+        const o = mix([w, ...mix(Object.keys(P.WORDS).filter(x => x !== w && !(w === 'mess' && x === 'tidy' && isReview) && !((P.NOT || {})[w] || []).includes(x))).slice(0, isReview ? 1 : 3)]);
+        paper(`<div class="four ${o.length < 3 ? 'two' : ''}">${o.map(x => `<button class="pic" data-w="${x}"><img src="${src(P.pic(x))}" alt=""></button>`).join('')}</div>`, '<button class="rnd" id="ear" aria-label="Listen again"></button>');
+        line(P.FIND[w]); $('ear').onclick = () => snd.voice(P.FIND[w]); addSkip($('foot'), 'Next step →', () => { skipFn && skipFn(); done(); });
+        let ok = false, clean = true;
+        press(page, '.pic', r, async b => {
+          if (ok) return;
+          if (b.dataset.w !== w) { clean = false; wrong(b); b.style.opacity = .45; if (Array.isArray(back) && !back.includes(w)) { back.push(w); slip(w); } snd.read(cap(b.dataset.w) + '.').then(() => wait(250)).then(() => { if (alive(r) && !ok) snd.voice(P.FIND[w]); }); return; }
+          ok = true; b.classList.add('yes');
+          if (clean && back === 'srs' && H().miss && H().miss[w] > 0) { H().miss[w]--; L.save(); }
+          snd.play('note', .5, 1.5); line(P.WORDS[w]); await wait(1800); done();
+        });
       });
     }
     async function sayWord(r, w) {
-      const t = P.say(w); paper(`<div class="pic big"><img src="${src(P.pic(w))}" alt=""></div><div class="word ${P.long ? 'long' : ''}">${P.long ? t : w}</div>`, '<div id="mouth"></div>'); line(T.say, true); snd.voice(t);
-      await new Promise(done => { speak(r, P.long ? t : w, 'w_' + w, $('mouth'), t).then(done); addSkip($('foot'), 'Finish →', () => { skipFn && skipFn(); done(); }); });
+      const t = P.say(w), shown = P.long ? t.replace(new RegExp('\\b(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')\\b', 'i'), '<mark>$1</mark>') : w;
+      paper(`<div class="pic big"><img src="${src(P.pic(w))}" alt=""></div><div class="word ${P.long ? 'long' : ''}">${shown}</div>`, '<div id="mouth"></div>'); line(T.say, true); snd.voice(t);
+      await new Promise(done => { speak(r, P.long ? t : w, 'w_' + w, $('mouth'), t, w).then(done); addSkip($('foot'), 'Finish →', () => { skipFn && skipFn(); done(); }); });
     }
 
     /* ---- the word train: the real toy train on my rug ---- */
@@ -196,8 +304,15 @@
       return new Promise(done => {
         const box = $('mid2'); el(mix(S.w).map(w => block(w)).join('') + '<button class="rnd small" id="ear" aria-label="Listen again"></button>', box); $('ear').onclick = () => snd.voice(S.w.join(' ')); addSkip(box, 'Drive train →', () => { onDrive && onDrive(); done(); }); let bad = 0;
         press(box, '.blk:not(.tskip)', r, b => {
-          if (b.classList.contains('used')) return; const want = S.w[train.i]; if (b.dataset.w !== want) { wrong(b); if (++bad > 1) { box.querySelector(`[data-w="${want}"]`).classList.add('gold'); snd.voice(S.w.join(' ')); } return; }
-          bad = 0; const n = train.i++, a = b.getBoundingClientRect(), q = api.wagonAt(n), sp = b.cloneNode(true); b.classList.add('used'); b.classList.remove('gold'); sp.classList.remove('gold'); sp.style.cssText = `position:fixed;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;margin:0;z-index:30;pointer-events:none;transition:transform .42s cubic-bezier(.3,.7,.3,1)`; document.body.appendChild(sp); void sp.offsetWidth;
+          if (b.classList.contains('used')) return; const want = S.w[train.i];
+          if (b.dataset.w !== want) {
+            wrong(b); bad++;
+            if (bad === 1) snd.voice(S.w.join(' '));
+            else if (bad === 2) { b.style.opacity = '.55'; snd.voice(S.w.join(' ')); }
+            else { box.querySelector(`[data-w="${want}"]`).classList.add('gold'); snd.voice(S.w.join(' ')); }
+            return;
+          }
+          bad = 0; box.querySelectorAll('.blk').forEach(x => { x.style.opacity = ''; }); const n = train.i++, a = b.getBoundingClientRect(), q = api.wagonAt(n), sp = b.cloneNode(true); b.classList.add('used'); b.classList.remove('gold'); sp.classList.remove('gold'); sp.style.cssText = `position:fixed;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;margin:0;z-index:30;pointer-events:none;transition:transform .42s cubic-bezier(.3,.7,.3,1)`; document.body.appendChild(sp); void sp.offsetWidth;
           sp.style.transform = `translate(${q[0] - a.left - a.width / 2}px,${q[1] - a.top - a.height / 2}px) scale(.6)`; setTimeout(() => { sp.remove(); if (!alive(r) || !train) return; train.words[n] = want; train.bump = n; train.hop = .3; snd.play('click', .7, 1 + n * .08); if (train.i < 5) api.wagon(train.i); else { api.wagon(2); snd.play('note', .5, 1.5); done(); } }, 430);
         });
       });
@@ -229,7 +344,7 @@
       if (H().part < 3 && !TEACHER) { snd.say(T.later); return; } mode = 'sky'; const r = ++run; el('', page); api.mode('sky'); const draw = () => el(`<div id="line"></div><div id="mid2" class="low">${block('It')}${block('is')}${block('a')}${block(L.me().sky || 'snowy', 'gold')}${block('night.')}</div>`, dock); draw(); dock.classList.add('on'); line(T.sky);
       const tap = () => press(dock, '.gold', r, () => { const s = L.me(), i = (SKY.indexOf(s.sky || 'snowy') + 1) % SKY.length; s.sky = SKY[i]; saved(); snd.play('flutter', .4); draw(); dock.querySelector('.gold').classList.add('pop'); line(night(s.sky)); tap(); }); tap();
     }
-    return { open, back, magic, mode: () => mode, train: () => train, part: () => H().part, idea: () => { const h = H(); return h.idea ? h : Object.values(L.me().past || {}).filter(x => x.idea).sort((a, b) => (b.done || 0) - (a.done || 0))[0] || h; }, sky: () => L.me().sky || 'snowy', T, leave: () => { if (mode) { run++; listen.stop && listen.stop(); hide(); el('', dock); train = null; mode = ''; } } };
+    return { open, back, magic, parents, mode: () => mode, train: () => train, part: () => H().part, idea: () => { const h = H(); return h.idea ? h : Object.values(L.me().past || {}).filter(x => x.idea).sort((a, b) => (b.done || 0) - (a.done || 0))[0] || h; }, sky: () => L.me().sky || 'snowy', T, leave: () => { if (mode) { run++; listen.stop && listen.stop(); hide(); el('', dock); train = null; mode = ''; } } };
   }
   window.LivingHomework = Object.assign(LivingHomework, { lines, heard, unitFor, more, pack: u => PACK[u || (LivingThings.me().hw || {}).unit] || PACK.g3u1 });
 })();

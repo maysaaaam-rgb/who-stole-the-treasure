@@ -1,5 +1,5 @@
 /* Street things: every picture is painted by Gemini (living/fx). This file only places and moves them. */
-window.LivingStreet = api => { const HOUSE = [176, 466, 262, 582]; // the small house on the left: he lives there
+window.LivingStreet = api => {
   const { at, spr, ART, parts, rnd, snd, glow } = api, fx = api.fx;
   const box = { x: 724, y: 642, h: 84, d: .57, t: -1, s: 0 }, snow = { x: 232, y: 730, h: 128, d: .85, m: 0, t: 0 }, bell = { x: 822, y: 176, h: 84, d: .5, a: 0, v: 0, ring: 0 };
   const door = { t: 0, on: 0, k: 0 }, wake = { t: 0 }, bright = Array(15).fill(0); let rail = null;
@@ -8,7 +8,7 @@ window.LivingStreet = api => { const HOUSE = [176, 466, 262, 582]; // the small 
   const SPOTS = [{ x: 925, y: 657, d: .8, say: 'The cat is on the wall.' }, { x: 1200, y: 688, d: .84, say: 'The cat is on the wall.' }, { x: 84, y: 596, d: .83, peek: 1, say: 'The cat is behind the wall.' }];
   const cat = { i: 0, x: 925, y: 657, d: .8, f: 0, next: 2, run: 0, ask: 0 };
   const cells = (n, f, g, x, y, h, z, al, sx, sy, rot) => { const i = ART[n]; if (!i) return; const w = h * i.width / g / i.height; fx.save(); fx.translate(x, y); if (rot) fx.rotate(rot); fx.scale(sx || 1, sy || 1); spr(n, f, [g, 1], 0, -h * z / 2, w * z, h * z, al); fx.restore(); };
-  const ground = (o, w, z) => { const g = api.shadow(); if (!g) return; const p = at(o.x, o.y - 2, o.d); fx.globalAlpha = .5 * api.dim(); fx.drawImage(g, p[0] - w * z, p[1] - 9 * z, w * 2 * z, 18 * z); };
+  const ground = (o, w, z) => { const g = api.shadow(); if (!g) return; const p = at(o.x, o.y - 1, o.d); fx.globalAlpha = .68 * api.dim(); fx.drawImage(g, p[0] - w * 1.18 * z, p[1] - 11 * z, w * 2.36 * z, 22 * z); };
   // one small surprise every day: a voice gives a clue, the child listens, looks and finds it
   const DAYS = [
     { n: 'fox', label: 'Snow fox', x: 1112, y: 664, h: 62, d: .62, clue: 'Someone is on my street. It is white and it has a long tail.', it: 'It is a snow fox.' },
@@ -32,9 +32,8 @@ window.LivingStreet = api => { const HOUSE = [176, 466, 262, 582]; // the small 
   const knock = { games: 0, home: 0 };
   function closed(n) { if (knock[n] > .4) return; knock[n] = 2.6; if (n === 'home') { snd.play('wood', .7); setTimeout(() => snd.play('wood', .7), 230); setTimeout(() => snd.say('A new friend is coming soon!'), 700); } else { snd.play('bell_sleepy', .5); setTimeout(() => snd.say('The games open soon!'), 350); } }
   const call = { t: 0, n: 0 };
-  function back(t, dt, z) { // things behind the snow and the cat
-    for (const n in knock) knock[n] = Math.max(0, knock[n] - dt); const homeOn = api.open2('home'); if (knock.games) { const g = at(814, 556, .56); spr('glow', 0, 2, g[0], g[1], 200 * z, 150 * z, .55 * Math.min(1, knock.games), 1); }
-    const HN = homeOn ? 'home_sign' : 'home_sign_off', HS = ART[HN]; if (HS) { const p = at(219, 488, .33), h = 43 * z, d = at(200, 552, .33); spr(HN, 0, 1, p[0], p[1], h * HS.width / HS.height, h, 1); if (homeOn || knock.home) spr('glow', 0, 2, d[0], d[1], 130 * z, 130 * z, homeOn ? .3 + .05 * Math.sin(t * 1.3) : .3 * Math.min(1, knock.home), 1); }
+  function back(t, dt, z) { // things behind the snow and the cat (clean 4-door street, zero retired home cottage!)
+    for (const n in knock) knock[n] = Math.max(0, knock[n] - dt);
     const ice = ART.icicles; if (ice) for (let i = 0; i < 4; i++) { const p = at(612 + i * 90, 377.5 - i * 3.75, .5); fx.save(); fx.globalAlpha = .8 * api.dim(); fx.translate(p[0], p[1]); fx.rotate(-.042); fx.scale(i % 2 ? -1 : 1, 1); const w = 90 * z; fx.drawImage(ice, 0, ice.height * .235, ice.width, ice.height * .765, i % 2 ? -w : 0, 0, w, 20 * z); fx.restore(); }
     // the bell in its little tower
     bell.v += (-34 * bell.a - (bell.ring > 0 ? .25 : 1.6) * bell.v) * dt; bell.a += bell.v * dt; if (bell.ring > 0) { bell.ring -= dt; bell.v += Math.sin(t * 5.8) * dt * 5; }
@@ -83,8 +82,7 @@ window.LivingStreet = api => { const HOUSE = [176, 466, 262, 582]; // the small 
   function tap(x, y, pad, sx, sy) { // small things first
     hunt.idle = Math.min(hunt.idle, 1); const di = ART['day_' + day.n]; if (di && Math.abs(x - day.x) < day.h * di.width / di.height / 2 + pad && y < day.y + pad + (day.air ? day.h / 2 : 0) && y > day.y - day.h * (day.air ? .5 : 1) - pad) { find(); return true; }
     if (box.t > 1.3 && api.waiting() && Math.hypot(sx - spot[0], sy - spot[1]) < Math.max(70, spot[2] * .95)) { box.t = -1; api.open(); return true; }
-    if (x > HOUSE[0] - pad && x < HOUSE[2] + pad && y > HOUSE[1] && y < HOUSE[3] + pad) { if (api.open2('home')) api.visit(); else closed('home'); return true; }
-    const R = api.DOOR; if (x > R[0] - 8 && x < R[2] + 1 && y > R[1] - 4 && y < R[3] + 8) { if (!door.on) { door.on = 1; door.t = 5; api.hold(500); snd.play('door', .6); setTimeout(() => api.go('hall'), 450); } return true; }
+    const R = api.DOOR; if (x > R[0] - 8 && x < R[2] + 1 && y > R[1] - 4 && y < R[3] + 8) { if (!door.on) { door.on = 1; door.t = 5; api.hold(320); snd.play('door', .6); setTimeout(() => api.go('hall'), 260); } return true; }
     if (hit(x, y, box, 44, pad)) { if (box.t < 0) { box.t = 0; box.s = .12; snd.play('click', .7); } return true; }
     if (hit(x, y, snow, 84, pad)) { if (snow.m === 0) { snow.m = 1; snow.t = 0; snd.play('crunch', .7); } else if (snow.m === 2) give(); return true; }
     if (hit(x, y, bell, 50, pad * .6)) { if (api.allLit()) ring(); else { bell.v = 1.5; snd.play('bell_sleepy', .6); snd.say('Shh! The bell is sleepy. Light all the windows.'); } return true; }

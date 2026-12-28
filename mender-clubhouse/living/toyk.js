@@ -24,6 +24,15 @@
   const c3d = $('c3d');
   const fg = $('fg');
   const ctx = fg.getContext('2d');
+  const bornAt = Date.now();
+  c3d.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    if (Date.now() - bornAt > 6000) {
+      const go = () => location.reload();
+      if (document.hidden) document.addEventListener('visibilitychange', go, { once: true });
+      else go();
+    }
+  });
 
   const PW = 1344, PH = 756, OFF = 294;
   const ren = new V.WebGLRenderer({ canvas: c3d, antialias: true, powerPreference: 'high-performance' });
@@ -75,8 +84,8 @@
     loadImg('jarFront', 'toyk/jar_front.webp'),
     loadImg('coin', 'toyk/starcoin.webp'),
     ...['bread', 'cheese', 'tomato', 'strawberry'].map(k => loadImg(k, 'toyk/' + k + '.webp')),
-    loadImg('steam', 'cafe/x_steam.webp'),
-    loadImg('smoke', 'cafe/x_smoke.webp')
+    loadImg('steam', 'toyk/x_steam.webp'),
+    loadImg('smoke', 'toyk/x_smoke.webp')
   ]);
   snowTex.wrapS = snowTex.wrapT = V.RepeatWrapping;
 
@@ -120,21 +129,23 @@
       }`
   })));
 
-  /* Room-self PMREM environment light (exact Claude rug.js technique!) */
+  /* Room-self PMREM environment light (clean disposal — zero GPU leak!) */
   {
     const pm = new V.PMREMGenerator(ren);
     const es = new V.Scene();
     const rt = roomTex.clone();
     rt.colorSpace = V.SRGBColorSpace;
     rt.needsUpdate = true;
-    es.add(new V.Mesh(new V.SphereGeometry(20, 24, 12), new V.MeshBasicMaterial({ map: rt, side: V.BackSide })));
-    const l = new V.Mesh(new V.CircleGeometry(5, 24), new V.MeshBasicMaterial({ color: new V.Color(6.5, 5.5, 4.0) }));
+    const spGeo = new V.SphereGeometry(20, 24, 12), spMat = new V.MeshBasicMaterial({ map: rt, side: V.BackSide });
+    const ciGeo = new V.CircleGeometry(5, 24), ciMat = new V.MeshBasicMaterial({ color: new V.Color(6.5, 5.5, 4.0) });
+    es.add(new V.Mesh(spGeo, spMat));
+    const l = new V.Mesh(ciGeo, ciMat);
     l.position.set(-2.5, 11, 8);
     l.lookAt(0, 0, 0);
     es.add(l);
     sc.environment = pm.fromScene(es, 0.03).texture;
     sc.environmentIntensity = 0.6;
-    pm.dispose();
+    spGeo.dispose(); spMat.dispose(); ciGeo.dispose(); ciMat.dispose(); rt.dispose(); pm.dispose();
   }
   const sun = new V.DirectionalLight('#ffe8c4', 2.05);
   sun.position.set(-2.2, 6.2, 3.8);
@@ -379,7 +390,17 @@
   }
 
   function updateHud() {
-    $('hud-served').textContent = G.served + ' / ' + ORDERS.length;
+    $('hud-served').textContent = G.served > ORDERS.length ? G.served + ' ★' : G.served + ' / ' + ORDERS.length;
+    const cEl = $('hud-coins');
+    if (cEl) cEl.textContent = LivingThings.me().coins || 0;
+  }
+  function popCoinBadge(n) {
+    if (!n) return;
+    const d = document.createElement('div');
+    d.className = 'coin-pop';
+    d.textContent = '+' + n + ' coins!';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 1350);
   }
 
   /* ---- Core Gameplay Actions (Tap · Drag · Wooden Pill · Voice) ---- */
@@ -513,10 +534,18 @@
   function finishServeReaction() {
     serveAnim = null; G.stage = 'reacted'; const bad = judge(), my = ++run, later = (ms, f) => setTimeout(() => { if (my === run) f(); }, ms);
     if (!bad) {
-      G.served = O + 1; G.tips += 3; G.party = 1; updateHud(); flora.play('laugh'); snd.play('clap', 0.65); launchTipCoins(3); setBubble(BUB_LINE.golden, true, false);
-      const S = me(); S.play.orders = max(+S.play.orders || 0, O + 1); S.play.orderAt = (O + 1) % ORDERS.length; S.dirty = 1; LivingThings.save();
+      G.served = Math.max(G.served + 1, O + 1); G.tips += 3; G.party = 1;
+      const earned = LivingThings.earnGameCoins(2);
+      updateHud(); popCoinBadge(earned.added);
+      flora.play('laugh'); snd.play('clap', 0.65); launchTipCoins(3); setBubble(BUB_LINE.golden, true, false);
+      const S = me(); S.play.orders = max(+S.play.orders || 0, G.served); S.play.orderAt = (O + 1) % ORDERS.length; S.dirty = 1; LivingThings.save();
       for (let i = 0; i < 16; i++) spawnParticle('sparkle', W * 0.5 + rnd(-120, 120), L.counterY - rnd(55, 185), rnd(-60, 60), -rnd(55, 125), rnd(14, 24), 1.05, 0.95);
-      later(3600, () => { if (O < ORDERS.length - 1) return newOrder(O + 1); finished = true; G.stage = 'idle'; plate = []; plateSlide = 0; tellOrder(); flora.play('wave'); updateDock(); });
+      later(1700, () => {
+        if (O < ORDERS.length - 1) return newOrder(O + 1);
+        // Endless Café Rush after Order 6: seamlessly serve another fun combo instead of dead-ending!
+        const nextRush = Math.floor(Math.random() * ORDERS.length);
+        return newOrder(nextRush);
+      });
     } else { // the plate comes back: the child can change it
       flora.play(bad.drop ? 'scared' : 'talk'); snd.play('flump', 0.5, 0.9); setBubble(bad.t, true, !!bad.hot);
       later(2400, () => { G.stage = 'idle'; plateSlide = 0; if (bad.drop) takeOff(bad.drop); updateDock(); });
@@ -680,8 +709,9 @@
     gEl.classList.toggle('on', show);
     if (!show) return;
 
-    const gx = clamp(L.stove.panX, 94, W - 94);
-    const gy = clamp(L.stove.panY - L.stove.w * (G.isTall ? 0.22 : 0.29), 148, H - 140);
+    // Dock cleanly onto stove front bezel so 390x844 phone NEVER collides with Florasprout OR the food row below!
+    const gx = clamp(L.stove.x, 84, W - 84);
+    const gy = clamp(L.stove.y + L.stove.w * (G.isTall ? 0.14 : 0.22), 180, H - 156);
     gEl.style.left = gx + 'px';
     gEl.style.top = gy + 'px';
 
@@ -732,7 +762,7 @@
         G.heatLockTimer -= dt;
         if (G.heatLockTimer <= 0) releaseHeatLock();
       } else {
-        G.cookPct = min(100, G.cookPct + dt * (O ? 7.2 : 9.5));
+        G.cookPct = min(100, G.cookPct + dt * (O ? 14.5 : 15.5));
       }
 
       if (G.cookPct >= 55 && !G.readyPinged) {

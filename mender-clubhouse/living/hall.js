@@ -34,7 +34,7 @@
     const days = window.LivingStreetDays || [], finds = S.finds || {}, stks = days.map(d => ({ n: d.n, label: d.label || d.n, pic: 'fx/day_' + d.n, say: d.it, got: !!finds[d.n] })), gotN = stks.filter(x => x.got).length;
     if (stks.length) list.push({ stickers: stks, a: 'Street surprises', b: gotN === stks.length ? 'All 7 found!' : gotN + ' of ' + stks.length + ' found.', read: gotN ? ['You found it!'] : [] });
     return list; };
-  const GN = { machine: 'Crazy Machine', bridges: 'Bridge Builder', orders: 'Monster Café', blocks: 'Word Blocks', cafe: 'Monster Café', fish: 'Goldfish Scoop', river: 'Lantern River' };
+  const GN = { bridges: 'Bridge Builder', orders: 'Monster Café', cafe: 'Monster Café' };
   const SNOW = { id: 'snowman', title: 'The Hungry Snowman', make: () => LivingStories.STORY.scenes.map((s, i) => ({ pic: 'art/' + s.bg, fig: [1, 2, 3, 0, 4][i] ? 'art/man' + [1, 2, 3, 0, 4][i] : null, fh: i === 2 ? .5 : .66, fx: i === 0 ? 0 : .06, a: s.say[0].t, b: s.say.slice(1).map(q => q.t).join(' '), read: s.say.map(q => q.t) })) };
 
   function LivingHall(api) { // the three painted places
@@ -60,13 +60,11 @@
     const stories = () => api.shelf({ title: 'Stories', say: T.shelf, list: [{ title: W.CRANE.title, cover: 1, pic: 'crane1', star: rd('crane'), f: () => api.book(W.CRANE) }, { title: SNOW.title, cover: 0, pic: 'art/man1', star: rd('snowman'), f: () => api.book({ ...SNOW, wide: 1 }) }, { title: W.STORY.title, cover: 4, pic: 'ours_1', star: rd('ours'), f: () => api.book({ ...W.STORY, wide: 1 }) }] });
     const units = f => ({ tab: S().grade || 0, pick: i => { S().grade = i; if (!LivingCloud.on) LivingThings.unit(LivingHomework.unitFor(i ? 4 : 3)); LivingThings.save(); }, tabs: [3, 4].map(g => ({ name: 'Grade ' + g, list: W.UNITS.filter(u => u.g === g).map((u, i) => ({ title: (u.u ? u.u + '. ' : '') + u.title, cover: [0, 1, 2, 3, 4, 1][i], pic: u.words[[0, 3, 0, 2, 0, 0][i]].pic, star: rd(u.id), f: () => f(u) })) })) });
     const lessons = () => api.shelf({ title: 'Our lessons', say: T.shelf, ...units(u => api.book(u)) });
-    const away = u => { const url = u + (location.hash || ''); if (!window.open(url, '_blank')) location.href = url; }; // our older homework opens beside the clubhouse, so the way back is always there
     const myBook = async () => { const p = await things(); api.book({ id: 'mine', make: () => p }); };
-    const my = () => api.shelf({ title: 'My books', say: T.shelf, list: [{ title: 'What I did', cover: 0, pic: (api.pic && api.pic()) || 'room/figure', f: myBook }, { title: 'Arctic homework', cover: 2, pic: 'g3u3_0', f: () => { away('../../unit3-arctic-homework/index.html'); } }, { title: 'Lantern homework', cover: 3, pic: 'lan_gold', f: () => { away('../../season2/floor-homework.html'); } }, { title: W.STORY.title, cover: 4, pic: 'ours_4', star: rd('ours'), f: () => api.book({ ...W.STORY, wide: 1 }) }] });
-    const play = id => { snd.play('click', .6); api.shelf({ title: GN[id], say: T.which, ...units(u => api.game(id, u)) }); };
-    const toys = LivingGamesRoom({ ...api, go: id => id === 'fish' || id === 'river' ? play(id) : api[id]() });
+    const my = () => api.shelf({ title: 'My books', say: T.shelf, list: [{ title: 'What I did', cover: 0, pic: (api.pic && api.pic()) || 'room/figure', f: myBook }, { title: W.STORY.title, cover: 4, pic: 'ours_4', star: rd('ours'), f: () => api.book({ ...W.STORY, wide: 1 }) }] });
+    const toys = LivingGamesRoom({ ...api, go: id => api[id]() });
     const bar = sc => sc === 'hall' ? [['lantern', 'Our lanterns', api.champs], ['openbook', 'The library', () => api.enter('library')]] : sc === 'library' ? [['', 'Stories', stories, 'soft'], ['', 'Our lessons', lessons, 'soft'], ['', 'My books', my, 'soft']] : sc === 'games' ? toys.bar() : [];
-    return { load, draw, tap, bar, stories, lessons, my, myBook, play, T, toys };
+    return { load, draw, tap, bar, stories, lessons, my, myBook, T, toys };
   }
   Object.assign(window, { LivingHall, LivingChamps: Champs, LivingHallLines: () => [...Object.values(T)] });
 })();
