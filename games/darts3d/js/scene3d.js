@@ -240,10 +240,10 @@
     var fMat = new THREE.MeshStandardMaterial({
       map: fTex,
       side: THREE.DoubleSide,
-      roughness: 0.28,
-      metalness: isGold ? 0.52 : 0.24,
-      emissive: isGold ? col : 0x000000,
-      emissiveIntensity: isGold ? 0.24 : 0
+      roughness: 0.26,
+      metalness: isGold ? 0.52 : 0.22,
+      emissive: col,
+      emissiveIntensity: isGold ? 0.28 : 0.14
     });
     // Aerodynamic swept flight wing (X = radial width out from shaft, Y = length toward +Z tail)
     var fShape = new THREE.Shape();
@@ -662,24 +662,64 @@
       wedgeMeshes.push(mesh);
     });
 
-    // 4. Glowing Aiming Reticle on the board
+    // Hard level: a small round target under each word; from round 2 the words travel around the board
+    var WORD_AT = [[-1.05, 0.72], [1.05, 0.72], [0, -1.16]];
+    var hard = { on: false, r: 0.6, speed: 0 };
+    var discMeshes = WORD_AT.map(function (p, i) {
+      var g = new THREE.Group();
+      g.add(new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: WEDGES[i].color, transparent: true, opacity: 0.42, side: THREE.DoubleSide })));
+      var edge = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 48), new THREE.MeshBasicMaterial({ color: 0xFFF8E8, side: THREE.DoubleSide }));
+      edge.position.z = 0.004;
+      g.add(edge);
+      g.position.set(p[0], p[1], 0.008);
+      g.visible = false;
+      targetZonesGroup.add(g);
+      return g;
+    });
+    function setChallenge(o) {
+      hard.on = !!(o && o.on);
+      hard.r = (o && o.r) || 0.6;
+      hard.speed = hard.on ? (o.speed || 0) : 0;
+      if (!hard.speed) targetZonesGroup.rotation.z = 0;
+      wedgeMeshes.forEach(function (m) { m.visible = !hard.on; });
+      discMeshes.forEach(function (m) { m.visible = hard.on; m.scale.setScalar(hard.r); });
+    }
+
+    // 4. Pro Contracting Focus Ring + Curved Trajectory Preview (Darts Club Pro Feel!)
     var reticle = new THREE.Group();
     reticle.position.set(0, 0, 0.045);
     reticle.visible = false;
     boardGroup.add(reticle);
 
-    var retOuter = new THREE.Mesh(
-      new THREE.RingGeometry(0.19, 0.24, 32),
+    // Outer contracting Focus Ring (shrinks inward as player holds/aims -> turns golden-emerald at sweet spot!)
+    var retFocus = new THREE.Mesh(
+      new THREE.RingGeometry(0.18, 0.24, 40),
       new THREE.MeshBasicMaterial({ color: 0xFFF3B0, transparent: true, opacity: 0.92, side: THREE.DoubleSide })
     );
-    var retInner = new THREE.Mesh(
-      new THREE.CircleGeometry(0.048, 20),
-      new THREE.MeshBasicMaterial({ color: 0xFF5FA2, transparent: true, opacity: 0.95, side: THREE.DoubleSide })
+    // Inner sweet-spot reference ring
+    var retSweet = new THREE.Mesh(
+      new THREE.RingGeometry(0.145, 0.165, 32),
+      new THREE.MeshBasicMaterial({ color: 0x22C55E, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
     );
-    reticle.add(retOuter);
+    // Center precision dot
+    var retInner = new THREE.Mesh(
+      new THREE.CircleGeometry(0.042, 20),
+      new THREE.MeshBasicMaterial({ color: 0xFF5FA2, transparent: true, opacity: 0.96, side: THREE.DoubleSide })
+    );
+    reticle.add(retFocus);
+    reticle.add(retSweet);
     reticle.add(retInner);
 
-    // 5. Foreground Ready Dart (hovers bottom-center just like Darts Club!)
+    // Live 3D Curved Aim Arc Preview (bends left/right with hand tilt!)
+    var arcGeo = new THREE.BufferGeometry();
+    var arcPositions = new Float32Array(20 * 3);
+    arcGeo.setAttribute('position', new THREE.BufferAttribute(arcPositions, 3));
+    var arcMat = new THREE.LineBasicMaterial({ color: 0xFFE69A, transparent: true, opacity: 0.72 });
+    var aimArcLine = new THREE.Line(arcGeo, arcMat);
+    aimArcLine.visible = false;
+    scene.add(aimArcLine);
+
+    // 5. Foreground Ready Dart (100% unobstructed bottom-center hero!)
     var handDart = null;
     var handTeamIdx = 0;
     var handTier = 0;
@@ -688,9 +728,9 @@
       handTeamIdx = teamIdx;
       handTier = tier;
       handDart = buildDartMesh(teamIdx, tier);
-      handDart.scale.setScalar(1.06);
-      handDart.position.set(0, -0.88, 4.25);
-      handDart.rotation.set(0.58, 0, 0);
+      handDart.scale.setScalar(1.04);
+      handDart.position.set(0, -0.58, 4.15);
+      handDart.rotation.set(0.62, 0, 0);
       handDart.visible = visible !== false;
       scene.add(handDart);
       retInner.material.color.setHex(TEAM_HEX[teamIdx % 4]);
@@ -729,63 +769,105 @@
       stuckDarts = [];
     }
 
-    // Camera zoom & shake state
-    var camZoom = { active: false, t: 0, dur: 0.72, targetPos: new THREE.Vector3(), targetLook: new THREE.Vector3() };
+    // Camera cinematic chase, slow-mo, hit-stop & hold state
+    var camHold = { active: false, t: 0, dur: 0.62, pos: new THREE.Vector3(), look: new THREE.Vector3() };
     var shakeMag = 0;
+    var hitStop = 0;
 
-    function triggerImpactZoom(bx, by, isBig) {
-      if (!isBig) {
-        shakeMag = 0.05;
+    function triggerImpactHold(bx, by, isHero) {
+      if (!isHero) {
+        shakeMag = 0.055;
         return;
       }
-      shakeMag = 0.14;
-      camZoom.active = true;
-      camZoom.t = 0;
-      camZoom.dur = 0.78;
-      camZoom.targetPos.set(bx * 0.45, by * 0.45 + 0.08, baseCamPos.z - 2.65);
-      camZoom.targetLook.set(bx * 0.72, by * 0.72 + 0.08, 0.08);
+      shakeMag = 0.16;
+      hitStop = 0.055; // crisp 55ms impact hit-stop!
+      camHold.active = true;
+      camHold.t = 0;
+      camHold.dur = 0.72;
+      var side = bx >= 0 ? -0.52 : 0.52;
+      camHold.pos.set(bx * 0.62 + side, by * 0.56 + 0.16, 3.65);
+      camHold.look.set(bx, by + 0.08, 0.14);
     }
 
-    // Aiming State
+    // Pro Flick Aiming State (Darts Club real pull power, hand tilt curve & contracting Focus Ring)
     var aimState = {
       enabled: false,
-      mode: 'swipe',   // 'swipe' | 'tap'
       dragging: false,
       startX: 0,
       startY: 0,
       aimX: 0,
       aimY: 0,
+      curveX: 0,      // lateral hand tilt/curve (-1..+1)
+      power: 0,       // normalized pull power (0..1)
+      holdTime: 0,    // seconds held -> drives contracting Focus Ring!
+      focusScale: 2.2,
+      inSweetSpot: false,
       swayAmt: 0.18,
-      tapStage: 0,     // 0 = sweep X, 1 = sweep Y
-      tapX: 0,
-      tapY: 0,
-      sweepT: 0
+      samples: []     // recent pointer samples for authentic release flick velocity!
     };
 
     var onDartLanded = opts.onDartLanded || function () {};
     var onFirstTouch = opts.onFirstTouch || function () {};
     var onDartLaunched = opts.onDartLaunched || function () {};
+    var onAimUpdate = opts.onAimUpdate || function () {};
+    var onNeedAim = opts.onNeedAim || function () {};
+    var onSlowMo = opts.onSlowMo || function () {};
+    var onReleaseFeedback = opts.onReleaseFeedback || function () {};
 
-    function launchDartTo(tx, ty) {
+    function updateAimArc(startV, endV, curveAmt) {
+      var arr = aimArcLine.geometry.attributes.position.array;
+      for (var i = 0; i < 20; i++) {
+        var u = i / 19;
+        var px = lerp(startV.x, endV.x, u) + Math.sin(u * Math.PI) * curveAmt * 0.72;
+        var py = lerp(startV.y, endV.y, u) + Math.sin(u * Math.PI) * 0.65;
+        var pz = lerp(startV.z, endV.z, u);
+        arr[i * 3] = px;
+        arr[i * 3 + 1] = py;
+        arr[i * 3 + 2] = pz;
+      }
+      aimArcLine.geometry.attributes.position.needsUpdate = true;
+    }
+
+    function launchDartTo(tx, ty, launchOpts) {
       if (flying || !aimState.enabled) return;
+      launchOpts = launchOpts || {};
       aimState.enabled = false;
+      aimState.dragging = false;
       reticle.visible = false;
+      aimArcLine.visible = false;
+      onAimUpdate({ dragging: false, power: 0, sweet: false, curve: 0 });
       if (handDart) handDart.visible = false;
 
+      var curveAmt = launchOpts.curve || 0;
+      var predicted = scoreAt(tx, ty);
+      var isHeroShot = launchOpts.forceHero ||
+        predicted.ring === 'bullseye' ||
+        predicted.ring === 'outer_bull' ||
+        predicted.ring === 'triple' ||
+        predicted.ring === 'double';
+
       var dart = buildDartMesh(handTeamIdx, handTier);
-      dart.scale.setScalar(1.05);
-      var startPos = new THREE.Vector3(clamp(tx * 0.25, -0.9, 0.9), -1.75, 4.95);
-      var endPos = new THREE.Vector3(tx, ty + 0.08, 0.26);
+      dart.scale.setScalar(1.06);
+      var startPos = new THREE.Vector3(clamp(tx * 0.22, -0.85, 0.85), -0.92, 4.35);
+      var endPos = new THREE.Vector3(tx, ty + 0.08, 0.24);
       dart.position.copy(startPos);
       scene.add(dart);
 
-      // Glowing trail points
+      // Glowing ribbon trail
       var trailGeo = new THREE.BufferGeometry();
-      var trailPositions = new Float32Array(12 * 3);
+      var trailPositions = new Float32Array(16 * 3);
       trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
-      var trailMat = new THREE.LineBasicMaterial({ color: TEAM_HEX[handTeamIdx % 4], transparent: true, opacity: 0.78 });
+      var trailMat = new THREE.LineBasicMaterial({
+        color: isHeroShot ? 0xFFE27A : TEAM_HEX[handTeamIdx % 4],
+        transparent: true,
+        opacity: isHeroShot ? 0.95 : 0.75
+      });
       var trailLine = new THREE.Line(trailGeo, trailMat);
       scene.add(trailLine);
+
+      if (launchOpts.releaseText) {
+        onReleaseFeedback(launchOpts.releaseText, launchOpts.releaseKind || '');
+      }
 
       flying = {
         mesh: dart,
@@ -793,10 +875,13 @@
         hist: [],
         start: startPos,
         end: endPos,
+        curve: curveAmt,
         tx: tx,
         ty: ty,
-        t: 0,
-        dur: 0.36,
+        u: 0,
+        baseSpeed: isHeroShot ? 2.15 : 2.85,
+        isHero: isHeroShot,
+        slowMoTriggered: false,
         teamIdx: handTeamIdx,
         tier: handTier
       };
@@ -804,6 +889,7 @@
     }
 
     function finishFlight(f) {
+      if (f.slowMoTriggered) onSlowMo(false);
       scene.remove(f.trail);
       f.trail.geometry.dispose();
       scene.remove(f.mesh);
@@ -823,12 +909,20 @@
           }
         }
       }
+      if (hard.on) {
+        hitWedge = -1;
+        var turn = targetZonesGroup.rotation.z, near = hard.r;
+        WORD_AT.forEach(function (p, i) {
+          var wx = p[0] * Math.cos(turn) - p[1] * Math.sin(turn), wy = p[0] * Math.sin(turn) + p[1] * Math.cos(turn);
+          var far = Math.hypot(f.tx - wx, f.ty - wy);
+          if (far <= near) { near = far; hitWedge = i; }
+        });
+      }
       res.wedgeIdx = hitWedge;
       res.hitX = f.tx;
       res.hitY = f.ty;
 
       if (res.ring === 'rim') {
-        // Fun zero-shame rubber bounce off oak frame
         var bd = buildDartMesh(f.teamIdx, f.tier);
         bd.scale.setScalar(0.95);
         bd.position.copy(worldHit);
@@ -842,79 +936,148 @@
           ry: 4,
           life: 1.1
         });
-        shakeMag = 0.07;
+        shakeMag = 0.08;
       } else {
-        // Embed dart firmly into the sisal board with realistic quiver!
         var sd = buildDartMesh(f.teamIdx, f.tier);
         sd.scale.setScalar(0.92);
         sd.position.set(f.tx, f.ty, 0.22);
-        sd.rotation.set(0.06, -f.tx * 0.04, 0);
+        sd.rotation.set(0.06, -f.tx * 0.04 - f.curve * 0.08, 0);
         boardGroup.add(sd);
-        stuckDarts.push({ mesh: sd, quiver: 1.0, baseRx: 0.06, baseRy: -f.tx * 0.04 });
+        stuckDarts.push({ mesh: sd, quiver: 1.0, baseRx: 0.06, baseRy: -f.tx * 0.04 - f.curve * 0.08 });
 
-        var bigShot = res.ring === 'bullseye' || res.ring === 'triple' || res.ring === 'double' || res.ring === 'outer_bull';
-        spawnBurst(worldHit, TEAM_HEX[f.teamIdx % 4], bigShot ? 32 : 12);
-        triggerImpactZoom(f.tx, f.ty, bigShot);
+        var bigShot = f.isHero || res.ring === 'bullseye' || res.ring === 'triple' || res.ring === 'double' || res.ring === 'outer_bull';
+        spawnBurst(worldHit, TEAM_HEX[f.teamIdx % 4], bigShot ? 36 : 12);
+        triggerImpactHold(f.tx, f.ty, bigShot);
       }
 
       onDartLanded(res);
     }
 
-    /* ---------- Pointer Controls (Swipe Flick + 1-Tap Easy Smartboard) ---------- */
+    /* ---------- Authentic Darts Club Pro Flick Controls (Pull Power + Hand Tilt Curve + Focus Ring) ---------- */
     function onPointerDown(ev) {
       if (!aimState.enabled || flying) return;
       ev.preventDefault();
       onFirstTouch();
 
-      if (aimState.mode === 'tap') {
-        if (aimState.tapStage === 0) {
-          aimState.tapX = aimState.aimX;
-          aimState.tapStage = 1;
-          aimState.sweepT = 0;
-        } else {
-          var finalX = aimState.tapX;
-          var finalY = aimState.aimY;
-          aimState.tapStage = 0;
-          launchDartTo(finalX, finalY);
-        }
-        return;
-      }
-
-      // Swipe-and-Release Mode (Darts Club style!)
       aimState.dragging = true;
       aimState.startX = ev.clientX;
       aimState.startY = ev.clientY;
+      aimState.holdTime = 0;
+      aimState.focusScale = 2.2;
+      aimState.inSweetSpot = false;
+      aimState.samples = [{ x: ev.clientX, y: ev.clientY, t: performance.now() }];
       reticle.visible = true;
-      updateSwipeAim(ev.clientX, ev.clientY);
+      aimArcLine.visible = true;
+      updateProAim(ev.clientX, ev.clientY);
     }
 
-    function updateSwipeAim(cx, cy) {
+    function updateProAim(cx, cy) {
       var rect = canvas.getBoundingClientRect();
       var dx = cx - aimState.startX;
-      var dy = aimState.startY - cy; // upward slide = positive!
-      // Generous, comfortable smartboard & phone sensitivity
-      var normX = (dx / Math.max(240, rect.width * 0.34)) * 1.95;
-      var normY = ((dy / Math.max(200, rect.height * 0.36)) - 0.38) * 2.15;
-      // Also blend subtly toward actual pointer position on screen so tapping/sliding toward a wedge feels intuitive!
-      var ptrX = ((cx - rect.left) / rect.width - 0.5) * 2.0 * 2.3;
-      var ptrY = (0.48 - (cy - rect.top) / rect.height) * 2.0 * 2.1;
-      aimState.aimX = clamp(lerp(normX, ptrX, 0.55), -2.35, 2.35);
-      aimState.aimY = clamp(lerp(normY, ptrY, 0.55), -2.35, 2.35);
+      var dy = aimState.startY - cy; // upward drag = positive power!
+      var power = clamp(dy / Math.max(170, rect.height * 0.34), 0, 1.15);
+      aimState.power = clamp(power, 0, 1);
+
+      // Horizontal hand drift creates authentic curve & lateral targeting
+      var tiltNorm = clamp(dx / Math.max(140, rect.width * 0.26), -1.15, 1.15);
+      aimState.curveX = tiltNorm;
+
+      // Combine pull power (vertical reach) + pointer anchor smoothly so both deliberate aim & natural flick work!
+      var powerY = (power - 0.56) * 3.1; // sweet spot ~0.56 -> dead-center Bullseye; stronger ~0.88 -> Triple 20!
+      var ptrX = ((cx - rect.left) / rect.width - 0.5) * 2.0 * 2.25;
+      var ptrY = (0.48 - (cy - rect.top) / rect.height) * 2.0 * 2.15;
+      aimState.aimX = clamp(lerp(tiltNorm * 1.95, ptrX, 0.45), -2.35, 2.35);
+      aimState.aimY = clamp(lerp(powerY, ptrY, 0.42), -2.35, 2.35);
+      // Once the finger is on the board the ring sits under the finger, so a child hits what they point at
+      var spot = fingerOnBoard(cx, cy);
+      aimState.onBoard = spot ? clamp((2.75 - Math.hypot(spot.x, spot.y)) / 0.5, 0, 1) : 0;
+      if (aimState.onBoard) {
+        aimState.aimX = lerp(aimState.aimX, spot.x, aimState.onBoard * 0.92);
+        aimState.aimY = lerp(aimState.aimY, spot.y, aimState.onBoard * 0.92);
+      }
+
+      var nowT = performance.now();
+      aimState.samples.push({ x: cx, y: cy, t: nowT });
+      while (aimState.samples.length > 7) aimState.samples.shift();
+
+      onAimUpdate({
+        dragging: true,
+        power: aimState.power,
+        sweet: aimState.inSweetSpot,
+        curve: aimState.curveX
+      });
     }
 
     function onPointerMove(ev) {
-      if (!aimState.enabled || !aimState.dragging || aimState.mode !== 'swipe') return;
+      if (!aimState.enabled || !aimState.dragging) return;
       ev.preventDefault();
-      updateSwipeAim(ev.clientX, ev.clientY);
+      updateProAim(ev.clientX, ev.clientY);
+    }
+
+    // where on the board is this finger? (board units, null when the ray misses)
+    var tapRay = new THREE.Raycaster(), tapPlane = new THREE.Plane(), tapHit = new THREE.Vector3();
+    function fingerOnBoard(cx, cy) {
+      var rect = canvas.getBoundingClientRect();
+      tapRay.setFromCamera(new THREE.Vector2(((cx - rect.left) / rect.width) * 2 - 1, 1 - ((cy - rect.top) / rect.height) * 2), camera);
+      boardGroup.updateMatrixWorld();
+      var o = boardGroup.localToWorld(new THREE.Vector3(0, 0, 0.14)), n = new THREE.Vector3(0, 0, 1).transformDirection(boardGroup.matrixWorld);
+      tapPlane.setFromNormalAndCoplanarPoint(n, o);
+      return tapRay.ray.intersectPlane(tapPlane, tapHit) ? boardGroup.worldToLocal(tapHit) : null;
+    }
+    function putDartBack() {
+      aimState.dragging = false;
+      reticle.visible = false;
+      aimArcLine.visible = false;
+      onAimUpdate({ dragging: false, power: 0, sweet: false, curve: 0 });
     }
 
     function onPointerUp(ev) {
-      if (!aimState.enabled || !aimState.dragging || aimState.mode !== 'swipe') return;
+      if (!aimState.enabled || !aimState.dragging) return;
       ev.preventDefault();
-      aimState.dragging = false;
-      updateSwipeAim(ev.clientX, ev.clientY);
-      // Apply current live reticle coordinates (includes subtle organic sway!)
-      launchDartTo(reticle.position.x, reticle.position.y);
+      if (ev.type === 'pointercancel') { putDartBack(); return; }
+      // A simple tap: on the board the dart flies to that spot; anywhere else nothing is wasted
+      if (Math.hypot(ev.clientX - aimState.startX, ev.clientY - aimState.startY) < 16 && (!hard.on || aimState.holdTime < 0.35)) {
+        if (hard.on) { putDartBack(); onNeedAim(); return; } // hard: a quick tap is not a throw, and no dart is lost
+        var spot = fingerOnBoard(ev.clientX, ev.clientY);
+        if (spot && Math.hypot(spot.x, spot.y) < 2.3) launchDartTo(spot.x + (Math.random() - 0.5) * 0.16, spot.y + (Math.random() - 0.5) * 0.16, { curve: 0 });
+        else putDartBack();
+        return;
+      }
+      updateProAim(ev.clientX, ev.clientY);
+
+      // Compute authentic release flick velocity (px/sec) from last ~85ms of gesture
+      var nowT = performance.now();
+      var ref = aimState.samples[0] || { x: ev.clientX, y: ev.clientY, t: nowT - 16 };
+      for (var i = aimState.samples.length - 1; i >= 0; i--) {
+        if (nowT - aimState.samples[i].t >= 55) { ref = aimState.samples[i]; break; }
+      }
+      var dtSec = Math.max(0.025, (nowT - ref.t) / 1000);
+      var vx = (ev.clientX - ref.x) / dtSec;
+      var vy = (ref.y - ev.clientY) / dtSec; // upward flick velocity
+
+      // Release curve & power physics!
+      var flickBoostY = clamp((vy - 380) / 1900, -0.18, 0.42);
+      var flickCurveX = clamp(vx / 1450, -0.55, 0.55);
+      flickBoostY *= 1 - 0.6 * (aimState.onBoard || 0);
+      var totalCurve = clamp(aimState.curveX * 0.55 + flickCurveX * 0.65, -1, 1);
+
+      // Focus Ring precision: sweet-spot release gives laser precision; early/late hold adds real spread!
+      var spread = aimState.inSweetSpot ? 0.025 : (aimState.focusScale > 1.35 ? 0.14 : 0.085);
+      var finalX = clamp(reticle.position.x + flickCurveX * 0.45 + (Math.random() - 0.5) * spread, -2.35, 2.35);
+      var finalY = clamp(reticle.position.y + flickBoostY + (Math.random() - 0.5) * spread, -2.35, 2.35);
+
+      var relText = '';
+      var relKind = '';
+      if (aimState.inSweetSpot) {
+        relText = 'PERFECT RELEASE!';
+      } else if (Math.abs(totalCurve) > 0.42) {
+        relText = totalCurve > 0 ? 'RIGHT CURVE!' : 'LEFT CURVE!';
+        relKind = 'is-curve';
+      } else if (vy > 750) {
+        relText = 'POWER FLICK!';
+      }
+
+      launchDartTo(finalX, finalY, { curve: totalCurve, releaseText: relText, releaseKind: relKind });
     }
 
     canvas.addEventListener('pointerdown', onPointerDown, { passive: false });
@@ -931,7 +1094,7 @@
     function getTargetScreenPositions() {
       var rect = canvas.getBoundingClientRect();
       return targetAnchors.map(function (v) {
-        var p = v.clone();
+        var p = v.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), targetZonesGroup.rotation.z);
         boardGroup.localToWorld(p);
         p.project(camera);
         return {
@@ -969,7 +1132,7 @@
         wallMesh.scale.set(1.08, 1.08, 1);
       }
       camera.updateProjectionMatrix();
-      if (!camZoom.active) {
+      if (!camHold.active && !flying) {
         camera.position.copy(baseCamPos);
         camera.lookAt(baseCamLook);
       }
@@ -982,72 +1145,106 @@
     var elapsed = 0;
     function tick(now) {
       requestAnimationFrame(tick);
-      var dt = Math.min(0.05, (now - lastTime) / 1000);
+      var rawDt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
+
+      // Crisp 55ms impact hit-stop freeze frame on Bullseye / Triple!
+      if (hitStop > 0) {
+        hitStop -= rawDt;
+        renderer.render(scene, camera);
+        return;
+      }
+
+      var dt = rawDt;
       elapsed += dt;
+
+      // the words travel only while a child is aiming; they stand still as soon as the dart flies
+      if (hard.speed && aimState.enabled && !flying && targetZonesGroup.visible) targetZonesGroup.rotation.z += hard.speed * dt;
 
       // Subtle living overhead spotlight breath
       spot.intensity = 2.25 + Math.sin(elapsed * 1.6) * 0.12;
 
-      // Foreground hand dart idle hover / aiming response
+      // Foreground hand dart idle hover & pull-back / hand-tilt response
       if (handDart && handDart.visible) {
         if (aimState.dragging) {
-          handDart.position.x = lerp(handDart.position.x, aimState.aimX * 0.42, dt * 14);
-          handDart.position.y = lerp(handDart.position.y, -1.32 + Math.max(-0.22, aimState.aimY * 0.16), dt * 14);
-          handDart.position.z = lerp(handDart.position.z, 4.65, dt * 12);
-          handDart.rotation.x = lerp(handDart.rotation.x, 0.62, dt * 12);
-          handDart.rotation.y = lerp(handDart.rotation.y, -aimState.aimX * 0.18, dt * 12);
+          handDart.position.x = lerp(handDart.position.x, aimState.aimX * 0.36, dt * 14);
+          handDart.position.y = lerp(handDart.position.y, -0.78 - aimState.power * 0.22, dt * 14);
+          handDart.position.z = lerp(handDart.position.z, 4.30 + aimState.power * 0.30, dt * 12);
+          handDart.rotation.x = lerp(handDart.rotation.x, 0.54 + aimState.power * 0.16, dt * 12);
+          handDart.rotation.y = lerp(handDart.rotation.y, -aimState.curveX * 0.28, dt * 12);
+          handDart.rotation.z = lerp(handDart.rotation.z, -aimState.curveX * 0.22, dt * 12);
         } else {
-          handDart.position.x = lerp(handDart.position.x, Math.sin(elapsed * 1.4) * 0.07, dt * 6);
-          handDart.position.y = lerp(handDart.position.y, -0.88 + Math.cos(elapsed * 2.1) * 0.035, dt * 6);
-          handDart.position.z = lerp(handDart.position.z, 4.25, dt * 6);
-          handDart.rotation.x = lerp(handDart.rotation.x, 0.58, dt * 6);
+          handDart.position.x = lerp(handDart.position.x, Math.sin(elapsed * 1.4) * 0.06, dt * 6);
+          handDart.position.y = lerp(handDart.position.y, -0.58 + Math.cos(elapsed * 2.1) * 0.03, dt * 6);
+          handDart.position.z = lerp(handDart.position.z, 4.15, dt * 6);
+          handDart.rotation.x = lerp(handDart.rotation.x, 0.62, dt * 6);
           handDart.rotation.y = lerp(handDart.rotation.y, 0, dt * 6);
+          handDart.rotation.z = lerp(handDart.rotation.z, 0, dt * 6);
         }
       }
 
-      // Reticle sway (Swipe mode) or Auto-Sweep (Easy 1-Tap mode)
-      if (aimState.enabled && !flying) {
-        if (aimState.mode === 'tap') {
-          reticle.visible = true;
-          aimState.sweepT += dt * 1.65;
-          if (aimState.tapStage === 0) {
-            aimState.aimX = Math.sin(aimState.sweepT) * 1.55;
-            aimState.aimY = 0;
-          } else {
-            aimState.aimX = aimState.tapX;
-            aimState.aimY = Math.sin(aimState.sweepT * 1.15) * 1.55;
-          }
-          reticle.position.set(aimState.aimX, aimState.aimY, 0.045);
-          retOuter.scale.setScalar(1 + Math.sin(elapsed * 7) * 0.08);
-        } else if (aimState.dragging) {
-          var sx = Math.sin(elapsed * 2.7) * aimState.swayAmt;
-          var sy = Math.cos(elapsed * 2.1) * aimState.swayAmt;
-          reticle.position.set(clamp(aimState.aimX + sx, -2.35, 2.35), clamp(aimState.aimY + sy, -2.35, 2.35), 0.045);
-          retOuter.scale.setScalar(1 + Math.sin(elapsed * 9) * 0.06);
-        } else {
-          reticle.visible = false;
+      // Contracting Focus Ring + Organic Breath Sway + Curved Aim Arc
+      if (aimState.enabled && !flying && aimState.dragging) {
+        aimState.holdTime += dt;
+        // Shrinks from 2.25 -> 0.78 (sweet spot!) over 0.9s, holds sweet, then breathes wider slightly if held >1.6s
+        var focusTarget = aimState.holdTime < 0.92
+          ? lerp(2.25, 0.78, aimState.holdTime / 0.92)
+          : (0.78 + Math.sin((aimState.holdTime - 0.92) * 3.0) * 0.22 + Math.max(0, aimState.holdTime - 1.55) * 0.26);
+        aimState.focusScale = clamp(focusTarget, 0.72, 2.3);
+        aimState.inSweetSpot = aimState.focusScale <= 0.96;
+
+        // Fatigue tremor increases slightly if held too long; steady inside sweet spot!
+        var fatigue = 1 + Math.max(0, aimState.holdTime - 1.5) * 0.45;
+        var sway = aimState.swayAmt * (aimState.inSweetSpot ? 0.58 : 1.0) * fatigue * (hard.on ? 1.5 : 1);
+        var sx = Math.sin(elapsed * 2.8) * sway;
+        var sy = Math.cos(elapsed * 2.2) * sway;
+        reticle.position.set(clamp(aimState.aimX + sx, -2.35, 2.35), clamp(aimState.aimY + sy, -2.35, 2.35), 0.045);
+
+        retFocus.scale.setScalar(aimState.focusScale);
+        retFocus.material.color.setHex(aimState.inSweetSpot ? 0x22C55E : 0xFFF3B0);
+        retSweet.material.opacity = aimState.inSweetSpot ? 0.92 : 0.45;
+
+        // Update 3D curved arc preview from foreground dart tip -> board target
+        if (handDart) {
+          var tipWorld = new THREE.Vector3(handDart.position.x, handDart.position.y + 0.14, handDart.position.z - 0.35);
+          var endWorld = new THREE.Vector3(reticle.position.x, reticle.position.y + 0.08, 0.14);
+          updateAimArc(tipWorld, endWorld, aimState.curveX);
+          arcMat.color.setHex(aimState.inSweetSpot ? 0x4ADE80 : 0xFFE69A);
         }
+      } else if (!aimState.dragging) {
+        reticle.visible = false;
+        aimArcLine.visible = false;
       }
 
-      // Flying 3D dart parabolic arc + ribbon trail
+      // Flying 3D dart curved parabolic arc + Cinematic Chase Camera + Slow-Motion!
+      var desiredPos = baseCamPos.clone();
+      var desiredLook = baseCamLook.clone();
+
       if (flying) {
-        flying.t += dt;
-        var u = clamp(flying.t / flying.dur, 0, 1);
+        // Trigger dramatic 0.28x Slow-Motion right before Hero Impact (u in 0.48 .. 0.98)
+        var inSlowMo = flying.isHero && flying.u >= 0.46 && flying.u < 0.99;
+        if (inSlowMo && !flying.slowMoTriggered) {
+          flying.slowMoTriggered = true;
+          onSlowMo(true);
+        }
+        var timeMult = inSlowMo ? 0.30 : 1.0;
+        flying.u = clamp(flying.u + dt * flying.baseSpeed * timeMult, 0, 1);
+
+        var u = flying.u;
         var pos = new THREE.Vector3().lerpVectors(flying.start, flying.end, u);
-        pos.y += Math.sin(u * Math.PI) * 0.82; // crisp lob arc
+        pos.y += Math.sin(u * Math.PI) * 0.78;
+        pos.x += Math.sin(u * Math.PI) * flying.curve * 0.72; // authentic mid-air lateral curve!
         flying.mesh.position.copy(pos);
 
-        // Pitch along tangent
-        var arcSlope = Math.cos(u * Math.PI) * 0.45;
-        flying.mesh.rotation.x = arcSlope;
-        flying.mesh.rotation.y = -(flying.end.x - flying.start.x) * 0.06;
-        flying.mesh.rotation.z = u * Math.PI * 3.0; // subtle aerodynamic spin!
+        // Aerodynamic tangent pitch + yaw + spin
+        flying.mesh.rotation.x = Math.cos(u * Math.PI) * 0.46;
+        flying.mesh.rotation.y = -(flying.end.x - flying.start.x) * 0.06 - Math.cos(u * Math.PI) * flying.curve * 0.22;
+        flying.mesh.rotation.z = u * Math.PI * (flying.isHero ? 5.0 : 3.2);
 
         flying.hist.unshift(pos.clone());
-        if (flying.hist.length > 12) flying.hist.pop();
+        if (flying.hist.length > 16) flying.hist.pop();
         var arr = flying.trail.geometry.attributes.position.array;
-        for (var ti = 0; ti < 12; ti++) {
+        for (var ti = 0; ti < 16; ti++) {
           var hp = flying.hist[Math.min(ti, flying.hist.length - 1)] || pos;
           arr[ti * 3] = hp.x;
           arr[ti * 3 + 1] = hp.y;
@@ -1055,18 +1252,48 @@
         }
         flying.trail.geometry.attributes.position.needsUpdate = true;
 
+        // Cinematic Chase Camera follows the spinning dart!
+        if (flying.isHero) {
+          var sideOff = flying.tx >= 0 ? -0.58 : 0.58;
+          desiredPos.set(
+            lerp(baseCamPos.x, pos.x * 0.72 + sideOff, Math.min(1, u * 1.4)),
+            lerp(baseCamPos.y, pos.y * 0.62 + 0.22, Math.min(1, u * 1.4)),
+            lerp(baseCamPos.z, Math.max(3.55, pos.z + 2.75), Math.min(1, u * 1.35))
+          );
+          desiredLook.set(
+            lerp(baseCamLook.x, flying.end.x, Math.min(1, u * 1.5)),
+            lerp(baseCamLook.y, flying.end.y, Math.min(1, u * 1.5)),
+            lerp(0, 0.14, u)
+          );
+        } else {
+          // Crisp dynamic lean-in on normal throws
+          desiredPos.z = baseCamPos.z - Math.sin(u * Math.PI) * 0.65;
+          desiredLook.set(flying.end.x * 0.22, flying.end.y * 0.22, 0);
+        }
+
         if (u >= 1) {
           var done = flying;
           flying = null;
           finishFlight(done);
+        }
+      } else if (camHold.active) {
+        // Hold hero close-up on the quivering Bullseye / Triple dart, then glide back cleanly
+        camHold.t += dt;
+        var ht = camHold.t / camHold.dur;
+        if (ht >= 1) {
+          camHold.active = false;
+        } else {
+          var w = ht < 0.6 ? 1.0 : (1.0 - (ht - 0.6) / 0.4);
+          desiredPos.lerp(camHold.pos, w);
+          desiredLook.lerp(camHold.look, w);
         }
       }
 
       // Embedded darts physical impact quiver!
       stuckDarts.forEach(function (sd) {
         if (sd.quiver > 0.005) {
-          sd.quiver *= Math.exp(-9.5 * dt);
-          var wob = Math.sin(elapsed * 58) * 0.14 * sd.quiver;
+          sd.quiver *= Math.exp(-9.0 * dt);
+          var wob = Math.sin(elapsed * 58) * 0.16 * sd.quiver;
           sd.mesh.rotation.x = sd.baseRx + wob;
           sd.mesh.rotation.y = sd.baseRy + wob * 0.65;
         }
@@ -1113,26 +1340,13 @@
         });
       }
 
-      // Cinematic Impact Zoom & Micro-Shake
-      var desiredPos = baseCamPos.clone();
-      var desiredLook = baseCamLook.clone();
-      if (camZoom.active) {
-        camZoom.t += dt;
-        var zt = camZoom.t / camZoom.dur;
-        if (zt >= 1) {
-          camZoom.active = false;
-        } else {
-          var ease = Math.sin(zt * Math.PI);
-          desiredPos.lerp(camZoom.targetPos, ease * 0.88);
-          desiredLook.lerp(camZoom.targetLook, ease * 0.88);
-        }
-      }
       if (shakeMag > 0.002) {
-        shakeMag *= Math.exp(-14 * dt);
+        shakeMag *= Math.exp(-13 * dt);
         desiredPos.x += (Math.random() - 0.5) * shakeMag;
         desiredPos.y += (Math.random() - 0.5) * shakeMag;
       }
-      camera.position.lerp(desiredPos, Math.min(1, dt * 10));
+      var camFollowSpeed = flying && flying.isHero ? 14 : 9;
+      camera.position.lerp(desiredPos, Math.min(1, dt * camFollowSpeed));
       camera.lookAt(desiredLook);
 
       renderer.render(scene, camera);
@@ -1144,21 +1358,17 @@
         wallMat.map = arenaTextures[arenaId] || arenaTextures.clubhouse;
         wallMat.needsUpdate = true;
       },
-      setAimControl: function (mode) {
-        aimState.mode = mode === 'tap' ? 'tap' : 'swipe';
-        aimState.dragging = false;
-        aimState.tapStage = 0;
-        reticle.visible = aimState.enabled && aimState.mode === 'tap';
-      },
       setReadyToThrow: function (enabled, teamIdx, tier, nextTeamIdx, nextTier, dartsLeft) {
         aimState.enabled = !!enabled;
         aimState.dragging = false;
-        aimState.tapStage = 0;
-        aimState.swayAmt = tier >= 2 ? 0.09 : (tier === 1 ? 0.13 : 0.18);
+        aimState.swayAmt = tier >= 2 ? 0.08 : (tier === 1 ? 0.12 : 0.16);
         setHandDart(teamIdx, tier, !!enabled && dartsLeft > 0);
         rebuildRackDarts(teamIdx, tier, nextTeamIdx, nextTier, dartsLeft);
-        reticle.visible = !!enabled && aimState.mode === 'tap';
+        reticle.visible = false;
+        aimArcLine.visible = false;
+        onAimUpdate({ dragging: false, power: 0, sweet: false, curve: 0 });
       },
+      setChallenge: setChallenge,
       setTargetWedgesVisible: function (show) {
         targetZonesGroup.visible = !!show;
       },
@@ -1167,11 +1377,24 @@
       },
       clearTurnDarts: clearTurnDarts,
       getTargetScreenPositions: getTargetScreenPositions,
-      // Automated playtest / demo throw helper
-      throwAt: function (x, y) {
+      // Automated playtest / visual verification helpers
+      demoAim: function (x, y, power, curve, holdSec) {
         onFirstTouch();
         aimState.enabled = true;
-        launchDartTo(x, y);
+        aimState.dragging = true;
+        aimState.aimX = x;
+        aimState.aimY = y;
+        aimState.power = power != null ? power : 0.68;
+        aimState.curveX = curve != null ? curve : 0.35;
+        aimState.holdTime = holdSec != null ? holdSec : 0.92;
+        reticle.visible = true;
+        aimArcLine.visible = true;
+        onAimUpdate({ dragging: true, power: aimState.power, sweet: true, curve: aimState.curveX });
+      },
+      throwAt: function (x, y, launchOpts) {
+        onFirstTouch();
+        aimState.enabled = true;
+        launchDartTo(x, y, launchOpts || { curve: 0.25, releaseText: 'PERFECT RELEASE!' });
       },
       resize: resize
     };
