@@ -6,7 +6,7 @@ window.LivingCloud = (() => {
   const L = LivingThings, CODE = L.CODE, here = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), Q = new URLSearchParams(location.search), URL0 = (here && Q.get('cloud')) || LIVE, KEY = window.SUPABASE_CONFIG ? SUPABASE_CONFIG.anonKey : 'pretend';
   if (!CODE) return { on: false, touch() {} };
   addEventListener('hashchange', () => location.reload());
-  const S = L.me(), ROOM = ['furn', 'wall', 'bed', 'rug', 'at', 'liked', 'sky', 'play', 'read'], UNIT = () => S.hw.unit + ':', C = { xp: 0, level: 1, items: {}, toys: {}, prizes: [], free: false, name: '', grade: '' };
+  const S = L.me(), ROOM = ['furn', 'wall', 'bed', 'rug', 'at', 'liked', 'sky', 'play', 'read', 'finds'], UNIT = () => S.hw.unit + ':', C = { xp: 0, level: 1, items: {}, toys: {}, prizes: [], free: false, name: '', grade: '' };
   let live = false, face = null, timer = 0, opened = 0, sent = S.known && S.look ? JSON.stringify([S.look.wear, S.look.tee, S.look.stance]) : '', reqs = {}, paying = null, no = {}, going = null, done; const ready = new Promise(r => done = r);
   const changed = () => api.changed && api.changed(), look = () => JSON.stringify([S.look.wear, S.look.tee, S.look.stance]);
   async function call(name, args, keep) { // the answer, or null when there is no internet
@@ -29,14 +29,14 @@ window.LivingCloud = (() => {
       const old = o.room && o.room.hw, u0 = old && (old.unit || 'g3u1'), P = S.past = S.past || {}, less = h => ({ idea: h.idea || '', miss: h.miss, done: h.done, part: h.got || h.part || 0 }); // the finished units come from the cloud too, so a new phone knows them
       if (old) for (const [u, h] of [...Object.entries(old.past || {}), [u0, less(old)]]) if (u === S.hw.unit) { S.hw.done = S.hw.done || h.done; S.hw.idea = S.hw.idea || h.idea; S.hw.miss = S.hw.miss || h.miss; } else if (!P[u] || !P[u].idea) P[u] = { ...P[u], ...h };
       if (/[34]/.test(o.grade)) L.unit(LivingHomework.unitFor(o.grade, o));
-      if (!S.dirty && o.room) { for (const k of ROOM) if (o.room[k] !== undefined) S[k] = o.room[k]; if (o.room.hw && (o.room.hw.unit || 'g3u1') === S.hw.unit) S.hw = { ...S.hw, ...o.room.hw, part: S.hw.part, photo: S.hw.photo, xp: S.hw.xp }; }
+      if (!S.dirty && o.room) { for (const k of ROOM) if (o.room[k] !== undefined) S[k] = o.room[k]; if (S.play && S.play.finds) { S.finds = S.play.finds; delete S.play.finds; } if (o.room.hw && (o.room.hw.unit || 'g3u1') === S.hw.unit) S.hw = { ...S.hw, ...o.room.hw, part: S.hw.part, photo: S.hw.photo, xp: S.hw.xp }; }
       S.known = 1; apply(o); done(); if (api.fresh) api.fresh(); if (S.dirty || S.wears) push(); pay(); board(); return true;
     })();
   }
   /* my room and my clothes: saved a moment after the last change */
   function touch() { S.dirty = 1; if (S.known && S.look && look() !== sent) S.wears = 1; clearTimeout(timer); timer = setTimeout(push, 1500); }
   async function push(keep) {
-    clearTimeout(timer); if (!S.known) return; const was = S.look && look(), doc = {}; for (const k of ROOM) if (S[k] !== undefined) doc[k] = S[k]; doc.hw = { unit: S.hw.unit, done: S.hw.done, at: S.hw.at, words: S.hw.words, idea: S.hw.idea, miss: S.hw.miss, got: S.hw.part, past: Object.fromEntries(Object.entries(S.past || {}).filter(([u, h]) => h.part || h.idea).map(([u, h]) => [u, { idea: h.idea, miss: h.miss, done: h.done, part: h.part }])) };
+    clearTimeout(timer); if (!S.known) return; const was = S.look && look(), doc = {}; for (const k of ROOM) if (S[k] !== undefined) doc[k] = S[k]; if (S.finds) doc.play = { ...S.play, finds: S.finds }; doc.hw = { unit: S.hw.unit, done: S.hw.done, at: S.hw.at, words: S.hw.words, idea: S.hw.idea, miss: S.hw.miss, got: S.hw.part, past: Object.fromEntries(Object.entries(S.past || {}).filter(([u, h]) => h.part || h.idea).map(([u, h]) => [u, { idea: h.idea, miss: h.miss, done: h.done, part: h.part }])) };
     if (S.dirty) { S.dirty = 0; const r = await call('club_save', { p_doc: doc }, keep); if (!r || !r.ok) S.dirty = 1; } if (S.wears) { const r = await call('club_wear', { p_look: { wear: S.look.wear, tee: S.look.tee, stance: S.look.stance } }, keep); if (r && r.ok) { if (look() === was) { S.wears = 0; sent = was; } else timer = setTimeout(push, 800); } } L.keep();
   }
   /* one try has one number: if the internet stops in the middle, the next try cannot pay twice */

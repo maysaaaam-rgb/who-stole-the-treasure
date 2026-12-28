@@ -11,13 +11,14 @@ window.LivingStreet = api => { const HOUSE = [176, 466, 262, 582]; // the small 
   const ground = (o, w, z) => { const g = api.shadow(); if (!g) return; const p = at(o.x, o.y - 2, o.d); fx.globalAlpha = .5 * api.dim(); fx.drawImage(g, p[0] - w * z, p[1] - 9 * z, w * 2 * z, 18 * z); };
   // one small surprise every day: a voice gives a clue, the child listens, looks and finds it
   const DAYS = [
-    { n: 'fox', x: 1112, y: 664, h: 62, d: .62, clue: 'Someone is on my street. It is white and it has a long tail.', it: 'It is a snow fox.' },
-    { n: 'kite', x: 1030, y: 215, h: 96, d: .2, air: 1, clue: 'Look up! It is in the sky and it loves the wind.', it: 'It is a kite.' },
-    { n: 'mitten', x: 322, y: 706, h: 42, d: .85, clue: 'Someone lost something. It is red and warm.', it: 'It is a mitten.' },
-    { n: 'bunny', x: 1062, y: 676, h: 36, d: .82, clue: 'Someone small is in the snow. It has green ears.', it: 'It is a snow rabbit.' },
-    { n: 'cart', x: 1190, y: 650, h: 122, d: .62, clue: 'Something smells good! It has two big wheels.', it: 'It is a food cart. The soup is hot!' },
-    { n: 'owl', x: 1116, y: 383, h: 50, d: .5, clue: 'Someone is awake at night. It has big yellow eyes.', it: 'It is an owl.' },
-    { n: 'parcel', x: 770, y: 647, h: 46, d: .6, clue: 'The postman was here! It is a box with a red ribbon.', it: 'It is a parcel.' }];
+    { n: 'fox', label: 'Snow fox', x: 1112, y: 664, h: 62, d: .62, clue: 'Someone is on my street. It is white and it has a long tail.', it: 'It is a snow fox.' },
+    { n: 'kite', label: 'Kite', x: 1030, y: 215, h: 96, d: .2, air: 1, clue: 'Look up! It is in the sky and it loves the wind.', it: 'It is a kite.' },
+    { n: 'mitten', label: 'Red mitten', x: 322, y: 706, h: 42, d: .85, clue: 'Someone lost something. It is red and warm.', it: 'It is a mitten.' },
+    { n: 'bunny', label: 'Snow rabbit', x: 1062, y: 676, h: 36, d: .82, clue: 'Someone small is in the snow. It has green ears.', it: 'It is a snow rabbit.' },
+    { n: 'cart', label: 'Food cart', x: 1190, y: 650, h: 122, d: .62, clue: 'Something smells good! It has two big wheels.', it: 'It is a food cart. The soup is hot!' },
+    { n: 'owl', label: 'Owl', x: 1116, y: 383, h: 50, d: .5, clue: 'Someone is awake at night. It has big yellow eyes.', it: 'It is an owl.' },
+    { n: 'parcel', label: 'Parcel', x: 770, y: 647, h: 46, d: .6, clue: 'The postman was here! It is a box with a red ribbon.', it: 'It is a parcel.' }];
+  window.LivingStreetDays = DAYS;
   const now = new Date(), stamp = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate(), pick = +(/[?&]day=(\d)/.exec(location.search) || [])[1], day = DAYS[(pick >= 0 ? pick : Math.floor((Date.now() - now.getTimezoneOffset() * 6e4) / 864e5)) % 7], hunt = { idle: 0, said: 0, hop: 0 };
   const me = () => LivingThings.me(), found = () => me().found === stamp, clue = () => { hunt.said++; hunt.idle = 0; snd.say(day.clue); };
   if (!ART['day_' + day.n]) livingPic('fx/day_' + day.n + '.webp', i => { ART['day_' + day.n] = i; }, () => {});
@@ -26,7 +27,7 @@ window.LivingStreet = api => { const HOUSE = [176, 466, 262, 582]; // the small 
     const sway = day.air ? Math.sin(t * .9) : 0, p = at(day.x + sway * 9, day.y + (day.air ? Math.sin(t * 1.3) * 6 : 0), day.d), up = Math.abs(Math.sin(hunt.hop * 7)) * 12 * Math.min(1, hunt.hop), h = day.h * z, w = h * i.width / i.height, live = day.air ? 1 : 1 + .012 * Math.sin(t * 1.7); if (!day.air) ground(day, day.h * i.width / i.height * .5, z);
     if (hunt.hop > 0) spr('glow', 0, 2, p[0], p[1] - h * .5, h * 2.6, h * 2.4, .45 * Math.min(1, hunt.hop), 1); fx.save(); fx.globalAlpha = api.dim(); fx.translate(p[0], p[1] - up * z); fx.rotate(sway * .07); fx.scale(1, live); fx.drawImage(i, -w / 2, day.air ? -h / 2 : -h, w, h); fx.restore();
   }
-  function find() { hunt.hop = 2; hunt.idle = 0; const first = !found(); if (first) { me().found = stamp; LivingThings.keep(); snd.play('clap', .5); } else snd.play('flutter', .4); snd.say(first ? 'You found it!' : day.it); if (first) setTimeout(() => snd.say(day.it), 1500); }
+  function find() { hunt.hop = 2; hunt.idle = 0; const first = !found(); if (first) { const S = me(); S.found = stamp; S.finds = S.finds || {}; S.finds[day.n] = stamp; LivingThings.save(); snd.play('clap', .5); } else snd.play('flutter', .4); snd.say(first ? 'You found it!' : day.it); if (first) setTimeout(() => snd.say(day.it), 1500); }
   // not open yet (living.js, OPEN): a knock wakes a light behind the curtain for a moment
   const knock = { games: 0, home: 0 };
   function closed(n) { if (knock[n] > .4) return; knock[n] = 2.6; if (n === 'home') { snd.play('wood', .7); setTimeout(() => snd.play('wood', .7), 230); setTimeout(() => snd.say('A new friend is coming soon!'), 700); } else { snd.play('bell_sleepy', .5); setTimeout(() => snd.say('The games open soon!'), 350); } }
@@ -50,6 +51,9 @@ window.LivingStreet = api => { const HOUSE = [176, 466, 262, 582]; // the small 
     if (box.t >= 0) { box.t += dt; if (box.t >= .8 && box.t - dt < .8) { snd.play('paper', .6); snd.say('You have a letter!'); if (api.waiting()) setTimeout(() => { if (box.t > 0) snd.say('Tap the letter.'); }, 2300); } if (box.t > (api.waiting() ? 8.5 : 5.2)) box.t = -1; } box.s *= Math.exp(-dt * 6);
     // homework is waiting: the postbox calls by itself, also when there is no sound
     if (api.waiting() && box.t < 0 && (call.t += dt) > (call.n ? 7 : api.vw() < api.vh() ? 9 : 3)) { call.t = 0; box.s = .16; if (!call.n++) api.hint('You have a letter!'); } if (box.s > .01 && api.waiting() && box.t < 0) { const g = at(box.x, box.y - 45, box.d); spr('glow', 0, 2, g[0], g[1], 150 * z, 170 * z, Math.min(.5, box.s * 4), 1); }
+    // gentle lights in the street: homework (postbox) -> shop (when you can buy something) -> museum (new approved drawing)
+    if (!api.waiting() && api.shopReady && api.shopReady()) { const pulse = .26 + .16 * (.5 + .5 * Math.sin(t * 2.1)), g1 = at(428, 558, .56), g2 = at(441, 465, .56); spr('glow', 0, 2, g1[0], g1[1], 240 * z, 190 * z, pulse, 1); spr('glow', 0, 2, g2[0], g2[1], 145 * z, 88 * z, pulse * .85, 1); }
+    if (api.museumNew && api.museumNew()) { const pulse = .28 + .18 * (.5 + .5 * Math.sin(t * 2.1 + 1.2)), m1 = at(946, 560, .56), m2 = at(945, 462, .56); spr('glow', 0, 2, m1[0], m1[1], 210 * z, 190 * z, pulse, 1); spr('glow', 0, 2, m2[0], m2[1], 150 * z, 88 * z, pulse * .9, 1); }
     ground(box, 26, z); const c = box.t < 0 ? (api.waiting() ? 1 : 0) : box.t < .45 ? 1 : 2, p = at(box.x, box.y, box.d); cells('postbox', c, 3, p[0], p[1], box.h, z, 1, 1 + box.s, 1 - box.s);
   }
   let spot = [0, 0, 0]; // where the letter is on the screen
@@ -91,5 +95,6 @@ window.LivingStreet = api => { const HOUSE = [176, 466, 262, 582]; // the small 
   }
   const pass = w => { rail = { t: 0, w }; door.on = 1; door.t = 4; snd.play('door', .6); setTimeout(() => snd.play('whistle', .6), 900); };
   function place(x, y) { const S = [[757, 436, 880, 610, 'games'], [579, 462, 704, 518, 'hall']].find(r => x > r[0] && x < r[2] && y > r[1] && y < r[3]); if (!S) return false; if (S[4] === 'games' && !api.open2('games')) { closed('games'); return true; } snd.play('click', .5); api.go(S[4]); return true; }
-  return { day, pass, railX: () => rail ? 676 + Math.max(0, Math.min(620, (rail.t - .9) * 92 - 80)) : 0, back, front, letter, tap, place, morning, state: () => ({ box: box.t, snowman: snow.m, bell: +bell.a.toFixed(2), ring: bell.ring > 0, door: +door.k.toFixed(2), cat: cat.run ? 'run' : cat.i }) };
+  const cues = () => ({ homework: !!api.waiting(), shop: !api.waiting() && !!(api.shopReady && api.shopReady()), museum: !!(api.museumNew && api.museumNew()) });
+  return { day, pass, cues, railX: () => rail ? 676 + Math.max(0, Math.min(620, (rail.t - .9) * 92 - 80)) : 0, back, front, letter, tap, place, morning, state: () => ({ box: box.t, snowman: snow.m, bell: +bell.a.toFixed(2), ring: bell.ring > 0, door: +door.k.toFixed(2), cat: cat.run ? 'run' : cat.i }) };
 };

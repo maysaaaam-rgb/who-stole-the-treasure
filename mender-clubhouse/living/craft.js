@@ -39,11 +39,11 @@
     const make = b => b.words ? [...b.words.map(wordPage), { quiz: b.words }] : b.make ? b.make() : b.pages.map(q => ({ ...q, read: q.read || [q.a, q.b] }));
     async function open(b) {
       const r = ++run; B = b; P = make(b); p = 0; old = -1; tt = 0; hush = false; quiz = null; on = true; ready = false; api.changed(); snd.play('paper', .6);
-      await K.all(['b_book', 's_book', ...(b.id === 'crane' ? ['crane1', 'crane2', 'crane3', 'crane4'] : []), ...P.slice(0, 2).flatMap(q => [q.pic, q.fig].filter(n => typeof n === 'string'))]); if (r !== run) return; ready = true; tt = 0; read(r);
-      K.all(P.flatMap(q => q.quiz ? q.quiz.map(w => w.pic) : [q.pic, q.fig].filter(n => typeof n === 'string')));
+      await K.all(['b_book', 's_book', ...(b.id === 'crane' ? ['crane1', 'crane2', 'crane3', 'crane4'] : []), ...P.slice(0, 2).flatMap(q => [q.pic, q.fig, ...(q.stickers ? q.stickers.map(s => s.pic) : [])].filter(n => typeof n === 'string'))]); if (r !== run) return; ready = true; tt = 0; read(r);
+      K.all(P.flatMap(q => q.quiz ? q.quiz.map(w => w.pic) : [q.pic, q.fig, ...(q.stickers ? q.stickers.map(s => s.pic) : [])].filter(n => typeof n === 'string')));
     }
     async function read(r) { const q = P[p]; if (q.quiz) { ask(true); return; } if (hush || !q.read) return; await wait(900); for (const s of q.read) { if (r !== run || !on) return; await snd.read(s); if (r !== run || !on) return; await wait(320); } }
-    function turn(d) { const n = p + d; if (n < 0 || n >= P.length || tt < .55) return; old = p; p = n; tt = 0; dir = d; quiz = null; snd.hush(); snd.play('paper', .7); const r = ++run; api.changed(); K.all([P[p].pic, P[p].fig].filter(x => typeof x === 'string')); read(r); }
+    function turn(d) { const n = p + d; if (n < 0 || n >= P.length || tt < .55) return; old = p; p = n; tt = 0; dir = d; quiz = null; snd.hush(); snd.play('paper', .7); const r = ++run; api.changed(); K.all([P[p].pic, P[p].fig, ...(P[p].stickers ? P[p].stickers.map(s => s.pic) : [])].filter(x => typeof x === 'string')); read(r); }
     let dir = 1;
     function ask(first) { const w = P[p].quiz; if (first || !quiz) quiz = { list: w.map((_, i) => i).sort(() => Math.random() - .5), k: 0, ok: -1, miss: -1, mt: 0, n: 0, tried: false }; const q = w[quiz.list[quiz.k]], r = run; setTimeout(() => { if (on && r === run) snd.read(q.q); }, first ? 1000 : 150); }
     async function pick(i) { const w = P[p].quiz; if (!quiz || quiz.ok >= 0 || quiz.done) return; const good = quiz.list[quiz.k]; if (i !== good) { quiz.miss = i; quiz.mt = 1; quiz.tried = true; snd.play('bell_sleepy', .35, .9); const r = run; snd.read(W.cap(w[i].w) + '.').then(() => wait(250)).then(() => { if (r === run && quiz && quiz.ok < 0) snd.read(w[good].q); }); return; }
@@ -51,7 +51,7 @@
     function finish() { const S = LivingThings.me(); S.read = S.read || {}; S.read[B.id] = (S.read[B.id] || 0) + 1; LivingThings.save(); }
     function geo() { const a = K.area(), T = K.tall(), h = T ? Math.min(a.h * .4, 330) : a.h * .4, w = T ? K.vw() * .99 : Math.min(a.w, h * 2.75), x = K.vw() / 2, top = a.y + a.h - h; return { a, T, x, w, h, top, fold: top + h * .16, room: top + h * .16 - a.y }; }
     function stand(q, g, v, t) { // the picture stands up from the fold of the book
-      if (!q || v <= .01) return; if (q.quiz) { cards(q, g, v, t); return; } const i = typeof q.pic === 'string' ? I[q.pic] : q.pic, sway = api.look()[0]; if (!i) { if (q.pic) need(q.pic); return; } const k = Math.min(g.room * .84 / i.height, (g.T ? K.vw() * .94 : g.w * .78) / i.width), w = i.width * k, h = i.height * k, sy = Math.min(1.06, back(v));
+      if (!q || v <= .01) return; if (q.quiz) { cards(q, g, v, t); return; } if (q.stickers) { stickers(q, g, v, t); return; } const i = typeof q.pic === 'string' ? I[q.pic] : q.pic, sway = api.look()[0]; if (!i) { if (q.pic) need(q.pic); return; } const k = Math.min(g.room * .84 / i.height, (g.T ? K.vw() * .94 : g.w * .78) / i.width), w = i.width * k, h = i.height * k, sy = Math.min(1.06, back(v));
       K.shade(g.x, g.fold + 2, w * 1.25, 44, .7); const x = K.fx; api.fx.save(); api.fx.translate(g.x, g.fold); api.fx.transform(1, 0, sway * 1.6 + Math.sin(t * .8) * .004, Math.max(.001, sy), 0, 0);
       if (!q.free) { api.fx.globalAlpha = api.dim() * .5; api.fx.fillStyle = '#1c0f08'; api.fx.fillRect(-w / 2 + 6, -h + 7, w, h); api.fx.globalAlpha = api.dim(); } api.fx.globalAlpha = api.dim(); const b = 1 + (jump > 0 ? Math.sin(jump * Math.PI) * .05 : 0); api.fx.scale(b, b); api.fx.drawImage(i, -w / 2, -h, w, h); if (!q.free) { api.fx.strokeStyle = '#fff8ec'; api.fx.lineWidth = Math.max(4, w * .012); api.fx.strokeRect(-w / 2, -h, w, h); }
       if (q.fig && I[q.fig]) { const f = I[q.fig], fh = h * (q.fh || .6), fw = fh * f.width / f.height; api.fx.drawImage(f, -fw / 2 + (q.fx || 0) * w + Math.sin(t) * 3, -fh - h * .04 - Math.abs(Math.sin(t * 1.6)) * 5, fw, fh); }
@@ -60,6 +60,30 @@
     function crane(act, w, h, v, t) { // the little crane flies through the page
       const u = ease(v / 5), f = Math.floor(t * 5) % 2 ? 'crane2' : 'crane3', S = { sit: ['crane1', -.13, .285, 0, .15], fly: [f, -.42 + u * .62, .62 + Math.sin(t * 1.4) * .05, -.06, .25], low: [f, -.44 + u * .24, .52 + Math.sin(t * 1.6) * .025, .04, .22], up: [f, -.36 + u * .16, .16 + u * .3 + Math.sin(t * 1.3) * .02, -.22, .22], light: ['crane4', -.46 + u * .3, .66 - u * .1 + Math.sin(t * 1.5) * .02, .03, .25], home: ['crane1', .0, .1, 0, .2] }[act], i = I[S[0]]; if (!i) return; const cw = w * S[4], ch = cw * i.height / i.width; if (act === 'light') { const g = [S[1] * w + cw * .4, -S[2] * h]; api.spr('glow', 0, 2, g[0], g[1], cw * 1.5, cw * 1.3, .7, 1); api.fx.globalAlpha = api.dim(); }
       api.fx.save(); api.fx.translate(S[1] * w, -S[2] * h); api.fx.rotate(S[3] + Math.sin(t * 1.2) * .03); api.fx.drawImage(i, -cw / 2, -ch / 2, cw, ch); api.fx.restore();
+    }
+    function stickers(q, g, v, t) { // 7 daily street surprise stickers on a warm parchment pop-up board
+      const list = q.stickers, sy = Math.min(1.04, back(v)), bw = Math.min(g.T ? K.vw() * .92 : g.w * .82, g.room * 1.75), bh = Math.min(g.room * .86, bw * .62), x0 = g.x, y0 = g.fold - 4, f = api.fx;
+      K.shade(x0, g.fold + 2, bw * 1.08, 38, .65); f.save(); f.globalAlpha = api.dim(); f.translate(x0, y0); f.transform(1, 0, api.look()[0] * 1.2, Math.max(.001, sy), 0, 0);
+      f.fillStyle = '#fbf3df'; f.strokeStyle = '#c99a3b'; f.lineWidth = Math.max(3, bw * .009); f.beginPath(); f.roundRect(-bw / 2, -bh, bw, bh, 22); f.fill(); f.stroke();
+      const padX = bw * .06, padY = bh * .09, rowH = (bh - padY * 2) / 2, cw = (bw - padX * 2) / 4;
+      list.forEach((s, idx) => {
+        const row = idx < 4 ? 0 : 1, inRow = row === 0 ? 4 : list.length - 4, col = row === 0 ? idx : idx - 4;
+        const cx = (col - (inRow - 1) / 2) * cw, cy = -bh + padY + (row + .5) * rowH, box = Math.min(cw * .86, rowH * .86);
+        f.save(); f.translate(cx, cy);
+        f.fillStyle = s.got ? '#fff9eb' : 'rgba(201,154,59,0.12)'; f.strokeStyle = s.got ? '#d9a441' : 'rgba(154,122,85,0.45)'; f.lineWidth = s.got ? 2.5 : 2;
+        if (!s.got) f.setLineDash([6, 5]); f.beginPath(); f.roundRect(-box / 2, -box / 2, box, box, 14); f.fill(); f.stroke(); f.setLineDash([]);
+        if (s.got) {
+          const im = I[s.pic]; if (!im) need(s.pic);
+          if (im) { const sc = Math.min((box * .76) / im.width, (box * .68) / im.height), iw = im.width * sc, ih = im.height * sc; f.save(); f.rotate(Math.sin(t * 1.6 + idx) * .04); f.drawImage(im, -iw / 2, -ih / 2 - box * .06, iw, ih); f.restore(); }
+          const st = I['hw/star']; if (st) f.drawImage(st, box * .22, -box * .46, box * .26, box * .26);
+          K.text(s.label, 0, box * .37, Math.max(10, box * .15), box * .92, { c: '#5a3a1a', lines: 1 });
+        } else {
+          K.text('?', 0, -box * .04, box * .36, box * .6, { c: '#b3956e' });
+        }
+        f.restore();
+        if (v > .9 && s.got) K.hot(x0 + cx, y0 + cy, box, box, () => { jump = 1; snd.play('note', .5, 1 + idx * .08); if (s.say) snd.read(s.say); }, 'stk' + idx);
+      });
+      f.restore();
     }
     function cards(q, g, v, t) { // six small pictures: which one is it?
       if (quiz && quiz.done) { const s = Math.min(g.room * .5, 190); for (let k = 0; k < 6; k++) { const i = I[q.quiz[k].pic]; if (i) K.put(i, g.x + (k - 2.5) * Math.min(g.w / 6.4, s * .8), g.fold - s * .55 - Math.abs(Math.sin(t * 2.4 + k * .7)) * 14, s * .72, s * .72, { rot: Math.sin(t + k) * .06 }); } return; }

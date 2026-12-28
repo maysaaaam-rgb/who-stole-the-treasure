@@ -26,6 +26,12 @@
     return w;
   };
 
+  /* the sentence starts empty: the child decides every word. EMPTY = what stands on a word that is not chosen yet, ASK = how the monster asks for it */
+  const EMPTY = ['size?', 'colour?', 'made of?', 'what?'], ASK = ['How big is it?', 'What colour is it?', 'What is it made of?', 'What do you need?'];
+  const FIRST = [3, 0, 1, 2]; // he asks for the thing first, then its size, colour and material
+  const tidy = w => { if (w[3] && w[0] && !SIZE[w[3]][w[0]]) w[0] = ''; return w; }; // a wheel is never long or tall
+  const lacks = w => FIRST.find(i => !w[i]) ?? -1;
+
   /* English sentences and jobs kept verbatim (§2 & §5) */
   const JOBS = [
     { id: 'bridge', name: 'Bridge', who: 'florasprout', few: 3, test: 'Walk!', 3: ['I want to cross the river.', 'Please build a bridge.', 'Be careful: ice is slippery!'], 4: ['I want to cross the river, but there is no bridge.', 'Please build one. Be careful, because ice is slippery.'], win: 'Thank you! I like your bridge.', bad: 'Splash! The water is cold!', stuck: 'I can\'t walk here. Make it flat.', slip: 'Whoa! The ice is too slippery!', hint: 'Put a tall block in the water first.', say: ['My bridge is strong.'], toy: 'This is my bridge.' },
@@ -51,9 +57,9 @@
     again: 'Try again! You can do it.'
   };
   const ALL = SLOTS[3].flatMap(d => Object.keys(SIZE[d]).flatMap(a => SLOTS[1].flatMap(b => SLOTS[2].map(c => [a, b, c, d]))));
-  const lines = () => [...JOBS.flatMap(j => [...j[3], ...j[4], j.win, j.bad, j.stuck, j.slip, j.nowheel, j.hint, j.toy, ...j.say]), ...Object.values(T), ...ALL.map(w => cap(phrase(w)) + '.')].filter(Boolean);
+  const lines = () => [...JOBS.flatMap(j => [...j[3], ...j[4], j.win, j.bad, j.stuck, j.slip, j.nowheel, j.hint, j.toy, ...j.say]), ...Object.values(T), ...ASK, ...ALL.map(w => cap(phrase(w)) + '.')].filter(Boolean);
 
-  function words(text) {
+  function words(text, least = 2) {
     const t = ' ' + text.toLowerCase().replace(/[^a-z ]/g, ' ') + ' ';
     const like = {
       wooden: 'wooden|wood|would', metal: 'metal|medal|mental', ice: 'ice|eyes|nice', rubber: 'rubber|robber', stone: 'stone|stones',
@@ -62,7 +68,7 @@
       block: 'block|blocks|black|blog', wheel: 'wheel|wheels|will|we ll', roof: 'roof|roofs|rough|woof'
     };
     const r = SLOTS.map(S => S.find(w => new RegExp(' (' + like[w] + ') ').test(t)) || '');
-    return r.filter(Boolean).length >= 2 ? r : null;
+    return r.filter(Boolean).length >= least ? r : null;
   }
 
   if (typeof document === 'undefined' || !document.getElementById('c')) {
@@ -93,13 +99,14 @@
   let phys = null;
   let job = 0, J = JOBS[0];
   let B = [];
-  let pickd = ['long', 'yellow', 'wooden', 'block'];
+  let pickd = ['', '', '', ''];
   let mode = 'load';
   let sel = null, drag = null, pal = null, waterView = null;
   let stageMeshes = [];
   let props = [];
   let freeEdgeX = 4.55;
   let run = 0, rec = null, slot = -1, said = [], used = 0, spoke = 0, idle = 0, lost = 0, stars = [0, 0, 0];
+  let testBest = 0, testStill = 0; // how far the monster came, and for how long he came no further
   let testT = 0, swimFailT = 0, boatStayT = 0, shelfStayT = 0, carBlock = null, carMotorOn = false;
   let view = { w: 12, h: 7, top: 6.4, cy: 2.5, cx: 0, dist: 16, dock: 90, k: 0.015 };
   let camShake = 0, camShakeT = 0;
@@ -848,9 +855,7 @@
     boatStayT = 0;
     shelfStayT = 0;
     stars = [0, 0, 0];
-    pickd = J.id === 'car'
-      ? ['long', 'red', 'wooden', 'block']
-      : ['long', 'yellow', 'wooden', 'block'];
+    pickd = ['', '', '', '']; testBest = testStill = 0;
 
     const id = J.id;
     $('back3').style.backgroundImage = 'url(blocks/' + (BACK[id] || 'b_table') + '.webp)';
@@ -960,11 +965,8 @@
       L.replaceChildren();
       const W = won();
       JOBS.forEach((j, i) => {
-        const openJob = OPEN_IDS.has(j.id);
-        const cls = !openJob ? 'shut' : (W[j.id] ? '' : 'gold');
-        const b = btn(j.name, () => {
-          if (openJob) scene(i);
-        }, cls);
+        if (!OPEN_IDS.has(j.id)) return; // a place that is not built yet is not shown
+        const b = btn(j.name, () => scene(i), W[j.id] ? '' : 'gold');
         if (j.id !== 'free') b.append(row(W[j.id] || 0));
         L.append(b);
       });
@@ -974,7 +976,7 @@
       a.id = 'ask';
       a.append('I need a');
       pickd.forEach((w, i) => {
-        const b = btn(w, () => open(i), 'slot');
+        const b = btn(w || EMPTY[i], () => open(i), w ? 'slot' : 'slot empty');
         b.dataset.i = i;
         a.append(b);
       });
@@ -984,7 +986,7 @@
       const hasPlaced = B.some(b => !b.phys.hanging);
       d.append(a, ...[
         m,
-        btn(m ? 'Get it' : 'Ask', () => make(), m ? '' : 'gold'),
+        getBtn(m),
         btn(J.test, test, hasPlaced ? 'go' : ''),
         btn('Note', () => { mode = 'note'; run++; ui(); note(); }, 'note-btn')
       ].filter(Boolean));
@@ -1035,6 +1037,16 @@
     requestAnimationFrame(size);
   }
 
+  function getBtn(m) { const b = btn(m ? 'Get it' : 'Ask', () => make()); b.id = 'get'; b.classList.toggle('gold', !m || lacks(pickd) < 0); b.classList.toggle('wait', lacks(pickd) >= 0); return b; }
+  function slots() { // the words on the sentence, and is it ready?
+    document.querySelectorAll('.slot').forEach((q, k) => { q.textContent = pickd[k] || EMPTY[k]; q.classList.toggle('empty', !pickd[k]); });
+    const g = $('get'), no = lacks(pickd) >= 0; if (g) { g.classList.toggle('wait', no); g.classList.toggle('gold', !no || !SR()); }
+  }
+  function askFor() { // something is missing: the monster asks, and the words for it open
+    const i = lacks(pickd); if (i < 0) return false; run++; $('say').classList.remove('on'); mood('think'); talk(ASK[i]); setTimeout(() => mode === 'build' && pal && pal.explicitMood === 'think' && mood(''), 2600);
+    slot = -1; open(i); idle = 0; return true;
+  }
+
   function map() {
     wipe();
     mode = 'map';
@@ -1042,7 +1054,7 @@
     ui();
   }
 
-  const opts = i => i === 0 ? Object.keys(SIZE[pickd[3]]) : SLOTS[i];
+  const opts = i => i === 0 ? Object.keys(SIZE[pickd[3] || 'block']) : SLOTS[i];
 
   function open(i) {
     const p = $('pick');
@@ -1052,11 +1064,14 @@
     for (const w of opts(i)) {
       const b = btn(w, () => {
         pickd[i] = w;
-        fit(pickd);
-        document.querySelectorAll('.slot').forEach((q, k) => { q.textContent = pickd[k]; });
+        tidy(pickd);
+        slots();
         slot = -1;
         p.classList.add('off');
         mark();
+        idle = 0;
+        const nx = [i + 1, i + 2, i + 3].map(k => k % 4).find(k => !pickd[k]); // the next empty word opens by itself
+        if (nx !== undefined) open(nx);
       }, w === pickd[i] ? 'gold' : '');
       if (i === 1) b.style.color = '#' + new V.Color(COL[w]).multiplyScalar(0.42).getHexString();
       p.append(b);
@@ -1071,6 +1086,7 @@
   function make(voice) {
     if (mode !== 'build') return;
     if (B.length >= 14) { talk(T.many); return; }
+    if (askFor()) return;
     slot = -1;
     $('pick').classList.add('off');
     mark();
@@ -1130,12 +1146,12 @@
       if (rec !== r) return;
       rec = null;
       ui();
-      if (!got && mode === 'build') say('Say: ' + phrase(pickd) + '.', 1);
+      if (!got && mode === 'build') say(T.say);
     };
     try { r.start(); } catch (e) { rec = null; }
     ui();
     if (mode === 'build') {
-      $('say').textContent = cap(phrase(pickd)) + '...';
+      $('say').textContent = lacks(pickd) < 0 ? cap(phrase(pickd)) + '...' : 'I need a...';
       $('say').classList.add('on');
       clearTimeout(say.t);
     }
@@ -1169,11 +1185,11 @@
       if (k.length) { snd.play('note', 0.5, 1.2); ui(); heard(); }
       return !!k.length;
     }
-    const w = words(t);
+    const w = words(t, lacks(pickd) >= 0 ? 1 : 2); // one word is enough when he asked for it
     if (!w || mode !== 'build') return false;
-    if (w[3] || w[0]) pickd[3] = w[3] || (SIZE[pickd[3]][w[0]] ? pickd[3] : 'block');
-    pickd = fit(pickd.map((o, i) => i < 3 ? w[i] || o : o));
-    setTimeout(() => { ui(); make(1); }, 60);
+    if (w[0] && !w[3] && pickd[3] && !SIZE[pickd[3]][w[0]]) w[3] = 'block';
+    pickd = tidy(pickd.map((o, i) => w[i] || o));
+    setTimeout(() => { if (mode !== 'build') return; ui(); make(1); }, 60);
     return true;
   }
 
@@ -1246,6 +1262,8 @@
     used = B.length;
     sel = null;
     testT = 0;
+    testBest = -99;
+    testStill = 0;
     swimFailT = 0;
     boatStayT = 0;
     shelfStayT = 0;
@@ -1306,6 +1324,9 @@
   function testStep(dt) {
     if (mode !== 'test' || !phys || !phys.monster) return;
     testT += dt;
+    if (J.id === 'steps' || J.id === 'bridge') { // no metre further and no step higher for five seconds: he says so, he does not hop on and on
+      const far = phys.monster.curr.x + Math.max(0, phys.monster.curr.y); if (far > testBest + 0.12) { testBest = far; testStill = 0; } else testStill += dt;
+    }
     const id = J.id;
     const m = phys.monster;
     const mp = m.curr;
@@ -1326,7 +1347,7 @@
       } else if (mp.x > 3.85 && mp.y > -0.25 && m.wet < 0.2) {
         phys.walk(0);
         win();
-      } else if (m.stuckTime > 2.4 || testT > 16 || mp.y < -6) {
+      } else if (m.stuckTime > 2.4 || testStill > 5 || testT > 16 || mp.y < -6) {
         phys.walk(0);
         lose(J.stuck);
       }
@@ -1353,7 +1374,7 @@
         }
       } else {
         shelfStayT = 0;
-        if (m.stuckTime > 2.35 || m.jumps > 13 || testT > 24 || mp.y < -4) {
+        if (m.stuckTime > 2.35 || testStill > 5 || m.jumps > 13 || testT > 24 || mp.y < -4) {
           phys.walk(0);
           lose(J.stuck);
         }
@@ -1466,7 +1487,7 @@
     ren.setPixelRatio(pr);
     size();
     try {
-      localStorage.setItem('mender_block_toy', JSON.stringify({
+      localStorage.setItem(LivingThings.TOY_KEY || 'mender_block_toy', JSON.stringify({
         img: cv.toDataURL('image/webp', 0.86),
         say: J.toy,
         tall: z.y / Math.max(0.2, z.x)
@@ -1605,15 +1626,15 @@
     const portrait = Math.max(0, Math.min(1, (0.96 - w / Math.max(1, h)) / 0.48));
     const portraitNeedMap = {
       free: freeEdgeX * 2 + 0.55,
-      boat: 8.2,
-      bridge: 9.0,
-      steps: 9.3,
+      boat: 9.3,
+      bridge: 9.5,
+      steps: 9.8,
       car: 10.3
     };
     const pNeed = portraitNeedMap[J.id] || baseNeed;
     const need = baseNeed + (pNeed - baseNeed) * portrait;
     const bottom = baseBottom - portrait * (J.id === 'bridge' ? 0.55 : J.id === 'boat' ? 0.7 : 1.05);
-    const cx = J.id === 'car' ? (-0.08 * portrait) : (J.id === 'steps' ? (0.14 * portrait) : 0);
+    const cx = J.id === 'car' ? (-0.08 * portrait) : (J.id === 'steps' ? (0.1 * portrait) : J.id === 'boat' ? (-0.5 * portrait) : J.id === 'bridge' ? (-0.35 * portrait) : 0);
 
     const use = Math.max(0.3, 1 - (dock + 14) / h);
     const k = Math.max(need / w, (hi - bottom) / (h * use));

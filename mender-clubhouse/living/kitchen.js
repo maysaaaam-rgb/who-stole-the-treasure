@@ -5,7 +5,8 @@
   /* how each food is built: height of the picture, kind of body, its two half sizes (parts of the picture), its angle in the picture */
   const SHAPE = { strawberry: [.54, 'ball', .43], lemon: [.52, 'ball', .43], apple: [.62, 'ball', .42], egg: [.54, 'ball', .41], banana: [.74, 'box', .5, .2, .8], carrot: [.76, 'box', .56, .13, .85], chilli: [.7, 'box', .5, .17, -.78], chocolate: [.72, 'box', .3, .42, .45], milk: [.86, 'box', .19, .48, 0], water: [.8, 'box', .27, .47, 0], bread: [.58, 'box', .72, .42, 0], fish: [.56, 'box', .8, .34, 0], smoothie: [.7, 'box', .42, .45, 0] };
   const SIZE = [.64, 1.14, 1.9, 3], IMG = {}, tint = {};
-  let vw, vh, S = 80, baseY = 500, cx = 0, half = 4.6, top = 6, TALL = innerWidth / Math.max(1, innerHeight) < .8, world = null, foods = [], puffs = [], gulps = [], held = new Map(), last = null, clock = 0, shake = 0, touched = 0, rec = null;
+  let vw, vh, S = 80, baseY = 500, cx = 0, half = 4.6, top = 6, TALL = innerWidth / Math.max(1, innerHeight) < .8, world = null, foods = [], puffs = [], gulps = [], pings = [], held = new Map(), last = null, clock = 0, shake = 0, touched = 0, rec = null;
+  let shiftStars = 0, shiftDishes = [], lastTenCount = -1, finaleOn = false;
   const X = x => cx + x * S, Y = y => baseY - y * S, ux = px => (px - cx) / S, uy = py => (baseY - py) / S;
   const pic = (n, src, first) => new Promise(ok => livingPic(src, i => { IMG[n] = i; ok(); }, ok, first));
   const POSE = { hungry: '', open: '_cheer', chew: '', love: '_cheer', sour: '_oops', hot: '_oops', cold: '_oops', yuck: '_think', full: '_cheer', sleep: '' };
@@ -24,7 +25,7 @@
   function build() {
     const wall = (x, y, w, h, a = 0, f = .5, r = .05) => world.createCollider(RA.ColliderDesc.cuboid(w, h, 1).setTranslation(x, y, 0).setRotation({ x: 0, y: 0, z: Math.sin(a / 2), w: Math.cos(a / 2) }).setFriction(f).setRestitution(r));
     wall(0, -1, 30, 1, 0, .8, .12); for (const s of [-1, 1]) wall(s * (half + .5), 10, .5, 30, 0, .3, .3);
-    if (TALL) { M.ice.x = -1.95; M.pot.x = 1.88; M.mix.x = -1.98; M.mix.y = 2.35; M.pot.y = M.ice.y = 0; M.mix.H = 1.9; M.mix.f = .9; M.mix.h = .88; M.mix.w = .74; shelf = [-2.75, -1.25, 2.35]; wall(-2, 2.27, .75, .08, 0, .8); } else { M.mix.x = -Math.min(4, half - .75); M.ice.x = M.mix.x + 1.75; M.pot.x = Math.min(3, half - 1.1); M.mix.y = M.ice.y = M.pot.y = 0; }
+    if (TALL) { M.ice.x = -1.95; M.pot.x = 1.88; M.mix.x = -2.02; M.mix.y = 2.02; M.pot.y = M.ice.y = 0; M.mix.H = 1.66; M.mix.f = .78; M.mix.h = .78; M.mix.w = .7; shelf = [-2.75, -1.32, 2.02]; wall(-2.04, 1.94, .74, .08, 0, .8); } else { M.mix.x = -Math.min(4, half - .75); M.ice.x = M.mix.x + 1.75; M.pot.x = Math.min(3, half - 1.1); M.mix.y = M.ice.y = M.pot.y = 0; }
     for (const m of Object.values(M)) { const w = m.w / 2; wall(m.x, m.y + m.f / 2, w + .08, m.f / 2, 0, .7); for (const s of [-1, 1]) { wall(m.x + s * (w + .05), m.y + m.f + m.h / 2, .05, m.h / 2, 0, .3); wall(m.x + s * (w + .13), m.y + m.f + m.h + .1, .04, .15, -s * .62, .05); } m.rim = m.y + m.f + m.h + .22; }
   }
   const inside = (b, m) => { const p = b.body.translation(); return Math.abs(p.x - m.x) < m.w * .62 && p.y > m.y + .1 && p.y < m.rim + b.r * .9; };
@@ -36,7 +37,7 @@
     if (!world) return null; while (foods.length > 38) { const old = foods.find(f => ![...held.values()].some(q => q.b === f)); if (!old) break; drop(old); }
     const s = SHAPE[id], a = o.a ?? rnd(-.5, .5), body = world.createRigidBody(RA.RigidBodyDesc.dynamic().setTranslation(x, y, 0).setRotation({ x: 0, y: 0, z: Math.sin(a / 2), w: Math.cos(a / 2) }).enabledTranslations(true, true, false).enabledRotations(false, false, true).setAngularDamping(1.1).setLinearDamping(.08).setCcdEnabled(true));
     const d = (s[1] === 'ball' ? RA.ColliderDesc.ball(.2) : RA.ColliderDesc.cuboid(.2, .1, .3).setRotation({ x: 0, y: 0, z: Math.sin((s[4] || 0) / 2), w: Math.cos((s[4] || 0) / 2) })).setFriction(.6).setRestitution(s[1] === 'ball' ? .32 : .1).setDensity(1), col = world.createCollider(d, body);
-    const b = { id, body, col, lv: o.lv ?? 1, k: .3, temp: o.temp || 0, cook: 0, done: false, burnt: 0, born: clock, hit: 0, v: 0, mix: o.mix || null, auto: null }; if (b.temp > 0) b.done = true; shape(b); foods.push(b); return b;
+    const b = { id, body, col, lv: o.lv ?? 1, k: .3, temp: o.temp || 0, cook: 0, done: false, burnt: 0, born: clock, hit: 0, v: 0, mix: o.mix || null, auto: null, hotPing: (o.temp || 0) >= .72 ? 1 : 0, coldPing: (o.temp || 0) <= -.72 ? 1 : 0 }; if (b.temp > 0) b.done = true; shape(b); foods.push(b); return b;
   }
   function drop(b) { const i = foods.indexOf(b); if (i < 0) return; foods.splice(i, 1); for (const [k, h] of held) if (h.b === b) held.delete(k); if (last === b) last = foods[foods.length - 1] || null; world.removeRigidBody(b.body); }
   const fact = b => { if (b.mix) return b.mix; const F = FACT[b.id]; return { sweet: F.sweet >= 1.5, sour: F.sour > 1.5, spicy: F.spicy > 1, crunchy: b.id === 'carrot', drink: b.id === 'milk' || b.id === 'water', raw: b.id === 'egg' && !b.done }; };
@@ -44,7 +45,56 @@
   const name = b => K.phrase(b.id, b.lv, b.temp > .45 ? 1 : b.temp < -.45 ? -1 : 0);
   const tell = (t, voice = true) => { const e = $('say'); e.textContent = t; e.classList.add('on'); clearTimeout(tell.t); tell.t = setTimeout(() => e.classList.remove('on'), 2300); if (voice && !guest.talking) snd.read(t); };
   const impulse = (b, x, y) => { const m = b.body.mass(); b.body.applyImpulse({ x: x * m, y: y * m, z: 0 }, true); };
-  const puff = (n, x, y, o = {}) => { if (IMG[n] && puffs.length < 45) puffs.push({ n, x, y, vx: rnd(-.15, .15), vy: rnd(.6, 1), s: rnd(.3, .5), g: .5, l: 1.3, t: 0, al: .5, ...o }); };
+  const puff = (n, x, y, o = {}) => { if (IMG[n] && puffs.length < 35) puffs.push({ n, x, y, vx: rnd(-.15, .15), vy: rnd(.6, 1), s: rnd(.3, .5), g: .5, l: 1.3, t: 0, al: .5, ...o }); };
+  const ping = (label, x, y, kind) => { pings.push({ label, x, y, kind, t: 0, l: 1.85 }); if (pings.length > 6) pings.shift(); };
+  const STAR_SVG = (lit) => '<svg viewBox="0 0 24 24" fill="' + (lit ? '#F4B860' : 'none') + '" stroke="' + (lit ? '#B67616' : '#C6B18D') + '" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+  function countTen() { return guest.ten ? foods.filter(b => b.id === guest.ten).length : 0; }
+  function renderShift(popFeast) {
+    const el = $('shift'); if (!el) return;
+    const inWarm = guest.step === 0 && !guest.ten && guest.mode === 'play';
+    const tc = countTen();
+    const warmHtml = '<div class="sh-warm"' + (inWarm ? '' : ' hidden') + '>' + [0, 1, 2].map(i => '<span class="sh-pip' + (guest.eaten > i ? ' on' : '') + '"></span>').join('') + '</div>';
+    const starsHtml = '<div class="sh-stars">' + [0, 1, 2].map(i => '<span class="sh-slot' + (i < shiftStars ? ' lit' : guest.step === i + 1 ? ' now' : '') + '" data-slot="' + i + '">' + STAR_SVG(i < shiftStars) + '</span>').join('') + '</div>';
+    const feastOn = !!guest.ten || guest.mode === 'feast' || guest.mode === 'sleep';
+    const feastTxt = guest.mode === 'feast' || guest.mode === 'sleep' ? '10 / 10' : guest.ten ? Math.min(10, tc) + ' / 10' : '10×';
+    const imgSrc = guest.ten ? 'cafe/f_' + guest.ten + '.webp' : '';
+    const feastHtml = '<div class="sh-feast' + (feastOn ? ' on' : '') + (popFeast ? ' pop' : '') + '">' + (imgSrc ? '<img src="' + imgSrc + '" alt="">' : '') + '<span>' + feastTxt + '</span></div>';
+    el.innerHTML = warmHtml + starsHtml + feastHtml;
+  }
+  function flyStarTo(slotIdx) {
+    const slot = $('shift') && $('shift').querySelector('[data-slot="' + slotIdx + '"]');
+    const m = guest.mouth(), sx = X(m.x), sy = Y(m.y);
+    for (let i = 0; i < 14; i++) puff('glow', m.x + rnd(-.35, .35), m.y + rnd(-.15, .35), { vx: rnd(-1.1, 1.1), vy: rnd(.6, 1.8), s: rnd(.26, .48), g: .2, l: .95, al: .85 });
+    if (!slot) return;
+    const r = slot.getBoundingClientRect(), im = new Image();
+    im.src = 'hw/star.webp'; im.className = 'fly-star';
+    im.style.left = (sx - 22) + 'px'; im.style.top = (sy - 22) + 'px';
+    document.body.appendChild(im);
+    requestAnimationFrame(() => {
+      im.style.transform = 'translate(' + (r.left + r.width / 2 - sx) + 'px,' + (r.top + r.height / 2 - sy) + 'px) scale(.65)';
+      im.style.opacity = '.25';
+    });
+    setTimeout(() => { im.remove(); renderShift(); }, 720);
+  }
+  function showFinale(on) {
+    finaleOn = !!on;
+    const f = $('finale'); if (!f) return;
+    if (finaleOn) {
+      $('bub').classList.remove('on');
+      const box = $('fin-dishes'); box.replaceChildren();
+      const list = shiftDishes.length ? shiftDishes : ['Delicious meal!'];
+      list.forEach(d => { const c1 = document.createElement('span'); c1.className = 'fin-chip'; c1.textContent = d; box.appendChild(c1); });
+      const visits = cafe().visits || 1;
+      $('fin-sub').textContent = visits > 1 ? 'Shift #' + visits + ' complete — saved to your Café!' : 'First full shift complete — great cooking, Chef!';
+    }
+    f.classList.toggle('on', finaleOn);
+  }
+  function spawnStarterFoods() {
+    ['strawberry', 'chilli', 'egg', 'lemon'].forEach((id, i) => {
+      const b = add(id, (TALL ? [-1, -.4, .3, .8] : [-1.6, -.9, .9, 1.5])[i], 2.4 + i * .4);
+      last = b;
+    });
+  }
 
   /* ---- words: everything happens at once ---- */
   const place = i => { const w = TALL ? 1.05 : 1.75; return (i % 2 ? 1 : -1) * rnd(.35, w) + (TALL ? 0 : .1); };
@@ -85,11 +135,11 @@
     y: 0, vy: 0, crouch: 0, air: 0, power: 1, away: 0, refuse: 0, okd: null, hint: null, wind: 0, eye: null,
     mouth() { if (!pup) return { x: this.px - .04 * this.h, y: this.h * .63 + this.y }; const m = pup.mouth(), k = this.h * 1.12 / 640; return { x: this.px + m[0] * k, y: m[1] * k + this.y }; }, lift() { return this.y; },
     pose(p, t = 1.4) { this.now = p; this.until = clock + t; },
-    async say(t, then) { const me = ++this.talking * 1; this.line = me; const b = $('bub'); b.textContent = t; b.classList.add('on'); this.spoke = clock; clearTimeout(this.bt); await snd.read(t); if (this.line !== me) return; this.talking = 0; this.bt = setTimeout(() => { if ((this.wish || this.ten) && this.mode === 'play' && !this.thirsty) b.textContent = this.want(); else b.classList.remove('on'); }, 900); if (then) then(); },
+    async say(t, then) { const me = ++this.talking * 1; this.line = me; const b = $('bub'), bt = b.querySelector('.btxt') || b; bt.textContent = t; b.classList.toggle('has-wish', !!(this.wish || this.ten)); b.classList.add('on'); this.spoke = clock; clearTimeout(this.bt); await snd.read(t); if (this.line !== me) return; this.talking = 0; this.bt = setTimeout(() => { if ((this.wish || this.ten) && this.mode === 'play' && !this.thirsty) { bt.textContent = this.want(); b.classList.add('has-wish'); } else { b.classList.remove('on'); b.classList.remove('has-wish'); } }, 900); if (then) then(); },
     want() { return this.ten ? K.wantTen(this.ten) : this.wish ? K.want(this.wish) : K.G.hello; },
     next() { // after a while of free tasting: wishes, and in the end ten of something
-      this.wish = null; this.ten = null; this.step++; if (this.step > 3) { this.ten = K.TEN[(clock | 0) % K.TEN.length]; this.pose('hungry', 3); this.say(this.want()); return; }
-      const L = K.WISH, w = this.visits ? L[Math.random() * L.length | 0] : L[this.step - 1]; this.wish = this.lastWish === w ? L[(L.indexOf(w) + 1) % L.length] : w; this.lastWish = this.wish; this.pose('hungry', 3); this.say(this.want());
+      this.wish = null; this.ten = null; this.step++; if (this.step > 3) { this.ten = K.TEN[(clock | 0) % K.TEN.length]; lastTenCount = -1; renderShift(true); this.pose('hungry', 3); this.say(this.want()); return; }
+      const L = K.WISH, w = this.visits ? L[Math.random() * L.length | 0] : L[this.step - 1]; this.wish = this.lastWish === w ? L[(L.indexOf(w) + 1) % L.length] : w; this.lastWish = this.wish; renderShift(); this.pose('hungry', 3); this.say(this.want());
     },
     can() { return this.mode === 'play' && clock > this.busy; },
     eat(b, quiet) {
@@ -103,18 +153,37 @@
       const mem = cafe().mem; if (f.raw) { mem.egg = 'raw'; this.pose('yuck', 2.4); this.say(G.raw); return; } if (f.odd) { this.pose('yuck', 2.6); this.tilt = -.15; this.say(G.odd); return; }
       if (f.spicy && !(this.wish && all)) { if (B.id === 'chilli') mem.chilli = 'bad'; this.thirsty = true; this.fire = 2.4; this.dir = last && last.body && foods.includes(last) && last.body.translation().x < 0 ? -1 : 1; this.pose('hot', 60); snd.play('crackle', .9, .9); this.say(G.spicy); return; }
       if (this.thirsty) { if (f.drink || B.cold) { this.thirsty = false; this.fire = 0; this.pose('love', 2.4); for (let i = 0; i < 8; i++) puff('x_steam', this.mouth().x + rnd(-.4, .4), this.mouth().y); this.say(G.better, () => this.after(B)); } else { this.pose('hot', 60); this.fire = 1; this.say(G.spicy); } return; }
-      if (this.wish && all) { this.pose('love', 3.4); this.hop = 3; snd.play('clap', .7); this.keep(B.name); if (!B.mix && !mem.fav) mem.fav = B.id; this.say(G.love, () => { this.busy = clock + .3; setTimeout(() => this.mode === 'play' && this.next(), 700); }); return; }
+      if (this.wish && all) { this.pose('love', 3.4); this.hop = 3; snd.play('clap', .7); this.keep(B.name); const nm = B.name[0].toUpperCase() + B.name.slice(1); shiftDishes.push(nm); const slotIdx = Math.min(2, shiftStars); shiftStars = Math.min(3, shiftStars + 1); flyStarTo(slotIdx); if (!B.mix && !mem.fav) mem.fav = B.id; this.say(G.love, () => { this.busy = clock + .3; setTimeout(() => this.mode === 'play' && this.next(), 700); }); return; }
       const miss = this.wish && this.wish.find(w => !(w === 'hot' ? B.hot : w === 'cold' ? B.cold : w === 'big' ? B.lv >= 2 : w === 'small' ? B.lv === 0 : f[w])), show = B.hot ? 'hot' : B.cold ? 'cold' : B.lv >= 2 ? 'big' : B.lv === 0 ? 'small' : f.sour ? 'sour' : f.sweet ? 'sweet' : f.crunchy ? 'crunchy' : f.drink ? 'drink' : B.id;
       this.pose({ hot: 'hot', cold: 'cold', sour: 'sour', small: 'hungry' }[show] || 'love', 2.3); if (show === 'hot') for (let i = 0; i < 5; i++) puff('x_steam', this.mouth().x, this.mouth().y, { vx: rnd(-.6, .6) }); if (show === 'cold') snd.play('bell_sleepy', .4, 1.6); if (show === 'sweet' || show === 'big') this.hop = 1;
       this.say(G[show] || G.next, () => miss ? this.say(G['no_' + miss]) : this.after(B));
     },
-    after() { if (!this.wish && !this.ten && this.eaten >= 3 && this.mode === 'play') this.next(); },
-    keep(n) { const P = LivingThings.me(), C = cafe(); C.menu = Array.isArray(C.menu) ? C.menu : []; const nm = n[0].toUpperCase() + n.slice(1); if (!C.menu.some(m => m.name === nm)) C.menu.unshift({ name: nm, items: [], steps: [], colour: '#f4b860', who: this.who, stars: 1 }); C.menu.length = Math.min(12, C.menu.length); P.dirty = 1; LivingThings.save(); },
+    after() { renderShift(); if (!this.wish && !this.ten && this.eaten >= 3 && this.mode === 'play') this.next(); },
+    keep(n) { const P = LivingThings.me(), C = cafe(); C.menu = Array.isArray(C.menu) ? C.menu : []; const nm = n[0].toUpperCase() + n.slice(1), low = nm.toLowerCase(); if (!C.menu.some(m => String(m.name || '').toLowerCase() === low)) C.menu.unshift({ name: nm, items: [], steps: [], colour: '#f4b860', who: this.who, stars: 1 }); C.menu.length = Math.min(12, C.menu.length); P.dirty = 1; LivingThings.save(); },
     async feast() { // ten of them: one long, wonderful meal
-      this.mode = 'feast'; this.pose('open', 9); this.say(K.G.ten); await wait(1300); const L = foods.filter(b => b.id === this.ten).slice(0, 12); L.forEach((b, i) => setTimeout(() => { if (foods.includes(b)) b.auto = { mouth: 1, t: 0, quiet: 1 }; }, i * 170)); await wait(L.length * 170 + 1500); L.forEach(b => foods.includes(b) && this.eat(b, true)); this.fat = 1.25; this.pose('full', 60); await wait(1300); this.wind = 1; snd.play('bubble', .6, .6); await wait(650); this.wind = 0; this.burp(); await wait(1900); this.say(K.G.full, () => { this.mode = 'sleep'; this.pose('sleep', 1e9); this.visits = 1; const C = cafe(); C.visits = (C.visits || 0) + 1; remember(); dock(); });
+      const targetId = this.ten; this.mode = 'feast'; renderShift(true); this.pose('open', 9); this.say(K.G.ten); await wait(1300); const L = foods.filter(b => b.id === targetId).slice(0, 12); L.forEach((b, i) => setTimeout(() => { if (foods.includes(b)) b.auto = { mouth: 1, t: 0, quiet: 1 }; }, i * 170)); await wait(L.length * 170 + 1500); L.forEach(b => foods.includes(b) && this.eat(b, true)); this.fat = 1.25; this.pose('full', 60); await wait(1300); this.wind = 1; snd.play('bubble', .6, .6); await wait(650); this.wind = 0; this.burp(); await wait(1900);
+      if (targetId) shiftDishes.push('Ten ' + (K.phrase(targetId, 1, 0, 10).replace(/^ten\s+/i, '')));
+      const finishSleep = () => {
+        if (this.mode === 'sleep') return;
+        this.mode = 'sleep'; this.pose('sleep', 1e9); this.visits = 1;
+        const C = cafe(); C.visits = (C.visits || 0) + 1; remember();
+        renderShift(); dock(); showFinale(true);
+      };
+      this.say(K.G.full, finishSleep);
+      setTimeout(finishSleep, 4200);
     },
     burp() { shake = 1; this.fat = .8; if (pup) { pup.kick(3.4); pup.s.hy.v -= 500; pup.s.pitch.v += 7; } snd.play('drum', 1, .5); snd.play('bubble', 1, .45); const m = this.mouth(); foods.forEach(b => { const p = b.body.translation(), dx = p.x - m.x, d = Math.max(.6, Math.hypot(dx, p.y - m.y)); impulse(b, Math.sign(dx || 1) * 9 / d, rnd(4, 8) / Math.sqrt(d)); b.body.setAngvel({ x: 0, y: 0, z: rnd(-9, 9) }, true); }); for (let i = 0; i < 6; i++) puff('x_steam', m.x, m.y, { vx: rnd(-1.4, 1.4), s: .7 }); this.say(K.G.burp); },
-    snore() { this.hop = .4; snd.play('bell_sleepy', .4, .7); }, wake() { this.mode = 'play'; this.fat = 0; this.eaten = 0; this.step = 0; this.wish = this.ten = null; this.hop = 2; this.pose('love', 2); snd.play('bell', .5); this.say(K.G.wake); dock(); },
+    snore() { this.hop = .4; snd.play('bell_sleepy', .4, .7); },
+    wake() {
+      showFinale(false);
+      // Full replay cleanup: clear leftover counter/pot/icebox/blender physics items
+      mixing = null; spin = 0; life.b = false; pings = []; held.clear(); last = null;
+      [...foods].forEach(drop);
+      shiftStars = 0; shiftDishes = []; lastTenCount = -1;
+      this.mode = 'play'; this.fat = 0; this.eaten = 0; this.step = 0; this.wish = this.ten = null; this.thirsty = false; this.fire = 0;
+      this.hop = 2; this.pose('love', 2); snd.play('bell', .5);
+      spawnStarterFoods(); remember(); renderShift(); dock(); this.say(K.G.wake);
+    },
     step1(dt) {
       this.jump(dt); this.tilt *= Math.exp(-dt * 2.5); if (this.fat > .0 && this.mode === 'play' && !this.ten) this.fat = Math.max(0, this.fat - dt * .004); const m = this.mouth(); let near = null, nd = 9;
       for (const h of held.values()) { const p = h.b.body.translation(), d = Math.hypot(p.x - m.x, p.y - m.y) - h.b.r * .5; if (d < nd) { nd = d; near = h.b; } }
@@ -176,12 +245,33 @@
       if (b.eatMe) { const q = b.eatMe; b.eatMe = 0; guest.eat(b, q === 2); continue; } const p = b.body.translation(), v = b.body.linvel(), sp = Math.hypot(v.x, v.y); if (p.y < -2 || Math.abs(p.x) > half + 2 || p.y > top + 9) { b.body.setTranslation({ x: 0, y: top, z: 0 }, true); b.body.setLinvel({ x: 0, y: 0, z: 0 }, true); }
       const box = b.lv < 2 && [M.mix, M.ice].find(m => inside(b, m)), k = SIZE[b.lv] * (box ? Math.min(1, box.w * .8 / (b.r * 2 / b.k)) : 1); if (Math.abs(b.k - k) > .01) { b.k += (k - b.k) * Math.min(1, dt * 9); if (Math.abs(b.k - k) < .012) b.k = k; shape(b); b.body.wakeUp(); }
       if (b.v - sp > 2.2 && clock - b.hit > .14) { b.hit = clock; const hard = b.v - sp, pot = inside(b, M.pot); snd.play(pot ? 'bell' : b.lv > 1 ? 'thud' : 'wood', Math.min(.5, hard * (pot ? .03 : .06)), pot ? .55 : b.lv > 1 ? 1.1 : { milk: 1.7, water: 1.7, egg: 1.5, banana: .85, fish: .7 }[b.id] || 1.15); if (b.lv === 3 && hard > 3.5) { shake = Math.max(shake, .4); foods.forEach(f => { if (f !== b && f.body.translation().y < 1.2) impulse(f, rnd(-.6, .6), rnd(1.4, 2.8)); }); if (pup) { pup.kick(2.6); pup.blinkNow(); pup.twitch(); } } } b.v = sp;
-      const hot = inside(b, M.pot), ice = inside(b, M.ice); if (hot) { b.temp = Math.min(1, b.temp + dt * .55); b.cook += dt; if (b.temp > .7) b.done = true; if (Math.random() < dt * 2.4) snd.play('bubble', .16, rnd(.8, 1.5)); if (b.cook > 7) { burning = true; b.burnt = Math.min(1, b.burnt + dt * .28); if (Math.random() < dt * 7) puff('x_smoke', p.x, M.pot.rim); } } else if (ice) { b.temp = Math.max(-1, b.temp - dt * .75); } else if (b.near) { b.temp += clamp(b.near - b.temp, -dt * 1.3, dt * 1.3); if (Math.abs(b.temp - b.near) < .02) b.near = 0; if (b.temp > .7) b.done = true; } else b.temp *= Math.exp(-dt * .008);
+      const hot = inside(b, M.pot), ice = inside(b, M.ice);
+      if (hot) {
+        b.temp = Math.min(1, b.temp + dt * .55); b.cook += dt;
+        if (b.temp > .7) b.done = true;
+        if (b.temp >= .72 && !b.hotPing) {
+          b.hotPing = 1; b.coldPing = 0;
+          snd.play('note', .55, 1.45);
+          for (let k = 0; k < 5; k++) puff('glow', M.pot.x + rnd(-.45, .45), M.pot.rim + rnd(-.1, .2), { vx: rnd(-.4, .4), vy: rnd(.6, 1.2), s: .32, g: .2, l: .8, al: .85 });
+          ping(b.id === 'egg' ? 'Cooked!' : 'Hot!', M.pot.x, M.pot.rim + .35, 'hot');
+        }
+        if (Math.random() < dt * 2.4) snd.play('bubble', .16, rnd(.8, 1.5));
+        if (b.cook > 7) { burning = true; b.burnt = Math.min(1, b.burnt + dt * .28); if (Math.random() < dt * 7) puff('x_smoke', p.x, M.pot.rim); }
+      } else if (ice) {
+        b.temp = Math.max(-1, b.temp - dt * .75);
+        if (b.temp <= -.72 && !b.coldPing) {
+          b.coldPing = 1; b.hotPing = 0;
+          snd.play('note', .5, 1.85);
+          for (let k = 0; k < 5; k++) puff('glow', M.ice.x + rnd(-.4, .4), M.ice.rim + rnd(-.1, .2), { vx: rnd(-.35, .35), vy: rnd(.5, 1.0), s: .3, g: .2, l: .8, al: .8 });
+          ping('Cold!', M.ice.x, M.ice.rim + .35, 'cold');
+        }
+      } else if (b.near) { b.temp += clamp(b.near - b.temp, -dt * 1.3, dt * 1.3); if (Math.abs(b.temp - b.near) < .02) b.near = 0; if (b.temp > .7) b.done = true; } else { b.temp *= Math.exp(-dt * .008); if (Math.abs(b.temp) < .3) { b.hotPing = 0; b.coldPing = 0; } }
       if (b.cooking) { if (b.cooking === M.pot ? b.temp > .92 : b.temp < -.92) { const m = b.cooking; b.cooking = null; if (inside(b, m)) out(b, m); } else if (!inside(b, b.cooking) && clock - (b.free || 0) > 2 && sp < .5) b.cooking = null; }
       if (b.temp > .45 && Math.random() < dt * 1.6) puff('x_steam', p.x + rnd(-.1, .1), p.y + b.r * .6, { al: .34, s: .28 });
     }
+    if (guest.ten && guest.mode === 'play') { const tc = countTen(); if (tc !== lastTenCount) { const up = tc > lastTenCount && lastTenCount >= 0; lastTenCount = tc; renderShift(up); } }
     if (burning && clock - guest.warned > 9 && guest.mode === 'play' && !guest.talking) { guest.warned = clock; guest.pose('yuck', 1.6); guest.say(K.G.burning); } if (burning !== life.b) { life.b = burning; const h = $('dock').querySelector('[data-w=hot],[data-w=stop]'); if (h) { h.dataset.w = burning ? 'stop' : 'hot'; h.textContent = burning ? 'stop!' : 'hot'; h.classList.toggle('gold', burning); } }
-    for (const q of puffs) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; } puffs = puffs.filter(q => q.t < q.l); gulps.forEach(q => { q.t += dt * 4.6; }); gulps = gulps.filter(q => q.t < 1); shake = Math.max(0, shake - dt * 1.7); guest.step1(dt);
+    for (const q of puffs) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; } puffs = puffs.filter(q => q.t < q.l); for (const pg of pings) pg.t += dt; pings = pings.filter(pg => pg.t < pg.l); gulps.forEach(q => { q.t += dt * 4.6; }); gulps = gulps.filter(q => q.t < 1); shake = Math.max(0, shake - dt * 1.7); guest.step1(dt);
   }
 
   /* ---- painting ---- */
@@ -199,10 +289,32 @@
     c.fillStyle = 'rgba(58,28,10,.38)'; c.fillRect(-20, Y(-.34), vw + 40, vh); c.fillStyle = 'rgba(40,18,6,.4)'; c.fillRect(-20, Y(-.34), vw + 40, .05 * S); if (shelf && w) { c.save(); c.translate(X(shelf[0]), Y(shelf[2])); c.scale(.5, .5); c.fillStyle = woodPat; c.fillRect(0, 0, (shelf[1] - shelf[0]) * S / .5, .15 * S / .5); c.restore(); }
     const sh = shadowPic(); if (sh) { for (const m of Object.values(M)) if (!m.y) { c.globalAlpha = .55; c.drawImage(sh, X(m.x - m.w), Y(.14), m.w * 2 * S, .3 * S); } for (const b of foods) { const p = b.body.translation(), u = clamp(1 - (p.y - b.r) / 3, 0, 1); if (Object.values(M).some(m => inside(b, m))) continue; c.globalAlpha = .6 * u; const q = b.r * (2.2 - u * .3); c.drawImage(sh, X(p.x - q / 2), Y(.1), q * S, .22 * S); } c.globalAlpha = 1; }
     for (const m of Object.values(M)) machine(m); const H = new Set([...held.values()].map(h => h.b)), out = [];
-    for (const b of foods) { const p = b.body.translation(), im = Object.values(M).some(m => inside(b, m)); if (im) food(b, p.x, p.y, angle(b), b.k); else out.push([b, p]); } for (const m of Object.values(M)) machine(m, true); out.sort((a, b) => H.has(a[0]) - H.has(b[0])).forEach(([b, p]) => food(b, p.x, p.y, angle(b), b.k)); if (shake > 0) {}
+    for (const b of foods) { const p = b.body.translation(), im = Object.values(M).some(m => inside(b, m)); if (im) { if ((b.temp >= .72 || b.temp <= -.72) && IMG.glow) { const g = b.r * 3.1 * S; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .35 + .18 * Math.sin(clock * 6); c.drawImage(IMG.glow, 0, 0, IMG.glow.width / 2, IMG.glow.height / 2, X(p.x) - g / 2, Y(p.y) - g / 2, g, g); c.restore(); } food(b, p.x, p.y, angle(b), b.k); } else out.push([b, p]); } for (const m of Object.values(M)) machine(m, true); out.sort((a, b) => H.has(a[0]) - H.has(b[0])).forEach(([b, p]) => food(b, p.x, p.y, angle(b), b.k));
     for (const g of gulps) { const m = guest.mouth(), u = g.t * g.t; food(g.b, g.x + (m.x - g.x) * u, g.y + (m.y - g.y) * u, g.t * 2, g.b.k * (1 - u * .85)); }
-    for (const q of puffs) { const im = IMG[q.n]; if (!im) continue; const u = q.t / q.l, s = q.s * (1 + u * q.g * 1.6) * S; c.save(); c.globalAlpha = q.al * Math.min(1, u * 6) * (1 - u); c.translate(X(q.x), Y(q.y)); if (q.rot) c.rotate(q.rot); c.drawImage(im, -s / 2, -s * im.height / im.width / 2, s, s * im.height / im.width); c.restore(); } c.restore();
-    const b = $('bub'); if (b.classList.contains('on')) { const hw = b.offsetWidth / 2 + 10, m = guest, side = !TALL; b.classList.toggle('side', side); b.style.left = clamp(X(m.px + (side ? m.h * .38 : 0)) + (side ? hw : 0), hw, vw - hw - (side ? 90 : 0)) + 'px'; b.style.top = side ? Math.max(b.offsetHeight + 80, Y(m.h * .82 + m.lift())) + 'px' : Math.max(b.offsetHeight + 86, Y(m.h * 1.04 + m.lift())) + 'px'; }
+    for (const q of puffs) { const im = IMG[q.n]; if (!im) continue; const u = q.t / q.l, s = q.s * (1 + u * q.g * 1.6) * S; c.save(); c.globalAlpha = q.al * Math.min(1, u * 6) * (1 - u); c.translate(X(q.x), Y(q.y)); if (q.rot) c.rotate(q.rot); c.drawImage(im, -s / 2, -s * im.height / im.width / 2, s, s * im.height / im.width); c.restore(); }
+    for (const pg of pings) {
+      const u = pg.t / pg.l, rise = (1 - Math.pow(1 - Math.min(1, u * 2.2), 3)) * 28, al = u > .7 ? 1 - (u - .7) / .3 : Math.min(1, u * 8);
+      const px = X(pg.x), py = Y(pg.y) - rise, hot = pg.kind === 'hot';
+      c.save(); c.globalAlpha = al; c.font = '900 ' + Math.round(clamp(S * .24, 15, 24)) + 'px Nunito,sans-serif';
+      const tw = c.measureText(pg.label).width + 26, th = clamp(S * .42, 30, 40);
+      c.fillStyle = hot ? '#fff3d6' : '#e4f6ff'; c.strokeStyle = hot ? '#e58a1f' : '#2b8cc4'; c.lineWidth = 3;
+      c.beginPath(); c.roundRect(px - tw / 2, py - th / 2, tw, th, th / 2); c.fill(); c.stroke();
+      c.fillStyle = hot ? '#9a4308' : '#10547e'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(pg.label, px, py + 1); c.restore();
+    }
+    c.restore();
+    const b = $('bub'); if (b.classList.contains('on')) {
+      const hw = b.offsetWidth / 2 + 10, m = guest, side = !TALL; b.classList.toggle('side', side);
+      const shEl = $('shift'), minTop = (shEl ? shEl.getBoundingClientRect().bottom : 58) + b.offsetHeight + 10;
+      if (side) {
+        b.style.left = clamp(X(m.px + m.h * .38) + hw, hw, vw - hw - 96) + 'px';
+        b.style.top = Math.max(minTop, Y(m.h * .82 + m.lift())) + 'px';
+      } else {
+        const clearMix = Y(M.mix.y + M.mix.H) - 10;
+        b.style.left = clamp(X(m.px), hw, vw - hw) + 'px';
+        b.style.top = Math.max(minTop, Math.min(Y(m.h * 1.05 + m.lift()), clearMix)) + 'px';
+      }
+    }
   }
 
   /* ---- the words under the kitchen ---- */
@@ -222,14 +334,18 @@
     r.onend = () => { if (rec === r) { rec = null; setTimeout(() => $('mic').classList.contains('on') && listen(true), 200); } }; r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') { rec = null; $('mic').classList.remove('on'); $('mic').hidden = true; } }; try { r.start(); } catch (e) { rec = null; $('mic').classList.remove('on'); }
   }
   if (SR) $('mic').onclick = () => { touched = clock; listen(!$('mic').classList.contains('on')); }; else $('mic').hidden = true; document.addEventListener('visibilitychange', () => { if (document.hidden) listen(false); });
-  $('back').onclick = () => { try { sessionStorage.setItem('mender_go', 'games'); } catch (e) {} remember(); location.href = 'index.html' + location.search + location.hash; }; addEventListener('pagehide', () => world && remember()); const ear = $('sound'), se = () => ear.classList.toggle('off', !snd.isOn()); ear.onclick = () => { snd.toggle(); se(); }; se(); addEventListener('resize', () => { $('dock').style.minHeight = ''; layout(); });
+  const goBack = () => { try { sessionStorage.setItem('mender_go', 'games'); } catch (e) {} remember(); location.href = 'index.html' + location.search + location.hash; };
+  $('back').onclick = goBack; $('fin-back').onclick = goBack; $('fin-wake').onclick = () => word('wake');
+  const replayBub = () => { if (guest.mode !== 'play') return; touched = clock; guest.hop = Math.max(guest.hop, .7); guest.say(guest.want()); };
+  $('bub').onclick = replayBub; $('bub').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); replayBub(); } };
+  addEventListener('pagehide', () => world && remember()); const ear = $('sound'), se = () => ear.classList.toggle('off', !snd.isOn()); ear.onclick = () => { snd.toggle(); se(); }; se(); addEventListener('resize', () => { $('dock').style.minHeight = ''; layout(); });
 
   let lt = 0, acc = 0; function frame(t) { const dt = clamp((t - lt) / 1000, .001, .05); lt = t; tick(dt); draw(); requestAnimationFrame(frame); }
   function tick(dt) { clock += dt; acc += dt; let n = 0; while (acc >= DT && n < 7) { step(); acc -= DT; n++; } if (n >= 7) acc = 0; life(dt); }
   (async () => {
     dock(); const art = '../../assets/monsters/art/sparktail_growing'; await Promise.all([pic('m', art + '.webp', 1), pic('m_cheer', art + '_cheer.webp', 1), pic('m_oops', art + '_oops.webp', 1), pic('m_think', art + '_think.webp', 1), pic('wood', 'blocks/t_wood.webp', 1), pic('glow', 'fx/glow.webp', 1), ...K.LIST.map(f => pic('f_' + f, `cafe/f_${f}.webp`, 1)), ...Object.values(M).flatMap(m => [pic(m.pic, `cafe/${m.pic}.webp`, 1), pic(m.pic + '_front', `cafe/${m.pic}_front.webp`, 1)]), RA.init()]);
     layout(true); world = new RA.World({ x: 0, y: -18, z: 0 }); build(); const PO = Object.keys(SPARKTAIL), show = pic('g_hungry', 'cafe/g_hungry.webp', 1).then(() => { if (!IMG.g_hungry) return; try { pup = Puppet(SPARKTAIL, 'hungry'); if (pup) { pup.add('hungry', IMG.g_hungry); pup.cv.id = 'guest'; $('c').before(pup.cv); } } catch (e) { pup = null; } }); await show; PO.slice(1).forEach(p => pic('g_' + p, `cafe/g_${p}.webp`).then(() => pup && IMG['g_' + p] && pup.add(p, IMG['g_' + p]))); ['x_steam', 'x_smoke', 'x_flame'].forEach(n => pic(n, `cafe/${n}.webp`)); pic('k_cup', 'cafe/k_cup.webp'); pic('gold', 'hw/block_gold.webp'); pic('k_cup_front', 'cafe/k_cup_front.webp');
-    const C0 = cafe(), was = Array.isArray(C0.table) && C0.table.filter(q => q && SHAPE[q.id] && q.id !== 'smoothie').slice(-9); guest.visits = C0.visits || 0; guest.hop = 2; if (was && was.length) was.forEach((q, i) => { const b = add(q.id, place(i), .8 + i * .35, { lv: clamp(q.lv | 0, 0, 3), temp: +q.temp || 0 }); b.burnt = +q.burnt || 0; last = b; }); else ['strawberry', 'chilli', 'egg', 'lemon'].forEach((id, i) => { const b = add(id, (TALL ? [-1, -.4, .3, .8] : [-1.6, -.9, .9, 1.5])[i], 2.4 + i * .4); last = b; }); snd.play('door', .5); guest.say(guest.visits || Object.keys(C0.mem).length ? K.G.back : K.G.hello); requestAnimationFrame(t => { lt = t; frame(t); });
+    const C0 = cafe(), was = Array.isArray(C0.table) && C0.table.filter(q => q && SHAPE[q.id] && q.id !== 'smoothie').slice(-9); guest.visits = C0.visits || 0; guest.hop = 2; if (was && was.length) was.forEach((q, i) => { const b = add(q.id, place(i), .8 + i * .35, { lv: clamp(q.lv | 0, 0, 3), temp: +q.temp || 0 }); b.burnt = +q.burnt || 0; last = b; }); else spawnStarterFoods(); renderShift(); snd.play('door', .5); guest.say(guest.visits || Object.keys(C0.mem).length ? K.G.back : K.G.hello); requestAnimationFrame(t => { lt = t; frame(t); });
   })();
-  window.Kitchen = { ready: () => !!world, state: () => ({ clock: +clock.toFixed(1), mode: guest.mode, pose: guest.now, fat: +guest.fat.toFixed(2), eaten: guest.eaten, wish: guest.wish, ten: guest.ten || null, step: guest.step, thirsty: guest.thirsty, bub: $('bub').textContent, say: $('say').textContent, held: held.size, foods: foods.map(b => { const p = b.body.translation(); return { id: b.id, x: +p.x.toFixed(2), y: +p.y.toFixed(2), lv: b.lv, k: +b.k.toFixed(2), temp: +b.temp.toFixed(2), burnt: +b.burnt.toFixed(2) }; }) }), hear, word, call, skip: s => { for (let i = 0; i < s * 60; i++) tick(1 / 60); }, px: (x, y) => [X(x), Y(y)], mouth: () => { const m = guest.mouth(); return [X(m.x), Y(m.y)]; }, M, guest, pup: () => pup, cafe };
+  window.Kitchen = { ready: () => !!world, state: () => ({ clock: +clock.toFixed(1), mode: guest.mode, pose: guest.now, fat: +guest.fat.toFixed(2), eaten: guest.eaten, wish: guest.wish, ten: guest.ten || null, step: guest.step, thirsty: guest.thirsty, bub: ($('bub').querySelector('.btxt') || $('bub')).textContent, say: $('say').textContent, held: held.size, shift: { stars: shiftStars, dishes: shiftDishes.slice(), tenCount: countTen(), visits: cafe().visits || 0, finale: finaleOn, pings: pings.map(p => p.label) }, foods: foods.map(b => { const p = b.body.translation(); return { id: b.id, x: +p.x.toFixed(2), y: +p.y.toFixed(2), lv: b.lv, k: +b.k.toFixed(2), temp: +b.temp.toFixed(2), burnt: +b.burnt.toFixed(2) }; }) }), hear, word, call, skip: s => { for (let i = 0; i < s * 60; i++) tick(1 / 60); }, px: (x, y) => [X(x), Y(y)], mouth: () => { const m = guest.mouth(); return [X(m.x), Y(m.y)]; }, M, guest, pup: () => pup, cafe };
 })();
