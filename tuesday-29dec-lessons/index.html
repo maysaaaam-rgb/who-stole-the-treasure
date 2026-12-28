@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Tuesday 29 Dec · Monster Darts Club Lessons · English Adventure Academy</title>
+  <link rel="icon" href="../favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #3B2A1A;
+      --soft: #6B523B;
+      --cream: #FAF6EE;
+      --card: #FFFDF8;
+      --gold: #F4B860;
+      --gold-d: #B6761B;
+      --teal: #1F8A8A;
+      --teal-d: #0F5257;
+      --border: #E4D2AE;
+      --pink: #FF5FA2;
+      --blue: #4F9DFF;
+      --yellow: #FFB320;
+      --green: #2FC58A;
+      --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      font-family: 'Nunito', system-ui, sans-serif; color: var(--ink);
+      background: linear-gradient(180deg, #B8E4FF 0%, #EFF8FF 48%, #FAF2E1 100%);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100dvh;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      gap: 10px;
+    }
+    .ic { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Top Pinned HUD */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;
+      background: rgba(255, 252, 245, 0.95);
+      border: 3px solid var(--border); border-bottom: 5px solid #C9A96E;
+      border-radius: 22px; padding: 6px 12px;
+      box-shadow: 0 6px 18px rgba(59, 42, 26, 0.08);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; flex: none; }
+    .grade-sw { display: flex; gap: 3px; background: #EFE3C8; padding: 3px; border-radius: 12px; }
+    .grade-sw button {
+      min-height: 36px; padding: 5px 10px; border: 0; border-radius: 9px; background: transparent;
+      font: 900 0.84rem 'Nunito', sans-serif; color: var(--soft); cursor: pointer; white-space: nowrap;
+    }
+    .grade-sw button.on { background: #fff; color: var(--teal-d); box-shadow: 0 2px 6px rgba(59,42,26,.15); }
+
+    .steps { display: flex; gap: 5px; flex-wrap: nowrap; }
+    .step-btn {
+      min-height: 36px; padding: 5px 10px; border-radius: 11px;
+      border: 2px solid var(--border); border-bottom: 4px solid #C9A96E;
+      background: #FFFDF8; color: var(--ink); font: 900 0.82rem 'Nunito', sans-serif;
+      cursor: pointer; white-space: nowrap; transition: transform 110ms var(--spring);
+    }
+    .step-btn:active { transform: translateY(3px); }
+    .step-btn.on { background: var(--teal); color: #fff; border-color: var(--teal-d); border-bottom-color: #09383B; }
+
+    .tools { display: flex; align-items: center; gap: 6px; }
+    .tool-btn {
+      min-height: 42px; padding: 6px 12px; border-radius: 12px;
+      border: 2px solid var(--border); border-bottom: 4px solid #C9A96E;
+      background: #FFF8E8; color: var(--ink); font: 900 0.85rem 'Nunito', sans-serif;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    .tool-btn:active { transform: translateY(3px); }
+    .tool-btn.gold { background: linear-gradient(180deg, #FFE094, #F4B860); border-color: #C9862A; border-bottom-color: #9A5F14; }
+
+    /* Stage */
+    .stage {
+      min-height: 0;
+      background: rgba(255, 253, 248, 0.96);
+      border: 4px solid var(--border); border-bottom: 7px solid #C6A468;
+      border-radius: 28px; padding: 18px 22px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      overflow: auto;
+      box-shadow: 0 14px 32px rgba(59, 42, 26, 0.1);
+    }
+    .stage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .stage-eyebrow { font-size: 0.78rem; font-weight: 900; letter-spacing: 0.08em; color: var(--teal); text-transform: uppercase; }
+    .stage-title { margin: 2px 0 0; font-family: 'Fraunces', Georgia, serif; font-size: clamp(1.5rem, 2.7vw, 2.3rem); line-height: 1.1; }
+
+    /* Interactive Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; flex: 1; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; flex: 1; align-items: stretch; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex: 1; align-items: stretch; }
+
+    .pcard {
+      background: #FFFDF8; border: 3px solid var(--border); border-bottom: 6px solid #C9A96E;
+      border-radius: 22px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; text-align: center; transition: transform 140ms var(--spring);
+    }
+    .pcard:active { transform: translateY(4px) scale(0.985); }
+    .pcard.revealed { background: #FFF8E3; border-color: var(--teal); border-bottom-color: var(--teal-d); }
+    .pcard-img {
+      width: 100%; height: clamp(120px, 22vh, 200px); border-radius: 16px; overflow: hidden;
+      background: #F6EEDB; margin-bottom: 10px; padding: 6px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pcard-img img { width: 100%; height: 100%; object-fit: contain; border-radius: 12px; display: block; }
+    .qw-pill {
+      display: inline-block; padding: 5px 14px; border-radius: 999px;
+      background: var(--teal); color: #fff; font-weight: 900; font-size: 1rem; margin-bottom: 6px;
+    }
+    .pcard h3 { margin: 4px 0; font-size: clamp(1.1rem, 1.8vw, 1.48rem); line-height: 1.2; }
+    .pcard p { margin: 4px 0 0; font-size: clamp(0.95rem, 1.4vw, 1.18rem); font-weight: 800; color: var(--soft); }
+
+    /* Steal from Question Flip Cards */
+    .steal-card {
+      background: #FFFDF8; border: 3px solid var(--border); border-bottom: 6px solid #C9A96E;
+      border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 10px;
+      justify-content: space-between; cursor: pointer;
+    }
+    .steal-q { font-size: clamp(1.18rem, 1.9vw, 1.55rem); font-weight: 900; color: var(--ink); }
+    .trap-box {
+      padding: 10px 14px; border-radius: 14px; background: #FFF1F2; border: 2px dashed #FB7185;
+      color: #9F1239; font-weight: 900; font-size: 1.12rem; text-decoration: line-through;
+    }
+    .gold-box {
+      padding: 12px 16px; border-radius: 16px; background: #ECFDF5; border: 3px solid #22C55E;
+      color: #14532D; font-weight: 900; font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+      opacity: 0.16; transition: opacity 200ms ease, transform 200ms var(--spring);
+    }
+    .steal-card.revealed .gold-box { opacity: 1; transform: scale(1.01); }
+
+    /* Game Launch Hub */
+    .darts-hero {
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; flex: 1; align-items: center;
+    }
+    .darts-preview {
+      position: relative; border-radius: 24px; overflow: hidden; border: 4px solid #C9862A;
+      box-shadow: 0 14px 30px rgba(59, 42, 26, 0.22); aspect-ratio: 16 / 9;
+    }
+    .darts-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .darts-badge {
+      position: absolute; top: 14px; left: 14px; padding: 7px 14px; border-radius: 999px;
+      background: rgba(255, 248, 232, 0.95); border: 2px solid #C9862A; font-weight: 900; font-size: 0.92rem;
+    }
+    .launch-stack { display: flex; flex-direction: column; gap: 12px; }
+    .big-launch {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 16px 20px; border-radius: 20px; text-decoration: none;
+      background: linear-gradient(180deg, #FFD685 0%, #F4B048 100%);
+      border: 3px solid #C9862A; border-bottom: 6px solid #8E540E;
+      color: #3B2207; font: 900 clamp(1.1rem, 1.7vw, 1.38rem)/1.2 'Nunito', sans-serif;
+      transition: transform 120ms var(--spring);
+    }
+    .big-launch:active { transform: translateY(4px); }
+    .big-launch.teal {
+      background: linear-gradient(180deg, #2EA4A4 0%, #1F8A8A 100%);
+      border-color: #146B6E; border-bottom-color: #093E42; color: #fff;
+    }
+    .big-launch.cream {
+      background: #FFFDF8; border-color: var(--border); border-bottom-color: #B99A62; color: var(--ink);
+    }
+    .big-launch small { display: block; font-size: 0.84rem; font-weight: 800; opacity: 0.88; margin-top: 2px; }
+
+    /* Exit Sentence Tiers */
+    .tier-card {
+      background: #FFFDF8; border: 3px solid var(--border); border-bottom: 6px solid #C9A96E;
+      border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .tier-star { font-weight: 900; font-size: 0.95rem; color: #B45309; letter-spacing: 0.04em; }
+    .tier-frame { font-size: clamp(1.12rem, 1.7vw, 1.42rem); font-weight: 900; line-height: 1.35; color: var(--ink); }
+    .check-row {
+      display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: center;
+      padding: 10px 16px; border-radius: 16px; background: #FFF5D6; border: 2px solid #E3BE73;
+      font-weight: 900; font-size: 1.05rem; margin-bottom: 12px;
+    }
+
+    /* Bottom Footer Bar (4-Team Monster Scoreboard + Next) */
+    .footbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: rgba(255, 252, 245, 0.96);
+      border: 3px solid var(--border); border-bottom: 5px solid #C9A96E;
+      border-radius: 22px; padding: 8px 14px;
+    }
+    .teams { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tbtn {
+      display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px;
+      border-radius: 15px; background: #FFFDF8; border: 3px solid var(--tc); border-bottom-width: 5px;
+      cursor: pointer; font: 900 1rem 'Nunito', sans-serif; color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .tbtn:active { transform: translateY(3px); }
+    .tbtn img { width: 32px; height: 32px; border-radius: 9px; object-fit: cover; }
+
+    .nav-btns { display: flex; gap: 8px; align-items: center; }
+    .nav-btn {
+      min-height: 48px; padding: 10px 18px; border-radius: 15px;
+      border: 2px solid var(--border); border-bottom: 5px solid #B5955D;
+      background: #FFFDF8; color: var(--ink); font: 900 1rem 'Nunito', sans-serif; cursor: pointer;
+    }
+    .nav-btn.primary { background: linear-gradient(180deg, #FFD482, #F4B048); border-color: #C9862A; border-bottom-color: #8E540E; }
+    .nav-btn:active { transform: translateY(3px); }
+
+    /* Teacher Guide Drawer */
+    .drawer {
+      position: fixed; inset: 0; z-index: 50; background: rgba(25, 16, 8, 0.5);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .drawer.open { display: flex; }
+    .drawer-box {
+      width: min(760px, 95vw); max-height: 90dvh; overflow: auto;
+      background: #FFFDF8; border: 4px solid #C99A3B; border-radius: 24px; padding: 20px 24px;
+    }
+    .drawer-box h2 { font-family: 'Fraunces', Georgia, serif; margin: 0 0 10px; }
+    .drawer-box table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+    .drawer-box th, .drawer-box td { border-bottom: 1px solid #E8D5B0; padding: 8px; text-align: left; }
+    .hidden-word { color: transparent !important; text-shadow: 0 0 14px rgba(59, 42, 26, 0.45); user-select: none; }
+
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .darts-hero { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .app { padding: 6px; gap: 6px; }
+      .topbar, .footbar { padding: 6px 8px; }
+      .stage { padding: 12px; }
+      .steps { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- TOP HUD -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="grade-sw" id="grade-sw">
+          <button type="button" data-g="g3" class="on">3A · Unit 2 Mars</button>
+          <button type="button" data-g="g4">4B &amp; 4A · Unit 4 Show</button>
+        </div>
+      </div>
+
+      <nav class="steps" id="steps-nav" aria-label="Lesson stages"></nav>
+
+      <div class="tools">
+        <button class="tool-btn" id="btn-timer" type="button" title="Start/Pause 40-min class timer">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+          <span id="timer-txt">40:00</span>
+        </button>
+        <button class="tool-btn" id="btn-guide" type="button">Guide</button>
+        <a class="tool-btn gold" href="../lesson-plans/Tuesday-29-Dec-2026-Lesson-Plan.html" target="_blank" rel="noopener" style="text-decoration:none">Print Pack</a>
+        <button class="tool-btn" id="btn-full" type="button" aria-label="Full screen">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN INTERACTIVE STAGE -->
+    <main class="stage" id="stage"></main>
+
+    <!-- BOTTOM 4-TEAM MONSTER SCOREBOARD & STEP CONTROLS -->
+    <footer class="footbar">
+      <div class="teams" id="teams-bar"></div>
+      <div class="nav-btns">
+        <button class="nav-btn" id="btn-prev" type="button">← Back</button>
+        <button class="nav-btn primary" id="btn-next" type="button">Next →</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- PRO TEACHER GUIDE DRAWER -->
+  <div class="drawer" id="guide-drawer">
+    <div class="drawer-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <h2>Tuesday 29 Dec 2026 · 5-Lesson Run Sheet</h2>
+        <button class="nav-btn" id="btn-guide-close" type="button">Close</button>
+      </div>
+      <p style="margin:0 0 12px;color:#6B523B;font-weight:800">Real K12 Timetable: 4B Double (09:00, 09:45) · 3A Double (10:30, 11:15) · 4A Single (15:20)</p>
+      <table>
+        <thead><tr><th>Time</th><th>Class</th><th>Lesson Focus</th><th>Key Launch</th></tr></thead>
+        <tbody>
+          <tr><td><b>09:00</b></td><td><b>4B (L1)</b></td><td>Late for the Show! · Partner Papers A&amp;B (Order, Listen &amp; Draw, 5 Qs)</td><td><code>calm-lessons/?l=g4-show</code></td></tr>
+          <tr><td><b>09:45</b></td><td><b>4B (L2)</b></td><td>Grand Theatre Showdown: Q-Words → 3-Pt Sentences → <b>Monster Darts Club 3D</b> → Exit Sentence</td><td>This page (G4) + <b>Darts 3D Theatre</b></td></tr>
+          <tr><td><b>10:30</b></td><td><b>3A (L1)</b></td><td>Mars Harvest Discovery: Q-Words → <code>-st</code> Word Slap → <b>Darts 3D Target-Wedge (Mars)</b> + Harvest Lab</td><td>This page (G3) + <b>Darts 3D Mars</b></td></tr>
+          <tr><td><b>11:15</b></td><td><b>3A (L2)</b></td><td>Mars Championship: 3-Pt Sentences → <b>Darts 3D Pro 3-Dart Match</b> → Lantern Floor &amp; Exit Sentence</td><td><b>Darts 3D Mars Pro</b> + Lantern Floor</td></tr>
+          <tr><td><b>15:20</b></td><td><b>4A (Single)</b></td><td>Grand Theatre Complete 40m: Q-Words → 3-Pt Sentences → Word Slap → <b>Darts 3D Theatre</b> → Exit Sentence</td><td>This page (G4) + <b>Darts 3D Theatre</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="../js/game-xp-inbox.js?v=20261220m1"></script>
+  <script src="../js/eaa-game-host.js?v=20261220_1257"></script>
+  <script>
+  (function () {
+    'use strict';
+    var Q = new URLSearchParams(location.search);
+    var grade = Q.get('grade') === 'g4' ? 'g4' : 'g3';
+    var step = 0;
+    var hideWords = false;
+    var timerSec = 40 * 60;
+    var timerOn = false;
+    var timerId = null;
+
+    var TEAMS = [
+      { name: 'Pink',   color: '#FF5FA2', img: '../games/slingshot2d/art/team_pink.webp',   pts: 0 },
+      { name: 'Blue',   color: '#4F9DFF', img: '../games/slingshot2d/art/team_blue.webp',   pts: 0 },
+      { name: 'Yellow', color: '#FFB320', img: '../games/slingshot2d/art/team_yellow.webp', pts: 0 },
+      { name: 'Green',  color: '#2FC58A', img: '../games/slingshot2d/art/team_green.webp',  pts: 0 }
+    ];
+
+    var DATA = {
+      g3: {
+        label: 'Grade 3A · Unit 2: Thank You! (Chuseok & First Harvest on Mars)',
+        dartsPreview: '../games/darts3d/art/bg_mars.webp',
+        arenaTag: 'MARS SPACE DOME ARENA · GRADE 3 UNIT 2',
+        qWords: [
+          { qw: 'WHERE?', q: 'Where did Ruth and August live?', a: 'They lived on Mars.', img: '../unit2-g3-lessons/art/planet_mars.webp' },
+          { qw: 'WHAT?', q: 'What did they build to grow plants?', a: 'They built a glass dome.', img: '../unit2-g3-lessons/art/dome_greenhouse.webp' },
+          { qw: 'WHEN?', q: 'When do families celebrate Chuseok?', a: 'In autumn under the full moon.', img: '../unit2-g3-lessons/art/bg_festival_yard.webp' },
+          { qw: 'WHY?', q: 'Why did they share a big harvest feast?', a: 'Because they were thankful for the crops!', img: '../unit2-g3-lessons/art/feast_table.webp' }
+        ],
+        steal: [
+          { q: 'Where did Ruth and August live?', trap: 'On Mars.', full: 'Ruth and August lived on Mars.' },
+          { q: 'What grew inside the glass dome?', trap: 'Tomatoes.', full: 'Fresh tomatoes and carrots grew inside the dome.' },
+          { q: 'How did everyone feel at the feast?', trap: 'Thankful.', full: 'Everyone felt very thankful at the feast.' }
+        ],
+        words: [
+          { w: 'HARVEST', clue: 'Ends with -st · Gathering ripe crops', img: '../unit2-g3-lessons/art/bg_festival_yard.webp' },
+          { w: 'FEAST',   clue: 'Ends with -st · Big shared family meal', img: '../unit2-g3-lessons/art/feast_table.webp' },
+          { w: 'CROPS',   clue: 'Plants grown for food in the dome', img: '../unit2-g3-lessons/art/dome_greenhouse.webp' },
+          { w: 'WORRIED', clue: 'Feeling nervous about the seeds', img: '../unit2-g3-lessons/art/dad_worried.webp' }
+        ],
+        launches: [
+          { cls: '', title: '🎯 Round 1 · Mars Darts: HIT THE WORD!', sub: 'Target-Wedge Mode · Throw straight into the matching Mars answer (10:30 L1)', url: '../games/darts3d/index.html?set=calm-g3-mars&arena=mars&mode=targets' },
+          { cls: 'teal', title: '🏆 Round 2 · Mars Darts: PRO 3-DART MATCH!', sub: 'Answer + Speak → Earn 3 Darts for Double, Triple & Bullseye! (11:15 L2)', url: '../games/darts3d/index.html?set=u2-g3-pro&arena=mars&mode=english' },
+          { cls: 'cream', title: '🎎 Bonus · Harvest Lab & Lantern Floor 3A', sub: 'Switch between Unit 2 Lab and 3A Championship Duels', url: '../season2/floor.html?class=3A' }
+        ],
+        exit: {
+          prompt: 'Write about First Harvest on Mars or what you are thankful for today!',
+          t1: 'I am thankful for ___. There is a ___ on Mars.',
+          t2: 'Ruth and August built a glass dome on Mars. Fresh crops grew inside!',
+          t3: 'They shared a big harvest feast because they were thankful for their food.'
+        }
+      },
+      g4: {
+        label: 'Grade 4B & 4A · Unit 4: Team Players & Late for the Show!',
+        dartsPreview: '../games/darts3d/art/bg_theatre.webp',
+        arenaTag: 'GRAND THEATRE ARENA · GRADE 4 UNIT 4',
+        qWords: [
+          { qw: 'WHO?', q: 'Who had a big school play?', a: 'Harry had a big school play.', img: '../review-g4-show/art/c_harry_tree.webp' },
+          { qw: 'WHY?', q: 'Why was the car stuck on the road?', a: 'Because the traffic was very slow.', img: '../review-g4-show/art/o_traffic.webp' },
+          { qw: 'WHERE?', q: 'Where did Harry run to catch the train?', a: 'He ran to the train platform.', img: '../review-g4-show/art/bg_platform.webp' },
+          { qw: 'WHAT HAPPENED?', q: 'What happened when the curtain opened?', a: 'The team worked together and everyone cheered!', img: '../review-g4-show/art/bg_stage.webp' }
+        ],
+        steal: [
+          { q: 'Where did Harry and his dad run?', trap: 'The platform.', full: 'Harry and his dad ran to the platform.' },
+          { q: 'What happened when Harry saw the clock?', trap: 'Heart sank.', full: 'When Harry saw the clock, his heart sank.' },
+          { q: 'Why was the school play a huge success?', trap: 'Teamwork.', full: 'The play was a success because the team stayed calm.' }
+        ],
+        words: [
+          { w: 'PLATFORM', clue: 'Where you wait to catch the train', img: '../review-g4-show/art/bg_platform.webp' },
+          { w: 'CURTAIN',  clue: 'The big red cloth on the theatre stage', img: '../review-g4-show/art/o_curtain.webp' },
+          { w: 'CALM',     clue: 'Peaceful and steady under pressure', img: '../review-g4-show/art/c_mr_williams.webp' },
+          { w: 'CHEERED',  clue: 'Past tense · Shouted happily at the end!', img: '../review-g4-show/art/bg_stage.webp' }
+        ],
+        launches: [
+          { cls: '', title: '🎯 Round 1 · Grand Theatre Darts: HIT THE WORD!', sub: 'Target-Wedge Mode · Throw straight into the matching Late for the Show answer', url: '../games/darts3d/index.html?set=calm-g4-show&arena=theatre&mode=targets' },
+          { cls: 'teal', title: '🏆 Round 2 · Grand Theatre Darts: PRO 3-DART MATCH!', sub: 'Answer + Speak → Earn 3 Darts for Double, Triple & Bullseye Championship!', url: '../games/darts3d/index.html?set=u4-g4&arena=theatre&mode=english' },
+          { cls: 'cream', title: '🎭 Open 4B L1 Partner Story (Late for the Show!)', sub: 'Jump back to the 09:00 calm story lesson & partner papers', url: '../calm-lessons/index.html?l=g4-show' }
+        ],
+        exit: {
+          prompt: 'Write about Harry\'s race to the stage or why teamwork matters!',
+          t1: 'Harry ran to the ___. His team stayed ___.',
+          t2: 'Harry was late because the traffic was slow. They ran to catch the train.',
+          t3: 'The red curtain opened and everyone cheered because the team worked together!'
+        }
+      }
+    };
+
+    var STEP_NAMES = ['1 · Q-Words', '2 · 3-Pt Sentences', '3 · Hear & Slap', '4 · Darts Club 3D', '5 · Exit Writing'];
+
+    function speak(txt) {
+      if (!window.speechSynthesis || !txt) return;
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(txt);
+        u.lang = 'en-US'; u.rate = 0.88; u.pitch = 1.04;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function renderStepsNav() {
+      var nav = document.getElementById('steps-nav');
+      nav.innerHTML = '';
+      STEP_NAMES.forEach(function (nm, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'step-btn' + (i === step ? ' on' : '');
+        b.textContent = nm;
+        b.onclick = function () { step = i; render(); };
+        nav.appendChild(b);
+      });
+    }
+
+    function renderTeams() {
+      var bar = document.getElementById('teams-bar');
+      bar.innerHTML = '';
+      TEAMS.forEach(function (t) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tbtn';
+        b.style.setProperty('--tc', t.color);
+        b.innerHTML = '<img src="' + t.img + '" alt=""><span>' + t.name + ': ' + t.pts + '</span>';
+        b.title = 'Tap to add +5 stars';
+        b.onclick = function () { t.pts += 5; renderTeams(); };
+        bar.appendChild(b);
+      });
+    }
+
+    function renderStage() {
+      var d = DATA[grade];
+      var st = document.getElementById('stage');
+
+      if (step === 0) {
+        st.innerHTML =
+          '<div class="stage-head"><div><span class="stage-eyebrow">STAGE 1 · 2-MINUTE WARM-UP · ' + d.label + '</span>' +
+          '<h1 class="stage-title">Question Words Sprint — Tap a Card to Match!</h1></div>' +
+          '<button class="tool-btn gold" type="button" id="btn-rev-all">Reveal All</button></div>' +
+          '<div class="grid-4" id="qw-grid"></div>';
+        var grid = document.getElementById('qw-grid');
+        d.qWords.forEach(function (item) {
+          var card = document.createElement('div');
+          card.className = 'pcard';
+          card.innerHTML =
+            '<div class="pcard-img"><img src="' + item.img + '" alt=""></div>' +
+            '<div><span class="qw-pill">' + item.qw + '</span><h3>' + item.q + '</h3><p style="opacity:0.15">' + item.a + '</p></div>';
+          card.onclick = function () {
+            card.classList.toggle('revealed');
+            var p = card.querySelector('p');
+            p.style.opacity = card.classList.contains('revealed') ? '1' : '0.15';
+            speak(card.classList.contains('revealed') ? item.a : item.q);
+          };
+          grid.appendChild(card);
+        });
+        document.getElementById('btn-rev-all').onclick = function () {
+          grid.querySelectorAll('.pcard').forEach(function (c) { c.classList.add('revealed'); c.querySelector('p').style.opacity = '1'; });
+        };
+      } else if (step === 1) {
+        st.innerHTML =
+          '<div class="stage-head"><div><span class="stage-eyebrow">STAGE 2 · 5-MINUTE SPEAKING HABIT</span>' +
+          '<h1 class="stage-title">Steal From the Question! Beat the 1-Word Trap</h1></div></div>' +
+          '<div class="grid-3" id="steal-grid"></div>';
+        var sg = document.getElementById('steal-grid');
+        d.steal.forEach(function (item) {
+          var c = document.createElement('div');
+          c.className = 'steal-card';
+          c.innerHTML =
+            '<div class="steal-q">' + item.q + '</div>' +
+            '<div class="trap-box">1-Word Trap: ' + item.trap + '</div>' +
+            '<div class="gold-box">★ 3-Point Answer: ' + item.full + '</div>';
+          c.onclick = function () {
+            c.classList.add('revealed');
+            speak(item.full);
+          };
+          sg.appendChild(c);
+        });
+      } else if (step === 2) {
+        st.innerHTML =
+          '<div class="stage-head"><div><span class="stage-eyebrow">STAGE 3 · 8-MINUTE SMARTBOARD SPEED RACE</span>' +
+          '<h1 class="stage-title">Hear &amp; Slap! Tap Any Card to Hear It</h1></div>' +
+          '<button class="tool-btn gold" type="button" id="btn-hide-w">' + (hideWords ? 'Show Words' : 'Hide Words (Challenge!)') + '</button></div>' +
+          '<div class="grid-4" id="w-grid"></div>';
+        var wg = document.getElementById('w-grid');
+        d.words.forEach(function (item) {
+          var c = document.createElement('div');
+          c.className = 'pcard';
+          c.innerHTML =
+            '<div class="pcard-img"><img src="' + item.img + '" alt=""></div>' +
+            '<div><h3 class="' + (hideWords ? 'hidden-word' : '') + '">' + item.w + '</h3><p>' + item.clue + '</p></div>';
+          c.onclick = function () {
+            c.classList.add('revealed');
+            c.querySelector('h3').classList.remove('hidden-word');
+            speak(item.w);
+          };
+          wg.appendChild(c);
+        });
+        document.getElementById('btn-hide-w').onclick = function () { hideWords = !hideWords; renderStage(); };
+      } else if (step === 3) {
+        st.innerHTML =
+          '<div class="stage-head"><div><span class="stage-eyebrow">STAGE 4 · 18-MINUTE FLAGSHIP 3D GAME</span>' +
+          '<h1 class="stage-title">Monster Darts Club 3D · Classroom Championship!</h1></div></div>' +
+          '<div class="darts-hero">' +
+            '<div class="darts-preview">' +
+              '<img src="' + d.dartsPreview + '" alt="Monster Darts Club 3D Arena">' +
+              '<span class="darts-badge">' + d.arenaTag + '</span>' +
+            '</div>' +
+            '<div class="launch-stack" id="launch-stack"></div>' +
+          '</div>';
+        var ls = document.getElementById('launch-stack');
+        d.launches.forEach(function (lk) {
+          var a = document.createElement('a');
+          a.className = 'big-launch ' + lk.cls;
+          a.href = lk.url;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.innerHTML = '<div>' + lk.title + '<small>' + lk.sub + '</small></div><span>→</span>';
+          ls.appendChild(a);
+        });
+      } else {
+        st.innerHTML =
+          '<div class="stage-head"><div><span class="stage-eyebrow">STAGE 5 · 5-MINUTE CALM EXIT SENTENCE</span>' +
+          '<h1 class="stage-title">' + d.exit.prompt + '</h1></div>' +
+          '<button class="tool-btn gold" type="button" id="btn-write-xp">✏️ Award +5 Writing XP</button></div>' +
+          '<div class="check-row"><span>✓ Capital Letter</span><span>·</span><span>✓ Finger Spaces</span><span>·</span><span>✓ Full Stop ( . )</span></div>' +
+          '<div class="grid-3">' +
+            '<div class="tier-card"><span class="tier-star">★ EXPLORERS</span><div class="tier-frame">' + d.exit.t1 + '</div></div>' +
+            '<div class="tier-card"><span class="tier-star">★★ DETECTIVES</span><div class="tier-frame">' + d.exit.t2 + '</div></div>' +
+            '<div class="tier-card"><span class="tier-star">★★★ STAR AUTHORS (BECAUSE!)</span><div class="tier-frame">' + d.exit.t3 + '</div></div>' +
+          '</div>';
+        document.getElementById('btn-write-xp').onclick = function () {
+          this.textContent = '✓ Writing XP Sent!';
+          this.disabled = true;
+          try {
+            if (window.EAAGameHost && window.EAAGameHost.awardClassXp) window.EAAGameHost.awardClassXp(5, 'Tuesday 29 Dec Exit Writing');
+            else if (window.EAAGameXpInbox && window.EAAGameXpInbox.add) window.EAAGameXpInbox.add({ game: 'tuesday-29dec-writing', xp: 5, note: 'Exit Sentence Writing XP' });
+          } catch (e) {}
+        };
+      }
+    }
+
+    function render() {
+      document.querySelectorAll('#grade-sw button').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.g === grade);
+      });
+      renderStepsNav();
+      renderTeams();
+      renderStage();
+    }
+
+    document.querySelectorAll('#grade-sw button').forEach(function (b) {
+      b.onclick = function () { grade = b.dataset.g; step = 0; render(); };
+    });
+    document.getElementById('btn-prev').onclick = function () { step = Math.max(0, step - 1); render(); };
+    document.getElementById('btn-next').onclick = function () { step = Math.min(STEP_NAMES.length - 1, step + 1); render(); };
+    document.getElementById('btn-guide').onclick = function () { document.getElementById('guide-drawer').classList.add('open'); };
+    document.getElementById('btn-guide-close').onclick = function () { document.getElementById('guide-drawer').classList.remove('open'); };
+    document.getElementById('btn-full').onclick = function () {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function () {});
+      else document.exitFullscreen && document.exitFullscreen().catch(function () {});
+    };
+    document.getElementById('btn-timer').onclick = function () {
+      timerOn = !timerOn;
+      if (timerOn && !timerId) {
+        timerId = setInterval(function () {
+          if (!timerOn) return;
+          timerSec = Math.max(0, timerSec - 1);
+          var m = Math.floor(timerSec / 60), s = timerSec % 60;
+          document.getElementById('timer-txt').textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+        }, 1000);
+      }
+    };
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { step = Math.min(STEP_NAMES.length - 1, step + 1); render(); }
+      if (e.key === 'ArrowLeft')  { step = Math.max(0, step - 1); render(); }
+    });
+
+    render();
+  })();
+  </script>
+</body>
+</html>

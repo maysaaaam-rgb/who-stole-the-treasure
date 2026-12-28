@@ -1,0 +1,1181 @@
+/* Monster Darts Club 3D · Three.js 3D Wooden Cabinet, Sisal Board, Live Chalkboard, 3D Darts & Physics */
+(function (root) {
+  'use strict';
+
+  var THREE = root.THREE;
+  var SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+  var BOARD_R = 2.18;          // total black board radius
+  var SCORE_R = 1.66;          // double outer edge radius
+  var INNER_BULL_R = 0.095 * SCORE_R;
+  var OUTER_BULL_R = 0.215 * SCORE_R;
+  var TRIPLE_IN_R  = 0.555 * SCORE_R;
+  var TRIPLE_OUT_R = 0.655 * SCORE_R;
+  var DOUBLE_IN_R  = 0.895 * SCORE_R;
+  var DOUBLE_OUT_R = 1.000 * SCORE_R;
+
+  var TEAM_HEX = [0xFF5FA2, 0x4F9DFF, 0xFFB320, 0x2FC58A];
+  var TEAM_CSS = ['#FF5FA2', '#4F9DFF', '#FFB320', '#2FC58A'];
+  var TEAM_EMBLEM = ['flame', 'wave', 'bolt', 'leaf'];
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  /* ---------- High-DPI Sisal Dartboard CanvasTexture ---------- */
+  function createBoardTexture() {
+    var size = 1024;
+    var c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    var g = c.getContext('2d');
+    var cx = size / 2, cy = size / 2;
+    var pxPerUnit = (size * 0.485) / BOARD_R;
+    var rScore = SCORE_R * pxPerUnit;
+
+    // Deep charcoal sisal base
+    g.fillStyle = '#17171B';
+    g.fillRect(0, 0, size, size);
+
+    // Outer subtle bevel circle
+    var bgGrad = g.createRadialGradient(cx, cy, rScore * 0.85, cx, cy, BOARD_R * pxPerUnit);
+    bgGrad.addColorStop(0, '#1D1D22');
+    bgGrad.addColorStop(0.85, '#121216');
+    bgGrad.addColorStop(1, '#262320');
+    g.fillStyle = bgGrad;
+    g.beginPath();
+    g.arc(cx, cy, BOARD_R * pxPerUnit, 0, Math.PI * 2);
+    g.fill();
+
+    var step = (Math.PI * 2) / 20;
+    for (var i = 0; i < 20; i++) {
+      var a0 = -Math.PI / 2 - step / 2 + i * step;
+      var a1 = a0 + step;
+      var even = i % 2 === 0;
+
+      // Single segments (warm cream vs rich charcoal-black)
+      g.fillStyle = even ? '#1B1B20' : '#F4E8CC';
+      g.beginPath();
+      g.moveTo(cx, cy);
+      g.arc(cx, cy, DOUBLE_OUT_R * pxPerUnit, a0, a1);
+      g.closePath();
+      g.fill();
+
+      // Double ring (ruby red vs emerald green)
+      g.fillStyle = even ? '#D62828' : '#1E824C';
+      g.beginPath();
+      g.arc(cx, cy, DOUBLE_OUT_R * pxPerUnit, a0, a1);
+      g.arc(cx, cy, DOUBLE_IN_R * pxPerUnit, a1, a0, true);
+      g.closePath();
+      g.fill();
+
+      // Triple ring
+      g.beginPath();
+      g.arc(cx, cy, TRIPLE_OUT_R * pxPerUnit, a0, a1);
+      g.arc(cx, cy, TRIPLE_IN_R * pxPerUnit, a1, a0, true);
+      g.closePath();
+      g.fill();
+    }
+
+    // Outer bull (emerald) & Inner bull (ruby)
+    g.fillStyle = '#1E824C';
+    g.beginPath();
+    g.arc(cx, cy, OUTER_BULL_R * pxPerUnit, 0, Math.PI * 2);
+    g.fill();
+
+    g.fillStyle = '#D62828';
+    g.beginPath();
+    g.arc(cx, cy, INNER_BULL_R * pxPerUnit, 0, Math.PI * 2);
+    g.fill();
+
+    // Subtle organic sisal bristle micro-speckle (gives genuine tactile texture!)
+    g.save();
+    g.beginPath();
+    g.arc(cx, cy, BOARD_R * pxPerUnit, 0, Math.PI * 2);
+    g.clip();
+    for (var n = 0; n < 4200; n++) {
+      var rx = (Math.random() - 0.5) * size;
+      var ry = (Math.random() - 0.5) * size;
+      g.fillStyle = n % 2 ? 'rgba(255,255,255,0.032)' : 'rgba(0,0,0,0.045)';
+      g.fillRect(cx + rx, cy + ry, 2, 2);
+    }
+    g.restore();
+
+    // Crisp metallic spider wires
+    g.strokeStyle = '#D4D9E2';
+    g.lineWidth = 3.2;
+    [INNER_BULL_R, OUTER_BULL_R, TRIPLE_IN_R, TRIPLE_OUT_R, DOUBLE_IN_R, DOUBLE_OUT_R].forEach(function (rr) {
+      g.beginPath();
+      g.arc(cx, cy, rr * pxPerUnit, 0, Math.PI * 2);
+      g.stroke();
+    });
+    for (var j = 0; j < 20; j++) {
+      var ang = -Math.PI / 2 - step / 2 + j * step;
+      g.beginPath();
+      g.moveTo(cx + Math.cos(ang) * OUTER_BULL_R * pxPerUnit, cy + Math.sin(ang) * OUTER_BULL_R * pxPerUnit);
+      g.lineTo(cx + Math.cos(ang) * DOUBLE_OUT_R * pxPerUnit, cy + Math.sin(ang) * DOUBLE_OUT_R * pxPerUnit);
+      g.stroke();
+    }
+
+    // Outer wire number ring + bold metallic white numbers
+    var numR = (SCORE_R + (BOARD_R - SCORE_R) * 0.54) * pxPerUnit;
+    g.strokeStyle = '#9BA3B0';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.arc(cx, cy, (BOARD_R - 0.06) * pxPerUnit, 0, Math.PI * 2);
+    g.stroke();
+
+    g.font = '900 44px Nunito, Arial, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    for (var k = 0; k < 20; k++) {
+      var na = -Math.PI / 2 + k * step;
+      var nx = cx + Math.cos(na) * numR;
+      var ny = cy + Math.sin(na) * numR;
+      g.lineWidth = 5;
+      g.strokeStyle = 'rgba(0,0,0,0.75)';
+      g.strokeText(String(SECTORS[k]), nx, ny);
+      g.fillStyle = '#F8FAFC';
+      g.fillText(String(SECTORS[k]), nx, ny);
+    }
+
+    var tex = new THREE.CanvasTexture(c);
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  /* ---------- Flight Wing Emblem CanvasTexture ---------- */
+  function createFlightTexture(teamIdx, tier) {
+    var c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    var g = c.getContext('2d');
+    var base = TEAM_CSS[teamIdx % 4];
+    var grad = g.createLinearGradient(0, 0, 256, 256);
+    if (tier >= 2) {
+      grad.addColorStop(0, '#FFF3B0');
+      grad.addColorStop(0.5, base);
+      grad.addColorStop(1, '#F59E0B');
+    } else {
+      grad.addColorStop(0, '#FFFFFF');
+      grad.addColorStop(0.28, base);
+      grad.addColorStop(1, '#1E1B24');
+    }
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 256, 256);
+
+    // Metallic diagonal stripe & team icon graphic
+    g.strokeStyle = tier >= 2 ? '#FFE58F' : 'rgba(255,255,255,0.78)';
+    g.lineWidth = 14;
+    g.strokeRect(12, 12, 232, 232);
+
+    g.fillStyle = 'rgba(255,255,255,0.92)';
+    g.beginPath();
+    var emb = TEAM_EMBLEM[teamIdx % 4];
+    if (emb === 'flame') {
+      g.moveTo(128, 42);
+      g.bezierCurveTo(185, 108, 195, 180, 128, 214);
+      g.bezierCurveTo(60, 180, 72, 110, 128, 42);
+    } else if (emb === 'wave') {
+      g.arc(128, 128, 66, 0, Math.PI * 2);
+    } else if (emb === 'bolt') {
+      g.moveTo(148, 36); g.lineTo(74, 138); g.lineTo(126, 138);
+      g.lineTo(106, 222); g.lineTo(186, 112); g.lineTo(132, 112);
+    } else {
+      g.moveTo(128, 44);
+      g.quadraticCurveTo(202, 110, 128, 210);
+      g.quadraticCurveTo(54, 110, 128, 44);
+    }
+    g.closePath();
+    g.fill();
+
+    var tex = new THREE.CanvasTexture(c);
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  /* ---------- Build Machined 3D Dart Mesh ---------- */
+  function buildDartMesh(teamIdx, tier) {
+    var group = new THREE.Group();
+    var col = TEAM_HEX[teamIdx % 4];
+    var isGold = tier >= 2;
+    var isChrome = tier === 1;
+
+    // 1. Needle steel point (pointing toward -Z)
+    var tipMat = new THREE.MeshStandardMaterial({ color: 0xD8E0EA, metalness: 0.9, roughness: 0.2 });
+    var tip = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.34, 12), tipMat);
+    tip.rotation.x = -Math.PI / 2;
+    tip.position.z = -0.17;
+    group.add(tip);
+
+    // 2. Knurled machined barrel (upgrades Steel -> Chrome -> Royal Gold)
+    var barrelColor = isGold ? 0xFFD055 : (isChrome ? 0xE6EEF8 : 0xB8C4D4);
+    var barrelMat = new THREE.MeshStandardMaterial({
+      color: barrelColor,
+      metalness: isGold ? 0.88 : 0.78,
+      roughness: isGold ? 0.18 : 0.26,
+      emissive: isGold ? 0x4A2E00 : 0x000000
+    });
+    var barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.044, 0.56, 16), barrelMat);
+    barrel.rotation.x = Math.PI / 2;
+    barrel.position.z = 0.26;
+    group.add(barrel);
+
+    // 3 grip rings on barrel in team color
+    var ringMat = new THREE.MeshStandardMaterial({ color: col, metalness: 0.45, roughness: 0.35 });
+    for (var r = 0; r < 3; r++) {
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(0.053, 0.008, 8, 16), ringMat);
+      ring.position.z = 0.12 + r * 0.14;
+      group.add(ring);
+    }
+
+    // 3. Anodized colored shaft
+    var shaftMat = new THREE.MeshStandardMaterial({ color: col, metalness: 0.35, roughness: 0.32 });
+    var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.042, 0.48, 12), shaftMat);
+    shaft.rotation.x = Math.PI / 2;
+    shaft.position.z = 0.76;
+    group.add(shaft);
+
+    // 4. Sculpted 4-wing aerodynamic diamond flights with team emblem texture
+    var fTex = createFlightTexture(teamIdx, tier);
+    var fMat = new THREE.MeshStandardMaterial({
+      map: fTex,
+      side: THREE.DoubleSide,
+      roughness: 0.28,
+      metalness: isGold ? 0.52 : 0.24,
+      emissive: isGold ? col : 0x000000,
+      emissiveIntensity: isGold ? 0.24 : 0
+    });
+    // Aerodynamic swept flight wing (X = radial width out from shaft, Y = length toward +Z tail)
+    var fShape = new THREE.Shape();
+    fShape.moveTo(0.015, 0.0);
+    fShape.lineTo(0.18, 0.12);
+    fShape.lineTo(0.25, 0.34);
+    fShape.lineTo(0.19, 0.50);
+    fShape.lineTo(0.015, 0.44);
+    fShape.closePath();
+    var finGeo = new THREE.ShapeGeometry(fShape);
+    // Normalize UVs cleanly to [0..1] for emblem texture
+    var posAttr = finGeo.attributes.position;
+    var uvs = new Float32Array(posAttr.count * 2);
+    for (var ui = 0; ui < posAttr.count; ui++) {
+      uvs[ui * 2] = clamp(posAttr.getX(ui) / 0.26, 0, 1);
+      uvs[ui * 2 + 1] = clamp(posAttr.getY(ui) / 0.50, 0, 1);
+    }
+    finGeo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+
+    for (var f = 0; f < 4; f++) {
+      var holder = new THREE.Group();
+      holder.position.z = 0.88;
+      holder.rotation.z = (Math.PI / 2) * f + Math.PI / 4;
+      var fin = new THREE.Mesh(finGeo, fMat);
+      // Rotate shape so local +Y maps to +Z (tail) while +X remains radial outward
+      fin.rotation.x = Math.PI / 2;
+      holder.add(fin);
+      group.add(holder);
+    }
+
+    return group;
+  }
+
+  /* ---------- Live Chalkboard Texture for Left Cabinet Door ---------- */
+  function createChalkboard() {
+    var c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 768;
+    var g = c.getContext('2d');
+    var tex = new THREE.CanvasTexture(c);
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+
+    function render(teams, activeIdx, turnShots, round, maxRounds) {
+      // Matte dark slate chalkboard
+      var grad = g.createLinearGradient(0, 0, 512, 768);
+      grad.addColorStop(0, '#222826');
+      grad.addColorStop(1, '#151918');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 512, 768);
+
+      // Soft chalk dust haze
+      g.fillStyle = 'rgba(255,255,255,0.035)';
+      for (var i = 0; i < 65; i++) {
+        g.beginPath();
+        g.arc((i * 79) % 512, (i * 113) % 768, 18 + (i % 24), 0, Math.PI * 2);
+        g.fill();
+      }
+
+      // Chalk border
+      g.strokeStyle = 'rgba(248, 244, 227, 0.45)';
+      g.lineWidth = 4;
+      g.strokeRect(20, 20, 472, 728);
+
+      // Header
+      g.fillStyle = '#FFF5D6';
+      g.font = '900 36px Nunito, sans-serif';
+      g.textAlign = 'center';
+      g.fillText('DARTS CLUB', 256, 78);
+
+      g.fillStyle = '#A7D7C5';
+      g.font = '800 24px Nunito, sans-serif';
+      g.fillText('ROUND ' + round + ' OF ' + maxRounds, 256, 118);
+
+      // Horizontal chalk line
+      g.strokeStyle = 'rgba(255,255,255,0.35)';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(42, 144);
+      g.lineTo(470, 144);
+      g.stroke();
+
+      // Team rows
+      var y = 210;
+      var gap = teams.length <= 2 ? 130 : 102;
+      teams.forEach(function (t, idx) {
+        var isAct = idx === activeIdx;
+        if (isAct) {
+          g.fillStyle = 'rgba(255, 240, 185, 0.14)';
+          g.fillRect(34, y - 48, 444, 78);
+        }
+        g.fillStyle = TEAM_CSS[t.idx % 4];
+        g.font = '900 34px Nunito, sans-serif';
+        g.textAlign = 'left';
+        g.fillText((isAct ? '★ ' : '  ') + t.name.toUpperCase(), 48, y);
+
+        g.fillStyle = '#FFFDF5';
+        g.font = '900 44px Nunito, sans-serif';
+        g.textAlign = 'right';
+        g.fillText(String(t.score), 462, y + 4);
+        y += gap;
+      });
+
+      // Bottom Turn Tally
+      g.strokeStyle = 'rgba(255,255,255,0.32)';
+      g.beginPath();
+      g.moveTo(42, 616);
+      g.lineTo(470, 616);
+      g.stroke();
+
+      g.fillStyle = '#FFE094';
+      g.font = '800 24px Nunito, sans-serif';
+      g.textAlign = 'center';
+      g.fillText('THIS TURN', 256, 654);
+
+      g.fillStyle = '#FFFFFF';
+      g.font = '900 32px Nunito, sans-serif';
+      var line = (turnShots && turnShots.length)
+        ? turnShots.map(function (s) { return s.short; }).join('  ·  ')
+        : '—   ·   —   ·   —';
+      g.fillText(line, 256, 706);
+
+      tex.needsUpdate = true;
+    }
+
+    return { tex: tex, render: render };
+  }
+
+  /* ---------- Exact Dartboard Scoring Math ---------- */
+  function scoreAt(x, y) {
+    var dist = Math.hypot(x, y);
+    if (dist <= INNER_BULL_R) {
+      return { pts: 50, mult: 2, num: 25, ring: 'bullseye', label: 'BULLSEYE!', short: 'BULL', sub: '+50 POINTS' };
+    }
+    if (dist <= OUTER_BULL_R) {
+      return { pts: 25, mult: 1, num: 25, ring: 'outer_bull', label: 'OUTER BULL!', short: '25', sub: '+25 POINTS' };
+    }
+    if (dist > DOUBLE_OUT_R) {
+      if (dist <= BOARD_R) {
+        return { pts: 5, mult: 1, num: 0, ring: 'outer', label: 'OUTER RING', short: '+5', sub: '+5 EFFORT PTS' };
+      }
+      return { pts: 5, mult: 0, num: 0, ring: 'rim', label: 'WOOD BOUNCE!', short: 'RIM', sub: '+5 GOOD TRY!' };
+    }
+    // Clock angle starting from top (12 o'clock = 0 deg, clockwise)
+    var ang = Math.atan2(x, y); // 0 at top (+Y), +PI/2 at right (+X)
+    if (ang < 0) ang += Math.PI * 2;
+    var step = (Math.PI * 2) / 20;
+    var idx = Math.floor(((ang + step / 2) % (Math.PI * 2)) / step);
+    var num = SECTORS[idx];
+
+    if (dist >= TRIPLE_IN_R && dist <= TRIPLE_OUT_R) {
+      return { pts: num * 3, mult: 3, num: num, ring: 'triple', label: 'TRIPLE ' + num + '!', short: 'T' + num, sub: '+' + (num * 3) + ' POINTS' };
+    }
+    if (dist >= DOUBLE_IN_R && dist <= DOUBLE_OUT_R) {
+      return { pts: num * 2, mult: 2, num: num, ring: 'double', label: 'DOUBLE ' + num + '!', short: 'D' + num, sub: '+' + (num * 2) + ' POINTS' };
+    }
+    return { pts: num, mult: 1, num: num, ring: 'single', label: num + ' POINTS!', short: String(num), sub: '+' + num + ' PTS' };
+  }
+
+  /* ---------- Main 3D Scene Factory ---------- */
+  function createScene(canvas, opts) {
+    opts = opts || {};
+    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(root.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+    if (THREE.ACESFilmicToneMapping !== undefined) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+    }
+
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x2B1A11);
+
+    var camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 60);
+    var baseCamPos = new THREE.Vector3(0, -0.08, 8.9);
+    var baseCamLook = new THREE.Vector3(0, -0.05, 0);
+    camera.position.copy(baseCamPos);
+    camera.lookAt(baseCamLook);
+
+    // Warm Clubhouse Lighting
+    var hemi = new THREE.HemisphereLight(0xFFF3DE, 0x5A3A24, 0.78);
+    scene.add(hemi);
+
+    var keyLight = new THREE.DirectionalLight(0xFFF1D4, 1.65);
+    keyLight.position.set(1.8, 5.2, 6.2);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 1024;
+    keyLight.shadow.mapSize.height = 1024;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    var spot = new THREE.SpotLight(0xFFE5A8, 2.3, 18, Math.PI * 0.34, 0.55, 1.1);
+    spot.position.set(0, 3.6, 3.3);
+    spot.target.position.set(0, 0, 0);
+    scene.add(spot);
+    scene.add(spot.target);
+
+    var texLoader = new THREE.TextureLoader();
+    function loadTex(url) {
+      var t = texLoader.load(url);
+      if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    var arenaTextures = {
+      clubhouse: loadTex('art/bg_clubhouse.webp'),
+      mars: loadTex('art/bg_mars.webp'),
+      theatre: loadTex('art/bg_theatre.webp')
+    };
+    var oakTex = loadTex('art/tex_oak.webp');
+    oakTex.wrapS = oakTex.wrapT = THREE.RepeatWrapping;
+
+    // 1. Full-bleed Pixar Arena Wall Plane
+    var wallMat = new THREE.MeshBasicMaterial({ map: arenaTextures.clubhouse });
+    var wallMesh = new THREE.Mesh(new THREE.PlaneGeometry(18.6, 10.5), wallMat);
+    wallMesh.position.set(0, 0, -0.78);
+    scene.add(wallMesh);
+
+    // 2. 3D Hinged Honey-Oak Cabinet
+    var cabinet = new THREE.Group();
+    cabinet.position.set(0, 0.08, -0.22);
+    scene.add(cabinet);
+
+    var oakMat = new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.46, metalness: 0.06 });
+    var oakDarkMat = new THREE.MeshStandardMaterial({ map: oakTex, color: 0xC69C6D, roughness: 0.52, metalness: 0.05 });
+    var brassMat = new THREE.MeshStandardMaterial({ color: 0xE6B956, metalness: 0.85, roughness: 0.22 });
+    var feltMat = new THREE.MeshStandardMaterial({ color: 0x16382E, roughness: 0.92, metalness: 0.02 });
+
+    // Cabinet recessed emerald felt back
+    var backBox = new THREE.Mesh(new THREE.BoxGeometry(5.1, 5.15, 0.24), feltMat);
+    backBox.position.set(0, 0, -0.18);
+    backBox.receiveShadow = true;
+    cabinet.add(backBox);
+
+    // Thick wooden frame beams (left, right, bottom, top)
+    var sideL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 5.38, 0.48), oakMat);
+    sideL.position.set(-2.62, 0, 0.02); sideL.castShadow = true; sideL.receiveShadow = true;
+    cabinet.add(sideL);
+
+    var sideR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 5.38, 0.48), oakMat);
+    sideR.position.set(2.62, 0, 0.02); sideR.castShadow = true; sideR.receiveShadow = true;
+    cabinet.add(sideR);
+
+    var botBeam = new THREE.Mesh(new THREE.BoxGeometry(5.58, 0.34, 0.52), oakMat);
+    botBeam.position.set(0, -2.62, 0.03); botBeam.castShadow = true; botBeam.receiveShadow = true;
+    cabinet.add(botBeam);
+
+    var topBeam = new THREE.Mesh(new THREE.BoxGeometry(5.58, 0.34, 0.52), oakMat);
+    topBeam.position.set(0, 2.62, 0.03); topBeam.castShadow = true; topBeam.receiveShadow = true;
+    cabinet.add(topBeam);
+
+    // Curved arched crown molding on top of cabinet (authentic Darts Club silhouette!)
+    var crownShape = new THREE.Shape();
+    crownShape.moveTo(-2.78, 0);
+    crownShape.quadraticCurveTo(0, 0.96, 2.78, 0);
+    crownShape.lineTo(2.78, -0.12);
+    crownShape.lineTo(-2.78, -0.12);
+    crownShape.closePath();
+    var crownGeo = new THREE.ExtrudeGeometry(crownShape, { depth: 0.42, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 3 });
+    var crown = new THREE.Mesh(crownGeo, oakDarkMat);
+    crown.position.set(0, 2.76, -0.18);
+    crown.castShadow = true;
+    cabinet.add(crown);
+
+    // Overhead Brass Dartboard Lamp mounted above crown
+    var lampGroup = new THREE.Group();
+    lampGroup.position.set(0, 3.45, 0.35);
+    var lampArm = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.9, 10), brassMat);
+    lampArm.rotation.x = Math.PI / 2;
+    lampArm.position.set(0, 0, -0.32);
+    lampGroup.add(lampArm);
+    var lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.32, 20, 1, true), brassMat);
+    lampShade.position.set(0, -0.08, 0.14);
+    lampShade.rotation.x = 0.25;
+    lampGroup.add(lampShade);
+    var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), new THREE.MeshBasicMaterial({ color: 0xFFF7D1 }));
+    bulb.position.set(0, -0.18, 0.14);
+    lampGroup.add(bulb);
+    cabinet.add(lampGroup);
+
+    // Left Hinged Door (Chalkboard Scoreboard!)
+    var leftHinge = new THREE.Group();
+    leftHinge.position.set(-2.76, 0, 0.24);
+    leftHinge.rotation.y = 0.34; // angled warmly open toward viewer
+    cabinet.add(leftHinge);
+
+    var leftDoor = new THREE.Mesh(new THREE.BoxGeometry(2.38, 5.26, 0.16), oakMat);
+    leftDoor.position.set(-1.19, 0, 0);
+    leftDoor.castShadow = true;
+    leftDoor.receiveShadow = true;
+    leftHinge.add(leftDoor);
+
+    var chalkboard = createChalkboard();
+    var chalkMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.94, 4.35),
+      new THREE.MeshStandardMaterial({ map: chalkboard.tex, roughness: 0.88, metalness: 0.04 })
+    );
+    chalkMesh.position.set(-1.19, 0, 0.092);
+    leftHinge.add(chalkMesh);
+
+    // Brass hinges on left & right doors
+    [-1.6, 1.6].forEach(function (hy) {
+      var hL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, 0.08), brassMat);
+      hL.position.set(0, hy, 0.08);
+      leftHinge.add(hL);
+    });
+
+    // Right Hinged Door (3D Team Dart Racks!)
+    var rightHinge = new THREE.Group();
+    rightHinge.position.set(2.76, 0, 0.24);
+    rightHinge.rotation.y = -0.34;
+    cabinet.add(rightHinge);
+
+    var rightDoor = new THREE.Mesh(new THREE.BoxGeometry(2.38, 5.26, 0.16), oakMat);
+    rightDoor.position.set(1.19, 0, 0);
+    rightDoor.castShadow = true;
+    rightDoor.receiveShadow = true;
+    rightHinge.add(rightDoor);
+
+    [-1.6, 1.6].forEach(function (hy) {
+      var hR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, 0.08), brassMat);
+      hR.position.set(0, hy, 0.08);
+      rightHinge.add(hR);
+    });
+
+    // Two carved dart racks on the right door (Top = active team's 3 darts, Bottom = next team's 3 darts)
+    var rackBarTop = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.22, 0.28), oakDarkMat);
+    rackBarTop.position.set(1.19, 0.65, 0.18);
+    rightHinge.add(rackBarTop);
+
+    var rackBarBot = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.22, 0.28), oakDarkMat);
+    rackBarBot.position.set(1.19, -1.05, 0.18);
+    rightHinge.add(rackBarBot);
+
+    var rackDartsTop = [];
+    var rackDartsBot = [];
+
+    function rebuildRackDarts(activeTeamIdx, activeTier, nextTeamIdx, nextTier, dartsLeft) {
+      rackDartsTop.forEach(function (d) { rightHinge.remove(d); });
+      rackDartsBot.forEach(function (d) { rightHinge.remove(d); });
+      rackDartsTop = [];
+      rackDartsBot = [];
+      for (var i = 0; i < 3; i++) {
+        var dt = buildDartMesh(activeTeamIdx, activeTier);
+        dt.scale.setScalar(0.82);
+        dt.rotation.x = -Math.PI / 2; // pointing down into wooden rack!
+        dt.position.set(0.68 + i * 0.51, 0.72, 0.24);
+        dt.visible = i < Math.max(0, dartsLeft - 1); // 1 dart is held in foreground hand
+        rightHinge.add(dt);
+        rackDartsTop.push(dt);
+
+        var db = buildDartMesh(nextTeamIdx, nextTier);
+        db.scale.setScalar(0.82);
+        db.rotation.x = -Math.PI / 2;
+        db.position.set(0.68 + i * 0.51, -0.98, 0.24);
+        rightHinge.add(db);
+        rackDartsBot.push(db);
+      }
+    }
+
+    // 3. The 3D Sisal Dartboard Cylinder (mounted at z = 0.08 in cabinet)
+    var boardGroup = new THREE.Group();
+    boardGroup.position.set(0, 0.08, 0.08);
+    scene.add(boardGroup);
+
+    var boardTex = createBoardTexture();
+    var boardSideMat = new THREE.MeshStandardMaterial({ color: 0x1A181C, roughness: 0.75 });
+    var boardFaceMat = new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.72, metalness: 0.08 });
+    var boardFaceGroup = new THREE.Group();
+    boardFaceGroup.rotation.z = Math.PI / 2; // aligns 20 upright at 12 o'clock matching scoreAt(x,y)!
+    boardGroup.add(boardFaceGroup);
+
+    var boardCyl = new THREE.Mesh(
+      new THREE.CylinderGeometry(BOARD_R, BOARD_R, 0.26, 64),
+      [boardSideMat, boardFaceMat, boardSideMat]
+    );
+    boardCyl.rotation.x = Math.PI / 2;
+    boardCyl.position.z = -0.13;
+    boardCyl.receiveShadow = true;
+    boardCyl.castShadow = true;
+    boardFaceGroup.add(boardCyl);
+
+    // Metallic rim surround around board
+    var boardRim = new THREE.Mesh(
+      new THREE.TorusGeometry(BOARD_R + 0.03, 0.045, 14, 64),
+      new THREE.MeshStandardMaterial({ color: 0x2B292E, metalness: 0.6, roughness: 0.35 })
+    );
+    boardRim.position.z = 0.01;
+    boardGroup.add(boardRim);
+
+    // Target-Wedge Mode Highlight Wedges (3 big luminous 120-degree sectors on the board!)
+    var targetZonesGroup = new THREE.Group();
+    targetZonesGroup.position.z = 0.025;
+    targetZonesGroup.visible = false;
+    boardGroup.add(targetZonesGroup);
+
+    var ZONE_SPECS = [
+      { start: Math.PI * 0.167, span: Math.PI * 0.666, color: 0xF59E0B, css: '#F59E0B', mid: Math.PI * 0.5 },   // Top-Center / Top-Left? Let's use clean 120 deg wedges:
+    ];
+    // Clean symmetrical 3-wedge layout: Top-Left (90°..210°), Top-Right (-30°..90°), Bottom (210°..330°) in standard math angles!
+    var WEDGES = [
+      { a0: Math.PI * (90 / 180),  a1: Math.PI * (210 / 180), color: 0xFF5FA2, css: '#FF5FA2' }, // Left-Upper
+      { a0: Math.PI * (-30 / 180), a1: Math.PI * (90 / 180),  color: 0x4F9DFF, css: '#4F9DFF' }, // Right-Upper
+      { a0: Math.PI * (210 / 180), a1: Math.PI * (330 / 180), color: 0x2FC58A, css: '#2FC58A' }  // Bottom
+    ];
+    var wedgeMeshes = [];
+    WEDGES.forEach(function (w) {
+      var shape = new THREE.Shape();
+      shape.moveTo(0, 0);
+      shape.absarc(0, 0, SCORE_R, w.a0, w.a1, false);
+      shape.closePath();
+      var mat = new THREE.MeshBasicMaterial({ color: w.color, transparent: true, opacity: 0.22, side: THREE.DoubleSide });
+      var mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape, 28), mat);
+      targetZonesGroup.add(mesh);
+      wedgeMeshes.push(mesh);
+    });
+
+    // 4. Glowing Aiming Reticle on the board
+    var reticle = new THREE.Group();
+    reticle.position.set(0, 0, 0.045);
+    reticle.visible = false;
+    boardGroup.add(reticle);
+
+    var retOuter = new THREE.Mesh(
+      new THREE.RingGeometry(0.19, 0.24, 32),
+      new THREE.MeshBasicMaterial({ color: 0xFFF3B0, transparent: true, opacity: 0.92, side: THREE.DoubleSide })
+    );
+    var retInner = new THREE.Mesh(
+      new THREE.CircleGeometry(0.048, 20),
+      new THREE.MeshBasicMaterial({ color: 0xFF5FA2, transparent: true, opacity: 0.95, side: THREE.DoubleSide })
+    );
+    reticle.add(retOuter);
+    reticle.add(retInner);
+
+    // 5. Foreground Ready Dart (hovers bottom-center just like Darts Club!)
+    var handDart = null;
+    var handTeamIdx = 0;
+    var handTier = 0;
+    function setHandDart(teamIdx, tier, visible) {
+      if (handDart) scene.remove(handDart);
+      handTeamIdx = teamIdx;
+      handTier = tier;
+      handDart = buildDartMesh(teamIdx, tier);
+      handDart.scale.setScalar(1.06);
+      handDart.position.set(0, -0.88, 4.25);
+      handDart.rotation.set(0.58, 0, 0);
+      handDart.visible = visible !== false;
+      scene.add(handDart);
+      retInner.material.color.setHex(TEAM_HEX[teamIdx % 4]);
+    }
+    setHandDart(0, 0, true);
+
+    // 6. Active Flying Dart + Stuck Darts + Bouncing Darts + Particles
+    var stuckDarts = [];
+    var bouncingDarts = [];
+    var particles = [];
+    var flying = null;
+
+    var particleGeo = new THREE.OctahedronGeometry(0.065, 0);
+    function spawnBurst(worldPos, colorHex, count) {
+      var n = Math.min(count || 22, 36);
+      for (var i = 0; i < n; i++) {
+        var mat = new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xFFF2A6 : colorHex });
+        var m = new THREE.Mesh(particleGeo, mat);
+        m.position.copy(worldPos);
+        var ang = Math.random() * Math.PI * 2;
+        var spd = 1.6 + Math.random() * 3.4;
+        scene.add(m);
+        particles.push({
+          mesh: m,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd + 1.2,
+          vz: 1.0 + Math.random() * 2.2,
+          life: 0.65 + Math.random() * 0.35,
+          maxLife: 0.95
+        });
+      }
+    }
+
+    function clearTurnDarts() {
+      stuckDarts.forEach(function (s) { boardGroup.remove(s.mesh); });
+      stuckDarts = [];
+    }
+
+    // Camera zoom & shake state
+    var camZoom = { active: false, t: 0, dur: 0.72, targetPos: new THREE.Vector3(), targetLook: new THREE.Vector3() };
+    var shakeMag = 0;
+
+    function triggerImpactZoom(bx, by, isBig) {
+      if (!isBig) {
+        shakeMag = 0.05;
+        return;
+      }
+      shakeMag = 0.14;
+      camZoom.active = true;
+      camZoom.t = 0;
+      camZoom.dur = 0.78;
+      camZoom.targetPos.set(bx * 0.45, by * 0.45 + 0.08, baseCamPos.z - 2.65);
+      camZoom.targetLook.set(bx * 0.72, by * 0.72 + 0.08, 0.08);
+    }
+
+    // Aiming State
+    var aimState = {
+      enabled: false,
+      mode: 'swipe',   // 'swipe' | 'tap'
+      dragging: false,
+      startX: 0,
+      startY: 0,
+      aimX: 0,
+      aimY: 0,
+      swayAmt: 0.18,
+      tapStage: 0,     // 0 = sweep X, 1 = sweep Y
+      tapX: 0,
+      tapY: 0,
+      sweepT: 0
+    };
+
+    var onDartLanded = opts.onDartLanded || function () {};
+    var onFirstTouch = opts.onFirstTouch || function () {};
+    var onDartLaunched = opts.onDartLaunched || function () {};
+
+    function launchDartTo(tx, ty) {
+      if (flying || !aimState.enabled) return;
+      aimState.enabled = false;
+      reticle.visible = false;
+      if (handDart) handDart.visible = false;
+
+      var dart = buildDartMesh(handTeamIdx, handTier);
+      dart.scale.setScalar(1.05);
+      var startPos = new THREE.Vector3(clamp(tx * 0.25, -0.9, 0.9), -1.75, 4.95);
+      var endPos = new THREE.Vector3(tx, ty + 0.08, 0.26);
+      dart.position.copy(startPos);
+      scene.add(dart);
+
+      // Glowing trail points
+      var trailGeo = new THREE.BufferGeometry();
+      var trailPositions = new Float32Array(12 * 3);
+      trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
+      var trailMat = new THREE.LineBasicMaterial({ color: TEAM_HEX[handTeamIdx % 4], transparent: true, opacity: 0.78 });
+      var trailLine = new THREE.Line(trailGeo, trailMat);
+      scene.add(trailLine);
+
+      flying = {
+        mesh: dart,
+        trail: trailLine,
+        hist: [],
+        start: startPos,
+        end: endPos,
+        tx: tx,
+        ty: ty,
+        t: 0,
+        dur: 0.36,
+        teamIdx: handTeamIdx,
+        tier: handTier
+      };
+      onDartLaunched();
+    }
+
+    function finishFlight(f) {
+      scene.remove(f.trail);
+      f.trail.geometry.dispose();
+      scene.remove(f.mesh);
+
+      var res = scoreAt(f.tx, f.ty);
+      var worldHit = new THREE.Vector3(f.tx, f.ty + 0.08, 0.18);
+
+      // Determine target-wedge index (0, 1, 2) if in targets mode
+      var hitWedge = -1;
+      if (Math.hypot(f.tx, f.ty) <= BOARD_R) {
+        var mathAng = Math.atan2(f.ty, f.tx);
+        if (mathAng < -Math.PI / 6) mathAng += Math.PI * 2;
+        for (var w = 0; w < WEDGES.length; w++) {
+          if (mathAng >= WEDGES[w].a0 && mathAng < WEDGES[w].a1) {
+            hitWedge = w;
+            break;
+          }
+        }
+      }
+      res.wedgeIdx = hitWedge;
+      res.hitX = f.tx;
+      res.hitY = f.ty;
+
+      if (res.ring === 'rim') {
+        // Fun zero-shame rubber bounce off oak frame
+        var bd = buildDartMesh(f.teamIdx, f.tier);
+        bd.scale.setScalar(0.95);
+        bd.position.copy(worldHit);
+        scene.add(bd);
+        bouncingDarts.push({
+          mesh: bd,
+          vx: (f.tx >= 0 ? 1 : -1) * (1.2 + Math.random() * 0.8),
+          vy: 1.6,
+          vz: 2.2,
+          rx: 5 + Math.random() * 4,
+          ry: 4,
+          life: 1.1
+        });
+        shakeMag = 0.07;
+      } else {
+        // Embed dart firmly into the sisal board with realistic quiver!
+        var sd = buildDartMesh(f.teamIdx, f.tier);
+        sd.scale.setScalar(0.92);
+        sd.position.set(f.tx, f.ty, 0.22);
+        sd.rotation.set(0.06, -f.tx * 0.04, 0);
+        boardGroup.add(sd);
+        stuckDarts.push({ mesh: sd, quiver: 1.0, baseRx: 0.06, baseRy: -f.tx * 0.04 });
+
+        var bigShot = res.ring === 'bullseye' || res.ring === 'triple' || res.ring === 'double' || res.ring === 'outer_bull';
+        spawnBurst(worldHit, TEAM_HEX[f.teamIdx % 4], bigShot ? 32 : 12);
+        triggerImpactZoom(f.tx, f.ty, bigShot);
+      }
+
+      onDartLanded(res);
+    }
+
+    /* ---------- Pointer Controls (Swipe Flick + 1-Tap Easy Smartboard) ---------- */
+    function onPointerDown(ev) {
+      if (!aimState.enabled || flying) return;
+      ev.preventDefault();
+      onFirstTouch();
+
+      if (aimState.mode === 'tap') {
+        if (aimState.tapStage === 0) {
+          aimState.tapX = aimState.aimX;
+          aimState.tapStage = 1;
+          aimState.sweepT = 0;
+        } else {
+          var finalX = aimState.tapX;
+          var finalY = aimState.aimY;
+          aimState.tapStage = 0;
+          launchDartTo(finalX, finalY);
+        }
+        return;
+      }
+
+      // Swipe-and-Release Mode (Darts Club style!)
+      aimState.dragging = true;
+      aimState.startX = ev.clientX;
+      aimState.startY = ev.clientY;
+      reticle.visible = true;
+      updateSwipeAim(ev.clientX, ev.clientY);
+    }
+
+    function updateSwipeAim(cx, cy) {
+      var rect = canvas.getBoundingClientRect();
+      var dx = cx - aimState.startX;
+      var dy = aimState.startY - cy; // upward slide = positive!
+      // Generous, comfortable smartboard & phone sensitivity
+      var normX = (dx / Math.max(240, rect.width * 0.34)) * 1.95;
+      var normY = ((dy / Math.max(200, rect.height * 0.36)) - 0.38) * 2.15;
+      // Also blend subtly toward actual pointer position on screen so tapping/sliding toward a wedge feels intuitive!
+      var ptrX = ((cx - rect.left) / rect.width - 0.5) * 2.0 * 2.3;
+      var ptrY = (0.48 - (cy - rect.top) / rect.height) * 2.0 * 2.1;
+      aimState.aimX = clamp(lerp(normX, ptrX, 0.55), -2.35, 2.35);
+      aimState.aimY = clamp(lerp(normY, ptrY, 0.55), -2.35, 2.35);
+    }
+
+    function onPointerMove(ev) {
+      if (!aimState.enabled || !aimState.dragging || aimState.mode !== 'swipe') return;
+      ev.preventDefault();
+      updateSwipeAim(ev.clientX, ev.clientY);
+    }
+
+    function onPointerUp(ev) {
+      if (!aimState.enabled || !aimState.dragging || aimState.mode !== 'swipe') return;
+      ev.preventDefault();
+      aimState.dragging = false;
+      updateSwipeAim(ev.clientX, ev.clientY);
+      // Apply current live reticle coordinates (includes subtle organic sway!)
+      launchDartTo(reticle.position.x, reticle.position.y);
+    }
+
+    canvas.addEventListener('pointerdown', onPointerDown, { passive: false });
+    root.addEventListener('pointermove', onPointerMove, { passive: false });
+    root.addEventListener('pointerup', onPointerUp, { passive: false });
+    root.addEventListener('pointercancel', onPointerUp, { passive: false });
+
+    /* ---------- Project 3D Target Wedge Anchors to 2D Screen for HTML Badges ---------- */
+    var targetAnchors = [
+      new THREE.Vector3(-1.05, 0.72, 0.14), // Left-Upper wedge
+      new THREE.Vector3( 1.05, 0.72, 0.14), // Right-Upper wedge
+      new THREE.Vector3( 0.00, -1.16, 0.14) // Bottom wedge
+    ];
+    function getTargetScreenPositions() {
+      var rect = canvas.getBoundingClientRect();
+      return targetAnchors.map(function (v) {
+        var p = v.clone();
+        boardGroup.localToWorld(p);
+        p.project(camera);
+        return {
+          x: (p.x * 0.5 + 0.5) * rect.width,
+          y: (-p.y * 0.5 + 0.5) * rect.height
+        };
+      });
+    }
+
+    /* ---------- Responsive Resize (Smartboard 1920x1080, Laptop 1366x768, Phone 390x844) ---------- */
+    function resize() {
+      var w = root.innerWidth || 1280;
+      var h = root.innerHeight || 720;
+      renderer.setSize(w, h, false);
+      var aspect = w / Math.max(1, h);
+      camera.aspect = aspect;
+
+      if (aspect < 0.75) {
+        // Portrait phone (390x844): frame entire round dartboard cleanly with zero edge clipping!
+        camera.fov = 45;
+        baseCamPos.set(0, 0.04, 10.65);
+        baseCamLook.set(0, 0.02, 0);
+        wallMesh.scale.set(1.8, 1.8, 1);
+      } else if (aspect < 1.35) {
+        // Tablet / 4:3 projector
+        camera.fov = 44;
+        baseCamPos.set(0, -0.05, 9.6);
+        baseCamLook.set(0, -0.04, 0);
+        wallMesh.scale.set(1.15, 1.15, 1);
+      } else {
+        // Widescreen laptop & 1920x1080 Smartboard: full open wooden cabinet + doors + brick/mars/theatre edges!
+        camera.fov = 39;
+        baseCamPos.set(0, -0.04, 9.2);
+        baseCamLook.set(0, -0.03, 0);
+        wallMesh.scale.set(1.08, 1.08, 1);
+      }
+      camera.updateProjectionMatrix();
+      if (!camZoom.active) {
+        camera.position.copy(baseCamPos);
+        camera.lookAt(baseCamLook);
+      }
+    }
+    root.addEventListener('resize', resize);
+    resize();
+
+    /* ---------- Animation Loop ---------- */
+    var lastTime = performance.now();
+    var elapsed = 0;
+    function tick(now) {
+      requestAnimationFrame(tick);
+      var dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      elapsed += dt;
+
+      // Subtle living overhead spotlight breath
+      spot.intensity = 2.25 + Math.sin(elapsed * 1.6) * 0.12;
+
+      // Foreground hand dart idle hover / aiming response
+      if (handDart && handDart.visible) {
+        if (aimState.dragging) {
+          handDart.position.x = lerp(handDart.position.x, aimState.aimX * 0.42, dt * 14);
+          handDart.position.y = lerp(handDart.position.y, -1.32 + Math.max(-0.22, aimState.aimY * 0.16), dt * 14);
+          handDart.position.z = lerp(handDart.position.z, 4.65, dt * 12);
+          handDart.rotation.x = lerp(handDart.rotation.x, 0.62, dt * 12);
+          handDart.rotation.y = lerp(handDart.rotation.y, -aimState.aimX * 0.18, dt * 12);
+        } else {
+          handDart.position.x = lerp(handDart.position.x, Math.sin(elapsed * 1.4) * 0.07, dt * 6);
+          handDart.position.y = lerp(handDart.position.y, -0.88 + Math.cos(elapsed * 2.1) * 0.035, dt * 6);
+          handDart.position.z = lerp(handDart.position.z, 4.25, dt * 6);
+          handDart.rotation.x = lerp(handDart.rotation.x, 0.58, dt * 6);
+          handDart.rotation.y = lerp(handDart.rotation.y, 0, dt * 6);
+        }
+      }
+
+      // Reticle sway (Swipe mode) or Auto-Sweep (Easy 1-Tap mode)
+      if (aimState.enabled && !flying) {
+        if (aimState.mode === 'tap') {
+          reticle.visible = true;
+          aimState.sweepT += dt * 1.65;
+          if (aimState.tapStage === 0) {
+            aimState.aimX = Math.sin(aimState.sweepT) * 1.55;
+            aimState.aimY = 0;
+          } else {
+            aimState.aimX = aimState.tapX;
+            aimState.aimY = Math.sin(aimState.sweepT * 1.15) * 1.55;
+          }
+          reticle.position.set(aimState.aimX, aimState.aimY, 0.045);
+          retOuter.scale.setScalar(1 + Math.sin(elapsed * 7) * 0.08);
+        } else if (aimState.dragging) {
+          var sx = Math.sin(elapsed * 2.7) * aimState.swayAmt;
+          var sy = Math.cos(elapsed * 2.1) * aimState.swayAmt;
+          reticle.position.set(clamp(aimState.aimX + sx, -2.35, 2.35), clamp(aimState.aimY + sy, -2.35, 2.35), 0.045);
+          retOuter.scale.setScalar(1 + Math.sin(elapsed * 9) * 0.06);
+        } else {
+          reticle.visible = false;
+        }
+      }
+
+      // Flying 3D dart parabolic arc + ribbon trail
+      if (flying) {
+        flying.t += dt;
+        var u = clamp(flying.t / flying.dur, 0, 1);
+        var pos = new THREE.Vector3().lerpVectors(flying.start, flying.end, u);
+        pos.y += Math.sin(u * Math.PI) * 0.82; // crisp lob arc
+        flying.mesh.position.copy(pos);
+
+        // Pitch along tangent
+        var arcSlope = Math.cos(u * Math.PI) * 0.45;
+        flying.mesh.rotation.x = arcSlope;
+        flying.mesh.rotation.y = -(flying.end.x - flying.start.x) * 0.06;
+        flying.mesh.rotation.z = u * Math.PI * 3.0; // subtle aerodynamic spin!
+
+        flying.hist.unshift(pos.clone());
+        if (flying.hist.length > 12) flying.hist.pop();
+        var arr = flying.trail.geometry.attributes.position.array;
+        for (var ti = 0; ti < 12; ti++) {
+          var hp = flying.hist[Math.min(ti, flying.hist.length - 1)] || pos;
+          arr[ti * 3] = hp.x;
+          arr[ti * 3 + 1] = hp.y;
+          arr[ti * 3 + 2] = hp.z;
+        }
+        flying.trail.geometry.attributes.position.needsUpdate = true;
+
+        if (u >= 1) {
+          var done = flying;
+          flying = null;
+          finishFlight(done);
+        }
+      }
+
+      // Embedded darts physical impact quiver!
+      stuckDarts.forEach(function (sd) {
+        if (sd.quiver > 0.005) {
+          sd.quiver *= Math.exp(-9.5 * dt);
+          var wob = Math.sin(elapsed * 58) * 0.14 * sd.quiver;
+          sd.mesh.rotation.x = sd.baseRx + wob;
+          sd.mesh.rotation.y = sd.baseRy + wob * 0.65;
+        }
+      });
+
+      // Bouncing rim-miss darts
+      for (var bi = bouncingDarts.length - 1; bi >= 0; bi--) {
+        var b = bouncingDarts[bi];
+        b.life -= dt;
+        b.vy -= 9.5 * dt;
+        b.mesh.position.x += b.vx * dt;
+        b.mesh.position.y += b.vy * dt;
+        b.mesh.position.z += b.vz * dt;
+        b.mesh.rotation.x += b.rx * dt;
+        b.mesh.rotation.y += b.ry * dt;
+        if (b.life <= 0) {
+          scene.remove(b.mesh);
+          bouncingDarts.splice(bi, 1);
+        }
+      }
+
+      // Capped impact particles
+      for (var pi = particles.length - 1; pi >= 0; pi--) {
+        var p = particles[pi];
+        p.life -= dt;
+        p.vy -= 7.5 * dt;
+        p.mesh.position.x += p.vx * dt;
+        p.mesh.position.y += p.vy * dt;
+        p.mesh.position.z += p.vz * dt;
+        p.mesh.rotation.x += 6 * dt;
+        p.mesh.rotation.y += 5 * dt;
+        var sc = clamp(p.life / p.maxLife, 0, 1);
+        p.mesh.scale.setScalar(sc);
+        if (p.life <= 0) {
+          scene.remove(p.mesh);
+          particles.splice(pi, 1);
+        }
+      }
+
+      // Target wedges gentle pulse
+      if (targetZonesGroup.visible) {
+        wedgeMeshes.forEach(function (wm, idx) {
+          wm.material.opacity = 0.22 + Math.sin(elapsed * 3.2 + idx * 1.4) * 0.06;
+        });
+      }
+
+      // Cinematic Impact Zoom & Micro-Shake
+      var desiredPos = baseCamPos.clone();
+      var desiredLook = baseCamLook.clone();
+      if (camZoom.active) {
+        camZoom.t += dt;
+        var zt = camZoom.t / camZoom.dur;
+        if (zt >= 1) {
+          camZoom.active = false;
+        } else {
+          var ease = Math.sin(zt * Math.PI);
+          desiredPos.lerp(camZoom.targetPos, ease * 0.88);
+          desiredLook.lerp(camZoom.targetLook, ease * 0.88);
+        }
+      }
+      if (shakeMag > 0.002) {
+        shakeMag *= Math.exp(-14 * dt);
+        desiredPos.x += (Math.random() - 0.5) * shakeMag;
+        desiredPos.y += (Math.random() - 0.5) * shakeMag;
+      }
+      camera.position.lerp(desiredPos, Math.min(1, dt * 10));
+      camera.lookAt(desiredLook);
+
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(tick);
+
+    return {
+      setArena: function (arenaId) {
+        wallMat.map = arenaTextures[arenaId] || arenaTextures.clubhouse;
+        wallMat.needsUpdate = true;
+      },
+      setAimControl: function (mode) {
+        aimState.mode = mode === 'tap' ? 'tap' : 'swipe';
+        aimState.dragging = false;
+        aimState.tapStage = 0;
+        reticle.visible = aimState.enabled && aimState.mode === 'tap';
+      },
+      setReadyToThrow: function (enabled, teamIdx, tier, nextTeamIdx, nextTier, dartsLeft) {
+        aimState.enabled = !!enabled;
+        aimState.dragging = false;
+        aimState.tapStage = 0;
+        aimState.swayAmt = tier >= 2 ? 0.09 : (tier === 1 ? 0.13 : 0.18);
+        setHandDart(teamIdx, tier, !!enabled && dartsLeft > 0);
+        rebuildRackDarts(teamIdx, tier, nextTeamIdx, nextTier, dartsLeft);
+        reticle.visible = !!enabled && aimState.mode === 'tap';
+      },
+      setTargetWedgesVisible: function (show) {
+        targetZonesGroup.visible = !!show;
+      },
+      updateChalkboard: function (teams, activeIdx, turnShots, round, maxRounds) {
+        chalkboard.render(teams, activeIdx, turnShots, round, maxRounds);
+      },
+      clearTurnDarts: clearTurnDarts,
+      getTargetScreenPositions: getTargetScreenPositions,
+      // Automated playtest / demo throw helper
+      throwAt: function (x, y) {
+        onFirstTouch();
+        aimState.enabled = true;
+        launchDartTo(x, y);
+      },
+      resize: resize
+    };
+  }
+
+  root.DartsScene3D = { create: createScene, scoreAt: scoreAt };
+})(window);

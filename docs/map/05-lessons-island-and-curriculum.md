@@ -17,10 +17,14 @@
 
 ---
 
-## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 148 items)
+## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 152 items)
 
 | Catalog ID | Grade | Added | Route | Title |
 | :--- | :---: | :---: | :--- | :--- |
+| `darts3d` | All | `2026-12-29` | `games/darts3d/index.html` | 🎯 Monster Darts Club 3D · 3D Wooden Cabinet, Swipe & 1-Tap Aim, Hit-the-Word & Pro 3-Dart Arena (Clubhouse · Mars · Theatre) |
+| `tue29-g3-darts` | Grade 3 | `2026-12-29` | `tuesday-29dec-lessons/index.html?grade=g3` | 🚀 Tue 29 Dec · Grade 3A Mars Harvest & Monster Darts Club 3D (Unit 2 Double Lesson Show) |
+| `tue29-g4-darts` | Grade 4 | `2026-12-29` | `tuesday-29dec-lessons/index.html?grade=g4` | 🎭 Tue 29 Dec · Grade 4B & 4A Grand Theatre & Monster Darts Club 3D (Unit 4 Show) |
+| `tue29-print-pack` | All | `2026-12-29` | `lesson-plans/Tuesday-29-Dec-2026-Lesson-Plan.html` | 🖨️ Tue 29 Dec · Printable Teacher Run Sheet & 4-Up Calm Exit Sentence Slips (A4) |
 | `calm-g3-mars` | Grade 3 | `2026-12-28` | `calm-lessons/index.html?l=g3-mars` | 🚀 First Harvest on Mars · Pro Calm Lesson (Grade 3 Unit 2 · 6 Story Videos, Partner A/B Mission, 3D Board & Writing) |
 | `calm-g3-mars-paper` | Grade 3 | `2026-12-28` | `calm-lessons/g3-mars/First-Harvest-on-Mars-Papers.pdf` | 🖨️ First Harvest on Mars · Printable Partner Papers A & B + Teacher Page (Grade 3 Unit 2) |
 | `calm-g4-show` | Grade 4 | `2026-12-28` | `calm-lessons/index.html?l=g4-show` | 🎭 Late for the Show! · Pro Calm Lesson (Grade 4 Unit 4 · 6 Story Videos, Partner A/B Mission, 3D Board & Writing) |
@@ -172,11 +176,13 @@
 
 ---
 
-## 3. Registered `GAMES_DATA` Modules (158 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
+## 3. Registered `GAMES_DATA` Modules (160 total in [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js))
 
-### Grade 3 Modules (100)
+### Grade 3 Modules (102)
 | ID | Title | URL | Worksheet | Local Disk | `404.html` |
 | :--- | :--- | :--- | :---: | :---: | :---: |
+| `darts3d` | 🎯 🎯 Monster Darts Club 3D · Clubhouse, Mars & Theatre Arena | `games/darts3d/index.html` | — | ✅ Present | — |
+| `tue29-darts-lessons` | 🎯 📅 Tue 29 Dec · Monster Darts Club Lessons (3A Mars & 4A/4B Theatre) | `tuesday-29dec-lessons/index.html` | 🖨️ Yes | ✅ Present | — |
 | `calm-clay-cup` | 🏺 🏺 The Missing Blue Cup · Partner mystery (Grades 3 & 4) | `calm-lessons/index.html?l=clay-cup` | 🖨️ Yes | ✅ Present | ✅ |
 | `calm-g3-snow` | ⛄ ⛄ The Snow Day · Calm lesson (Grade 3) | `calm-lessons/index.html?l=g3-snow` | 🖨️ Yes | ✅ Present | ✅ |
 | `calm-extra` | ✏️ ✏️ Quiet extra time (Grades 3 & 4) | `calm-lessons/index.html?l=extra` | 🖨️ Yes | ✅ Present | ✅ |
@@ -346,7 +352,7 @@
 
 ---
 
-## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 87 plans)
+## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 89 plans)
 
 | Lesson Plan Stem | Grade | Word (`.docx`) | PDF (`.pdf`) |
 | :--- | :---: | :---: | :---: |
@@ -406,6 +412,8 @@
 | `Grade4B-Unit4-Book-Revision-Lesson-Plan` | Grade 4 | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4B-Unit4-Book-Revision-Lesson-Plan.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Grade4B-Unit4-Book-Revision-Lesson-Plan.pdf) |
 | `Lantern-Island-3D-Wall-Cutouts-A4` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Lantern-Island-3D-Wall-Cutouts-A4.pdf) |
 | `Lantern-Island-Educational-Wall-Cutouts-A4` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Lantern-Island-Educational-Wall-Cutouts-A4.pdf) |
+| `Mender-Clubhouse-Proje-Onay-Belgesi-TR` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Mender-Clubhouse-Proje-Onay-Belgesi-TR.pdf) |
+| `Mender-Clubhouse-School-Approval-Form-EN-TR` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Mender-Clubhouse-School-Approval-Form-EN-TR.pdf) |
 | `Monday-26-October-Order` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Monday-26-October-Order.pdf) |
 | `Mystery-Missing-Light-Ch1-Grade3` | Grade 3 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Mystery-Missing-Light-Ch1-Grade3.pdf) |
 | `Mystery-Missing-Light-Ch1-Grade4` | Grade 4 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Mystery-Missing-Light-Ch1-Grade4.pdf) |
