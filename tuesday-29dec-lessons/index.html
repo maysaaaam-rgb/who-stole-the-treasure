@@ -107,7 +107,7 @@
     .pcard:active { transform: translateY(4px) scale(0.985); }
     .pcard.revealed { background: #FFF8E3; border-color: var(--teal); border-bottom-color: var(--teal-d); }
     .pcard-img {
-      width: 100%; height: clamp(120px, 22vh, 200px); border-radius: 16px; overflow: hidden;
+      width: 100%; flex: 1 1 0; min-height: 120px; border-radius: 16px; overflow: hidden;
       background: #F6EEDB; margin-bottom: 10px; padding: 6px;
       display: flex; align-items: center; justify-content: center;
     }
@@ -133,7 +133,7 @@
     .gold-box {
       padding: 12px 16px; border-radius: 16px; background: #ECFDF5; border: 3px solid #22C55E;
       color: #14532D; font-weight: 900; font-size: clamp(1.1rem, 1.8vw, 1.45rem);
-      opacity: 0.16; transition: opacity 200ms ease, transform 200ms var(--spring);
+      opacity: 0; transition: opacity 200ms ease, transform 200ms var(--spring);
     }
     .steal-card.revealed .gold-box { opacity: 1; transform: scale(1.01); }
 
@@ -174,6 +174,7 @@
       background: #FFFDF8; border: 3px solid var(--border); border-bottom: 6px solid #C9A96E;
       border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 8px;
     }
+    .tier-card::after { content: ''; flex: 1; min-height: 60px; margin-top: 6px; background: repeating-linear-gradient(180deg, transparent 0 46px, #D9C49A 46px 48px); }
     .tier-star { font-weight: 900; font-size: 0.95rem; color: #B45309; letter-spacing: 0.04em; }
     .tier-frame { font-size: clamp(1.12rem, 1.7vw, 1.42rem); font-weight: 900; line-height: 1.35; color: var(--ink); }
     .check-row {
@@ -223,6 +224,20 @@
     .drawer-box th, .drawer-box td { border-bottom: 1px solid #E8D5B0; padding: 8px; text-align: left; }
     .hidden-word { color: transparent !important; text-shadow: 0 0 14px rgba(59, 42, 26, 0.45); user-select: none; }
 
+    /* a big board: use all of it, and words the last row can read */
+    @media (min-width: 1500px) and (min-height: 850px) {
+      .app { max-width: none; padding: 14px 22px; }
+      .step-btn, .grade-sw button { font-size: 1.12rem; min-height: 50px; padding: 8px 16px; }
+      .tool-btn { font-size: 1.12rem; min-height: 54px; }
+      .stage-eyebrow { font-size: 1.05rem; }
+      .stage-title { font-size: 2.9rem; }
+      .qw-pill { font-size: 1.4rem; }
+      .pcard h3 { font-size: 2rem; }
+      .pcard p, .trap-box { font-size: 1.6rem; }
+      .steal-q, .gold-box, .tier-frame { font-size: 2.05rem; }
+      .big-launch { font-size: 1.8rem; } .big-launch small, .tier-star, .check-row { font-size: 1.25rem; }
+      .tbtn, .nav-btn { font-size: 1.35rem; min-height: 60px; }
+    }
     @media (max-width: 900px) {
       .grid-4 { grid-template-columns: repeat(2, 1fr); }
       .grid-3 { grid-template-columns: 1fr; }
@@ -305,6 +320,7 @@
     var Q = new URLSearchParams(location.search);
     var grade = Q.get('grade') === 'g4' ? 'g4' : 'g3';
     var step = 0;
+    var WRITE_RUN = 'w' + Date.now();
     var hideWords = false;
     var timerSec = 40 * 60;
     var timerOn = false;
@@ -334,9 +350,9 @@
           { q: 'How did everyone feel at the feast?', trap: 'Thankful.', full: 'Everyone felt very thankful at the feast.' }
         ],
         words: [
-          { w: 'HARVEST', clue: 'Ends with -st · Gathering ripe crops', img: '../unit2-g3-lessons/art/bg_festival_yard.webp' },
+          { w: 'HARVEST', clue: 'Ends with -st · Gathering ripe crops', img: '../unit2-g3-lessons/art/striped_tomatoes.webp' },
           { w: 'FEAST',   clue: 'Ends with -st · Big shared family meal', img: '../unit2-g3-lessons/art/feast_table.webp' },
-          { w: 'CROPS',   clue: 'Plants grown for food in the dome', img: '../unit2-g3-lessons/art/dome_greenhouse.webp' },
+          { w: 'CROPS',   clue: 'Plants grown for food in the dome', img: '../unit2-g3-lessons/art/seedling_sun.webp' },
           { w: 'WORRIED', clue: 'Feeling nervous about the seeds', img: '../unit2-g3-lessons/art/dad_worried.webp' }
         ],
         launches: [
@@ -347,8 +363,8 @@
         exit: {
           prompt: 'Write about First Harvest on Mars or what you are thankful for today!',
           t1: 'I am thankful for ___. There is a ___ on Mars.',
-          t2: 'Ruth and August built a glass dome on Mars. Fresh crops grew inside!',
-          t3: 'They shared a big harvest feast because they were thankful for their food.'
+          t2: 'Ruth and August built ___ . Inside, ___ grew.',
+          t3: 'They were worried because ___ . At the end, they shared ___ because ___ .'
         }
       },
       g4: {
@@ -369,8 +385,8 @@
         words: [
           { w: 'PLATFORM', clue: 'Where you wait to catch the train', img: '../review-g4-show/art/bg_platform.webp' },
           { w: 'CURTAIN',  clue: 'The big red cloth on the theatre stage', img: '../review-g4-show/art/o_curtain.webp' },
-          { w: 'CALM',     clue: 'Peaceful and steady under pressure', img: '../review-g4-show/art/c_mr_williams.webp' },
-          { w: 'CHEERED',  clue: 'Past tense · Shouted happily at the end!', img: '../review-g4-show/art/bg_stage.webp' }
+          { w: 'CALM',     clue: 'Quiet and not worried', img: '../class-reset/art/s_calm_class.webp' },
+          { w: 'CHEERED',  clue: 'Shouted happily at the end!', img: '../review-g4-show/art/c_mr_williams.webp' }
         ],
         launches: [
           { cls: '', title: '🎯 Round 1 · Grand Theatre Darts: HIT THE WORD!', sub: 'Target-Wedge Mode · Throw straight into the matching Late for the Show answer', url: '../games/darts3d/index.html?set=calm-g4-show&arena=theatre&mode=targets' },
@@ -380,15 +396,25 @@
         exit: {
           prompt: 'Write about Harry\'s race to the stage or why teamwork matters!',
           t1: 'Harry ran to the ___. His team stayed ___.',
-          t2: 'Harry was late because the traffic was slow. They ran to catch the train.',
-          t3: 'The red curtain opened and everyone cheered because the team worked together!'
+          t2: 'Harry was late because ___ . They ran to ___ .',
+          t3: 'First, ___ . Then ___ . Everyone cheered because ___ .'
         }
       }
     };
 
     var STEP_NAMES = ['1 · Q-Words', '2 · 3-Pt Sentences', '3 · Hear & Slap', '4 · Darts Club 3D', '5 · Exit Writing'];
 
+    /* a real recorded voice; the computer voice only when there is no recording */
+    function voiceKey(t) { return String(t).toLowerCase().replace(/___+/g, ' gap ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90); }
+    var voice = null;
     function speak(txt) {
+      if (!txt) return;
+      if (voice) voice.pause();
+      var a = voice = new Audio('voice/' + voiceKey(txt) + '.mp3');
+      a.onerror = function () { if (voice === a) robot(txt); };
+      a.play().catch(function () {});
+    }
+    function robot(txt) {
       if (!window.speechSynthesis || !txt) return;
       try {
         window.speechSynthesis.cancel();
@@ -442,11 +468,11 @@
           card.className = 'pcard';
           card.innerHTML =
             '<div class="pcard-img"><img src="' + item.img + '" alt=""></div>' +
-            '<div><span class="qw-pill">' + item.qw + '</span><h3>' + item.q + '</h3><p style="opacity:0.15">' + item.a + '</p></div>';
+            '<div><span class="qw-pill">' + item.qw + '</span><h3>' + item.q + '</h3><p style="opacity:0">' + item.a + '</p></div>';
           card.onclick = function () {
             card.classList.toggle('revealed');
             var p = card.querySelector('p');
-            p.style.opacity = card.classList.contains('revealed') ? '1' : '0.15';
+            p.style.opacity = card.classList.contains('revealed') ? '1' : '0';
             speak(card.classList.contains('revealed') ? item.a : item.q);
           };
           grid.appendChild(card);
@@ -522,17 +548,17 @@
           '<button class="tool-btn gold" type="button" id="btn-write-xp">✏️ Award +5 Writing XP</button></div>' +
           '<div class="check-row"><span>✓ Capital Letter</span><span>·</span><span>✓ Finger Spaces</span><span>·</span><span>✓ Full Stop ( . )</span></div>' +
           '<div class="grid-3">' +
-            '<div class="tier-card"><span class="tier-star">★ EXPLORERS</span><div class="tier-frame">' + d.exit.t1 + '</div></div>' +
-            '<div class="tier-card"><span class="tier-star">★★ DETECTIVES</span><div class="tier-frame">' + d.exit.t2 + '</div></div>' +
-            '<div class="tier-card"><span class="tier-star">★★★ STAR AUTHORS (BECAUSE!)</span><div class="tier-frame">' + d.exit.t3 + '</div></div>' +
+            '<div class="tier-card"><span class="tier-star">★ Start here</span><div class="tier-frame">' + d.exit.t1 + '</div></div>' +
+            '<div class="tier-card"><span class="tier-star">★★ Say more</span><div class="tier-frame">' + d.exit.t2 + '</div></div>' +
+            '<div class="tier-card"><span class="tier-star">★★★ Tell me why</span><div class="tier-frame">' + d.exit.t3 + '</div></div>' +
           '</div>';
         document.getElementById('btn-write-xp').onclick = function () {
-          this.textContent = '✓ Writing XP Sent!';
-          this.disabled = true;
-          try {
-            if (window.EAAGameHost && window.EAAGameHost.awardClassXp) window.EAAGameHost.awardClassXp(5, 'Tuesday 29 Dec Exit Writing');
-            else if (window.EAAGameXpInbox && window.EAAGameXpInbox.add) window.EAAGameXpInbox.add({ game: 'tuesday-29dec-writing', xp: 5, note: 'Exit Sentence Writing XP' });
-          } catch (e) {}
+          var b = this, r = null;
+          b.disabled = true;
+          try { r = window.EAAGameHost.awardClassXp({ source: 'tue29-writing', gameTitle: 'Exit Sentence', reason: 'Exit Sentence Writing', amount: 5, icon: '✏️', runId: WRITE_RUN + grade }); } catch (e) {}
+          var ok = !!(r && r.queued > 0); // say "given" only when it is true
+          b.textContent = ok ? '+5 XP for ' + r.queued + ' pupils' : 'Open a class on the Class Board first';
+          if (!ok) setTimeout(function () { b.disabled = false; b.textContent = '✏️ Award +5 Writing XP'; }, 3000);
         };
       }
     }

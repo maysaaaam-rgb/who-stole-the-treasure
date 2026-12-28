@@ -125,7 +125,21 @@
     }
   }
 
+  /* a real recorded voice for every question and sentence; the computer voice only when there is no recording */
+  function voiceKey(t) { return String(t).toLowerCase().replace(/___+/g, ' gap ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90); }
   function speakPrompt(text) {
+    if (muted || !text) return;
+    stopVoice();
+    setDuck(true);
+    var a = new Audio('voice/' + voiceKey(text) + '.mp3'), gone = false;
+    var instead = function () { if (gone || activeVo !== a) return; gone = true; activeVo = null; robotVoice(text); };
+    a.volume = 0.96; activeVo = a;
+    a.onended = function () { setDuck(false); if (activeVo === a) activeVo = null; };
+    a.onerror = instead;
+    a.play().catch(function (e) { if (e && e.name === 'NotSupportedError') instead(); else setDuck(false); });
+  }
+
+  function robotVoice(text) {
     if (muted || !text) return;
     stopVoice();
     if (!root.speechSynthesis) return;
@@ -151,6 +165,7 @@
     stopVoice: stopVoice,
     playVoice: playVoice,
     speakPrompt: speakPrompt,
+    voiceKey: voiceKey,
     tap: function () { playFile(SFX_BASE + 'ui_tap.mp3', 0.5); },
     start: function () { playFile(SFX_BASE + 'round_start.mp3', 0.72); },
     whoosh: function () { playFile(SFX_BASE + 'whoosh_soft.mp3', 0.65); },

@@ -16,7 +16,7 @@
 
   var cfg = {
     arena: Q.get('arena') || 'clubhouse',
-    mode: Q.get('mode') || 'english', // 'english' | 'targets' | 'free'
+    mode: Q.get('mode') || 'targets', // 'english' | 'targets' | 'free'
     teams: Number(Q.get('teams')) === 2 ? 2 : 4,
     rounds: Number(Q.get('rounds')) || 3,
     ctrl: Q.get('ctrl') === 'tap' ? 'tap' : 'swipe',
@@ -111,7 +111,7 @@
     var sets = getAllSets();
     var chosen = sets.find(function (s) { return s.id === cfg.setId; }) || sets[0];
     var raw = chosen ? chosen.items : [];
-    st.deck = shuffle(raw.filter(function (it) { return it && it.q && it.a; }));
+    st.deck = shuffle(raw.filter(function (it) { return it && it.q && it.a && !/^Listen\b/.test(it.q); /* picture-listening cards need a picture board */ }));
     st.deckPos = 0;
   }
 
@@ -126,8 +126,8 @@
 
   function buildFullSentence(item) {
     if (item.sent) return item.sent;
-    if (/___/.test(item.q)) return item.q.replace(/___+/, item.a);
-    return item.q + '  →  ' + item.a;
+    if (/___/.test(item.q)) return item.q.replace(/^(Choose|Complete)[^:]*:\s*/, '').replace(/["“”]/g, '').replace(/___+/, item.a);
+    return item.q + ' ' + String(item.a).charAt(0).toUpperCase() + String(item.a).slice(1) + (/[.!?]$/.test(item.a) ? '' : '.');
   }
 
   /* ---------- HUD & Chalkboard Sync ---------- */
@@ -202,6 +202,7 @@
     }
     $('tp-tag').textContent = st.teams[st.activeTeam].name.toUpperCase() + ' TEAM · HIT THE RIGHT TARGET!';
     $('tp-question').textContent = st.curQ.q;
+    $('target-prompt').classList.remove('yes');
     $('target-prompt').classList.add('show');
     if (scene3d) scene3d.setTargetWedgesVisible(true);
 
@@ -246,6 +247,7 @@
     st.activeTeam = 0;
     st.bestShot = { pts: 0, label: 'First Match!', team: st.teams[0].name };
     st.xpAwarded = false;
+    st.runId = 'match' + Date.now();
     loadDeck();
 
     document.body.classList.remove('phase-lobby');
@@ -261,6 +263,7 @@
 
   function beginTurn() {
     clearTimeout(turnNextTimer);
+    document.body.classList.toggle('mode-targets', cfg.mode === 'targets');
     st.turnShots = [];
     st.turnPts = 0;
     st.dartsLeft = 3;
@@ -399,10 +402,15 @@
         var multBonus = res.ring === 'bullseye' ? 60 : (res.ring === 'triple' ? 50 : (res.ring === 'double' ? 40 : 30));
         earned = multBonus;
         callBig = 'TARGET HIT!';
-        callSub = hitChoice.text + '  +' + earned;
+        callSub = '+' + earned;
+        // the English pay-off: the whole sentence stays on the board for a moment
+        $('tp-tag').textContent = 'YES!';
+        $('tp-question').textContent = buildFullSentence(st.curQ);
+        $('target-prompt').classList.add('yes');
         callKind = 'is-bull';
         DartsAudio.hitCork('bullseye');
-        DartsAudio.playVoice('target_hit');
+        var said = buildFullSentence(st.curQ);
+        setTimeout(function () { DartsAudio.speakPrompt(said); }, 450);
         var bEl = $('target-layer').querySelector('[data-wedge="' + res.wedgeIdx + '"]');
         if (bEl) bEl.classList.add('hit');
         // Load fresh question for the next dart so all 3 darts feel dynamic!
@@ -414,7 +422,7 @@
             st.targetChoices = opts2.map(function (txt, i) { return { text: txt, correct: txt === q2.a, wedgeIdx: i }; });
             renderTargetsUI();
           }
-        }, 900);
+        }, 3000);
       } else {
         earned = 5;
         callBig = 'CLOSE THROW!';
@@ -476,7 +484,7 @@
       setTimeout(function () {
         if (st.phase !== 'throw') return;
         scene3d.setReadyToThrow(true, t.idx, t.tier, nxt.idx, nxt.tier, st.dartsLeft);
-      }, 820);
+      }, cfg.mode === 'targets' && callBig === 'TARGET HIT!' ? 3050 : 820);
     } else {
       if (st.turnPts >= 100) {
         setTimeout(function () {
@@ -484,7 +492,7 @@
           DartsAudio.playVoice('legend180');
         }, 700);
       }
-      turnNextTimer = setTimeout(advanceTurn, st.turnPts >= 100 ? 1950 : 1250);
+      turnNextTimer = setTimeout(advanceTurn, cfg.mode === 'targets' ? 3100 : st.turnPts >= 100 ? 1950 : 1250);
     }
   }
 
@@ -534,20 +542,14 @@
 
   function awardClassXp() {
     if (st.xpAwarded) return;
-    st.xpAwarded = true;
-    var btn = $('btn-award-xp');
+    var btn = $('btn-award-xp'), r = null;
+    try { r = root.EAAGameHost.awardClassXp({ source: 'darts3d', gameTitle: 'Monster Darts Club 3D', reason: 'Monster Darts Club 3D', amount: 15, icon: '🎯', runId: st.runId }); } catch (e) {}
+    var ok = !!(r && r.queued > 0); // say "given" only when it is true
+    st.xpAwarded = ok;
     btn.disabled = true;
-    btn.textContent = 'Class XP Sent! ✓';
-    try {
-      if (root.EAAGameHost && typeof root.EAAGameHost.awardClassXp === 'function') {
-        root.EAAGameHost.awardClassXp(15, 'Monster Darts Club 3D');
-      } else if (root.EAAGameXpInbox && typeof root.EAAGameXpInbox.add === 'function') {
-        root.EAAGameXpInbox.add({ game: 'darts3d', xp: 15, note: 'Monster Darts Club 3D match' });
-      }
-      toast('+15 XP sent to Class Board!');
-    } catch (e) {
-      toast('Match score saved!');
-    }
+    btn.textContent = ok ? 'XP given' : 'No class open';
+    toast(ok ? '+15 XP for ' + r.queued + ' pupils' : 'Open a class on the Class Board first.');
+    if (!ok) setTimeout(function () { btn.disabled = false; btn.textContent = 'Give Class +15 XP'; }, 3000);
   }
 
   /* ---------- UI Wiring ---------- */

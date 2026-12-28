@@ -160,6 +160,7 @@
   function tap(sx, sy) {
     if (busy || mode() || performance.now() < held) return; const [x, y] = toPic(sx, sy);
     if (scene === 'room') { room.tap(x, y); return; } if (scene === 'shop') { shop.tap(x, y); return; } if (scene === 'museum') { museum.tap(x, y); return; } if (HALLS[scene]) { hall.tap(scene, x, y); return; }
+    { const s = [[402, 449, 482, 484, 'shop'], [764, 445, 860, 484, 'games'], [890, 443, 1001, 484, 'museum']].find(r => x > r[0] && x < r[2] && y > r[1] && y < r[3]); if (s) { if (s[4] === 'games') street.place(x, y); else enter(s[4]); return; } } // the bright signs come before the windows above them
     const pad = Math.max(6, 28 / (vw / span[0] * cam.z / W)); if (street.tap(x, y, pad, sx, sy)) return; let best = -1, bd = 1e9;
     WIN.forEach((w, i) => { if (x > w[0] - pad && x < w[2] + pad && y > w[1] - pad && y < w[3] + pad) { const d = Math.hypot(x - (w[0] + w[2]) / 2, y - (w[1] + w[3]) / 2); if (d < bd) { bd = d; best = i; } } });
     if (best >= 0) { if (lit[best] || best === MINE) enter(best); else { lit[best] = 1; twinkle(best); snd.play('note', .5, 1 + (best % 5) * .125); if (lit.every(v => v === 1)) street.morning(); } return; }
