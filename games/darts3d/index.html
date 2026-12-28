@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Monster Darts Club 3D · English Adventure Academy</title>
+  <link rel="icon" href="../../favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/darts3d.css?v=20261229b">
+</head>
+<body class="phase-lobby">
+  <!-- Full-viewport 3D WebGL Canvas -->
+  <canvas id="scene-3d" aria-label="Monster Darts Club 3D board. Slide up and release to throw."></canvas>
+
+  <!-- Target-Wedge Floating Labels Layer (only visible in Target-Wedge mode) -->
+  <div id="target-layer" class="target-layer" aria-hidden="true"></div>
+
+  <!-- Wordless Animated Gesture Hand (shown only until first throw) -->
+  <div id="gesture-guide" class="gesture-guide" aria-hidden="true">
+    <div class="gesture-arrow">
+      <svg viewBox="0 0 48 120" fill="none">
+        <path d="M24 108V18" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 10"/>
+        <path d="M10 32L24 14L38 32" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="gesture-hand">
+      <svg viewBox="0 0 64 64" fill="none">
+        <path d="M28 8c-3 0-5.5 2.5-5.5 5.5V31l-4.2-3.5c-2.5-2.1-6.2-1.8-8.3.7-1.9 2.3-1.7 5.7.4 7.8l12.4 13.6c2.6 2.8 6.2 4.4 10 4.4h7.7c7.5 0 13.5-6 13.5-13.5V27.5c0-2.8-2.2-5-5-5-1.3 0-2.5.5-3.4 1.3-.8-2.2-2.9-3.8-5.4-3.8-1.4 0-2.7.5-3.7 1.4-.9-2-2.9-3.4-5.2-3.4-1.2 0-2.3.4-3.3 1v-5.5C33.5 10.5 31 8 28 8z" fill="#fff" stroke="#3B2A1A" stroke-width="3.2" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span class="gesture-cap">Slide up &amp; let go!</span>
+  </div>
+
+  <!-- Big Impact Callout Pop (BULLSEYE! / TRIPLE 20! / DOUBLE!) -->
+  <div id="callout" class="callout" role="status" aria-live="polite">
+    <strong id="callout-big">BULLSEYE!</strong>
+    <span id="callout-sub">+50 POINTS</span>
+  </div>
+
+  <!-- TOP HUD BAR -->
+  <header class="hud" id="hud">
+    <div class="hud-left">
+      <button class="icon-btn" id="btn-pause" type="button" aria-label="Menu and Pause" title="Menu &amp; Pause">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>
+      </button>
+      <span class="pill round-pill" id="round-pill">Round 1 / 3</span>
+      <button class="pill ctrl-pill" id="btn-ctrl" type="button" title="Switch throw control">
+        <svg class="ic-sm" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        <span id="ctrl-label">Swipe</span>
+      </button>
+    </div>
+
+    <div class="teams-bar" id="teams-bar" aria-label="Team scoreboard"></div>
+
+    <div class="hud-right">
+      <button class="icon-btn" id="btn-music" type="button" aria-label="Sound and Music" title="Music On/Off">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-full" type="button" aria-label="Full screen" title="Full Screen">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- TARGET-WEDGE MODE PROMPT BANNER (compact, top-center under HUD) -->
+  <div id="target-prompt" class="target-prompt" aria-hidden="true">
+    <button class="icon-btn mini-listen" id="btn-target-listen" type="button" aria-label="Listen to clue">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.7 5.3a9.5 9.5 0 0 1 0 13.4"/></svg>
+    </button>
+    <div class="tp-text">
+      <span class="tp-tag" id="tp-tag">HIT THE RIGHT TARGET!</span>
+      <strong id="tp-question">Loading question...</strong>
+    </div>
+    <button class="pill tp-swap" id="btn-target-swap" type="button">Swap</button>
+  </div>
+
+  <!-- BOTTOM THROW STATUS DOCK (clear of board, shows active team + 3 dart slots + upgrade tier) -->
+  <footer class="throw-dock" id="throw-dock">
+    <div class="turn-chip" id="turn-chip">
+      <img id="turn-img" src="../slingshot2d/art/team_pink.webp" alt="">
+      <div class="turn-meta">
+        <strong id="turn-name">Pink Team</strong>
+        <span id="turn-tier">Classic Dart</span>
+      </div>
+    </div>
+
+    <div class="dart-slots" id="dart-slots" aria-label="Darts remaining in turn"></div>
+
+    <div class="throw-hint" id="throw-hint">
+      <strong id="hint-main">Slide up &amp; let go!</strong>
+      <span id="hint-sub">Turn: <b id="turn-pts">0</b> pts</span>
+    </div>
+  </footer>
+
+  <!-- QUESTION & CHORAL SPEAKING SHEET (English Pro Mode) -->
+  <section class="sheet" id="sheet-question" aria-hidden="true">
+    <div class="card q-card" id="q-card">
+      <div class="q-head">
+        <div class="q-team-badge" id="q-team-badge">
+          <img id="q-team-img" src="../slingshot2d/art/team_pink.webp" alt="">
+          <span id="q-team-name">Pink Team's Turn</span>
+        </div>
+        <div class="q-head-btns">
+          <button class="btn btn-cream btn-sm" id="btn-q-swap" type="button">Another</button>
+          <button class="btn btn-teal btn-sm" id="btn-q-listen" type="button">
+            <svg class="ic-sm" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg>
+            Listen
+          </button>
+        </div>
+      </div>
+
+      <div class="q-body">
+        <div class="q-visual" id="q-visual" aria-hidden="true"></div>
+        <p class="q-prompt" id="q-prompt"></p>
+      </div>
+
+      <div class="q-choices" id="q-choices"></div>
+      <p class="q-feedback" id="q-feedback" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="card say-card" id="say-card">
+      <div class="say-badge">
+        <img id="say-team-img" src="../slingshot2d/art/team_pink.webp" alt="">
+        <span id="say-badge-text">AWESOME ANSWER!</span>
+      </div>
+      <h2 class="say-heading">Say the full sentence together!</h2>
+      <p class="say-sentence" id="say-sentence"></p>
+      <div class="say-actions">
+        <button class="btn btn-teal" id="btn-say-listen" type="button">
+          <svg class="ic-sm" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg>
+          Listen Again
+        </button>
+        <button class="btn btn-gold btn-lg" id="btn-take-darts" type="button">Take 3 Darts!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOBBY SCREEN -->
+  <section class="lobby" id="lobby">
+    <div class="lobby-card">
+      <div class="lobby-top">
+        <div>
+          <span class="eyebrow">ENGLISH ADVENTURE ACADEMY · 3D ARENA</span>
+          <h1>Monster Darts Club 3D</h1>
+        </div>
+        <ol class="flow-steps">
+          <li><b>1</b>Answer &amp; Speak</li>
+          <li><b>2</b>Aim &amp; Flick</li>
+          <li><b>3</b>Upgrade Darts!</li>
+        </ol>
+      </div>
+
+      <div class="arena-grid" id="arena-grid" role="group" aria-label="Choose arena">
+        <button class="arena-card active" data-arena="clubhouse" type="button">
+          <img src="art/bg_clubhouse.webp" alt="Clubhouse Brick Room">
+          <span><b>Clubhouse Hall</b><small>Warm Brick &amp; Oak</small></span>
+        </button>
+        <button class="arena-card" data-arena="mars" type="button">
+          <img src="art/bg_mars.webp" alt="Mars Harvest Dome">
+          <span><b>Mars Space Dome</b><small>Grade 3 · Unit 2</small></span>
+        </button>
+        <button class="arena-card" data-arena="theatre" type="button">
+          <img src="art/bg_theatre.webp" alt="Grand Theatre Stage">
+          <span><b>Grand Theatre</b><small>Grade 4 · Unit 4</small></span>
+        </button>
+      </div>
+
+      <div class="lobby-opts">
+        <label class="opt opt-set">
+          <span>Question Pack</span>
+          <select id="set-select"></select>
+        </label>
+
+        <div class="opt">
+          <span>Game Mode</span>
+          <div class="seg" data-key="mode">
+            <button type="button" data-v="english" class="on">English 3-Dart</button>
+            <button type="button" data-v="targets">Hit the Word</button>
+            <button type="button" data-v="free">Free Darts</button>
+          </div>
+        </div>
+
+        <div class="opt">
+          <span>Teams</span>
+          <div class="seg" data-key="teams">
+            <button type="button" data-v="2">2 Teams</button>
+            <button type="button" data-v="4" class="on">4 Teams</button>
+          </div>
+        </div>
+
+        <div class="opt">
+          <span>Rounds</span>
+          <div class="seg" data-key="rounds">
+            <button type="button" data-v="2">2</button>
+            <button type="button" data-v="3" class="on">3</button>
+            <button type="button" data-v="5">5</button>
+          </div>
+        </div>
+
+        <div class="opt">
+          <span>Throw Control</span>
+          <div class="seg" data-key="ctrl">
+            <button type="button" data-v="swipe" class="on">Swipe Flick</button>
+            <button type="button" data-v="tap">Easy 1-Tap</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lobby-foot">
+        <div class="crew-strip" id="crew-strip">
+          <img src="../slingshot2d/art/team_pink.webp" alt="Emberwing">
+          <img src="../slingshot2d/art/team_blue.webp" alt="Aquafind">
+          <img src="../slingshot2d/art/team_yellow.webp" alt="Sparktail">
+          <img src="../slingshot2d/art/team_green.webp" alt="Florasprout">
+        </div>
+        <button class="btn btn-gold btn-play" id="btn-play" type="button">Play Darts!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAUSE / MENU SHEET -->
+  <section class="sheet" id="sheet-pause" aria-hidden="true">
+    <div class="card pause-card" role="dialog" aria-label="Game Menu">
+      <h2>Clubhouse Menu</h2>
+      <button class="btn btn-gold btn-lg" id="btn-continue" type="button">Continue Match</button>
+      <button class="btn btn-cream" id="btn-skip-turn" type="button">Next Team</button>
+      <button class="btn btn-cream" id="btn-restart" type="button">Restart Match</button>
+      <button class="btn btn-cream" id="btn-to-lobby" type="button">Change Arena / Set</button>
+    </div>
+  </section>
+
+  <!-- PODIUM VICTORY SHEET -->
+  <section class="sheet" id="sheet-podium" aria-hidden="true">
+    <div class="card podium-card">
+      <span class="eyebrow">MONSTER DARTS CLUB CHAMPIONS</span>
+      <h2 id="podium-title">Pink Team Wins!</h2>
+      <p class="podium-highlight" id="podium-highlight">Best Shot: Bullseye (+50)</p>
+      <div class="standings" id="standings"></div>
+      <div class="podium-actions">
+        <button class="btn btn-gold btn-lg" id="btn-again" type="button">Play Again</button>
+        <button class="btn btn-teal" id="btn-podium-lobby" type="button">Switch Mode</button>
+        <button class="btn btn-cream" id="btn-award-xp" type="button">Give Class +15 XP</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Local Vendor Three.js & Question Sets -->
+  <script src="../../game-maker/js/vendor/three.min.js"></script>
+  <script src="../../game-maker/js/data.js?v=8"></script>
+  <script src="../../game-maker/js/sets-unit5.js?v=20261223e1"></script>
+  <script src="../../game-maker/js/sets-unit6.js?v=20261220s2"></script>
+  <script src="../../game-maker/js/sets-units14.js?v=20261228m1"></script>
+  <script src="../../game-maker/js/sets-unit4.js?v=2"></script>
+  <script src="../../game-maker/js/sets-speaking.js?v=3"></script>
+
+  <!-- Platform XP Inbox & Host -->
+  <script src="../../js/game-xp-inbox.js?v=20261220m1"></script>
+  <script src="../../js/eaa-game-host.js?v=20261220_1257"></script>
+
+  <!-- Monster Darts Club 3D Modules -->
+  <script src="js/audio.js?v=20261229b"></script>
+  <script src="js/scene3d.js?v=20261229c"></script>
+  <script src="js/game.js?v=20261229b"></script>
+</body>
+</html>

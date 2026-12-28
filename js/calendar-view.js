@@ -1295,8 +1295,39 @@
       store().setCalendarFlag('seedDec28WeekPlanV2');
     } catch (e) { /* the calendar still works */ }
   }
+  /* Tue 29 Dec 2026: Monster Darts Club 3D Launch Day — upgraded 5-lesson plan (4B ×2, 3A ×2, 4A ×1) */
+  function tueDec29DartsClubOnce() {
+    if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seedDec29DartsV1')) return;
+    try {
+      var list = customEvents().filter(function (e) {
+        return !(e && e.date === '2026-12-29' && /^seed/.test(String(e.id || '')));
+      });
+      var G4_CALM  = ['🎭 4B L1 Partner Story', 'calm-lessons/index.html?l=g4-show'];
+      var G4_SHOW  = ['🎯 Open G4 Darts Lesson', 'tuesday-29dec-lessons/index.html?grade=g4'];
+      var G4_DARTS = ['🎯 Darts 3D (Theatre)', 'games/darts3d/index.html?set=calm-g4-show&arena=theatre&mode=targets'];
+      var G4_PRO   = ['🏆 Darts 3D Pro (Unit 4)', 'games/darts3d/index.html?set=u4-g4&arena=theatre&mode=english'];
+      var G3_SHOW  = ['🚀 Open G3 Darts Lesson', 'tuesday-29dec-lessons/index.html?grade=g3'];
+      var G3_DARTS = ['🎯 Darts 3D (Mars Hit Word)', 'games/darts3d/index.html?set=calm-g3-mars&arena=mars&mode=targets'];
+      var G3_PRO   = ['🏆 Darts 3D Pro (Mars 3-Dart)', 'games/darts3d/index.html?set=u2-g3-pro&arena=mars&mode=english'];
+      var PRINT    = ['🖨️ Print Run Sheet & Slips', 'lesson-plans/Tuesday-29-Dec-2026-Lesson-Plan.html'];
+
+      var T29 = [
+        ['2026-12-29', '', '', 'task', '🖨️ Tue 29 Dec · Monster Darts Club 3D Day: Print Run Sheet & 4-Up Exit Slips', 'All 5 Tuesday lessons upgraded with Monster Darts Club 3D (Mars Space Dome for 3A · Grand Theatre for 4B & 4A). Print the 2-page A4 pack if you want paper exit slips.', [PRINT, G3_SHOW, G4_SHOW]],
+        ['2026-12-29', '09:00', 'class-4b', 'lesson', '🎭 Late for the Show! · L1 of 2: Partner Papers A&B (4B · Unit 4)', 'Finish back of Partner Papers A & B: Story Order 1–6 → Listen & Draw → 5 Partner Questions → Quiet Team Fix-the-Word!', [G4_CALM, ['🖨️ Show Papers A&B', 'calm-lessons/g4-show/Late-for-the-Show-Papers.pdf']]],
+        ['2026-12-29', '09:45', 'class-4b', 'unit5', '🎯 L2 of 2 · NEW Monster Darts Club 3D: Grand Theatre Showdown (4B · Unit 4)', '40m Pro Show: 2m Q-Words → 5m 3-Pt Sentences → 8m Backstage Hear & Slap → 20m Monster Darts Club 3D (Theatre Arena) → 5m Exit Writing XP!', [G4_SHOW, G4_DARTS, G4_PRO, PRINT]],
+        ['2026-12-29', '10:30', 'class-3a', 'lesson', '🚀 L1 of 2 · Mars Harvest Discovery & Darts 3D Hit-the-Word (3A · Unit 2)', '40m Pro Show: 2m Q-Words → 8m -st Blend Hear & Slap → 12m Partner Speaking (Thank You on Mars) → 18m Monster Darts Club 3D (Mars Target-Wedge Mode)!', [G3_SHOW, G3_DARTS, ['🎎 Harvest Lab', 'games/unit-lab/index.html?unit=g3-u2']]],
+        ['2026-12-29', '11:15', 'class-3a', 'unit5', '🏆 L2 of 2 · NEW Monster Darts Club 3D: Mars Championship & Exit Writing (3A · Unit 2)', '40m Finale: 5m Steal From the Question → 20m Monster Darts Club 3D (Mars Pro 3-Dart Match) → 8m Lantern Floor 3A → 7m Calm Exit Sentence + Writing XP!', [G3_PRO, ['🏆 Lantern Floor (3A)', 'season2/floor.html?class=3A'], G3_SHOW, PRINT]],
+        ['2026-12-29', '15:20', 'class-4a', 'speaking', '🎯 NEW Monster Darts Club 3D: Grand Theatre Showdown (4A · Unit 4 Single)', 'Complete 40m Show: 2m Q-Words → 5m 3-Pt Sentences → 8m Backstage Hear & Slap → 20m Monster Darts Club 3D (Theatre: Hit Word + Pro 3-Dart) → 5m Exit Writing XP!', [G4_SHOW, G4_DARTS, G4_PRO, PRINT]]
+      ];
+      T29.forEach(function (r, idx) {
+        list.push({ id: 'seedDec29Darts-' + idx, date: r[0], time: r[1], classId: r[2], type: r[3], title: r[4], note: r[5], links: r[6] });
+      });
+      saveEvents(list);
+      store().setCalendarFlag('seedDec29DartsV1');
+    } catch (e) { /* the calendar still works */ }
+  }
   function ensureSeeded() {
-    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce(); weekDec22Unit2G4TomorrowOnce(); weekDec23WednesdayLiveMissionsOnce(); weekDec24CalmLessonsOnce(); friDec25ClayOnce(); satDec26SpeakingOnce(); weekDec28to31PlanOnce();
+    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce(); weekDec22Unit2G4TomorrowOnce(); weekDec23WednesdayLiveMissionsOnce(); weekDec24CalmLessonsOnce(); friDec25ClayOnce(); satDec26SpeakingOnce(); weekDec28to31PlanOnce(); tueDec29DartsClubOnce();
   }
   function lessonsOn(date, classId) {
     var wd = date.getDay(); if (wd < 1 || wd > 5) return [];
@@ -1347,7 +1378,7 @@
       '<div class="cal-top"><button class="cal-b g" onclick="CalendarView.step(-1)">◀</button><b style="font-size:1.15rem;min-width:170px;text-align:center;color:#3B2A1A;font-family:\'Fraunces\',Georgia,serif">' + label + '</b><button class="cal-b g" onclick="CalendarView.step(1)">▶</button>' +
       '<button class="cal-b g" onclick="CalendarView.today()">Today</button>' +
       '<button class="cal-b ' + (st.mode === 'month' ? 'on' : 'g') + '" onclick="CalendarView.mode(\'month\')">Month</button><button class="cal-b ' + (st.mode === 'week' ? 'on' : 'g') + '" onclick="CalendarView.mode(\'week\')">Week</button>' +
-      '<span style="flex:1"></span><a class="cal-b g" style="text-decoration:none" href="season2-winter-speaking/index.html" target="_blank" rel="noopener">❄️ Winter Speaking</a><a class="cal-b g" style="text-decoration:none" href="games/slingshot2d/index.html" target="_blank" rel="noopener">🏹 Slingshot Pro</a><a class="cal-b g" style="text-decoration:none" href="smart-board/index.html" target="_blank" rel="noopener">🧭 Smart Board</a><a class="cal-b g" style="text-decoration:none" href="games/bomb3d/index.html" target="_blank" rel="noopener">💥 Bomb 3D</a><a class="cal-b g" style="text-decoration:none" href="games/bowling3d/index.html" target="_blank" rel="noopener">🎳 Bowling 3D</a><a class="cal-b g" style="text-decoration:none" href="season2/floor.html" target="_blank" rel="noopener">🏆 Lantern Floor</a><button class="cal-b ok" onclick="CalendarView.edit(\'\')">+ Add event</button></div>' +
+      '<span style="flex:1"></span><a class="cal-b ok" style="text-decoration:none" href="games/darts3d/index.html" target="_blank" rel="noopener">🎯 Darts Club 3D</a><a class="cal-b g" style="text-decoration:none" href="tuesday-29dec-lessons/index.html" target="_blank" rel="noopener">📅 Tue 29 Lessons</a><a class="cal-b g" style="text-decoration:none" href="games/slingshot2d/index.html" target="_blank" rel="noopener">🏹 Slingshot Pro</a><a class="cal-b g" style="text-decoration:none" href="smart-board/index.html" target="_blank" rel="noopener">🧭 Smart Board</a><a class="cal-b g" style="text-decoration:none" href="season2/floor.html" target="_blank" rel="noopener">🏆 Lantern Floor</a><button class="cal-b ok" onclick="CalendarView.edit(\'\')">+ Add event</button></div>' +
       '<div class="cal-top" style="margin-top:0"><button class="cal-b ' + (st.cls === 'all' ? 'on' : 'g') + '" onclick="CalendarView.cls(\'all\')">All classes</button>' +
       cl.map(function (c) { return '<button class="cal-b ' + (st.cls === c.id ? 'on' : 'g') + '" onclick="CalendarView.cls(\'' + esc(c.id) + '\')">' + esc(shortName(c.id)) + '</button>'; }).join('') + '</div>' +
       '<div class="cal-legend">' + Object.keys(TYPES).filter(function (k) { return k !== 'alice' && k !== 'chuseok'; }).map(function (k) { return '<span><i style="background:' + TYPES[k][2] + '"></i>' + TYPES[k][1] + '</span>'; }).join('') + '</div>';

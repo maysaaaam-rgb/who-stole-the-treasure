@@ -10,6 +10,10 @@
     // =========================================================================
     // FLAGSHIP 3D SMARTBOARD GAMES & SMART BOARD (Upgraded Dec 2026)
     // =========================================================================
+    { id: 'darts3d', icon: '🎯', title: 'Monster Darts Club 3D · 3D Wooden Cabinet, Swipe & 1-Tap Aim, Hit-the-Word & Pro 3-Dart Arena (Clubhouse · Mars · Theatre)', route: 'games/darts3d/index.html', g: 0, unit: 5, kind: 'game', order: 0, added: '2026-12-29' },
+    { id: 'tue29-g3-darts', icon: '🚀', title: 'Tue 29 Dec · Grade 3A Mars Harvest & Monster Darts Club 3D (Unit 2 Double Lesson Show)', route: 'tuesday-29dec-lessons/index.html?grade=g3', g: 3, unit: 2, kind: 'lesson', order: 0, added: '2026-12-29' },
+    { id: 'tue29-g4-darts', icon: '🎭', title: 'Tue 29 Dec · Grade 4B & 4A Grand Theatre & Monster Darts Club 3D (Unit 4 Show)', route: 'tuesday-29dec-lessons/index.html?grade=g4', g: 4, unit: 4, kind: 'lesson', order: 0, added: '2026-12-29' },
+    { id: 'tue29-print-pack', icon: '🖨️', title: 'Tue 29 Dec · Printable Teacher Run Sheet & 4-Up Calm Exit Sentence Slips (A4)', route: 'lesson-plans/Tuesday-29-Dec-2026-Lesson-Plan.html', g: 0, unit: 0, kind: 'printable', order: 0, added: '2026-12-29' },
     { id: 'calm-g3-mars', icon: '🚀', title: 'First Harvest on Mars · Pro Calm Lesson (Grade 3 Unit 2 · 6 Story Videos, Partner A/B Mission, 3D Board & Writing)', route: 'calm-lessons/index.html?l=g3-mars', g: 3, unit: 2, kind: 'lesson', order: 0, added: '2026-12-28' },
     { id: 'calm-g3-mars-paper', icon: '🖨️', title: 'First Harvest on Mars · Printable Partner Papers A & B + Teacher Page (Grade 3 Unit 2)', route: 'calm-lessons/g3-mars/First-Harvest-on-Mars-Papers.pdf', g: 3, unit: 2, kind: 'printable', order: 0, added: '2026-12-28' },
     { id: 'calm-g4-show', icon: '🎭', title: 'Late for the Show! · Pro Calm Lesson (Grade 4 Unit 4 · 6 Story Videos, Partner A/B Mission, 3D Board & Writing)', route: 'calm-lessons/index.html?l=g4-show', g: 4, unit: 4, kind: 'lesson', order: 0, added: '2026-12-28' },
