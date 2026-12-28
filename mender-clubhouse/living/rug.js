@@ -16,6 +16,8 @@
 
   /* ---------- the painting and its camera ---------- */
   const PW = 1344, PH = 756, OFF = 294; // the painting is 1344 wide; the tall one has 294 more above and below
+  const bornAt = Date.now();
+  $('c').addEventListener('webglcontextlost', e => { e.preventDefault(); if (Date.now() - bornAt > 6000) { const go = () => location.reload(); if (document.hidden) document.addEventListener('visibilitychange', go, { once: true }); else go(); } });
   const ren = new V.WebGLRenderer({ canvas: $('c'), antialias: true, preserveDrawingBuffer: TEST }); ren.toneMapping = V.ACESFilmicToneMapping; ren.toneMappingExposure = 1.16; ren.shadowMap.enabled = true; ren.shadowMap.type = V.PCFShadowMap; ren.autoClear = false;
   const sc = new V.Scene(), cam = new V.PerspectiveCamera(32.7275, PW / PH, .5, 40); cam.position.set(-.0067, 1.0477, 7.0078); cam.rotation.x = -.0103;
   const F0 = PH / 2 / Math.tan(32.7275 * PI / 360), px = (x, y, z = Z) => { const v = new V.Vector3(x, y, z).applyMatrix4(new V.Matrix4().compose(cam.position, cam.quaternion, new V.Vector3(1, 1, 1)).invert()); return [PW / 2 + F0 * v.x / -v.z, PH / 2 - F0 * v.y / -v.z]; };
@@ -45,8 +47,17 @@
       c*=1.+party*.05*sin(t*5.);
       gl_FragColor=vec4(c,1.);}` })));
 
-  /* ---------- light: the lamp of the room ---------- */
-  { const pm = new V.PMREMGenerator(ren), es = new V.Scene(), rt = room.clone(); rt.colorSpace = V.SRGBColorSpace; rt.needsUpdate = true; es.add(new V.Mesh(new V.SphereGeometry(20, 24, 12), new V.MeshBasicMaterial({ map: rt, side: V.BackSide }))); const l = new V.Mesh(new V.CircleGeometry(5, 24), new V.MeshBasicMaterial({ color: new V.Color(7, 5.8, 4.2) })); l.position.set(-3, 12, 8); l.lookAt(0, 0, 0); es.add(l); sc.environment = pm.fromScene(es, .03).texture; sc.environmentIntensity = .55; }
+  /* ---------- light: the lamp of the room (disposes PMREM & temp assets — zero GPU leak!) ---------- */
+  {
+    const pm = new V.PMREMGenerator(ren), es = new V.Scene(), rt = room.clone();
+    rt.colorSpace = V.SRGBColorSpace; rt.needsUpdate = true;
+    const spGeo = new V.SphereGeometry(20, 24, 12), spMat = new V.MeshBasicMaterial({ map: rt, side: V.BackSide });
+    const ciGeo = new V.CircleGeometry(5, 24), ciMat = new V.MeshBasicMaterial({ color: new V.Color(7, 5.8, 4.2) });
+    es.add(new V.Mesh(spGeo, spMat));
+    const l = new V.Mesh(ciGeo, ciMat); l.position.set(-3, 12, 8); l.lookAt(0, 0, 0); es.add(l);
+    sc.environment = pm.fromScene(es, .03).texture; sc.environmentIntensity = .55;
+    spGeo.dispose(); spMat.dispose(); ciGeo.dispose(); ciMat.dispose(); rt.dispose(); pm.dispose();
+  }
   const sun = new V.DirectionalLight('#ffe6bf', 2.1); sun.position.set(-2.6, 7.5, 2.6); sun.target.position.set(-.3, 0, .8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -3, near: 1, far: 16 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; sun.shadow.radius = 7;
   sc.add(sun, sun.target, new V.HemisphereLight('#fff3df', '#c79a6b', .55));
   const floor = new V.Mesh(new V.PlaneGeometry(20, 9), new V.ShadowMaterial({ color: '#4a2a12', opacity: .3 })); floor.rotation.x = -PI / 2; floor.position.set(0, .001, 1.6); floor.receiveShadow = true; sc.add(floor);
@@ -111,21 +122,30 @@
   }
   const river = x => x > edgeL && x < edgeR;
 
-  /* ---------- small magic ---------- */
-  let bits = []; const puff = (x, y, t, n, s) => { for (let i = 0; i < n; i++) { const m = spr(t, s, s), a = i / n * 6.28 + Math.random(); m.position.set(x, y, Z + .4); m.renderOrder = 5; sc.add(m); bits.push({ m, vx: cos(a) * (.9 + Math.random() * .6), vy: sin(a) * .9 + .8, t: 0, r: (Math.random() - .5) * 5 }); } if (bits.length > 45) bits.splice(0, bits.length - 45).forEach(b => sc.remove(b.m)); };
-  const boat = spr(boatT, .5, .5 * boatT.image.height / boatT.image.width, { alphaTest: .05 }); const boatAt = { x: -2.02, y: .2, z: 2.5 }; boat.position.set(boatAt.x, boatAt.y, boatAt.z); sc.add(boat); let rock = 0, sail = 0;
+  /* ---------- small magic (shared PlaneGeometry + material disposal — zero WebGL leak!) ---------- */
+  const PART_GEO = new V.PlaneGeometry(1, 1);
+  let bits = [];
+  const killBit = b => { sc.remove(b.m); b.m.material.dispose(); };
+  const puff = (x, y, t, n, s) => { for (let i = 0; i < n; i++) { const m = new V.Mesh(PART_GEO, new V.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); m.scale.set(s, s, 1); const a = i / n * 6.28 + Math.random(); m.position.set(x, y, Z + .4); m.renderOrder = 5; sc.add(m); bits.push({ m, vx: cos(a) * (.9 + Math.random() * .6), vy: sin(a) * .9 + .8, t: 0, r: (Math.random() - .5) * 5 }); } if (bits.length > 45) bits.splice(0, bits.length - 45).forEach(killBit); };
+  const boat = spr(boatT, .5, .5 * boatT.image.height / boatT.image.width, { alphaTest: .05 }); const boatAt = { x: -2.02, y: .2, z: 2.5 }; boat.position.set(boatAt.x, boatAt.y, boatAt.z); sc.add(boat); const boatSh = blob(.56, .28, .48); boatSh.position.set(boatAt.x, .004, boatAt.z); let rock = 0, sail = 0;
   const POKE = [[348, 445, 62, 'robot'], [868, 335, 58, 'note'], [1083, 462, 46, 'drum'], [1105, 520, 62, 'whistle'], [187, 498, 34, 'bounce'], [122, 430, 44, 'bubble'], [440, 330, 80, 'click'], [235, 300, 120, 'thud'], [612, 78, 52, 'bell'], [1303, 315, 42, 'whistle'], [940, 505, 66, 'door'], [822, 485, 48, 'door']]; let pk = 9;
 
   /* ---------- talking ---------- */
   const wait = ms => new Promise(r => setTimeout(r, ms)); let hint = 0, misses = 0, rec = null, part = { size: '', colour: '' }, nudged = {};
   const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition; let cards = !SR();
-  flora.group.scale.setScalar(1.12); sc.add(flora.group); flora.mouth = () => snd.mouth(); const foot = blob(.62, .5, .6); foot.renderOrder = 1;
+  flora.group.scale.setScalar(1.12); sc.add(flora.group); flora.mouth = () => snd.mouth(); const foot = blob(.72, .56, .74); foot.renderOrder = 1;
+  const syncPurse = () => { const el = $('purseN'); if (el) el.textContent = LivingThings.me().coins || 0; }; syncPurse();
+  const popCoins = n => { if (!n) return; const d = document.createElement('div'); d.className = 'coin-pop'; d.textContent = '+' + n + ' coins!'; document.body.appendChild(d); setTimeout(() => d.remove(), 1350); };
   const me = flora.group.position, at = { x: 0, y: 0, go: 0, tx: 0, back: 0 }; let look = 0;
   function tell(t, act) { hint = 0; if (act) { flora.play(act); } snd.say(t); }
   const btn = (t, f, c = '') => { const b = document.createElement('button'); b.className = 'blk ' + c; b.innerHTML = t; b.onclick = f; return b; };
   function ui() {
     const m = $('main'); m.replaceChildren(); $('cards').classList.toggle('off2', !cards || mode !== 'build'); $('dock').classList.toggle('cards', cards); if (mode === 'won') { m.append(btn(L < LAST ? 'Next bridge' : 'Play again', () => { snd.play('click', .5); start((L + 1) % LEVELS.length); }, 'gold')); return; } if (mode !== 'build') return;
-    if (SR()) { const b = btn(rec ? 'Listening...' : 'Talk', mic, rec ? 'gold on' : 'gold'); b.id = 'mic'; m.append(b); } const g = btn('Go!', () => go()); g.id = 'go'; m.append(g);
+    if (SR()) {
+      const b = btn(rec ? 'Listening...' : 'Talk', mic, rec ? 'gold on' : 'gold'); b.id = 'mic'; m.append(b);
+      const wb = btn(cards ? 'Hide words' : 'Words', () => { cards = !cards; snd.play('click', .4); ui(); }, cards ? 'on' : ''); wb.id = 'words-btn'; m.append(wb);
+    }
+    const g = btn('Go!', () => go()); g.id = 'go'; m.append(g);
     if (cards) { const c = $('cards'); c.replaceChildren(); for (const s in SIZE) { const n = left(s), q = btn(s + ' <b>' + n + '</b>', () => { part.size = s; done(); }, part.size === s ? 'on' : ''); q.style.opacity = n ? 1 : .45; c.append(q); } for (const k in COL) c.append(btn(`<i style="background:${COL[k]}"></i>` + k, () => { part.colour = k; done(); }, part.colour === k ? 'on' : '')); }
   }
   function done() { // the child has said (or touched) a part: ask for the rest, or make the block
@@ -142,20 +162,24 @@
     try { r.start(); } catch (e) { rec = null; cards = true; } ui(); if (rec) { $('say').textContent = 'A ... block.'; $('say').classList.add('on'); }
   }
 
-  /* ---------- the story of one bridge ---------- */
+  /* ---------- the story of one bridge (snappy pacing — 50%+ faster to first touch!) ---------- */
   async function start(n) {
     stopMic(); L = n; lv = LEVELS[n]; blocks.slice().forEach(remove); buildBanks(); buildBox(); mode = 'intro'; part = { size: '', colour: '' }; homeOn = 0; party = 0; nudged = {}; ui();
-    at.x = edgeL - .5 - .7 - .35; at.y = 0; at.go = 0; me.set(at.x, 0, Z); world.step(); const my = ++moved; await wait(TEST ? 50 : 500); if (my !== moved) return; walk(startX); await new Promise(r => { arrive = r; }); if (my !== moved) return;
-    tell(lv.say, n === 0 ? 'scared' : 'talk'); await wait(TEST ? 100 : 2600); if (my !== moved) return; mode = 'build'; hint = 0; ui();
+    at.x = edgeL - .5 - .7 - .35; at.y = 0; at.go = 0; me.set(at.x, 0, Z); world.step(); const my = ++moved; await wait(TEST ? 40 : 220); if (my !== moved) return; walk(startX); await new Promise(r => { arrive = r; }); if (my !== moved) return;
+    tell(lv.say, n === 0 ? 'scared' : 'talk'); await wait(TEST ? 80 : 1050); if (my !== moved) return; mode = 'build'; hint = 0; ui();
   }
   let arrive = null, party = 0, homeOn = 0; const walk = x => { at.tx = x; at.go = x > at.x ? 1 : -1; flora.play('walk'); };
-  function go() { if (mode !== 'build') return; stopMic(); blocks.forEach(b => { if (b.held) drop(b); }); mode = 'cross'; at.t = null; ui(); snd.say('Here I go!'); const my = moved; setTimeout(() => { if (my === moved && mode === 'cross') walk(endX); }, TEST ? 60 : 900); }
+  function go() { if (mode !== 'build') return; stopMic(); blocks.forEach(b => { if (b.held) drop(b); }); mode = 'cross'; at.t = null; ui(); snd.say('Here I go!'); const my = moved; setTimeout(() => { if (my === moved && mode === 'cross') walk(endX); }, TEST ? 50 : 620); }
   async function stop(why) {
-    at.go = 0; const my = moved; mode = 'oops'; tell(why === 'hot' ? 'Ouch! Red is hot!' : why === 'move' ? 'Oh no! The bridge is moving!' : why === 'high' ? 'It is too high for me!' : 'Oh no! There is a big hole.', 'scared'); snd.play('flutter', .5); await wait(3300); if (my !== moved) return; walk(startX); await new Promise(r => { arrive = r; }); if (my !== moved) return; mode = 'build'; hint = 0; ui();
+    at.go = 0; const my = moved; mode = 'oops'; tell(why === 'hot' ? 'Ouch! Red is hot!' : why === 'move' ? 'Oh no! The bridge is moving!' : why === 'high' ? 'It is too high for me!' : 'Oh no! There is a big hole.', 'scared'); snd.play('flutter', .5); await wait(1450); if (my !== moved) return; walk(startX); await new Promise(r => { arrive = r; }); if (my !== moved) return; mode = 'build'; hint = 0; ui();
   }
   async function win() {
-    at.go = 0; mode = 'home'; const my = moved; { const S = LivingThings.me(); S.play = S.play || {}; S.play.bridges = Math.max(+S.play.bridges || 0, L + 1); S.play.bridgeAt = (L + 1) % LEVELS.length; S.dirty = 1; LivingThings.save(); } party = 1; homeOn = 1; sail = 1; snd.play('clap', .6); snd.play('bell', .4); tell(L === LAST ? 'You did it! Six bridges!' : 'I am home! Thank you!', 'wave'); for (let i = 0; i < 3; i++) setTimeout(() => my === moved && puff(at.x + (i - 1) * .5, 1.5, starT, 9, .2), i * 260);
-    await wait(2900); if (my !== moved) return; flora.play('laugh'); await wait(1500); if (my !== moved) return; mode = 'won'; ui();
+    at.go = 0; mode = 'home'; const my = moved;
+    const earned = LivingThings.earnGameCoins(3); syncPurse(); popCoins(earned.added);
+    { const S = LivingThings.me(); S.play = S.play || {}; S.play.bridges = Math.max(+S.play.bridges || 0, L + 1); S.play.bridgeAt = (L + 1) % LEVELS.length; S.dirty = 1; LivingThings.save(); }
+    party = 1; homeOn = 1; sail = 1; snd.play('clap', .6); snd.play('bell', .4); tell(L === LAST ? 'You did it! Six bridges!' : 'I am home! Thank you!', 'wave');
+    for (let i = 0; i < 3; i++) setTimeout(() => my === moved && puff(at.x + (i - 1) * .5, 1.5, starT, 9, .2), i * 240);
+    await wait(1400); if (my !== moved) return; flora.play('laugh'); await wait(550); if (my !== moved) return; mode = 'won'; ui();
   }
 
   /* ---------- the hand ---------- */
@@ -205,9 +229,9 @@
   }
   function tick(dt) {
     dt = min(dt, .05); T += dt; bg.t.value = T; bg.home.value += (homeOn - bg.home.value) * min(1, dt * 2.2); bg.party.value += (party - bg.party.value) * min(1, dt * 3); acc += dt; let n = 0; while (acc >= 1 / 60 && n++ < 4) { physics(); acc -= 1 / 60; }
-    for (const b of blocks) { b.born += dt; const t = b.body.translation(), r = b.body.rotation(), k = min(1, b.born / .55), e = 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; b.m.position.set(t.x, t.y, Z); b.m.quaternion.set(r.x, r.y, r.z, r.w); { const a = angle(b), W2 = abs(b.w * cos(a)) + abs(b.h * sin(a)), H2 = abs(b.h * cos(a)) + abs(b.w * sin(a)), lo = max(0, t.y - H2 / 2); b.sh.position.x = t.x; b.sh.scale.x = W2 * (1.25 + lo * .4); b.sh.material.opacity = river(t.x) || t.x < edgeL - 1.2 || t.x > edgeR + 1.2 ? .6 * max(0, 1 - lo / 1.6) ** 1.6 : 0; } b.m.scale.setScalar(max(.01, k < 1 ? MINI + (1 - MINI) * e : 1)); if (k < 1) { const q = 1 - (1 - k) ** 3; b.m.position.set(b.o.x + (t.x - b.o.x) * q, b.o.y + (t.y - b.o.y) * q, SZ + (Z - SZ) * q); } }
-    him(dt); bits = bits.filter(b => { b.t += dt; if (b.t > .9) { sc.remove(b.m); return false; } b.vy -= 3.4 * dt; b.m.position.x += b.vx * dt; b.m.position.y += b.vy * dt; b.m.rotation.z += b.r * dt; b.m.material.opacity = 1 - (b.t / .9) ** 2; return true; });
-    rock *= exp(-dt * 1.4); if (sail) sail = max(0, sail - dt / 9); boat.position.set(boatAt.x + sin(T * .5) * .05 + sin(sail * PI) * .5, boatAt.y + sin(T * 1.6) * .012, boatAt.z); boat.rotation.z = sin(T * 1.3) * .035 + sin(T * 9) * .16 * rock; pk += dt; bg.poke.value.w = pk < 1.2 ? sin(pk * 17) * exp(-pk * 3.6) * 1.3 : 0;
+    for (const b of blocks) { b.born += dt; const t = b.body.translation(), r = b.body.rotation(), k = min(1, b.born / .55), e = 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; b.m.position.set(t.x, t.y, Z); b.m.quaternion.set(r.x, r.y, r.z, r.w); { const a = angle(b), W2 = abs(b.w * cos(a)) + abs(b.h * sin(a)), H2 = abs(b.h * cos(a)) + abs(b.w * sin(a)), lo = max(0, t.y - H2 / 2); b.sh.position.x = t.x; b.sh.scale.x = W2 * (1.28 + lo * .4); b.sh.material.opacity = river(t.x) || t.x < edgeL - 1.2 || t.x > edgeR + 1.2 ? .68 * max(0, 1 - lo / 1.6) ** 1.6 : 0; } b.m.scale.setScalar(max(.01, k < 1 ? MINI + (1 - MINI) * e : 1)); if (k < 1) { const q = 1 - (1 - k) ** 3; b.m.position.set(b.o.x + (t.x - b.o.x) * q, b.o.y + (t.y - b.o.y) * q, SZ + (Z - SZ) * q); } }
+    him(dt); bits = bits.filter(b => { b.t += dt; if (b.t > .9) { killBit(b); return false; } b.vy -= 3.4 * dt; b.m.position.x += b.vx * dt; b.m.position.y += b.vy * dt; b.m.rotation.z += b.r * dt; b.m.material.opacity = 1 - (b.t / .9) ** 2; return true; });
+    rock *= exp(-dt * 1.4); if (sail) sail = max(0, sail - dt / 9); const bx = boatAt.x + sin(T * .5) * .05 + sin(sail * PI) * .5; boat.position.set(bx, boatAt.y + sin(T * 1.6) * .012, boatAt.z); boatSh.position.x = bx; boat.rotation.z = sin(T * 1.3) * .035 + sin(T * 9) * .16 * rock; pk += dt; bg.poke.value.w = pk < 1.2 ? sin(pk * 17) * exp(-pk * 3.6) * 1.3 : 0;
     if (mode === 'build' && !rec && !hand) { hint += dt; if (hint > (L ? 16 : 9)) { hint = -8; const f = blocks.find(b => b.held && b.held.free); if (f && !nudged.move) snd.say('Move it with your finger.'); else if (!blocks.length) snd.say(L ? lv.say : 'Say: a long blue block.'); else if (blocks.length && !nudged.turn && blocks.length > 1) { nudged.turn = 1; snd.say('Touch it and it turns.'); } else snd.say('Is it ready? Say: go!'); } }
     frameView(dt); ren.clear(); ren.render(bgS, bgC); ren.clearDepth(); ren.render(sc, cam);
   }

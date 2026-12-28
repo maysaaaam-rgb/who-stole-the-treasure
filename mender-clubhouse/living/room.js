@@ -6,8 +6,7 @@ window.LivingRoom = api => {
   obj('bookshelf', { h: 196, sh: 1, say: 'So many books!' }); obj('tv', { h: 214, sh: 1, say: 'The moon is sleepy.' }); obj('bed', { w: 462, y: 664, d: .38, sh: 1, say: 'The bed is soft.' }); obj('desk', { h: 196, sh: 1, say: 'This is my desk.' });
   obj('desklamp', { h: 104 }); obj('mug', { h: 34, say: 'Mmm! Hot chocolate!' }); obj('book', { h: 34, say: 'This is my homework book.' }); obj('stool', { h: 122, sh: 1, say: 'Sit down, please.' });
   obj('rug', { x: 700, y: 742, w: 520, d: .62, flat: 1 }); obj('train', { x: 850, y: 678, h: 34, d: .5, say: 'Choo choo! Here comes the train.' }); obj('toybox', { x: 290, y: 738, h: 148, d: .72, sh: 1, say: 'My toys are in the box.' }); obj('emberwing', { x: 690, y: 716, h: 168, d: .68, sh: 1 }); obj('ceiling', { x: 640, y: 196, h: 118, d: .5 });
-  obj('puzzle', { h: 74, d: .76, sh: 1, say: 'Move the pieces to the picture.' });
-  obj('mybuild', { h: 118, d: .74, sh: 1, say: 'I built this!' }); // made in Word Blocks
+  obj('mybuild', { h: 118, d: .74, sh: 1, say: 'I built this!' }); // made in Bridge Builder
   for (const id in TOYS) obj(id, { h: TOYS[id].h, toy: 1, spin: 0 });
   const CARS = ['engine', 'wagon1', 'wagon2', 'wagon3', 'wagon4', 'wagon5'], FURN = ['bookshelf', 'tv', 'desk'];
   const names = [...Object.keys(O).filter(n => n !== 'train' && n !== 'mybuild'), ...CARS, 'fridge_open', 'tvscreen', 'bed_red', 'bed_stars', 'rug_stars', 'rug_leaf', 'pot_blue', 'pot_green', 'pot_coral', 'pot_night', 'fold_red', 'fold_stars', 'roll_stars', 'roll_leaf', 'coin', 'tag', 'bag'], pic = n => n === 'me' ? 'figure' : n;
@@ -49,11 +48,11 @@ window.LivingRoom = api => {
     Object.assign(O.bed, bedAt(R.furn.bed), { o: 664 }); const d = O.desk, z = d.z;
     Object.assign(O.desklamp, { x: d.x + 82 * z, y: d.y - 179 * z, d: d.d, z, o: d.y + .1 }); Object.assign(O.mug, { x: d.x - 94 * z, y: d.y - 180 * z, d: d.d, z, o: d.y + .1 }); Object.assign(O.book, { x: d.x - 38 * z, y: d.y - 172 * z, d: d.d + .01, z, o: d.y + .15 });
     Object.assign(O.stool, d.k === 'A' ? { x: 84, y: 734, d: .74 } : d.k === 'B' ? { x: d.x + 96, y: 716, d: .66 } : { x: 1084, y: 730, d: .74 }); O.stool.o = O.stool.y; if (d.k === 'B' && R.furn.bed === 'R') O.stool.x = 470;
-    Object.assign(O.puzzle, R.furn.A === 'desk' ? { x: 1200, y: 733 } : { x: 100, y: 733 }); O.puzzle.o = 744; Object.assign(O.mybuild, R.furn.A === 'desk' ? { x: 1096, y: 736 } : { x: 960, y: 734 }); O.mybuild.o = 743;
+    Object.assign(O.mybuild, R.furn.A === 'desk' ? { x: 1096, y: 736 } : { x: 960, y: 734 }); O.mybuild.o = 743;
     O.fridge.o = 654; O.rug.o = 701; O.train.o = 702; O.toybox.o = 738; O.emberwing.o = mate.isOn() || mate.M.perch ? mate.order() : 716; O.ceiling.o = 900;
   }
   const seen = () => { // the things in this room, back to front
-    const r = Object.values(O).filter(o => !o.toy && o.n !== 'desk' && o.n !== 'ceiling' && (mine || o.n !== 'puzzle' && o.n !== 'mybuild') && (o.n !== 'mybuild' || I.mybuild)); r.push(O.desk); const mv = mine ? mate.things() : {};
+    const r = Object.values(O).filter(o => !o.toy && o.n !== 'desk' && o.n !== 'ceiling' && (mine || o.n !== 'mybuild') && (o.n !== 'mybuild' || I.mybuild)); r.push(O.desk); const mv = mine ? mate.things() : {};
     for (const id in R.at) { const p = R.at[id]; if (p === 'box') continue; const q = mv[id] || spot(p, id), o = O[id]; o.up = q.fly; o.rot = q.r || 0; Object.assign(o, { x: q.x, y: q.y, d: q.d, o: q.o, wall: q.wall }); if (!q.hid) r.push(o); }
     return r.sort((a, b) => a.o - b.o).concat(O.ceiling);
   };
@@ -181,14 +180,13 @@ window.LivingRoom = api => {
       if (mine && (o.n === 'book' || o.n === 'desk')) { o.sv += 2; api.book(); return true; }
       if (mine && o.n === 'fridge' && !o.on && api.idea() && y < o.y - 215) { o.sv += 1; pin.t = .2; say(api.idea().idea); return true; }
       if (mine && o.n === 'bookshelf') { o.sv += 2; play('paper', .6); api.books(); return true; }
-      if (o.n === 'puzzle') { o.sv += 2; api.puzzle(); return true; }
       if (o.n === 'tv') { o.sv += 1.4; api.tv(); return true; }
       if (o.n === 'emberwing' && mine && mate.isOn()) { o.sv += 2; o.jv = 150; say('Talk to me!'); play('flutter', .4); return true; } use(o); return true;
     }
     return glassTap(x, y);
   }
   function use(o, want) { // touch a thing: by my finger, or by the monster (want: 1 = on or open, 0 = off or closed)
-    if (!o) return; if (o.n === 'toybox') { o.sv += 2.6; say(o.say); play('crunch', .5); return; } if (want !== undefined && (o.n === 'ceiling' ? !!api.lampOn() : !!o.on) === !!want && /^(ceiling|desklamp|fridge|star)$/.test(o.n)) { o.sv += 2; say(want ? 'It is on.' : 'It is off.'); return; } if (mate.isOn() && want !== undefined || mate.busy()) { if (o.n === 'tv') { if (want === 0) return; api.tv(); return; } if (o.n === 'book' || o.n === 'desk') { api.book(); return; } if (o.n === 'bookshelf') { api.books(); return; } if (o.n === 'puzzle') { api.puzzle(); return; } if (o.n === 'emberwing') return; }
+    if (!o) return; if (o.n === 'toybox') { o.sv += 2.6; say(o.say); play('crunch', .5); return; } if (want !== undefined && (o.n === 'ceiling' ? !!api.lampOn() : !!o.on) === !!want && /^(ceiling|desklamp|fridge|star)$/.test(o.n)) { o.sv += 2; say(want ? 'It is on.' : 'It is off.'); return; } if (mate.isOn() && want !== undefined || mate.busy()) { if (o.n === 'tv') { if (want === 0) return; api.tv(); return; } if (o.n === 'book' || o.n === 'desk') { api.book(); return; } if (o.n === 'bookshelf') { api.books(); return; } if (o.n === 'emberwing') return; }
     {
       o.sv += 2.6; const line = o.toy ? o.n === 'me' ? 'Hello! This is me.' : mate.whereIs(o.n) : o.n === 'fridge' && o.on ? 'Close the fridge.' : o.n === 'tv' && o.on ? 'Good night, moon.' : o.say; if (o.toy && o.n !== 'me' && api.voice && !api.voice(line) && api.hint) api.hint(line); else say(line);
       const S = { ball: ['bounce', .7], teddy: ['bounce', .4, .7], guitar: ['strum', .7], train: ['whistle', .5], fridge: ['door', .5], tv: ['click', .6], desklamp: ['click', .6], ceiling: ['click', .7, .8], bookshelf: ['paper', .6], book: ['paper', .6], bed: ['flump', .35, 1.4], emberwing: ['flutter', .5], me: ['flutter', .4, 1.4], star: ['note', .5, 1.5], robot: ['robot', .5], clock: ['clock', .6], drum: ['drum', .7], globe: ['flutter', .4], fish: ['bubble', .6], boat: ['bubble', .4, .7] }[o.n] || ['click', .35, .7]; play(...S);

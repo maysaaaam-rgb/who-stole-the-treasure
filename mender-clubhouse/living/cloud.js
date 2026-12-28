@@ -9,9 +9,9 @@ window.LivingCloud = (() => {
   const S = L.me(), ROOM = ['furn', 'wall', 'bed', 'rug', 'at', 'liked', 'sky', 'play', 'read', 'finds'], UNIT = () => S.hw.unit + ':', C = { xp: 0, level: 1, items: {}, toys: {}, prizes: [], free: false, name: '', grade: '' };
   let live = false, face = null, timer = 0, opened = 0, sent = S.known && S.look ? JSON.stringify([S.look.wear, S.look.tee, S.look.stance]) : '', reqs = {}, paying = null, no = {}, going = null, done; const ready = new Promise(r => done = r);
   const changed = () => api.changed && api.changed(), look = () => JSON.stringify([S.look.wear, S.look.tee, S.look.stance]);
-  async function call(name, args, keep) { // the answer, or null when there is no internet
-    if (!URL0) return null; const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
-    try { const r = await fetch(URL0 + '/rest/v1/rpc/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify({ p_code: CODE, ...args }), signal: c.signal, keepalive: !!keep }); return r.ok ? await r.json() : null; } catch (e) { return null; } finally { clearTimeout(t); }
+  async function call(name, args, keep) { // the answer, or null when there is no internet (guard Chrome's 64 KB keepalive cap)
+    if (!URL0) return null; const c = new AbortController(), t = setTimeout(() => c.abort(), 12000), body = JSON.stringify({ p_code: CODE, ...args });
+    try { const r = await fetch(URL0 + '/rest/v1/rpc/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body, signal: c.signal, keepalive: !!keep && body.length < 58000 }); return r.ok ? await r.json() : null; } catch (e) { return null; } finally { clearTimeout(t); }
   }
   function apply(o) { // the cloud's answer into my purse, my closet and my room
     if (!o || o.coins === undefined) return; S.coins = o.coins; C.xp = o.xp; C.level = o.level; S.closet = o.owned; S.own = o.toys;

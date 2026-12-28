@@ -1,8 +1,0 @@
-<!DOCTYPE html>
-<!-- TEST PAGE. It opens the real clubhouse page (index.html) and adds the new museum. index.html itself is not changed. -->
-<html lang="en"><head><meta charset="utf-8"><title>Museum test</title></head><body><script>
-fetch('index.html', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
-  var add = '<scr' + 'ipt src="museum-lines.js?v=20261228m1"></scr' + 'ipt><scr' + 'ipt src="museum-kids.js?v=20261228m1"></scr' + 'ipt>', n = t.indexOf('museum-kids.js') >= 0 ? t : t.replace(/(<script src="stories\.js[^>]*><\/script>)/, '$1' + add);
-  if (n === t && t.indexOf('museum-kids.js') < 0) { document.body.textContent = 'stories.js was not found in index.html.'; return; } document.open(); document.write(n); document.close();
-});
-</script></body></html>
