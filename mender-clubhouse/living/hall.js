@@ -28,7 +28,8 @@
     const list = [{ pic: me || 'room/figure', free: 1, a: 'This is me.', b: (LivingCloud.on ? LivingCloud.C.name + '. ' : '') + 'I have ' + P.xp() + ' XP. I am at level ' + P.rank().level + '.', read: ['This is me.'] }];
     list.push(w.length ? { pic: LivingHomework.pack().pic(w.includes('machine') ? 'machine' : w[0]), a: C.T.words, b: w.slice(0, 8).join(', '), read: [C.T.words] } : { pic: 'room/book', free: 1, a: C.T.mine, b: C.T.none, read: [C.T.mine, C.T.none] });
     if (S.hw.idea) list.push({ pic: S.hw.photo || LivingHomework.pack().ideaPic, a: C.T.idea, b: S.hw.idea, read: [C.T.idea, S.hw.idea] });
-    const seen = Object.keys(S.seen || {}); if (seen.length) list.push({ pic: 'art/' + seen[seen.length - 1], a: C.T.art, b: seen.length + ' of 6', read: [C.T.art] });
+    for (const [u, h] of Object.entries(S.past || {})) if (h.idea && u[1] === S.hw.unit[1]) list.push({ pic: h.photo || LivingHomework.pack(u).ideaPic, a: C.T.idea, b: h.idea, read: [C.T.idea, h.idea] });
+    const seen = Object.keys(S.seen || {}), tot = window.MuseumKids ? MuseumKids.total() : 3, artPic = seen.slice().reverse().find(k => /^m_/.test(k)) || 'm_robot'; if (seen.length) list.push({ pic: 'art/' + artPic, a: C.T.art, b: seen.length + ' of ' + Math.max(tot, seen.length), read: [C.T.art] });
     const G = Object.keys(S.play || {}).map(k => GN[k]).filter(Boolean); if (G.length) list.push({ pic: 'craft/fish1', free: 1, a: C.T.games, b: G.join(', '), read: [C.T.games] }); return list; };
   const GN = { machine: 'Crazy Machine', blocks: 'Word Blocks', cafe: 'Monster Café', fish: 'Goldfish Scoop', river: 'Lantern River' };
   const SNOW = { id: 'snowman', title: 'The Hungry Snowman', make: () => LivingStories.STORY.scenes.map((s, i) => ({ pic: 'art/' + s.bg, fig: [1, 2, 3, 0, 4][i] ? 'art/man' + [1, 2, 3, 0, 4][i] : null, fh: i === 2 ? .5 : .66, fx: i === 0 ? 0 : .06, a: s.say[0].t, b: s.say.slice(1).map(q => q.t).join(' '), read: s.say.map(q => q.t) })) };
@@ -54,7 +55,7 @@
     }
     const book = b => b;
     const stories = () => api.shelf({ title: 'Stories', say: T.shelf, list: [{ title: W.CRANE.title, cover: 1, pic: 'crane1', star: rd('crane'), f: () => api.book(W.CRANE) }, { title: SNOW.title, cover: 0, pic: 'art/man1', star: rd('snowman'), f: () => api.book({ ...SNOW, wide: 1 }) }, { title: W.STORY.title, cover: 4, pic: 'ours_1', star: rd('ours'), f: () => api.book({ ...W.STORY, wide: 1 }) }] });
-    const units = f => ({ tab: S().grade || 0, pick: i => { S().grade = i; if (!LivingCloud.on) LivingThings.unit(i ? 'g4u1' : 'g3u1'); LivingThings.save(); }, tabs: [3, 4].map(g => ({ name: 'Grade ' + g, list: W.UNITS.filter(u => u.g === g).map((u, i) => ({ title: (u.u ? u.u + '. ' : '') + u.title, cover: [0, 1, 2, 3, 4, 1][i], pic: u.words[[0, 3, 0, 2, 0, 0][i]].pic, star: rd(u.id), f: () => f(u) })) })) });
+    const units = f => ({ tab: S().grade || 0, pick: i => { S().grade = i; if (!LivingCloud.on) LivingThings.unit(LivingHomework.unitFor(i ? 4 : 3)); LivingThings.save(); }, tabs: [3, 4].map(g => ({ name: 'Grade ' + g, list: W.UNITS.filter(u => u.g === g).map((u, i) => ({ title: (u.u ? u.u + '. ' : '') + u.title, cover: [0, 1, 2, 3, 4, 1][i], pic: u.words[[0, 3, 0, 2, 0, 0][i]].pic, star: rd(u.id), f: () => f(u) })) })) });
     const lessons = () => api.shelf({ title: 'Our lessons', say: T.shelf, ...units(u => api.book(u)) });
     const away = u => { const url = u + (location.hash || ''); if (!window.open(url, '_blank')) location.href = url; }; // our older homework opens beside the clubhouse, so the way back is always there
     const myBook = async () => { const p = await things(); api.book({ id: 'mine', make: () => p }); };

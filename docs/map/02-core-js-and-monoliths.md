@@ -88,25 +88,25 @@
 ### Curriculum, Library & Island (13)
 | File | Size | Lines | In `index.html` | `window.*` Exports | Summary |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| [calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) | 180.8 KB | 1433 | #29 (`v=20261225sat`) | `renderCalendarView`, `CalendarView` | Teacher calendar (sidebar: 📅 Calendar). Month and Week views of: the lessons of every class (from the weekly timetable, or the k12 timetable until it is set), |
+| [calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) | 189.9 KB | 1498 | #29 (`v=20261228m1`) | `renderCalendarView`, `CalendarView` | Teacher calendar (sidebar: 📅 Calendar). Month and Week views of: the lessons of every class (from the weekly timetable, or the k12 timetable until it is set), |
 | [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) | 437.1 KB | 11224 | #1 (`v=20261225ma5`) | `GAMES_DATA` | English Adventure Academy — Curriculum & Games Registry |
 | [homework-data.js](file:///C:/Users/maysa/Desktop/DV/js/homework-data.js) | 15.3 KB | 392 | #11 (`v=20261216audit1`) | `ALICE_HOMEWORK_ASSIGNMENTS`, `ALICE_WONDERLAND_XP_QUEST`, `AdventureAcademy`, `openMonsterLevelUpModal` | ADVENTURE ACADEMY — DISCRETE HOMEWORK XP TASKS DATA |
 | [island-apply.js](file:///C:/Users/maysa/Desktop/DV/js/island-apply.js) | 14.2 KB | 340 | #16 (`v=20261220m7`) | `IslandApply` | Practice Island — Platform XP & Monster Look Auto-Applier (js/island-apply.js) |
-| [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) | 40.5 KB | 613 | #65 (`v=20261225a`) | `IslandShell`, `lockPlatformSession`, `switchView` | ═══════════════════════════════════════════════════════════════ |
+| [island-shell.js](file:///C:/Users/maysa/Desktop/DV/js/island-shell.js) | 41.8 KB | 629 | #65 (`v=20261228s1`) | `IslandShell`, `lockPlatformSession`, `switchView` | ═══════════════════════════════════════════════════════════════ |
 | [library-curate.js](file:///C:/Users/maysa/Desktop/DV/js/library-curate.js) | 7.6 KB | 82 | #34 (`v=20261225shelf`) | `LibraryCurate` | Library clean-up: hide the lessons and games you do not want, star the best ones. |
 | [library-shelf.js](file:///C:/Users/maysa/Desktop/DV/js/library-shelf.js) | 19.6 KB | 333 | Standalone | `LibraryShelf` | Library shelf: Unified Hub 2 ("Lessons & Games"). |
 | [library.js](file:///C:/Users/maysa/Desktop/DV/js/library.js) | 26.4 KB | 657 | #48 (`v=20261216audit1`) | `getFilteredLibraryLessons`, `launchGame`, `LibraryController`, `CurriculumLibraryController` | ENGLISH ADVENTURE ACADEMY — LESSON LIBRARY ARCHITECTURE (V3.0) |
 | [retired-themes.js](file:///C:/Users/maysa/Desktop/DV/js/retired-themes.js) | 1.6 KB | 32 | #26 (`v=20261216audit1`) | `RetiredThemes` | Retired themes (2 Nov 2026): Alice in Wonderland and the Chuseok / Korean festival are gone from the platform. |
 | [revision-board.js](file:///C:/Users/maysa/Desktop/DV/js/revision-board.js) | 10.3 KB | 107 | #30 (`v=20261220m6`) | `RevisionBoard` | Revision board (teacher only): what the class missed, each pupil's level, suggested groups and pairs, and the cloud copy. |
 | [theme-badges.js](file:///C:/Users/maysa/Desktop/DV/js/theme-badges.js) | 1.9 KB | 38 | #50 (`v=20261216audit1`) | `updateClassroomTheme`, `resolveStudentCompanion`, `getStudentBadge`, `renderStudentThemeBadge` | ENGLISH ADVENTURE ACADEMY: class themes and companion badges (neutral version, 2 Nov 2026) |
-| [timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) | 52.7 KB | 402 | #27 (`v=20261225ma5`) | `Timetable` | Weekly timetable: the teacher sets it once (per class, Monday to Friday) and the dashboard and the Class Board |
+| [timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) | 55.1 KB | 411 | #27 (`v=20261228m1`) | `Timetable` | Weekly timetable: the teacher sets it once (per class, Monday to Friday) and the dashboard and the Class Board |
 | [unit2-content.js](file:///C:/Users/maysa/Desktop/DV/js/unit2-content.js) | 53.1 KB | 128 | #28 (`v=20261216audit1`) | `Unit2Content` | Unit 2 content for Grade 3 (Global Readings 2, Thank You) and Grade 4 (Global Readings 3, What Lives Here?). |
 
 ### Avatars, Monsters & Store (22)
 | File | Size | Lines | In `index.html` | `window.*` Exports | Summary |
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | [classroom-cosmetics.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-cosmetics.js) | 13 KB | 140 | #19 (`v=20261220np5`) | `ClassroomCosmetics` | Classroom Store extras: the catalog and the sounds. |
-| [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | 335.5 KB | 4828 | #25 (`v=20261226c1`) | `EAA_ILLUSTRATED_MONSTERS`, `renderBoxTierCardsHtml`, `ClassroomStore`, `renderClassroomStoreView` | Classroom Store: coins, buying monster items and mystery boxes, and classroom privileges. |
+| [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | 335.7 KB | 4830 | #25 (`v=20261228s1`) | `EAA_ILLUSTRATED_MONSTERS`, `renderBoxTierCardsHtml`, `ClassroomStore`, `renderClassroomStoreView` | Classroom Store: coins, buying monster items and mystery boxes, and classroom privileges. |
 | [evolution-levels.js](file:///C:/Users/maysa/Desktop/DV/js/evolution-levels.js) | 0.8 KB | 12 | #12 (`v=20261216audit1`) | `EAA_EVOLUTION_XP`, `EAA_RANK_NAMES`, `EAA_NEAR_EVOLVE_XP` | The XP needed for each of the 10 pupil ranks / progression tiers, in ONE place. |
 | [monster-anchors.js](file:///C:/Users/maysa/Desktop/DV/js/monster-anchors.js) | 17.3 KB | 7 | Standalone | `MONSTER_ANCHORS`, `MONSTER_ITEM_BOX` | Generated: positions of the head, eyes, neck, body and paw on every illustrated monster (1024px space), |
 | [monster-closet.js](file:///C:/Users/maysa/Desktop/DV/js/monster-closet.js) | 18.5 KB | 191 | Standalone | `EAA_ILLUSTRATED_MONSTERS`, `MonsterCloset`, `renderMonsterCloset` | Monster Closet: pick a pupil, try things on the 3D monster, save. |
@@ -468,7 +468,7 @@
 
 ---
 
-### 📦 [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) — 4828 lines (335.5 KB)
+### 📦 [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) — 4830 lines (335.7 KB)
 
 
 
@@ -888,11 +888,11 @@
 
 ---
 
-### 📦 [js/calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) — 1433 lines (180.8 KB)
+### 📦 [js/calendar-view.js](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js) — 1498 lines (189.9 KB)
 
 
 
-#### Key Functions & Methods (showing 60 of 76)
+#### Key Functions & Methods (showing 60 of 77)
 | Line | Function / Method |
 | :---: | :--- |
 | [L33](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L33) | `esc` |
@@ -950,11 +950,11 @@
 | [L1164](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1164) | `weekDec24CalmLessonsOnce` |
 | [L1189](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1189) | `friDec25ClayOnce` |
 | [L1216](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1216) | `satDec26SpeakingOnce` |
-| [L1233](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1233) | `ensureSeeded` |
-| [L1236](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1236) | `lessonsOn` |
-| [L1246](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1246) | `eventsOn` |
-| [L1273](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1273) | `css` |
-| [L1274](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1274) | `evHtml` |
+| [L1234](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1234) | `weekDec28to31PlanOnce` |
+| [L1298](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1298) | `ensureSeeded` |
+| [L1301](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1301) | `lessonsOn` |
+| [L1311](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1311) | `eventsOn` |
+| [L1338](file:///C:/Users/maysa/Desktop/DV/js/calendar-view.js#L1338) | `css` |
 
 ---
 

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Mender Clubhouse · Teacher Overview &amp; Demo Links</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800;9..144,900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 48px;
+      background: #FAF6EE;
+      color: #3B2A1A;
+      font-family: 'Nunito', system-ui, sans-serif;
+      line-height: 1.45;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0F5257 0%, #1F8A8A 100%);
+      color: #FFFFFF;
+      border-radius: 24px;
+      padding: 24px 26px;
+      border-bottom: 5px solid #C99A3B;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 12px 28px rgba(15, 82, 87, 0.16);
+    }
+    .hero h1 {
+      margin: 0;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(1.55rem, 3.2vw, 2.25rem);
+      line-height: 1.12;
+    }
+    .hero p {
+      margin: 6px 0 0;
+      color: #E2F8F6;
+      font-weight: 700;
+      font-size: clamp(0.95rem, 1.8vw, 1.08rem);
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* Tactile Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 50px;
+      padding: 10px 20px;
+      border-radius: 16px;
+      border: 0;
+      text-decoration: none;
+      font: 900 1rem 'Nunito', system-ui, sans-serif;
+      cursor: pointer;
+      transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s;
+    }
+    .btn:active { transform: translateY(3px); }
+    .btn-gold { background: #F4B860; color: #3B2A1A; border-bottom: 5px solid #A9771F; }
+    .btn-teal { background: #1F8A8A; color: #FFFFFF; border-bottom: 5px solid #0F5257; }
+    .btn-soft { background: #FFF8EC; color: #3B2A1A; border: 2px solid #E4D6BA; border-bottom: 5px solid #C9B28A; }
+    .btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+    /* Cards & Sections */
+    .panel {
+      background: #FFFFFF;
+      border: 2px solid #E4D6BA;
+      border-radius: 22px;
+      padding: 20px 22px;
+      box-shadow: 0 6px 18px rgba(59, 42, 26, 0.05);
+    }
+    .panel h2 {
+      margin: 0 0 12px;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(1.2rem, 2.3vw, 1.5rem);
+      color: #0F5257;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .panel h2 svg { width: 24px; height: 24px; stroke: #C99A3B; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+    /* Demo Links Grid */
+    .links-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 680px) { .links-grid { grid-template-columns: 1fr; } }
+    .link-card {
+      background: #FAF6EE;
+      border: 2px solid #E4D6BA;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .link-card.featured { background: #FFF8E8; border-color: #C99A3B; }
+    .tag {
+      align-self: flex-start;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #E2F8F6;
+      color: #0F5257;
+    }
+    .link-card.featured .tag { background: #F4B860; color: #3B2A1A; }
+    .link-card h3 { margin: 0; font-size: 1.12rem; font-weight: 900; color: #3B2A1A; }
+    .link-card p { margin: 0; font-size: 0.94rem; font-weight: 700; color: #5E4630; flex: 1; }
+    .link-card .btn { width: 100%; margin-top: 6px; }
+    .url-hint {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.76rem;
+      color: #7A6248;
+      word-break: break-all;
+      background: #FFFFFF;
+      border: 1px solid #E4D6BA;
+      border-radius: 8px;
+      padding: 5px 8px;
+    }
+
+    /* 3-Step Homework Visual Strip */
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .step-card {
+      background: #FFFDF8;
+      border: 2px solid #E4D6BA;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .step-card img {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      border-radius: 14px;
+      background: #FAF6EE;
+      border: 1.5px solid #E4D6BA;
+      padding: 4px;
+      flex: none;
+    }
+    .step-card h3 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 900; color: #3B2A1A; }
+    .step-card p { margin: 0; font-size: 0.9rem; font-weight: 700; color: #5E4630; }
+
+    .payoff-bar {
+      margin-top: 14px;
+      background: #FFF8E8;
+      border: 2px solid #E8C77B;
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: #3B2A1A;
+    }
+    .payoff-bar img { width: 36px; height: 36px; object-fit: contain; flex: none; }
+
+    /* Two-column Details */
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .sub-box {
+      background: #FAF6EE;
+      border: 1.8px solid #E4D6BA;
+      border-radius: 16px;
+      padding: 15px 17px;
+    }
+    .sub-box h3 { margin: 0 0 8px; font-size: 1.06rem; font-weight: 900; color: #0F5257; }
+    .sub-box ul { margin: 0; padding-left: 18px; font-size: 0.93rem; font-weight: 700; color: #4B3623; }
+    .sub-box li { margin-bottom: 6px; }
+
+    /* Museum Banner */
+    .museum-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+    .museum-row img {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      border-radius: 18px;
+      background: #FAF6EE;
+      border: 2px solid #E4D6BA;
+      padding: 6px;
+      flex: none;
+    }
+    .museum-row .m-copy { flex: 1; min-width: 240px; }
+    .museum-row .m-copy p { margin: 0 0 8px; font-weight: 700; color: #4B3623; font-size: 0.95rem; }
+
+    .foot-note {
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #7A6248;
+      padding-top: 4px;
+    }
+
+    @media print {
+      body { background: #FFFFFF; padding: 0; }
+      .hero-actions { display: none !important; }
+      .panel { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div>
+        <h1>Mender Clubhouse · Teacher Preview &amp; Guide</h1>
+        <p>Home English Adventure for Grades 3 &amp; 4 · 15-Minute Weekly Homework, Living Storybook &amp; Museum of Drawings</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-gold" href="living/index.html?teacher&amp;book">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Open Homework Book
+        </a>
+        <button type="button" class="btn btn-soft" onclick="window.print()">
+          <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print / Save PDF
+        </button>
+      </div>
+    </header>
+
+    <section class="panel">
+      <h2>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+        Open the Live Demo Versions (No Login or Code Needed)
+      </h2>
+      <div class="links-grid">
+        <article class="link-card featured">
+          <span class="tag">Best First Click · Phone &amp; Laptop</span>
+          <h3>1. Homework Book (Teacher Preview)</h3>
+          <p>Opens directly inside the desk homework book with all 3 parts unlocked, Grade 3 / 4 &amp; Unit 1 / 2 switchers, a built-in <strong>How it works</strong> guide, and quick-skip buttons.</p>
+          <a class="btn btn-gold" href="living/index.html?teacher&amp;book">Open Homework Book Demo</a>
+          <div class="url-hint">mender-clubhouse/living/index.html?teacher&amp;book</div>
+        </article>
+
+        <article class="link-card">
+          <span class="tag">Full Living World</span>
+          <h3>2. Snowy Tokyo Street Tour</h3>
+          <p>Starts outside on the snowy street: bouncing postbox letter, daily listening surprise, snowman, cat, musical lanterns, Class Hall, Library, Shop, Museum, and 3D Friend's Home.</p>
+          <a class="btn btn-teal" href="living/index.html?teacher">Open Full Street Demo</a>
+          <div class="url-hint">mender-clubhouse/living/index.html?teacher</div>
+        </article>
+
+        <article class="link-card">
+          <span class="tag">Museum Approval Demo</span>
+          <h3>3. Teacher Drawing Approval</h3>
+          <p>Try the 15-second museum approval screen: send any drawing from the demo above, then pick a topic, listen to the funny serious guide, and hang it in the museum.</p>
+          <a class="btn btn-soft" href="../island/museum-approve-test.html">Open Museum Approval Demo</a>
+          <div class="url-hint">island/museum-approve-test.html</div>
+        </article>
+
+        <article class="link-card">
+          <span class="tag">Speaking Sandbox</span>
+          <h3>4. 3D Friend ("His Home")</h3>
+          <p>Pupils speak (or tap word cards) to talk with the 3D boy in his bedroom and kitchen — cooking, dancing, funny actions, and remembering one thing from yesterday.</p>
+          <a class="btn btn-soft" href="living/home/index.html">Open 3D Friend Demo</a>
+          <div class="url-hint">mender-clubhouse/living/home/index.html</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>
+        <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        How Weekly Homework Inside the Book Works (3 × 5 Minutes)
+      </h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <img src="living/hw/w_mirror.webp" alt="Frost window words">
+          <div>
+            <h3>1. Words (5 min)</h3>
+            <p>Wipe frost off the window with a finger, listen &amp; find pictures, then speak first (microphone with gentle 2-try fallback — zero red X, zero lost points).</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <img src="living/room/engine.webp" alt="Toy word train">
+          <div>
+            <h3>2. Sentences (5 min)</h3>
+            <p>Tap wooden word blocks onto the real toy train on the bedroom rug, speak the full sentence, and watch the train chug out onto the snowy street.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <img src="living/hw/crayon.webp" alt="My idea and drawing">
+          <div>
+            <h3>3. My Idea (5 min)</h3>
+            <p>Build a personal sentence, watch ink write it across the page, draw on real paper with writing checks, pin a photo to the fridge, or optionally send it to the museum.</p>
+          </div>
+        </div>
+      </div>
+      <div class="payoff-bar">
+        <img src="living/hw/star.webp" alt="">
+        <span>Every completed part brightens the child's room and street window, awards coins &amp; XP, wakes up Emberwing, and unlocks the Magic Window weather (snowy, rainy, windy, foggy, starry).</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        Museum of Drawings &amp; The Serious Funny Guide
+      </h2>
+      <div class="museum-row">
+        <img src="living/art/guide2.webp" alt="Museum guide">
+        <div class="m-copy">
+          <p><strong>Zero shame, maximum pride:</strong> The museum welcomes <em>"All drawings are welcome!"</em> Three permanent examples stay on the wall while open frames wait for pupils' drawings (with automatic <strong>Next room</strong> pages as more drawings are approved).</p>
+          <p><strong>Teacher-first approval (&lt; 15 seconds):</strong> Nothing appears in the museum until the teacher approves it, chooses a topic (Animals, People, Houses, Robots, Food, Nature, Books, Colours), previews the guide's recorded voice lines, and taps <strong>Put it in the museum</strong>. The joke is always about the guide (old, hungry, late) — never about the child or their drawing.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Curriculum Coverage, Teacher Dashboard &amp; Child Privacy
+      </h2>
+      <div class="two-col">
+        <div class="sub-box">
+          <h3>Aligned With Global Readings (Grades 3 &amp; 4)</h3>
+          <ul>
+            <li><strong>Grade 3 (A1+):</strong> Unit 1 <em>What does it do?</em> + Unit 2 <em>Thank you</em> (story-linked across all 3 parts), plus Library pop-up books for Units 1–5.</li>
+            <li><strong>Grade 4 (A2):</strong> Unit 1 <em>I love reading</em> + Unit 2 <em>What lives here?</em> (story-linked across all 3 parts), plus Library pop-up books for Units 1–5.</li>
+            <li><strong>Teacher View:</strong> Shows finished parts, class hard words, each pupil's sentence, printable 8-per-A4 QR cards, and the museum approval queue.</li>
+          </ul>
+        </div>
+        <div class="sub-box">
+          <h3>Child Safety &amp; Parent Trust Built In</h3>
+          <ul>
+            <li><strong>No voice stored:</strong> The app never records or saves audio; children can always tap <em>"I said it"</em> if a phone has no microphone.</li>
+            <li><strong>No public shaming:</strong> Dark windows have no names; no red X; if a drawing isn't chosen for the museum, its photo is deleted and the child only sees <em>"Your drawing is safe on your fridge."</em></li>
+            <li><strong>Private links:</strong> Real pupils enter with a personal 6-letter code (`#CODE`), seeing first names only inside their own class. The public demo links above contain zero real pupil data.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="foot-note">English Adventure Academy · Mender Clubhouse Teacher Share Pack (Demo Links Contain Zero Real Pupil Data)</div>
+  </main>
+</body>
+</html>

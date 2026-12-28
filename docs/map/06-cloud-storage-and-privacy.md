@@ -15,7 +15,7 @@
 
 ---
 
-## 2. Supabase PostgreSQL Tables (19 referenced across JS & SQL)
+## 2. Supabase PostgreSQL Tables (20 referenced across JS & SQL)
 
 | Table Name | Referenced In |
 | :--- | :--- |
@@ -24,6 +24,7 @@
 | `attendance_records` | [supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js), [supabase_schema.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase_schema.sql) |
 | `catalog_items` | [supabase-mystery-boxes.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase-mystery-boxes.sql) |
 | `classes` | [classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js), [cloud-document.js](file:///C:/Users/maysa/Desktop/DV/js/cloud-document.js), [island-apply.js](file:///C:/Users/maysa/Desktop/DV/js/island-apply.js), [pupil-avatars.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-avatars.js), [supabase-client.js](file:///C:/Users/maysa/Desktop/DV/js/supabase-client.js), [supabase_schema.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase_schema.sql) |
+| `club_art` | [club_art.sql](file:///C:/Users/maysa/Desktop/DV/sql/club_art.sql) |
 | `club_lines` | [club-lines.js](file:///C:/Users/maysa/Desktop/DV/js/club-lines.js) |
 | `club_rooms` | [club-lines.js](file:///C:/Users/maysa/Desktop/DV/js/club-lines.js) |
 | `island_wall` | [class-board.js](file:///C:/Users/maysa/Desktop/DV/js/class-board.js) |
@@ -43,6 +44,7 @@
 | SQL File | Size | Tables Created |
 | :--- | :---: | :--- |
 | [sql/add_resources_table.sql](file:///C:/Users/maysa/Desktop/DV/sql/add_resources_table.sql) | 2.2 KB | `resources` |
+| [sql/club_art.sql](file:///C:/Users/maysa/Desktop/DV/sql/club_art.sql) | 6.4 KB | `club_art` |
 | [sql/pixar-todo-read.sql](file:///C:/Users/maysa/Desktop/DV/sql/pixar-todo-read.sql) | 2.1 KB | Policies / Storage / Functions |
 | [sql/supabase-mystery-boxes.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase-mystery-boxes.sql) | 12.7 KB | `catalog_items`, `student_inventory`, `mystery_boxes`, `trades` |
 | [sql/supabase_schema.sql](file:///C:/Users/maysa/Desktop/DV/sql/supabase_schema.sql) | 11.8 KB | `private_bundle_key`, `classes`, `students`, `xp_transactions`, `teacher_notes`, `assessment_results`, `attendance_records`, `resources` |
@@ -250,7 +252,7 @@
 | `season2-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `simon-says/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `SITE_MAP.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
-| `site-map/` | Platform Infrastructure | ✅ | — | — | **LIVE** | Tracked & safe |
+| `site-map/` | Platform Infrastructure | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `skills-lock.json` | Root File | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `small-inventor/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `smart-board/` | Core App / World | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -261,7 +263,7 @@
 | `speak-review/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `speaking-g4/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `speaking-quiz/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `sql/` | Platform Infrastructure | ✅ | — | — | **LIVE** | Tracked & safe |
+| `sql/` | Platform Infrastructure | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `src/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `store-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `story/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
