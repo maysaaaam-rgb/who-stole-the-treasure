@@ -30,8 +30,11 @@
     if (S.hw.idea) list.push({ pic: S.hw.photo || LivingHomework.pack().ideaPic, a: C.T.idea, b: S.hw.idea, read: [C.T.idea, S.hw.idea] });
     for (const [u, h] of Object.entries(S.past || {})) if (h.idea && u[1] === S.hw.unit[1]) list.push({ pic: h.photo || LivingHomework.pack(u).ideaPic, a: C.T.idea, b: h.idea, read: [C.T.idea, h.idea] });
     const seen = Object.keys(S.seen || {}), tot = window.MuseumKids ? MuseumKids.total() : 3, artPic = seen.slice().reverse().find(k => /^m_/.test(k)) || 'm_robot'; if (seen.length) list.push({ pic: 'art/' + artPic, a: C.T.art, b: seen.length + ' of ' + Math.max(tot, seen.length), read: [C.T.art] });
-    const G = Object.keys(S.play || {}).map(k => GN[k]).filter(Boolean); if (G.length) list.push({ pic: 'craft/fish1', free: 1, a: C.T.games, b: G.join(', '), read: [C.T.games] }); return list; };
-  const GN = { machine: 'Crazy Machine', blocks: 'Word Blocks', cafe: 'Monster Café', fish: 'Goldfish Scoop', river: 'Lantern River' };
+    const G = Object.keys(S.play || {}).map(k => GN[k]).filter(Boolean); if (G.length) list.push({ pic: 'craft/fish1', free: 1, a: C.T.games, b: G.join(', '), read: [C.T.games] });
+    const days = window.LivingStreetDays || [], finds = S.finds || {}, stks = days.map(d => ({ n: d.n, label: d.label || d.n, pic: 'fx/day_' + d.n, say: d.it, got: !!finds[d.n] })), gotN = stks.filter(x => x.got).length;
+    if (stks.length) list.push({ stickers: stks, a: 'Street surprises', b: gotN === stks.length ? 'All 7 found!' : gotN + ' of ' + stks.length + ' found.', read: gotN ? ['You found it!'] : [] });
+    return list; };
+  const GN = { machine: 'Crazy Machine', bridges: 'Bridge Builder', orders: 'Monster Café', blocks: 'Word Blocks', cafe: 'Monster Café', fish: 'Goldfish Scoop', river: 'Lantern River' };
   const SNOW = { id: 'snowman', title: 'The Hungry Snowman', make: () => LivingStories.STORY.scenes.map((s, i) => ({ pic: 'art/' + s.bg, fig: [1, 2, 3, 0, 4][i] ? 'art/man' + [1, 2, 3, 0, 4][i] : null, fh: i === 2 ? .5 : .66, fx: i === 0 ? 0 : .06, a: s.say[0].t, b: s.say.slice(1).map(q => q.t).join(' '), read: s.say.map(q => q.t) })) };
 
   function LivingHall(api) { // the three painted places

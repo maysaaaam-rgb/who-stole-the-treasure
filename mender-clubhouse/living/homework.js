@@ -50,9 +50,11 @@
     });
   }
 
-  /* which homework is it? The next unit comes on the Monday after the last one is finished. With a real card the cloud must know both: all three parts are paid, and the next unit is open. */
+  /* which homework is it? Unit 2 stays closed until the teacher explicitly flips OPEN_UNITS below to 1.
+     Once opened, the next unit arrives on the Monday after the previous unit is finished (and must also exist in cloud pay). */
+  const OPEN_UNITS = { g3u1: 1, g4u1: 1, g3u2: 0, g4u2: 0 };
   const CHAIN = { 3: ['g3u1', 'g3u2'], 4: ['g4u1', 'g4u2'] }, monday = t => { const d = new Date(t || 0); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return +d; };
-  let pays = null; const more = u => { const c = CHAIN[u[1]], n = c[c.indexOf(u) + 1]; return !!n && (!pays || pays[n + ':1'] !== undefined); };
+  let pays = null; const more = u => { const c = CHAIN[u[1]], n = c[c.indexOf(u) + 1]; return !!n && !!OPEN_UNITS[n] && (!pays || pays[n + ':1'] !== undefined); };
   function unitFor(g, o) {
     const S = LivingThings.me(), c = CHAIN[g]; if (!c) return S.hw.unit; if (o) pays = o.pay || {}; const book = u => S.hw.unit === u ? S.hw : (S.past || {})[u] || {}, all = u => o ? [1, 2, 3].every(i => o.homework.includes(u + ':' + i)) : book(u).part > 2;
     if (!o && /[?&]unit=2\b/.test(location.search)) return c[1]; let i = 0; while (more(c[i]) && all(c[i]) && Date.now() >= monday(book(c[i]).done)) i++; return c[i];

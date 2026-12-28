@@ -124,6 +124,6 @@
     const forget = L.forget; L.forget = () => { put(OUT, null); if (!CODE) put(DEMO, null); return forget(); }; // "Clean this phone" cleans this, too
     return { ok, open, close, later, busy: () => busy };
   })();
-  window.LivingMuseum = LivingMuseum; window.MuseumKids = { again: () => fetchKids(true), kids: () => kids, total: () => EX.length + kids.length, mine: () => mine, live: () => live, send: Send };
+  window.LivingMuseum = LivingMuseum; window.MuseumKids = { again: () => fetchKids(true), kids: () => kids, total: () => EX.length + kids.length, hasNew: () => kids.some(k => !(L.me().seen || {})['kid_' + k.id]), mine: () => mine, live: () => live, send: Send };
   addEventListener('storage', e => { if (!CODE && e.key === DEMO) fetchKids(true); }); fetchKids().then(() => Send.later());
 })();
