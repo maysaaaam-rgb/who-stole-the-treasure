@@ -17,10 +17,19 @@
 
 ---
 
-## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 139 items)
+## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 148 items)
 
 | Catalog ID | Grade | Added | Route | Title |
 | :--- | :---: | :---: | :--- | :--- |
+| `calm-g3-mars` | Grade 3 | `2026-12-28` | `calm-lessons/index.html?l=g3-mars` | 🚀 First Harvest on Mars · Pro Calm Lesson (Grade 3 Unit 2 · 6 Story Videos, Partner A/B Mission, 3D Board & Writing) |
+| `calm-g3-mars-paper` | Grade 3 | `2026-12-28` | `calm-lessons/g3-mars/First-Harvest-on-Mars-Papers.pdf` | 🖨️ First Harvest on Mars · Printable Partner Papers A & B + Teacher Page (Grade 3 Unit 2) |
+| `calm-g4-show` | Grade 4 | `2026-12-28` | `calm-lessons/index.html?l=g4-show` | 🎭 Late for the Show! · Pro Calm Lesson (Grade 4 Unit 4 · 6 Story Videos, Partner A/B Mission, 3D Board & Writing) |
+| `calm-g4-show-paper` | Grade 4 | `2026-12-28` | `calm-lessons/g4-show/Late-for-the-Show-Papers.pdf` | 🖨️ Late for the Show! · Printable Partner Papers A & B + Teacher Page (Grade 4 Unit 4) |
+| `weekly-report-dec21-26` | All | `2026-12-27` | `lesson-plans/Weekly-Report-21-26-Dec-2026.html` | 📊 Weekly Teaching & Platform Report · 21–26 Dec 2026 (Print / Coordinator View) |
+| `u2-g3-studio-dec28` | Grade 3 | `2026-12-27` | `studio/index.html?unit=g3-u2` | 🌕 Unit 2 Pro Show · Thank You (Grade 3 · Chuseok & First Harvest on Mars, -st Phonics & Harvest Lab) |
+| `u2-g3-newspaper` | Grade 3 | `2026-12-27` | `lesson-plans/Unit2-Grade3-Kids-Newspaper.html` | 📰 The Harvest Gazette · Unit 2 Kids Newspaper Homework (Grade 3 · A4 Double-Sided) |
+| `u3-g4-studio-dec28` | Grade 4 | `2026-12-27` | `studio/index.html?unit=g4-u3` | 🪙 Unit 3 Pro Show · How Much Is It? (Grade 4 · History of Money, $100 Bill, ar Phonics & Money Lab) |
+| `u3-g4-newspaper` | Grade 4 | `2026-12-27` | `lesson-plans/Unit3-Grade4-Kids-Newspaper.html` | 📰 The Market Times · Unit 3 Kids Newspaper Homework (Grade 4 · A4 Double-Sided) |
 | `wed23-3b-cafe` | Grade 3 | `2026-12-23` | `wednesday-live-missions/index.html?class=3b` | ☕ Wed 23 Dec L1 · Pop-Up Winter Street Café (3B · Real-Context Speaking, 3 Choices & Exit Studio) |
 | `wed23-4b-market` | Grade 4 | `2026-12-23` | `wednesday-live-missions/index.html?class=4b` | 🪙 Wed 23 Dec L1 · Barter-to-Money Market & Detective (4B · Real-Context Mission, 3 Choices & Exit Studio) |
 | `wed23-4a-vet` | Grade 4 | `2026-12-23` | `wednesday-live-missions/index.html?class=4a` | 🏥 Wed 23 Dec L1 · Animal Rescue Vet Clinic & Channel 4 News (4A · Unit 2 L2 Swallow's Gift & 'ai' Phonics) |
@@ -337,7 +346,7 @@
 
 ---
 
-## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 84 plans)
+## 4. Printable Word & PDF Lesson Plans (`lesson-plans/` — 87 plans)
 
 | Lesson Plan Stem | Grade | Word (`.docx`) | PDF (`.pdf`) |
 | :--- | :---: | :---: | :---: |
@@ -420,8 +429,11 @@
 | `Starlight-Express-Ch1-Teacher-Key` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Starlight-Express-Ch1-Teacher-Key.pdf) |
 | `Unit1-Grade3-Kids-Newspaper` | Grade 3 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit1-Grade3-Kids-Newspaper.pdf) |
 | `Unit1-Grade4-Kids-Newspaper` | Grade 4 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit1-Grade4-Kids-Newspaper.pdf) |
+| `Unit2-Grade3-Kids-Newspaper` | Grade 3 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit2-Grade3-Kids-Newspaper.pdf) |
 | `Unit3-Games-Guide` | All Grades | [📝 .docx](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit3-Games-Guide.docx) | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit3-Games-Guide.pdf) |
+| `Unit3-Grade4-Kids-Newspaper` | Grade 4 | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Unit3-Grade4-Kids-Newspaper.pdf) |
 | `Wednesday-23-Dec-RolePlay-Kits` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Wednesday-23-Dec-RolePlay-Kits.pdf) |
 | `Wednesday-28-October-Order` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Wednesday-28-October-Order.pdf) |
 | `Week-2-6-November-Order` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Week-2-6-November-Order.pdf) |
 | `Week-9-13-November-Order` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Week-9-13-November-Order.pdf) |
+| `Weekly-Report-21-26-Dec-2026` | All Grades | — | [📄 .pdf](file:///C:/Users/maysa/Desktop/DV/lesson-plans/Weekly-Report-21-26-Dec-2026.pdf) |

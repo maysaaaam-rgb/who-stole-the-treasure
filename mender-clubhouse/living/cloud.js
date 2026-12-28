@@ -1,6 +1,6 @@
 /* The way to the real platform. Only when the link has the child's code: .../living/#CODE. No code = the demo, nothing is sent.
    The cloud decides everything about coins, clothes, toys, prizes and homework pay. This page only asks and shows the answer.
-   The drawing's photo never leaves the device. We never save or send the child's voice; but the browser's own listening (Chrome: Google, Safari: Apple) hears it to find the words. */
+   The drawing's photo stays on the device unless the child taps "Send to the museum" (the teacher sees it first). We never save or send the child's voice; but the browser's own listening (Chrome: Google, Safari: Apple) hears it to find the words. */
 window.LivingCloud = (() => {
   const LIVE = window.SUPABASE_CONFIG ? SUPABASE_CONFIG.url : ''; // the real address and the public key come from the platform's own settings file
   const L = LivingThings, CODE = L.CODE, here = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), Q = new URLSearchParams(location.search), URL0 = (here && Q.get('cloud')) || LIVE, KEY = window.SUPABASE_CONFIG ? SUPABASE_CONFIG.anonKey : 'pretend';
@@ -26,7 +26,9 @@ window.LivingCloud = (() => {
     if (going) return going; return going = (async () => {
       const o = await call('club_open'); going = null; if (!o) { if (S.known) { live = false; done(); } else gate('Try again later.', true); return false; } if (o.error) { live = false; gate(o.error === 'wait' ? 'Let\'s wait ten minutes.' : 'This code is not right.', false); return false; }
       gate(''); live = true; no = {}; opened = Date.now(); Object.assign(C, { items: o.items, toys: o.toy_prices, prizes: o.prizes, free: o.free_levels, name: o.first_name, grade: o.grade });
-      if (LivingHomework.UNIT[o.grade]) L.unit(LivingHomework.UNIT[o.grade]);
+      const old = o.room && o.room.hw, u0 = old && (old.unit || 'g3u1'), P = S.past = S.past || {}, less = h => ({ idea: h.idea || '', miss: h.miss, done: h.done, part: h.got || h.part || 0 }); // the finished units come from the cloud too, so a new phone knows them
+      if (old) for (const [u, h] of [...Object.entries(old.past || {}), [u0, less(old)]]) if (u === S.hw.unit) { S.hw.done = S.hw.done || h.done; S.hw.idea = S.hw.idea || h.idea; S.hw.miss = S.hw.miss || h.miss; } else if (!P[u] || !P[u].idea) P[u] = { ...P[u], ...h };
+      if (/[34]/.test(o.grade)) L.unit(LivingHomework.unitFor(o.grade, o));
       if (!S.dirty && o.room) { for (const k of ROOM) if (o.room[k] !== undefined) S[k] = o.room[k]; if (o.room.hw && (o.room.hw.unit || 'g3u1') === S.hw.unit) S.hw = { ...S.hw, ...o.room.hw, part: S.hw.part, photo: S.hw.photo, xp: S.hw.xp }; }
       S.known = 1; apply(o); done(); if (api.fresh) api.fresh(); if (S.dirty || S.wears) push(); pay(); board(); return true;
     })();
@@ -34,7 +36,7 @@ window.LivingCloud = (() => {
   /* my room and my clothes: saved a moment after the last change */
   function touch() { S.dirty = 1; if (S.known && S.look && look() !== sent) S.wears = 1; clearTimeout(timer); timer = setTimeout(push, 1500); }
   async function push(keep) {
-    clearTimeout(timer); if (!S.known) return; const was = S.look && look(), doc = {}; for (const k of ROOM) if (S[k] !== undefined) doc[k] = S[k]; doc.hw = { unit: S.hw.unit, done: S.hw.done, at: S.hw.at, words: S.hw.words, idea: S.hw.idea, miss: S.hw.miss, got: S.hw.part };
+    clearTimeout(timer); if (!S.known) return; const was = S.look && look(), doc = {}; for (const k of ROOM) if (S[k] !== undefined) doc[k] = S[k]; doc.hw = { unit: S.hw.unit, done: S.hw.done, at: S.hw.at, words: S.hw.words, idea: S.hw.idea, miss: S.hw.miss, got: S.hw.part, past: Object.fromEntries(Object.entries(S.past || {}).filter(([u, h]) => h.part || h.idea).map(([u, h]) => [u, { idea: h.idea, miss: h.miss, done: h.done, part: h.part }])) };
     if (S.dirty) { S.dirty = 0; const r = await call('club_save', { p_doc: doc }, keep); if (!r || !r.ok) S.dirty = 1; } if (S.wears) { const r = await call('club_wear', { p_look: { wear: S.look.wear, tee: S.look.tee, stance: S.look.stance } }, keep); if (r && r.ok) { if (look() === was) { S.wears = 0; sent = was; } else timer = setTimeout(push, 800); } } L.keep();
   }
   /* one try has one number: if the internet stops in the middle, the next try cannot pay twice */

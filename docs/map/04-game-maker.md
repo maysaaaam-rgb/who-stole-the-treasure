@@ -34,17 +34,19 @@
 | [sets-unit4.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit4.js) | 9.3 KB | 162 | `2` |
 | [sets-unit5.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit5.js) | 40.2 KB | 491 | `20261208m3` |
 | [sets-unit6.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-unit6.js) | 6.9 KB | 96 | `20261220s2` |
-| [sets-units14.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-units14.js) | 19.9 KB | 266 | `2` |
+| [sets-units14.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/sets-units14.js) | 30.8 KB | 378 | `2` |
 | [teacher-tools.js](file:///C:/Users/maysa/Desktop/DV/game-maker/js/teacher-tools.js) | 10.5 KB | 153 | `2` |
 
 ---
 
-## 3. All 108 Built-In Question & Speaking Sets (`GM.sets`)
+## 3. All 112 Built-In Question & Speaking Sets (`GM.sets`)
 
 | Set ID | Grade | Questions | Title |
 | :--- | :---: | :---: | :--- |
 | `u1-g3-pro` | `3` | **18** | Unit 1 Pro · Grade 3: Clara's Robot Workshop (18 Qs) |
 | `u1-g4-pro` | `4` | **18** | Unit 1 Pro · Grade 4: Brain Hub & Wonderland (18 Qs) |
+| `u2-g3-pro` | `3` | **18** | Unit 2 Pro · Grade 3: Thank You! Chuseok & Mars Harvest (18 Qs) |
+| `u3-g4-pro` | `4` | **18** | Unit 3 Pro · Grade 4: How Much Is It? Money Market (18 Qs) |
 | `u2-g4-pro` | `4` | **18** | Unit 2 Pro · Grade 4: Forests & The Swallow's Gift (18 Qs) |
 | `mona-g3` | `3` | **40** | G3 · Unit 4 · Where Is She? (Mona Lisa) |
 | `angry-g3` | `3` | **28** | G3 · Unit 4 · The Angry Mountain |
@@ -89,6 +91,8 @@
 | `u14-g4` | `4` | **40** | Units 1–4 Mix · Grade 4 (All 4 Units) |
 | `calm-g4-bill` | `4` | **12** | Calm Lesson · The $100 Bill |
 | `calm-g3-snow` | `3` | **12** | Calm Lesson · The Snow Day |
+| `calm-g3-mars` | `3` | **12** | Calm Lesson · First Harvest on Mars |
+| `calm-g4-show` | `4` | **12** | Calm Lesson · Late for the Show! |
 | `speak-g3` | `3` | **30** | Grade 3 · Units 1–5 Easy Speaking & Acting |
 | `speak-g4` | `4` | **30** | Grade 4 · Units 1–5 Easy Speaking & Acting |
 | `speak-choice-g3` | `3` | **30** | Grade 3 · Units 1–5 Speaking Choice (All Units) |
