@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>Wednesday 30 Dec 2026 · Cinema & Living Motion Lessons · English Adventure Academy</title>
+  <link rel="icon" href="../favicon.ico">
+  <style>
+    @font-face {
+      font-family: 'Nunito';
+      font-weight: 800;
+      font-display: swap;
+      src: url(../island/lantern/fonts/nunito-extrabold.woff2) format('woff2');
+    }
+    :root {
+      --ink: #3B2A1A;
+      --soft: #6B523B;
+      --cream: #FAF6EE;
+      --card: #FFFDF8;
+      --gold: #F4B860;
+      --gold-d: #B6761B;
+      --teal: #1F8A8A;
+      --teal-d: #0F5257;
+      --coral: #F26449;
+      --coral-d: #B43822;
+      --border: #E4D2AE;
+      --pink: #FF5FA2;
+      --blue: #4F9DFF;
+      --yellow: #FFB320;
+      --green: #2FC58A;
+      --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100dvh; overflow: hidden;
+      font-family: 'Nunito', system-ui, sans-serif; color: var(--ink);
+      background: linear-gradient(180deg, #A9DCFF 0%, #EAF7FF 48%, #FAF2E1 100%);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none; -webkit-user-select: none;
+    }
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 8px 12px;
+      gap: 8px;
+      overflow: hidden;
+    }
+    .ic { width: 17px; height: 17px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+    /* Top Pinned HUD (zero clipping at 1280px & 1366px!) */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0;
+      background: rgba(255, 252, 245, 0.96);
+      border: 3px solid var(--border); border-bottom: 5px solid #C9A96E;
+      border-radius: 20px; padding: 5px 10px;
+      box-shadow: 0 6px 18px rgba(59, 42, 26, 0.08);
+    }
+    .class-sw { display: flex; gap: 2px; background: #EFE3C8; padding: 3px; border-radius: 11px; flex: none; }
+    .class-sw button {
+      min-height: 36px; padding: 4px 9px; border: 0; border-radius: 8px; background: transparent;
+      font: 800 0.82rem 'Nunito', sans-serif; color: var(--soft); cursor: pointer; white-space: nowrap;
+      transition: transform 110ms var(--spring), background 160ms;
+    }
+    .class-sw button.on { background: #fff; color: var(--teal-d); box-shadow: 0 2px 8px rgba(59,42,26,.14); }
+
+    .steps { display: flex; gap: 4px; flex: none; }
+    .step-btn {
+      min-height: 36px; padding: 4px 9px; border-radius: 10px;
+      border: 2px solid var(--border); border-bottom: 4px solid #C9A96E;
+      background: #FFFDF8; color: var(--ink); font: 800 0.8rem 'Nunito', sans-serif;
+      cursor: pointer; white-space: nowrap; transition: transform 110ms var(--spring);
+    }
+    .step-btn:active { transform: translateY(3px); }
+    .step-btn.on { background: var(--teal); color: #fff; border-color: var(--teal-d); border-bottom-color: #09383B; }
+
+    .tools { display: flex; align-items: center; gap: 5px; flex: none; }
+    .tbtn {
+      min-height: 38px; padding: 0 10px; border-radius: 12px;
+      border: 2px solid var(--border); border-bottom: 4px solid #C9A96E;
+      background: #FFF8E8; color: var(--ink); font: 800 0.82rem 'Nunito', sans-serif;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+      transition: transform 120ms var(--spring), opacity 160ms;
+    }
+    .tbtn:active { transform: translateY(4px) scale(0.98); }
+    .tbtn.teal { background: var(--teal); color: #fff; border-color: var(--teal-d); border-bottom-color: #08393c; }
+    .tbtn.gold { background: linear-gradient(180deg, #FFE094, #F4B860); color: #3B2204; border-color: #C9862A; border-bottom-color: #9A5F14; }
+    .tbtn.coral { background: var(--coral); color: #fff; border-color: var(--coral-d); border-bottom-color: #842513; }
+
+    /* Main 100dvh Locked Stage */
+    .stage {
+      min-height: 0;
+      background: rgba(255, 253, 248, 0.96);
+      border: 4px solid var(--border); border-bottom: 7px solid #C6A468;
+      border-radius: 28px; padding: 14px 18px;
+      display: flex; flex-direction: column; gap: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+    .stage-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none;
+    }
+    .ppp-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 14px; border-radius: 999px;
+      background: #E2F6F6; color: var(--teal-d); font-size: 0.86rem; font-weight: 800;
+      border: 2px solid #B7E4E4;
+    }
+    .stage-title { font-size: clamp(1.35rem, 2.2vw, 2.05rem); font-weight: 800; color: var(--ink); line-height: 1.1; }
+    .stage-body { flex: 1; min-height: 0; display: flex; gap: 14px; }
+
+    /* STEP 1: Cinema Video Stage */
+    .cinema-wrap {
+      flex: 1.45; min-width: 0; min-height: 0;
+      background: #0b1e33; border-radius: 22px; overflow: hidden;
+      border: 4px solid #C99A3B; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 12px 28px rgba(15, 36, 58, 0.22);
+    }
+    .cinema-wrap video { width: 100%; height: 100%; object-fit: contain; background: #071424; }
+    .side-col {
+      flex: 0.92; min-width: 0; display: flex; flex-direction: column; gap: 10px; min-height: 0;
+    }
+    .info-card {
+      background: #FFF9EE; border: 3px solid var(--border); border-radius: 20px; padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .info-card h3 { font-size: 1.05rem; color: var(--teal-d); }
+    .qw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .qw-chip {
+      padding: 9px 10px; border-radius: 14px; background: #fff;
+      border: 2px solid var(--border); border-bottom: 4px solid #C9A96E;
+      font: 800 0.94rem 'Nunito', sans-serif; color: var(--ink); cursor: pointer; text-align: left;
+    }
+    .qw-chip span { display: block; font-size: 0.78rem; color: var(--teal); margin-top: 2px; }
+    .clip-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .clip-btn {
+      min-height: 44px; border-radius: 12px; border: 2px solid var(--border); border-bottom: 4px solid #C9A96E;
+      background: #fff; font: 800 0.85rem 'Nunito', sans-serif; color: var(--ink); cursor: pointer;
+    }
+    .clip-btn.on { background: var(--gold); border-color: var(--gold-d); }
+
+    /* STEP 2: Living Interactive Motion Picture Canvas */
+    .motion-stage {
+      flex: 1.5; min-width: 0; min-height: 0; position: relative;
+      border-radius: 24px; overflow: hidden; border: 4px solid #C99A3B;
+      background: #0d2137; box-shadow: 0 12px 30px rgba(10, 26, 46, 0.25);
+    }
+    #motion-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .hotspot {
+      position: absolute; transform: translate(-50%, -50%);
+      width: 108px; height: 108px; border-radius: 24px;
+      background: rgba(255, 250, 236, 0.92);
+      border: 4px solid #F4B860; border-bottom: 6px solid #B6761B;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), 0 0 0 6px rgba(244, 184, 96, 0.28);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      cursor: pointer; z-index: 4; padding: 6px;
+      transition: transform 180ms var(--spring), box-shadow 200ms;
+      animation: floatBob 3.2s ease-in-out infinite;
+    }
+    .hotspot:nth-child(even) { animation-delay: -1.4s; }
+    @keyframes floatBob { 0%,100% { margin-top: 0; } 50% { margin-top: -7px; } }
+    .hotspot img { width: 66px; height: 66px; object-fit: contain; pointer-events: none; }
+    .hotspot span { font-size: 0.78rem; font-weight: 800; color: var(--ink); line-height: 1; }
+    .hotspot.active {
+      transform: translate(-50%, -50%) scale(1.16);
+      border-color: #2FC58A; border-bottom-color: #168258;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4), 0 0 0 8px rgba(47, 197, 138, 0.38);
+      z-index: 6;
+    }
+    .hotspot.visited::after {
+      content: '✓'; position: absolute; top: -8px; right: -8px;
+      width: 26px; height: 26px; border-radius: 50%;
+      background: #2FC58A; color: #fff; font-size: 0.9rem; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid #fff;
+    }
+
+    .steal-card {
+      background: #FFFDF8; border: 3px solid var(--border); border-radius: 22px; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: space-between;
+    }
+    .trap-box {
+      padding: 10px 14px; border-radius: 14px;
+      background: #FFF1F0; border: 2px dashed #E58A82; color: #8B2B22;
+      font-size: 1.05rem; text-decoration: line-through;
+    }
+    .win-box {
+      padding: 14px 16px; border-radius: 16px;
+      background: linear-gradient(135deg, #E3F9F1, #D2F4EA); border: 3px solid #2FC58A;
+      color: #0B4D35; font-size: clamp(1.15rem, 1.6vw, 1.5rem); font-weight: 800; line-height: 1.25;
+    }
+
+    /* STEP 3: Tactile Touch-Drag Lab */
+    .drag-wrap { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+    .slots-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; flex: 1; min-height: 0; }
+    .drop-slot {
+      background: #FFF8EB; border: 3px dashed #C9A96E; border-radius: 22px; padding: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      text-align: center; transition: transform 180ms var(--spring), background 180ms;
+    }
+    .drop-slot.ok { background: #E4FBF1; border-style: solid; border-color: #2FC58A; }
+    .drop-slot.wob { animation: wob 0.35s ease; }
+    @keyframes wob { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+    .drop-slot img { width: 112px; height: 112px; object-fit: contain; }
+    .drop-slot b { font-size: 1.1rem; color: var(--teal-d); }
+
+    .tray-row {
+      display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
+      padding: 10px 14px; border-radius: 20px; background: #F5E9D0; border: 3px solid var(--border);
+    }
+    .drag-card {
+      width: 146px; padding: 10px 8px; border-radius: 18px;
+      background: #fff; border: 3px solid var(--gold); border-bottom: 6px solid var(--gold-d);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      cursor: grab; touch-action: none;
+      transition: transform 140ms var(--spring), opacity 180ms;
+    }
+    .drag-card img { width: 82px; height: 82px; object-fit: contain; pointer-events: none; }
+    .drag-card span { font-size: 0.92rem; font-weight: 800; color: var(--ink); text-align: center; }
+    .drag-card.done { opacity: 0.32; pointer-events: none; }
+    .ghost-drag {
+      position: fixed; z-index: 99; pointer-events: none; transform: translate(-50%, -50%) scale(1.08);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Market Order Banner */
+    .order-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 12px 18px; border-radius: 18px; background: #E3F6F6; border: 3px solid var(--teal);
+      font-size: clamp(1.1rem, 1.6vw, 1.45rem); color: var(--teal-d);
+    }
+
+    /* STEP 4: Launch Grid */
+    .launch-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; flex: 1; min-height: 0; }
+    .launch-card {
+      background: #FFFDF8; border: 3px solid var(--border); border-bottom: 6px solid #C9A96E;
+      border-radius: 22px; padding: 16px 20px; text-decoration: none; color: var(--ink);
+      display: flex; align-items: center; gap: 16px;
+      transition: transform 150ms var(--spring);
+    }
+    .launch-card:hover { transform: translateY(-3px); border-color: var(--teal); }
+    .launch-card img { width: 92px; height: 92px; object-fit: contain; border-radius: 16px; background: #F5ECD8; padding: 6px; flex: none; }
+    .launch-card h3 { font-size: 1.25rem; color: var(--teal-d); margin-bottom: 4px; }
+    .launch-card p { font-size: 0.95rem; color: var(--soft); line-height: 1.3; }
+
+    /* STEP 5: Exit Sentence */
+    .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; flex: 1; min-height: 0; }
+    .tier-card {
+      background: #FFFDF8; border: 3px solid var(--border); border-bottom: 6px solid #C9A96E;
+      border-radius: 22px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .tier-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #FFF0C4; color: #8A5305; font-size: 0.86rem; font-weight: 800; align-self: flex-start; }
+    .tier-frame { font-size: clamp(1.15rem, 1.55vw, 1.42rem); line-height: 1.4; color: var(--ink); }
+    .tier-check { font-size: 0.88rem; color: var(--teal-d); background: #E6F7F7; padding: 8px 12px; border-radius: 12px; }
+
+    /* Bottom 4-Team Monster Scoreboard */
+    .botbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(255, 252, 245, 0.95);
+      border: 3px solid var(--border); border-bottom: 5px solid #C9A96E;
+      border-radius: 20px; padding: 6px 12px;
+    }
+    .teams { display: flex; gap: 8px; flex: 1; }
+    .team-pill {
+      flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 10px; border-radius: 14px; background: #fff;
+      border: 3px solid var(--c); border-bottom: 5px solid var(--c);
+      cursor: pointer; transition: transform 110ms var(--spring);
+    }
+    .team-pill:active { transform: translateY(3px); }
+    .team-pill img { width: 34px; height: 34px; object-fit: contain; }
+    .team-pill b { font-size: 0.92rem; color: var(--ink); }
+    .team-pill .sc { font-size: 1.15rem; font-weight: 800; color: var(--c); font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="class-sw" id="class-sw">
+        <button data-c="3b" class="on">3B · Mars</button>
+        <button data-c="4b">4B · Market</button>
+        <button data-c="4a">4A · Show</button>
+      </div>
+
+      <nav class="steps" id="steps">
+        <button class="step-btn on" data-s="0">1 · Video</button>
+        <button class="step-btn" data-s="1">2 · Motion</button>
+        <button class="step-btn" data-s="2">3 · Lab</button>
+        <button class="step-btn" data-s="3">4 · 3D Games</button>
+        <button class="step-btn" data-s="4">5 · Exit</button>
+      </nav>
+
+      <div class="tools">
+        <button class="tbtn" id="btn-timer" title="35-minute countdown timer">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+          <span id="timer-txt">35:00</span>
+        </button>
+        <button class="tbtn gold" id="btn-bell" title="Classroom chime">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+        <a class="tbtn" href="../lesson-plans/Wednesday-30-Dec-2026-Lesson-Plan.html" target="_blank" style="text-decoration:none" title="Printable Teacher Run Sheet &amp; Slips">
+          <svg class="ic" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Print</span>
+        </a>
+        <button class="tbtn" id="btn-fs" title="Fullscreen">
+          <svg class="ic" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage"></main>
+
+    <footer class="botbar">
+      <div class="teams" id="teams"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="tbtn" id="btn-prev">
+          <svg class="ic" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Back</span>
+        </button>
+        <button class="tbtn teal" id="btn-next">
+          <span>Next</span>
+          <svg class="ic" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const Q = new URLSearchParams(location.search);
+    let cls = (Q.get('class') || '3b').toLowerCase();
+    if (!/^(3b|4b|4a)$/.test(cls)) cls = '3b';
+    let step = 0;
+
+    /* Audio Engine (Real Studio MP3s + Web Audio Chimes) */
+    let ac = null, voice = null;
+    function playVoice(src) {
+      if (voice) { voice.pause(); voice.currentTime = 0; }
+      voice = new Audio(src);
+      voice.play().catch(() => {});
+    }
+    function chime(notes = [523.25, 659.25, 783.99, 1046.5]) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      if (!ac) ac = new C();
+      if (ac.state === 'suspended') ac.resume().catch(() => {});
+      notes.forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.065;
+        o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.14, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.45);
+      });
+    }
+    function softFail() { chime([246.94, 220]); }
+
+    /* Team Scoreboard */
+    const TEAMS = [
+      { id: 'pink', name: 'Emberwing', c: '#FF5FA2', img: '../calm-lessons/g4-bill/art/team_pink.webp', s: 0 },
+      { id: 'blue', name: 'Aquafind', c: '#4F9DFF', img: '../calm-lessons/g4-bill/art/team_blue.webp', s: 0 },
+      { id: 'yellow', name: 'Sparktail', c: '#FFB320', img: '../calm-lessons/g4-bill/art/team_yellow.webp', s: 0 },
+      { id: 'green', name: 'Florasprout', c: '#2FC58A', img: '../calm-lessons/g4-bill/art/team_green.webp', s: 0 }
+    ];
+    function renderTeams() {
+      $('teams').innerHTML = TEAMS.map((t, i) =>
+        `<div class="team-pill" style="--c:${t.c}" data-ti="${i}"><img src="${t.img}" alt=""><b>${t.name}</b><span class="sc">+${t.s}</span></div>`
+      ).join('');
+      $('teams').querySelectorAll('.team-pill').forEach(el => {
+        el.onclick = () => { const t = TEAMS[+el.dataset.ti]; t.s += 5; chime([587.3, 880]); renderTeams(); };
+      });
+    }
+
+    /* Curriculum Packs for Wed 30 Dec 2026 (3B, 4B, 4A) */
+    const PACKS = {
+      '3b': {
+        label: '3B · First Harvest on Mars (Unit 2 · Double Block)',
+        video: 'video/g3_mars_cinema.mp4',
+        poster: 'art/mars_veo_bg.webp',
+        clips: [
+          { n: 'Main Trailer', v: 'video/g3_mars_cinema.mp4' },
+          { n: 'Scene 1', v: '../calm-lessons/g3-mars/video/s1.mp4' },
+          { n: 'Scene 2', v: '../calm-lessons/g3-mars/video/s2.mp4' },
+          { n: 'Scene 3', v: '../calm-lessons/g3-mars/video/s3.mp4' },
+          { n: 'Scene 4', v: '../calm-lessons/g3-mars/video/s4.mp4' },
+          { n: 'Scene 6', v: '../calm-lessons/g3-mars/video/s6.mp4' }
+        ],
+        qw: [
+          { q: 'WHO?', a: 'Ruth and August.' },
+          { q: 'WHERE?', a: 'On Mars.' },
+          { q: 'WHAT?', a: 'A glass dome & food.' },
+          { q: 'WHAT HAPPENED?', a: 'They shared a feast!' }
+        ],
+        motionBg: 'art/mars_veo_bg.webp',
+        motionTheme: 'mars',
+        hotspots: [
+          { id: 'planet', x: 18, y: 30, label: 'Mars', img: '../unit2-g3-lessons/art/planet_mars.webp', mp3: 'voice/hs_mars_planet.mp3', q: 'Where did Ruth and August live?', bad: 'Mars.', good: 'Ruth and August lived on Mars.' },
+          { id: 'dome', x: 50, y: 42, label: 'Glass Dome', img: '../unit2-g3-lessons/art/dome_greenhouse.webp', mp3: 'voice/hs_mars_dome.mp3', q: 'What did they build?', bad: 'Dome.', good: 'They built a bright glass dome.' },
+          { id: 'tomato', x: 30, y: 72, label: 'Tomatoes', img: '../unit2-g3-lessons/art/striped_tomatoes.webp', mp3: 'voice/hs_mars_tomato.mp3', q: 'What grew inside the dome?', bad: 'Tomatoes.', good: 'Striped tomatoes grew inside the dome.' },
+          { id: 'carrot', x: 72, y: 68, label: 'Carrots', img: '../unit2-g3-lessons/art/purple_carrots.webp', mp3: 'voice/hs_mars_carrot.mp3', q: 'What else grew fast?', bad: 'Carrots.', good: 'Purple carrots grew fast on Mars.' },
+          { id: 'feast', x: 82, y: 30, label: 'Harvest Feast', img: '../unit2-g3-lessons/art/feast_table.webp', mp3: 'voice/hs_mars_feast.mp3', q: 'What happened at the end?', bad: 'Feast.', good: 'They shared a big harvest feast!' }
+        ],
+        dragKind: 'story',
+        storySlots: [
+          { id: 'dome', title: '1 · FIRST (Build)', hint: 'What did they build?' },
+          { id: 'tomato', title: '2 · NEXT (Grow)', hint: 'What grew inside?' },
+          { id: 'feast', title: '3 · FINALLY (Share)', hint: 'How did they celebrate?' }
+        ],
+        storyCards: [
+          { id: 'feast', label: 'Harvest Feast', img: '../unit2-g3-lessons/art/feast_table.webp', mp3: 'voice/hs_mars_feast.mp3' },
+          { id: 'dome', label: 'Glass Dome', img: '../unit2-g3-lessons/art/dome_greenhouse.webp', mp3: 'voice/hs_mars_dome.mp3' },
+          { id: 'tomato', label: 'Striped Tomatoes', img: '../unit2-g3-lessons/art/striped_tomatoes.webp', mp3: 'voice/hs_mars_tomato.mp3' }
+        ],
+        launches: [
+          { title: 'First Harvest on Mars · Calm Lesson', desc: 'Story Order 1–6, Listen & Draw, Partner A/B Interview & Quiet Team Fix!', img: '../unit2-g3-lessons/art/dome_greenhouse.webp', url: '../calm-lessons/index.html?l=g3-mars' },
+          { title: 'Monster Slingshot 2D (Unit 2 Pro)', desc: 'Launch Emberwing & Aquafind with Mars Harvest vocabulary!', img: '../unit2-g3-lessons/art/planet_mars.webp', url: '../games/slingshot2d/index.html?set=u2-g3-pro' },
+          { title: 'Monster Darts Club 3D (Mars Theme)', desc: 'Hit the Word & 3-Dart Arena in the Mars cabinet!', img: '../unit2-g3-lessons/art/striped_tomatoes.webp', url: '../games/darts3d/index.html' },
+          { title: 'Lantern Floor Duels (Class 3B)', desc: 'Picture-Word head-to-head class championship!', img: '../unit2-g3-lessons/art/lantern.webp', url: '../season2/floor.html?class=3B' }
+        ],
+        tiers: [
+          { badge: '★ Explorers', frame: 'They lived on <b>Mars</b>. They grew <b>tomatoes</b>.', check: 'Capital letter · Finger spaces · Full stop' },
+          { badge: '★★ Detectives', frame: 'First, they built a <b>glass dome</b>. Next, <b>striped tomatoes</b> grew. Finally, they shared a <b>feast</b>.', check: '3-Finger Story: First · Next · Finally' },
+          { badge: '★★★ Star Authors', frame: 'I am thankful for ___ because ___! On Mars, I would grow ___ inside the dome.', check: 'Add "because" + read on Star Chair!' }
+        ]
+      },
+      '4b': {
+        label: '4B · Outdoor Speaking #3: Pop-Up Market & Café (Double Block)',
+        video: 'video/g4_market_cinema.mp4',
+        poster: 'art/market_veo_bg.webp',
+        clips: [
+          { n: 'Market Movie', v: 'video/g4_market_cinema.mp4' },
+          { n: 'Show Clip 1', v: '../calm-lessons/g4-show/video/s1.mp4' },
+          { n: 'Show Clip 6', v: '../calm-lessons/g4-show/video/s6.mp4' }
+        ],
+        qw: [
+          { q: 'WHAT WOULD YOU LIKE?', a: 'Can I have..., please?' },
+          { q: 'HOW MUCH IS IT?', a: 'It is five coins.' },
+          { q: 'WHERE?', a: 'At the Winter Market.' },
+          { q: 'POLITE MAGIC?', a: 'Please & Thank you!' }
+        ],
+        motionBg: 'art/market_veo_bg.webp',
+        motionTheme: 'snow',
+        hotspots: [
+          { id: 'cocoa', x: 20, y: 66, label: 'Cocoa · 3c', img: '../wednesday-live-missions/art/cocoa.webp', mp3: 'voice/hs_mkt_cocoa.mp3', q: 'What would you like to drink?', bad: 'Cocoa.', good: 'Can I have hot cocoa, please? It is 3 coins.' },
+          { id: 'cake', x: 42, y: 42, label: 'Cake · 4c', img: '../wednesday-live-missions/art/cake.webp', mp3: 'voice/hs_mkt_cake.mp3', q: 'What sweet treat would you like?', bad: 'Cake!', good: 'Can I have a slice of cake, please? It is 4 coins.' },
+          { id: 'soup', x: 64, y: 68, label: 'Soup · 5c', img: '../wednesday-live-missions/art/soup.webp', mp3: 'voice/hs_mkt_soup.mp3', q: 'Would you like something warm?', bad: 'Soup.', good: 'Can I have hot soup, please? It is 5 coins.' },
+          { id: 'cookies', x: 78, y: 38, label: 'Cookies · 2c', img: '../wednesday-live-missions/art/cookies.webp', mp3: 'voice/hs_mkt_cookies.mp3', q: 'Anything else today?', bad: 'Cookies.', good: 'Can I have warm cookies, please? They are 2 coins.' },
+          { id: 'scarf', x: 26, y: 28, label: 'Scarf · 6c', img: '../wednesday-live-missions/art/scarf.webp', mp3: 'voice/hs_mkt_scarf.mp3', q: 'How much is the winter scarf?', bad: 'Six.', good: 'It is six coins! Thank you very much.' }
+        ],
+        dragKind: 'market',
+        marketOrders: [
+          { customer: 'Hello! Can I have hot cocoa and warm cookies, please?', need: ['cocoa', 'cookies'], total: 5 },
+          { customer: 'Hi! Can I have hot soup and a slice of cake, please?', need: ['soup', 'cake'], total: 9 },
+          { customer: 'Good afternoon! Can I have a scarf and hot cocoa, please?', need: ['scarf', 'cocoa'], total: 9 }
+        ],
+        marketItems: [
+          { id: 'cocoa', label: 'Cocoa (3c)', price: 3, img: '../wednesday-live-missions/art/cocoa.webp', mp3: 'voice/hs_mkt_cocoa.mp3' },
+          { id: 'cookies', label: 'Cookies (2c)', price: 2, img: '../wednesday-live-missions/art/cookies.webp', mp3: 'voice/hs_mkt_cookies.mp3' },
+          { id: 'cake', label: 'Cake (4c)', price: 4, img: '../wednesday-live-missions/art/cake.webp', mp3: 'voice/hs_mkt_cake.mp3' },
+          { id: 'soup', label: 'Soup (5c)', price: 5, img: '../wednesday-live-missions/art/soup.webp', mp3: 'voice/hs_mkt_soup.mp3' },
+          { id: 'scarf', label: 'Scarf (6c)', price: 6, img: '../wednesday-live-missions/art/scarf.webp', mp3: 'voice/hs_mkt_scarf.mp3' }
+        ],
+        launches: [
+          { title: 'Monster Café 3D (Live Ordering!)', desc: 'Cook & serve Florasprout live on the smartboard before Outdoor Market!', img: '../mender-clubhouse/living/toyk/plate.webp', url: '../mender-clubhouse/living/toyk.html' },
+          { title: 'Mender Clubhouse Showcase', desc: 'Tour our snowy Tokyo street, Museum & Class Lantern Wall!', img: '../mender-clubhouse/living/street_lit.webp', url: '../mender-clubhouse/living/index.html' },
+          { title: 'Lantern Floor Finale (Class 4B)', desc: '2026 Finale Picture-Word Duels & Writing XP Awards!', img: '../season2-winter-speaking/art/g3_lantern_finish.webp', url: '../season2/floor.html?class=4B' },
+          { title: 'Smart Board · Live Market Timer', desc: 'Display big timer & Question Words during outdoor speaking!', img: '../season2-winter-speaking/art/g3_cafe_menu.webp', url: '../smart-board/index.html' }
+        ],
+        tiers: [
+          { badge: '★ Explorers', frame: '<b>Can I have</b> hot cocoa, <b>please</b>? It is <b>three coins</b>.', check: 'Capital · Question mark · Full stop' },
+          { badge: '★★ Detectives', frame: 'At the market, I asked: "<b>Can I have</b> ___ and ___, <b>please</b>?" It was ___ coins.', check: 'Polite request + price answer!' },
+          { badge: '★★★ Star Authors', frame: 'I visited the Winter Market and bought ___ because ___. The shopkeeper said, "___!"', check: 'Use "because" + quotation marks!' }
+        ]
+      }
+    };
+    // 4A shares the Pop-Up Market Cinema & Living Picture + adds Grand Theatre Show clips & Bowling 3D!
+    PACKS['4a'] = {
+      ...PACKS['4b'],
+      label: '4A · Backstage Showdown & Pop-Up Market Prep (Unit 4 · Double Block)',
+      clips: [
+        { n: 'Market Movie', v: 'video/g4_market_cinema.mp4' },
+        { n: 'Show 1', v: '../calm-lessons/g4-show/video/s1.mp4' },
+        { n: 'Show 2', v: '../calm-lessons/g4-show/video/s2.mp4' },
+        { n: 'Show 3', v: '../calm-lessons/g4-show/video/s3.mp4' },
+        { n: 'Show 4', v: '../calm-lessons/g4-show/video/s4.mp4' },
+        { n: 'Show 6', v: '../calm-lessons/g4-show/video/s6.mp4' }
+      ],
+      launches: [
+        { title: 'Late for the Show! · Calm Lesson', desc: '6 Theatre Videos, Partner A/B Mission & Team Fix-It!', img: '../season2-winter-speaking/art/g4_hero_weekend.webp', url: '../calm-lessons/index.html?l=g4-show' },
+        { title: 'Monster Café 3D (Polite Prep!)', desc: 'Practise polite café orders for tomorrow\'s Outdoor Market #3!', img: '../mender-clubhouse/living/toyk/plate.webp', url: '../mender-clubhouse/living/toyk.html' },
+        { title: 'Bowling 3D (Unit 4 Team Players)', desc: '4-Team 3D Bowling with Unit 4 vocabulary & speaking!', img: '../season2-winter-speaking/art/g4_victory_globe.webp', url: '../games/bowling3d/index.html?set=u4-g4' },
+        { title: 'Voice Actor Showdown & Floor (4A)', desc: 'Dub funny clips + Lantern Floor duels (4A)!', img: '../season2-winter-speaking/art/g3_lantern_finish.webp', url: '../voice-actor-showdown/index.html' }
+      ]
+    };
+
+    /* Living 2.5D Motion Picture Animation State */
+    let motionRAF = null, visited = new Set(), activeHotspot = null;
+    let zoomGoal = { x: 0.5, y: 0.5, z: 1.0 }, zoomCur = { x: 0.5, y: 0.5, z: 1.0 };
+
+    function stopMotion() { if (motionRAF) { cancelAnimationFrame(motionRAF); motionRAF = null; } }
+
+    function startMotionCanvas(bgUrl, theme) {
+      stopMotion();
+      const cv = $('motion-canvas');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const img = new Image();
+      img.src = bgUrl;
+      const parts = Array.from({ length: 44 }, () => ({
+        x: Math.random(), y: Math.random(), r: 1.8 + Math.random() * 3.8,
+        vy: theme === 'snow' ? 0.04 + Math.random() * 0.07 : -(0.015 + Math.random() * 0.03),
+        vx: (Math.random() - 0.5) * 0.02, p: Math.random() * 6.28
+      }));
+      let t0 = performance.now();
+      function loop(now) {
+        if (!$('motion-canvas')) return;
+        const dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
+        const t = now / 1000;
+        const w = cv.width = cv.clientWidth, h = cv.height = cv.clientHeight;
+        const ease = 1 - Math.exp(-dt * 4.5);
+        zoomCur.x += (zoomGoal.x - zoomCur.x) * ease;
+        zoomCur.y += (zoomGoal.y - zoomCur.y) * ease;
+        zoomCur.z += (zoomGoal.z - zoomCur.z) * ease;
+
+        ctx.clearRect(0, 0, w, h);
+        if (img.complete && img.naturalWidth) {
+          // Living breathing Ken Burns + smooth zoom toward tapped hotspot!
+          const breath = 1.04 + Math.sin(t * 0.55) * 0.02;
+          const z = zoomCur.z * breath;
+          const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight) * z;
+          const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+          const ox = (w - dw) * zoomCur.x + Math.sin(t * 0.4) * 10;
+          const oy = (h - dh) * zoomCur.y + Math.cos(t * 0.35) * 6;
+          ctx.drawImage(img, ox, oy, dw, dh);
+        }
+        // Soft warm vignette + glowing ambient dust/snowflakes
+        const g = ctx.createRadialGradient(w * 0.5, h * 0.45, w * 0.2, w * 0.5, h * 0.5, w * 0.72);
+        g.addColorStop(0, 'rgba(255,244,210,0.06)');
+        g.addColorStop(1, 'rgba(8,22,40,0.42)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+        for (const p of parts) {
+          p.y = (p.y + p.vy * dt + 1) % 1;
+          p.x = (p.x + (p.vx + Math.sin(t + p.p) * 0.01) * dt + 1) % 1;
+          ctx.beginPath();
+          ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = theme === 'snow' ? 'rgba(255,255,255,0.72)' : 'rgba(255,214,120,0.68)';
+          ctx.fill();
+        }
+        motionRAF = requestAnimationFrame(loop);
+      }
+      motionRAF = requestAnimationFrame(loop);
+    }
+
+    /* Touch-Drag Lab State */
+    let storyPlaced = {}, marketIdx = 0, marketTray = [], lastTapAt = 0;
+
+    function renderStage() {
+      stopMotion();
+      const P = PACKS[cls];
+      const st = $('stage');
+
+      if (step === 0) {
+        st.innerHTML = `
+          <div class="stage-head">
+            <div>
+              <span class="ppp-pill">P1 · PRESENTATION · CINEMA VIDEO HOOK</span>
+              <h1 class="stage-title">${P.label}</h1>
+            </div>
+            <button class="tbtn gold" id="btn-replay-v">Replay Movie</button>
+          </div>
+          <div class="stage-body">
+            <div class="cinema-wrap">
+              <video id="main-vid" src="${P.video}" poster="${P.poster || ''}" controls playsinline preload="metadata"></video>
+            </div>
+            <div class="side-col">
+              <div class="info-card">
+                <h3>2-Min Question Words Sprint (Tap to Reveal)</h3>
+                <div class="qw-grid">
+                  ${P.qw.map((x, i) => `<button class="qw-chip" data-qi="${i}">${x.q}<span style="opacity:0.25">Tap to check</span></button>`).join('')}
+                </div>
+              </div>
+              <div class="info-card" style="flex:1">
+                <h3>Story Video Clips (Switch Anytime)</h3>
+                <div class="clip-row">
+                  ${P.clips.map((c, i) => `<button class="clip-btn ${i === 0 ? 'on' : ''}" data-v="${c.v}">${c.n}</button>`).join('')}
+                </div>
+                <p style="font-size:0.86rem;color:var(--soft);margin-top:auto">Tip: Play the main narrated movie first (Ava + Andrew voices), then ask WHO / WHERE / WHAT before moving to Step 2!</p>
+              </div>
+            </div>
+          </div>`;
+        const vid = $('main-vid');
+        $('btn-replay-v').onclick = () => { vid.currentTime = 0; vid.play().catch(() => {}); };
+        st.querySelectorAll('.qw-chip').forEach(b => {
+          b.onclick = () => { const q = P.qw[+b.dataset.qi]; b.querySelector('span').textContent = q.a; b.querySelector('span').style.opacity = '1'; chime([659.25, 880]); };
+        });
+        st.querySelectorAll('.clip-btn').forEach(b => {
+          b.onclick = () => {
+            st.querySelectorAll('.clip-btn').forEach(x => x.classList.remove('on'));
+            b.classList.add('on'); vid.src = b.dataset.v; vid.play().catch(() => {});
+          };
+        });
+      }
+
+      else if (step === 1) {
+        visited = new Set(); activeHotspot = P.hotspots[0]; zoomGoal = { x: 0.5, y: 0.5, z: 1.0 }; zoomCur = { x: 0.5, y: 0.5, z: 1.0 };
+        st.innerHTML = `
+          <div class="stage-head">
+            <div>
+              <span class="ppp-pill">P1 → P2 · LIVING INTERACTIVE MOTION PICTURE</span>
+              <h1 class="stage-title">Tap a Glowing Spot to Zoom &amp; Speak!</h1>
+            </div>
+            <button class="tbtn" id="btn-reset-cam">Zoom Out</button>
+          </div>
+          <div class="stage-body">
+            <div class="motion-stage" id="motion-box">
+              <canvas id="motion-canvas"></canvas>
+              ${P.hotspots.map((h, i) => `
+                <button class="hotspot ${i === 0 ? 'active' : ''}" data-hi="${i}" style="left:${h.x}%;top:${h.y}%">
+                  <img src="${h.img}" alt="">
+                  <span>${h.label}</span>
+                </button>`).join('')}
+            </div>
+            <div class="side-col">
+              <div class="steal-card" id="steal-card">
+                <div>
+                  <span class="ppp-pill" style="margin-bottom:8px">STEAL FROM THE QUESTION!</span>
+                  <h2 id="hs-q" style="font-size:1.35rem;margin-bottom:10px">${activeHotspot.q}</h2>
+                  <div class="trap-box" id="hs-bad">1-Word Trap: "${activeHotspot.bad}"</div>
+                </div>
+                <div class="win-box" id="hs-good">3-Point Sentence:<br>"${activeHotspot.good}"</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="tbtn gold" id="btn-hs-hear" style="flex:1">Listen (Studio Voice)</button>
+                  <button class="tbtn teal" id="btn-hs-all">Explore: <span id="hs-cnt">1</span> / ${P.hotspots.length}</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+        startMotionCanvas(P.motionBg, P.motionTheme);
+        const selectHs = idx => {
+          const h = P.hotspots[idx]; activeHotspot = h; visited.add(h.id);
+          zoomGoal = { x: h.x / 100, y: h.y / 100, z: 1.24 };
+          st.querySelectorAll('.hotspot').forEach((el, k) => {
+            el.classList.toggle('active', k === idx);
+            if (visited.has(P.hotspots[k].id)) el.classList.add('visited');
+          });
+          $('hs-q').textContent = h.q;
+          $('hs-bad').textContent = '1-Word Trap: "' + h.bad + '"';
+          $('hs-good').innerHTML = '3-Point Sentence:<br>"' + h.good + '"';
+          $('hs-cnt').textContent = visited.size;
+          chime([523.25, 659.25, 783.99]);
+          playVoice(h.mp3);
+        };
+        st.querySelectorAll('.hotspot').forEach(el => { el.onclick = () => selectHs(+el.dataset.hi); });
+        $('btn-hs-hear').onclick = () => playVoice(activeHotspot.mp3);
+        $('btn-reset-cam').onclick = () => { zoomGoal = { x: 0.5, y: 0.5, z: 1.0 }; };
+        visited.add(P.hotspots[0].id);
+      }
+
+      else if (step === 2) {
+        if (P.dragKind === 'story') {
+          storyPlaced = {};
+          st.innerHTML = `
+            <div class="stage-head">
+              <div>
+                <span class="ppp-pill">P2 · PRACTICE · TOUCH-DRAG 3-FINGER STORY</span>
+                <h1 class="stage-title">Drag Each Mars Picture Into the Right Order!</h1>
+              </div>
+              <button class="tbtn" id="btn-reset-drag">Reset Order</button>
+            </div>
+            <div class="drag-wrap">
+              <div class="slots-row">
+                ${P.storySlots.map(s => `<div class="drop-slot" data-slot="${s.id}"><b>${s.title}</b><span style="color:var(--soft)">${s.hint}</span></div>`).join('')}
+              </div>
+              <div class="tray-row" id="drag-tray">
+                ${P.storyCards.map(c => `<div class="drag-card" data-cid="${c.id}"><img src="${c.img}" alt=""><span>${c.label}</span></div>`).join('')}
+              </div>
+            </div>`;
+          const placeCard = (cid, slotEl) => {
+            if (slotEl.classList.contains('ok')) return;
+            const c = P.storyCards.find(x => x.id === cid);
+            if (slotEl.dataset.slot === cid) {
+              storyPlaced[cid] = 1;
+              slotEl.classList.add('ok');
+              slotEl.innerHTML = `<b>${P.storySlots.find(x => x.id === cid).title}</b><img src="${c.img}" alt=""><span>${c.label} ✓</span>`;
+              const srcCard = st.querySelector(`.drag-card[data-cid="${cid}"]`);
+              if (srcCard) srcCard.classList.add('done');
+              chime(); playVoice(c.mp3);
+            } else {
+              slotEl.classList.remove('wob'); void slotEl.offsetWidth; slotEl.classList.add('wob'); softFail();
+            }
+          };
+          wirePointerDrag(st, placeCard, () => {
+            // 1-tap fallback: tap card to fly straight into its matching slot if unlocked!
+            return cid => { const target = st.querySelector(`.drop-slot[data-slot="${cid}"]`); if (target) placeCard(cid, target); };
+          });
+          $('btn-reset-drag').onclick = () => renderStage();
+        } else {
+          const ord = P.marketOrders[marketIdx % P.marketOrders.length];
+          marketTray = [];
+          st.innerHTML = `
+            <div class="stage-head">
+              <div>
+                <span class="ppp-pill">P2 · PRACTICE · TOUCH-DRAG POP-UP MARKET TRAY</span>
+                <h1 class="stage-title">Serve the Polite Order &amp; Say the Price!</h1>
+              </div>
+              <button class="tbtn gold" id="btn-next-ord">Next Customer</button>
+            </div>
+            <div class="drag-wrap">
+              <div class="order-banner">
+                <span><b>Customer:</b> "${ord.customer}"</span>
+                <span id="tray-total" style="font-variant-numeric:tabular-nums">Total: 0 coins</span>
+              </div>
+              <div class="slots-row" style="grid-template-columns:1fr 1fr">
+                <div class="drop-slot" data-slot="tray-0"><b>Item 1 on Tray</b><span>Drag or tap from shelf below</span></div>
+                <div class="drop-slot" data-slot="tray-1"><b>Item 2 on Tray</b><span>Drag or tap from shelf below</span></div>
+              </div>
+              <div class="tray-row" id="drag-tray">
+                ${P.marketItems.map(c => `<div class="drag-card" data-cid="${c.id}"><img src="${c.img}" alt=""><span>${c.label}</span></div>`).join('')}
+              </div>
+            </div>`;
+          const serveItem = (cid, slotEl) => {
+            if (slotEl.classList.contains('ok')) return;
+            const item = P.marketItems.find(x => x.id === cid);
+            if (ord.need.includes(cid) && !marketTray.includes(cid)) {
+              marketTray.push(cid);
+              slotEl.classList.add('ok');
+              slotEl.innerHTML = `<img src="${item.img}" alt=""><b>${item.label} ✓</b>`;
+              const srcCard = st.querySelector(`.drag-card[data-cid="${cid}"]`);
+              if (srcCard) srcCard.classList.add('done');
+              const sum = marketTray.reduce((a, id) => a + P.marketItems.find(x => x.id === id).price, 0);
+              $('tray-total').textContent = marketTray.length === 2 ? `Order Ready! It is ${sum} coins! ★` : `Total: ${sum} coins`;
+              chime(); playVoice(item.mp3);
+            } else {
+              slotEl.classList.remove('wob'); void slotEl.offsetWidth; slotEl.classList.add('wob'); softFail();
+            }
+          };
+          wirePointerDrag(st, serveItem, () => cid => {
+            const empty = [...st.querySelectorAll('.drop-slot')].find(el => !el.classList.contains('ok'));
+            if (empty) serveItem(cid, empty);
+          });
+          $('btn-next-ord').onclick = () => { marketIdx++; renderStage(); };
+        }
+      }
+
+      else if (step === 3) {
+        st.innerHTML = `
+          <div class="stage-head">
+            <div>
+              <span class="ppp-pill">P3 · PRODUCTION · 3D GAMES &amp; LIVE SPEAKING</span>
+              <h1 class="stage-title">Choose Your Class Mission or 3D Arena!</h1>
+            </div>
+          </div>
+          <div class="launch-grid">
+            ${P.launches.map(l => `
+              <a class="launch-card" href="${l.url}" target="_blank">
+                <img src="${l.img}" alt="">
+                <div><h3>${l.title}</h3><p>${l.desc}</p></div>
+              </a>`).join('')}
+          </div>`;
+      }
+
+      else if (step === 4) {
+        st.innerHTML = `
+          <div class="stage-head">
+            <div>
+              <span class="ppp-pill">5-MIN CALM CLOSING · WRITING XP</span>
+              <h1 class="stage-title">Exit Sentence Studio (Pick Your Challenge!)</h1>
+            </div>
+            <button class="tbtn gold" id="btn-win-fanfare">Celebrate Class!</button>
+          </div>
+          <div class="tiers">
+            ${P.tiers.map(t => `
+              <div class="tier-card">
+                <span class="tier-badge">${t.badge}</span>
+                <div class="tier-frame">${t.frame}</div>
+                <div class="tier-check">${t.check}</div>
+              </div>`).join('')}
+          </div>`;
+        $('btn-win-fanfare').onclick = () => { chime([523.25, 659.25, 783.99, 1046.5, 1318.5]); };
+      }
+
+      document.querySelectorAll('#steps .step-btn').forEach((b, i) => b.classList.toggle('on', i === step));
+      document.querySelectorAll('#class-sw button').forEach(b => b.classList.toggle('on', b.dataset.c === cls));
+    }
+
+    /* Real Touch-Smartboard Pointer Dragging (pointerdown / pointermove / pointerup + 280ms palm debounce + 1-tap fallback) */
+    function wirePointerDrag(root, onDrop, onTapFactory) {
+      const onTap = onTapFactory();
+      root.querySelectorAll('.drag-card').forEach(card => {
+        card.addEventListener('pointerdown', e => {
+          const now = performance.now();
+          if (now - lastTapAt < 280 || card.classList.contains('done')) return;
+          lastTapAt = now;
+          e.preventDefault();
+          const cid = card.dataset.cid, sx = e.clientX, sy = e.clientY;
+          let moved = false, ghost = null;
+          const move = ev => {
+            if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) {
+              moved = true;
+              ghost = card.cloneNode(true);
+              ghost.classList.add('ghost-drag');
+              document.body.appendChild(ghost);
+            }
+            if (ghost) { ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; }
+          };
+          const up = ev => {
+            window.removeEventListener('pointermove', move);
+            window.removeEventListener('pointerup', up);
+            window.removeEventListener('pointercancel', up);
+            if (ghost) ghost.remove();
+            if (!moved) { onTap(cid); return; }
+            const hit = document.elementsFromPoint(ev.clientX, ev.clientY).find(el => el.classList && el.classList.contains('drop-slot'));
+            if (hit) onDrop(cid, hit);
+          };
+          window.addEventListener('pointermove', move);
+          window.addEventListener('pointerup', up);
+          window.addEventListener('pointercancel', up);
+        });
+      });
+    }
+
+    /* Navigation & Timer */
+    document.querySelectorAll('#class-sw button').forEach(b => { b.onclick = () => { cls = b.dataset.c; renderStage(); }; });
+    document.querySelectorAll('#steps .step-btn').forEach(b => { b.onclick = () => { step = +b.dataset.s; renderStage(); }; });
+    $('btn-next').onclick = () => { step = (step + 1) % 5; renderStage(); };
+    $('btn-prev').onclick = () => { step = (step + 4) % 5; renderStage(); };
+    $('btn-bell').onclick = () => chime([784, 1046.5, 1318.5]);
+    $('btn-fs').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen().catch(() => {}); };
+
+    let sec = 35 * 60, tmr = null;
+    $('btn-timer').onclick = () => {
+      if (tmr) { clearInterval(tmr); tmr = null; return; }
+      tmr = setInterval(() => {
+        if (sec > 0) sec--;
+        $('timer-txt').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+      }, 1000);
+    };
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { step = (step + 1) % 5; renderStage(); }
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') { step = (step + 4) % 5; renderStage(); }
+    });
+
+    window.__wed30 = { setClass: c => { cls = c; renderStage(); }, setStep: s => { step = s; renderStage(); } };
+    renderTeams();
+    renderStage();
+  })();
+  </script>
+</body>
+</html>

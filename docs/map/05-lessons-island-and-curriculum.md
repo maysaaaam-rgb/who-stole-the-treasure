@@ -17,10 +17,14 @@
 
 ---
 
-## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 152 items)
+## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 156 items)
 
 | Catalog ID | Grade | Added | Route | Title |
 | :--- | :---: | :---: | :--- | :--- |
+| `wed30-3b-cinema` | Grade 3 | `2026-12-30` | `wednesday-30dec-lessons/index.html?class=3b` | 🎬 Wed 30 Dec · Class 3B Mars Harvest Cinema & Living Motion Show (PPP Double Block) |
+| `wed30-4b-cinema` | Grade 4 | `2026-12-30` | `wednesday-30dec-lessons/index.html?class=4b` | ☕ Wed 30 Dec · Class 4B Pop-Up Market Cinema & Living Café Show (Outdoor Speaking #3) |
+| `wed30-4a-cinema` | Grade 4 | `2026-12-30` | `wednesday-30dec-lessons/index.html?class=4a` | 🎭 Wed 30 Dec · Class 4A Backstage Show & Pop-Up Market Cinema (PPP Double Block) |
+| `wed30-print-pack` | All | `2026-12-30` | `lesson-plans/Wednesday-30-Dec-2026-Lesson-Plan.html` | 🖨️ Wed 30 Dec · Printable A4 Run Sheet & 4-Up Pop-Up Market Menu / Exit Slips |
 | `darts3d` | All | `2026-12-29` | `games/darts3d/index.html` | 🎯 Monster Darts Club 3D · 3D Wooden Cabinet, Swipe & 1-Tap Aim, Hit-the-Word & Pro 3-Dart Arena (Clubhouse · Mars · Theatre) |
 | `tue29-g3-darts` | Grade 3 | `2026-12-29` | `tuesday-29dec-lessons/index.html?grade=g3` | 🚀 Tue 29 Dec · Grade 3A Mars Harvest & Monster Darts Club 3D (Unit 2 Double Lesson Show) |
 | `tue29-g4-darts` | Grade 4 | `2026-12-29` | `tuesday-29dec-lessons/index.html?grade=g4` | 🎭 Tue 29 Dec · Grade 4B & 4A Grand Theatre & Monster Darts Club 3D (Unit 4 Show) |

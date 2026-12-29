@@ -1326,8 +1326,38 @@
       store().setCalendarFlag('seedDec29DartsV1');
     } catch (e) { /* the calendar still works */ }
   }
+  /* Wed 30 Dec 2026: Cinema Video & Living Motion Picture PPP Day (6 lessons: 3B x2, 4B x2, 4A x2) */
+  function wedDec30CinemaOnce() {
+    if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seedDec30CinemaV1')) return;
+    try {
+      var list = customEvents().filter(function (e) {
+        return !(e && e.date === '2026-12-30' && /^seed/.test(String(e.id || '')));
+      });
+      var S3B   = ['🎬 3B Mars Cinema Show', 'wednesday-30dec-lessons/index.html?class=3b'];
+      var S4B   = ['☕ 4B Market Cinema Show', 'wednesday-30dec-lessons/index.html?class=4b'];
+      var S4A   = ['🎭 4A Show & Market Cinema', 'wednesday-30dec-lessons/index.html?class=4a'];
+      var PRINT = ['🖨️ Wed 30 Print Pack (A4)', 'lesson-plans/Wednesday-30-Dec-2026-Lesson-Plan.html'];
+      var CAFE  = ['🍳 Monster Café 3D', 'mender-clubhouse/living/toyk.html'];
+      var CLUB  = ['🏠 Mender Clubhouse', 'mender-clubhouse/living/index.html'];
+
+      var W30 = [
+        ['2026-12-30', '', '', 'task', '🖨️ Wed 30 Dec · Cinema & Living Motion Picture Day: Print Run Sheet & 4-Up Market/Exit Slips', 'Brand-new narrated Pixar MP4 movies + living interactive motion pictures for 3B (Mars Harvest), 4B (Pop-Up Market & Café), and 4A (Backstage & Market Prep).', [PRINT, S3B, S4B, S4A]],
+        ['2026-12-30', '10:30', 'class-3b', 'lesson', '🎬 L1 of 2 · Mars Harvest Cinema Trailer & Living Motion Picture (3B · Unit 2)', 'P1 Cinema Video (g3_mars_cinema.mp4) → P1/P2 Living Mars Dome Hotspots → Touch-Drag 3-Finger Story + Partner Papers A&B!', [S3B, ['🚀 Calm Lesson (3B)', 'calm-lessons/index.html?l=g3-mars'], PRINT]],
+        ['2026-12-30', '11:15', 'class-3b', 'unit5', '🏹 L2 of 2 · Mars Slingshot 2D, Darts 3D & Lantern Floor (3B · Unit 2)', 'P3 Production: Slingshot 2D (u2-g3-pro) / Monster Darts 3D → Lantern Floor Duels (3B) → 5-min Exit Sentence!', [S3B, ['🏹 Slingshot 2D', 'games/slingshot2d/index.html?set=u2-g3-pro'], ['🏆 Lantern Floor (3B)', 'season2/floor.html?class=3B']]],
+        ['2026-12-30', '12:45', 'class-4b', 'speaking', '☕ L1 of 2 · Outdoor Speaking #3: Pop-Up Market Cinema & Living Café (4B)', 'P1 Narrated Market Dialogue Movie (g4_market_cinema.mp4) → Living Winter Café Hotspots → Touch-Drag Tray → Outdoor Pop-Up Market Role-Play!', [S4B, CAFE, PRINT, ['🧭 Smart Board Timer', 'smart-board/index.html']]],
+        ['2026-12-30', '13:30', 'class-4b', 'unit5', '🏆 L2 of 2 · Monster Café 3D, Mender Clubhouse & Lantern Floor Finale (4B)', 'Live Monster Café 3D ordering + Mender Clubhouse street/museum tour + 4B Lantern Floor Finals & Writing XP!', [CAFE, CLUB, ['🏆 Lantern Floor (4B)', 'season2/floor.html?class=4B'], S4B]],
+        ['2026-12-30', '14:15', 'class-4a', 'speaking', '🎭 L1 of 2 · Backstage Show & Pop-Up Market Cinema Prep (4A · Unit 4)', 'P1 Market Movie + Living Café Picture → Touch-Drag Polite Tray → Late for the Show Video Clips & Voice Showdown!', [S4A, ['🎭 Calm Show Clips', 'calm-lessons/index.html?l=g4-show'], ['🎬 Voice Showdown', 'voice-actor-showdown/index.html'], PRINT]],
+        ['2026-12-30', '15:20', 'class-4a', 'unit5', '🎳 L2 of 2 · Unit 4 Bowling 3D, Monster Café & Lantern Floor (4A)', 'P3 Production: Bowling 3D (u4-g4) + Monster Café 3D + Lantern Floor Duels (4A) + 5-min Exit Sentence!', [['🎳 Bowling 3D', 'games/bowling3d/index.html?set=u4-g4'], CAFE, ['🏆 Lantern Floor (4A)', 'season2/floor.html?class=4A'], S4A]]
+      ];
+      W30.forEach(function (r, idx) {
+        list.push({ id: 'seedDec30Cinema-' + idx, date: r[0], time: r[1], classId: r[2], type: r[3], title: r[4], note: r[5], links: r[6] });
+      });
+      saveEvents(list);
+      store().setCalendarFlag('seedDec30CinemaV1');
+    } catch (e) { /* the calendar still works */ }
+  }
   function ensureSeeded() {
-    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce(); weekDec22Unit2G4TomorrowOnce(); weekDec23WednesdayLiveMissionsOnce(); weekDec24CalmLessonsOnce(); friDec25ClayOnce(); satDec26SpeakingOnce(); weekDec28to31PlanOnce(); tueDec29DartsClubOnce();
+    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce(); weekDec22Unit2G4TomorrowOnce(); weekDec23WednesdayLiveMissionsOnce(); weekDec24CalmLessonsOnce(); friDec25ClayOnce(); satDec26SpeakingOnce(); weekDec28to31PlanOnce(); tueDec29DartsClubOnce(); wedDec30CinemaOnce();
   }
   function lessonsOn(date, classId) {
     var wd = date.getDay(); if (wd < 1 || wd > 5) return [];

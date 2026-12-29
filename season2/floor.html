@@ -385,16 +385,16 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       <div><div class="lbl">Clock for each pupil</div><div class="row" id="clockChips"><button class="chip" data-s="15" type="button">15 s</button><button class="chip on" data-s="20" type="button">20 s</button><button class="chip" data-s="30" type="button">30 s</button></div></div>
       <div><div class="lbl">Speaking mode</div><div class="row" id="modeChips"><button class="chip on" data-m="words" type="button">⚡ Speed Words</button><button class="chip" data-m="sentence" type="button">🗣️ Full Sentence</button></div></div>
     </div>
-    <div class="hw-bar">
-      <div style="font:800 13.5px var(--sans);color:#5A4122" id="hwSyncMsg">📋 <b>Tournament Homework &amp; Safe XP Sync:</b> Push all 4 classes' real clothes to phones, or sync picks &amp; safely review XP (checks XP given earlier!).</div>
-      <div class="hw-links">
+    <details class="hw-bar" style="cursor:pointer">
+      <summary style="font:800 13.5px var(--sans);color:#5A4122;list-style:none;display:flex;align-items:center;justify-content:space-between" id="hwSyncMsg"><span>📋 <b>Teacher Sync Tools</b> (Push Real Clothes · Sync Picks · Champions Board · Sheet)</span><span style="color:#0F5257">▾ Open</span></summary>
+      <div class="hw-links" style="margin-top:10px">
         <button class="hw-link sync" id="pushRosterBtn" type="button">📤 Push Real Clothes (All 4 Classes)</button>
         <button class="hw-link sync" id="syncSheetBtn" type="button">🛡️ Sync Picks &amp; Safe XP Review</button>
         <a class="hw-link" id="openHwLink" href="floor-homework.html" target="_blank" rel="noopener">🏆 Champions Board</a>
         <a class="hw-link" id="openPrintLink" href="floor-study-sheet.html" target="_blank" rel="noopener">🖨️ Printable Sheet</a>
         <a class="hw-link" id="openGsheetLink" href="https://docs.google.com/spreadsheets/d/178ihqMKy3N2OcpJM5ESkwKrNCJvXu68VUZMxbTyKSnY/edit" target="_blank" rel="noopener">📊 Google Sheet</a>
       </div>
-    </div>
+    </details>
     <div class="lbl">Who is here today? (tap name = absent · dropdown = chosen category)</div><div class="row" id="kids"></div>
     <div class="lbl">13 Categories (7 Book Units + 6 From Pupils' Questionnaire!)</div><div class="cats" id="cats"></div>
     <div class="setup-cta-sticky"><button class="btn main" id="go" type="button">🏮 Light up New Floor</button></div>
@@ -1965,7 +1965,9 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       var terrHtml = sq >= 2 ? '<span class="terr-tag">👑 ' + sq + '</span>' : '';
       var streakHtml = o.streak >= 2 ? '<span class="streak-tag">🔥 ' + o.streak + '×</span>' : '';
       var puHtml = o.powerup ? '<span class="pu-gem">✨?</span>' : '';
-      t.el.innerHTML = '<span class="ct">' + esc(o.cat.name) + '</span>' + kingHtml + terrHtml + (o.img ? '<img class="av" alt="" src="' + esc(o.img) + '">' : '<span class="ini">' + esc(o.name.charAt(0)) + '</span>') + streakHtml + puHtml + '<span class="nm">' + esc(o.name) + '</span>';
+      var fallbackAv = DEMO_AVATARS[i % DEMO_AVATARS.length];
+      var avSrc = o.img || fallbackAv;
+      t.el.innerHTML = '<span class="ct">' + esc(o.cat.name) + '</span>' + kingHtml + terrHtml + '<img class="av" alt="" src="' + esc(avSrc) + '" onerror="this.onerror=null;this.src=\'' + fallbackAv + '\'">' + streakHtml + puHtml + '<span class="nm">' + esc(o.name) + '</span>';
     }
   }
   function repaintAll() { fixNeighbourColorCollisions(); var tc = tileCounts(); tiles.forEach(function (t, i) { paintTile(t, tc, i); }); }

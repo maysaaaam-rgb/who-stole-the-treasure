@@ -746,3 +746,54 @@ body.preview .hud { top: 76px; }
 .k3-calm .qcard:has(.qimg) .qtext>span:not(.k3-picwrap){grid-column:2;font-size:clamp(1.3rem,2.7vw,3.3rem);margin:4px 0 12px;font-weight:900;line-height:1.15;color:#2b1d40}
 .k3-calm .qcard:has(.qimg) .qsay{grid-column:3}
 }
+
+
+/* === 2026-12-30: High-Contrast 4-Meter Team Colour Clarity (Pink · Blue · Yellow · Green) === */
+.hud { z-index: 30; }
+.tpill {
+  position: relative;
+  padding: 7px 16px 7px 7px;
+  background: color-mix(in srgb, var(--c) 22%, #ffffff) !important;
+  border: 4px solid var(--c) !important;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, .18), 0 8px 18px rgba(0, 0, 0, .14);
+  color: #201230;
+}
+.tpill i {
+  width: 32px; height: 32px; font-size: .92rem;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .2);
+}
+.tpill .tpill-nm {
+  text-transform: uppercase; letter-spacing: .04em; font-size: .96rem; color: #201230;
+}
+.tpill b { font-size: 1.15rem; }
+.tpill.turn {
+  transform: translateY(4px) scale(1.16) !important;
+  background: var(--c) !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 0 0 5px #ffe066, 0 12px 28px rgba(0, 0, 0, .36) !important;
+  z-index: 5;
+}
+.tpill.turn i { background: #ffffff !important; color: var(--c) !important; font-weight: 900; }
+.tpill.turn .tpill-nm,
+.tpill.turn b { color: #ffffff !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .26); }
+.tpill.turn .tpill-sp { color: rgba(255, 255, 255, .95) !important; }
+.tpill.turn[data-team="Yellow"] .tpill-nm,
+.tpill.turn[data-team="Yellow"] b,
+.tpill.turn[data-team="Yellow"] .tpill-sp { color: #361e00 !important; text-shadow: none; }
+.tpill.turn::after {
+  content: 'UP NOW';
+  position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%);
+  padding: 2px 9px; border-radius: 999px;
+  background: #ffe066; color: #3b2204;
+  font-size: .64rem; font-weight: 900; letter-spacing: .07em;
+  border: 1.5px solid #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, .24);
+  white-space: nowrap;
+}
+.qhead {
+  background: var(--c); color: #ffffff !important;
+  padding: 9px 16px; border-radius: 16px; margin-bottom: 10px;
+  font-size: 1.12rem; box-shadow: 0 4px 12px rgba(0, 0, 0, .14);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .22);
+}
+.qhead .qkhint { background: rgba(255, 255, 255, .94); color: #2b1d40; text-shadow: none; }

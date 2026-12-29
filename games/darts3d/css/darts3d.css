@@ -958,3 +958,32 @@ body.mode-targets .gesture-arrow { height: 54px; }
   .release-badge { font-size: 1.6rem; }
   #tp-question { font-size: 2rem; } #tp-tag { font-size: 1.05rem; }
 }
+
+
+/* === 2026-12-30: High-Contrast 4-Meter Team Colour Clarity === */
+.team-pill {
+  position: relative;
+  background: color-mix(in srgb, var(--tc, #C99A3B) 20%, #FFFDF8) !important;
+  border: 3.5px solid var(--tc, #C99A3B) !important;
+  border-bottom-width: 5px !important;
+}
+.team-pill.active {
+  transform: translateY(-2px) scale(1.1) !important;
+  background: var(--tc, #FF5FA2) !important;
+  border-color: #FFFFFF !important;
+  box-shadow: 0 0 0 4px #FFE066, 0 10px 24px rgba(24, 14, 6, 0.42) !important;
+  z-index: 6;
+}
+.team-pill.active .team-pill-name,
+.team-pill.active .team-pill-score {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+.team-pill.active::after {
+  content: 'UP NOW';
+  position: absolute; left: 50%; bottom: -13px; transform: translateX(-50%);
+  padding: 1px 8px; border-radius: 999px;
+  background: #FFE066; color: #3B2204;
+  font-size: 0.62rem; font-weight: 900; letter-spacing: 0.06em;
+  border: 1.5px solid #FFFFFF; white-space: nowrap;
+}
