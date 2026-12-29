@@ -134,7 +134,7 @@
   const wait = ms => new Promise(r => setTimeout(r, ms)); let hint = 0, misses = 0, rec = null, part = { size: '', colour: '' }, nudged = {};
   const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition; let cards = !SR();
   flora.group.scale.setScalar(1.12); sc.add(flora.group); flora.mouth = () => snd.mouth(); const foot = blob(.72, .56, .74); foot.renderOrder = 1;
-  const syncPurse = () => { const el = $('purseN'); if (el) el.textContent = LivingThings.me().coins || 0; }; syncPurse();
+  const syncPurse = () => { const p = $('purse'); if (p && LivingThings.CODE) { p.style.display = 'none'; return; } const el = $('purseN'); if (el) el.textContent = LivingThings.me().coins || 0; }; syncPurse();
   const popCoins = n => { if (!n) return; const d = document.createElement('div'); d.className = 'coin-pop'; d.textContent = '+' + n + ' coins!'; document.body.appendChild(d); setTimeout(() => d.remove(), 1350); };
   const me = flora.group.position, at = { x: 0, y: 0, go: 0, tx: 0, back: 0 }; let look = 0;
   function tell(t, act) { hint = 0; if (act) { flora.play(act); } snd.say(t); }
@@ -204,7 +204,7 @@
   function frameView(dt) {
     const a = innerWidth / innerHeight, tall = a < 1.1; let w, x, y, h;
     if (!tall) { w = clamp(max(1130, 640 * a), 900, 1344); h = w / a; const wide = lv.hi > 2 || lv.gap > 1.5, top = wide ? 756 : 690; if (h > top || wide) { h = min(top, 1344 / a); w = h * a; } x = clamp(px(-.5, 0)[0] - w / 2, 0, max(0, PW - w)); y = px(0, 0)[1] - h * (wide ? .765 : .735); }
-    else { w = min(600, 1330 * a); h = w / a; const f = mode === 'intro' || mode === 'cross' || mode === 'oops' || mode === 'home' || mode === 'won' ? at.x + .35 : lv.x - (lv.gap > 1.5 ? .24 : .3); x = clamp(px(f, 0)[0] - w / 2, 0, PW - w); y = px(0, 0)[1] - h * .66; }
+    else { w = min(615, 1330 * a); h = w / a; const f = mode === 'intro' || mode === 'cross' || mode === 'oops' || mode === 'home' || mode === 'won' ? at.x + .38 : lv.x - (lv.gap > 1.5 ? .14 : .08); x = clamp(px(f, 0)[0] - w / 2, 0, PW - w); y = px(0, 0)[1] - h * .66; }
     y = clamp(y, -OFF, PH + OFF - h); if (!view || view.a !== a) view = { x, y, w, h, a }; const k = 1 - exp(-dt * 3.2); view.x += (x - view.x) * k; view.y += (y - view.y) * k; view.w += (w - view.w) * k; view.h = view.w / a;
     bg.rect.value.set(view.x, view.y, view.w, view.h); cam.setViewOffset(PW, PH, view.x, view.y, view.w, view.h);
   }

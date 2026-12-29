@@ -392,7 +392,17 @@
   function updateHud() {
     $('hud-served').textContent = G.served > ORDERS.length ? G.served + ' ★' : G.served + ' / ' + ORDERS.length;
     const cEl = $('hud-coins');
-    if (cEl) cEl.textContent = LivingThings.me().coins || 0;
+    if (cEl) {
+      if (LivingThings.CODE) {
+        const stat = cEl.closest('.hud-stat');
+        if (stat) stat.style.display = 'none';
+        else cEl.style.display = 'none';
+        const sep = $('hud') && $('hud').querySelector('.hud-sep');
+        if (sep) sep.style.display = 'none';
+      } else {
+        cEl.textContent = LivingThings.me().coins || 0;
+      }
+    }
   }
   function popCoinBadge(n) {
     if (!n) return;

@@ -31,6 +31,7 @@ window.LivingThings = (() => {
      save = () => { keep(); if (window.LivingCloud) LivingCloud.touch(); };
   const DAILY_GAME_COIN_CAP = 15;
   function earnGameCoins(n) {
+    if (CODE) return { added: 0, total: S.coins || 0, left: 0 }; // real pupils' purse is owned by cloud; no fake local coins
     const amt = Math.max(0, Math.floor(+n || 0));
     if (!amt) return { added: 0, total: S.coins || 0, left: DAILY_GAME_COIN_CAP };
     const now = new Date(), day = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();

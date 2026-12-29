@@ -63,7 +63,7 @@
   /* the flight: the camera goes to the window until the glass fills the screen; behind the glass is the real room */
   const MINE = 9, SHOP = [352, 520, 505, 600], MUS = [919, 528, 976, 622], HOLES = { shop: SHOP, museum: MUS, hall: DOOR, games: [764, 519, 868, 591], library: [84, 205, 188, 640], stairs: [950, 330, 1060, 560] }, FROM = { library: 'hall' }; let fly = null; // window 9 is my own room
   const LV = [.42, .62, .82, 1], mineLv = () => LV[Math.min(3, LivingThings.me().hw.part)], lampFor = i => i === MINE ? mineLv() : 1; let full = 1;
-  const inn = () => scene !== 'street', home = sc => ({ x: span[0] < .8 ? ({ shop: .72, hall: .44, library: .51, games: .655 }[sc] || .54) : .5, y: .5, z: 1.06 });
+  const inn = () => scene !== 'street', home = sc => ({ x: span[0] < .8 ? ({ shop: .72, hall: .44, library: .51, games: .655, museum: .37, street: .56 }[sc] || .54) : .5, y: .5, z: 1.06 });
   const hole = i => HOLES[i] || WIN[i], nearW = w => { return Math.max(span[0] * W / (w[2] - w[0]), span[1] * H / (w[3] - w[1])) * 1.45; };
   const until = async (f, n = 120) => { for (let k = 0; k < n && !f(); k++) await wait(50); };
   function peek(sc = scene) { // a still picture of the room, exactly as the child will see it
@@ -240,8 +240,8 @@
     if (scene === 'street') street.letter(t, z); if (fly && scene === fly.from) drawFly(z);
     c.globalAlpha = 1; if (O) { c.globalCompositeOperation = 'source-over'; O.draw(t, dt); waiting(O, t); c.globalAlpha = 1; }
   }
-  async function stroll() { // a phone shows only a part of the street: walk once to the shop, once to the museum, then come back
-    if (span[0] >= .8) return; const from = goal.x; await wait(1400); for (let k = 0; k <= 90; k++) { if (touchedAt > 0 || down || busy || scene !== 'street' || over()) return; goal.x = from - Math.sin(k / 90 * Math.PI * 2) * (k < 45 ? .36 : .22); keep(goal); await wait(70); }
+  async function stroll() { // on a portrait phone, start centered on the Clubhouse, peek SHOP on the left and MUSEUM on the right, then return
+    if (span[0] >= .8) return; goal.x = cam.x = .56; keep(goal); keep(cam); const from = goal.x; await wait(1400); for (let k = 0; k <= 90; k++) { if (touchedAt > 0 || down || busy || scene !== 'street' || over()) return; const s = Math.sin(k / 90 * Math.PI * 2); goal.x = from + s * (s < 0 ? .22 : .16); keep(goal); await wait(70); }
   }
   const KEEP = []; let last = 0;
   function frame(ms, still) {
