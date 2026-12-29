@@ -36,24 +36,28 @@
   /* L2 phonetic-forgiving ASR matcher (transplanted from ears-l2.js philosophy for Turkish/Arabic A1 learners; zero voice saved) */
   const plain = s => s.toLowerCase().replace(/[^a-z ]/g, '').trim(), dist = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[b.length]; };
   const L2_ALIASES = {
-    eye: ['i', 'hi', 'aye', 'eyes', 'ice'], brain: ['brane', 'rain', 'train', 'brine', 'plain'], muscle: ['mussel', 'mussle', 'masel', 'marcel', 'much'],
-    library: ['lieberry', 'liberry', 'liberary', 'libre', 'libra'], notebook: ['notbook', 'note', 'notebuk'], key: ['ki', 'tea', 'kee', 'keys', 'he'],
-    machine: ['masheen', 'macheen', 'mashin', 'mashing', 'machines'], mirror: ['miror', 'mirrer', 'mera', 'miro', 'mirrors'],
-    broom: ['bloom', 'room', 'brum', 'boom', 'brooms'], wheels: ['wheel', 'weels', 'feels', 'wills', 'veels'],
-    plan: ['plane', 'plant', 'plen', 'pan'], toolbox: ['tool', 'tools', 'tulbox', 'toolboks'],
-    farmer: ['farma', 'former', 'farm', 'farmers'], harvest: ['harvist', 'harbest', 'harves'], moon: ['mun', 'noon', 'move', 'moons'],
-    basket: ['baskit', 'bascet', 'biscuit', 'baskets'], feast: ['fist', 'east', 'fast', 'feet', 'feasts'], card: ['car', 'cart', 'guard', 'cards'],
-    swallow: ['shallow', 'follow', 'sallow', 'swallows'], forest: ['forrest', 'first', 'force', 'forests'], nest: ['next', 'best', 'west', 'nests'],
-    bear: ['beer', 'pear', 'bare', 'pair', 'bears'], leaves: ['leaf', 'lives', 'leves', 'leave'], cave: ['gave', 'save', 'wave', 'caves'],
-    cleans: ['clean', 'queens', 'clins'], messy: ['massy', 'mercy', 'mess'], robot: ['robet', 'robott', 'robots']
+    eye: ['aye', 'eyes'], brain: ['brane', 'brains'], muscle: ['mussel', 'mussle', 'masel', 'muscles'],
+    library: ['lieberry', 'liberry', 'liberary'], notebook: ['notbook', 'notebuk', 'notebooks'], key: ['ki', 'kee', 'keys'],
+    machine: ['masheen', 'macheen', 'mashin', 'machines'], mirror: ['miror', 'mirrer', 'mirrors'],
+    broom: ['brum', 'brooms'], wheels: ['wheel', 'weels', 'veels'],
+    plan: ['plen', 'plans', 'blan'], toolbox: ['tulbox', 'toolboks'],
+    farmer: ['farma', 'farmers'], harvest: ['harvist', 'harbest', 'harves'], moon: ['mun', 'moons'],
+    basket: ['baskit', 'bascet', 'baskets'], feast: ['feasts'], card: ['cards'],
+    swallow: ['sallow', 'swallows'], forest: ['forrest', 'forests'], nest: ['nests'],
+    bear: ['bears'], leaves: ['leaf', 'leves', 'leave'], cave: ['caves'],
+    cleans: ['clean', 'clins'], messy: ['massy'], robot: ['robet', 'robott', 'robots']
   };
+  const L2_BLOCK = { broom: ['bloom'], feast: ['fast'], bear: ['beer'] };
   const normL2 = s => s.replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/ee|ea/g, 'i').replace(/oo/g, 'u').replace(/sh/g, 's').replace(/th/g, 't').replace(/(.)\1+/g, '$1');
   const near = (a, b) => {
     if (!a || !b) return false;
     if (a === b) return true;
+    const bl = L2_BLOCK[b]; if (bl && bl.includes(a)) return false;
     const al = L2_ALIASES[b]; if (al && al.includes(a)) return true;
-    if (normL2(a) === normL2(b)) return true;
-    const maxD = b.length > 7 ? 3 : b.length > 4 ? 2 : b.length > 2 ? 1 : 0;
+    if (b.length >= 4 && normL2(a) === normL2(b)) return true;
+    const maxD = b.length > 8 ? 2 : b.length > 4 ? 1 : 0;
+    if (!maxD) return false;
+    if (b.length <= 6 && a[0] !== b[0]) return false;
     return dist(a, b) <= maxD;
   };
   const SMALL = new Set('i it is a an the my me your in on to of and they are for with can all'.split(' '));
@@ -61,14 +65,14 @@
     const h = plain(text).split(/\s+/).filter(Boolean), w = plain(want).split(/\s+/).filter(Boolean);
     if (!h.length || !w.length) return false;
     const joined = h.join('');
-    if (focusWord) {
-      const fw = plain(focusWord);
-      if (fw && (h.some(x => near(x, fw)) || near(joined, fw))) return true;
-    }
+    const fw = focusWord ? plain(focusWord) : '';
+    const hasFocus = !fw || h.some(x => near(x, fw)) || near(joined, fw);
     if (w.length === 1) return h.some(x => near(x, w[0])) || near(joined, w[0]);
+    if (w.length === 2 && fw) return hasFocus && h.some(x => near(x, w[0]) || near(x, w[1]));
     const left = h.slice(), hit = w.filter(x => { const i = left.findIndex(y => near(y, x)); if (i < 0) return false; left.splice(i, 1); return true; });
     const big = w.filter(x => !SMALL.has(x)), hitBig = hit.filter(x => !SMALL.has(x));
-    return (big.length && hitBig.length >= Math.max(1, Math.ceil(big.length * 0.45))) || hit.length >= Math.ceil(w.length * 0.52);
+    const needBig = Math.max(Math.min(2, big.length), Math.ceil(big.length * 0.5));
+    return hasFocus && ((big.length && hitBig.length >= needBig) || hit.length >= Math.ceil(w.length * 0.55));
   }
   let rec = null; const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
   function listen(want, focusWord) { // 'yes', 'no' or 'off' (no microphone here)
@@ -106,7 +110,7 @@
       return new Promise(async done => {
         el(`<button class="rnd" id="mic" aria-label="Speak"></button>${block('I said it', 'soft')}<button class="rnd small" id="ear2" aria-label="Listen again"></button>`, box); $('ear2').onclick = () => { if (!busy) snd.voice(vo || want); }; if (SR() && !L.me().mic) $('micnote').textContent = 'The phone\'s own speech service hears the words. We save no voice.'; const mic = $('mic'), said = box.querySelector('.blk'); let tries = 0, busy = false, closed = false; const help = () => { if (!closed) said.hidden = false; }; said.hidden = !!SR(); setTimeout(help, 5000);
         const fin = async ok => { if (closed || !alive(r)) return; closed = true; listen.stop && listen.stop(); plus(pay(key, ok === true), box); snd.play('note', .5, 1.5); if (ok) { line(ok === true ? T.good : T.tried); await wait(1000); } else await wait(550); done(); };
-        said.onclick = () => fin(false);
+        said.onclick = () => { if (tries > 0) slip(key.replace(/^w_/, '')); fin(false); };
         mic.onclick = async () => { if (busy || closed) return; busy = true; if (!L.me().mic) { L.me().mic = 1; L.save(); } snd.hush(); mic.classList.add('on'); line(T.hear, true); const v = await listen(want, focusWord); mic.classList.remove('on'); busy = false; if (closed || !alive(r) || v === 'stop') return; if (v === 'yes') fin(true); else if (v === 'off') { help(); line('Say it, then tap "I said it".', true); $('micnote').textContent = SR() ? 'The microphone is off here.' : 'To use the microphone, open this page in Chrome.'; mic.classList.add('dim'); } else if (++tries > 1) { slip(key.replace(/^w_/, '')); fin('tried'); } else { help(); line(T.retry); } };
       });
     }
@@ -159,29 +163,30 @@
       if (!/^(en|ar|tr)$/.test(lang)) lang = 'en';
       const hard = Object.entries(h.miss || {}).filter(([, c]) => c > 0).map(([w]) => w).slice(0, 5);
       const dtStr = h.done ? new Date(h.done).toLocaleDateString(lang === 'tr' ? 'tr-TR' : lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }) : '';
+      const started = h.part > 0 || Object.keys(h.words || {}).length > 0;
       const COPY = {
         en: {
-          dir: 'ltr', title: doneAll ? "Today's 5-Min English: DONE ✓" : `5-Min English Progress: ${h.part} / 3`,
+          dir: 'ltr', title: doneAll ? "Weekly English (3 × 5 min): DONE ✓" : `Weekly English (3 × 5 min): ${h.part} / 3`,
           parts: ['Words', 'Sentences', 'My idea'],
-          hard: hard.length ? `Words to review together: ${hard.join(', ')}` : 'Great work — all practised words are clear!',
+          hard: !started ? 'Not started yet — 3 short parts (5 min each).' : hard.length ? `Words to review together: ${hard.join(', ')}` : 'Words practised so far — no trouble spots recorded.',
           mic: `<b>Microphone:</b> the phone's own speech service (Google or Apple) hears the words. We save no voice. "I said it" works without it.`,
           photo: `<b>Photo:</b> The drawing stays on this phone. If the child taps "Send to the museum", the teacher sees it first. If the teacher says yes, the class can see it with the child's first name.`,
           teacher: `<b>The teacher sees:</b> what is finished, the hard words and the sentence. <b>Real prizes:</b> the teacher says yes or no; if no, the coins come back.`,
           clean: 'Clean this phone', sure: 'Yes, clean it'
         },
         ar: {
-          dir: 'rtl', title: doneAll ? 'واجب الإنجليزية (5 دقائق): مكتمل ✓' : `تقدّم الواجب: ${h.part} من 3`,
+          dir: 'rtl', title: doneAll ? 'الواجب الأسبوعي (3 × 5 دقائق): مكتمل ✓' : `تقدّم الواجب (3 × 5 دقائق): ${h.part} من 3`,
           parts: ['الكلمات', 'الجمل', 'فكرتي'],
-          hard: hard.length ? `كلمات مفيدة للمراجعة معاً: ${hard.join(' ، ')}` : 'عمل رائع! جميع الكلمات واضحة وممتازة.',
+          hard: !started ? 'لم يبدأ بعد — 3 أجزاء قصيرة (5 دقائق لكل جزء).' : hard.length ? `كلمات مفيدة للمراجعة معاً: ${hard.join(' ، ')}` : 'تم التدرّب على الكلمات — لا توجد كلمات صعبة مسجّلة.',
           mic: `<b>الميكروفون:</b> خدمة النطق في الهاتف فقط تسمع الكلمات. لا نحفظ أي صوت أبداً، وزر "I said it" يعمل بدون ميكروفون.`,
           photo: `<b>صورة الرسمة:</b> تبقى على هذا الهاتف. إذا ضغط الطفل "Send to the museum"، تراها المعلمة أولاً، وإن وافقت تظهر للصف باسمه الأول فقط.`,
           teacher: `<b>ما تراه المعلمة:</b> ما تم إنجازه، الكلمات الصعبة، والجملة. <b>الجوائز الحقيقية:</b> توافق عليها المعلمة، وإن لم توافق تعود العملات للطفل.`,
           clean: 'تنظيف هذا الهاتف', sure: 'نعم، نظّف الهاتف'
         },
         tr: {
-          dir: 'ltr', title: doneAll ? 'Bugünkü 5 Dk İngilizce: TAMAMLANDI ✓' : `İngilizce Ödev İlerlemesi: ${h.part} / 3`,
+          dir: 'ltr', title: doneAll ? 'Haftalık İngilizce (3 × 5 dk): TAMAMLANDI ✓' : `Haftalık İngilizce (3 × 5 dk): ${h.part} / 3`,
           parts: ['Kelimeler', 'Cümleler', 'Benim Fikrim'],
-          hard: hard.length ? `Birlikte tekrar edilecek kelimeler: ${hard.join(', ')}` : 'Harika çalışma — tüm kelimeler net!',
+          hard: !started ? 'Henüz başlanmadı — 3 kısa bölüm (her biri 5 dk).' : hard.length ? `Birlikte tekrar edilecek kelimeler: ${hard.join(', ')}` : 'Kelimeler çalışıldı — zorlanılan kelime kaydedilmedi.',
           mic: `<b>Mikrofon:</b> Kelimeleri yalnızca telefonun kendi konuşma servisi duyar. Ses kaydı tutulmaz. "I said it" butonu mikrofonsuz çalışır.`,
           photo: `<b>Çizim fotoğrafı:</b> Çizim bu telefonda kalır. Çocuk "Send to the museum" derse önce öğretmen görür; onaylarsa sınıf sadece ilk isimle görebilir.`,
           teacher: `<b>Öğretmen şunları görür:</b> tamamlanan bölümler, zor kelimeler ve cümle. <b>Gerçek ödüller:</b> öğretmen onaylar; reddedilirse jetonlar geri döner.`,

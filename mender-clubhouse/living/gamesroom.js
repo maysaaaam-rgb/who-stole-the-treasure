@@ -82,6 +82,19 @@ window.LivingGamesRoom = api => {
     if (i >= 0) {
       if (phone() && sel !== i) pick(i);
       else open(i);
+      return;
+    }
+    // Playful feedback on the 3 decorative background props so nothing in the room feels dead on tap
+    const PROPS = [
+      { box: [55, 470, 330, 740], snd: 'bubble', say: 'Which game do you want to play?' },
+      { box: [330, 440, 515, 740], snd: 'wood',   say: 'Which game do you want to play?' },
+      { box: [1015, 440, 1320, 740], snd: 'note', say: 'Which game do you want to play?' }
+    ];
+    const pr = PROPS.find(p => x > p.box[0] && x < p.box[2] && y > p.box[1] && y < p.box[3]);
+    if (pr) {
+      M.hop = 1;
+      snd.play(pr.snd, 0.55);
+      snd.say(pr.say);
     }
   }
 
