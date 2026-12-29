@@ -117,7 +117,7 @@
 
 ---
 
-## 5. Complete Root Directory & Git Safety Classification (205 entries)
+## 5. Complete Root Directory & Git Safety Classification (206 entries)
 
 > **Why `git add -A` is forbidden:** Entries marked `MISSING LOCALLY (GIT DELETED)` exist on the live published site (`main` / `gh-pages`) but were cleaned from this local disk. Running `git add -A` would delete them from the live school website!
 
@@ -190,7 +190,7 @@
 | `inventors-odyssey/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `island/` | Core App / World | ✅ | — | ✅ | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `island-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
-| `js/` | Platform Infrastructure | ✅ | — | — | **LIVE** | Tracked & safe |
+| `js/` | Platform Infrastructure | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `karaoke-stage/` | Core App / World | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `kenney-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `lesson-plans/` | Folder | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
@@ -200,7 +200,7 @@
 | `magic-book/` | Core App / World | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `manifest.json` | Root File | ✅ | — | — | **LIVE** | Tracked & safe |
 | `meme-rules/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
-| `mender-clubhouse/` | Lesson / Game Module | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
+| `mender-clubhouse/` | Folder | ✅ | — | — | **LIVE** | Tracked & safe |
 | `monster day/` | Lesson / Game Module | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Required local mirror clone (`monster day/.../NH`) — gitignored, never push |
 | `monster-day/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `monster-evolution/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -252,7 +252,7 @@
 | `season2-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `simon-says/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `SITE_MAP.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
-| `site-map/` | Platform Infrastructure | ✅ | — | — | **LIVE** | Tracked & safe |
+| `site-map/` | Platform Infrastructure | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `skills-lock.json` | Root File | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `small-inventor/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `smart-board/` | Core App / World | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -312,6 +312,7 @@
 | `voice-actor-showdown/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `watch-answer/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `we-are-the-story/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
+| `wednesday-30dec-lessons/` | Lesson / Game Module | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `wednesday-live-missions/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `week-song-g4/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `week4-g3-daphne/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |

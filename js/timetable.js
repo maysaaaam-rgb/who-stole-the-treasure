@@ -10,6 +10,10 @@
     // =========================================================================
     // FLAGSHIP 3D SMARTBOARD GAMES & SMART BOARD (Upgraded Dec 2026)
     // =========================================================================
+    { id: 'wed30-3b-cinema', icon: '🎬', title: 'Wed 30 Dec · Class 3B Mars Harvest Cinema & Living Motion Show (PPP Double Block)', route: 'wednesday-30dec-lessons/index.html?class=3b', g: 3, unit: 2, kind: 'lesson', order: 0, added: '2026-12-30' },
+    { id: 'wed30-4b-cinema', icon: '☕', title: 'Wed 30 Dec · Class 4B Pop-Up Market Cinema & Living Café Show (Outdoor Speaking #3)', route: 'wednesday-30dec-lessons/index.html?class=4b', g: 4, unit: 4, kind: 'lesson', order: 0, added: '2026-12-30' },
+    { id: 'wed30-4a-cinema', icon: '🎭', title: 'Wed 30 Dec · Class 4A Backstage Show & Pop-Up Market Cinema (PPP Double Block)', route: 'wednesday-30dec-lessons/index.html?class=4a', g: 4, unit: 4, kind: 'lesson', order: 0, added: '2026-12-30' },
+    { id: 'wed30-print-pack', icon: '🖨️', title: 'Wed 30 Dec · Printable A4 Run Sheet & 4-Up Pop-Up Market Menu / Exit Slips', route: 'lesson-plans/Wednesday-30-Dec-2026-Lesson-Plan.html', g: 0, unit: 0, kind: 'printable', order: 0, added: '2026-12-30' },
     { id: 'darts3d', icon: '🎯', title: 'Monster Darts Club 3D · 3D Wooden Cabinet, Swipe & 1-Tap Aim, Hit-the-Word & Pro 3-Dart Arena (Clubhouse · Mars · Theatre)', route: 'games/darts3d/index.html', g: 0, unit: 5, kind: 'game', order: 0, added: '2026-12-29' },
     { id: 'tue29-g3-darts', icon: '🚀', title: 'Tue 29 Dec · Grade 3A Mars Harvest & Monster Darts Club 3D (Unit 2 Double Lesson Show)', route: 'tuesday-29dec-lessons/index.html?grade=g3', g: 3, unit: 2, kind: 'lesson', order: 0, added: '2026-12-29' },
     { id: 'tue29-g4-darts', icon: '🎭', title: 'Tue 29 Dec · Grade 4B & 4A Grand Theatre & Monster Darts Club 3D (Unit 4 Show)', route: 'tuesday-29dec-lessons/index.html?grade=g4', g: 4, unit: 4, kind: 'lesson', order: 0, added: '2026-12-29' },

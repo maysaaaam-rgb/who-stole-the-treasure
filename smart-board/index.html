@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261217sb5">
+  <link rel="stylesheet" href="css/style.css?v=20261230sb6">
   <link rel="stylesheet" href="css/speed-sketch.css?v=20261217sb5">
   <link rel="stylesheet" href="css/tier-list.css?v=20261217sb5">
 </head>
@@ -44,6 +44,13 @@
       <button type="button" id="pgDel" title="Delete this page">🗑</button>
     </div>
     <div class="tb-spacer"></div>
+    <div id="sbTeamStrip" class="sb-team-strip" aria-label="4-Team Quick Scoreboard">
+      <button type="button" class="sb-tpill" data-sb-team="0" style="--tc:#ff5fa2" title="Tap for +5 Pink"><b>Pink</b><span>0</span></button>
+      <button type="button" class="sb-tpill" data-sb-team="1" style="--tc:#4f9dff" title="Tap for +5 Blue"><b>Blue</b><span>0</span></button>
+      <button type="button" class="sb-tpill" data-sb-team="2" style="--tc:#ffb320" title="Tap for +5 Yellow"><b>Yellow</b><span>0</span></button>
+      <button type="button" class="sb-tpill" data-sb-team="3" style="--tc:#2fc58a" title="Tap for +5 Green"><b>Green</b><span>0</span></button>
+      <button type="button" class="sb-treset" id="sbTeamReset" title="Reset team scores">↺</button>
+    </div>
     <div id="timerPill" class="timer-pill" aria-label="Classroom Timer">
       <button type="button" id="btnTimer" class="tp-main" title="Classroom Timer (1m · 2m · 5m)" aria-expanded="false">⏱️ <span id="tpClock" class="tp-clock">02:00</span></button>
       <div id="tpPop" class="tp-pop hidden" role="dialog" aria-label="Classroom timer controls">
@@ -195,7 +202,7 @@
   <script src="js/audio.js?v=20261215sb1"></script>
   <script src="js/ai.js?v=20261217sb4"></script>
   <script src="js/shapes.js?v=1"></script>
-  <script src="js/app.js?v=20261215sb1"></script>
+  <script src="js/app.js?v=20261230sb6"></script>
   <script src="js/lessons.js?v=1"></script>
   <script src="js/features.js?v=20261217sb5"></script>
   <script src="js/speed-sketch.js?v=20261217sb4"></script>

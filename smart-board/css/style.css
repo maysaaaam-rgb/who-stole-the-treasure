@@ -1513,3 +1513,60 @@ body.bg-grid .curtain-overlay {
 @media (max-width: 1420px) {
   .tb-btn.wide span { display: none; }
 }
+
+
+/* === 2026-12-30: Calm Smart Board Declutter + Live 4-Team Scoreboard === */
+.topbar { gap: 0.42rem; }
+.topbar > * { flex-shrink: 0; }
+.tb-spacer { flex: 1 1 auto; min-width: 0; }
+.brand { white-space: nowrap; height: 48px; display: inline-flex; align-items: center; gap: 6px; padding: 0 0.8rem; font-size: 1.08rem; }
+.ai-chip { white-space: nowrap; height: 48px; padding: 0 0.8rem; font-size: 0.96rem; }
+.tb-btn { width: 46px; height: 46px; }
+.sb-team-strip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 7px; border-radius: 999px;
+  background: rgba(255, 252, 245, 0.94);
+  border: 2px solid #d9c8a9;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
+}
+.sb-tpill {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 36px; padding: 0 9px; border-radius: 999px;
+  background: var(--tc); color: #ffffff; border: 2px solid #ffffff;
+  font: 800 0.84rem 'Baloo 2', system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer; font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
+  transition: transform 0.12s cubic-bezier(.175,.885,.32,1.275);
+}
+.sb-tpill[data-sb-team="2"] { color: #361e00; }
+.sb-tpill:active { transform: translateY(2px) scale(0.96); }
+.sb-tpill span {
+  background: rgba(255, 255, 255, 0.94); color: #1e293b;
+  padding: 0 6px; border-radius: 999px; font-weight: 800; font-size: 0.82rem;
+}
+.sb-treset {
+  width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #cbd5e1;
+  background: #fff; color: #475569; font-weight: 800; cursor: pointer;
+}
+@media (max-width: 1420px) {
+  .topbar { gap: 0.28rem; left: 8px; right: 8px; max-width: calc(100vw - 16px); }
+  .brand { font-size: 0.9rem; padding: 0 0.55rem; height: 42px; }
+  .page-bar { padding: 0 0.3rem !important; gap: 2px !important; height: 42px !important; }
+  .page-bar .pg-label { font-size: 0.86rem !important; padding: 0 4px !important; }
+  .ai-chip { padding: 0 0.55rem; font-size: 0.84rem; height: 42px; gap: 0.35rem; }
+  .tb-btn { width: 40px; height: 40px; font-size: 1.15rem; padding: 0 !important; }
+  .tb-btn.wide { min-width: 40px !important; }
+  .clock-chip, #clockChip { padding: 0 0.55rem !important; font-size: 0.88rem !important; height: 42px !important; }
+  .sb-team-strip { gap: 4px; padding: 3px 6px; }
+  .sb-tpill { height: 32px; padding: 0 6px; font-size: 0.78rem; gap: 4px; }
+  .sb-tpill span { padding: 0 5px; font-size: 0.76rem; }
+  .sb-treset { width: 26px; height: 26px; font-size: 0.8rem; }
+}
+.quick-chips.sb-compact { flex-wrap: nowrap; justify-content: center; }
+.chip.sb-extra-hidden { display: none !important; }
+.chip.sb-more-btn {
+  background: #e2f5f5 !important; color: #0f5257 !important;
+  border-color: #1f8a8a !important; font-weight: 800 !important;
+}
+@media (max-width: 1180px) { .sb-team-strip { display: none; } }

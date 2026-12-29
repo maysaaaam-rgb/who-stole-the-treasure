@@ -1593,15 +1593,43 @@
 
   function buildChips() {
     const box = $('#quickChips');
+    const PRIMARY = new Set(['draw', 'race', 'timer', 'pick', 'word', 'quiz']);
+    let expanded = false;
     root.SMART_QUICK.forEach((name) => {
       const c = findCmd(name); if (!c) return;
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'chip' + (c.ai === true ? ' needs-ai' : '');
+      const isExtra = !PRIMARY.has(name);
+      b.className = 'chip' + (c.ai === true ? ' needs-ai' : '') + (isExtra ? ' sb-extra-hidden' : '');
+      b.dataset.sbExtra = isExtra ? '1' : '0';
       b.textContent = `${c.icon} ${c.label}`;
       b.title = c.desc;
       b.addEventListener('click', () => fillCommand(c, true));
       box.appendChild(b);
+    });
+    const moreBtn = document.createElement('button');
+    moreBtn.type = 'button';
+    moreBtn.className = 'chip sb-more-btn';
+    moreBtn.textContent = '✨ More tools ▾';
+    moreBtn.onclick = () => {
+      expanded = !expanded;
+      box.querySelectorAll('[data-sb-extra="1"]').forEach(el => el.classList.toggle('sb-extra-hidden', !expanded));
+      moreBtn.textContent = expanded ? '✨ Less tools ▴' : '✨ More tools ▾';
+    };
+    box.appendChild(moreBtn);
+    // Live 4-Team Scoreboard Strip in topbar
+    const scores = [0, 0, 0, 0];
+    document.querySelectorAll('.sb-tpill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = +btn.dataset.sbTeam;
+        scores[idx] += 5;
+        const sp = btn.querySelector('span'); if (sp) sp.textContent = scores[idx];
+      });
+    });
+    const rst = $('#sbTeamReset');
+    if (rst) rst.addEventListener('click', () => {
+      scores.fill(0);
+      document.querySelectorAll('.sb-tpill span').forEach(sp => { sp.textContent = '0'; });
     });
   }
 

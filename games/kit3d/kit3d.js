@@ -2253,6 +2253,7 @@
     teams.forEach(function (t, i) {
       var p = K.el('div', 'tpill', '<i>' + (i + 1) + '</i><span class="tpill-txt"><em class="tpill-nm">' + K.esc(t.name) + '</em><small class="tpill-sp"></small></span><b>0</b>');
       p.style.setProperty('--c', t.c);
+      p.setAttribute('data-team', t.name || '');
       p.title = 'Tap to change groups or pick next pupil';
       p.style.cursor = 'pointer';
       p.onclick = function () {
