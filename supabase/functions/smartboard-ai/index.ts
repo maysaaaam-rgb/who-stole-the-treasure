@@ -12,8 +12,10 @@
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are added by Supabase automatically.
 // Deploy with "Verify JWT" switched OFF (the PIN is the lock).
 //
-// Privacy: no names, no voices, no pupil data are sent. Only the teacher's typed words or a picture of what was
-// written on the board. Nothing is stored here except a daily counter.
+// Privacy: no pupil data is sent. Only the teacher's words or a picture of what was written on the board.
+// Luna's live voice (partner_live_token) only opens a session here: while it is on, the board's microphone sends sound
+// straight to Google, so the page ends it after a quiet minute, after 5 minutes, and whenever the page is hidden.
+// Nothing is stored here except a daily counter.
 
 const ALLOWED_ORIGINS = [
   'https://maysaaaam-rgb.github.io',
@@ -21,6 +23,22 @@ const ALLOWED_ORIGINS = [
 ];
 const MAX_BODY = 3_000_000;
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/';
+const GEMINI_INTERACTIONS = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+
+const LUNA_LIVE_TOOLS = [
+  { type: 'function', name: 'perform_move', description: 'Make Luna perform a classroom move or dance.', parameters: { type: 'object', properties: { move: { type: 'string', enum: ['dance', 'spin', 'bow', 'march', 'tiptoe', 'stretch', 'party', 'victory'] } }, required: ['move'] } },
+  { type: 'function', name: 'write_board', description: 'Write a big English word or sentence card on the smartboard.', parameters: { type: 'object', properties: { text: { type: 'string' }, style: { type: 'string', enum: ['sentence', 'word', 'big'] } }, required: ['text'] } },
+  { type: 'function', name: 'draw_board', description: 'Draw a friendly classroom picture.', parameters: { type: 'object', properties: { subject: { type: 'string' } }, required: ['subject'] } },
+  { type: 'function', name: 'remove_item', description: 'Remove a card, stop timer, undo, or ask to clear board.', parameters: { type: 'object', properties: { target: { type: 'string', enum: ['card', 'last_card', 'timer', 'overlay', 'undo', 'clear_board'] } }, required: ['target'] } },
+  { type: 'function', name: 'open_tool', description: 'Open a Smart Board teaching tool.', parameters: { type: 'object', properties: { tool: { type: 'string' }, topic: { type: 'string' } }, required: ['tool'] } },
+  { type: 'function', name: 'open_view', description: 'Open a platform view.', parameters: { type: 'object', properties: { target: { type: 'string' } }, required: ['target'] } },
+  { type: 'function', name: 'switch_class', description: 'Switch active class (3A, 3B, 4A, 4B).', parameters: { type: 'object', properties: { classId: { type: 'string', enum: ['3A', '3B', '4A', '4B'] } }, required: ['classId'] } },
+  { type: 'function', name: 'set_timer', description: 'Start a countdown timer in seconds.', parameters: { type: 'object', properties: { seconds: { type: 'integer' }, label: { type: 'string' } }, required: ['seconds'] } },
+  { type: 'function', name: 'pick_pupil', description: 'Fairly pick a pupil and tap their card.', parameters: { type: 'object', properties: {} } },
+  { type: 'function', name: 'high_five', description: 'Start a celebratory High-Five.', parameters: { type: 'object', properties: { pupilName: { type: 'string' } } } },
+  { type: 'function', name: 'celebrate_team', description: 'Celebrate a team score badge.', parameters: { type: 'object', properties: { team: { type: 'string', enum: ['pink', 'blue', 'yellow', 'green'] }, delta: { type: 'integer' } }, required: ['team'] } },
+  { type: 'function', name: 'quiet_check', description: 'Gently calm a noisy classroom.', parameters: { type: 'object', properties: { text: { type: 'string' } } } }
+];
 
 type Env = (key: string) => string | undefined;
 type Json = Record<string, unknown>;
@@ -339,8 +357,104 @@ export async function handle(req: Request, env: Env, doFetch: typeof fetch = fet
     return json(req, 200, { ok: true, task, data: { image: img.inlineData.data, mime: img.inlineData.mimeType || 'image/png', subject }, left: left() });
   }
 
-  // ---------- Everything else is a text request ----------
+  // ---------- Everything else is a text/voice request ----------
   if (u.text >= textCap) return json(req, 429, { error: 'daily_cap', message: `Today's ${textCap} AI requests are used up. More tomorrow!`, left: left() });
+
+  // ---------- Luna 7.0: Expressive AI TTS (gemini-3.8-flash-lite-tts / flash-tts) ----------
+  if (task === 'partner_tts') {
+    const speakText = clean(body.text, 420);
+    if (!speakText) return json(req, 400, { error: 'empty', message: 'Provide text to speak.' });
+    const style = clean(body.style, 160) || 'warm, cheerful, encouraging primary English teacher speaking clearly';
+    const voice = clean(body.voice, 32) || 'Fola';
+    const ttsModels = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
+    let audioB64 = '', audioMime = 'audio/wav', usedModel = '';
+    for (const model of ttsModels) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 14000);
+      try {
+        const r = await doFetch(GEMINI_INTERACTIONS, {
+          method: 'POST',
+          headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
+          signal: ctrl.signal,
+          body: JSON.stringify({
+            model,
+            store: false,
+            input: [{ type: 'user_input', content: [{ type: 'text', text: speakText, annotations: [{ type: 'speech_metadata', style }] }] }],
+            response_format: { type: 'audio' },
+            generation_config: { speech_config: [{ voice }] }
+          })
+        });
+        clearTimeout(timer);
+        if (!r.ok) {
+          if (r.status === 404 || r.status >= 500) continue;
+          return json(req, 502, { error: 'tts_upstream', message: `Voice model returned ${r.status}.`, left: left() });
+        }
+        const j: any = await r.json();
+        const steps = Array.isArray(j && j.steps) ? j.steps : [];
+        for (const st of steps) {
+          const content = Array.isArray(st && st.content) ? st.content : [];
+          const hit = content.find((p: any) => p && p.type === 'audio' && p.data);
+          if (hit) { audioB64 = hit.data; audioMime = hit.mime_type || hit.mimeType || 'audio/wav'; usedModel = model; break; }
+        }
+        if (audioB64) break;
+      } catch {
+        clearTimeout(timer);
+      }
+    }
+    if (!audioB64) return json(req, 502, { error: 'no_audio', message: 'Expressive voice could not generate audio.', left: left() });
+    u.text += 1;
+    await addUsage(env, doFetch, 'text', u.text);
+    return json(req, 200, { ok: true, task, data: { audio: audioB64, mime: audioMime }, model: usedModel, left: left() });
+  }
+
+  // ---------- Luna 7.0: Real-Time Gemini Live Ephemeral Token (gemini-live-1) ----------
+  if (task === 'partner_live_token') {
+    const ctx = clean(body.context, 500);
+    const sys = `${CLASSROOM} You are Luna, a joyful anime English co-teacher. Speak naturally in short warm A1 English and call the matching classroom function tool whenever asked to dance, write, draw, remove, set a timer, pick a kid, or give a high-five.${ctx ? ' Live context: ' + ctx : ''}`;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 14000);
+    try {
+      const r1 = await doFetch(GEMINI_INTERACTIONS, {
+        method: 'POST',
+        headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          model: 'gemini-live-1',
+          store: false,
+          system_instruction: sys,
+          generation_config: { thinking_level: 'minimal', speech_config: [{ voice: 'Fola', language: 'en-US' }] },
+          tools: LUNA_LIVE_TOOLS
+        })
+      });
+      if (!r1.ok) {
+        clearTimeout(timer);
+        return json(req, 502, { error: 'live_session', message: `Could not create Gemini Live session (${r1.status}).`, left: left() });
+      }
+      const j1: any = await r1.json();
+      const interactionId = j1 && (j1.id || j1.name);
+      if (!interactionId) {
+        clearTimeout(timer);
+        return json(req, 502, { error: 'live_session', message: 'Missing Live interaction ID.', left: left() });
+      }
+      const r2 = await doFetch(`${GEMINI_INTERACTIONS}/${encodeURIComponent(interactionId)}/auth_tokens`, {
+        method: 'POST',
+        headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
+        signal: ctrl.signal,
+        body: JSON.stringify({})
+      });
+      clearTimeout(timer);
+      if (!r2.ok) return json(req, 502, { error: 'live_token', message: `Could not mint Live token (${r2.status}).`, left: left() });
+      const j2: any = await r2.json();
+      const authToken = j2 && (j2.auth_token || j2.token || j2.authToken);
+      if (!authToken) return json(req, 502, { error: 'live_token', message: 'Missing Live auth token.', left: left() });
+      u.text += 1;
+      await addUsage(env, doFetch, 'text', u.text);
+      return json(req, 200, { ok: true, task, data: { interactionId, authToken }, model: 'gemini-live-1', left: left() });
+    } catch {
+      clearTimeout(timer);
+      return json(req, 504, { error: 'slow', message: 'Gemini Live timed out. Try again.', left: left() });
+    }
+  }
 
   let contents: Json[], schema: Json, temp = 0.4;
   if (task === 'neat') {

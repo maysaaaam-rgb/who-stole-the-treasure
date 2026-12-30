@@ -14692,6 +14692,52 @@ html:not(#_b):not(#_c):not(#_d):not(#_e) body #app-view-container .cal .cal-ls b
 html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-wrap{ max-width:1740px !important; padding-bottom:24px !important; }
 html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-sec-hd > span:first-child{ color:#FFF8E8 !important; font:800 24px/1.2 Nunito,system-ui,sans-serif !important; letter-spacing:0 !important; text-shadow:0 2px 5px rgba(10,20,40,.55) !important; text-transform:none !important; }
 html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 :is(.bz-mh-sec-pill,.bz-mh-pchip.is-price){ background:#F4B860 !important; color:#3B2A1A !important; border-color:#C98B2B !important; box-shadow:0 3px 0 #C98B2B !important; }
+/* Shop refresh, 31 Dec 2026: one calm ivory shelf, big pictures on soft glossy colours, dark prices, no grey scrollbars */
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-brand{ display:none !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-topbar{ justify-content:space-between !important; border-width:1px !important; border-bottom-width:3px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 :is(.bz-mh-pstrip,.bz-mh-plist,.bz-mh-cats){ scrollbar-width:none !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-right{ background:#FAF6EE !important; border:1px solid #E4D6BA !important; border-radius:28px !important; padding:18px 20px 22px !important; box-shadow:0 14px 34px rgba(24,28,48,.20) !important; align-self:start !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-sec-hd{ margin:4px 2px 14px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-sec-hd > span:first-child{ color:#3B2A1A !important; text-shadow:none !important; font:800 24px/1.2 Nunito,system-ui,sans-serif !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-sec-pill{ background:#FFFFFF !important; color:#6B5232 !important; border:1px solid #E4D6BA !important; box-shadow:none !important; font-weight:800 !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-cats .bz-mh-cat:not(.is-on):not(.is-active){ border:1px solid #E4D6BA !important; box-shadow:none !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-grid{ gap:16px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item{ padding:0 0 14px !important; overflow:hidden !important; border:1px solid #EADFC8 !important; box-shadow:0 6px 16px rgba(59,42,26,.08) !important; --tint:#D9ECFF; --tint2:#A9D3FA; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item:nth-child(5n+2){ --tint:#FFE9CC; --tint2:#FFCB8C; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item:nth-child(5n+3){ --tint:#E9E1FF; --tint2:#C6B5F6; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item:nth-child(5n+4){ --tint:#D8F5E3; --tint2:#9FDDB9; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item:nth-child(5n+5){ --tint:#FFE0EA; --tint2:#F8B3CA; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item .bz-item-stage:not(.is-aura-stage):not(.is-skin-stage){ background:radial-gradient(120% 70% at 28% 0%,rgba(255,255,255,.85),rgba(255,255,255,0) 62%),linear-gradient(180deg,var(--tint),var(--tint2)) !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item .bz-item-stage{ height:184px !important; border-radius:0 !important; border-width:0 !important; margin-bottom:12px !important; padding:10px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item .bz-item-stage img{ max-height:164px !important; max-width:90% !important; height:164px !important; object-fit:contain !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item-name{ padding:0 16px !important; font:800 18px/1.22 Nunito,system-ui,sans-serif !important; color:#3B2A1A !important; min-height:0 !important; margin-bottom:12px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item-foot{ padding:0 14px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-pchip.is-price{ min-height:42px !important; padding:5px 14px 5px 9px !important; font-size:17px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-pchip.is-price :is(b,em){ color:#3B2A1A !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item .bz-mh-cta{ min-height:42px !important; padding:6px 16px !important; font-size:15px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-kind-tag{ top:12px !important; right:12px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-nx-pass-chip{ position:absolute !important; top:12px !important; left:12px !important; z-index:4 !important; background:#FFFFFF !important; color:#3B2A1A !important; border-radius:999px !important; padding:3px 11px !important; font:800 14px/1.4 Nunito,system-ui,sans-serif !important; box-shadow:0 2px 6px rgba(59,42,26,.16) !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 :is(.bz-mh-pstrip,.bz-mh-plist,.bz-mh-cats)::-webkit-scrollbar{ display:none !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-top-r{ margin-left:auto !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-box{ padding-top:10px !important; padding-bottom:14px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-right > .bz-mh-pity-banner{ padding-top:10px !important; padding-bottom:12px !important; }
+@media (max-width:1420px){
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item .bz-item-stage{ height:150px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item .bz-item-stage img{ max-height:132px !important; height:132px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item-name{ font-size:16px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item-foot{ padding:0 12px !important; }
+}
+@media (max-width:680px){
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-right{ padding:12px 10px 16px !important; border-radius:22px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-grid{ gap:10px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-sec-hd > span:first-child{ font-size:19px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item .bz-item-stage{ height:124px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item .bz-item-stage img{ max-height:108px !important; height:108px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item-name{ font-size:15px !important; padding:0 10px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item-foot{ padding:0 8px !important; gap:4px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-item .bz-mh-cta{ padding:6px 10px !important; font-size:14px !important; }
+html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-sheet.eaa-sheet-full .cs-mh-v3 .bz-mh-pchip.is-price{ padding:5px 9px 5px 6px !important; font-size:15px !important; }
+}
 @media (min-width:960px) and (max-width:1420px){
 html:not(#_b):not(#_c):not(#_d):not(#_e) body.eaa-shell #eaa-dock .eaa-dk{ padding:0 16px !important; font-size:16px !important; }
 }

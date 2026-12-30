@@ -674,6 +674,18 @@ button, input, textarea, select { font-family: inherit; }
   border-bottom-color: #0F5257;
   color: var(--teal-dark);
 }
+.luna-act-btn.dance {
+  background: linear-gradient(180deg, #FFF1EA, #FAD2C0);
+  border-color: #DE7A5C;
+  border-bottom-color: #B44B2F;
+  color: #5C2214;
+}
+.luna-act-btn.voice {
+  background: linear-gradient(180deg, #2E7A8C, #1D5A6B);
+  border-color: #154957;
+  border-bottom-color: #0D323D;
+  color: #FFFFFF;
+}
 .luna-focus-btn {
   grid-column: 1 / -1;
   justify-content: space-between;
@@ -832,7 +844,7 @@ button, input, textarea, select { font-family: inherit; }
   .p-title { font-size: 1.2rem; }
   .cls-pill { padding: 6px 13px; font-size: 0.86rem; }
   .luna-live-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .luna-focus-btn { grid-column: span 2; justify-content: space-between; gap: 8px; padding: 10px 14px; }
+  .luna-focus-btn { grid-column: 1 / -1; justify-content: space-between; gap: 8px; padding: 10px 16px; }
 }
 @media (max-width: 460px) {
   .p-head { padding: 8px 10px; gap: 6px; }

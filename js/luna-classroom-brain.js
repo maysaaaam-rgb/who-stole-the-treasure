@@ -1,12 +1,12 @@
 /* ==========================================================================
-   Luna 6.1 — Adaptive Classroom Situation, Memory & Voice Action Brain (EAALunaBrain)
+   Luna 7.0 — Adaptive Classroom Situation, Memory, Choreography & Live Voice Brain
    English Adventure Academy (Grade 3 Ancient Egypt & Grade 4 Wonderland, A1)
    - Pure vanilla JS (UMD/IIFE: works in browser window.EAALunaBrain & Node)
    - Zero npm dependencies, zero real pupil names/photos/PII
-   - 20 Real ESL Classroom Situations + Strict-Allowlist Voice Action Planner:
+   - 22 Real ESL Classroom Situations + Strict-Allowlist Voice Action Planner:
        planVoiceActions(utterance, ctx) -> safe multi-step spoken action chains
-       (open_view, switch_class, write_board, draw_board, open_tool, remove_item
-        + all classroom actions, zero eval, clear_board always needsConfirm: true)
+       (open_view, switch_class, write_board, draw_board, open_tool, remove_item,
+        perform_move, toggle_live_voice + all classroom actions, zero eval)
    ========================================================================== */
 (function (root, factory) {
   'use strict';
@@ -38,6 +38,8 @@
     'draw_board',
     'open_tool',
     'remove_item',
+    'perform_move',
+    'toggle_live_voice',
     'set_timer',
     'pick_pupil',
     'high_five',
@@ -506,6 +508,26 @@
       description: 'Matches each classroom drop target or interaction with 2–3 instant 1-tap follow-up chips (+5 XP, High-5, Slower, +1 Min, Next Kid).',
       defaultPose: 'wave',
       sampleLine: 'Dropped right on target — pick your next 1-tap move!'
+    },
+    {
+      id: 'dance_choreography',
+      number: 21,
+      title: 'Dance & Expressive Choreography Moves',
+      category: 'celebration',
+      trigger: 'Spoken/typed move commands ("dance", "spin", "bow", "march", "tiptoe", "stretch", "party")',
+      description: 'Performs joyful 4m-readable classroom choreography moves (dance, spin, bow, march, tiptoe, stretch, party) with musical notes and zero-lag fallbacks.',
+      defaultPose: 'cheer',
+      sampleLine: 'Dance time! Let\'s celebrate our awesome English!'
+    },
+    {
+      id: 'gemini_live_voice',
+      number: 22,
+      title: 'Real-Time Gemini Live Natural Voice',
+      category: 'voice',
+      trigger: '"start live voice" / "gemini live" / "stop live voice" / Live AI toggle',
+      description: 'Connects Luna to natural real-time Gemini Live voice conversations and expressive AI speech with live audio-reactive halo and safe classroom tools.',
+      defaultPose: 'listen',
+      sampleLine: 'Live AI Voice is ON — talk to Luna naturally!'
     }
   ];
 
@@ -2135,7 +2157,25 @@
       }
     }
 
-    // 7) High-Five Luna!
+    // 7) Gemini Live Voice Toggle ("start live voice", "gemini live", "live talk", "stop live voice", "end live", "hang up")
+    if (/\b(stop\s+live(?:\s+voice|\s+talk|\s+ai)?|end\s+live(?:\s+voice|\s+talk|\s+session)?|hang\s+up|turn\s+off\s+live\s+voice|live\s+voice\s+off|close\s+live\s+voice)\b/i.test(low)) {
+      return {
+        tool: 'toggle_live_voice',
+        args: { on: false },
+        pose: 'wave',
+        label: 'Stopping Live AI Voice!'
+      };
+    }
+    if (/\b(start\s+live(?:\s+voice|\s+talk|\s+ai)?|gemini\s+live|live\s+talk|talk\s+live|turn\s+on\s+live\s+voice|live\s+voice\s+on|live\s+voice)\b/i.test(low)) {
+      return {
+        tool: 'toggle_live_voice',
+        args: { on: true },
+        pose: 'listen',
+        label: 'Starting Live AI Voice — talk to Luna naturally!'
+      };
+    }
+
+    // 8) High-Five Luna!
     if (/\b(high[\s-]?five|high[\s-]?5|give\s+(?:me\s+|us\s+)?a\s+high[\s-]?five|slap\s+five)\b/i.test(low)) {
       return {
         tool: 'high_five',
@@ -2275,8 +2315,8 @@
       };
     }
 
-    // 19) Restless Reset / Brain Break
-    if (/\b(restless|brain\s*break|stretch\s*break|20s\s*stretch|reset\s+(?:the\s+)?class|class\s+is\s+(?:restless|tired|wiggly))\b/i.test(low)) {
+    // 19) Restless Reset (explicit restless / reset class / wiggly / 20s stretch stays restless_reset)
+    if (/\b(restless|20s\s*stretch|reset\s+(?:the\s+)?class|class\s+is\s+(?:restless|tired|wiggly))\b/i.test(low)) {
       return {
         tool: 'restless_reset',
         args: { durationSec: 120 },
@@ -2285,7 +2325,76 @@
       };
     }
 
+    // 20) Luna 7.0 moves. Only a real order moves her: a short line ("dance", "take a bow") or one that starts by
+    // asking for it ("Luna, ...", "let's ...", "do a ..."). Lesson talk such as "Can a frog dance in the rain?" does not.
+    if (!isMoveOrder(low)) return null;
+    if (/\b(party\s+dance|happy\s+dance|do\s+a\s+dance|dance)\b/i.test(low)) {
+      return {
+        tool: 'perform_move',
+        args: { move: 'dance' },
+        pose: 'cheer',
+        label: 'Dance time! Woohoo!'
+      };
+    }
+    if (/\b(victory\s+spin|do\s+a\s+spin|twirl|spin)\b/i.test(low)) {
+      return {
+        tool: 'perform_move',
+        args: { move: 'spin' },
+        pose: 'cheer',
+        label: 'Victory spin! Wheee!'
+      };
+    }
+    if (/\b(take\s+a\s+bow|do\s+a\s+bow|bow)\b/i.test(low)) {
+      return {
+        tool: 'perform_move',
+        args: { move: 'bow' },
+        pose: 'wave',
+        label: 'Taking a bow — thank you, explorers!'
+      };
+    }
+    if (/\b(march\s+in\s+place|march)\b/i.test(low)) {
+      return {
+        tool: 'perform_move',
+        args: { move: 'march' },
+        pose: 'walk',
+        label: 'Left, right, left, right — march together!'
+      };
+    }
+    if (/\b(tip[\s-]?toe|sneak)\b/i.test(low)) {
+      return {
+        tool: 'perform_move',
+        args: { move: 'tiptoe' },
+        pose: 'shh',
+        label: 'Shhh… tiptoe quietly!'
+      };
+    }
+    if (/\b(quick\s+stretch|stretch\s+break|brain\s*break|stretch)\b/i.test(low)) {
+      return {
+        tool: 'perform_move',
+        args: { move: 'stretch' },
+        pose: 'jump',
+        label: 'Hands up high! Big stretch, everyone!'
+      };
+    }
+    if (/\b(moonwalk|party|celebrate)\b/i.test(low)) {
+      return {
+        tool: 'perform_move',
+        args: { move: 'party' },
+        pose: 'cheer',
+        label: 'Party celebration time! Way to go, class!'
+      };
+    }
+
     return null;
+  }
+
+  function isMoveOrder(low) {
+    var line = String(low || '').replace(/[.!?,]+/g, ' ').trim();
+    if (/\bluna\b|^please\b|\bfor\s+us\b/.test(line)) return true; // the wake word is cut off before this
+    if (/\b(?:wheel|birthday|bow\s+tie|dance\s+(?:floor|class|music))\b/.test(line)) return false;
+    var n = line ? line.split(/\s+/).length : 0;
+    if (/^(?:please\s+)?(?:let'?s|let\s+us|do\s+(?:a|the)|take\s+a|time\s+to|time\s+for|show\s+us|show\s+me)\b/.test(line)) return n <= 9;
+    return n <= 3 && !/^(?:i|you|he|she|it|we|they|the|a|an|my|his|her|can|do|does|is|are|did|what|who|where|when|why|how)\b/.test(line);
   }
 
   function findQuoteAwareSplitPoints(str) {
@@ -2496,6 +2605,26 @@
     if (tool === 'restless_reset') {
       var rrRes = triggerPlaybook('restless_reset', { now: now, force: true });
       return { intent: 'restless_reset', pose: rrRes.pose || 'jump', action: 'restless_reset', reply: rrRes.text, params: { durationSec: 120 } };
+    }
+    if (tool === 'perform_move') {
+      var mv = args.move || 'dance';
+      var mvLabel = act._label || ('Performing ' + mv + '!');
+      if (buddy && typeof buddy.performMove === 'function') {
+        try { buddy.performMove(mv, opts); } catch (e) {}
+      } else {
+        callBuddyNudge('cheer', mvLabel, { category: 'choreography', move: mv });
+      }
+      return { intent: 'perform_move', pose: 'cheer', action: 'perform_move', reply: mvLabel, params: { move: mv } };
+    }
+    if (tool === 'toggle_live_voice') {
+      var liveOn = args.on !== false;
+      var lvLabel = liveOn ? 'Starting Live AI Voice — talk to Luna naturally!' : 'Stopping Live AI Voice!';
+      if (buddy && typeof buddy.toggleLiveVoice === 'function') {
+        try { buddy.toggleLiveVoice(liveOn); } catch (e) {}
+      } else {
+        callBuddyNudge(liveOn ? 'listen' : 'wave', lvLabel, { category: 'live_voice', on: liveOn });
+      }
+      return { intent: 'toggle_live_voice', pose: liveOn ? 'listen' : 'wave', action: 'toggle_live_voice', reply: lvLabel, params: { on: liveOn } };
     }
     if (tool === 'switch_class' && args.classId) {
       state.activeClass = args.classId;
@@ -2869,6 +2998,18 @@
       var chips = getFollowUpChips(opts.kind || 'drop_pupil', opts.context);
       var dcTxt = 'Ready for your next 1-tap classroom move!';
       return { ok: true, id: key, pose: 'wave', text: dcTxt, chips: chips };
+    }
+
+    if (key === 'dance_choreography') {
+      var mvName = opts.move || 'dance';
+      var dcOut = thinkAndAct(mvName, { now: now });
+      return Object.assign({ ok: true, id: key, text: dcOut.reply }, dcOut);
+    }
+
+    if (key === 'gemini_live_voice') {
+      var wantOn = opts.on !== false;
+      var lvOut = thinkAndAct(wantOn ? 'start live voice' : 'stop live voice', { now: now });
+      return Object.assign({ ok: true, id: key, text: lvOut.reply }, lvOut);
     }
 
     return { ok: false, reason: 'unknown_playbook', id: key };

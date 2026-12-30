@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 
-test('Luna 4.0 anime buddy has all 12 VP9-Alpha WebM videos, 12 WebP fallbacks, and 14 voice MP3s', () => {
-  const poses = ['idle', 'wave', 'think', 'talk', 'laugh', 'cheer', 'walk', 'jump', 'listen', 'shh', 'angry', 'calm'];
+test('Luna 7.0 anime buddy has all 13 VP9-Alpha WebM videos (incl. dance), 13 WebP fallbacks, and 14 voice MP3s', () => {
+  const poses = ['idle', 'wave', 'think', 'talk', 'laugh', 'cheer', 'walk', 'jump', 'listen', 'shh', 'angry', 'calm', 'dance'];
   for (const p of poses) {
     const wm = path.resolve('assets/buddy/luna', `${p}.webm`);
     const wp = path.resolve('assets/buddy/luna', `${p}.webp`);
@@ -27,9 +27,11 @@ test('Supabase smartboard-ai Edge Function includes Gemini 4/Helium chain & all 
   for (const model of ['gemini-helium', 'gemini-4-carbon', 'gemini-3.5-flash-lite', 'gemini-nano-banana-2.1']) {
     assert.ok(src.includes(model), `Missing model ${model} in smartboard-ai`);
   }
-  for (const task of ['partner_notebook', 'partner_page', 'partner_drawing', 'partner_ask', 'partner_note']) {
+  for (const task of ['partner_notebook', 'partner_page', 'partner_drawing', 'partner_ask', 'partner_note', 'partner_tts', 'partner_live_token']) {
     assert.ok(src.includes(task), `Missing task ${task} in smartboard-ai`);
   }
+  assert.ok(src.includes('gemini-3.8-flash-lite-tts'), 'Missing gemini-3.8-flash-lite-tts in smartboard-ai');
+  assert.ok(src.includes('gemini-live-1'), 'Missing gemini-live-1 in smartboard-ai');
 });
 
 test('GeminiPartner natural command parser chains multi-tool commands accurately', () => {
@@ -243,6 +245,8 @@ test('GeminiPartnerBridge wires all Luna 5.0 commands and notifies EAALunaBrain 
         pickAndTapPupil(m) { calls.push(['pickAndTapPupil', m.type]); },
         startHighFive(n) { calls.push(['startHighFive', n]); },
         lookAtBoard() { calls.push(['lookAtBoard']); },
+        performMove(mv) { calls.push(['performMove', mv]); },
+        toggleLiveVoice(on) { calls.push(['toggleLiveVoice', on]); },
         checkTimer(s, p) { calls.push(['checkTimer', s, p]); },
         showFastFinisher(g) { calls.push(['showFastFinisher', g]); },
         setFocusMode(on) { calls.push(['setFocusMode', on]); },
@@ -274,6 +278,8 @@ test('GeminiPartnerBridge wires all Luna 5.0 commands and notifies EAALunaBrain 
   Bridge.handleIncoming(Bridge.send({ type: 'luna_pick_tap' }));
   Bridge.handleIncoming(Bridge.send({ type: 'luna_high_five', pupilName: 'Pupil103' }));
   Bridge.handleIncoming(Bridge.send({ type: 'luna_look_board' }));
+  Bridge.handleIncoming(Bridge.send({ type: 'luna_move', move: 'dance' }));
+  Bridge.handleIncoming(Bridge.send({ type: 'luna_live_voice', on: true }));
   Bridge.handleIncoming(Bridge.send({ type: 'luna_check_timer', seconds: 300, label: '5-Min Focus' }));
   Bridge.handleIncoming(Bridge.send({ type: 'luna_fast_finisher', grade: '4' }));
   Bridge.handleIncoming(Bridge.send({ type: 'luna_focus_mode', on: true }));
@@ -286,6 +292,8 @@ test('GeminiPartnerBridge wires all Luna 5.0 commands and notifies EAALunaBrain 
   assert.ok(calls.some(c => c[0] === 'pickAndTapPupil'));
   assert.ok(calls.some(c => c[0] === 'startHighFive' && c[1] === 'Pupil103'));
   assert.ok(calls.some(c => c[0] === 'lookAtBoard'));
+  assert.ok(calls.some(c => c[0] === 'performMove' && c[1] === 'dance'));
+  assert.ok(calls.some(c => c[0] === 'toggleLiveVoice' && c[1] === true));
   assert.ok(calls.some(c => c[0] === 'checkTimer' && c[1] === 300));
   assert.ok(calls.some(c => c[0] === 'showFastFinisher' && c[1] === '4'));
   assert.ok(calls.some(c => c[0] === 'setFocusMode' && c[1] === true));
@@ -304,10 +312,12 @@ test('All 5 platform & lesson HTML pages load luna-classroom-brain.js before par
   ];
   for (const p of pages) {
     const html = fs.readFileSync(path.resolve(p), 'utf8');
-    const brainIdx = html.indexOf('luna-classroom-brain.js?v=20261231g');
+    const brainIdx = html.indexOf('luna-classroom-brain.js?v=20261231h');
+    const liveIdx = html.indexOf('luna-live-voice.js?v=20261231h');
     const buddyIdx = html.indexOf('partner-buddy.js?v=20261231h');
     assert.ok(brainIdx > 0, `Missing luna-classroom-brain.js in ${p}`);
-    assert.ok(buddyIdx > brainIdx, `luna-classroom-brain.js must load before partner-buddy.js in ${p}`);
+    assert.ok(liveIdx > brainIdx, `luna-live-voice.js must load after brain in ${p}`);
+    assert.ok(buddyIdx > liveIdx, `luna-live-voice.js must load before partner-buddy.js in ${p}`);
   }
 });
 
@@ -978,6 +988,61 @@ test('Luna 6.1 executes voice actions safely (write_board, remove_item, clear co
   assert.equal(bad.executed.length, 0);
 });
 
+test('Luna 7.0 EAALunaLiveVoice builds official gemini-3.8-flash-lite-tts & gemini-live-1 payloads and handles DataChannel function_call', () => {
+  const code = fs.readFileSync(path.resolve('js/luna-live-voice.js'), 'utf8');
+  const sandbox = {
+    window: { localStorage: { getItem: () => null }, SUPABASE_CONFIG: {} },
+    localStorage: { getItem: () => null },
+    navigator: {},
+    setTimeout, clearTimeout
+  };
+  vm.runInNewContext(code, sandbox);
+  const LV = sandbox.window.EAALunaLiveVoice;
+  assert.ok(LV && typeof LV.speakExpressive === 'function');
+  assert.equal(typeof LV.startLiveSession, 'function');
+  assert.equal(typeof LV.handleLiveEventForTest, 'function');
+
+  // 1) Official v1beta/interactions TTS payload
+  const tts = LV.buildTtsRequestBody('Great job, explorers!', { mood: 'excited' });
+  assert.equal(tts.model, 'gemini-3.8-flash-lite-tts');
+  assert.equal(tts.store, false);
+  assert.equal(tts.response_format.type, 'audio');
+  assert.equal(tts.generation_config.speech_config[0].voice, 'Fola');
+  assert.equal(tts.input[0].content[0].annotations[0].type, 'speech_metadata');
+  assert.ok(tts.input[0].content[0].annotations[0].style.includes('joyful'));
+
+  // 2) Official gemini-live-1 session payload
+  const sess = LV.buildLiveSessionRequest('Class 3B Smart Board');
+  assert.equal(sess.model, 'gemini-live-1');
+  assert.equal(sess.store, false);
+  assert.equal(sess.generation_config.thinking_level, 'minimal');
+  assert.equal(sess.generation_config.speech_config[0].voice, 'Fola');
+  assert.ok(sess.tools.some(t => t.name === 'perform_move'));
+  assert.ok(sess.tools.some(t => t.name === 'write_board'));
+
+  // 3) Simulated DataChannel function_call -> perform_move('dance') -> function_result
+  const toolCalls = [];
+  const res = LV.handleLiveEventForTest(
+    { event_type: 'function_call', call_id: 'c1', name: 'perform_move', arguments: { move: 'dance' } },
+    { onToolCall: (name, args) => { toolCalls.push([name, args]); return { ok: true, moved: args.move }; } }
+  );
+  assert.equal(toolCalls.length, 1);
+  assert.equal(toolCalls[0][0], 'perform_move');
+  assert.equal(toolCalls[0][1].move, 'dance');
+  assert.equal(res.sent.length, 1);
+  assert.equal(res.sent[0].event_type, 'function_result');
+  assert.equal(res.sent[0].call_id, 'c1');
+  assert.equal(res.sent[0].is_error, false);
+
+  // 4) Strict allowlist rejects unsafe function_call tool
+  const blocked = LV.handleLiveEventForTest(
+    { event_type: 'function_call', call_id: 'c2', name: 'run_shell', arguments: {} },
+    { onToolCall: () => { throw new Error('Should never invoke disallowed tool'); } }
+  );
+  assert.equal(blocked.sent[0].event_type, 'function_result');
+  assert.equal(blocked.sent[0].is_error, true);
+});
+
 test('Notebook checks start with the model that copies spelling exactly, and the quick model carries a warning', () => {
   const srv = fs.readFileSync(path.resolve('supabase/functions/smartboard-ai/index.ts'), 'utf8');
   assert.match(srv, /task === 'partner_notebook' \? \['gemini-helium'/);
@@ -1005,4 +1070,29 @@ test('Phone voice: words go to Luna, points keep their confirm, and the board an
   assert.deepEqual([ack('v1').ok, ack('v1').note], [true, 'Page opened']);
   assert.equal(ack('v2').ok, false);
   assert.match(ack('v2').note, /did not understand/);
+});
+
+test('Luna live voice: packed bytes on the second channel are read, transcripts keep their speaker, no names go back', () => {
+  const code = fs.readFileSync(path.resolve('js/luna-live-voice.js'), 'utf8');
+  const sandbox = { window: { localStorage: { getItem: () => '' } }, console, setTimeout, clearTimeout, TextDecoder };
+  sandbox.window.window = sandbox.window;
+  vm.createContext(sandbox); vm.runInContext(code, sandbox);
+  const LV = sandbox.window.EAALunaLiveVoice;
+  const bytes = new TextEncoder().encode('{"event_type":"function_call","call_id":"c1","name":"perform_move","arguments":{"move":"dance"}}').buffer;
+  assert.equal(LV.readChannelMessage(bytes).name, 'perform_move');
+  assert.equal(LV.readChannelMessage('{"a":1}').a, 1);
+  assert.equal(LV.readChannelMessage('not json'), null);
+  const heard = [];
+  const cb = { onTranscript: (w, t, end) => heard.push([w, t, end]) };
+  for (const e of [
+    { event_type: 'output.transcript.start', transcript_id: 'tr_0', source: 'user' },
+    { event_type: 'output.transcript.delta', transcript_id: 'tr_0', text: 'Hello ' },
+    { event_type: 'output.transcript.delta', transcript_id: 'tr_0', text: 'Luna.' },
+    { event_type: 'output.transcript.stop', transcript_id: 'tr_0' }
+  ]) LV.handleLiveEventForTest(e, cb);
+  assert.deepEqual(heard.at(-1), ['user', 'Hello Luna.', true]);
+  assert.ok(LV.LIVE_MAX_MS <= 5 * 60 * 1000 && LV.LIVE_IDLE_MS <= 60 * 1000);
+  const buddy = fs.readFileSync(path.resolve('js/partner-buddy.js'), 'utf8');
+  assert.ok(buddy.includes("return { ok: !!(done && done.ok) };"));
+  assert.ok(!/speakDynamic\((?:chosen\.name \+ ', your turn|cheerLine)/.test(buddy), 'a line with a child\'s name must use speakName');
 });
