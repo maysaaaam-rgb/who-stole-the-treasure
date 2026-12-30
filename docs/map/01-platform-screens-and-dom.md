@@ -8,7 +8,7 @@
 
 | Entry Page | Size / Lines | Purpose |
 | :--- | :---: | :--- |
-| [index.html](file:///C:/Users/maysa/Desktop/DV/index.html) | 268.9 KB (4127L) | Main School Platform SPA Host (Class Island, Teacher Hub, Class Mode) |
+| [index.html](file:///C:/Users/maysa/Desktop/DV/index.html) | 264.8 KB (4127L) | Main School Platform SPA Host (Class Island, Teacher Hub, Class Mode) |
 | [island/lantern.html](file:///C:/Users/maysa/Desktop/DV/island/lantern.html) | 19.8 KB (337L) | Lantern Island Pupil Homework World (Grade 3 & Grade 4) |
 | [site-map/index.html](file:///C:/Users/maysa/Desktop/DV/site-map/index.html) | 6.8 KB (149L) | Interactive Visual Site Map & Developer Explorer (Read-Only) |
 | [game-maker/index.html](file:///C:/Users/maysa/Desktop/DV/game-maker/index.html) | 3.9 KB (74L) | Game Maker 2.0 Arcade Host (3 Modes + 112 Question Sets) |
@@ -219,7 +219,7 @@
 | 19 | [js/classroom-cosmetics.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-cosmetics.js) | `20261220np5` | [L4062](file:///C:/Users/maysa/Desktop/DV/index.html#L4062) |
 | 20 | [js/no-monsters.js](file:///C:/Users/maysa/Desktop/DV/js/no-monsters.js) | `20261220m3` | [L4063](file:///C:/Users/maysa/Desktop/DV/index.html#L4063) |
 | 21 | [js/pupil-ranks.js](file:///C:/Users/maysa/Desktop/DV/js/pupil-ranks.js) | `20261221v2old` | [L4064](file:///C:/Users/maysa/Desktop/DV/index.html#L4064) |
-| 22 | [js/season.js](file:///C:/Users/maysa/Desktop/DV/js/season.js) | `20261230show` | [L4065](file:///C:/Users/maysa/Desktop/DV/index.html#L4065) |
+| 22 | [js/season.js](file:///C:/Users/maysa/Desktop/DV/js/season.js) | `20261230sound` | [L4065](file:///C:/Users/maysa/Desktop/DV/index.html#L4065) |
 | 23 | [js/club-lines.js](file:///C:/Users/maysa/Desktop/DV/js/club-lines.js) | `20261226c1` | [L4066](file:///C:/Users/maysa/Desktop/DV/index.html#L4066) |
 | 24 | [js/store-wallet.js](file:///C:/Users/maysa/Desktop/DV/js/store-wallet.js) | `20261226c1` | [L4067](file:///C:/Users/maysa/Desktop/DV/index.html#L4067) |
 | 25 | [js/classroom-store.js](file:///C:/Users/maysa/Desktop/DV/js/classroom-store.js) | `20261228s1` | [L4068](file:///C:/Users/maysa/Desktop/DV/index.html#L4068) |
