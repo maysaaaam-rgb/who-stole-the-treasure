@@ -1596,6 +1596,7 @@
     opts = opts || {};
     if (sleeping) wake(true);
     closePupilStrip(false);
+    cancelHighFive();
     stopWalking();
     clearTimeout(busyTimer);
     clearTimeout(homeTimer);
@@ -2112,6 +2113,7 @@
     syncMenuActiveStates();
     if (!silent) {
       if (focusMode) {
+        cancelHighFive();
         stopWalking();
         setPose('calm', 'idle', true);
         showBubble('🔕 Focus Mode ON — Luna will stay quiet on the edge.', 2800, false);
@@ -2983,11 +2985,16 @@
       }
     }
 
+    if (!replyText && opts.fromPhone) { // the phone shows the teacher that nothing happened; the class sees nothing
+      showBubble('');
+      setPose('idle', 'idle', true);
+      return { ok: false, source: 'none', actions: [] };
+    }
     if (!replyText) {
       if (/what|where|who|when|why|how/i.test(question)) {
         replyText = 'Great question! Remember to steal words from the question to make a 3-point answer!';
       } else {
-        replyText = 'Awesome English: “' + question.slice(0, 44) + '”! Can we say it together in a full sentence?';
+        replyText = 'Sorry, I did not understand. Please say it again.';
       }
     }
     var reply = replyText.trim();

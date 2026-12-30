@@ -6,7 +6,7 @@
   <title>Gemini Classroom Partner · English Adventure Academy</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="partner.css?v=20261231b">
+  <link rel="stylesheet" href="partner.css?v=20261231c">
 </head>
 <body>
   <header class="p-head">
@@ -145,13 +145,14 @@
           <span class="tag-pill" id="roomBadge">Not paired</span>
         </div>
 
-        <div class="rem-sub-lbl">Voice or Quick Command (Tools, XP &amp; Avatars)</div>
+        <button class="btn teal full mic-big" id="cmdMicBtn" type="button">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>
+          <span>Press and speak to Luna</span>
+        </button>
         <div class="cmd-row">
-          <input class="inp-line" id="cmdInput" placeholder="e.g. '5 min timer', 'Luna pick a kid', 'Blue +10 XP', 'Focus mode'">
-          <button class="btn sm" id="cmdMicBtn" type="button" aria-label="Speak command">Mic</button>
+          <input class="inp-line" id="cmdInput" enterkeyhint="send" autocomplete="off" aria-label="Type a command for Luna" placeholder="or type: timer for two minutes">
+          <button class="btn sm" id="cmdParseBtn" type="button">Send</button>
         </div>
-        <button class="btn teal full sm" id="cmdParseBtn" type="button">Preview &amp; Send Command</button>
-        <div id="cmdPreview"></div>
 
         <div class="rem-sub-row">
           <div class="rem-sub-lbl">Luna Live Classroom Actions</div>
@@ -224,6 +225,8 @@
           <button class="btn sm" data-timer="30" type="button">0:30</button>
           <button class="btn sm" data-timer="60" type="button">1:00</button>
           <button class="btn sm teal" data-timer="120" type="button">2:00</button>
+          <button class="btn sm" data-timer="300" type="button">5:00</button>
+          <button class="btn sm" data-timer="stop" type="button">Stop timer</button>
         </div>
 
         <div class="rem-sub-lbl">4-Team XP (Teacher Confirmed on Board)</div>
@@ -243,7 +246,7 @@
           <button class="btn sm" data-open="darts3d" data-lbl="Darts 3D" type="button">Darts 3D</button>
           <button class="btn sm" data-open="board" data-lbl="Class Board" type="button">Class Board</button>
         </div>
-        <div id="remoteToast"></div>
+        <div id="remoteToast" role="status" aria-live="polite"></div>
       </div>
     </section>
 
@@ -339,7 +342,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <script src="../js/supabase-config.js"></script>
-  <script src="../js/gemini-partner-bridge.js?v=20261231f"></script>
-  <script src="partner.js?v=20261231e"></script>
+  <script src="../js/gemini-partner-bridge.js?v=20261231g"></script>
+  <script src="partner.js?v=20261231f"></script>
 </body>
 </html>

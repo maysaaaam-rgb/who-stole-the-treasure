@@ -613,17 +613,108 @@
   }
 
   function beamToBoard(cmd, statusLabel) {
+    var sent = null;
     if (root.EAAPartnerBridge && typeof root.EAAPartnerBridge.send === 'function') {
-      root.EAAPartnerBridge.send(cmd);
+      sent = root.EAAPartnerBridge.send(cmd);
     }
     var paired = !!(root.EAAPartnerBridge && root.EAAPartnerBridge.isPaired && root.EAAPartnerBridge.isPaired());
-    var txt = !paired ? 'Not paired with a board yet. Open Setup.' : statusLabel ? ('✓ ' + statusLabel) : '✓ Sent to the board';
-    showLiveStatus(txt);
+    if (!paired) { showRemote('Not paired with a board yet. Open Setup.', 'bad'); return; }
+    pendingAck = { id: (sent && sent.msgId) || '', label: statusLabel || ({ timer: 'Timer started', sfx: 'Sound played', buddy: 'Luna is doing it' })[cmd && cmd.type] || 'Done' };
+    showRemote('Sending…', 'wait');
+    clearTimeout(ackTimer);
+    ackTimer = setTimeout(function () {
+      pendingAck = null;
+      showRemote('The board did not answer. Is it open and paired?', 'bad');
+    }, cmd && cmd.type === 'luna_voice' ? 40000 : 6000);
+  }
+
+  /* One clear line that is always in view: sending, done, or why not. */
+  var ackTimer = 0, remoteTimer = 0, pendingAck = null;
+  function showRemote(txt, kind) {
     var rt = $('remoteToast');
-    if (rt) {
-      rt.innerHTML = '<div class="toast-ok">' + esc(txt) + '</div>';
-      setTimeout(function () { if (rt) rt.innerHTML = ''; }, 3000);
+    if (!rt) { showLiveStatus(txt); return; } // one line only, so the buttons never move under a finger
+    rt.innerHTML = '<div class="toast-ok' + (kind === 'bad' ? ' is-bad' : kind === 'wait' ? ' is-wait' : '') + '">' + esc(txt) + '</div>';
+    clearTimeout(remoteTimer);
+    if (kind !== 'wait') remoteTimer = setTimeout(function () { rt.innerHTML = ''; }, 5000);
+  }
+  function onBoardAck(a) {
+    if (!pendingAck || a.re !== pendingAck.id) return;
+    clearTimeout(ackTimer);
+    showRemote((a.ok ? '✓ ' : '') + (a.note || pendingAck.label), a.ok ? 'ok' : 'bad');
+    pendingAck = null;
+  }
+
+  /* What the teacher said or typed: points and sounds have their own safe way, everything else goes to Luna. */
+  function planPhoneCommand(raw) {
+    var s = String(raw || '').trim().slice(0, 200);
+    if (!s) return { cmds: [] };
+    var nums = { five: 5, ten: 10, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50 };
+    var lo = s.toLowerCase().replace(/\b(five|ten|fifteen|twenty|thirty|forty|fifty)(?=\s+(?:xp|points?|pts)\b)/g, function (w) { return nums[w]; });
+    if (/^(?:write|type|draw|put)\b/.test(lo)) return { cmds: [{ type: 'luna_voice', text: s }] };
+    if (/\b(xp|points?|pts)\b/.test(lo)) {
+      if (/\b(take|remove|minus|lose|delete|undo)\b/.test(lo)) return { cmds: [], say: 'Voice cannot take points away.' };
+      var xp = parseNaturalCommand(lo).filter(function (a) { return a.cmd.type === 'team_xp'; });
+      if (xp.length) return { cmds: [Object.assign({}, xp[0].cmd, { reason: 'Asked from your phone' })] };
+      if (/\b(give|award|add|plus)\b/.test(lo)) return { cmds: [], say: 'For one pupil, use Give XP on the board. For a team, say its colour.' };
     }
+    var snd = lo.match(/^(?:please\s+)?(?:play|ring|do)?\s*(?:the\s+|a\s+|some\s+)?(bell|chime|applause|clapping|fanfare)(?:\s+(?:sound|please))*[.!]?$/);
+    if (snd) return { cmds: [{ type: 'sfx', sound: snd[1] === 'chime' ? 'bell' : snd[1] === 'clapping' ? 'applause' : snd[1] }] };
+    if (/^(?:please\s+)?(?:open|start|play)\b.*\b(bowling|darts)\b/.test(lo)) {
+      var g = parseNaturalCommand(lo).filter(function (a) { return a.cmd.type === 'open_tool'; });
+      if (g.length) return { cmds: [g[0].cmd] };
+    }
+    return { cmds: [{ type: 'luna_voice', text: s }] };
+  }
+  function runPhoneCommand(raw) {
+    var plan = planPhoneCommand(raw);
+    if (!plan.cmds.length) { if (plan.say) showRemote(plan.say, 'bad'); return; }
+    plan.cmds.forEach(function (c) { beamToBoard(c); });
+  }
+
+  /* Press once, speak, done: the words go to Luna by themselves when you stop speaking. */
+  function wireVoiceCommand(btn, input) {
+    var rec = null, listening = false;
+    var word = btn.querySelector ? btn.querySelector('span') : null;
+    var paint = function (on) {
+      listening = on;
+      btn.classList.toggle('mic-live', on);
+      if (word) word.textContent = on ? 'Listening… speak now' : 'Press and speak to Luna';
+    };
+    btn.onclick = function () {
+      var SR = root.SpeechRecognition || root.webkitSpeechRecognition;
+      if (!SR) { showRemote('This browser has no voice. Open this page in Chrome, or type.', 'bad'); return; }
+      if (listening && rec) { try { rec.stop(); } catch (e) {} return; }
+      var heard = '', failed = '';
+      rec = new SR();
+      rec.lang = 'en-US';
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.onstart = function () { paint(true); };
+      rec.onresult = function (ev) {
+        var t = '';
+        for (var i = 0; i < ev.results.length; i++) {
+          var part = String(ev.results[i][0].transcript || '').trim();
+          // Some Android phones send the whole sentence again in each part
+          if (!part) continue;
+          t = t && part.toLowerCase().indexOf(t.toLowerCase()) === 0 ? part : (t ? t + ' ' + part : part);
+        }
+        heard = t;
+        input.value = t;
+      };
+      rec.onerror = function (ev) {
+        var c = ev && ev.error;
+        failed = c === 'not-allowed' || c === 'service-not-allowed' ? 'The microphone is blocked. Allow it in your phone browser settings.'
+          : c === 'network' ? 'Voice needs internet. Check the connection.'
+          : c === 'aborted' ? ' ' : 'I did not hear you. Press and try again.';
+      };
+      rec.onend = function () {
+        paint(false);
+        if (failed) { if (failed.trim()) showRemote(failed, 'bad'); return; }
+        if (!heard) { showRemote('I did not hear you. Press and try again.', 'bad'); return; }
+        runPhoneCommand(heard);
+      };
+      try { rec.start(); } catch (e) { paint(false); }
+    };
   }
 
   function sendPartnerCmd(cmdOrType, payload, statusLabel) {
@@ -760,7 +851,6 @@
         sendPartnerCmd('luna_pick_tap', {}, 'Pick & Tap sent');
       } else if (k === 'timer_5m_luna') {
         sendPartnerCmd('timer', { seconds: 300, label: '5-Minute Focus' }, '5m Timer + Luna');
-        sendPartnerCmd('luna_check_timer', { seconds: 300, label: '5-Minute Focus' }, '5m Timer + Luna');
       } else if (k === 'luna_high_five' || k === 'high_five') {
         sendPartnerCmd('luna_high_five', {}, 'High-Five Luna');
       } else if (k === 'luna_look_board' || k === 'look_board') {
@@ -806,7 +896,8 @@
       var b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.sfx) beamToBoard({ type: 'sfx', sound: b.dataset.sfx });
-      if (b.dataset.timer) beamToBoard({ type: 'timer', seconds: Number(b.dataset.timer) });
+      if (b.dataset.timer === 'stop') beamToBoard({ type: 'timer_stop' }, 'Timer stopped');
+      else if (b.dataset.timer) beamToBoard({ type: 'timer', seconds: Number(b.dataset.timer) });
     };
   }
   if ($('teamXpGrid')) {
@@ -824,27 +915,16 @@
     };
   }
   if ($('cmdParseBtn')) {
-    $('cmdParseBtn').onclick = function () {
+    var sendTyped = function () {
       var raw = ($('cmdInput').value || '').trim();
       if (!raw) return;
-      var actions = parseNaturalCommand(raw);
-      $('cmdPreview').innerHTML =
-        '<div class="res-box" style="margin-top:8px">' +
-          '<div class="res-praise" style="font-size:0.92rem">Ready to send (' + actions.length + ' action' + (actions.length > 1 ? 's' : '') + '):</div>' +
-          '<div class="tier-list">' + actions.map(function (a) { return '<div class="tier-item">✓ ' + esc(a.label) + '</div>'; }).join('') + '</div>' +
-          '<div class="act-row"><button class="btn sm green full" id="cmdSendNowBtn" type="button">✓ Send to Smartboard Now</button></div>' +
-        '</div>';
-      $('cmdSendNowBtn').onclick = function () {
-        actions.forEach(function (a) {
-          if (a.cmd && a.cmd.type === 'luna_focus_mode') setFocusModeUI(!!a.cmd.on);
-          beamToBoard(a.cmd, a.label);
-        });
-        $('cmdInput').value = '';
-        $('cmdPreview').innerHTML = '';
-      };
+      runPhoneCommand(raw);
+      $('cmdInput').value = '';
     };
+    $('cmdParseBtn').onclick = sendTyped;
+    $('cmdInput').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); sendTyped(); } };
   }
-  if ($('cmdMicBtn')) wireDictation($('cmdMicBtn'), $('cmdInput'));
+  if ($('cmdMicBtn')) wireVoiceCommand($('cmdMicBtn'), $('cmdInput'));
 
   $('pinInput').value = state.pin;
   if ($('newCodeBtn') && root.EAAPartnerBridge) {
@@ -875,6 +955,7 @@
   selectClass(state.cls);
   checkConnection();
   if (root.EAAPartnerBridge) {
+    if (typeof root.EAAPartnerBridge.onAck === 'function') root.EAAPartnerBridge.onAck(onBoardAck);
     root.EAAPartnerBridge.connect(false);
     updateRoomBadge();
   }
@@ -889,6 +970,7 @@
     addNoteRecord: addNoteRecord,
     parseNaturalCommand: parseNaturalCommand,
     parsePartnerCommand: parseNaturalCommand,
+    planPhoneCommand: planPhoneCommand,
     beamToBoard: beamToBoard,
     send: sendPartnerCmd
   };

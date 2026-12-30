@@ -1574,7 +1574,9 @@
     });
     const started = Date.now(), budget = timeoutMs || 15000;
     let lastErr = null;
-    for (const model of GEMINI_MODELS) {
+    // Lessons texts get the strongest model first; handwriting and translation need the quickest one
+    const order = ['quiz', 'story', 'sentences', 'word', 'ask', 'check'].indexOf(task) !== -1 ? ['gemini-4-neon', 'gemini-helium'].concat(GEMINI_MODELS) : GEMINI_MODELS;
+    for (const model of order) {
       const left = budget - (Date.now() - started);
       if (left < 1500) break;
       const ctrl = new AbortController();
