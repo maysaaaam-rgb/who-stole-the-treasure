@@ -17,7 +17,7 @@
 
 ---
 
-## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 156 items)
+## 2. Timetable Teaching Catalog ([timetable.js](file:///C:/Users/maysa/Desktop/DV/js/timetable.js) — 160 items)
 
 | Catalog ID | Grade | Added | Route | Title |
 | :--- | :---: | :---: | :--- | :--- |
@@ -29,6 +29,10 @@
 | `tue29-g3-darts` | Grade 3 | `2026-12-29` | `tuesday-29dec-lessons/index.html?grade=g3` | 🚀 Tue 29 Dec · Grade 3A Mars Harvest & Monster Darts Club 3D (Unit 2 Double Lesson Show) |
 | `tue29-g4-darts` | Grade 4 | `2026-12-29` | `tuesday-29dec-lessons/index.html?grade=g4` | 🎭 Tue 29 Dec · Grade 4B & 4A Grand Theatre & Monster Darts Club 3D (Unit 4 Show) |
 | `tue29-print-pack` | All | `2026-12-29` | `lesson-plans/Tuesday-29-Dec-2026-Lesson-Plan.html` | 🖨️ Tue 29 Dec · Printable Teacher Run Sheet & 4-Up Calm Exit Sentence Slips (A4) |
+| `calm-g3-change` | Grade 3 | `2026-12-31` | `calm-lessons/index.html?l=g3-change` | 🐻‍❄️ It Keeps Changing · The Bear and I + Clean Cars (Grade 3 Unit 3 · 2 calm lessons) |
+| `calm-g3-change-paper` | Grade 3 | `2026-12-31` | `calm-lessons/g3-change/It-Keeps-Changing-Papers.pdf` | 🖨️ It Keeps Changing · Papers A and B + teacher page (Grade 3 Unit 3) |
+| `calm-g4-noise` | Grade 4 | `2026-12-31` | `calm-lessons/index.html?l=g4-noise` | 🎧 Make Some Noise · The Sound Makers + Beethoven's Big Night (Grade 4 Unit 5 · 2 calm lessons) |
+| `calm-g4-noise-paper` | Grade 4 | `2026-12-31` | `calm-lessons/g4-noise/Make-Some-Noise-Papers.pdf` | 🖨️ Make Some Noise · Papers A and B + teacher page (Grade 4 Unit 5) |
 | `calm-g3-mars` | Grade 3 | `2026-12-28` | `calm-lessons/index.html?l=g3-mars` | 🚀 First Harvest on Mars · Pro Calm Lesson (Grade 3 Unit 2 · 6 Story Videos, Partner A/B Mission, 3D Board & Writing) |
 | `calm-g3-mars-paper` | Grade 3 | `2026-12-28` | `calm-lessons/g3-mars/First-Harvest-on-Mars-Papers.pdf` | 🖨️ First Harvest on Mars · Printable Partner Papers A & B + Teacher Page (Grade 3 Unit 2) |
 | `calm-g4-show` | Grade 4 | `2026-12-28` | `calm-lessons/index.html?l=g4-show` | 🎭 Late for the Show! · Pro Calm Lesson (Grade 4 Unit 4 · 6 Story Videos, Partner A/B Mission, 3D Board & Writing) |

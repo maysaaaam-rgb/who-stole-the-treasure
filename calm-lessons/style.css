@@ -153,3 +153,10 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 @media (min-height:851px){.six .pcard{height:31vh}.six .pcard.face{height:28.5vh}.need .pcard.face{height:23vh}}
 @media (max-height:850px) and (min-width:761px){.duo{gap:4px}.duo li{font-size:clamp(17px,1.78vw,25px);padding:3px 10px;line-height:1.12}.side:has(.duo){gap:6px}.side:has(.duo) h1{font-size:clamp(24px,2.5vw,36px)}.side .duo+.do{min-height:44px}}
 @media (max-width:760px){.six .cards.wide{grid-template-columns:repeat(2,1fr)}.six .cards.wide .pcard{width:44vw;height:29vw}.six .cards.wide span{font-size:14px}}
+/* mystery sound and sorting */
+.mystery .cards{grid-template-columns:repeat(5,auto)}.mystery .pcard{height:min(38vh,17vw);aspect-ratio:1;background:#f4ecdd}.mystery .pcard img{object-fit:contain;padding:8%;transition:opacity .5s}
+.mystery .pcard i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:clamp(40px,6vw,110px);color:#8a6a3c;opacity:0;transition:opacity .4s}.mystery .wait img{opacity:0}.mystery .wait i{opacity:1}.mystery .now{border-color:var(--gold);transform:scale(1.06)}
+.sorty .cards{grid-template-columns:repeat(4,auto)}.sorty .pcard.face{height:min(38vh,21vw);aspect-ratio:1;background:#f4ecdd}.sorty .pcard img{object-fit:contain;padding:5% 5% 20%}
+.idea{min-height:1.35em;margin:0;font-weight:900;font-size:clamp(26px,3vw,56px);line-height:1.2;text-align:center}
+@media (max-width:760px){.mystery .cards{grid-template-columns:repeat(3,auto)}.mystery .pcard{height:27vw}.sorty .cards{grid-template-columns:repeat(2,auto)}.sorty .pcard.face{height:36vw}}
+@media (min-height:851px) and (min-width:761px){.duo.long{gap:.7vh}.duo.long li{font-size:clamp(20px,1.55vw,30px);padding-block:.5vh}}
