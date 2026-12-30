@@ -219,6 +219,9 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
 #puBanner.on{opacity:1;transform:translate(-50%,0)}
 #floorBar{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:12px;z-index:40}
 #floorBar.busy{opacity:.4;pointer-events:none}
+/* undo sits alone in the corner, far from Random pupil and Finish */
+#undoFloorBtn:not(.back){position:absolute;left:18px;bottom:0;min-height:48px;padding:6px 14px;font-size:16px}
+#undoDuelBtn.sure{background:linear-gradient(180deg,#FFD978,#FFB320)}
 #vFloor:has(#floor-deck.zoom) #floorBar{opacity:0;pointer-events:none}
 
 /* pupil on a stone stand (VS, duel, result, podium) */
@@ -286,6 +289,8 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
 #stage.sent #pic{top:51.5%;width:min(42vw,62vh)}
 #teacherPeek{position:absolute;right:14px;top:68px;z-index:44;pointer-events:none;display:none;padding:6px 14px;border-radius:12px;background:var(--cream);border:2px solid var(--line);font:800 15px var(--sans);color:var(--ink2)}
 #teacherPeek.on{display:block}
+#askUndo{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(80,48,18,.72)}#askUndo.on{display:grid}
+.ask-row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}.ask-row #takeBack{font-size:17px}
 #pauseOverlay{position:fixed;inset:0;z-index:66;display:none;place-items:center;background:rgba(80,48,18,.72)}
 #pauseOverlay.on{display:grid}
 .pause-box{display:flex;flex-direction:column;align-items:center;gap:20px;padding:34px 56px;border-radius:30px;background:var(--cream);border:4px solid var(--gold);border-bottom:10px solid var(--gold-d)}
@@ -333,7 +338,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
   .card{grid-template-columns:1fr;padding:14px}.set-r{border:0;padding:0}#kids{grid-template-columns:1fr 1fr}
   #title{display:none}#top .btn{min-width:42px;padding:4px 8px}#stage[data-view="vDuel"] #musicBtn,#stage[data-view="vDuel"] #full{display:none}
   #status{top:66px;max-width:94vw;font-size:15px;white-space:normal;text-align:center;border-radius:18px}
-  #floorBar{flex-wrap:wrap}#floorBar .btn{padding:6px 14px;font-size:15px}
+  #undoFloorBtn:not(.back){position:static}#floorBar{flex-wrap:wrap}#floorBar .btn{padding:6px 14px;font-size:15px}
   #floor-deck{top:51%;padding:4px;border-width:3px;border-bottom-width:8px}.bulbs{display:none}
   .tile .inf{left:3%;width:auto;justify-content:flex-end}.tile .cp,.tile .ct{display:none}.tile .av{left:15%;width:70%;bottom:18%;height:78%}.tile::after{display:none}
   .tile .nm{font-size:10px;padding:.1em .4em}.tile .tag{font-size:9px}
@@ -389,7 +394,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
       <button class="btn main" id="rand" type="button"><i data-ic="dice"></i>Random pupil</button>
       <button class="btn main" id="pickFor" type="button" style="display:none"><i data-ic="dice"></i>Random neighbour</button>
       <button class="btn" id="cancel" type="button" style="display:none"><i data-ic="undo"></i>Back</button>
-      <button class="btn" id="undoFloorBtn" type="button" style="display:none" title="Take back the last duel"><i data-ic="undo"></i>Undo duel</button>
+      <button class="btn" id="undoFloorBtn" type="button" style="display:none" title="Take back the last duel"></button>
       <button class="btn" id="endEarly" type="button"><i data-ic="flag"></i>Finish</button>
     </div>
   </section>
@@ -412,6 +417,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
     <div id="teacherPeek"></div>
   </section>
 
+  <div id="askUndo" role="dialog" aria-modal="true" aria-labelledby="askUndoTtl"><div class="pause-box"><div class="pause-ttl" id="askUndoTtl"></div><div class="ask-row"><button class="btn teal" id="keepWin" type="button"><i data-ic="check"></i>Keep the win</button><button class="btn" id="takeBack" type="button"><i data-ic="undo"></i>Take it back</button></div></div></div>
   <div id="pauseOverlay"><div class="pause-box"><div class="pause-ttl">Duel paused</div><button class="btn teal" id="resumeDuelBtn" type="button"><i data-ic="play"></i>Go on</button></div></div>
 
   <div id="hwXpModal" role="dialog" aria-modal="true" aria-labelledby="hwXpTitle">
@@ -1129,7 +1135,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
     repaintAll();
     gEl.onclick = onTile;
     show('vFloor'); status(IDLE_TXT); sfx.whoosh();
-    setMusicMode('map'); announce('welcome');
+    forgetUndo(); setMusicMode('map'); announce('welcome');
   }
 
   /* ---------------- setup */
@@ -1820,7 +1826,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
     gEl.onclick = onTile;
     saveState();
     show('vFloor'); status(IDLE_TXT); sfx.whoosh();
-    setMusicMode('map'); announce('welcome');
+    forgetUndo(); setMusicMode('map'); announce('welcome');
     tiles.forEach(function (t, i) { t.el.style.animationDelay = (35 * i) + 'ms'; t.el.classList.add('enter'); });
     setTimeout(function () { tiles.forEach(function (t) { t.el.classList.remove('enter'); t.el.style.animationDelay = ''; }); lightWave(); }, 35 * tiles.length + 400);
   }
@@ -2215,9 +2221,10 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
     danger(false); shake(); sfx.buzzer();
     setTimeout(function () { endDuel(winI, true); }, 680);
   }
-  var lastFloorSnap = null;
-  function saveFloorUndoSnap() {
-    lastFloorSnap = {
+  /* Undo never costs a pupil a win by accident: it asks first, and a win that was taken back can be brought back until the next duel starts. */
+  var lastFloorSnap = null, redoSnap = null, lastWinner = '';
+  function takeSnap() {
+    return {
       owners: owners.map(function (o) {
         return { alive: !!o.alive, streak: o.streak || 0, catId: o.cat ? o.cat.id : '', puId: o.powerup ? o.powerup.id : '', bonusXP: o.bonusXP || 0 };
       }),
@@ -2225,9 +2232,8 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
       outOrder: outOrder.map(function (o) { return owners.indexOf(o); })
     };
   }
-  function undoLastFloorDuel() {
-    if (!lastFloorSnap || phase === 'conquering') return;
-    lastFloorSnap.owners.forEach(function (s, i) {
+  function applySnap(snap) {
+    snap.owners.forEach(function (s, i) {
       if (!owners[i]) return;
       owners[i].alive = s.alive;
       owners[i].streak = s.streak;
@@ -2235,15 +2241,38 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
       owners[i].cat = cats.filter(function (c) { return c.id === s.catId; })[0] || owners[i].cat;
       owners[i].powerup = s.puId ? (POWERUPS.filter(function (p) { return p.id === s.puId; })[0] || null) : null;
     });
-    lastFloorSnap.tileOwners.forEach(function (oi, i) { if (tiles[i] && owners[oi]) tiles[i].owner = owners[oi]; });
-    outOrder = lastFloorSnap.outOrder.map(function (oi) { return owners[oi]; }).filter(Boolean);
-    lastFloorSnap = null;
-    if ($('undoFloorBtn')) $('undoFloorBtn').style.display = 'none';
-    clearMarks(); repaintAll(); saveState();
+    snap.tileOwners.forEach(function (oi, i) { if (tiles[i] && owners[oi]) tiles[i].owner = owners[oi]; });
+    outOrder = snap.outOrder.map(function (oi) { return owners[oi]; }).filter(Boolean);
+    phase = 'idle'; chal = def = null; beamsOff(); backBar(); clearMarks(); repaintAll(); saveState();
+  }
+  function paintUndoBtn() {
+    var b = $('undoFloorBtn'); b.style.display = redoSnap || lastFloorSnap ? '' : 'none';
+    b.classList.toggle('back', !!redoSnap); b.classList.toggle('teal', !!redoSnap);
+    b.innerHTML = redoSnap ? ic('check') + 'Bring the win back' : ic('undo') + 'Undo duel';
+  }
+  function forgetUndo() { lastFloorSnap = redoSnap = null; $('askUndo').classList.remove('on'); paintUndoBtn(); }
+  function undoLastFloorDuel() {
+    $('askUndo').classList.remove('on');
+    if (!lastFloorSnap || view !== 'vFloor' || phase === 'conquering' || phase === 'spinning') return;
+    var now = takeSnap(); now.before = lastFloorSnap;
+    applySnap(lastFloorSnap); lastFloorSnap = null; redoSnap = now; paintUndoBtn();
     status('Last duel taken back. ' + IDLE_TXT);
     sfx.tap();
   }
-  if ($('undoFloorBtn')) $('undoFloorBtn').onclick = undoLastFloorDuel;
+  function bringBack() {
+    if (!redoSnap || view !== 'vFloor' || phase === 'conquering' || phase === 'spinning') return;
+    var r = redoSnap; applySnap(r); lastFloorSnap = r.before; redoSnap = null; paintUndoBtn();
+    status(lastWinner + ' has the win again!');
+    sfx.fanfare(); confetti(24);
+  }
+  $('undoFloorBtn').onclick = function () {
+    if (redoSnap) return bringBack();
+    if (!lastFloorSnap || phase === 'conquering' || phase === 'spinning') return;
+    $('askUndoTtl').textContent = 'Take back the win from ' + lastWinner + '?';
+    $('askUndo').classList.add('on'); sfx.tap();
+  };
+  $('keepWin').onclick = function () { $('askUndo').classList.remove('on'); sfx.tap(); };
+  $('takeBack').onclick = undoLastFloorDuel;
 
   function pushDuelUndo() {
     if (!D) return;
@@ -2309,7 +2338,12 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
     $('passDrainWrap').classList.add('on');
   }
   $('right').onclick = right; $('hintBtn').onclick = showHint; $('coachBtn').onclick = askCoach; $('pass').onclick = pass;
-  $('undoDuelBtn').onclick = undoDuelAction;
+  var sureTimer = 0;
+  function unsure() { clearTimeout(sureTimer); $('undoDuelBtn').classList.remove('sure'); $('undoDuelBtn').innerHTML = ic('undo'); }
+  $('undoDuelBtn').onclick = function () {
+    if ($('undoDuelBtn').classList.contains('sure')) { unsure(); return undoDuelAction(); }
+    $('undoDuelBtn').classList.add('sure'); $('undoDuelBtn').innerHTML = ic('undo') + 'Undo?'; clearTimeout(sureTimer); sureTimer = setTimeout(unsure, 2500);
+  };
   $('hearWordBtn').onclick = function () { if (D && D.cur && D.cur.w) sayWord(D.cur.w); };
   $('pauseBtn').onclick = function () { togglePause(); };
   $('resumeDuelBtn').onclick = function () { togglePause(false); };
@@ -2344,7 +2378,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
       showPuBanner(win.name + '  +' + taken.length + (taken.length > 1 ? ' squares' : ' square'));
       if (winHeroEl) { var wr = (heroElOf(win) || winHeroEl).getBoundingClientRect(); ring(wr.left + wr.width / 2, wr.top + wr.height / 2, 320, '#FFD23E'); }
       saveState();
-      if ($('undoFloorBtn')) $('undoFloorBtn').style.display = lastFloorSnap ? '' : 'none';
+      paintUndoBtn();
       $('floorBar').classList.remove('busy');
       phase = 'idle';
       if (alive().length <= 1) return setTimeout(finish, 650);
@@ -2361,8 +2395,8 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
     $('pauseOverlay').classList.remove('on'); $('coachBadge').classList.remove('on');
     $('passDrainWrap').classList.remove('on');
     setMusicMode('off'); var endedDuel = D; setTimeout(function () { if (D === endedDuel && view === 'vRes') setMusicMode('map'); }, 3600); // the win music first, then the arena again
-    saveFloorUndoSnap();
-    var win = D.pl[winI], lose = D.pl[1 - winI];
+    lastFloorSnap = takeSnap(); redoSnap = null;
+    var win = D.pl[winI], lose = D.pl[1 - winI]; lastWinner = win.name;
     var oldSq = tiles.filter(function (t) { return t.owner === win; }).length;
     var gainSq = tiles.filter(function (t) { return t.owner === lose; }).length;
     lose.alive = false; lose.streak = 0; outOrder.push(lose);
@@ -2498,6 +2532,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
       toggleFullscreen();
       return;
     }
+    if ($('askUndo').classList.contains('on')) { e.preventDefault(); if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') $('keepWin').click(); return; }
     if (e.key === 'Escape') {
       if ($('hwXpModal') && $('hwXpModal').classList.contains('on')) { e.preventDefault(); $('hwXpModal').classList.remove('on'); return; }
       if (view === 'vDuel' && D && !D.ended) { e.preventDefault(); togglePause(); return; }
