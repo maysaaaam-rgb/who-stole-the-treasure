@@ -28,7 +28,7 @@
     ['2026-10-21', '13:30', 'class-4b', 'unit4', 'U4-3 Reading 2: Late for the Show'], ['2026-10-23', '14:15', 'class-4b', 'alice', 'Alice 3 · dress rehearsal'], ['2026-10-23', '15:20', 'class-4b', 'quiz', 'U4-4 Think Together + QUIZ'],
     ['2026-10-19', '', '', 'task', 'Post Alice practice 3 on k12 and print the parent note'], ['2026-10-22', '', '', 'chuseok', 'Moon Song homework due (3/A and 3/B): send the link chuseok-moon-homework'], ['2026-10-24', '', '', 'meeting', 'English parent meeting (individual, 10 minutes each)'], ['2026-10-25', '', '', 'alice', 'Alice Tea Party (date to be confirmed)']
   ];
-  var st = { y: 0, m: 0, mode: 'month', cls: 'all', sel: '', wk: '' };
+  var st = { y: 0, m: 0, mode: 'week', cls: 'all', sel: '', wk: '' };
   function S() { return root.schoolStore || root.store; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -1416,23 +1416,31 @@
     '.cal-wk{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.cal-wk .cal-cell{min-height:260px}.cal-wk .cal-ev{white-space:normal;font-size:.76rem}' +
     '.cal-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:#3B2A1A;font-weight:700;margin:6px 0 12px;background:#FFF8E8;border:2px solid #DCC596;border-radius:12px;padding:8px 14px}.cal-legend span i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}' +
     '.cal-form{display:grid;gap:8px;grid-template-columns:1fr 1fr}.cal-form label{font-size:.8rem;color:#5A4330;font-weight:700;display:block}.cal-form input,.cal-form select,.cal-form textarea{width:100%;background:#FFFDF7;color:#3B2A1A;border:2px solid #C99A3B;border-radius:10px;padding:8px;font:inherit}' +
+    '.cal-wk .cal-cell>b{display:block;font-size:20px;margin:2px 4px 8px}.cal-ls{display:block;margin-top:8px;padding:9px 12px 10px;border-radius:16px;background:#fff;border-left:8px solid var(--c);box-shadow:0 2px 6px rgba(59,42,26,.12);color:#3B2A1A}.cal-ls>span{display:flex;justify-content:space-between;font-size:19px;font-weight:800;line-height:1.2}.cal-ls i,.cal-ls em{font-style:normal}.cal-ls i{font-variant-numeric:tabular-nums;color:#5C4A38}.cal-ls em{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;font-weight:700;line-height:1.25;margin-top:3px}.cal-nt{display:block;margin-top:8px;padding:8px 12px;border-radius:14px;background:#FFE9BE;color:#3B2A1A;font-size:15px;font-weight:700;line-height:1.25}' +
     '@media(max-width:800px){.cal-grid{gap:3px}.cal-cell{min-height:70px;padding:3px}.cal-ev{font-size:.62rem}.cal-wk{grid-template-columns:1fr}}';
   function css() { if (!document.getElementById('cal-css')) { var s = document.createElement('style'); s.id = 'cal-css'; s.textContent = CSS; document.head.appendChild(s); } }
   function evHtml(e) {
     var T = TYPES[e.type] || TYPES.other, cl = e.classId ? shortName(e.classId) + ' ' : '';
     return '<span class="cal-ev" style="background:' + T[2] + '" title="' + esc((e.time ? e.time + ' ' : '') + cl + e.title) + '">' + T[0] + ' ' + (e.time ? esc(e.time) + ' ' : '') + esc(cl) + esc(e.title) + '</span>';
   }
+  /* one lesson in the week: class colour, class, time, short name (31 Dec) */
+  var CLS_COL = { 'class-3a': '#ffb320', 'class-3b': '#2fc58a', 'class-4a': '#4f9dff', 'class-4b': '#ff5fa2' };
+  function wkHtml(e) {
+    var T = TYPES[e.type] || TYPES.other, name = root.EAAShortTitle ? root.EAAShortTitle(e.title) : String(e.title || '');
+    name = name.replace(/^L(?:esson )?\d( of \d)?\s*(?:\([^)]*\))?\s*[·:\-–]\s*/i, '');
+    if (!e.time) return '<span class="cal-nt" title="' + esc(e.title) + '">' + esc(name) + '</span>';
+    return '<span class="cal-ls" style="--c:' + (CLS_COL[e.classId] || T[2]) + '" title="' + esc(e.time + ' ' + e.title) + '"><span><b>' + esc(e.classId ? shortName(e.classId) : 'All') + '</b><i>' + esc(e.time) + '</i></span><em>' + esc(name) + '</em></span>';
+  }
   function head(box) {
     var cl = classes();
     var label = st.mode === 'month' ? MON[st.m] + ' ' + st.y : (function () { var a = parse(st.wk), b = new Date(a); b.setDate(b.getDate() + 4); return a.getDate() + ' ' + MON[a.getMonth()].slice(0, 3) + ' – ' + b.getDate() + ' ' + MON[b.getMonth()].slice(0, 3) + ' ' + b.getFullYear(); })();
-    return '<h1>📅 Timetable &amp; School Calendar</h1><div class="sub">Your weekly lessons, quizzes, revision packs, birthdays and meetings in one place — tap any day to launch its lesson or print its pack.</div>' +
-      '<div class="cal-top"><button class="cal-b g" onclick="CalendarView.step(-1)">◀</button><b style="font-size:1.15rem;min-width:170px;text-align:center;color:#3B2A1A;font-family:\'Fraunces\',Georgia,serif">' + label + '</b><button class="cal-b g" onclick="CalendarView.step(1)">▶</button>' +
+    return       '<div class="cal-top"><button class="cal-b g" onclick="CalendarView.step(-1)">◀</button><b style="font-size:1.15rem;min-width:170px;text-align:center;color:#3B2A1A;font-family:\'Fraunces\',Georgia,serif">' + label + '</b><button class="cal-b g" onclick="CalendarView.step(1)">▶</button>' +
       '<button class="cal-b g" onclick="CalendarView.today()">Today</button>' +
       '<button class="cal-b ' + (st.mode === 'month' ? 'on' : 'g') + '" onclick="CalendarView.mode(\'month\')">Month</button><button class="cal-b ' + (st.mode === 'week' ? 'on' : 'g') + '" onclick="CalendarView.mode(\'week\')">Week</button>' +
-      '<span style="flex:1"></span><a class="cal-b ok" style="text-decoration:none" href="games/darts3d/index.html" target="_blank" rel="noopener">🎯 Darts Club 3D</a><a class="cal-b g" style="text-decoration:none" href="tuesday-29dec-lessons/index.html" target="_blank" rel="noopener">📅 Tue 29 Lessons</a><a class="cal-b g" style="text-decoration:none" href="games/slingshot2d/index.html" target="_blank" rel="noopener">🏹 Slingshot Pro</a><a class="cal-b g" style="text-decoration:none" href="smart-board/index.html" target="_blank" rel="noopener">🧭 Smart Board</a><a class="cal-b g" style="text-decoration:none" href="season2/floor.html" target="_blank" rel="noopener">🏆 Lantern Floor</a><button class="cal-b ok" onclick="CalendarView.edit(\'\')">+ Add event</button></div>' +
+      '<span style="flex:1"></span><button class="cal-b ok" onclick="CalendarView.edit(\'\')">+ Add event</button></div>' +
       '<div class="cal-top" style="margin-top:0"><button class="cal-b ' + (st.cls === 'all' ? 'on' : 'g') + '" onclick="CalendarView.cls(\'all\')">All classes</button>' +
       cl.map(function (c) { return '<button class="cal-b ' + (st.cls === c.id ? 'on' : 'g') + '" onclick="CalendarView.cls(\'' + esc(c.id) + '\')">' + esc(shortName(c.id)) + '</button>'; }).join('') + '</div>' +
-      '<div class="cal-legend">' + Object.keys(TYPES).filter(function (k) { return k !== 'alice' && k !== 'chuseok'; }).map(function (k) { return '<span><i style="background:' + TYPES[k][2] + '"></i>' + TYPES[k][1] + '</span>'; }).join('') + '</div>';
+      (st.mode === 'week' ? '' : '<div class="cal-legend">' + Object.keys(TYPES).filter(function (k) { return k !== 'alice' && k !== 'chuseok'; }).map(function (k) { return '<span><i style="background:' + TYPES[k][2] + '"></i>' + TYPES[k][1] + '</span>'; }).join('') + '</div>');
   }
   function monthHtml() {
     var first = new Date(st.y, st.m, 1), start = monday(first), todayKey = ymd(new Date()), cells = '';
@@ -1448,7 +1456,7 @@
     var a = parse(st.wk), todayKey = ymd(new Date()), cells = '';
     for (var i = 0; i < 5; i++) {
       var d = new Date(a); d.setDate(a.getDate() + i); var key = ymd(d);
-      cells += '<div class="cal-cell' + (key === todayKey ? ' today' : '') + (key === st.sel ? ' sel' : '') + '" onclick="CalendarView.pick(\'' + key + '\')"><b>' + DOW[i] + ' ' + d.getDate() + '</b>' + eventsOn(d).map(evHtml).join('') + '</div>';
+      cells += '<div class="cal-cell' + (key === todayKey ? ' today' : '') + (key === st.sel ? ' sel' : '') + '" onclick="CalendarView.pick(\'' + key + '\')"><b>' + DOW[i] + ' ' + d.getDate() + '</b>' + eventsOn(d).map(wkHtml).join('') + '</div>';
     }
     return '<div class="cal-wk">' + cells + '</div>';
   }

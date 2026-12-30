@@ -29,7 +29,9 @@
     from = 'plan'; return src.contentWindow && src.contentWindow.lessonPlanReady ? src.contentWindow : null;
   }
   function shortTitle(t) {
-    var s = String(t || '').replace(/^[^\p{L}\p{N}$"“]+/u, '').split(/\s[·|+–—]\s/)[0].replace(/\s*\([^)]*\)?\s*$/, '').trim();
+    var a = String(t || '').replace(/^[^\p{L}\p{N}$"“]+/u, '').split(/\s[·|+–—]\s/);
+    while (a.length > 1 && /^(L\s?\d|Lesson \d)(\s?(of|\/)\s?\d)?$/i.test(a[0].trim())) a.shift();   // "L1 of 2" is not a name
+    var s = a[0].replace(/\s*\([^)]*\)?\s*$/, '').trim();
     return /^(English|Lesson)$/i.test(s) ? '' : s;
   }
   function lessonsOn(w, d) {
