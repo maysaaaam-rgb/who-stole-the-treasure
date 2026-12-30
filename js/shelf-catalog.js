@@ -69,6 +69,7 @@
     ['speak', 'Spot the Difference', '12–16', 'speak-review/index.html?game=spot', 'grade'],
     ['speak', 'Detective Story Wheel', '8–12', 'games/arcade2d/clue-spinner.html', 'grade'],
     ['speak', 'Telephone Pictionary', '10–15', 'telephone-pictionary/index.html', ''],
+    ['speak', 'Lantern Floor · How to Play Slides', '5–8', 'season2/floor-rules.html', 'grade'],
     ['speak', 'Lantern Floor duels', '15–35', 'season2/floor.html', ''],
     ['speak', 'Voice Actor Showdown', '15–20', 'voice-actor-showdown/index.html', ''],
     ['speak', 'Karaoke Stage', '5–15', 'karaoke-stage/index.html', '']

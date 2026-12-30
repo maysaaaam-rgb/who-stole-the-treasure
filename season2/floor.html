@@ -377,7 +377,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
   <video id="ue5-sting-win" muted playsinline preload="auto"></video>
 
   <section class="view on" id="vSetup"><div class="centre"><div class="card">
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px"><img src="art/r_floor_trophy.webp" alt="" style="width:52px;height:52px;object-fit:contain"><div><h2 style="margin:0">🏮 Lantern Floor</h2><div style="font:700 14px var(--sans);color:#7A5A2E">Season 2 Class Duel Arena</div></div></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px"><div style="display:flex;align-items:center;gap:12px"><img src="art/r_floor_trophy.webp" alt="" style="width:52px;height:52px;object-fit:contain"><div><h2 style="margin:0">🏮 Lantern Floor</h2><div style="font:700 14px var(--sans);color:#7A5A2E">Season 2 Class Duel Arena</div></div></div><a class="hw-link sync" id="openRulesLink" href="floor-rules.html" style="font-size:14.5px;padding:7px 14px;border-radius:13px">📖 How to Play Slides</a></div>
     <div class="resume-bar" id="resumeBar" style="display:none"></div>
     <div class="tip">Every pupil owns one glowing square with a picture category. Two neighbours duel: pictures appear, the pupil says the English word (or full sentence!), and you press <b>✓ Right</b> or <b>Pass</b>. Your progress saves automatically after every duel so your class can continue all season!</div>
     <div class="setup-split">
@@ -397,7 +397,7 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
     </details>
     <div class="lbl">Who is here today? (tap name = absent · dropdown = chosen category)</div><div class="row" id="kids"></div>
     <div class="lbl">13 Categories (7 Book Units + 6 From Pupils' Questionnaire!)</div><div class="cats" id="cats"></div>
-    <div class="setup-cta-sticky"><button class="btn main" id="go" type="button">🏮 Light up New Floor</button></div>
+    <div class="setup-cta-sticky" style="gap:10px;flex-wrap:wrap"><a class="btn teal" id="openRulesCta" href="floor-rules.html" style="text-decoration:none">📖 Explain Rules First</a><button class="btn main" id="go" type="button">🏮 Light up New Floor</button></div>
   </div></div></section>
 
   <section class="view" id="vFloor">
@@ -1253,6 +1253,9 @@ canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:70}
       var cc = classCodeOf(cls).toUpperCase();
       if ($('openHwLink')) $('openHwLink').href = 'floor-homework.html?grade=' + grade + (/^[34][AB]$/.test(cc) ? ('&class=' + cc) : '');
       if ($('openPrintLink')) $('openPrintLink').href = 'floor-study-sheet.html?grade=' + grade;
+      var rulesHref = 'floor-rules.html?grade=' + grade + (/^[34][AB]$/.test(cc) ? ('&class=' + cc) : '');
+      if ($('openRulesLink')) $('openRulesLink').href = rulesHref;
+      if ($('openRulesCta')) $('openRulesCta').href = rulesHref;
       if ($('openGsheetLink') && window.FLOOR_SHEET_CONFIG && window.FLOOR_SHEET_CONFIG.sheetUrl) $('openGsheetLink').href = window.FLOOR_SHEET_CONFIG.sheetUrl;
       renderResumeBanner();
     }
