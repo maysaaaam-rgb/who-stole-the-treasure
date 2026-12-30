@@ -121,6 +121,51 @@ const NEAT_SCHEMA = OBJ({
   drawingGuess: S('STRING')
 }, ['kind', 'read', 'corrected', 'lines', 'changed', 'sure', 'alternatives', 'tip', 'drawingGuess']);
 
+/* ---- Gemini Classroom Partner Schemas (Milestone 1: Notebook Look, Page Quiz, Drawing Story, Live Ask, Private Notes) ---- */
+const PARTNER_SCHEMAS: Record<string, Json> = {
+  partner_notebook: OBJ({
+    reading: S('STRING'),
+    corrected: S('STRING'),
+    praise: S('STRING'),
+    fix: S('STRING'),
+    capitals: S('BOOLEAN'),
+    spaces: S('BOOLEAN'),
+    fullStop: S('BOOLEAN'),
+    stars: S('INTEGER'),
+    speakLine: S('STRING')
+  }, ['reading', 'corrected', 'praise', 'fix', 'capitals', 'spaces', 'fullStop', 'stars', 'speakLine']),
+  partner_page: OBJ({
+    topic: S('STRING'),
+    words: ARR(S('STRING'), { maxItems: 10 }),
+    questions: ARR(OBJ({ q: S('STRING'), options: ARR(S('STRING'), { minItems: 3, maxItems: 3 }), answer: S('STRING') }, ['q', 'options', 'answer']), { maxItems: 4 }),
+    star1: S('STRING'),
+    star2: S('STRING'),
+    star3: S('STRING')
+  }, ['topic', 'words', 'questions', 'star1', 'star2', 'star3']),
+  partner_drawing: OBJ({
+    title: S('STRING'),
+    praise: S('STRING'),
+    sentences: ARR(S('STRING'), { minItems: 3, maxItems: 5 }),
+    keywords: ARR(S('STRING'), { maxItems: 6 }),
+    speakingPrompt: S('STRING')
+  }, ['title', 'praise', 'sentences', 'keywords', 'speakingPrompt']),
+  partner_ask: OBJ({
+    reply: S('STRING'),
+    speakLine: S('STRING'),
+    boardCard: S('STRING'),
+    star1: S('STRING'),
+    star2: S('STRING'),
+    star3: S('STRING')
+  }, ['reply', 'speakLine', 'boardCard', 'star1', 'star2', 'star3']),
+  partner_note: OBJ({
+    summary: S('STRING'),
+    mastered: ARR(S('STRING'), { maxItems: 8 }),
+    reviewNext: ARR(S('STRING'), { maxItems: 8 }),
+    wins: ARR(S('STRING'), { maxItems: 6 }),
+    nextWarmup: S('STRING')
+  }, ['summary', 'mastered', 'reviewNext', 'wins', 'nextWarmup'])
+};
+
 const PICTURE_STYLE =
   'Style: bright, glossy 3D cartoon like a modern children\'s picture book, soft rounded shapes, friendly big eyes if it is a living thing, ' +
   'gentle lighting, one clear subject in the centre and fully visible, plain soft pastel background, ' +
@@ -178,7 +223,7 @@ async function addUsage(env: Env, doFetch: typeof fetch, kind: string, n: number
 // Calls Gemini; if the chosen model does not exist (renamed or retired), tries the fallback model once.
 // waitMs: give each model only this long, then try the next one (a busy model must not keep the board waiting).
 async function gemini(env: Env, doFetch: typeof fetch, models: string[], body: (model: string) => Json, waitMs = 20000):
-  Promise<{ ok: true; data: any } | { ok: false; status: number; error: string; message: string }> {
+  Promise<{ ok: true; data: any; model: string } | { ok: false; status: number; error: string; message: string }> {
   const key = env('GEMINI_API_KEY') || '';
   let last = { ok: false as const, status: 502, error: 'upstream', message: 'The AI did not answer.' };
   for (const model of models) {
@@ -196,8 +241,8 @@ async function gemini(env: Env, doFetch: typeof fetch, models: string[], body: (
       continue;
     }
     clearTimeout(timer);
-    if (r.ok) return { ok: true, data: await r.json() };
-    const t = (await r.text()).slice(0, 600);
+    if (r.ok) return { ok: true, data: await r.json(), model };
+    const t = (await r.text()).slice(0, 1500);
     console.error('gemini', model, r.status, t.slice(0, 200));
     const missingModel = r.status === 404 || (r.status === 400 && /not found|not supported|unknown model|is not available/i.test(t));
     if (missingModel) { last = { ok: false, status: 502, error: 'model', message: `The AI model "${model}" is not available.` }; continue; }
@@ -209,9 +254,10 @@ async function gemini(env: Env, doFetch: typeof fetch, models: string[], body: (
         message: billing ? 'Pictures need billing switched on in Google AI Studio.' : 'The Gemini key was not accepted. Check GEMINI_API_KEY.' };
     }
     if (r.status === 429) {
-      const billing = /free tier|limit: 0|billing/i.test(t);
+      const billing = /limit: 0\b/i.test(t);
       if (!billing) { last = { ok: false, status: 429, error: 'busy', message: 'The AI is busy. Try again in a minute.' }; continue; }
-      return { ok: false, status: 429, error: 'billing', message: 'Pictures need billing switched on in Google AI Studio.' };
+      // This model has no quota on this key; another one may still answer, so keep trying.
+      last = { ok: false, status: 429, error: 'billing', message: 'This needs billing switched on in Google AI Studio.' }; continue;
     }
     return { ok: false, status: 502, error: 'upstream', message: `The AI could not answer (${r.status}).` };
   }
@@ -260,9 +306,13 @@ export async function handle(req: Request, env: Env, doFetch: typeof fetch = fet
   let body: Json;
   try { body = await req.json(); } catch { return json(req, 400, { error: 'bad_json', message: 'Bad request.' }); }
   const task = String(body.task || '');
-  // gemini-2.5-flash is closed to new keys, so the back-ups are the always-current flash and flash-lite aliases.
-  const textModels = [env('TEXT_MODEL') || 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-flash-lite-latest'];
-  const imageModels = [env('IMAGE_MODEL') || 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'];
+  // Measured 31 Dec 2026 on the free Gemini plan: Helium 5 answers a minute, the lite model 15; Gemini 4 only on a paid plan.
+  const LITE = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];
+  const wantDeep = String(body.brain || '') === 'deep';
+  const textModels = wantDeep
+    ? [env('DEEP_MODEL') || 'gemini-4-carbon', 'gemini-helium', 'gemini-3.6-flash', ...LITE]
+    : [env('TEXT_MODEL') || 'gemini-helium', ...LITE];
+  const imageModels = [env('IMAGE_MODEL') || 'gemini-nano-banana-2.1', 'gemini-3.1-flash-image'];
 
   // ---------- Picture (from words, or from a sketch on the board) ----------
   if (task === 'draw') {
@@ -298,6 +348,38 @@ export async function handle(req: Request, env: Env, doFetch: typeof fetch = fet
     const hints = (Array.isArray(body.hintWords) ? body.hintWords : []).slice(0, 40).map((w) => clean(w, 30)).filter(Boolean);
     contents = [{ role: 'user', parts: [{ text: neatPrompt(hints) }, { inlineData: { mimeType: 'image/png', data: body.image } }] }];
     schema = NEAT_SCHEMA; temp = 0;
+  } else if (task === 'partner_notebook' || task === 'partner_page' || task === 'partner_drawing') {
+    if (!isB64Image(body.image)) return json(req, 400, { error: 'no_image', message: 'Snap a photo first.' });
+    const mime = /^image\/(png|webp|jpeg|jpg)$/i.test(String(body.mime || '')) ? String(body.mime) : 'image/jpeg';
+    const ctx = clean(body.context, 400);
+    const pText = task === 'partner_notebook'
+      ? `FIRST fill "reading": copy the handwriting letter by letter exactly as written, WITH every spelling mistake, missing capital and missing full stop. Never repair a word in "reading" (if the child wrote "hapy", write "hapy"). The repaired version belongs only in "corrected", and "fix" names one real mistake. Read this 8-10 year old A1 learner's handwritten English notebook/exit sentence. ${ctx ? 'Class context: ' + ctx + '. ' : ''}` +
+        'Return: reading (exact words written), corrected (gentle minimal fix), praise (warm 1-sentence praise), fix (1 kind short tip or "Ready for a star!"), ' +
+        'booleans capitals/spaces/fullStop, stars (1 to 3), and speakLine (short encouraging line to read aloud to the child).'
+      : task === 'partner_page'
+        ? `Look at this primary ESL textbook or worksheet photo. ${ctx ? 'Class context: ' + ctx + '. ' : ''}` +
+          'Extract: topic, up to 8 key A1 words, 3 short multiple-choice smartboard questions (3 options each, exact answer), and 3 differentiated sentence starters: star1 (Explorer), star2 (Detective 3-point), star3 (Star Author with because).'
+        : `Look at this child's paper drawing. ${ctx ? 'Class context: ' + ctx + '. ' : ''}` +
+          'Return: cheerful short title, warm 1-sentence praise, 4 very simple A1 story sentences about the drawing, 4 key words, and 1 fun speakingPrompt ("Tell me about...").';
+    contents = [{ role: 'user', parts: [{ text: pText }, { inlineData: { mimeType: mime, data: body.image } }] }];
+    schema = PARTNER_SCHEMAS[task]; temp = task === 'partner_drawing' ? 0.8 : 0.25;
+  } else if (task === 'partner_ask') {
+    const q = clean(body.text, 500), ctx = clean(body.context, 500);
+    if (!q) return json(req, 400, { error: 'empty', message: 'Ask your Gemini Partner something first.' });
+    const pText = `${ctx ? 'Live classroom context: ' + ctx + '\n' : ''}Teacher or pupil asks: "${q}"\n` +
+      'Answer as a warm, concise primary ESL co-teacher (Grades 3 & 4, CEFR A1). Give: reply (clear short answer for teacher/class), ' +
+      'speakLine (1-2 warm simple sentences ready to speak aloud to kids), boardCard (1 bold sentence/word frame to show on the smartboard), ' +
+      'and optional 3-tier speaking frames star1/star2/star3 (empty string if not needed).';
+    contents = [{ role: 'user', parts: [{ text: pText }] }];
+    schema = PARTNER_SCHEMAS.partner_ask; temp = 0.5;
+  } else if (task === 'partner_note') {
+    const rawNote = clean(body.text, 900), ctx = clean(body.context, 300);
+    if (!rawNote) return json(req, 400, { error: 'empty', message: 'Speak or type a quick lesson note first.' });
+    const pText = `${ctx ? 'Class context: ' + ctx + '\n' : ''}Teacher's quick spoken/typed lesson note: "${rawNote}"\n` +
+      'Turn this into a crisp private teacher note with: summary (1-2 lines), mastered (words/skills they nailed), ' +
+      'reviewNext (words/skills to review next class), wins (positive highlights, no full surnames), and nextWarmup (one 2-minute warm-up idea for next lesson).';
+    contents = [{ role: 'user', parts: [{ text: pText }] }];
+    schema = PARTNER_SCHEMAS.partner_note; temp = 0.3;
   } else if (TASKS[task]) {
     const t = TASKS[task], text = clean(body.text, t.max);
     if (!text) return json(req, 400, { error: 'empty', message: 'Type something after the command.' });
@@ -308,13 +390,15 @@ export async function handle(req: Request, env: Env, doFetch: typeof fetch = fet
     return json(req, 400, { error: 'bad_task', message: 'Unknown command.' });
   }
 
-  // Handwriting must feel instant: the main model gets 6 s, then the fast lite model takes over.
-  const models = task === 'neat' ? [textModels[0], 'gemini-flash-lite-latest'] : textModels;
+  // Notebooks, questions and lesson notes need care: the stronger model goes first (the lite one hides spelling mistakes).
+  // Everything the class is waiting for on the board (handwriting, word cards, quizzes, pages) starts with the quick lite model.
+  const careful = wantDeep || task === 'partner_notebook' || task === 'partner_ask' || task === 'partner_note';
+  const models = careful ? textModels : [...LITE, textModels[0]];
   const res = await gemini(env, doFetch, models, () => ({
     systemInstruction: { parts: [{ text: CLASSROOM }] },
     contents,
     generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: temp, maxOutputTokens: 4096 }
-  }), task === 'neat' ? 6000 : 12000);
+  }), task === 'neat' ? 6000 : wantDeep || task === 'partner_notebook' ? 12000 : 9000);
   if (!res.ok) return json(req, res.status, { error: res.error, message: res.message, left: left() });
   if (blocked(res.data)) return json(req, 422, { error: 'blocked', message: 'Let\'s try something else! 🙂', left: left() });
   const data = parseJson(res.data);
@@ -322,7 +406,7 @@ export async function handle(req: Request, env: Env, doFetch: typeof fetch = fet
   if (task === 'neat') (data as Json).src = 'gemini';
   u.text += 1;
   await addUsage(env, doFetch, 'text', u.text);
-  return json(req, 200, { ok: true, task, data, left: left() });
+  return json(req, 200, { ok: true, task, data, model: res.model, left: left() });
 }
 
 // @ts-ignore: Deno exists on Supabase, not in the local test
