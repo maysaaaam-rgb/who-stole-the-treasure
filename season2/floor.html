@@ -298,6 +298,39 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
 #dBar{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:14px;z-index:40;pointer-events:none}
 #dBar .btn{pointer-events:auto;min-height:clamp(66px,8vh,90px);font-size:clamp(22px,1.8vw,34px);padding:8px 28px;border-radius:26px;border-bottom-width:9px}
 #dBar .btn.small{font-size:clamp(17px,1.25vw,23px);padding:8px 18px}
+/* Full Automatic Voice Mode HUD, glowing active avatar halo & duel replay strip */
+#stage.voice-on #pic{top:45.5%;width:min(41vw,61vh)}
+#stage.voice-on.sent #pic{top:47.5%;width:min(39vw,57vh)}
+.dside.act .ped-stage::before{content:'';position:absolute;left:50%;top:42%;width:clamp(160px,19vw,300px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(calc(.86 + var(--vlvl,0) * .38));background:radial-gradient(circle,rgba(255,213,79,.55) 0%,rgba(47,197,138,.28) 46%,transparent 72%);opacity:calc(var(--vlvl,0) * .95);pointer-events:none;z-index:0;transition:transform .08s linear,opacity .1s linear}
+#voiceHud{position:absolute;left:50%;bottom:clamp(88px,10.8vh,116px);transform:translateX(-50%);z-index:42;display:none;align-items:center;gap:10px;padding:6px 12px 6px 14px;border-radius:999px;background:rgba(255,251,240,.96);border:3px solid #1F8A8A;border-bottom:6px solid #0F5257;box-shadow:0 8px 22px rgba(15,23,42,.28);max-width:min(48vw,620px)}
+#voiceHud.on{display:flex}
+#voiceHud.speaking{border-color:#F4B860;border-bottom-color:#C99A3B;box-shadow:0 0 0 4px rgba(244,184,96,.35),0 8px 22px rgba(15,23,42,.28)}
+#voiceHud.ok{background:#E8FBF2;border-color:#17935F;border-bottom-color:#0F6642}
+#voiceHud.warn{background:#FFF4E5;border-color:#D97706;border-bottom-color:#92400E}
+.vh-bars{display:inline-flex;align-items:flex-end;gap:3px;height:20px;width:24px;flex-shrink:0}
+.vh-bars i{display:block;width:3.5px;height:22%;border-radius:3px;background:#1F8A8A;transition:height .07s linear}
+#voiceHud.speaking .vh-bars i{background:#F59E0B}
+#voiceHud.ok .vh-bars i{background:#17935F}
+.vh-txt{font:800 clamp(14px,1.15vw,20px)/1.15 var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw}
+.vh-mode{border:2px solid #D9C8A9;background:#FAF6EE;color:#3B2A1A;border-radius:999px;padding:4px 11px;font:800 clamp(12px,.9vw,15px)/1 var(--sans);cursor:pointer;white-space:nowrap;flex-shrink:0}
+.vh-mode:hover{background:#FFE08A;border-color:#C99A3B}
+#duelTools #voiceBtn.active{background:linear-gradient(180deg,#3BE89E,#17935F);color:#fff;border-color:#fff;border-bottom-color:#0B5C3A}
+#voiceChips .chip{padding:4px 10px;font-size:15px;white-space:nowrap}
+@media (max-width:1480px) and (min-width:701px){
+  #duelTools{gap:5px;margin-right:6px}
+  #duelTools .mini-btn{padding:4px 9px;font-size:14px;min-width:42px}
+  #catTag span{font-size:clamp(18px,1.5vw,26px);padding:3px 16px}
+  #voiceBtn .v-lbl,#hearWordBtn{white-space:nowrap}
+}
+.res-voices{width:100%;max-width:720px;background:#FFF8EA;border:2.5px solid #E4D6BA;border-radius:18px;padding:8px 12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.rv-lbl{font:800 13px/1.1 var(--sans);color:#6B4E2E}
+.rv-list{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.rv-chip{display:inline-flex;align-items:center;background:#fff;border:2px solid #1F8A8A;border-radius:999px;overflow:hidden}
+.rv-play{border:0;background:transparent;padding:5px 10px;font:800 14px/1 var(--sans);color:#0F5257;cursor:pointer}
+.rv-play small{font-weight:700;color:#7A5A2E;margin-left:4px}
+.rv-play.on,.rv-play:hover{background:#E2F5F5}
+.rv-mod{border:0;border-left:1.5px solid #CBE7E7;background:#F4FBFB;padding:5px 8px;cursor:pointer;font-size:13px}
+.rv-mod:hover{background:#FFE08A}
 #count3.pop{animation:countPop .5s var(--spring)}
 @keyframes countPop{from{transform:translate(-50%,-50%) scale(1.7)}}
 #count3{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:clamp(170px,19vw,340px);aspect-ratio:1;border-radius:50%;display:none;place-items:center;font:800 clamp(90px,10vw,190px)/1 var(--serif);background:#FFE08A;border:10px solid #fff;z-index:45}
@@ -369,6 +402,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
       <div class="lbl">Class</div><div class="row" id="classChips"></div>
       <div class="lbl">Clock for each pupil</div><div class="row" id="clockChips"><button class="chip" data-s="15" type="button">15 s</button><button class="chip on" data-s="20" type="button">20 s</button><button class="chip" data-s="30" type="button">30 s</button></div>
       <div class="lbl">Pupils say</div><div class="row" id="modeChips"><button class="chip on" data-m="words" type="button">One word</button><button class="chip" data-m="sentence" type="button">Full sentence</button></div>
+      <div class="lbl">Voice control</div><div class="row" id="voiceChips"><button class="chip on" data-vm="off" type="button">Manual</button><button class="chip" data-vm="auto-a1" type="button">🎙️ Auto (A1)</button><button class="chip" data-vm="auto-exact" type="button">🎯 Exact</button></div>
       <button class="btn main" id="go" type="button"><i data-ic="play"></i>Start a new floor</button>
     </div>
     <div class="set-r">
@@ -413,6 +447,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
     </div>
     <div class="dside r" id="dR"></div>
     <div id="count3"></div>
+    <div id="voiceHud"><span class="vh-bars"><i></i><i></i><i></i><i></i><i></i></span><span class="vh-txt" id="voiceTxt">Mic ready</span><button class="vh-mode" id="voiceSensBtn" type="button">✨ A1 Forgiving</button></div>
     <div id="dBar"><button class="btn teal" id="right" type="button" title="Right (Space)"><i data-ic="check"></i>Right</button><button class="btn small" id="hintBtn" type="button" title="Show some letters (H)"><i data-ic="bulb"></i>Hint</button><button class="btn small" id="coachBtn" type="button" title="A friend helps, the clock stops for 5 seconds (C)"></button><button class="btn coral" id="pass" type="button" title="Pass (P)"></button></div>
     <div id="teacherPeek"></div>
   </section>
@@ -490,6 +525,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
     <button class="btn" id="close" type="button" title="Close (Esc)"><i data-ic="x"></i></button>
     <span class="gap"></span>
     <div id="duelTools">
+      <button class="btn mini-btn" id="voiceBtn" type="button" title="Full Automatic Voice (V)"><i data-ic="mic"></i><span class="v-lbl">Auto</span></button>
       <button class="btn mini-btn" id="hearWordBtn" type="button" title="Hear the word (S)"><i data-ic="ear"></i>Word</button>
       <button class="btn mini-btn" id="undoDuelBtn" type="button" title="Undo the last tap (Z)" disabled><i data-ic="undo"></i></button>
       <button class="btn mini-btn" id="pauseBtn" type="button" title="Pause (Esc)"><i data-ic="pause"></i></button>
@@ -505,6 +541,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
 
 <script src="../js/game-xp-inbox.js?v=20261220m1"></script>
 <script src="floor-data.js?v=20261220m2"></script>
+<script src="floor-voice.js?v=20261230v1"></script>
 <script src="floor-sheet-config.js?v=20261220m2"></script>
 <script src="floor-runtime.js?v=20261220_1257"></script>
 <script>
@@ -905,7 +942,8 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
     if (!actx || !bus) return;
     plainMusic();
     var want = MIX[bgmMode] || {}, now = actx.currentTime;
-    bus.music.gain.setTargetAtTime(musicOn && !muted ? 1 : 0, now, .08);
+    var micDuck = (window.FloorVoice && window.FloorVoice.isListening() && (bgmMode === 'duel' || bgmMode === 'panic')) ? 0.38 : 1;
+    bus.music.gain.setTargetAtTime(musicOn && !muted ? micDuck : 0, now, .08);
     ['arena', 'duel', 'champ'].forEach(function (set) {
       var ks = Object.keys(TRACKS).filter(function (k) { return TRACKS[k].set === set; }), any = ks.some(function (k) { return want[k]; });
       if (any && !setOn[set]) {
@@ -2072,6 +2110,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
       if (D.coachUntil) D.coachUntil += D.last - (D.pausedAt || D.last);
       setMusicMode(D.t[D.who] < 5 ? 'panic' : 'duel');
     }
+    if (window.FloorVoice) window.FloorVoice.onPause(next);
   }
   function askCoach() {
     if (!D || D.lock || D.ended || D.paused) return;
@@ -2118,6 +2157,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
     $('passDrainWrap').classList.remove('on');
     $('coachBadge').classList.remove('on'); $('pauseOverlay').classList.remove('on'); $('pauseBtn').classList.remove('active'); setBtn('pauseBtn', 'pause'); $('undoDuelBtn').disabled = true;
     show('vDuel'); paintSides(); updatePeek();
+    if (window.FloorVoice) window.FloorVoice.onDuelStart(D);
     if (puMsgs.length) { sfx.powerup(); announce('powerup'); showPuBanner(puMsgs.join(' · ')); }
     var c = $('count3'), n = 3; c.style.display = 'grid';
     if (!puMsgs.length) announce('duel');
@@ -2164,6 +2204,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
       if (shown || D !== duel || D.ended || D.seq !== seq) return; shown = true;
       img.src = w.img; img.classList.remove('swap'); void card.offsetWidth; card.classList.add('flip-in');
       D.hold = false; D.lock = false; D.last = performance.now();
+      if (window.FloorVoice) window.FloorVoice.onCardShown(D);
     };
     if (PICS[w.img] && PICS[w.img].ok) setTimeout(reveal, 70);
     else { loadPic(w.img).then(function (ok) { if (ok) reveal(); else if (D === duel && D.seq === seq && !D.ended && D.misses++ < 5) nextPic(); else reveal(); }); setTimeout(reveal, 3000); }
@@ -2298,8 +2339,9 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
     if ($('undoDuelBtn')) $('undoDuelBtn').disabled = D.undoStack.length === 0;
     sfx.tap();
   }
-  function right() {
+  function right(via) {
     if (!D || D.lock || D.ended || D.paused) return; pushDuelUndo(); D.lock = true; D.coachUntil = 0; $('coachBadge').classList.remove('on'); hideHint();
+    if (window.FloorVoice) window.FloorVoice.onRight(D, typeof via === 'string' ? via : 'manual');
     var card = $('pic'), w = card.querySelector('.word');
     w.textContent = D.cur.w; w.className = 'word on';
     danger(false); sfx.right(); confetti(14); sparks(18, W / 2, H * .46); var pr = card.getBoundingClientRect(); ring(pr.left + pr.width / 2, pr.top + pr.height / 2, pr.width * .75, '#2FC58A'); sayWord(D.cur.w);
@@ -2317,8 +2359,9 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
     D.seq++; var duel = D, seq = D.seq;
     setTimeout(function () { if (D !== duel || D.ended || D.seq !== seq) return; D.who = 1 - D.who; D.lastTick = 99; paintSides(); nextPic(); }, 620);
   }
-  function pass() {
+  function pass(via) {
     if (!D || D.lock || D.ended || D.paused) return; pushDuelUndo(); D.lock = true; D.coachUntil = 0; $('coachBadge').classList.remove('on'); hideHint();
+    if (window.FloorVoice) window.FloorVoice.onPass(D, typeof via === 'string' ? via : 'manual');
     var card = $('pic'), w = card.querySelector('.word');
     w.textContent = D.cur.w; w.className = 'word on pass'; card.classList.add('pass-wobble');
     // Check Free Pass Shield power-up!
@@ -2425,6 +2468,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
       : '<button class="btn main" id="toFloor" type="button">' + ic('star') + 'See the champion</button>';
     $('resIn').innerHTML = pedHero(win).replace('<div class="ped-stage">', '<div class="ped-stage"><div class="rays"></div>') + '<div class="panel"><h1 class="big">' + esc(win.name) + ' wins!</h1>' + lines + '<div class="row">' + btns + '</div></div>';
     show('vRes'); flash(); sweepBeams(); lanternRise(9);
+    if (window.FloorVoice) window.FloorVoice.onDuelEnd(D, $('resIn'));
     if (win.streak >= 2) announce('streak'); else announce('captured');
     if (canKeep) $('keepFight').onclick = function () { conquerThen(win, lose, true); };
     $('toFloor').onclick = function () { conquerThen(win, lose, false); };
@@ -2476,7 +2520,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
   $('done').onclick = closeMe;
 
   /* ---------------- chrome */
-  function closeMe() { stopVoices(); try { if (window.parent && window.parent !== window) { window.parent.postMessage({ type: 'eaa:closeCeremony' }, '*'); return; } } catch (e) {} location.href = '../index.html'; }
+  function closeMe() { if (window.FloorVoice) window.FloorVoice.onPause(true); stopVoices(); try { if (window.parent && window.parent !== window) { window.parent.postMessage({ type: 'eaa:closeCeremony' }, '*'); return; } } catch (e) {} location.href = '../index.html'; }
   $('close').onclick = function () { if ((view === 'vDuel' || view === 'vFloor') && !confirm('Close the Lantern Floor? (Your Floor progress is saved!)')) return; if (D) { D.ended = true; cancelAnimationFrame(raf); } closeMe(); };
   $('mute').onclick = function () { muted = !muted; setBtn('mute', muted ? 'off' : 'ear'); if (actx) { if (muted) actx.suspend(); else actx.resume(); } if (muted) { setMusicMode('off'); stopVoices(); } else if (view === 'vFloor') { setMusicMode('map'); } else if (view === 'vDuel' && D && !D.ended && !D.paused) { setMusicMode('duel'); } };
   $('musicBtn').onclick = function () {
@@ -2546,11 +2590,22 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
       else if (e.key === 't' || e.key === 'T') { e.preventDefault(); togglePeek(); }
       else if (e.key === 'z' || e.key === 'Z') { e.preventDefault(); undoDuelAction(); }
       else if (e.key === 's' || e.key === 'S') { e.preventDefault(); if (D && D.cur && D.cur.w) sayWord(D.cur.w); }
+      else if (e.key === 'v' || e.key === 'V') { e.preventDefault(); if (window.FloorVoice) window.FloorVoice.toggleInDuel(); }
       else if (e.key === 'p' || e.key === 'P' || e.key === 'ArrowDown' || e.key === 'PageUp') { e.preventDefault(); pass(); }
     }
   });
   addEventListener('resize', resize);
   setBtn('mute', 'ear'); setBtn('musicBtn', 'music'); resize(); setup();
+  if (window.FloorVoice) {
+    window.FloorVoice.init({
+      getD: function () { return D; },
+      right: right,
+      pass: pass,
+      showHint: showHint,
+      sayWord: sayWord,
+      onAudioChange: mixMusic
+    });
+  }
   setTimeout(function () { ['bg_studio_floor', 'bg_studio_duel', 'bg_studio_podium', 'fx_beam', 'fx_danger', 'fx_rays', 'ui_vs_crest', 'ui_duelist_pedestal', 'ui_collector_frame'].forEach(function (n) { loadPic('art/' + n + '.webp'); }); }, 400);
   try { window.focus(); } catch (e) {}
   addEventListener('pointerdown', function () { try { window.focus(); } catch (e) {} });
