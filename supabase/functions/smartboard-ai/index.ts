@@ -306,13 +306,13 @@ export async function handle(req: Request, env: Env, doFetch: typeof fetch = fet
   let body: Json;
   try { body = await req.json(); } catch { return json(req, 400, { error: 'bad_json', message: 'Bad request.' }); }
   const task = String(body.task || '');
-  // Measured 31 Dec 2026 on the free Gemini plan: Helium 5 answers a minute, the lite model 15; Gemini 4 only on a paid plan.
+  // Paid Gemini plan active (31 Dec 2026): flagship Gemini 4 Neon (fast) / Carbon (deep) + Nano Banana 3 (draw), with Helium & Flash-Lite fallbacks.
   const LITE = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];
   const wantDeep = String(body.brain || '') === 'deep';
   const textModels = wantDeep
-    ? [env('DEEP_MODEL') || 'gemini-4-carbon', 'gemini-helium', 'gemini-3.6-flash', ...LITE]
-    : [env('TEXT_MODEL') || 'gemini-helium', ...LITE];
-  const imageModels = [env('IMAGE_MODEL') || 'gemini-nano-banana-2.1', 'gemini-3.1-flash-image'];
+    ? [env('DEEP_MODEL') || 'gemini-4-carbon', 'gemini-4-neon', 'gemini-helium', ...LITE]
+    : [env('TEXT_MODEL') || 'gemini-4-neon', 'gemini-helium', ...LITE];
+  const imageModels = [env('IMAGE_MODEL') || 'gemini-nano-banana-3', 'gemini-nano-banana-2.1', 'gemini-3.1-flash-image'];
 
   // ---------- Picture (from words, or from a sketch on the board) ----------
   if (task === 'draw') {
@@ -390,10 +390,9 @@ export async function handle(req: Request, env: Env, doFetch: typeof fetch = fet
     return json(req, 400, { error: 'bad_task', message: 'Unknown command.' });
   }
 
-  // Notebooks, questions and lesson notes need care: the stronger model goes first (the lite one hides spelling mistakes).
-  // Everything the class is waiting for on the board (handwriting, word cards, quizzes, pages) starts with the quick lite model.
-  const careful = wantDeep || task === 'partner_notebook' || task === 'partner_ask' || task === 'partner_note';
-  const models = careful ? textModels : [...LITE, textModels[0]];
+  // Paid plan: classroom partner tasks, quizzes, stories & checks use Gemini 4 first; rapid handwriting/word/translation starts with Helium/Lite for sub-2s response.
+  const careful = wantDeep || task.startsWith('partner_') || task === 'quiz' || task === 'story' || task === 'check' || task === 'ask';
+  const models = careful ? textModels : ['gemini-helium', ...LITE, textModels[0]];
   const res = await gemini(env, doFetch, models, () => ({
     systemInstruction: { parts: [{ text: CLASSROOM }] },
     contents,
