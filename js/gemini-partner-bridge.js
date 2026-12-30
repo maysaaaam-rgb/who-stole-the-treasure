@@ -353,6 +353,18 @@
       try { if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.lookAtBoard === 'function') root.EAAPartnerBuddy.lookAtBoard(); } catch (e) {}
       return;
     }
+    if (type === 'luna_move') {
+      try { if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.performMove === 'function') root.EAAPartnerBuddy.performMove(msg.move || 'dance', msg); } catch (e) {}
+      return;
+    }
+    if (type === 'luna_live_voice') {
+      try {
+        if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.toggleLiveVoice === 'function') {
+          root.EAAPartnerBuddy.toggleLiveVoice(typeof msg.on === 'boolean' ? msg.on : undefined);
+        }
+      } catch (e) {}
+      return;
+    }
     if (type === 'luna_check_timer') {
       try {
         if (msg.seconds && root.EAALunaBrain && typeof root.EAALunaBrain.onTimerSet === 'function') {

@@ -761,7 +761,24 @@
         });
       }
     }
-    // 2) Luna 5.0 & 6.0 Physical Classroom Actions & Situations
+    // 2) Luna 5.0, 6.0 & 7.0 Physical Classroom Actions, Choreography & Live Voice
+    if (/\b(happy\s+)?dance\b/.test(lo)) {
+      actions.push({ label: 'Luna Dance Move', cmd: { type: 'luna_move', move: 'dance' } });
+    } else if (/\b(victory\s+)?spin\b/.test(lo)) {
+      actions.push({ label: 'Luna Victory Spin', cmd: { type: 'luna_move', move: 'spin' } });
+    } else if (/\bbow\b/.test(lo)) {
+      actions.push({ label: 'Luna Stage Bow', cmd: { type: 'luna_move', move: 'bow' } });
+    } else if (/\b(march|tiptoe|stretch|party)\b/.test(lo)) {
+      var mv = lo.match(/\b(march|tiptoe|stretch|party)\b/)[1];
+      actions.push({ label: 'Luna Move: ' + mv, cmd: { type: 'luna_move', move: mv } });
+    }
+    if (/\blive\s+(?:ai\s+)?voice\b|\bgemini\s+live\b/.test(lo)) {
+      var liveOff = /\b(off|stop|end|disable|mute)\b/.test(lo);
+      actions.push({
+        label: liveOff ? 'Stop Luna Live AI Voice' : 'Start Luna Live AI Voice',
+        cmd: { type: 'luna_live_voice', on: !liveOff }
+      });
+    }
     if (/\bhigh[\s-]*(five|5)\b|\bgive\s+(a\s+)?high[\s-]*(five|5)\b/.test(lo)) {
       actions.push({ label: 'High-Five Luna Reward', cmd: { type: 'luna_high_five' } });
     }
@@ -855,6 +872,10 @@
         sendPartnerCmd('luna_high_five', {}, 'High-Five Luna');
       } else if (k === 'luna_look_board' || k === 'look_board') {
         sendPartnerCmd('luna_look_board', {}, 'Look at Board');
+      } else if (k === 'luna_dance' || k === 'dance') {
+        sendPartnerCmd('luna_move', { move: 'dance' }, 'Luna Dance');
+      } else if (k === 'luna_live_voice' || k === 'live_voice') {
+        sendPartnerCmd('luna_live_voice', { toggle: true }, 'Live AI Voice');
       } else if (k === 'luna_fast_finisher') {
         sendPartnerCmd('luna_fast_finisher', { grade: currentGrade() }, 'Fast Finisher G' + currentGrade());
       } else if (k === 'luna_exit_wrap') {

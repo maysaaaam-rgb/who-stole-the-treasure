@@ -329,7 +329,7 @@ test('8. Situation 11: Focus Mode, drawing/dragging guard, and per-category cool
   assert.equal(ctx.timerSec, 150);
 });
 
-test('9. Situation 6, 9, 10, 12: Page awareness, Fast Finisher rotation, 20-Situation Catalog, Context, and Playbooks', () => {
+test('9. Situation 6, 9, 10, 12: Page awareness, Fast Finisher rotation, 22-Situation Catalog, Context, and Playbooks', () => {
   const { brain } = loadBrain({ pathname: '/studio/index.html', search: '?unit=g4-u1' });
   const { api } = createMockBuddy('4A');
   brain.init(api);
@@ -342,12 +342,13 @@ test('9. Situation 6, 9, 10, 12: Page awareness, Fast Finisher rotation, 20-Situ
     assert.ok(key in ctx, `Missing context field: ${key}`);
   }
 
-  // Catalog has all 20 real ESL situations (12 core + 4 Luna 5.1 + 4 Luna 6.0)
+  // Catalog has all 22 real ESL situations (12 core + 4 Luna 5.1 + 4 Luna 6.0 + 2 Luna 7.0)
   const catalog = brain.getSituationsCatalog();
-  assert.equal(catalog.length, 20);
+  assert.equal(catalog.length, 22);
   for (const id of [
     'give_xp_streak', 'media_respect', 'lesson_step_cue', 'smart_intent',
-    'high_five_reward', 'board_vision', 'class_memory_whisper', 'drop_context'
+    'high_five_reward', 'board_vision', 'class_memory_whisper', 'drop_context',
+    'dance_choreography', 'gemini_live_voice'
   ]) {
     assert.ok(catalog.some((c) => c.id === id), `Missing situation ${id}`);
   }
@@ -1078,6 +1079,119 @@ test('30. Luna 6.1 Compound multi-step utterances split cleanly outside quotes a
   assert.equal(executed.length, 2);
 });
 
+test('31. Luna 7.0 SAFE_ACTION_TOOLS includes perform_move & toggle_live_voice and catalog has 22 situations', () => {
+  const { brain } = loadBrain();
+  assert.ok(brain.SAFE_ACTION_TOOLS.includes('perform_move'));
+  assert.ok(brain.SAFE_ACTION_TOOLS.includes('toggle_live_voice'));
+  assert.equal(Object.isFrozen(brain.SAFE_ACTION_TOOLS), true);
+  assert.equal(brain.getSituationsCatalog().length, 22);
+});
+
+test('32. Luna 7.0 Choreography moves: dance, spin, bow, march, tiptoe, stretch, and party/moonwalk', () => {
+  const { brain } = loadBrain();
+  const cases = [
+    ['dance', 'dance'],
+    ['do a dance', 'dance'],
+    ['happy dance', 'dance'],
+    ['party dance', 'dance'],
+    ['spin', 'spin'],
+    ['twirl', 'spin'],
+    ['victory spin', 'spin'],
+    ['bow', 'bow'],
+    ['take a bow', 'bow'],
+    ['march', 'march'],
+    ['march in place', 'march'],
+    ['tiptoe', 'tiptoe'],
+    ['sneak', 'tiptoe'],
+    ['stretch', 'stretch'],
+    ['quick stretch', 'stretch'],
+    ['brain break', 'stretch'],
+    ['celebrate', 'party'],
+    ['party', 'party'],
+    ['moonwalk', 'party']
+  ];
+  for (const [phrase, expectedMove] of cases) {
+    const plan = brain.planVoiceActions(phrase);
+    assert.equal(plan.matched, true, `Should match "${phrase}"`);
+    assert.equal(plan.actions.length, 1);
+    assert.equal(plan.actions[0].tool, 'perform_move', `Phrase "${phrase}" should map to perform_move`);
+    assert.equal(plan.actions[0].args.move, expectedMove, `Phrase "${phrase}" should map to move "${expectedMove}"`);
+  }
+
+  // Team celebration must still route to celebrate_team, not generic party move
+  const teamPlan = brain.planVoiceActions('celebrate green team');
+  assert.equal(teamPlan.actions[0].tool, 'celebrate_team');
+  assert.equal(teamPlan.actions[0].args.team, 'green');
+});
+
+test('33. Luna 7.0 Live Voice intents: start/stop Gemini Live natural voice', () => {
+  const { brain } = loadBrain();
+  for (const phrase of ['start live voice', 'gemini live', 'live talk', 'talk live']) {
+    const p = brain.planVoiceActions(phrase);
+    assert.equal(p.matched, true, `Should match "${phrase}"`);
+    assert.equal(p.actions[0].tool, 'toggle_live_voice');
+    assert.equal(p.actions[0].args.on, true);
+  }
+  for (const phrase of ['stop live voice', 'end live', 'hang up']) {
+    const p = brain.planVoiceActions(phrase);
+    assert.equal(p.matched, true, `Should match "${phrase}"`);
+    assert.equal(p.actions[0].tool, 'toggle_live_voice');
+    assert.equal(p.actions[0].args.on, false);
+  }
+});
+
+test('34. Luna 7.0 Compound chains: write + dance and multi-move choreography', () => {
+  const { brain } = loadBrain();
+
+  const p1 = brain.planVoiceActions('write Well done class on the board and dance');
+  assert.equal(p1.matched, true);
+  assert.equal(p1.actions.length, 2);
+  assert.equal(p1.actions[0].tool, 'write_board');
+  assert.equal(p1.actions[0].args.text, 'Well done class');
+  assert.equal(p1.actions[1].tool, 'perform_move');
+  assert.equal(p1.actions[1].args.move, 'dance');
+
+  const p2 = brain.planVoiceActions('spin and then take a bow');
+  assert.equal(p2.actions.length, 2);
+  assert.equal(p2.actions[0].tool, 'perform_move');
+  assert.equal(p2.actions[0].args.move, 'spin');
+  assert.equal(p2.actions[1].tool, 'perform_move');
+  assert.equal(p2.actions[1].args.move, 'bow');
+});
+
+test('35. Luna 7.0 thinkAndAct dispatches perform_move & toggle_live_voice via executeVoiceActions and legacy callbacks', () => {
+  // A) Via executeVoiceActions
+  const { brain: b1 } = loadBrain();
+  const dispatched = [];
+  b1.init({ executeVoiceActions(actions) { dispatched.push(actions); }, getActiveClass: () => '3A' });
+  const r1 = b1.thinkAndAct('write Well done class on the board and dance');
+  assert.equal(r1.intent, 'write_board');
+  assert.equal(r1.actions.length, 2);
+  assert.equal(dispatched.length, 1);
+  assert.equal(dispatched[0][1].tool, 'perform_move');
+  assert.equal(dispatched[0][1].args.move, 'dance');
+
+  const r2 = b1.thinkAndAct('gemini live');
+  assert.equal(r2.intent, 'toggle_live_voice');
+  assert.equal(r2.actions[0].args.on, true);
+
+  // B) Via legacy single-action callbacks (performMove / toggleLiveVoice)
+  const { brain: b2 } = loadBrain();
+  const moves = [];
+  const liveFlags = [];
+  b2.init({
+    performMove(m) { moves.push(m); },
+    toggleLiveVoice(on) { liveFlags.push(on); },
+    getActiveClass: () => '4A'
+  });
+  b2.thinkAndAct('happy dance');
+  b2.thinkAndAct('tiptoe');
+  b2.thinkAndAct('start live voice');
+  b2.thinkAndAct('hang up');
+  assert.deepEqual(moves, ['dance', 'tiptoe']);
+  assert.deepEqual(liveFlags, [true, false]);
+});
+
 test('Voice: spoken numbers, class + timer together, and cheers that never claim points', () => {
   const { brain } = loadBrain();
   const plan = (u) => brain.planVoiceActions(u, {}).actions;
@@ -1088,4 +1202,13 @@ test('Voice: spoken numbers, class + timer together, and cheers that never claim
   assert.doesNotMatch(brain.planVoiceActions('blue team won ten points', {}).summary, /XP|\+\d/);
   for (const u of ['delete all the XP', 'give Pupil 101 five XP', "please don't clear the board"]) assert.equal(plan(u).length, 0, u);
   assert.equal(plan('clear the board')[0].needsConfirm, true);
+});
+
+test('Luna 7.0 moves start on an order, not on lesson talk', () => {
+  const loaded = loadBrain();
+  const brain = loaded.brain || loaded.EAALunaBrain || loaded;
+  for (const t of ['dance', 'take a bow', "let's stretch", 'Luna, please dance for us now', 'victory spin'])
+    assert.equal(brain.planVoiceActions(t).actions[0]?.tool, 'perform_move', t);
+  for (const t of ['Can a frog dance in the rain?', 'She can dance', 'We celebrate New Year in December', 'He has a red bow'])
+    assert.ok(!brain.planVoiceActions(t).actions.some(a => a.tool === 'perform_move'), t);
 });

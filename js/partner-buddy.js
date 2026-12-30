@@ -292,6 +292,14 @@
       '#eaaLunaJuice.crouch{transform:scale(1.07,.91);transition:transform 78ms cubic-bezier(.4,0,.2,1)}',
       '#eaaLunaJuice.squash{animation:lunaLandSquash 150ms cubic-bezier(.22,1,.36,1) 1}',
       '@keyframes lunaLandSquash{0%{transform:scale(1,1)}38%{transform:scale(1.09,.90)}74%{transform:scale(.97,1.03)}100%{transform:scale(1,1)}}',
+      '#eaaLunaJuice.move-dance{animation:lunaGroove .56s ease-in-out infinite}',
+      '@keyframes lunaGroove{0%,100%{transform:translate3d(0,0,0) rotate(-3.5deg) scale(1,1)}25%{transform:translate3d(0,-7px,0) rotate(0deg) scale(.97,1.04)}50%{transform:translate3d(0,0,0) rotate(3.5deg) scale(1.04,.96)}75%{transform:translate3d(0,-6px,0) rotate(0deg) scale(.98,1.03)}}',
+      '#eaaLunaJuice.move-spin{animation:lunaSpinMove .78s cubic-bezier(.22,1,.36,1) 1}',
+      '@keyframes lunaSpinMove{0%{transform:scale(1,1) rotate(0deg)}35%{transform:translate3d(0,-16px,0) scale(.94,1.06) rotate(180deg)}100%{transform:translate3d(0,0,0) scale(1,1) rotate(360deg)}}',
+      '#eaaLunaJuice.move-bow{animation:lunaBowMove 1.15s ease-in-out 1}',
+      '@keyframes lunaBowMove{0%,100%{transform:rotate(0deg) scale(1,1)}40%,60%{transform:translate3d(0,5px,0) rotate(14deg) scale(1.03,.95)}}',
+      '#eaaLunaJuice.move-stretch{animation:lunaStretchMove 1.3s ease-in-out 2}',
+      '@keyframes lunaStretchMove{0%,100%{transform:scale(1,1) translate3d(0,0,0)}50%{transform:scale(.92,1.11) translate3d(0,-12px,0)}}',
       '#eaaLunaTilt{position:absolute;inset:0;transform-origin:50% 92%;transform:rotate(var(--lean,0deg));transition:transform .14s ease;pointer-events:none}',
       '.eaa-luna-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom center;display:block;filter:drop-shadow(0 7px 14px rgba(24,18,12,.22));pointer-events:none;opacity:0;transform:scaleX(var(--dir,1));transition:opacity .16s ease}',
       '.eaa-luna-layer.on{opacity:1}',
@@ -368,6 +376,11 @@
       '#eaaLunaMenu button:hover,#eaaLunaMenu button.on{background:#1F8A8A;border-color:#0F5257;color:#FFF}',
       '#eaaLunaMenu button.mic-main{background:#E5F5F5;border-color:#1F8A8A;color:#0F5257;font-weight:900}',
       '#eaaLunaMenu button.mic-main.live{background:#FFE4EC;border-color:#E11D48;color:#9F1239}',
+      '#eaaLunaMenu button.live-btn{background:#FFF4D6;border-color:#C9862A;border-bottom-color:#965D10;color:#3B2400;font-weight:900}',
+      '#eaaLunaMenu button.live-btn.live-on{background:#E11D48;border-color:#9F1239;border-bottom-color:#881337;color:#FFF;animation:lunaLivePulse 1.1s ease-in-out infinite alternate}',
+      '@keyframes lunaLivePulse{from{box-shadow:0 0 0 0 rgba(225,29,72,.35)}to{box-shadow:0 0 0 6px rgba(225,29,72,0)}}',
+      '.luna-note{position:absolute;left:50%;top:28%;width:22px;height:22px;pointer-events:none;will-change:transform,opacity;animation:lunaNoteFloat 1.25s cubic-bezier(.16,1,.3,1) forwards}',
+      '@keyframes lunaNoteFloat{0%{opacity:0;transform:translate3d(0,6px,0) scale(.55) rotate(-10deg)}20%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) scale(1.18) rotate(var(--rot,16deg))}}',
       '#eaaLunaWake{position:fixed;right:10px;bottom:' + (BOTTOM_OFFSET + 12) + 'px;z-index:99960;display:none;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:#FAF6EE;border:2px solid #1F8A8A;border-bottom:4px solid #0F5257;color:#0F5257;font:900 0.78rem "Nunito",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(20,14,8,.18)}',
       '#eaaLunaWake.on{display:inline-flex}',
       '#eaaLunaSparks{position:absolute;inset:-36px -20px 0 -20px;pointer-events:none;overflow:visible}',
@@ -586,6 +599,15 @@
   var HAND_SVG = '<svg viewBox="0 0 36 36" width="40" height="40" fill="none">' +
     '<path d="M14 18V7.5a2 2 0 1 1 4 0V16m0-9.5a2 2 0 1 1 4 0V16m0-7.5a2 2 0 1 1 4 0V18m0-6a2 2 0 1 1 4 0v9.5c0 5.8-4.2 10.5-10 10.5h-1.8c-3.7 0-7-2.2-8.5-5.6l-3-6.6a2.1 2.1 0 0 1 3.6-2l3.7 4.2V18Z" fill="#FFFDF7" stroke="#965D10" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
     '</svg>';
+  var NOTE_SVG_1 = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none">' +
+    '<path d="M9 18V6l10-2v12" stroke="#1F8A8A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="6.5" cy="18" r="2.8" fill="#F4B860" stroke="#965D10" stroke-width="1.8"/>' +
+    '<circle cx="16.5" cy="16" r="2.8" fill="#FF5FA2" stroke="#9F1239" stroke-width="1.8"/>' +
+    '</svg>';
+  var NOTE_SVG_2 = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none">' +
+    '<path d="M11 18V5l7 2.2" stroke="#0F5257" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="8.5" cy="18" r="3" fill="#2FC58A" stroke="#0F5257" stroke-width="1.8"/>' +
+    '</svg>';
 
   function setVisualState(stateName) {
     var st = String(stateName || 'idle').toLowerCase();
@@ -666,6 +688,16 @@
         } else {
           nxtEl.setAttribute('data-pose', pose);
           nxtEl.onloadeddata = swapNow;
+          nxtEl.onerror = function () {
+            nxtEl.onerror = null;
+            if (pose === 'dance') {
+              nxtEl.setAttribute('data-pose', 'cheer');
+              nxtEl.src = BASE + 'cheer.webm';
+              try { nxtEl.load(); nxtEl.play().catch(function () {}); } catch (e) {}
+            } else {
+              USE_WEBM = false;
+            }
+          };
           nxtEl.src = nextUrl;
           try { nxtEl.load(); nxtEl.play().catch(function () {}); } catch (e) {}
         }
@@ -1264,6 +1296,8 @@
       try { voiceAudio.pause(); voiceAudio.currentTime = 0; } catch (e) {}
       voiceAudio = null;
     }
+    speakSeq++;
+    try { if (root.EAALunaLiveVoice && root.EAALunaLiveVoice.stopTts) root.EAALunaLiveVoice.stopTts(); } catch (e) {}
     if (root.speechSynthesis) { try { root.speechSynthesis.cancel(); } catch (e) {} }
     if (voiceKey) {
       try {
@@ -1280,13 +1314,12 @@
     if (fallbackText) speakDynamic(fallbackText);
   }
 
-  function speakDynamic(text, customRate) {
-    if (text) lastSpokenText = String(text);
+  function speakBrowserFallback(text, rateVal) {
     if (!text || !root.speechSynthesis || isBoardLocked() || isExternalMediaPlaying()) return;
     try {
       var u = new SpeechSynthesisUtterance(String(text));
       u.lang = 'en-US';
-      u.rate = typeof customRate === 'number' ? customRate : 0.88;
+      u.rate = typeof rateVal === 'number' ? rateVal : 0.88;
       u.pitch = 1.05;
       var vs = root.speechSynthesis.getVoices() || [];
       var pick = vs.find(function (v) { return /Ava|Samantha|Aria|Google US English/i.test(v.name) && /^en/i.test(v.lang); })
@@ -1294,6 +1327,57 @@
       if (pick) u.voice = pick;
       root.speechSynthesis.speak(u);
     } catch (e) {}
+  }
+
+  /* A line with a child's name is never sent to an AI voice: the browser's own voice says it. */
+  var speakSeq = 0, nameLines = {};
+  function hasPupilName(text) {
+    var s = String(text || '');
+    if (nameLines[s]) return true;
+    try {
+      var st = root.schoolStore || root.SchoolStore;
+      var list = (st && st.state && st.state.students) || [];
+      var words = s.toLocaleLowerCase('tr').split(/[^\p{L}]+/u).concat(s.toLowerCase().split(/[^\p{L}]+/u));
+      return list.some(function (x) {
+        return [x.firstName, x.lastName, x.name].join(' ').split(/[^\p{L}]+/u).some(function (n) {
+          return n.length > 1 && !/^(?:pupil|student)$/i.test(n) && (words.indexOf(n.toLocaleLowerCase('tr')) >= 0 || words.indexOf(n.toLowerCase()) >= 0);
+        });
+      });
+    } catch (e) { return true; }
+  }
+  /** Say a line that holds a child's name. */
+  function speakName(text) { nameLines[String(text)] = 1; speakDynamic(text); }
+
+  function speakDynamic(text, customRateOrOpts) {
+    if (text) lastSpokenText = String(text);
+    if (!text || isBoardLocked() || isExternalMediaPlaying()) return;
+    var mySpeak = ++speakSeq;
+    try { if (root.speechSynthesis) root.speechSynthesis.cancel(); } catch (e0) {}
+    try { if (root.EAALunaLiveVoice && root.EAALunaLiveVoice.stopTts) root.EAALunaLiveVoice.stopTts(); } catch (e1) {}
+    if (root.EAALunaLiveVoice && typeof root.EAALunaLiveVoice.isLiveActive === 'function' && root.EAALunaLiveVoice.isLiveActive()) {
+      return; // Live Gemini session owns audio output
+    }
+    var rateVal = typeof customRateOrOpts === 'number'
+      ? customRateOrOpts
+      : (customRateOrOpts && typeof customRateOrOpts.rate === 'number' ? customRateOrOpts.rate : 0.88);
+    var slowFlag = (typeof customRateOrOpts === 'number' && customRateOrOpts <= 0.78)
+      || !!(customRateOrOpts && customRateOrOpts.slow);
+    var mood = (customRateOrOpts && customRateOrOpts.mood) || (slowFlag ? 'slow' : 'cheerful');
+
+    // Luna 7.0: Try natural expressive Gemini 3.8 TTS first when credentials exist, seamless fallback to browser TTS
+    try {
+      if (root.EAALunaLiveVoice && typeof root.EAALunaLiveVoice.hasVoiceCredentials === 'function' && root.EAALunaLiveVoice.hasVoiceCredentials() && !hasPupilName(text)) {
+        root.EAALunaLiveVoice.speakExpressive(String(text), {
+          mood: mood, slow: slowFlag, stillWanted: function () { return mySpeak === speakSeq; }
+        }).then(function (played) {
+          if (!played && mySpeak === speakSeq) speakBrowserFallback(text, rateVal);
+        }).catch(function () {
+          if (mySpeak === speakSeq) speakBrowserFallback(text, rateVal);
+        });
+        return;
+      }
+    } catch (e) {}
+    speakBrowserFallback(text, rateVal);
   }
 
   function playChime(kind) {
@@ -1707,7 +1791,7 @@
             setPose('jump', 'jump', false);
             playChime('fanfare');
             spawnSparkles('#FFD23E', 16);
-            speakDynamic(chosen.name + ', your turn!');
+            speakName(chosen.name + ', your turn!');
             showBubbleHtml(buildPickedBubbleHtml(), 8200, false);
             wirePickedBubbleBtns();
             notifyPicked();
@@ -1803,7 +1887,7 @@
       setPose('jump', 'jump', false);
       playChime('fanfare');
       spawnSparkles('#FFD23E', 16);
-      speakDynamic(chosen.name + ', your turn!');
+      speakName(chosen.name + ', your turn!');
       showBubbleHtml(buildPickedBubbleHtml(), 8200, false);
       wirePickedBubbleBtns();
       notifyPicked();
@@ -2365,12 +2449,274 @@
     try { rec.start(); } catch (e) { if (micBtn) micBtn.classList.remove('live'); }
   }
 
+  /* ---- Luna 7.0: Dance & Choreography Engine + Gemini Live Voice ---- */
+  var moveAnimTimer = 0;
+
+  function clearMoveClasses() {
+    clearTimeout(moveAnimTimer);
+    if (juiceWrap) {
+      juiceWrap.classList.remove('move-dance', 'move-spin', 'move-bow', 'move-stretch');
+    }
+  }
+
+  function spawnMusicNotes(count) {
+    if (!sparkLayer) return;
+    var room = Math.max(0, 14 - sparkLayer.childElementCount);
+    var n = Math.min(room, Math.min(6, count || 5));
+    for (var i = 0; i < n; i++) {
+      var el = document.createElement('span');
+      el.className = 'luna-note';
+      el.innerHTML = (i % 2 === 0) ? NOTE_SVG_1 : NOTE_SVG_2;
+      var spread = (i - (n - 1) / 2) * 26 + (Math.random() - 0.5) * 14;
+      el.style.setProperty('--dx', Math.round(spread) + 'px');
+      el.style.setProperty('--dy', (-52 - Math.round(Math.random() * 34)) + 'px');
+      el.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 34) + 'deg');
+      el.style.animationDelay = (i * 110) + 'ms';
+      sparkLayer.appendChild(el);
+      autoRemoveNode(el, 1450);
+    }
+  }
+
+  function playDanceRiff() {
+    if (isBoardLocked() || isExternalMediaPlaying() || focusMode) return;
+    try {
+      var AC = root.AudioContext || root.webkitAudioContext;
+      if (!AC) return;
+      if (!tapActx) tapActx = new AC();
+      if (tapActx.state === 'suspended') tapActx.resume().catch(function () {});
+      var now = tapActx.currentTime;
+      var riff = [[523.25, 0, .13], [659.25, .14, .13], [783.99, .28, .13], [880.0, .42, .13], [783.99, .56, .12], [1046.5, .70, .28]];
+      riff.forEach(function (n) {
+        var o = tapActx.createOscillator(), g = tapActx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(n[0], now + n[1]);
+        g.gain.setValueAtTime(0.001, now + n[1]);
+        g.gain.exponentialRampToValueAtTime(0.11, now + n[1] + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + n[1] + n[2]);
+        o.connect(g); g.connect(tapActx.destination);
+        o.start(now + n[1]); o.stop(now + n[1] + n[2] + 0.03);
+      });
+    } catch (e) {}
+  }
+
+  function performMove(moveName, opts) {
+    opts = opts || {};
+    if (isBoardLocked()) return false;
+    if (sleeping) wake(true);
+    closePupilStrip(false);
+    clearMoveClasses();
+    stopWalking();
+    clearTimeout(busyTimer);
+    if (!opts.keepSpot) groundIfFloating();
+
+    var mv = String(moveName || 'dance').trim().toLowerCase();
+    actionSeq++;
+    var mySeq = actionSeq;
+
+    if (mv === 'dance' || mv === 'party') {
+      setPose('dance', 'dance', true);
+      if (juiceWrap) juiceWrap.classList.add('move-dance');
+      spawnMusicNotes(5);
+      burstSparks(mv === 'party' ? '#FF5FA2' : '#FFD23E', 8);
+      playDanceRiff();
+      var dMsg = opts.text || (mv === 'party' ? 'Party time! You earned a celebration dance!' : 'Dance party! Move and groove, explorers!');
+      showBubble(dMsg, 4000, false);
+      moveAnimTimer = setTimeout(function () {
+        if (mySeq !== actionSeq) return;
+        clearMoveClasses();
+        playLandingSquash();
+        setPose(quietWatchOn ? 'calm' : 'idle', 'idle', true);
+      }, 3600);
+      return true;
+    }
+
+    if (mv === 'spin' || mv === 'victory') {
+      setPose('cheer', 'cheer', true);
+      if (juiceWrap) juiceWrap.classList.add('move-spin');
+      burstSparks('#FFD23E', 12);
+      playChime('fanfare');
+      showBubble(opts.text || 'Wheee! Super victory spin!', 3200, false);
+      moveAnimTimer = setTimeout(function () {
+        if (mySeq !== actionSeq) return;
+        clearMoveClasses();
+        playLandingSquash();
+        setPose(quietWatchOn ? 'calm' : 'idle', 'idle', true);
+      }, 1500);
+      return true;
+    }
+
+    if (mv === 'bow') {
+      setPose('wave', 'wave', true);
+      if (juiceWrap) juiceWrap.classList.add('move-bow');
+      burstSparks('#F4B860', 8);
+      playChime('applause');
+      showBubble(opts.text || 'Thank you, thank you, wonderful class!', 3400, false);
+      moveAnimTimer = setTimeout(function () {
+        if (mySeq !== actionSeq) return;
+        clearMoveClasses();
+        setPose(quietWatchOn ? 'calm' : 'idle', 'idle', true);
+      }, 1600);
+      return true;
+    }
+
+    if (mv === 'stretch') {
+      setPose('jump', 'jump', false);
+      if (juiceWrap) juiceWrap.classList.add('move-stretch');
+      burstSparks('#2FC58A', 10);
+      playChime('bell');
+      showBubble(opts.text || 'Hands up high! Big stretch, then one deep breath!', 3800, false);
+      moveAnimTimer = setTimeout(function () {
+        if (mySeq !== actionSeq) return;
+        setPose('wave', 'wave', true);
+        moveAnimTimer = setTimeout(function () {
+          if (mySeq !== actionSeq) return;
+          clearMoveClasses();
+          setPose(quietWatchOn ? 'calm' : 'idle', 'idle', true);
+        }, 1600);
+      }, 1400);
+      return true;
+    }
+
+    if (mv === 'march') {
+      var vw = Math.max(360, root.innerWidth || 1366);
+      var origX = curPx || (posX * vw);
+      var delta = origX > vw * 0.5 ? -160 : 160;
+      showBubble(opts.text || 'Left, right, left, right! Great marching!', 3400, false);
+      playDanceRiff();
+      moveToPoint(origX + delta, 0, {
+        mode: 'walk',
+        preserveEdge: true,
+        onArrive: function () {
+          if (mySeq !== actionSeq) return;
+          moveToPoint(origX, 0, {
+            mode: 'walk',
+            preserveEdge: true,
+            onArrive: function () {
+              playLandingSquash();
+              setPose('wave', 'wave', true);
+              returnToIdle(1200);
+            }
+          });
+        }
+      });
+      return true;
+    }
+
+    if (mv === 'tiptoe') {
+      var vw2 = Math.max(360, root.innerWidth || 1366);
+      var origX2 = curPx || (posX * vw2);
+      var step2 = origX2 > vw2 * 0.5 ? -110 : 110;
+      setPose('shh', 'shh', true);
+      showBubble(opts.text || 'Tiptoe… super quiet explorers!', 3400, false);
+      moveToPoint(origX2 + step2, 0, {
+        mode: 'walk',
+        preserveEdge: true,
+        keepPose: true,
+        onArrive: function () {
+          if (mySeq !== actionSeq) return;
+          setPose('shh', 'shh', true);
+          returnHomeEdge(2200);
+        }
+      });
+      return true;
+    }
+
+    return performMove('dance', opts);
+  }
+
+  function syncLiveVoiceButton() {
+    if (!menuRow) return;
+    var lb = menuRow.querySelector('[data-lm="live"]');
+    if (!lb) return;
+    var on = !!(root.EAALunaLiveVoice && typeof root.EAALunaLiveVoice.isLiveActive === 'function' && root.EAALunaLiveVoice.isLiveActive());
+    lb.classList.toggle('live-on', on);
+    lb.textContent = on ? 'Stop live' : 'Live AI';
+  }
+
+  function toggleLiveVoice(force) {
+    if (isBoardLocked()) return Promise.resolve({ ok: false, blocked: true });
+    if (sleeping) wake(true);
+    var lv = root.EAALunaLiveVoice;
+    if (!lv) {
+      wave('Live AI voice module is loading… try again in a second!', '', true);
+      return Promise.resolve({ ok: false, message: 'unavailable' });
+    }
+    var active = typeof lv.isLiveActive === 'function' && lv.isLiveActive();
+    var wantOn = typeof force === 'boolean' ? force : !active;
+
+    if (!wantOn) {
+      lv.stopLiveSession();
+      syncLiveVoiceButton();
+      setVisualState('idle');
+      setPose(quietWatchOn ? 'calm' : 'idle', 'idle', true);
+      showBubble('Gemini Live voice ended. Tap Live AI anytime!', 2800, true);
+      return Promise.resolve({ ok: true, active: false });
+    }
+
+    setPose('listen', 'listen', true);
+    setVisualState('listening');
+    showBubble('Connecting Gemini Live natural voice…', 8000, true);
+
+    var liveCaption = '';
+    return lv.startLiveSession({
+      context: buildLiveContextSummary(),
+      onStatus: function (st) {
+        syncLiveVoiceButton();
+        if (st === 'live' || st === 'connected') {
+          setPose('listen', 'listen', true);
+          setVisualState('listening');
+          showBubble('Live voice is on. Speak to Luna!', 6000, true);
+        } else if (st === 'stopped') {
+          setVisualState('idle');
+          setPose(quietWatchOn ? 'calm' : 'idle', 'idle', true);
+        }
+      },
+      onSpeaking: function (speaking) {
+        if (speaking) {
+          setPose('talk', 'talk', true);
+          setVisualState('speaking');
+        } else if (lv.isLiveActive()) {
+          setPose('listen', 'listen', true);
+          setVisualState('listening');
+        }
+      },
+      onAudioLevel: function (lvl) {
+        if (haloEl && lv.isLiveActive()) {
+          var sc = 0.94 + Math.min(0.36, (Number(lvl) || 0) * 0.36);
+          haloEl.style.setProperty('--halo-scale', sc.toFixed(2));
+        }
+      },
+      onTranscript: function (src, txt, isFinal) {
+        if (src === 'luna' && txt) {
+          liveCaption = isFinal ? txt : (liveCaption + txt).slice(-140);
+          showBubble(liveCaption, 7000, true);
+          if (isFinal) liveCaption = '';
+        }
+      },
+      onToolCall: function (name, args) {
+        // Only yes or no goes back to Google: never who was picked, or what is on the screen.
+        var done = executeVoiceActions([{ tool: name, args: args || {} }], 'gemini-live:' + name);
+        return { ok: !!(done && done.ok) };
+      },
+      onEnded: function (msg) { syncLiveVoiceButton(); showBubble(msg, 4200, true); },
+      onError: function (msg) {
+        syncLiveVoiceButton();
+        setVisualState('idle');
+        setPose('wave', 'wave', true);
+        showBubble(msg || 'Add your Gemini key or Board PIN in Settings to start Gemini Live!', 5200, true);
+      }
+    }).then(function (res) {
+      syncLiveVoiceButton();
+      return res;
+    });
+  }
+
   /* ---- Luna 6.1: Safe Voice Action Executor (Open, Write, Draw, Remove, Switch Class) ---- */
   var SAFE_VOICE_TOOLS = [
     'write_board', 'draw_board', 'open_tool', 'remove_item', 'open_view', 'switch_class',
     'set_timer', 'pick_pupil', 'high_five', 'look_board', 'celebrate_team',
     'fast_finisher', 'exit_wrap', 'quiet_check', 'focus_mode', 'restless_reset',
-    'stuck_sentence', 'class_memory'
+    'stuck_sentence', 'class_memory', 'perform_move', 'toggle_live_voice'
   ];
   var lastNavigation = null;
 
@@ -2706,6 +3052,7 @@
     if (!valid.length) return { ok: false, executed: [] };
 
     var hasWriteBoard = valid.some(function (x) { return x.tool === 'write_board'; });
+    var hasPerformMove = valid.some(function (x) { return x.tool === 'perform_move'; });
     var executed = [];
 
     for (var k = 0; k < valid.length; k++) {
@@ -2718,20 +3065,24 @@
         var card = createWrittenBoardCard(cardText, p.style || 'sentence');
         if (card) {
           lastSpokenText = cardText;
-          interactWithElement(card, {
-            mode: 'run',
-            color: '#F4B860',
-            pose: 'talk',
-            sparks: 12,
-            chime: 'bell',
-            html: '<div>✏️ Written on the board!</div>' + renderFollowUpChipsHtml('answer', { text: cardText }),
-            duration: 6500,
-            onTap: function () {
-              wireFollowUpChips('answer', { text: cardText });
-              speakDynamic(cardText);
-            },
-            returnDelay: 6700
-          });
+          if (!hasPerformMove) {
+            interactWithElement(card, {
+              mode: 'run',
+              color: '#F4B860',
+              pose: 'talk',
+              sparks: 12,
+              chime: 'bell',
+              html: '<div>✏️ Written on the board!</div>' + renderFollowUpChipsHtml('answer', { text: cardText }),
+              duration: 6500,
+              onTap: function () {
+                wireFollowUpChips('answer', { text: cardText });
+                speakDynamic(cardText);
+              },
+              returnDelay: 6700
+            });
+          } else {
+            tapEffectOnElement(card, '#F4B860');
+          }
           executed.push({ tool: t, ok: true, text: cardText });
         }
       } else if (t === 'draw_board') {
@@ -2839,6 +3190,12 @@
       } else if (t === 'class_memory') {
         showClassMemoryWhisper(p.classId);
         executed.push({ tool: t, ok: true });
+      } else if (t === 'perform_move') {
+        performMove(p.move || 'dance', { text: p.text, keepSpot: hasWriteBoard });
+        executed.push({ tool: t, ok: true, move: p.move || 'dance' });
+      } else if (t === 'toggle_live_voice') {
+        toggleLiveVoice(typeof p.on === 'boolean' ? p.on : undefined);
+        executed.push({ tool: t, ok: true, on: p.on });
       }
     }
 
@@ -3231,7 +3588,7 @@
       burstSparks('#FFD23E', 14);
       var cheerLine = p.name + ', awesome job!';
       lastSpokenText = cheerLine;
-      speakDynamic(cheerLine);
+      speakName(cheerLine);
       var html =
         '<div style="font-size:.74rem;color:#0F5257;text-transform:uppercase;letter-spacing:.03em">Luna Landed On</div>' +
         '<div style="font-size:1.06rem;font-weight:900;margin:3px 0">' + esc(cheerLine) + '</div>' +
@@ -3666,6 +4023,7 @@
     if (qb) qb.classList.toggle('on', quietWatchOn);
     var fb = menuRow.querySelector('[data-lm="focus"]');
     if (fb) fb.classList.toggle('on', focusMode);
+    syncLiveVoiceButton();
   }
 
   function sleep() {
@@ -3673,12 +4031,15 @@
     actionSeq++;
     closePupilStrip(false);
     cancelHighFive();
+    clearMoveClasses();
     stopWalkieTalkie();
     clearDropHover();
     clearTimeout(longPressTimer);
     clearTimeout(memoryTimer);
     stopWalking();
     if (quietWatchOn) toggleQuietWatch(false);
+    try { if (root.EAALunaLiveVoice && root.EAALunaLiveVoice.stopLiveSession) root.EAALunaLiveVoice.stopLiveSession(); } catch (e) {}
+    try { if (root.EAALunaLiveVoice && root.EAALunaLiveVoice.stopTts) root.EAALunaLiveVoice.stopTts(); } catch (e) {}
     setVisualState('idle');
     try { localStorage.setItem(SLEEP_KEY, '1'); } catch (e) {}
     clearTimeout(busyTimer);
@@ -3731,6 +4092,8 @@
         lookAtBoard: lookAtBoard,
         executeVoiceActions: executeVoiceActions,
         hearAndAct: hearAndAct,
+        performMove: performMove,
+        toggleLiveVoice: toggleLiveVoice,
         showClassMemoryWhisper: showClassMemoryWhisper,
         setVisualState: setVisualState,
         showFastFinisher: showFastFinisher,
@@ -3760,6 +4123,8 @@
     if (type === 'luna_pick_tap') return pickAndTapPupil(msg);
     if (type === 'luna_high_five') return startHighFive(msg.pupilName || msg.name || '');
     if (type === 'luna_look_board') return lookAtBoard();
+    if (type === 'luna_move') return performMove(msg.move || 'dance', msg);
+    if (type === 'luna_live_voice') return toggleLiveVoice(typeof msg.on === 'boolean' ? msg.on : undefined);
     if (type === 'luna_check_timer') {
       if (msg.seconds && root.EAALunaBrain && typeof root.EAALunaBrain.onTimerSet === 'function') {
         try { root.EAALunaBrain.onTimerSet(msg.seconds, msg.label || 'Timer', findVisibleTimerElement()); } catch (e) {}
@@ -3828,6 +4193,7 @@
           '<div id="eaaLunaBubbleTxt"></div>' +
           '<div id="eaaLunaMenu">' +
             '<button type="button" class="mic-main" data-lm="ask">🎙️ Talk</button>' +
+            '<button type="button" class="live-btn" data-lm="live">Live AI</button>' +
             '<button type="button" data-lm="type">💬 Type</button>' +
             '<button type="button" data-lm="kid">🎯 Pick Kid</button>' +
             '<button type="button" data-lm="high5">🙌 High-5</button>' +
@@ -3914,6 +4280,7 @@
       e.stopPropagation();
       var m = b.dataset.lm;
       if (m === 'ask') askLunaByVoice();
+      else if (m === 'live') toggleLiveVoice();
       else if (m === 'type') {
         var bar = document.getElementById('eaaLunaCmdBar');
         var inp = document.getElementById('eaaLunaCmdInput');
@@ -4146,6 +4513,8 @@
     lookAtBoard: lookAtBoard,
     executeVoiceActions: executeVoiceActions,
     hearAndAct: hearAndAct,
+    performMove: performMove,
+    toggleLiveVoice: toggleLiveVoice,
     getLastNavigation: function () { return lastNavigation; },
     showClassMemoryWhisper: showClassMemoryWhisper,
     thinkAndAct: thinkAndAct,
