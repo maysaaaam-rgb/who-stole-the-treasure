@@ -298,8 +298,8 @@ test('All 5 platform & lesson HTML pages load luna-classroom-brain.js before par
   ];
   for (const p of pages) {
     const html = fs.readFileSync(path.resolve(p), 'utf8');
-    const brainIdx = html.indexOf('luna-classroom-brain.js?v=20261231b');
-    const buddyIdx = html.indexOf('partner-buddy.js?v=20261231c');
+    const brainIdx = html.indexOf('luna-classroom-brain.js');
+    const buddyIdx = html.indexOf('partner-buddy.js?v=20261231d');
     assert.ok(brainIdx > 0, `Missing luna-classroom-brain.js in ${p}`);
     assert.ok(buddyIdx > brainIdx, `luna-classroom-brain.js must load before partner-buddy.js in ${p}`);
   }

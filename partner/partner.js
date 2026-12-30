@@ -9,8 +9,8 @@
   var NOTES_KEY = 'eaa_partner_notes_v1';
   var CLS_KEY = 'eaa_partner_cls_v1';
   var FOCUS_KEY = 'eaa_partner_focus_v1';
-  var FAST_MODELS = ['gemini-helium', 'gemini-4-neon', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
-  var DEEP_MODELS = ['gemini-4-carbon', 'gemini-4-neon', 'gemini-helium', 'gemini-3.6-flash'];
+  var FAST_MODELS = ['gemini-4-neon', 'gemini-helium', 'gemini-3.5-flash-lite'];
+  var DEEP_MODELS = ['gemini-4-carbon', 'gemini-4-neon', 'gemini-helium', 'gemini-3.5-flash-lite'];
 
   var UNIT_CONTEXT = {
     '3A': 'Grade 3A (age 8-9, CEFR A1, Ancient Egypt / Global Readings 2: harvest, feast, barter, trade, market, coins, museum, pyramid, time capsule)',

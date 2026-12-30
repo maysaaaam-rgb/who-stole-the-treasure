@@ -2039,7 +2039,7 @@
     var replyText = '';
 
     if (isDirectKey) {
-      var models = ['gemini-helium', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+      var models = ['gemini-4-neon', 'gemini-helium', 'gemini-3.5-flash-lite'];
       for (var mi = 0; mi < models.length && !replyText; mi++) {
         var ctl = root.AbortController ? new root.AbortController() : null;
         var tm = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
