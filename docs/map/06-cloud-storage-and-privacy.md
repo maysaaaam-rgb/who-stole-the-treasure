@@ -145,7 +145,7 @@
 | `brain-hackers/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `build/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `build-the-bridge/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `calm-lessons/` | Lesson / Game Module | ✅ | ✅ | ✅ | **LIVE** | Tracked & safe |
+| `calm-lessons/` | Lesson / Game Module | ✅ | ✅ | ✅ | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `camp-mystery/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `cat-meme-posters/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `cat-vs-dog/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -190,7 +190,7 @@
 | `inventors-odyssey/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `island/` | Core App / World | ✅ | — | ✅ | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `island-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
-| `js/` | Platform Infrastructure | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
+| `js/` | Platform Infrastructure | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
 | `karaoke-stage/` | Core App / World | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `kenney-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `lesson-plans/` | Folder | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
@@ -215,7 +215,7 @@
 | `passport/` | Core App / World | ✅ | — | — | **LIVE** | Tracked & safe |
 | `pharaoh-living-book.html` | HTML Entry Page | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `phonics/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
-| `PLATFORM_BRAIN.md` | Documentation / Rule | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `PLATFORM_BRAIN.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
 | `platform-art/` | Folder | ✅ | — | — | **LIVE** | Tracked & safe |
 | `platform-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `portfolio-pack/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -251,8 +251,8 @@
 | `season2-winter-speaking/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
 | `season2-work/` | Folder | ✅ | — | — | **LOCAL-ONLY (NEVER PUSH)** | Local workspace / build / agent scratch folder — never publish |
 | `simon-says/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `SITE_MAP.md` | Documentation / Rule | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
-| `site-map/` | Platform Infrastructure | ✅ | — | — | **MODIFIED / UNPUSHED** | Has local modifications not yet pushed |
+| `SITE_MAP.md` | Documentation / Rule | ✅ | — | — | **LIVE** | Tracked & safe |
+| `site-map/` | Platform Infrastructure | ✅ | — | — | **LIVE** | Tracked & safe |
 | `skills-lock.json` | Root File | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `small-inventor/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `smart-board/` | Core App / World | ✅ | ✅ | — | **LIVE** | Tracked & safe |
@@ -275,7 +275,7 @@
 | `tea-party-cards/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `teams/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `telephone-pictionary/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |
-| `tests/` | Folder | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
+| `tests/` | Folder | ✅ | — | — | **LIVE** | Tracked & safe |
 | `time-machine/` | Lesson / Game Module | ✅ | — | — | **LIVE** | Tracked & safe |
 | `tools/` | Platform Infrastructure | ✅ | — | — | **NEW / UNTRACKED** | New local folder/file (not yet committed to git) |
 | `tuesday-29dec-lessons/` | Lesson / Game Module | ✅ | ✅ | — | **LIVE** | Tracked & safe |

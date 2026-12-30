@@ -90,7 +90,7 @@
     /* partners read: A one line, B the next */
     duo: function (s) {
       var i = -1;
-      show('<section class="scr half">' + picture(s.lines[0]) + '<div class="side"><h1>' + esc(s.say) + '</h1><ol class="lines duo">' + s.lines.map(function (p, n) {
+      show('<section class="scr half">' + picture(s.lines[0]) + '<div class="side"><h1>' + esc(s.say) + '</h1><ol class="lines duo' + (s.lines.reduce(function (n, p) { return n + L.scenes[p].text.length; }, 0) > 280 ? ' long' : '') + '">' + s.lines.map(function (p, n) {
         var w = (n + (s.swap ? 1 : 0)) % 2 ? 'B' : 'A'; return '<li class="w' + w + '"><b>' + w + '</b><span>' + esc(L.scenes[p].text) + '</span></li>'; }).join('') + '</ol><div class="do"></div></div></section>');
       say('i-' + key(s.say)); todo('Whisper. Your partner follows with a finger.');
       var li = stage.querySelectorAll('.lines li');
@@ -169,6 +169,33 @@
       }
       function open_() { stopRing(); scr.classList.add('seen'); scr.querySelector('.pic').outerHTML = picture(s.art); if (s.then) { scr.querySelector('h1').textContent = s.then; say('v-' + key(s.then)); } todo(s.after || 'Look at your drawing.'); button('Next', go); }
       button('Start', step);
+    },
+    /* a mystery sound, two times: write a guess, then see what really made it */
+    sound: function (s) {
+      var i = -1;
+      show('<section class="scr grid mystery"><h1>' + esc(s.say) + '</h1><div class="cards">' + s.items.map(function (t, n) { return '<div class="pcard face wait"><img src="' + art(t[1]) + '" alt=""><i>' + (n + 1) + '</i></div>'; }).join('') + '</div><div class="do"></div></section>');
+      var scr = stage.firstChild, cs = scr.querySelectorAll('.pcard'); say('i-' + key(s.say)); todo('Pencils ready. No talking.');
+      function ask() {
+        if (++i >= s.items.length) { go(); return; }
+        var it = s.items[i], n = 0, me = i; cs.forEach(function (c, k) { c.classList.toggle('now', k === i); }); todo(esc(s.q), true); ring(s.sec || 20);
+        (function twice() { if (stage.firstChild !== scr || n > 1 || me !== i) return; n++; say('../../' + L.sounds + it[0], function () { setTimeout(twice, 1500); }); })();
+        button('Answer', function () { stopRing(); n = 9; cs[i].classList.remove('wait'); todo(esc(it[2])); say('v-' + key(it[2])); button(i < s.items.length - 1 ? 'Next sound' : 'Next', ask); });
+      }
+      button('Start', ask);
+    },
+    /* one idea at a time: which box? every child writes the letter, then the box lights up */
+    sort: function (s) {
+      var i = -1;
+      show('<section class="scr grid sorty"><h1>' + esc(s.say) + '</h1><div class="cards">' + s.boxes.map(function (b) { return '<div class="pcard face"><img src="' + art(b[0]) + '" alt=""><b>' + esc(b[1]) + '</b><span>' + esc(b[2]) + '</span></div>'; }).join('') + '</div><p class="idea"></p><div class="do"></div></section>');
+      var scr = stage.firstChild, cs = scr.querySelectorAll('.pcard'), idea = scr.querySelector('.idea'); say('i-' + key(s.say)); todo('Pencils ready. No talking.');
+      function ask() {
+        cs.forEach(function (c) { c.classList.remove('yes', 'no'); });
+        if (++i >= s.items.length) { stopRing(); idea.textContent = s.after || ''; if (s.team) giveStars(); else todo('Tick, or fix.'); button('Next', go); return; }
+        var it = s.items[i], n = 0, me = i; idea.textContent = (i + 1) + '. ' + it[0]; todo('Write ' + s.boxes.map(function (b) { return b[1]; }).join(' or ') + '.', true); ring(s.sec || 15);
+        if (it[2]) (function twice() { if (stage.firstChild !== scr || n > 1 || me !== i) return; n++; say('../../' + L.sounds + it[2], function () { setTimeout(twice, 1200); }); })(); else say('v-' + key(it[0]));
+        button('Answer', function () { stopRing(); n = 9; cs.forEach(function (c, k) { c.classList.add(k === it[1] ? 'yes' : 'no'); }); todo('Tick it, or fix it.'); say('v-' + key(s.boxes[it[1]][2])); button(i < s.items.length - 1 ? 'Next one' : 'Next', ask); });
+      }
+      button('Start', ask);
     },
     /* one word is wrong: write the right word */
     fix: function (s) {

@@ -1326,6 +1326,27 @@
       store().setCalendarFlag('seedDec29DartsV1');
     } catch (e) { /* the calendar still works */ }
   }
+  /* Thu 31 Dec 2026: the next units. Grade 3 Unit 3 (The Bear and I, Clean Cars), Grade 4 Unit 5 (The Sound Makers, Beethoven). 6 lessons, 4B at 09:00 too. */
+  function thuDec31ForwardOnce() {
+    if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seedDec31ForwardV1')) return;
+    try {
+      var list = customEvents().filter(function (e) { return !(e && e.date === '2026-12-31' && /^seed/.test(String(e.id || ''))); });
+      var G3 = ['▶ Open the lesson', 'calm-lessons/index.html?l=g3-change'], G4 = ['▶ Open the lesson', 'calm-lessons/index.html?l=g4-noise'];
+      var P3 = ['🖨️ Grade 3 papers A and B', 'calm-lessons/g3-change/It-Keeps-Changing-Papers.pdf'], P4 = ['🖨️ Grade 4 papers A and B', 'calm-lessons/g4-noise/Make-Some-Noise-Papers.pdf'];
+      var EX = ['✏️ Quiet extra time', 'calm-lessons/index.html?l=extra'];
+      [
+        ['', '', 'task', '🖨️ Print for today: Grade 3 and Grade 4 papers', 'Pages 1 to 4, both sides, once for each pair. Page 5 is for you.', [P3, P4]],
+        ['09:00', 'class-4b', 'lesson', '🎧 The Sound Makers (4B · Unit 5)', 'Choose The Sound Makers. Mystery sounds, film, sound secrets with a partner, a sound plan. Collect the papers: Beethoven is on the back for next time.', [G4, P4, EX]],
+        ['09:45', 'class-3a', 'lesson', '🐻‍❄️ The Bear and I (3A · Unit 3)', 'Choose The Bear and I. Film, partner reading, the man, the bear or both, draw, write the ending. Collect the papers: Clean Cars is on the back for next time.', [G3, P3, EX]],
+        ['10:30', 'class-3b', 'lesson', '🐻‍❄️ L1 of 2 · The Bear and I (3B · Unit 3)', 'Choose The Bear and I. Film, partner reading, the man, the bear or both, draw, write the ending. Keep the papers for the next lesson.', [G3, P3, EX]],
+        ['11:15', 'class-3b', 'lesson', '🚗 L2 of 2 · Clean Cars (3B · Unit 3)', 'Choose Clean Cars. Car chart: ask your partner. Which car is it? Then every child designs a clean car.', [G3, EX]],
+        ['16:05', 'class-4a', 'lesson', '🎧 L1 of 2 · The Sound Makers (4A · Unit 5)', 'Choose The Sound Makers. Mystery sounds, film, sound secrets with a partner, a sound plan. Keep the papers for the next lesson.', [G4, P4, EX]],
+        ['16:55', 'class-4a', 'lesson', '🎼 L2 of 2 · Beethoven\'s Big Night (4A · Unit 5)', 'Choose Beethoven\'s Big Night. Loud or quiet, story order, partner reading, a letter to Beethoven.', [G4, EX]]
+      ].forEach(function (r, i) { list.push({ id: 'seedDec31Forward-' + i, date: '2026-12-31', time: r[0], classId: r[1], type: r[2], title: r[3], note: r[4], links: r[5] }); });
+      saveEvents(list);
+      store().setCalendarFlag('seedDec31ForwardV1');
+    } catch (e) { /* the calendar still works */ }
+  }
   /* Wed 30 Dec 2026: Cinema Video & Living Motion Picture PPP Day (6 lessons: 3B x2, 4B x2, 4A x2) */
   function wedDec30CinemaOnce() {
     if (!store() || !store().getCalendarFlag || store().getCalendarFlag('seedDec30CinemaV1')) return;
@@ -1357,7 +1378,7 @@
     } catch (e) { /* the calendar still works */ }
   }
   function ensureSeeded() {
-    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce(); weekDec22Unit2G4TomorrowOnce(); weekDec23WednesdayLiveMissionsOnce(); weekDec24CalmLessonsOnce(); friDec25ClayOnce(); satDec26SpeakingOnce(); weekDec28to31PlanOnce(); tueDec29DartsClubOnce(); wedDec30CinemaOnce();
+    seedOnce(); retitleOnce(); shortenOnce(); g3Titles(); moonOnce(); moonNoteOnce(); monaOnce(); showOnce(); mountainOnce(); mountainSplitOnce(); u4ReviewOnce(); quizSpeakOnce(); weekPlanOnce(); mondayG3Once(); rev1NoteOnce(); rev1aOnce(); g3QuizOnce(); g3RevOnce(); wed28Once(); wed28PlansOnce(); fri30Once(); weekNov2Once(); retireThemesOnce(); bookWeekNov2Once(); petShopLinkOnce(); weekPlansOnce(); movieAndEzPetWeekOnce(); weekNov9Once(); talkShowOnce(); unit5RevisionGamesOnce(); weekNov23Once(); friNov27Once(); monDec7Once(); monDec7StarNameOnce(); tueFriDec8to11MakeupOnce(); shiftDec10to16Once(); weekDec14to18PortfolioOnce(); dec15OutdoorPlanOnce(); weekDec21to23WinterAndSlingshotOnce(); weekDec21Unit1ReviewOnce(); weekDec22Unit2G4TomorrowOnce(); weekDec23WednesdayLiveMissionsOnce(); weekDec24CalmLessonsOnce(); friDec25ClayOnce(); satDec26SpeakingOnce(); weekDec28to31PlanOnce(); tueDec29DartsClubOnce(); wedDec30CinemaOnce(); thuDec31ForwardOnce();
   }
   function lessonsOn(date, classId) {
     var wd = date.getDay(); if (wd < 1 || wd > 5) return [];
