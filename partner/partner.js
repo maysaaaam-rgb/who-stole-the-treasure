@@ -88,6 +88,7 @@
   var restUntil = {};
   async function callDirectGemini(task, payload) {
     var models = state.brain === 'deep' ? DEEP_MODELS : FAST_MODELS;
+    if (task === 'partner_notebook') models = ['gemini-helium', 'gemini-4-neon', 'gemini-3.5-flash-lite'];
     var promptText = buildDirectPrompt(task, payload);
     var parts = [{ text: promptText }];
     if (payload.image) {
@@ -109,7 +110,7 @@
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: CLASSROOM_SYS }] },
             contents: [{ role: 'user', parts: parts }],
-            generationConfig: { responseMimeType: 'application/json', temperature: task === 'partner_drawing' ? 0.8 : 0.3 }
+            generationConfig: { responseMimeType: 'application/json', temperature: task === 'partner_drawing' ? 0.8 : 0.3, thinkingConfig: m === 'gemini-helium' && state.brain !== 'deep' ? { thinkingLevel: 'minimal' } : undefined }
           })
         });
         if (!r.ok) {
@@ -134,7 +135,7 @@
   function buildDirectPrompt(task, payload) {
     var ctx = payload.context || '';
     if (task === 'partner_notebook') {
-      return 'Read this 8-10 year old A1 learner handwritten notebook/exit sentence. Context: ' + ctx +
+      return 'Read this 8-10 year old A1 learner handwritten notebook/exit sentence. In "reading" copy the handwriting letter by letter WITH every spelling mistake; repair it only in "corrected". Context: ' + ctx +
         '. Return JSON: {"reading":"...","corrected":"...","praise":"...","fix":"...","capitals":true,"spaces":true,"fullStop":true,"stars":3,"speakLine":"..."}';
     }
     if (task === 'partner_page') {
@@ -281,7 +282,7 @@
   }
 
   /* ---- Render Look Results ---- */
-  function renderLookResult(mode, d) {
+  function renderLookResult(mode, d, model) {
     var box = $('lookResult');
     if (mode === 'partner_notebook') {
       var stars = '★'.repeat(Math.max(1, Math.min(3, Number(d.stars) || 2)));
@@ -296,6 +297,7 @@
           '<div class="res-text-box"><div><small style="color:var(--ink-soft)">Read:</small> ' + esc(d.reading) + '</div>' +
           '<div style="margin-top:4px"><small style="color:var(--teal-dark)">Model:</small> <b>' + esc(d.corrected) + '</b></div></div>' +
           '<div class="res-fix">Next tiny step: ' + esc(d.fix) + '</div>' +
+          (/lite/.test(model || '') ? '<div style="margin-top:8px;font-weight:800;color:#8A4B08">Teacher: the quick model answered. It can miss spelling mistakes, so please check the words yourself.</div>' : '') +
           '<div class="act-row">' +
             '<button class="btn sm teal" id="lookSpeakBtn" type="button">Read Praise Aloud</button>' +
             '<button class="btn sm green" id="lookBeamBtn" type="button">Beam to Board</button>' +
@@ -527,7 +529,7 @@
       $('lookResult').innerHTML = '<div class="res-box"><div class="res-fix">' + esc(res.message) + '</div></div>';
       return;
     }
-    renderLookResult(state.lookMode, res.data);
+    renderLookResult(state.lookMode, res.data, res.model);
   };
 
   $('brainToggle').onclick = function (e) {
@@ -668,7 +670,13 @@
         });
       }
     }
-    // 2) Luna 5.0 Physical Classroom Actions & Situations
+    // 2) Luna 5.0 & 6.0 Physical Classroom Actions & Situations
+    if (/\bhigh[\s-]*(five|5)\b|\bgive\s+(a\s+)?high[\s-]*(five|5)\b/.test(lo)) {
+      actions.push({ label: 'High-Five Luna Reward', cmd: { type: 'luna_high_five' } });
+    }
+    if (/\b(look\s+at|read|check)\s+(the\s+)?board\b/.test(lo)) {
+      actions.push({ label: 'Luna Look at Board', cmd: { type: 'luna_look_board' } });
+    }
     if (/\b(pick|choose|tap)\s+(a\s+)?(kid|student|pupil|child)\b|\bluna\s+pick\b|\bpick\s*(?:&|and)\s*tap\b/.test(lo)) {
       actions.push({ label: 'Luna Pick & Tap a Kid', cmd: { type: 'luna_pick_tap' } });
     }
@@ -745,14 +753,18 @@
 
   if ($('lunaLiveGrid')) {
     $('lunaLiveGrid').onclick = function (e) {
-      var b = e.target.closest('button[data-live-cmd]');
+      var b = e.target.closest('button[data-live-cmd], button[data-luna-live]');
       if (!b) return;
-      var k = b.dataset.liveCmd;
+      var k = b.dataset.liveCmd || b.dataset.lunaLive;
       if (k === 'luna_pick_tap') {
         sendPartnerCmd('luna_pick_tap', {}, 'Pick & Tap sent');
       } else if (k === 'timer_5m_luna') {
         sendPartnerCmd('timer', { seconds: 300, label: '5-Minute Focus' }, '5m Timer + Luna');
         sendPartnerCmd('luna_check_timer', { seconds: 300, label: '5-Minute Focus' }, '5m Timer + Luna');
+      } else if (k === 'luna_high_five' || k === 'high_five') {
+        sendPartnerCmd('luna_high_five', {}, 'High-Five Luna');
+      } else if (k === 'luna_look_board' || k === 'look_board') {
+        sendPartnerCmd('luna_look_board', {}, 'Look at Board');
       } else if (k === 'luna_fast_finisher') {
         sendPartnerCmd('luna_fast_finisher', { grade: currentGrade() }, 'Fast Finisher G' + currentGrade());
       } else if (k === 'luna_exit_wrap') {

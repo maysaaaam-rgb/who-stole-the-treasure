@@ -241,6 +241,8 @@ test('GeminiPartnerBridge wires all Luna 5.0 commands and notifies EAALunaBrain 
     window: {
       EAAPartnerBuddy: {
         pickAndTapPupil(m) { calls.push(['pickAndTapPupil', m.type]); },
+        startHighFive(n) { calls.push(['startHighFive', n]); },
+        lookAtBoard() { calls.push(['lookAtBoard']); },
         checkTimer(s, p) { calls.push(['checkTimer', s, p]); },
         showFastFinisher(g) { calls.push(['showFastFinisher', g]); },
         setFocusMode(on) { calls.push(['setFocusMode', on]); },
@@ -270,6 +272,8 @@ test('GeminiPartnerBridge wires all Luna 5.0 commands and notifies EAALunaBrain 
   assert.ok(Bridge && typeof Bridge.handleIncoming === 'function');
 
   Bridge.handleIncoming(Bridge.send({ type: 'luna_pick_tap' }));
+  Bridge.handleIncoming(Bridge.send({ type: 'luna_high_five', pupilName: 'Pupil103' }));
+  Bridge.handleIncoming(Bridge.send({ type: 'luna_look_board' }));
   Bridge.handleIncoming(Bridge.send({ type: 'luna_check_timer', seconds: 300, label: '5-Min Focus' }));
   Bridge.handleIncoming(Bridge.send({ type: 'luna_fast_finisher', grade: '4' }));
   Bridge.handleIncoming(Bridge.send({ type: 'luna_focus_mode', on: true }));
@@ -280,6 +284,8 @@ test('GeminiPartnerBridge wires all Luna 5.0 commands and notifies EAALunaBrain 
   Bridge.handleIncoming(Bridge.send({ type: 'timer', seconds: 180, label: '3-Min Writing' }));
 
   assert.ok(calls.some(c => c[0] === 'pickAndTapPupil'));
+  assert.ok(calls.some(c => c[0] === 'startHighFive' && c[1] === 'Pupil103'));
+  assert.ok(calls.some(c => c[0] === 'lookAtBoard'));
   assert.ok(calls.some(c => c[0] === 'checkTimer' && c[1] === 300));
   assert.ok(calls.some(c => c[0] === 'showFastFinisher' && c[1] === '4'));
   assert.ok(calls.some(c => c[0] === 'setFocusMode' && c[1] === true));
@@ -298,8 +304,8 @@ test('All 5 platform & lesson HTML pages load luna-classroom-brain.js before par
   ];
   for (const p of pages) {
     const html = fs.readFileSync(path.resolve(p), 'utf8');
-    const brainIdx = html.indexOf('luna-classroom-brain.js');
-    const buddyIdx = html.indexOf('partner-buddy.js?v=20261231d');
+    const brainIdx = html.indexOf('luna-classroom-brain.js?v=20261231g');
+    const buddyIdx = html.indexOf('partner-buddy.js?v=20261231g');
     assert.ok(brainIdx > 0, `Missing luna-classroom-brain.js in ${p}`);
     assert.ok(buddyIdx > brainIdx, `luna-classroom-brain.js must load before partner-buddy.js in ${p}`);
   }
@@ -489,8 +495,11 @@ test('Luna 5.1 enables Give XP with Dock clearance, stays locked on platform-loc
   vm.runInNewContext(code, sandbox);
   const B = sandbox.window.EAAPartnerBuddy;
 
-  // 1) Dynamic baseline strictly clears #eaa-dock (768 - 690 + 10 = 88px >= 84px)
+  // 1) Wide screen: she stands on the floor in the free corner beside the Dock; narrow screen: above the Dock
+  assert.equal(B.getBaselineBottom(), 4);
+  sandbox.window.innerWidth = 700;
   assert.ok(B.getBaselineBottom() >= 84, `Expected Dock clearance >= 84px, got ${B.getBaselineBottom()}`);
+  sandbox.window.innerWidth = 1366;
 
   // 2) Give XP pickAndTapPupil is enabled and picks a real pupil (returns chosen pupil instead of null)
   const picked = B.pickAndTapPupil();
@@ -510,4 +519,468 @@ test('Luna 5.1 enables Give XP with Dock clearance, stays locked on platform-loc
   // 5) platform-locked strictly blocks pickAndTapPupil
   docEl.classList.add('platform-locked');
   assert.equal(B.pickAndTapPupil(), null);
+});
+
+test('Luna 5.2 ships zero-emoji geometric SVG VFX, lantern fireflies, double-ring tap, and triggerEffect API', () => {
+  const code = fs.readFileSync(path.resolve('js/partner-buddy.js'), 'utf8');
+  assert.ok(!code.includes('💢'), 'Raw OS emoji 💢 must be replaced with crisp geometric SVG');
+  assert.ok(code.includes('eaaLunaJuice'), 'Missing decoupled #eaaLunaJuice physics wrapper');
+  assert.ok(code.includes('eaaLunaEmbers'), 'Missing ambient #eaaLunaEmbers fireflies');
+  assert.ok(code.includes('eaaLunaFx'), 'Missing dedicated #eaaLunaFx SVG mood VFX layer');
+
+  const byId = {};
+  const created = [];
+  const makeNode = (tag) => {
+    const cls = new Set();
+    const attrs = {};
+    let _html = '';
+    const n = {
+      nodeType: 1,
+      tagName: String(tag || 'DIV').toUpperCase(),
+      id: '',
+      className: '',
+      get innerHTML() { return _html; },
+      set innerHTML(v) {
+        _html = String(v || '');
+        for (const m of _html.matchAll(/\bid="([^"]+)"/g)) {
+          if (!byId[m[1]]) {
+            const sub = makeNode('div');
+            sub.id = m[1];
+            byId[m[1]] = sub;
+          }
+        }
+      },
+      textContent: '',
+      style: { setProperty() {} },
+      dataset: {},
+      children: [],
+      childElementCount: 0,
+      isConnected: true,
+      parentNode: null,
+      classList: {
+        add(...xs) { xs.forEach(x => cls.add(x)); },
+        remove(...xs) { xs.forEach(x => cls.delete(x)); },
+        toggle(x, f) { if (typeof f === 'boolean') { if (f) cls.add(x); else cls.delete(x); } else if (cls.has(x)) cls.delete(x); else cls.add(x); },
+        contains(x) { return cls.has(x); }
+      },
+      setAttribute(k, v) { attrs[k] = String(v); },
+      getAttribute(k) { return attrs[k] || null; },
+      appendChild(c) { c.parentNode = n; n.children.push(c); n.childElementCount = n.children.length; if (c.id) byId[c.id] = c; return c; },
+      insertBefore(c) { c.parentNode = n; n.children.unshift(c); n.childElementCount = n.children.length; if (c.id) byId[c.id] = c; return c; },
+      removeChild(c) { const i = n.children.indexOf(c); if (i >= 0) n.children.splice(i, 1); c.parentNode = null; n.childElementCount = n.children.length; },
+      addEventListener() {},
+      contains() { return false; },
+      querySelector() { return null; },
+      querySelectorAll() { return []; },
+      getBoundingClientRect() { return { left: 300, top: 120, right: 440, bottom: 240, width: 140, height: 120 }; },
+      canPlayType() { return ''; },
+      play: async () => {},
+      pause() {},
+      load() {}
+    };
+    created.push(n);
+    return n;
+  };
+
+  const body = makeNode('body');
+  const doc = {
+    readyState: 'complete',
+    title: 'Smart Board',
+    hidden: false,
+    documentElement: makeNode('html'),
+    body,
+    head: makeNode('head'),
+    createElement: makeNode,
+    getElementById: (id) => byId[id] || created.find(x => x.id === id) || null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener() {}
+  };
+  const sandbox = {
+    window: {
+      innerWidth: 1366,
+      innerHeight: 768,
+      addEventListener() {},
+      getComputedStyle: () => ({ display: 'block', visibility: 'visible', opacity: '1' })
+    },
+    document: doc,
+    location: { pathname: '/smart-board/index.html' },
+    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    navigator: {},
+    performance: { now: () => Date.now() },
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame() {},
+    setTimeout: () => 1,
+    clearTimeout() {},
+    setInterval: () => 1,
+    clearInterval() {}
+  };
+  sandbox.window.document = doc;
+  sandbox.window.location = sandbox.location;
+  sandbox.window.localStorage = sandbox.localStorage;
+  sandbox.window.navigator = sandbox.navigator;
+
+  vm.runInNewContext(code, sandbox);
+  const B = sandbox.window.EAAPartnerBuddy;
+  assert.equal(typeof B.triggerEffect, 'function');
+  assert.equal(typeof B.burstSparks, 'function');
+  assert.equal(typeof B.playLandingSquash, 'function');
+
+  // Test all 6 triggerEffect modes
+  for (const kind of ['stars', 'stomp', 'hush', 'think', 'listen', 'land']) {
+    assert.equal(B.triggerEffect(kind), true, `triggerEffect('${kind}') should return true`);
+  }
+  assert.equal(B.triggerEffect('unknown_fx'), false);
+
+  // Verify SVG mood VFX rendered cleanly into #eaaLunaFx
+  const fx = byId['eaaLunaFx'];
+  B.triggerEffect('stomp');
+  assert.ok(fx.innerHTML.includes('<svg') && fx.innerHTML.includes('fx-anger-mark'), 'stomp should render crisp SVG anger mark');
+  B.triggerEffect('think');
+  assert.ok(fx.innerHTML.includes('fx-think-bulb') && fx.innerHTML.includes('<svg'), 'think should render thought bubbles + bulb SVG');
+  B.triggerEffect('hush');
+  assert.ok(fx.innerHTML.includes('fx-hush-ring'), 'hush should render teal hush-ripples');
+  B.triggerEffect('listen');
+  assert.ok(fx.innerHTML.includes('fx-listen-wrap') && fx.innerHTML.includes('<svg'), 'listen should render sound-wave arcs SVG');
+
+  // Verify burstSparks obeys strict particle cap (<= 28)
+  B.burstSparks('#FFD23E', 50);
+  B.burstSparks('#4F9DFF', 50);
+  assert.ok(byId['eaaLunaSparks'].childElementCount <= 28, 'burstSparks must obey particle cap <= 28');
+
+  // Verify double-ring tapEffectOnElement spawns 2 concentric rings + 6 star sparks (and supports string color arg)
+  const beforeBodyCount = body.children.length;
+  const target = makeNode('button');
+  B.tapEffectOnElement(target, '#4F9DFF');
+  assert.equal(target.getAttribute('data-luna-tapped'), '1');
+  const added = body.children.slice(beforeBodyCount);
+  assert.equal(added.filter(n => n.className.includes('eaa-luna-tap-ring')).length, 2, 'Expected 2 staggered concentric tap rings');
+  assert.equal(added.filter(n => n.className.includes('eaa-luna-tap-sp')).length, 6, 'Expected 6 radiating 4-point star sparks');
+});
+
+test('Luna 6.0 exposes High-Five, State Halo, Drag-Drop Context Magic, Look at Board, Class Memory & Predictive Chips', async () => {
+  const code = fs.readFileSync(path.resolve('js/partner-buddy.js'), 'utf8');
+  const byId = {};
+  const created = [];
+  const makeNode = (tag) => {
+    const cls = new Set();
+    const attrs = {};
+    let _html = '';
+    const n = {
+      nodeType: 1,
+      tagName: String(tag || 'DIV').toUpperCase(),
+      id: '',
+      className: '',
+      get innerHTML() { return _html; },
+      set innerHTML(v) {
+        _html = String(v || '');
+        for (const m of _html.matchAll(/\bid="([^"]+)"/g)) {
+          if (!byId[m[1]]) {
+            const sub = makeNode('div');
+            sub.id = m[1];
+            byId[m[1]] = sub;
+          }
+        }
+      },
+      textContent: '',
+      style: { setProperty() {} },
+      dataset: {},
+      children: [],
+      childElementCount: 0,
+      isConnected: true,
+      parentNode: null,
+      classList: {
+        add(...xs) { xs.forEach(x => cls.add(x)); },
+        remove(...xs) { xs.forEach(x => cls.delete(x)); },
+        toggle(x, f) { if (typeof f === 'boolean') { if (f) cls.add(x); else cls.delete(x); } else if (cls.has(x)) cls.delete(x); else cls.add(x); },
+        contains(x) { return cls.has(x); }
+      },
+      setAttribute(k, v) { attrs[k] = String(v); },
+      getAttribute(k) { return attrs[k] || null; },
+      appendChild(c) { c.parentNode = n; n.children.push(c); n.childElementCount = n.children.length; if (c.id) byId[c.id] = c; return c; },
+      insertBefore(c) { c.parentNode = n; n.children.unshift(c); n.childElementCount = n.children.length; if (c.id) byId[c.id] = c; return c; },
+      removeChild(c) { const i = n.children.indexOf(c); if (i >= 0) n.children.splice(i, 1); c.parentNode = null; n.childElementCount = n.children.length; },
+      addEventListener() {},
+      contains() { return false; },
+      closest(sel) { return (this._matches && this._matches(sel)) ? this : null; },
+      querySelector() { return null; },
+      querySelectorAll() { return []; },
+      getBoundingClientRect() { return { left: 260, top: 140, right: 400, bottom: 260, width: 140, height: 120 }; },
+      canPlayType() { return ''; },
+      play: async () => {},
+      pause() {},
+      load() {}
+    };
+    created.push(n);
+    return n;
+  };
+
+  const pupilCard = makeNode('div');
+  pupilCard.id = 'cb-stu-103';
+  pupilCard.setAttribute('data-id', 'stu-103');
+  pupilCard.textContent = 'Pupil103';
+  pupilCard._matches = (sel) => sel.includes('gb-tile') || sel.includes('cb-st');
+
+  const inkCanvas = makeNode('canvas');
+  inkCanvas.id = 'inkCanvas';
+  inkCanvas.width = 200;
+  inkCanvas.height = 100;
+  inkCanvas.getContext = () => ({
+    getImageData: () => ({ data: new Uint8ClampedArray([0, 0, 0, 255, 0, 0, 0, 255]) }),
+    fillRect() {},
+    drawImage() {}
+  });
+  inkCanvas.toDataURL = () => 'data:image/jpeg;base64,AAAA';
+  byId['inkCanvas'] = inkCanvas;
+
+  const store = {
+    eaa_partner_notes_v1: JSON.stringify({
+      '3B': [{ summary: 'Practiced harvest and barter', reviewNext: ['harvest', 'barter'], nextWarmup: 'Say a sentence with harvest!' }]
+    })
+  };
+  const body = makeNode('body');
+  const doc = {
+    readyState: 'complete',
+    title: 'Smart Board',
+    hidden: false,
+    documentElement: makeNode('html'),
+    body,
+    head: makeNode('head'),
+    createElement(tag) {
+      const el = makeNode(tag);
+      if (tag === 'canvas') {
+        el.getContext = () => ({ fillRect() {}, drawImage() {} });
+        el.toDataURL = () => 'data:image/jpeg;base64,AAAA';
+      }
+      return el;
+    },
+    getElementById: (id) => byId[id] || created.find(x => x.id === id) || null,
+    elementsFromPoint: () => [pupilCard],
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener() {}
+  };
+
+  const sandbox = {
+    window: {
+      innerWidth: 1366,
+      innerHeight: 768,
+      addEventListener() {},
+      getComputedStyle: () => ({ display: 'block', visibility: 'visible', opacity: '1' })
+    },
+    document: doc,
+    location: { pathname: '/smart-board/index.html' },
+    localStorage: { getItem: (k) => store[k] || null, setItem(k, v) { store[k] = String(v); }, removeItem(k) { delete store[k]; } },
+    navigator: {},
+    performance: { now: () => Date.now() },
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame() {},
+    setTimeout: () => 1,
+    clearTimeout() {},
+    setInterval: () => 1,
+    clearInterval() {}
+  };
+  sandbox.window.document = doc;
+  sandbox.window.location = sandbox.location;
+  sandbox.window.localStorage = sandbox.localStorage;
+  sandbox.window.navigator = sandbox.navigator;
+
+  vm.runInNewContext(code, sandbox);
+  const B = sandbox.window.EAAPartnerBuddy;
+
+  // 1) State Halo modes
+  for (const st of ['listening', 'thinking', 'speaking', 'idle']) {
+    assert.equal(B.setVisualState(st), st);
+    assert.equal(B.getState().visualState, st);
+  }
+  assert.ok(byId['eaaLunaStateHalo'], 'Missing #eaaLunaStateHalo');
+
+  // 2) Drag & Drop on Pupil Card
+  const dropped = B.handleDropOnTarget(320, 180);
+  assert.ok(dropped && dropped.kind === 'pupil', 'handleDropOnTarget should detect dropped pupil card');
+  assert.equal(pupilCard.getAttribute('data-luna-tapped'), '1');
+  assert.ok(byId['eaaLunaBubbleTxt'].innerHTML.includes('luna-follow-row'), 'Drop on pupil should render Predictive Chips');
+
+  // 3) High-Five Flow
+  let awarded = false;
+  assert.equal(B.startHighFive('Pupil103', () => { awarded = true; }), true);
+  assert.equal(B.completeHighFive(), true);
+  assert.equal(awarded, true, 'completeHighFive should invoke onAward callback');
+  assert.ok(byId['eaaLunaBubbleTxt'].innerHTML.includes('HIGH FIVE'), 'completeHighFive should celebrate');
+
+  // 4) Look at Board graceful fallback when offline/no key
+  const lookRes = await B.lookAtBoard();
+  assert.ok(lookRes && lookRes.hasInk, 'lookAtBoard should detect ink on #inkCanvas');
+  assert.equal(lookRes.ok, false, 'without an AI answer Luna must not pretend she read the board');
+  assert.match(lookRes.reply, /could not read/);
+  assert.ok(byId['eaaLunaBubbleTxt'].innerHTML.includes('luna-follow-row'), 'lookAtBoard should include Predictive Chips');
+
+  // 5) Class Memory Greeting
+  const mem = B.showClassMemoryWhisper('3B');
+  assert.ok(mem && mem.classId === '3B' && mem.text.includes('harvest'), 'showClassMemoryWhisper should surface class note');
+});
+
+test('Luna 6.1 executes voice actions safely (write_board, remove_item, clear confirm, open_view, switch_class, strict allowlist)', async () => {
+  const code = fs.readFileSync(path.resolve('js/partner-buddy.js'), 'utf8');
+  const byId = {};
+  const created = [];
+  const makeNode = (tag) => {
+    const cls = new Set();
+    const attrs = {};
+    let _html = '';
+    const n = {
+      nodeType: 1,
+      tagName: String(tag || 'DIV').toUpperCase(),
+      id: '',
+      className: '',
+      value: '',
+      get innerHTML() { return _html; },
+      set innerHTML(v) {
+        _html = String(v || '');
+        for (const m of _html.matchAll(/\bid="([^"]+)"/g)) {
+          if (!byId[m[1]]) {
+            const sub = makeNode('div');
+            sub.id = m[1];
+            byId[m[1]] = sub;
+          }
+        }
+      },
+      textContent: '',
+      style: { setProperty() {} },
+      dataset: {},
+      children: [],
+      get lastElementChild() { return n.children[n.children.length - 1] || null; },
+      get firstElementChild() { return n.children[0] || null; },
+      childElementCount: 0,
+      isConnected: true,
+      parentNode: null,
+      classList: {
+        add(...xs) { xs.forEach(x => cls.add(x)); },
+        remove(...xs) { xs.forEach(x => cls.delete(x)); },
+        toggle(x, f) { if (typeof f === 'boolean') { if (f) cls.add(x); else cls.delete(x); } else if (cls.has(x)) cls.delete(x); else cls.add(x); },
+        contains(x) { return cls.has(x); }
+      },
+      setAttribute(k, v) { attrs[k] = String(v); },
+      getAttribute(k) { return attrs[k] || null; },
+      appendChild(c) { c.parentNode = n; n.children.push(c); n.childElementCount = n.children.length; if (c.id) byId[c.id] = c; return c; },
+      insertBefore(c) { c.parentNode = n; n.children.unshift(c); n.childElementCount = n.children.length; if (c.id) byId[c.id] = c; return c; },
+      removeChild(c) { const i = n.children.indexOf(c); if (i >= 0) n.children.splice(i, 1); c.parentNode = null; n.childElementCount = n.children.length; },
+      addEventListener() {},
+      contains() { return false; },
+      querySelector() { return null; },
+      querySelectorAll() { return []; },
+      getBoundingClientRect() { return { left: 300, top: 80, right: 900, bottom: 200, width: 600, height: 120 }; },
+      canPlayType() { return ''; },
+      play: async () => {},
+      pause() {},
+      load() {}
+    };
+    created.push(n);
+    return n;
+  };
+
+  let switchedView = '';
+  let activeClassSet = '';
+  let clearClicked = 0;
+  let formSubmitted = 0;
+  const cmdInput = makeNode('input'); cmdInput.id = 'cmdInput'; byId['cmdInput'] = cmdInput;
+  const cmdForm = makeNode('form'); cmdForm.id = 'cmdForm'; cmdForm.requestSubmit = () => { formSubmitted++; }; byId['cmdForm'] = cmdForm;
+  const btnClear = makeNode('button'); btnClear.id = 'btnClear'; btnClear.click = () => { clearClicked++; }; byId['btnClear'] = btnClear;
+
+  const store = {};
+  const body = makeNode('body');
+  const doc = {
+    readyState: 'complete',
+    title: 'Smart Board',
+    hidden: false,
+    documentElement: makeNode('html'),
+    body,
+    head: makeNode('head'),
+    createElement: makeNode,
+    getElementById: (id) => byId[id] || created.find(x => x.id === id) || null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener() {}
+  };
+  const sandbox = {
+    window: {
+      innerWidth: 1366,
+      innerHeight: 768,
+      addEventListener() {},
+      getComputedStyle: () => ({ display: 'block', visibility: 'visible', opacity: '1' }),
+      switchView: (v) => { switchedView = v; },
+      schoolStore: {
+        getClasses: () => [{ id: 'cls-4a', name: '4A' }, { id: 'cls-3b', name: '3B' }],
+        setActiveClass: (id) => { activeClassSet = id; }
+      },
+      EAALunaBrain: {
+        SAFE_ACTION_TOOLS: ['write_board', 'draw_board', 'open_tool', 'remove_item', 'open_view', 'switch_class', 'set_timer'],
+        init() {},
+        planVoiceActions: (u) => {
+          if (/write.*whale/i.test(u)) return { matched: true, actions: [{ tool: 'write_board', args: { text: 'I love whales!' } }, { tool: 'set_timer', args: { seconds: 300 } }] };
+          return { matched: false, actions: [] };
+        },
+        getClassroomContext: () => ({ page: 'smartboard' }),
+        onTimerSet() {},
+        notifyEvent() {}
+      }
+    },
+    document: doc,
+    location: { pathname: '/smart-board/index.html' },
+    localStorage: { getItem: (k) => store[k] || null, setItem(k, v) { store[k] = String(v); }, removeItem(k) { delete store[k]; } },
+    navigator: {},
+    performance: { now: () => Date.now() },
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame() {},
+    setTimeout: (fn) => { return 1; },
+    clearTimeout() {},
+    setInterval: () => 1,
+    clearInterval() {}
+  };
+  sandbox.window.document = doc;
+  sandbox.window.location = sandbox.location;
+  sandbox.window.localStorage = sandbox.localStorage;
+  sandbox.window.navigator = sandbox.navigator;
+
+  vm.runInNewContext(code, sandbox);
+  const B = sandbox.window.EAAPartnerBuddy;
+
+  // 1) Compound hearAndAct writes a readable board card + starts timer
+  const res = await B.hearAndAct('write I love whales! and set 5 minutes');
+  assert.equal(res.ok, true);
+  assert.equal(byId['eaaLunaBoardCards'].children.length, 1);
+  assert.ok(byId['eaaLunaBoardCards'].children[0].innerHTML.includes('I love whales!'));
+
+  // 2) draw_board submits /draw command cleanly
+  B.executeVoiceActions([{ tool: 'draw_board', args: { subject: 'blue whale' } }]);
+  assert.equal(cmdInput.value, '/draw blue whale');
+  assert.equal(formSubmitted, 1);
+
+  // 3) clear_board ALWAYS asks 1-tap confirmation and NEVER wipes silently
+  const clr = B.executeVoiceActions([{ tool: 'remove_item', args: { target: 'clear_board' } }]);
+  assert.equal(clr.executed[0].awaitingConfirm, true);
+  assert.equal(clearClicked, 0, 'clear_board must never silently wipe without confirmation');
+  assert.ok(byId['lunaConfirmClearBtn'], 'Expected 1-tap Confirm Clear Board button');
+  byId['lunaConfirmClearBtn'].onclick({ stopPropagation() {} });
+  assert.equal(clearClicked, 1, 'Confirm button should trigger board clear');
+
+  // 4) switch_class + open_view execute cleanly
+  B.executeVoiceActions([
+    { tool: 'switch_class', args: { classId: '4A' } },
+    { tool: 'open_view', args: { target: 'give_xp' } }
+  ]);
+  assert.equal(activeClassSet, 'cls-4a');
+  assert.equal(switchedView, 'board');
+
+  // 5) Strict allowlist ignores unknown/arbitrary tools
+  const bad = B.executeVoiceActions([{ tool: 'eval_arbitrary_js', args: { code: 'alert(1)' } }]);
+  assert.equal(bad.ok, false);
+  assert.equal(bad.executed.length, 0);
+});
+
+test('Notebook checks start with the model that copies spelling exactly, and the quick model carries a warning', () => {
+  const srv = fs.readFileSync(path.resolve('supabase/functions/smartboard-ai/index.ts'), 'utf8');
+  assert.match(srv, /task === 'partner_notebook' \? \['gemini-helium'/);
+  const phone = fs.readFileSync(path.resolve('partner/partner.js'), 'utf8');
+  assert.match(phone, /the quick model answered/);
 });

@@ -81,6 +81,9 @@
     if (dock && isElementVisible(dock)) {
       var dr = dock.getBoundingClientRect();
       if (dr && dr.top > vh * 0.5) {
+        // Wide screen: Luna stands on the floor in the free corner beside the Dock, not on the lesson cards or pupils.
+        var vwB = root.innerWidth || 1366;
+        if (vwB >= 960 && dr.right > 0 && dr.right < vwB * 0.84 && dr.left > vwB * 0.16) return 4;
         return Math.max(84, Math.min(140, Math.ceil(vh - dr.top) + 10));
       }
     }
@@ -99,7 +102,7 @@
     } catch (e) { return false; }
   })();
 
-  var wrap = null, stageEl = null, spriteWrap = null, tiltWrap = null;
+  var wrap = null, stageEl = null, spriteWrap = null, juiceWrap = null, tiltWrap = null, shadowEl = null, fxLayer = null, embersLayer = null, haloEl = null, carryEl = null, highFiveEl = null;
   var slotA = null, slotB = null, activeSlot = 0;
   var bubble = null, bubbleBody = null, menuRow = null, noiseMeterEl = null, wakeBtn = null, sparkLayer = null, dustLayer = null;
   var pupilStripEl = null, pupilStripTimer = 0;
@@ -109,8 +112,11 @@
   var curPx = 0;        // live viewport X center (px)
   var curPy = 0;        // live height UPWARD from grounded baseline BOTTOM_OFFSET (px, >= 0)
   var moveRaf = 0;
+  var moveToken = 0;
+  var crouchTimer = 0, squashTimer = 0, jumpLandTimer = 0, fxClearTimer = 0, longPressTimer = 0, memoryTimer = 0;
   var facing = 1;       // 1 = right/front, -1 = flipped left
   var motionMode = 'idle'; // 'idle' | 'walk' | 'run'
+  var visualState = 'idle'; // 'idle' | 'listening' | 'thinking' | 'speaking'
   var sleeping = false;
   var expanded = false;
   var focusMode = false;
@@ -118,9 +124,11 @@
   var actionSeq = 0;    // monotonic interaction token to cancel stale returns
   var busyTimer = 0, shrinkTimer = 0, beatTimer = 0, patrolTimer = 0, homeTimer = 0;
   var teamBag = [], kidBag = [], lastKidCls = '', fastIdx = 0;
-  var lastTapAt = 0, lastDustAt = 0, lastTimerStartAt = 0, lastTeamCelebAt = 0, lastTeamCelebKey = '';
+  var lastTapAt = 0, lastDustAt = 0, lastTimerStartAt = 0, lastTeamCelebAt = 0, lastTeamCelebKey = '', lastGlanceAt = 0;
+  var lastSpokenText = '';
   var voiceAudio = null, tapActx = null;
-  var dragging = false, dragMoved = false, dragStartX = 0, dragStartY = 0, dragOrigPx = 0, dragOrigPy = 0;
+  var dragging = false, dragMoved = false, dragStartX = 0, dragStartY = 0, dragOrigPx = 0, dragOrigPy = 0, lastDragX = 0, lastDragTs = 0, dragVx = 0;
+  var hoveredDropEl = null, walkieActive = false, walkieRec = null, highFiveCtx = null;
   var brainWired = false;
   var bubbleSideForce = ''; // '' | 'side-left' | 'side-right' | 'below'
 
@@ -211,9 +219,63 @@
       'body.eaa-v-board #eaaLunaStage:not(.expanded) #eaaLunaSprite{width:96px;height:96px}',
       '@media (min-width:960px){body.eaa-sheet-full:not(.eaa-v-board) #eaaLunaStage:not(.expanded) #eaaLunaSprite{width:84px;height:84px}}',
       '.eaa-luna-scan{outline:3px solid rgba(31,138,138,.72)!important;outline-offset:2px!important;transition:outline .16s ease}',
+      '.eaa-luna-drop-hover{outline:3.5px dashed #1F8A8A!important;outline-offset:3px!important;box-shadow:0 0 0 6px rgba(244,184,96,.36)!important;transition:outline .14s ease,box-shadow .14s ease}',
       '.eaa-luna-spotlight{position:relative!important;z-index:25!important;outline:4px solid #F4B860!important;outline-offset:2px!important;box-shadow:0 0 0 8px rgba(244,184,96,.44),0 14px 30px rgba(244,184,96,.52)!important;transform:translateY(-3px) scale(1.03)!important;transition:box-shadow .22s ease,transform .22s cubic-bezier(.175,.885,.32,1.275)}',
       '#eaaLunaWrap.asleep{opacity:0;pointer-events:none;transform:translate3d(var(--lx,92vw),130%,0)!important;transition:transform .32s ease,opacity .22s ease}',
       '#eaaLunaStage{position:relative;display:flex;flex-direction:column;align-items:center;pointer-events:none;user-select:none;-webkit-user-select:none}',
+      '#eaaLunaStage.highfive-ready #eaaLunaSprite{width:204px!important;height:204px!important}',
+      /* Live 4-Meter Audio-Reactive State Halo (Listening / Thinking / Speaking) */
+      '#eaaLunaStateHalo{position:absolute;bottom:6%;left:50%;width:128px;height:128px;border-radius:50%;transform:translateX(-50%) scale(var(--halo-scale,1));opacity:0;pointer-events:none;z-index:1;will-change:transform,opacity;transition:opacity .22s ease,width .24s ease,height .24s ease}',
+      '#eaaLunaStage.expanded #eaaLunaStateHalo{width:194px;height:194px}',
+      '#eaaLunaStage.highfive-ready #eaaLunaStateHalo{width:220px;height:220px}',
+      '#eaaLunaStateHalo.state-listening{opacity:1;border:3.5px solid #1F8A8A;box-shadow:0 0 0 5px rgba(31,138,138,.18),0 0 24px rgba(31,138,138,.45);animation:lunaHaloListen 1.25s ease-in-out infinite}',
+      '@keyframes lunaHaloListen{0%,100%{transform:translateX(-50%) scale(calc(var(--halo-scale,1) * .96));opacity:.78}50%{transform:translateX(-50%) scale(calc(var(--halo-scale,1) * 1.08));opacity:1}}',
+      '#eaaLunaStateHalo.state-speaking{opacity:1;border:3px solid rgba(244,184,96,.88);box-shadow:0 0 0 6px rgba(255,212,110,.22),0 0 28px rgba(244,184,96,.52);animation:lunaHaloSpeak 1.1s ease-in-out infinite alternate}',
+      '@keyframes lunaHaloSpeak{from{transform:translateX(-50%) scale(.95);opacity:.72}to{transform:translateX(-50%) scale(1.07);opacity:1}}',
+      '#eaaLunaStateHalo.state-thinking{opacity:1;border:2px dashed rgba(244,184,96,.68)}',
+      '#eaaLunaStateHalo .halo-orbit{position:absolute;inset:-6px;display:none;pointer-events:none;will-change:transform;animation:lunaHaloOrbit 1.7s linear infinite}',
+      '#eaaLunaStateHalo.state-thinking .halo-orbit{display:block}',
+      '#eaaLunaStateHalo .halo-orbit i{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#FFFDF0 0%,#FFD23E 60%,#D9912A 100%);box-shadow:0 0 10px rgba(255,210,62,.9)}',
+      '#eaaLunaStateHalo .halo-orbit i:nth-child(1){top:-4px;left:50%;margin-left:-5px}',
+      '#eaaLunaStateHalo .halo-orbit i:nth-child(2){bottom:16%;left:4%;margin-left:-4px}',
+      '#eaaLunaStateHalo .halo-orbit i:nth-child(3){bottom:16%;right:4%;margin-right:-4px}',
+      '@keyframes lunaHaloOrbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}',
+      /* Mini Carry Whisper Pill while dragging */
+      '#eaaLunaCarry{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) scale(.9);opacity:0;pointer-events:none;white-space:nowrap;padding:5px 12px;border-radius:999px;background:#FAF6EE;color:#0F5257;border:2px solid #1F8A8A;border-bottom:4px solid #0F5257;font:900 .78rem "Nunito",system-ui,sans-serif;box-shadow:0 8px 20px rgba(20,14,8,.22);z-index:16;transition:opacity .16s ease,transform .18s cubic-bezier(.175,.885,.32,1.275)}',
+      '#eaaLunaCarry.on{opacity:1;transform:translateX(-50%) scale(1)}',
+      /* High-Five Luna Interactive Target Ring */
+      '#eaaLunaHighFiveTarget{position:absolute;top:14%;left:50%;transform:translateX(-50%) scale(.9);z-index:18;display:none;flex-direction:column;align-items:center;gap:6px;pointer-events:auto;cursor:pointer;border:0;background:transparent;padding:0;font-family:"Nunito",system-ui,sans-serif}',
+      '#eaaLunaHighFiveTarget.on{display:flex;animation:lunaHfPop .26s cubic-bezier(.175,.885,.32,1.275) forwards}',
+      '@keyframes lunaHfPop{from{opacity:0;transform:translateX(-50%) scale(.72)}to{opacity:1;transform:translateX(-50%) scale(1)}}',
+      '.luna-hf-ring{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,rgba(255,248,225,.96) 0%,rgba(255,213,107,.92) 72%,rgba(244,184,96,.98) 100%);border:4px solid #FFFFFF;box-shadow:0 0 0 5px rgba(244,184,96,.55),0 10px 26px rgba(182,118,27,.45);display:flex;align-items:center;justify-content:center;animation:lunaHfPulse 1.05s ease-in-out infinite alternate;transition:transform .12s cubic-bezier(.175,.885,.32,1.275)}',
+      '#eaaLunaHighFiveTarget:active .luna-hf-ring{transform:scale(.9)}',
+      '@keyframes lunaHfPulse{from{transform:scale(.95);box-shadow:0 0 0 4px rgba(244,184,96,.48),0 8px 20px rgba(182,118,27,.38)}to{transform:scale(1.08);box-shadow:0 0 0 11px rgba(255,210,62,.35),0 14px 32px rgba(182,118,27,.55)}}',
+      '.luna-hf-label{padding:4px 12px;border-radius:999px;background:#FAF6EE;color:#3B2A1A;border:2px solid #C99A3B;border-bottom:4px solid #965D10;font:900 .82rem "Nunito",sans-serif;white-space:nowrap;box-shadow:0 6px 16px rgba(20,14,8,.22)}',
+      /* Predictive Next-Step Follow-Up Chips */
+      '.luna-follow-row{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:7px}',
+      '.luna-chip-btn{border:1.5px solid #167272;border-bottom:3.5px solid #0F5257;background:#E5F5F5;color:#0F5257;border-radius:999px;padding:4px 10px;font:900 .75rem "Nunito",system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:transform .1s ease,background .14s ease}',
+      '.luna-chip-btn:hover{background:#1F8A8A;color:#FFF}',
+      '.luna-chip-btn:active{transform:translateY(2px)}',
+      '.luna-chip-btn.gold{background:#FFF4D6;border-color:#C9862A;border-bottom-color:#965D10;color:#3B2400}',
+      '.luna-chip-btn.gold:hover{background:#F4B860}',
+      /* Luna 6.1 Quick Type/Speak Command Bar inside Menu */
+      '#eaaLunaCmdBar{display:none;gap:5px;margin-top:7px;padding-top:7px;border-top:1.5px solid #E4D6BA}',
+      '#eaaLunaCmdBar.on{display:flex}',
+      '#eaaLunaCmdInput{flex:1;min-width:0;border:2px solid #D4BF96;border-radius:12px;padding:6px 10px;background:#FFF;color:#3B2A1A;font:800 .8rem "Nunito",system-ui,sans-serif;outline:none}',
+      '#eaaLunaCmdInput:focus{border-color:#1F8A8A}',
+      '#eaaLunaCmdGo{border:1.5px solid #167272;border-bottom:3.5px solid #0F5257;background:#1F8A8A;color:#FFF;border-radius:12px;padding:5px 11px;font:900 .78rem "Nunito",sans-serif;cursor:pointer;white-space:nowrap}',
+      /* Luna 6.1 Written Board Cards (4-Meter Smartboard Readable, Zero Overlap) */
+      '#eaaLunaBoardCards{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:99980;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 280px);pointer-events:none}',
+      '.eaa-luna-written-card{pointer-events:auto;width:100%;background:rgba(250,246,238,.98);color:#3B2A1A;border:3px solid #1F8A8A;border-bottom:7px solid #0F5257;border-radius:24px;padding:14px 20px 16px;box-shadow:0 16px 36px rgba(20,14,8,.22);font-family:"Nunito","Segoe UI",system-ui,sans-serif;opacity:0;transform:translateY(-10px) scale(.95);transition:transform .24s cubic-bezier(.175,.885,.32,1.275),opacity .2s ease}',
+      '.eaa-luna-written-card.on{opacity:1;transform:translateY(0) scale(1)}',
+      '.eaa-luna-written-card.poof{opacity:0;transform:scale(.82) translateY(-14px);pointer-events:none}',
+      '.lwc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}',
+      '.lwc-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#E5F5F5;color:#0F5257;font-size:.76rem;font-weight:900;letter-spacing:.03em;text-transform:uppercase}',
+      '.lwc-acts{display:flex;align-items:center;gap:6px}',
+      '.lwc-btn{border:1.5px solid #D4BF96;border-bottom:3px solid #B89F72;background:#FFF;color:#3B2A1A;border-radius:999px;padding:4px 10px;font:900 .78rem "Nunito",sans-serif;cursor:pointer}',
+      '.lwc-btn.read{background:#FFF4D6;border-color:#C9862A;border-bottom-color:#965D10;color:#3B2400}',
+      '.lwc-text{font-size:clamp(1.45rem,2.5vw,2.2rem);font-weight:900;line-height:1.24;color:#3B2A1A;text-align:center;word-break:break-word}',
+      '.eaa-luna-written-card.style-word .lwc-text,.eaa-luna-written-card.style-big .lwc-text{font-size:clamp(1.9rem,3.4vw,2.85rem);color:#0F5257}',
       '#eaaLunaShadow{position:absolute;bottom:3px;left:50%;width:66px;height:13px;border-radius:50%;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(28,20,12,.30) 0%,rgba(28,20,12,.09) 60%,transparent 78%);pointer-events:none;transition:width .24s ease,transform .26s ease,opacity .26s ease}',
       '#eaaLunaStage.expanded #eaaLunaShadow{width:96px;height:16px}',
       '#eaaLunaStage.jumping #eaaLunaShadow{transform:translateX(-50%) scale(.56);opacity:.42}',
@@ -221,23 +283,65 @@
       '#eaaLunaAura{position:absolute;bottom:22%;left:50%;width:96px;height:96px;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle,rgba(255,212,110,.24) 0%,rgba(31,138,138,.08) 55%,transparent 76%);pointer-events:none;transition:width .24s ease,height .24s ease,opacity .24s ease}',
       '#eaaLunaStage.expanded #eaaLunaAura{width:142px;height:142px}',
       '#eaaLunaStage.angry-glow #eaaLunaAura{background:radial-gradient(circle,rgba(255,107,107,.38) 0%,rgba(245,158,11,.15) 55%,transparent 76%)}',
+      '#eaaLunaStage.talking #eaaLunaAura{background:radial-gradient(circle,rgba(255,218,118,.44) 0%,rgba(244,184,96,.16) 56%,transparent 78%);animation:lunaTalkHalo 1.15s ease-in-out infinite alternate}',
+      '@keyframes lunaTalkHalo{from{transform:translateX(-50%) scale(.92);opacity:.78}to{transform:translateX(-50%) scale(1.14);opacity:1}}',
       '#eaaLunaSprite{position:relative;width:clamp(104px,14vh,124px);height:clamp(104px,14vh,124px);pointer-events:auto;cursor:pointer;touch-action:none;transform-origin:50% 100%;will-change:transform;transition:width .24s cubic-bezier(.175,.885,.32,1.275),height .24s cubic-bezier(.175,.885,.32,1.275)}',
       '#eaaLunaStage.expanded #eaaLunaSprite{width:clamp(146px,20vh,184px);height:clamp(146px,20vh,184px)}',
-      '#eaaLunaTilt{position:absolute;inset:0;transform-origin:50% 92%;transform:rotate(var(--lean,0deg));transition:transform .16s ease;pointer-events:none}',
+      /* 4-Layer Decoupled Physics Stack: Sprite(jump) -> Juice(crouch/squash/bob) -> Tilt(lean) -> Layer(dir) */
+      '#eaaLunaJuice{position:absolute;inset:0;transform-origin:50% 100%;will-change:transform;pointer-events:none}',
+      '#eaaLunaJuice.crouch{transform:scale(1.07,.91);transition:transform 78ms cubic-bezier(.4,0,.2,1)}',
+      '#eaaLunaJuice.squash{animation:lunaLandSquash 150ms cubic-bezier(.22,1,.36,1) 1}',
+      '@keyframes lunaLandSquash{0%{transform:scale(1,1)}38%{transform:scale(1.09,.90)}74%{transform:scale(.97,1.03)}100%{transform:scale(1,1)}}',
+      '#eaaLunaTilt{position:absolute;inset:0;transform-origin:50% 92%;transform:rotate(var(--lean,0deg));transition:transform .14s ease;pointer-events:none}',
       '.eaa-luna-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom center;display:block;filter:drop-shadow(0 7px 14px rgba(24,18,12,.22));pointer-events:none;opacity:0;transform:scaleX(var(--dir,1));transition:opacity .16s ease}',
       '.eaa-luna-layer.on{opacity:1}',
-      '#eaaLunaSteam{position:absolute;top:4%;right:14%;font-size:20px;opacity:0;pointer-events:none;transform:scale(.4);transition:opacity .16s,transform .2s cubic-bezier(.175,.885,.32,1.275)}',
-      '#eaaLunaStage.angry-glow #eaaLunaSteam{opacity:1;transform:scale(1.1);animation:lunaSteam .45s ease-in-out infinite alternate}',
-      '@keyframes lunaSteam{from{transform:scale(1) rotate(-8deg)}to{transform:scale(1.22) rotate(8deg)}}',
+      /* Ambient Lantern Fireflies (Sky: Children of the Light chest warmth) */
+      '#eaaLunaEmbers{position:absolute;inset:0;pointer-events:none;overflow:visible;transition:opacity .25s ease}',
+      '#eaaLunaStage.angry-glow #eaaLunaEmbers,#eaaLunaStage.is-running #eaaLunaEmbers,#eaaLunaWrap.asleep #eaaLunaEmbers{opacity:0}',
+      '#eaaLunaEmbers span{position:absolute;bottom:48%;left:50%;width:4px;height:4px;border-radius:50%;background:radial-gradient(circle,#FFFDF0 0%,#FFD56B 58%,rgba(244,184,96,0) 100%);box-shadow:0 0 6px rgba(255,213,107,.85);opacity:0;pointer-events:none;will-change:transform,opacity}',
+      '#eaaLunaEmbers span:nth-child(1){margin-left:-7px;animation:lunaEmberA 3.1s ease-in-out infinite}',
+      '#eaaLunaEmbers span:nth-child(2){margin-left:4px;width:5px;height:5px;animation:lunaEmberB 3.7s ease-in-out 1.1s infinite}',
+      '#eaaLunaEmbers span:nth-child(3){margin-left:-1px;width:3.5px;height:3.5px;animation:lunaEmberC 4.2s ease-in-out 2.0s infinite}',
+      '@keyframes lunaEmberA{0%{opacity:0;transform:translate3d(0,0,0) scale(.5)}22%{opacity:.9}78%{opacity:.65}100%{opacity:0;transform:translate3d(-11px,-34px,0) scale(1.1)}}',
+      '@keyframes lunaEmberB{0%{opacity:0;transform:translate3d(0,0,0) scale(.5)}25%{opacity:.85}80%{opacity:.55}100%{opacity:0;transform:translate3d(12px,-40px,0) scale(1.15)}}',
+      '@keyframes lunaEmberC{0%{opacity:0;transform:translate3d(0,0,0) scale(.5)}20%{opacity:.8}75%{opacity:.5}100%{opacity:0;transform:translate3d(4px,-28px,0) scale(.95)}}',
+      /* Dedicated Crisp Geometric SVG Mood VFX Layer (Zero OS Emojis!) */
+      '#eaaLunaFx{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:6}',
+      '.fx-anger-mark{position:absolute;top:2%;right:8%;width:28px;height:28px;pointer-events:none;animation:lunaAngerPulse .46s cubic-bezier(.175,.885,.32,1.275) infinite alternate;filter:drop-shadow(0 2px 5px rgba(153,27,27,.35))}',
+      '@keyframes lunaAngerPulse{from{transform:scale(.9) rotate(-6deg)}to{transform:scale(1.16) rotate(6deg)}}',
+      '.fx-steam-wisp{position:absolute;top:8%;width:22px;height:26px;opacity:0;pointer-events:none}',
+      '.fx-steam-wisp.s1{left:10%;animation:lunaSteamRise 1.15s ease-out infinite}',
+      '.fx-steam-wisp.s2{right:14%;animation:lunaSteamRise 1.15s ease-out .48s infinite}',
+      '@keyframes lunaSteamRise{0%{opacity:0;transform:translate3d(0,6px,0) scale(.55)}25%{opacity:.92}100%{opacity:0;transform:translate3d(0,-24px,0) scale(1.25)}}',
+      '.fx-stomp-ring{position:absolute;bottom:1px;left:50%;width:44px;height:14px;margin-left:-22px;border-radius:50%;border:3px solid #E63946;box-shadow:0 0 12px rgba(230,57,70,.55);pointer-events:none;animation:lunaStompRing .58s cubic-bezier(.16,1,.3,1) forwards}',
+      '@keyframes lunaStompRing{0%{opacity:.95;transform:scale(.45)}100%{opacity:0;transform:scale(2.8)}}',
+      '.fx-hush-ring{position:absolute;top:42%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2.5px solid rgba(31,138,138,.68);background:radial-gradient(circle,rgba(31,138,138,.12),transparent 70%);pointer-events:none;opacity:0;animation:lunaHushRipple 1.75s cubic-bezier(.16,1,.3,1) infinite}',
+      '.fx-hush-ring.r2{animation-delay:.78s}',
+      '@keyframes lunaHushRipple{0%{opacity:0;transform:scale(.55)}22%{opacity:.85}100%{opacity:0;transform:scale(2.75)}}',
+      '.fx-think-wrap{position:absolute;top:10%;right:-12%;width:48px;height:48px;pointer-events:none}',
+      '#eaaLunaStage.near-right .fx-think-wrap{right:auto;left:-12%}',
+      '.fx-think-dot{position:absolute;border-radius:50%;background:#FAF6EE;border:2px solid #1F8A8A;box-shadow:0 2px 6px rgba(15,82,87,.18)}',
+      '.fx-think-dot.d1{width:7px;height:7px;bottom:2px;left:4px;animation:lunaThinkFloat 1.6s ease-in-out infinite}',
+      '.fx-think-dot.d2{width:10px;height:10px;bottom:12px;left:12px;animation:lunaThinkFloat 1.6s ease-in-out .22s infinite}',
+      '.fx-think-bulb{position:absolute;top:0;right:0;width:28px;height:28px;border-radius:50%;background:#FFF8E1;border:2px solid #D9912A;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(244,184,96,.78);animation:lunaBulbGlow 1.3s ease-in-out infinite alternate}',
+      '#eaaLunaStage.near-right .fx-think-dot.d1{left:auto;right:4px}',
+      '#eaaLunaStage.near-right .fx-think-dot.d2{left:auto;right:12px}',
+      '#eaaLunaStage.near-right .fx-think-bulb{right:auto;left:0}',
+      '@keyframes lunaThinkFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-4px,0)}}',
+      '@keyframes lunaBulbGlow{from{transform:scale(.94);box-shadow:0 0 8px rgba(244,184,96,.55)}to{transform:scale(1.09);box-shadow:0 0 20px rgba(255,210,62,.95)}}',
+      '.fx-listen-wrap{position:absolute;top:16%;left:-10%;width:30px;height:36px;pointer-events:none;animation:lunaListenPulse 1.1s ease-in-out infinite}',
+      '@keyframes lunaListenPulse{0%,100%{opacity:.55;transform:translate3d(2px,0,0) scale(.92)}50%{opacity:1;transform:translate3d(-3px,0,0) scale(1.12)}}',
       '#eaaLunaNoise{display:none;width:74px;height:7px;border-radius:99px;background:rgba(59,42,26,.14);border:1px solid rgba(255,255,255,.8);overflow:hidden;margin-top:2px;pointer-events:none}',
       '#eaaLunaNoise.on{display:block}',
       '#eaaLunaNoise i{display:block;height:100%;width:12%;border-radius:99px;background:#2FC58A;transition:width .1s linear,background .15s ease}',
       '#eaaLunaSprite.anim-jump{animation:lunaJumpArc .92s cubic-bezier(.22,1,.36,1) 1}',
       '@keyframes lunaJumpArc{0%,18%{transform:translate3d(0,0,0)}48%{transform:translate3d(0,-30px,0)}76%{transform:translate3d(0,-24px,0)}100%{transform:translate3d(0,0,0)}}',
-      /* Footstep Dust Puffs */
+      /* Footstep Dust Puffs & Anime Run Wind-Streak Ribbons */
       '#eaaLunaDust{position:absolute;inset:0;pointer-events:none;overflow:visible}',
-      '.luna-dust{position:absolute;bottom:6px;left:50%;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle,#FFF8E7 0%,#F4D599 65%,rgba(244,184,96,0) 100%);opacity:.85;pointer-events:none;animation:lunaDust .44s cubic-bezier(.16,1,.3,1) forwards}',
-      '@keyframes lunaDust{0%{opacity:.85;transform:translate3d(0,0,0) scale(.55)}100%{opacity:0;transform:translate3d(var(--ddx,-24px),var(--ddy,-10px),0) scale(1.65)}}',
+      '.luna-dust{position:absolute;bottom:6px;left:50%;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle,#FFF4D4 0%,#E8BC76 62%,rgba(232,188,118,0) 100%);opacity:.92;pointer-events:none;will-change:transform,opacity;animation:lunaDust .44s cubic-bezier(.16,1,.3,1) forwards}',
+      '@keyframes lunaDust{0%{opacity:.92;transform:translate3d(0,0,0) scale(.55)}100%{opacity:0;transform:translate3d(var(--ddx,-24px),var(--ddy,-10px),0) scale(1.7)}}',
+      '.luna-streak{position:absolute;left:50%;height:3.5px;border-radius:99px;background:linear-gradient(90deg,rgba(244,184,96,0),rgba(217,145,42,.86),rgba(31,138,138,.72));box-shadow:0 1px 4px rgba(15,82,87,.22);pointer-events:none;will-change:transform,opacity;animation:lunaStreak .36s cubic-bezier(.16,1,.3,1) forwards}',
+      '@keyframes lunaStreak{0%{opacity:.94;transform:translate3d(0,0,0) scaleX(.55)}100%{opacity:0;transform:translate3d(var(--sdx,-56px),0,0) scaleX(1.38)}}',
       /* Speech Bubble & Smart Directional Placement */
       '#eaaLunaBubble{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%) scale(.9);opacity:0;pointer-events:none;z-index:14;min-width:224px;max-width:296px;background:#FAF6EE;color:#3B2A1A;border:2.5px solid #1F8A8A;border-bottom:5px solid #0F5257;border-radius:20px;padding:10px 13px;font:800 0.88rem/1.32 "Nunito","Segoe UI",system-ui,sans-serif;text-align:center;box-shadow:0 12px 28px rgba(20,14,8,.24);transition:transform .2s cubic-bezier(.175,.885,.32,1.275),opacity .18s ease}',
       '#eaaLunaBubble.angry-b{border-color:#E05252;border-bottom-color:#991B1B;background:#FFF5F5}',
@@ -267,14 +371,18 @@
       '#eaaLunaWake{position:fixed;right:10px;bottom:' + (BOTTOM_OFFSET + 12) + 'px;z-index:99960;display:none;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:#FAF6EE;border:2px solid #1F8A8A;border-bottom:4px solid #0F5257;color:#0F5257;font:900 0.78rem "Nunito",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(20,14,8,.18)}',
       '#eaaLunaWake.on{display:inline-flex}',
       '#eaaLunaSparks{position:absolute;inset:-36px -20px 0 -20px;pointer-events:none;overflow:visible}',
-      '.luna-sp{position:absolute;left:50%;top:42%;width:11px;height:11px;border-radius:50%;pointer-events:none;animation:lunaSpark .75s cubic-bezier(.16,1,.3,1) forwards}',
-      '@keyframes lunaSpark{0%{opacity:1;transform:translate3d(0,0,0) scale(.4)}100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) scale(1.2)}}',
-      /* Tactile Target Press Animation & Expanding Golden Ring */
+      '.luna-sp{position:absolute;left:50%;top:42%;width:11px;height:11px;border-radius:50%;pointer-events:none;will-change:transform,opacity;animation:lunaSpark .76s cubic-bezier(.16,1,.3,1) forwards}',
+      '.luna-sp.star4{width:15px;height:15px;border-radius:0;clip-path:polygon(50% 0%,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0% 50%,37% 37%);animation:lunaStarBurst .82s cubic-bezier(.16,1,.3,1) forwards}',
+      '@keyframes lunaSpark{0%{opacity:1;transform:translate3d(0,0,0) scale(.4)}100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) scale(1.18)}}',
+      '@keyframes lunaStarBurst{0%{opacity:1;transform:translate3d(0,0,0) scale(.35) rotate(0deg)}65%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) scale(1.25) rotate(var(--rot,135deg))}}',
+      /* Tactile Target Press Animation & Staggered Double-Ring + 4-Point Star Burst */
       '.eaa-luna-pressed{animation:lunaTargetPress .38s cubic-bezier(.175,.885,.32,1.275) 1!important}',
       '@keyframes lunaTargetPress{0%{transform:scale(1)}30%{transform:scale(.95)}68%{transform:scale(1.04)}100%{transform:scale(1)}}',
-      '.eaa-luna-tap-ring{position:fixed;z-index:99994;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:4px solid var(--rc,#F4B860);box-shadow:0 0 0 3px rgba(255,255,255,.75),0 0 18px var(--rc,#F4B860);pointer-events:none;animation:lunaTapRing .62s cubic-bezier(.16,1,.3,1) forwards}',
-      '@keyframes lunaTapRing{0%{opacity:1;transform:scale(.45)}100%{opacity:0;transform:scale(3.6)}}',
-      '.eaa-luna-tap-sp{position:fixed;z-index:99995;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;pointer-events:none;animation:lunaSpark .64s cubic-bezier(.16,1,.3,1) forwards}',
+      '.eaa-luna-tap-ring{position:fixed;z-index:99994;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:4px solid var(--rc,#F4B860);box-shadow:0 0 0 3px rgba(255,255,255,.78),0 0 18px var(--rc,#F4B860);pointer-events:none;will-change:transform,opacity;animation:lunaTapRing .62s cubic-bezier(.16,1,.3,1) forwards}',
+      '.eaa-luna-tap-ring.ring-2{border-width:3px;opacity:.85;animation:lunaTapRingOuter .68s cubic-bezier(.16,1,.3,1) 90ms both}',
+      '@keyframes lunaTapRing{0%{opacity:1;transform:scale(.45)}100%{opacity:0;transform:scale(3.4)}}',
+      '@keyframes lunaTapRingOuter{0%{opacity:.9;transform:scale(.55)}100%{opacity:0;transform:scale(4.5)}}',
+      '.eaa-luna-tap-sp{position:fixed;z-index:99995;width:12px;height:12px;margin:-6px 0 0 -6px;clip-path:polygon(50% 0%,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0% 50%,37% 37%);pointer-events:none;will-change:transform,opacity;animation:lunaStarBurst .66s cubic-bezier(.16,1,.3,1) forwards}',
       /* Floating Pupil Stage Strip (Case B on Smart Board / Lesson Screens) */
       '#eaaLunaPupilStrip{position:fixed;left:50%;top:clamp(68px,14vh,126px);transform:translateX(-50%) scale(.94);opacity:0;z-index:99982;width:min(640px,calc(100vw - 24px));background:rgba(250,246,238,.97);border:3px solid #1F8A8A;border-bottom:7px solid #0F5257;border-radius:24px;padding:12px 14px 14px;box-shadow:0 18px 42px rgba(20,14,8,.24);font-family:"Nunito","Segoe UI",system-ui,sans-serif;color:#3B2A1A;transition:opacity .22s ease,transform .24s cubic-bezier(.175,.885,.32,1.275)}',
       '#eaaLunaPupilStrip.on{opacity:1;transform:translateX(-50%) scale(1)}',
@@ -374,7 +482,7 @@
     return Math.max(0, vh - baseB - expW - topSafe - jumpAllowance);
   }
 
-  function renderPx(arcLiftY) {
+  function renderPx(arcLiftY, bobY) {
     if (!wrap) return;
     var vw = Math.max(360, root.innerWidth || 1366);
     var vh = Math.max(360, root.innerHeight || 768);
@@ -387,13 +495,28 @@
     var px = Math.round(Math.max(halfW + 4, Math.min(vw - halfW - 4, curPx)));
     var maxPy = getSafeMaxPy();
     var py = Math.round(Math.max(0, Math.min(maxPy, curPy)));
-    var visualPy = Math.round(Math.max(0, Math.min(maxPy, py + (Number(arcLiftY) || 0))));
+    var lift = Number(arcLiftY) || 0;
+    var visualPy = Math.round(Math.max(0, Math.min(maxPy, py + lift)));
     curPx = px;
     curPy = py;
     wrap.style.setProperty('--lx', px + 'px');
     wrap.style.setProperty('--ly', (-visualPy) + 'px');
     wrap.style.transform = 'translate3d(' + (px - halfW) + 'px, ' + (-visualPy) + 'px, 0)';
     wrap.classList.toggle('interacting', py > 6 || !!pupilStripEl);
+    if (stageEl) stageEl.classList.toggle('near-right', px > vw - 160);
+
+    if (shadowEl) {
+      var totalLift = lift + (Number(bobY) || 0);
+      if (totalLift > 1.2) {
+        var sScale = Math.max(0.46, 1 - totalLift * 0.008);
+        var sOp = Math.max(0.35, 1 - totalLift * 0.012);
+        shadowEl.style.transform = 'translateX(-50%) scale(' + sScale.toFixed(3) + ')';
+        shadowEl.style.opacity = sOp.toFixed(2);
+      } else {
+        shadowEl.style.transform = '';
+        shadowEl.style.opacity = '';
+      }
+    }
 
     if (bubble) {
       bubble.classList.remove('side-left', 'side-right', 'side-top', 'below');
@@ -444,6 +567,80 @@
     renderPx();
   }
 
+  /* ---- Crisp Geometric SVG Mood VFX Layer (Zero OS Emoji VFX!) ---- */
+  var ANGER_SVG = '<svg viewBox="0 0 32 32" width="28" height="28" fill="none">' +
+    '<path d="M5 13C10 13 13 10 13 5M27 13C22 13 19 10 19 5M5 19C10 19 13 22 13 27M27 19C22 19 19 22 19 27" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>' +
+    '<path d="M5 13C10 13 13 10 13 5M27 13C22 13 19 10 19 5M5 19C10 19 13 22 13 27M27 19C22 19 19 22 19 27" stroke="#E63946" stroke-width="3" stroke-linecap="round"/>' +
+    '</svg>';
+  var STEAM_SVG = '<svg viewBox="0 0 24 28" width="22" height="26" fill="none">' +
+    '<path d="M12 24C6 22 4 16 8 12C6 8 10 4 15 6C20 7 20 14 16 17C19 20 16 25 12 24Z" fill="rgba(255,255,255,.92)" stroke="#E5B8B8" stroke-width="1.6"/>' +
+    '</svg>';
+  var BULB_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none">' +
+    '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.1 1.4 1.2 2.4h5.2c.1-1 .5-1.8 1.2-2.4A6 6 0 0 0 12 3Z" fill="#FFD54F" stroke="#B6761B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>';
+  var LISTEN_SVG = '<svg viewBox="0 0 28 36" width="28" height="36" fill="none">' +
+    '<path d="M22 12a8 8 0 0 0 0 12" stroke="#1F8A8A" stroke-width="2.5" stroke-linecap="round"/>' +
+    '<path d="M16 8a14 14 0 0 0 0 20" stroke="#1F8A8A" stroke-width="2.3" stroke-linecap="round" opacity=".78"/>' +
+    '<path d="M10 4a20 20 0 0 0 0 28" stroke="#2FC58A" stroke-width="2" stroke-linecap="round" opacity=".52"/>' +
+    '</svg>';
+  var HAND_SVG = '<svg viewBox="0 0 36 36" width="40" height="40" fill="none">' +
+    '<path d="M14 18V7.5a2 2 0 1 1 4 0V16m0-9.5a2 2 0 1 1 4 0V16m0-7.5a2 2 0 1 1 4 0V18m0-6a2 2 0 1 1 4 0v9.5c0 5.8-4.2 10.5-10 10.5h-1.8c-3.7 0-7-2.2-8.5-5.6l-3-6.6a2.1 2.1 0 0 1 3.6-2l3.7 4.2V18Z" fill="#FFFDF7" stroke="#965D10" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>';
+
+  function setVisualState(stateName) {
+    var st = String(stateName || 'idle').toLowerCase();
+    if (st !== 'listening' && st !== 'thinking' && st !== 'speaking') st = 'idle';
+    visualState = st;
+    if (haloEl) {
+      haloEl.classList.remove('state-listening', 'state-thinking', 'state-speaking');
+      if (st !== 'idle') haloEl.classList.add('state-' + st);
+      if (st !== 'listening') haloEl.style.setProperty('--halo-scale', '1');
+    }
+    return visualState;
+  }
+
+  function spawnStompRing() {
+    if (!fxLayer) return;
+    if (fxLayer.querySelectorAll('.fx-stomp-ring').length >= 3) return;
+    var r = document.createElement('span');
+    r.className = 'fx-stomp-ring';
+    fxLayer.appendChild(r);
+    var clean = function () { if (r.parentNode) r.parentNode.removeChild(r); };
+    r.addEventListener('animationend', clean, { once: true });
+    setTimeout(clean, 660);
+  }
+
+  function renderPoseFx(pose) {
+    if (!fxLayer) return;
+    clearTimeout(fxClearTimer);
+    if (pose === 'angry') {
+      fxLayer.innerHTML =
+        '<div class="fx-anger-mark">' + ANGER_SVG + '</div>' +
+        '<div class="fx-steam-wisp s1">' + STEAM_SVG + '</div>' +
+        '<div class="fx-steam-wisp s2">' + STEAM_SVG + '</div>';
+      spawnStompRing();
+      return;
+    }
+    if (pose === 'shh') {
+      fxLayer.innerHTML = '<span class="fx-hush-ring r1"></span><span class="fx-hush-ring r2"></span>';
+      return;
+    }
+    if (pose === 'think') {
+      fxLayer.innerHTML =
+        '<div class="fx-think-wrap">' +
+          '<span class="fx-think-dot d1"></span>' +
+          '<span class="fx-think-dot d2"></span>' +
+          '<span class="fx-think-bulb">' + BULB_SVG + '</span>' +
+        '</div>';
+      return;
+    }
+    if (pose === 'listen') {
+      fxLayer.innerHTML = '<div class="fx-listen-wrap">' + LISTEN_SVG + '</div>';
+      return;
+    }
+    fxLayer.innerHTML = '';
+  }
+
   /* Zero-blink dual-layer video/WebP cross-dissolve */
   function setPose(pose, animName, loopVideo) {
     if (!slotA || !slotB) return;
@@ -484,36 +681,103 @@
         try { curEl.playbackRate = (pose === 'walk' && motionMode === 'run') ? 1.55 : 1.0; } catch (e) {}
       }
     }
+    var prevPose = curPose;
     curPose = pose;
+    var isJumpAnim = (animName || pose) === 'jump';
     if (spriteWrap) spriteWrap.className = 'anim-' + (animName || pose);
     if (stageEl) {
-      stageEl.classList.toggle('jumping', (animName || pose) === 'jump');
+      stageEl.classList.toggle('jumping', isJumpAnim);
       stageEl.classList.toggle('angry-glow', pose === 'angry');
+      stageEl.classList.toggle('talking', pose === 'talk');
+      stageEl.classList.toggle('is-running', motionMode === 'run');
     }
     if (bubble) bubble.classList.toggle('angry-b', pose === 'angry');
+    if (prevPose !== pose || (fxLayer && !fxLayer.childElementCount && (pose === 'angry' || pose === 'shh' || pose === 'think' || pose === 'listen'))) {
+      renderPoseFx(pose);
+    }
+    if (pose === 'listen') setVisualState('listening');
+    else if (pose === 'think') setVisualState('thinking');
+    else if (pose === 'talk') setVisualState('speaking');
+    else if (pose === 'idle' || pose === 'calm') setVisualState('idle');
+    clearTimeout(jumpLandTimer);
+    if (isJumpAnim) {
+      jumpLandTimer = setTimeout(function () { playLandingSquash(); }, 860);
+    }
   }
 
-  /* ---- Footstep Dust Puffs (Run Mode) ---- */
-  function spawnDustPuff() {
+  /* ---- Footstep Dust, Anime Speed Streaks & Landing Squash ---- */
+  function autoRemoveNode(node, maxMs) {
+    var done = false;
+    var kill = function () {
+      if (done) return;
+      done = true;
+      if (node && node.parentNode) node.parentNode.removeChild(node);
+    };
+    try { node.addEventListener('animationend', kill, { once: true }); } catch (e) {}
+    setTimeout(kill, maxMs || 520);
+  }
+
+  function spawnDustPuff(explicitDriftX) {
     if (!dustLayer) return;
-    if (dustLayer.childElementCount >= 6) return;
+    if (dustLayer.childElementCount >= 8) return;
     var p = document.createElement('span');
     p.className = 'luna-dust';
-    var drift = (facing > 0 ? -1 : 1) * (18 + Math.round(Math.random() * 14));
+    var drift = typeof explicitDriftX === 'number'
+      ? explicitDriftX
+      : ((facing > 0 ? -1 : 1) * (18 + Math.round(Math.random() * 14)));
     p.style.setProperty('--ddx', drift + 'px');
     p.style.setProperty('--ddy', (-6 - Math.round(Math.random() * 9)) + 'px');
-    p.style.left = (facing > 0 ? '42%' : '58%');
+    p.style.left = typeof explicitDriftX === 'number' ? '50%' : (facing > 0 ? '42%' : '58%');
     dustLayer.appendChild(p);
-    setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 460);
+    autoRemoveNode(p, 480);
   }
 
-  /* ---- True 2D Walk & Run Physics Engine (moveToPoint) ---- */
+  function spawnSpeedStreak() {
+    if (!dustLayer) return;
+    if (dustLayer.childElementCount >= 8) return;
+    var s = document.createElement('span');
+    s.className = 'luna-streak';
+    var widthPx = 24 + Math.round(Math.random() * 18);
+    var bottomPct = 24 + Math.round(Math.random() * 44);
+    var drift = (facing > 0 ? -1 : 1) * (42 + Math.round(Math.random() * 24));
+    s.style.width = widthPx + 'px';
+    s.style.bottom = bottomPct + '%';
+    s.style.left = facing > 0 ? '30%' : '70%';
+    s.style.setProperty('--sdx', drift + 'px');
+    dustLayer.appendChild(s);
+    autoRemoveNode(s, 390);
+  }
+
+  function playLandingSquash() {
+    if (juiceWrap) {
+      juiceWrap.style.transform = '';
+      juiceWrap.classList.remove('crouch', 'squash');
+      void juiceWrap.offsetWidth;
+      juiceWrap.classList.add('squash');
+      clearTimeout(squashTimer);
+      squashTimer = setTimeout(function () {
+        if (juiceWrap) juiceWrap.classList.remove('squash');
+      }, 170);
+    }
+    // Dual-side symmetrical landing dust puffs beneath her boots
+    spawnDustPuff(-22);
+    spawnDustPuff(22);
+  }
+
+  /* ---- True 2D Physics-Driven Walk & Run Engine (moveToPoint) ---- */
   function stopWalking() {
+    moveToken++;
+    clearTimeout(crouchTimer);
     if (moveRaf) {
       cancelAnimationFrame(moveRaf);
       moveRaf = 0;
     }
     motionMode = 'idle';
+    if (stageEl) stageEl.classList.remove('is-running');
+    if (juiceWrap) {
+      juiceWrap.classList.remove('crouch');
+      juiceWrap.style.transform = '';
+    }
     setLeanAngle(0);
     setVideoPlaybackRate(1.0);
   }
@@ -524,6 +788,7 @@
     stopWalking();
     clearTimeout(busyTimer);
     clearTimeout(homeTimer);
+    var myMoveToken = ++moveToken;
 
     var vw = Math.max(360, root.innerWidth || 1366);
     var vh = Math.max(360, root.innerHeight || 768);
@@ -557,7 +822,7 @@
       facing = typeof opts.endFacing === 'number' ? opts.endFacing : 1;
       setLeanAngle(0);
       setVideoPlaybackRate(1.0);
-      renderPx(0);
+      renderPx(0, 0);
       if (!opts.keepPose) setPose(quietWatchOn ? 'calm' : 'idle', 'idle', true);
       if (typeof onArrive === 'function') onArrive();
       return;
@@ -567,69 +832,99 @@
     motionMode = isRun ? 'run' : 'walk';
     // walk.webm faces RIGHT (+1); flip (-1) when moving LEFT
     if (Math.abs(dx0) > 6) facing = dx0 < 0 ? -1 : 1;
-    setPose('walk', 'walk', true);
-    setVideoPlaybackRate(isRun ? 1.55 : 1.0);
-    setLeanAngle(isRun ? (facing * 5) : 0);
 
     var baseSpeed = isRun ? 340 : 185; // px/s
     var durationMs = Math.max(240, Math.min(1450, (dist0 / baseSpeed) * 1000));
     var arcAmp = (Math.abs(dy0) > 26 && dist0 > 70) ? Math.min(26, Math.round(dist0 * 0.06)) : 0;
-    var startTs = performance.now();
-    lastDustAt = 0;
+    var maxLean = isRun ? 6.5 : 2.0;
 
-    function step(now) {
-      var elapsed = Math.max(0, now - startTs);
-      var t = Math.min(1, elapsed / durationMs);
-      // Smooth ease-in -> cruise -> ease-out curve (organic living motion)
-      var ease = t < 0.5 ? (2 * t * t) : (1 - Math.pow(-2 * t + 2, 2) / 2);
+    var beginMotion = function () {
+      if (myMoveToken !== moveToken) return;
+      if (juiceWrap) juiceWrap.classList.remove('crouch');
+      setPose('walk', 'walk', true);
+      if (stageEl) stageEl.classList.toggle('is-running', isRun);
+      setVideoPlaybackRate(isRun ? 1.55 : 1.0);
+      setLeanAngle(facing * maxLean);
+      if (isRun) spawnDustPuff();
 
-      curPx = startX + dx0 * ease;
-      curPy = startY + dy0 * ease;
-      posX = curPx / vw;
+      var startTs = performance.now();
+      lastDustAt = 0;
 
-      if (Math.abs(dx0) > 8) {
-        var nextFace = dx0 < 0 ? -1 : 1;
-        if (nextFace !== facing) {
-          facing = nextFace;
-          var actEl = getActiveMediaEl();
-          if (actEl) actEl.style.setProperty('--dir', String(facing));
-        }
-      }
-      if (isRun) {
-        var leanFactor = t > 0.84 ? Math.max(0, (1 - t) / 0.16) : (t < 0.12 ? (t / 0.12) : 1);
-        setLeanAngle(Math.round(facing * 5 * leanFactor * 10) / 10);
-      }
+      function step(now) {
+        if (myMoveToken !== moveToken) return;
+        var elapsed = Math.max(0, now - startTs);
+        var t = Math.min(1, elapsed / durationMs);
+        // Smooth ease-in -> cruise -> ease-out curve
+        var ease = t < 0.5 ? (2 * t * t) : (1 - Math.pow(-2 * t + 2, 2) / 2);
 
-      var arcLift = arcAmp ? Math.sin(Math.PI * t) * arcAmp : 0;
-      if (isRun && now - lastDustAt > 105 && t > 0.06 && t < 0.88) {
-        lastDustAt = now;
-        spawnDustPuff();
-      }
-
-      if (t >= 1) {
-        curPx = destX;
-        curPy = destY;
+        curPx = startX + dx0 * ease;
+        curPy = startY + dy0 * ease;
         posX = curPx / vw;
-        if (curPy <= 4 && !opts.preserveEdge) {
-          edgeSide = posX < 0.5 ? 'left' : 'right';
-          try { localStorage.setItem(SIDE_KEY, edgeSide); } catch (e) {}
+
+        if (Math.abs(dx0) > 8) {
+          var nextFace = dx0 < 0 ? -1 : 1;
+          if (nextFace !== facing) {
+            facing = nextFace;
+            var actEl = getActiveMediaEl();
+            if (actEl) actEl.style.setProperty('--dir', String(facing));
+          }
         }
-        renderPx(0);
-        moveRaf = 0;
-        motionMode = 'idle';
-        setLeanAngle(0);
-        setVideoPlaybackRate(1.0);
-        facing = typeof opts.endFacing === 'number' ? opts.endFacing : 1;
-        if (!opts.keepPose) setPose(quietWatchOn ? 'calm' : 'idle', 'idle', true);
-        if (typeof onArrive === 'function') onArrive();
-        return;
+
+        var leanFactor = t > 0.84 ? Math.max(0, (1 - t) / 0.16) : (t < 0.12 ? (t / 0.12) : 1);
+        setLeanAngle(Math.round(facing * maxLean * leanFactor * 10) / 10);
+
+        // Rhythmic footstep stride bob (composite translate3d on #eaaLunaJuice)
+        var traveled = dist0 * ease;
+        var bobTaper = t > 0.88 ? Math.max(0, (1 - t) / 0.12) : 1;
+        var bobPx = Math.abs(Math.sin(traveled / 26)) * (isRun ? 5.5 : 2.5) * bobTaper;
+        if (juiceWrap) juiceWrap.style.transform = 'translate3d(0,' + (-bobPx.toFixed(1)) + 'px,0)';
+
+        var arcLift = arcAmp ? Math.sin(Math.PI * t) * arcAmp : 0;
+        if (isRun && now - lastDustAt > 85 && t > 0.05 && t < 0.88) {
+          lastDustAt = now;
+          spawnDustPuff();
+          spawnSpeedStreak();
+        }
+
+        if (t >= 1) {
+          curPx = destX;
+          curPy = destY;
+          posX = curPx / vw;
+          if (curPy <= 4 && !opts.preserveEdge) {
+            edgeSide = posX < 0.5 ? 'left' : 'right';
+            try { localStorage.setItem(SIDE_KEY, edgeSide); } catch (e) {}
+          }
+          moveRaf = 0;
+          motionMode = 'idle';
+          if (stageEl) stageEl.classList.remove('is-running');
+          if (juiceWrap) juiceWrap.style.transform = '';
+          setLeanAngle(0);
+          setVideoPlaybackRate(1.0);
+          renderPx(0, 0);
+          facing = typeof opts.endFacing === 'number' ? opts.endFacing : 1;
+          if (isRun || arcAmp > 0) playLandingSquash();
+          if (!opts.keepPose) setPose(quietWatchOn ? 'calm' : 'idle', 'idle', true);
+          if (typeof onArrive === 'function') onArrive();
+          return;
+        }
+
+        renderPx(arcLift, bobPx);
+        moveRaf = requestAnimationFrame(step);
       }
 
-      renderPx(arcLift);
       moveRaf = requestAnimationFrame(step);
-    }
+    };
 
-    moveRaf = requestAnimationFrame(step);
+    // Brief 85ms anticipation crouch before high-speed run sprints
+    if (isRun && dist0 >= 55 && juiceWrap && !opts.skipCrouch) {
+      var act = getActiveMediaEl();
+      if (act) act.style.setProperty('--dir', String(facing));
+      juiceWrap.classList.remove('squash');
+      juiceWrap.classList.add('crouch');
+      crouchTimer = setTimeout(beginMotion, 85);
+    } else {
+      beginMotion();
+    }
   }
 
   function walkTo(targetNormX, onArrive) {
@@ -694,34 +989,39 @@
 
   function spawnTapRingAt(cx, cy, color) {
     var col = color || '#F4B860';
-    var ring = document.createElement('span');
-    ring.className = 'eaa-luna-tap-ring';
-    ring.style.left = Math.round(cx) + 'px';
-    ring.style.top = Math.round(cy) + 'px';
-    ring.style.setProperty('--rc', col);
-    document.body.appendChild(ring);
-    setTimeout(function () { if (ring.parentNode) ring.parentNode.removeChild(ring); }, 660);
+    // 2 staggered concentric shockwave rings (0ms and 90ms delay)
+    for (var ri = 0; ri < 2; ri++) {
+      var ring = document.createElement('span');
+      ring.className = 'eaa-luna-tap-ring' + (ri === 1 ? ' ring-2' : '');
+      ring.style.left = Math.round(cx) + 'px';
+      ring.style.top = Math.round(cy) + 'px';
+      ring.style.setProperty('--rc', col);
+      document.body.appendChild(ring);
+      autoRemoveNode(ring, ri === 1 ? 820 : 680);
+    }
 
+    // 6 crisp radiating 4-point star sparks centered on the tapped target
     var cols = [col, '#FFD23E', '#FFFFFF'];
-    for (var i = 0; i < 8; i++) {
+    for (var i = 0; i < 6; i++) {
       var sp = document.createElement('span');
       sp.className = 'eaa-luna-tap-sp';
-      var ang = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.3;
-      var dist = 24 + Math.random() * 28;
+      var ang = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.25;
+      var dist = 28 + Math.random() * 26;
       sp.style.left = Math.round(cx) + 'px';
       sp.style.top = Math.round(cy) + 'px';
       sp.style.setProperty('--dx', Math.round(Math.cos(ang) * dist) + 'px');
       sp.style.setProperty('--dy', Math.round(Math.sin(ang) * dist) + 'px');
+      sp.style.setProperty('--rot', Math.round(90 + Math.random() * 140) + 'deg');
       sp.style.background = cols[i % cols.length];
       document.body.appendChild(sp);
-      setTimeout((function (n) { return function () { if (n.parentNode) n.parentNode.removeChild(n); }; })(sp), 680);
+      autoRemoveNode(sp, 720);
     }
   }
 
-  function tapEffectOnElement(elOrSel, opts) {
+  function tapEffectOnElement(elOrSel, optsOrColor) {
     var el = resolveElement(elOrSel);
     if (!el) return null;
-    opts = opts || {};
+    var opts = typeof optsOrColor === 'string' ? { color: optsOrColor } : (optsOrColor || {});
     var r = el.getBoundingClientRect();
     var cx = r.left + r.width / 2;
     var cy = r.top + r.height / 2;
@@ -860,21 +1160,75 @@
     return true;
   }
 
-  function spawnSparkles(color, count) {
+  function burstSparks(color, count) {
     if (!sparkLayer) return;
-    var n = Math.min(18, count || 12);
+    var room = Math.max(0, 14 - sparkLayer.childElementCount);
+    var n = Math.min(room, Math.min(14, count || 12));
+    if (n <= 0) return;
     var cols = color ? [color, '#FFD23E', '#FFFFFF'] : ['#FFD23E', '#F4B860', '#2FC58A', '#4F9DFF'];
     for (var i = 0; i < n; i++) {
       var sp = document.createElement('span');
-      sp.className = 'luna-sp';
-      var ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
-      var dist = 42 + Math.random() * 62;
+      var isStar = (i % 2 === 0);
+      sp.className = isStar ? 'luna-sp star4' : 'luna-sp';
+      var ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.36;
+      var dist = 44 + Math.random() * 68;
       sp.style.setProperty('--dx', Math.round(Math.cos(ang) * dist) + 'px');
-      sp.style.setProperty('--dy', Math.round(Math.sin(ang) * dist - 24) + 'px');
+      sp.style.setProperty('--dy', Math.round(Math.sin(ang) * dist - 26) + 'px');
+      if (isStar) sp.style.setProperty('--rot', Math.round(90 + Math.random() * 150) + 'deg');
       sp.style.background = cols[i % cols.length];
       sparkLayer.appendChild(sp);
-      setTimeout((function (node) { return function () { if (node.parentNode) node.parentNode.removeChild(node); }; })(sp), 800);
+      autoRemoveNode(sp, 860);
     }
+  }
+
+  function spawnSparkles(color, count) {
+    burstSparks(color, count);
+  }
+
+  function triggerEffect(kind, opts) {
+    opts = opts || {};
+    var k = String(kind || '').toLowerCase();
+    if (k === 'stars') {
+      burstSparks(opts.color || '#FFD23E', opts.count || 18);
+      return true;
+    }
+    if (k === 'stomp') {
+      renderPoseFx('angry');
+      clearTimeout(fxClearTimer);
+      if (curPose !== 'angry') {
+        fxClearTimer = setTimeout(function () { if (curPose !== 'angry') renderPoseFx(curPose); }, opts.duration || 1600);
+      }
+      return true;
+    }
+    if (k === 'hush') {
+      renderPoseFx('shh');
+      clearTimeout(fxClearTimer);
+      if (curPose !== 'shh') {
+        fxClearTimer = setTimeout(function () { if (curPose !== 'shh') renderPoseFx(curPose); }, opts.duration || 2200);
+      }
+      return true;
+    }
+    if (k === 'think') {
+      renderPoseFx('think');
+      clearTimeout(fxClearTimer);
+      if (curPose !== 'think') {
+        fxClearTimer = setTimeout(function () { if (curPose !== 'think') renderPoseFx(curPose); }, opts.duration || 2200);
+      }
+      return true;
+    }
+    if (k === 'listen') {
+      renderPoseFx('listen');
+      clearTimeout(fxClearTimer);
+      if (curPose !== 'listen') {
+        fxClearTimer = setTimeout(function () { if (curPose !== 'listen') renderPoseFx(curPose); }, opts.duration || 2200);
+      }
+      return true;
+    }
+    if (k === 'land') {
+      playLandingSquash();
+      return true;
+    }
+    return false;
   }
 
   function showBubbleHtml(htmlStr, ms, withMenu) {
@@ -926,12 +1280,13 @@
     if (fallbackText) speakDynamic(fallbackText);
   }
 
-  function speakDynamic(text) {
+  function speakDynamic(text, customRate) {
+    if (text) lastSpokenText = String(text);
     if (!text || !root.speechSynthesis || isBoardLocked() || isExternalMediaPlaying()) return;
     try {
       var u = new SpeechSynthesisUtterance(String(text));
       u.lang = 'en-US';
-      u.rate = 0.88;
+      u.rate = typeof customRate === 'number' ? customRate : 0.88;
       u.pitch = 1.05;
       var vs = root.speechSynthesis.getVoices() || [];
       var pick = vs.find(function (v) { return /Ava|Samantha|Aria|Google US English/i.test(v.name) && /^en/i.test(v.lang); })
@@ -1877,6 +2232,10 @@
       bar.style.width = Math.max(10, pct) + '%';
       bar.style.background = pct > 68 ? '#E05252' : (pct > 38 ? '#F59E0B' : '#2FC58A');
     }
+    if (haloEl && visualState === 'listening') {
+      var dynScale = 0.94 + Math.min(0.28, (pct / 100) * 0.28);
+      haloEl.style.setProperty('--halo-scale', dynScale.toFixed(2));
+    }
     var now = Date.now();
     if (pct > 68) {
       if (!loudSince) loudSince = now;
@@ -1998,13 +2357,493 @@
     };
     rec.onend = function () {
       if (micBtn) micBtn.classList.remove('live');
-      if (heard) answerWithGemini(heard);
+      if (heard) hearAndAct(heard);
       else returnToIdle(800);
     };
     try { rec.start(); } catch (e) { if (micBtn) micBtn.classList.remove('live'); }
   }
 
-  /* ---- Local Adaptive Intent Dispatch (thinkAndAct) + Gemini Q&A ---- */
+  /* ---- Luna 6.1: Safe Voice Action Executor (Open, Write, Draw, Remove, Switch Class) ---- */
+  var SAFE_VOICE_TOOLS = [
+    'write_board', 'draw_board', 'open_tool', 'remove_item', 'open_view', 'switch_class',
+    'set_timer', 'pick_pupil', 'high_five', 'look_board', 'celebrate_team',
+    'fast_finisher', 'exit_wrap', 'quiet_check', 'focus_mode', 'restless_reset',
+    'stuck_sentence', 'class_memory'
+  ];
+  var lastNavigation = null;
+
+  function isSafeToolName(tool) {
+    var t = String(tool || '').trim().toLowerCase();
+    if (!t) return false;
+    if (root.EAALunaBrain && Array.isArray(root.EAALunaBrain.SAFE_ACTION_TOOLS)) {
+      if (root.EAALunaBrain.SAFE_ACTION_TOOLS.indexOf(t) >= 0) return true;
+    }
+    return SAFE_VOICE_TOOLS.indexOf(t) >= 0;
+  }
+
+  function ensureBoardCardsHost() {
+    var host = document.getElementById('eaaLunaBoardCards');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'eaaLunaBoardCards';
+      host.setAttribute('aria-live', 'polite');
+      document.body.appendChild(host);
+    }
+    return host;
+  }
+
+  function createWrittenBoardCard(text, styleName) {
+    var clean = String(text || '').trim();
+    if (!clean) return null;
+    var host = ensureBoardCardsHost();
+    // Cap visible written cards at 3 so the board stays crisp and zero-overflow
+    while (host.children.length >= 3) {
+      host.removeChild(host.firstElementChild);
+    }
+    var card = document.createElement('div');
+    var stCls = styleName === 'word' ? ' style-word' : (styleName === 'big' ? ' style-big' : '');
+    card.className = 'eaa-luna-written-card' + stCls;
+    card.setAttribute('data-luna-card', '1');
+    card.innerHTML =
+      '<div class="lwc-head">' +
+        '<span class="lwc-tag">✏️ Luna Board Card</span>' +
+        '<div class="lwc-acts">' +
+          '<button type="button" class="lwc-btn read" data-lwc="read">🔊 Read</button>' +
+          '<button type="button" class="lwc-btn" data-lwc="close" aria-label="Remove card">✕ Remove</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="lwc-text">' + esc(clean) + '</div>';
+    host.appendChild(card);
+    requestAnimationFrame(function () { card.classList.add('on'); });
+    var rb = card.querySelector('[data-lwc="read"]');
+    if (rb) {
+      rb.onclick = function (ev) {
+        ev.stopPropagation();
+        lastSpokenText = clean;
+        setPose('talk', 'talk', true);
+        speakDynamic(clean, 0.84);
+        returnToIdle(3200);
+      };
+    }
+    var cb = card.querySelector('[data-lwc="close"]');
+    if (cb) {
+      cb.onclick = function (ev) {
+        ev.stopPropagation();
+        poofRemoveEl(card);
+      };
+    }
+    return card;
+  }
+
+  function poofRemoveEl(el) {
+    if (!el || !el.parentNode) return false;
+    el.classList.add('poof');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 230);
+    return true;
+  }
+
+  function submitSmartBoardCommand(cmdText) {
+    var inp = document.getElementById('cmdInput');
+    var form = document.getElementById('cmdForm');
+    var go = document.getElementById('cmdGo');
+    if (!inp) return false;
+    inp.value = String(cmdText || '').trim();
+    if (form && typeof form.requestSubmit === 'function') {
+      try { form.requestSubmit(); return true; } catch (e) {}
+    }
+    if (form) {
+      try {
+        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        return true;
+      } catch (e) {}
+    }
+    if (go && typeof go.click === 'function') {
+      go.click();
+      return true;
+    }
+    return false;
+  }
+
+  function findSmartBoardChip(toolName) {
+    var map = {
+      question_words: /question\s*words/i,
+      three_point: /3-?point|steal/i,
+      exit_sentence: /exit\s*sentence/i,
+      word_card: /word\s*card|\bword\b/i,
+      quiz: /\bquiz\b/i,
+      board_race: /board\s*race|\brace\b/i,
+      timer: /\btimer\b/i,
+      pick: /\bpick\b/i
+    };
+    var re = map[toolName];
+    if (!re) return null;
+    var chips = document.querySelectorAll('#quickChips button, .quick-chips button, header button');
+    for (var i = 0; i < chips.length; i++) {
+      var b = chips[i];
+      if (!isElementVisible(b)) continue;
+      if (re.test(String(b.textContent || '') + ' ' + String(b.title || ''))) return b;
+    }
+    return null;
+  }
+
+  function executeRemoveItem(target, rawNeedsConfirm) {
+    var tgt = String(target || 'card').toLowerCase();
+    // Safety rule: clear_board ALWAYS asks 1-tap teacher confirmation!
+    if (tgt === 'clear_board' || rawNeedsConfirm === true) {
+      groundIfFloating();
+      setPose('think', 'think', true);
+      var confirmHtml =
+        '<div style="font-size:.94rem;font-weight:900;color:#991B1B">Clear the whole board?</div>' +
+        '<div style="font-size:.8rem;margin:3px 0 6px">Your drawing and cards will be wiped.</div>' +
+        '<div class="luna-act-row">' +
+          '<button type="button" class="luna-xp-btn gold" id="lunaConfirmClearBtn">🗑️ Confirm Clear Board</button>' +
+          '<button type="button" class="luna-xp-btn ghost" id="lunaKeepBoardBtn">Keep</button>' +
+        '</div>';
+      showBubbleHtml(confirmHtml, 9000, false);
+      var ok = document.getElementById('lunaConfirmClearBtn');
+      if (ok) {
+        ok.onclick = function (ev) {
+          ev.stopPropagation();
+          var host = document.getElementById('eaaLunaBoardCards');
+          if (host) host.innerHTML = '';
+          var clearBtn = document.getElementById('btnClear') || document.getElementById('clearBtn');
+          if (clearBtn && typeof clearBtn.click === 'function') clearBtn.click();
+          cheer('Board cleared and ready for fresh ideas!', '#2FC58A');
+        };
+      }
+      var keep = document.getElementById('lunaKeepBoardBtn');
+      if (keep) {
+        keep.onclick = function (ev) {
+          ev.stopPropagation();
+          wave('Keeping your board safe!', '', false);
+        };
+      }
+      return { ok: true, target: 'clear_board', awaitingConfirm: true };
+    }
+
+    if (tgt === 'timer') {
+      var stopBtn = document.getElementById('eptStop');
+      if (stopBtn && typeof stopBtn.click === 'function') stopBtn.click();
+      var pill = document.getElementById('timerPill');
+      if (pill && pill.classList && pill.classList.contains('running')) {
+        var tog = document.getElementById('tpToggle');
+        if (tog && typeof tog.click === 'function') tog.click();
+      }
+      var rst = document.getElementById('tpReset');
+      if (rst && typeof rst.click === 'function') rst.click();
+      try { if (root.EAALunaBrain && root.EAALunaBrain.notifyEvent) root.EAALunaBrain.notifyEvent('timer_stop', {}); } catch (e) {}
+      wave('Timer stopped!', '', false);
+      return { ok: true, target: 'timer', removed: true };
+    }
+
+    if (tgt === 'undo') {
+      var undoBtn = document.getElementById('btnUndo') || document.getElementById('undoBtn');
+      if (undoBtn && !undoBtn.disabled && typeof undoBtn.click === 'function') {
+        undoBtn.click();
+        wave('Undone!', '', false);
+        return { ok: true, target: 'undo', removed: true };
+      }
+      // Fallback: remove latest Luna written card
+      tgt = 'card';
+    }
+
+    if (tgt === 'overlay') {
+      closePupilStrip(false);
+      cancelHighFive();
+      var beam = document.getElementById('eaaPartnerBeam');
+      if (beam) beam.classList.remove('on');
+      ['settings', 'lessonPanel', 'boardsPanel', 'stampPal'].forEach(function (id) {
+        var p = document.getElementById(id);
+        if (p && p.classList) p.classList.add('hidden');
+      });
+      wave('Closed!', '', false);
+      return { ok: true, target: 'overlay', removed: true };
+    }
+
+    // Default: 'card' / 'last_card'
+    var host = document.getElementById('eaaLunaBoardCards');
+    if (host && host.lastElementChild) {
+      poofRemoveEl(host.lastElementChild);
+      cheer('Removed the card!', '#2FC58A');
+      return { ok: true, target: 'card', removed: true };
+    }
+    var sbCards = IS_SMARTBOARD ? document.querySelectorAll('#objLayer .obj, .anchor-card, .words-card, .quiz-card') : [];
+    if (sbCards.length) {
+      var newest = sbCards[sbCards.length - 1];
+      var closeX = newest.querySelector && newest.querySelector('.obj-x, .card-x, .close, [aria-label="Close"]');
+      if (closeX && typeof closeX.click === 'function') closeX.click();
+      else poofRemoveEl(newest);
+      cheer('Removed the card!', '#2FC58A');
+      return { ok: true, target: 'card', removed: true };
+    }
+    if (pupilStripEl) {
+      closePupilStrip(true);
+      return { ok: true, target: 'card', removed: true };
+    }
+    var beamEl = document.getElementById('eaaPartnerBeam');
+    if (beamEl && beamEl.classList.contains('on')) {
+      beamEl.classList.remove('on');
+      wave('Closed!', '', false);
+      return { ok: true, target: 'card', removed: true };
+    }
+    wave('No cards left to remove!', '', false);
+    return { ok: true, target: 'card', removed: false };
+  }
+
+  function executeOpenView(target, opts) {
+    opts = opts || {};
+    var tgt = String(target || '').toLowerCase();
+    var viewMap = {
+      give_xp: { view: 'board', label: 'Give XP' },
+      island: { view: 'home', label: 'Class Island' },
+      today: { view: 'today', label: 'Today' },
+      games: { view: 'shelf', label: 'Games' },
+      shop: { view: 'store-pupil', label: 'Avatar Shop' }
+    };
+    var urlMap = {
+      smart_board: { url: PREFIX + 'smart-board/index.html', label: 'Smart Board' },
+      studio: { url: PREFIX + 'studio/index.html', label: 'Lesson Studio' },
+      calm_lessons: { url: PREFIX + 'calm-lessons/index.html', label: 'Calm Lessons' },
+      lantern_floor: { url: PREFIX + 'season2/floor.html', label: 'Lantern Floor' },
+      partner: { url: PREFIX + 'partner/index.html', label: 'Gemini Partner' }
+    };
+
+    if (viewMap[tgt]) {
+      var vm = viewMap[tgt];
+      lastNavigation = { type: 'view', target: tgt, viewId: vm.view };
+      if (typeof root.switchView === 'function') {
+        root.switchView(vm.view);
+        wave('Opened ' + vm.label + '!', '', false);
+        return { ok: true, target: tgt, viewId: vm.view };
+      }
+      var dockBtn = document.querySelector('#eaa-dock button[data-v="' + vm.view + '"]');
+      if (dockBtn && typeof dockBtn.click === 'function') {
+        dockBtn.click();
+        wave('Opened ' + vm.label + '!', '', false);
+        return { ok: true, target: tgt, viewId: vm.view };
+      }
+      var fallbackUrl = PREFIX + 'index.html#' + vm.view;
+      lastNavigation = { type: 'url', target: tgt, url: fallbackUrl };
+      wave('Opening ' + vm.label + '!', '', false);
+      if (!opts.dryRunNav && root.location) {
+        setTimeout(function () { root.location.href = fallbackUrl; }, 320);
+      }
+      return { ok: true, target: tgt, url: fallbackUrl };
+    }
+
+    if (urlMap[tgt]) {
+      var um = urlMap[tgt];
+      lastNavigation = { type: 'url', target: tgt, url: um.url };
+      wave('Opening ' + um.label + '!', '', false);
+      if (!opts.dryRunNav) {
+        setTimeout(function () {
+          if (root.PlatformNav && typeof root.PlatformNav.openUrl === 'function') root.PlatformNav.openUrl(um.url);
+          else if (root.location) root.location.href = um.url;
+        }, 320);
+      }
+      return { ok: true, target: tgt, url: um.url };
+    }
+    return { ok: false, target: tgt };
+  }
+
+  function executeSwitchClass(classId) {
+    var clean = String(classId || '').trim().toUpperCase();
+    if (!/^(3A|3B|4A|4B)$/.test(clean)) return { ok: false, classId: clean };
+    var matchedId = clean;
+    try {
+      if (root.schoolStore && typeof root.schoolStore.getClasses === 'function') {
+        var classes = root.schoolStore.getClasses() || [];
+        var found = classes.find(function (c) {
+          var s = String((c && (c.name || c.id)) || '').toUpperCase();
+          return s === clean || s.indexOf(clean) >= 0;
+        });
+        if (found && found.id) {
+          matchedId = found.id;
+          if (typeof root.schoolStore.setActiveClass === 'function') root.schoolStore.setActiveClass(found.id);
+        }
+      }
+    } catch (e) {}
+    try { localStorage.setItem('adventure_active_class', matchedId); } catch (e) {}
+    // Sync platform top select or lesson class switcher if present
+    var topSel = document.querySelector('#eaa-top select');
+    if (topSel && topSel.options) {
+      for (var i = 0; i < topSel.options.length; i++) {
+        var opt = topSel.options[i];
+        if (opt.value === matchedId || String(opt.textContent || '').toUpperCase().indexOf(clean) >= 0) {
+          topSel.value = opt.value;
+          try { topSel.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+          break;
+        }
+      }
+    }
+    var lessonSw = document.querySelector('#class-sw button[data-c="' + clean.toLowerCase() + '"]');
+    if (lessonSw && typeof lessonSw.click === 'function') lessonSw.click();
+    try {
+      if (root.EAALunaBrain && typeof root.EAALunaBrain.notifyEvent === 'function') {
+        root.EAALunaBrain.notifyEvent('lesson_phase', { activeClass: clean });
+      }
+    } catch (e) {}
+    if (!showClassMemoryWhisper(clean)) {
+      wave('Switched to Class ' + clean + '!', '', false);
+    }
+    return { ok: true, classId: clean, storeId: matchedId };
+  }
+
+  function executeVoiceActions(actions, rawUtterance, opts) {
+    opts = opts || {};
+    if (isBoardLocked()) return { ok: false, blocked: true, executed: [] };
+    if (!Array.isArray(actions) || !actions.length) return { ok: false, executed: [] };
+
+    var valid = [];
+    for (var i = 0; i < actions.length; i++) {
+      var a = actions[i];
+      if (!a || !isSafeToolName(a.tool)) continue;
+      var args = (a.args && typeof a.args === 'object') ? Object.assign({}, a, a.args) : Object.assign({}, a);
+      valid.push({ tool: String(a.tool).toLowerCase(), args: args });
+    }
+    if (!valid.length) return { ok: false, executed: [] };
+
+    var hasWriteBoard = valid.some(function (x) { return x.tool === 'write_board'; });
+    var executed = [];
+
+    for (var k = 0; k < valid.length; k++) {
+      var item = valid[k];
+      var t = item.tool;
+      var p = item.args;
+
+      if (t === 'write_board') {
+        var cardText = String(p.text || '').trim();
+        var card = createWrittenBoardCard(cardText, p.style || 'sentence');
+        if (card) {
+          lastSpokenText = cardText;
+          interactWithElement(card, {
+            mode: 'run',
+            color: '#F4B860',
+            pose: 'talk',
+            sparks: 12,
+            chime: 'bell',
+            html: '<div>✏️ Written on the board!</div>' + renderFollowUpChipsHtml('answer', { text: cardText }),
+            duration: 6500,
+            onTap: function () {
+              wireFollowUpChips('answer', { text: cardText });
+              speakDynamic(cardText);
+            },
+            returnDelay: 6700
+          });
+          executed.push({ tool: t, ok: true, text: cardText });
+        }
+      } else if (t === 'draw_board') {
+        var subj = String(p.subject || p.text || '').trim();
+        if (subj) {
+          var did = submitSmartBoardCommand('/draw ' + subj);
+          cheer(did ? ('Drawing ' + subj + '!') : ('Open Smart Board to draw ' + subj + '!'), '#F4B860');
+          executed.push({ tool: t, ok: true, subject: subj, submitted: did });
+        }
+      } else if (t === 'open_tool') {
+        var toolKey = String(p.tool_name || p.target || p.subtool || (typeof p.tool === 'string' && p.tool !== 'open_tool' ? p.tool : '') || '').toLowerCase();
+        var topic = String(p.topic || '').trim();
+        if (toolKey === 'pick') {
+          pickAndTapPupil();
+          executed.push({ tool: t, ok: true, subtool: 'pick' });
+        } else if (topic && (toolKey === 'word_card' || toolKey === 'quiz')) {
+          var prefixCmd = toolKey === 'quiz' ? '/quiz ' : '/word ';
+          var okSub = submitSmartBoardCommand(prefixCmd + topic);
+          wave('Opening ' + toolKey.replace('_', ' ') + ' for ' + topic + '!', '', false);
+          executed.push({ tool: t, ok: true, subtool: toolKey, topic: topic, submitted: okSub });
+        } else {
+          var chipBtn = findSmartBoardChip(toolKey);
+          if (chipBtn) {
+            interactWithElement(chipBtn, {
+              mode: 'run',
+              color: '#1F8A8A',
+              pose: 'wave',
+              chime: 'bell',
+              text: 'Opening ' + (chipBtn.textContent || toolKey).trim() + '!',
+              duration: 3400,
+              onTap: function () {
+                if (typeof chipBtn.click === 'function') chipBtn.click();
+              },
+              returnDelay: 3600
+            });
+            executed.push({ tool: t, ok: true, subtool: toolKey, clicked: true });
+          } else {
+            wave('Opening ' + (toolKey || 'board tool').replace(/_/g, ' ') + '!', '', false);
+            executed.push({ tool: t, ok: true, subtool: toolKey, clicked: false });
+          }
+        }
+      } else if (t === 'remove_item') {
+        var remRes = executeRemoveItem(p.target, p.needsConfirm);
+        executed.push(Object.assign({ tool: t }, remRes));
+      } else if (t === 'open_view') {
+        var viewRes = executeOpenView(p.target, opts);
+        executed.push(Object.assign({ tool: t }, viewRes));
+      } else if (t === 'switch_class') {
+        var clsRes = executeSwitchClass(p.classId || p.target);
+        executed.push(Object.assign({ tool: t }, clsRes));
+      } else if (t === 'set_timer') {
+        var secs = Math.max(5, Math.min(1800, Number(p.seconds) || 300));
+        var tLbl = p.label || (formatDurationLabel(secs) + ' Timer');
+        if (hasWriteBoard) {
+          // Compound write_board + set_timer: start the real timer cleanly without hijacking Luna away from the written card!
+          lastTimerStartAt = Date.now();
+        }
+        var started = false;
+        try {
+          if (root.EAAPartnerBridge && typeof root.EAAPartnerBridge.handleIncoming === 'function') {
+            root.EAAPartnerBridge.handleIncoming({ msgId: 'vtimer_' + Date.now() + '_' + k, type: 'timer', seconds: secs, label: tLbl });
+            started = true;
+          }
+        } catch (e) {}
+        if (!started) {
+          try {
+            if (root.EAALunaBrain && typeof root.EAALunaBrain.onTimerSet === 'function') {
+              root.EAALunaBrain.onTimerSet(secs, tLbl, findVisibleTimerElement());
+              started = true;
+            }
+          } catch (e) {}
+        }
+        if (!started && !hasWriteBoard) checkTimer(secs, 'start');
+        executed.push({ tool: t, ok: true, seconds: secs });
+      } else if (t === 'pick_pupil') {
+        pickAndTapPupil();
+        executed.push({ tool: t, ok: true });
+      } else if (t === 'high_five') {
+        startHighFive(p.pupilName || p.name || '');
+        executed.push({ tool: t, ok: true });
+      } else if (t === 'look_board') {
+        lookAtBoard();
+        executed.push({ tool: t, ok: true });
+      } else if (t === 'celebrate_team') {
+        celebrateTeam(p.team || 'blue', 0); // a cheer only: voice never gives points
+        executed.push({ tool: t, ok: true, team: p.team || 'blue' });
+      } else if (t === 'fast_finisher') {
+        showFastFinisher(p.grade);
+        executed.push({ tool: t, ok: true });
+      } else if (t === 'exit_wrap') {
+        triggerSituation('exit_wrap', p);
+        executed.push({ tool: t, ok: true });
+      } else if (t === 'quiet_check') {
+        shh(p.text || 'Shhh… soft voices please, explorers!');
+        executed.push({ tool: t, ok: true });
+      } else if (t === 'focus_mode') {
+        setFocusMode(typeof p.on === 'boolean' ? p.on : true);
+        executed.push({ tool: t, ok: true });
+      } else if (t === 'restless_reset') {
+        triggerSituation('restless_reset', p);
+        executed.push({ tool: t, ok: true });
+      } else if (t === 'stuck_sentence') {
+        triggerSituation('stuck_sentence', p);
+        executed.push({ tool: t, ok: true });
+      } else if (t === 'class_memory') {
+        showClassMemoryWhisper(p.classId);
+        executed.push({ tool: t, ok: true });
+      }
+    }
+
+    return { ok: executed.length > 0, executed: executed };
+  }
+
+  /* ---- Local Adaptive Intent Dispatch (thinkAndAct) + Unified hearAndAct + Gemini 4 Tool-Calling ---- */
   function thinkAndAct(utterance, opts) {
     var text = String(utterance || '').trim();
     if (!text) return { intent: 'empty', handled: false };
@@ -2019,14 +2858,54 @@
     return { intent: 'gemini_ask', handled: false };
   }
 
-  async function answerWithGemini(question) {
+  async function hearAndAct(utterance, opts) {
+    if (isBoardLocked()) return { ok: false, blocked: true };
+    var text = String(utterance || '').trim();
+    if (!text) return { ok: false, intent: 'empty' };
+    opts = opts || {};
+
+    // 1) Try local zero-latency Voice Action Planner first (compound + open/write/draw/remove)
+    if (root.EAALunaBrain && typeof root.EAALunaBrain.planVoiceActions === 'function') {
+      try {
+        var ctx = typeof root.EAALunaBrain.getClassroomContext === 'function' ? root.EAALunaBrain.getClassroomContext() : {};
+        var plan = root.EAALunaBrain.planVoiceActions(text, ctx);
+        if (plan && plan.matched && Array.isArray(plan.actions) && plan.actions.length) {
+          var exec = executeVoiceActions(plan.actions, text, opts);
+          return { ok: true, source: 'local_plan', intent: plan.actions[0].tool, actions: plan.actions, executed: exec.executed, summary: plan.summary || '' };
+        }
+      } catch (e) {}
+    }
+
+    // 2) Try local single-intent classifier
+    var localAct = thinkAndAct(text, opts);
+    if (localAct && localAct.intent && localAct.intent !== 'gemini_ask' && localAct.handled !== false) {
+      return Object.assign({ ok: true, source: 'local_intent' }, localAct);
+    }
+
+    // 3) Fall back to Gemini 4 Structured Tool-Action Partner + Q&A
+    return answerWithGemini(text, opts);
+  }
+
+  async function answerWithGemini(question, opts) {
     if (isBoardLocked()) return;
+    opts = opts || {};
     setPose('think', 'think', true);
 
-    // 1) Try instant zero-latency local classroom intent first (EAALunaBrain.thinkAndAct)
-    var localAct = thinkAndAct(question);
-    if (localAct && localAct.intent && localAct.intent !== 'gemini_ask' && localAct.handled !== false) {
-      return localAct;
+    // Try instant zero-latency local plan & intent first if called directly
+    if (!opts.skipLocal) {
+      if (root.EAALunaBrain && typeof root.EAALunaBrain.planVoiceActions === 'function') {
+        try {
+          var p0 = root.EAALunaBrain.planVoiceActions(question, typeof root.EAALunaBrain.getClassroomContext === 'function' ? root.EAALunaBrain.getClassroomContext() : {});
+          if (p0 && p0.matched && Array.isArray(p0.actions) && p0.actions.length) {
+            var e0 = executeVoiceActions(p0.actions, question, opts);
+            return { ok: true, source: 'local_plan', intent: p0.actions[0].tool, actions: p0.actions, executed: e0.executed };
+          }
+        } catch (e) {}
+      }
+      var localAct = thinkAndAct(question, opts);
+      if (localAct && localAct.intent && localAct.intent !== 'gemini_ask' && localAct.handled !== false) {
+        return localAct;
+      }
     }
 
     showBubble('🤔 Thinking about “' + question.slice(0, 46) + '”…', 10000, false);
@@ -2037,9 +2916,15 @@
     var isDirectKey = /^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_.-]{20,})$/.test(pin);
     var cfg = root.SUPABASE_CONFIG || {};
     var replyText = '';
+    var plannedActions = [];
 
     if (isDirectKey) {
       var models = ['gemini-4-neon', 'gemini-helium', 'gemini-3.5-flash-lite'];
+      var sysToolPrompt = 'You are Luna, a warm anime English co-teacher for 8-10 year old A1 learners. ' +
+        'Live classroom context: [' + liveCtx + ']. ' +
+        'Return ONLY JSON: {"reply":"max 2 short simple sentences","speakLine":"short warm spoken line","actions":[{"tool":"...","args":{}}]}. ' +
+        'Allowed tools ONLY (leave actions:[] if pure Q&A): ' + SAFE_VOICE_TOOLS.join(', ') + '. ' +
+        'User said: "' + question + '"';
       for (var mi = 0; mi < models.length && !replyText; mi++) {
         var ctl = root.AbortController ? new root.AbortController() : null;
         var tm = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
@@ -2049,12 +2934,20 @@
             signal: ctl ? ctl.signal : undefined,
             headers: { 'x-goog-api-key': pin, 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              contents: [{ role: 'user', parts: [{ text: 'You are Luna, a warm cheerful anime English co-teacher for 8-10 year old A1 learners. Live classroom context: [' + liveCtx + ']. Answer in max 2 short, simple, encouraging sentences: "' + question + '"' }] }]
+              contents: [{ role: 'user', parts: [{ text: sysToolPrompt }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.3 }
             })
           });
           if (r.ok) {
             var j = await r.json();
-            replyText = ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ''; }).join('');
+            var rawOut = ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ''; }).join('').trim();
+            try {
+              var parsed = JSON.parse(rawOut.replace(/^```json\s*|\s*```$/g, ''));
+              replyText = parsed.speakLine || parsed.reply || '';
+              if (Array.isArray(parsed.actions)) plannedActions = parsed.actions;
+            } catch (parseErr) {
+              replyText = rawOut;
+            }
           }
         } catch (e) {}
         clearTimeout(tm);
@@ -2070,9 +2963,26 @@
           body: JSON.stringify({ task: 'partner_ask', text: question, context: liveCtx })
         });
         var j2 = await r2.json().catch(function () { return {}; });
-        if (r2.ok && j2 && j2.data) replyText = j2.data.speakLine || j2.data.reply || '';
+        if (r2.ok && j2 && j2.data) {
+          replyText = j2.data.speakLine || j2.data.reply || '';
+          if (Array.isArray(j2.data.actions)) plannedActions = j2.data.actions;
+        }
       } catch (e) {}
     }
+
+    // Validate & execute any safe Gemini-returned actions (strict allowlist!)
+    if (plannedActions.length) {
+      var safeList = plannedActions.filter(function (a) { return a && isSafeToolName(a.tool); }).map(function (a) {
+        if (a.tool === 'remove_item' && a.args && a.args.target === 'clear_board') {
+          a.args.needsConfirm = true;
+        }
+        return a;
+      });
+      if (safeList.length) {
+        executeVoiceActions(safeList, question, opts);
+      }
+    }
+
     if (!replyText) {
       if (/what|where|who|when|why|how/i.test(question)) {
         replyText = 'Great question! Remember to steal words from the question to make a 3-point answer!';
@@ -2080,7 +2990,667 @@
         replyText = 'Awesome English: “' + question.slice(0, 44) + '”! Can we say it together in a full sentence?';
       }
     }
-    talk(replyText.trim(), '', true);
+    var reply = replyText.trim();
+    lastSpokenText = reply;
+    setPose('talk', 'talk', true);
+    showBubbleHtml(
+      '<div>' + esc(reply) + '</div>' + renderFollowUpChipsHtml('answer', { text: reply }),
+      Math.max(5800, reply.length * 75),
+      true
+    );
+    wireFollowUpChips('answer', { text: reply });
+    playVoice('', reply);
+    returnToIdle(Math.max(3200, Math.min(6800, reply.length * 60)));
+    return { ok: true, source: 'gemini', reply: reply, actions: plannedActions };
+  }
+
+  /* ---- 1. Predictive Next-Step Follow-Up Chips ---- */
+  function getFollowUpChipsList(kind, ctx) {
+    if (root.EAALunaBrain && typeof root.EAALunaBrain.getFollowUpChips === 'function') {
+      try {
+        var fromBrain = root.EAALunaBrain.getFollowUpChips(kind, ctx || {});
+        if (Array.isArray(fromBrain) && fromBrain.length) return fromBrain.slice(0, 3);
+      } catch (e) {}
+    }
+    if (kind === 'drop_timer') {
+      return [
+        { id: 'add1m', label: '⏱ +1 Min' },
+        { id: 'set5m', label: '⏱ Reset 5m' },
+        { id: 'check', label: '✓ Check' }
+      ];
+    }
+    if (kind === 'drop_pupil') {
+      return [
+        { id: 'xp5', label: '⭐ +5 XP' },
+        { id: 'high5', label: '🙌 High-5' },
+        { id: 'pick', label: '🎯 Next Kid' }
+      ];
+    }
+    if (kind === 'high_five') {
+      return [
+        { id: 'xp5', label: '⭐ +5 XP' },
+        { id: 'pick', label: '🎯 Next Kid' }
+      ];
+    }
+    if (kind === 'board_look') {
+      return [
+        { id: 'slower', label: '🔊 Slower' },
+        { id: 'xp', label: '⭐ +5 XP' },
+        { id: 'high5', label: '🙌 High-5' }
+      ];
+    }
+    if (kind === 'drop_card') {
+      return [
+        { id: 'slower', label: '🔊 Slower' },
+        { id: 'high5', label: '🙌 High-5' },
+        { id: 'pick', label: '🎯 Next Kid' }
+      ];
+    }
+    return [
+      { id: 'slower', label: '🔊 Slower' },
+      { id: 'xp', label: '⭐ +5 XP' },
+      { id: 'pick', label: '🎯 Next Kid' }
+    ];
+  }
+
+  function renderFollowUpChipsHtml(kind, ctx) {
+    var chips = getFollowUpChipsList(kind, ctx);
+    if (!chips.length) return '';
+    return '<div class="luna-follow-row">' + chips.map(function (c) {
+      var goldCls = (c.id === 'xp' || c.id === 'xp5' || c.id === 'high5') ? ' gold' : '';
+      return '<button type="button" class="luna-chip-btn' + goldCls + '" data-lchip="' + esc(c.id) + '">' + esc(c.label) + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function wireFollowUpChips(kind, ctx) {
+    ctx = ctx || {};
+    if (!bubbleBody) return;
+    var btns = bubbleBody.querySelectorAll('button[data-lchip]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].onclick = function (ev) {
+        ev.stopPropagation();
+        var cid = this.getAttribute('data-lchip');
+        if (cid === 'slower') {
+          var line = ctx.text || lastSpokenText || 'Great job, explorers!';
+          setPose('talk', 'talk', true);
+          speakDynamic(line, 0.72);
+          returnToIdle(3200);
+          return;
+        }
+        if (cid === 'xp' || cid === 'xp5') {
+          if (ctx.pupil && ctx.pupil.id) {
+            var how = awardKidXp(ctx.pupil);
+            this.textContent = how === 'given' ? '✓ +5 XP given' : how === 'waiting' ? '✓ +5 XP saved' : how === 'cheer' ? '✓ Well done!' : 'No XP given';
+            this.disabled = !!how;
+            try { if (isGiveXpPage() && root.ClassBoard && typeof root.ClassBoard.render === 'function') root.ClassBoard.render(); } catch (e) {}
+          } else {
+            jump('⭐ Awesome job, class! Keep shining!', '#2FC58A', 'star');
+          }
+          return;
+        }
+        if (cid === 'high5') {
+          startHighFive(ctx.pupilName || (ctx.pupil && ctx.pupil.name) || '');
+          return;
+        }
+        if (cid === 'pick') {
+          pickAndTapPupil();
+          return;
+        }
+        if (cid === 'add1m' || cid === 'set5m') {
+          var secs = cid === 'set5m' ? 300 : 60;
+          var lbl = cid === 'set5m' ? '5-Minute Focus' : '1-Minute Boost';
+          try {
+            if (root.EAAPartnerBridge && typeof root.EAAPartnerBridge.handleIncoming === 'function') {
+              root.EAAPartnerBridge.handleIncoming({ msgId: 'chip_' + Date.now(), type: 'timer', seconds: secs, label: lbl });
+            } else if (root.EAALunaBrain && typeof root.EAALunaBrain.onTimerSet === 'function') {
+              root.EAALunaBrain.onTimerSet(secs, lbl, findVisibleTimerElement());
+            } else {
+              checkTimer(secs, 'start');
+            }
+          } catch (e) { checkTimer(secs, 'start'); }
+          return;
+        }
+        if (cid === 'check') {
+          var tEl = findVisibleTimerElement();
+          var tTxt = tEl ? String(tEl.textContent || '').trim() : '';
+          var rem = (root.EAALunaBrain && typeof root.EAALunaBrain.parseClockSeconds === 'function')
+            ? root.EAALunaBrain.parseClockSeconds(tTxt)
+            : 0;
+          checkTimer(rem || 0, 'start', tEl);
+        }
+      };
+    }
+  }
+
+  /* ---- 2. Drag & Drop Context Magic (Pupil / Timer / Team / Card / Inertia Flick) ---- */
+  function clearDropHover() {
+    if (hoveredDropEl) {
+      try { hoveredDropEl.classList.remove('eaa-luna-drop-hover'); } catch (e) {}
+      hoveredDropEl = null;
+    }
+  }
+
+  function classifyDropTarget(clientX, clientY) {
+    if (typeof document.elementsFromPoint !== 'function') return null;
+    var prevPe = spriteWrap ? spriteWrap.style.pointerEvents : '';
+    if (spriteWrap) spriteWrap.style.pointerEvents = 'none';
+    var stack = [];
+    try { stack = document.elementsFromPoint(clientX, clientY) || []; } catch (e) {}
+    if (spriteWrap) spriteWrap.style.pointerEvents = prevPe || 'auto';
+
+    for (var i = 0; i < stack.length; i++) {
+      var node = stack[i];
+      if (!node || node.nodeType !== 1) continue;
+      if (wrap && wrap.contains && wrap.contains(node)) continue;
+
+      // 1) Pupil tile
+      var pupilEl = node.closest && node.closest('.gb-tile[data-id], .cb-st[data-id], .cb-kid[data-id], .cb-student[data-id], .classroom-student-card[data-student-id], .student-card[data-student-id], [data-student-id]');
+      if (pupilEl && isElementVisible(pupilEl)) {
+        var pid = pupilEl.getAttribute('data-id') || pupilEl.getAttribute('data-student-id') || (pupilEl.id && pupilEl.id.indexOf('cb-') === 0 ? pupilEl.id.slice(3) : '');
+        var nmEl = pupilEl.querySelector && pupilEl.querySelector('b.n, .cb-hero-name, .gb-name, .student-card-name, b, .name');
+        var nm = (nmEl && nmEl.textContent) ? nmEl.textContent.trim().split(/\s+/)[0] : '';
+        var roster = readActiveClassPupils();
+        var match = roster.list.find(function (k) { return k.id === pid; });
+        var pupilObj = match || { id: pid || 'demo-drop', name: nm || 'Explorer', classId: roster.clsId };
+        return { kind: 'pupil', el: pupilEl, pupil: pupilObj };
+      }
+
+      // 2) Timer
+      var timerEl = node.closest && node.closest('#timerPill, #btnTimer, #tpClock, #timerDisplay, #timerBtn, #eaaPartnerTimer, #btn-timer');
+      if (timerEl && isElementVisible(timerEl)) {
+        return { kind: 'timer', el: timerEl };
+      }
+
+      // 3) Team Pill
+      var teamEl = node.closest && node.closest('.sb-tpill[data-sb-team], .team-pill[data-ti], .cb-team-pod, [data-team]');
+      if (teamEl && isElementVisible(teamEl)) {
+        var rawTeam = teamEl.getAttribute('data-sb-team') || teamEl.getAttribute('data-ti') || teamEl.getAttribute('data-team') || teamEl.className || 'blue';
+        var tk = 'blue';
+        if (/pink|0|ember/i.test(rawTeam)) tk = 'pink';
+        else if (/yellow|2|spark/i.test(rawTeam)) tk = 'yellow';
+        else if (/green|3|flora/i.test(rawTeam)) tk = 'green';
+        return { kind: 'team', el: teamEl, teamKey: tk };
+      }
+
+      // 4) Smart Board Card / Word / Text
+      var cardEl = node.closest && node.closest('.anchor-card, .words-card, .sb-card, [data-word]');
+      if (cardEl && isElementVisible(cardEl)) {
+        var cText = (cardEl.getAttribute('data-word') || cardEl.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+        return { kind: 'card', el: cardEl, text: cText };
+      }
+    }
+    return null;
+  }
+
+  function updateDropHover(clientX, clientY) {
+    var hit = classifyDropTarget(clientX, clientY);
+    var nextEl = hit ? hit.el : null;
+    if (nextEl !== hoveredDropEl) {
+      clearDropHover();
+      if (nextEl) {
+        hoveredDropEl = nextEl;
+        hoveredDropEl.classList.add('eaa-luna-drop-hover');
+      }
+    }
+    return hit;
+  }
+
+  function handleDropOnTarget(clientX, clientY) {
+    clearDropHover();
+    if (carryEl) carryEl.classList.remove('on');
+    var hit = classifyDropTarget(clientX, clientY);
+    if (!hit) return null;
+
+    actionSeq++;
+    var mySeq = actionSeq;
+    clearTileHighlights();
+
+    if (hit.kind === 'pupil') {
+      var p = hit.pupil;
+      var spot = computeStandPointForElement(hit.el, true, true);
+      curPx = spot.x;
+      curPy = spot.y;
+      if (spot.placedBeside) {
+        bubbleSideForce = spot.x >= (spot.rect.left + spot.rect.width / 2) ? 'side-right' : 'side-left';
+      } else {
+        bubbleSideForce = spot.x > (root.innerWidth || 1366) * 0.52 ? 'side-left' : 'side-right';
+      }
+      renderPx(0, 0);
+      playLandingSquash();
+      hit.el.classList.add('eaa-luna-spotlight');
+      tapEffectOnElement(hit.el, '#F4B860');
+      setPose('jump', 'jump', false);
+      playChime('fanfare');
+      burstSparks('#FFD23E', 14);
+      var cheerLine = p.name + ', awesome job!';
+      lastSpokenText = cheerLine;
+      speakDynamic(cheerLine);
+      var html =
+        '<div style="font-size:.74rem;color:#0F5257;text-transform:uppercase;letter-spacing:.03em">Luna Landed On</div>' +
+        '<div style="font-size:1.06rem;font-weight:900;margin:3px 0">' + esc(cheerLine) + '</div>' +
+        renderFollowUpChipsHtml('drop_pupil', { pupil: p, pupilName: p.name, text: cheerLine });
+      showBubbleHtml(html, 8200, false);
+      wireFollowUpChips('drop_pupil', { pupil: p, pupilName: p.name, text: cheerLine });
+      setTimeout(function () { if (mySeq === actionSeq) clearTileHighlights(); }, 8200);
+      returnHomeEdge(8400);
+      return hit;
+    }
+
+    if (hit.kind === 'timer') {
+      var tSpot = computeStandPointForElement(hit.el, true, false);
+      curPx = tSpot.x;
+      curPy = tSpot.y;
+      bubbleSideForce = tSpot.x > (root.innerWidth || 1366) * 0.52 ? 'side-left' : 'side-right';
+      renderPx(0, 0);
+      playLandingSquash();
+      tapEffectOnElement(hit.el, '#F4B860');
+      var rawClock = String(hit.el.textContent || '').trim();
+      var parsedSec = (root.EAALunaBrain && typeof root.EAALunaBrain.parseClockSeconds === 'function')
+        ? root.EAALunaBrain.parseClockSeconds(rawClock)
+        : null;
+      var tLine = parsedSec != null
+        ? (formatDurationLabel(parsedSec) + ' on the clock! Keep going!')
+        : 'Classroom timer ready! Pick a preset below!';
+      lastSpokenText = tLine;
+      setPose('talk', 'talk', true);
+      speakDynamic(tLine);
+      showBubbleHtml(
+        '<div style="font-size:.92rem;font-weight:900;color:#0F5257">⏱ ' + esc(tLine) + '</div>' +
+        renderFollowUpChipsHtml('drop_timer', { text: tLine }),
+        7600,
+        false
+      );
+      wireFollowUpChips('drop_timer', { text: tLine });
+      returnHomeEdge(7800);
+      return hit;
+    }
+
+    if (hit.kind === 'team') {
+      playLandingSquash();
+      var info = TEAM_BY_KEY[hit.teamKey] || TEAM_BY_KEY.blue;
+      celebrateTeam(info.key, 0, hit.el, info.name + ' — Go team!');
+      return hit;
+    }
+
+    if (hit.kind === 'card') {
+      var cSpot = computeStandPointForElement(hit.el, true, false);
+      curPx = cSpot.x;
+      curPy = cSpot.y;
+      bubbleSideForce = cSpot.x > (root.innerWidth || 1366) * 0.52 ? 'side-left' : 'side-right';
+      renderPx(0, 0);
+      playLandingSquash();
+      tapEffectOnElement(hit.el, '#1F8A8A');
+      var readLine = hit.text || 'Let\'s read this card together!';
+      lastSpokenText = readLine;
+      setPose('talk', 'talk', true);
+      speakDynamic(readLine, 0.80);
+      showBubbleHtml(
+        '<div style="font-size:.74rem;color:#0F5257;text-transform:uppercase">Reading Aloud</div>' +
+        '<div style="margin:3px 0">' + esc(readLine) + '</div>' +
+        renderFollowUpChipsHtml('drop_card', { text: readLine }),
+        8200,
+        false
+      );
+      wireFollowUpChips('drop_card', { text: readLine });
+      returnHomeEdge(8400);
+      return hit;
+    }
+    return null;
+  }
+
+  /* ---- 3. Press & Hold Walkie-Talkie Mic (450ms Long-Press) ---- */
+  function startWalkieTalkie() {
+    if (isBoardLocked()) return;
+    if (sleeping) wake(true);
+    walkieActive = true;
+    dragging = false;
+    clearDropHover();
+    if (carryEl) carryEl.classList.remove('on');
+    stopWalking();
+    clearTimeout(busyTimer);
+    setPose('listen', 'listen', true);
+    setVisualState('listening');
+    playChime('bell');
+    showBubble('🎙️ Walkie-Talkie ON — hold & speak, release to send!', 9500, false);
+
+    var SR = root.SpeechRecognition || root.webkitSpeechRecognition;
+    if (!SR) return;
+    try {
+      var rec = new SR();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.continuous = false;
+      var heard = '';
+      rec.onresult = function (ev) {
+        if (ev.results && ev.results[0] && ev.results[0][0]) heard = ev.results[0][0].transcript.trim();
+      };
+      rec.onerror = function () {
+        walkieActive = false;
+        walkieRec = null;
+        setVisualState('idle');
+      };
+      rec.onend = function () {
+        walkieActive = false;
+        walkieRec = null;
+        if (heard) hearAndAct(heard);
+        else {
+          setVisualState('idle');
+          returnToIdle(800);
+        }
+      };
+      walkieRec = rec;
+      rec.start();
+    } catch (e) {
+      walkieRec = null;
+    }
+  }
+
+  function stopWalkieTalkie() {
+    if (!walkieActive) return;
+    walkieActive = false;
+    if (walkieRec) {
+      try { walkieRec.stop(); } catch (e) {}
+      walkieRec = null;
+    } else {
+      setVisualState('idle');
+    }
+  }
+
+  /* ---- 4. High-Five Luna Kid Reward Mode ---- */
+  function cancelHighFive() {
+    highFiveCtx = null;
+    if (highFiveEl) highFiveEl.classList.remove('on');
+    if (stageEl) stageEl.classList.remove('highfive-ready');
+  }
+
+  function startHighFive(pupilName, onAward) {
+    if (isBoardLocked()) return false;
+    if (sleeping) wake(true);
+    closePupilStrip(false);
+    cancelHighFive();
+    stopWalking();
+    clearTimeout(busyTimer);
+    clearTimeout(homeTimer);
+    actionSeq++;
+    var mySeq = actionSeq;
+
+    var cleanName = String(pupilName || '').trim();
+    highFiveCtx = { name: cleanName, onAward: typeof onAward === 'function' ? onAward : null };
+
+    var vw = Math.max(360, root.innerWidth || 1366);
+    showBubble('');
+    moveToPoint(vw * 0.5, 40, {
+      mode: 'run',
+      preserveEdge: true,
+      keepPose: true,
+      onArrive: function () {
+        if (mySeq !== actionSeq || !highFiveCtx) return;
+        setExpanded(true, 0);
+        if (stageEl) stageEl.classList.add('highfive-ready');
+        setPose('wave', 'wave', true);
+        setVisualState('speaking');
+        playChime('bell');
+        if (highFiveEl) {
+          var lbl = highFiveEl.querySelector('.luna-hf-label');
+          if (lbl) lbl.textContent = cleanName ? ('Tap for ' + cleanName + '\'s High-Five!') : 'Tap Luna for a High-Five!';
+          highFiveEl.classList.add('on');
+        }
+        renderPx(0, 0);
+      }
+    });
+    return true;
+  }
+
+  function completeHighFive() {
+    if (!highFiveCtx && !(highFiveEl && highFiveEl.classList.contains('on'))) {
+      highFiveCtx = { name: '', onAward: null };
+    }
+    var ctx = highFiveCtx || { name: '', onAward: null };
+    cancelHighFive();
+    actionSeq++;
+
+    if (spriteWrap) {
+      var r = spriteWrap.getBoundingClientRect();
+      spawnTapRingAt(r.left + r.width / 2, r.top + r.height * 0.42, '#FFD23E');
+    }
+    burstSparks('#FFD23E', 14);
+    playChime('fanfare');
+    playVoice('star');
+    setPose('jump', 'jump', false);
+    playLandingSquash();
+
+    var line = ctx.name ? ('HIGH FIVE, ' + ctx.name + '! Amazing job!') : 'HIGH FIVE! Amazing job!';
+    lastSpokenText = line;
+    bubbleSideForce = 'top';
+    showBubbleHtml(
+      '<div style="font-size:1.05rem;font-weight:900;color:#965D10">🙌 ' + esc(line) + '</div>' +
+      renderFollowUpChipsHtml('high_five', { pupilName: ctx.name, text: line }),
+      7600,
+      false
+    );
+    wireFollowUpChips('high_five', { pupilName: ctx.name, text: line });
+
+    if (typeof ctx.onAward === 'function') {
+      try { ctx.onAward(); } catch (e) {}
+    }
+    try {
+      if (root.EAALunaBrain && typeof root.EAALunaBrain.notifyEvent === 'function') {
+        root.EAALunaBrain.notifyEvent('high_five', { name: ctx.name || '' });
+      }
+    } catch (e) {}
+    returnHomeEdge(7800);
+    return true;
+  }
+
+  /* ---- 5. Look at Board Canvas Vision (lookAtBoard) ---- */
+  function snapshotBoardCanvas() {
+    var cv = document.getElementById('inkCanvas');
+    if (!cv || !cv.width || !cv.height) return { hasCanvas: false, hasInk: false, b64: '' };
+    var hasInk = false;
+    try {
+      var ctx2 = cv.getContext('2d');
+      if (ctx2) {
+        var img = ctx2.getImageData(0, 0, cv.width, cv.height).data;
+        // Sample every 16th pixel for fast zero-jank ink detection
+        for (var i = 3; i < img.length; i += 64) {
+          if (img[i] > 18) { hasInk = true; break; }
+        }
+      }
+    } catch (e) { hasInk = true; }
+    if (!hasInk) return { hasCanvas: true, hasInk: false, b64: '' };
+
+    try {
+      var off = document.createElement('canvas');
+      var scale = Math.min(1, 960 / Math.max(cv.width, cv.height));
+      off.width = Math.max(1, Math.round(cv.width * scale));
+      off.height = Math.max(1, Math.round(cv.height * scale));
+      var oc = off.getContext('2d');
+      oc.fillStyle = '#FAF6EE';
+      oc.fillRect(0, 0, off.width, off.height);
+      oc.drawImage(cv, 0, 0, off.width, off.height);
+      var url = off.toDataURL('image/jpeg', 0.82);
+      return { hasCanvas: true, hasInk: true, b64: url.replace(/^data:image\/jpeg;base64,/, '') };
+    } catch (e) {
+      return { hasCanvas: true, hasInk: true, b64: '' };
+    }
+  }
+
+  async function lookAtBoard() {
+    if (isBoardLocked()) return null;
+    if (sleeping) wake(true);
+    closePupilStrip(false);
+    groundIfFloating();
+    setPose('think', 'think', true);
+    setVisualState('thinking');
+    showBubble('👀 Looking closely at the board…', 10000, false);
+
+    var snap = snapshotBoardCanvas();
+    if (!snap.hasCanvas || !snap.hasInk) {
+      var emptyMsg = snap.hasCanvas
+        ? 'The board is clean and ready! Write a word or sentence, then tap Look!'
+        : 'Open the Smart Board canvas so I can read our class writing together!';
+      lastSpokenText = emptyMsg;
+      setPose('wave', 'wave', true);
+      setVisualState('speaking');
+      showBubbleHtml(
+        '<div>' + esc(emptyMsg) + '</div>' + renderFollowUpChipsHtml('board_look', { text: emptyMsg }),
+        7200,
+        true
+      );
+      wireFollowUpChips('board_look', { text: emptyMsg });
+      speakDynamic(emptyMsg);
+      returnToIdle(3200);
+      return { ok: true, hasInk: false, reply: emptyMsg };
+    }
+
+    var pin = '';
+    try { pin = (localStorage.getItem(PIN_KEY) || '').trim(); } catch (e) {}
+    var isDirectKey = /^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_.-]{20,})$/.test(pin);
+    var cfg = root.SUPABASE_CONFIG || {};
+    var replyText = '';
+
+    if (isDirectKey && snap.b64) {
+      var visionModels = ['gemini-4-neon', 'gemini-helium', 'gemini-3.6-flash'];
+      for (var mi = 0; mi < visionModels.length && !replyText; mi++) {
+        var ctl = root.AbortController ? new root.AbortController() : null;
+        var tm = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+        try {
+          var r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + visionModels[mi] + ':generateContent', {
+            method: 'POST',
+            signal: ctl ? ctl.signal : undefined,
+            headers: { 'x-goog-api-key': pin, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                role: 'user',
+                parts: [
+                  { text: 'You are Luna, a warm anime English teacher for 8-10 year old A1 students. Read what is written or drawn on this classroom smartboard in max 2 short, cheerful sentences: give warm praise + 1 gentle check (capital letter, finger spaces, or full stop).' },
+                  { inlineData: { mimeType: 'image/jpeg', data: snap.b64 } }
+                ]
+              }]
+            })
+          });
+          if (r.ok) {
+            var j = await r.json();
+            replyText = ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ''; }).join('').trim();
+          }
+        } catch (e) {}
+        clearTimeout(tm);
+      }
+    }
+
+    if (!replyText && cfg.url && pin && snap.b64) {
+      try {
+        var hdr = { 'Content-Type': 'application/json', 'x-board-pin': pin };
+        if (cfg.anonKey) hdr.apikey = cfg.anonKey;
+        var r2 = await fetch(cfg.url.replace(/\/$/, '') + '/functions/v1/smartboard-ai', {
+          method: 'POST',
+          headers: hdr,
+          body: JSON.stringify({ task: 'partner_notebook', image: snap.b64, mime: 'image/jpeg', context: buildLiveContextSummary() })
+        });
+        var j2 = await r2.json().catch(function () { return {}; });
+        if (r2.ok && j2 && j2.data) {
+          replyText = j2.data.speakLine || [j2.data.praise, j2.data.fix].filter(Boolean).join(' ') || '';
+        }
+      } catch (e) {}
+    }
+
+    var sawBoard = !!replyText;
+    if (!replyText) replyText = 'I could not read the board this time. Please try again in a minute.';
+
+    lastSpokenText = replyText;
+    setPose('talk', 'talk', true);
+    setVisualState('speaking');
+    showBubbleHtml(
+      '<div style="font-size:.74rem;color:#0F5257;text-transform:uppercase;letter-spacing:.03em">' + (sawBoard ? '👀 Luna read the board' : '👀 Not this time') + '</div>' +
+      '<div style="margin:3px 0">' + esc(replyText) + '</div>' +
+      renderFollowUpChipsHtml('board_look', { text: replyText }),
+      9000,
+      true
+    );
+    wireFollowUpChips('board_look', { text: replyText });
+    speakDynamic(replyText);
+    returnToIdle(4000);
+    return { ok: sawBoard, hasInk: true, reply: replyText };
+  }
+
+  /* ---- 6. Class Memory Greeting (showClassMemoryWhisper) ---- */
+  function readLocalMemoryWhisper(classId) {
+    if (root.EAALunaBrain && typeof root.EAALunaBrain.getClassMemoryWhisper === 'function') {
+      try {
+        var w = root.EAALunaBrain.getClassMemoryWhisper(classId);
+        if (w && w.text) return w;
+      } catch (e) {}
+    }
+    try {
+      var raw = JSON.parse(localStorage.getItem('eaa_partner_notes_v1') || 'null');
+      if (!raw || typeof raw !== 'object') return null;
+      var cid = String(classId || getActiveClass() || '').trim().toUpperCase();
+      var keys = Object.keys(raw);
+      var key = cid && raw[cid] ? cid : keys.find(function (k) { return k.toUpperCase() === cid; });
+      if (!key && !cid && keys.length) key = keys[0];
+      var list = key && Array.isArray(raw[key]) ? raw[key] : [];
+      if (!list.length) return null;
+      var note = list[0];
+      var words = Array.isArray(note.reviewNext) ? note.reviewNext.slice(0, 2) : [];
+      var snippet = words.length ? ("'" + words.join("' & '") + "'") : ''; // never the private note itself
+      if (!snippet) return null;
+      return {
+        classId: key,
+        text: 'Last lesson ' + key + ' practiced ' + snippet + ' — quick 1-min warm-up?',
+        warmupPrompt: note.nextWarmup || ('Quick 1-minute warm-up with ' + snippet + '!'),
+        reviewWords: words
+      };
+    } catch (e) { return null; }
+  }
+
+  function showClassMemoryWhisper(classId, opts) {
+    opts = opts || {};
+    if (isBoardLocked() || (sleeping && !opts.force) || (focusMode && !opts.force)) return null;
+    var mem = readLocalMemoryWhisper(classId);
+    if (!mem || !mem.text) return null;
+    var html =
+      '<div style="font-size:.72rem;color:#0F5257;text-transform:uppercase;letter-spacing:.03em">✨ Class Memory · ' + esc(mem.classId || '') + '</div>' +
+      '<div style="margin:3px 0 6px;font-size:.86rem">' + esc(mem.text) + '</div>' +
+      '<div class="luna-act-row">' +
+        '<button type="button" class="luna-xp-btn" id="lunaMemWarmupBtn">▶ Quick Warm-Up</button>' +
+        '<button type="button" class="luna-xp-btn ghost" id="lunaMemDismissBtn">✕</button>' +
+      '</div>';
+    showBubbleHtml(html, 9500, false);
+    var wb = document.getElementById('lunaMemWarmupBtn');
+    if (wb) {
+      wb.onclick = function (ev) {
+        ev.stopPropagation();
+        talk(mem.warmupPrompt || 'Quick 1-minute warm-up! Can you use one of our review words in a 3-point sentence?', '', true);
+      };
+    }
+    var db = document.getElementById('lunaMemDismissBtn');
+    if (db) {
+      db.onclick = function (ev) {
+        ev.stopPropagation();
+        showBubble('');
+      };
+    }
+    return mem;
+  }
+
+  /* ---- 7. Spatial Awareness Glance (Silent Idle Look Toward Clicks) ---- */
+  function attachSpatialGlance() {
+    document.addEventListener('pointerdown', function (e) {
+      if (!e || typeof e.clientX !== 'number') return;
+      if (sleeping || dragging || moveRaf || curPy > 4 || pupilStripEl || highFiveCtx || isBoardLocked()) return;
+      if (curPose !== 'idle' && curPose !== 'calm') return;
+      if (wrap && wrap.contains && wrap.contains(e.target)) return;
+      var now = Date.now();
+      if (now - lastGlanceAt < 260) return;
+      if (Math.abs(e.clientX - curPx) <= 140) return;
+      lastGlanceAt = now;
+      var nextFace = e.clientX < curPx ? -1 : 1;
+      if (nextFace !== facing) {
+        facing = nextFace;
+        var act = getActiveMediaEl();
+        if (act) act.style.setProperty('--dir', String(facing));
+      }
+    }, true);
   }
 
   function syncMenuActiveStates() {
@@ -2095,8 +3665,14 @@
     sleeping = true;
     actionSeq++;
     closePupilStrip(false);
+    cancelHighFive();
+    stopWalkieTalkie();
+    clearDropHover();
+    clearTimeout(longPressTimer);
+    clearTimeout(memoryTimer);
     stopWalking();
     if (quietWatchOn) toggleQuietWatch(false);
+    setVisualState('idle');
     try { localStorage.setItem(SLEEP_KEY, '1'); } catch (e) {}
     clearTimeout(busyTimer);
     clearTimeout(homeTimer);
@@ -2143,6 +3719,13 @@
         nudge: nudge,
         getActiveClass: getActiveClass,
         pickAndTapPupil: pickAndTapPupil,
+        startHighFive: startHighFive,
+        completeHighFive: completeHighFive,
+        lookAtBoard: lookAtBoard,
+        executeVoiceActions: executeVoiceActions,
+        hearAndAct: hearAndAct,
+        showClassMemoryWhisper: showClassMemoryWhisper,
+        setVisualState: setVisualState,
         showFastFinisher: showFastFinisher,
         setFocusMode: setFocusMode,
         shh: shh,
@@ -2168,6 +3751,8 @@
     var type = msg.type;
 
     if (type === 'luna_pick_tap') return pickAndTapPupil(msg);
+    if (type === 'luna_high_five') return startHighFive(msg.pupilName || msg.name || '');
+    if (type === 'luna_look_board') return lookAtBoard();
     if (type === 'luna_check_timer') {
       if (msg.seconds && root.EAALunaBrain && typeof root.EAALunaBrain.onTimerSet === 'function') {
         try { root.EAALunaBrain.onTimerSet(msg.seconds, msg.label || 'Timer', findVisibleTimerElement()); } catch (e) {}
@@ -2211,11 +3796,13 @@
       posX: posX,
       pose: curPose,
       motionMode: motionMode,
+      visualState: visualState,
       facing: facing,
       expanded: expanded,
       sleeping: sleeping,
       focusMode: focusMode,
-      hasPupilStrip: !!pupilStripEl
+      hasPupilStrip: !!pupilStripEl,
+      highFiveActive: !!highFiveCtx
     };
   }
 
@@ -2224,15 +3811,20 @@
     if (/\/(partner|season2\/floor)\b/i.test(PATH)) return;
     injectStyles();
 
+    var hasInkCanvas = !!(IS_SMARTBOARD || document.getElementById('inkCanvas'));
     wrap = document.createElement('div');
     wrap.id = 'eaaLunaWrap';
     wrap.innerHTML =
       '<div id="eaaLunaStage">' +
+        '<div id="eaaLunaCarry" aria-hidden="true">Wheee! Drop me on a kid, timer, or card!</div>' +
         '<div id="eaaLunaBubble" aria-live="polite">' +
           '<div id="eaaLunaBubbleTxt"></div>' +
           '<div id="eaaLunaMenu">' +
             '<button type="button" class="mic-main" data-lm="ask">🎙️ Talk</button>' +
+            '<button type="button" data-lm="type">💬 Type</button>' +
             '<button type="button" data-lm="kid">🎯 Pick Kid</button>' +
+            '<button type="button" data-lm="high5">🙌 High-5</button>' +
+            (hasInkCanvas ? '<button type="button" data-lm="look">👀 Look</button>' : '') +
             '<button type="button" data-lm="team">🎲 Team</button>' +
             '<button type="button" data-lm="fast">⭐ Fast</button>' +
             '<button type="button" data-lm="quiet">👂 Quiet</button>' +
@@ -2242,21 +3834,46 @@
             '<button type="button" data-lm="phone">📱 Phone</button>' +
             '<button type="button" data-lm="sleep">😴</button>' +
           '</div>' +
+          '<form id="eaaLunaCmdBar" autocomplete="off">' +
+            '<input id="eaaLunaCmdInput" type="text" placeholder="Tell Luna: write…, open…, set 5m">' +
+            '<button type="submit" id="eaaLunaCmdGo">Go</button>' +
+          '</form>' +
         '</div>' +
+        '<div id="eaaLunaStateHalo" aria-hidden="true"><span class="halo-orbit"><i></i><i></i><i></i></span></div>' +
         '<div id="eaaLunaAura"></div>' +
         '<div id="eaaLunaShadow"></div>' +
         '<div id="eaaLunaDust"></div>' +
         '<div id="eaaLunaSparks"></div>' +
-        '<div id="eaaLunaSprite" class="anim-idle" title="Tap Luna to talk or pick a pupil · Drag to move">' +
-          '<div id="eaaLunaTilt"></div>' +
-          '<span id="eaaLunaSteam" aria-hidden="true">💢</span>' +
+        '<button type="button" id="eaaLunaHighFiveTarget" aria-label="Tap Luna for a High-Five">' +
+          '<span class="luna-hf-ring">' + HAND_SVG + '</span>' +
+          '<span class="luna-hf-label">Tap Luna for a High-Five!</span>' +
+        '</button>' +
+        '<div id="eaaLunaSprite" class="anim-idle" title="Tap Luna · Hold 0.5s for Walkie-Talkie · Double-tap for stars · Drag & drop on anything">' +
+          '<div id="eaaLunaJuice">' +
+            '<div id="eaaLunaTilt"></div>' +
+          '</div>' +
+          '<div id="eaaLunaEmbers" aria-hidden="true"><span></span><span></span><span></span></div>' +
+          '<div id="eaaLunaFx" aria-hidden="true"></div>' +
         '</div>' +
         '<div id="eaaLunaNoise"><i></i></div>' +
       '</div>';
     document.body.appendChild(wrap);
 
     spriteWrap = document.getElementById('eaaLunaSprite');
+    juiceWrap = document.getElementById('eaaLunaJuice');
     tiltWrap = document.getElementById('eaaLunaTilt');
+    shadowEl = document.getElementById('eaaLunaShadow');
+    embersLayer = document.getElementById('eaaLunaEmbers');
+    fxLayer = document.getElementById('eaaLunaFx');
+    haloEl = document.getElementById('eaaLunaStateHalo');
+    carryEl = document.getElementById('eaaLunaCarry');
+    highFiveEl = document.getElementById('eaaLunaHighFiveTarget');
+    if (highFiveEl) {
+      highFiveEl.onclick = function (ev) {
+        ev.stopPropagation();
+        completeHighFive();
+      };
+    }
     slotA = createMediaLayer('eaaLunaImgA', true);
     slotB = createMediaLayer('eaaLunaImgB', false);
     tiltWrap.appendChild(slotA);
@@ -2290,7 +3907,20 @@
       e.stopPropagation();
       var m = b.dataset.lm;
       if (m === 'ask') askLunaByVoice();
+      else if (m === 'type') {
+        var bar = document.getElementById('eaaLunaCmdBar');
+        var inp = document.getElementById('eaaLunaCmdInput');
+        if (bar) {
+          bar.classList.toggle('on');
+          clearTimeout(bubble._t);
+          if (bar.classList.contains('on') && inp) {
+            try { inp.focus(); } catch (err) {}
+          }
+        }
+      }
       else if (m === 'kid') pickAndTapPupil();
+      else if (m === 'high5') startHighFive();
+      else if (m === 'look') lookAtBoard();
       else if (m === 'team') pickRandomTeam();
       else if (m === 'fast') showFastFinisher();
       else if (m === 'quiet') toggleQuietWatch();
@@ -2301,45 +3931,122 @@
       else if (m === 'sleep') sleep();
     };
 
+    var cmdBar = document.getElementById('eaaLunaCmdBar');
+    if (cmdBar) {
+      cmdBar.addEventListener('click', function (ev) { ev.stopPropagation(); });
+      cmdBar.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var inp = document.getElementById('eaaLunaCmdInput');
+        var val = inp ? inp.value.trim() : '';
+        if (!val) return;
+        inp.value = '';
+        cmdBar.classList.remove('on');
+        hearAndAct(val);
+      });
+    }
+
     spriteWrap.addEventListener('pointerdown', function (e) {
+      if (highFiveCtx) {
+        completeHighFive();
+        return;
+      }
       stopWalking();
       clearTimeout(homeTimer);
+      clearTimeout(longPressTimer);
       dragging = true;
       dragMoved = false;
+      walkieActive = false;
+      dragVx = 0;
       dragStartX = e.clientX;
       dragStartY = e.clientY;
+      lastDragX = e.clientX;
+      lastDragTs = performance.now();
       dragOrigPx = curPx || (posX * (root.innerWidth || 1366));
       dragOrigPy = curPy;
       try { spriteWrap.setPointerCapture(e.pointerId); } catch (err) {}
+      // 450ms press & hold without dragging -> Walkie-Talkie Mic!
+      longPressTimer = setTimeout(function () {
+        if (dragging && !dragMoved) {
+          startWalkieTalkie();
+        }
+      }, 450);
     });
     spriteWrap.addEventListener('pointermove', function (e) {
       if (!dragging) return;
       var dx = e.clientX - dragStartX;
       var dy = dragStartY - e.clientY;
       if (Math.hypot(dx, dy) > 8) {
+        clearTimeout(longPressTimer);
         dragMoved = true;
+        if (carryEl) carryEl.classList.add('on');
+        var now = performance.now();
+        var dt = Math.max(8, now - lastDragTs);
+        var vx = ((e.clientX - lastDragX) / dt) * 16;
+        dragVx = vx;
+        lastDragX = e.clientX;
+        lastDragTs = now;
+        var pendulumDeg = Math.max(-12, Math.min(12, Math.round(vx * 0.6 * 10) / 10));
+        setLeanAngle(pendulumDeg);
         if (Math.abs(dx) > 4) facing = dx < 0 ? -1 : 1;
         setPose('walk', 'walk', true);
         var vw = root.innerWidth || 1366;
         curPx = Math.max(48, Math.min(vw - 48, dragOrigPx + dx));
         curPy = Math.max(0, dragOrigPy + dy);
         posX = curPx / vw;
-        renderPx();
+        renderPx(0, 0);
+        updateDropHover(e.clientX, e.clientY);
       }
     });
-    spriteWrap.addEventListener('pointerup', function () {
+    var finishPointer = function (e) {
+      clearTimeout(longPressTimer);
+      if (walkieActive) {
+        stopWalkieTalkie();
+        return;
+      }
       if (!dragging) return;
       dragging = false;
+      setLeanAngle(0);
+      if (carryEl) carryEl.classList.remove('on');
       if (dragMoved) {
+        var dropped = e && typeof e.clientX === 'number' ? handleDropOnTarget(e.clientX, e.clientY) : null;
+        if (dropped) return;
+
+        // Edge-toss momentum inertia glide on fast flick (Math.abs(dragVx) > 14)
+        var vw = Math.max(360, root.innerWidth || 1366);
+        if (Math.abs(dragVx) > 14) {
+          var halfW = Math.round(currentSpriteSize() / 2);
+          var inertiaX = Math.max(halfW + 6, Math.min(vw - halfW - 6, curPx + dragVx * 8));
+          curPx = inertiaX;
+          curPy = 0;
+          posX = curPx / vw;
+          edgeSide = posX < 0.5 ? 'left' : 'right';
+          try { localStorage.setItem(SIDE_KEY, edgeSide); } catch (err) {}
+          if (wrap) {
+            wrap.classList.add('grounding');
+            renderPx(0, 0);
+            setTimeout(function () {
+              if (wrap) wrap.classList.remove('grounding');
+              playLandingSquash();
+              setPose(quietWatchOn ? 'calm' : 'idle', 'idle', true);
+            }, 200);
+          } else {
+            renderPx(0, 0);
+            playLandingSquash();
+          }
+          return;
+        }
+
         if (curPy > 24 || posX < 0.18 || posX > 0.82) {
           var destEdge = posX < 0.5 ? 0.055 : 0.95;
           edgeSide = destEdge < 0.5 ? 'left' : 'right';
-          try { localStorage.setItem(SIDE_KEY, edgeSide); } catch (e) {}
-          moveToPoint(destEdge * (root.innerWidth || 1366), 0, { mode: 'walk' });
+          try { localStorage.setItem(SIDE_KEY, edgeSide); } catch (err) {}
+          moveToPoint(destEdge * vw, 0, { mode: 'walk', onArrive: playLandingSquash });
         } else {
           curPy = 0;
           facing = 1;
-          renderPx();
+          renderPx(0, 0);
+          playLandingSquash();
           setPose(quietWatchOn ? 'calm' : 'idle', 'idle', true);
         }
         return;
@@ -2347,16 +4054,26 @@
       var now = Date.now();
       if (now - lastTapAt < 340) {
         lastTapAt = 0;
-        jump('Super Star Jump!', '#FFD23E', 'star');
+        laugh('Hehe! Super Star Sparkle!', true);
+        if (spriteWrap) spriteWrap.className = 'anim-jump';
+        if (stageEl) stageEl.classList.add('jumping');
+        burstSparks('#FFD23E', 14);
+        clearTimeout(jumpLandTimer);
+        jumpLandTimer = setTimeout(function () {
+          if (stageEl) stageEl.classList.remove('jumping');
+          playLandingSquash();
+        }, 860);
       } else {
         lastTapAt = now;
         if (bubble.classList.contains('on') && bubble.classList.contains('with-menu')) {
           showBubble('');
         } else {
-          wave('Hi! Need a pupil picker, fast finisher, or quiet watch?', '', true);
+          wave('Hi! Need a pupil picker, High-5, or quiet watch?', '', true);
         }
       }
-    });
+    };
+    spriteWrap.addEventListener('pointerup', finishPointer);
+    spriteWrap.addEventListener('pointercancel', finishPointer);
 
     if (sleeping) {
       wrap.classList.add('asleep');
@@ -2365,17 +4082,23 @@
       syncPosFromNorm();
     }
     root.addEventListener('resize', syncPosFromNorm);
-    // Keep Dock baseline & Give XP compact edge sizing synced whenever platform switches views
     if (typeof MutationObserver === 'function' && document.body) {
       try {
         var bodyClassObs = new MutationObserver(function () { renderPx(); });
         bodyClassObs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
       } catch (e) {}
     }
+    attachSpatialGlance();
     schedulePatrol();
     if (!wireClassroomBrain()) {
       setTimeout(wireClassroomBrain, 400);
     }
+    // Calm Class Memory Greeting after 3s settle (only when unlocked, awake, not Focus Mode, and a note exists)
+    memoryTimer = setTimeout(function () {
+      if (!sleeping && !focusMode && !isBoardLocked() && (!bubble || !bubble.classList.contains('on'))) {
+        showClassMemoryWhisper();
+      }
+    }, 3000);
   }
 
   root.EAAPartnerBuddy = {
@@ -2403,6 +4126,21 @@
     isFocusMode: isFocusMode,
     showFastFinisher: showFastFinisher,
     triggerSituation: triggerSituation,
+    triggerEffect: triggerEffect,
+    burstSparks: burstSparks,
+    playLandingSquash: playLandingSquash,
+    handleDropOnTarget: handleDropOnTarget,
+    classifyDropTarget: classifyDropTarget,
+    startWalkieTalkie: startWalkieTalkie,
+    stopWalkieTalkie: stopWalkieTalkie,
+    startHighFive: startHighFive,
+    completeHighFive: completeHighFive,
+    setVisualState: setVisualState,
+    lookAtBoard: lookAtBoard,
+    executeVoiceActions: executeVoiceActions,
+    hearAndAct: hearAndAct,
+    getLastNavigation: function () { return lastNavigation; },
+    showClassMemoryWhisper: showClassMemoryWhisper,
     thinkAndAct: thinkAndAct,
     getBaselineBottom: getBaselineBottom,
     isExternalMediaPlaying: isExternalMediaPlaying,
