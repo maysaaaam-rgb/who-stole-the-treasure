@@ -17,7 +17,7 @@
 (function (root) {
   'use strict';
 
-  var FRAME_V = '20261225a';
+  var FRAME_V = '20261231a';
 
   /* Map each platform sheet view to its live 3D island landmark & camera preset */
   var VIEW_STAGE = {

@@ -623,103 +623,54 @@
     }
     return { src: artFor(e), cover: false };
   }
-  function unitPagesOf(e, idx, total) {
-    if (root.CatalogIndex && typeof root.CatalogIndex.badgeForEvent === 'function') {
-      return root.CatalogIndex.badgeForEvent(e, idx, total);
-    }
-    return { val: 'Lesson ' + (idx + 1) + ' of ' + total, lbl: 'Schedule' };
-  }
-  function summaryFor(e) {
-    var st = splitTitle(e.title);
-    var rest = String(st.rest || '').replace(/\s*\(?\b[34][AB]\)?\s*$/i, '').trim();   /* "3B" alone tells the teacher nothing */
-    if (rest.indexOf('(') < 0) rest = rest.replace(/\)/g, '');
-    if (rest) return rest;
-    var note = String(e.note || '')
-      .replace(/\([^)]*\.(?:html|pdf)[^)]*\)/gi, '')
-      .replace(/Plan:\s*[^\s.]+\.?/gi, '')
-      .replace(/https?:\/\/\S+/gi, '')
-      .replace(/(?:\s+(?:in|at|from|via))?\s*[\w.\/-]+\.(?:html|pdf)(?:[?#][\w=&%-]*)?/gi, '')   /* file paths are for the computer, not the teacher */
-      .replace(/[^·.!?]*:\s*(?=&|·|$)/g, ' ').replace(/\s+([.,!?])/g, '$1').replace(/^[\s·&]+|[\s·&]+$/g, '').replace(/(?:\s*·\s*){2,}/g, ' · ')
-      .replace(/\s{2,}/g, ' ')
-      .trim();
-    if (note) return note.length > 125 ? note.slice(0, 122).trim() + '…' : note;
-    return 'Open the lesson and work through today’s activities with ' + (e.classId ? 'Class ' + shortCls(e.classId) : 'the class') + '.';
-  }
   function dayName(d) { return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }
 
   var tdState = null;
-  var TD_MONSTERS = [
-    { cls: 'class-4b', tag: '4B', img: 'assets/monsters/art/emberwing_growing_cheer.webp', col: '#ff5fa2', name: 'Emberwing' },
-    { cls: 'class-4a', tag: '4A', img: 'assets/monsters/art/aquafind_growing_cheer.webp', col: '#4f9dff', name: 'Aquafind' },
-    { cls: 'class-3a', tag: '3A', img: 'assets/monsters/art/sparktail_growing_cheer.webp', col: '#ffb320', name: 'Sparktail' },
-    { cls: 'class-3b', tag: '3B', img: 'assets/monsters/art/florasprout_growing_cheer.webp', col: '#2fc58a', name: 'Florasprout' }
-  ];
-  function todayNowPlayingTitle(st) {
-    var e = st.timed[st.selIdx];
-    if (!e) return '';
-    return pad(st.selIdx + 1) + ' · ' + splitTitle(e.title).main;
+  /* ---- Today as a film poster (31 Dec, the teacher's design): the lesson is the big picture, the day is a strip of small films ---- */
+  var tdPick = null; /* the lesson the teacher tapped stays when the page refreshes itself (5 minutes, or until the next lesson starts) */
+  function plain(t) { return String(t || '').replace(/&amp;/g, '&').replace(/^[^A-Za-z0-9]+/, '').trim(); }
+  function posterHtml(st) {
+    var e = st.timed[st.selIdx]; if (!e) return '';
+    var isCur = st.selIdx === st.curIdx, sc = sceneFor(e), items = actionItems(e, false);
+    var tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+    var when = st.tries ? (ymd(tomorrow) === ymd(st.day) ? 'Tomorrow, ' : 'Next: ') : (isCur && st.curIsNow ? 'Now, ' : 'Today, ');
+    var main = items[0] || { label: 'Smart Board', onclick: "PlatformNav.go('smartboard')" }, mt = plain(main.label);
+    var print = items.slice(1).filter(function (a) { return /paper|print/i.test(a.label); })[0];
+    var rest = items.slice(1).filter(function (a) { return a !== print; }).slice(0, 5);
+    var name = splitTitle(e.title).main.replace(/^L(?:esson )?\d( of \d)?\s*(?:\([^)]*\))?\s*[·:\-–]\s*/i, '');
+    return '<div class="tp-pic' + (sc.cover ? '' : ' icon') + '"><img src="' + sc.src + '" alt="" decoding="async" draggable="false"></div><div class="tp-shade"></div>' +
+      '<div class="tp-t"><div class="tp-d">' + when + esc(dayName(st.day)) + '</div>' +
+        '<div class="tp-c"><i style="background:' + classColor(e.classId) + '"></i><b>' + esc(e.classId ? shortCls(e.classId) : 'All') + '</b><span>' + esc(e.time) + '</span></div>' +
+        '<h1' + (name.length > 34 ? ' class="long"' : '') + '>' + esc(name) + '</h1>' +
+        '<div class="tp-act"><button type="button" class="go" onclick="' + main.onclick + '">' + esc(/open (the )?lesson/i.test(mt) ? 'Start lesson' : mt) + '</button>' +
+          (e.classId ? '<button type="button" onclick="PlatformNav.go(\'class\',\'' + jsq(e.classId) + '\')">Give XP</button>' : '') +
+          (print ? '<button type="button" onclick="' + print.onclick + '" title="' + esc(plain(print.label)) + '">Print papers</button>' : '') + '</div>' +
+        (rest.length ? '<div class="tp-more">' + rest.map(function (a) { return '<button type="button" onclick="' + a.onclick + '">' + esc(plain(a.label)) + '</button>'; }).join('') + '</div>' : '') +
+      '</div>';
   }
-  function todayStageHtml(st) {
-    var e = st.timed[st.selIdx];
-    if (!e) return '';
-    var isCur = st.selIdx === st.curIdx;
-    var whenTag = st.tries
-      ? 'First on ' + st.day.toLocaleDateString('en-GB', { weekday: 'long' }) + ' · ' + esc(e.time)
-      : (isCur ? (st.curIsNow ? '● Live now · ' + esc(e.time) : '▶ Up next · ' + esc(e.time)) : 'Lesson ' + (st.selIdx + 1) + ' of ' + st.timed.length + ' · ' + esc(e.time));
-    if (st.tries && st.selIdx > 0) whenTag = st.day.toLocaleDateString('en-GB', { weekday: 'long' }) + ' · ' + esc(e.time);
-    var sc = sceneFor(e);
-    var up = unitPagesOf(e, st.selIdx, st.timed.length);
-    var clsTxt = e.classId ? 'Class ' + shortCls(e.classId) : 'All Classes';
-    var clsCol = classColor(e.classId);
-    var items = actionItems(e, true);
-    var mainAct = items[0] || { label: '🪄 Smart Board', onclick: "PlatformNav.go('smartboard')" };
-    var mainLabel = /^▶|^⚓/.test(mainAct.label) ? mainAct.label : '▶ Start · ' + mainAct.label;
-    var restActs = items.slice(1);
-    var monsterBar = '<div class="td-monsters">' +
-      '<span class="td-m-lbl">Class Boards</span>' +
-      '<div class="td-m-row">' + TD_MONSTERS.map(function (m) {
-        return '<button type="button" class="td-m-btn" onclick="PlatformNav.go(\'class\',\'' + m.cls + '\')" title="Open Class Board ' + m.tag + '">' +
-          '<img src="' + m.img + '" alt="' + m.name + '" style="border-color:' + m.col + '" decoding="async" draggable="false">' +
-          '<span>' + m.tag + '</span></button>';
-      }).join('') + '</div></div>';
-    return '<div class="td-stats">' +
-        '<div class="td-stat"><div class="td-stat-v teal">' + esc(e.time || '—') + ' · 40 min</div><div class="td-stat-l">Lesson Time</div></div>' +
-        '<div class="td-stat"><div class="td-stat-v"><span class="td-dot" style="display:inline-block;vertical-align:middle;margin-right:7px;background:' + clsCol + '"></span>' + esc(clsTxt) + '</div><div class="td-stat-l">Class</div></div>' +
-        '<div class="td-stat"><div class="td-stat-v">' + esc(up.val) + '</div><div class="td-stat-l">' + esc(up.lbl) + '</div></div>' +
-      '</div>' +
-      '<div class="td-hero">' +
-        '<div class="td-media">' +
-          '<img class="' + (sc.cover ? 'cover' : 'icon') + '" src="' + sc.src + '" alt="" decoding="async" draggable="false">' +
-          '<span class="td-badge' + (isCur && st.curIsNow ? ' now' : '') + '">' + whenTag + '</span>' +
-        '</div>' +
-        '<div class="td-tray">' +
-          '<div class="td-tray-top">' +
-            '<div class="td-tray-copy">' +
-              '<h2 class="td-h2">' + esc(splitTitle(e.title).main) + '</h2>' +
-              '<p class="td-desc">' + esc(summaryFor(e)) + '</p>' +
-            '</div>' +
-            '<button type="button" class="td-start" onclick="' + mainAct.onclick + '">' + mainLabel + '</button>' +
-          '</div>' +
-          (restActs.length ? '<div class="td-sub-acts">' + restActs.map(function (a) {
-            return '<button type="button" class="td-btn" onclick="' + a.onclick + '">' + a.label + '</button>';
-          }).join('') + '</div>' : '') +
-        '</div>' +
-      '</div>' +
-      monsterBar;
+  function filmHtml(st) {
+    return '<div class="tp-film" id="pn-list" role="list" style="--n:' + Math.max(4, st.timed.length) + '">' + st.timed.map(function (e, k) {
+      var sc = sceneFor(e), done = !st.tries && mins(e.time) + 40 <= st.nowM, cur = k === st.curIdx;
+      var name = splitTitle(e.title).main.replace(/^L(?:esson )?\d( of \d)?\s*(?:\([^)]*\))?\s*[·:\-–]\s*/i, '');
+      return '<button type="button" class="tp-card' + (k === st.selIdx ? ' sel' : '') + (done ? ' done' : '') + '" id="pn-l' + k + '" aria-pressed="' + (k === st.selIdx) + '" onclick="PlatformNav.pickToday(' + k + ')">' +
+        '<span class="p' + (sc.cover ? '' : ' icon') + '"><img src="' + sc.src + '" alt="" decoding="async" draggable="false">' + (cur && !st.tries ? '<em>' + (st.curIsNow ? 'Now' : 'Next') + '</em>' : done ? '<em class="ok">Done</em>' : '') + '</span>' +
+        '<span class="k"><i style="background:' + classColor(e.classId) + '"></i><b>' + esc(e.classId ? shortCls(e.classId) : 'All') + '</b><u>' + esc(e.time) + '</u></span><span class="n">' + esc(name) + '</span></button>';
+    }).join('') + '</div>';
   }
   function pickToday(k) {
     if (!tdState || !tdState.timed || !tdState.timed[k]) return;
     tdState.selIdx = k;
+    tdPick = { day: ymd(tdState.day), cur: tdState.curIdx, k: k, at: Date.now() };
     var box = tdState.container;
     if (!box) return;
-    [].forEach.call(box.querySelectorAll('.td-track'), function (b, i) {
+    [].forEach.call(box.querySelectorAll('.tp-card'), function (b, i) {
       var on = i === k;
       b.classList.toggle('sel', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     var stage = box.querySelector('#td-stage');
     if (stage) {
-      stage.innerHTML = todayStageHtml(tdState);
+      stage.innerHTML = posterHtml(tdState);
       if (root.innerWidth <= 940 && stage.scrollIntoView) {
         stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -1032,89 +983,21 @@
       do { day.setDate(day.getDate() + 1); list = eventsOn(day); tries++; } while (!list.some(function (e) { return e.time; }) && tries < 21);
       timed = list.filter(function (e) { return e.time; }); notes = list.filter(function (e) { return !e.time; }); cur = timed[0] || null; curIdx = 0; nowM = -1; finished = true;
     }
-    var label = tries ? dayName(day) : 'Today';
-    var hello = now.getHours() < 12 ? 'Good morning' : now.getHours() < 17 ? 'Good afternoon' : 'Good evening';
-    /* the gatefold header below names the day, so this line does not repeat it */
-    var dateLine = finished
-      ? 'Today’s lessons are done'
-      : tries
-        ? 'No lessons today'
-        : 'Have a lovely teaching day';
     tdState = { container: c, timed: timed, day: day, tries: tries, finished: finished, nowM: nowM, curIdx: curIdx, curIsNow: curIsNow, selIdx: curIdx };
+    if (tdPick && tdPick.day === ymd(day) && tdPick.cur === curIdx && timed[tdPick.k] && Date.now() - tdPick.at < 300000) tdState.selIdx = tdPick.k;
 
-    var html = CSS + '<div class="pn pn-today">' +
-      '<div class="td-head">' +
-        '<div class="td-brand-chip">' +
-          '<img src="season2/art/o_great_lantern.webp" alt="" decoding="async" draggable="false">' +
-          '<div class="td-brand-copy">' +
-            '<h1 class="td-greet">' + esc(hello) + '</h1>' +
-            '<span class="td-date-txt' + (tries || finished ? ' away' : '') + '">' + dateLine + '</span>' +
-          '</div>' +
-        '</div>' +
-        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
-          '<button type="button" class="pn-wkbtn" onclick="PlatformNav.go(\'library\')"><span>Units 1–6 Map</span></button>' +
-          '<button type="button" class="pn-wkbtn" onclick="PlatformNav.go(\'buzz\')"><span>Kids Daily Buzz</span></button>' +
-          '<button type="button" class="pn-wkbtn" onclick="PlatformNav.go(\'calendar\')"><img src="platform-art/dock/more/week-plan.webp" alt="" decoding="async" draggable="false"><span>Week Plan</span></button>' +
-        '</div>' +
-      '</div>' +
-      '';
-
+    var html = CSS + '<div class="pn pn-today tp-page">';
     if (timed.length) {
-      var bdays = birthdaysOn(day);
-      var makeRow = function (e, k) {
-        var done = !tries && mins(e.time) + 40 <= nowM;
-        var isCur = k === curIdx;
-        var cls = e.classId ? shortCls(e.classId) : '—';
-        var col = classColor(e.classId);
-        var tag = isCur ? '<span class="td-live-tag' + (curIsNow ? '' : ' next') + '">' + (curIsNow ? '● Now' : '▶ Up next') + '</span>' : '';
-        return '<button type="button" class="td-track' + (done ? ' done' : '') + (isCur ? ' sel' : '') + '" id="pn-l' + k + '" aria-pressed="' + (isCur ? 'true' : 'false') + '" onclick="PlatformNav.pickToday(' + k + ')">' +
-          '<span class="td-cls-chip"><span class="td-dot" style="background:' + col + '"></span>' + esc(cls) + '</span>' +
-          '<span class="td-tr-mid">' +
-            '<span class="td-tr-name">' + esc(splitTitle(e.title).main) + '</span>' +
-            (tag ? '<span class="td-tr-meta">' + tag + '</span>' : '') +
-          '</span>' +
-          '<span class="td-tr-right"><span class="td-time-pill">' + esc(e.time) + '</span><span class="td-mins">40 min</span></span>' +
-        '</button>';
-      };
-      var amIdx = [], pmIdx = [];
-      timed.forEach(function (e, k) { if (mins(e.time) < 12 * 60 + 30) amIdx.push(k); else pmIdx.push(k); });
-      var trackHtml = (amIdx.length && pmIdx.length)
-        ? '<div class="td-grp-lbl">Morning · Part 1</div><div class="td-tracks" role="list">' + amIdx.map(function (k) { return makeRow(timed[k], k); }).join('') + '</div>' +
-          '<div class="td-grp-lbl">Afternoon · Part 2</div><div class="td-tracks" role="list">' + pmIdx.map(function (k) { return makeRow(timed[k], k); }).join('') + '</div>'
-        : '<div class="td-tracks" role="list">' + timed.map(makeRow).join('') + '</div>';
-
-      var extraNotes = (notes.length || bdays.length) ? '<div class="td-notes">' +
-        notes.map(function (e) { return '<div class="td-note-row">' + (TYPE_ICON[e.type] || '📌') + ' ' + esc(e.title) + '</div>'; }).join('') +
-        bdays.map(function (e) { return '<div class="td-note-row">🎂 ' + esc(e.title) + '</div>'; }).join('') +
-      '</div>' : '';
-
-      var npEye = tries ? 'Next school day' : (curIsNow ? '● Live now' : 'Today');
-      html += '<div class="td-gatefold">' +
-        '<div class="td-np">' +
-          '<div class="td-np-l">' +
-            '<div class="td-disc"><img src="season2/art/o_great_lantern.webp" alt="" decoding="async" draggable="false"></div>' +
-            '<div style="min-width:0">' +
-              '<div class="td-np-eye">' + esc(npEye) + '</div>' +
-              '<div class="td-np-title">' + esc(dayName(day)) + '</div>' +
-            '</div>' +
-          '</div>' +
-          '<div class="td-np-r">' +
-            '<span class="td-count">' + timed.length + (timed.length === 1 ? ' lesson' : ' lessons') + '</span>' +
-          '</div>' +
-        '</div>' +
-        '<div class="td-sheet">' +
-          '<div class="td-left" id="pn-list">' +
-            extraNotes +
-            trackHtml +
-          '</div>' +
-          '<div class="td-right" id="td-stage" aria-live="polite">' + todayStageHtml(tdState) + '</div>' +
-        '</div>' +
-      '</div>';
+      var side = notes.map(function (e) { return { t: plain(e.title), title: e.note || '' }; }).concat(birthdaysOn(day).map(function (e) { return { t: plain(e.title), title: '' }; }));
+      html += '<section class="tp"><div class="tp-stage" id="td-stage" aria-live="polite">' + posterHtml(tdState) + '</div>' +
+        '<div class="tp-side">' + side.slice(0, 3).map(function (x) { return '<span title="' + esc(x.title) + '">' + esc(x.t) + '</span>'; }).join('') +
+          '<button type="button" onclick="PlatformNav.go(\'calendar\')">Week plan</button><button type="button" onclick="PlatformNav.go(\'buzz\')">Daily Buzz</button></div>' +
+        filmHtml(tdState) + '</section><div class="tp-below">';
     } else {
       html += '<div class="td-empty">' +
         '<div><h2 class="td-h2">No lessons on the calendar yet</h2><p class="td-desc">The timetable has no lessons for the next three weeks. Open Week Plan to add classes.</p></div>' +
         '<button type="button" class="td-start" onclick="PlatformNav.go(\'calendar\')">📅 Open Week Plan</button>' +
-      '</div>';
+      '</div><div class="tp-below">';
     }
 
     /* the day comes first; unit packs, class progress and shortcuts follow. The magazine has its own page (renderBuzz). */
@@ -1164,7 +1047,7 @@
       tile('platform-art/dock/tools/smart-board.webp', 'Smart Board', 'Write, cards, pictures', "PlatformNav.go('smartboard')") +
       tile('platform-art/dock/tools/magic-book.webp', 'Magic Book', 'Grade ' + gNow + ', Unit 5', "PlatformNav.go('book')") +
       tile('platform-art/dock/tools/game-maker.webp', 'Game Maker', 'A game from any words', "PlatformNav.go('gm')") +
-      '</div></div>';
+      '</div></div></div>';
     c.innerHTML = html;
   }
 

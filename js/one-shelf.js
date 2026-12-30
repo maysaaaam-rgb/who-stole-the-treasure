@@ -31,7 +31,7 @@
       var r = C.norm(x.route); if (seen[r]) return; seen[r] = 1;
       var gs = String(x.g || '') + ' ' + String(x.grade || '') + ' ' + (Array.isArray(x.grades) ? x.grades.join(' ') : ''), h3 = /3/.test(gs), h4 = /4/.test(gs);
       out.push({ kind: x.type === 'game' || x.kind === 'game' ? 'game' : /quiz|worksheet|printable/.test((x.type || '') + (x.kind || '')) ? 'print' : 'lesson',
-        title: String(x.title || x.id).replace(/^[^\w(“"]+/, ''), route: x.route, g: h3 && h4 ? 0 : h3 ? 3 : h4 ? 4 : 0, u: Number(x.unit) || 0, mins: '', group: 'New', state: C.status(x.route) });
+        title: String(x.title || x.id).replace(/^[^\w(“"]+/, '').replace(/\s*\((?:Grade|Unit|PPP|Outdoor|3[AB]|4[AB])[^()]*\)\s*$/i, '').replace(' · Pro Calm Lesson', ''), route: x.route, g: h3 && h4 ? 0 : h3 ? 3 : h4 ? 4 : 0, u: Number(x.unit) || 0, mins: '', group: 'New', state: C.status(x.route) });
     });
     if (out.length) regCache = out;
     return out;
@@ -49,11 +49,13 @@
   /* ---------- pieces ---------- */
   var STAR = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>';
   function usesUnit(x) { return x.raw && /^(kit|sling|gm|cam)$/.test(x.src); }
+  /* a lesson without its own picture yet shows the picture of its unit, never an empty box */
+  function unitPic(x) { var g = x.g || st.grade || 3, u = unitsOf(g).filter(function (y) { return y.unit === x.u; })[0]; return u && u.cover ? u.cover : 'season2/art/bg_great_lantern.webp'; }
   function card(x) {
-    var on = !!st.stars[C.norm(x.route)], pic = x.state === 'new' ? '' : C.cover(x.route);
+    var on = !!st.stars[C.norm(x.route)], pic = C.cover(x.route), spare = unitPic(x);
     var line = [x.mins ? x.mins + ' min' : '', x.tag || '', usesUnit(x) ? (st.unit ? 'Unit ' + st.unit + ' questions' : 'Mixed questions') : ''].filter(Boolean).join(' · ');
     return '<div class="os-card"><a class="os-go" href="' + esc(href(x)) + '" data-r="' + esc(x.route) + '">' +
-      '<span class="os-pic">' + (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy" decoding="async" width="480" height="270" onerror="this.remove()">' : '') + '</span>' +
+      '<span class="os-pic">' + (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy" decoding="async" width="480" height="270" data-spare="' + esc(spare) + '" onerror="var s=this.dataset.spare;this.dataset.spare=\'\';if(s)this.src=s;else this.remove()">' : '') + '</span>' +
       '<b>' + esc(x.title) + '</b><small>' + esc(line) + '</small></a>' +
       '<button type="button" class="os-star' + (on ? ' on' : '') + '" data-star="' + esc(x.route) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove from' : 'Add to') + ' favourites: ' + esc(x.title) + '">' + STAR + '</button></div>';
   }

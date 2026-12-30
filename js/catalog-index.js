@@ -190,6 +190,15 @@
     var txt = ttl + ' ' + (ev.note || '') + ' ' + (Array.isArray(ev.catalogIds) ? ev.catalogIds.join(' ') : '');
     var g = Number(grade) || (/class-4/i.test(ev.classId || '') ? 4 : 3);
 
+    /* calm lessons: the picture of the lesson itself (a note that says "mystery sounds" is not the Missing Light mystery) */
+    var lk = (Array.isArray(ev.links) ? ev.links : []).map(function (l) { return Array.isArray(l) ? l[1] : (l && (l.url || l.route || l.href)) || ''; }).join(' ');
+    var calm = /calm-lessons\/index\.html\?l=(g3-change|g4-noise|g3-mars|g4-show)/.exec(lk);
+    if (calm) {
+      var two = { 'g3-change': [/Clean Cars/i, 'calm-lessons/g3-change/art/k2.webp', 'calm-lessons/g3-change/art/b3.webp'],
+        'g4-noise': [/Beethoven/i, 'review-g4-sound-detectives/img/scene-beethoven-conduct.webp', 'review-g4-sound-detectives/img/scene-studio-record.webp'],
+        'g3-mars': [/^$/, '', 'wednesday-30dec-lessons/art/mars_veo_bg.webp'], 'g4-show': [/^$/, '', 'review-g4-show/art/bg_stage.webp'] }[calm[1]];
+      return { src: two[0].test(ttl) ? two[1] : two[2], cover: true };
+    }
     if (/unit1-studio|g3-u1|g4-u1|Clara['’]?s Robot|Awake Your Brain|Alice['’]?s Door|Unit 1 Review/i.test(txt)) {
       return { src: (g === 4 || /g4-u1|grade=4|Brain|Alice/i.test(txt)) ? 'games/unit1-studio/art/u1_g4_wonderland_door.webp' : 'games/unit1-studio/art/u1_g3_story_plan.webp', cover: true };
     }
@@ -204,7 +213,7 @@
     if (/Lantern Floor|Floor Duel/i.test(ttl)) return { src: 'season2/art/bg_floor_arena.webp', cover: true };
     if (/Missing Light|Mystery/i.test(ttl)) return { src: 'season2/art/bg_lighthouse_dark.webp', cover: true };
     if (/Lantern Show|TV Show/i.test(ttl)) return { src: 'season2/art/bg_tv_studio.webp', cover: true };
-    if (/Missing Light|Mystery/i.test(txt)) return { src: 'season2/art/bg_lighthouse_dark.webp', cover: true };
+    if (/Missing Light|Lantern Mystery/i.test(txt)) return { src: 'season2/art/bg_lighthouse_dark.webp', cover: true };
     if (/Lantern Floor|Floor Duel/i.test(txt)) return { src: 'season2/art/bg_floor_arena.webp', cover: true };
     if (/Lantern Show|Talk Show|TV Show/i.test(txt)) return { src: 'season2/art/bg_tv_studio.webp', cover: true };
     if (/Season 2|Launch Show/i.test(txt)) return { src: 'season2/art/bg_great_lantern.webp', cover: true };
