@@ -54,6 +54,7 @@
   ];
   /* More, in two groups: planning (laptop at home) and settings */
   var MORE = [
+    { g: 'plan', v: 'partner', icon: svgIcon('star', 22), label: 'Gemini Partner', tip: 'Phone & smartboard co-teacher: notebook camera, A1 helper & class notes' },
     { g: 'plan', v: 'boardcode', icon: svgIcon('boardcode', 22), label: 'Board code', tip: 'On your phone: the 6 numbers for the classroom board' },
     { g: 'plan', v: 'calendar', icon: svgIcon('calendar', 22), label: 'Week Plan', tip: 'Timetable and school calendar' },
     { g: 'plan', v: 'library', icon: svgIcon('library', 22), label: 'Library & Lessons', tip: 'Lessons, games and worksheets by unit' },
@@ -159,6 +160,7 @@
       case 'ceremony': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openCeremony(); else openUrl('season2/launch.html'); return;
       case 'certificates': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openCertificates(); else openUrl('season2/certificates.html'); return;
       case 'floor': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openFloor(); else openUrl('season2/floor.html'); return;
+      case 'partner': openUrl('partner/index.html', 'partner'); return;
       case 'hwmod': openUrl('season2/floor-homework.html?mod=1', 'hwmod'); return;
       case 'mystery': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openMystery(); else openUrl('season2/mystery.html'); return;
       case 'show': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openShow(); else openUrl('season2/show.html'); return;
@@ -1092,7 +1094,7 @@
 
   /* ---------------------------------------------------------------- More */
   var MORE_ART = { calendar: 'week-plan', library: 'library', plans: 'lesson-plans', command: 'teacher-hub', 'store-teacher': 'store-settings', floor: 'season2/art/r_floor_trophy.webp', mystery: 'season2/art/o_great_lantern.webp', show: 'season2/art/o_star_chair.webp', season: 'season2/art/r_season2_emblem.webp', lantern: 'lantern-island', 'lesson-archive': 'old-lessons', settings: 'school-settings', archived: 'archived', backups: 'backups', layout: 'old-layout' };
-  var MORE_SVG = { boardcode: 'boardcode', xpcheck: 'xpcheck', calendar: 'calendar', library: 'library', plans: 'plans', command: 'teacher', 'store-teacher': 'coin', floor: 'trophy', hwmod: 'hwmod', mystery: 'mystery', show: 'mic', 'lesson-archive': 'box', settings: 'settings', archived: 'archived', season: 'star', backups: 'backups', layout: 'layout', lantern: 'lantern' };
+  var MORE_SVG = { partner: 'star', boardcode: 'boardcode', xpcheck: 'xpcheck', calendar: 'calendar', library: 'library', plans: 'plans', command: 'teacher', 'store-teacher': 'coin', floor: 'trophy', hwmod: 'hwmod', mystery: 'mystery', show: 'mic', 'lesson-archive': 'box', settings: 'settings', archived: 'archived', season: 'star', backups: 'backups', layout: 'layout', lantern: 'lantern' };
   function renderMore(c) {
     var showLegacy = /(?:^|[?&])legacy=1(?:&|$)/.test(location.search || '');
     var grp = function (g) {
