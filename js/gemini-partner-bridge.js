@@ -276,12 +276,71 @@
     return true;
   }
 
+  /* ---- The board answers the phone, so the phone never says "done" when nothing happened.
+     Only short fixed words go back, never a pupil's name. ---- */
+  var ackHandler = null;
+  function sendAck(msg, ok, note) {
+    var a = { type: 'ack', re: msg.msgId || msg.id, ok: !!ok, note: String(note || '').slice(0, 140) };
+    if (bc) { try { bc.postMessage(a); } catch (e) {} }
+    if (sbChannel) { try { sbChannel.send({ type: 'broadcast', event: 'ack', payload: a }); } catch (e) {} }
+  }
+  function handleAck(a) {
+    if (receiverMode || !a || a.type !== 'ack' || !a.re) return;
+    if (typeof ackHandler === 'function') { try { ackHandler(a); } catch (e) {} }
+  }
+  function onAck(fn) { ackHandler = fn; }
+
+  var VOICE_LABELS = {
+    write_board: 'Written on the board', draw_board: 'Drawing sent to the board', open_tool: 'Tool opened',
+    open_view: 'Page opened', switch_class: 'Class changed', set_timer: 'Timer started', pick_pupil: 'Luna is picking',
+    high_five: 'High-Five ready', look_board: 'Luna is looking at the board', celebrate_team: 'Luna cheered. No points were given',
+    fast_finisher: 'Fast finisher is on the board', exit_wrap: 'Exit sentence is on the board', quiet_check: 'Quiet check started',
+    focus_mode: 'Focus mode changed', restless_reset: 'Class reset started', stuck_sentence: 'Sentence help is on the board',
+    class_memory: 'Last lesson words are on the board'
+  };
+  function voiceNote(res) {
+    var done = (res && Array.isArray(res.executed)) ? res.executed : [];
+    var acts = (res && Array.isArray(res.actions)) ? res.actions : [];
+    var names = done.map(function (d, i) {
+      var tool = d && d.tool, tgt = ((acts[i] || {}).args || {}).target;
+      if (tool === 'remove_item') {
+        if (tgt === 'clear_board') return 'Tap Confirm on the board to clear it';
+        if (tgt === 'timer') return 'Timer stopped';
+        if (tgt === 'undo') return 'Undo';
+        return 'Card removed';
+      }
+      return VOICE_LABELS[tool] || 'Done';
+    });
+    return names.join(' · ');
+  }
+  function runVoice(msg) {
+    var B = root.EAAPartnerBuddy;
+    var text = String(msg.text || '').trim().slice(0, 200);
+    if (!text || !B || typeof B.hearAndAct !== 'function') { sendAck(msg, false, 'Luna is not on this page'); return; }
+    var p;
+    try { p = B.hearAndAct(text, { fromPhone: true }); } catch (e) { p = null; }
+    Promise.resolve(p).then(function (res) {
+      if (!res || res.ok === false) { sendAck(msg, false, 'Luna did not understand. Try other words'); return; }
+      sendAck(msg, true, voiceNote(res) || (res.source === 'gemini' ? 'Luna answered on the board' : 'Luna did it'));
+    }, function () { sendAck(msg, false, 'Something went wrong on the board'); });
+  }
+
   function handleIncoming(msg) {
+    if (msg && msg.type === 'ack') return;
     var dedupeKey = msg && (msg.msgId || msg.id);
     if (!msg || !dedupeKey || seenIds[dedupeKey]) return;
-    if (isLocked()) return; // a locked platform shows nothing and plays nothing
+    if (isLocked()) { sendAck(msg, false, 'The board is locked. Unlock it first'); return; } // a locked platform shows nothing and plays nothing
     seenIds[dedupeKey] = 1;
     var type = msg.type;
+    if (type === 'luna_voice') { runVoice(msg); return; }
+    if (type === 'timer_stop') {
+      var stopB = document.getElementById('eptStop');
+      if (stopB && typeof stopB.click === 'function') stopB.click();
+      sendAck(msg, true, 'Timer stopped');
+      return;
+    }
+    sendAck(msg, true, type === 'team_xp' ? (document.querySelector('[data-sb-team]') ? 'Now tap Give on the board' : 'No points given. Open the Smart Board for team points')
+      : (type === 'open_tool' || type === 'avatar_preview') ? 'Now tap Open on the board' : '');
     if (type === 'luna_pick_tap') {
       try { if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.pickAndTapPupil === 'function') root.EAAPartnerBuddy.pickAndTapPupil(msg); } catch (e) {}
       return;
@@ -432,6 +491,8 @@
         bc = new BroadcastChannel('eaa_partner_' + room);
         if (receiverMode) {
           bc.onmessage = function (ev) { handleIncoming(ev.data); };
+        } else {
+          bc.onmessage = function (ev) { handleAck(ev.data); };
         }
       } catch (e) {}
     }
@@ -446,6 +507,10 @@
         if (receiverMode) {
           sbChannel.on('broadcast', { event: 'cmd' }, function (payload) {
             handleIncoming(payload && payload.payload ? payload.payload : payload);
+          });
+        } else {
+          sbChannel.on('broadcast', { event: 'ack' }, function (payload) {
+            handleAck(payload && payload.payload ? payload.payload : payload);
           });
         }
         sbChannel.subscribe();
@@ -522,6 +587,7 @@
     getRoomCode: getRoomCode,
     setRoomCode: setRoomCode,
     handleIncoming: handleIncoming,
+    onAck: onAck,
     playHarmonic: playHarmonic
   };
 

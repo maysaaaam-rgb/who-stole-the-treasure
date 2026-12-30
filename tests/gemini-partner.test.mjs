@@ -305,7 +305,7 @@ test('All 5 platform & lesson HTML pages load luna-classroom-brain.js before par
   for (const p of pages) {
     const html = fs.readFileSync(path.resolve(p), 'utf8');
     const brainIdx = html.indexOf('luna-classroom-brain.js?v=20261231g');
-    const buddyIdx = html.indexOf('partner-buddy.js?v=20261231g');
+    const buddyIdx = html.indexOf('partner-buddy.js?v=20261231h');
     assert.ok(brainIdx > 0, `Missing luna-classroom-brain.js in ${p}`);
     assert.ok(buddyIdx > brainIdx, `luna-classroom-brain.js must load before partner-buddy.js in ${p}`);
   }
@@ -983,4 +983,26 @@ test('Notebook checks start with the model that copies spelling exactly, and the
   assert.match(srv, /task === 'partner_notebook' \? \['gemini-helium'/);
   const phone = fs.readFileSync(path.resolve('partner/partner.js'), 'utf8');
   assert.match(phone, /the quick model answered/);
+});
+
+test('Phone voice: words go to Luna, points keep their confirm, and the board answers truthfully', async () => {
+  const src = fs.readFileSync(path.resolve('js/gemini-partner-bridge.js'), 'utf8');
+  const sent = [], heard = [];
+  let locked = false;
+  class BC { postMessage(m) { sent.push(m); } close() {} }
+  const w = { BroadcastChannel: BC, __eaa_auth_unlocked: true, addEventListener() {} };
+  w.EAAPartnerBuddy = { hearAndAct: async (t, o) => { heard.push([t, o.fromPhone]); return /shop/.test(t) ? { ok: true, executed: [{ tool: 'open_view', ok: true }], actions: [{ tool: 'open_view', args: {} }] } : { ok: false, source: 'none' }; } };
+  const doc = { readyState: 'complete', addEventListener() {}, getElementById: (id) => (locked && id === 'platform-lock-screen' ? { style: {} } : null), querySelector: () => null,
+    documentElement: { classList: { contains: (c) => locked && c === 'platform-locked' } }, body: { classList: { contains: (c) => locked && c === 'platform-locked' } } };
+  w.document = doc;
+  vm.runInNewContext(src, { window: w, document: doc, BroadcastChannel: BC, location: { pathname: '/index.html' }, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, console, setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {}, Promise });
+  const B = w.EAAPartnerBridge;
+  B.handleIncoming({ type: 'luna_voice', msgId: 'v1', text: 'open the shop' });
+  B.handleIncoming({ type: 'luna_voice', msgId: 'v2', text: 'blah' });
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(heard, [['open the shop', true], ['blah', true]]);
+  const ack = (id) => sent.find((m) => m.type === 'ack' && m.re === id);
+  assert.deepEqual([ack('v1').ok, ack('v1').note], [true, 'Page opened']);
+  assert.equal(ack('v2').ok, false);
+  assert.match(ack('v2').note, /did not understand/);
 });
