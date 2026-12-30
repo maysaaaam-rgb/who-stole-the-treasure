@@ -1,5 +1,7 @@
 /* Lantern Floor — Full Automatic Voice Duel Engine + Local Voice Highlight Recorder
-   100% client-side, zero cloud upload, auto-revokes all audio clips on next duel or page close.
+   Replay clips stay in this computer's memory and are dropped on the next duel or page close.
+   Word recognition is the browser's own (Web Speech API): Chrome normally sends the sound to Google for that.
+   Be kind: a close word that fits the picture is right ("trees" for forest). Strict only about WHOSE word it was.
    Modes:
      - 'off'        : Manual teacher tap (classic)
      - 'auto-a1'    : Full Automatic (A1 Forgiving) — accepts target, synonyms, phonetic near-matches,
@@ -89,6 +91,37 @@
   /* Extra close kid words accepted ONLY in 'auto-a1' (Forgiving A1) mode
      — e.g. a Grade 3 pupil saying "ball" for football or "tree" for forest! */
   var A1_CLOSE = {
+    'painting': ['picture', 'art', 'draw', 'drawing', 'colours', 'colors', 'artist', 'brush'],
+    'drawing': ['picture', 'art', 'painting', 'pencil', 'write', 'writing'],
+    'architect': ['house', 'building', 'builder', 'plan', 'engineer'],
+    'archaeologist': ['bones', 'bone', 'dig', 'digging', 'dinosaur', 'explorer'],
+    'chameleon': ['gecko', 'iguana', 'reptile', 'green'],
+    'nervous': ['sad', 'afraid', 'stress', 'stressed', 'sweat'],
+    'stage': ['show', 'curtain', 'curtains', 'concert', 'light', 'lights'],
+    'camping': ['tent', 'fire', 'campfire', 'forest'],
+    'cycling': ['cycle', 'helmet', 'ride', 'riding'],
+    'surfing': ['wave', 'waves', 'sea', 'board', 'water', 'beach'],
+    'skating': ['skates', 'ice', 'dance'],
+    'skiing': ['snow', 'mountain', 'winter'],
+    'rock climbing': ['climb', 'rock', 'mountain', 'climber'],
+    'marathon': ['run', 'runner', 'runners', 'sport'],
+    'pancake': ['cake', 'cakes', 'honey', 'breakfast'],
+    'waffle': ['cake', 'honey', 'breakfast'],
+    'hamburger': ['sandwich', 'meat'],
+    'tacos': ['wrap', 'meat', 'sandwich'],
+    'dumplings': ['pasta', 'dough'],
+    'chef': ['kitchen', 'cooking', 'food'],
+    'little chef': ['kitchen', 'cooking', 'food', 'boy', 'girl'],
+    'chariot': ['horse', 'horses', 'wheel', 'wheels'],
+    'shelves': ['books', 'book', 'library'],
+    'classmate': ['student', 'students', 'boy', 'girl', 'kids', 'children', 'school', 'friends'],
+    'scoreboard': ['score', 'points', 'numbers'],
+    'price tag': ['money', 'cost', 'shop', 'label'],
+    'solar panel': ['sun', 'energy', 'electric', 'electricity'],
+    'coconut shells': ['coconuts', 'nut', 'horse'],
+    'thunder sheet': ['metal', 'storm', 'lightning'],
+    'gaudi mosaic': ['colours', 'colors', 'lizard', 'art', 'spain', 'barcelona'],
+
     /* Sports & Action */
     'football': ['ball', 'kick', 'goal'],
     'volleyball': ['ball', 'volley', 'net'],
@@ -139,7 +172,7 @@
 
     /* Animals */
     'polar bear': ['bear', 'polar', 'white bear'],
-    'arctic fox': ['fox', 'arctic', 'white fox'],
+    'arctic fox': ['white', 'animal', 'fox', 'arctic', 'white fox'],
     'panda': ['bear', 'panda bear'],
     'koala': ['bear', 'koala bear'],
     'dolphin': ['fish', 'whale', 'sea'],
@@ -407,7 +440,7 @@
     if (canPass) {
       for (var p = 0; p < spToks.length; p++) {
         var tk = spToks[p];
-        if (tk === 'pass' || tk === 'skip' || tk === 'next') {
+        if (((tk === 'pass' || tk === 'skip') && spToks.length <= 3) || (tk === 'next' && spToks.length <= 2)) {
           return { action: 'pass', matched: tk, via: 'command' };
         }
       }
@@ -443,6 +476,24 @@
   var cardShownAt = 0;
   var hintUsedForSeq = -1;
   var statusFlashTimer = 0;
+
+  /* Whose word is it? Chrome keeps one growing list of what it heard, and the last words of a child can arrive
+     when the other child already has the turn. used[i] = the part of result i that belongs to an earlier card. */
+  var used = [], lastList = [], prevWord = '', carry = '', netFails = 0, startedAt = 0;
+  var FRESH_MS = 700, ECHO_MS = 2000; // nobody can see a new picture and be heard in under 0.7 s
+  function toks(t) { return norm(t).split(' ').filter(Boolean); }
+  function useUp(list) { list.forEach(function (alts, i) { used[i] = norm(alts[0]).replace(/ /g, ''); }); }
+  function newPart(alt, i, early) {
+    var t = toks(alt), u = used[i] || '', n = 0;
+    if (u) { while (t.length && n < u.length) n += t.shift().length; }
+    if (early) {
+      var pw = toks(prevWord);
+      t = t.filter(function (x) { return pw.indexOf(x) < 0 && !(x.length > 2 && u.indexOf(x) >= 0); });
+    }
+    return t.join(' ');
+  }
+  function newCard() { useUp(lastList); carry = ''; }
+  function sentenceMode() { return !!(api && api.isSentence && api.isSentence()); }
 
   // Live audio stream, volume meter, and local per-card MediaRecorder
   var micStream = null;
@@ -507,6 +558,8 @@
       var lbl = vb.querySelector('.v-lbl');
       if (lbl) lbl.textContent = isActive() ? 'Auto' : 'Mic';
     }
+    var vl = $('voiceLbl');
+    if (vl) vl.textContent = isActive() ? 'Voice control (Google hears the words)' : 'Voice control';
     var sb = $('voiceSensBtn');
     if (sb) {
       sb.textContent = mode === 'auto-exact' ? '🎯 Exact' : '✨ A1 Forgiving';
@@ -640,7 +693,21 @@
   }
 
   /* ---- Continuous Speech Recognition ---- */
-  function handleTranscripts(alts) {
+  function handleList(list) {
+    lastList = list;
+    var D = api && api.getD ? api.getD() : null, now = performance.now();
+    if (!D || D.ended || D.paused || D.lock || D.hold || D.passLeft > 0 || !D.cur || now < lockedUntil || now - cardShownAt < FRESH_MS) { useUp(list); return; }
+    var early = now - cardShownAt < ECHO_MS, said = carry, alts = [];
+    list.forEach(function (a, i) {
+      var parts = a.map(function (x) { return newPart(x, i, early); });
+      if (early && !parts[0]) { used[i] = norm(a[0]).replace(/ /g, ''); return; }
+      said += ' ' + parts[0]; alts = parts.concat(alts);
+    });
+    alts = alts.filter(Boolean);
+    if (carry) alts.push(carry);
+    if (alts.length) handleTranscripts(alts, said);
+  }
+  function handleTranscripts(alts, said) {
     var D = api && api.getD ? api.getD() : null;
     if (!D || D.ended || D.paused || D.lock || D.hold || D.passLeft > 0 || !D.cur) return;
     var now = performance.now();
@@ -656,6 +723,10 @@
       var res = matchWord(alts[i], D.cur.w, mode, elapsed);
       if (!res.action) continue;
       if (res.action === 'right') {
+        if (said != null && sentenceMode() && toks(said).length < toks(res.matched).length + 2) {
+          setHudText('Good word! Now say the sentence.', 'heard');
+          return;
+        }
         lockedUntil = now + 950;
         var tag = res.via === 'exact' ? ('✓ “' + res.matched + '”') : ('✓ “' + res.matched + '” → ' + D.cur.w);
         setHudText(tag, 'ok', 900);
@@ -679,13 +750,13 @@
 
   function startSpeechRec() {
     if (!SpeechRec) {
-      setHudText('Recording ON · Auto-match needs Chrome/Edge', 'warn');
+      setHudText('This browser cannot hear words. Tap Right.', 'warn');
       return;
     }
     if (recRunning) return;
     clearTimeout(restartTimer);
     try {
-      rec = new SpeechRec();
+      rec = new SpeechRec(); used = []; lastList = []; startedAt = performance.now(); var lost = false;
       rec.lang = 'en-US';
       rec.continuous = true;
       rec.interimResults = true;
@@ -700,35 +771,41 @@
 
       rec.onresult = function (ev) {
         if (!shouldListen) return;
-        var alts = [];
-        for (var i = ev.resultIndex; i < ev.results.length; i++) {
-          var r = ev.results[i];
+        var list = [];
+        for (var i = 0; i < ev.results.length; i++) {
+          var r = ev.results[i], alts = [];
           for (var j = 0; j < r.length; j++) {
             if (r[j] && r[j].transcript) alts.push(r[j].transcript.trim());
           }
+          list.push(alts.length ? alts : ['']);
         }
-        if (alts.length) handleTranscripts(alts);
+        netFails = 0;
+        handleList(list);
       };
 
       rec.onerror = function (ev) {
         var err = ev && ev.error ? ev.error : '';
         if (err === 'not-allowed' || err === 'service-not-allowed') {
           shouldListen = false;
-          setHudText('Mic blocked — allow mic in Chrome address bar', 'warn');
+          setHudText('The mic is blocked. Tap Right.', 'warn');
           return;
         }
         if (err === 'network') {
-          setHudText('Offline — recording ON, tap ✓ manually', 'warn');
+          lost = true; netFails++;
+          setHudText('No internet for the mic. Tap Right.', 'warn');
         }
       };
 
       rec.onend = function () {
         recRunning = false;
         if (shouldListen) {
+          // the same card goes on: keep what the child already said
+          lastList.forEach(function (a, i) { carry = (carry + ' ' + newPart(a[0], i, false)).trim(); }); lastList = []; used = [];
+          var wait = lost ? Math.min(15000, 1500 * Math.pow(2, netFails)) : performance.now() - startedAt < 800 ? 1500 : 140;
           clearTimeout(restartTimer);
           restartTimer = setTimeout(function () {
             if (shouldListen && !recRunning) startSpeechRec();
-          }, 140);
+          }, wait);
         }
       };
 
@@ -778,7 +855,7 @@
     if (!panel) return;
     var box = document.createElement('div');
     box.className = 'res-voices';
-    box.innerHTML = '<div class="rv-lbl">🎙️ Pupil Voice Replay (this duel only — never uploaded)</div><div class="rv-list"></div>';
+    box.innerHTML = '<div class="rv-lbl">🎙️ Hear your voice again (deleted after this duel)</div><div class="rv-list"></div>';
     var list = box.querySelector('.rv-list');
     duelClips.slice(-6).forEach(function (c) {
       var wrap = document.createElement('span');
@@ -820,6 +897,8 @@
         var b = e.target.closest('.chip');
         if (!b || !b.dataset.vm) return;
         saveMode(b.dataset.vm);
+        // ask for the microphone now, not while a child's clock is running
+        if (isActive()) ensureMicStream().then(function () { if (!shouldListen) releaseMicStream(); });
       };
     }
     var vb = $('voiceBtn');
@@ -849,13 +928,15 @@
 
   function onDuelStart(D) {
     revokeClips();
-    hintUsedForSeq = -1;
+    hintUsedForSeq = -1; prevWord = ''; carry = ''; netFails = 0;
     lockedUntil = performance.now() + 2600; // ignore 3-2-1 countdown announcer
     if (isActive()) beginListening(D);
     else syncUi();
   }
 
   function onCardShown(D) {
+    newCard();
+    if (D && D.cur && D.cur.w === prevWord) prevWord = ''; // undo: the same picture is back, the same word is right again
     cardShownAt = performance.now();
     lockedUntil = Math.max(lockedUntil, cardShownAt + 220);
     if (isActive() && shouldListen) {
@@ -866,11 +947,13 @@
   }
 
   function onRight(D, via) {
+    prevWord = D && D.cur ? D.cur.w : ''; newCard();
     lockedUntil = performance.now() + 950;
     stopCardRecording(true, via || 'manual');
   }
 
   function onPass(D) {
+    prevWord = D && D.cur ? D.cur.w : ''; newCard();
     lockedUntil = performance.now() + 1100;
     stopCardRecording(false);
   }
@@ -878,10 +961,7 @@
   function onPause(paused) {
     if (!isActive()) return;
     if (paused) {
-      shouldListen = false;
-      stopSpeechRec();
-      stopCardRecording(false);
-      updateVoiceBars(0);
+      stopListening(); // the microphone is really off during a pause
     } else {
       var D = api && api.getD ? api.getD() : null;
       if (D && !D.ended) beginListening(D);
@@ -894,7 +974,16 @@
     setTimeout(function () { renderResultHighlights(resEl); }, 180);
   }
 
+  /* the show says the word itself (Word button): that is not a child's answer */
+  function onHostWord(D) {
+    if (D && !D.lock && isListening()) lockedUntil = Math.max(lockedUntil, performance.now() + 1700);
+  }
+  function shutDown() { stopListening(); revokeClips(); }
+  root.addEventListener('pagehide', shutDown);
+
   root.FloorVoice = {
+    onHostWord: onHostWord,
+    shutDown: shutDown,
     init: init,
     mode: function () { return mode; },
     setMode: saveMode,

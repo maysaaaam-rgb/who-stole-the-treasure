@@ -314,7 +314,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
 .vh-txt{font:800 clamp(14px,1.15vw,20px)/1.15 var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw}
 .vh-mode{border:2px solid #D9C8A9;background:#FAF6EE;color:#3B2A1A;border-radius:999px;padding:4px 11px;font:800 clamp(12px,.9vw,15px)/1 var(--sans);cursor:pointer;white-space:nowrap;flex-shrink:0}
 .vh-mode:hover{background:#FFE08A;border-color:#C99A3B}
-#duelTools #voiceBtn.active{background:linear-gradient(180deg,#3BE89E,#17935F);color:#fff;border-color:#fff;border-bottom-color:#0B5C3A}
+#duelTools #voiceBtn.active{background:linear-gradient(180deg,#1C9A66,#0F6B46)!important;color:#fff;border-color:#fff;border-bottom-color:#0B5C3A}
 #voiceChips .chip{padding:4px 10px;font-size:15px;white-space:nowrap}
 @media (max-width:1480px) and (min-width:701px){
   #duelTools{gap:5px;margin-right:6px}
@@ -402,7 +402,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
       <div class="lbl">Class</div><div class="row" id="classChips"></div>
       <div class="lbl">Clock for each pupil</div><div class="row" id="clockChips"><button class="chip" data-s="15" type="button">15 s</button><button class="chip on" data-s="20" type="button">20 s</button><button class="chip" data-s="30" type="button">30 s</button></div>
       <div class="lbl">Pupils say</div><div class="row" id="modeChips"><button class="chip on" data-m="words" type="button">One word</button><button class="chip" data-m="sentence" type="button">Full sentence</button></div>
-      <div class="lbl">Voice control</div><div class="row" id="voiceChips"><button class="chip on" data-vm="off" type="button">Manual</button><button class="chip" data-vm="auto-a1" type="button">🎙️ Auto (A1)</button><button class="chip" data-vm="auto-exact" type="button">🎯 Exact</button></div>
+      <div class="lbl" id="voiceLbl">Voice control</div><div class="row" id="voiceChips"><button class="chip on" data-vm="off" type="button">Manual</button><button class="chip" data-vm="auto-a1" type="button">🎙️ Auto (A1)</button><button class="chip" data-vm="auto-exact" type="button">🎯 Exact</button></div>
       <button class="btn main" id="go" type="button"><i data-ic="play"></i>Start a new floor</button>
     </div>
     <div class="set-r">
@@ -541,7 +541,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
 
 <script src="../js/game-xp-inbox.js?v=20261220m1"></script>
 <script src="floor-data.js?v=20261220m2"></script>
-<script src="floor-voice.js?v=20261230v1"></script>
+<script src="floor-voice.js?v=20261231k"></script>
 <script src="floor-sheet-config.js?v=20261220m2"></script>
 <script src="floor-runtime.js?v=20261220_1257"></script>
 <script>
@@ -901,7 +901,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
       if (fallbackText) speakNaturalFallback(fallbackText);
     }
   }
-  function sayWord(w) {
+  function sayWord(w) { if (window.FloorVoice) window.FloorVoice.onHostWord(D);
     if (!w) return;
     playStudio('audio/words/' + wordSlug(w) + '.mp3', 0.96, w);
   }
@@ -2337,6 +2337,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
     updatePeek();
     paintSides();
     if ($('undoDuelBtn')) $('undoDuelBtn').disabled = D.undoStack.length === 0;
+    if (window.FloorVoice) window.FloorVoice.onCardShown(D);
     sfx.tap();
   }
   function right(via) {
@@ -2520,7 +2521,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
   $('done').onclick = closeMe;
 
   /* ---------------- chrome */
-  function closeMe() { if (window.FloorVoice) window.FloorVoice.onPause(true); stopVoices(); try { if (window.parent && window.parent !== window) { window.parent.postMessage({ type: 'eaa:closeCeremony' }, '*'); return; } } catch (e) {} location.href = '../index.html'; }
+  function closeMe() { if (window.FloorVoice) window.FloorVoice.shutDown(); stopVoices(); try { if (window.parent && window.parent !== window) { window.parent.postMessage({ type: 'eaa:closeCeremony' }, '*'); return; } } catch (e) {} location.href = '../index.html'; }
   $('close').onclick = function () { if ((view === 'vDuel' || view === 'vFloor') && !confirm('Close the Lantern Floor? (Your Floor progress is saved!)')) return; if (D) { D.ended = true; cancelAnimationFrame(raf); } closeMe(); };
   $('mute').onclick = function () { muted = !muted; setBtn('mute', muted ? 'off' : 'ear'); if (actx) { if (muted) actx.suspend(); else actx.resume(); } if (muted) { setMusicMode('off'); stopVoices(); } else if (view === 'vFloor') { setMusicMode('map'); } else if (view === 'vDuel' && D && !D.ended && !D.paused) { setMusicMode('duel'); } };
   $('musicBtn').onclick = function () {
@@ -2599,6 +2600,7 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
   if (window.FloorVoice) {
     window.FloorVoice.init({
       getD: function () { return D; },
+      isSentence: function () { return speakMode === 'sentence' && !!(def && def.cat.frame); },
       right: right,
       pass: pass,
       showHint: showHint,
