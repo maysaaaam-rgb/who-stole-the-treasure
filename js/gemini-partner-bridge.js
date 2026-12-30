@@ -286,6 +286,14 @@
       try { if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.pickAndTapPupil === 'function') root.EAAPartnerBuddy.pickAndTapPupil(msg); } catch (e) {}
       return;
     }
+    if (type === 'luna_high_five') {
+      try { if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.startHighFive === 'function') root.EAAPartnerBuddy.startHighFive(msg.pupilName || msg.name || ''); } catch (e) {}
+      return;
+    }
+    if (type === 'luna_look_board') {
+      try { if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.lookAtBoard === 'function') root.EAAPartnerBuddy.lookAtBoard(); } catch (e) {}
+      return;
+    }
     if (type === 'luna_check_timer') {
       try {
         if (msg.seconds && root.EAALunaBrain && typeof root.EAALunaBrain.onTimerSet === 'function') {

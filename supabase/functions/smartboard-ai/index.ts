@@ -390,13 +390,15 @@ export async function handle(req: Request, env: Env, doFetch: typeof fetch = fet
     return json(req, 400, { error: 'bad_task', message: 'Unknown command.' });
   }
 
-  // Paid plan: classroom partner tasks, quizzes, stories & checks use Gemini 4 first; rapid handwriting/word/translation starts with Helium/Lite for sub-2s response.
-  const careful = wantDeep || task.startsWith('partner_') || task === 'quiz' || task === 'story' || task === 'check' || task === 'ask';
-  const models = careful ? textModels : ['gemini-helium', ...LITE, textModels[0]];
-  const res = await gemini(env, doFetch, models, () => ({
+  // Questions and lesson notes start with the stronger model. What the class waits for on the board starts with the quick lite model (tested: 1-3 s).
+  const careful = wantDeep || task === 'partner_ask' || task === 'partner_note';
+  // Notebooks: Helium copies a child's spelling exactly (measured 31 Dec 2026: 3.6 s with little thinking); the lite model hides mistakes.
+  const models = task === 'partner_notebook' ? ['gemini-helium', 'gemini-4-neon', ...LITE] : careful ? textModels : [...LITE, 'gemini-helium'];
+  const res = await gemini(env, doFetch, models, (model) => ({
     systemInstruction: { parts: [{ text: CLASSROOM }] },
     contents,
-    generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: temp, maxOutputTokens: 4096 }
+    generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: temp, maxOutputTokens: 4096,
+      ...(model === 'gemini-helium' && !wantDeep ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}) }
   }), task === 'neat' ? 6000 : wantDeep || task === 'partner_notebook' ? 12000 : 9000);
   if (!res.ok) return json(req, res.status, { error: res.error, message: res.message, left: left() });
   if (blocked(res.data)) return json(req, 422, { error: 'blocked', message: 'Let\'s try something else! 🙂', left: left() });

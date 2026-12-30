@@ -1,16 +1,12 @@
 /* ==========================================================================
-   Luna 5.1 — Adaptive Classroom Situation & Pedagogy Brain (EAALunaBrain)
+   Luna 6.1 — Adaptive Classroom Situation, Memory & Voice Action Brain (EAALunaBrain)
    English Adventure Academy (Grade 3 Ancient Egypt & Grade 4 Wonderland, A1)
    - Pure vanilla JS (UMD/IIFE: works in browser window.EAALunaBrain & Node)
    - Zero npm dependencies, zero real pupil names/photos/PII
-   - 16 Real ESL Classroom Situations:
-       1–12: Smart Timer, Noise Escalation, Fair Pupil & Comeback Balance,
-             Zero-Shame Scaffolds, Team Streaks, Page/Grade Awareness,
-             Smart Board Tools, 3-Min Idle Rescue, Star Author Fast Finishers,
-             5-Min Exit Wrap-Up, Anti-Annoyance & Focus Mode, Live Gemini Context
-       13–16 (Luna 5.1): Give XP Rapid-Tap Streak Coalescing, Lesson Media
-             Quiet-Respect (isMediaPlaying), Lesson Step Transition Awareness
-             (lessonStage), and Zero-Latency Natural Intent Engine (thinkAndAct)
+   - 20 Real ESL Classroom Situations + Strict-Allowlist Voice Action Planner:
+       planVoiceActions(utterance, ctx) -> safe multi-step spoken action chains
+       (open_view, switch_class, write_board, draw_board, open_tool, remove_item
+        + all classroom actions, zero eval, clear_board always needsConfirm: true)
    ========================================================================== */
 (function (root, factory) {
   'use strict';
@@ -27,11 +23,35 @@
   /* ------------------------------------------------------------------ Constants */
   var FOCUS_KEY = 'eaa_luna_focus_v1';
   var FAIRBAG_KEY = 'eaa_luna_fairbag_v1';
+  var PARTNER_NOTES_KEY = 'eaa_partner_notes_v1';
+  var PARTNER_CLS_KEY = 'eaa_partner_cls_v1';
   var MAX_RECENT_EVENTS = 15;
   var IDLE_THRESHOLD_MS = 180000; // 3 minutes
   var DRAWING_STALE_MS = 15000;
   var COMEBACK_GAP_XP = 15;
   var GIVE_XP_BATCH_WINDOW_MS = 1800; // 1.8s rapid-tap coalescing window
+
+  var SAFE_ACTION_TOOLS = Object.freeze([
+    'open_view',
+    'switch_class',
+    'write_board',
+    'draw_board',
+    'open_tool',
+    'remove_item',
+    'set_timer',
+    'pick_pupil',
+    'high_five',
+    'look_board',
+    'celebrate_team',
+    'quiet_check',
+    'fast_finisher',
+    'exit_wrap',
+    'focus_mode',
+    'restless_reset',
+    'stuck_sentence',
+    'comeback_boost',
+    'class_memory'
+  ]);
 
   var TEAM_KEYS = ['pink', 'blue', 'yellow', 'green'];
   var TEAM_META = {
@@ -446,6 +466,46 @@
       description: 'Classifies real classroom teacher/student phrases locally with zero latency and triggers matching physical actions or hands off to Gemini Q&A.',
       defaultPose: 'talk',
       sampleLine: 'Understood! Running the right classroom action right now.'
+    },
+    {
+      id: 'high_five_reward',
+      number: 17,
+      title: 'High-Five Luna Kid Reward Mode',
+      category: 'celebration',
+      trigger: 'startHighFive / "high five" intent / Partner button',
+      description: 'Brings Luna to center stage with a pulsing golden High-Five target ring for tactile kid celebration and 1-tap XP follow-up.',
+      defaultPose: 'wave',
+      sampleLine: 'High-Five time! Come tap Luna for a super high-five!'
+    },
+    {
+      id: 'board_vision',
+      number: 18,
+      title: 'Look at Board Canvas Vision',
+      category: 'vision',
+      trigger: 'lookAtBoard / "look at the board" intent / Partner button',
+      description: 'Reads drawings and sentences from the Smart Board canvas with warm A1 praise, gentle spelling tips, and Slower/XP follow-up chips.',
+      defaultPose: 'think',
+      sampleLine: 'Let me look closely at the board!'
+    },
+    {
+      id: 'class_memory_whisper',
+      number: 19,
+      title: 'Private Class Memory Whisper',
+      category: 'memory',
+      trigger: 'getClassMemoryWhisper(classId) / "last lesson" intent',
+      description: 'Reads private local class notes (eaa_partner_notes_v1) to greet the teacher with last lesson\'s review words and a 1-min warm-up whisper.',
+      defaultPose: 'wave',
+      sampleLine: 'Last lesson 3B practiced \'harvest\' & \'barter\' — quick 1-min warm-up?'
+    },
+    {
+      id: 'drop_context',
+      number: 20,
+      title: 'Drag-Drop Spatial Context & Predictive Chips',
+      category: 'context',
+      trigger: 'Dropping Luna on a pupil, timer, team pill, or card (getFollowUpChips)',
+      description: 'Matches each classroom drop target or interaction with 2–3 instant 1-tap follow-up chips (+5 XP, High-5, Slower, +1 Min, Next Kid).',
+      defaultPose: 'wave',
+      sampleLine: 'Dropped right on target — pick your next 1-tap move!'
     }
   ];
 
@@ -1707,9 +1767,144 @@
     return !!state.focusMode;
   }
 
-  /* ------------------------------------------------------------------ Situation 16: Natural Intent Engine (thinkAndAct) */
+  /* ------------------------------------------------------------------ Situation 19 & 20: Class Memory & Predictive Follow-Up Chips */
+  var FOLLOW_UP_TEMPLATES = {
+    answer: [
+      { id: 'slower', label: '🔊 Slower', action: 'speak_slower' },
+      { id: 'xp',     label: '⭐ +5 XP',  action: 'award_xp' },
+      { id: 'pick',   label: '🎯 Next Kid', action: 'pick_pupil' }
+    ],
+    board_look: [
+      { id: 'slower', label: '🔊 Slower', action: 'speak_slower' },
+      { id: 'xp',     label: '⭐ +5 XP',  action: 'award_xp' },
+      { id: 'pick',   label: '🎯 Next Kid', action: 'pick_pupil' }
+    ],
+    drop_timer: [
+      { id: 'add1m', label: '⏱ +1 Min',   action: 'timer_add_60' },
+      { id: 'set5m', label: '⏱ Reset 5m', action: 'timer_set_300' },
+      { id: 'check', label: '✓ Check',     action: 'timer_check' }
+    ],
+    drop_pupil: [
+      { id: 'xp5',   label: '⭐ +5 XP',    action: 'award_xp' },
+      { id: 'high5', label: '🙌 High-5',   action: 'start_high_five' },
+      { id: 'pick',  label: '🎯 Next Kid', action: 'pick_pupil' }
+    ],
+    pupil_pick: [
+      { id: 'xp5',   label: '⭐ +5 XP',    action: 'award_xp' },
+      { id: 'high5', label: '🙌 High-5',   action: 'start_high_five' },
+      { id: 'pick',  label: '🎯 Next Kid', action: 'pick_pupil' }
+    ],
+    high_five: [
+      { id: 'xp5',  label: '⭐ +5 XP',    action: 'award_xp' },
+      { id: 'pick', label: '🎯 Next Kid', action: 'pick_pupil' }
+    ],
+    timer_done: [
+      { id: 'xp5',   label: '⭐ Writing XP', action: 'award_writing_xp' },
+      { id: 'pick',  label: '🎯 Next Kid',   action: 'pick_pupil' },
+      { id: 'add1m', label: '⏱ +1 Min',     action: 'timer_add_60' }
+    ],
+    drop_card: [
+      { id: 'slower', label: '🔊 Slower',   action: 'speak_slower' },
+      { id: 'xp',     label: '⭐ +5 XP',    action: 'award_xp' },
+      { id: 'pick',   label: '🎯 Next Kid', action: 'pick_pupil' }
+    ]
+  };
+
+  function getFollowUpChips(kind, context) {
+    var k = String(kind || 'answer').trim().toLowerCase();
+    var list = FOLLOW_UP_TEMPLATES[k] || FOLLOW_UP_TEMPLATES.answer;
+    var ctx = context && typeof context === 'object' ? context : null;
+    return list.map(function (chip) {
+      var item = { id: chip.id, label: chip.label, action: chip.action };
+      if (ctx && ctx.pupilId && (chip.id === 'xp5' || chip.id === 'xp')) {
+        item.pupilId = ctx.pupilId;
+      }
+      return item;
+    });
+  }
+
+  function resolveClassKeyFromNotes(notesObj, classId) {
+    if (!notesObj || typeof notesObj !== 'object') return null;
+    var keys = Object.keys(notesObj);
+    if (!keys.length) return null;
+
+    var rawTarget = String(classId || '').trim();
+    if (!rawTarget) {
+      detectActiveClassAndGrade();
+      rawTarget = state.activeClass || String(safeStorageGet(PARTNER_CLS_KEY) || '').trim();
+    }
+    if (!rawTarget) return null;
+
+    if (Array.isArray(notesObj[rawTarget]) && notesObj[rawTarget].length) return rawTarget;
+
+    var upper = rawTarget.toUpperCase();
+    var codeMatch = upper.match(/\b([34][AB])\b/);
+    var normCode = codeMatch ? codeMatch[1] : upper;
+
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (!Array.isArray(notesObj[k]) || !notesObj[k].length) continue;
+      if (k.toUpperCase() === upper || k.toUpperCase() === normCode) return k;
+    }
+    return null;
+  }
+
+  function getClassMemoryWhisper(classId) {
+    var raw = safeStorageGet(PARTNER_NOTES_KEY);
+    if (!raw) return null;
+    var notesObj = null;
+    try {
+      notesObj = JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
+    var matchedKey = resolveClassKeyFromNotes(notesObj, classId);
+    if (!matchedKey) return null;
+
+    var list = notesObj[matchedKey];
+    var latest = Array.isArray(list) ? list[0] : null;
+    if (!latest || typeof latest !== 'object') return null;
+
+    var reviewWords = Array.isArray(latest.reviewNext)
+      ? latest.reviewNext.map(function (w) { return String(w || '').trim(); }).filter(Boolean).slice(0, 4)
+      : [];
+    var warmupPrompt = String(latest.nextWarmup || '').trim();
+    if (!warmupPrompt) {
+      warmupPrompt = reviewWords.length
+        ? ('Quick 1-min warm-up with ' + reviewWords.slice(0, 2).map(function (w) { return '\'' + w + '\''; }).join(' & ') + '!')
+        : '2-minute Question Words sprint before starting!';
+    }
+
+    var text = '';
+    if (reviewWords.length >= 2) {
+      text = 'Last lesson ' + matchedKey + ' practiced \'' + reviewWords[0] + '\' & \'' + reviewWords[1] + '\' — quick 1-min warm-up?';
+    } else if (reviewWords.length === 1) {
+      text = 'Last lesson ' + matchedKey + ' practiced \'' + reviewWords[0] + '\' — quick 1-min warm-up?';
+    } else { // the summary is the teacher's private note and is never shown on the class screen
+      text = 'Ready for ' + matchedKey + '\'s quick 1-min warm-up?';
+    }
+
+    return {
+      classId: matchedKey,
+      text: text,
+      warmupPrompt: warmupPrompt,
+      reviewWords: reviewWords
+    };
+  }
+
+  /* ------------------------------------------------------------------ Situation 16 & Luna 6.1: Voice Action Planner + Natural Intent Engine */
+  var NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, 'forty five': 45, 'forty-five': 45, sixty: 60, ninety: 90 };
+  // "two minutes" -> "2 minutes", so a spoken number never becomes the 5-minute default.
+  function digitsForNumberWords(text) {
+    return String(text || '')
+      .replace(/\bhalf\s+a\s+minute\b/gi, '30 seconds')
+      .replace(/\b(one|two|three|four|five)\s+and\s+a\s+half\s+(minutes?|mins?)\b/gi, function (m, n, u) { return NUMBER_WORDS[n.toLowerCase()] + '.5 ' + u; })
+      .replace(/\b(?:a|an)\s+(?=(?:minute|second)\b)/gi, '1 ')
+      .replace(/\b(forty[\s-]five|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|sixty|ninety)(?=[\s-]+(?:m|min|mins|minutes?|s|sec|secs|seconds?)\b)/gi, function (n) { return NUMBER_WORDS[n.toLowerCase()]; });
+  }
+
   function parseNaturalSeconds(text) {
-    var s = String(text || '').toLowerCase();
+    var s = digitsForNumberWords(text).toLowerCase().replace(/(\d)-(?=min|sec)/g, '$1 ');
     var mMin = s.match(/(\d+(?:\.\d+)?)\s*(?:m|min|mins|minute|minutes)\b/);
     var mSec = s.match(/(\d+)\s*(?:s|sec|secs|second|seconds)\b/);
     if (mMin || mSec) {
@@ -1723,77 +1918,515 @@
     return null;
   }
 
-  function thinkAndAct(utterance, opts) {
-    opts = opts || {};
-    var raw = String(utterance || '').trim();
-    var low = raw.toLowerCase();
-    var now = getNow(opts.now);
-    var dryRun = !!opts.dryRun;
+  function stripOuterQuotes(str) {
+    var s = String(str || '').trim();
+    if (s.length >= 2) {
+      var first = s.charAt(0);
+      var last = s.charAt(s.length - 1);
+      if ((first === '\'' && last === '\'') || (first === '"' && last === '"') ||
+          (first === '\u2018' && last === '\u2019') || (first === '\u201C' && last === '\u201D')) {
+        return s.slice(1, -1).trim();
+      }
+    }
+    return s;
+  }
 
-    if (!raw) {
-      return { intent: 'gemini_ask', pose: 'listen', action: 'ask_gemini', reply: '', params: { utterance: '' } };
+  function cleanLeadingPolite(str) {
+    return String(str || '').trim().replace(/^(?:(?:hey|hi|ok|okay)\s+)?(?:luna\s*,?\s*)?(?:please\s+|can\s+you\s+|could\s+you\s+)?/i, '').trim();
+  }
+
+  var VIEW_LABELS = {
+    give_xp: 'Give XP',
+    island: 'Class Island',
+    today: 'Today',
+    games: 'Games',
+    shop: 'Shop',
+    smart_board: 'Smart Board',
+    studio: 'Living Literacy Studio',
+    calm_lessons: 'Calm Lessons',
+    lantern_floor: 'Lantern Floor',
+    partner: 'Partner Remote'
+  };
+
+  var TOOL_LABELS = {
+    question_words: 'Question Words',
+    three_point: '3-Point Sentence',
+    exit_sentence: 'Exit Sentence',
+    word_card: 'Word Card',
+    quiz: 'Quiz',
+    board_race: 'Board Race',
+    timer: 'Timer',
+    pick: 'Pupil Picker'
+  };
+
+  function parseSingleVoiceAction(clause, ctx) {
+    var raw = cleanLeadingPolite(clause);
+    if (!raw) return null;
+    var low = raw.toLowerCase();
+    var activeGrade = (ctx && ctx.grade != null) ? Number(ctx.grade) : state.grade;
+
+    // 1) Write on board (check FIRST so quoted questions like "put 'What happened at the museum?' on the board" aren't caught by question guards)
+    var writeMatch = raw.match(/^(?:write|put|type|add)\s+(?:(the\s+word|word|big|in\s+big\s+letters)\s+)?(.+?)(?:\s+on\s+(?:the\s+)?(?:smart\s*)?board)?\s*$/i);
+    if (writeMatch) {
+      var verb = raw.split(/\s+/)[0].toLowerCase();
+      var mod = String(writeMatch[1] || '').toLowerCase();
+      var bodyRaw = String(writeMatch[2] || '').trim();
+      var hadOnBoard = /\bon\s+(?:the\s+)?(?:smart\s*)?board\s*$/i.test(raw);
+      var hadQuotes = /^['"\u2018\u201C].+['"\u2019\u201D]$/.test(bodyRaw);
+      var isTimerPhrase = /^(?:a\s+)?\d+\s*(?:m|min|mins|minute|minutes|s|sec|secs|second|seconds)\b/i.test(bodyRaw) || /\b(?:on\s+the\s+clock|timer)\b/i.test(low);
+      // Avoid hijacking "put 5 minutes on the clock" or "add 1 minute"
+      if (!isTimerPhrase && (verb === 'write' || verb === 'type' || hadOnBoard || hadQuotes || mod)) {
+        var cleanText = stripOuterQuotes(bodyRaw.replace(/\s+on\s+(?:the\s+)?(?:smart\s*)?board\s*$/i, '').trim());
+        if (cleanText) {
+          var style = 'sentence';
+          if (mod.indexOf('word') !== -1) style = 'word';
+          else if (mod.indexOf('big') !== -1) style = 'big';
+          else if (!/\s/.test(cleanText) && !/[.!?]$/.test(cleanText)) style = 'word';
+          return {
+            tool: 'write_board',
+            args: { text: cleanText, style: style },
+            pose: 'wave',
+            label: 'Writing "' + cleanText + '" on the board!'
+          };
+        }
+      }
     }
 
-    state.lastActivityAt = now;
+    // 2) Draw on board ("draw a blue whale", "draw a pyramid on the board", "sketch a camel")
+    var drawMatch = raw.match(/^(?:draw|sketch|paint|make\s+a\s+picture\s+of)\s+(.+?)(?:\s+on\s+(?:the\s+)?(?:smart\s*)?board)?(?:\s+for\s+(?:me|us))?(?:\s+please)?\s*[.!?]*$/i);
+    if (drawMatch) {
+      var subj = stripOuterQuotes(drawMatch[1]).replace(/^(?:a|an|the)\s+/i, '').trim();
+      if (subj) {
+        return {
+          tool: 'draw_board',
+          args: { subject: subj },
+          pose: 'cheer',
+          label: 'Drawing ' + subj + ' on the board!'
+        };
+      }
+    }
 
-    // Guard: explicit English vocabulary/spelling questions always route straight to Gemini Q&A
-    if (/^(?:what\s+does|how\s+do\s+you\s+(?:spell|say)|what\s+is\s+the\s+meaning\s+of|why\s+(?:is|are|do|did))\b/i.test(low)) {
-      recordEvent('smart_intent', 'gemini_ask', now);
+    // 3) Remove / Delete / Close / Undo / Stop Timer / Clear Board (check BEFORE set_timer!)
+    if (/^(?:clear|erase|wipe|clean)\s+(?:the\s+)?(?:whole\s+|entire\s+)?(?:smart\s*)?board\b|^(?:erase|clear|wipe)\s+(?:everything|all)\b/i.test(low)) {
       return {
-        intent: 'gemini_ask',
+        tool: 'remove_item',
+        args: { target: 'clear_board', needsConfirm: true },
+        needsConfirm: true,
         pose: 'think',
-        action: 'ask_gemini',
-        reply: '',
-        params: { utterance: raw, context: getClassroomContext() }
+        label: 'Tap Confirm to clear the board!'
+      };
+    }
+    if (/^undo(?:\s+(?:that|last|it|the\s+last\s+\w+))?\s*[.!?]*$/i.test(low)) {
+      return {
+        tool: 'remove_item',
+        args: { target: 'undo' },
+        pose: 'wave',
+        label: 'Undoing the last step!'
+      };
+    }
+    if (/^(?:stop|remove|delete|close|hide|cancel|clear|reset)\s+(?:the\s+)?timer\b/i.test(low)) {
+      return {
+        tool: 'remove_item',
+        args: { target: 'timer' },
+        pose: 'wave',
+        label: 'Stopping the timer!'
+      };
+    }
+    if (/^(?:close|remove|hide|dismiss)\s+(?:the\s+|that\s+)?(?:pop[\s-]?up|overlay|modal|banner|bubble)\b/i.test(low)) {
+      return {
+        tool: 'remove_item',
+        args: { target: 'overlay' },
+        pose: 'wave',
+        label: 'Closing the popup!'
+      };
+    }
+    if (/^(?:remove|delete|close|hide)\s+(?:the\s+|that\s+)?last\s+card\b/i.test(low)) {
+      return {
+        tool: 'remove_item',
+        args: { target: 'last_card' },
+        pose: 'wave',
+        label: 'Removing the last card!'
+      };
+    }
+    if (/^(?:remove|delete|close|hide)\s+(?:the\s+|that\s+|this\s+)?(?:written\s+|word\s+|anchor\s+)?card\b/i.test(low)) {
+      return {
+        tool: 'remove_item',
+        args: { target: 'card' },
+        pose: 'wave',
+        label: 'Removing the card!'
       };
     }
 
-    // 1) Focus Mode / Quiet Luna
+    // 4) Switch Class ("switch to 3B", "open class 4A", "change class to 4B")
+    var clsMatch = raw.match(/^(?:switch(?:\s+class)?\s+to|change(?:\s+class)?\s+to|open\s+class|go\s+to\s+class|select\s+class|class)\s+(?:class\s+)?(?:grade\s*)?(3[ab]|4[ab])\b/i);
+    if (clsMatch) {
+      var cid = clsMatch[1].toUpperCase();
+      return {
+        tool: 'switch_class',
+        args: { classId: cid },
+        pose: 'wave',
+        label: 'Switching to class ' + cid + '!'
+      };
+    }
+
+    // 5) Open Smart Board Tool ("open question words", "open a quiz about ocean animals", "open word card for barter", "open board race")
+    if (/^(?:open|show|start|launch|drop|add)\b/i.test(low)) {
+      var rest = raw.replace(/^(?:open|show|start|launch|drop|add)\s+(?:a\s+|an\s+|the\s+)?/i, '').trim();
+      var restLow = rest.toLowerCase();
+
+      if (/^question\s+words?\b/.test(restLow)) {
+        return { tool: 'open_tool', args: { tool: 'question_words' }, pose: 'wave', label: 'Opening Question Words!' };
+      }
+      if (/^(?:3|three)[\s-]?point(?:\s+sentence)?\b|^steal\s+from\s+the\s+question\b/.test(restLow)) {
+        return { tool: 'open_tool', args: { tool: 'three_point' }, pose: 'think', label: 'Opening 3-Point Sentence!' };
+      }
+      if (/^exit\s+sentence\b/.test(restLow)) {
+        return { tool: 'open_tool', args: { tool: 'exit_sentence' }, pose: 'wave', label: 'Opening Exit Sentence!' };
+      }
+      var wcMatch = rest.match(/^word\s+cards?(?:\s+(?:for|about|on)\s+(.+)|\s+(.+))?$/i);
+      if (wcMatch) {
+        var wcTopic = stripOuterQuotes((wcMatch[1] || wcMatch[2] || '').replace(/[.!?]+$/, '').trim());
+        var wcArgs = wcTopic ? { tool: 'word_card', topic: wcTopic } : { tool: 'word_card' };
+        return { tool: 'open_tool', args: wcArgs, pose: 'wave', label: wcTopic ? ('Opening Word Card for ' + wcTopic + '!') : 'Opening Word Card!' };
+      }
+      var quizMatch = rest.match(/^quiz(?:\s+(?:about|on|for)\s+(.+))?$/i);
+      if (quizMatch) {
+        var qTopic = stripOuterQuotes((quizMatch[1] || '').replace(/[.!?]+$/, '').trim());
+        var qArgs = qTopic ? { tool: 'quiz', topic: qTopic } : { tool: 'quiz' };
+        return { tool: 'open_tool', args: qArgs, pose: 'think', label: qTopic ? ('Opening a quiz about ' + qTopic + '!') : 'Opening Quiz!' };
+      }
+      var raceMatch = rest.match(/^board\s+race(?:\s+(?:about|on|for)\s+(.+))?$/i);
+      if (raceMatch) {
+        var rTopic = stripOuterQuotes((raceMatch[1] || '').replace(/[.!?]+$/, '').trim());
+        var rArgs = rTopic ? { tool: 'board_race', topic: rTopic } : { tool: 'board_race' };
+        return { tool: 'open_tool', args: rArgs, pose: 'jump', label: 'Opening Board Race!' };
+      }
+      if (/^(?:the\s+)?timer\b/.test(restLow) && !/\d/.test(restLow)) {
+        return { tool: 'open_tool', args: { tool: 'timer' }, pose: 'wave', label: 'Opening Timer!' };
+      }
+      if (/^(?:pupil\s+|kid\s+|student\s+)?picker\b/.test(restLow)) {
+        return { tool: 'open_tool', args: { tool: 'pick' }, pose: 'jump', label: 'Opening Pupil Picker!' };
+      }
+    }
+
+    // 6) Open Platform View ("open give xp", "open smart board", "go to games", "open today", "open lantern floor", "open studio", "open shop")
+    var viewMatch = raw.match(/^(?:open|go\s+to|show|launch|take\s+me\s+to|visit)\s+(?:the\s+)?(.+?)\s*[.!?]*$/i);
+    if (viewMatch) {
+      var vRaw = viewMatch[1].trim().toLowerCase();
+      var vTarget = null;
+      if (/^(?:give\s*xp|class\s*board|xp\s*board|points\s*board)$/.test(vRaw)) vTarget = 'give_xp';
+      else if (/^(?:smart\s*board|smartboard|whiteboard)$/.test(vRaw)) vTarget = 'smart_board';
+      else if (/^(?:class\s*island|island|home)$/.test(vRaw)) vTarget = 'island';
+      else if (/^(?:today|today'?s\s*lessons?|timetable|schedule)$/.test(vRaw)) vTarget = 'today';
+      else if (/^(?:games?|game\s*maker|arcade)$/.test(vRaw)) vTarget = 'games';
+      else if (/^(?:shop|store|avatar\s*(?:shop|studio))$/.test(vRaw)) vTarget = 'shop';
+      else if (/^(?:studio|living\s*literacy(?:\s*studio)?|classroom\s*show)$/.test(vRaw)) vTarget = 'studio';
+      else if (/^(?:calm\s*lessons?)$/.test(vRaw)) vTarget = 'calm_lessons';
+      else if (/^(?:lantern\s*floor|lantern\s*island|homework\s*floor)$/.test(vRaw)) vTarget = 'lantern_floor';
+      else if (/^(?:partner|partner\s*remote|phone\s*remote)$/.test(vRaw)) vTarget = 'partner';
+
+      if (vTarget) {
+        return {
+          tool: 'open_view',
+          args: { target: vTarget },
+          pose: 'wave',
+          label: 'Opening ' + (VIEW_LABELS[vTarget] || vTarget) + '!'
+        };
+      }
+    }
+
+    // 7) High-Five Luna!
+    if (/\b(high[\s-]?five|high[\s-]?5|give\s+(?:me\s+|us\s+)?a\s+high[\s-]?five|slap\s+five)\b/i.test(low)) {
+      return {
+        tool: 'high_five',
+        args: {},
+        pose: 'wave',
+        label: 'High-Five time! Come tap Luna for a super high-five!'
+      };
+    }
+
+    // 8) Look at the Board / Read the Board
+    if (/\b(look\s+at\s+(?:the\s+)?board|read\s+(?:the\s+)?board|check\s+(?:the\s+)?board|see\s+(?:the\s+)?board|scan\s+(?:the\s+)?board|what(?:'s|\s+is)\s+on\s+(?:the\s+)?board)\b/i.test(low)) {
+      return {
+        tool: 'look_board',
+        args: {},
+        pose: 'think',
+        label: 'Let me look closely at the board!'
+      };
+    }
+
+    // 9) Class Memory ("last lesson", "what did we do last time", "class memory")
+    if (/\b(last\s+lesson|previous\s+lesson|last\s+class|class\s+memory|what\s+did\s+we\s+(?:do|learn|practice|study)\s+last\s+time|remember\s+last\s+lesson)\b/i.test(low)) {
+      var memCls = (ctx && ctx.classId) || undefined;
+      return {
+        tool: 'class_memory',
+        args: memCls ? { classId: memCls } : {},
+        pose: 'wave',
+        label: 'Checking last lesson\'s class memory!'
+      };
+    }
+
+    // Guard: explicit English vocabulary/spelling questions always route to Gemini Q&A
+    if (/^(?:what\s+does|how\s+do\s+you\s+(?:spell|say)|what\s+is\s+the\s+meaning\s+of|why\s+(?:is|are|do|did))\b/i.test(low)) {
+      return null;
+    }
+
+    // 10) Focus Mode / Quiet Luna
     if (/^focus$/i.test(low) || /\b(focus\s*mode|quiet\s*mode|quiet\s*luna|luna\s*be\s*quiet|stay\s*quiet|mute\s*luna|unmute\s*luna|focus\s*off|focus\s*on)\b/i.test(low)) {
       var turnOn = !/\b(off|disable|stop|unmute|wake|normal|end)\b/i.test(low);
-      if (!dryRun) setFocusMode(turnOn);
-      var fReply = turnOn ? 'Focus Mode is ON — I will stay quiet and small.' : 'Focus Mode is OFF — I am ready to help!';
-      recordEvent('smart_intent', 'focus_mode:' + (turnOn ? 'on' : 'off'), now);
-      return { intent: 'focus_mode', pose: 'calm', action: 'focus_mode', reply: fReply, params: { on: turnOn } };
-    }
-
-    // 2) Exit Sentence / Wrap-Up (check BEFORE generic timer so "5 minutes left" routes to exit_wrap!)
-    if (/\b(exit\s*sentence|wrap[\s-]?up|writing\s*xp|5\s*min(?:ute)?s?\s*left|five\s*minutes?\s*left|end\s*of\s*(?:the\s*)?lesson|check\s*capitals)\b/i.test(low)) {
-      var exitRes = dryRun
-        ? { pose: 'wave', text: '5-Min Exit Sentence! Check Capitals · Finger spaces · Full stops — then earn Writing XP!' }
-        : triggerPlaybook('exit_wrap', { now: now, force: true });
-      recordEvent('smart_intent', 'exit_wrap', now);
       return {
-        intent: 'exit_wrap',
-        pose: exitRes.pose || 'wave',
-        action: 'exit_wrap',
-        reply: exitRes.text,
-        params: { checklist: ['Capitals', 'Finger spaces', 'Full stops'] }
+        tool: 'focus_mode',
+        args: { on: turnOn },
+        pose: 'calm',
+        label: turnOn ? 'Focus Mode is ON — I will stay quiet and small.' : 'Focus Mode is OFF — I am ready to help!'
       };
     }
 
-    // 3) Timer ("set 5 minutes", "3 min timer", "put 2 minutes on the clock", "30 second timer")
-    if (/\b(timer|countdown|clock|stopwatch)\b/i.test(low) || /\b(?:set|start|put|give\s*us)\s+(?:a\s+)?\d+\s*(?:m|min|mins|minute|minutes|s|sec|secs|second|seconds)\b/i.test(low)) {
+    // 11) Exit Sentence / Wrap-Up (check BEFORE generic timer so "5 minutes left" routes to exit_wrap!)
+    if (/\b(exit\s*sentence|wrap[\s-]?up|writing\s*xp|5\s*min(?:ute)?s?\s*left|five\s*minutes?\s*left|end\s*of\s*(?:the\s*)?lesson|check\s*capitals)\b/i.test(low)) {
+      return {
+        tool: 'exit_wrap',
+        args: {},
+        pose: 'wave',
+        label: '5-Min Exit Sentence! Check Capitals · Finger spaces · Full stops — then earn Writing XP!'
+      };
+    }
+
+    // 12) Set Timer ("set 5 minutes", "3 min timer", "put 2 minutes on the clock")
+    low = digitsForNumberWords(low);
+    if ((/\b(timer|countdown|clock|stopwatch)\b/i.test(low) && (parseNaturalSeconds(low) || /^(?:a\s+|the\s+)?(?:set|start|put|open|show|give|timer|countdown|stopwatch)\b/i.test(low))) || /\b(?:set|start|put|give\s*us)\s+(?:a\s+)?\d+\s*(?:m|min|mins|minute|minutes|s|sec|secs|second|seconds)\b/i.test(low)) {
       var secs = parseNaturalSeconds(low) || 300;
       var tLabel = formatFriendlyDuration(secs) + ' Focus';
-      var tMsg = formatFriendlyDuration(secs) + ' on the clock! Let\'s focus!';
-      if (!dryRun) {
-        onTimerSet(secs, tLabel, opts.el || null, { now: now, force: true });
-      }
-      recordEvent('smart_intent', 'set_timer:' + secs + 's', now);
       return {
-        intent: 'set_timer',
+        tool: 'set_timer',
+        args: { seconds: secs, label: tLabel },
         pose: 'wave',
-        action: 'check_timer',
-        reply: tMsg,
+        label: formatFriendlyDuration(secs) + ' on the clock! Let\'s focus!'
+      };
+    }
+
+    // 13) Pick a Fair Pupil
+    if (/\b(who\s+hasn['’]?t\s+had\s+a\s+turn|whose\s+turn|who['’]?s\s+next|pick\s+(?:a\s+)?(?:kid|student|pupil|someone|child|explorer)|choose\s+(?:a\s+)?(?:kid|student|pupil|someone)|fair\s+pick|random\s+(?:kid|student|pupil))\b/i.test(low)) {
+      return {
+        tool: 'pick_pupil',
+        args: {},
+        pose: 'jump',
+        label: 'Let\'s pick a fair turn from today\'s class!'
+      };
+    }
+
+    // 14) Noise / Too Loud
+    if (/\b(too\s+loud|too\s+noisy|very\s+loud|so\s+loud|noisy|voices\s+down|shh+|quiet\s+check|be\s+quiet|class\s+is\s+(?:too\s+)?loud)\b/i.test(low)) {
+      var escalated = /\b(way\s+too|very|super|really)\b/i.test(low);
+      return {
+        tool: 'quiet_check',
+        args: { escalated: escalated },
+        pose: escalated ? 'angry' : 'shh',
+        label: escalated
+          ? 'Whoa, way too noisy! Quiet in 3… 2… 1!'
+          : 'Shhh… soft voices please! Hold calm for +5 Quiet XP!'
+      };
+    }
+
+    // 15) Stuck on Sentence / 1-Word Answer Scaffold
+    if (/\b(stuck\s+on\s+(?:a\s+)?sentence|stuck\s+sentence|one[\s-]?word\s+answer|1[\s-]?word|steal\s+from\s+the\s+question|help\s+with\s+(?:a\s+)?sentence|full\s+sentence\s+help|class\s+is\s+stuck|silence\s+help)\b/i.test(low)) {
+      return {
+        tool: 'stuck_sentence',
+        args: {},
+        pose: 'think',
+        label: SCAFFOLDS[0].text
+      };
+    }
+
+    // 16) Fast Finisher / Star Author Challenge
+    if (/\b(finished\s+early|fast\s*finisher|star\s*author|i['’]?m\s+done|we\s+finished|extra\s+challenge|done\s+early|finished\s+writing)\b/i.test(low)) {
+      var gMatch = low.match(/grade\s*([34])|\bg([34])\b/);
+      var gNum = gMatch ? Number(gMatch[1] || gMatch[2]) : activeGrade;
+      return {
+        tool: 'fast_finisher',
+        args: gNum != null ? { grade: gNum } : {},
+        pose: 'think',
+        label: '★★★ Star Author Fast Finisher Challenge!'
+      };
+    }
+
+    // 17) Celebrate Team
+    var teamHit = low.match(/\b(pink|blue|yellow|green|emberwing|aquafind|sparktail|florasprout)\b/);
+    if (teamHit && /\b(celebrate|cheer|yay|won|win|awesome|bonus|xp|points|go\s+team|applause|great\s+job|\+\d+)\b/i.test(low)) {
+      var tKey = normalizeTeamKey(teamHit[1]);
+      var amtMatch = low.match(/\+?\s*(\d{1,2})\s*(?:xp|points|pts)?\b/);
+      var delta = amtMatch ? Math.max(1, Math.min(50, parseInt(amtMatch[1], 10))) : 10;
+      var tMeta = TEAM_META[tKey];
+      return {
+        tool: 'celebrate_team',
+        args: { team: tKey, delta: delta },
+        pose: 'jump',
+        label: 'Woohoo! Well done, ' + tMeta.name + '!' // a cheer only: no points are given by voice
+      };
+    }
+
+    // 18) Comeback Boost
+    if (/\b(comeback|trailing\s+team|boost\s+(?:a\s+)?team|catch[\s-]?up\s+bonus)\b/i.test(low)) {
+      return {
+        tool: 'comeback_boost',
+        args: {},
+        pose: 'cheer',
+        label: 'Comeback Bonus! Share a 3-point sentence for +10 Bonus XP!'
+      };
+    }
+
+    // 19) Restless Reset / Brain Break
+    if (/\b(restless|brain\s*break|stretch\s*break|20s\s*stretch|reset\s+(?:the\s+)?class|class\s+is\s+(?:restless|tired|wiggly))\b/i.test(low)) {
+      return {
+        tool: 'restless_reset',
+        args: { durationSec: 120 },
+        pose: 'jump',
+        label: '2-Min Reset! Stand up, reach for the sky, take 3 calm breaths, and sit ready!'
+      };
+    }
+
+    return null;
+  }
+
+  function findQuoteAwareSplitPoints(str) {
+    // Returns array of { start, end } indices for separators outside quotes: ";", "and then", "then", "and"
+    var points = [];
+    var inQuote = '';
+    var i = 0;
+    while (i < str.length) {
+      var ch = str.charAt(i);
+      if (inQuote) {
+        if ((inQuote === '\'' && ch === '\'') || (inQuote === '"' && ch === '"') ||
+            (inQuote === '\u2018' && ch === '\u2019') || (inQuote === '\u201C' && ch === '\u201D')) {
+          inQuote = '';
+        }
+        i++;
+        continue;
+      }
+      if (ch === '\'' || ch === '"' || ch === '\u2018' || ch === '\u201C') {
+        // Ignore apostrophes inside words like "don't", "hasn't", "I'm"
+        var prevCh = i > 0 ? str.charAt(i - 1) : '';
+        if (ch === '\'' && /[A-Za-z0-9]/.test(prevCh)) {
+          i++;
+          continue;
+        }
+        inQuote = ch;
+        i++;
+        continue;
+      }
+      var rest = str.slice(i);
+      var m = rest.match(/^(?:\s*;\s*|\s*,?\s+and\s+then\s+|\s*,?\s+then\s+|\s*,?\s+and\s+)/i);
+      if (m) {
+        points.push({ start: i, end: i + m[0].length });
+        i += m[0].length;
+        continue;
+      }
+      i++;
+    }
+    return points;
+  }
+
+  function planCompoundSegment(segment, ctx, depth) {
+    var trimmed = String(segment || '').trim();
+    if (!trimmed) return [];
+    if (depth < 4) {
+      var splits = findQuoteAwareSplitPoints(trimmed);
+      for (var i = 0; i < splits.length; i++) {
+        var sp = splits[i];
+        var leftStr = trimmed.slice(0, sp.start).trim();
+        var rightStr = trimmed.slice(sp.end).trim();
+        if (!leftStr || !rightStr) continue;
+        var leftAct = parseSingleVoiceAction(leftStr, ctx);
+        if (!leftAct) continue;
+        var rightActs = planCompoundSegment(rightStr, ctx, depth + 1);
+        if (rightActs.length > 0) {
+          return [leftAct].concat(rightActs);
+        }
+      }
+    }
+    var single = parseSingleVoiceAction(trimmed, ctx);
+    return single ? [single] : [];
+  }
+
+  function planVoiceActions(utterance, context) {
+    var raw = String(utterance || '').trim();
+    if (!raw) {
+      return { actions: [], matched: false, summary: '' };
+    }
+    var parsed = planCompoundSegment(raw, context || {}, 0);
+    // Strict allowlist filter (defense in depth)
+    var safe = [];
+    for (var i = 0; i < parsed.length; i++) {
+      var item = parsed[i];
+      if (!item || SAFE_ACTION_TOOLS.indexOf(item.tool) === -1) continue;
+      var entry = {
+        tool: item.tool,
+        args: Object.assign({}, item.args || {})
+      };
+      if (item.needsConfirm || (item.tool === 'remove_item' && entry.args.target === 'clear_board')) {
+        entry.needsConfirm = true;
+        entry.args.needsConfirm = true;
+      }
+      entry._pose = item.pose || 'wave';
+      entry._label = item.label || '';
+      safe.push(entry);
+    }
+
+    if (!safe.length) {
+      return { actions: [], matched: false, summary: '' };
+    }
+
+    var summary = safe.length === 1
+      ? safe[0]._label
+      : safe.map(function (a) { return a._label.replace(/!$/, ''); }).join(' · ') + '!';
+
+    var cleanActions = safe.map(function (a) {
+      var out = { tool: a.tool, args: a.args };
+      if (a.needsConfirm) out.needsConfirm = true;
+      return out;
+    });
+
+    return {
+      actions: cleanActions,
+      matched: true,
+      summary: summary,
+      _poses: safe.map(function (a) { return a._pose; }),
+      _labels: safe.map(function (a) { return a._label; })
+    };
+  }
+
+  function dispatchLegacyVoiceAction(act, opts, now) {
+    var tool = act.tool;
+    var args = act.args || {};
+
+    if (tool === 'focus_mode') {
+      setFocusMode(!!args.on);
+      return {
+        intent: 'focus_mode', pose: 'calm', action: 'focus_mode',
+        reply: args.on ? 'Focus Mode is ON — I will stay quiet and small.' : 'Focus Mode is OFF — I am ready to help!',
+        params: { on: !!args.on }
+      };
+    }
+    if (tool === 'exit_wrap') {
+      var ex = triggerPlaybook('exit_wrap', { now: now, force: true });
+      return {
+        intent: 'exit_wrap', pose: ex.pose || 'wave', action: 'exit_wrap',
+        reply: ex.text, params: { checklist: ['Capitals', 'Finger spaces', 'Full stops'] }
+      };
+    }
+    if (tool === 'set_timer') {
+      var secs = args.seconds || 300;
+      var tLabel = args.label || (formatFriendlyDuration(secs) + ' Focus');
+      onTimerSet(secs, tLabel, opts.el || null, { now: now, force: true });
+      return {
+        intent: 'set_timer', pose: 'wave', action: 'check_timer',
+        reply: formatFriendlyDuration(secs) + ' on the clock! Let\'s focus!',
         params: { seconds: secs, label: tLabel }
       };
     }
-
-    // 4) Pick a Fair Pupil ("who hasn't had a turn?", "pick someone", "pick a kid", "whose turn")
-    if (/\b(who\s+hasn['’]?t\s+had\s+a\s+turn|whose\s+turn|who['’]?s\s+next|pick\s+(?:a\s+)?(?:kid|student|pupil|someone|child|explorer)|choose\s+(?:a\s+)?(?:kid|student|pupil|someone)|fair\s+pick|random\s+(?:kid|student|pupil))\b/i.test(low)) {
+    if (tool === 'pick_pupil') {
       var pReply = 'Let\'s pick a fair turn from today\'s class!';
-      if (!dryRun && buddy) {
+      if (buddy) {
         if (typeof buddy.pickAndTapPupil === 'function') {
           try { buddy.pickAndTapPupil(); } catch (e) {}
         } else if (typeof buddy.pickRandomPupil === 'function') {
@@ -1802,121 +2435,175 @@
           callBuddyNudge('jump', pReply, { category: 'smart_intent' });
         }
       }
-      recordEvent('smart_intent', 'pick_pupil', now);
       return { intent: 'pick_pupil', pose: 'jump', action: 'pick_and_tap_pupil', reply: pReply, params: {} };
     }
-
-    // 5) Noise / Too Loud ("too loud", "noisy", "voices down", "shh")
-    if (/\b(too\s+loud|too\s+noisy|very\s+loud|so\s+loud|noisy|voices\s+down|shh+|quiet\s+check|be\s+quiet|class\s+is\s+(?:too\s+)?loud)\b/i.test(low)) {
-      var escalated = /\b(way\s+too|very|super|really)\b/i.test(low);
-      var nPose = escalated ? 'angry' : 'shh';
-      var nReply = escalated
-        ? 'Whoa, way too noisy! Quiet in 3… 2… 1!'
-        : 'Shhh… soft voices please! Hold calm for +5 Quiet XP!';
-      if (!dryRun) {
-        state.noiseState = escalated ? 'angry' : 'loud';
-        callBuddyNudge(nPose, nReply, { category: 'noise', voiceKey: nPose, xpSuggestion: 5 });
+    if (tool === 'high_five') {
+      var hfReply = 'High-Five time! Come tap Luna for a super high-five!';
+      if (buddy && typeof buddy.startHighFive === 'function') {
+        try { buddy.startHighFive(opts.pupilName, opts.onAward); } catch (e) {}
+      } else {
+        callBuddyNudge('wave', hfReply, { category: 'high_five', followUpChips: getFollowUpChips('high_five') });
       }
-      recordEvent('smart_intent', 'quiet_check:' + nPose, now);
-      return { intent: 'quiet_check', pose: nPose, action: 'quiet_check', reply: nReply, params: { escalated: escalated } };
+      return { intent: 'high_five', pose: 'wave', action: 'start_high_five', reply: hfReply, params: { followUpChips: getFollowUpChips('high_five') } };
     }
-
-    // 6) Stuck on Sentence / 1-Word Answer Scaffold
-    if (/\b(stuck\s+on\s+(?:a\s+)?sentence|stuck\s+sentence|one[\s-]?word\s+answer|1[\s-]?word|steal\s+from\s+the\s+question|help\s+with\s+(?:a\s+)?sentence|full\s+sentence\s+help|class\s+is\s+stuck|silence\s+help)\b/i.test(low)) {
-      var scRes = dryRun
-        ? { pose: 'think', text: SCAFFOLDS[0].text, scaffoldId: SCAFFOLDS[0].id }
-        : triggerPlaybook('stuck_sentence', { now: now, force: true });
-      recordEvent('smart_intent', 'stuck_sentence', now);
-      return {
-        intent: 'stuck_sentence',
-        pose: scRes.pose || 'think',
-        action: 'stuck_sentence',
-        reply: scRes.text,
-        params: { tip: scRes.tip || 'Steal from the question!' }
-      };
-    }
-
-    // 7) Fast Finisher / Star Author Challenge
-    if (/\b(finished\s+early|fast\s*finisher|star\s*author|i['’]?m\s+done|we\s+finished|extra\s+challenge|done\s+early|finished\s+writing)\b/i.test(low)) {
-      var gMatch = low.match(/grade\s*([34])|\bg([34])\b/);
-      var gNum = gMatch ? Number(gMatch[1] || gMatch[2]) : state.grade;
-      var ffRes = dryRun
-        ? (function () { var c = getFastFinisherChallenge(gNum); return { pose: 'think', text: c.tier + ': ' + c.title + ' — ' + c.prompt, challenge: c }; })()
-        : triggerPlaybook('fast_finisher', { grade: gNum, now: now, force: true });
-      recordEvent('smart_intent', 'fast_finisher', now);
-      return {
-        intent: 'fast_finisher',
-        pose: ffRes.pose || 'think',
-        action: 'fast_finisher',
-        reply: ffRes.text,
-        params: { grade: gNum, challenge: ffRes.challenge }
-      };
-    }
-
-    // 8) Celebrate Team ("celebrate green team", "cheer for blue", "pink team +10")
-    var teamHit = low.match(/\b(pink|blue|yellow|green|emberwing|aquafind|sparktail|florasprout)\b/);
-    if (teamHit && /\b(celebrate|cheer|yay|won|win|awesome|bonus|xp|points|go\s+team|applause|great\s+job|\+\d+)\b/i.test(low)) {
-      var tKey = normalizeTeamKey(teamHit[1]);
-      var amtMatch = low.match(/\+?\s*(\d{1,2})\s*(?:xp|points|pts)?\b/);
-      var delta = amtMatch ? Math.max(1, Math.min(50, parseInt(amtMatch[1], 10))) : 10;
-      var tMeta = TEAM_META[tKey];
-      var cReply = 'Woohoo! Celebrate ' + tMeta.name + ' (+' + delta + ' XP)!';
-      if (!dryRun) {
-        state.teamScores[tKey] = (state.teamScores[tKey] || 0) + delta;
-        callBuddyCelebrateTeam(tKey, delta, opts.el || null, { text: cReply });
+    if (tool === 'look_board') {
+      var lbReply = 'Let me look closely at the board!';
+      if (buddy && typeof buddy.lookAtBoard === 'function') {
+        try { buddy.lookAtBoard(); } catch (e) {}
+      } else {
+        callBuddyNudge('think', lbReply, { category: 'board_vision', followUpChips: getFollowUpChips('board_look') });
       }
-      recordEvent('smart_intent', 'celebrate_team:' + tKey, now);
-      return {
-        intent: 'celebrate_team',
-        pose: 'jump',
-        action: 'celebrate_team',
-        reply: cReply,
-        params: { team: tKey, delta: delta }
-      };
+      return { intent: 'look_board', pose: 'think', action: 'look_at_board', reply: lbReply, params: { followUpChips: getFollowUpChips('board_look') } };
     }
-
-    // 9) Comeback Boost
-    if (/\b(comeback|trailing\s+team|boost\s+(?:a\s+)?team|catch[\s-]?up\s+bonus)\b/i.test(low)) {
-      var cbRes = dryRun
-        ? { pose: 'cheer', text: 'Comeback Bonus! Share a 3-point sentence for +10 Bonus XP!', team: (computeTrailingTeam() || {}).team || 'blue' }
-        : triggerPlaybook('comeback_boost', { now: now, force: true });
-      recordEvent('smart_intent', 'comeback_boost', now);
-      return {
-        intent: 'comeback_boost',
-        pose: cbRes.pose || 'cheer',
-        action: 'comeback_boost',
-        reply: cbRes.text,
-        params: { team: cbRes.team }
-      };
-    }
-
-    // 10) Restless Reset / Brain Break
-    if (/\b(restless|brain\s*break|stretch\s*break|20s\s*stretch|reset\s+(?:the\s+)?class|class\s+is\s+(?:restless|tired|wiggly))\b/i.test(low)) {
-      var rrRes = dryRun
-        ? { pose: 'jump', text: '2-Min Reset! Stand up, reach for the sky, take 3 calm breaths, and sit ready!' }
-        : triggerPlaybook('restless_reset', { now: now, force: true });
-      recordEvent('smart_intent', 'restless_reset', now);
-      return {
-        intent: 'restless_reset',
-        pose: rrRes.pose || 'jump',
-        action: 'restless_reset',
-        reply: rrRes.text,
-        params: { durationSec: 120 }
-      };
-    }
-
-    // 11) Fallback to Open-Ended Gemini Q&A (with full live context)
-    recordEvent('smart_intent', 'gemini_ask', now);
-    return {
-      intent: 'gemini_ask',
-      pose: 'think',
-      action: 'ask_gemini',
-      reply: '',
-      params: {
-        utterance: raw,
-        context: getClassroomContext()
+    if (tool === 'class_memory') {
+      var mem = getClassMemoryWhisper(args.classId || opts.classId);
+      var memReply = mem ? mem.text : 'No saved notes for this class yet — ready for a fresh 2-minute Question Words warm-up?';
+      if (mem && buddy && typeof buddy.showClassMemoryWhisper === 'function') {
+        try { buddy.showClassMemoryWhisper(mem.classId); } catch (e) {}
+      } else {
+        callBuddyNudge('wave', memReply, { category: 'class_memory', whisper: mem });
       }
-    };
+      return { intent: 'class_memory', pose: 'wave', action: 'class_memory_whisper', reply: memReply, params: { whisper: mem } };
+    }
+    if (tool === 'quiet_check') {
+      var escFlag = !!args.escalated;
+      var nPose = escFlag ? 'angry' : 'shh';
+      var nReply = escFlag ? 'Whoa, way too noisy! Quiet in 3… 2… 1!' : 'Shhh… soft voices please! Hold calm for +5 Quiet XP!';
+      state.noiseState = escFlag ? 'angry' : 'loud';
+      callBuddyNudge(nPose, nReply, { category: 'noise', voiceKey: nPose, xpSuggestion: 5 });
+      return { intent: 'quiet_check', pose: nPose, action: 'quiet_check', reply: nReply, params: { escalated: escFlag } };
+    }
+    if (tool === 'stuck_sentence') {
+      var scRes = triggerPlaybook('stuck_sentence', { now: now, force: true });
+      return { intent: 'stuck_sentence', pose: scRes.pose || 'think', action: 'stuck_sentence', reply: scRes.text, params: { tip: scRes.tip || 'Steal from the question!' } };
+    }
+    if (tool === 'fast_finisher') {
+      var ffRes = triggerPlaybook('fast_finisher', { grade: args.grade, now: now, force: true });
+      return { intent: 'fast_finisher', pose: ffRes.pose || 'think', action: 'fast_finisher', reply: ffRes.text, params: { grade: args.grade != null ? args.grade : state.grade, challenge: ffRes.challenge } };
+    }
+    if (tool === 'celebrate_team') {
+      var tKey = args.team || 'blue';
+      var delta = args.delta || 10;
+      var tMeta = TEAM_META[tKey] || TEAM_META.blue;
+      var cReply = 'Woohoo! Well done, ' + tMeta.name + '!';
+      callBuddyCelebrateTeam(tKey, 0, opts.el || null, { text: cReply });
+      return { intent: 'celebrate_team', pose: 'jump', action: 'celebrate_team', reply: cReply, params: { team: tKey, delta: delta } };
+    }
+    if (tool === 'comeback_boost') {
+      var cbRes = triggerPlaybook('comeback_boost', { now: now, force: true });
+      return { intent: 'comeback_boost', pose: cbRes.pose || 'cheer', action: 'comeback_boost', reply: cbRes.text, params: { team: cbRes.team } };
+    }
+    if (tool === 'restless_reset') {
+      var rrRes = triggerPlaybook('restless_reset', { now: now, force: true });
+      return { intent: 'restless_reset', pose: rrRes.pose || 'jump', action: 'restless_reset', reply: rrRes.text, params: { durationSec: 120 } };
+    }
+    if (tool === 'switch_class' && args.classId) {
+      state.activeClass = args.classId;
+      detectActiveClassAndGrade();
+    }
+
+    // Fallback nudge for new platform actions when executeVoiceActions isn't attached
+    var fallbackLabel = (act._label) || ('Running ' + tool + '!');
+    callBuddyNudge('wave', fallbackLabel, { category: 'voice_action', action: act });
+    return { intent: tool, pose: 'wave', action: tool, reply: fallbackLabel, params: args };
+  }
+
+  function thinkAndAct(utterance, opts) {
+    opts = opts || {};
+    var raw = String(utterance || '').trim();
+    var now = getNow(opts.now);
+    var dryRun = !!opts.dryRun;
+
+    if (!raw) {
+      return { intent: 'gemini_ask', pose: 'listen', action: 'ask_gemini', reply: '', actions: [], params: { utterance: '' } };
+    }
+
+    state.lastActivityAt = now;
+    var plan = planVoiceActions(raw, { grade: opts.grade != null ? opts.grade : state.grade, classId: opts.classId });
+
+    if (!plan.matched || !plan.actions.length) {
+      recordEvent('smart_intent', 'gemini_ask', now);
+      return {
+        intent: 'gemini_ask',
+        pose: 'think',
+        action: 'ask_gemini',
+        reply: '',
+        actions: [],
+        params: {
+          utterance: raw,
+          context: getClassroomContext()
+        }
+      };
+    }
+
+    var first = plan.actions[0];
+    var firstPose = (plan._poses && plan._poses[0]) || 'wave';
+    recordEvent('smart_intent', plan.actions.map(function (a) { return a.tool; }).join('+'), now);
+
+    // If buddy implements executeVoiceActions (Luna 6.1), dispatch full action list directly!
+    if (!dryRun && buddy && typeof buddy.executeVoiceActions === 'function') {
+      // Keep brain internal state cleanly synced for state-bearing actions
+      for (var s = 0; s < plan.actions.length; s++) {
+        var pa = plan.actions[s];
+        if (pa.tool === 'focus_mode') setFocusMode(!!(pa.args && pa.args.on));
+        else if (pa.tool === 'switch_class' && pa.args && pa.args.classId) { state.activeClass = pa.args.classId; detectActiveClassAndGrade(); }
+        else if (pa.tool === 'set_timer' && pa.args && pa.args.seconds) {
+          state.timerTotalSec = pa.args.seconds;
+          state.timerSec = pa.args.seconds;
+          state.timerActive = true;
+          state.timerLabel = pa.args.label || '';
+          state.milestonesFired = { start: true };
+        }
+      }
+      try {
+        buddy.executeVoiceActions(plan.actions, raw);
+      } catch (e) {}
+      var replyText = plan.summary;
+      var outParams = Object.assign({}, first.args || {});
+      if (first.tool === 'class_memory') {
+        var memW = getClassMemoryWhisper((first.args && first.args.classId) || opts.classId);
+        replyText = memW ? memW.text : 'No saved notes for this class yet — ready for a fresh 2-minute Question Words warm-up?';
+        outParams.whisper = memW;
+      } else if (first.tool === 'fast_finisher') {
+        outParams.challenge = getFastFinisherChallenge(first.args && first.args.grade);
+      }
+      return {
+        intent: first.tool,
+        pose: firstPose,
+        action: first.tool,
+        reply: replyText,
+        actions: plan.actions,
+        summary: plan.summary,
+        params: outParams
+      };
+    }
+
+    // Legacy single/multi dispatch when executeVoiceActions is not provided (e.g. unit mocks or Luna 5.x buddy)
+    var lastResult = null;
+    if (!dryRun) {
+      for (var i = 0; i < plan.actions.length; i++) {
+        var res = dispatchLegacyVoiceAction(
+          Object.assign({ _label: plan._labels && plan._labels[i] }, plan.actions[i]),
+          opts,
+          now
+        );
+        if (i === 0) lastResult = res;
+      }
+    } else {
+      lastResult = {
+        intent: first.tool,
+        pose: firstPose,
+        action: first.tool,
+        reply: plan.summary,
+        params: Object.assign({}, first.args || {})
+      };
+    }
+
+    return Object.assign({}, lastResult, {
+      actions: plan.actions,
+      summary: plan.summary,
+      reply: plan.actions.length > 1 ? plan.summary : (lastResult.reply || plan.summary)
+    });
   }
 
   /* ------------------------------------------------------------------ Situation 12: Context & Playbooks */
@@ -2161,6 +2848,27 @@
     if (key === 'smart_intent') {
       var actRes = thinkAndAct(opts.utterance || opts.text || 'pick a kid', { now: now });
       return Object.assign({ ok: true, id: key, text: actRes.reply || actRes.intent }, actRes);
+    }
+
+    if (key === 'high_five_reward') {
+      var hfOut = thinkAndAct('high five', { now: now, pupilName: opts.pupilName, onAward: opts.onAward });
+      return Object.assign({ ok: true, id: key, text: hfOut.reply }, hfOut);
+    }
+
+    if (key === 'board_vision') {
+      var bvOut = thinkAndAct('look at the board', { now: now });
+      return Object.assign({ ok: true, id: key, text: bvOut.reply }, bvOut);
+    }
+
+    if (key === 'class_memory_whisper') {
+      var cmOut = thinkAndAct('last lesson', { now: now, classId: opts.classId });
+      return Object.assign({ ok: true, id: key, text: cmOut.reply }, cmOut);
+    }
+
+    if (key === 'drop_context') {
+      var chips = getFollowUpChips(opts.kind || 'drop_pupil', opts.context);
+      var dcTxt = 'Ready for your next 1-tap classroom move!';
+      return { ok: true, id: key, pose: 'wave', text: dcTxt, chips: chips };
     }
 
     return { ok: false, reason: 'unknown_playbook', id: key };
@@ -2548,6 +3256,7 @@
 
   /* ------------------------------------------------------------------ Public API */
   var api = {
+    SAFE_ACTION_TOOLS: SAFE_ACTION_TOOLS,
     init: init,
     onTimerSet: onTimerSet,
     onTimerTick: processTimerTick,
@@ -2555,8 +3264,11 @@
     setFocusMode: setFocusMode,
     isFocusMode: isFocusMode,
     isMediaPlaying: isMediaPlaying,
+    planVoiceActions: planVoiceActions,
     thinkAndAct: thinkAndAct,
     flushGiveXpBatch: flushGiveXpBatch,
+    getClassMemoryWhisper: getClassMemoryWhisper,
+    getFollowUpChips: getFollowUpChips,
     getFastFinisherChallenge: getFastFinisherChallenge,
     getNextFairPupil: getNextFairPupil,
     getClassroomContext: getClassroomContext,

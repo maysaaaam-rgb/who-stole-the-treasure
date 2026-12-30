@@ -65,7 +65,10 @@ function createMockBuddy(activeClass = '3A') {
     celebrateTeam: [],
     interactWithElement: [],
     nudge: [],
-    pickAndTapPupil: 0
+    pickAndTapPupil: 0,
+    startHighFive: 0,
+    lookAtBoard: 0,
+    showClassMemoryWhisper: []
   };
   const api = {
     checkTimer(remainingSec, phase, el, opts) {
@@ -82,6 +85,15 @@ function createMockBuddy(activeClass = '3A') {
     },
     pickAndTapPupil() {
       calls.pickAndTapPupil += 1;
+    },
+    startHighFive() {
+      calls.startHighFive += 1;
+    },
+    lookAtBoard() {
+      calls.lookAtBoard += 1;
+    },
+    showClassMemoryWhisper(cls) {
+      calls.showClassMemoryWhisper.push(cls);
     },
     getActiveClass() {
       return activeClass;
@@ -317,7 +329,7 @@ test('8. Situation 11: Focus Mode, drawing/dragging guard, and per-category cool
   assert.equal(ctx.timerSec, 150);
 });
 
-test('9. Situation 6, 9, 10, 12: Page awareness, Fast Finisher rotation, 16-Situation Catalog, Context, and Playbooks', () => {
+test('9. Situation 6, 9, 10, 12: Page awareness, Fast Finisher rotation, 20-Situation Catalog, Context, and Playbooks', () => {
   const { brain } = loadBrain({ pathname: '/studio/index.html', search: '?unit=g4-u1' });
   const { api } = createMockBuddy('4A');
   brain.init(api);
@@ -330,11 +342,14 @@ test('9. Situation 6, 9, 10, 12: Page awareness, Fast Finisher rotation, 16-Situ
     assert.ok(key in ctx, `Missing context field: ${key}`);
   }
 
-  // Catalog has all 16 real ESL situations (12 core + 4 Luna 5.1)
+  // Catalog has all 20 real ESL situations (12 core + 4 Luna 5.1 + 4 Luna 6.0)
   const catalog = brain.getSituationsCatalog();
-  assert.equal(catalog.length, 16);
-  for (const id of ['give_xp_streak', 'media_respect', 'lesson_step_cue', 'smart_intent']) {
-    assert.ok(catalog.some((c) => c.id === id), `Missing Luna 5.1 situation ${id}`);
+  assert.equal(catalog.length, 20);
+  for (const id of [
+    'give_xp_streak', 'media_respect', 'lesson_step_cue', 'smart_intent',
+    'high_five_reward', 'board_vision', 'class_memory_whisper', 'drop_context'
+  ]) {
+    assert.ok(catalog.some((c) => c.id === id), `Missing situation ${id}`);
   }
 
   const g3a = brain.getFastFinisherChallenge(3);
@@ -774,4 +789,303 @@ test('19. Luna 5.1 Noise integration: accepts partner-buddy { level: string, pct
   assert.equal(r4.ok, true);
   assert.equal(brain.getClassroomContext().noiseState, 'loud');
   assert.equal(calls.nudge.length, 4);
+});
+
+test('20. Luna 6.0 getClassMemoryWhisper reads private local eaa_partner_notes_v1 without PII', () => {
+  const storage = createMemoryStorage();
+  storage.setItem('eaa_partner_notes_v1', JSON.stringify({
+    '3B': [
+      {
+        summary: 'Great teamwork on Unit 2 Mars Harvest',
+        reviewNext: ['harvest', 'barter'],
+        nextWarmup: '1-min picture flash with harvest & barter',
+        at: '2026-12-30'
+      }
+    ],
+    '4A': [
+      {
+        summary: 'Practiced 3-point sentences with because',
+        reviewNext: [],
+        nextWarmup: '',
+        at: '2026-12-30'
+      }
+    ]
+  }));
+
+  const { brain } = loadBrain({ storage });
+  const { api } = createMockBuddy('3B');
+  brain.init(api);
+
+  // Explicit classId with review words
+  const w3b = brain.getClassMemoryWhisper('3B');
+  assert.ok(w3b);
+  assert.equal(w3b.classId, '3B');
+  assert.deepEqual([...w3b.reviewWords], ['harvest', 'barter']);
+  assert.match(w3b.text, /3B/);
+  assert.match(w3b.text, /harvest/);
+  assert.match(w3b.text, /barter/);
+  assert.equal(w3b.warmupPrompt, '1-min picture flash with harvest & barter');
+
+  // Case-insensitive lookup & active-class fallback
+  const wDefault = brain.getClassMemoryWhisper();
+  assert.ok(wDefault && wDefault.classId === '3B');
+  const w4a = brain.getClassMemoryWhisper('4a');
+  assert.ok(w4a && w4a.classId === '4A');
+  assert.doesNotMatch(w4a.text, /3-point sentences/, 'the private note itself never goes on the class screen');
+
+  // Returns null cleanly when no note exists for class
+  assert.equal(brain.getClassMemoryWhisper('4B'), null);
+});
+
+test('21. Luna 6.0 getFollowUpChips returns tailored 2–3 predictive chips for every interaction kind', () => {
+  const { brain } = loadBrain();
+
+  const ans = brain.getFollowUpChips('answer');
+  assert.deepEqual([...ans].map((c) => c.id), ['slower', 'xp', 'pick']);
+  const look = brain.getFollowUpChips('board_look');
+  assert.deepEqual([...look].map((c) => c.id), ['slower', 'xp', 'pick']);
+
+  const dropTimer = brain.getFollowUpChips('drop_timer');
+  assert.deepEqual([...dropTimer].map((c) => c.id), ['add1m', 'set5m', 'check']);
+
+  const dropPupil = brain.getFollowUpChips('drop_pupil', { pupilId: 'student-3a-101' });
+  assert.deepEqual([...dropPupil].map((c) => c.id), ['xp5', 'high5', 'pick']);
+  assert.equal(dropPupil[0].pupilId, 'student-3a-101');
+
+  const highFive = brain.getFollowUpChips('high_five');
+  assert.deepEqual([...highFive].map((c) => c.id), ['xp5', 'pick']);
+
+  const timerDone = brain.getFollowUpChips('timer_done');
+  assert.ok(timerDone.length >= 2 && timerDone.length <= 3);
+
+  const dropCard = brain.getFollowUpChips('drop_card');
+  assert.ok(dropCard.some((c) => c.id === 'slower'));
+
+  // Immutability check: mutating returned chip must not affect subsequent calls
+  ans[0].label = 'MUTATED';
+  assert.equal(brain.getFollowUpChips('answer')[0].label, '🔊 Slower');
+});
+
+test('22. Luna 6.0 thinkAndAct dispatches high_five, look_board, and class_memory intents', () => {
+  const storage = createMemoryStorage();
+  storage.setItem('eaa_partner_notes_v1', JSON.stringify({
+    '3B': [{ summary: 'Mars harvest vocab', reviewNext: ['harvest', 'barter'], nextWarmup: 'Quick 1-min flash' }]
+  }));
+  const { brain } = loadBrain({ storage });
+  const { api, calls } = createMockBuddy('3B');
+  brain.init(api);
+
+  // High-Five intent
+  const hf = brain.thinkAndAct('give a high five');
+  assert.equal(hf.intent, 'high_five');
+  assert.equal(hf.action, 'start_high_five');
+  assert.equal(calls.startHighFive, 1);
+
+  const hf2 = brain.thinkAndAct('high five');
+  assert.equal(hf2.intent, 'high_five');
+  assert.equal(calls.startHighFive, 2);
+
+  // Look at Board intent
+  const lb1 = brain.thinkAndAct('look at the board');
+  assert.equal(lb1.intent, 'look_board');
+  assert.equal(lb1.action, 'look_at_board');
+  assert.equal(calls.lookAtBoard, 1);
+
+  const lb2 = brain.thinkAndAct('read the board');
+  assert.equal(lb2.intent, 'look_board');
+  assert.equal(calls.lookAtBoard, 2);
+
+  const lb3 = brain.thinkAndAct('check the board');
+  assert.equal(lb3.intent, 'look_board');
+  assert.equal(calls.lookAtBoard, 3);
+
+  // Class Memory intent with saved note
+  const cm1 = brain.thinkAndAct('what did we do last time?');
+  assert.equal(cm1.intent, 'class_memory');
+  assert.match(cm1.reply, /harvest/);
+  assert.equal(calls.showClassMemoryWhisper.length, 1);
+  assert.equal(calls.showClassMemoryWhisper[0], '3B');
+
+  const cm2 = brain.thinkAndAct('class memory', { classId: '4B' });
+  assert.equal(cm2.intent, 'class_memory');
+  assert.equal(cm2.params.whisper, null);
+  assert.match(cm2.reply, /No saved notes/i);
+});
+
+test('23. Luna 6.1 SAFE_ACTION_TOOLS allowlist exposes all safe tools and rejects arbitrary commands', () => {
+  const { brain } = loadBrain();
+  assert.ok(Array.isArray(brain.SAFE_ACTION_TOOLS));
+  for (const tool of ['open_view', 'switch_class', 'write_board', 'draw_board', 'open_tool', 'remove_item', 'set_timer', 'pick_pupil', 'high_five', 'look_board']) {
+    assert.ok(brain.SAFE_ACTION_TOOLS.includes(tool), `Missing safe tool ${tool}`);
+  }
+  const unknown = brain.planVoiceActions('run arbitrary eval javascript');
+  assert.equal(unknown.matched, false);
+  assert.equal(unknown.actions.length, 0);
+});
+
+test('24. Luna 6.1 planVoiceActions: open_view covers Give XP, Smart Board, Games, Today, Lantern Floor, Studio, Shop', () => {
+  const { brain } = loadBrain();
+  const cases = [
+    ['open give xp', 'give_xp'],
+    ['open smart board', 'smart_board'],
+    ['go to games', 'games'],
+    ['open today', 'today'],
+    ['open lantern floor', 'lantern_floor'],
+    ['open studio', 'studio'],
+    ['open shop', 'shop'],
+    ['go to class island', 'island'],
+    ['open calm lessons', 'calm_lessons'],
+    ['open partner', 'partner']
+  ];
+  for (const [phrase, target] of cases) {
+    const plan = brain.planVoiceActions(phrase);
+    assert.equal(plan.matched, true, `Should match "${phrase}"`);
+    assert.equal(plan.actions.length, 1);
+    assert.equal(plan.actions[0].tool, 'open_view');
+    assert.equal(plan.actions[0].args.target, target);
+  }
+});
+
+test('25. Luna 6.1 planVoiceActions: switch_class normalizes 3A/3B/4A/4B', () => {
+  const { brain } = loadBrain();
+  assert.equal(brain.planVoiceActions('switch to 3B').actions[0].args.classId, '3B');
+  assert.equal(brain.planVoiceActions('open class 4a').actions[0].args.classId, '4A');
+  assert.equal(brain.planVoiceActions('change class to 4B').actions[0].args.classId, '4B');
+  assert.equal(brain.planVoiceActions('switch to 3b').actions[0].tool, 'switch_class');
+});
+
+test('26. Luna 6.1 planVoiceActions: write_board preserves punctuation, quotes, internal "and", and styles', () => {
+  const { brain } = loadBrain();
+
+  const p1 = brain.planVoiceActions('write My favourite animal is a whale on the board');
+  assert.equal(p1.matched, true);
+  assert.equal(p1.actions[0].tool, 'write_board');
+  assert.equal(p1.actions[0].args.text, 'My favourite animal is a whale');
+  assert.equal(p1.actions[0].args.style, 'sentence');
+
+  const p2 = brain.planVoiceActions("put 'What happened at the museum?' on the board");
+  assert.equal(p2.matched, true);
+  assert.equal(p2.actions[0].tool, 'write_board');
+  assert.equal(p2.actions[0].args.text, 'What happened at the museum?');
+
+  const p3 = brain.planVoiceActions('write the word pyramid');
+  assert.equal(p3.matched, true);
+  assert.equal(p3.actions[0].tool, 'write_board');
+  assert.equal(p3.actions[0].args.text, 'pyramid');
+  assert.equal(p3.actions[0].args.style, 'word');
+
+  // Unquoted "and" inside sentence text must NOT split into broken actions
+  const p4 = brain.planVoiceActions('write I like apples and bananas on the board');
+  assert.equal(p4.actions.length, 1);
+  assert.equal(p4.actions[0].args.text, 'I like apples and bananas');
+});
+
+test('27. Luna 6.1 planVoiceActions: draw_board extracts clean subjects', () => {
+  const { brain } = loadBrain();
+  const d1 = brain.planVoiceActions('draw a blue whale');
+  assert.equal(d1.matched, true);
+  assert.equal(d1.actions[0].tool, 'draw_board');
+  assert.equal(d1.actions[0].args.subject, 'blue whale');
+
+  const d2 = brain.planVoiceActions('draw a pyramid on the board');
+  assert.equal(d2.matched, true);
+  assert.equal(d2.actions[0].tool, 'draw_board');
+  assert.equal(d2.actions[0].args.subject, 'pyramid');
+});
+
+test('28. Luna 6.1 planVoiceActions: open_tool handles anchor tools, board race, and topics', () => {
+  const { brain } = loadBrain();
+
+  const t1 = brain.planVoiceActions('open question words');
+  assert.equal(t1.actions[0].tool, 'open_tool');
+  assert.equal(t1.actions[0].args.tool, 'question_words');
+
+  const t2 = brain.planVoiceActions('open a quiz about ocean animals');
+  assert.equal(t2.actions[0].tool, 'open_tool');
+  assert.equal(t2.actions[0].args.tool, 'quiz');
+  assert.equal(t2.actions[0].args.topic, 'ocean animals');
+
+  const t3 = brain.planVoiceActions('open word card for barter');
+  assert.equal(t3.actions[0].tool, 'open_tool');
+  assert.equal(t3.actions[0].args.tool, 'word_card');
+  assert.equal(t3.actions[0].args.topic, 'barter');
+
+  const t4 = brain.planVoiceActions('open board race');
+  assert.equal(t4.actions[0].tool, 'open_tool');
+  assert.equal(t4.actions[0].args.tool, 'board_race');
+});
+
+test('29. Luna 6.1 planVoiceActions: remove_item handles card, undo, timer, overlay, and clear_board with needsConfirm: true', () => {
+  const { brain } = loadBrain();
+
+  assert.equal(brain.planVoiceActions('remove the card').actions[0].args.target, 'card');
+  assert.equal(brain.planVoiceActions('delete that card').actions[0].args.target, 'card');
+  assert.equal(brain.planVoiceActions('close the popup').actions[0].args.target, 'overlay');
+  assert.equal(brain.planVoiceActions('undo').actions[0].args.target, 'undo');
+  assert.equal(brain.planVoiceActions('stop timer').actions[0].args.target, 'timer');
+  assert.equal(brain.planVoiceActions('remove timer').actions[0].args.target, 'timer');
+
+  const clear1 = brain.planVoiceActions('clear the board');
+  assert.equal(clear1.actions[0].tool, 'remove_item');
+  assert.equal(clear1.actions[0].args.target, 'clear_board');
+  assert.equal(clear1.actions[0].needsConfirm, true);
+
+  const clear2 = brain.planVoiceActions('erase everything');
+  assert.equal(clear2.actions[0].args.target, 'clear_board');
+  assert.equal(clear2.actions[0].needsConfirm, true);
+});
+
+test('30. Luna 6.1 Compound multi-step utterances split cleanly outside quotes and dispatch via executeVoiceActions', () => {
+  const { brain } = loadBrain();
+  const executed = [];
+  const buddyApi = {
+    executeVoiceActions(actions, raw) {
+      executed.push({ actions, raw });
+    },
+    getActiveClass: () => '3B'
+  };
+  brain.init(buddyApi);
+
+  const c1 = brain.thinkAndAct("remove the card and write 'I can barter at the market' and set 3 minutes");
+  assert.equal(c1.intent, 'remove_item');
+  assert.equal(c1.actions.length, 3);
+  assert.equal(c1.actions[0].tool, 'remove_item');
+  assert.equal(c1.actions[0].args.target, 'card');
+  assert.equal(c1.actions[1].tool, 'write_board');
+  assert.equal(c1.actions[1].args.text, 'I can barter at the market');
+  assert.equal(c1.actions[2].tool, 'set_timer');
+  assert.equal(c1.actions[2].args.seconds, 180);
+  assert.equal(executed.length, 1);
+  assert.equal(executed[0].actions.length, 3);
+
+  const c2 = brain.thinkAndAct('switch to 4A and open give xp');
+  assert.equal(c2.actions.length, 2);
+  assert.equal(c2.actions[0].tool, 'switch_class');
+  assert.equal(c2.actions[0].args.classId, '4A');
+  assert.equal(c2.actions[1].tool, 'open_view');
+  assert.equal(c2.actions[1].args.target, 'give_xp');
+
+  // Quoted "and" stays intact inside compound chain
+  const c3 = brain.planVoiceActions("write 'Cats and dogs play' and then set 2 minutes");
+  assert.equal(c3.actions.length, 2);
+  assert.equal(c3.actions[0].args.text, 'Cats and dogs play');
+  assert.equal(c3.actions[1].args.seconds, 120);
+
+  // Unmatched open-ended question still falls through to gemini_ask with empty actions
+  const q = brain.thinkAndAct('What does archaeologist mean?');
+  assert.equal(q.intent, 'gemini_ask');
+  assert.equal(q.actions.length, 0);
+  assert.equal(executed.length, 2);
+});
+
+test('Voice: spoken numbers, class + timer together, and cheers that never claim points', () => {
+  const { brain } = loadBrain();
+  const plan = (u) => brain.planVoiceActions(u, {}).actions;
+  assert.equal(plan('timer for two minutes')[0].args.seconds, 120);
+  assert.equal(plan('half a minute timer')[0].args.seconds, 30);
+  assert.equal(plan('my timer is broken').length, 0);
+  assert.deepEqual([...plan('switch to class 4A and start a five minute timer')].map((a) => a.tool), ['switch_class', 'set_timer']);
+  assert.doesNotMatch(brain.planVoiceActions('blue team won ten points', {}).summary, /XP|\+\d/);
+  for (const u of ['delete all the XP', 'give Pupil 101 five XP', "please don't clear the board"]) assert.equal(plan(u).length, 0, u);
+  assert.equal(plan('clear the board')[0].needsConfirm, true);
 });
