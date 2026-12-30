@@ -365,7 +365,7 @@
         icon: '✏️',
         teacherId: cmd.teacherId || 'Teacher',
         createdBy: cmd.createdBy || 'Teacher',
-        source: 'Teacher'
+        source: cmd.source || 'Teacher'
       }, nowDate, parsedXP) : null;
 
       applyBalanceAndHistory(student, parsedXP, tx, nowDate);

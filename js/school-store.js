@@ -11243,7 +11243,7 @@ function mergeDuplicateStudents(a, b) {
         timestamp: new Date().toISOString(),
         teacherId: 'Teacher',
         createdBy: 'Teacher',
-        source: 'Teacher',
+        source: (typeof window !== 'undefined' && window.EAAXpGuard) ? window.EAAXpGuard.stamp('Teacher') : 'Teacher',
         classId: s.classId || s.class || null,
         balanceAfter: after,
         status: 'active'
@@ -11287,7 +11287,8 @@ function mergeDuplicateStudents(a, b) {
           studentId: s.id,
           targetXP: parsedXP,
           oldXP,
-          reason
+          reason,
+          source: (typeof window !== 'undefined' && window.EAAXpGuard) ? window.EAAXpGuard.stamp('Teacher') : 'Teacher'
         });
       } else {
         s.xp = parsedXP;

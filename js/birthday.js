@@ -77,6 +77,7 @@
     ov.querySelector('#bd-more').onclick = function () { confetti(); sound(); };
     ov.querySelector('#bd-sing').onclick = function () { confetti(); speak('Everybody sing! Happy birthday to you, ' + name + '!'); try { root.classSoundboard && root.classSoundboard.playApplause && root.classSoundboard.playApplause(); } catch (x) { /* optional */ } };
     ov.querySelector('#bd-xp').onclick = function () {
+      if (root.EAAXpGuard && !root.EAAXpGuard.ok(20)) return;
       var b = this; b.disabled = true; b.textContent = '✓ +20 XP given!';
       try {
         if (root.ClassBoard && document.getElementById('cb-' + id)) root.ClassBoard.award(id, 20);

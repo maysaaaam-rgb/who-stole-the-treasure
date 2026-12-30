@@ -163,12 +163,13 @@
       if (!todo.length) { window.alert('Every pupil already has the XP for this quiz.'); return; }
       var total = todo.reduce(function (a, x) { return a + x.v; }, 0);
       if (!window.confirm('Give XP to ' + todo.length + ' pupils (' + total + ' XP in all)?\nEach pupil gets the number shown on their card, once.')) return;
+      if (root.EAAXpGuard && !root.EAAXpGuard.ok(Math.max.apply(null, todo.map(function (x) { return x.v; })))) return;
       todo.forEach(function (x) { var st = s.getStudent(x.id); if (!st || given(st)) return; s.awardXP(x.id, x.v, 'participation', reason()); x.card.querySelector('.qr-xp').parentNode.outerHTML = '<div class="qr-done">✓ +' + x.v + ' XP given</div>'; });
     },
     give: function (id, btn) {
       var s = store(), st = s && s.getStudent(id); if (!st || given(st)) return;
       var card = btn.closest('.qr-card'), v = Math.max(0, Math.min(200, parseInt(card.querySelector('.qr-xp').value, 10) || 0));
-      if (!v) return; btn.disabled = true;
+      if (!v || (root.EAAXpGuard && !root.EAAXpGuard.ok(v))) return; btn.disabled = true;
       s.awardXP(id, v, 'participation', reason());
       card.querySelector('.qr-xp').parentNode.outerHTML = '<div class="qr-done">✓ +' + v + ' XP given</div>';
     }

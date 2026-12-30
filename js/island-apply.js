@@ -280,12 +280,15 @@
         var item = pendingXP[studentId];
         var total = Math.floor(Number(item && item.total));
         if (Number.isInteger(total) && total > 0 && !Number.isNaN(total) && typeof store.awardXP === 'function') {
-          store.awardXP({
-            studentId: studentId,
-            amount: total,
-            type: 'island',
-            reason: 'Practice Island'
-          });
+          var give = function () {
+            store.awardXP({
+              studentId: studentId,
+              amount: total,
+              type: 'island',
+              reason: 'Practice Island'
+            });
+          };
+          if (window.EAAXpGuard) window.EAAXpGuard.system(give); else give();   // already marked as taken: the board lock must not stop it
           appliedStudents++;
           grandTotalXP += total;
           item.logs.forEach(function (lg) {
