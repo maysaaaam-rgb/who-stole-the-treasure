@@ -705,7 +705,8 @@
       if (!stu || !stu.id) return;
       try {
         if (typeof store.awardXP === 'function') {
-          store.awardXP(stu.id, xpBonus, 'party_bonus', 'Class Party Goal: ' + (f.name || 'Celebration'));
+          var bonus = function () { store.awardXP(stu.id, xpBonus, 'party_bonus', 'Class Party Goal: ' + (f.name || 'Celebration')); };
+          if (root.EAAXpGuard) root.EAAXpGuard.system(bonus); else bonus();   // the class paid for it with coins: never stopped
         }
       } catch (e) { /* ignore */ }
     });
@@ -928,6 +929,18 @@
     });
     if (doc.cfg) { if ((doc.cfgAt || 0) > (d.config.updatedAt || 0)) { d.config = doc.cfg; d.config.updatedAt = doc.cfgAt; data(); changed = true; } else if (Array.isArray(doc.cfg.calendar)) { d.config.calendar = d.config.calendar || []; var have = {}; d.config.calendar.forEach(function (ev) { if (ev && ev.id) have[ev.id] = 1; }); doc.cfg.calendar.forEach(function (ev) { if (ev && ev.id && /^ev-/.test(ev.id) && !have[ev.id]) { d.config.calendar.push(ev); changed = true; } }); } } try { if (root.CalendarView && root.CalendarView.ensureSeeded) root.CalendarView.ensureSeeded(); } catch (e) { /* ignore */ }
     return changed;
+  }
+  /* 30 Dec 2026: 4B was saved with wrong times (Mon 09:45, Tue 09:00 + 09:45, no Thursday). The teacher's real timetable is
+     Tue 16:05 + 16:55 and Thu 09:00. Only that exact old pattern is changed, when it is read, so no newer edit is touched
+     and an old copy on another device can never bring the wrong times back. */
+  function fix4bTimes(tt) {
+    var b = tt && tt['class-4b']; if (!b) return tt;
+    var at = function (d) { return (b[d] || []).map(function (e) { return e && e.t; }).sort().join(); };
+    if (at(1) !== '09:45' || at(2) !== '09:00,09:45' || at(4) !== '') return tt;
+    b[4] = [Object.assign({}, b[1][0], { t: '09:00' })];
+    b[2] = b[2].map(function (e) { return Object.assign({}, e, { t: e.t === '09:00' ? '16:05' : '16:55' }); });
+    delete b[1];
+    return tt;
   }
   function parseRow(row) { try { return row && row.description ? JSON.parse(row.description) : null; } catch (e) { return null; } }
 
@@ -4129,7 +4142,7 @@
         }
       });
     },
-    getTimetable: function () { return data().config.timetable || {}; },
+    getTimetable: function () { return fix4bTimes(data().config.timetable || {}); },
     setTimetable: function (tt) { data().config.timetable = tt || {}; data().config.updatedAt = Date.now(); save(); },
     getCalendar: function () { return data().config.calendar || []; },
     setCalendar: function (list) { data().config.calendar = Array.isArray(list) ? list : []; data().config.updatedAt = Date.now(); save(); },

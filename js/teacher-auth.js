@@ -141,6 +141,39 @@
     } catch (e) {}
   }
 
+  /* A classroom board opened with a phone code. It must not make its own codes or call itself a personal device,
+     or a child at the board could open anything the phone code protects (30 Dec 2026). */
+  var PAIRED_KEY = 'eaa_paired_board_v1', OWN_CODE_KEY = 'eaa_own_code_v1';
+  function setPairedBoard(on) { try { if (on) sessionStorage.setItem(PAIRED_KEY, '1'); else sessionStorage.removeItem(PAIRED_KEY); } catch (e) {} }
+  function isPairedBoard() { try { return !isTrustedDevice() && sessionStorage.getItem(PAIRED_KEY) === '1'; } catch (e) { return false; } }
+
+  /** Is the teacher here? Checks a fresh phone code (or the offline words when there is no internet). Does not change the sign-in. */
+  async function confirmTeacher(value, isWords) {
+    var wait = getCooldownRemainingSec();
+    if (wait > 0) return { ok: false, message: 'Too many tries. Wait ' + wait + ' seconds.' };
+    if (isWords) {
+      if (!(await checkInternetTrulyDown())) return { ok: false, message: 'The internet is back. Close this and use your phone code.' };
+      if (await verifyOfflinePassphrase(value)) { clearLimiter(); return { ok: true }; }
+      recordFailedAttempt();
+      return { ok: false, message: 'Those words are not right.' };
+    }
+    var c = getClient();
+    if (!c) return { ok: false, message: 'No connection to the cloud. Check the Wi-Fi.' };
+    try {
+      var hash = await sha256Hex('eaa-sb-pair-v1:' + String(value).replace(/\D+/g, ''));
+      var own = ''; try { own = localStorage.getItem(OWN_CODE_KEY) || ''; } catch (e) {}
+      if (own === hash) return { ok: false, message: 'Make the code on your phone, not on the board.' };
+      var res = await c.rpc('claim_smartboard_pairing', { p_code_hash: hash });
+      if (res.error) return { ok: false, message: 'Could not check the code. Check the Wi-Fi and try again.' };
+      if (res.data && res.data.ok === true) { clearLimiter(); return { ok: true }; }
+      if (res.data && res.data.rate_limited) return { ok: false, message: 'Too many tries. Wait a minute, then make a new code.' };
+      recordFailedAttempt();
+      return { ok: false, message: 'That code did not work. Make a new one on your phone.' };
+    } catch (e) {
+      return { ok: false, message: 'Could not check the code. Check the Wi-Fi and try again.' };
+    }
+  }
+
   function signedIn() { return !!state.session; }
   function isUnlocked() { return !!(state.unlocked || root.__eaa_auth_unlocked === true); }
 
@@ -787,6 +820,18 @@
       document.body.appendChild(bd);
     }
 
+    if (isPairedBoard()) {
+      bd.innerHTML =
+        '<div class="eaa-sec-modal" style="max-width:420px;text-align:center;">' +
+          '<h2 style="margin:0 0 8px;font-size:1.3rem;">Make the code on your phone</h2>' +
+          '<p style="color:#94a3b8;font-size:0.95rem;margin:0 0 18px;">This is the classroom board. Codes come only from your own phone or laptop.</p>' +
+          '<button type="button" class="eaa-btn-3d slate" id="eaa-pc-close-only">Close</button>' +
+        '</div>';
+      bd.classList.add('is-open');
+      el('eaa-pc-close-only').onclick = closePhoneCodeModal;
+      return;
+    }
+
     var c = getClient();
     if (!c || !signedIn()) {
       bd.innerHTML =
@@ -859,6 +904,7 @@
       root.crypto.getRandomValues(rnd);
       var code6 = String(100000 + (rnd[0] % 900000));
       var codeHash = await sha256Hex('eaa-sb-pair-v1:' + code6);
+      try { localStorage.setItem(OWN_CODE_KEY, codeHash); } catch (e) {}
       var enc = await encryptPairingPayload(code6, {
         access_token: curSession.access_token
       });
@@ -1021,6 +1067,7 @@
 
       state.session = sesOut.data.session;
       clearLimiter();
+      setPairedBoard(true);
       completeOnlineUnlock();
     } catch (err) {
       state.busy = false;
@@ -1266,6 +1313,8 @@
     state.unlocked = false;
     state.offlineEmergency = false;
     state.otpDigits = '';
+    setPairedBoard(false);
+    if (root.EAAXpGuard) root.EAAXpGuard.clear();
     root.__eaa_auth_unlocked = false;
     root.__eaa_offline_emergency = false;
 
@@ -1401,8 +1450,13 @@
   // =========================================================================
   // SECURITY, PASSWORD & PLATFORM REFRESH MODAL
   // =========================================================================
-  function openSecurityModal() {
+  function openSecurityModal(sure) {
     if (!isUnlocked()) return;
+    // On the board, a child must not change the password, the trust setting or the emergency words.
+    if (sure !== true && isPairedBoard() && root.EAAXpGuard) {
+      root.EAAXpGuard.withCode('Settings on the board need your phone code.', function () { openSecurityModal(true); });
+      return;
+    }
     injectAuthStyles();
     var bd = el('eaa-security-modal-backdrop');
     if (!bd) {
@@ -1462,6 +1516,13 @@
           '</label>' +
         '</div>' +
 
+        (trusted && root.EAAXpGuard ?
+          '<div class="eaa-sec-section">' +
+            '<h3>XP outside lessons</h3>' +
+            '<p>See XP that was given or taken outside your lesson times in the last 14 days, and cancel it if it was not you.</p>' +
+            '<button type="button" class="eaa-btn-3d slate" id="eaa-sec-xp-review">Check XP changes</button>' +
+          '</div>' : '') +
+
         '<div class="eaa-sec-section">' +
           '<h3>🔑 Change Teacher Account Password</h3>' +
           '<p>Updates your password directly in Supabase Auth.</p>' +
@@ -1498,6 +1559,7 @@
     }
 
     el('eaa-sec-close').onclick = closeSecurityModal;
+    if (el('eaa-sec-xp-review')) el('eaa-sec-xp-review').onclick = function () { closeSecurityModal(); root.EAAXpGuard.openReview(); };
     el('eaa-sec-open-phonecode').onclick = function () {
       closeSecurityModal();
       openPhoneCodeModal();
@@ -1509,13 +1571,13 @@
     el('eaa-sec-mode-board').onclick = function () {
       setTrustedDevice(false);
       setIdleMinutes(25);
-      openSecurityModal();
+      openSecurityModal(true);
       flashSecMsg('Switched to Classroom Smartboard Mode (session-only + 25m auto-lock).', 'ok');
     };
     el('eaa-sec-mode-personal').onclick = function () {
       setTrustedDevice(true);
       setIdleMinutes(0);
-      openSecurityModal();
+      openSecurityModal(true);
       flashSecMsg('This device is now marked as your Trusted Personal Phone/Laptop.', 'ok');
     };
     el('eaa-sec-idle-select').onchange = function (ev) {
@@ -1668,7 +1730,7 @@
   }
 
   root.lockPlatformSession = function () { return lockPlatform(); };
-  root.openSecurityCenterModal = openSecurityModal;
+  root.openSecurityCenterModal = function () { return openSecurityModal(); };
   root.openSmartboardCodeModal = openPhoneCodeModal;
 
   root.TeacherAuth = {
@@ -1679,7 +1741,8 @@
     isTrustedDevice: isTrustedDevice,
     lock: lockPlatform,
     signOut: signOutDevice,
-    openSecurityModal: openSecurityModal,
+    openSecurityModal: function () { return openSecurityModal(); },
+    confirmTeacher: confirmTeacher,
     openPhoneCodeModal: openPhoneCodeModal,
     ready: readyPromise
   };

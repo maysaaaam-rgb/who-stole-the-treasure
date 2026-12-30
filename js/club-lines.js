@@ -69,7 +69,8 @@
     return c.from('club_lines').update({ xp_taken: new Date().toISOString() }).in('id', ids).is('xp_taken', null).select('id,student_id,xp,xp_taken').then(function (r) {
       if (r.error || !r.data) return; var by = {};
       r.data.forEach(function (x) { by[x.student_id] = (by[x.student_id] || 0) + (Number(x.xp) || 0); lines.forEach(function (l) { if (l.id === x.id) l.xp_taken = x.xp_taken; }); });
-      Object.keys(by).forEach(function (sid) { s.awardXP({ studentId: sid, amount: by[sid], type: 'homework', reason: 'Clubhouse homework' }); });
+      var give = function () { Object.keys(by).forEach(function (sid) { s.awardXP({ studentId: sid, amount: by[sid], type: 'homework', reason: 'Clubhouse homework' }); }); };
+      if (root.EAAXpGuard) root.EAAXpGuard.system(give); else give();   // already marked as taken: the board lock must not stop it
     });
   }
   function change(id, from, patch, bad) { // shown at once; put back if the cloud says no

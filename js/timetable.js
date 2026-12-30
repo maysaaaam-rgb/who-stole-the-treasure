@@ -406,7 +406,8 @@
       var msg = n ? 'Copied to ' + n + ' other class(es) of the same grade. Press Save.' : 'No other class of the same grade found.';
       if (root.showNotification) root.showNotification(msg, n ? 'success' : 'info'); else if (root.alert) root.alert(msg);
     },
-    save: function () {
+    save: function (sure) {
+      if (sure !== true && root.EAAXpGuard) { root.EAAXpGuard.withCode('Changing the timetable on the board needs your phone code.', function () { api.save(true); }); return; }
       try { root.ClassroomStore.setTimetable(ed.tt); } catch (e) { if (root.showNotification) root.showNotification('Could not save the timetable.', 'error'); else if (root.alert) root.alert('Could not save the timetable.'); return; }
       api.close(); if (root.showNotification) root.showNotification('Timetable saved.', 'success');
       if (root.renderCurrentView) root.renderCurrentView();

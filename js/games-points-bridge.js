@@ -67,6 +67,7 @@
     }, 4500);
   }
 
+  var heldShown = 0;
   async function drainInbox() {
     if (draining) return { processed: 0, totalXp: 0 };
     var store = getStore();
@@ -76,11 +77,14 @@
     }
 
     draining = true;
+    var held = 0;
     try {
       // Single-write path: store.giveXP already persists student + transaction once via XP Ledger.
       var result = inboxMod.drainGameInbox({
         getStudent: function (id) { return store.getStudent ? store.getStudent(id) : null; },
         award: function (entry, student) {
+          // Won on the board outside lesson time: it stays in the inbox until the teacher decides (js/xp-guard.js).
+          if (root.EAAXpGuard && !root.EAAXpGuard.allowGame(entry)) { held++; return { success: false, held: true }; }
           return store.giveXP(
             student.id,
             entry.amount,
@@ -101,6 +105,9 @@
       if (result.processed > 0) {
         showAwardToast(result.totalXp, result.processed, result.lastGameTitle);
       }
+
+      if (held > heldShown && root.showNotification) root.showNotification('XP is closed now. This game XP waits for your teacher.', 'info');
+      heldShown = held;
 
       return { processed: result.processed, totalXp: result.totalXp };
     } finally {

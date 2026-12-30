@@ -187,7 +187,9 @@
         reason: entry.reason || 'Classroom Game Reward',
         gameTitle: entry.gameTitle || entry.reason || '',
         icon: entry.icon || '🎮',
-        classId: entry.classId || student.classId || student.class || null
+        classId: entry.classId || student.classId || student.class || null,
+        ts: entry.ts,
+        ok: entry.ok
       }, student);
 
       var isDuplicate = !!(res && res.duplicate);

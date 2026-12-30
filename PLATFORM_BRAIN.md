@@ -32,10 +32,10 @@
 
 | Day | Class Slots (40 min each) | Single vs. Double Blocks |
 | :--- | :--- | :--- |
-| **Monday (6 lessons)** | **4B** `09:45` · **4A** `10:30, 11:15` · **3A** `13:30, 14:15` · **3B** `16:05` | 4B (1), 3B (1) = **L1 Pack** · 4A (2), 3A (2) = **L1 + L2** |
-| **Tuesday (5 lessons)** | **4B** `09:00, 09:45` · **3A** `10:30, 11:15` · **4A** `15:20` | 4B (2), 3A (2) = **Double** · 4A (1) = **Single** |
+| **Monday (5 lessons)** | **4A** `10:30, 11:15` · **3A** `13:30, 14:15` · **3B** `16:05` | 3B (1) = **L1 Pack** · 4A (2), 3A (2) = **L1 + L2** |
+| **Tuesday (5 lessons)** | **3A** `10:30, 11:15` · **4A** `15:20` · **4B** `16:05, 16:55` | 3A (2), 4B (2) = **Double** · 4A (1) = **Single** |
 | **Wednesday (6 lessons)** | **3B** `10:30, 11:15` · **4B** `12:45, 13:30` · **4A** `14:15, 15:20` | All 3 classes = **Double** |
-| **Thursday (5 lessons)** | **3A** `09:45` · **3B** `10:30, 11:15` · **4A** `16:05, 16:55` | 3A (1) = **Single** · 3B (2), 4A (2) = **Double** |
+| **Thursday (6 lessons)** | **4B** `09:00` · **3A** `09:45` · **3B** `10:30, 11:15` · **4A** `16:05, 16:55` | 4B (1), 3A (1) = **Single** · 3B (2), 4A (2) = **Double** |
 | **Friday (6 lessons)** | **3B** `09:00, 09:45` · **3A** `10:30, 11:15` · **4B** `14:15, 15:20` | All 3 classes = **Double** |
 
 - **Double-Block Rule:** NEVER make a teacher repeat the exact same 40-min lesson twice on a double block. Split every unit cleanly into **Lesson 1 (Hook + Discovery + Build + Camera AR)** and **Lesson 2 (Song Encore + Filmstrip/Blueprint + 3D Game + Newspaper Homework)**.

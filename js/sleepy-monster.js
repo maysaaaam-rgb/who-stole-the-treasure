@@ -474,6 +474,7 @@
     if (!st || st.awake) return;
     var nowMs = Date.now();
     if (nowMs < st.rewardCooldownUntil) return;
+    if (root.EAAXpGuard && !root.EAAXpGuard.ok(5)) return;
     st.rewardCooldownUntil = nowMs + 60000;
     var store = S();
     var away = {};

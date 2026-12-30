@@ -13,7 +13,7 @@
 | **Top-Level Navigation Places** | **7** | [platform-nav.js](file:///C:/Users/maysa/Desktop/DV/js/platform-nav.js#L11-L28) |
 | **Dynamic `switchView()` Views** | **43** | [school-app.js](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L10109-L10168) |
 | **Reusable Modals in `index.html`** | **65** | [index.html](file:///C:/Users/maysa/Desktop/DV/index.html#L480-L4390) |
-| **Platform JS Modules (`js/*.js`)** | **97** (74 in `index.html`) | [02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md) |
+| **Platform JS Modules (`js/*.js`)** | **98** (75 in `index.html`) | [02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md) |
 | **Platform Stylesheets (`css/*.css`)** | **10** (8 in `index.html`) | [01-platform-screens-and-dom.md](file:///C:/Users/maysa/Desktop/DV/docs/map/01-platform-screens-and-dom.md) |
 | **Game Maker 2.0 Arcade Modes** | **3 modes** + **112 question sets** | [04-game-maker.md](file:///C:/Users/maysa/Desktop/DV/docs/map/04-game-maker.md) |
 | **Registered `GAMES_DATA` Modules** | **160** | [games-data.js](file:///C:/Users/maysa/Desktop/DV/js/games-data.js) |
@@ -25,7 +25,7 @@
 ## 📂 2. Modular Deep-Dive Map Index (`docs/map/`)
 
 1. **[01-platform-screens-and-dom.md](file:///C:/Users/maysa/Desktop/DV/docs/map/01-platform-screens-and-dom.md)** — Entry HTML pages, 7-place sidebar/rail, all 43 `switchView` routes, all 65 modals, toolkit tabs, and exact CSS/JS load order.
-2. **[02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md)** — All 97 `js/*.js` & 10 `css/*.css` files, plus full line-range chapters inside `school-app.js` (16033 lines) and `school-store.js` (17029 lines).
+2. **[02-core-js-and-monoliths.md](file:///C:/Users/maysa/Desktop/DV/docs/map/02-core-js-and-monoliths.md)** — All 98 `js/*.js` & 10 `css/*.css` files, plus full line-range chapters inside `school-app.js` (16033 lines) and `school-store.js` (17030 lines).
 3. **[03-avatars-monsters-and-store.md](file:///C:/Users/maysa/Desktop/DV/docs/map/03-avatars-monsters-and-store.md)** — `PupilAvatars` (2D + 3D extruded rig), Unified `ClassroomStore`, `MonsterRenderer` 8-layer stage, Mystery Boxes, and `assets/avatars/` layout.
 4. **[04-game-maker.md](file:///C:/Users/maysa/Desktop/DV/docs/map/04-game-maker.md)** — All 3 Game Maker arcade modes (including 3D Penalty Shootout), 112 question sets, engine & audio architecture.
 5. **[05-lessons-island-and-curriculum.md](file:///C:/Users/maysa/Desktop/DV/docs/map/05-lessons-island-and-curriculum.md)** — All Grade 3 & Grade 4 lessons, `GAMES_DATA`, `Timetable` catalog, `lesson-plans/`, `island/`, `passport/`, `home-view/`, and `404.html` routes.
@@ -143,7 +143,7 @@ flowchart TB
 | [L15641–L15735](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15641-L15735) | SCOPE & SEQUENCE MODAL CONTROLLER |
 | [L15736–L16033](file:///C:/Users/maysa/Desktop/DV/js/school-app.js#L15736-L16033) | LESSON ATTACHMENT MODALS (Games, Worksheets, Assignments) |
 
-### B. [school-store.js](file:///C:/Users/maysa/Desktop/DV/js/school-store.js) (17029 lines · 736.3 KB)
+### B. [school-store.js](file:///C:/Users/maysa/Desktop/DV/js/school-store.js) (17030 lines · 736.5 KB)
 | Line Range | Chapter / Section |
 | :---: | :--- |
 | [L958–L961](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L958-L961) | GLOBAL READINGS 2 — LEVEL 2 STUDENT'S BOOK (MACMILLAN EDUCATION) |
@@ -157,26 +157,26 @@ flowchart TB
 | [L2495–L9740](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L2495-L9740) | const LEGACY_MIGRATION_KEYS = [ |
 | [L9741–L10741](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L9741-L10741) | CORE STORE ENGINE CLASS |
 | [L10742–L10900](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L10742-L10900) | 2. STUDENTS & ENROLLMENT (18 METHODS) |
-| [L10901–L11756](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L10901-L11756) | TRANSACTION-BASED XP ARCHITECTURE & AUDIT LEDGER |
-| [L11757–L11997](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L11757-L11997) | 2. CLASS CRUD & ATTENDANCE CALCULATIONS |
-| [L11998–L12252](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L11998-L12252) | 3. CURRICULUM HIERARCHY CRUD |
-| [L12253–L12570](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L12253-L12570) | 4. RESOURCE / GAME CRUD |
-| [L12571–L12780](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L12571-L12780) | 5. ASSIGNMENTS & HOMEWORK CRUD |
-| [L12781–L13611](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L12781-L13611) | 6. QUIZZES & ASSESSMENTS CRUD |
-| [L13612–L13694](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L13612-L13694) | getClassStory(classId = null, includeArchived = false) { |
-| [L13695–L14570](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L13695-L14570) | 8. UNIVERSAL ACTIVITY COMPLETION HOOK |
-| [L14571–L14627](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L14571-L14627) | CALENDAR EVENTS CRUD |
-| [L14628–L14805](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L14628-L14805) | UNIVERSAL RESTORE & ARCHIVE AUDIT ENGINE |
-| [L14806–L14823](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L14806-L14823) | STUDENT MOVEMENTS & ENROLLMENT |
-| [L14824–L14928](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L14824-L14928) | ENHANCED ENTITY EDITS (Assessments, Portfolios, Books, Objectives, Groups) |
-| [L14929–L15011](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L14929-L15011) | XP SKILLS MANAGEMENT (ClassDojo-style Positive & Needs Work Skills) |
-| [L15012–L15127](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L15012-L15127) | CLASSROOM REWARDS & REDEMPTION SYSTEM |
-| [L15128–L15204](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L15128-L15204) | BIG IDEAS CLASSROOM BOARD (ClassDojo-style Brainstorming & Projects) |
-| [L15205–L15233](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L15205-L15233) | ORIGINAL ADVENTURE AVATAR SYSTEM (6 Categories) |
-| [L15234–L15346](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L15234-L15346) | GROUP TOTAL XP & MONTHLY TEAM RACE XP |
-| [L15347–L15403](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L15347-L15403) | STUDENT AWARDS (SEPARATE FROM BADGE DEFINITIONS) |
-| [L15404–L16681](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L15404-L16681) | PROGRESS CHECK ENGINE CRUD & PERSISTENCE METHODS |
-| [L16682–L17029](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L16682-L17029) | MYSTERY BOXES, STUDENT INVENTORY & TRADING ENGINE |
+| [L10901–L11757](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L10901-L11757) | TRANSACTION-BASED XP ARCHITECTURE & AUDIT LEDGER |
+| [L11758–L11998](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L11758-L11998) | 2. CLASS CRUD & ATTENDANCE CALCULATIONS |
+| [L11999–L12253](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L11999-L12253) | 3. CURRICULUM HIERARCHY CRUD |
+| [L12254–L12571](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L12254-L12571) | 4. RESOURCE / GAME CRUD |
+| [L12572–L12781](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L12572-L12781) | 5. ASSIGNMENTS & HOMEWORK CRUD |
+| [L12782–L13612](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L12782-L13612) | 6. QUIZZES & ASSESSMENTS CRUD |
+| [L13613–L13695](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L13613-L13695) | getClassStory(classId = null, includeArchived = false) { |
+| [L13696–L14571](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L13696-L14571) | 8. UNIVERSAL ACTIVITY COMPLETION HOOK |
+| [L14572–L14628](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L14572-L14628) | CALENDAR EVENTS CRUD |
+| [L14629–L14806](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L14629-L14806) | UNIVERSAL RESTORE & ARCHIVE AUDIT ENGINE |
+| [L14807–L14824](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L14807-L14824) | STUDENT MOVEMENTS & ENROLLMENT |
+| [L14825–L14929](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L14825-L14929) | ENHANCED ENTITY EDITS (Assessments, Portfolios, Books, Objectives, Groups) |
+| [L14930–L15012](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L14930-L15012) | XP SKILLS MANAGEMENT (ClassDojo-style Positive & Needs Work Skills) |
+| [L15013–L15128](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L15013-L15128) | CLASSROOM REWARDS & REDEMPTION SYSTEM |
+| [L15129–L15205](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L15129-L15205) | BIG IDEAS CLASSROOM BOARD (ClassDojo-style Brainstorming & Projects) |
+| [L15206–L15234](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L15206-L15234) | ORIGINAL ADVENTURE AVATAR SYSTEM (6 Categories) |
+| [L15235–L15347](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L15235-L15347) | GROUP TOTAL XP & MONTHLY TEAM RACE XP |
+| [L15348–L15404](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L15348-L15404) | STUDENT AWARDS (SEPARATE FROM BADGE DEFINITIONS) |
+| [L15405–L16682](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L15405-L16682) | PROGRESS CHECK ENGINE CRUD & PERSISTENCE METHODS |
+| [L16683–L17030](file:///C:/Users/maysa/Desktop/DV/js/school-store.js#L16683-L17030) | MYSTERY BOXES, STUDENT INVENTORY & TRADING ENGINE |
 
 ---
 

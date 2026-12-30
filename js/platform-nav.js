@@ -16,6 +16,8 @@
     var s = sz || 42;
     var base = '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="#0F5257" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
     var paths = {
+      boardcode: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/><path d="M10 8h.01M12 8h.01M14 8h.01M10 11.5h.01M12 11.5h.01M14 11.5h.01" stroke="#C99A3B" stroke-width="2.4"/>',
+      xpcheck: '<circle cx="11" cy="12" r="8"/><path d="M11 7.5V12l3 2" stroke="#C99A3B"/><path d="m16.5 19 1.8 1.8L22 17"/>',
       doccam: '<path d="M4 7h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><path d="m17 10 5-3v10l-5-3"/><circle cx="9.5" cy="12" r="2.5" stroke="#C99A3B"/>',
       hwmod: '<path d="M4 19h16"/><rect x="6" y="11" width="3" height="5" rx="1"/><rect x="10.5" y="7" width="3" height="9" rx="1" stroke="#C99A3B"/><rect x="15" y="4" width="3" height="12" rx="1"/>',
       online: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="#1F8A8A" stroke="none"/>',
@@ -52,6 +54,7 @@
   ];
   /* More, in two groups: planning (laptop at home) and settings */
   var MORE = [
+    { g: 'plan', v: 'boardcode', icon: svgIcon('boardcode', 22), label: 'Board code', tip: 'On your phone: the 6 numbers for the classroom board' },
     { g: 'plan', v: 'calendar', icon: svgIcon('calendar', 22), label: 'Week Plan', tip: 'Timetable and school calendar' },
     { g: 'plan', v: 'library', icon: svgIcon('library', 22), label: 'Library & Lessons', tip: 'Lessons, games and worksheets by unit' },
     { g: 'plan', v: 'plans', icon: svgIcon('plans', 22), label: 'Lesson Plans', tip: 'Word and PDF lesson plans' },
@@ -62,6 +65,7 @@
     { g: 'plan', v: 'mystery', icon: svgIcon('mystery', 22), label: 'The Missing Light', tip: 'Season 2 4-class weekly mystery board & clues' },
     { g: 'plan', v: 'show', icon: svgIcon('mic', 22), label: 'The Lantern Show', tip: 'Weekly TV show: weather, jokes & Star Chair' },
         { g: 'set', v: 'settings', icon: svgIcon('settings', 22), label: 'School settings', tip: 'Classes, school, devices' },
+    { g: 'set', v: 'xpcheck', icon: svgIcon('xpcheck', 22), label: 'XP outside lessons', tip: 'See it, keep it or cancel it' },
     { g: 'set', v: 'archived', icon: svgIcon('archived', 22), label: 'Archived & restore', tip: 'Restore classes, pupils and files' },
     { g: 'set', v: 'season', icon: svgIcon('star', 22), label: 'Seasons', tip: 'Start Season 2, Launch Show & Season 1 Certificates' },
     { g: 'set', v: 'backups', icon: svgIcon('backups', 22), label: 'Backups', tip: 'Daily XP and coins backup' },
@@ -148,6 +152,8 @@
       case 'games': sw('shelf'); return;
       case 'tools': sw('tools'); return;
       case 'more': sw('more'); return;
+      case 'boardcode': if (root.openSmartboardCodeModal) root.openSmartboardCodeModal(); return;
+      case 'xpcheck': if (root.EAAXpGuard) root.EAAXpGuard.openReview(); return;
       case 'buzz': sw('buzz'); return;
       case 'season': if (root.EAASeason) root.EAASeason.openSheet(); return;
       case 'ceremony': if (arg) { try { S().setActiveClass(arg); } catch (e) {} } if (root.EAASeason) root.EAASeason.openCeremony(); else openUrl('season2/launch.html'); return;
@@ -186,7 +192,7 @@
       case 'sleepy':
         if (root.SleepyMonster && root.SleepyMonster.open) root.SleepyMonster.open();
         else if (root.openSleepyMonster) root.openSleepyMonster();
-        else loadScriptOnce('js/sleepy-monster.js?v=20261205m1', function () {
+        else loadScriptOnce('js/sleepy-monster.js?v=20261230xp', function () {
           if (root.SleepyMonster && root.SleepyMonster.open) root.SleepyMonster.open();
           else if (root.openSleepyMonster) root.openSleepyMonster();
         });
@@ -1203,7 +1209,7 @@
 
   /* ---------------------------------------------------------------- More */
   var MORE_ART = { calendar: 'week-plan', library: 'library', plans: 'lesson-plans', command: 'teacher-hub', 'store-teacher': 'store-settings', floor: 'season2/art/r_floor_trophy.webp', mystery: 'season2/art/o_great_lantern.webp', show: 'season2/art/o_star_chair.webp', season: 'season2/art/r_season2_emblem.webp', lantern: 'lantern-island', 'lesson-archive': 'old-lessons', settings: 'school-settings', archived: 'archived', backups: 'backups', layout: 'old-layout' };
-  var MORE_SVG = { calendar: 'calendar', library: 'library', plans: 'plans', command: 'teacher', 'store-teacher': 'coin', floor: 'trophy', hwmod: 'hwmod', mystery: 'mystery', show: 'mic', 'lesson-archive': 'box', settings: 'settings', archived: 'archived', season: 'star', backups: 'backups', layout: 'layout', lantern: 'lantern' };
+  var MORE_SVG = { boardcode: 'boardcode', xpcheck: 'xpcheck', calendar: 'calendar', library: 'library', plans: 'plans', command: 'teacher', 'store-teacher': 'coin', floor: 'trophy', hwmod: 'hwmod', mystery: 'mystery', show: 'mic', 'lesson-archive': 'box', settings: 'settings', archived: 'archived', season: 'star', backups: 'backups', layout: 'layout', lantern: 'lantern' };
   function renderMore(c) {
     var showLegacy = /(?:^|[?&])legacy=1(?:&|$)/.test(location.search || '');
     var grp = function (g) {
