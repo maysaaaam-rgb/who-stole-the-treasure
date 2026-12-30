@@ -1722,6 +1722,7 @@
     await AI.status();
     if (AI.ready) {
       $('#pinInput').value = '';
+      if (p && AI.mode === 'builtin') { toast('⚠️ This PIN did not work. Check it and try again.'); return; }
       toast(p ? '✅ Custom AI key/PIN saved!' : '✅ Using Built-In Free Smart AI!');
       if (AI.isGemini && AI.isGemini()) setTimeout(testGemini, 300);
       AU.correct();
