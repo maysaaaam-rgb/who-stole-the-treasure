@@ -1290,15 +1290,26 @@
     showBubbleHtml(text ? esc(text) : '', ms, withMenu);
   }
 
-  function playVoice(voiceKey, fallbackText) {
-    if (isBoardLocked() || isExternalMediaPlaying()) return;
-    if (voiceAudio) {
-      try { voiceAudio.pause(); voiceAudio.currentTime = 0; } catch (e) {}
-      voiceAudio = null;
-    }
-    speakSeq++;
-    try { if (root.EAALunaLiveVoice && root.EAALunaLiveVoice.stopTts) root.EAALunaLiveVoice.stopTts(); } catch (e) {}
-    if (root.speechSynthesis) { try { root.speechSynthesis.cancel(); } catch (e) {} }
+  var VOICE_CLIPS = {
+    greet:      { line: "Hello explorers! Let's speak bright, full English sentences today!", mood: 'cheerful' },
+    laugh:      { line: "Haha, that was awesome! Keep up the great energy!", mood: 'excited' },
+    sentence:   { line: "Steal from the question! Say a full, three-point sentence!", mood: 'cheerful' },
+    writing:    { line: "Pencil ready! Remember capitals, finger spaces, and a full stop!", mood: 'cheerful' },
+    star:       { line: "Woohoo! Star author power! You did an amazing job!", mood: 'excited' },
+    xp:         { line: "Yay! Bonus XP earned! Way to go, team!", mood: 'excited' },
+    think:      { line: "Hmm, let's think carefully! Look closely for the clue!", mood: 'cheerful' },
+    timeup:     { line: "Time is up! Pencils down, eyes on me!", mood: 'excited' },
+    listen:     { line: "I'm listening closely! Speak nice and clear!", mood: 'gentle' },
+    shh:        { line: "Shhh, gentle whisper voices please, explorers!", mood: 'gentle' },
+    angry:      { line: "Hey! Whoa, way too loud in here! Quiet voices now please!", mood: 'angry' },
+    quiet_win:  { line: "Amazing calm focus! You won the quiet challenge!", mood: 'excited' },
+    pick_kid:   { line: "Ooh, who is next? Let's pick our next superstar!", mood: 'excited' },
+    beat_clock: { line: "Ready, set, go! Can you beat the clock?", mood: 'excited' },
+    dance:      { line: "Dance party time! Let's celebrate together!", mood: 'excited' },
+    highfive:   { line: "Up high! Awesome high five, superstar!", mood: 'excited' }
+  };
+
+  function playLocalVoiceClip(voiceKey, fallbackText) {
     if (voiceKey) {
       try {
         var au = new Audio(BASE + 'voice/' + voiceKey + '.mp3');
@@ -1306,12 +1317,51 @@
         voiceAudio = au;
         var p = au.play();
         if (p && typeof p.catch === 'function') {
-          p.catch(function () { if (fallbackText) speakDynamic(fallbackText); });
+          p.catch(function () { if (fallbackText) speakBrowserFallback(fallbackText); });
         }
         return;
       } catch (e) {}
     }
-    if (fallbackText) speakDynamic(fallbackText);
+    if (fallbackText) speakBrowserFallback(fallbackText);
+  }
+
+  function playVoice(voiceKey, fallbackText, moodOverride) {
+    if (isBoardLocked() || isExternalMediaPlaying()) return;
+    if (voiceAudio) {
+      try { voiceAudio.pause(); voiceAudio.currentTime = 0; } catch (e) {}
+      voiceAudio = null;
+    }
+    var mySpeak = ++speakSeq;
+    try { if (root.EAALunaLiveVoice && root.EAALunaLiveVoice.stopTts) root.EAALunaLiveVoice.stopTts(); } catch (e) {}
+    if (root.speechSynthesis) { try { root.speechSynthesis.cancel(); } catch (e) {} }
+    if (root.EAALunaLiveVoice && typeof root.EAALunaLiveVoice.isLiveActive === 'function' && root.EAALunaLiveVoice.isLiveActive()) {
+      return; // Live Gemini session owns audio output
+    }
+
+    var clipMeta = voiceKey && VOICE_CLIPS[voiceKey] ? VOICE_CLIPS[voiceKey] : null;
+    var spokenLine = String(fallbackText || (clipMeta && clipMeta.line) || '').trim();
+    var clipMood = moodOverride || (clipMeta && clipMeta.mood) || 'cheerful';
+
+    // Luna 7.1: Prefer real youthful anime Gemini voice (Leda, cached in memory after 1st play)
+    // while NEVER sending a child's name to cloud TTS; fall back seamlessly to local MP3 / browser TTS.
+    try {
+      var lv = root.EAALunaLiveVoice;
+      var canCloud = lv && ((typeof lv.canUseCloudVoice === 'function' && lv.canUseCloudVoice())
+        || (typeof lv.hasVoiceCredentials === 'function' && lv.hasVoiceCredentials()));
+      if (canCloud && spokenLine && !hasPupilName(spokenLine)) {
+        lv.speakExpressive(spokenLine, {
+          mood: clipMood,
+          stillWanted: function () { return mySpeak === speakSeq; }
+        }).then(function (played) {
+          if (!played && mySpeak === speakSeq) playLocalVoiceClip(voiceKey, spokenLine);
+        }).catch(function () {
+          if (mySpeak === speakSeq) playLocalVoiceClip(voiceKey, spokenLine);
+        });
+        return;
+      }
+    } catch (e) {}
+
+    playLocalVoiceClip(voiceKey, fallbackText);
   }
 
   function speakBrowserFallback(text, rateVal) {
@@ -2653,6 +2703,13 @@
       return Promise.resolve({ ok: true, active: false });
     }
 
+    // No PIN on this device yet: ask for it here, then start by itself
+    if (typeof lv.hasVoiceCredentials === 'function' && !lv.hasVoiceCredentials() && root.EAAAiPass && root.EAAAiPass.ask) {
+      return root.EAAAiPass.ask().then(function (ok) {
+        return ok ? toggleLiveVoice(true) : { ok: false, message: 'no-pin' };
+      });
+    }
+
     setPose('listen', 'listen', true);
     setVisualState('listening');
     showBubble('Connecting Gemini Live natural voice…', 8000, true);
@@ -2703,7 +2760,7 @@
         syncLiveVoiceButton();
         setVisualState('idle');
         setPose('wave', 'wave', true);
-        showBubble(msg || 'Add your Gemini key or Board PIN in Settings to start Gemini Live!', 5200, true);
+        showBubble(msg || 'Live talk did not start. Tap Live AI to try again.', 5200, true);
       }
     }).then(function (res) {
       syncLiveVoiceButton();
@@ -3272,6 +3329,7 @@
     var liveCtx = buildLiveContextSummary();
     var pin = '';
     try { pin = (localStorage.getItem(PIN_KEY) || '').trim(); } catch (e) {}
+    if (!pin && root.EAAAiPass && root.EAAAiPass.pin) pin = root.EAAAiPass.pin();
     var isDirectKey = /^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_.-]{20,})$/.test(pin);
     var cfg = root.SUPABASE_CONFIG || {};
     var replyText = '';
@@ -3869,6 +3927,7 @@
 
     var pin = '';
     try { pin = (localStorage.getItem(PIN_KEY) || '').trim(); } catch (e) {}
+    if (!pin && root.EAAAiPass && root.EAAAiPass.pin) pin = root.EAAAiPass.pin();
     var isDirectKey = /^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_.-]{20,})$/.test(pin);
     var cfg = root.SUPABASE_CONFIG || {};
     var replyText = '';

@@ -313,8 +313,8 @@ test('All 5 platform & lesson HTML pages load luna-classroom-brain.js before par
   for (const p of pages) {
     const html = fs.readFileSync(path.resolve(p), 'utf8');
     const brainIdx = html.indexOf('luna-classroom-brain.js?v=20261231h');
-    const liveIdx = html.indexOf('luna-live-voice.js?v=20261231h');
-    const buddyIdx = html.indexOf('partner-buddy.js?v=20261231h');
+    const liveIdx = html.indexOf('luna-live-voice.js?v=20261231j');
+    const buddyIdx = html.indexOf('partner-buddy.js?v=20261231j');
     assert.ok(brainIdx > 0, `Missing luna-classroom-brain.js in ${p}`);
     assert.ok(liveIdx > brainIdx, `luna-live-voice.js must load after brain in ${p}`);
     assert.ok(buddyIdx > liveIdx, `luna-live-voice.js must load before partner-buddy.js in ${p}`);
@@ -988,11 +988,15 @@ test('Luna 6.1 executes voice actions safely (write_board, remove_item, clear co
   assert.equal(bad.executed.length, 0);
 });
 
-test('Luna 7.0 EAALunaLiveVoice builds official gemini-3.8-flash-lite-tts & gemini-live-1 payloads and handles DataChannel function_call', () => {
+test('Luna 7.1 EAALunaLiveVoice defaults to youthful anime voice Leda, supports voice presets, anime style presets, and handles DataChannel function_call', () => {
   const code = fs.readFileSync(path.resolve('js/luna-live-voice.js'), 'utf8');
+  const store = {};
   const sandbox = {
-    window: { localStorage: { getItem: () => null }, SUPABASE_CONFIG: {} },
-    localStorage: { getItem: () => null },
+    window: {
+      localStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = String(v); } },
+      SUPABASE_CONFIG: {}
+    },
+    localStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = String(v); } },
     navigator: {},
     setTimeout, clearTimeout
   };
@@ -1001,24 +1005,46 @@ test('Luna 7.0 EAALunaLiveVoice builds official gemini-3.8-flash-lite-tts & gemi
   assert.ok(LV && typeof LV.speakExpressive === 'function');
   assert.equal(typeof LV.startLiveSession, 'function');
   assert.equal(typeof LV.handleLiveEventForTest, 'function');
+  assert.equal(typeof LV.canUseCloudVoice, 'function');
+  assert.equal(typeof LV.getVoice, 'function');
+  assert.equal(typeof LV.setVoice, 'function');
+
+  // 0) Real youthful anime voice Leda default + allowlisted presets + 5 anime styles
+  assert.equal(LV.DEFAULT_VOICE, 'Leda');
+  assert.equal(LV.getVoice(), 'Leda');
+  assert.deepEqual(Array.from(LV.ANIME_VOICES), ['Leda', 'Zephyr', 'Laomedeia', 'Aoede', 'Sadachbia']);
+  assert.equal(LV.setVoice('Zephyr'), 'Zephyr');
+  assert.equal(LV.getVoice(), 'Zephyr');
+  assert.equal(LV.setVoice('AnaNeural'), 'Zephyr'); // rejected
+  assert.equal(LV.setVoice('Leda'), 'Leda');
+  for (const mood of ['cheerful', 'excited', 'gentle', 'angry', 'slow']) {
+    assert.ok(LV.STYLE_PRESETS[mood] && LV.STYLE_PRESETS[mood].includes('anime'), `Missing anime style preset for ${mood}`);
+  }
 
   // 1) Official v1beta/interactions TTS payload
   const tts = LV.buildTtsRequestBody('Great job, explorers!', { mood: 'excited' });
   assert.equal(tts.model, 'gemini-3.8-flash-lite-tts');
   assert.equal(tts.store, false);
   assert.equal(tts.response_format.type, 'audio');
-  assert.equal(tts.generation_config.speech_config[0].voice, 'Fola');
+  assert.equal(tts.generation_config.speech_config[0].voice, 'Leda');
   assert.equal(tts.input[0].content[0].annotations[0].type, 'speech_metadata');
-  assert.ok(tts.input[0].content[0].annotations[0].style.includes('joyful'));
+  assert.ok(tts.input[0].content[0].annotations[0].style.includes('anime'));
 
   // 2) Official gemini-live-1 session payload
   const sess = LV.buildLiveSessionRequest('Class 3B Smart Board');
   assert.equal(sess.model, 'gemini-live-1');
   assert.equal(sess.store, false);
   assert.equal(sess.generation_config.thinking_level, 'minimal');
-  assert.equal(sess.generation_config.speech_config[0].voice, 'Fola');
+  assert.equal(sess.generation_config.speech_config[0].voice, 'Leda');
+  assert.ok(sess.system_instruction.includes('anime'));
   assert.ok(sess.tools.some(t => t.name === 'perform_move'));
   assert.ok(sess.tools.some(t => t.name === 'write_board'));
+
+  // 2b) Edge function also defaults to Leda and has zero AnaNeural / artificial pitch shifting
+  const edgeSrc = fs.readFileSync(path.resolve('supabase/functions/smartboard-ai/index.ts'), 'utf8');
+  assert.ok(edgeSrc.includes("'Leda'"), 'Edge function must default to Leda');
+  assert.ok(!/AnaNeural|\+\d+\s*Hz/i.test(code), 'js/luna-live-voice.js must never use AnaNeural or +Hz pitch shift');
+  assert.ok(!/AnaNeural|\+\d+\s*Hz/i.test(edgeSrc), 'smartboard-ai edge function must never use AnaNeural or +Hz pitch shift');
 
   // 3) Simulated DataChannel function_call -> perform_move('dance') -> function_result
   const toolCalls = [];

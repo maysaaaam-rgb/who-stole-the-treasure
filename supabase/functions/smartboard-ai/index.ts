@@ -360,12 +360,14 @@ export async function handle(req: Request, env: Env, doFetch: typeof fetch = fet
   // ---------- Everything else is a text/voice request ----------
   if (u.text >= textCap) return json(req, 429, { error: 'daily_cap', message: `Today's ${textCap} AI requests are used up. More tomorrow!`, left: left() });
 
-  // ---------- Luna 7.0: Expressive AI TTS (gemini-3.8-flash-lite-tts / flash-tts) ----------
+  // ---------- Luna 7.1: Expressive Anime AI TTS (Leda + gemini-3.8-flash-lite-tts / flash-tts) ----------
+  const LUNA_ANIME_VOICES = ['Leda', 'Zephyr', 'Laomedeia', 'Aoede', 'Sadachbia'];
   if (task === 'partner_tts') {
     const speakText = clean(body.text, 420);
     if (!speakText) return json(req, 400, { error: 'empty', message: 'Provide text to speak.' });
-    const style = clean(body.style, 160) || 'warm, cheerful, encouraging primary English teacher speaking clearly';
-    const voice = clean(body.voice, 32) || 'Fola';
+    const style = clean(body.style, 200) || 'bright, lively, youthful English anime classroom guide voice with sparkling energy, warm friendly tone, and clear natural phrasing';
+    const reqVoice = clean(body.voice, 32);
+    const voice = LUNA_ANIME_VOICES.includes(reqVoice) ? reqVoice : 'Leda';
     const ttsModels = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
     let audioB64 = '', audioMime = 'audio/wav', usedModel = '';
     for (const model of ttsModels) {
@@ -407,10 +409,12 @@ export async function handle(req: Request, env: Env, doFetch: typeof fetch = fet
     return json(req, 200, { ok: true, task, data: { audio: audioB64, mime: audioMime }, model: usedModel, left: left() });
   }
 
-  // ---------- Luna 7.0: Real-Time Gemini Live Ephemeral Token (gemini-live-1) ----------
+  // ---------- Luna 7.1: Real-Time Gemini Live Ephemeral Token (Leda + gemini-live-1) ----------
   if (task === 'partner_live_token') {
     const ctx = clean(body.context, 500);
-    const sys = `${CLASSROOM} You are Luna, a joyful anime English co-teacher. Speak naturally in short warm A1 English and call the matching classroom function tool whenever asked to dance, write, draw, remove, set a timer, pick a kid, or give a high-five.${ctx ? ' Live context: ' + ctx : ''}`;
+    const reqVoice = clean(body.voice, 32);
+    const voice = LUNA_ANIME_VOICES.includes(reqVoice) ? reqVoice : 'Leda';
+    const sys = `${CLASSROOM} You are Luna, a bright, cheerful, expressive young anime English classroom guide. Speak with warm, lively, sparkling energy in short clear A1 English and call the matching classroom function tool whenever asked to dance, write, draw, remove, set a timer, pick a kid, or give a high-five.${ctx ? ' Live context: ' + ctx : ''}`;
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 14000);
     try {
@@ -422,7 +426,7 @@ export async function handle(req: Request, env: Env, doFetch: typeof fetch = fet
           model: 'gemini-live-1',
           store: false,
           system_instruction: sys,
-          generation_config: { thinking_level: 'minimal', speech_config: [{ voice: 'Fola', language: 'en-US' }] },
+          generation_config: { thinking_level: 'minimal', speech_config: [{ voice, language: 'en-US' }] },
           tools: LUNA_LIVE_TOOLS
         })
       });
