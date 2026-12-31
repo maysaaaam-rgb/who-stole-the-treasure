@@ -1718,7 +1718,7 @@
   });
   $('#btnConnect').addEventListener('click', async () => {
     const p = $('#pinInput').value.trim();
-    AI.setPin(p);
+    if (p) AI.setPin(p); // an empty box must not erase the saved PIN
     await AI.status();
     if (AI.ready) {
       $('#pinInput').value = '';
