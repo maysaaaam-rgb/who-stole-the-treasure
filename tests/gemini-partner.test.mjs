@@ -314,7 +314,7 @@ test('All 5 platform & lesson HTML pages load luna-classroom-brain.js before par
     const html = fs.readFileSync(path.resolve(p), 'utf8');
     const brainIdx = html.indexOf('luna-classroom-brain.js?v=20261231h');
     const liveIdx = html.indexOf('luna-live-voice.js?v=20261231j');
-    const buddyIdx = html.indexOf('partner-buddy.js?v=20261231j');
+    const buddyIdx = html.indexOf('partner-buddy.js?v=20261231t');
     assert.ok(brainIdx > 0, `Missing luna-classroom-brain.js in ${p}`);
     assert.ok(liveIdx > brainIdx, `luna-live-voice.js must load after brain in ${p}`);
     assert.ok(buddyIdx > liveIdx, `luna-live-voice.js must load before partner-buddy.js in ${p}`);

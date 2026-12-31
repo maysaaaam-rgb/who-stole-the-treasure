@@ -53,6 +53,32 @@ const CLASSROOM = [
   'Never ask for or include personal information.'
 ].join(' ');
 
+// Luna as a real assistant: she talks with the teacher, remembers the talk, knows the lesson and can use the board.
+const LUNA_MODELS = ['gemini-helium', 'gemini-4-neon', 'gemini-3.5-flash-lite'];
+const LUNA_CHAT = [
+  'You are Luna, the clever and warm assistant of an English teacher in a primary school in Bursa, Türkiye. You live on the classroom smartboard.',
+  'The pupils are 8 to 10 years old, level A1. The teacher knows English well but likes simple, clear English. Always answer in English, even when the question is in another language.',
+  '',
+  'HOW TO ANSWER',
+  '- Think about what the teacher really needs, then give a useful, specific answer. Use the lesson, the class and the earlier talk. Never give a general tip in place of an answer.',
+  '- reply is what is shown on the board. For an idea, a plan, an explanation or an example, give a full answer: up to 5 short lines, each on its own line. For a small question, 1 or 2 sentences.',
+  '- say is what you speak aloud: 1 or 2 short, natural sentences. Children hear it, so use A1 words.',
+  '- "it", "that", "easier", "another one" mean the thing from the earlier talk.',
+  '- If you do not know, or you cannot see it, say so honestly. Never invent facts about the class, the pupils or the timetable.',
+  '- If the request is not clear, ask one short question.',
+  '- Our lesson rules: calm, every child busy, no whole-class shouting. Prefer pairs, paper, drawing, pointing and full sentences.',
+  '',
+  'ACTIONS',
+  'Use actions only when the teacher asks you to do something on the board, or clearly wants it there. A question is not an order. Otherwise actions is empty.',
+  'write_board: text, style sentence|word|big. draw_board: subject. set_timer: seconds, label. pick_pupil. high_five. quiet_check.',
+  'open_view: target give_xp|island|today|games|shop|smart_board|studio|calm_lessons|lantern_floor. open_tool: tool_name word_card|quiz|pick|sketch, topic.',
+  'perform_move: move dance|spin|bow|march|tiptoe|stretch|party|victory. celebrate_team: team pink|blue|yellow|green (a cheer, not points). remove_item: target card|timer|undo|clear_board. switch_class: classId 3A|3B|4A|4B.',
+  'Fill only the fields that the tool needs. You cannot give or take XP, see the children, or change anything else: if asked, say how the teacher can do it.',
+  'Do not say that you did something unless it is in actions.',
+  '',
+  'Everything must be safe and kind for young children: nothing violent, scary or adult. Never ask for personal information. "a pupil" stands for a name that was hidden on purpose.'
+].join('\n');
+
 const S = (type: string, extra: Json = {}): Json => ({ type, ...extra });
 const ARR = (items: Json, extra: Json = {}): Json => ({ type: 'ARRAY', items, ...extra });
 const OBJ = (props: Record<string, Json>, required: string[]): Json => ({ type: 'OBJECT', properties: props, required });
@@ -175,6 +201,16 @@ const PARTNER_SCHEMAS: Record<string, Json> = {
     star2: S('STRING'),
     star3: S('STRING')
   }, ['reply', 'speakLine', 'boardCard', 'star1', 'star2', 'star3']),
+  // Luna's talk: she answers and may also act. Every action is checked again on the board before it runs.
+  luna_chat: OBJ({
+    reply: S('STRING'),
+    say: S('STRING'),
+    actions: ARR(OBJ({
+      tool: S('STRING', { enum: ['write_board', 'draw_board', 'set_timer', 'pick_pupil', 'open_view', 'open_tool', 'perform_move', 'high_five', 'celebrate_team', 'quiet_check', 'remove_item', 'switch_class'] }),
+      text: S('STRING'), style: S('STRING'), subject: S('STRING'), seconds: S('INTEGER'), label: S('STRING'), target: S('STRING'),
+      tool_name: S('STRING'), topic: S('STRING'), move: S('STRING'), team: S('STRING'), classId: S('STRING')
+    }, ['tool']), { maxItems: 3 })
+  }, ['reply', 'say', 'actions']),
   partner_note: OBJ({
     summary: S('STRING'),
     mastered: ARR(S('STRING'), { maxItems: 8 }),
@@ -210,6 +246,10 @@ function same(a: string, b: string): boolean { // constant-time compare
 function today(): string { return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' }); }
 function clean(s: unknown, max: number): string {
   return String(s ?? '').replace(/[\u0000-\u001f"\\`]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+// Several lines of plain text for the instructions: keeps the line breaks, drops control characters.
+function longText(s: unknown, max: number): string {
+  return String(s ?? '').replace(/[\u0000-\u0009\u000b-\u001f`]+/g, ' ').trim().slice(0, max);
 }
 function isB64Image(s: unknown): s is string {
   return typeof s === 'string' && s.length > 100 && s.length < MAX_BODY && /^[A-Za-z0-9+/=]+$/.test(s.slice(0, 200));
@@ -411,7 +451,7 @@ export async function handle(req: Request, env: Env, doFetch: typeof fetch = fet
 
   // ---------- Luna 7.1: Real-Time Gemini Live Ephemeral Token (Leda + gemini-live-1) ----------
   if (task === 'partner_live_token') {
-    const ctx = clean(body.context, 500);
+    const ctx = clean(body.context, 1500);
     const reqVoice = clean(body.voice, 32);
     const voice = LUNA_ANIME_VOICES.includes(reqVoice) ? reqVoice : 'Leda';
     const sys = `${CLASSROOM} You are Luna, a bright, cheerful, expressive young anime English classroom guide. Speak with warm, lively, sparkling energy in short clear A1 English and call the matching classroom function tool whenever asked to dance, write, draw, remove, set a timer, pick a kid, or give a high-five.${ctx ? ' Live context: ' + ctx : ''}`;
@@ -460,7 +500,7 @@ export async function handle(req: Request, env: Env, doFetch: typeof fetch = fet
     }
   }
 
-  let contents: Json[], schema: Json, temp = 0.4;
+  let contents: Json[], schema: Json, temp = 0.4, system = CLASSROOM;
   if (task === 'neat') {
     if (!isB64Image(body.image)) return json(req, 400, { error: 'no_image', message: 'Nothing to read.' });
     const hints = (Array.isArray(body.hintWords) ? body.hintWords : []).slice(0, 40).map((w) => clean(w, 30)).filter(Boolean);
@@ -490,6 +530,20 @@ export async function handle(req: Request, env: Env, doFetch: typeof fetch = fet
       'and optional 3-tier speaking frames star1/star2/star3 (empty string if not needed).';
     contents = [{ role: 'user', parts: [{ text: pText }] }];
     schema = PARTNER_SCHEMAS.partner_ask; temp = 0.5;
+  } else if (task === 'luna_chat') {
+    const q = clean(body.text, 600);
+    if (!q) return json(req, 400, { error: 'empty', message: 'Ask Luna something first.' });
+    system = LUNA_CHAT + '\n\nWHAT YOU KNOW NOW\n' + (longText(body.know, 2400) || 'Nothing extra.') + '\nBoard: ' + (clean(body.context, 500) || 'unknown');
+    const past = (Array.isArray(body.history) ? body.history : []).slice(-10) as Json[];
+    contents = [];
+    for (const h of past) { // one voice after the other, starting with the teacher
+      const role = h && h.who === 'luna' ? 'model' : 'user', text = clean(h && h.text, 400), prev = contents[contents.length - 1] as any;
+      if (!text || (!prev && role === 'model')) continue;
+      if (prev && prev.role === role) prev.parts[0].text += ' ' + text; else contents.push({ role, parts: [{ text }] });
+    }
+    const tail = contents[contents.length - 1] as any;
+    if (tail && tail.role === 'user') tail.parts[0].text += ' ' + q; else contents.push({ role: 'user', parts: [{ text: q }] });
+    schema = PARTNER_SCHEMAS.luna_chat; temp = 0.7;
   } else if (task === 'partner_note') {
     const rawNote = clean(body.text, 900), ctx = clean(body.context, 300);
     if (!rawNote) return json(req, 400, { error: 'empty', message: 'Speak or type a quick lesson note first.' });
@@ -511,12 +565,12 @@ export async function handle(req: Request, env: Env, doFetch: typeof fetch = fet
   // Questions and lesson notes start with the stronger model. What the class waits for on the board starts with the quick lite model (tested: 1-3 s).
   const careful = wantDeep || task === 'partner_ask' || task === 'partner_note';
   // Notebooks: Helium copies a child's spelling exactly (measured 31 Dec 2026: 3.6 s with little thinking); the lite model hides mistakes.
-  const models = task === 'partner_notebook' ? ['gemini-helium', 'gemini-4-neon', ...LITE] : careful ? textModels : [...LITE, 'gemini-helium'];
+  const models = task === 'luna_chat' ? LUNA_MODELS : task === 'partner_notebook' ? ['gemini-helium', 'gemini-4-neon', ...LITE] : careful ? textModels : [...LITE, 'gemini-helium'];
   const res = await gemini(env, doFetch, models, (model) => ({
-    systemInstruction: { parts: [{ text: CLASSROOM }] },
+    systemInstruction: { parts: [{ text: system }] },
     contents,
     generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: temp, maxOutputTokens: 4096,
-      ...(model === 'gemini-helium' && !wantDeep ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}) }
+      ...(task === 'luna_chat' ? { thinkingConfig: { thinkingLevel: 'low' } } : model === 'gemini-helium' && !wantDeep ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}) }
   }), task === 'neat' ? 6000 : wantDeep || task === 'partner_notebook' ? 12000 : 9000);
   if (!res.ok) return json(req, res.status, { error: res.error, message: res.message, left: left() });
   if (blocked(res.data)) return json(req, 422, { error: 'blocked', message: 'Let\'s try something else! 🙂', left: left() });
