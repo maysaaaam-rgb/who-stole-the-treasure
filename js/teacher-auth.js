@@ -520,7 +520,7 @@
       bodyHtml =
         '<div class="eaa-lock-hero-icon">📱</div>' +
         '<h1 class="eaa-lock-title">Enter 6-Digit Phone Code</h1>' +
-        '<p class="eaa-lock-sub">Open your platform on your phone → tap <strong>📱 Code</strong> in the top bar → enter the 6 digits here. ' +
+        '<p class="eaa-lock-sub">Open your platform on your phone → tap <strong>More</strong>, then <strong>Board code</strong> → enter the 6 digits here. ' +
           (state.stealthMode ? 'Stealth mode hides digits on the smartboard.' : 'Digits visible.') + '</p>' +
         msgHtml +
         '<div style="display:flex;justify-content:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">' +
@@ -569,7 +569,7 @@
       bodyHtml =
         '<div class="eaa-lock-hero-icon">🔑</div>' +
         '<h1 class="eaa-lock-title">Sign In Personal Device</h1>' +
-        '<p class="eaa-lock-sub">Sign in once on your phone or laptop (tick <b>Trust</b> below), then tap <strong>📱 Code</strong> anytime to unlock the classroom smartboard.</p>' +
+        '<p class="eaa-lock-sub">Sign in once on your phone or laptop (tick <b>Trust</b> below), then tap <strong>More → Board code</strong> anytime to unlock the classroom smartboard.</p>' +
         msgHtml +
         '<form id="eaa-step-password-form" style="display:flex;flex-direction:column;gap:10px;">' +
           (showEm
@@ -1012,7 +1012,7 @@
         state.busy = false;
         state.otpDigits = '';
         recordFailedAttempt();
-        renderLockUI('Invalid or expired 6-digit code. Tap 📱 Code on your phone for a fresh one.', 'err');
+        renderLockUI('Invalid or expired 6-digit code. On your phone tap More, then Board code, for a fresh one.', 'err');
         focusActiveInput();
         return;
       }
@@ -1037,7 +1037,7 @@
         state.busy = false;
         state.otpDigits = '';
         state.step = 'phonecode';
-        renderLockUI('Smartboard pairing token expired — tap 📱 Code on your phone to generate a fresh 6-digit code and re-pair.', 'warn');
+        renderLockUI('Smartboard pairing token expired — tap More, then Board code, on your phone to generate a fresh 6-digit code and re-pair.', 'warn');
         focusActiveInput();
         return;
       }
@@ -1676,7 +1676,7 @@
           if (IS_GUARDED_SUBPAGE) redirectToMainGate();
           else if (el('platform-lock-screen')) {
             // On the classroom board the phone-code sign-in cannot renew itself, so this is the usual reason.
-            lockPlatform(isTrustedDevice() ? {} : { reason: 'The board’s sign-in has ended. Tap 📱 Code on your phone and enter the new code.' });
+            lockPlatform(isTrustedDevice() ? {} : { reason: 'The board’s sign-in has ended. On your phone tap More, then Board code, and enter the new code.' });
           }
         }
       });
