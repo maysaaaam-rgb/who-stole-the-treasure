@@ -371,6 +371,9 @@
       '.luna-xp-btn.ghost{background:#FFF;border-color:#D4BF96;border-bottom-color:#B89F72;color:#3B2A1A}',
       '#eaaLunaMenu{display:none;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:8px;padding-top:7px;border-top:1.5px solid #E4D6BA}',
       '#eaaLunaBubble.with-menu #eaaLunaMenu{display:flex}',
+      '#eaaLunaBubble:has(.luna-answer.is-long){min-width:min(max(420px,30vw),78vw);max-width:min(max(460px,32vw),78vw);text-align:left}',
+      '#eaaLunaBubble .luna-answer.is-long{font-size:clamp(1rem,1.25vw,1.6rem);line-height:1.42;max-height:46vh;overflow-y:auto}',
+      '#eaaLunaBubble:has(.luna-answer.is-long) #eaaLunaMenu [data-lm]:not([data-lm="ask"]):not([data-lm="talk"]):not([data-lm="live"]):not([data-lm="type"]){display:none}',
       '#eaaLunaMenu button{border:1.5px solid #D4BF96;border-bottom:3px solid #B89F72;background:#FFF;color:#3B2A1A;border-radius:999px;padding:4px 8px;font:800 0.72rem "Nunito",system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:transform .1s ease,background .14s ease}',
       '#eaaLunaMenu button:active{transform:translateY(2px)}',
       '#eaaLunaMenu button:hover,#eaaLunaMenu button.on{background:#1F8A8A;border-color:#0F5257;color:#FFF}',
@@ -2716,7 +2719,7 @@
 
     var liveCaption = '';
     return lv.startLiveSession({
-      context: buildLiveContextSummary(),
+      context: buildLiveContextSummary() + (root.EAALunaMind ? '. ' + root.EAALunaMind.knowledge(root.EAALunaBrain && root.EAALunaBrain.getClassroomContext ? root.EAALunaBrain.getClassroomContext() : {}).replace(/\n/g, '. ').slice(0, 1100) : ''),
       onStatus: function (st) {
         syncLiveVoiceButton();
         if (st === 'live' || st === 'connected') {
@@ -3274,11 +3277,27 @@
     return { intent: 'gemini_ask', handled: false };
   }
 
+  /* The AI needs Luna's mind, the PIN and the internet */
+  function canThink() {
+    if (!root.EAALunaMind || !(root.SUPABASE_CONFIG || {}).url || (root.navigator && root.navigator.onLine === false)) return false;
+    var pin = '';
+    try { pin = (localStorage.getItem(PIN_KEY) || '').trim(); } catch (e) {}
+    if (!pin && root.EAAAiPass && root.EAAAiPass.pin) pin = root.EAAAiPass.pin();
+    return !!pin && !/^(AIza|AQ\.)/.test(pin);
+  }
+
   async function hearAndAct(utterance, opts) {
     if (isBoardLocked()) return { ok: false, blocked: true };
     var text = String(utterance || '').trim();
     if (!text) return { ok: false, intent: 'empty' };
     opts = opts || {};
+
+    // A real question goes to the real AI, with memory. Quick orders stay instant. No internet or no answer: the old way below.
+    if (canThink() && root.EAALunaMind.isTalk(text)) {
+      var smart = await answerWithGemini(text, Object.assign({}, opts, { skipLocal: true, quietFail: true }));
+      if (smart && smart.ok) return smart;
+      opts = Object.assign({}, opts, { noNet: true }); // already tried: do not make the teacher wait twice
+    }
 
     // 1) Try local zero-latency Voice Action Planner first (compound + open/write/draw/remove)
     if (root.EAALunaBrain && typeof root.EAALunaBrain.planVoiceActions === 'function') {
@@ -3287,6 +3306,7 @@
         var plan = root.EAALunaBrain.planVoiceActions(text, ctx);
         if (plan && plan.matched && Array.isArray(plan.actions) && plan.actions.length) {
           var exec = executeVoiceActions(plan.actions, text, opts);
+          if (root.EAALunaMind) { root.EAALunaMind.remember('teacher', text); root.EAALunaMind.remember('luna', plan.summary || 'Done.'); }
           return { ok: true, source: 'local_plan', intent: plan.actions[0].tool, actions: plan.actions, executed: exec.executed, summary: plan.summary || '' };
         }
       } catch (e) {}
@@ -3305,6 +3325,8 @@
   async function answerWithGemini(question, opts) {
     if (isBoardLocked()) return;
     opts = opts || {};
+    var mind = canThink() ? root.EAALunaMind : null;
+    if (mind && !opts.skipLocal && mind.isTalk(question)) opts = Object.assign({}, opts, { skipLocal: true });
     setPose('think', 'think', true);
 
     // Try instant zero-latency local plan & intent first if called directly
@@ -3332,7 +3354,7 @@
     if (!pin && root.EAAAiPass && root.EAAAiPass.pin) pin = root.EAAAiPass.pin();
     var isDirectKey = /^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_.-]{20,})$/.test(pin);
     var cfg = root.SUPABASE_CONFIG || {};
-    var replyText = '';
+    var replyText = '', sayText = '';
     var plannedActions = [];
 
     if (isDirectKey) {
@@ -3370,28 +3392,38 @@
         clearTimeout(tm);
       }
     }
-    if (!replyText && cfg.url && pin) {
+    if (!replyText && cfg.url && pin && !opts.noNet) {
+      var ctl2 = root.AbortController ? new root.AbortController() : null, tm2 = setTimeout(function () { if (ctl2) ctl2.abort(); }, 25000);
       try {
         var hdr = { 'Content-Type': 'application/json', 'x-board-pin': pin };
         if (cfg.anonKey) hdr.apikey = cfg.anonKey;
-        var r2 = await fetch(cfg.url.replace(/\/$/, '') + '/functions/v1/smartboard-ai', {
-          method: 'POST',
-          headers: hdr,
-          body: JSON.stringify({ task: 'partner_ask', text: question, context: liveCtx })
-        });
+        var callAi = function (payload) {
+          return fetch(cfg.url.replace(/\/$/, '') + '/functions/v1/smartboard-ai', { method: 'POST', headers: hdr, signal: ctl2 ? ctl2.signal : undefined, body: JSON.stringify(payload) });
+        };
+        var simple = { task: 'partner_ask', text: root.EAALunaMind ? root.EAALunaMind.hideNames(question) : question, context: liveCtx };
+        var r2 = await callAi(mind
+            ? { task: 'luna_chat', text: mind.hideNames(question), context: liveCtx, history: mind.history(), know: mind.knowledge(root.EAALunaBrain && root.EAALunaBrain.getClassroomContext ? root.EAALunaBrain.getClassroomContext() : {}) }
+            : simple);
         var j2 = await r2.json().catch(function () { return {}; });
+        if (mind && j2 && j2.error === 'bad_task') { // the server is still the older one
+          r2 = await callAi(simple);
+          j2 = await r2.json().catch(function () { return {}; });
+          if (j2 && j2.data) j2.data = { reply: j2.data.speakLine || j2.data.reply, say: '' };
+        }
         if (r2.ok && j2 && j2.data) {
-          replyText = j2.data.speakLine || j2.data.reply || '';
+          replyText = (mind ? j2.data.reply || j2.data.say : j2.data.speakLine || j2.data.reply) || '';
+          sayText = mind ? j2.data.say || '' : '';
           if (Array.isArray(j2.data.actions)) plannedActions = j2.data.actions;
         }
       } catch (e) {}
+      clearTimeout(tm2);
     }
 
     // Validate & execute any safe Gemini-returned actions (strict allowlist!)
     if (plannedActions.length) {
       var safeList = plannedActions.filter(function (a) { return a && isSafeToolName(a.tool); }).map(function (a) {
-        if (a.tool === 'remove_item' && a.args && a.args.target === 'clear_board') {
-          a.args.needsConfirm = true;
+        if (a.tool === 'remove_item' && ((a.args && a.args.target) || a.target) === 'clear_board') {
+          a.args = Object.assign({}, a.args, { target: 'clear_board', needsConfirm: true });
         }
         return a;
       });
@@ -3400,28 +3432,32 @@
       }
     }
 
+    if (!replyText && opts.quietFail) { showBubble(''); return { ok: false, source: 'none', actions: [] }; }
     if (!replyText && opts.fromPhone) { // the phone shows the teacher that nothing happened; the class sees nothing
       showBubble('');
       setPose('idle', 'idle', true);
       return { ok: false, source: 'none', actions: [] };
     }
+    var failed = !replyText;
     if (!replyText) {
-      if (/what|where|who|when|why|how/i.test(question)) {
-        replyText = 'Great question! Remember to steal words from the question to make a 3-point answer!';
-      } else {
-        replyText = 'Sorry, I did not understand. Please say it again.';
-      }
+      replyText = pin ? 'Sorry, I cannot think right now. Please ask me again in a minute.' : 'I need the Board PIN to answer questions.';
     }
     var reply = replyText.trim();
-    lastSpokenText = reply;
+    if (mind && !failed) { mind.remember('teacher', question); mind.remember('luna', reply); }
+    lastSpokenText = sayText || reply;
+    // "Clear the whole board?" waits for the teacher's tap: her answer must not cover it
+    if (plannedActions.some(function (a) { return a && a.tool === 'remove_item' && ((a.args && a.args.target) || a.target) === 'clear_board'; })) {
+      playVoice('', sayText || reply);
+      return { ok: true, source: 'gemini', reply: reply, actions: plannedActions };
+    }
     setPose('talk', 'talk', true);
     showBubbleHtml(
-      '<div>' + esc(reply) + '</div>' + renderFollowUpChipsHtml('answer', { text: reply }),
-      Math.max(5800, reply.length * 75),
+      '<div class="luna-answer' + (reply.length > 110 ? ' is-long' : '') + '">' + esc(reply).replace(/\n+/g, '<br>') + '</div>' + renderFollowUpChipsHtml('answer', { text: reply }),
+      Math.min(45000, Math.max(5800, reply.length * 95)),
       true
     );
     wireFollowUpChips('answer', { text: reply });
-    playVoice('', reply);
+    playVoice('', sayText || reply);
     returnToIdle(Math.max(3200, Math.min(6800, reply.length * 60)));
     return { ok: true, source: 'gemini', reply: reply, actions: plannedActions };
   }

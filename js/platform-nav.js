@@ -975,7 +975,16 @@
     root.addEventListener('eaa:season', refreshHub);
   } catch (e) { /* optional */ }
 
+  /* Luna knows today's lessons on every page: only time, class and lesson title */
+  function tellLuna() {
+    if (!root.EAALunaMind) return;
+    var d = new Date();
+    root.EAALunaMind.setDay(ymd(d), eventsOn(d).filter(function (e) { return e.time && e.classId && !e.cancelled; }).map(function (e) { return e.time + ' ' + shortCls(e.classId) + ' ' + plain(e.title); }));
+  }
+  setTimeout(function () { try { tellLuna(); } catch (e) { /* optional */ } }, 5000);
+
   function renderToday(c) {
+    try { tellLuna(); } catch (e) { /* optional */ }
     var now = new Date(), day = new Date(now), list = eventsOn(day), tries = 0, finished = false;
     while (!list.some(function (e) { return e.time; }) && tries < 21) { day.setDate(day.getDate() + 1); list = eventsOn(day); tries++; }
     var timed = list.filter(function (e) { return e.time; }), notes = list.filter(function (e) { return !e.time; });
