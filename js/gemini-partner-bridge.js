@@ -42,8 +42,9 @@
     return c.length === 10 ? c : '';
   }
 
+  var memoryRoom = ''; // when the browser cannot save
   function getRoomCode() {
-    try { return cleanCode(localStorage.getItem(ROOM_KEY_LS)); } catch (e) { return ''; }
+    try { return cleanCode(localStorage.getItem(ROOM_KEY_LS)) || memoryRoom; } catch (e) { return memoryRoom; }
   }
 
   function isPaired() { return !!getRoomCode(); }
@@ -55,6 +56,7 @@
 
   function setRoomCode(code) {
     var clean = cleanCode(code);
+    memoryRoom = clean;
     try {
       if (clean) localStorage.setItem(ROOM_KEY_LS, clean);
       else localStorage.removeItem(ROOM_KEY_LS);
@@ -332,6 +334,7 @@
     if (isLocked()) { sendAck(msg, false, 'The board is locked. Unlock it first'); return; } // a locked platform shows nothing and plays nothing
     seenIds[dedupeKey] = 1;
     var type = msg.type;
+    if (type === 'ping') { sendAck(msg, true, 'Board connected'); return; }
     if (type === 'luna_voice') { runVoice(msg); return; }
     if (type === 'timer_stop') {
       var stopB = document.getElementById('eptStop');
@@ -552,6 +555,11 @@
 
   /* ---- Pair this board: type the 10 digits from the phone. The digits stay hidden. ---- */
   function openPairing() {
+    // On the phone itself there is nothing to type: open the remote
+    if (Math.min(root.innerWidth || 9999, (root.screen && root.screen.width) || 9999) <= 600) {
+      root.location.href = (/\/(smart-board|studio|calm-lessons|wednesday-30dec-lessons)\//.test(location.pathname) ? '../' : '') + 'partner/index.html';
+      return;
+    }
     var old = document.getElementById('eaaPartnerPair');
     if (old) old.remove();
     var typed = '';
@@ -562,8 +570,10 @@
     d.style.cssText = 'position:fixed;inset:0;z-index:99996;display:flex;align-items:center;justify-content:center;background:rgba(20,30,34,.6);font-family:Nunito,system-ui,sans-serif;color:#3B2A1A';
     var bs = 'min-height:60px;border-radius:18px;border:0;background:#FFFDF7;box-shadow:0 4px 0 #D9C7A2;color:#3B2A1A;font:800 24px Nunito,system-ui,sans-serif;cursor:pointer';
     d.innerHTML = '<div style="width:min(440px,94vw);background:#FAF6EE;border-radius:28px;padding:24px;text-align:center">' +
-      '<div style="font-size:28px;font-weight:800">Pair with my phone</div>' +
-      '<div style="font-size:18px;font-weight:700;margin:6px 0 14px">On your phone open Gemini Partner, then Setup. Type the 10 numbers here.</div>' +
+      '<div style="font-size:28px;font-weight:800">' + (isPaired() ? 'Your phone is paired' : 'Pair with my phone') + '</div>' +
+      '<div style="font-size:18px;font-weight:700;margin:6px 0 14px">' + (isPaired()
+        ? 'On your phone open the platform, then More, then Phone remote. You do not need to type anything here.'
+        : 'Refresh the platform on the board and on your phone, and they pair by themselves. Or type the 10 numbers from Phone remote, Setup.') + '</div>' +
       '<div data-dots style="font-size:34px;letter-spacing:6px;height:44px" aria-live="polite"></div>' +
       '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">' +
       ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'back', '0', 'close'].map(function (k) {

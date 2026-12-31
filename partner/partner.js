@@ -618,13 +618,13 @@
       sent = root.EAAPartnerBridge.send(cmd);
     }
     var paired = !!(root.EAAPartnerBridge && root.EAAPartnerBridge.isPaired && root.EAAPartnerBridge.isPaired());
-    if (!paired) { showRemote('Not paired with a board yet. Open Setup.', 'bad'); return; }
+    if (!paired) { showRemote('Sign in on this phone first.', 'bad'); return; }
     pendingAck = { id: (sent && sent.msgId) || '', label: statusLabel || ({ timer: 'Timer started', sfx: 'Sound played', buddy: 'Luna is doing it' })[cmd && cmd.type] || 'Done' };
     showRemote('Sending…', 'wait');
     clearTimeout(ackTimer);
     ackTimer = setTimeout(function () {
       pendingAck = null;
-      showRemote('The board did not answer. Is it open and paired?', 'bad');
+      showRemote('The board did not answer. Refresh the platform on the board.', 'bad');
     }, cmd && cmd.type === 'luna_voice' ? 40000 : 6000);
   }
 
@@ -638,9 +638,11 @@
     if (kind !== 'wait') remoteTimer = setTimeout(function () { rt.innerHTML = ''; }, 5000);
   }
   function onBoardAck(a) {
+    if (onLinkAck(a)) return;
     if (!pendingAck || a.re !== pendingAck.id) return;
     clearTimeout(ackTimer);
     showRemote((a.ok ? '✓ ' : '') + (a.note || pendingAck.label), a.ok ? 'ok' : 'bad');
+    if (a.ok) paintLink('ok', 'Board connected');
     pendingAck = null;
   }
 
@@ -851,11 +853,45 @@
     return actions;
   }
 
+  /* Is the board there? Ask it, and say plainly what to do when it does not answer. */
+  var linkTimer = 0, linkId = '', linkTries = 0;
+  function paintLink(st, txt, help) {
+    var box = $('linkBox');
+    if (!box) return;
+    box.dataset.st = st;
+    $('linkTxt').textContent = txt;
+    $('linkHelp').textContent = help || '';
+    $('linkSignIn').hidden = st !== 'none';
+    $('linkTryBtn').hidden = st === 'none';
+    $('linkActs').hidden = st === 'ok' || st === 'wait';
+  }
+  function checkLink(fresh) {
+    var B = root.EAAPartnerBridge;
+    if (!B || !$('linkBox')) return;
+    if (fresh) linkTries = 0;
+    clearTimeout(linkTimer);
+    if (!B.isPaired()) { paintLink('none', 'This phone is not signed in', 'Sign in once. Then the phone and the board find each other by themselves.'); return; }
+    if (fresh) paintLink('wait', 'Looking for the board…');
+    linkId = (B.send({ type: 'ping' }) || {}).msgId || '';
+    linkTimer = setTimeout(function () {
+      if (++linkTries < 5) { checkLink(false); return; }
+      paintLink('bad', 'The board is not answering', 'On the board, open the platform, sign in and refresh the page.');
+    }, 2200);
+  }
+  function onLinkAck(a) {
+    if (!linkId || a.re !== linkId) return false;
+    clearTimeout(linkTimer);
+    linkId = '';
+    if (a.ok) paintLink('ok', 'Board connected');
+    else paintLink('bad', 'The board is locked', 'Unlock the board. The 6 numbers are in Setup.');
+    return true;
+  }
+
   function updateRoomBadge() {
     var rb = $('roomBadge');
     if (!rb || !root.EAAPartnerBridge) return;
     var rc = root.EAAPartnerBridge.getRoomCode();
-    rb.textContent = rc ? 'Paired code set' : 'Not paired';
+    rb.textContent = rc ? 'Paired' : 'Not paired';
     if ($('pairCode')) $('pairCode').textContent = rc ? rc.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3') : 'No code yet';
   }
 
@@ -949,8 +985,8 @@
 
   $('pinInput').value = state.pin;
   if ($('newCodeBtn') && root.EAAPartnerBridge) {
-    $('newCodeBtn').onclick = function () { root.EAAPartnerBridge.newRoomCode(); updateRoomBadge(); };
-    $('forgetCodeBtn').onclick = function () { root.EAAPartnerBridge.setRoomCode(''); updateRoomBadge(); };
+    $('newCodeBtn').onclick = function () { root.EAAPartnerBridge.newRoomCode(); try { localStorage.setItem('eaa.partner.room.new', '1'); } catch (e) {} updateRoomBadge(); checkLink(true); };
+    $('forgetCodeBtn').onclick = function () { root.EAAPartnerBridge.setRoomCode(''); updateRoomBadge(); checkLink(true); };
   }
   $('savePinBtn').onclick = async function () {
     state.pin = $('pinInput').value.trim();
@@ -960,7 +996,7 @@
     var st = $('statusBtn').dataset.st;
     $('setupMsg').textContent = st === 'ready'
       ? '✓ Connected! Your Gemini Classroom Partner is ready on this device.'
-      : 'Saved locally. Check your Board PIN or paste a Gemini API key (AIza… / AQ.…) to connect.';
+      : 'That PIN did not work. Check it and try again.';
   };
   $('clearPinBtn').onclick = function () {
     state.pin = '';
@@ -979,6 +1015,19 @@
     if (typeof root.EAAPartnerBridge.onAck === 'function') root.EAAPartnerBridge.onAck(onBoardAck);
     root.EAAPartnerBridge.connect(false);
     updateRoomBadge();
+    if ($('linkTryBtn')) $('linkTryBtn').onclick = function () { checkLink(true); };
+    var filled = root.EAAAiPass && root.EAAAiPass.fromAccount ? root.EAAAiPass.fromAccount() : Promise.resolve(false);
+    filled.then(function (ok) {
+      if (ok && root.EAAAiPass.pin() && root.EAAAiPass.pin() !== state.pin) {
+        state.pin = root.EAAAiPass.pin();
+        $('pinInput').value = state.pin;
+        checkConnection();
+      }
+      updateRoomBadge();
+      checkLink(true);
+    });
+    // Phones close the line when the screen sleeps: look again when the teacher comes back
+    if (document.addEventListener) document.addEventListener('visibilitychange', function () { if (!document.hidden) checkLink(true); });
   }
 
   root.GeminiPartner = {

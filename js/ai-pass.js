@@ -57,8 +57,68 @@
     return 'filled';
   }
 
+  /* The phone and the board pair by themselves: the pair number lives in the same teacher-only row.
+     The first device that signs in makes the number, every other device copies it. */
+  var NEW_ROOM = 'eaa.partner.room.new';
+  async function syncRoom() {
+    var db = client(), B = root.EAAPartnerBridge;
+    if (!db || !B || !B.setRoomCode) return;
+    var read = async function () {
+      var r = await db.from('teacher_ai_pass').select('room').eq('id', 1).maybeSingle();
+      return r && !r.error ? r.data : null;
+    };
+    var row = await read();
+    if (!row) return;
+    var cloud = String(row.room || ''), mine = B.getRoomCode(), fresh = false;
+    try { fresh = root.localStorage.getItem(NEW_ROOM) === '1'; } catch (e) {}
+    if (cloud && !(fresh && mine)) { if (cloud !== mine) B.setRoomCode(cloud); return; }
+    if (!mine) mine = B.newRoomCode();
+    var q = db.from('teacher_ai_pass').update({ room: mine }).eq('id', 1);
+    var up = await (cloud ? q : q.is('room', null));
+    if (up && up.error) return;
+    try { root.localStorage.removeItem(NEW_ROOM); } catch (e) {}
+    row = await read();
+    if (row && row.room && row.room !== mine) B.setRoomCode(row.room);
+  }
+
+  /** For the phone page, which has no sign-in of its own: read the PIN and the pair number with the sign-in this phone already has. */
+  async function fromAccount() {
+    var c = root.SUPABASE_CONFIG || {}, token = '';
+    [root.localStorage, root.sessionStorage].forEach(function (s) {
+      try {
+        for (var i = 0; i < s.length; i++) {
+          if (!/^sb-.*-auth-token$/.test(s.key(i) || '')) continue;
+          var j = JSON.parse(s.getItem(s.key(i)));
+          if (j && j.access_token && j.expires_at * 1000 > Date.now() + 20000) token = j.access_token;
+        }
+      } catch (e) {}
+    });
+    if (!token || !c.url) return false;
+    try {
+      var url = c.url.replace(/\/$/, '') + '/rest/v1/teacher_ai_pass?id=eq.1', head = { apikey: c.anonKey || '', Authorization: 'Bearer ' + token };
+      var read = async function () { var r = await root.fetch(url + '&select=pin,room', { headers: head }); return r.ok ? (await r.json())[0] : null; };
+      var row = await read(), P = root.EAAPartnerBridge;
+      if (row && !row.room && P) { // the first device makes the number, only while there is none
+        await root.fetch(url + '&room=is.null', { method: 'PATCH', headers: Object.assign({ 'Content-Type': 'application/json' }, head), body: JSON.stringify({ room: P.getRoomCode() || P.newRoomCode() }) });
+        row = await read();
+      }
+      if (!row) return false;
+      if (row.pin && !isGeminiKey(pin())) keep(row.pin);
+      var B = root.EAAPartnerBridge, fresh = false;
+      try { fresh = root.localStorage.getItem(NEW_ROOM) === '1'; } catch (e) {}
+      if (row.room && B && !fresh && B.getRoomCode() !== row.room) B.setRoomCode(row.room);
+      return true;
+    } catch (e) { return false; }
+  }
+
   function sync() {
-    if (!running) running = run().catch(function () { return 'failed'; }).then(function (r) { running = null; return r; });
+    if (!running) running = run().catch(function () { return 'failed'; }).then(async function (r) {
+      try { await syncRoom(); } catch (e) { /* pairing by number still works */ }
+      running = null;
+      // The phone page sends the teacher here only to sign in, so go back to it
+      if (root.location && root.location.hash === '#remote') root.location.replace('partner/index.html');
+      return r;
+    });
     return running;
   }
 
@@ -138,5 +198,5 @@
     });
   }
 
-  root.EAAAiPass = { sync: sync, pin: pin, use: use, ask: ask };
+  root.EAAAiPass = { sync: sync, pin: pin, use: use, ask: ask, fromAccount: fromAccount };
 })(window);

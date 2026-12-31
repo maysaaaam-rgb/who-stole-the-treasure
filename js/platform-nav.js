@@ -54,7 +54,7 @@
   ];
   /* More, in two groups: planning (laptop at home) and settings */
   var MORE = [
-    { g: 'plan', v: 'partner', icon: svgIcon('star', 22), label: 'Gemini Partner', tip: 'Phone & smartboard co-teacher: notebook camera, A1 helper & class notes' },
+    { g: 'plan', v: 'partner', icon: svgIcon('star', 22), label: 'Phone remote', tip: 'Control the board from your phone, ask Luna, check a notebook' },
     { g: 'plan', v: 'boardcode', icon: svgIcon('boardcode', 22), label: 'Board code', tip: 'On your phone: the 6 numbers for the classroom board' },
     { g: 'plan', v: 'calendar', icon: svgIcon('calendar', 22), label: 'Week Plan', tip: 'Timetable and school calendar' },
     { g: 'plan', v: 'library', icon: svgIcon('library', 22), label: 'Library & Lessons', tip: 'Lessons, games and worksheets by unit' },
