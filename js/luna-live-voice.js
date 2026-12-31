@@ -18,15 +18,18 @@
   'use strict';
 
   var PIN_KEY = 'smartboard.pin';
+  var VOICE_KEY = 'eaa_luna_voice_v1';
   var INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-  var DEFAULT_VOICE = 'Fola';
+  var ANIME_VOICES = ['Leda', 'Zephyr', 'Laomedeia', 'Aoede', 'Sadachbia'];
+  var DEFAULT_VOICE = 'Leda';
   var MAX_CACHE = 24;
 
   var STYLE_PRESETS = {
-    cheerful: 'warm, cheerful, encouraging primary English teacher speaking clearly',
-    gentle:   'soft, calm, gentle teacher whisper',
-    excited:  'bright, joyful, celebratory classroom teacher',
-    slow:     'slow, clear, warm ESL teacher enunciating each word for 8-year-olds'
+    cheerful: 'bright, lively, youthful English anime classroom guide voice with sparkling energy, warm friendly tone, and clear natural phrasing',
+    excited:  'joyful, upbeat, youthful anime heroine voice cheering happily with bright celebratory energy',
+    gentle:   'soft, sweet, gentle youthful anime mentor whisper calming young children kindly',
+    angry:    'playfully exasperated, cute energetic anime character voice with bouncy emphasis, never harsh or scary',
+    slow:     'clear, warm, youthful anime English teacher speaking slowly and expressively for 8-year-old learners'
   };
 
   var LIVE_ALLOWED_TOOLS = [
@@ -161,6 +164,7 @@
   function getPinAndMode() {
     var pin = '';
     try { pin = String((root && root.localStorage && root.localStorage.getItem(PIN_KEY)) || '').trim(); } catch (e) {}
+    if (!pin && root && root.EAAAiPass && root.EAAAiPass.pin) pin = root.EAAAiPass.pin();
     var isDirectKey = /^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_.-]{20,})$/.test(pin);
     var cfg = (root && root.SUPABASE_CONFIG) || {};
     var edgeUrl = cfg.url ? (String(cfg.url).replace(/\/$/, '') + '/functions/v1/smartboard-ai') : '';
@@ -170,6 +174,25 @@
   function hasVoiceCredentials() {
     var m = getPinAndMode();
     return !!(m.isDirectKey || (m.edgeUrl && m.pin));
+  }
+
+  function canUseCloudVoice() {
+    return hasVoiceCredentials();
+  }
+
+  function getVoice() {
+    try {
+      var saved = String((root && root.localStorage && root.localStorage.getItem(VOICE_KEY)) || '').trim();
+      if (saved && ANIME_VOICES.indexOf(saved) >= 0) return saved;
+    } catch (e) {}
+    return DEFAULT_VOICE;
+  }
+
+  function setVoice(name) {
+    var v = String(name || '').trim();
+    if (ANIME_VOICES.indexOf(v) < 0) return getVoice();
+    try { if (root && root.localStorage) root.localStorage.setItem(VOICE_KEY, v); } catch (e) {}
+    return v;
   }
 
   function resolveStyle(opts) {
@@ -183,7 +206,7 @@
     opts = opts || {};
     var cleanText = String(text || '').trim().slice(0, 420);
     var styleStr = resolveStyle(opts);
-    var voiceName = String(opts.voice || DEFAULT_VOICE);
+    var voiceName = String(opts.voice || getVoice());
     var modelName = String(opts.model || 'gemini-3.8-flash-lite-tts');
     return {
       model: modelName,
@@ -319,7 +342,7 @@
     if (!cred.isDirectKey && !(cred.edgeUrl && cred.pin)) return false;
 
     var styleStr = resolveStyle(opts);
-    var voiceName = String(opts.voice || DEFAULT_VOICE);
+    var voiceName = String(opts.voice || getVoice());
     var cacheKey = voiceName + '|' + styleStr + '|' + cleanText;
     var cachedUrl = lruGet(cacheKey);
     if (cachedUrl) {
@@ -375,8 +398,8 @@
 
   /* ---- B. Real-Time Bidirectional Gemini Live (gemini-live-1 WebRTC) ---- */
   function buildLiveSystemInstruction(contextStr) {
-    return 'You are Luna, a warm, cheerful anime English co-teacher for 8-10 year old A1 students (Grade 3 Ancient Egypt & Grade 4 Wonderland) in Bursa, Türkiye. ' +
-      'Speak naturally in short, encouraging, easy A1 English (1-2 sentences). Never mention personal pupil data. ' +
+    return 'You are Luna, a bright, cheerful, expressive young anime English classroom guide for 8-10 year old A1 students (Grade 3 Ancient Egypt & Grade 4 Wonderland) in Bursa, Türkiye. ' +
+      'Speak with warm, lively, sparkling energy in short, encouraging, easy A1 English (1-2 sentences). Never mention personal pupil data. ' +
       'When the teacher asks you to dance, spin, bow, write on the board, draw, remove a card, set a timer, pick a pupil, give a high-five, or open a tool, call the matching classroom function tool immediately!' +
       (contextStr ? (' Live classroom context: ' + contextStr) : '');
   }
@@ -388,7 +411,7 @@
       system_instruction: buildLiveSystemInstruction(contextStr),
       generation_config: {
         thinking_level: 'minimal',
-        speech_config: [{ voice: DEFAULT_VOICE, language: 'en-US' }]
+        speech_config: [{ voice: getVoice(), language: 'en-US' }]
       },
       tools: LIVE_TOOL_DECLARATIONS
     };
@@ -542,7 +565,7 @@
       var r3 = await doFetch(cred.edgeUrl, {
         method: 'POST',
         headers: hdr,
-        body: JSON.stringify({ task: 'partner_live_token', context: contextStr || '' })
+        body: JSON.stringify({ task: 'partner_live_token', context: contextStr || '', voice: getVoice() })
       });
       var j3 = await r3.json().catch(function () { return {}; });
       if (!r3.ok || !j3 || !j3.data || !j3.data.interactionId || !j3.data.authToken) {
@@ -550,7 +573,7 @@
       }
       return { interactionId: j3.data.interactionId, authToken: j3.data.authToken };
     }
-    throw new Error('Add your Gemini key or Smart Board PIN in Settings first.');
+    throw new Error('Luna needs your Board PIN. Tap Live AI and type it.');
   }
 
   function touchLive() {
@@ -765,6 +788,9 @@
     speakExpressive: speakExpressive,
     stopTts: stopTts,
     hasVoiceCredentials: hasVoiceCredentials,
+    canUseCloudVoice: canUseCloudVoice,
+    getVoice: getVoice,
+    setVoice: setVoice,
     buildTtsRequestBody: buildTtsRequestBody,
     buildLiveSessionRequest: buildLiveSessionRequest,
     startLiveSession: startLiveSession,
@@ -774,6 +800,8 @@
     isLiveActive: isLiveActive,
     handleLiveEventForTest: handleLiveEventForTest,
     readChannelMessage: readChannelMessage,
+    DEFAULT_VOICE: DEFAULT_VOICE,
+    ANIME_VOICES: ANIME_VOICES.slice(),
     STYLE_PRESETS: STYLE_PRESETS,
     LIVE_ALLOWED_TOOLS: LIVE_ALLOWED_TOOLS.slice(),
     LIVE_MAX_MS: LIVE_MAX_MS,
