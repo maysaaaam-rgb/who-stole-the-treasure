@@ -16,7 +16,7 @@ function load({ local = '', cloud = '', status = 200, dbError = null }) {
     }) }
   };
   vm.runInNewContext(fs.readFileSync('js/ai-pass.js', 'utf8'), { window: w });
-  return { run: () => w.EAAAiPass.sync(), store, writes, on };
+  return { run: () => w.EAAAiPass.sync(), store, writes, on, w };
 }
 
 test('AI PIN: a new device gets it after sign-in', async () => {
@@ -49,4 +49,19 @@ test('AI PIN: the offline emergency unlock does not ask the cloud', () => {
   const d = load({ cloud: 'test-pin' });
   d.on['eaa:teacher-unlocked']({ detail: { offline: true } });
   assert.equal(d.store['smartboard.pin'], '');
+});
+test('AI PIN: it still works when the browser cannot save it, and a typed PIN is checked first', async () => {
+  const full = load({ cloud: 'test-pin' });
+  full.w.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+  assert.equal(await full.run(), 'filled');
+  assert.equal(full.w.EAAAiPass.pin(), 'test-pin');
+  const good = load({});
+  const used = await good.w.EAAAiPass.use(' test-pin ');
+  assert.equal(used.ok, true);
+  assert.equal(await used.saving, 'saved');
+  assert.equal(good.writes.length, 1);
+  const bad = load({ status: 401 });
+  assert.equal((await bad.w.EAAAiPass.use('nope')).ok, false);
+  assert.equal(bad.w.EAAAiPass.pin(), '');
+  assert.equal((await good.w.EAAAiPass.use('AQ.not-a-real-key-only-a-test')).ok, false);
 });
