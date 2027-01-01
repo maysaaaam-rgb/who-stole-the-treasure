@@ -227,6 +227,19 @@
   /** Lessons for a class today (or the next school day when it is a weekend). */
   function today(clsId) {
     try { if (root.CalendarView && root.CalendarView.ensureSeeded) root.CalendarView.ensureSeeded(); } catch (e) { /* ignore */ }
+    if (root.EAASchedule && typeof root.EAASchedule.mergeDayForCohort === 'function') {
+      var calList = [];
+      try { calList = (root.ClassroomStore && root.ClassroomStore.getCalendar && root.ClassroomStore.getCalendar()) || []; } catch (e) { calList = []; }
+      return root.EAASchedule.mergeDayForCohort({
+        cohortId: clsId,
+        date: new Date(),
+        timetable: all(),
+        fallbackTimetable: (root.CalendarView && root.CalendarView.WEEK_TT) || {},
+        calendarEvents: calList,
+        findCatalog: find,
+        linksOf: (root.CalendarView && root.CalendarView.linksOf) ? root.CalendarView.linksOf : function () { return []; }
+      });
+    }
     var d = new Date(), wd = d.getDay(), label = 'Today', ref = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     if (wd === 6) { wd = 1; label = 'Monday'; ref.setDate(ref.getDate() + 2); }
     else if (wd === 0) { wd = 1; label = 'Monday'; ref.setDate(ref.getDate() + 1); }

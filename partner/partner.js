@@ -5,12 +5,11 @@
 (function (root) {
   'use strict';
 
-  var PIN_KEY = 'smartboard.pin';
   var NOTES_KEY = 'eaa_partner_notes_v1';
   var CLS_KEY = 'eaa_partner_cls_v1';
   var FOCUS_KEY = 'eaa_partner_focus_v1';
-  var FAST_MODELS = ['gemini-4-neon', 'gemini-helium', 'gemini-3.5-flash-lite'];
-  var DEEP_MODELS = ['gemini-4-carbon', 'gemini-4-neon', 'gemini-helium', 'gemini-3.5-flash-lite'];
+  var FAST_MODELS = (root.EAAAiPass && root.EAAAiPass.MODELS) ? root.EAAAiPass.MODELS.fast : ['gemini-4-neon', 'gemini-helium', 'gemini-3.5-flash-lite'];
+  var DEEP_MODELS = (root.EAAAiPass && root.EAAAiPass.MODELS) ? root.EAAAiPass.MODELS.deep : ['gemini-4-carbon', 'gemini-4-neon', 'gemini-helium', 'gemini-3.5-flash-lite'];
 
   var UNIT_CONTEXT = {
     '3A': 'Grade 3A (age 8-9, CEFR A1, Ancient Egypt / Global Readings 2: harvest, feast, barter, trade, market, coins, museum, pyramid, time capsule)',
@@ -24,7 +23,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function isGeminiKey(k) { return /^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_.-]{20,})$/.test(String(k || '').trim()); }
+  function isGeminiKey(k) { return !!(root.EAAAiPass && typeof root.EAAAiPass.isGeminiKey === 'function' && root.EAAAiPass.isGeminiKey(k)); }
 
   var state = {
     cls: '3A',
@@ -40,7 +39,7 @@
   };
 
   try {
-    state.pin = localStorage.getItem(PIN_KEY) || '';
+    state.pin = root.EAAAiPass ? root.EAAAiPass.pin() : '';
     var savedCls = localStorage.getItem(CLS_KEY) || '';
     if (UNIT_CONTEXT[savedCls]) state.cls = savedCls;
     state.notes = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}') || {};
@@ -53,11 +52,6 @@
 
   function saveNotesLocal() {
     try { localStorage.setItem(NOTES_KEY, JSON.stringify(state.notes)); } catch (e) {}
-  }
-
-  function endpoint() {
-    var c = root.SUPABASE_CONFIG || {};
-    return c.url ? c.url.replace(/\/$/, '') + '/functions/v1/smartboard-ai' : '';
   }
 
   function classContextLine() {
@@ -84,52 +78,23 @@
     } catch (e) {}
   }
 
-  /* ---- Direct Device-Only Gemini Call (when user enters AIza.../AQ.... key) ---- */
-  var restUntil = {};
+  /* ---- Direct Device-Only Gemini Call via EAAAiPass gateway ---- */
   async function callDirectGemini(task, payload) {
     var models = state.brain === 'deep' ? DEEP_MODELS : FAST_MODELS;
-    if (task === 'partner_notebook') models = ['gemini-helium', 'gemini-4-neon', 'gemini-3.5-flash-lite'];
-    var promptText = buildDirectPrompt(task, payload);
-    var parts = [{ text: promptText }];
+    if (task === 'partner_notebook') models = (root.EAAAiPass && root.EAAAiPass.MODELS) ? root.EAAAiPass.MODELS.notebook : ['gemini-helium', 'gemini-4-neon', 'gemini-3.5-flash-lite'];
+    var parts = [{ text: buildDirectPrompt(task, payload) }];
     if (payload.image) {
       parts.push({ inlineData: { mimeType: payload.mime || 'image/jpeg', data: payload.image } });
     }
-    var lastErr = 'Could not reach Gemini.';
-    // A model that has used up its quota (or does not exist) is left out for an hour, so the next answer is quicker.
-    var open = models.filter(function (x) { return !(restUntil[x] > Date.now()); });
-    if (!open.length) open = models;
-    for (var i = 0; i < open.length; i++) {
-      var m = open[i];
-      var ctl = root.AbortController ? new root.AbortController() : null;
-      var tm = setTimeout((function (c) { return function () { if (c) c.abort(); }; })(ctl), 25000);
-      try {
-        var r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent', {
-          method: 'POST',
-          signal: ctl ? ctl.signal : undefined,
-          headers: { 'x-goog-api-key': state.pin.trim(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: CLASSROOM_SYS }] },
-            contents: [{ role: 'user', parts: parts }],
-            generationConfig: { responseMimeType: 'application/json', temperature: task === 'partner_drawing' ? 0.8 : 0.3, thinkingConfig: m === 'gemini-helium' && state.brain !== 'deep' ? { thinkingLevel: 'minimal' } : undefined }
-          })
-        });
-        if (!r.ok) {
-          if (r.status === 429 || r.status === 404) restUntil[m] = Date.now() + 3600000;
-          lastErr = r.status === 429 ? 'Gemini has no free answers left right now. Try again later.' : 'Gemini ' + m + ' (' + r.status + ')';
-          continue;
-        }
-        var j = await r.json();
-        var raw = (((j.candidates || [])[0] || {}).content || {}).parts || [];
-        var txt = raw.filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ''; }).join('').trim();
-        var parsed = JSON.parse(txt.replace(/^```json\s*|\s*```$/g, ''));
-        return { ok: true, data: parsed, model: m };
-      } catch (e) {
-        lastErr = ctl && ctl.signal.aborted ? 'Gemini was too slow. Try again.' : String(e && e.message || e);
-      } finally {
-        clearTimeout(tm);
-      }
-    }
-    return { ok: false, message: lastErr };
+    var res = await root.EAAAiPass.callGemini({
+      models: models,
+      systemInstruction: CLASSROOM_SYS,
+      parts: parts,
+      temperature: task === 'partner_drawing' ? 0.8 : 0.3,
+      thinkingConfig: state.brain !== 'deep' ? { thinkingLevel: 'minimal' } : undefined
+    }, { key: state.pin.trim(), timeoutMs: 25000 });
+    if (res && res.ok) return { ok: true, data: res.data, model: res.model || '' };
+    return { ok: false, message: (res && res.message) || 'Could not reach Gemini.' };
   }
 
   function buildDirectPrompt(task, payload) {
@@ -154,25 +119,17 @@
       '". Return JSON: {"reply":"...","speakLine":"...","boardCard":"...","star1":"...","star2":"...","star3":"..."}';
   }
 
-  /* ---- Unified Partner API Caller (Supabase Edge Function -> Direct Key -> Offline Fallback) ---- */
+  /* ---- Unified Partner API Caller (Direct Key -> EAAAiPass Edge -> Offline Fallback) ---- */
   async function callPartner(task, payload) {
     payload = Object.assign({ brain: state.brain, context: classContextLine() }, payload || {});
     if (isGeminiKey(state.pin)) {
       return callDirectGemini(task, payload);
     }
-    var url = endpoint();
-    if (url && state.pin) {
-      try {
-        var c = root.SUPABASE_CONFIG || {};
-        var hdr = { 'Content-Type': 'application/json', 'x-board-pin': state.pin.trim() };
-        if (c.anonKey) hdr.apikey = c.anonKey;
-        var r = await fetch(url, { method: 'POST', headers: hdr, body: JSON.stringify(Object.assign({ task: task }, payload)) });
-        var j = await r.json().catch(function () { return {}; });
-        if (r.ok && j && j.ok) return { ok: true, data: j.data, model: j.model || '' };
-        return { ok: false, message: (j && j.message) || ('Server error ' + r.status) };
-      } catch (e) {
-        return { ok: false, message: 'Offline or network unreachable — using local helper.', offline: true };
-      }
+    if (root.EAAAiPass && root.EAAAiPass.endpoint() && state.pin) {
+      var res = await root.EAAAiPass.callEdge(task, payload, { pin: state.pin.trim() });
+      if (res && res.ok) return { ok: true, data: res.data, model: res.model || '' };
+      if (res && res.offline) return { ok: false, message: 'Offline or network unreachable — using local helper.', offline: true };
+      return { ok: false, message: (res && res.message) || 'Server error' };
     }
     return offlineFallback(task, payload);
   }
@@ -213,33 +170,31 @@
   /* ---- Connection Status Check ---- */
   async function checkConnection() {
     var dot = $('statusBtn'), txt = $('statusTxt');
-    if (isGeminiKey(state.pin)) {
+    var s = (root.EAAAiPass && typeof root.EAAAiPass.status === 'function')
+      ? await root.EAAAiPass.status({ pin: state.pin })
+      : { mode: 'none', ready: false, error: 'no_pin' };
+    if (s.mode === 'direct') {
       dot.dataset.st = 'ready';
       txt.textContent = 'Gemini Ready';
       return;
     }
-    var url = endpoint();
-    if (!url || !state.pin) {
+    if (s.mode === 'none') {
       dot.dataset.st = 'offline';
       txt.textContent = 'Add PIN';
       return;
     }
-    try {
-      var c = root.SUPABASE_CONFIG || {};
-      var hdr = { 'x-board-pin': state.pin.trim() };
-      if (c.anonKey) hdr.apikey = c.anonKey;
-      var r = await fetch(url + '?action=status', { headers: hdr });
-      var j = await r.json().catch(function () { return {}; });
-      if (r.ok && j && j.ready) {
-        dot.dataset.st = 'ready';
-        txt.textContent = 'Connected';
-      } else {
-        dot.dataset.st = 'offline';
-        txt.textContent = (j && j.error === 'bad_pin') ? 'Wrong PIN' : 'Setup';
-      }
-    } catch (e) {
+    if (s.ready) {
+      dot.dataset.st = 'ready';
+      txt.textContent = 'Connected';
+    } else if (s.error === 'bad_pin') {
+      dot.dataset.st = 'offline';
+      txt.textContent = 'Wrong PIN';
+    } else if (s.error === 'offline') {
       dot.dataset.st = 'offline';
       txt.textContent = 'Offline';
+    } else {
+      dot.dataset.st = 'offline';
+      txt.textContent = 'Setup';
     }
   }
 
@@ -612,38 +567,33 @@
     }, 2800);
   }
 
+  var beamSeq = 0;
   function beamToBoard(cmd, statusLabel) {
-    var sent = null;
-    if (root.EAAPartnerBridge && typeof root.EAAPartnerBridge.send === 'function') {
-      sent = root.EAAPartnerBridge.send(cmd);
-    }
-    var paired = !!(root.EAAPartnerBridge && root.EAAPartnerBridge.isPaired && root.EAAPartnerBridge.isPaired());
+    var B = root.EAAPartnerBridge;
+    var paired = !!(B && B.isPaired && B.isPaired());
     if (!paired) { showRemote('Sign in on this phone first.', 'bad'); return; }
-    pendingAck = { id: (sent && sent.msgId) || '', label: statusLabel || ({ timer: 'Timer started', sfx: 'Sound played', buddy: 'Luna is doing it' })[cmd && cmd.type] || 'Done' };
+    var fallbackLabel = statusLabel || ({ timer: 'Timer started', sfx: 'Sound played', buddy: 'Luna is doing it' })[cmd && cmd.type] || 'Done';
+    var mySeq = ++beamSeq;
     showRemote('Sending…', 'wait');
-    clearTimeout(ackTimer);
-    ackTimer = setTimeout(function () {
-      pendingAck = null;
-      showRemote('The board did not answer. Refresh the platform on the board.', 'bad');
-    }, cmd && cmd.type === 'luna_voice' ? 40000 : 6000);
+    if (typeof B.request === 'function') {
+      B.request(cmd).then(function (res) {
+        if (mySeq !== beamSeq) return;
+        showRemote((res.ok ? '✓ ' : '') + (res.note || fallbackLabel), res.ok ? 'ok' : 'bad');
+        if (res.ok) paintLink('ok', 'Board connected');
+      });
+      return;
+    }
+    if (typeof B.send === 'function') B.send(cmd);
   }
 
   /* One clear line that is always in view: sending, done, or why not. */
-  var ackTimer = 0, remoteTimer = 0, pendingAck = null;
+  var remoteTimer = 0;
   function showRemote(txt, kind) {
     var rt = $('remoteToast');
     if (!rt) { showLiveStatus(txt); return; } // one line only, so the buttons never move under a finger
     rt.innerHTML = '<div class="toast-ok' + (kind === 'bad' ? ' is-bad' : kind === 'wait' ? ' is-wait' : '') + '">' + esc(txt) + '</div>';
     clearTimeout(remoteTimer);
     if (kind !== 'wait') remoteTimer = setTimeout(function () { rt.innerHTML = ''; }, 5000);
-  }
-  function onBoardAck(a) {
-    if (onLinkAck(a)) return;
-    if (!pendingAck || a.re !== pendingAck.id) return;
-    clearTimeout(ackTimer);
-    showRemote((a.ok ? '✓ ' : '') + (a.note || pendingAck.label), a.ok ? 'ok' : 'bad');
-    if (a.ok) paintLink('ok', 'Board connected');
-    pendingAck = null;
   }
 
   /* What the teacher said or typed: points and sounds have their own safe way, everything else goes to Luna. */
@@ -853,8 +803,7 @@
     return actions;
   }
 
-  /* Is the board there? Ask it, and say plainly what to do when it does not answer. */
-  var linkTimer = 0, linkId = '', linkTries = 0;
+  /* Is the board there? Ask it via EAAPartnerBridge.ping(), and say plainly what to do when it does not answer. */
   function paintLink(st, txt, help) {
     var box = $('linkBox');
     if (!box) return;
@@ -868,23 +817,19 @@
   function checkLink(fresh) {
     var B = root.EAAPartnerBridge;
     if (!B || !$('linkBox')) return;
-    if (fresh) linkTries = 0;
-    clearTimeout(linkTimer);
-    if (!B.isPaired()) { paintLink('none', 'This phone is not signed in', 'Sign in once. Then the phone and the board find each other by themselves.'); return; }
+    if (!B.isPaired()) {
+      paintLink('none', 'This phone is not signed in', 'Sign in once. Then the phone and the board find each other by themselves.');
+      return;
+    }
     if (fresh) paintLink('wait', 'Looking for the board…');
-    linkId = (B.send({ type: 'ping' }) || {}).msgId || '';
-    linkTimer = setTimeout(function () {
-      if (++linkTries < 5) { checkLink(false); return; }
-      paintLink('bad', 'The board is not answering', 'On the board, open the platform, sign in and refresh the page.');
-    }, 2200);
-  }
-  function onLinkAck(a) {
-    if (!linkId || a.re !== linkId) return false;
-    clearTimeout(linkTimer);
-    linkId = '';
-    if (a.ok) paintLink('ok', 'Board connected');
-    else paintLink('bad', 'The board is locked', 'Unlock the board. The 6 numbers are in Setup.');
-    return true;
+    if (typeof B.ping !== 'function') return;
+    B.ping({ attempts: 5, intervalMs: 2200 }).then(function (res) {
+      if (!res || res.status === 'cancelled') return;
+      if (res.status === 'ok') paintLink('ok', 'Board connected');
+      else if (res.status === 'locked') paintLink('bad', 'The board is locked', 'Unlock the board. The 6 numbers are in Setup.');
+      else if (res.status === 'unpaired') paintLink('none', 'This phone is not signed in', 'Sign in once. Then the phone and the board find each other by themselves.');
+      else paintLink('bad', 'The board is not answering', 'On the board, open the platform, sign in and refresh the page.');
+    });
   }
 
   function updateRoomBadge() {
@@ -985,26 +930,52 @@
 
   $('pinInput').value = state.pin;
   if ($('newCodeBtn') && root.EAAPartnerBridge) {
-    $('newCodeBtn').onclick = function () { root.EAAPartnerBridge.newRoomCode(); try { localStorage.setItem('eaa.partner.room.new', '1'); } catch (e) {} updateRoomBadge(); checkLink(true); };
+    $('newCodeBtn').onclick = function () {
+      if (typeof root.EAAPartnerBridge.rotateRoomCode === 'function') root.EAAPartnerBridge.rotateRoomCode();
+      else root.EAAPartnerBridge.newRoomCode();
+      updateRoomBadge();
+      checkLink(true);
+    };
     $('forgetCodeBtn').onclick = function () { root.EAAPartnerBridge.setRoomCode(''); updateRoomBadge(); checkLink(true); };
   }
   $('savePinBtn').onclick = async function () {
-    state.pin = $('pinInput').value.trim();
-    try { localStorage.setItem(PIN_KEY, state.pin); } catch (e) {}
+    var val = $('pinInput').value.trim();
+    if (root.EAAAiPass.isGeminiKey(val)) {
+      root.EAAAiPass.setLocal(val);
+      state.pin = val;
+      $('setupMsg').textContent = 'Testing connection…';
+      await checkConnection();
+      $('setupMsg').textContent = '✓ Connected! Your Gemini Classroom Partner is ready on this device.';
+      return;
+    }
     $('setupMsg').textContent = 'Testing connection…';
-    await checkConnection();
-    var st = $('statusBtn').dataset.st;
-    $('setupMsg').textContent = st === 'ready'
-      ? '✓ Connected! Your Gemini Classroom Partner is ready on this device.'
-      : 'That PIN did not work. Check it and try again.';
+    var res = await root.EAAAiPass.use(val);
+    if (res && res.ok) {
+      state.pin = root.EAAAiPass.pin();
+      await checkConnection();
+      $('setupMsg').textContent = '✓ Connected! Your Gemini Classroom Partner is ready on this device.';
+    } else {
+      await checkConnection();
+      $('setupMsg').textContent = (res && res.message) || 'That PIN did not work. Check it and try again.';
+    }
   };
   $('clearPinBtn').onclick = function () {
     state.pin = '';
     $('pinInput').value = '';
-    try { localStorage.removeItem(PIN_KEY); } catch (e) {}
+    root.EAAAiPass.clear();
     checkConnection();
     $('setupMsg').textContent = 'Cleared from this device.';
   };
+  if (root.EAAAiPass && typeof root.EAAAiPass.onChange === 'function') {
+    root.EAAAiPass.onChange(function (info) {
+      var next = (info && info.pin) || '';
+      if (next !== state.pin) {
+        state.pin = next;
+        if ($('pinInput')) $('pinInput').value = next;
+        checkConnection();
+      }
+    });
+  }
 
   wireDictation($('askMicBtn'), $('askInput'));
   wireDictation($('noteMicBtn'), $('noteInput'));
@@ -1012,7 +983,7 @@
   selectClass(state.cls);
   checkConnection();
   if (root.EAAPartnerBridge) {
-    if (typeof root.EAAPartnerBridge.onAck === 'function') root.EAAPartnerBridge.onAck(onBoardAck);
+    if (typeof root.EAAPartnerBridge.onRoomChange === 'function') root.EAAPartnerBridge.onRoomChange(updateRoomBadge);
     root.EAAPartnerBridge.connect(false);
     updateRoomBadge();
     if ($('linkTryBtn')) $('linkTryBtn').onclick = function () { checkLink(true); };

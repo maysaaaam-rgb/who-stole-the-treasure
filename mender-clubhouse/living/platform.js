@@ -14,10 +14,11 @@ window.LivingPlatform = (() => {
   const LOOK = { head: 'boy', tee: '#14b8a6', stance: 'wave', wear: { legs: 'av-legs-jeans', shoes: 'av-shoes-red' } }, BASE_XP = /[?&]rich\b/.test(location.search) ? 3300 : 265;
   const S = () => { const s = L.me(); s.look = s.look || JSON.parse(JSON.stringify(LOOK)); s.closet = s.closet || []; s.asks = s.asks || []; return s; };
   const xp = () => REAL ? N.C.xp : BASE_XP + (S().hw.xp || 0), rank = () => G ? G.RANKS.filter(r => r.xp <= xp()).pop() : { level: 3, name: 'Explorer', xp: 250 };
-  const rarity = id => (C && C.EXPLICIT_RARITY[id]) || RAR[id] || (id.startsWith('cs-my-') ? 'mythic' : id.startsWith('cs-') ? 'epic' : 'common');
+  const rarity = id => (C && ((C.EXPLICIT_RARITY && C.EXPLICIT_RARITY[id]) || (C.RARITY_BY_ITEM && C.RARITY_BY_ITEM[id]))) || RAR[id] || (id.startsWith('cs-my-') ? 'mythic' : id.startsWith('cs-') ? 'epic' : 'common');
+  const retired = () => (C && Array.isArray(C.RETIRED_ITEMS) && C.RETIRED_ITEMS.length) ? C.RETIRED_ITEMS : GONE;
   const free = id => !!(C && C.FREE_STARTER_ITEMS[id]), owns = id => free(id) || S().closet.includes(id);
   const price = id => free(id) ? 0 : REAL && N.C.items[id] ? N.C.items[id][0] : W.DEFAULTS.itemPrices[rarity(id)], level = id => free(id) || REAL && N.C.free ? 1 : REAL && N.C.items[id] ? N.C.items[id][1] : G.ITEM_LEVEL_BY_RARITY[rarity(id)], name = id => C.prettyName(id);
-  const shown = i => REAL ? owns(i) || (N.C.items[i] && !N.C.items[i][2]) : !GONE.includes(i) && G.isItemInSeason({ id: i }); // closed shelves and challenge things stay away
+  const shown = i => REAL ? owns(i) || (N.C.items[i] && !N.C.items[i][2]) : !retired().includes(i) && G.isItemInSeason({ id: i }); // closed shelves and challenge things stay away
   const slots = () => C.CATALOG.filter(c => c.key !== 'aura').map(c => ({ key: c.key, items: c.items.filter(shown) })).filter(c => c.items.length);
   const slotOf = id => C.SLOT_BY_ITEM[id];
   function state(id) { const s = S(); if (owns(id)) return s.look.wear[slotOf(id)] === id ? { k: 'on' } : { k: 'mine' }; if (level(id) > rank().level) return { k: 'level', n: level(id) }; const p = price(id); return p > s.coins ? { k: 'poor', n: p - s.coins, p } : { k: 'buy', p }; }

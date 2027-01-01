@@ -50,6 +50,7 @@
   const L2_BLOCK = { broom: ['bloom'], feast: ['fast'], bear: ['beer'] };
   const normL2 = s => s.replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/ee|ea/g, 'i').replace(/oo/g, 'u').replace(/sh/g, 's').replace(/th/g, 't').replace(/(.)\1+/g, '$1');
   const near = (a, b) => {
+    if (window.ClubhouseEars && typeof window.ClubhouseEars.near === 'function') return window.ClubhouseEars.near(a, b);
     if (!a || !b) return false;
     if (a === b) return true;
     const bl = L2_BLOCK[b]; if (bl && bl.includes(a)) return false;
@@ -62,6 +63,7 @@
   };
   const SMALL = new Set('i it is a an the my me your in on to of and they are for with can all'.split(' '));
   function heard(text, want, focusWord) {
+    if (window.ClubhouseEars && typeof window.ClubhouseEars.heard === 'function') return window.ClubhouseEars.heard(text, want, focusWord);
     const h = plain(text).split(/\s+/).filter(Boolean), w = plain(want).split(/\s+/).filter(Boolean);
     if (!h.length || !w.length) return false;
     const joined = h.join('');

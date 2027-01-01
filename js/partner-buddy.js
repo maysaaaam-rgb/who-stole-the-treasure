@@ -19,7 +19,6 @@
   var SLEEP_KEY = 'eaa_luna_sleep_v1';
   var SIDE_KEY  = 'eaa_luna_side_v1';
   var FOCUS_KEY = 'eaa_luna_focus_v1';
-  var PIN_KEY   = 'smartboard.pin';
 
   var TEAMS = [
     { key: 'pink',   idx: 0, name: 'Pink · Emberwing',    col: '#ff5fa2' },
@@ -2776,11 +2775,14 @@
     'write_board', 'draw_board', 'open_tool', 'remove_item', 'open_view', 'switch_class',
     'set_timer', 'pick_pupil', 'high_five', 'look_board', 'celebrate_team',
     'fast_finisher', 'exit_wrap', 'quiet_check', 'focus_mode', 'restless_reset',
-    'stuck_sentence', 'class_memory', 'perform_move', 'toggle_live_voice'
+    'stuck_sentence', 'comeback_boost', 'class_memory', 'perform_move', 'toggle_live_voice'
   ];
   var lastNavigation = null;
 
   function isSafeToolName(tool) {
+    if (root.EAALunaMind && typeof root.EAALunaMind.isSafeTool === 'function') {
+      return root.EAALunaMind.isSafeTool(tool);
+    }
     var t = String(tool || '').trim().toLowerCase();
     if (!t) return false;
     if (root.EAALunaBrain && Array.isArray(root.EAALunaBrain.SAFE_ACTION_TOOLS)) {
@@ -3103,11 +3105,15 @@
     if (!Array.isArray(actions) || !actions.length) return { ok: false, executed: [] };
 
     var valid = [];
-    for (var i = 0; i < actions.length; i++) {
-      var a = actions[i];
-      if (!a || !isSafeToolName(a.tool)) continue;
-      var args = (a.args && typeof a.args === 'object') ? Object.assign({}, a, a.args) : Object.assign({}, a);
-      valid.push({ tool: String(a.tool).toLowerCase(), args: args });
+    if (root.EAALunaMind && typeof root.EAALunaMind.normalizeActions === 'function') {
+      valid = root.EAALunaMind.normalizeActions(actions);
+    } else {
+      for (var i = 0; i < actions.length; i++) {
+        var a = actions[i];
+        if (!a || !isSafeToolName(a.tool)) continue;
+        var args = (a.args && typeof a.args === 'object') ? Object.assign({}, a, a.args) : Object.assign({}, a);
+        valid.push({ tool: String(a.tool).toLowerCase(), args: args });
+      }
     }
     if (!valid.length) return { ok: false, executed: [] };
 
@@ -3247,6 +3253,9 @@
       } else if (t === 'stuck_sentence') {
         triggerSituation('stuck_sentence', p);
         executed.push({ tool: t, ok: true });
+      } else if (t === 'comeback_boost') {
+        triggerSituation('comeback_boost', p);
+        executed.push({ tool: t, ok: true });
       } else if (t === 'class_memory') {
         showClassMemoryWhisper(p.classId);
         executed.push({ tool: t, ok: true });
@@ -3277,13 +3286,11 @@
     return { intent: 'gemini_ask', handled: false };
   }
 
-  /* The AI needs Luna's mind, the PIN and the internet */
+  /* The AI needs Luna's mind, a credential (Board PIN or direct Gemini key), and the internet */
   function canThink() {
-    if (!root.EAALunaMind || !(root.SUPABASE_CONFIG || {}).url || (root.navigator && root.navigator.onLine === false)) return false;
-    var pin = '';
-    try { pin = (localStorage.getItem(PIN_KEY) || '').trim(); } catch (e) {}
-    if (!pin && root.EAAAiPass && root.EAAAiPass.pin) pin = root.EAAAiPass.pin();
-    return !!pin && !/^(AIza|AQ\.)/.test(pin);
+    if (!root.EAALunaMind || (root.navigator && root.navigator.onLine === false)) return false;
+    if (root.EAAAiPass && typeof root.EAAAiPass.mode === 'function') return root.EAAAiPass.mode() !== 'none';
+    return false;
   }
 
   async function hearAndAct(utterance, opts) {
@@ -3293,7 +3300,10 @@
     opts = opts || {};
 
     // A real question goes to the real AI, with memory. Quick orders stay instant. No internet or no answer: the old way below.
-    if (canThink() && root.EAALunaMind.isTalk(text)) {
+    var routed = (root.EAALunaMind && typeof root.EAALunaMind.routeTurn === 'function')
+      ? root.EAALunaMind.routeTurn(text)
+      : { kind: (root.EAALunaMind && root.EAALunaMind.isTalk(text)) ? 'talk' : 'local', text: text };
+    if (canThink() && routed.kind === 'talk') {
       var smart = await answerWithGemini(text, Object.assign({}, opts, { skipLocal: true, quietFail: true }));
       if (smart && smart.ok) return smart;
       opts = Object.assign({}, opts, { noNet: true }); // already tried: do not make the teacher wait twice
@@ -3349,74 +3359,52 @@
     showBubble('🤔 Thinking about “' + question.slice(0, 46) + '”…', 10000, false);
 
     var liveCtx = buildLiveContextSummary();
-    var pin = '';
-    try { pin = (localStorage.getItem(PIN_KEY) || '').trim(); } catch (e) {}
-    if (!pin && root.EAAAiPass && root.EAAAiPass.pin) pin = root.EAAAiPass.pin();
-    var isDirectKey = /^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_.-]{20,})$/.test(pin);
-    var cfg = root.SUPABASE_CONFIG || {};
+    var pass = root.EAAAiPass;
+    var pin = (pass && pass.pin) ? pass.pin() : '';
+    var isDirectKey = !!(pass && pass.isGeminiKey && pass.isGeminiKey(pin));
     var replyText = '', sayText = '';
     var plannedActions = [];
 
     if (isDirectKey) {
-      var models = ['gemini-4-neon', 'gemini-helium', 'gemini-3.5-flash-lite'];
       var sysToolPrompt = 'You are Luna, a warm anime English co-teacher for 8-10 year old A1 learners. ' +
         'Live classroom context: [' + liveCtx + ']. ' +
         'Return ONLY JSON: {"reply":"max 2 short simple sentences","speakLine":"short warm spoken line","actions":[{"tool":"...","args":{}}]}. ' +
         'Allowed tools ONLY (leave actions:[] if pure Q&A): ' + SAFE_VOICE_TOOLS.join(', ') + '. ' +
         'User said: "' + question + '"';
-      for (var mi = 0; mi < models.length && !replyText; mi++) {
-        var ctl = root.AbortController ? new root.AbortController() : null;
-        var tm = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
-        try {
-          var r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[mi] + ':generateContent', {
-            method: 'POST',
-            signal: ctl ? ctl.signal : undefined,
-            headers: { 'x-goog-api-key': pin, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ role: 'user', parts: [{ text: sysToolPrompt }] }],
-              generationConfig: { responseMimeType: 'application/json', temperature: 0.3 }
-            })
-          });
-          if (r.ok) {
-            var j = await r.json();
-            var rawOut = ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ''; }).join('').trim();
-            try {
-              var parsed = JSON.parse(rawOut.replace(/^```json\s*|\s*```$/g, ''));
-              replyText = parsed.speakLine || parsed.reply || '';
-              if (Array.isArray(parsed.actions)) plannedActions = parsed.actions;
-            } catch (parseErr) {
-              replyText = rawOut;
-            }
-          }
-        } catch (e) {}
-        clearTimeout(tm);
+      var directRes = await pass.callGemini({
+        models: pass.MODELS.fast,
+        parts: [{ text: sysToolPrompt }],
+        temperature: 0.3,
+        rawFallback: true
+      }, { key: pin, timeoutMs: 12000 });
+      if (directRes && directRes.ok) {
+        if (directRes.data && typeof directRes.data === 'object') {
+          replyText = directRes.data.speakLine || directRes.data.reply || '';
+          if (Array.isArray(directRes.data.actions)) plannedActions = directRes.data.actions;
+        } else if (directRes.text) {
+          replyText = directRes.text;
+        }
       }
     }
-    if (!replyText && cfg.url && pin && !opts.noNet) {
-      var ctl2 = root.AbortController ? new root.AbortController() : null, tm2 = setTimeout(function () { if (ctl2) ctl2.abort(); }, 25000);
-      try {
-        var hdr = { 'Content-Type': 'application/json', 'x-board-pin': pin };
-        if (cfg.anonKey) hdr.apikey = cfg.anonKey;
-        var callAi = function (payload) {
-          return fetch(cfg.url.replace(/\/$/, '') + '/functions/v1/smartboard-ai', { method: 'POST', headers: hdr, signal: ctl2 ? ctl2.signal : undefined, body: JSON.stringify(payload) });
-        };
-        var simple = { task: 'partner_ask', text: root.EAALunaMind ? root.EAALunaMind.hideNames(question) : question, context: liveCtx };
-        var r2 = await callAi(mind
-            ? { task: 'luna_chat', text: mind.hideNames(question), context: liveCtx, history: mind.history(), know: mind.knowledge(root.EAALunaBrain && root.EAALunaBrain.getClassroomContext ? root.EAALunaBrain.getClassroomContext() : {}) }
-            : simple);
-        var j2 = await r2.json().catch(function () { return {}; });
-        if (mind && j2 && j2.error === 'bad_task') { // the server is still the older one
-          r2 = await callAi(simple);
-          j2 = await r2.json().catch(function () { return {}; });
-          if (j2 && j2.data) j2.data = { reply: j2.data.speakLine || j2.data.reply, say: '' };
-        }
-        if (r2.ok && j2 && j2.data) {
-          replyText = (mind ? j2.data.reply || j2.data.say : j2.data.speakLine || j2.data.reply) || '';
-          sayText = mind ? j2.data.say || '' : '';
-          if (Array.isArray(j2.data.actions)) plannedActions = j2.data.actions;
-        }
-      } catch (e) {}
-      clearTimeout(tm2);
+    if (!replyText && pass && pass.endpoint() && pin && !opts.noNet) {
+      var simplePayload = { text: root.EAALunaMind ? root.EAALunaMind.hideNames(question) : question, context: liveCtx };
+      var useMind = mind && !isDirectKey;
+      var eRes = await pass.callEdge(
+        useMind ? 'luna_chat' : 'partner_ask',
+        useMind
+          ? { text: mind.hideNames(question), context: liveCtx, history: mind.history(), know: mind.knowledge(root.EAALunaBrain && root.EAALunaBrain.getClassroomContext ? root.EAALunaBrain.getClassroomContext() : {}) }
+          : simplePayload,
+        { pin: pin, timeoutMs: 25000 }
+      );
+      if (useMind && eRes && eRes.error === 'bad_task') { // the server is still the older one
+        eRes = await pass.callEdge('partner_ask', simplePayload, { pin: pin, timeoutMs: 25000 });
+        if (eRes && eRes.ok && eRes.data) eRes.data = { reply: eRes.data.speakLine || eRes.data.reply, say: '' };
+      }
+      if (eRes && eRes.ok && eRes.data) {
+        replyText = (useMind ? eRes.data.reply || eRes.data.say : eRes.data.speakLine || eRes.data.reply) || '';
+        sayText = useMind ? eRes.data.say || '' : '';
+        if (Array.isArray(eRes.data.actions)) plannedActions = eRes.data.actions;
+      }
     }
 
     // Validate & execute any safe Gemini-returned actions (strict allowlist!)
@@ -3961,56 +3949,32 @@
       return { ok: true, hasInk: false, reply: emptyMsg };
     }
 
-    var pin = '';
-    try { pin = (localStorage.getItem(PIN_KEY) || '').trim(); } catch (e) {}
-    if (!pin && root.EAAAiPass && root.EAAAiPass.pin) pin = root.EAAAiPass.pin();
-    var isDirectKey = /^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_.-]{20,})$/.test(pin);
-    var cfg = root.SUPABASE_CONFIG || {};
+    var pass = root.EAAAiPass;
+    var pin = (pass && pass.pin) ? pass.pin() : '';
+    var isDirectKey = !!(pass && pass.isGeminiKey && pass.isGeminiKey(pin));
     var replyText = '';
 
     if (isDirectKey && snap.b64) {
-      var visionModels = ['gemini-4-neon', 'gemini-helium', 'gemini-3.6-flash'];
-      for (var mi = 0; mi < visionModels.length && !replyText; mi++) {
-        var ctl = root.AbortController ? new root.AbortController() : null;
-        var tm = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
-        try {
-          var r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + visionModels[mi] + ':generateContent', {
-            method: 'POST',
-            signal: ctl ? ctl.signal : undefined,
-            headers: { 'x-goog-api-key': pin, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                role: 'user',
-                parts: [
-                  { text: 'You are Luna, a warm anime English teacher for 8-10 year old A1 students. Read what is written or drawn on this classroom smartboard in max 2 short, cheerful sentences: give warm praise + 1 gentle check (capital letter, finger spaces, or full stop).' },
-                  { inlineData: { mimeType: 'image/jpeg', data: snap.b64 } }
-                ]
-              }]
-            })
-          });
-          if (r.ok) {
-            var j = await r.json();
-            replyText = ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ''; }).join('').trim();
-          }
-        } catch (e) {}
-        clearTimeout(tm);
-      }
+      var vRes = await pass.callGemini({
+        models: pass.MODELS.vision,
+        json: false,
+        parts: [
+          { text: 'You are Luna, a warm anime English teacher for 8-10 year old A1 students. Read what is written or drawn on this classroom smartboard in max 2 short, cheerful sentences: give warm praise + 1 gentle check (capital letter, finger spaces, or full stop).' },
+          { inlineData: { mimeType: 'image/jpeg', data: snap.b64 } }
+        ]
+      }, { key: pin, timeoutMs: 12000 });
+      if (vRes && vRes.ok && vRes.text) replyText = vRes.text;
     }
 
-    if (!replyText && cfg.url && pin && snap.b64) {
-      try {
-        var hdr = { 'Content-Type': 'application/json', 'x-board-pin': pin };
-        if (cfg.anonKey) hdr.apikey = cfg.anonKey;
-        var r2 = await fetch(cfg.url.replace(/\/$/, '') + '/functions/v1/smartboard-ai', {
-          method: 'POST',
-          headers: hdr,
-          body: JSON.stringify({ task: 'partner_notebook', image: snap.b64, mime: 'image/jpeg', context: buildLiveContextSummary() })
-        });
-        var j2 = await r2.json().catch(function () { return {}; });
-        if (r2.ok && j2 && j2.data) {
-          replyText = j2.data.speakLine || [j2.data.praise, j2.data.fix].filter(Boolean).join(' ') || '';
-        }
-      } catch (e) {}
+    if (!replyText && pass && pass.endpoint() && pin && snap.b64) {
+      var eVis = await pass.callEdge('partner_notebook', {
+        image: snap.b64,
+        mime: 'image/jpeg',
+        context: buildLiveContextSummary()
+      }, { pin: pin });
+      if (eVis && eVis.ok && eVis.data) {
+        replyText = eVis.data.speakLine || [eVis.data.praise, eVis.data.fix].filter(Boolean).join(' ') || '';
+      }
     }
 
     var sawBoard = !!replyText;
@@ -4039,6 +4003,11 @@
         var w = root.EAALunaBrain.getClassMemoryWhisper(classId);
         if (w && w.text) return w;
       } catch (e) {}
+    }
+    if (root.EAALunaMind && typeof root.EAALunaMind.readNotesWhisper === 'function') {
+      var cid0 = String(classId || getActiveClass() || '').trim().toUpperCase();
+      var mw = root.EAALunaMind.readNotesWhisper(cid0);
+      return mw && mw.text ? mw : null;
     }
     try {
       var raw = JSON.parse(localStorage.getItem('eaa_partner_notes_v1') || 'null');

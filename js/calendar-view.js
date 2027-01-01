@@ -9,8 +9,8 @@
     lesson: ['📖', 'Lesson', '#94a3b8'], unit4: ['📘', 'Unit 4', '#38bdf8'], alice: ['🫖', 'Alice', '#f472b6'], quiz: ['📝', 'Quiz', '#f59e0b'],
     book: ['📗', 'Gov book', '#10b981'], unit5: ['📙', 'Unit 5', '#a855f7'], speaking: ['🎤', 'Speaking', '#ef4444'], halloween: ['🎃', 'Halloween', '#f97316'], birthday: ['🎂', 'Birthday', '#34d399'], meeting: ['👥', 'Meeting', '#a78bfa'], task: ['✅', 'To do', '#fb923c'], chuseok: ['🌕', 'Chuseok', '#fbbf24'], other: ['📌', 'Other', '#cbd5e1']
   };
-  // k12 timetable (19-23 Oct 2026; the same every week): classId -> weekday (1=Mon) -> start times
-  var K12 = {
+  // k12 timetable (authoritative copy lives in js/schedule.js when loaded)
+  var K12 = (root.EAASchedule && root.EAASchedule.K12) || {
     'class-3a': { 1: ['13:30', '14:15'], 2: ['10:30', '11:15'], 4: ['09:45'], 5: ['10:30', '11:15'] },
     'class-3b': { 1: ['16:05'], 3: ['10:30', '11:15'], 4: ['10:30', '11:15'], 5: ['09:00', '09:45'] },
     'class-4a': { 1: ['10:30', '11:15'], 2: ['15:20'], 3: ['14:15', '15:20'], 4: ['16:05', '16:55'] },
@@ -1390,13 +1390,14 @@
     });
     return out;
   }
-  function eventsOn(date) {
+  function eventsOn(date, clsOverride) {
+    var clsFilter = clsOverride !== undefined ? clsOverride : st.cls;
     var key = ymd(date), out = [], seen = {};
-    customEvents().forEach(function (e) { if (e.date === key && (st.cls === 'all' || !e.classId || e.classId === st.cls)) { out.push(e); if (e.classId && e.time) seen[e.classId + '|' + e.time] = 1; } });
-    lessonsOn(date, st.cls).forEach(function (l) { if (!seen[l.classId + '|' + l.time]) out.push(l); });
+    customEvents().forEach(function (e) { if (e.date === key && (clsFilter === 'all' || !e.classId || e.classId === clsFilter)) { out.push(e); if (e.classId && e.time) seen[e.classId + '|' + e.time] = 1; } });
+    lessonsOn(date, clsFilter).forEach(function (l) { if (!seen[l.classId + '|' + l.time]) out.push(l); });
     try {
       if (root.Birthday && root.Birthday.known) root.Birthday.known().forEach(function (x) {
-        var p = String(x.md).split('-'); if (+p[0] === date.getMonth() + 1 && +p[1] === date.getDate() && (st.cls === 'all' || x.s.classId === st.cls)) out.push({ type: 'birthday', time: '', classId: x.s.classId, title: (x.s.firstName || x.s.name || 'Pupil') + '’s birthday' });
+        var p = String(x.md).split('-'); if (+p[0] === date.getMonth() + 1 && +p[1] === date.getDate() && (clsFilter === 'all' || x.s.classId === clsFilter)) out.push({ type: 'birthday', time: '', classId: x.s.classId, title: (x.s.firstName || x.s.name || 'Pupil') + '’s birthday' });
       });
     } catch (e) { /* no birthdays */ }
     return out.sort(function (a, b) { return String(a.time || '99').localeCompare(String(b.time || '99')) || String(a.title).localeCompare(String(b.title)); });
@@ -1553,6 +1554,9 @@
     } catch (e) { alert('Could not save the timetable.'); }
   }
   function defaultSchoolDay(now) {
+    if (root.EAASchedule && typeof root.EAASchedule.defaultSchoolDay === 'function') {
+      return root.EAASchedule.defaultSchoolDay(now).date;
+    }
     var d = new Date(now.getFullYear(), now.getMonth(), now.getDate()), wd = d.getDay();
     if (wd === 6) d.setDate(d.getDate() + 2);
     else if (wd === 0) d.setDate(d.getDate() + 1);
@@ -1581,7 +1585,7 @@
         setTimeout(function () { btn.textContent = old; }, 1400);
       });
     },
-    eventsFor: function (date) { var keep = st.cls; st.cls = 'all'; try { return eventsOn(date); } finally { st.cls = keep; } }
+    eventsFor: function (date) { return eventsOn(date, 'all'); }
   };
   if (typeof setTimeout === 'function') setTimeout(ensureSeeded, 60);
 })(typeof window !== 'undefined' ? window : this);

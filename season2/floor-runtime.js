@@ -551,6 +551,53 @@
     });
   }
 
+  /* ───────────────────────── 6. Unified Floor XP Handoff ───────────────────────── */
+  function queueFloorXp(opts) {
+    opts = opts || {};
+    var amt = Math.round(Number(opts.amount) || 0);
+    var studentId = String(opts.studentId || '').trim();
+    if (!studentId || amt <= 0) return { success: false };
+    var id = String(opts.id || ('gxp_floor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) + '_' + studentId));
+    var inbox = opts.inbox || (typeof window !== 'undefined' && window.EAAGameXpInbox);
+    if (!inbox || typeof inbox.enqueueGameXp !== 'function') return { success: false };
+    try {
+      var res = inbox.enqueueGameXp({
+        id: id,
+        studentId: studentId,
+        classId: opts.classId || '',
+        amount: amt,
+        reason: opts.reason || 'Lantern Floor',
+        gameTitle: 'Lantern Floor',
+        icon: opts.icon || '🏮'
+      });
+      if (!res || !res.queued) return { success: true, duplicate: true, id: id };
+      var AS = opts.supabase || (typeof window !== 'undefined' && window.AdventureSupabase);
+      if (AS && typeof AS.saveXPTransaction === 'function' && AS.client && AS.client.auth) {
+        AS.client.auth.getSession().then(function (sr) {
+          if (sr && sr.data && sr.data.session) {
+            AS.saveXPTransaction({
+              id: 'tx_' + id,
+              studentId: studentId,
+              amount: amt,
+              reason: opts.reason || 'Lantern Floor',
+              category: 'positive',
+              icon: opts.icon || '🏮',
+              date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+              timestamp: new Date().toISOString(),
+              source: 'Games Collection',
+              sourceId: id,
+              classId: opts.classId || null,
+              status: 'active'
+            }).catch(function () {});
+          }
+        }).catch(function () {});
+      }
+      return { success: true, queued: true, id: id };
+    } catch (e) {
+      return { success: false };
+    }
+  }
+
   return {
     AV_CACHE_KEY: AV_CACHE_KEY,
     MASTER_STORE_KEY: MASTER_STORE_KEY,
@@ -574,6 +621,7 @@
     createStandaloneHost: createStandaloneHost,
     loadScriptOnce: loadScriptOnce,
     loadTeacherAvatarStack: loadTeacherAvatarStack,
-    fetchGasJson: fetchGasJson
+    fetchGasJson: fetchGasJson,
+    queueFloorXp: queueFloorXp
   };
 });

@@ -543,7 +543,8 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
 <script src="floor-data.js?v=20261220m2"></script>
 <script src="floor-voice.js?v=20261231k"></script>
 <script src="floor-sheet-config.js?v=20261220m2"></script>
-<script src="floor-runtime.js?v=20261220_1257"></script>
+<script src="floor-runtime.js?v=20270101d"></script>
+<script src="floor-engine.js?v=20270101d"></script>
 <script>
 (function () {
   'use strict';
@@ -572,53 +573,15 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
   function isTeacherSession() { return FR.isTeacherSession(); }
   function readLocalMaster() { return FR.readMasterSnapshot(localStorage, cloudMirror); }
   function queueStandaloneXp(studentId, amount, reason, opts) {
-    var amt = Math.round(Number(amount) || 0);
-    if (!studentId || amt <= 0) return { success: false };
     opts = opts || {};
-    var id = String(opts.id || ('gxp_floor_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) + '_' + studentId));
-    try {
-      if (!window.EAAGameXpInbox || typeof window.EAAGameXpInbox.enqueueGameXp !== 'function') {
-        return { success: false };
-      }
-      var res = window.EAAGameXpInbox.enqueueGameXp({
-        id: id,
-        studentId: studentId,
-        classId: opts.classId || (cls && cls.id) || '',
-        amount: amt,
-        reason: reason || 'Lantern Floor',
-        gameTitle: 'Lantern Floor',
-        icon: opts.icon || '🏮'
-      });
-      if (!res.queued) return { success: true, duplicate: true };
-      // Also persist transaction straight to Supabase xp_transactions if signed in (100% idempotent via id: 'tx_' + id & sourceId: id!)
-      try {
-        var AS = window.AdventureSupabase;
-        if (AS && typeof AS.saveXPTransaction === 'function' && AS.client && AS.client.auth) {
-          AS.client.auth.getSession().then(function (sr) {
-            if (sr && sr.data && sr.data.session) {
-              var nowIso = new Date().toISOString();
-              AS.saveXPTransaction({
-                id: 'tx_' + id,
-                studentId: studentId,
-                amount: amt,
-                reason: reason || 'Lantern Floor',
-                category: 'positive',
-                icon: opts.icon || '🏮',
-                date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-                timestamp: nowIso,
-                source: 'Games Collection',
-                sourceId: id,
-                classId: opts.classId || (cls && cls.id) || null,
-                status: 'active'
-              }).catch(function () {});
-            }
-          }).catch(function () {});
-        }
-      } catch (eSb) {}
-      return { success: true, queued: true, id: id };
-    } catch (e) {
-      return { success: false };
-    }
+    return FR.queueFloorXp({
+      id: opts.id,
+      studentId: studentId,
+      classId: opts.classId || (cls && cls.id) || '',
+      amount: amount,
+      reason: reason || 'Lantern Floor',
+      icon: opts.icon || '🏮'
+    });
   }
   (function () {
     var c = [];
@@ -1352,46 +1315,22 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
     }
 
     function inspectStudentLedger(sid, localApplied) {
-      var paidHw = 0, recentOther = 0, recentNotes = [], hasTxApi = !!(host && typeof host.getXPTransactions === 'function');
-      if (hasTxApi) {
-        try {
-          var txs = host.getXPTransactions(sid, false) || [];
-          txs.forEach(function (tx) {
-            if (!tx || tx.voided || tx.status === 'voided') return;
-            var amt = Number(tx.amount != null ? tx.amount : tx.points) || 0;
-            if (amt <= 0) return;
-            var rsn = String(tx.reason || '');
-            var ms = parseTxTimeMs(tx);
-            var dayLbl = ms ? new Date(ms).toISOString().slice(5, 10) : String(tx.date || '').slice(0, 10);
-            if (/lantern floor|phone arena|homework/i.test(rsn)) {
-              paidHw += amt;
-            } else if (ms >= RECENT_CUTOFF_MS) {
-              recentOther += amt;
-              recentNotes.push('+' + amt + ' (' + (dayLbl || 'recent') + (rsn ? ': ' + rsn.slice(0, 22) : '') + ')');
-            }
-          });
-        } catch (e) {}
+      var txs = [];
+      if (host && typeof host.getXPTransactions === 'function') {
+        try { txs = host.getXPTransactions(sid, false) || []; } catch (e) { txs = []; }
       }
       var locAmt = Number(localApplied && localApplied[sid]) || 0;
-      if (locAmt > paidHw) paidHw = locAmt;
-      return { paidHw: Math.round(paidHw), recentOther: Math.round(recentOther), recentNotes: recentNotes };
+      if (window.FloorEngine && typeof window.FloorEngine.inspectStudentLedger === 'function') {
+        return window.FloorEngine.inspectStudentLedger(txs, locAmt, RECENT_CUTOFF_MS);
+      }
+      return { paidHw: Math.round(locAmt), recentOther: 0, recentNotes: [] };
     }
 
     function calcPresetTargetXp(entry, mode) {
-      if (mode === 'raw') return entry.rawXp;
-      if (mode === 'bonus') {
-        if (entry.schoolRank === 1) return 100;
-        if (entry.schoolRank <= 3) return 75;
-        if (entry.schoolRank <= 10) return 50;
-        return 25;
+      if (window.FloorEngine && typeof window.FloorEngine.calcPresetTargetXp === 'function') {
+        return window.FloorEngine.calcPresetTargetXp(entry, mode);
       }
-      // 'tiers' (Fair Finish Line — brings total HW XP to fair podium levels so pupils who got less 2 days ago catch up!)
-      if (entry.schoolRank === 1) return 500;
-      if (entry.schoolRank === 2) return 420;
-      if (entry.schoolRank === 3) return 360;
-      if (entry.schoolRank <= 10) return 300;
-      if (entry.spoken >= 100) return 200;
-      return 100;
+      return mode === 'raw' ? entry.rawXp : 100;
     }
 
     function recomputeHwModalAmounts() {
@@ -1595,36 +1534,27 @@ h1.big{font:800 clamp(34px,3.6vw,68px)/1.08 var(--serif);margin:0}
           var rows = (d && d.ok && Array.isArray(d.rows)) ? d.rows : null;
           if (!rows) throw new Error((d && d.error) || 'Invalid response');
 
-          // Merge duplicate attempts per pupil & class
+          // Merge duplicate attempts per pupil & class via FloorRuntime
           var mergedByCls = { '3A': {}, '3B': {}, '4A': {}, '4B': {} };
-          rows.forEach(function (r) {
-            if (!r) return;
-            var rc = String(r.cls || '').toUpperCase();
+          FR.deduplicateSubmissions(rows).forEach(function (d) {
+            var rc = String(d.cls || '').toUpperCase();
             if (!mergedByCls[rc]) mergedByCls[rc] = {};
-            var sid = String(r.studentId || '').trim();
-            var rp = String(r.firstName || '').trim().split(/\s+/);
+            var rp = String(d.firstName || '').trim().split(/\s+/);
             var rf = normSlug(rp[0] || '');
             var rl = rp.length > 1 ? normSlug(rp[rp.length - 1]).slice(0, 1) : '';
-            var keys = [];
-            if (sid) keys.push('id:' + sid);
-            if (rf && rl) keys.push(rf + '_' + rl);
-            if (rf) keys.push(rf);
-            var rec = null;
-            for (var ki = 0; ki < keys.length; ki++) { if (mergedByCls[rc][keys[ki]]) { rec = mergedByCls[rc][keys[ki]]; break; } }
-            var sp = Math.max(0, Number(r.spokenCount) || 0);
-            var stW = Math.max(0, Number(r.wordsStudied) || 0);
-            var raw = Math.max(Number(r.trainingXp) || 0, FR.calcFairXp(sp, stW));
-            if (!rec) {
-              rec = { studentId: sid, firstName: r.firstName, c1Id: r.c1Id, c2Id: r.c2Id, c3Id: r.c3Id, spokenCount: sp, wordsStudied: stW, rawXp: raw };
-            } else {
-              rec.spokenCount = Math.max(rec.spokenCount, sp);
-              rec.wordsStudied = Math.max(rec.wordsStudied, stW);
-              rec.rawXp = Math.max(rec.rawXp, raw);
-              if (r.c1Id) rec.c1Id = r.c1Id;
-              if (r.c2Id) rec.c2Id = r.c2Id;
-              if (r.c3Id) rec.c3Id = r.c3Id;
-            }
-            keys.forEach(function (k) { mergedByCls[rc][k] = rec; });
+            var rec = {
+              studentId: String(d.studentId || '').trim(),
+              firstName: d.firstName,
+              c1Id: d.c1Id,
+              c2Id: d.c2Id,
+              c3Id: d.c3Id,
+              spokenCount: d.spokenCount || 0,
+              wordsStudied: d.wordsStudied || 0,
+              rawXp: d.trainingXp || 0
+            };
+            if (rec.studentId) mergedByCls[rc]['id:' + rec.studentId] = rec;
+            if (rf && rl) mergedByCls[rc][rf + '_' + rl] = rec;
+            if (rf) mergedByCls[rc][rf] = rec;
           });
 
           var localApplied = {};

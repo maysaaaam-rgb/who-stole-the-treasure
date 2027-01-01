@@ -1,19 +1,96 @@
 /**
- * LUNA'S MIND: what she remembers and what she knows, sent with every question so she answers like a real assistant.
+ * LUNA'S MIND & CANONICAL TOOL CONTRACT:
+ *  - tool contract: single source of truth for all 21 safe classroom tools, 12 live voice tools,
+ *    argument normalization (`tool` -> `tool_name` for `open_tool`), and `clear_board` confirmation safety.
  *  - memory: the last few minutes of talk in this tab. It goes with the teacher from page to page and then fades.
- *  - knowledge: the class, today's lessons, the lesson on the screen and its words.
+ *  - knowledge: the class, today's lessons, the lesson on the screen, and redacted class notes whisper.
  *  - privacy: a pupil's name is changed to "a pupil" before anything is sent to Google.
  */
 (function (root) {
   'use strict';
-  var KEY = 'luna.talk.v1', DAY = 'luna.day.v1', KEEP_MS = 20 * 60 * 1000, MAX_TURNS = 10;
+  var KEY = 'luna.talk.v1', DAY = 'luna.day.v1', NOTES_KEY = 'eaa_partner_notes_v1';
+  var KEEP_MS = 20 * 60 * 1000, MAX_TURNS = 10;
+
+  var SAFE_TOOLS = Object.freeze([
+    'open_view',
+    'switch_class',
+    'write_board',
+    'draw_board',
+    'open_tool',
+    'remove_item',
+    'perform_move',
+    'toggle_live_voice',
+    'set_timer',
+    'pick_pupil',
+    'high_five',
+    'look_board',
+    'celebrate_team',
+    'quiet_check',
+    'fast_finisher',
+    'exit_wrap',
+    'focus_mode',
+    'restless_reset',
+    'stuck_sentence',
+    'comeback_boost',
+    'class_memory'
+  ]);
+
+  var LIVE_TOOL_NAMES = Object.freeze([
+    'perform_move', 'write_board', 'draw_board', 'remove_item', 'open_tool',
+    'open_view', 'switch_class', 'set_timer', 'pick_pupil', 'high_five',
+    'celebrate_team', 'quiet_check'
+  ]);
+
   var UNITS = {
     3: 'Grade 3, level A1. Units so far: Ancient Egypt and long ago (harvest, feast, barter, trade, market, coins, museum, pyramid, time capsule); It Keeps Changing (weather, climate, ice, enemy, gasoline, electric, solar, clean, noisy)',
     4: 'Grade 4, level A1+. Units so far: Wonderland, nature and music (forest, hibernate, survive, protect, arctic, melody, rhythm, orchestra, chef); sounds and noise; money (bill, coin, cost)'
   };
+  var UNIT_CONTEXT = {
+    '3A': 'Grade 3A (age 8-9, CEFR A1, Ancient Egypt / Global Readings 2: harvest, feast, barter, trade, market, coins, museum, pyramid, time capsule)',
+    '3B': 'Grade 3B (age 8-9, CEFR A1, Ancient Egypt / Global Readings 2: harvest, feast, barter, trade, market, coins, museum, pyramid, time capsule)',
+    '4A': 'Grade 4A (age 9-10, CEFR A1+/A2, Wonderland / Global Readings 3: forest, hibernate, survive, protect, arctic, melody, rhythm, orchestra, chef)',
+    '4B': 'Grade 4B (age 9-10, CEFR A1+/A2, Wonderland / Global Readings 3: forest, hibernate, survive, protect, arctic, melody, rhythm, orchestra, chef)'
+  };
   var talk = [];
 
   function clip(s, n) { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) : s; }
+
+  /* ---- canonical tool contract ---- */
+  function isSafeTool(tool) {
+    var t = String(tool || '').trim().toLowerCase();
+    return !!t && SAFE_TOOLS.indexOf(t) >= 0;
+  }
+
+  function normalizeAction(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var tool = String(raw.tool || '').trim().toLowerCase();
+    if (!isSafeTool(tool)) return null;
+    var base = Object.assign({}, raw);
+    delete base.tool;
+    delete base.args;
+    var args = (raw.args && typeof raw.args === 'object') ? Object.assign({}, base, raw.args) : base;
+    if (tool === 'open_tool') {
+      var tk = args.tool_name || args.target || args.subtool || (typeof args.tool === 'string' && args.tool !== 'open_tool' ? args.tool : '');
+      if (tk) args.tool_name = String(tk).trim().toLowerCase();
+      delete args.tool;
+      delete args.target;
+      delete args.subtool;
+    } else if (tool === 'remove_item' && String(args.target || '').toLowerCase() === 'clear_board') {
+      args.target = 'clear_board';
+      args.needsConfirm = true;
+    }
+    return { tool: tool, args: args };
+  }
+
+  function normalizeActions(list) {
+    if (!Array.isArray(list) || !list.length) return [];
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var n = normalizeAction(list[i]);
+      if (n) out.push(n);
+    }
+    return out;
+  }
 
   /* ---- memory ---- */
   function load() {
@@ -56,6 +133,31 @@
     }).replace(/a pupil(?:\s+a pupil)+/g, 'a pupil');
   }
 
+  /* ---- shared redacted class notes whisper ---- */
+  function readNotesWhisper(classId) {
+    try {
+      var raw = JSON.parse((root.localStorage && root.localStorage.getItem(NOTES_KEY)) || 'null');
+      if (!raw || typeof raw !== 'object') return null;
+      var cid = String(classId || '').trim().toUpperCase();
+      var keys = Object.keys(raw);
+      var key = cid && raw[cid] ? cid : keys.find(function (k) { return k.toUpperCase() === cid; });
+      if (!key && !cid && keys.length) key = keys[0];
+      var list = key && Array.isArray(raw[key]) ? raw[key] : [];
+      if (!list.length) return null;
+      var note = list[0] || {};
+      var words = Array.isArray(note.reviewNext) ? note.reviewNext.slice(0, 2) : [];
+      var snippet = words.length ? ("'" + words.join("' & '") + "'") : '';
+      return {
+        classId: key,
+        summary: note.summary ? hideNames(String(note.summary)) : '',
+        text: snippet ? ('Last lesson ' + key + ' practiced ' + snippet + ' — quick 1-min warm-up?') : '',
+        warmupPrompt: note.nextWarmup ? hideNames(String(note.nextWarmup)) : (snippet ? ('Quick 1-minute warm-up with ' + snippet + '!') : ''),
+        reviewNext: words,
+        reviewWords: words
+      };
+    } catch (e) { return null; }
+  }
+
   /* ---- knowledge ---- */
   /** The platform tells her the day's lessons; every other page can read them. */
   function setDay(day, lines) {
@@ -88,7 +190,7 @@
     return hideNames(parts.join('\n'));
   }
 
-  /* ---- is it a real question, or a quick order the board can do at once? ---- */
+  /* ---- turn routing: real question goes to AI, quick order stays instant ---- */
   function isTalk(text) {
     var s = String(text || '').trim().toLowerCase().replace(/^(?:hey |hi |ok |okay )?luna[,!. ]*/, '');
     if (!s) return false;
@@ -99,5 +201,27 @@
     return /\?$/.test(s) || s.split(/\s+/).length > 14;
   }
 
-  root.EAALunaMind = { remember: remember, history: history, forget: forget, hideNames: hideNames, setDay: setDay, knowledge: knowledge, isTalk: isTalk };
+  function routeTurn(text) {
+    var clean = String(text || '').trim();
+    if (!clean) return { kind: 'empty', text: '' };
+    return { kind: isTalk(clean) ? 'talk' : 'local', text: clean };
+  }
+
+  root.EAALunaMind = {
+    SAFE_TOOLS: SAFE_TOOLS,
+    LIVE_TOOL_NAMES: LIVE_TOOL_NAMES,
+    UNIT_CONTEXT: UNIT_CONTEXT,
+    isSafeTool: isSafeTool,
+    normalizeAction: normalizeAction,
+    normalizeActions: normalizeActions,
+    readNotesWhisper: readNotesWhisper,
+    routeTurn: routeTurn,
+    remember: remember,
+    history: history,
+    forget: forget,
+    hideNames: hideNames,
+    setDay: setDay,
+    knowledge: knowledge,
+    isTalk: isTalk
+  };
 })(window);

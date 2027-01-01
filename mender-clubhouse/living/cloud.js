@@ -7,9 +7,11 @@ window.LivingCloud = (() => {
   if (!CODE) return { on: false, touch() {} };
   addEventListener('hashchange', () => location.reload());
   const S = L.me(), ROOM = ['furn', 'wall', 'bed', 'rug', 'at', 'liked', 'sky', 'play', 'read', 'finds'], UNIT = () => S.hw.unit + ':', C = { xp: 0, level: 1, items: {}, toys: {}, prizes: [], free: false, name: '', grade: '' };
-  let live = false, face = null, timer = 0, opened = 0, sent = S.known && S.look ? JSON.stringify([S.look.wear, S.look.tee, S.look.stance]) : '', reqs = {}, paying = null, no = {}, going = null, done; const ready = new Promise(r => done = r);
+  let live = false, face = null, timer = 0, opened = 0, sent = S.known && S.look ? JSON.stringify([S.look.wear, S.look.tee, S.look.stance]) : '', reqs = {}, paying = null, no = {}, going = null, rpcAdapter = null, done; const ready = new Promise(r => done = r);
   const changed = () => api.changed && api.changed(), look = () => JSON.stringify([S.look.wear, S.look.tee, S.look.stance]);
+  const setRpc = fn => { rpcAdapter = typeof fn === 'function' ? fn : null; };
   async function call(name, args, keep) { // the answer, or null when there is no internet (guard Chrome's 64 KB keepalive cap)
+    if (rpcAdapter) { try { return await rpcAdapter(name, args || {}, keep); } catch (e) { return null; } }
     if (!URL0) return null; const c = new AbortController(), t = setTimeout(() => c.abort(), 12000), body = JSON.stringify({ p_code: CODE, ...args });
     try { const r = await fetch(URL0 + '/rest/v1/rpc/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body, signal: c.signal, keepalive: !!keep && body.length < 58000 }); return r.ok ? await r.json() : null; } catch (e) { return null; } finally { clearTimeout(t); }
   }
@@ -28,7 +30,7 @@ window.LivingCloud = (() => {
       gate(''); live = true; no = {}; opened = Date.now(); Object.assign(C, { items: o.items, toys: o.toy_prices, prizes: o.prizes, free: o.free_levels, name: o.first_name, grade: o.grade });
       const old = o.room && o.room.hw, u0 = old && (old.unit || 'g3u1'), P = S.past = S.past || {}, less = h => ({ idea: h.idea || '', miss: h.miss, done: h.done, part: h.got || h.part || 0 }); // the finished units come from the cloud too, so a new phone knows them
       if (old) for (const [u, h] of [...Object.entries(old.past || {}), [u0, less(old)]]) if (u === S.hw.unit) { S.hw.done = S.hw.done || h.done; S.hw.idea = S.hw.idea || h.idea; S.hw.miss = S.hw.miss || h.miss; } else if (!P[u] || !P[u].idea) P[u] = { ...P[u], ...h };
-      if (/[34]/.test(o.grade)) L.unit(LivingHomework.unitFor(o.grade, o));
+      if (/[34]/.test(o.grade) && window.LivingHomework && typeof LivingHomework.unitFor === 'function') L.unit(LivingHomework.unitFor(o.grade, o));
       if (!S.dirty && o.room) { for (const k of ROOM) if (o.room[k] !== undefined) S[k] = o.room[k]; if (S.play && S.play.finds) { S.finds = S.play.finds; delete S.play.finds; } if (o.room.hw && (o.room.hw.unit || 'g3u1') === S.hw.unit) S.hw = { ...S.hw, ...o.room.hw, part: S.hw.part, photo: S.hw.photo, xp: S.hw.xp }; }
       S.known = 1; apply(o); done(); if (api.fresh) api.fresh(); if (S.dirty || S.wears) push(); pay(); board(); return true;
     })();
@@ -54,6 +56,6 @@ window.LivingCloud = (() => {
   /* one paper with one line, when I cannot come in */
   function gate(t, again, fresh) { let g = document.getElementById('gate'); if (!t) { if (g) g.remove(); return; } if (!g) { g = document.createElement('div'); g.id = 'gate'; document.body.appendChild(g); } g.innerHTML = '<div><p></p><button class="blk gold"><span></span></button></div>'; g.querySelector('p').textContent = t; g.querySelector('span').textContent = fresh ? 'Open again' : again ? 'Try again' : 'Ask my teacher'; g.querySelector('button').onclick = () => { LivingSound.voice(t); if (fresh) location.reload(); else if (again) open(); }; }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S.dirty || S.wears) push(true); } else if (Date.now() - opened > 20000) open(); }); addEventListener('online', () => open());
-  const api = { on: true, C, ready, open, touch, push, buy, ask, part, board, gate, face: getFace, live: () => live, state: () => ({ live, name: C.name, coins: S.coins, xp: C.xp, dirty: S.dirty, wears: S.wears, part: S.hw.part, paid: C.paid }), changed: null, fresh: null };
+  const api = { on: true, C, ready, open, touch, push, buy, ask, part, board, gate, setRpc, face: getFace, live: () => live, state: () => ({ live, name: C.name, coins: S.coins, xp: C.xp, dirty: S.dirty, wears: S.wears, part: S.hw.part, paid: C.paid }), changed: null, fresh: null };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => open()); else setTimeout(open, 0); return api;
 })();
