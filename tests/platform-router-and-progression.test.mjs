@@ -129,3 +129,36 @@ test('PupilProgression enforces one Halloween seasonal window (Oct 1 - Nov 7) an
   assert.equal(PupilProgression.resolveItemOwnership(sources, 'bg-starlight'), true);
   assert.equal(PupilProgression.resolveItemOwnership(sources, 'av-hat-missing'), false);
 });
+
+/* ---- Milestone 8 (#8): Unified Dock & View Metadata inside PlatformRouter ---- */
+test('PlatformRouter owns canonical Dock place, title, icon, and Class Island stage metadata with zero store-teacher drift', () => {
+  const fs = require('node:fs');
+  const router = PlatformRouter.createRouter();
+
+  assert.equal(PlatformRouter.DOCK_ITEMS.length, 7);
+  assert.equal(router.placeOf('store-teacher'), 'more');
+  assert.equal(router.dockIdOf('store-teacher'), 'more');
+  assert.equal(router.placeOf('monster'), 'shop');
+  assert.equal(router.dockIdOf('monster'), 'store-pupil');
+  assert.equal(router.placeOf('classview'), 'givexp');
+  assert.equal(router.dockIdOf('classview'), 'givexp');
+  assert.equal(router.placeOf('unknown-future-view'), 'more');
+  assert.equal(router.dockIdOf('unknown-future-view'), 'more');
+
+  const meta = router.metaOf('store-teacher');
+  assert.equal(meta.title, 'Store settings');
+  assert.equal(meta.icon, 'platform-art/dock/more/store-settings.webp');
+  assert.equal(meta.place, 'more');
+  assert.equal(meta.dockId, 'more');
+  assert.equal(meta.stage.preset, 'shop');
+
+  assert.equal(router.stageOf('board').preset, 'amphitheater');
+  assert.equal(router.stageOf('unknown-view').preset, 'overview');
+
+  const shellSrc = fs.readFileSync('js/island-shell.js', 'utf8');
+  const navSrc = fs.readFileSync('js/platform-nav.js', 'utf8');
+  assert.match(shellSrc, /platformRouter\.metaOf|platformRouter\.dockIdOf/);
+  assert.match(shellSrc, /platformRouter\.stageOf/);
+  assert.match(navSrc, /platformRouter\.placeOf/);
+  assert.ok(!/views:\s*\[[^\]]*'store-pupil'[^\]]*'store-teacher'/.test(shellSrc), 'island-shell.js fallback must not place store-teacher in Shop');
+});

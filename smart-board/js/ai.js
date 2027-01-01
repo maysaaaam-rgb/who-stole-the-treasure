@@ -10,23 +10,23 @@
   'use strict';
 
   const PIN_KEY = 'smartboard.pin';
-  let pin = '';
-  try { pin = root.localStorage.getItem(PIN_KEY) || ''; } catch (e) { pin = ''; }
-
+  function getPin() {
+    if (root.EAAAiPass && typeof root.EAAAiPass.pin === 'function') return root.EAAAiPass.pin();
+    try { return (root.localStorage && root.localStorage.getItem(PIN_KEY) || '').trim(); } catch (e) { return ''; }
+  }
+  function isGeminiKey(k) {
+    if (root.EAAAiPass && typeof root.EAAAiPass.isGeminiKey === 'function') return root.EAAAiPass.isGeminiKey(k);
+    return /^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_.-]{20,})$/.test(String(k || '').trim());
+  }
   function endpoint() {
+    if (root.EAAAiPass && typeof root.EAAAiPass.endpoint === 'function') return root.EAAAiPass.endpoint();
     const c = root.SUPABASE_CONFIG || {};
     return c.url ? c.url.replace(/\/$/, '') + '/functions/v1/smartboard-ai' : '';
   }
-  function headers(extra) {
-    const c = root.SUPABASE_CONFIG || {}, h = {};
-    if (c.anonKey) h.apikey = c.anonKey;
-    if (pin && !isGeminiKey(pin)) h['x-board-pin'] = pin;
-    return Object.assign(h, extra || {});
-  }
-  // Google AI Studio keys: the older AIza… keys and the newer AQ.… keys. The key is typed on the board and kept only on that device.
-  function isGeminiKey(k) { return /^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_.-]{20,})$/.test(String(k || '').trim()); }
   // Tried in order: fastest current Gemini Flash models first; when one is busy or retired, the next one answers
-  const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-3.5-flash'];
+  const GEMINI_MODELS = (root.EAAAiPass && root.EAAAiPass.MODELS && root.EAAAiPass.MODELS.flash)
+    ? root.EAAAiPass.MODELS.flash.slice()
+    : ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-3.5-flash'];
   // Said before every request: the class is 8–10-year-old beginners
   const SAFE_RULES = 'You help an English teacher on a classroom smartboard in Turkey. The pupils are 8 to 10 years old, ' +
     'beginners (CEFR A1). Use short, simple, friendly English. Everything must be safe for young children: nothing scary, ' +
@@ -1567,46 +1567,21 @@
     if (task === 'neat' && payload.image) {
       parts.unshift({ inlineData: { mimeType: /^\/9j\//.test(payload.image) ? 'image/jpeg' : 'image/png', data: payload.image } });
     }
-    const body = JSON.stringify({
-      systemInstruction: { parts: [{ text: SAFE_RULES }] },
-      contents: [{ role: 'user', parts }],
-      generationConfig: { responseMimeType: 'application/json' }
-    });
-    const started = Date.now(), budget = timeoutMs || 15000;
-    let lastErr = null;
     // Lessons texts get the strongest model first; handwriting and translation need the quickest one
     const order = ['quiz', 'story', 'sentences', 'word', 'ask', 'check'].indexOf(task) !== -1 ? ['gemini-4-neon', 'gemini-helium'].concat(GEMINI_MODELS) : GEMINI_MODELS;
-    for (const model of order) {
-      const left = budget - (Date.now() - started);
-      if (left < 1500) break;
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), Math.min(left, 9000));   // a slow model does not use up all the time
-      try {
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-          method: 'POST',
-          signal: ctrl.signal,
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          body
-        });
-        // busy (429, 503) or retired (404): try the next model; a wrong key (400, 401, 403) stops here
-        if (!r.ok) { lastErr = new Error('Gemini status ' + r.status); if ([404, 429, 500, 503].indexOf(r.status) !== -1) continue; throw lastErr; }
-        const j = await r.json();
-        const ps = (j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
-        const raw = ps.filter(p => p && typeof p.text === 'string' && !p.thought).map(p => p.text).join('').trim()
-          .replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
-        const out = JSON.parse(raw);
-        if (task === 'neat' && out && typeof out === 'object') out.src = 'gemini';
-        geminiInfo = { model, error: '' };
-        return out;
-      } catch (e) {
-        lastErr = e;
-        if (/status (400|401|403)/.test(String(e && e.message))) throw e;
-      } finally {
-        clearTimeout(timer);
-      }
+    const res = await root.EAAAiPass.callGemini(
+      { systemInstruction: SAFE_RULES, parts, models: order },
+      { key, budgetMs: timeoutMs || 15000, perModelTimeoutMs: 9000 }
+    );
+    if (res && res.ok) {
+      const out = res.data;
+      if (task === 'neat' && out && typeof out === 'object') out.src = 'gemini';
+      geminiInfo = { model: res.model || '', error: '' };
+      return out;
     }
-    geminiInfo = { model: '', error: String((lastErr && lastErr.message) || 'Gemini did not answer') };
-    throw lastErr || new Error('Gemini did not answer');
+    const errMsg = (res && res.message) || 'Gemini did not answer';
+    geminiInfo = { model: '', error: errMsg };
+    throw new Error(errMsg);
   }
 
   async function callFreeMyMemoryTranslate(text) {
@@ -1634,20 +1609,21 @@
   const AI = {
     ready: true,
     state: 'ready',        // Ready out of the box with zero setup!
-    mode: isGeminiKey(pin) ? 'gemini' : 'builtin',
+    mode: isGeminiKey(getPin()) ? 'gemini' : 'builtin',
     left: null,
     missing: [],
     onChange: null,
 
-    hasPin() { return !!pin; },
+    hasPin() { return !!getPin(); },
     // Which Gemini model answered last, or the last error (shown in Settings)
     geminiInfo() { return Object.assign({}, geminiInfo); },
-    isGemini() { return isGeminiKey(pin); },
+    isGemini() { return isGeminiKey(getPin()); },
     // One small request to check the key: { ok, model, error }
     async testKey() {
-      if (!isGeminiKey(pin)) return { ok: false, model: '', error: 'no key' };
+      const p = getPin();
+      if (!isGeminiKey(p)) return { ok: false, model: '', error: 'no key' };
       try {
-        const r = await callDirectGemini(pin, 'ask', { text: 'Say hello to the class' }, 20000);
+        const r = await callDirectGemini(p, 'ask', { text: 'Say hello to the class' }, 20000);
         return { ok: !!(r && r.answer), model: geminiInfo.model, error: '', answer: r && r.answer };
       } catch (e) {
         const m = String((e && e.message) || e);
@@ -1655,9 +1631,14 @@
       }
     },
     setPin(p) {
-      pin = String(p || '').trim();
-      try { if (pin) root.localStorage.setItem(PIN_KEY, pin); else root.localStorage.removeItem(PIN_KEY); } catch (e) { /* ignore */ }
-      this.mode = isGeminiKey(pin) ? 'gemini' : 'builtin';
+      const next = String(p || '').trim();
+      if (root.EAAAiPass && typeof root.EAAAiPass.setLocal === 'function') {
+        if (next) root.EAAAiPass.setLocal(next);
+        else root.EAAAiPass.clear();
+      } else {
+        try { if (next) root.localStorage.setItem(PIN_KEY, next); else root.localStorage.removeItem(PIN_KEY); } catch (e) { /* ignore */ }
+      }
+      this.mode = isGeminiKey(next) ? 'gemini' : 'builtin';
     },
     set(state, extra) {
       // Never lock out the teacher: even if offline or no PIN, Built-in Curriculum AI keeps AI.ready = true!
@@ -1668,28 +1649,19 @@
     },
 
     async status() {
-      if (!pin) {
+      const p = getPin();
+      if (!p) {
         this.set('ready', { mode: 'builtin', left: null, missing: [] });
         return this;
       }
-      if (isGeminiKey(pin)) {
+      const s = root.EAAAiPass && typeof root.EAAAiPass.status === 'function'
+        ? await root.EAAAiPass.status({ pin: p })
+        : { ready: false, mode: 'none', left: null };
+      if (s.mode === 'direct') {
         this.set('ready', { mode: 'gemini', left: null, missing: [] });
-        return this;
-      }
-      const url = endpoint();
-      if (!url) {
-        this.set('ready', { mode: 'builtin', left: null, missing: [] });
-        return this;
-      }
-      try {
-        const r = await fetch(url + '?action=status', { method: 'GET', headers: headers() });
-        const j = await r.json().catch(() => ({}));
-        if (r.ok && j.ready) {
-          this.set('ready', { mode: 'supabase', left: j.left || null, missing: [] });
-        } else {
-          this.set('ready', { mode: 'builtin', left: null, missing: [] });
-        }
-      } catch (e) {
+      } else if (s.mode === 'edge' && s.ready) {
+        this.set('ready', { mode: 'supabase', left: s.left || null, missing: [] });
+      } else {
         this.set('ready', { mode: 'builtin', left: null, missing: [] });
       }
       return this;
@@ -1697,6 +1669,7 @@
 
     async call(task, payload, timeoutMs) {
       payload = payload || {};
+      const p = getPin();
 
       // Handwriting: read the pen strokes first (fast and much better at finger writing than any picture reader)
       if (task === 'neat' && Array.isArray(payload.strokes) && payload.strokes.length && root.navigator.onLine !== false) {
@@ -1704,33 +1677,22 @@
       }
 
       // Tier 1A: Optional Direct Gemini API Key (AIza… or AQ.…)
-      if (isGeminiKey(pin)) {
+      if (isGeminiKey(p)) {
         try {
-          return await callDirectGemini(pin, task, payload, timeoutMs);
+          return await callDirectGemini(p, task, payload, timeoutMs);
         } catch (e) {
           // Fall through to Tier 2 / Tier 3
         }
       }
 
       // Tier 1B: Optional Supabase Edge Function (only if verified ready)
-      if (this.mode === 'supabase' && pin && !isGeminiKey(pin) && endpoint() && root.navigator.onLine !== false) {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), Math.min(timeoutMs || 15000, task === 'neat' ? 13000 : 15000));
-        try {
-          const r = await fetch(endpoint(), {
-            method: 'POST',
-            signal: ctrl.signal,
-            headers: headers({ 'Content-Type': 'application/json' }),
-            body: JSON.stringify(Object.assign({ task }, payload))
-          });
-          const j = await r.json().catch(() => ({}));
-          if (j.left) { this.left = j.left; if (typeof this.onChange === 'function') this.onChange(this); }
-          if (r.ok && j.ok && j.data) return j.data;
-        } catch (e) {
-          // Fall through to Tier 2 / Tier 3
-        } finally {
-          clearTimeout(timer);
-        }
+      if (this.mode === 'supabase' && p && !isGeminiKey(p) && endpoint() && root.navigator.onLine !== false) {
+        const res = await root.EAAAiPass.callEdge(task, payload, {
+          pin: p,
+          timeoutMs: Math.min(timeoutMs || 15000, task === 'neat' ? 13000 : 15000)
+        });
+        if (res && res.left) { this.left = res.left; if (typeof this.onChange === 'function') this.onChange(this); }
+        if (res && res.ok && res.data) return res.data;
         // Handwriting: the built-in printed-text reader is slow (up to 14 s) and poor at finger writing,
         // so when the board is connected to the server we say "try again" instead of waiting for it.
         if (task === 'neat') return { kind: 'unclear', busy: true };
@@ -1795,6 +1757,15 @@
       }
     }
   };
+
+  if (root.EAAAiPass && typeof root.EAAAiPass.onChange === 'function') {
+    root.EAAAiPass.onChange(function (info) {
+      var next = (info && info.pin) || '';
+      if (!next) AI.set('ready', { mode: 'builtin', left: null, missing: [] });
+      else if (isGeminiKey(next)) AI.set('ready', { mode: 'gemini', left: null, missing: [] });
+      else AI.status();
+    });
+  }
 
   root.SmartAI = AI;
 })(window);

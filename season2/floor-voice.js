@@ -526,6 +526,23 @@
   }
   root.addEventListener('beforeunload', revokeClips);
 
+  function readTurnSnapshot() {
+    if (api && typeof api.getSnapshot === 'function') return api.getSnapshot();
+    var d = (api && typeof api.getD === 'function') ? api.getD() : null;
+    if (!d) return null;
+    return {
+      ended: !!d.ended,
+      paused: !!d.paused,
+      lock: !!d.lock,
+      hold: !!d.hold,
+      passLeft: d.passLeft || 0,
+      seq: d.seq || 0,
+      who: d.who || 0,
+      word: d.cur ? String(d.cur.w || '') : '',
+      playerName: (d.pl && d.pl[d.who]) ? String(d.pl[d.who].name || '') : ''
+    };
+  }
+
   function setHudText(txt, stateCls, holdMs) {
     var el = $('voiceTxt'), hud = $('voiceHud');
     if (el) el.textContent = txt;
@@ -537,8 +554,8 @@
     if (holdMs) {
       statusFlashTimer = setTimeout(function () {
         if (!shouldListen) return;
-        var D = api && api.getD ? api.getD() : null;
-        var nm = (D && D.pl && D.pl[D.who]) ? D.pl[D.who].name : '';
+        var snap = readTurnSnapshot();
+        var nm = snap ? snap.playerName : '';
         setHudText(nm ? ('Listening for ' + nm + '…') : 'Listening…');
       }, holdMs);
     }

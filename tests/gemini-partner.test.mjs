@@ -312,9 +312,12 @@ test('All 5 platform & lesson HTML pages load luna-classroom-brain.js before par
   ];
   for (const p of pages) {
     const html = fs.readFileSync(path.resolve(p), 'utf8');
-    const brainIdx = html.indexOf('luna-classroom-brain.js?v=20261231h');
-    const liveIdx = html.indexOf('luna-live-voice.js?v=20261231j');
-    const buddyIdx = html.indexOf('partner-buddy.js?v=20261231t');
+    const brainIdx = html.search(/luna-classroom-brain\.js(?:\?v=[^"']+)?/);
+    const passIdx = html.search(/ai-pass\.js(?:\?v=[^"']+)?/);
+    const liveIdx = html.search(/luna-live-voice\.js(?:\?v=[^"']+)?/);
+    const buddyIdx = html.search(/partner-buddy\.js(?:\?v=[^"']+)?/);
+    assert.ok(passIdx > 0, `Missing ai-pass.js in ${p}`);
+    assert.ok(passIdx < liveIdx, `ai-pass.js must load before luna-live-voice.js in ${p}`);
     assert.ok(brainIdx > 0, `Missing luna-classroom-brain.js in ${p}`);
     assert.ok(liveIdx > brainIdx, `luna-live-voice.js must load after brain in ${p}`);
     assert.ok(buddyIdx > liveIdx, `luna-live-voice.js must load before partner-buddy.js in ${p}`);
@@ -1121,4 +1124,264 @@ test('Luna live voice: packed bytes on the second channel are read, transcripts 
   const buddy = fs.readFileSync(path.resolve('js/partner-buddy.js'), 'utf8');
   assert.ok(buddy.includes("return { ok: !!(done && done.ok) };"));
   assert.ok(!/speakDynamic\((?:chosen\.name \+ ', your turn|cheerLine)/.test(buddy), 'a line with a child\'s name must use speakName');
+});
+
+/* ---- Milestone 2 (Candidate #2): Phone-Board Link TDD tests (Red -> Green) ---- */
+function makeBridgeInstance({ locked = false, store = null, session = null, fetchFn = null, supabaseClient = null, isPartner = false } = {}) {
+  const lsMap = { ...(store || {}) };
+  const ssMap = { ...(session || {}) };
+  const ls = {
+    get length() { return Object.keys(lsMap).length; },
+    key: (i) => Object.keys(lsMap)[i],
+    getItem: (k) => (Object.prototype.hasOwnProperty.call(lsMap, k) ? lsMap[k] : null),
+    setItem: (k, v) => { lsMap[k] = String(v); },
+    removeItem: (k) => { delete lsMap[k]; }
+  };
+  const ss = {
+    get length() { return Object.keys(ssMap).length; },
+    key: (i) => Object.keys(ssMap)[i],
+    getItem: (k) => (Object.prototype.hasOwnProperty.call(ssMap, k) ? ssMap[k] : null),
+    setItem: (k, v) => { ssMap[k] = String(v); },
+    removeItem: (k) => { delete ssMap[k]; }
+  };
+  const nodes = {};
+  const node = () => ({ style: {}, dataset: {}, innerHTML: '', textContent: '', classList: { add() {}, remove() {} }, appendChild() {}, remove() {} });
+  const doc = {
+    readyState: 'complete',
+    head: { appendChild() {} },
+    body: { appendChild(el) { if (el && el.id) nodes[el.id] = el; } },
+    documentElement: { classList: { contains: (c) => !!locked && c === 'platform-locked' } },
+    createElement: node,
+    getElementById: (id) => nodes[id] || null,
+    querySelector: () => null,
+    addEventListener() {}
+  };
+  const win = {
+    document: doc,
+    crypto: globalThis.crypto,
+    localStorage: ls,
+    sessionStorage: ss,
+    SUPABASE_CONFIG: { url: 'https://x.test', anonKey: 'anon-1' },
+    fetch: fetchFn || (async () => ({ ok: true, json: async () => [] })),
+    supabaseClient: supabaseClient || null,
+    addEventListener() {}
+  };
+  const ctx = {
+    window: win,
+    document: doc,
+    location: { pathname: isPartner ? '/partner/index.html' : '/index.html' },
+    localStorage: ls,
+    sessionStorage: ss,
+    fetch: win.fetch,
+    setTimeout,
+    clearTimeout,
+    setInterval,
+    clearInterval,
+    Uint8Array,
+    Promise,
+    Date,
+    console
+  };
+  vm.runInNewContext(fs.readFileSync(path.resolve('js/gemini-partner-bridge.js'), 'utf8'), ctx);
+  return { B: win.EAAPartnerBridge, win, lsMap, ssMap, nodes };
+}
+
+function makeLoopbackPair({ dropBoard = false } = {}) {
+  const makeSide = (name) => {
+    const handlers = {};
+    return {
+      peer: null,
+      handlers,
+      on(ev, fn) { handlers[ev] = fn; },
+      send(ev, payload) {
+        if (dropBoard && name === 'phone' && ev === 'cmd') return;
+        const p = this.peer;
+        if (p && p.handlers[ev]) queueMicrotask(() => p.handlers[ev](JSON.parse(JSON.stringify(payload))));
+      },
+      close() { handlers.cmd = null; handlers.ack = null; }
+    };
+  };
+  const phone = makeSide('phone');
+  const board = makeSide('board');
+  phone.peer = board;
+  board.peer = phone;
+  return { phone, board };
+}
+
+test('Phone-Board Link: syncRoom auto-pairs two devices and rotateRoomCode wins without hidden storage flag', async () => {
+  const sharedRow = { room: '' };
+  const roomStore = {
+    read: async () => sharedRow.room,
+    write: async (code, onlyIfNull) => {
+      if (onlyIfNull && sharedRow.room) return true;
+      sharedRow.room = code;
+      return true;
+    }
+  };
+  const phone = makeBridgeInstance({ isPartner: true });
+  const board = makeBridgeInstance({ isPartner: false });
+  const seenCodes = [];
+  phone.B.onRoomChange((c) => seenCodes.push(c));
+
+  const code1 = await phone.B.syncRoom({ roomStore });
+  const code2 = await board.B.syncRoom({ roomStore });
+  assert.match(code1, /^\d{10}$/);
+  assert.equal(code2, code1);
+  assert.equal(board.B.getRoomCode(), code1);
+
+  const rotated = phone.B.rotateRoomCode();
+  assert.match(rotated, /^\d{10}$/);
+  assert.notEqual(rotated, code1);
+  assert.equal(seenCodes.at(-1), rotated);
+  assert.equal(phone.lsMap['eaa.partner.room.new'], undefined, 'must not use legacy eaa.partner.room.new flag');
+
+  await phone.B.syncRoom({ roomStore });
+  await board.B.syncRoom({ roomStore });
+  assert.equal(sharedRow.room, rotated);
+  assert.equal(board.B.getRoomCode(), rotated);
+});
+
+test('Phone-Board Link: syncRoomFromAccount creates room when null and rejects expired token', async () => {
+  const row = { room: null };
+  const tok = JSON.stringify({ access_token: 'tok-1', expires_at: Date.now() / 1000 + 900 });
+  const phone = makeBridgeInstance({
+    isPartner: true,
+    session: { 'sb-x-auth-token': tok },
+    fetchFn: async (url, opts = {}) => {
+      if (opts.method === 'PATCH') {
+        const body = JSON.parse(opts.body);
+        if (!row.room) row.room = body.room;
+        return { ok: true, json: async () => [] };
+      }
+      return { ok: true, json: async () => [{ room: row.room }] };
+    }
+  });
+  assert.equal(await phone.B.syncRoomFromAccount(), true);
+  assert.match(row.room, /^\d{10}$/);
+  assert.equal(phone.B.getRoomCode(), row.room);
+
+  phone.ssMap['sb-x-auth-token'] = JSON.stringify({ access_token: 'tok-1', expires_at: 1 });
+  assert.equal(await phone.B.syncRoomFromAccount(), false);
+});
+
+test('Phone-Board Link: request() resolves ok, locked, unpaired, and timedOut over loopback adapter', async () => {
+  // Unpaired phone resolves immediately without waiting
+  const unpaired = makeBridgeInstance({ isPartner: true });
+  const uRes = await unpaired.B.request({ type: 'sfx', sound: 'bell' });
+  assert.equal(uRes.ok, false);
+  assert.equal(uRes.unpaired, true);
+  assert.equal(uRes.timedOut, false);
+
+  // Paired happy path over loopback
+  const pair = makeLoopbackPair();
+  const phone = makeBridgeInstance({ isPartner: true });
+  const board = makeBridgeInstance({ isPartner: false });
+  const code = phone.B.newRoomCode();
+  board.B.setRoomCode(code);
+  phone.B.setTransport(pair.phone);
+  board.B.setTransport(pair.board);
+  phone.B.connect(false);
+  board.B.connect(true);
+
+  const okRes = await phone.B.request({ type: 'timer_stop' }, { timeoutMs: 200 });
+  assert.equal(okRes.ok, true);
+  assert.equal(okRes.note, 'Timer stopped');
+  assert.equal(okRes.locked, false);
+  assert.equal(okRes.timedOut, false);
+
+  // Locked board replies locked: true
+  const lockedPair = makeLoopbackPair();
+  const lockedBoard = makeBridgeInstance({ isPartner: false, locked: true });
+  lockedBoard.B.setRoomCode(code);
+  phone.B.setTransport(lockedPair.phone);
+  lockedBoard.B.setTransport(lockedPair.board);
+  phone.B.connect(false);
+  lockedBoard.B.connect(true);
+
+  const lkRes = await phone.B.request({ type: 'sfx', sound: 'bell' }, { timeoutMs: 200 });
+  assert.equal(lkRes.ok, false);
+  assert.equal(lkRes.locked, true);
+  assert.equal(lkRes.timedOut, false);
+
+  // Silent board resolves timedOut: true
+  const dropPair = makeLoopbackPair({ dropBoard: true });
+  phone.B.setTransport(dropPair.phone);
+  phone.B.connect(false);
+  const toRes = await phone.B.request({ type: 'sfx', sound: 'bell' }, { timeoutMs: 25 });
+  assert.equal(toRes.ok, false);
+  assert.equal(toRes.timedOut, true);
+});
+
+test('Phone-Board Link: ping() returns ok, stops immediately on locked, unpaired, and timeout', async () => {
+  const unpaired = makeBridgeInstance({ isPartner: true });
+  assert.equal((await unpaired.B.ping()).status, 'unpaired');
+
+  const phone = makeBridgeInstance({ isPartner: true });
+  const board = makeBridgeInstance({ isPartner: false });
+  const code = phone.B.newRoomCode();
+  board.B.setRoomCode(code);
+
+  const okPair = makeLoopbackPair();
+  phone.B.setTransport(okPair.phone);
+  board.B.setTransport(okPair.board);
+  phone.B.connect(false);
+  board.B.connect(true);
+  const pOk = await phone.B.ping({ attempts: 2, intervalMs: 50 });
+  assert.equal(pOk.ok, true);
+  assert.equal(pOk.status, 'ok');
+
+  // Locked stops after 1 attempt
+  let sentCount = 0;
+  const lkPair = makeLoopbackPair();
+  const origSend = lkPair.phone.send.bind(lkPair.phone);
+  lkPair.phone.send = (ev, payload) => { if (ev === 'cmd') sentCount++; origSend(ev, payload); };
+  const lkBoard = makeBridgeInstance({ isPartner: false, locked: true });
+  lkBoard.B.setRoomCode(code);
+  phone.B.setTransport(lkPair.phone);
+  lkBoard.B.setTransport(lkPair.board);
+  phone.B.connect(false);
+  lkBoard.B.connect(true);
+  const pLk = await phone.B.ping({ attempts: 5, intervalMs: 50 });
+  assert.equal(pLk.status, 'locked');
+  assert.equal(sentCount, 1);
+
+  // Silent board times out after requested attempts
+  let dropCount = 0;
+  const drPair = makeLoopbackPair({ dropBoard: true });
+  const origDrop = drPair.phone.send.bind(drPair.phone);
+  drPair.phone.send = (ev, payload) => { if (ev === 'cmd') dropCount++; origDrop(ev, payload); };
+  phone.B.setTransport(drPair.phone);
+  phone.B.connect(false);
+  const pTo = await phone.B.ping({ attempts: 2, intervalMs: 15 });
+  assert.equal(pTo.status, 'timeout');
+  assert.equal(dropCount, 2);
+});
+
+test('Phone-Board Link: setCommandHandler seam + no leaked pairing/ack state in ai-pass or partner.js', async () => {
+  const pair = makeLoopbackPair();
+  const phone = makeBridgeInstance({ isPartner: true });
+  const board = makeBridgeInstance({ isPartner: false });
+  const code = phone.B.newRoomCode();
+  board.B.setRoomCode(code);
+  phone.B.setTransport(pair.phone);
+  board.B.setTransport(pair.board);
+  phone.B.connect(false);
+  board.B.connect(true);
+
+  const got = [];
+  board.B.setCommandHandler(async (msg) => {
+    got.push(msg.type);
+    return { ok: true, note: 'Handled by custom seam' };
+  });
+  const res = await phone.B.request({ type: 'custom_test' }, { timeoutMs: 200 });
+  assert.deepEqual(got, ['custom_test']);
+  assert.equal(res.ok, true);
+  assert.equal(res.note, 'Handled by custom seam');
+
+  const aiPassSrc = fs.readFileSync(path.resolve('js/ai-pass.js'), 'utf8');
+  const partnerSrc = fs.readFileSync(path.resolve('partner/partner.js'), 'utf8');
+  assert.ok(!aiPassSrc.includes('eaa.partner.room.new'), 'ai-pass.js must not own room rotation key');
+  assert.ok(!partnerSrc.includes('eaa.partner.room.new'), 'partner.js must not write room rotation flag');
+  assert.ok(!partnerSrc.includes('pendingAck'), 'partner.js must not manage pendingAck timer state');
+  assert.ok(!partnerSrc.includes('onLinkAck'), 'partner.js must not multiplex onLinkAck callbacks');
 });

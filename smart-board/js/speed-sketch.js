@@ -201,9 +201,11 @@
   }
 
   function isGeminiKey(k) {
+    if (root.EAAAiPass && typeof root.EAAAiPass.isGeminiKey === 'function') return root.EAAAiPass.isGeminiKey(k);
     return /^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_.-]{20,})$/.test(String(k || '').trim());
   }
   function getStoredPin() {
+    if (root.EAAAiPass && typeof root.EAAAiPass.pin === 'function') return root.EAAAiPass.pin();
     try { return (root.localStorage.getItem(PIN_STORAGE_KEY) || '').trim(); } catch (e) { return ''; }
   }
   function hasAnyLiveAI() {
@@ -420,32 +422,6 @@
     return list.length ? list : FLASH_MODELS.slice();
   }
 
-  async function callFlashVisionOnce(apiKey, model, base64Png, prompt, useThinking) {
-    const genCfg = { responseMimeType: 'application/json' };
-    if (useThinking && /^gemini-3\./i.test(model) && !noThinkingModels.has(model)) {
-      genCfg.thinkingConfig = { thinkingLevel: 'MINIMAL' };
-    }
-    const r = await fetchWithTimeout(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          contents: [{
-            role: 'user',
-            parts: [
-              { inlineData: { mimeType: 'image/png', data: base64Png } },
-              { text: prompt }
-            ]
-          }],
-          generationConfig: genCfg
-        })
-      },
-      12000
-    );
-    return r;
-  }
-
   async function evaluateViaGeminiFlash(apiKey, base64Png, optionIds, targetWord, winThreshold) {
     // Compact shuffled blind candidate list of 36 nouns (never naming which one is target!)
     const subset = new Set([targetWord.id]);
@@ -464,57 +440,35 @@
       'Be encouraging to simple kid drawings (stick shapes, circles, triangles count once recognizable).';
 
     const models = orderedFlashModels();
-    let lastErr = null;
-    for (let m = 0; m < models.length; m++) {
-      const model = models[m];
-      try {
-        let r = await callFlashVisionOnce(apiKey, model, base64Png, prompt, true);
-        // If this model rejected thinkingConfig with 400, retry once without thinkingConfig
-        if (r.status === 400 && !noThinkingModels.has(model)) {
-          noThinkingModels.add(model);
-          r = await callFlashVisionOnce(apiKey, model, base64Png, prompt, false);
-        }
-        if (!r.ok) {
-          const err = new Error('Flash HTTP ' + r.status);
-          err.status = r.status;
-          lastErr = err;
-          if (r.status === 401 || r.status === 403) {
-            err.code = 'BAD_KEY';
-            throw err;
-          }
-          if (r.status === 404) {
-            deadFlashModels.add(model);
-            if (cachedFlashModel === model) cachedFlashModel = '';
-            continue;
-          }
-          if (r.status === 429) {
-            err.code = 'RATE_LIMIT';
-            continue;
-          }
-          if (r.status === 400 || r.status === 500 || r.status === 503) continue;
-          throw err;
-        }
-        const j = await r.json();
-        const parts = (j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
-        const raw = parts.filter((p) => p && typeof p.text === 'string' && !p.thought).map((p) => p.text).join('').trim();
-        const parsed = extractJsonObject(raw);
-        const probs = {};
-        (parsed.guesses || []).forEach((g) => {
-          if (!g || !g.id) return;
-          const k = normalizeGuessKey(g.id, optionSet, targetWord.id);
-          let p = Number(g.prob);
-          if (!Number.isFinite(p)) p = 0;
-          if (p > 1 && p <= 100) p = p / 100;
-          if (k) probs[k] = Math.max(probs[k] || 0, clamp01(p));
-        });
-        cachedFlashModel = model;
-        return scoreProbabilities(probs, !!parsed.writtenWords, optionIds, targetWord, winThreshold, model);
-      } catch (e) {
-        lastErr = e;
-        if (e && e.code === 'BAD_KEY') throw e;
-      }
+    const res = await root.EAAAiPass.callGemini(
+      {
+        models,
+        parts: [
+          { inlineData: { mimeType: 'image/png', data: base64Png } },
+          { text: prompt }
+        ],
+        thinkingConfig: { thinkingLevel: 'MINIMAL' }
+      },
+      { key: apiKey, timeoutMs: 12000 }
+    );
+    if (!res || !res.ok) {
+      const err = new Error((res && res.message) || 'Gemini vision unavailable');
+      if (res && res.status) err.status = res.status;
+      if (res && res.code) err.code = res.code;
+      throw err;
     }
-    throw lastErr || new Error('Gemini vision unavailable');
+    const parsed = res.data || {};
+    const probs = {};
+    (parsed.guesses || []).forEach((g) => {
+      if (!g || !g.id) return;
+      const k = normalizeGuessKey(g.id, optionSet, targetWord.id);
+      let p = Number(g.prob);
+      if (!Number.isFinite(p)) p = 0;
+      if (p > 1 && p <= 100) p = p / 100;
+      if (k) probs[k] = Math.max(probs[k] || 0, clamp01(p));
+    });
+    cachedFlashModel = res.model || '';
+    return scoreProbabilities(probs, !!parsed.writtenWords, optionIds, targetWord, winThreshold, res.model || '');
   }
 
   async function evaluateViaSmartBoardEdge(base64Png, optionIds, targetWord, winThreshold) {
@@ -1674,7 +1628,9 @@
         const val = inp ? inp.value.trim() : '';
         if (!val) return;
         if (AI && typeof AI.setPin === 'function') AI.setPin(val);
+        else if (root.EAAAiPass && typeof root.EAAAiPass.setLocal === 'function') root.EAAAiPass.setLocal(val);
         else { try { root.localStorage.setItem(PIN_STORAGE_KEY, val); } catch (e) {} }
+        if (root.EAAAiPass && typeof root.EAAAiPass.clearModelCache === 'function') root.EAAAiPass.clearModelCache();
         cachedFlashModel = '';
         deadFlashModels.clear();
         noThinkingModels.clear();

@@ -54,3 +54,64 @@ test('Server luna_chat sends the talk in turns and returns checked-shape actions
   assert.ok(!sent[1].b.systemInstruction.parts[0].text.includes('You are Luna, the clever'));
   assert.equal((await ask({ task: 'luna_chat', text: '' })).status, 400);
 });
+
+/* ---- Milestone 3 (#3): Unified Luna Tool Contract & Turn Router ---- */
+test('Luna contract: SAFE_TOOLS, LIVE_TOOL_NAMES, normalizeActions, readNotesWhisper, and routeTurn', () => {
+  const lsData = {
+    eaa_partner_notes_v1: JSON.stringify({
+      '3B': [{ summary: 'Testina Örnek mastered barter and trade.', reviewNext: ['harvest', 'feast'] }]
+    })
+  };
+  const ls = {
+    getItem: (k) => (k in lsData ? lsData[k] : null),
+    setItem: (k, v) => { lsData[k] = String(v); },
+    removeItem: (k) => { delete lsData[k]; }
+  };
+  const m = mind({ localStorage: ls });
+
+  assert.equal(m.SAFE_TOOLS.length, 21);
+  assert.ok(m.SAFE_TOOLS.includes('comeback_boost'));
+  assert.equal(m.LIVE_TOOL_NAMES.length, 12);
+  assert.equal(m.isSafeTool('comeback_boost'), true);
+  assert.equal(m.isSafeTool('eval_js'), false);
+
+  const normalized = plain(m.normalizeActions([
+    { tool: 'open_tool', args: { tool: 'quiz', topic: 'Egypt' } },
+    { tool: 'open_tool', tool_name: 'word_card', topic: 'cat' },
+    { tool: 'remove_item', args: { target: 'clear_board' } },
+    { tool: 'comeback_boost', args: { team: 'blue' } },
+    { tool: 'eval_js', args: { code: 'alert(1)' } }
+  ]));
+  assert.equal(normalized.length, 4);
+  assert.deepEqual(normalized[0], { tool: 'open_tool', args: { tool_name: 'quiz', topic: 'Egypt' } });
+  assert.deepEqual(normalized[1], { tool: 'open_tool', args: { tool_name: 'word_card', topic: 'cat' } });
+  assert.equal(normalized[2].args.needsConfirm, true);
+  assert.equal(normalized[3].tool, 'comeback_boost');
+
+  const whisper = m.readNotesWhisper('3B');
+  assert.ok(whisper);
+  assert.ok(!whisper.summary.includes('Testina'), 'notes whisper must redact pupil names');
+  assert.ok(whisper.summary.includes('a pupil'));
+  assert.deepEqual(plain(whisper.reviewNext), ['harvest', 'feast']);
+
+  assert.deepEqual(plain(m.routeTurn('   ')), { kind: 'empty', text: '' });
+  assert.deepEqual(plain(m.routeTurn('Why did the ice break?')), { kind: 'talk', text: 'Why did the ice break?' });
+  assert.deepEqual(plain(m.routeTurn('set 5 minutes')), { kind: 'local', text: 'set 5 minutes' });
+});
+
+test('Luna cross-file tool contract stays aligned across mind, brain, live voice, and partner-buddy', () => {
+  const m = mind();
+  const brainCtx = { window: { localStorage: { getItem: () => null, setItem() {}, removeItem() {} } } };
+  vm.runInNewContext(fs.readFileSync('js/luna-classroom-brain.js', 'utf8'), brainCtx);
+  const liveCtx = { window: { localStorage: { getItem: () => null, setItem() {} } } };
+  vm.runInNewContext(fs.readFileSync('js/luna-live-voice.js', 'utf8'), liveCtx);
+  const buddySrc = fs.readFileSync('js/partner-buddy.js', 'utf8');
+
+  for (const t of brainCtx.window.EAALunaBrain.SAFE_ACTION_TOOLS) {
+    assert.ok(m.isSafeTool(t), `EAALunaBrain tool ${t} missing from EAALunaMind.SAFE_TOOLS`);
+    assert.ok(buddySrc.includes(`'${t}'`), `EAALunaBrain tool ${t} missing in partner-buddy.js`);
+  }
+  for (const t of liveCtx.window.EAALunaLiveVoice.LIVE_ALLOWED_TOOLS) {
+    assert.ok(m.LIVE_TOOL_NAMES.includes(t), `Live tool ${t} missing from EAALunaMind.LIVE_TOOL_NAMES`);
+  }
+});

@@ -45,8 +45,8 @@
     { id: 'today', e: '🏰', img: 'today', t: 'Today', views: ['today', 'dashboard', 'calendar', 'buzz'] },
     { id: 'shelf', e: '🎮', img: 'games', t: 'Games', views: ['shelf'] },
     { id: 'tools', e: '🪄', img: 'board', t: 'Board & Book', short: 'Board', views: ['tools'] },
-    { id: 'store-pupil', e: '🛍️', img: 'shop', t: 'Shop', views: ['store-pupil', 'store', 'store-teacher', 'closet', 'rewards'] },
-    { id: 'more', e: '☰', img: 'more', t: 'More', views: ['more', 'command', 'library', 'curriculum', 'lesson-archive', 'settings', 'archived', 'students', 'attendance', 'classes', 'homework', 'reports'] }
+    { id: 'store-pupil', e: '🛍️', img: 'shop', t: 'Shop', views: ['store-pupil', 'store', 'closet', 'rewards'] },
+    { id: 'more', e: '☰', img: 'more', t: 'More', views: ['more', 'command', 'library', 'curriculum', 'lesson-archive', 'settings', 'archived', 'students', 'attendance', 'classes', 'homework', 'reports', 'store-teacher'] }
   ];
   /* Page titles & painted Lantern icons for the top bar */
   var TITLES = {
@@ -217,6 +217,9 @@
   }
 
   function stageInfoFor(viewName) {
+    if (root.platformRouter && typeof root.platformRouter.stageOf === 'function') {
+      return root.platformRouter.stageOf(viewName);
+    }
     return VIEW_STAGE[viewName] || DEFAULT_STAGE;
   }
 
@@ -349,8 +352,12 @@
     if (!dock) return;
     var activeId = '';
     if (mode !== 'island') {
-      for (var i = 0; i < DOCK.length; i++) {
-        if (DOCK[i].views.indexOf(curView) >= 0) { activeId = DOCK[i].id; break; }
+      if (root.platformRouter && typeof root.platformRouter.dockIdOf === 'function') {
+        activeId = root.platformRouter.dockIdOf(curView);
+      } else {
+        for (var i = 0; i < DOCK.length; i++) {
+          if (DOCK[i].views.indexOf(curView) >= 0) { activeId = DOCK[i].id; break; }
+        }
       }
     }
     dock.querySelectorAll('[data-dk]').forEach(function (b) {
@@ -375,8 +382,9 @@
     document.body.classList.toggle('eaa-v-board', curView === 'board' || curView === 'classview');
     var t = document.getElementById('eaa-top-title');
     if (t) {
-      var ttl = TITLES[curView] || (curView ? curView.charAt(0).toUpperCase() + curView.slice(1).replace(/-/g, ' ') : '');
-      var ic = TITLE_ICONS[curView];
+      var meta = (root.platformRouter && typeof root.platformRouter.metaOf === 'function') ? root.platformRouter.metaOf(curView) : null;
+      var ttl = (meta && meta.title) || TITLES[curView] || (curView ? curView.charAt(0).toUpperCase() + curView.slice(1).replace(/-/g, ' ') : '');
+      var ic = (meta && meta.icon) || TITLE_ICONS[curView];
       t.innerHTML = (ic ? '<img src="' + esc(ic) + '?v=1" alt="" draggable="false" onerror="this.remove()">' : '') + '<span>' + esc(ttl) + '</span>';
     }
     var stg = stageInfoFor(curView);

@@ -162,9 +162,19 @@
   };
 
   function getPinAndMode() {
+    var pass = root && root.EAAAiPass;
+    if (pass && typeof pass.pin === 'function' && typeof pass.isGeminiKey === 'function') {
+      var p = pass.pin();
+      var cfg0 = (root && root.SUPABASE_CONFIG) || {};
+      return {
+        pin: p,
+        isDirectKey: pass.isGeminiKey(p),
+        edgeUrl: typeof pass.endpoint === 'function' ? pass.endpoint() : '',
+        anonKey: cfg0.anonKey || ''
+      };
+    }
     var pin = '';
     try { pin = String((root && root.localStorage && root.localStorage.getItem(PIN_KEY)) || '').trim(); } catch (e) {}
-    if (!pin && root && root.EAAAiPass && root.EAAAiPass.pin) pin = root.EAAAiPass.pin();
     var isDirectKey = /^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_.-]{20,})$/.test(pin);
     var cfg = (root && root.SUPABASE_CONFIG) || {};
     var edgeUrl = cfg.url ? (String(cfg.url).replace(/\/$/, '') + '/functions/v1/smartboard-ai') : '';
@@ -353,16 +363,19 @@
     if (typeof doFetch !== 'function') return false;
 
     var audioInfo = null;
+    var pass = root && root.EAAAiPass;
     if (cred.isDirectKey) {
-      var models = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
+      var models = (pass && pass.MODELS && pass.MODELS.tts) ? pass.MODELS.tts : ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
       for (var i = 0; i < models.length && !audioInfo; i++) {
         try {
           var bodyObj = buildTtsRequestBody(cleanText, { style: styleStr, voice: voiceName, model: models[i] });
-          var r = await fetchSoon(doFetch, INTERACTIONS_URL, {
-            method: 'POST',
-            headers: { 'x-goog-api-key': cred.pin, 'Content-Type': 'application/json' },
-            body: JSON.stringify(bodyObj)
-          });
+          var r = (pass && typeof pass.callInteractions === 'function')
+            ? await pass.callInteractions('', bodyObj, { key: cred.pin, fetchFn: doFetch, timeoutMs: TTS_WAIT_MS })
+            : await fetchSoon(doFetch, INTERACTIONS_URL, {
+                method: 'POST',
+                headers: { 'x-goog-api-key': cred.pin, 'Content-Type': 'application/json' },
+                body: JSON.stringify(bodyObj)
+              });
           if (!r.ok) {
             if (r.status === 404 || r.status >= 500) continue;
             break;
@@ -372,17 +385,23 @@
       }
     } else if (cred.edgeUrl && cred.pin) {
       try {
-        var hdr = { 'Content-Type': 'application/json', 'x-board-pin': cred.pin };
-        if (cred.anonKey) hdr.apikey = cred.anonKey;
-        var r2 = await fetchSoon(doFetch, cred.edgeUrl, {
-          method: 'POST',
-          headers: hdr,
-          body: JSON.stringify({ task: 'partner_tts', text: cleanText, style: styleStr, voice: voiceName })
-        });
-        if (r2.ok) {
-          var j2 = r2.json;
-          if (j2 && j2.data && j2.data.audio) {
-            audioInfo = { data: j2.data.audio, mime: j2.data.mime || 'audio/wav' };
+        var r2 = (pass && typeof pass.callEdge === 'function')
+          ? await pass.callEdge('partner_tts', { text: cleanText, style: styleStr, voice: voiceName }, { pin: cred.pin, fetchFn: doFetch, timeoutMs: TTS_WAIT_MS })
+          : null;
+        if (r2) {
+          if (r2.ok && r2.data && r2.data.audio) {
+            audioInfo = { data: r2.data.audio, mime: r2.data.mime || 'audio/wav' };
+          }
+        } else {
+          var hdr = { 'Content-Type': 'application/json', 'x-board-pin': cred.pin };
+          if (cred.anonKey) hdr.apikey = cred.anonKey;
+          var rRaw = await fetchSoon(doFetch, cred.edgeUrl, {
+            method: 'POST',
+            headers: hdr,
+            body: JSON.stringify({ task: 'partner_tts', text: cleanText, style: styleStr, voice: voiceName })
+          });
+          if (rRaw.ok && rRaw.json && rRaw.json.data && rRaw.json.data.audio) {
+            audioInfo = { data: rRaw.json.data.audio, mime: rRaw.json.data.mime || 'audio/wav' };
           }
         }
       } catch (e) {}
@@ -538,37 +557,51 @@
 
   async function mintLiveToken(contextStr, doFetch) {
     var cred = getPinAndMode();
+    var pass = root && root.EAAAiPass;
     if (cred.isDirectKey) {
-      var r1 = await doFetch(INTERACTIONS_URL, {
-        method: 'POST',
-        headers: { 'x-goog-api-key': cred.pin, 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildLiveSessionRequest(contextStr))
-      });
+      var r1 = (pass && typeof pass.callInteractions === 'function')
+        ? await pass.callInteractions('', buildLiveSessionRequest(contextStr), { key: cred.pin, fetchFn: doFetch })
+        : await doFetch(INTERACTIONS_URL, {
+            method: 'POST',
+            headers: { 'x-goog-api-key': cred.pin, 'Content-Type': 'application/json' },
+            body: JSON.stringify(buildLiveSessionRequest(contextStr))
+          }).then(async function (r) { return { ok: r.ok, status: r.status, json: r.ok ? await r.json() : null }; });
       if (!r1.ok) throw new Error('Gemini Live session error (' + r1.status + ')');
-      var j1 = await r1.json();
+      var j1 = r1.json;
       var iid = j1 && (j1.id || j1.name);
       if (!iid) throw new Error('Missing Gemini Live interaction ID');
-      var r2 = await doFetch(INTERACTIONS_URL + '/' + encodeURIComponent(iid) + '/auth_tokens', {
-        method: 'POST',
-        headers: { 'x-goog-api-key': cred.pin, 'Content-Type': 'application/json' },
-        body: JSON.stringify({})
-      });
+      var r2 = (pass && typeof pass.callInteractions === 'function')
+        ? await pass.callInteractions('/' + encodeURIComponent(iid) + '/auth_tokens', {}, { key: cred.pin, fetchFn: doFetch })
+        : await doFetch(INTERACTIONS_URL + '/' + encodeURIComponent(iid) + '/auth_tokens', {
+            method: 'POST',
+            headers: { 'x-goog-api-key': cred.pin, 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+          }).then(async function (r) { return { ok: r.ok, status: r.status, json: r.ok ? await r.json() : null }; });
       if (!r2.ok) throw new Error('Gemini Live auth token error (' + r2.status + ')');
-      var j2 = await r2.json();
+      var j2 = r2.json;
       var tok = j2 && (j2.auth_token || j2.token || j2.authToken);
       if (!tok) throw new Error('Missing Gemini Live ephemeral token');
       return { interactionId: iid, authToken: tok };
     }
     if (cred.edgeUrl && cred.pin) {
+      var r3 = (pass && typeof pass.callEdge === 'function')
+        ? await pass.callEdge('partner_live_token', { context: contextStr || '', voice: getVoice() }, { pin: cred.pin, fetchFn: doFetch })
+        : null;
+      if (r3) {
+        if (!r3.ok || !r3.data || !r3.data.interactionId || !r3.data.authToken) {
+          throw new Error(r3.message || 'Could not start Gemini Live token');
+        }
+        return { interactionId: r3.data.interactionId, authToken: r3.data.authToken };
+      }
       var hdr = { 'Content-Type': 'application/json', 'x-board-pin': cred.pin };
       if (cred.anonKey) hdr.apikey = cred.anonKey;
-      var r3 = await doFetch(cred.edgeUrl, {
+      var rRaw = await doFetch(cred.edgeUrl, {
         method: 'POST',
         headers: hdr,
         body: JSON.stringify({ task: 'partner_live_token', context: contextStr || '', voice: getVoice() })
       });
-      var j3 = await r3.json().catch(function () { return {}; });
-      if (!r3.ok || !j3 || !j3.data || !j3.data.interactionId || !j3.data.authToken) {
+      var j3 = await rRaw.json().catch(function () { return {}; });
+      if (!rRaw.ok || !j3 || !j3.data || !j3.data.interactionId || !j3.data.authToken) {
         throw new Error((j3 && j3.message) || 'Could not start Gemini Live token');
       }
       return { interactionId: j3.data.interactionId, authToken: j3.data.authToken };

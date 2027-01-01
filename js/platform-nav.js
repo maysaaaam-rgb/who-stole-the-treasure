@@ -73,6 +73,9 @@
     { g: 'set', v: 'layout', icon: svgIcon('layout', 22), label: 'Old layout', tip: 'Switch this device between the island layout and the old sidebar' }
   ];
   function placeOf(view) {
+    if (root.platformRouter && typeof root.platformRouter.placeOf === 'function') {
+      return root.platformRouter.placeOf(view);
+    }
     for (var i = 0; i < PLACES.length; i++) if (PLACES[i].views.indexOf(view) >= 0) return PLACES[i].id;
     return 'more';
   }
@@ -517,13 +520,15 @@
   /* ---------------------------------------------------------------- Ship Week (exam revision week, 30 Nov - 4 Dec 2026)
      During that week every class lesson in Today becomes the Ship Week lesson and opens exam-week/ from the ship on the island. */
   var SHIP_DAYS = { '2026-11-30': 'mon', '2026-12-01': 'tue', '2026-12-02': 'wed', '2026-12-03': 'thu', '2026-12-04': 'fri' };
-  /* each class's 7 lessons this week (same as exam-week/data.js SCHEDULE): 5 revision lessons, the written exam, the speaking test */
-  var SHIP_SLOTS = {
-    'class-4b': ['mon 09:45', 'tue 09:00', 'tue 09:45', 'wed 12:45', 'wed 13:30', 'fri 14:15', 'fri 15:20'],
-    'class-4a': ['mon 10:30', 'mon 11:15', 'tue 15:20', 'wed 14:15', 'wed 15:20', 'thu 16:05', 'thu 16:55'],
-    'class-3a': ['mon 13:30', 'mon 14:15', 'tue 10:30', 'tue 11:15', 'thu 09:45', 'fri 10:30', 'fri 11:15'],
-    'class-3b': ['mon 16:05', 'wed 10:30', 'wed 11:15', 'thu 10:30', 'thu 11:15', 'fri 09:00', 'fri 09:45']
-  };
+  /* each class's 7 lessons this week (derived from authoritative EAASchedule.K12 when loaded) */
+  var SHIP_SLOTS = (root.EAASchedule && typeof root.EAASchedule.shipSlots === 'function')
+    ? root.EAASchedule.shipSlots()
+    : {
+        'class-4b': ['tue 16:05', 'tue 16:55', 'wed 12:45', 'wed 13:30', 'thu 09:00', 'fri 14:15', 'fri 15:20'],
+        'class-4a': ['mon 10:30', 'mon 11:15', 'tue 15:20', 'wed 14:15', 'wed 15:20', 'thu 16:05', 'thu 16:55'],
+        'class-3a': ['mon 13:30', 'mon 14:15', 'tue 10:30', 'tue 11:15', 'thu 09:45', 'fri 10:30', 'fri 11:15'],
+        'class-3b': ['mon 16:05', 'wed 10:30', 'wed 11:15', 'thu 10:30', 'thu 11:15', 'fri 09:00', 'fri 09:45']
+      };
   var SHIP_T = {
     3: ['Exam Map + Units 1 and 2', 'Units 3 and 4', 'Unit 5 + MEB book', 'The Vault Test (practice exam)', 'Fix it + full sentences + speaking', 'EXAM · written + listening', 'Speaking test + treasure chest'],
     4: ['Exam Map + Units 1 and 2', 'Units 3 and 4', 'Unit 5 + MEB book', 'The Vault Test (practice exam)', 'Fix it + full sentences + speaking', 'EXAM · written + listening', 'Speaking test + treasure chest']

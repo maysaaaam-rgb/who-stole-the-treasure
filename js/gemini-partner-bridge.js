@@ -1,16 +1,18 @@
 /* ==========================================================================
-   Gemini Partner Bridge — Milestone 2 Live Phone <-> Smartboard Sync
-   Dual Transport:
-     1) Supabase Realtime Broadcast (works Phone 4G/5G <-> Classroom Smartboard!)
-     2) BroadcastChannel (instant <5ms same-device tab sync)
-   Invisible on Smartboard until the teacher actively beams a card, timer,
-   sound, team XP, or avatar preview from /partner.
+   Gemini Partner Bridge — Phone <-> Smartboard Link Module
+   Single owner of:
+     1) 10-digit room pairing, rotation & cloud sync (teacher_ai_pass.room)
+     2) Transport (Supabase Realtime Broadcast + same-device BroadcastChannel,
+        or an injected transport adapter for tests)
+     3) Settled request-ack correlation (`request`, `ping`) with lock,
+        unpaired, deduplication, and timeout outcomes
+     4) Board command handler seam + Luna dispatch table & overlays
    ========================================================================== */
 (function (root) {
   'use strict';
 
   var ROOM_KEY_LS = 'eaa_partner_room_v1';
-  var PIN_KEY_LS = 'smartboard.pin';
+  var PENDING_ROTATE_LS = 'eaa_partner_room_pending_v1';
   var TEAM_META = {
     pink:   { name: 'Pink · Emberwing',    col: '#ff5fa2', ink: '#ffffff', idx: 0 },
     blue:   { name: 'Blue · Aquafind',     col: '#4f9dff', ink: '#ffffff', idx: 1 },
@@ -21,13 +23,22 @@
   var sbClient = null;
   var sbChannel = null;
   var bc = null;
+  var customTransport = null;
   var currentRoom = '';
   var receiverMode = false;
   var seenIds = {};
+  var pendingRequests = {};
+  var pingSeq = 0;
   var timerInt = 0;
   var timerLeft = 0;
   var beamHideTimer = 0;
   var actx = null;
+  var roomListeners = [];
+  var ackHandler = null;
+  var commandHandler = null;
+  var memoryRoom = ''; // when the browser cannot save
+  var pendingRotate = false;
+  var syncedOnce = false;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -42,9 +53,8 @@
     return c.length === 10 ? c : '';
   }
 
-  var memoryRoom = ''; // when the browser cannot save
   function getRoomCode() {
-    try { return cleanCode(localStorage.getItem(ROOM_KEY_LS)) || memoryRoom; } catch (e) { return memoryRoom; }
+    try { return cleanCode(root.localStorage.getItem(ROOM_KEY_LS)) || memoryRoom; } catch (e) { return memoryRoom; }
   }
 
   function isPaired() { return !!getRoomCode(); }
@@ -54,14 +64,44 @@
     return code ? 'p' + code : 'local';
   }
 
+  function notifyRoomChange(code) {
+    for (var i = 0; i < roomListeners.length; i++) {
+      try { roomListeners[i](code); } catch (e) {}
+    }
+  }
+
+  function onRoomChange(fn) {
+    if (typeof fn !== 'function') return function () {};
+    roomListeners.push(fn);
+    return function () {
+      var idx = roomListeners.indexOf(fn);
+      if (idx !== -1) roomListeners.splice(idx, 1);
+    };
+  }
+
+  function hasPendingRotate() {
+    if (pendingRotate) return true;
+    try { return root.localStorage.getItem(PENDING_ROTATE_LS) === '1'; } catch (e) { return false; }
+  }
+
+  function setPendingRotate(on) {
+    pendingRotate = !!on;
+    try {
+      if (on) root.localStorage.setItem(PENDING_ROTATE_LS, '1');
+      else root.localStorage.removeItem(PENDING_ROTATE_LS);
+    } catch (e) {}
+  }
+
   function setRoomCode(code) {
+    var prev = getRoomCode();
     var clean = cleanCode(code);
     memoryRoom = clean;
     try {
-      if (clean) localStorage.setItem(ROOM_KEY_LS, clean);
-      else localStorage.removeItem(ROOM_KEY_LS);
+      if (clean) root.localStorage.setItem(ROOM_KEY_LS, clean);
+      else root.localStorage.removeItem(ROOM_KEY_LS);
     } catch (e) {}
     connect(receiverMode);
+    if (clean !== prev) notifyRoomChange(clean);
     return clean;
   }
 
@@ -72,6 +112,117 @@
       if (buf[0] < 250) out += buf[0] % 10;
     }
     return setRoomCode(out);
+  }
+
+  function rotateRoomCode() {
+    setPendingRotate(true);
+    return newRoomCode();
+  }
+
+  function getAuthClient() {
+    var A = root.AdventureSupabase;
+    try { return (A && A.isConfigured && A.client) || root.supabaseClient || null; } catch (e) { return null; }
+  }
+
+  function defaultRoomStore() {
+    var db = getAuthClient();
+    if (!db || typeof db.from !== 'function') return null;
+    return {
+      read: async function () {
+        var r = await db.from('teacher_ai_pass').select('room').eq('id', 1).maybeSingle();
+        return r && !r.error && r.data ? String(r.data.room || '') : null;
+      },
+      write: async function (code, onlyIfNull) {
+        var q = db.from('teacher_ai_pass').update({ room: code }).eq('id', 1);
+        var up = await (onlyIfNull && typeof q.is === 'function' ? q.is('room', null) : q);
+        return !(up && up.error);
+      }
+    };
+  }
+
+  async function syncRoom(opts) {
+    var store = (opts && opts.roomStore) || defaultRoomStore();
+    if (!store) return getRoomCode();
+    var cloud = await store.read();
+    if (cloud === null || cloud === undefined) return getRoomCode();
+    cloud = cleanCode(cloud);
+    var mine = getRoomCode();
+    var fresh = hasPendingRotate();
+    if (cloud && !(fresh && mine)) {
+      if (cloud !== mine) setRoomCode(cloud);
+      return getRoomCode();
+    }
+    if (!mine) mine = newRoomCode();
+    var wrote = await store.write(mine, !cloud);
+    if (!wrote) return getRoomCode();
+    setPendingRotate(false);
+    var after = cleanCode(await store.read());
+    if (after && after !== mine) setRoomCode(after);
+    return getRoomCode();
+  }
+
+  function findAccountToken() {
+    var token = '';
+    var storages = [root.localStorage, root.sessionStorage];
+    for (var si = 0; si < storages.length; si++) {
+      var s = storages[si];
+      if (!s) continue;
+      try {
+        for (var i = 0; i < s.length; i++) {
+          var k = s.key(i) || '';
+          if (!/^sb-.*-auth-token$/.test(k)) continue;
+          var j = JSON.parse(s.getItem(k));
+          if (j && j.access_token && j.expires_at * 1000 > Date.now() + 20000) token = j.access_token;
+        }
+      } catch (e) {}
+    }
+    return token;
+  }
+
+  async function syncRoomFromAccount(opts) {
+    var c = root.SUPABASE_CONFIG || {};
+    var token = findAccountToken();
+    var doFetch = (opts && typeof opts.fetchFn === 'function') ? opts.fetchFn : root.fetch;
+    if (!token || !c.url || typeof doFetch !== 'function') return false;
+    try {
+      var url = String(c.url).replace(/\/$/, '') + '/rest/v1/teacher_ai_pass?id=eq.1';
+      var head = { apikey: c.anonKey || '', Authorization: 'Bearer ' + token };
+      var readRow = async function () {
+        var r = await doFetch(url + '&select=room', { headers: head });
+        if (!r.ok) return null;
+        var arr = await r.json();
+        return Array.isArray(arr) ? arr[0] : null;
+      };
+      var row = await readRow();
+      if (!row) return false;
+      var cloud = cleanCode(row.room);
+      var mine = getRoomCode();
+      var fresh = hasPendingRotate();
+      if (!cloud) {
+        var initial = mine || newRoomCode();
+        await doFetch(url + '&room=is.null', {
+          method: 'PATCH',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, head),
+          body: JSON.stringify({ room: initial })
+        });
+        setPendingRotate(false);
+        row = await readRow();
+        cloud = row ? cleanCode(row.room) : '';
+      } else if (fresh && mine && mine !== cloud) {
+        await doFetch(url, {
+          method: 'PATCH',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, head),
+          body: JSON.stringify({ room: mine })
+        });
+        setPendingRotate(false);
+        row = await readRow();
+        cloud = row ? cleanCode(row.room) : mine;
+      }
+      if (cloud && cloud !== getRoomCode()) setRoomCode(cloud);
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   function isLocked() {
@@ -278,19 +429,46 @@
     return true;
   }
 
-  /* ---- The board answers the phone, so the phone never says "done" when nothing happened.
-     Only short fixed words go back, never a pupil's name. ---- */
-  var ackHandler = null;
-  function sendAck(msg, ok, note) {
-    var a = { type: 'ack', re: msg.msgId || msg.id, ok: !!ok, note: String(note || '').slice(0, 140) };
+  /* ---- Settled Request-Ack Protocol ---- */
+  function sendAck(msg, ok, note, extra) {
+    var a = {
+      type: 'ack',
+      re: msg.msgId || msg.id,
+      ok: !!ok,
+      note: String(note || '').slice(0, 140),
+      locked: !!(extra && extra.locked)
+    };
+    if (customTransport && typeof customTransport.send === 'function') {
+      try { customTransport.send('ack', a); } catch (e) {}
+      return;
+    }
     if (bc) { try { bc.postMessage(a); } catch (e) {} }
     if (sbChannel) { try { sbChannel.send({ type: 'broadcast', event: 'ack', payload: a }); } catch (e) {} }
   }
+
   function handleAck(a) {
     if (receiverMode || !a || a.type !== 'ack' || !a.re) return;
+    var pending = pendingRequests[a.re];
+    if (pending) {
+      clearTimeout(pending.timer);
+      delete pendingRequests[a.re];
+      pending.resolve({
+        ok: !!a.ok,
+        note: String(a.note || ''),
+        locked: !!(a.locked || /locked/i.test(String(a.note || ''))),
+        timedOut: false,
+        unpaired: false,
+        msgId: a.re
+      });
+    }
     if (typeof ackHandler === 'function') { try { ackHandler(a); } catch (e) {} }
   }
+
   function onAck(fn) { ackHandler = fn; }
+
+  function setCommandHandler(fn) {
+    commandHandler = typeof fn === 'function' ? fn : null;
+  }
 
   var VOICE_LABELS = {
     write_board: 'Written on the board', draw_board: 'Drawing sent to the board', open_tool: 'Tool opened',
@@ -300,6 +478,7 @@
     focus_mode: 'Focus mode changed', restless_reset: 'Class reset started', stuck_sentence: 'Sentence help is on the board',
     class_memory: 'Last lesson words are on the board'
   };
+
   function voiceNote(res) {
     var done = (res && Array.isArray(res.executed)) ? res.executed : [];
     var acts = (res && Array.isArray(res.actions)) ? res.actions : [];
@@ -315,6 +494,7 @@
     });
     return names.join(' · ');
   }
+
   function runVoice(msg) {
     var B = root.EAAPartnerBuddy;
     var text = String(msg.text || '').trim().slice(0, 200);
@@ -327,14 +507,65 @@
     }, function () { sendAck(msg, false, 'Something went wrong on the board'); });
   }
 
+  var LUNA_DISPATCH = {
+    luna_pick_tap: function (msg) {
+      if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.pickAndTapPupil === 'function') root.EAAPartnerBuddy.pickAndTapPupil(msg);
+    },
+    luna_high_five: function (msg) {
+      if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.startHighFive === 'function') root.EAAPartnerBuddy.startHighFive(msg.pupilName || msg.name || '');
+    },
+    luna_look_board: function () {
+      if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.lookAtBoard === 'function') root.EAAPartnerBuddy.lookAtBoard();
+    },
+    luna_move: function (msg) {
+      if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.performMove === 'function') root.EAAPartnerBuddy.performMove(msg.move || 'dance', msg);
+    },
+    luna_live_voice: function (msg) {
+      if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.toggleLiveVoice === 'function') {
+        root.EAAPartnerBuddy.toggleLiveVoice(typeof msg.on === 'boolean' ? msg.on : undefined);
+      }
+    },
+    luna_check_timer: function (msg) {
+      if (msg.seconds && root.EAALunaBrain && typeof root.EAALunaBrain.onTimerSet === 'function') {
+        root.EAALunaBrain.onTimerSet(msg.seconds, msg.label || 'Timer');
+      }
+      if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.checkTimer === 'function') {
+        root.EAAPartnerBuddy.checkTimer(msg.seconds || 0, msg.phase || 'start');
+      }
+    },
+    luna_fast_finisher: function (msg) {
+      if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.showFastFinisher === 'function') root.EAAPartnerBuddy.showFastFinisher(msg.grade);
+    },
+    luna_focus_mode: function (msg) {
+      if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.setFocusMode === 'function') root.EAAPartnerBuddy.setFocusMode(msg.on);
+      else if (root.EAALunaBrain && typeof root.EAALunaBrain.setFocusMode === 'function') root.EAALunaBrain.setFocusMode(msg.on);
+    },
+    luna_exit_wrap: function (msg) {
+      if (root.EAALunaBrain && typeof root.EAALunaBrain.triggerPlaybook === 'function') root.EAALunaBrain.triggerPlaybook('exit_wrap', msg);
+      else if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.triggerSituation === 'function') root.EAAPartnerBuddy.triggerSituation('exit_wrap', msg);
+    },
+    luna_situation: function (msg) {
+      var sid = msg.situation || msg.playbook || msg.kind || (typeof msg.id === 'string' && msg.id.indexOf('m_') !== 0 ? msg.id : '');
+      if (root.EAALunaBrain && typeof root.EAALunaBrain.triggerPlaybook === 'function') root.EAALunaBrain.triggerPlaybook(sid, msg);
+      else if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.triggerSituation === 'function') root.EAAPartnerBuddy.triggerSituation(sid, msg);
+    }
+  };
+
   function handleIncoming(msg) {
     if (msg && msg.type === 'ack') return;
     var dedupeKey = msg && (msg.msgId || msg.id);
     if (!msg || !dedupeKey || seenIds[dedupeKey]) return;
-    if (isLocked()) { sendAck(msg, false, 'The board is locked. Unlock it first'); return; } // a locked platform shows nothing and plays nothing
+    if (isLocked()) { sendAck(msg, false, 'The board is locked. Unlock it first', { locked: true }); return; }
     seenIds[dedupeKey] = 1;
     var type = msg.type;
     if (type === 'ping') { sendAck(msg, true, 'Board connected'); return; }
+    if (commandHandler) {
+      Promise.resolve().then(function () { return commandHandler(msg); }).then(
+        function (res) { sendAck(msg, !(res && res.ok === false), (res && res.note) || 'Done'); },
+        function () { sendAck(msg, false, 'Something went wrong on the board'); }
+      );
+      return;
+    }
     if (type === 'luna_voice') { runVoice(msg); return; }
     if (type === 'timer_stop') {
       var stopB = document.getElementById('eptStop');
@@ -344,65 +575,8 @@
     }
     sendAck(msg, true, type === 'team_xp' ? (document.querySelector('[data-sb-team]') ? 'Now tap Give on the board' : 'No points given. Open the Smart Board for team points')
       : (type === 'open_tool' || type === 'avatar_preview') ? 'Now tap Open on the board' : '');
-    if (type === 'luna_pick_tap') {
-      try { if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.pickAndTapPupil === 'function') root.EAAPartnerBuddy.pickAndTapPupil(msg); } catch (e) {}
-      return;
-    }
-    if (type === 'luna_high_five') {
-      try { if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.startHighFive === 'function') root.EAAPartnerBuddy.startHighFive(msg.pupilName || msg.name || ''); } catch (e) {}
-      return;
-    }
-    if (type === 'luna_look_board') {
-      try { if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.lookAtBoard === 'function') root.EAAPartnerBuddy.lookAtBoard(); } catch (e) {}
-      return;
-    }
-    if (type === 'luna_move') {
-      try { if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.performMove === 'function') root.EAAPartnerBuddy.performMove(msg.move || 'dance', msg); } catch (e) {}
-      return;
-    }
-    if (type === 'luna_live_voice') {
-      try {
-        if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.toggleLiveVoice === 'function') {
-          root.EAAPartnerBuddy.toggleLiveVoice(typeof msg.on === 'boolean' ? msg.on : undefined);
-        }
-      } catch (e) {}
-      return;
-    }
-    if (type === 'luna_check_timer') {
-      try {
-        if (msg.seconds && root.EAALunaBrain && typeof root.EAALunaBrain.onTimerSet === 'function') {
-          root.EAALunaBrain.onTimerSet(msg.seconds, msg.label || 'Timer');
-        }
-        if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.checkTimer === 'function') {
-          root.EAAPartnerBuddy.checkTimer(msg.seconds || 0, msg.phase || 'start');
-        }
-      } catch (e) {}
-      return;
-    }
-    if (type === 'luna_fast_finisher') {
-      try { if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.showFastFinisher === 'function') root.EAAPartnerBuddy.showFastFinisher(msg.grade); } catch (e) {}
-      return;
-    }
-    if (type === 'luna_focus_mode') {
-      try {
-        if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.setFocusMode === 'function') root.EAAPartnerBuddy.setFocusMode(msg.on);
-        else if (root.EAALunaBrain && typeof root.EAALunaBrain.setFocusMode === 'function') root.EAALunaBrain.setFocusMode(msg.on);
-      } catch (e) {}
-      return;
-    }
-    if (type === 'luna_exit_wrap') {
-      try {
-        if (root.EAALunaBrain && typeof root.EAALunaBrain.triggerPlaybook === 'function') root.EAALunaBrain.triggerPlaybook('exit_wrap', msg);
-        else if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.triggerSituation === 'function') root.EAAPartnerBuddy.triggerSituation('exit_wrap', msg);
-      } catch (e) {}
-      return;
-    }
-    if (type === 'luna_situation') {
-      var sid = msg.situation || msg.playbook || msg.kind || (typeof msg.id === 'string' && msg.id.indexOf('m_') !== 0 ? msg.id : '');
-      try {
-        if (root.EAALunaBrain && typeof root.EAALunaBrain.triggerPlaybook === 'function') root.EAALunaBrain.triggerPlaybook(sid, msg);
-        else if (root.EAAPartnerBuddy && typeof root.EAAPartnerBuddy.triggerSituation === 'function') root.EAAPartnerBuddy.triggerSituation(sid, msg);
-      } catch (e) {}
+    if (LUNA_DISPATCH[type]) {
+      try { LUNA_DISPATCH[type](msg); } catch (e) {}
       return;
     }
     // Points are never celebrated before the teacher has said yes on the board.
@@ -491,11 +665,26 @@
   function disconnect() {
     if (bc) { try { bc.close(); } catch (e) {} bc = null; }
     if (sbChannel && sbClient) { try { sbClient.removeChannel(sbChannel); } catch (e) {} sbChannel = null; }
+    if (customTransport && typeof customTransport.close === 'function') { try { customTransport.close(); } catch (e) {} }
+  }
+
+  function setTransport(adapter) {
+    disconnect();
+    customTransport = adapter || null;
+    currentRoom = '';
+    connect(receiverMode);
   }
 
   function connect(asReceiver) {
     receiverMode = !!asReceiver;
     var room = getRoomId();
+    if (customTransport) {
+      currentRoom = room;
+      if (typeof customTransport.on === 'function') {
+        customTransport.on(receiverMode ? 'cmd' : 'ack', receiverMode ? handleIncoming : handleAck);
+      }
+      return room;
+    }
     if (room === currentRoom && (bc || sbChannel)) return room;
     disconnect();
     currentRoom = room;
@@ -546,11 +735,63 @@
       id: (payload.type === 'luna_situation' || !payload.id) ? uid : payload.id,
       ts: payload.ts || Date.now()
     });
+    if (customTransport && typeof customTransport.send === 'function') {
+      try { customTransport.send('cmd', msg); } catch (e) {}
+      return msg;
+    }
     if (bc) { try { bc.postMessage(msg); } catch (e) {} }
     if (sbChannel) {
       try { sbChannel.send({ type: 'broadcast', event: 'cmd', payload: msg }); } catch (e) {}
     }
     return msg;
+  }
+
+  function request(cmd, opts) {
+    opts = opts || {};
+    if (!isPaired() && !opts.allowLocal) {
+      return Promise.resolve({
+        ok: false,
+        note: 'This phone is not signed in',
+        locked: false,
+        timedOut: false,
+        unpaired: true,
+        msgId: ''
+      });
+    }
+    var msg = send(cmd);
+    var waitMs = opts.timeoutMs || (cmd && cmd.type === 'luna_voice' ? 40000 : 6000);
+    return new Promise(function (resolve) {
+      var timer = setTimeout(function () {
+        if (!pendingRequests[msg.msgId]) return;
+        delete pendingRequests[msg.msgId];
+        resolve({
+          ok: false,
+          note: 'The board did not answer. Refresh the platform on the board.',
+          locked: false,
+          timedOut: true,
+          unpaired: false,
+          msgId: msg.msgId
+        });
+      }, waitMs);
+      pendingRequests[msg.msgId] = { resolve: resolve, timer: timer };
+    });
+  }
+
+  async function ping(opts) {
+    opts = opts || {};
+    var seq = ++pingSeq;
+    if (!isPaired() && !opts.allowLocal) {
+      return { ok: false, status: 'unpaired', note: 'This phone is not signed in' };
+    }
+    var attempts = Math.max(1, opts.attempts || 5);
+    var intervalMs = Math.max(5, opts.intervalMs || 2200);
+    for (var i = 0; i < attempts; i++) {
+      var res = await request({ type: 'ping' }, { timeoutMs: intervalMs, allowLocal: !!opts.allowLocal });
+      if (seq !== pingSeq) return { ok: false, status: 'cancelled', note: '' };
+      if (res.ok) return { ok: true, status: 'ok', note: res.note || 'Board connected' };
+      if (res.locked) return { ok: false, status: 'locked', note: 'The board is locked' };
+    }
+    return { ok: false, status: 'timeout', note: 'The board is not answering' };
   }
 
   /* ---- Pair this board: type the 10 digits from the phone. The digits stay hidden. ---- */
@@ -602,9 +843,17 @@
   root.EAAPartnerBridge = {
     isPaired: isPaired,
     newRoomCode: newRoomCode,
+    rotateRoomCode: rotateRoomCode,
+    syncRoom: syncRoom,
+    syncRoomFromAccount: syncRoomFromAccount,
+    onRoomChange: onRoomChange,
     openPairing: openPairing,
     connect: connect,
+    setTransport: setTransport,
+    setCommandHandler: setCommandHandler,
     send: send,
+    request: request,
+    ping: ping,
     getRoomId: getRoomId,
     getRoomCode: getRoomCode,
     setRoomCode: setRoomCode,
@@ -620,6 +869,18 @@
       document.addEventListener('DOMContentLoaded', function () { connect(true); });
     } else {
       connect(true);
+    }
+    if (typeof root.addEventListener === 'function') {
+      root.addEventListener('eaa:teacher-unlocked', function (ev) {
+        if (ev && ev.detail && ev.detail.offline) return;
+        if (syncedOnce) return;
+        syncedOnce = true;
+        syncRoom().catch(function () {});
+      });
+    }
+    if (root.__eaa_auth_unlocked === true && root.__eaa_offline_emergency !== true) {
+      syncedOnce = true;
+      syncRoom().catch(function () {});
     }
   }
 })(window);
